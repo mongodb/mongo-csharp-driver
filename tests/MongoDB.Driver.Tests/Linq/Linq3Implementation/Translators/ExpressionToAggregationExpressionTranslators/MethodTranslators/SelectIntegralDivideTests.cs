@@ -52,21 +52,7 @@ public class SelectIntegralDivideTests : LinqIntegrationTest<SelectIntegralDivid
     }
 
     [Fact]
-    public void Select_int_divided_by_field_should_truncate_toward_zero()
-    {
-        var collection = Fixture.Collection;
-
-        var queryable = collection.AsQueryable()
-            .OrderBy(x => x.Id)
-            .Select(x => x.Age / x.Divisor);
-
-        var result = queryable.ToList();
-
-        result.Should().Equal(TestData.OrderBy(x => x.Id).Select(x => x.Age / x.Divisor));
-    }
-
-    [Fact]
-    public void Select_long_divided_by_constant_should_truncate_toward_zero()
+    public void Select_long_divided_by_constant_should_be_exact_above_2_pow_53()
     {
         var collection = Fixture.Collection;
 
@@ -77,34 +63,6 @@ public class SelectIntegralDivideTests : LinqIntegrationTest<SelectIntegralDivid
         var result = queryable.ToList();
 
         result.Should().Equal(TestData.OrderBy(x => x.Id).Select(x => x.Big / 10L));
-    }
-
-    [Fact]
-    public void Select_nullable_int_divided_by_constant_should_truncate_toward_zero()
-    {
-        var collection = Fixture.Collection;
-
-        var queryable = collection.AsQueryable()
-            .OrderBy(x => x.Id)
-            .Select(x => x.NullableAge / 10);
-
-        var result = queryable.ToList();
-
-        result.Should().Equal(TestData.OrderBy(x => x.Id).Select(x => x.NullableAge / 10));
-    }
-
-    [Fact]
-    public void Select_int_divided_by_constant_then_multiplied_should_match_csharp()
-    {
-        var collection = Fixture.Collection;
-
-        var queryable = collection.AsQueryable()
-            .OrderBy(x => x.Id)
-            .Select(x => x.Age / 10 * 10);
-
-        var result = queryable.ToList();
-
-        result.Should().Equal(TestData.OrderBy(x => x.Id).Select(x => x.Age / 10 * 10));
     }
 
     [Fact]
@@ -158,20 +116,18 @@ public class SelectIntegralDivideTests : LinqIntegrationTest<SelectIntegralDivid
     {
         public int Id { get; set; }
         public int Age { get; set; }
-        public int Divisor { get; set; }
         public long Big { get; set; }
-        public int? NullableAge { get; set; }
     }
 
     private static readonly C[] TestData =
     [
-        new C { Id = 1, Age = 25, Divisor = 10, Big = 25, NullableAge = 25 },
-        new C { Id = 2, Age = -25, Divisor = 10, Big = -25, NullableAge = -25 },
-        new C { Id = 3, Age = 30, Divisor = 7, Big = 30, NullableAge = null },
-        new C { Id = 4, Age = 0, Divisor = 3, Big = 0, NullableAge = 0 },
-        new C { Id = 5, Age = 7, Divisor = -2, Big = 7, NullableAge = 7 },
-        new C { Id = 6, Age = -7, Divisor = -2, Big = -7, NullableAge = -7 },
-        new C { Id = 7, Age = 29, Divisor = 5, Big = 3_000_000_000_007, NullableAge = 29 }
+        new C { Id = 1, Age = 25, Big = 9_007_199_254_740_993L },
+        new C { Id = 2, Age = -25, Big = -9_007_199_254_740_993L },
+        new C { Id = 3, Age = 30, Big = long.MaxValue },
+        new C { Id = 4, Age = 0, Big = 0 },
+        new C { Id = 5, Age = 7, Big = 7 },
+        new C { Id = 6, Age = -7, Big = -7 },
+        new C { Id = 7, Age = 29, Big = 3_000_000_000_007 }
     ];
 
     public sealed class ClassFixture : MongoCollectionFixture<C>

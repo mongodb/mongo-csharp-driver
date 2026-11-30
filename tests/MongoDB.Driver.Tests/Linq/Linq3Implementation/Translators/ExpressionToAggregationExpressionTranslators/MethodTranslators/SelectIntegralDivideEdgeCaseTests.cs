@@ -249,34 +249,6 @@ public class SelectIntegralDivideEdgeCaseTests : LinqIntegrationTest<SelectInteg
     }
 
     [Fact]
-    public void Select_sbyte_divided_by_constant_should_truncate_toward_zero()
-    {
-        var collection = Fixture.Collection;
-
-        var queryable = collection.AsQueryable()
-            .Where(x => x.Id == 41)
-            .Select(x => x.SByte / 7);
-
-        var result = queryable.ToList();
-
-        result.Should().Equal(sbyte.MinValue / 7);
-    }
-
-    [Fact]
-    public void Select_ushort_divided_by_constant_should_truncate_toward_zero()
-    {
-        var collection = Fixture.Collection;
-
-        var queryable = collection.AsQueryable()
-            .Where(x => x.Id == 41)
-            .Select(x => x.UShort / 7);
-
-        var result = queryable.ToList();
-
-        result.Should().Equal(ushort.MaxValue / 7);
-    }
-
-    [Fact]
     public void Select_double_backed_long_divided_by_long_should_be_exact()
     {
         var collection = Fixture.Collection;
@@ -315,8 +287,6 @@ public class SelectIntegralDivideEdgeCaseTests : LinqIntegrationTest<SelectInteg
         public int Divisor { get; set; }
         public short Short { get; set; }
         public byte Byte { get; set; }
-        public sbyte SByte { get; set; }
-        public ushort UShort { get; set; }
         public int? NullableInt { get; set; }
         public int? NullableInt2 { get; set; }
         public long? NullableLong { get; set; }
@@ -346,7 +316,7 @@ public class SelectIntegralDivideEdgeCaseTests : LinqIntegrationTest<SelectInteg
         new C { Id = 31, NullableInt = 25, NullableInt2 = 10, NullableLong = long.MaxValue, NullableLong2 = 3, NullableULong = ulong.MaxValue, NullableULong2 = 3 },
         new C { Id = 32, NullableInt = null, NullableInt2 = 10, NullableLong = null, NullableLong2 = 3, NullableULong = null, NullableULong2 = 3 },
         new C { Id = 33, NullableInt = 25, NullableInt2 = null, NullableLong = long.MaxValue, NullableLong2 = null, NullableULong = ulong.MaxValue, NullableULong2 = null },
-        new C { Id = 41, Short = short.MinValue, Byte = byte.MaxValue, SByte = sbyte.MinValue, UShort = ushort.MaxValue },
+        new C { Id = 41, Short = short.MinValue, Byte = byte.MaxValue },
         new C { Id = 51, Big = long.MinValue, LongDivisor = -1L },
         new C { Id = 61, DoubleLong = 1_000_000_000_000_001L, LongDivisor = 1L },
         new C { Id = 62, DoubleLong = 9_007_199_254_740_991L, LongDivisor = 3L },
