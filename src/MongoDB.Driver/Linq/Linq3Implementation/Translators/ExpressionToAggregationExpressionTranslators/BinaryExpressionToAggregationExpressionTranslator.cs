@@ -389,7 +389,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggreg
             // double cannot represent every 64-bit integer so the division is performed using decimal
             var useDecimal = resultType == typeof(long) || resultType == typeof(ulong);
             var quotientAst = useDecimal
-                ? AstExpression.Divide(AstExpression.Convert(leftAst, "decimal"), AstExpression.Convert(rightAst, "decimal"))
+                ? AstExpression.Divide(ToDecimal(leftAst), ToDecimal(rightAst))
                 : AstExpression.Divide(leftAst, rightAst);
 
             if (resultType == typeof(int))
@@ -404,6 +404,10 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggreg
 
             // uint and the smaller integral types fit in a long, and the double quotient is exact for them
             return AstExpression.Convert(quotientAst, "long");
+
+            // $toDecimal rounds a double to 15 significant digits, so a long is first converted to long to keep every digit of an integral double
+            AstExpression ToDecimal(AstExpression ast) =>
+                AstExpression.Convert(resultType == typeof(long) ? AstExpression.Convert(ast, "long") : ast, "decimal");
         }
 
         private static TranslatedExpression TranslateEnumArithmeticExpression(

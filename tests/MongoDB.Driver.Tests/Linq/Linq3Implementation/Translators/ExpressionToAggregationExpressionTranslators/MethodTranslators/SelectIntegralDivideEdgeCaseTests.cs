@@ -96,7 +96,7 @@ public class SelectIntegralDivideEdgeCaseTests : LinqIntegrationTest<SelectInteg
         AssertStages(
             stages,
             "{ $match : { _id : 2 } }",
-            "{ $project : { _v : { $trunc : { $divide : [{ $toDecimal : '$ULong' }, { $toDecimal : 7 }] } }, _id : 0 } }");
+            "{ $project : { _v : { $trunc : { $divide : [{ $toDecimal : '$ULong' }, { $toDecimal : NumberDecimal('7') }] } }, _id : 0 } }");
 
         var result = queryable.ToList();
 
@@ -132,7 +132,7 @@ public class SelectIntegralDivideEdgeCaseTests : LinqIntegrationTest<SelectInteg
             stages,
             "{ $match : { _id : { $gt : 10, $lt : 20 } } }",
             "{ $sort : { _id : 1 } }",
-            "{ $project : { _v : { $toLong : { $divide : [{ $toDecimal : '$Big' }, { $toDecimal : '$LongDivisor' }] } }, _id : 0 } }");
+            "{ $project : { _v : { $toLong : { $divide : [{ $toDecimal : { $toLong : '$Big' } }, { $toDecimal : { $toLong : '$LongDivisor' } }] } }, _id : 0 } }");
 
         var result = queryable.ToList();
 
@@ -276,6 +276,38 @@ public class SelectIntegralDivideEdgeCaseTests : LinqIntegrationTest<SelectInteg
         result.Should().Equal(ushort.MaxValue / 7);
     }
 
+    [Fact]
+    public void Select_double_backed_long_divided_by_long_should_be_exact()
+    {
+        var collection = Fixture.Collection;
+
+        var queryable = collection.AsQueryable()
+            .Where(x => x.Id > 60 && x.Id < 70)
+            .OrderBy(x => x.Id)
+            .Select(x => x.DoubleLong / x.LongDivisor);
+
+        var result = queryable.ToList();
+
+        var expected = TestData.Where(x => x.Id > 60 && x.Id < 70).OrderBy(x => x.Id).Select(x => x.DoubleLong / x.LongDivisor);
+        result.Should().Equal(expected);
+    }
+
+    [Fact]
+    public void Select_computed_double_backed_long_divided_by_long_should_be_exact()
+    {
+        var collection = Fixture.Collection;
+
+        var queryable = collection.AsQueryable()
+            .Where(x => x.Id > 60 && x.Id < 70)
+            .OrderBy(x => x.Id)
+            .Select(x => (x.DoubleLong + 1) / x.LongDivisor);
+
+        var result = queryable.ToList();
+
+        var expected = TestData.Where(x => x.Id > 60 && x.Id < 70).OrderBy(x => x.Id).Select(x => (x.DoubleLong + 1) / x.LongDivisor);
+        result.Should().Equal(expected);
+    }
+
     public class C
     {
         public int Id { get; set; }
@@ -291,6 +323,7 @@ public class SelectIntegralDivideEdgeCaseTests : LinqIntegrationTest<SelectInteg
         public long? NullableLong2 { get; set; }
         [BsonRepresentation(BsonType.Decimal128)] public ulong? NullableULong { get; set; }
         [BsonRepresentation(BsonType.Decimal128)] public ulong? NullableULong2 { get; set; }
+        [BsonRepresentation(BsonType.Double)] public long DoubleLong { get; set; }
         public long Big { get; set; }
         public long LongDivisor { get; set; }
         [BsonRepresentation(BsonType.Int64)] public uint UInt { get; set; }
@@ -314,7 +347,10 @@ public class SelectIntegralDivideEdgeCaseTests : LinqIntegrationTest<SelectInteg
         new C { Id = 32, NullableInt = null, NullableInt2 = 10, NullableLong = null, NullableLong2 = 3, NullableULong = null, NullableULong2 = 3 },
         new C { Id = 33, NullableInt = 25, NullableInt2 = null, NullableLong = long.MaxValue, NullableLong2 = null, NullableULong = ulong.MaxValue, NullableULong2 = null },
         new C { Id = 41, Short = short.MinValue, Byte = byte.MaxValue, SByte = sbyte.MinValue, UShort = ushort.MaxValue },
-        new C { Id = 51, Big = long.MinValue, LongDivisor = -1L }
+        new C { Id = 51, Big = long.MinValue, LongDivisor = -1L },
+        new C { Id = 61, DoubleLong = 1_000_000_000_000_001L, LongDivisor = 1L },
+        new C { Id = 62, DoubleLong = 9_007_199_254_740_991L, LongDivisor = 3L },
+        new C { Id = 63, DoubleLong = -1_000_000_000_000_001L, LongDivisor = 1L }
     ];
 
     public sealed class ClassFixture : MongoCollectionFixture<C>
