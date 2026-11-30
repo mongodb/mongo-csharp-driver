@@ -94,11 +94,11 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilter
             return false;
         }
 
-        public static bool CanTranslateComparisonExpression(Expression leftExpression, AstComparisonFilterOperator comparisonOperator, Expression rightExpression)
+        public static bool CanTranslateComparisonExpression(TranslationContext context, Expression leftExpression, AstComparisonFilterOperator comparisonOperator, Expression rightExpression)
         {
             return
                 IsGetCharsComparison(leftExpression) ||
-                IsStringEqualityComparison(leftExpression, comparisonOperator) ||
+                (IsStringEqualityComparison(leftExpression, comparisonOperator) && !IsKnownNotRepresentedAsString(context, leftExpression)) ||
                 IsStringIndexOfComparison(leftExpression) ||
                 IsStringLengthComparison(leftExpression) || IsStringCountComparison(leftExpression);
         }
@@ -125,7 +125,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilter
         // caller is responsible for ensuring constant is on the right
         public static bool TryTranslateComparisonExpression(TranslationContext context, Expression expression, Expression leftExpression, AstComparisonFilterOperator comparisonOperator, Expression rightExpression, out AstFilter filter)
         {
-            if (CanTranslateComparisonExpression(leftExpression, comparisonOperator, rightExpression))
+            if (CanTranslateComparisonExpression(context, leftExpression, comparisonOperator, rightExpression))
             {
                 try
                 {
@@ -262,6 +262,13 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilter
                 leftConvertExpression.Type == typeof(int) &&
                 leftConvertExpression.Operand is MethodCallExpression leftGetCharsExpression &&
                 leftGetCharsExpression.Method.Is(StringMethod.GetChars);
+        }
+
+        private static bool IsKnownNotRepresentedAsString(TranslationContext context, Expression fieldExpression)
+        {
+            return
+                context.HasResultSerializer(fieldExpression) &&
+                context.GetSerializer(fieldExpression) is not IHasRepresentationSerializer { Representation: BsonType.String };
         }
 
         private static bool IsStringEqualityComparison(Expression leftExpression, AstComparisonFilterOperator comparisonOperator)
