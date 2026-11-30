@@ -405,9 +405,13 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggreg
             // uint and the smaller integral types fit in a long, and the double quotient is exact for them
             return AstExpression.Convert(quotientAst, "long");
 
-            // $toDecimal rounds a double to 15 significant digits, so a long is first converted to long to keep every digit of an integral double
-            AstExpression ToDecimal(AstExpression ast) =>
-                AstExpression.Convert(resultType == typeof(long) ? AstExpression.Convert(ast, "long") : ast, "decimal");
+            // $toDecimal rounds a double to 15 significant digits, so the operand is first converted to long to keep every digit of an integral double
+            // a ulong above long.MaxValue cannot be converted to long so for ulong the original operand is used when that conversion fails
+            AstExpression ToDecimal(AstExpression ast)
+            {
+                var onError = resultType == typeof(ulong) ? AstExpression.Convert(ast, "decimal") : null;
+                return AstExpression.Convert(AstExpression.Convert(ast, "long", onError: onError), "decimal");
+            }
         }
 
         private static TranslatedExpression TranslateEnumArithmeticExpression(
