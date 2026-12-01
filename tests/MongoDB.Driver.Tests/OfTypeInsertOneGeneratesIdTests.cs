@@ -24,7 +24,6 @@ namespace MongoDB.Driver.Tests
     [Trait("Category", "Integration")]
     public class OfTypeInsertOneGeneratesIdTests
     {
-        // public methods
         [Fact]
         public void InsertOne_to_oftype_collection_should_generate_id()
         {
@@ -48,7 +47,6 @@ namespace MongoDB.Driver.Tests
             insertedDocument.X.Should().Be(1);
         }
 
-        // nested types
         [BsonDiscriminator(RootClass = true)]
         [BsonKnownTypes(typeof(D))]
         public class C

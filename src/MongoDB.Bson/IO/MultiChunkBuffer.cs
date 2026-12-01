@@ -25,7 +25,6 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public sealed class MultiChunkBuffer : IByteBuffer
     {
-        // private fields
         private int _capacity;
         private int _chunkIndex;
         private List<IBsonChunk> _chunks;
@@ -35,7 +34,6 @@ namespace MongoDB.Bson.IO
         private int _length;
         private List<int> _positions;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="MultiChunkBuffer"/> class.
         /// </summary>
@@ -89,7 +87,6 @@ namespace MongoDB.Bson.IO
             _positions = positions;
         }
 
-        // public properties
         /// <inheritdoc/>
         public int Capacity
         {
@@ -142,7 +139,6 @@ namespace MongoDB.Bson.IO
             }
         }
 
-        // public methods
         /// <inheritdoc/>
         public ArraySegment<byte> AccessBackingBytes(int position)
         {
@@ -383,7 +379,6 @@ namespace MongoDB.Bson.IO
             }
         }
 
-        // private methods
         private void EnsureIsReadOnly()
         {
             if (!_isReadOnly)

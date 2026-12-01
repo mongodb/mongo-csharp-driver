@@ -32,11 +32,9 @@ namespace MongoDB.Driver.Core.Operations
     [Obsolete("Use Aggregation pipeline instead.")]
     internal sealed class MapReduceOperation<TResult> : MapReduceOperationBase, IReadOperation<IAsyncCursor<TResult>>
     {
-        // fields
         private ReadConcern _readConcern = ReadConcern.Default;
         private readonly IBsonSerializer<TResult> _resultSerializer;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="MapReduceOperation{TResult}"/> class.
         /// </summary>
@@ -55,7 +53,6 @@ namespace MongoDB.Driver.Core.Operations
             _resultSerializer = Ensure.IsNotNull(resultSerializer, nameof(resultSerializer));
         }
 
-        // properties
         /// <summary>
         /// Gets or sets the read concern.
         /// </summary>
@@ -84,7 +81,6 @@ namespace MongoDB.Driver.Core.Operations
         /// </summary>
         public string OperationName => "mapReduce";
 
-        // methods
         /// <inheritdoc/>
         protected override BsonDocument CreateOutputOptions()
         {

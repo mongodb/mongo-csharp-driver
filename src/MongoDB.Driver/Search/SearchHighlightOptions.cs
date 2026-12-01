@@ -30,7 +30,6 @@ namespace MongoDB.Driver.Search
         private int? _maxNumPassages;
         private SearchPathDefinition<TDocument> _path;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="SearchHighlightOptions{TValue}"/> class.
         /// </summary>

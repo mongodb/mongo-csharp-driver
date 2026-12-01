@@ -33,11 +33,9 @@ namespace MongoDB.Driver.Linq.Linq3Implementation
 
     internal class MongoQuery<TDocument, TOutput> : MongoQuery<TOutput>, IOrderedQueryable<TOutput>, IAsyncCursorSource<TOutput>, IMongoQueryableForwarder<TOutput>
     {
-        // private fields
         private readonly Expression _expression;
         private readonly MongoQueryProvider<TDocument> _provider;
 
-        // constructors
         public MongoQuery(MongoQueryProvider<TDocument> provider)
         {
             _provider = provider;
@@ -50,7 +48,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation
             _expression = expression;
         }
 
-        // public properties
         public Type ElementType => typeof(TOutput);
 
         public Expression Expression => _expression;
@@ -61,7 +58,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation
 
         IQueryProvider IQueryable.Provider => _provider;
 
-        // public methods
         public override IAsyncCursor<TOutput> Execute()
         {
             var translationOptions = _provider.GetTranslationOptions();

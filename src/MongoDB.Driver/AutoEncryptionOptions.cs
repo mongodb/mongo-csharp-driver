@@ -32,7 +32,6 @@ namespace MongoDB.Driver
     /// </summary>
     public sealed class AutoEncryptionOptions
     {
-        // private fields
         private readonly bool _bypassAutoEncryption;
         private readonly bool? _bypassQueryAnalysis;
         private TimeSpan? _keyExpiration;
@@ -45,7 +44,6 @@ namespace MongoDB.Driver
         private readonly IReadOnlyDictionary<string, SslSettings> _tlsOptions;
         private readonly IReadOnlyDictionary<string, BsonDocument> _schemaMap;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="AutoEncryptionOptions"/> class.
         /// </summary>
@@ -105,7 +103,6 @@ namespace MongoDB.Driver
             EncryptedCollectionHelper.EnsureCollectionsValid(_schemaMap, _encryptedFieldsMap);
         }
 
-        // public properties
         /// <summary>
         /// Gets a value indicating whether to bypass automatic encryption.
         /// </summary>
@@ -321,7 +318,6 @@ namespace MongoDB.Driver
             return sb.ToString();
         }
 
-        // internal methods
         internal CryptClientSettings ToCryptClientSettings() =>
             new CryptClientSettings(
                 _bypassQueryAnalysis,
@@ -333,7 +329,6 @@ namespace MongoDB.Driver
                 _schemaMap,
                 _keyExpiration);
 
-        // private methods
         private bool ExtraOptionsEquals(IReadOnlyDictionary<string, object> x, IReadOnlyDictionary<string, object> y)
         {
             return x.IsEquivalentTo(y, ExtraOptionEquals);

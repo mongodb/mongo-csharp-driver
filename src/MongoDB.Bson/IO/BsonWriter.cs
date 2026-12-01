@@ -26,7 +26,6 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public abstract class BsonWriter : IBsonWriter
     {
-        // private fields
         private bool _disposed = false;
         private bool _useChildValidator = false;
         private IElementNameValidator _elementNameValidator = NoOpElementNameValidator.Instance;
@@ -37,7 +36,6 @@ namespace MongoDB.Bson.IO
         private string _name;
         private int _serializationDepth;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonWriter class.
         /// </summary>
@@ -53,7 +51,6 @@ namespace MongoDB.Bson.IO
             _state = BsonWriterState.Initial;
         }
 
-        // public properties
         /// <inheritdoc />
         public abstract long Position { get; }
 
@@ -82,7 +79,6 @@ namespace MongoDB.Bson.IO
             protected set { _state = value; }
         }
 
-        // protected properties
         /// <summary>
         /// Gets whether the BsonWriter has been disposed.
         /// </summary>
@@ -91,7 +87,6 @@ namespace MongoDB.Bson.IO
             get { return _disposed; }
         }
 
-        // protected properties
         /// <summary>
         /// Gets the name of the element being written.
         /// </summary>
@@ -100,8 +95,6 @@ namespace MongoDB.Bson.IO
             get { return _name; }
         }
 
-        // public static methods
-        // public methods
         /// <summary>
         /// Closes the writer.
         /// </summary>
@@ -401,7 +394,6 @@ namespace MongoDB.Bson.IO
         /// </summary>
         public abstract void WriteUndefined();
 
-        // protected methods
         /// <summary>
         /// Disposes of any resources used by the writer.
         /// </summary>

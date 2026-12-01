@@ -26,13 +26,11 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public class JsonWriter : BsonWriter
     {
-        // private fields
 #pragma warning disable CA2213 // Disposable never disposed
         private readonly TextWriter _textWriter;
 #pragma warning restore CA2213 // Disposable never disposed
         private JsonWriterContext _context;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the JsonWriter class.
         /// </summary>
@@ -60,7 +58,6 @@ namespace MongoDB.Bson.IO
             State = BsonWriterState.Initial;
         }
 
-        // public properties
         /// <summary>
         /// Gets the base TextWriter.
         /// </summary>
@@ -83,7 +80,6 @@ namespace MongoDB.Bson.IO
             get { return (JsonWriterSettings)base.Settings; }
         }
 
-        // public methods
         /// <summary>
         /// Closes the writer.
         /// </summary>
@@ -764,7 +760,6 @@ namespace MongoDB.Bson.IO
             State = GetNextState();
         }
 
-        // protected methods
         /// <summary>
         /// Disposes of any resources used by the writer.
         /// </summary>
@@ -782,7 +777,6 @@ namespace MongoDB.Bson.IO
             base.Dispose(disposing);
         }
 
-        // private methods
         private string EscapedString(string value)
         {
             if (!NeedsEscaping(value))

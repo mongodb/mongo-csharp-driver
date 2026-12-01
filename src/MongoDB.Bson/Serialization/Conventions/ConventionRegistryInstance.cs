@@ -24,7 +24,6 @@ namespace MongoDB.Bson.Serialization.Conventions
         private readonly object _lock = new();
         private readonly IBsonSerializationDomain _serializationDomain;
 
-        //  constructors
         internal ConventionRegistryInstance(IBsonSerializationDomain serializationDomain)
         {
             _serializationDomain = serializationDomain;
@@ -36,7 +35,6 @@ namespace MongoDB.Bson.Serialization.Conventions
 
         IBsonSerializationDomain IHasSerializationDomain.SerializationDomain => _serializationDomain;
 
-        // public static methods
         /// <summary>
         /// Looks up the effective set of conventions that apply to a type.
         /// </summary>

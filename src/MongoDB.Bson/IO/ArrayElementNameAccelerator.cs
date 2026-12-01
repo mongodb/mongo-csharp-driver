@@ -36,10 +36,8 @@ namespace MongoDB.Bson.IO
     internal class ArrayElementNameAccelerator : IArrayElementNameAccelerator
     {
         #region static
-        // static fields
         private static IArrayElementNameAccelerator __default = new ArrayElementNameAccelerator(1000);
 
-        // static properties
         /// <summary>
         /// Gets or sets the default array element name accelerator.
         /// </summary>
@@ -50,10 +48,8 @@ namespace MongoDB.Bson.IO
         }
         #endregion
 
-        // fields
         private readonly byte[][] _cachedElementNames;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ArrayElementNameAccelerator"/> class.
         /// </summary>
@@ -67,7 +63,6 @@ namespace MongoDB.Bson.IO
             }
         }
 
-        // methods
         private byte[] CreateElementNameBytes(int index)
         {
             // unrolled loop optimized for index values >= 1000 and < 10,000

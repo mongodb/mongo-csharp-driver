@@ -91,7 +91,6 @@ namespace MongoDB.Driver.Authentication.External
             }
         }
 
-        // private methods
         private bool IsValidCache(TCredentials credentials) => credentials != null && !credentials.ShouldBeRefreshed;
         public void Clear() => _cachedCredentials = default;
     }

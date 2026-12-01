@@ -26,27 +26,23 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
 {
     public sealed class JsonDrivenFindOneAndUpdateTest : JsonDrivenCollectionTest
     {
-        // private fields
         private FilterDefinition<BsonDocument> _filter;
         private readonly FindOneAndUpdateOptions<BsonDocument> _options = new FindOneAndUpdateOptions<BsonDocument>();
         private BsonDocument _result;
         private UpdateDefinition<BsonDocument> _udpate;
         private IClientSessionHandle _session;
 
-        // public constructors
         public JsonDrivenFindOneAndUpdateTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
             : base(collection, objectMap)
         {
         }
 
-        // public methods
         public override void Arrange(BsonDocument document)
         {
             JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "collectionOptions", "arguments", "result");
             base.Arrange(document);
         }
 
-        // protected methods
         protected override void AssertResult(bool allowExtraFields = false)
         {
             var expectedResultDocument = _expectedResult.AsBsonDocument;

@@ -23,7 +23,6 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// </summary>
     public sealed class VersionSerializer : SealedClassSerializerBase<Version>, IRepresentationConfigurable<VersionSerializer>
     {
-        // private constants
         private static class Flags
         {
             public const long Major = 1;
@@ -35,11 +34,9 @@ namespace MongoDB.Bson.Serialization.Serializers
             public const long MajorMinorBuild = Major | Minor | Build;
         }
 
-        // private fields
         private readonly SerializerHelper _helper;
         private readonly BsonType _representation;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="VersionSerializer"/> class.
         /// </summary>
@@ -76,7 +73,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             );
         }
 
-        // public properties
         /// <summary>
         /// Gets the representation.
         /// </summary>
@@ -88,7 +84,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             get { return _representation; }
         }
 
-        // public methods
         /// <inheritdoc/>
         public override bool Equals(object obj)
         {
@@ -103,7 +98,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         /// <inheritdoc/>
         public override int GetHashCode() => 0;
 
-        // protected methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>
@@ -199,7 +193,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             }
         }
 
-        // explicit interface implementations
         IBsonSerializer IRepresentationConfigurable.WithRepresentation(BsonType representation)
         {
             return WithRepresentation(representation);

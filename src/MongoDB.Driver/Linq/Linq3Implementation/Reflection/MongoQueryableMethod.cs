@@ -25,7 +25,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
 {
     internal static class MongoQueryableMethod
     {
-        // private static fields
         private static readonly MethodInfo __anyAsync;
         private static readonly MethodInfo __anyWithPredicateAsync;
         private static readonly MethodInfo __appendStage;
@@ -180,7 +179,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
         private static readonly MethodInfo __sumSingleWithSelectorAsync;
         private static readonly MethodInfo __takeWithLong;
 
-        // sets of methods
         private static readonly IReadOnlyMethodInfoSet __averageOverloads;
         private static readonly IReadOnlyMethodInfoSet __averageWithSelectorOverloads;
         private static readonly IReadOnlyMethodInfoSet __countOverloads;
@@ -206,7 +204,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
         private static readonly IReadOnlyMethodInfoSet __sumOverloads;
         private static readonly IReadOnlyMethodInfoSet __sumWithSelectorOverloads;
 
-        // static constructor
         static MongoQueryableMethod()
         {
             // initialize methods before sets of methods
@@ -766,7 +763,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
             ]);
         }
 
-        // public properties
         public static MethodInfo AnyAsync => __anyAsync;
         public static MethodInfo AnyWithPredicateAsync => __anyWithPredicateAsync;
         public static MethodInfo AppendStage => __appendStage;
@@ -921,7 +917,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
         public static MethodInfo SumSingleWithSelectorAsync => __sumSingleWithSelectorAsync;
         public static MethodInfo TakeWithLong => __takeWithLong;
 
-        // sets of methods
         public static IReadOnlyMethodInfoSet AverageOverloads => __averageOverloads;
         public static IReadOnlyMethodInfoSet AverageWithSelectorOverloads => __averageWithSelectorOverloads;
         public static IReadOnlyMethodInfoSet CountOverloads => __countOverloads;

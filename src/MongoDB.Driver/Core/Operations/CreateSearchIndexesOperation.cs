@@ -32,7 +32,6 @@ namespace MongoDB.Driver.Core.Operations
     /// </summary>
     internal sealed class CreateSearchIndexesOperation : IWriteOperation<BsonDocument>, IRetryableWriteOperation<BsonDocument>
     {
-        // fields
         private readonly CollectionNamespace _collectionNamespace;
         private bool _enableOverloadRetargeting;
         private int _maxAdaptiveRetries;
@@ -41,7 +40,6 @@ namespace MongoDB.Driver.Core.Operations
         private bool _retryRequested;
         private WriteConcern _writeConcern;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="CreateIndexesOperation"/> class.
         /// </summary>
@@ -58,10 +56,8 @@ namespace MongoDB.Driver.Core.Operations
             _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings, nameof(messageEncoderSettings));
         }
 
-        // public properties
         public string OperationName => "createSearchIndexes";
 
-        // properties
         public WriteConcern WriteConcern
         {
             get { return _writeConcern; }
@@ -88,7 +84,6 @@ namespace MongoDB.Driver.Core.Operations
             set { _retryRequested = value; }
         }
 
-        // public methods
         /// <inheritdoc/>
         public BsonDocument Execute(OperationContext operationContext, IWriteBinding binding)
         {
@@ -158,7 +153,6 @@ namespace MongoDB.Driver.Core.Operations
             };
         }
 
-        // private methods
         private IDisposable BeginOperation() => EventContext.BeginOperation("createSearchIndexes");
 
         private WriteCommandOperation<BsonDocument> CreateOperation(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber)

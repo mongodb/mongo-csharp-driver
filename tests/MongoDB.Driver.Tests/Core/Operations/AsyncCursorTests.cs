@@ -43,7 +43,6 @@ namespace MongoDB.Driver.Core.Operations
 {
     public class AsyncCursorTests
     {
-        // public methods
         [Fact]
         public void Close_and_dispose_should_dispose_cursor_only_once()
         {
@@ -542,7 +541,6 @@ namespace MongoDB.Driver.Core.Operations
             sameSessionWasUsed.Should().BeTrue();
         }
 
-        // private methods
         private ConnectionDescription CreateConnectionDescriptionSupportingSession(int maxWireVersion = WireVersion.Server36)
         {
             var clusterId = new ClusterId(1);
@@ -739,7 +737,6 @@ namespace MongoDB.Driver.Core.Operations
             _session.ReferenceCount().Should().Be(1);
         }
 
-        // private methods
         private void AssertExpectedSessionReferenceCount(ICoreSessionHandle session, IAsyncCursor<BsonDocument> cursor)
         {
             var cursorImplementation = (AsyncCursor<BsonDocument>)cursor;
@@ -775,7 +772,6 @@ namespace MongoDB.Driver.Core.Operations
 
     internal static class AsyncCursorReflector
     {
-        // private fields
         public static int? _batchSize(this AsyncCursor<BsonDocument> obj) => (int?)Reflector.GetFieldValue(obj, nameof(_batchSize));
         public static IChannelSource _channelSource(this AsyncCursor<BsonDocument> obj) => (IChannelSource)Reflector.GetFieldValue(obj, nameof(_channelSource));
         public static CollectionNamespace _collectionNamespace(this AsyncCursor<BsonDocument> obj) => (CollectionNamespace)Reflector.GetFieldValue(obj, nameof(_collectionNamespace));
@@ -789,7 +785,6 @@ namespace MongoDB.Driver.Core.Operations
         public static MessageEncoderSettings _messageEncoderSettings(this AsyncCursor<BsonDocument> obj) => (MessageEncoderSettings)Reflector.GetFieldValue(obj, nameof(_messageEncoderSettings));
         public static IBsonSerializer<BsonDocument> _serializer(this AsyncCursor<BsonDocument> obj) => (IBsonSerializer<BsonDocument>)Reflector.GetFieldValue(obj, nameof(_serializer));
 
-        // private methods
         public static BsonDocument CreateGetMoreCommand(this AsyncCursor<BsonDocument> obj, ConnectionDescription connectionDescription) => (BsonDocument)Reflector.Invoke(obj, nameof(CreateGetMoreCommand), connectionDescription);
         public static BsonDocument CreateKillCursorsCommand(this AsyncCursor<BsonDocument> obj) => (BsonDocument)Reflector.Invoke(obj, nameof(CreateKillCursorsCommand));
     }

@@ -27,7 +27,6 @@ namespace MongoDB.Driver
     /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
     public class FindOneAndUpdateOptions<TDocument, TProjection>
     {
-        // fields
         private IEnumerable<ArrayFilterDefinition> _arrayFilters;
         private bool? _bypassDocumentValidation;
         private Collation _collation;
@@ -41,7 +40,6 @@ namespace MongoDB.Driver
         private SortDefinition<TDocument> _sort;
         private TimeSpan? _timeout;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="FindOneAndUpdateOptions{TDocument, TProjection}"/> class.
         /// </summary>
@@ -50,7 +48,6 @@ namespace MongoDB.Driver
             _returnDocument = ReturnDocument.Before;
         }
 
-        // properties
         /// <summary>
         /// Gets or sets the array filters.
         /// </summary>

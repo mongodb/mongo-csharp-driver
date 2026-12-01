@@ -24,17 +24,14 @@ namespace MongoDB.Driver
     /// </summary>
     public class BulkWriteError : WriteError
     {
-        // private fields
         private readonly int _index;
 
-        // constructors
         internal BulkWriteError(int index, ServerErrorCategory category, int code, string message, BsonDocument details)
             : base(category, code, message, details)
         {
             _index = index;
         }
 
-        // public properties
         /// <summary>
         /// Gets the index of the request that had an error.
         /// </summary>
@@ -43,13 +40,11 @@ namespace MongoDB.Driver
             get { return _index; }
         }
 
-        // internal static methods
         internal static BulkWriteError FromCore(Core.Operations.BulkWriteOperationError error)
         {
             return new BulkWriteError(error.Index, error.Category, error.Code, error.Message, error.Details);
         }
 
-        // internal methods
         internal BulkWriteError WithMappedIndex(IndexMap indexMap)
         {
             var mappedIndex = indexMap.Map(_index);

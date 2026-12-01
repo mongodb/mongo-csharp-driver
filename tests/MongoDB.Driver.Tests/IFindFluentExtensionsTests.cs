@@ -29,7 +29,6 @@ namespace MongoDB.Driver.Tests
 {
     public class IFindFluentExtensionsTests : Linq3IntegrationTest
     {
-        // public methods
         [Theory]
         [ParameterAttributeData]
         public void Any_should_add_projection_and_limit_and_return_expected_result(

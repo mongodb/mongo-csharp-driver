@@ -96,7 +96,6 @@ namespace MongoDB.Bson.Tests.Serialization.Conventions
             creatorMap.Arguments.Cast<PropertyInfo>().Select(p => p.Name).Should().Equal(new[] { "P" });
         }
 
-        // nested types
         private class C
         {
             public C(int x) { }

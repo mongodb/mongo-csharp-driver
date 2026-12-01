@@ -24,7 +24,6 @@ namespace MongoDB.Driver
     /// </summary>
     public class ChangeStreamOptions
     {
-        // private fields
         private int? _batchSize;
         private Collation _collation;
         private BsonValue _comment;
@@ -37,7 +36,6 @@ namespace MongoDB.Driver
         private BsonTimestamp _startAtOperationTime;
         private TimeSpan? _timeout;
 
-        // public properties
         /// <summary>
         /// Gets or sets the size of the batch.
         /// </summary>

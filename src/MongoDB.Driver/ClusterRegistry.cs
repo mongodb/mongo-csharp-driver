@@ -33,10 +33,8 @@ namespace MongoDB.Driver
     public class ClusterRegistry
     {
         #region static
-        // static fields
         private static readonly ClusterRegistry __instance = new ClusterRegistry();
 
-        // static properties
         /// <summary>
         /// Gets the default cluster registry.
         /// </summary>
@@ -49,11 +47,9 @@ namespace MongoDB.Driver
         }
         #endregion
 
-        // fields
         private readonly object _lock = new object();
         private readonly Dictionary<ClusterKey, IClusterInternal> _registry = new Dictionary<ClusterKey, IClusterInternal>();
 
-        // methods
         private IClusterInternal CreateCluster(ClusterKey clusterKey)
         {
             var builder = new ClusterBuilder()

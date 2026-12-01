@@ -25,7 +25,6 @@ namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
     /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
     public class GeoJsonFeatureSerializer<TCoordinates> : ClassSerializerBase<GeoJsonFeature<TCoordinates>> where TCoordinates : GeoJsonCoordinates
     {
-        // private constants
         private static class Flags
         {
             public const long Geometry = 16;
@@ -33,11 +32,9 @@ namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
             public const long Properties = 64;
         }
 
-        // private fields
         private readonly IBsonSerializer<GeoJsonGeometry<TCoordinates>> _geometrySerializer;
         private readonly GeoJsonObjectSerializerHelper<TCoordinates> _helper;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="GeoJsonFeatureSerializer{TCoordinates}"/> class.
         /// </summary>
@@ -59,7 +56,6 @@ namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
             );
         }
 
-        // public methods
         /// <inheritdoc/>
         public override bool Equals(object obj)
         {
@@ -74,7 +70,6 @@ namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
         /// <inheritdoc/>
         public override int GetHashCode() => 0;
 
-        // protected methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>
@@ -111,7 +106,6 @@ namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
             _helper.SerializeMembers(context, value, SerializeDerivedMembers);
         }
 
-        // private methods
         private GeoJsonGeometry<TCoordinates> DeserializeGeometry(BsonDeserializationContext context)
         {
             return _geometrySerializer.Deserialize(context);

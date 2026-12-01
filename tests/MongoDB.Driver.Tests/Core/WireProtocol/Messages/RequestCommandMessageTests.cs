@@ -131,7 +131,6 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages
             result.Should().BeOfType<CommandMessageBinaryEncoder>();
         }
 
-        // private methods
         private IReadOnlyList<CommandMessageSection> CreateSections(int numberOfSections)
         {
             var sections = new List<CommandMessageSection>();

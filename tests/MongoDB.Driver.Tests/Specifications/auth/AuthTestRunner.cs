@@ -212,7 +212,6 @@ namespace MongoDB.Driver.Tests.Specifications.auth
             return value == BsonNull.Value ? null : value.ToString();
         }
 
-        // nested types
         private class TestCaseFactory : JsonDrivenTestCaseFactory
         {
             protected override string PathPrefix => "MongoDB.Driver.Tests.Specifications.auth.tests.legacy";

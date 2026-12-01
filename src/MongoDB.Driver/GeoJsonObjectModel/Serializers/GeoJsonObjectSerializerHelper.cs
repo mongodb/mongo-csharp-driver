@@ -29,7 +29,6 @@ namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
     /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
     public class GeoJsonObjectSerializerHelper<TCoordinates> : SerializerHelper where TCoordinates : GeoJsonCoordinates
     {
-        // private constants
         private static class Flags
         {
             public const long Type = 1;
@@ -38,13 +37,11 @@ namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
             public const long ExtraMember = 8;
         }
 
-        // private fields
         private readonly IBsonSerializer<GeoJsonBoundingBox<TCoordinates>> _boundingBoxSerializer;
         private readonly IBsonSerializer<GeoJsonCoordinateReferenceSystem> _coordinateReferenceSystemSerializer;
         private readonly HashSet<string> _memberNames;
         private readonly string _type;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="GeoJsonObjectSerializerHelper{TCoordinates}"/> class.
         /// </summary>
@@ -65,7 +62,6 @@ namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
             _type = type;
         }
 
-        // private static methods
         private static IEnumerable<SerializerHelper.Member> CreateBaseMembers()
         {
             return new[]
@@ -99,7 +95,6 @@ namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
             }
         }
 
-        // public methods
         /// <summary>
         /// Deserializes a base member.
         /// </summary>
@@ -138,7 +133,6 @@ namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
             context.Writer.WriteEndDocument();
         }
 
-        // private methods
         private GeoJsonBoundingBox<TCoordinates> DeserializeBoundingBox(BsonDeserializationContext context)
         {
             return _boundingBoxSerializer.Deserialize(context);

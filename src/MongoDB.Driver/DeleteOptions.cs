@@ -24,14 +24,12 @@ namespace MongoDB.Driver
     /// </summary>
     public sealed class DeleteOptions
     {
-        // fields
         private Collation _collation;
         private BsonValue _comment;
         private BsonValue _hint;
         private BsonDocument _let;
         private TimeSpan? _timeout;
 
-        // properties
         /// <summary>
         /// Gets or sets the collation.
         /// </summary>

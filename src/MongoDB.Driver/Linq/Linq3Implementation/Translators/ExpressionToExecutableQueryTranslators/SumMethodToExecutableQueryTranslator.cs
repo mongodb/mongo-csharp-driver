@@ -31,12 +31,10 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
 {
     internal static class SumMethodToExecutableQueryTranslator<TOutput>
     {
-        // private static fields
         private static readonly IExecutableQueryFinalizer<TOutput, TOutput> __finalizer = new SingleOrDefaultFinalizer<TOutput>();
         private static readonly IReadOnlyMethodInfoSet __sumOverloads;
         private static readonly IReadOnlyMethodInfoSet __sumWithSelectorOverloads;
 
-        // static constructor
         static SumMethodToExecutableQueryTranslator()
         {
             __sumOverloads = MethodInfoSet.Create(
@@ -52,7 +50,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
             ]);
         }
 
-        // public static methods
         public static ExecutableQuery<TDocument, TOutput> Translate<TDocument>(MongoQueryProvider<TDocument> provider, TranslationContext context, MethodCallExpression expression)
         {
             var method = expression.Method;

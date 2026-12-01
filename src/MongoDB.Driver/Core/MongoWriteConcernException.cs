@@ -58,11 +58,9 @@ namespace MongoDB.Driver
         }
         #endregion
 
-        // fields
         private readonly Exception _writeConcernResultException;
         private readonly WriteConcernResult _writeConcernResult;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="MongoWriteConcernException"/> class.
         /// </summary>
@@ -77,7 +75,6 @@ namespace MongoDB.Driver
             AddErrorLabelsFromWriteConcernResult(this, _writeConcernResult);
         }
 
-        // properties
         /// <summary>
         /// Gets the mapped write concern result exception.
         /// </summary>
@@ -97,7 +94,6 @@ namespace MongoDB.Driver
             get { return _writeConcernResult; }
         }
 
-        // methods
         /// <summary>
         /// Determines whether the exception is due to a write concern error only.
         /// </summary>

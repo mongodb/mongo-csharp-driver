@@ -38,7 +38,6 @@ namespace MongoDB.Driver.GridFS
     [SuppressMessage("Microsoft.Design", "CA1001:TypesThatOwnDisposableFieldsShouldBeDisposable")] // we can get away with not calling Dispose on our SemaphoreSlim
     public class GridFSBucket<TFileId> : IGridFSBucket<TFileId>
     {
-        // fields
         private readonly IClusterInternal _cluster;
         private readonly IMongoDatabase _database;
         private bool _ensureIndexesDone;
@@ -47,7 +46,6 @@ namespace MongoDB.Driver.GridFS
         private readonly BsonSerializationInfo _idSerializationInfo;
         private readonly ImmutableGridFSBucketOptions _options;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="GridFSBucket" /> class.
         /// </summary>
@@ -65,7 +63,6 @@ namespace MongoDB.Driver.GridFS
             _fileInfoSerializer = new GridFSFileInfoSerializer<TFileId>(idSerializer);
         }
 
-        // properties
         /// <inheritdoc />
         public IMongoDatabase Database
         {
@@ -78,7 +75,6 @@ namespace MongoDB.Driver.GridFS
             get { return _options; }
         }
 
-        // public methods
         /// <inheritdoc />
         public void Delete(TFileId id, CancellationToken cancellationToken = default(CancellationToken))
         {
@@ -587,7 +583,6 @@ namespace MongoDB.Driver.GridFS
             }
         }
 
-        // private methods
         private bool ChunksCollectionIndexesExist(List<BsonDocument> indexes)
         {
             var key = new BsonDocument { { "files_id", 1 }, { "n", 1 } };

@@ -22,12 +22,10 @@ namespace MongoDB.Bson.Serialization
     /// </summary>
     public struct BsonSerializationArgs
     {
-        // private fields
         private Type _nominalType;
         private bool _serializeAsNominalType;
         private bool _serializeIdFirst;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="BsonSerializationArgs"/> struct.
         /// </summary>
@@ -44,7 +42,6 @@ namespace MongoDB.Bson.Serialization
             _serializeIdFirst = serializeIdFirst;
         }
 
-        // public properties
         /// <summary>
         /// Gets or sets the nominal type.
         /// </summary>
@@ -75,7 +72,6 @@ namespace MongoDB.Bson.Serialization
             set { _serializeIdFirst = value; }
         }
 
-        // internal methods
         internal void SetOrValidateNominalType(Type nominalType, string nominalTypeSource)
         {
             if (_nominalType == null)

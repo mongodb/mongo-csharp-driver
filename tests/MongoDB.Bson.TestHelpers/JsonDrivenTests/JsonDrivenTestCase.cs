@@ -23,12 +23,10 @@ namespace MongoDB.Bson.TestHelpers.JsonDrivenTests
 {
     public class JsonDrivenTestCase : IXunitSerializable
     {
-        // private fields
         private string _name;
         private BsonDocument _shared;
         private BsonDocument _test;
 
-        // public constructors
         public JsonDrivenTestCase()
         {
         }
@@ -40,14 +38,12 @@ namespace MongoDB.Bson.TestHelpers.JsonDrivenTests
             _test = test;
         }
 
-        // public properties
         public string Name => _name;
 
         public BsonDocument Shared => _shared;
 
         public BsonDocument Test => _test;
 
-        // public methods
         public void Deserialize(IXunitSerializationInfo info)
         {
             _name = info.GetValue<string>(nameof(_name));
@@ -67,7 +63,6 @@ namespace MongoDB.Bson.TestHelpers.JsonDrivenTests
             return _name;
         }
 
-        // private methods
         private BsonDocument DeserializeBsonDocument(string value)
         {
             var jsonReaderSettings = new JsonReaderSettings();

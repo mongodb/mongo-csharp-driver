@@ -26,10 +26,8 @@ namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
     /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
     public class GeoJsonMultiPolygonCoordinatesSerializer<TCoordinates> : ClassSerializerBase<GeoJsonMultiPolygonCoordinates<TCoordinates>> where TCoordinates : GeoJsonCoordinates
     {
-        // private fields
         private readonly IBsonSerializer<GeoJsonPolygonCoordinates<TCoordinates>> _polygonCoordinatesSerializer;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="GeoJsonMultiPolygonCoordinatesSerializer{TCoordinates}"/> class.
         /// </summary>
@@ -43,7 +41,6 @@ namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
             _polygonCoordinatesSerializer = serializationDomain.SerializerRegistry.GetSerializer<GeoJsonPolygonCoordinates<TCoordinates>>();
         }
 
-        // public methods
         /// <inheritdoc/>
         public override bool Equals(object obj)
         {
@@ -58,7 +55,6 @@ namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
         /// <inheritdoc/>
         public override int GetHashCode() => 0;
 
-        // protected methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>

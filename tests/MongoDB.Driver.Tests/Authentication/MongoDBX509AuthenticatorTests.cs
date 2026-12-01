@@ -189,7 +189,6 @@ namespace MongoDB.Driver.Tests.Authentication
             exception.Should().BeNull();
         }
 
-        // private methods
         private ConnectionDescription CreateConnectionDescription(int maxWireVersion)
         {
             var clusterId = new ClusterId(1);

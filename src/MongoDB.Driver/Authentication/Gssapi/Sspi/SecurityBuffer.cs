@@ -29,12 +29,10 @@ namespace MongoDB.Driver.Authentication.Gssapi.Sspi
     [StructLayout(LayoutKind.Sequential)]
     internal struct SecurityBuffer
     {
-        // fields
         public int Count;
         public SecurityBufferType BufferType;
         public IntPtr Token;
 
-        // constructors
         public SecurityBuffer(int bufferSize)
         {
             Count = bufferSize;
@@ -67,7 +65,6 @@ namespace MongoDB.Driver.Authentication.Gssapi.Sspi
             }
         }
 
-        // methods
         public void Free()
         {
             if (Token != IntPtr.Zero)

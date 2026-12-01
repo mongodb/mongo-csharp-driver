@@ -24,7 +24,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilter
 {
     internal static class HasFlagMethodToFilterTranslator
     {
-        // public static methods
         public static AstFilter Translate(TranslationContext context, MethodCallExpression expression)
         {
             var method = expression.Method;

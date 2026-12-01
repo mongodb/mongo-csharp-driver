@@ -22,7 +22,6 @@ namespace MongoDB.Bson.Tests.Serialization
 {
     public class BsonClassMapSerializerISupportInitializeTests
     {
-        // public methods
         [Fact]
         public void BeginInit_and_EndInit_should_be_called_when_deserializing_ClassDerivedFromClassImplementingISupportInitialize()
         {
@@ -113,7 +112,6 @@ namespace MongoDB.Bson.Tests.Serialization
             }
         }
 
-        // nested classes
         public interface ISupportInitialize
         {
             void BeginInit();

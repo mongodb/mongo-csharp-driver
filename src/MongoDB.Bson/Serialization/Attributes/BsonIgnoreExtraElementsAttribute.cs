@@ -23,11 +23,9 @@ namespace MongoDB.Bson.Serialization.Attributes
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct)]
     public class BsonIgnoreExtraElementsAttribute : Attribute, IBsonClassMapAttribute
     {
-        // private fields
         private readonly bool _ignoreExtraElements;
         private bool _inherited;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonIgnoreExtraElementsAttribute class.
         /// </summary>
@@ -45,7 +43,6 @@ namespace MongoDB.Bson.Serialization.Attributes
             _ignoreExtraElements = ignoreExtraElements;
         }
 
-        // public properties
         /// <summary>
         /// Gets whether extra elements should be ignored when this class is deserialized.
         /// </summary>
@@ -63,7 +60,6 @@ namespace MongoDB.Bson.Serialization.Attributes
             set { _inherited = value; }
         }
 
-        // public methods
         /// <summary>
         /// Applies a modification to the class map.
         /// </summary>

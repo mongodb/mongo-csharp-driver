@@ -21,10 +21,8 @@ namespace MongoDB.Driver
     internal class OfTypeMongoCollection<TRootDocument, TDerivedDocument> : FilteredMongoCollectionBase<TDerivedDocument>
         where TDerivedDocument : TRootDocument
     {
-        // private fields
         private readonly IMongoCollection<TRootDocument> _rootDocumentCollection;
 
-        // constructors
         public OfTypeMongoCollection(
             IMongoCollection<TRootDocument> rootDocumentCollection,
             IMongoCollection<TDerivedDocument> derivedDocumentCollection,
@@ -34,7 +32,6 @@ namespace MongoDB.Driver
             _rootDocumentCollection = rootDocumentCollection;
         }
 
-        // public methods
         public override IFilteredMongoCollection<TMoreDerivedDocument> OfType<TMoreDerivedDocument>()
         {
             return _rootDocumentCollection.OfType<TMoreDerivedDocument>();

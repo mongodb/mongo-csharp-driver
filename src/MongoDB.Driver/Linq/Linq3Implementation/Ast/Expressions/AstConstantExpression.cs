@@ -22,7 +22,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
 {
     internal sealed class AstConstantExpression : AstExpression
     {
-        // public static methods
         // returns true if a constant value has to be quoted (using $literal) when it is rendered in an expression context.
         // the server interprets a string that starts with "$" as a field path or a variable, a document element name that
         // starts with "$" as an operator, a document element name containing "." as a path to a nested field, and the

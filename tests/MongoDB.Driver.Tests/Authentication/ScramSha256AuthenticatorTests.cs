@@ -41,7 +41,6 @@ namespace MongoDB.Driver.Tests.Authentication
 {
     public class ScramSha256AuthenticatorTests
     {
-        // private constants
         private const string ClientNonce = "rOprNGfwEbeRWgbNEkqO";
         private const int IterationCount = 4096;
         private const string ServerNonce = "%hvYDpWUa2RaTCAfuxFIlj)hNlF$k0";
@@ -50,7 +49,6 @@ namespace MongoDB.Driver.Tests.Authentication
         private const string TestUserSource = "source";
         private const string TestUserPassword = "pencil";
 
-        // private static
         private static readonly ClusterId __clusterId = new ClusterId();
         private static readonly ServerId __serverId = new ServerId(__clusterId, new DnsEndPoint("localhost", 27017));
         private static readonly ConnectionDescription __descriptionCommandWireProtocol = new ConnectionDescription(

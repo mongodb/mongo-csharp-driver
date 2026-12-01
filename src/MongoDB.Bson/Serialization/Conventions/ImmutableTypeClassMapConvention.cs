@@ -98,7 +98,6 @@ namespace MongoDB.Bson.Serialization.Conventions
             }
         }
 
-        // private methods
         private bool CanWrite(PropertyInfo propertyInfo)
         {
             // CanWrite gets true even if a property has only a private setter

@@ -26,10 +26,8 @@ namespace MongoDB.Driver
     /// </summary>
     public sealed class TagSet : IEquatable<TagSet>
     {
-        // fields
         private readonly IReadOnlyList<Tag> _tags;
 
-        // constructor
         /// <summary>
         /// Initializes a new instance of the <see cref="TagSet"/> class.
         /// </summary>
@@ -47,7 +45,6 @@ namespace MongoDB.Driver
             _tags = Ensure.IsNotNull(tags, nameof(tags)).OrderBy(t => t.Name).ThenBy(t => t.Value).ToArray();
         }
 
-        // properties
         /// <summary>
         /// Gets a value indicating whether the tag set is empty.
         /// </summary>
@@ -70,7 +67,6 @@ namespace MongoDB.Driver
             get { return _tags; }
         }
 
-        // methods
         /// <summary>
         /// Determines whether the tag set contains all of the required tags.
         /// </summary>

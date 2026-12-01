@@ -23,10 +23,8 @@ namespace MongoDB.Driver.Core.Operations.ElementNameValidators
     /// </summary>
     public class UpdateElementNameValidator : IElementNameValidator
     {
-        // private static fields
         private static readonly UpdateElementNameValidator __instance = new UpdateElementNameValidator();
 
-        // public static fields
         /// <summary>
         /// Gets a pre-created instance of an UpdateElementNameValidator.
         /// </summary>
@@ -38,7 +36,6 @@ namespace MongoDB.Driver.Core.Operations.ElementNameValidators
             get { return __instance; }
         }
 
-        // methods
         /// <inheritdoc/>
         public IElementNameValidator GetValidatorForChildContent(string elementName)
         {

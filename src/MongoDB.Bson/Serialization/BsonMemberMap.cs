@@ -25,7 +25,6 @@ namespace MongoDB.Bson.Serialization
     /// </summary>
     public class BsonMemberMap : IHasSerializationDomain
     {
-        // private fields
         private readonly BsonClassMap _classMap;
         private readonly MemberInfo _memberInfo;
         private readonly Type _memberType;
@@ -47,7 +46,6 @@ namespace MongoDB.Bson.Serialization
         private Func<object> _defaultValueCreator;
         private bool _defaultValueSpecified;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonMemberMap class.
         /// </summary>
@@ -69,7 +67,6 @@ namespace MongoDB.Bson.Serialization
             Reset();
         }
 
-        // public properties
         /// <summary>
         /// Gets the class map that this member map belongs to.
         /// </summary>
@@ -254,7 +251,6 @@ namespace MongoDB.Bson.Serialization
 
         internal IBsonSerializationDomain SerializationDomain => _serializationDomain;
 
-        // public methods
         /// <summary>
         /// Applies the default value to the member of an object.
         /// </summary>
@@ -563,7 +559,6 @@ namespace MongoDB.Bson.Serialization
             return true;
         }
 
-        // private methods
         private static object GetDefaultValue(Type type)
         {
             var typeInfo = type.GetTypeInfo();

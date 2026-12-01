@@ -467,7 +467,6 @@ namespace MongoDB.Driver.Encryption.Tests
             }
         }
 
-        // private methods
         private static KmsCredentials CreateKmsCredentials(string kmsName)
         {
             BsonDocument kmsCredentialsDocument;

@@ -23,14 +23,12 @@ namespace MongoDB.Driver.GridFS
 {
     internal abstract class GridFSDownloadStreamBase<TFileId> : GridFSDownloadStream<TFileId>
     {
-        // private fields
         private readonly IReadBinding _binding;
         private readonly IGridFSBucket<TFileId> _bucket;
         private bool _closed;
         private bool _disposed;
         private readonly GridFSFileInfo<TFileId> _fileInfo;
 
-        // constructors
         protected GridFSDownloadStreamBase(
             IGridFSBucket<TFileId> bucket,
             IReadBinding binding,
@@ -41,7 +39,6 @@ namespace MongoDB.Driver.GridFS
             _fileInfo = fileInfo;
         }
 
-        // public properties
         public override bool CanRead
         {
             get { return true; }
@@ -62,7 +59,6 @@ namespace MongoDB.Driver.GridFS
             get { return _fileInfo.Length; }
         }
 
-        // protected properties
         protected IReadBinding Binding
         {
             get { return _binding; }
@@ -73,7 +69,6 @@ namespace MongoDB.Driver.GridFS
             get { return _bucket; }
         }
 
-        // public methods
         public override void Close(CancellationToken cancellationToken)
         {
             try
@@ -124,7 +119,6 @@ namespace MongoDB.Driver.GridFS
             throw new NotSupportedException();
         }
 
-        // protected methods
         protected void CloseIfNotAlreadyClosedFromDispose(bool disposing)
         {
             if (disposing)
@@ -177,7 +171,6 @@ namespace MongoDB.Driver.GridFS
             }
         }
 
-        // private methods
         private void CloseIfNotAlreadyClosed(CancellationToken cancellationToken)
         {
             if (!_closed)

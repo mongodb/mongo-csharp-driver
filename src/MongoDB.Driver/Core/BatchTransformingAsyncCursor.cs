@@ -61,7 +61,6 @@ namespace MongoDB.Driver
             }
         }
 
-        // methods
         /// <inheritdoc/>
         public bool MoveNext(CancellationToken cancellationToken)
         {

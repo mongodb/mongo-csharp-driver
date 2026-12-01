@@ -23,11 +23,9 @@ namespace MongoDB.Driver.Core.Clusters
     /// </summary>
     public class ClusterDescriptionChangedEventArgs : EventArgs
     {
-        // fields
         private readonly ClusterDescription _oldClusterDescription;
         private readonly ClusterDescription _newClusterDescription;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ClusterDescriptionChangedEventArgs"/> class.
         /// </summary>
@@ -39,7 +37,6 @@ namespace MongoDB.Driver.Core.Clusters
             _newClusterDescription = Ensure.IsNotNull(newClusterDescription, nameof(newClusterDescription));
         }
 
-        // properties
         /// <summary>
         /// Gets the old cluster description.
         /// </summary>

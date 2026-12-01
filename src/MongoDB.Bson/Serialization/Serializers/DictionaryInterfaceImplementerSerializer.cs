@@ -63,7 +63,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         {
         }
 
-        // public methods
         /// <summary>
         /// Returns a serializer that has been reconfigured with the specified dictionary representation.
         /// </summary>
@@ -134,7 +133,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             }
         }
 
-        // protected methods
         /// <summary>
         /// Creates the instance.
         /// </summary>
@@ -144,7 +142,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             return new TDictionary();
         }
 
-        // explicit interface implementations
         IBsonSerializer IChildSerializerConfigurable.ChildSerializer
         {
             get { return ValueSerializer; }
@@ -229,7 +226,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         {
         }
 
-        // public methods
         /// <summary>
         /// Returns a serializer that has been reconfigured with the specified dictionary representation.
         /// </summary>
@@ -310,7 +306,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             }
         }
 
-        // explicit interface implementations
         IBsonSerializer IChildSerializerConfigurable.ChildSerializer
         {
             get { return ValueSerializer; }

@@ -26,10 +26,8 @@ namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
     /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
     public class GeoJsonLinearRingCoordinatesSerializer<TCoordinates> : ClassSerializerBase<GeoJsonLinearRingCoordinates<TCoordinates>> where TCoordinates : GeoJsonCoordinates
     {
-        // private fields
         private readonly IBsonSerializer<TCoordinates> _coordinatesSerializer;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="GeoJsonLinearRingCoordinatesSerializer{TCoordinates}"/> class.
         /// </summary>
@@ -43,7 +41,6 @@ namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
             _coordinatesSerializer = serializationDomain.SerializerRegistry.GetSerializer<TCoordinates>();
         }
 
-        // public methods
         /// <inheritdoc/>
         public override bool Equals(object obj)
         {
@@ -58,7 +55,6 @@ namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
         /// <inheritdoc/>
         public override int GetHashCode() => 0;
 
-        // protected methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>

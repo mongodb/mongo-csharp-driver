@@ -22,12 +22,10 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public sealed class OutputBufferChunkSource : IBsonChunkSource
     {
-        // constants
         private const int DefaultInitialUnpooledChunkSize = 1024;
         private const int DefaultMaxChunkSize = 1 * 1024 * 1024;
         private const int DefaultMinChunkSize = 16 * 1024;
 
-        // fields
         private readonly IBsonChunkSource _baseSource;
         private bool _disposed;
         private readonly int _initialUnpooledChunkSize;
@@ -35,7 +33,6 @@ namespace MongoDB.Bson.IO
         private readonly int _minChunkSize;
         private int _previousChunkSize;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="OutputBufferChunkSource"/> class.
         /// </summary>
@@ -84,7 +81,6 @@ namespace MongoDB.Bson.IO
             _maxChunkSize = maxChunkSize;
         }
 
-        // properties
         /// <summary>
         /// Gets the base source.
         /// </summary>
@@ -133,7 +129,6 @@ namespace MongoDB.Bson.IO
             get { return _minChunkSize; }
         }
 
-        // methods
         /// <inheritdoc/>
         public void Dispose()
         {

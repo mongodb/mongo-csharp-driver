@@ -29,7 +29,6 @@ namespace MongoDB.Driver
     public sealed class ReadPreference : IEquatable<ReadPreference>
     {
         #region static
-        // static fields
         private static readonly TagSet[] __emptyTagSetsArray = new TagSet[0];
         private static readonly ReadPreference __nearest = new ReadPreference(ReadPreferenceMode.Nearest);
         private static readonly ReadPreference __primary = new ReadPreference(ReadPreferenceMode.Primary);
@@ -37,7 +36,6 @@ namespace MongoDB.Driver
         private static readonly ReadPreference __secondary = new ReadPreference(ReadPreferenceMode.Secondary);
         private static readonly ReadPreference __secondaryPreferred = new ReadPreference(ReadPreferenceMode.SecondaryPreferred);
 
-        // static properties
         /// <summary>
         /// Gets an instance of ReadPreference that represents a Nearest read preference.
         /// </summary>
@@ -93,7 +91,6 @@ namespace MongoDB.Driver
             get { return __secondaryPreferred; }
         }
 
-        // public static methods
         /// <summary>
         /// Creates a new ReadPreference instance from a BsonDocument.
         /// </summary>
@@ -160,7 +157,6 @@ namespace MongoDB.Driver
         }
         #endregion
 
-        // fields
 #pragma warning disable CS0618 // Type or member is obsolete
         private readonly ReadPreferenceHedge _hedge;
 #pragma warning restore CS0618 // Type or member is obsolete
@@ -168,7 +164,6 @@ namespace MongoDB.Driver
         private readonly ReadPreferenceMode _mode;
         private readonly IReadOnlyList<TagSet> _tagSets;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ReadPreference" /> class.
         /// </summary>
@@ -211,7 +206,6 @@ namespace MongoDB.Driver
             _hedge = hedge;
         }
 
-        // properties
         /// <summary>
         /// Gets the hedge.
         /// </summary>
@@ -251,7 +245,6 @@ namespace MongoDB.Driver
             get { return _tagSets; }
         }
 
-        // methods
         /// <inheritdoc/>
         public bool Equals(ReadPreference other)
         {

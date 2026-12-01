@@ -23,18 +23,15 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders
 {
     internal abstract class MessageBinaryEncoderBase
     {
-        // fields
         private readonly MessageEncoderSettings _encoderSettings;
         private readonly Stream _stream;
 
-        // constructor
         protected MessageBinaryEncoderBase(Stream stream, MessageEncoderSettings encoderSettings)
         {
             _stream = Ensure.IsNotNull(stream, nameof(stream));
             _encoderSettings = encoderSettings;
         }
 
-        // properties
         protected UTF8Encoding Encoding
         {
             get
@@ -82,7 +79,6 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders
             }
         }
 
-        // methods
         public BsonBinaryReader CreateBinaryReader()
         {
             var readerSettings = new BsonBinaryReaderSettings();

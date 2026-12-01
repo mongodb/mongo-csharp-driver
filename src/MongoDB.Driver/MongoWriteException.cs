@@ -24,7 +24,6 @@ namespace MongoDB.Driver
     /// </summary>
     public class MongoWriteException : MongoServerException
     {
-        // static
         internal static MongoWriteException FromBulkWriteException(MongoBulkWriteException bulkException)
         {
             var writeConcernError = bulkException.WriteConcernError;
@@ -35,7 +34,6 @@ namespace MongoDB.Driver
             return new MongoWriteException(bulkException.ConnectionId, writeError, writeConcernError, bulkException);
         }
 
-        // private fields
         private readonly WriteConcernError _writeConcernError;
         private readonly WriteError _writeError;
 
@@ -64,7 +62,6 @@ namespace MongoDB.Driver
             }
         }
 
-        // properties
         /// <summary>
         /// Gets the write concern error.
         /// </summary>
@@ -81,7 +78,6 @@ namespace MongoDB.Driver
             get { return _writeError; }
         }
 
-        // private static methods
         private static string FormatMessage(WriteError writeError, WriteConcernError writeConcernError)
         {
             var sb = new StringBuilder("A write operation resulted in an error.");

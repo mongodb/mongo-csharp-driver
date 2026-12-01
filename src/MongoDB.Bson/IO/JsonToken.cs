@@ -101,11 +101,9 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public class JsonToken
     {
-        // private fields
         private readonly JsonTokenType _type;
         private readonly string _lexeme;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the JsonToken class.
         /// </summary>
@@ -117,7 +115,6 @@ namespace MongoDB.Bson.IO
             _lexeme = lexeme;
         }
 
-        // public properties
         /// <summary>
         /// Gets the token type.
         /// </summary>
@@ -207,10 +204,8 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public class DateTimeJsonToken : JsonToken
     {
-        // private fields
         private readonly BsonDateTime _value;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the DateTimeJsonToken class.
         /// </summary>
@@ -222,7 +217,6 @@ namespace MongoDB.Bson.IO
             _value = value;
         }
 
-        // public properties
         /// <summary>
         /// Gets the value of a DateTime token.
         /// </summary>
@@ -237,10 +231,8 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public class DoubleJsonToken : JsonToken
     {
-        // private fields
         private readonly double _value;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the DoubleJsonToken class.
         /// </summary>
@@ -252,7 +244,6 @@ namespace MongoDB.Bson.IO
             _value = value;
         }
 
-        // public properties
         /// <summary>
         /// Gets the value of a Double token.
         /// </summary>
@@ -294,10 +285,8 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public class Int32JsonToken : JsonToken
     {
-        // private fields
         private readonly int _value;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the Int32JsonToken class.
         /// </summary>
@@ -309,7 +298,6 @@ namespace MongoDB.Bson.IO
             _value = value;
         }
 
-        // public properties
         /// <summary>
         /// Gets the value of a Double token.
         /// </summary>
@@ -351,10 +339,8 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public class Int64JsonToken : JsonToken
     {
-        // private fields
         private readonly long _value;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the Int64JsonToken class.
         /// </summary>
@@ -366,7 +352,6 @@ namespace MongoDB.Bson.IO
             _value = value;
         }
 
-        // public properties
         /// <summary>
         /// Gets the value of a Double token.
         /// </summary>
@@ -408,10 +393,8 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public class ObjectIdJsonToken : JsonToken
     {
-        // private fields
         private readonly ObjectId _value;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the ObjectIdJsonToken class.
         /// </summary>
@@ -423,7 +406,6 @@ namespace MongoDB.Bson.IO
             _value = value;
         }
 
-        // public properties
         /// <summary>
         /// Gets the value of an ObjectId token.
         /// </summary>
@@ -438,10 +420,8 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public class RegularExpressionJsonToken : JsonToken
     {
-        // private fields
         private readonly BsonRegularExpression _value;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the RegularExpressionJsonToken class.
         /// </summary>
@@ -453,7 +433,6 @@ namespace MongoDB.Bson.IO
             _value = value;
         }
 
-        // public properties
         /// <summary>
         /// Gets the value of a regular expression token.
         /// </summary>
@@ -468,10 +447,8 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public class StringJsonToken : JsonToken
     {
-        // private fields
         private readonly string _value;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the StringJsonToken class.
         /// </summary>
@@ -484,7 +461,6 @@ namespace MongoDB.Bson.IO
             _value = value;
         }
 
-        // public properties
         /// <summary>
         /// Gets the value of an String token.
         /// </summary>

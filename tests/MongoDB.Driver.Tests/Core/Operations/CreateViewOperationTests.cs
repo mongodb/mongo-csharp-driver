@@ -334,7 +334,6 @@ namespace MongoDB.Driver.Core.Operations
             result.Should().Be(expectedResult);
         }
 
-        // private methods
         private void DropView(string viewName)
         {
             var collectionNamespace = new CollectionNamespace(_databaseNamespace, viewName);

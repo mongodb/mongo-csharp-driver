@@ -30,7 +30,6 @@ namespace MongoDB.Driver.Core.Operations
 {
     public class CreateCollectionOperationTests : OperationTestBase
     {
-        // test methods
         [Theory]
         [ParameterAttributeData]
         public void Capped_get_and_set_should_work(
@@ -947,7 +946,6 @@ namespace MongoDB.Driver.Core.Operations
             result.Should().BeSameAs(value);
         }
 
-        // helper methods
         private BsonDocument GetCollectionInfo(IReadBinding binding)
         {
             var listCollectionsOperation = new ListCollectionsOperation(_collectionNamespace.DatabaseNamespace, _messageEncoderSettings)

@@ -151,7 +151,6 @@ namespace MongoDB.Driver.Tests.Specifications.server_selection
             return result;
         }
 
-        // nested types
         private class TestCaseFactory : JsonDrivenTestCaseFactory
         {
             protected override string[] PathPrefixes => new[]

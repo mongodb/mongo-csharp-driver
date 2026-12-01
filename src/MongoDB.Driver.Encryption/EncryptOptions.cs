@@ -60,7 +60,6 @@ namespace MongoDB.Driver.Encryption
             _trimFactor = trimFactor.WithDefault(null);
         }
 
-        // public properties
         /// <summary>
         /// Minimum value.
         /// </summary>
@@ -319,7 +318,6 @@ namespace MongoDB.Driver.Encryption
         private static readonly string[] ValidStringQueryTypes = ["prefix", "substring", "suffix"];
         #endregion
 
-        // private fields
         private readonly string _algorithm;
         private readonly string _alternateKeyName;
         private readonly long? _contentionFactor;
@@ -328,7 +326,6 @@ namespace MongoDB.Driver.Encryption
         private readonly StringOptions _stringOptions;
         private readonly string _queryType;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="EncryptOptions"/> class.
         /// </summary>
@@ -452,7 +449,6 @@ namespace MongoDB.Driver.Encryption
         {
         }
 
-        // public properties
         /// <summary>
         /// Gets the algorithm.
         /// </summary>
@@ -572,7 +568,6 @@ namespace MongoDB.Driver.Encryption
                 stringOptions: stringOptions);
         }
 
-        // private methods
         private void EnsureThatOptionsAreValid()
         {
             Ensure.That(!(!_keyId.HasValue && _alternateKeyName == null), "Key Id and AlternateKeyName may not both be null.");

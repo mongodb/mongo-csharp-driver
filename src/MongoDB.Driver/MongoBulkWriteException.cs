@@ -26,7 +26,6 @@ namespace MongoDB.Driver
     /// </summary>
     public abstract class MongoBulkWriteException : MongoServerException
     {
-        // private fields
         private readonly WriteConcernError _writeConcernError;
         private readonly IReadOnlyList<BulkWriteError> _writeErrors;
 
@@ -53,7 +52,6 @@ namespace MongoDB.Driver
             }
         }
 
-        // properties
         /// <summary>
         /// Gets the write concern error.
         /// </summary>
@@ -70,7 +68,6 @@ namespace MongoDB.Driver
             get { return _writeErrors; }
         }
 
-        // private static methods
         private static string FormatMessage(IEnumerable<BulkWriteError> writeErrors, WriteConcernError writeConcernError)
         {
             var sb = new StringBuilder("A bulk write operation resulted in one or more errors.");
@@ -99,11 +96,9 @@ namespace MongoDB.Driver
     /// <typeparam name="TDocument">The type of the document.</typeparam>
     public sealed class MongoBulkWriteException<TDocument> : MongoBulkWriteException
     {
-        // private fields
         private readonly BulkWriteResult<TDocument> _result;
         private readonly IReadOnlyList<WriteModel<TDocument>> _unprocessedRequests;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="MongoBulkWriteException" /> class.
         /// </summary>
@@ -125,7 +120,6 @@ namespace MongoDB.Driver
             _unprocessedRequests = unprocessedRequests.ToList();
         }
 
-        // public properties
         /// <summary>
         /// Gets the result of the bulk write operation.
         /// </summary>
@@ -142,7 +136,6 @@ namespace MongoDB.Driver
             get { return _unprocessedRequests; }
         }
 
-        // internal static methods
         internal static MongoBulkWriteException<TDocument> FromCore(MongoBulkWriteOperationException ex)
         {
             return new MongoBulkWriteException<TDocument>(

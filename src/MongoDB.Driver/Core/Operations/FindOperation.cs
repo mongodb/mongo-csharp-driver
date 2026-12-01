@@ -31,13 +31,11 @@ namespace MongoDB.Driver.Core.Operations
     internal sealed class FindOperation<TDocument> : IReadOperation<IAsyncCursor<TDocument>>, IExecutableInRetryableReadContext<IAsyncCursor<TDocument>>, ICommandCreator
     {
         #region static
-        // private static fields
         private static readonly IBsonSerializer<BsonDocument> __findCommandResultSerializer = new PartiallyRawBsonDocumentSerializer(
             "cursor", new PartiallyRawBsonDocumentSerializer(
                 "firstBatch", new RawBsonArraySerializer()));
         #endregion
 
-        // fields
         private bool? _allowDiskUse;
         private bool? _allowPartialResults;
         private int? _batchSize;

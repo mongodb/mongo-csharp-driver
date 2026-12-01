@@ -24,7 +24,6 @@ namespace MongoDB.Bson.Serialization
     /// </summary>
     public static class IBsonSerializerExtensions
     {
-        // methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>

@@ -24,10 +24,8 @@ namespace MongoDB.Bson
     /// </summary>
     public class BsonTimestamp : BsonValue, IComparable<BsonTimestamp>, IEquatable<BsonTimestamp>
     {
-        // private fields
         private readonly long _value;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonTimestamp class.
         /// </summary>
@@ -47,7 +45,6 @@ namespace MongoDB.Bson
             _value = (long)(((ulong)(uint)timestamp << 32) | (ulong)(uint)increment);
         }
 
-        // public operators
         /// <summary>
         /// Compares two BsonTimestamp values.
         /// </summary>
@@ -71,7 +68,6 @@ namespace MongoDB.Bson
             return lhs.Equals(rhs);
         }
 
-        // public properties
         /// <summary>
         /// Gets the BsonType of this BsonValue.
         /// </summary>
@@ -104,7 +100,6 @@ namespace MongoDB.Bson
             get { return (int)(_value >> 32); }
         }
 
-        // public static methods
         /// <summary>
         /// Creates a new BsonTimestamp.
         /// </summary>
@@ -120,7 +115,6 @@ namespace MongoDB.Bson
             return (BsonTimestamp)BsonTypeMapper.MapToBsonValue(value, BsonType.Timestamp);
         }
 
-        // public methods
         /// <summary>
         /// Compares this BsonTimestamp to another BsonTimestamp.
         /// </summary>

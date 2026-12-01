@@ -20,7 +20,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
 {
     internal static class IListMethod
     {
-        // public static methods
         public static bool IsGetItemWithIntMethod(MethodInfo method)
         {
             return

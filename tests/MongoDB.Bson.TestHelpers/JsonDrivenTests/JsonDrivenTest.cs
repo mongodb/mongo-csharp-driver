@@ -22,19 +22,16 @@ namespace MongoDB.Bson.TestHelpers.JsonDrivenTests
 {
     public abstract class JsonDrivenTest
     {
-        // protected fields
         protected Exception _actualException;
         protected BsonDocument _expectedException;
         protected BsonValue _expectedResult;
         protected Dictionary<string, object> _objectMap;
 
-        // constructors
         protected JsonDrivenTest(Dictionary<string, object> objectMap = null)
         {
             _objectMap = objectMap;
         }
 
-        // public methods
         public virtual void Act(CancellationToken cancellationToken)
         {
             try
@@ -114,7 +111,6 @@ namespace MongoDB.Bson.TestHelpers.JsonDrivenTests
             }
         }
 
-        // protected methods
         protected virtual void AssertException()
         {
             throw new NotImplementedException();

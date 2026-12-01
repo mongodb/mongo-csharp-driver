@@ -25,25 +25,21 @@ namespace MongoDB.Driver
     /// <seealso cref="MongoDB.Driver.IServerSession" />
     internal sealed class ServerSession : IServerSession
     {
-        // private fields
 #pragma warning disable CA2213 // Disposable fields should be disposed
         private readonly ICoreServerSession _coreServerSession;
 #pragma warning restore CA2213 // Disposable fields should be disposed
 
-        // constructors
         public ServerSession(ICoreServerSession coreServerSession)
         {
             _coreServerSession = Ensure.IsNotNull(coreServerSession, nameof(coreServerSession));
         }
 
-        // public properties
         /// <inheritdoc />
         public BsonDocument Id => _coreServerSession.Id;
 
         /// <inheritdoc />
         public DateTime? LastUsedAt => _coreServerSession.LastUsedAt;
 
-        // public methods
         /// <inheritdoc />
         public void Dispose()
         {

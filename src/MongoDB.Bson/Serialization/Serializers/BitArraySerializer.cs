@@ -25,18 +25,15 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// </summary>
     public sealed class BitArraySerializer : SealedClassSerializerBase<BitArray>, IRepresentationConfigurable<BitArraySerializer>
     {
-        // private constants
         private static class Flags
         {
             public const long Length = 1;
             public const long Bytes = 2;
         }
 
-        // private fields
         private readonly SerializerHelper _helper;
         private readonly BsonType _representation;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="BitArraySerializer"/> class.
         /// </summary>
@@ -71,7 +68,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             );
         }
 
-        // public properties
         /// <summary>
         /// Gets the representation.
         /// </summary>
@@ -83,7 +79,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             get { return _representation; }
         }
 
-        // public methods
         /// <inheritdoc/>
         public override bool Equals(object obj)
         {
@@ -98,7 +93,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         /// <inheritdoc/>
         public override int GetHashCode() => 0;
 
-        // protected methods
 #pragma warning disable 618 // about obsolete BsonBinarySubType.OldBinary
         /// <summary>
         /// Deserializes a value.
@@ -215,7 +209,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             }
         }
 
-        // private methods
         private byte[] GetBytes(BitArray bitArray)
         {
             // TODO: is there a more efficient way to do this?
@@ -234,7 +227,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             return bytes;
         }
 
-        // explicit interface implementations
         IBsonSerializer IRepresentationConfigurable.WithRepresentation(BsonType representation)
         {
             return WithRepresentation(representation);

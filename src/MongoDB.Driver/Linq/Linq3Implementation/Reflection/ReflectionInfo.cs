@@ -80,7 +80,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
         public static MethodInfo IndexerSet<TObject, TIndex, TValue>(Expression<Func<TObject, TIndex, TValue>> lambda) =>
             ExtractIndexerSetMethodInfoFromLambda(lambda);
 
-        // private static methods
         private static ConstructorInfo ExtractConstructorInfoFromLambda(LambdaExpression lambda)
         {
             var newExpression = (NewExpression)lambda.Body;

@@ -51,10 +51,8 @@ namespace MongoDB.Driver
         }
         #endregion
 
-        // fields
         private readonly ConnectionId _connectionId;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="MongoServerException"/> class.
         /// </summary>
@@ -77,7 +75,6 @@ namespace MongoDB.Driver
             _connectionId = Ensure.IsNotNull(connectionId, nameof(connectionId));
         }
 
-        // properties
         /// <summary>
         /// Gets the connection identifier.
         /// </summary>

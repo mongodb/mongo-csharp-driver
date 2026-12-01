@@ -156,7 +156,6 @@ namespace MongoDB.Driver.Tests
             result.Should().BeFalse();
         }
 
-        // private methods
         private SecureString CreateSecureString(string value)
         {
             var result = new SecureString();

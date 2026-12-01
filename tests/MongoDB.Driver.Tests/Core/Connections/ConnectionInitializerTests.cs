@@ -341,7 +341,6 @@ namespace MongoDB.Driver.Core.Connections
             }
         }
 
-        // private methods
         private IAuthenticator CreateAuthenticator(string authenticatorType, MongoIdentity identity, MongoIdentityEvidence evidence)
         {
             var saslContext = CreateSaslContext(authenticatorType, identity, evidence);

@@ -32,7 +32,6 @@ namespace MongoDB.Driver
 {
     public class IAsyncCursorExtensionsTests
     {
-        // public methods
         [Theory]
         [ParameterAttributeData]
         public void Any_should_return_expected_result(
@@ -448,7 +447,6 @@ namespace MongoDB.Driver
             result.Should().Equal(expectedResult);
         }
 
-        // private methods
         private IAsyncCursor<BsonDocument> CreateCursor(int count)
         {
             var firstBatch = Enumerable.Range(0, count)

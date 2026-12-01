@@ -22,10 +22,8 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public class JsonReaderSettings : BsonReaderSettings
     {
-        // private static fields
         private static JsonReaderSettings __defaults = null; // delay creation to pick up the latest default values
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the JsonReaderSettings class.
         /// </summary>
@@ -33,7 +31,6 @@ namespace MongoDB.Bson.IO
         {
         }
 
-        // public static properties
         /// <summary>
         /// Gets or sets the default settings for a JsonReader.
         /// </summary>
@@ -50,8 +47,6 @@ namespace MongoDB.Bson.IO
             set { __defaults = value; }
         }
 
-        // public properties
-        // public methods
         /// <summary>
         /// Creates a clone of the settings.
         /// </summary>
@@ -61,7 +56,6 @@ namespace MongoDB.Bson.IO
             return (JsonReaderSettings)CloneImplementation();
         }
 
-        // protected methods
         /// <summary>
         /// Creates a clone of the settings.
         /// </summary>

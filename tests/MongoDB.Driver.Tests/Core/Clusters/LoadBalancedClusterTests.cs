@@ -447,7 +447,6 @@ namespace MongoDB.Driver.Core.Tests.Core.Clusters
             }
         }
 
-        // private methods
         private Mock<IDnsMonitorFactory> CreateMockDnsMonitorFactory()
         {
             var mockDnsMonitorFactory = new Mock<IDnsMonitorFactory>();

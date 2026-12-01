@@ -28,7 +28,6 @@ namespace MongoDB.Driver
     [Obsolete("Use Aggregation pipeline instead.")]
     public sealed class MapReduceOptions<TDocument, TResult>
     {
-        // fields
         private bool? _bypassDocumentValidation;
         private Collation _collation;
         private FilterDefinition<TDocument> _filter;
@@ -41,7 +40,6 @@ namespace MongoDB.Driver
         private SortDefinition<TDocument> _sort;
         private TimeSpan? _timeout;
 
-        // properties
         /// <summary>
         /// Gets or sets a value indicating whether to bypass document validation.
         /// </summary>

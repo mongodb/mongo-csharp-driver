@@ -1301,7 +1301,6 @@ namespace MongoDB.Driver.Tests
             result[3].Name.Should().Be("cookies");
         }
 
-        // private methods
         private IAggregateFluent<C> CreateCollectionSubject(IClientSessionHandle session = null, IMongoCollection<C> collection = null)
         {
             collection = collection ?? CreateMockCollection().Object;
@@ -1380,7 +1379,6 @@ namespace MongoDB.Driver.Tests
             return renderedStages;
         }
 
-        // nested types
         [BsonDiscriminator(RootClass = true)]
         [BsonKnownTypes(typeof(D))]
         public class C

@@ -23,12 +23,10 @@ namespace MongoDB.Driver.Encryption
     /// </summary>
     public class DataKeyOptions
     {
-        // private fields
         private readonly IReadOnlyList<string> _alternateKeyNames;
         private readonly BsonBinaryData _keyMaterial;
         private readonly BsonDocument _masterKey;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="DataKeyOptions"/> class.
         /// </summary>
@@ -45,7 +43,6 @@ namespace MongoDB.Driver.Encryption
             _masterKey = masterKey.WithDefault(null);
         }
 
-        // public properties
         /// <summary>
         /// Gets the alternate key names.
         /// </summary>

@@ -27,13 +27,11 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public sealed class BsonStreamAdapter : BsonStream
     {
-        // fields
         private bool _disposed;
         private readonly bool _ownsStream;
         private readonly Stream _stream;
         private readonly byte[] _temp = new byte[12];
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="BsonStreamAdapter"/> class.
         /// </summary>
@@ -51,7 +49,6 @@ namespace MongoDB.Bson.IO
             _ownsStream = ownsStream;
         }
 
-        // properties
         /// <summary>
         /// Gets the base stream.
         /// </summary>
@@ -162,7 +159,6 @@ namespace MongoDB.Bson.IO
             }
         }
 
-        // methods
         /// <inheritdoc/>
         public override IAsyncResult BeginRead(byte[] buffer, int offset, int count, AsyncCallback callback, object state)
         {

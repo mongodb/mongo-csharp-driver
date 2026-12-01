@@ -53,13 +53,11 @@ namespace MongoDB.Driver.Encryption
         }
         #endregion
 
-        // private fields
         private readonly IMongoClient _internalClient;
         private readonly IMongoClient _metadataClient;
         private readonly Lazy<IMongoClient> _mongocryptdClient;
         private readonly MongocryptdFactory _mongocryptdFactory;
 
-        // constructors
         private AutoEncryptionLibMongoCryptController(
             IMongoClient internalClient,
             IMongoClient keyVaultClient,
@@ -74,7 +72,6 @@ namespace MongoDB.Driver.Encryption
             _mongocryptdClient = new Lazy<IMongoClient>(() => _mongocryptdFactory.CreateMongocryptdClient(), isThreadSafe: true);
         }
 
-        // public methods
         public string CryptSharedLibraryVersion() => _cryptClient.CryptSharedLibraryVersion;
 
         public byte[] DecryptFields(byte[] encryptedDocumentBytes, CancellationToken cancellationToken)
@@ -137,7 +134,6 @@ namespace MongoDB.Driver.Encryption
             }
         }
 
-        // protected methods
         protected override void ProcessState(CryptContext context, string databaseName, CancellationToken cancellationToken)
         {
             switch (context.State)
@@ -170,7 +166,6 @@ namespace MongoDB.Driver.Encryption
             }
         }
 
-        // private methods
         private void ProcessNeedCollectionInfoState(CryptContext context, string databaseName, CancellationToken cancellationToken)
         {
             if (_metadataClient == null)

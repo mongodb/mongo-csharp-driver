@@ -23,10 +23,8 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// <typeparam name="TBsonValue">The type of the BsonValue.</typeparam>
     public class BsonValueCSharpNullSerializer<TBsonValue> : SerializerBase<TBsonValue> where TBsonValue : BsonValue
     {
-        // private fields
         private readonly IBsonSerializer<TBsonValue> _wrappedSerializer;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="BsonValueCSharpNullSerializer{TBsonValue}"/> class.
         /// </summary>
@@ -36,7 +34,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             _wrappedSerializer = wrappedSerializer;
         }
 
-        // public methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>
@@ -99,7 +96,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             }
         }
 
-        // private methods
         private bool IsCSharpNullRepresentation(IBsonReader bsonReader)
         {
             var bookmark = bsonReader.GetBookmark();
@@ -135,7 +131,6 @@ namespace MongoDB.Bson.Serialization.Serializers
     public sealed class BsonValueCSharpNullArrayAndDocumentSerializer<TBsonValue> : BsonValueCSharpNullSerializer<TBsonValue>, IBsonArraySerializer, IBsonDocumentSerializer
         where TBsonValue : BsonValue
     {
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="BsonValueCSharpNullArrayAndDocumentSerializer{TBsonValue}"/> class.
         /// </summary>
@@ -178,7 +173,6 @@ namespace MongoDB.Bson.Serialization.Serializers
     public sealed class BsonValueCSharpNullArraySerializer<TBsonValue> : BsonValueCSharpNullSerializer<TBsonValue>, IBsonArraySerializer
          where TBsonValue : BsonValue
     {
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="BsonValueCSharpNullArraySerializer{TBsonValue}"/> class.
         /// </summary>
@@ -208,7 +202,6 @@ namespace MongoDB.Bson.Serialization.Serializers
     public sealed class BsonValueCSharpNullDocumentSerializer<TBsonValue> : BsonValueCSharpNullSerializer<TBsonValue>, IBsonDocumentSerializer
           where TBsonValue : BsonValue
     {
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="BsonValueCSharpNullDocumentSerializer{TBsonValue}"/> class.
         /// </summary>

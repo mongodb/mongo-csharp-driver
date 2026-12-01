@@ -28,7 +28,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilter
 {
     internal static class ExpressionToFilterTranslator
     {
-        // public methods
         public static AstFilter Translate(TranslationContext context, Expression expression, bool exprOk = true)
         {
             AstFilter filter;
@@ -76,7 +75,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilter
             return Translate(lambdaContext, lambdaExpression.Body);
         }
 
-        // private methods
         private static AstFilter TranslateUsingAggregationOperators(TranslationContext context, Expression expression)
         {
             var expressionTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, expression);

@@ -37,7 +37,6 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption
         private static readonly CollectionNamespace __keyVaultCollectionNamespace = CollectionNamespace.FromFullName("keyvault.datakeys");
         #endregion
 
-        // public methods
         public ClientSideEncryptionTestRunner(ITestOutputHelper testOutputHelper)
             : base(testOutputHelper)
         {
@@ -226,7 +225,6 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption
             base.VerifyCollectionData(expectedDocuments, databaseName, collectionName, ReplaceTypeAssertionWithActual);
         }
 
-        // private methods
         private AutoEncryptionOptions ConfigureAutoEncryptionOptions(BsonDocument autoEncryptOpts)
         {
             var extraOptions = new Dictionary<string, object>();
@@ -344,13 +342,10 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption
         }
     }
 
-    // nested types
     public class TestCaseFactory : JsonDrivenTestCaseFactory
     {
-        // protected properties
         protected override string PathPrefix => "MongoDB.Driver.Tests.Specifications.client_side_encryption.tests.legacy.";
 
-        // protected methods
         protected override IEnumerable<JsonDrivenTestCase> CreateTestCases(BsonDocument document)
         {
             var testCases = base.CreateTestCases(document);

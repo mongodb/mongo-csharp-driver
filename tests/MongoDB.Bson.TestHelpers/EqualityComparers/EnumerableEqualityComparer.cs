@@ -21,16 +21,13 @@ namespace MongoDB.Bson.TestHelpers.EqualityComparers
 {
     public class EnumerableEqualityComparer : IEqualityComparer
     {
-        // fields
         private readonly IEqualityComparerSource _source;
 
-        // constructors
         public EnumerableEqualityComparer(IEqualityComparerSource source)
         {
             _source = source;
         }
 
-        // methods
         public new bool Equals(object x, object y)
         {
             IEnumerator xEnumerator, yEnumerator;
@@ -66,16 +63,13 @@ namespace MongoDB.Bson.TestHelpers.EqualityComparers
     public class EnumerableEqualityComparer<TValue, TItem> : IEqualityComparer<TValue>
         where TValue : IEnumerable<TItem>
     {
-        // fields
         private readonly IEqualityComparerSource _source;
 
-        // constructors
         public EnumerableEqualityComparer(IEqualityComparerSource source)
         {
             _source = source;
         }
 
-        // methods
         public bool Equals(TValue x, TValue y)
         {
             using (var xEnumerator = x.GetEnumerator())

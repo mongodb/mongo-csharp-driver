@@ -24,13 +24,10 @@ namespace MongoDB.Bson
     /// </summary>
     public class BsonString : BsonValue, IComparable<BsonString>, IEquatable<BsonString>
     {
-        // private static fields
         private static readonly BsonString __emptyInstance = new BsonString("");
 
-        // private fields
         private readonly string _value;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonString class.
         /// </summary>
@@ -44,7 +41,6 @@ namespace MongoDB.Bson
             _value = value;
         }
 
-        // public static properties
         /// <summary>
         /// Gets an instance of BsonString that represents an empty string.
         /// </summary>
@@ -53,7 +49,6 @@ namespace MongoDB.Bson
             get { return __emptyInstance; }
         }
 
-        // public properties
         /// <summary>
         /// Gets the BsonType of this BsonValue.
         /// </summary>
@@ -70,7 +65,6 @@ namespace MongoDB.Bson
             get { return _value; }
         }
 
-        // public operators
         /// <summary>
         /// Converts a string to a BsonString.
         /// </summary>
@@ -108,7 +102,6 @@ namespace MongoDB.Bson
             return lhs.Equals(rhs);
         }
 
-        // public static methods
         /// <summary>
         /// Creates a new BsonString.
         /// </summary>
@@ -124,7 +117,6 @@ namespace MongoDB.Bson
             return (BsonString)BsonTypeMapper.MapToBsonValue(value, BsonType.String);
         }
 
-        // public methods
         /// <summary>
         /// Compares this BsonString to another BsonString.
         /// </summary>
@@ -248,7 +240,6 @@ namespace MongoDB.Bson
             return _value;
         }
 
-        // protected methods
         /// <inheritdoc/>
         protected override TypeCode IConvertibleGetTypeCodeImplementation()
         {

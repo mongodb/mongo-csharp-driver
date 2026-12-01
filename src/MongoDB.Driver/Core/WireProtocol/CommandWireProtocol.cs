@@ -36,7 +36,6 @@ namespace MongoDB.Driver.Core.WireProtocol
 {
     internal sealed class CommandWireProtocol<TCommandResult> : IWireProtocol<TCommandResult>
     {
-        // private fields
         private readonly BsonDocument _command;
         private readonly List<BatchableCommandMessageSection> _commandPayloads;
         private readonly DatabaseNamespace _databaseNamespace;
@@ -56,7 +55,6 @@ namespace MongoDB.Driver.Core.WireProtocol
         private bool _moreToCome = false; // MoreToCome from the previous response
         private int _previousRequestId; // RequestId from the previous response
 
-        // constructors
         public CommandWireProtocol(
             DatabaseNamespace databaseNamespace,
             BsonDocument command,
@@ -140,10 +138,8 @@ namespace MongoDB.Driver.Core.WireProtocol
             }
         }
 
-        // public properties
         public bool MoreToCome => _moreToCome;
 
-        // public methods
         public TCommandResult Execute(OperationContext operationContext, IConnection connection)
         {
             try
@@ -224,7 +220,6 @@ namespace MongoDB.Driver.Core.WireProtocol
             }
         }
 
-        // private methods
         private void AddErrorLabelIfRequired(Exception exception, ConnectionDescription connectionDescription)
         {
             if (exception is MongoException mongoException)

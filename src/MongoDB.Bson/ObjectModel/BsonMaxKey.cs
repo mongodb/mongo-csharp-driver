@@ -23,16 +23,13 @@ namespace MongoDB.Bson
     /// </summary>
     public class BsonMaxKey : BsonValue, IComparable<BsonMaxKey>, IEquatable<BsonMaxKey>
     {
-        // private static fields
         private static readonly BsonMaxKey __value = new BsonMaxKey();
 
-        // constructors
         // private so only the singleton instance can be created
         private BsonMaxKey()
         {
         }
 
-        // public operators
         /// <summary>
         /// Compares two BsonMaxKey values.
         /// </summary>
@@ -56,13 +53,11 @@ namespace MongoDB.Bson
             return lhs.Equals(rhs);
         }
 
-        // public static properties
         /// <summary>
         /// Gets the singleton instance of BsonMaxKey.
         /// </summary>
         public static BsonMaxKey Value { get { return __value; } }
 
-        // public properties
         /// <summary>
         /// Gets the BsonType of this BsonValue.
         /// </summary>
@@ -71,7 +66,6 @@ namespace MongoDB.Bson
             get { return BsonType.MaxKey; }
         }
 
-        // public methods
         /// <summary>
         /// Compares this BsonMaxKey to another BsonMaxKey.
         /// </summary>

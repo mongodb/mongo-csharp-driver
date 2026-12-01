@@ -33,11 +33,9 @@ namespace MongoDB.Bson.IO
         }
         #endregion
 
-        // fields
         private byte[] _bytes;
         private bool _disposed;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ByteArrayChunk"/> class.
         /// </summary>
@@ -61,7 +59,6 @@ namespace MongoDB.Bson.IO
             _bytes = bytes;
         }
 
-        // properties
         /// <inheritdoc/>
         public ArraySegment<byte> Bytes
         {
@@ -72,7 +69,6 @@ namespace MongoDB.Bson.IO
             }
         }
 
-        // methods
         /// <inheritdoc/>
         public void Dispose()
         {

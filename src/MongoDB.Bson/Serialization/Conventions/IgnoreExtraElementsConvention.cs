@@ -20,10 +20,8 @@ namespace MongoDB.Bson.Serialization.Conventions
     /// </summary>
     public class IgnoreExtraElementsConvention : ConventionBase, IClassMapConvention
     {
-        // private fields
         private readonly bool _ignoreExtraElements;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="IgnoreExtraElementsConvention" /> class.
         /// </summary>

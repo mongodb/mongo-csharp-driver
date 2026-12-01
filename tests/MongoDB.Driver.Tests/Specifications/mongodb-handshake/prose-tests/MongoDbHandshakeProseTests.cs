@@ -408,7 +408,6 @@ namespace MongoDB.Driver.Tests.Specifications.mongodb_handshake.prose_tests
             HelloClientDocument(eventCapturer).Should().Be(initialClientMetadata);
         }
 
-        // private methods
         private static EventCapturer CreateHelloEventCapturer() =>
             new EventCapturer().Capture<CommandStartedEvent>(e => e.CommandName is "hello" or OppressiveLanguageConstants.LegacyHelloCommandName);
 

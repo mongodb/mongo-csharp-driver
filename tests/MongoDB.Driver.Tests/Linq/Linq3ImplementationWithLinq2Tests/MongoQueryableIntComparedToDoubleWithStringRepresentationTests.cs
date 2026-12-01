@@ -109,7 +109,6 @@ namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests
             AssertFilter(queryable, expectedFilter);
         }
 
-        // private methods
         private void AssertFilter<T>(IQueryable<T> queryable, string expectedFilter)
         {
             var stages = Translate(queryable);

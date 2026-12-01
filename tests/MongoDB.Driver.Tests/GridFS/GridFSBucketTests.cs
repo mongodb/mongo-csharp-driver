@@ -703,7 +703,6 @@ namespace MongoDB.Driver.Tests.GridFS
             }
         }
 
-        // private methods
         private GridFSBucket CreateSubject(GridFSBucketOptions options = null)
         {
             var cluster = new Mock<IClusterInternal>().Object;

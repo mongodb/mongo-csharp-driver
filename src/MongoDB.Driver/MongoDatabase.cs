@@ -33,14 +33,12 @@ namespace MongoDB.Driver
 {
     internal sealed class MongoDatabase : IMongoDatabase
     {
-        // private fields
         private readonly IMongoClient _client;
         private readonly IClusterInternal _cluster;
         private readonly DatabaseNamespace _databaseNamespace;
         private readonly IOperationExecutor _operationExecutor;
         private readonly MongoDatabaseSettings _settings;
 
-        // constructors
         public MongoDatabase(IMongoClient client, DatabaseNamespace databaseNamespace, MongoDatabaseSettings settings, IClusterInternal cluster, IOperationExecutor operationExecutor)
         {
             _client = Ensure.IsNotNull(client, nameof(client));
@@ -50,12 +48,10 @@ namespace MongoDB.Driver
             _operationExecutor = Ensure.IsNotNull(operationExecutor, nameof(operationExecutor));
         }
 
-        // public properties
         public IMongoClient Client => _client;
         public DatabaseNamespace DatabaseNamespace => _databaseNamespace;
         public MongoDatabaseSettings Settings => _settings;
 
-        // public methods
         public IAsyncCursor<TResult> Aggregate<TResult>(PipelineDefinition<NoPipelineInput, TResult> pipeline, AggregateOptions options, CancellationToken cancellationToken = default)
         {
             using var session = _operationExecutor.StartImplicitSession();
@@ -528,8 +524,6 @@ namespace MongoDB.Driver
             newSettings.WriteConcern = writeConcern;
             return new MongoDatabase(_client, _databaseNamespace, newSettings, _cluster, _operationExecutor);
         }
-
-        // private methods
 
         private AggregateOperation<TResult> CreateAggregateOperation<TResult>(RenderedPipelineDefinition<TResult> renderedPipeline, AggregateOptions options)
         {

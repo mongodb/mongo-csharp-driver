@@ -27,11 +27,9 @@ namespace MongoDB.Driver.GridFS
     internal class GridFSForwardOnlyUploadStream<TFileId> : GridFSUploadStream<TFileId>
     {
         #region static
-        // private static fields
         private static readonly Task __completedTask = Task.FromResult(true);
         #endregion
 
-        // fields
         private bool _aborted;
         private readonly List<byte[]> _batch;
         private long _batchPosition;
@@ -47,7 +45,6 @@ namespace MongoDB.Driver.GridFS
         private long _length;
         private readonly BsonDocument _metadata;
 
-        // constructors
         public GridFSForwardOnlyUploadStream(
             GridFSBucket<TFileId> bucket,
             IWriteBinding binding,
@@ -71,7 +68,6 @@ namespace MongoDB.Driver.GridFS
             _idAsBsonValue = idSerializationInfo.SerializeValue(id);
         }
 
-        // properties
         public override bool CanRead
         {
             get { return false; }
@@ -109,7 +105,6 @@ namespace MongoDB.Driver.GridFS
             }
         }
 
-        // methods
         public override void Abort(CancellationToken cancellationToken = default(CancellationToken))
         {
             if (_aborted)
@@ -225,7 +220,6 @@ namespace MongoDB.Driver.GridFS
             }
         }
 
-        // private methods
         private void CloseIfNotAlreadyClosed(CancellationToken cancellationToken)
         {
             if (!_closed)

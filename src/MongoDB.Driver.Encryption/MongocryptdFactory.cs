@@ -35,7 +35,6 @@ namespace MongoDB.Driver.Encryption
             _extraOptions = extraOptions ?? new Dictionary<string, object>();
         }
 
-        // public methods
         public IMongoClient CreateMongocryptdClient()
         {
             var clientSettings = CreateMongocryptdClientSettings();
@@ -56,7 +55,6 @@ namespace MongoDB.Driver.Encryption
             }
         }
 
-        // private methods
         private MongoClientSettings CreateMongocryptdClientSettings()
         {
             var connectionString = CreateMongocryptdConnectionString();

@@ -30,7 +30,6 @@ namespace MongoDB.Driver.Core.TestHelpers
 {
     internal static class FailPointName
     {
-        // public constants
         public const string FailCommand = "failCommand";
         public const string MaxTimeAlwaysTimeout = "maxTimeAlwaysTimeOut";
     }
@@ -85,7 +84,6 @@ namespace MongoDB.Driver.Core.TestHelpers
 
         public static string DecorateApplicationName(string applicationName, bool async) => $"{applicationName}{ApplicationNameTestableSuffix}{async}";
 
-        // private static methods
         private static void MakeFailPointApplicationNameTestableIfConfigured(BsonDocument command, bool async)
         {
             if (command.TryGetValue("data", out var dataBsonValue))
@@ -99,13 +97,11 @@ namespace MongoDB.Driver.Core.TestHelpers
         }
         #endregion
 
-        // private fields
         private readonly BsonDocument _command;
         private readonly IReadWriteBinding _binding;
         private bool _disposed;
         private readonly IServer _server;
 
-        // constructors
         /// <summary>
         /// Construct a new FailPoint with a specified name and custom arguments.
         /// </summary>
@@ -120,7 +116,6 @@ namespace MongoDB.Driver.Core.TestHelpers
             Ensure.That(command.GetElement(0).Name == "configureFailPoint", "Command name must be \"configureFailPoint\".", nameof(command));
         }
 
-        // public properties
         /// <summary>
         /// The binding used by the FailPoint and associated commands.
         /// </summary>
@@ -139,7 +134,6 @@ namespace MongoDB.Driver.Core.TestHelpers
             }
         }
 
-        // private methods
         private void Configure(OperationContext operationContext)
             => ExecuteCommand(operationContext, _command, false);
 

@@ -25,10 +25,8 @@ namespace MongoDB.Driver.GridFS
     /// </summary>
     public class GridFSDownloadStream : DelegatingStream
     {
-        // fields
         private readonly GridFSDownloadStream<BsonValue> _wrappedStream;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="GridFSDownloadStream"/> class.
         /// </summary>
@@ -39,7 +37,6 @@ namespace MongoDB.Driver.GridFS
             _wrappedStream = wrappedStream;
         }
 
-        // public properties
         /// <summary>
         /// Gets the files collection document.
         /// </summary>

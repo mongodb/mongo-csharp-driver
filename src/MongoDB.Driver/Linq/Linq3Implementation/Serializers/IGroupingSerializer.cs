@@ -26,23 +26,19 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Serializers
 {
     internal class IGroupingSerializer<TKey, TElement> : SerializerBase<IGrouping<TKey, TElement>>, IBsonArraySerializer, IBsonDocumentSerializer, IWrappedEnumerableSerializer
     {
-        // private fields
         private readonly IBsonSerializer<TElement> _elementSerializer;
         private readonly IBsonSerializer<TKey> _keySerializer;
 
-        // constructors
         public IGroupingSerializer(IBsonSerializer<TKey> keySerializer, IBsonSerializer<TElement> elementSerializer)
         {
             _keySerializer = Ensure.IsNotNull(keySerializer, nameof(keySerializer));
             _elementSerializer = Ensure.IsNotNull(elementSerializer, nameof(elementSerializer));
         }
 
-        // public properties
         public string EnumerableFieldName => "_elements";
 
         public IBsonSerializer EnumerableElementSerializer => _elementSerializer;
 
-        // public methods
         public override IGrouping<TKey, TElement> Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
         {
             var reader = context.Reader;

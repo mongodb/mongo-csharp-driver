@@ -26,7 +26,6 @@ namespace MongoDB.Bson.Serialization
     /// </summary>
     public static class BsonSerializer
     {
-        // public static properties
         internal static IBsonSerializationDomain DefaultSerializationDomain => BsonSerializationDomain.Default;
 
         /// <summary>
@@ -52,10 +51,8 @@ namespace MongoDB.Bson.Serialization
             set => BsonSerializationDomain.Default.UseZeroIdChecker = value;
         }
 
-        // internal static properties
         internal static ReaderWriterLockSlim ConfigLock => BsonSerializationDomain.Default.ConfigLock;
 
-        // public static methods
         /// <summary>
         /// Deserializes an object from a BsonDocument.
         /// </summary>
@@ -333,7 +330,6 @@ namespace MongoDB.Bson.Serialization
         public static bool TryRegisterSerializer<T>(IBsonSerializer<T> serializer)
             => BsonSerializationDomain.Default.TryRegisterSerializer<T>(serializer);
 
-        // internal static methods
         internal static void EnsureKnownTypesAreRegistered(Type nominalType)
             => BsonSerializationDomain.Default.EnsureKnownTypesAreRegistered(nominalType);
 

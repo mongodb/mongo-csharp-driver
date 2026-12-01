@@ -976,7 +976,6 @@ namespace MongoDB.Bson.Tests
             Assert.False(s.IsDecimal128);
         }
 
-        // nested types
         public enum Int16Enum : short
         {
             A = 1,

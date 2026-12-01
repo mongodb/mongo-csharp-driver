@@ -169,7 +169,6 @@ namespace MongoDB.Driver.Core.Bindings
             e.ObjectName.Should().Be(subject.GetType().FullName);
         }
 
-        // private methods
         private ChannelReadWriteBinding CreateDisposedSubject()
         {
             var subject = CreateSubject();

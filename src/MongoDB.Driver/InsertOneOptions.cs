@@ -24,12 +24,10 @@ namespace MongoDB.Driver
     /// </summary>
     public sealed class InsertOneOptions
     {
-        // private fields
         private bool? _bypassDocumentValidation;
         private BsonValue _comment;
         private TimeSpan? _timeout;
 
-        // public properties
         /// <summary>
         /// Gets or sets a value indicating whether to bypass document validation.
         /// </summary>

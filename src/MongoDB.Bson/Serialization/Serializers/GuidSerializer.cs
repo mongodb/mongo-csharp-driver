@@ -32,11 +32,9 @@ namespace MongoDB.Bson.Serialization.Serializers
         public static GuidSerializer StandardInstance => __standardInstance;
         #endregion
 
-        // private fields
         private readonly GuidRepresentation _guidRepresentation; // only relevant if _representation is Binary
         private readonly BsonType _representation;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="GuidSerializer"/> class.
         /// </summary>
@@ -76,7 +74,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             _guidRepresentation = guidRepresentation;
         }
 
-        // public properties
         /// <summary>
         /// Gets the Guid representation.
         /// </summary>
@@ -93,7 +90,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             get { return _representation; }
         }
 
-        // public methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>
@@ -187,7 +183,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             return new GuidSerializer(representation);
         }
 
-        // explicit interface implementations
         IBsonSerializer IRepresentationConfigurable.WithRepresentation(BsonType representation)
         {
             return WithRepresentation(representation);

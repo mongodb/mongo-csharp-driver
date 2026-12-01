@@ -23,14 +23,12 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
 {
     internal class Symbol
     {
-        // private fields
         private readonly AstExpression _ast;
         private readonly bool _isCurrent;
         private readonly string _name;
         private readonly ParameterExpression _parameter;
         private readonly IBsonSerializer _serializer;
 
-        // constructors
         public Symbol(ParameterExpression parameter, string name, AstExpression ast, IBsonSerializer serializer, bool isCurrent)
         {
             _parameter = Ensure.IsNotNull(parameter, nameof(parameter));
@@ -45,7 +43,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
             }
         }
 
-        // public properties
         public AstExpression Ast => _ast;
         public bool IsCurrent => _isCurrent;
         public string Name => _name;
@@ -53,7 +50,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
         public IBsonSerializer Serializer => _serializer;
         public AstVarExpression Var => (AstVarExpression)_ast;
 
-        // public methods
         public Symbol AsNotCurrent()
         {
             if (_isCurrent)

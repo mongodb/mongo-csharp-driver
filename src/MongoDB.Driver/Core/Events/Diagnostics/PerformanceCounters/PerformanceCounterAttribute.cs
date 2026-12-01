@@ -22,12 +22,10 @@ namespace MongoDB.Driver.Core.Events.Diagnostics.PerformanceCounters
     [AttributeUsage(AttributeTargets.Property)]
     internal class PerformanceCounterAttribute : Attribute
     {
-        // private fields
         private readonly string _name;
         private readonly string _help;
         private readonly PerformanceCounterType _type;
 
-        // constructors
         public PerformanceCounterAttribute(string name, string help, PerformanceCounterType type)
         {
             _name = name;
@@ -35,7 +33,6 @@ namespace MongoDB.Driver.Core.Events.Diagnostics.PerformanceCounters
             _type = type;
         }
 
-        // public properties
         public string Name
         {
             get { return _name; }

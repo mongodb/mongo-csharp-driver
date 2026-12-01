@@ -37,7 +37,6 @@ namespace MongoDB.Driver.Core.Connections
 {
     internal sealed class BinaryConnection : IConnection
     {
-        // fields
         private readonly CommandEventHelper _commandEventHelper;
         private readonly ICompressorSource _compressorSource;
         private ConnectionId _connectionId;
@@ -59,7 +58,6 @@ namespace MongoDB.Driver.Core.Connections
         private readonly IStreamFactory _streamFactory;
         private readonly EventLogger<LogCategories.Connection> _eventLogger;
 
-        // constructors
         public BinaryConnection(
             ServerId serverId,
             EndPoint endPoint,
@@ -89,7 +87,6 @@ namespace MongoDB.Driver.Core.Connections
             _socketWriteTimeout = socketWriteTimeout;
         }
 
-        // properties
         public ConnectionId ConnectionId
         {
             get { return _connectionId; }
@@ -139,7 +136,6 @@ namespace MongoDB.Driver.Core.Connections
 
         private bool IsInitializing => _state.Value == State.Initializing;
 
-        // methods
         private void ConnectionFailed(Exception exception)
         {
             if (!_state.TryChange(State.Open, State.Failed) && !_state.TryChange(State.Initializing, State.Failed))
@@ -645,7 +641,6 @@ namespace MongoDB.Driver.Core.Connections
             _commandEventHelper.EnsureCommandActivityCompleted();
         }
 
-        // private methods
         private void AddBackpressureErrorLabelsIfRequired(MongoConnectionException exception)
         {
             if (exception == null)
@@ -774,7 +769,6 @@ namespace MongoDB.Driver.Core.Connections
             return new MongoConnectionException(_connectionId, message, ex);
         }
 
-        // nested classes
         private class OpenConnectionHelper
         {
             private readonly BinaryConnection _connection;

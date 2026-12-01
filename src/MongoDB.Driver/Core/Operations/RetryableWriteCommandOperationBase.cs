@@ -213,7 +213,6 @@ namespace MongoDB.Driver.Core.Operations
             return _writeConcern.IsAcknowledged ? CommandResponseHandling.Return : CommandResponseHandling.NoResponseExpected;
         }
 
-        // nested types
         private class CommandArgs
         {
             public BsonDocument Command { get; set; }

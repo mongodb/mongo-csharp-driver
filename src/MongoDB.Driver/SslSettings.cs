@@ -32,10 +32,8 @@ namespace MongoDB.Driver
     /// </summary>
     public class SslSettings : IEquatable<SslSettings>
     {
-        // private static fields
         private static readonly IEqualityComparer<X509CertificateCollection> __certificateCollectionEqualityComparer = new X509CertificateCollectionEqualityComparer();
 
-        // private fields
         private bool _checkCertificateRevocation = false;
         private X509CertificateCollection _clientCertificateCollection;
         private LocalCertificateSelectionCallback _clientCertificateSelectionCallback;
@@ -46,7 +44,6 @@ namespace MongoDB.Driver
         private bool _isFrozen;
         private int _hashCode;
 
-        // public properties
         /// <summary>
         /// Gets or sets a value indicating whether to check for certificate revocation.
         /// </summary>
@@ -120,7 +117,6 @@ namespace MongoDB.Driver
             get { return _clientCertificateCollection; }
         }
 
-        // public operators
         /// <summary>
         /// Determines whether two <see cref="SslSettings"/> instances are equal.
         /// </summary>
@@ -147,7 +143,6 @@ namespace MongoDB.Driver
             return !(lhs == rhs);
         }
 
-        // public methods
         /// <summary>
         /// Clones an SslSettings.
         /// </summary>
@@ -256,7 +251,6 @@ namespace MongoDB.Driver
             return string.Format("{{{0}}}", string.Join(",", parts.ToArray()));
         }
 
-        // internal methods
         internal SslStreamSettings ToSslStreamSettings()
         {
             var clientCertificates = _clientCertificateCollection != null ? ((IEnumerable)_clientCertificateCollection).Cast<X509Certificate>() : Enumerable.Empty<X509Certificate>();
@@ -268,7 +262,6 @@ namespace MongoDB.Driver
                 serverCertificateValidationCallback: _serverCertificateValidationCallback);
         }
 
-        // nested classes
         private class X509CertificateCollectionEqualityComparer : IEqualityComparer<X509CertificateCollection>
         {
             public bool Equals(X509CertificateCollection lhs, X509CertificateCollection rhs)

@@ -56,7 +56,6 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
             AssertDifferentLsid(lastTwoCommands[0], lastTwoCommands[1]);
         }
 
-        // private methods
         private void AssertDifferentLsid(BsonDocument first, BsonDocument second)
         {
             first["lsid"].Should().NotBe(second["lsid"]);

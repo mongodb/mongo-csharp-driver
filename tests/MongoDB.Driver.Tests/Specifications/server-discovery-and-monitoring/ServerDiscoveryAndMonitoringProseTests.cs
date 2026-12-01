@@ -295,7 +295,6 @@ namespace MongoDB.Driver.Tests.Specifications.server_discovery_and_monitoring
             events.ElementAt(1).Should().BeOfType<ConnectionPoolReadyEvent>();
         }
 
-        // private methods
         private IMongoClient CreateClient(MongoClientSettings mongoClientSettings, EventCapturer eventCapturer, TimeSpan heartbeatInterval, string applicationName = null)
         {
             var clonedClientSettings = mongoClientSettings ?? DriverTestConfiguration.Client.Settings.Clone();

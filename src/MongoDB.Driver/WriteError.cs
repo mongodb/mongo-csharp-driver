@@ -24,13 +24,11 @@ namespace MongoDB.Driver
     /// </summary>
     public class WriteError
     {
-        // private fields
         private readonly ServerErrorCategory _category;
         private readonly int _code;
         private readonly BsonDocument _details;
         private readonly string _message;
 
-        // constructors
         internal WriteError(ServerErrorCategory category, int code, string message, BsonDocument details)
         {
             _category = category;
@@ -39,7 +37,6 @@ namespace MongoDB.Driver
             _message = message;
         }
 
-        // public properties
         /// <summary>
         /// Gets the category.
         /// </summary>

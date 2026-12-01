@@ -90,7 +90,6 @@ namespace MongoDB.Driver.Tests.Encryption
                 .Should().Be("Insecure TLS options prohibited.");
         }
 
-        // private methods
         private object CreateInstance(Type type)
         {
             if (type.IsArray)

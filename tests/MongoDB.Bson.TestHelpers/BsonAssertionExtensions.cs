@@ -20,7 +20,6 @@ namespace FluentAssertions // use FluentAssertions namespace so that these exten
 {
     public static class BsonAssertionExtensions
     {
-        // static methods
         public static BsonArrayAssertions Should(this BsonArray actualValue)
         {
             return new BsonArrayAssertions(actualValue);

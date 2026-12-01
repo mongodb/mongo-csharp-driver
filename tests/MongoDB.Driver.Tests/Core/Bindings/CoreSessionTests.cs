@@ -355,7 +355,6 @@ namespace MongoDB.Driver.Core.Bindings
             e.Message.Should().Be("Standalone servers do not support transactions.");
         }
 
-        // private methods
         private ClusterDescription CreateClusterDescription(
             ClusterId clusterId = null,
             ClusterType type = ClusterType.Unknown,

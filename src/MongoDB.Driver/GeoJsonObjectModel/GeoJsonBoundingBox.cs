@@ -26,11 +26,9 @@ namespace MongoDB.Driver.GeoJsonObjectModel
     [BsonSerializer(typeof(GeoJsonBoundingBoxSerializer<>))]
     public class GeoJsonBoundingBox<TCoordinates> where TCoordinates : GeoJsonCoordinates
     {
-        // private fields
         private readonly TCoordinates _max;
         private readonly TCoordinates _min;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="GeoJsonBoundingBox{TCoordinates}"/> class.
         /// </summary>
@@ -51,7 +49,6 @@ namespace MongoDB.Driver.GeoJsonObjectModel
             _max = max;
         }
 
-        // public properties
         /// <summary>
         /// Gets the max.
         /// </summary>

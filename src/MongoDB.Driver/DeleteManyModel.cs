@@ -25,12 +25,10 @@ namespace MongoDB.Driver
     /// <typeparam name="TDocument">The type of the document.</typeparam>
     public sealed class DeleteManyModel<TDocument> : WriteModel<TDocument>
     {
-        // fields
         private Collation _collation;
         private readonly FilterDefinition<TDocument> _filter;
         private BsonValue _hint;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="DeleteManyModel{TDocument}"/> class.
         /// </summary>
@@ -40,7 +38,6 @@ namespace MongoDB.Driver
             _filter = Ensure.IsNotNull(filter, nameof(filter));
         }
 
-        // properties
         /// <summary>
         /// Gets or sets the collation.
         /// </summary>

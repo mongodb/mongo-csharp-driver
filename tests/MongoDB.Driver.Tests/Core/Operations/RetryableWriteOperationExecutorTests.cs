@@ -157,7 +157,6 @@ namespace MongoDB.Driver.Core.Tests.Core.Operations
             stopwatch.ElapsedMilliseconds.Should().BeLessThan(1000);
         }
 
-        // private methods
         private static RetryableWriteContext CreateExecutableContext(IRandom random)
         {
             var serverId = new ServerId(new ClusterId(), new DnsEndPoint("localhost", 27017));
@@ -223,7 +222,6 @@ namespace MongoDB.Driver.Core.Tests.Core.Operations
         }
     }
 
-    // nested types
     internal static class RetryableWriteOperationExecutorReflector
     {
         public static bool AreRetryableWritesSupported(ServerDescription serverDescription)

@@ -25,7 +25,6 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// </summary>
     public sealed class DateOnlySerializer : StructSerializerBase<DateOnly>, IRepresentationConfigurable<DateOnlySerializer>
     {
-        // static
         private static readonly DateOnlySerializer __instance = new();
 
         /// <summary>
@@ -33,7 +32,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         /// </summary>
         public static DateOnlySerializer Instance => __instance;
 
-        // private constants
         private static class Flags
         {
             public const long DateTime = 1;
@@ -46,13 +44,11 @@ namespace MongoDB.Bson.Serialization.Serializers
             public const long YearMonthDay = Year | Month | Day;
         }
 
-        // private fields
         private readonly RepresentationConverter _converter;
         private readonly SerializerHelper _helper;
         private readonly BsonType _representation;
         private readonly DateOnlyDocumentFormat _documentFormat;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="DateOnlySerializer"/> class.
         /// </summary>
@@ -102,7 +98,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             );
         }
 
-        // public properties
         /// <inheritdoc />
         public BsonType Representation => _representation;
 
@@ -111,7 +106,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         /// </summary>
         public DateOnlyDocumentFormat DocumentFormat => _documentFormat;
 
-        //public methods
         /// <inheritdoc />
         public override DateOnly Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
         {
@@ -262,7 +256,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             return representation == _representation ? this : new DateOnlySerializer(representation, _documentFormat);
         }
 
-        // explicit interface implementations
         IBsonSerializer IRepresentationConfigurable.WithRepresentation(BsonType representation)
         {
             return WithRepresentation(representation);

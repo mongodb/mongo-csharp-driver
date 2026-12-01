@@ -22,10 +22,8 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public static class Utf8Helper
     {
-        // private static fields
         private static readonly string[] __asciiStringTable = new string[128];
 
-        // static constructor
         static Utf8Helper()
         {
             for (int i = 0; i < __asciiStringTable.Length; ++i)
@@ -34,7 +32,6 @@ namespace MongoDB.Bson.IO
             }
         }
 
-        // public static methods
         /// <summary>
         /// Decodes a UTF8 string.
         /// </summary>

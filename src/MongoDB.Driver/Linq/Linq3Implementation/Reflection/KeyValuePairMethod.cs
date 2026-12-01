@@ -22,16 +22,13 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
 {
     internal static class KeyValuePairMethod
     {
-        // private static fields
         private static readonly MethodInfo __create;
 
-        // static constructor
         static KeyValuePairMethod()
         {
             __create = ReflectionInfo.Method((object key, object value) => KeyValuePair.Create(key, value));
         }
 
-        // public properties
         public static MethodInfo Create => __create;
     }
 }

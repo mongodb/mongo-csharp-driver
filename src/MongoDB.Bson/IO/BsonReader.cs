@@ -27,7 +27,6 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public abstract class BsonReader : IBsonReader
     {
-        // private fields
         private bool _disposed = false;
         private BsonReaderSettings _settings;
         private BsonReaderState _state;
@@ -35,7 +34,6 @@ namespace MongoDB.Bson.IO
         private string _currentName;
         private readonly Stack<BsonReaderSettings> _settingsStack = new Stack<BsonReaderSettings>();
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonReader class.
         /// </summary>
@@ -51,7 +49,6 @@ namespace MongoDB.Bson.IO
             _state = BsonReaderState.Initial;
         }
 
-        // public properties
         /// <summary>
         /// Gets the current BsonType.
         /// </summary>
@@ -78,7 +75,6 @@ namespace MongoDB.Bson.IO
             protected set { _state = value; }
         }
 
-        // protected properties
         /// <summary>
         /// Gets the current name.
         /// </summary>
@@ -96,7 +92,6 @@ namespace MongoDB.Bson.IO
             get { return _disposed; }
         }
 
-        // public methods
         /// <summary>
         /// Closes the reader.
         /// </summary>
@@ -412,7 +407,6 @@ namespace MongoDB.Bson.IO
         /// </summary>
         public abstract void SkipValue();
 
-        // protected methods
         /// <summary>
         /// Disposes of any resources used by the reader.
         /// </summary>

@@ -265,7 +265,6 @@ namespace MongoDB.Driver
 
         public class DocumentSerializer2 : ClassSerializerBase<Document> { }
 
-        // private methods
         private void AssertRegisteredMember(ChangeStreamDocumentSerializer<BsonDocument> changeStreamDocumentSerializer, string memberName, string elementName, IBsonSerializer memberSerializer)
         {
             var serializationInfo = changeStreamDocumentSerializer._memberSerializationInfo()[memberName];

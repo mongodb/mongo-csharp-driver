@@ -150,7 +150,6 @@ namespace MongoDB.Driver.Core.Connections
             return new(new ConnectionDescription(connection.ConnectionId, helloResult), authenticator);
         }
 
-        // private methods
         private CommandWireProtocol<BsonDocument> CreateGetLastErrorProtocol(ServerApi serverApi)
         {
             var getLastErrorCommand = new BsonDocument("getLastError", 1);

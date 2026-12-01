@@ -25,11 +25,9 @@ namespace MongoDB.Bson.Serialization.Attributes
     [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
     public class BsonTimeSpanOptionsAttribute : BsonSerializationOptionsAttribute
     {
-        // private fields
         private readonly BsonType _representation;
         private TimeSpanUnits _units;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonTimeSpanOptionsAttribute class.
         /// </summary>
@@ -50,7 +48,6 @@ namespace MongoDB.Bson.Serialization.Attributes
             _units = units;
         }
 
-        // public properties
         /// <summary>
         /// Gets the external representation.
         /// </summary>
@@ -68,7 +65,6 @@ namespace MongoDB.Bson.Serialization.Attributes
             set { _units = value; }
         }
 
-        // protected methods
         /// <summary>
         /// Reconfigures the specified serializer by applying this attribute to it.
         /// </summary>

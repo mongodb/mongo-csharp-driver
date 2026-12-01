@@ -24,13 +24,11 @@ namespace MongoDB.Driver
 {
     internal class FindFluent<TDocument, TProjection> : FindFluentBase<TDocument, TProjection>
     {
-        // private fields
         private readonly IMongoCollection<TDocument> _collection;
         private FilterDefinition<TDocument> _filter;
         private readonly FindOptions<TDocument, TProjection> _options;
         private readonly IClientSessionHandle _session;
 
-        // constructors
         public FindFluent(IClientSessionHandle session, IMongoCollection<TDocument> collection, FilterDefinition<TDocument> filter, FindOptions<TDocument, TProjection> options)
         {
             _session = session; // can be null
@@ -39,7 +37,6 @@ namespace MongoDB.Driver
             _options = Ensure.IsNotNull(options, nameof(options));
         }
 
-        // public properties
         public override FilterDefinition<TDocument> Filter
         {
             get { return _filter; }
@@ -51,7 +48,6 @@ namespace MongoDB.Driver
             get { return _options; }
         }
 
-        // public methods
         public override IFindFluent<TDocument, TResult> As<TResult>(IBsonSerializer<TResult> resultSerializer)
         {
             var projection = Builders<TDocument>.Projection.As<TResult>(resultSerializer);
@@ -235,7 +231,6 @@ namespace MongoDB.Driver
             return sb.ToString();
         }
 
-        // private methods
         private CountOptions CreateCountOptions()
         {
             return new CountOptions

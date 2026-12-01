@@ -73,7 +73,6 @@ namespace MongoDB.Driver.Tests.Communication.Security
             exception.Should().BeOfType<MongoAuthenticationException>();
         }
 
-        // private methods
         private MongoClientSettings CreateMongoClientSettings()
         {
             var authHost = GetEnvironmentVariable("AUTH_HOST");

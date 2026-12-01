@@ -25,7 +25,6 @@ namespace MongoDB.Driver
     /// </summary>
     public class CreateCollectionOptions
     {
-        // fields
         private bool? _capped;
         private ChangeStreamPreAndPostImagesOptions _changeStreamPreAndPostImagesOptions;
         private Collation _collation;
@@ -41,7 +40,6 @@ namespace MongoDB.Driver
         private DocumentValidationAction? _validationAction;
         private DocumentValidationLevel? _validationLevel;
 
-        // properties
         /// <summary>
         /// Gets or sets the collation.
         /// </summary>
@@ -208,7 +206,6 @@ namespace MongoDB.Driver
     public sealed class CreateCollectionOptions<TDocument> : CreateCollectionOptions
     {
         #region static
-        // internal static methods
         /// <summary>
         /// Coerces a generic CreateCollectionOptions{TDocument} from a non-generic CreateCollectionOptions.
         /// </summary>
@@ -245,12 +242,10 @@ namespace MongoDB.Driver
         }
         #endregion
 
-        // private fields
         private ClusteredIndexOptions<TDocument> _clusteredIndex;
         private IBsonSerializer<TDocument> _documentSerializer;
         private FilterDefinition<TDocument> _validator;
 
-        // public properties
         /// <summary>
         /// Gets or sets the <see cref="ClusteredIndexOptions{TDocument}"/>.
         /// </summary>

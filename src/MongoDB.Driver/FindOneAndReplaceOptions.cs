@@ -26,7 +26,6 @@ namespace MongoDB.Driver
     /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
     public class FindOneAndReplaceOptions<TDocument, TProjection>
     {
-        // fields
         private bool? _bypassDocumentValidation;
         private Collation _collation;
         private BsonValue _comment;
@@ -39,7 +38,6 @@ namespace MongoDB.Driver
         private SortDefinition<TDocument> _sort;
         private TimeSpan? _timeout;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="FindOneAndReplaceOptions{TDocument, TProjection}"/> class.
         /// </summary>
@@ -48,7 +46,6 @@ namespace MongoDB.Driver
             _returnDocument = ReturnDocument.Before;
         }
 
-        // properties
         /// <summary>
         /// Gets or sets a value indicating whether to bypass document validation.
         /// </summary>

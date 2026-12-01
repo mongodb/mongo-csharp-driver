@@ -30,13 +30,11 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders
         private const int EncryptedMaxBatchSize = 2 * 1024 * 1024; // 2 MiB
         private static readonly ICommandMessageSectionFormatter<Type0CommandMessageSection> __type0SectionFormatter = new Type0SectionFormatter();
 
-        // constructors
         public CommandMessageBinaryEncoder(Stream stream, MessageEncoderSettings encoderSettings)
             : base(stream, encoderSettings)
         {
         }
 
-        // public methods
         public ResponseCommandMessage ReadMessage()
         {
             var reader = CreateBinaryReader();
@@ -85,7 +83,6 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders
             }
         }
 
-        // explicit interface implementations
         MongoDBMessage IMessageEncoder.ReadMessage()
         {
             return ReadMessage();
@@ -96,7 +93,6 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders
             WriteMessage((CommandMessage)message);
         }
 
-        // private methods
         private OpMsgFlags CreateFlags(CommandMessage message)
         {
             var flags = (OpMsgFlags)0;
@@ -292,15 +288,12 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders
             }
         }
 
-        // nested types
         private class PostProcessor : IMessageEncoderPostProcessor
         {
-            // private fields
             private readonly CommandMessage _message;
             private readonly long _messageStartPosition;
             private readonly BsonStream _stream;
 
-            // constructors
             public PostProcessor(CommandMessage message, BsonStream stream, long messageStartPosition)
             {
                 _message = message;
@@ -308,7 +301,6 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders
                 _messageStartPosition = messageStartPosition;
             }
 
-            // public methods
             public void ChangeWriteConcernFromW0ToW1()
             {
                 ChangeMoreToComeFromTrueToFalse();
@@ -316,7 +308,6 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders
                 _message.MoreToCome = false;
             }
 
-            // private methods
             private void ChangeMoreToComeFromTrueToFalse()
             {
                 var flagsPosition = _messageStartPosition + 16;

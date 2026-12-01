@@ -23,11 +23,9 @@ namespace MongoDB.Driver
     /// </summary>
     public class RenameCollectionOptions
     {
-        // fields
         private bool? _dropTarget;
         private TimeSpan? _timeout;
 
-        // properties
         /// <summary>
         /// Gets or sets a value indicating whether to drop the target collection first if it already exists.
         /// </summary>

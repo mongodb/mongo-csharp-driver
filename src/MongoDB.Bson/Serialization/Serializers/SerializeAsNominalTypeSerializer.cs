@@ -24,10 +24,8 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// <typeparam name="TNominalType">The nominal type.</typeparam>
     public sealed class SerializeAsNominalTypeSerializer<TActualType, TNominalType> : SerializerBase<TActualType> where TActualType : class, TNominalType
     {
-        // private fields
         private readonly Lazy<IBsonSerializer<TNominalType>> _lazyNominalTypeSerializer;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="SerializeAsNominalTypeSerializer{TActualType, TNominalType}"/> class.
         /// </summary>
@@ -64,7 +62,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             _lazyNominalTypeSerializer = new Lazy<IBsonSerializer<TNominalType>>(() => serializerRegistry.GetSerializer<TNominalType>());
         }
 
-        // public methods
         /// <inheritdoc/>
         public override bool Equals(object obj)
         {

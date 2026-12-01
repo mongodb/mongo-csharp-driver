@@ -17,17 +17,14 @@ namespace MongoDB.Driver.Core.Operations
 {
     internal abstract class WriteRequest
     {
-        // constructors
         protected WriteRequest(WriteRequestType requestType)
         {
             RequestType = requestType;
         }
 
-        // properties
         public int? CorrelationId { get; init; }
         public WriteRequestType RequestType { get; init; }
 
-        // public methods
         public abstract bool IsRetryable();
     }
 }

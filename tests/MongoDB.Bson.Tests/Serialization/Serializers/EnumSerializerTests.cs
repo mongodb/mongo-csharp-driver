@@ -567,7 +567,6 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
             result.Should().Be(0);
         }
 
-        // private methods
         private TEnum Deserialize<TEnum>(IBsonSerializer<TEnum> serializer, byte[] bson)
         {
             using (var stream = new MemoryStream(bson))

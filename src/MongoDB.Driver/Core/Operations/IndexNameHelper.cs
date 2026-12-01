@@ -21,7 +21,6 @@ namespace MongoDB.Driver.Core.Operations
 {
     internal static class IndexNameHelper
     {
-        // static methods
         public static string GetIndexName(BsonDocument keys)
         {
             Ensure.IsNotNull(keys, nameof(keys));

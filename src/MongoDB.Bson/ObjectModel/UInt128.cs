@@ -24,13 +24,11 @@ namespace MongoDB.Bson
     internal struct UInt128 : IComparable<UInt128>, IEquatable<UInt128>
     {
         #region static
-        // public static properties
         public static UInt128 Zero
         {
             get { return new UInt128(0, 0); }
         }
 
-        // public static methods
         public static UInt128 Add(UInt128 x, UInt128 y)
         {
             var high = x.High + y.High;
@@ -199,11 +197,9 @@ namespace MongoDB.Bson
         }
         #endregion
 
-        // private fields
         private readonly ulong _high;
         private readonly ulong _low;
 
-        // constructors
         public UInt128(ulong low)
         {
             _high = 0;
@@ -216,7 +212,6 @@ namespace MongoDB.Bson
             _low = low;
         }
 
-        // public properties
         public ulong High
         {
             get { return _high; }
@@ -227,7 +222,6 @@ namespace MongoDB.Bson
             get { return _low; }
         }
 
-        // public methods
         public int CompareTo(UInt128 other)
         {
             return UInt128.Compare(this, other);

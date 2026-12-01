@@ -19,7 +19,6 @@ namespace MongoDB.Bson.Serialization
 {
     internal class MostArgumentsCreatorSelector : ICreatorSelector
     {
-        // public methods
         public BsonCreatorMap SelectCreator(BsonClassMap classMap, Dictionary<string, object> values)
         {
             MatchData bestMatch = null;
@@ -39,7 +38,6 @@ namespace MongoDB.Bson.Serialization
             return (bestMatch == null) ? null : bestMatch.CreatorMap;
         }
 
-        // private methods
         private bool IsBetterMatch(MatchData lhs, MatchData rhs)
         {
             if (lhs.ArgumentCount < rhs.ArgumentCount)
@@ -89,7 +87,6 @@ namespace MongoDB.Bson.Serialization
             return new MatchData { CreatorMap = creatorMap, ArgumentCount = argumentCount, DefaultValueCount = defaultValueCount };
         }
 
-        // nested classes
         private class MatchData
         {
             public BsonCreatorMap CreatorMap;

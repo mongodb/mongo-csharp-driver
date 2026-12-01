@@ -22,12 +22,10 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
 {
     internal class MemberSerializationInfo
     {
-        // private fields
         private readonly string _elementName;
         private readonly IReadOnlyList<string> _elementPath;
         private readonly IBsonSerializer _serializer;
 
-        // constructors
         public MemberSerializationInfo(string elementName, IBsonSerializer serializer)
         {
             _elementName = Ensure.IsNotNullOrEmpty(elementName, nameof(elementName));
@@ -40,7 +38,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
             _serializer = Ensure.IsNotNull(serializer, nameof(serializer));
         }
 
-        // public properties
         public string ElementName
         {
             get

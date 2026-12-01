@@ -23,17 +23,14 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// </summary>
     public sealed class CultureInfoSerializer : ClassSerializerBase<CultureInfo>
     {
-        // private constants
         private static class Flags
         {
             public const long Name = 1;
             public const long UseUserOverride = 2;
         }
 
-        // private fields
         private readonly SerializerHelper _helper;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the CultureInfoSerializer class.
         /// </summary>
@@ -46,7 +43,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             );
         }
 
-        // protected methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>

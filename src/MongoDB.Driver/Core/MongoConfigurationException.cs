@@ -22,7 +22,6 @@ namespace MongoDB.Driver
     /// </summary>
     public class MongoConfigurationException : MongoClientException
     {
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="MongoConfigurationException"/> class.
         /// </summary>

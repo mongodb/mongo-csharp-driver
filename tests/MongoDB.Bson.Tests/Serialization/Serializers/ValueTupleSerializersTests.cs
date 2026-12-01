@@ -96,7 +96,6 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
             Assert.Equal(expectedJson, json);
         }
 
-        // helper methods
         private C CreateValue()
         {
             var ValueTuple = new ValueTuple<bool>(
@@ -184,7 +183,6 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
             Assert.Equal(expectedJson, json);
         }
 
-        // helper methods
         private C CreateValue()
         {
             var ValueTuple = new ValueTuple<bool, int>(
@@ -276,7 +274,6 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
             Assert.Equal(expectedJson, json);
         }
 
-        // helper methods
         private C CreateValue()
         {
             var ValueTuple = new ValueTuple<bool, int, bool>(
@@ -373,7 +370,6 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
             Assert.Equal(expectedJson, json);
         }
 
-        // helper methods
         private C CreateValue()
         {
             var ValueTuple = new ValueTuple<bool, int, bool, int>(
@@ -473,7 +469,6 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
             Assert.Equal(expectedJson, json);
         }
 
-        // helper methods
         private C CreateValue()
         {
             var ValueTuple = new ValueTuple<bool, int, bool, int, bool>(
@@ -576,7 +571,6 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
             Assert.Equal(expectedJson, json);
         }
 
-        // helper methods
         private C CreateValue()
         {
             var ValueTuple = new ValueTuple<bool, int, bool, int, bool, int>(
@@ -684,7 +678,6 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
             Assert.Equal(expectedJson, json);
         }
 
-        // helper methods
         private C CreateValue()
         {
             var ValueTuple = new ValueTuple<bool, int, bool, int, bool, int, bool>(
@@ -797,7 +790,6 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
             Assert.Equal(expectedJson, json);
         }
 
-        // helper methods
         private C CreateValue()
         {
             var ValueTuple = new ValueTuple<bool, int, bool, int, bool, int, bool, ValueTuple<int>>(

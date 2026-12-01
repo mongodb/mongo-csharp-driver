@@ -27,7 +27,6 @@ namespace MongoDB.Driver.GridFS
     /// <typeparam name="TFileId">The type of the file identifier.</typeparam>
     public abstract class GridFSUploadStream<TFileId> : Stream
     {
-        // public properties
         /// <summary>
         /// Gets the id of the file being added to GridFS.
         /// </summary>
@@ -36,7 +35,6 @@ namespace MongoDB.Driver.GridFS
         /// </value>
         public abstract TFileId Id { get; }
 
-        // public methods
         /// <summary>
         /// Aborts an upload operation.
         /// </summary>

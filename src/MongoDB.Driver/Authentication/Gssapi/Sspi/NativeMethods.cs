@@ -23,7 +23,6 @@ namespace MongoDB.Driver.Authentication.Gssapi.Sspi
 {
     internal static class NativeMethods
     {
-        // public constants
         public const int MAX_TOKEN_SIZE = 12288;
 
         public const long SEC_E_OK = 0x0;
@@ -125,7 +124,6 @@ namespace MongoDB.Driver.Authentication.Gssapi.Sspi
             return new Win32Exception(errorCode, message);
         }
 
-        // public static methods
         /// <summary>
         /// Acquires the credentials handle.
         /// </summary>

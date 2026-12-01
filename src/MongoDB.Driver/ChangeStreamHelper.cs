@@ -23,7 +23,6 @@ namespace MongoDB.Driver
 {
     internal static class ChangeStreamHelper
     {
-        // public static methods
         public static ChangeStreamOperation<TResult> CreateChangeStreamOperation<TResult>(
             PipelineDefinition<ChangeStreamDocument<BsonDocument>, TResult> pipeline,
             ChangeStreamOptions options,
@@ -110,7 +109,6 @@ namespace MongoDB.Driver
             return operation;
         }
 
-        // private static methods
         private static RenderedPipelineDefinition<TResult> RenderPipeline<TResult, TDocument>(
             PipelineDefinition<ChangeStreamDocument<TDocument>, TResult> pipeline,
             IBsonSerializer<TDocument> documentSerializer,

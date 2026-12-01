@@ -25,10 +25,8 @@ namespace MongoDB.Driver.Core.Clusters.ServerSelectors
     /// </summary>
     public sealed class CompositeServerSelector : IServerSelector
     {
-        // fields
         private readonly IReadOnlyList<IServerSelector> _selectors;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="CompositeServerSelector"/> class.
         /// </summary>
@@ -39,7 +37,6 @@ namespace MongoDB.Driver.Core.Clusters.ServerSelectors
             _selectors = selectors.ToList();
         }
 
-        // methods
         /// <inheritdoc/>
         public IEnumerable<ServerDescription> SelectServers(ClusterDescription cluster, IEnumerable<ServerDescription> servers)
         {

@@ -26,7 +26,6 @@ namespace MongoDB.Bson
     /// </summary>
     public static class BsonUtils
     {
-        // public static methods
         /// <summary>
         /// Gets a friendly class name suitable for use in error messages.
         /// </summary>
@@ -290,8 +289,6 @@ namespace MongoDB.Bson
 
             return true;
         }
-
-        // private static methods
 
         private static int GetByteLength(int hexStringLength)
             => (hexStringLength + 1) / 2;

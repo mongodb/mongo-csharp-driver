@@ -24,7 +24,6 @@ namespace MongoDB.Driver
     /// </summary>
     public sealed class ChangeStreamPreAndPostImagesOptions : BsonDocumentBackedClass
     {
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ChangeStreamPreAndPostImagesOptions"/> class.
         /// </summary>
@@ -42,7 +41,6 @@ namespace MongoDB.Driver
         {
         }
 
-        // public properties
         /// <summary>
         /// Gets the backing document.
         /// </summary>
@@ -68,13 +66,11 @@ namespace MongoDB.Driver
     {
         public static ChangeStreamPreAndPostImagesOptionsSerializer Instance { get; } = new ChangeStreamPreAndPostImagesOptionsSerializer();
 
-        // constructors
         public ChangeStreamPreAndPostImagesOptionsSerializer()
         {
             RegisterMember("Enabled", "enabled", new BooleanSerializer());
         }
 
-        // protected methods
         protected override ChangeStreamPreAndPostImagesOptions CreateInstance(BsonDocument backingDocument) =>
             new ChangeStreamPreAndPostImagesOptions(backingDocument);
     }

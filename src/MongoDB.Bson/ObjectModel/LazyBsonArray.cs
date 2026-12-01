@@ -30,12 +30,10 @@ namespace MongoDB.Bson
     [BsonSerializer(typeof(LazyBsonArraySerializer))]
     public class LazyBsonArray : MaterializedOnDemandBsonArray
     {
-        // private fields
         private IByteBuffer _slice;
         private List<IDisposable> _disposableItems = new List<IDisposable>();
         private readonly BsonBinaryReaderSettings _readerSettings = BsonBinaryReaderSettings.Defaults;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="LazyBsonArray"/> class.
         /// </summary>
@@ -52,7 +50,6 @@ namespace MongoDB.Bson
             _slice = slice;
         }
 
-        // public properties
         /// <summary>
         /// Gets the slice.
         /// </summary>
@@ -96,7 +93,6 @@ namespace MongoDB.Bson
             }
         }
 
-        // protected methods
         /// <summary>
         /// Releases unmanaged and - optionally - managed resources.
         /// </summary>
@@ -144,7 +140,6 @@ namespace MongoDB.Bson
             slice.Dispose();
         }
 
-        // private methods
         private IByteBuffer CloneSlice()
         {
             return _slice.GetSlice(0, _slice.Length);

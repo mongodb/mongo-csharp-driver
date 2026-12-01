@@ -28,12 +28,10 @@ namespace MongoDB.Bson.IO
     /// <seealso cref="MongoDB.Bson.IO.IBsonWriter" />
     internal sealed class ElementAppendingBsonWriter : WrappingBsonWriter
     {
-        // private fields
         private int _depth;
         private readonly List<BsonElement> _elements;
         private readonly Action<BsonWriterSettings> _settingsConfigurator;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ElementAppendingBsonWriter" /> class.
         /// </summary>
@@ -51,7 +49,6 @@ namespace MongoDB.Bson.IO
             _settingsConfigurator = settingsConfigurator ?? (s => { });
         }
 
-        // public methods
         /// <inheritdoc />
         public override void WriteEndDocument()
         {

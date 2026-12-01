@@ -21,16 +21,13 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
 {
     public abstract class JsonDrivenSessionTest : JsonDrivenCommandTest
     {
-        // protected fields
         protected IClientSessionHandle _session;
 
-        // protected constructors
         protected JsonDrivenSessionTest(Dictionary<string, object> objectMap)
             : base(objectMap)
         {
         }
 
-        // public methods
         public override void Arrange(BsonDocument document)
         {
             var receiver = document["object"].AsString;

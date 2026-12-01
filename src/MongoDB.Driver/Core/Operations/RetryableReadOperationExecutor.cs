@@ -24,7 +24,6 @@ namespace MongoDB.Driver.Core.Operations
 {
     internal static class RetryableReadOperationExecutor
     {
-        // public static methods
         public static TResult Execute<TResult>(OperationContext operationContext, IRetryableReadOperation<TResult> operation, RetryableReadContext context)
         {
             HashSet<ServerDescription> deprioritizedServers = null;
@@ -128,7 +127,6 @@ namespace MongoDB.Driver.Core.Operations
             }
         }
 
-        // private static methods
         private static bool ShouldRetry(
             OperationContext operationContext,
             RetryableReadContext context,

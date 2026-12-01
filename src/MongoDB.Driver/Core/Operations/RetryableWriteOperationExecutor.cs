@@ -25,7 +25,6 @@ namespace MongoDB.Driver.Core.Operations
 {
     internal static class RetryableWriteOperationExecutor
     {
-        // public static methods
         public static TResult Execute<TResult>(OperationContext operationContext, IRetryableWriteOperation<TResult> operation, IWriteBinding binding, bool retryRequested, int maxAdaptiveRetries, bool enableOverloadRetargeting, IMayUseSecondaryCriteria mayUseSecondary = null)
         {
             using var context = new RetryableWriteContext(binding, retryRequested, maxAdaptiveRetries, enableOverloadRetargeting, mayUseSecondaryCriteria: mayUseSecondary);
@@ -173,7 +172,6 @@ namespace MongoDB.Driver.Core.Operations
             }
         }
 
-        // private static methods
         private static bool ShouldRetry(
             OperationContext operationContext,
             bool errorDuringChannelAcquisition,

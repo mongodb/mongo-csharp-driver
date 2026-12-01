@@ -22,7 +22,6 @@ namespace MongoDB.Bson.Serialization;
 
 internal class BsonClassMapRegistry : IBsonClassMapRegistry, IHasSerializationDomain
 {
-    // private fields
     private readonly Dictionary<Type, BsonClassMap> _classMaps = new();
     private readonly IBsonSerializationDomain _serializationDomain;
 

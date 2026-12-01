@@ -126,7 +126,6 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Serializers
 
         private class OrderItemsSerializer : ClassSerializerBase<OrderItem>, IBsonDocumentSerializer
         {
-            // public methods
             public bool IsGroupedMember(string name, out string groupElementName)
             {
                 switch (name)
@@ -167,7 +166,6 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Serializers
                 }
             }
 
-            // protected methods
             protected override OrderItem DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
             {
                 var reader = context.Reader;

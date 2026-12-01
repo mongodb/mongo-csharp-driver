@@ -21,7 +21,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
 {
     internal static class MongoEnumerableMethod
     {
-        // private static fields
         private static readonly MethodInfo __allElements;
         private static readonly MethodInfo __allMatchingElements;
         private static readonly MethodInfo __firstMatchingElement;
@@ -107,7 +106,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
         private static readonly MethodInfo __standardDeviationSampleSingleWithSelector;
         private static readonly MethodInfo __whereWithLimit;
 
-        // sets of methods
         private static readonly IReadOnlyMethodInfoSet __medianOverloads;
         private static readonly IReadOnlyMethodInfoSet __medianWithSelectorOverloads;
         private static readonly IReadOnlyMethodInfoSet __percentileOverloads;
@@ -115,7 +113,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
         private static readonly IReadOnlyMethodInfoSet __standardDeviationOverloads;
         private static readonly IReadOnlyMethodInfoSet __standardDeviationWithSelectorOverloads;
 
-        // static constructor
         static MongoEnumerableMethod()
         {
             // initialize methods before sets of methods
@@ -350,7 +347,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
             ]);
         }
 
-        // public properties
         public static MethodInfo AllElements => __allElements;
         public static MethodInfo AllMatchingElements => __allMatchingElements;
         public static MethodInfo FirstMatchingElement => __firstMatchingElement;
@@ -436,7 +432,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
         public static MethodInfo StandardDeviationSampleSingleWithSelector => __standardDeviationSampleSingleWithSelector;
         public static MethodInfo WhereWithLimit => __whereWithLimit;
 
-        // sets of methods
         public static IReadOnlyMethodInfoSet MedianOverloads => __medianOverloads;
         public static IReadOnlyMethodInfoSet MedianWithSelectorOverloads => __medianWithSelectorOverloads;
         public static IReadOnlyMethodInfoSet PercentileOverloads => __percentileOverloads;

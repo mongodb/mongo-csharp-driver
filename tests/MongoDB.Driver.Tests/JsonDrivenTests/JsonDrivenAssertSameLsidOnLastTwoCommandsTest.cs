@@ -56,7 +56,6 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
             AssertSameLsid(lastTwoCommands[0], lastTwoCommands[1]);
         }
 
-        // private methods
         private void AssertSameLsid(BsonDocument first, BsonDocument second)
         {
             first["lsid"].Should().Be(second["lsid"]);

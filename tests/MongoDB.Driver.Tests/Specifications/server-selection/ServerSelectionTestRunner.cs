@@ -151,7 +151,6 @@ namespace MongoDB.Driver.Tests.Specifications.server_selection
             return new TagSet(tagSet.Elements.Select(x => new Tag(x.Name, x.Value.ToString())));
         }
 
-        // nested types
         private class TestCaseFactory : JsonDrivenTestCaseFactory
         {
             protected override string[] PathPrefixes => new[]

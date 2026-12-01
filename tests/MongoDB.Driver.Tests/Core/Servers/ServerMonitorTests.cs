@@ -526,7 +526,6 @@ namespace MongoDB.Driver.Core.Servers
             capturedEvents.Next().Should().BeOfType<ServerHeartbeatSucceededEvent>().Subject.Awaited.Should().Be(false);
         }
 
-        // private methods
         private ServerMonitor CreateSubject(
             out MockConnection connection,
             out Mock<IConnectionFactory> mockConnectionFactory,

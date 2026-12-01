@@ -28,12 +28,10 @@ namespace MongoDB.Driver.Core.Servers
     public class ServerDescriptionTests
     {
         #region static
-        // static fields
         private static readonly ClusterId __clusterId;
         private static readonly DnsEndPoint __endPoint;
         private static readonly ServerId __serverId;
 
-        // static constructor
         static ServerDescriptionTests()
         {
             __clusterId = new ClusterId();
@@ -698,7 +696,6 @@ namespace MongoDB.Driver.Core.Servers
             result.ShouldBeEquivalentTo(subject);
         }
 
-        // nested types
 #pragma warning disable CA1064 // Exceptions should be public
         private class TestException : Exception
 #pragma warning restore CA1064 // Exceptions should be public

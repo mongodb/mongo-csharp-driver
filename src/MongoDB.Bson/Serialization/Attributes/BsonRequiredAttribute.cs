@@ -23,7 +23,6 @@ namespace MongoDB.Bson.Serialization.Attributes
     [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
     public class BsonRequiredAttribute : Attribute, IBsonMemberMapAttribute
     {
-        // public methods
         /// <summary>
         /// Applies a modification to the member map.
         /// </summary>

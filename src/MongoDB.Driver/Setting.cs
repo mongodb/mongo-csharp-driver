@@ -21,11 +21,9 @@ namespace MongoDB.Driver
     /// <typeparam name="T">The type of the value.</typeparam>
     public struct Setting<T>
     {
-        // private fields
         private T _value;
         private bool _hasBeenSet;
 
-        // public properties
         /// <summary>
         /// Gets the value of the setting.
         /// </summary>
@@ -47,7 +45,6 @@ namespace MongoDB.Driver
             get { return _hasBeenSet; }
         }
 
-        // public methods
         /// <summary>
         /// Resets the setting to the unset state.
         /// </summary>
@@ -66,7 +63,6 @@ namespace MongoDB.Driver
             return _hasBeenSet ? ((_value == null) ? "null" : _value.ToString()) : "default";
         }
 
-        // internal methods
         internal Setting<T> Clone()
         {
             var clone = new Setting<T>();

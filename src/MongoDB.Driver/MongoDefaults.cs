@@ -25,7 +25,6 @@ namespace MongoDB.Driver
     /// </summary>
     public static class MongoDefaults
     {
-        // private static fields
         private static bool __assignIdOnInsert = true;
         private static string __authenticationMechanism = null;
         private static TimeSpan __connectTimeout = TimeSpan.FromSeconds(30);
@@ -46,7 +45,6 @@ namespace MongoDB.Driver
         private static UTF8Encoding __writeEncoding = Utf8Encodings.Strict;
         private static int __maxDocumentSize = 4 * 1024 * 1024; // 4 MiB. Original MongoDB max document size
 
-        // public static properties
         /// <summary>
         /// Gets or sets whether the driver should assign a value to empty Ids on Insert.
         /// </summary>

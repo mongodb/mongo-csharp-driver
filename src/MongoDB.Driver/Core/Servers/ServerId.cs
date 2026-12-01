@@ -26,12 +26,10 @@ namespace MongoDB.Driver.Core.Servers
     /// </summary>
     public sealed class ServerId : IEquatable<ServerId>
     {
-        // fields
         private readonly ClusterId _clusterId;
         private readonly EndPoint _endPoint;
         private readonly int _hashCode;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ServerId"/> class.
         /// </summary>
@@ -47,7 +45,6 @@ namespace MongoDB.Driver.Core.Servers
                 .GetHashCode();
         }
 
-        // properties
         /// <summary>
         /// Gets the cluster identifier.
         /// </summary>
@@ -70,7 +67,6 @@ namespace MongoDB.Driver.Core.Servers
             get { return _endPoint; }
         }
 
-        // methods
         /// <inheritdoc/>
         public bool Equals(ServerId other)
         {

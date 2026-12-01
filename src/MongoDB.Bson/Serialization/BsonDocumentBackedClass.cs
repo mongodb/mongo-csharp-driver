@@ -23,11 +23,9 @@ namespace MongoDB.Bson.Serialization
     /// </summary>
     public abstract class BsonDocumentBackedClass
     {
-        // private fields
         private readonly BsonDocument _backingDocument;
         private readonly IBsonDocumentSerializer _serializer;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="BsonDocumentBackedClass"/> class.
         /// </summary>
@@ -56,7 +54,6 @@ namespace MongoDB.Bson.Serialization
             _serializer = serializer;
         }
 
-        // protected internal properties
         /// <summary>
         /// Gets the backing document.
         /// </summary>
@@ -65,7 +62,6 @@ namespace MongoDB.Bson.Serialization
             get { return _backingDocument; }
         }
 
-        // protected methods
         /// <summary>
         /// Gets the value from the backing document.
         /// </summary>

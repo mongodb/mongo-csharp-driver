@@ -24,10 +24,8 @@ namespace MongoDB.Bson.Serialization.Conventions
     /// </summary>
     public class ConventionRunner
     {
-        // private fields
         private readonly IEnumerable<IConvention> _conventions;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ConventionRunner" /> class.
         /// </summary>
@@ -42,7 +40,6 @@ namespace MongoDB.Bson.Serialization.Conventions
             _conventions = conventions.Conventions.ToList();
         }
 
-        // public methods
         /// <summary>
         /// Applies a modification to the class map.
         /// </summary>

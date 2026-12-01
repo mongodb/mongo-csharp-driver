@@ -23,7 +23,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
 {
     internal static class StringMethod
     {
-        // private static fields
         private static readonly MethodInfo __anyStringInWithEnumerable;
         private static readonly MethodInfo __anyStringInWithParams;
         private static readonly MethodInfo __anyStringNinWithEnumerable;
@@ -103,7 +102,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
         private static readonly MethodInfo __trimStart;
         private static readonly MethodInfo __trimWithChars;
 
-        // sets of methods
         private static readonly IReadOnlyMethodInfoSet __anyStringInOverloads;
         private static readonly IReadOnlyMethodInfoSet __anyStringNinOverloads;
         private static readonly IReadOnlyMethodInfoSet __compareOverloads;
@@ -140,7 +138,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
         private static readonly IReadOnlyMethodInfoSet __stringInOrNinOverloads;
         private static readonly IReadOnlyMethodInfoSet __toLowerOrToUpperOverloads;
 
-        // static constructor
         static StringMethod()
         {
             // initialize methods before sets of methods
@@ -504,7 +501,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
             ]);
         }
 
-        // public properties
         public static MethodInfo AnyStringInWithEnumerable => __anyStringInWithEnumerable;
         public static MethodInfo AnyStringInWithParams => __anyStringInWithParams;
         public static MethodInfo AnyStringNinWithEnumerable => __anyStringNinWithEnumerable;
@@ -580,7 +576,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
         public static MethodInfo TrimStart => __trimStart;
         public static MethodInfo TrimWithChars => __trimWithChars;
 
-        // sets of methods
         public static IReadOnlyMethodInfoSet AnyStringInOverloads => __anyStringInOverloads;
         public static IReadOnlyMethodInfoSet AnyStringNinOverloads => __anyStringNinOverloads;
         public static IReadOnlyMethodInfoSet CompareOverloads => __compareOverloads;

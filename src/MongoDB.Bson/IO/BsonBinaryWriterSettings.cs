@@ -24,15 +24,12 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public class BsonBinaryWriterSettings : BsonWriterSettings
     {
-        // private static fields
         private static BsonBinaryWriterSettings __defaults = null; // delay creation to pick up the latest default values
 
-        // private fields
         private UTF8Encoding _encoding = Utf8Encodings.Strict;
         private bool _fixOldBinarySubTypeOnOutput = true;
         private int _maxDocumentSize = BsonSerializationDomain.Default.BsonDefaults.MaxDocumentSize;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonBinaryWriterSettings class.
         /// </summary>
@@ -40,7 +37,6 @@ namespace MongoDB.Bson.IO
         {
         }
 
-        // public static properties
         /// <summary>
         /// Gets or sets the default BsonBinaryWriter settings.
         /// </summary>
@@ -57,7 +53,6 @@ namespace MongoDB.Bson.IO
             set { __defaults = value; }
         }
 
-        // public properties
         /// <summary>
         /// Gets or sets the Encoding.
         /// </summary>
@@ -101,7 +96,6 @@ namespace MongoDB.Bson.IO
             }
         }
 
-        // public methods
         /// <summary>
         /// Creates a clone of the settings.
         /// </summary>
@@ -111,7 +105,6 @@ namespace MongoDB.Bson.IO
             return (BsonBinaryWriterSettings)CloneImplementation();
         }
 
-        // protected methods
         /// <summary>
         /// Creates a clone of the settings.
         /// </summary>

@@ -398,7 +398,6 @@ namespace MongoDB.Driver.Core.Misc
             e.ParamName.Should().Be("value");
         }
 
-        // private methods
         private BatchableSource<int> CreateSubject(
             int? length = null,
             int? offset = null,

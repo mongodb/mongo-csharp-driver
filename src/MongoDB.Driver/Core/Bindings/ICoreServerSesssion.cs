@@ -23,7 +23,6 @@ namespace MongoDB.Driver
     /// </summary>
     public interface ICoreServerSession : IDisposable
     {
-        // properties
         /// <summary>
         /// Gets the session Id.
         /// </summary>
@@ -48,7 +47,6 @@ namespace MongoDB.Driver
         /// </value>
         DateTime? LastUsedAt { get; }
 
-        // methods
         /// <summary>
         /// Gets the next transaction number.
         /// </summary>

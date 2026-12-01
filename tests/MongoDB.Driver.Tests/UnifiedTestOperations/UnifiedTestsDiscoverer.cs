@@ -85,7 +85,6 @@ namespace MongoDB.Driver.Tests.UnifiedTestOperations
 
             protected override string PathPrefix => _path;
 
-            // protected methods
             protected override IEnumerable<JsonDrivenTestCase> CreateTestCases(BsonDocument document)
             {
                 var path = document["_path"].AsString;

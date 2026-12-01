@@ -25,7 +25,6 @@ namespace MongoDB.Driver.Authentication.Gssapi.Sspi
     [StructLayout(LayoutKind.Sequential)]
     internal sealed class AuthIdentity : IDisposable
     {
-        // public fields
         [MarshalAs(UnmanagedType.LPWStr)]
         public string Username;
         public int UsernameLength;
@@ -36,7 +35,6 @@ namespace MongoDB.Driver.Authentication.Gssapi.Sspi
         public int PasswordLength;
         public AuthIdentityFlag Flags;
 
-        // constructors
         public AuthIdentity(string username, SecureString password)
         {
             Username = null;
@@ -67,14 +65,12 @@ namespace MongoDB.Driver.Authentication.Gssapi.Sspi
             Dispose(false);
         }
 
-        // public methods
         public void Dispose()
         {
             Dispose(true);
             GC.SuppressFinalize(this);
         }
 
-        // private methods
         private void Dispose(bool disposing)
         {
             if (Password != IntPtr.Zero)

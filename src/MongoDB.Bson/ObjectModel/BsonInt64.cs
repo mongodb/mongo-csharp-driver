@@ -40,10 +40,8 @@ namespace MongoDB.Bson
         }
         #endregion
 
-        // private fields
         private readonly long _value;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonInt64 class.
         /// </summary>
@@ -53,7 +51,6 @@ namespace MongoDB.Bson
             _value = value;
         }
 
-        // public properties
         /// <summary>
         /// Gets the BsonType of this BsonValue.
         /// </summary>
@@ -70,7 +67,6 @@ namespace MongoDB.Bson
             get { return _value; }
         }
 
-        // public operators
         /// <summary>
         /// Converts a long to a BsonInt64.
         /// </summary>
@@ -109,7 +105,6 @@ namespace MongoDB.Bson
             return lhs.OperatorEqualsImplementation(rhs);
         }
 
-        // public static methods
         /// <summary>
         /// Creates a new BsonInt64.
         /// </summary>
@@ -125,7 +120,6 @@ namespace MongoDB.Bson
             return (BsonInt64)BsonTypeMapper.MapToBsonValue(value, BsonType.Int64);
         }
 
-        // public methods
         /// <summary>
         /// Compares this BsonInt64 to another BsonInt64.
         /// </summary>
@@ -264,7 +258,6 @@ namespace MongoDB.Bson
             return JsonConvert.ToString(_value);
         }
 
-        // protected methods
         /// <inheritdoc/>
         protected override TypeCode IConvertibleGetTypeCodeImplementation()
         {

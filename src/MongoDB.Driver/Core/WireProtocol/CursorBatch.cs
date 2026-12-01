@@ -21,12 +21,10 @@ namespace MongoDB.Driver.Core.WireProtocol
 {
     internal readonly struct CursorBatch<TDocument>
     {
-        // fields
         private readonly long _cursorId;
         private readonly IReadOnlyList<TDocument> _documents;
         private readonly BsonDocument _postBatchResumeToken;
 
-        // constructors
         public CursorBatch(
             long cursorId,
             BsonDocument postBatchResumeToken,
@@ -42,7 +40,6 @@ namespace MongoDB.Driver.Core.WireProtocol
         {
         }
 
-        // properties
         public long CursorId
         {
             get { return _cursorId; }

@@ -28,7 +28,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilter
 {
     internal static class GetItemMethodToFilterFieldTranslator
     {
-        // public static methods
         public static TranslatedFilterField Translate(TranslationContext context, MethodCallExpression expression)
         {
             var fieldExpression = expression.Object;
@@ -62,7 +61,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilter
             throw new ExpressionNotSupportedException(expression);
         }
 
-        // private static methods
         private static TranslatedFilterField TranslateBsonValueGetItemWithInt(TranslationContext context, Expression expression, Expression fieldExpression, Expression indexExpression)
         {
             return ArrayIndexExpressionToFilterFieldTranslator.Translate(context, expression, fieldExpression, indexExpression);

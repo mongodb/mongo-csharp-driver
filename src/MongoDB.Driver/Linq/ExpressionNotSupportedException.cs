@@ -45,7 +45,6 @@ namespace MongoDB.Driver.Linq
         }
         #endregion
 
-        // constructors
         /// <summary>
         /// Initializes an instance of an ExpressionNotSupportedException.
         /// </summary>

@@ -26,7 +26,6 @@ namespace MongoDB.Bson.TestHelpers.JsonDrivenTests
 {
     public abstract class EmbeddedResourceJsonFileReader
     {
-        // protected properties
         protected virtual Assembly Assembly => GetType().GetTypeInfo().Assembly;
 
         protected virtual string PathPrefix { get; } = null;

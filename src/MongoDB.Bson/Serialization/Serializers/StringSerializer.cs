@@ -25,17 +25,14 @@ namespace MongoDB.Bson.Serialization.Serializers
         #region static
         private static readonly StringSerializer __instance = new StringSerializer();
 
-        // public static properties
         /// <summary>
         /// Gets a cached instance of a default string serializer.
         /// </summary>
         public static StringSerializer Instance => __instance;
         #endregion
 
-        // private fields
         private readonly BsonType _representation;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="StringSerializer"/> class.
         /// </summary>
@@ -65,7 +62,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             _representation = representation;
         }
 
-        // public properties
         /// <summary>
         /// Gets the representation.
         /// </summary>
@@ -77,7 +73,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             get { return _representation; }
         }
 
-        // public methods
         /// <inheritdoc/>
         public override bool Equals(object obj)
         {
@@ -92,7 +87,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         /// <inheritdoc/>
         public override int GetHashCode() => 0;
 
-        // protected methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>
@@ -174,7 +168,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             }
         }
 
-        // explicit interface implementations
         IBsonSerializer IRepresentationConfigurable.WithRepresentation(BsonType representation)
         {
             return WithRepresentation(representation);

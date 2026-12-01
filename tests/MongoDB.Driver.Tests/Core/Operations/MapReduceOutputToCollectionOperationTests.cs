@@ -27,12 +27,10 @@ namespace MongoDB.Driver.Core.Operations
 {
     public class MapReduceOutputToCollectionOperationTests : OperationTestBase
     {
-        // fields
         private readonly BsonJavaScript _mapFunction;
         private readonly CollectionNamespace _outputCollectionNamespace;
         private readonly BsonJavaScript _reduceFunction;
 
-        // constructors
         public MapReduceOutputToCollectionOperationTests()
         {
             _mapFunction = "function() { emit(this.x, this.v); }";
@@ -40,7 +38,6 @@ namespace MongoDB.Driver.Core.Operations
             _reduceFunction = "function(key, values) { var sum = 0; for (var i = 0; i < values.length; i++) { sum += values[i]; }; return sum; }";
         }
 
-        // test methods
         [Fact]
         public void constructor_should_initialize_instance()
         {
@@ -518,7 +515,6 @@ namespace MongoDB.Driver.Core.Operations
             VerifySessionIdWasSentWhenSupported(subject, "mapReduce", async);
         }
 
-        // helper methods
         private void EnsureTestData()
         {
             DropCollection();
@@ -528,20 +524,16 @@ namespace MongoDB.Driver.Core.Operations
                 new BsonDocument { { "_id", 3 }, { "x", 2 }, { "v", 4 }, { "y", "a" } });
         }
 
-        // nested types
         private class Reflector
         {
-            // fields
 #pragma warning disable CS0618 // Type or member is obsolete
             private readonly MapReduceOutputToCollectionOperation _instance;
 
-            // constructor
             public Reflector(MapReduceOutputToCollectionOperation instance)
             {
                 _instance = instance;
             }
 
-            // methods
             public BsonDocument CreateOutputOptions()
             {
                 var method = typeof(MapReduceOutputToCollectionOperation).GetMethod("CreateOutputOptions", BindingFlags.NonPublic | BindingFlags.Instance);

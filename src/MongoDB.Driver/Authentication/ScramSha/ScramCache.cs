@@ -102,7 +102,6 @@ namespace MongoDB.Driver.Authentication.ScramSha
                 .GetHashCode();
         }
 
-        // private methods
         private bool Equals(SecureString x, SecureString y)
         {
             if (object.ReferenceEquals(x, y))

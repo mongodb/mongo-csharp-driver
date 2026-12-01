@@ -22,7 +22,6 @@ namespace MongoDB.Driver.GeoJsonObjectModel
     /// </summary>
     public static class GeoJson
     {
-        // public static methods
         /// <summary>
         /// Creates a GeoJson bounding box.
         /// </summary>

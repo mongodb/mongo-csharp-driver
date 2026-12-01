@@ -49,7 +49,6 @@ namespace MongoDB.Driver.Core.TestHelpers
             return Parse(args);
         }
 
-        // private methods
         private static EndPoint ParseEndPoint(string value)
         {
             var colon = value.IndexOf(':');

@@ -25,7 +25,6 @@ namespace MongoDB.Driver.Core.Misc
     /// <typeparam name="T">The type of the items.</typeparam>
     public interface IBatchableSource<out T>
     {
-        // properties
         /// <summary>
         /// Gets a value indicating whether all items were processed.
         /// </summary>
@@ -74,7 +73,6 @@ namespace MongoDB.Driver.Core.Misc
         /// </value>
         int ProcessedCount { get; }
 
-        // methods
         /// <summary>
         /// Advances past the processed items.
         /// </summary>

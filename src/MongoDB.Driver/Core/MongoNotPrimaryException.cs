@@ -23,7 +23,6 @@ namespace MongoDB.Driver
     /// </summary>
     public class MongoNotPrimaryException : MongoCommandException
     {
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="MongoNotPrimaryException"/> class.
         /// </summary>

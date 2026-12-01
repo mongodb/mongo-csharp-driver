@@ -24,10 +24,8 @@ namespace MongoDB.Driver
     /// </summary>
     public class MongoException : Exception
     {
-        // private fields
         private readonly List<string> _errorLabels = new List<string>();
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="MongoException"/> class.
         /// </summary>
@@ -47,7 +45,6 @@ namespace MongoDB.Driver
         {
         }
 
-        // public properties
         /// <summary>
         /// Gets the error labels.
         /// </summary>
@@ -56,7 +53,6 @@ namespace MongoDB.Driver
         /// </value>
         public IReadOnlyList<string> ErrorLabels => _errorLabels;
 
-        // public methods
         /// <summary>
         /// Adds an error label.
         /// </summary>

@@ -129,7 +129,6 @@ namespace MongoDB.Driver.Core.Servers
 
         public object Lock => _lock;
 
-        // public methods
         public void CancelCurrentCheck()
         {
             if (IsDisposed())
@@ -209,7 +208,6 @@ namespace MongoDB.Driver.Core.Servers
             _heartbeatDelay?.RequestHeartbeat();
         }
 
-        // private methods
         private IConnection InitializeConnection(OperationContext operationContext) // called setUpConnection in spec
         {
             var connection = _connectionFactory.CreateConnection(_serverId, _endPoint);
@@ -577,7 +575,6 @@ namespace MongoDB.Driver.Core.Servers
             }
         }
 
-        // nested types
         private static class State
         {
             public const int Initial = 0;

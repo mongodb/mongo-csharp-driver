@@ -26,10 +26,8 @@ namespace MongoDB.Driver.Core.Operations
 {
     public class RenameCollectionOperationTests : OperationTestBase
     {
-        // fields
         private readonly CollectionNamespace _newCollectionNamespace;
 
-        // constructors
         public RenameCollectionOperationTests()
         {
             _databaseNamespace = CoreTestConfiguration.GetDatabaseNamespaceForTestClass(typeof(RenameCollectionOperationTests));
@@ -37,7 +35,6 @@ namespace MongoDB.Driver.Core.Operations
             _newCollectionNamespace = new CollectionNamespace(_databaseNamespace, "new");
         }
 
-        // test methods
         [Fact]
         public void CollectionNamespace_get_should_return_expected_result()
         {
@@ -322,7 +319,6 @@ namespace MongoDB.Driver.Core.Operations
             result.Should().BeSameAs(value);
         }
 
-        // helper methods
         private void EnsureCollectionDoesNotExist(CollectionNamespace collectionNamespace, bool async)
         {
             var operation = new DropCollectionOperation(collectionNamespace, _messageEncoderSettings);

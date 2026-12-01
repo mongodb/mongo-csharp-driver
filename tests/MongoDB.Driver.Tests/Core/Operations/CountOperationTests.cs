@@ -661,7 +661,6 @@ namespace MongoDB.Driver.Core.Operations
             VerifySessionIdWasSentWhenSupported(subject, "count", async);
         }
 
-        // helper methods
         private void EnsureTestData()
         {
             RunOncePerFixture(() =>

@@ -29,7 +29,6 @@ namespace MongoDB.Driver.Tests
 {
     public class PipelineDefinitionBuilderTests
     {
-        // public methods
         [Theory]
         [InlineData(ChangeStreamFullDocumentOption.Default, null, "{ $changeStream : { } }")]
         [InlineData(ChangeStreamFullDocumentOption.UpdateLookup, null, "{ $changeStream : { fullDocument : \"updateLookup\" } }")]
@@ -1007,7 +1006,6 @@ namespace MongoDB.Driver.Tests
             exception.Should().BeOfType<ArgumentException>().Which.ParamName.Should().Be("array");
         }
 
-        // private methods
         private IList<BsonDocument> RenderStages<TInput, TOutput>(PipelineDefinition<TInput, TOutput> pipeline, IBsonSerializer<TInput> inputSerializer)
         {
             var renderedPipeline = pipeline.Render(new(inputSerializer, BsonSerializer.SerializerRegistry));

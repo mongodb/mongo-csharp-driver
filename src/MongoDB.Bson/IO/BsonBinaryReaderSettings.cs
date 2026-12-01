@@ -24,16 +24,13 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public class BsonBinaryReaderSettings : BsonReaderSettings
     {
-        // private static fields
         private static BsonBinaryReaderSettings __defaults = null; // delay creation to pick up the latest default values
 
-        // private fields
         private UTF8Encoding _encoding = Utf8Encodings.Strict;
         private bool _fixOldBinarySubTypeOnInput = true;
         private bool _fixOldDateTimeMaxValueOnInput = true;
         private int _maxDocumentSize = BsonSerializationDomain.Default.BsonDefaults.MaxDocumentSize;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonBinaryReaderSettings class.
         /// </summary>
@@ -41,7 +38,6 @@ namespace MongoDB.Bson.IO
         {
         }
 
-        // public static properties
         /// <summary>
         /// Gets or sets the default settings for a BsonBinaryReader.
         /// </summary>
@@ -58,7 +54,6 @@ namespace MongoDB.Bson.IO
             set { __defaults = value; }
         }
 
-        // public properties
         /// <summary>
         /// Gets or sets the Encoding.
         /// </summary>
@@ -115,7 +110,6 @@ namespace MongoDB.Bson.IO
             }
         }
 
-        // public methods
         /// <summary>
         /// Creates a clone of the settings.
         /// </summary>
@@ -125,7 +119,6 @@ namespace MongoDB.Bson.IO
             return (BsonBinaryReaderSettings)CloneImplementation();
         }
 
-        // protected methods
         /// <summary>
         /// Creates a clone of the settings.
         /// </summary>

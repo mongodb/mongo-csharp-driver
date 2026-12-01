@@ -20,16 +20,13 @@ namespace MongoDB.Bson.TestHelpers.EqualityComparers
 {
     public class GenericEqualityComparerAdapter<T> : IEqualityComparer<T>
     {
-        // fields
         private readonly IEqualityComparer _nonGenericComparer;
 
-        // constructors
         public GenericEqualityComparerAdapter(IEqualityComparer nonGenericComparer)
         {
             _nonGenericComparer = nonGenericComparer;
         }
 
-        // methods
         public bool Equals(T x, T y)
         {
             return _nonGenericComparer.Equals(x, y);

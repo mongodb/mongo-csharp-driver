@@ -22,10 +22,8 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
 {
     internal class SymbolTable
     {
-        // private fields
         private readonly IReadOnlyList<Symbol> _symbols;
 
-        // constructors
         public SymbolTable()
         {
             _symbols = Enumerable.Empty<Symbol>().AsReadOnlyList();
@@ -44,10 +42,8 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
             _symbols = symbols.AsReadOnlyList();
         }
 
-        // public properties
         public IReadOnlyList<Symbol> Symbols => _symbols;
 
-        // public methods
         public override string ToString()
         {
             return $"{{ Symbols : [{string.Join(", ", _symbols)}] }}";

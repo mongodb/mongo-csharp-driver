@@ -40,7 +40,6 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
             return GetTask();
         }
 
-        // private methods
         private Task GetTask()
         {
             if (_testState.Tasks.TryGetValue(_name, out var task) && task != null)

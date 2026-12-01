@@ -104,7 +104,6 @@ namespace MongoDB.Driver.Core.Tests.Core.Operations
             VeryfyOperation(operation3, true, async);
         }
 
-        // private methods
         private Mock<IWriteOperation<BsonDocument>> CreateFaultyOperation(Exception testException)
         {
             var mockedOperation = new Mock<IWriteOperation<BsonDocument>>();

@@ -26,10 +26,8 @@ namespace MongoDB.Driver.Core.Clusters.ServerSelectors
     internal sealed class WritableServerSelector : IServerSelector
     {
         #region static
-        // static fields
         private static readonly WritableServerSelector __instance = new WritableServerSelector();
 
-        // static properties
         /// <summary>
         /// Gets a WritableServerSelector.
         /// </summary>
@@ -42,7 +40,6 @@ namespace MongoDB.Driver.Core.Clusters.ServerSelectors
         }
         #endregion
 
-        // constructors
         private readonly IMayUseSecondaryCriteria _mayUseSecondary;
 
         /// <summary>
@@ -61,13 +58,11 @@ namespace MongoDB.Driver.Core.Clusters.ServerSelectors
             _mayUseSecondary = mayUseSecondary; // can be null
         }
 
-        // properties
         /// <summary>
         /// Returns the may use secondary criteria.
         /// </summary>
         public IMayUseSecondaryCriteria MayUseSecondary => _mayUseSecondary;
 
-        // methods
         /// <inheritdoc/>
         public IEnumerable<ServerDescription> SelectServers(ClusterDescription cluster, IEnumerable<ServerDescription> servers)
         {

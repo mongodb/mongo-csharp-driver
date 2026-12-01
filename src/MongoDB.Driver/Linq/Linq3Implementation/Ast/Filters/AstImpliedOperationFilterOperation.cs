@@ -22,7 +22,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters
 {
     internal sealed class AstImpliedOperationFilterOperation : AstFilterOperation
     {
-        // public static methods
         // an implied operation renders its value verbatim in the position where the server decides how to read it.
         // a document whose first element name starts with "$" is read there as a set of query operators rather than
         // as a value to compare against, and unlike an aggregation expression the query language has no $literal

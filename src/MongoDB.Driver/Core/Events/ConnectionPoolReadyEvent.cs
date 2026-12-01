@@ -62,7 +62,6 @@ namespace MongoDB.Driver.Core.Events
             get { return _serverId; }
         }
 
-        // explicit interface implementations
         EventType IEvent.Type => EventType.ConnectionPoolReady;
     }
 }

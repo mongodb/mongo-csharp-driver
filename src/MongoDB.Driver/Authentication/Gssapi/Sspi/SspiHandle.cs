@@ -30,11 +30,9 @@ namespace MongoDB.Driver.Authentication.Gssapi.Sspi
     [StructLayout(LayoutKind.Sequential)]
     internal struct SspiHandle
     {
-        // private fields
         private IntPtr _hi;
         private IntPtr _low;
 
-        // public properties
         /// <summary>
         /// Gets a value indicating whether this instance is zero.
         /// </summary>
@@ -56,7 +54,6 @@ namespace MongoDB.Driver.Authentication.Gssapi.Sspi
             }
         }
 
-        // public methods
         /// <summary>
         /// Sets to invalid.
         /// </summary>

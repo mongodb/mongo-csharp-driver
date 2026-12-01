@@ -34,7 +34,6 @@ namespace MongoDB.Driver.Core.Configuration
         /// </summary>
         public int MaxDocumentSize { get; }
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="LoggingSettings"/> class.
         /// </summary>
@@ -49,7 +48,6 @@ namespace MongoDB.Driver.Core.Configuration
             MaxDocumentSize = maxDocumentSize.WithDefault(MongoInternalDefaults.Logging.MaxDocumentSize);
         }
 
-        // public operators
         /// <summary>
         /// Determines whether two <see cref="LoggingSettings"/> instances are equal.
         /// </summary>
@@ -76,7 +74,6 @@ namespace MongoDB.Driver.Core.Configuration
             return !(lhs == rhs);
         }
 
-        // public methods
         /// <summary>
         /// Determines whether the specified <see cref="LoggingSettings" /> is equal to this instance.
         /// </summary>

@@ -24,7 +24,6 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
 {
     internal sealed class JsonDrivenRunAdminCommandTest : JsonDrivenTestRunnerTest
     {
-        // private fields
         private BsonDocument _command;
         private readonly MongoClientSettings _mongoClientSettings;
         private ReadConcern _readConcern = new ReadConcern();
@@ -56,7 +55,6 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
             }
         }
 
-        // protected methods
         protected override void AssertResult()
         {
             var aspectAsserter = new BsonDocumentAspectAsserter();
@@ -120,7 +118,6 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
             base.SetArgument(name, value);
         }
 
-        // private methods
         private IMongoDatabase GetAdminDatabase(IMongoClient mongoClient)
         {
             return mongoClient.GetDatabase(DatabaseNamespace.Admin.DatabaseName).WithReadConcern(_readConcern);

@@ -22,11 +22,9 @@ namespace MongoDB.Bson
     /// </summary>
     public struct BsonElement : IComparable<BsonElement>, IEquatable<BsonElement>
     {
-        // private fields
         private readonly string _name;
         private readonly BsonValue _value;
 
-        // constructors
         // NOTE: for every public BsonElement constructor there is a matching constructor, Add and Set method in BsonDocument
 
         /// <summary>
@@ -49,7 +47,6 @@ namespace MongoDB.Bson
             _value = value;
         }
 
-        // public properties
         /// <summary>
         /// Gets the name of the element.
         /// </summary>
@@ -66,7 +63,6 @@ namespace MongoDB.Bson
             get { return _value; }
         }
 
-        // public operators
         /// <summary>
         /// Compares two BsonElements.
         /// </summary>
@@ -89,7 +85,6 @@ namespace MongoDB.Bson
             return !(lhs == rhs);
         }
 
-        // private static methods
         private static void ValidateElementName(string name)
         {
             if (name.IndexOf('\0') >= 0)
@@ -98,7 +93,6 @@ namespace MongoDB.Bson
             }
         }
 
-        // public methods
         /// <summary>
         /// Creates a shallow clone of the element (see also DeepClone).
         /// </summary>

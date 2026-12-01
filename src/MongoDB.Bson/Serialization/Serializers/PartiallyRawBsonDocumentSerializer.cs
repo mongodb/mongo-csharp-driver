@@ -24,11 +24,9 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// </summary>
     public sealed class PartiallyRawBsonDocumentSerializer : SerializerBase<BsonDocument>
     {
-        // private fields
         private readonly string _name;
         private readonly IBsonSerializer _rawSerializer;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="PartiallyRawBsonDocumentSerializer"/> class.
         /// </summary>
@@ -53,7 +51,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             _rawSerializer = rawSerializer;
         }
 
-        // public methods
         /// <inheritdoc/>
         public override BsonDocument Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
         {

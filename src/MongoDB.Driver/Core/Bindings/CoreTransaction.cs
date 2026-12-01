@@ -24,7 +24,6 @@ namespace MongoDB.Driver.Core.Bindings
     /// </summary>
     public class CoreTransaction
     {
-        // private fields
         private bool _isEmpty;
         private IChannelHandle _pinnedChannel = null;
         private IServer _pinnedServer;
@@ -35,7 +34,6 @@ namespace MongoDB.Driver.Core.Bindings
         private readonly object _lock = new object();
         private readonly bool _isTracingEnabled;
 
-        // public constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="CoreTransaction" /> class.
         /// </summary>
@@ -61,7 +59,6 @@ namespace MongoDB.Driver.Core.Bindings
             _isEmpty = true;
         }
 
-        // internal properties
         /// <summary>
         /// Gets whether OpenTelemetry tracing is enabled for this transaction.
         /// </summary>
@@ -92,7 +89,6 @@ namespace MongoDB.Driver.Core.Bindings
         /// </summary>
         internal Activity TransactionActivity { get; set; }
 
-        // public properties
         /// <summary>
         /// Gets a value indicating whether the transaction is empty.
         /// </summary>
@@ -137,7 +133,6 @@ namespace MongoDB.Driver.Core.Bindings
             internal set => _recoveryToken = value;
         }
 
-        // internal methods
         internal void EndTransactionActivity()
         {
             TransactionActivity?.SetStatus(ActivityStatusCode.Ok);

@@ -1387,7 +1387,6 @@ namespace MongoDB.Driver.Core.ConnectionPools
                 .ShouldAllBeEquivalentTo(connectionsExpired.Select(c => c.LongLocalValue));
         }
 
-        // private methods
         private IConnection AcquireConnection(ExclusiveConnectionPool subject, bool async)
         {
             using var operationContext = new OperationContext(NoCoreSession.NewHandle());

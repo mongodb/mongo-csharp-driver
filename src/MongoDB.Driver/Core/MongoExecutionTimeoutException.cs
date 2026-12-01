@@ -26,7 +26,6 @@ namespace MongoDB.Driver
     {
         private readonly BsonDocument _result;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="MongoExecutionTimeoutException"/> class.
         /// </summary>
@@ -73,7 +72,6 @@ namespace MongoDB.Driver
             AddErrorLabelsFromCommandResult(this, result);
         }
 
-        // properties
         /// <summary>
         /// Gets the error code.
         /// </summary>

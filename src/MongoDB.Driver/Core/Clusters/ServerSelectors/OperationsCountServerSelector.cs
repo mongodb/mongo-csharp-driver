@@ -29,7 +29,6 @@ namespace MongoDB.Driver.Core.Clusters.ServerSelectors
             _clusterableServers = clusterableServers;
         }
 
-        // methods
         /// <inheritdoc/>
         public IEnumerable<ServerDescription> SelectServers(ClusterDescription cluster, IEnumerable<ServerDescription> servers)
         {

@@ -139,7 +139,6 @@ namespace MongoDB.Driver.Core.Bindings
 
     internal static class ChannelSourceHandleReflector
     {
-        // private fields
         public static bool _disposed(this ChannelSourceHandle obj) => (bool)Reflector.GetFieldValue(obj, nameof(_disposed));
         public static ReferenceCounted<IChannelSource> _reference(this ChannelSourceHandle obj) => (ReferenceCounted<IChannelSource>)Reflector.GetFieldValue(obj, nameof(_reference));
     }

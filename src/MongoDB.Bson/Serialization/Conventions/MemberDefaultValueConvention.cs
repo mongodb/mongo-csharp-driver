@@ -22,11 +22,9 @@ namespace MongoDB.Bson.Serialization.Conventions
     /// </summary>
     public class MemberDefaultValueConvention : ConventionBase, IMemberMapConvention
     {
-        // private fields
         private readonly Type _type;
         private readonly object _defaultValue;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="MemberDefaultValueConvention"/> class.
         /// </summary>
@@ -38,7 +36,6 @@ namespace MongoDB.Bson.Serialization.Conventions
             _defaultValue = defaultValue;
         }
 
-        // public methods
         /// <summary>
         /// Applies a modification to the member map.
         /// </summary>

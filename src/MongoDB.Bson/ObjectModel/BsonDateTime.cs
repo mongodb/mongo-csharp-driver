@@ -24,10 +24,8 @@ namespace MongoDB.Bson
     /// </summary>
     public class BsonDateTime : BsonValue, IComparable<BsonDateTime>, IEquatable<BsonDateTime>
     {
-        // private fields
         private readonly long _millisecondsSinceEpoch;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonDateTime class.
         /// </summary>
@@ -46,7 +44,6 @@ namespace MongoDB.Bson
             _millisecondsSinceEpoch = millisecondsSinceEpoch;
         }
 
-        // public properties
         /// <summary>
         /// Gets the BsonType of this BsonValue.
         /// </summary>
@@ -76,7 +73,6 @@ namespace MongoDB.Bson
             get { return _millisecondsSinceEpoch; }
         }
 
-        // public operators
         /// <summary>
         /// Converts a DateTime to a BsonDateTime.
         /// </summary>
@@ -110,7 +106,6 @@ namespace MongoDB.Bson
             return lhs.Equals(rhs);
         }
 
-        // public static methods
         /// <summary>
         /// Creates a new BsonDateTime.
         /// </summary>
@@ -126,7 +121,6 @@ namespace MongoDB.Bson
             return (BsonDateTime)BsonTypeMapper.MapToBsonValue(value, BsonType.DateTime);
         }
 
-        // public methods
         /// <summary>
         /// Compares this BsonDateTime to another BsonDateTime.
         /// </summary>
@@ -245,7 +239,6 @@ namespace MongoDB.Bson
             }
         }
 
-        // protected methods
         /// <inheritdoc/>
         protected override TypeCode IConvertibleGetTypeCodeImplementation()
         {

@@ -706,7 +706,6 @@ namespace MongoDB.Driver.Core.Operations
             result.RetryRequested.Should().BeFalse();
         }
 
-        // private methods
         private ChangeStreamOperation<BsonDocument> CreateSubject(
             CollectionNamespace collectionNamespace = null,
             List<BsonDocument> pipeline = null,

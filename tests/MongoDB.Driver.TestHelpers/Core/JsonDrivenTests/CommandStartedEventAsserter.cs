@@ -34,7 +34,6 @@ namespace MongoDB.Driver.Core.TestHelpers.JsonDrivenTests
             new KeyValuePair<string, BsonValue>("recoveryToken", 42)
         };
 
-        // protected methods
         protected override void AssertAspect(CommandStartedEvent actualEvent, string name, BsonValue expectedValue)
         {
             switch (name)
@@ -56,7 +55,6 @@ namespace MongoDB.Driver.Core.TestHelpers.JsonDrivenTests
             }
         }
 
-        // private methods
         private void AdaptExpectedUpdateModels(List<BsonDocument> actualModels, List<BsonDocument> expectedModels)
         {
             if (actualModels.Count != expectedModels.Count)

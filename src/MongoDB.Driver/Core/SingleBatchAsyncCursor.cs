@@ -45,7 +45,6 @@ namespace MongoDB.Driver
             }
         }
 
-        // public methods
         public bool MoveNext(CancellationToken cancellationToken)
         {
             ThrowIfDisposed();
@@ -74,7 +73,6 @@ namespace MongoDB.Driver
             return default;
         }
 
-        // private methods
         private void ThrowIfDisposed()
         {
             if (_disposed)

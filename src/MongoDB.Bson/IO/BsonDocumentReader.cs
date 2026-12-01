@@ -23,11 +23,9 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public class BsonDocumentReader : BsonReader
     {
-        // private fields
         private BsonDocumentReaderContext _context;
         private BsonValue _currentValue;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonDocumentReader class.
         /// </summary>
@@ -54,7 +52,6 @@ namespace MongoDB.Bson.IO
             _currentValue = document;
         }
 
-        // public methods
         /// <summary>
         /// Closes the reader.
         /// </summary>
@@ -526,7 +523,6 @@ namespace MongoDB.Bson.IO
             State = BsonReaderState.Type;
         }
 
-        // protected methods
         /// <summary>
         /// Disposes of any resources used by the reader.
         /// </summary>
@@ -544,7 +540,6 @@ namespace MongoDB.Bson.IO
             base.Dispose(disposing);
         }
 
-        // private methods
         private BsonReaderState GetNextState()
         {
             switch (_context.ContextType)

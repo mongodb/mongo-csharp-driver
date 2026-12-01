@@ -22,11 +22,9 @@ namespace MongoDB.Driver.Core.Bindings
 {
     internal sealed class ChannelSourceHandle : IChannelSourceHandle
     {
-        // fields
         private bool _disposed;
         private readonly ReferenceCounted<IChannelSource> _reference;
 
-        // constructors
         public ChannelSourceHandle(IChannelSource channelSource)
             : this(new ReferenceCounted<IChannelSource>(channelSource))
         {
@@ -37,7 +35,6 @@ namespace MongoDB.Driver.Core.Bindings
             _reference = reference;
         }
 
-        // properties
         public IServer Server
         {
             get { return _reference.Instance.Server; }
@@ -48,7 +45,6 @@ namespace MongoDB.Driver.Core.Bindings
             get { return _reference.Instance.ServerDescription; }
         }
 
-        // methods
         public IChannelHandle GetChannel(OperationContext operationContext)
         {
             ThrowIfDisposed();

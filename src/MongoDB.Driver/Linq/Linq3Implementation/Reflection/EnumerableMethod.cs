@@ -25,7 +25,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
 {
     internal static class EnumerableMethod
     {
-        // private static fields
         private static readonly MethodInfo __aggregateWithFunc;
         private static readonly MethodInfo __aggregateWithSeedAndFunc;
         private static readonly MethodInfo __aggregateWithSeedFuncAndResultSelector;
@@ -197,7 +196,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
         private static readonly MethodInfo __whereWithPredicateTakingIndex;
         private static readonly MethodInfo __zip;
 
-        // sets of methods
         private static readonly IReadOnlyMethodInfoSet __pickOverloads;
         private static readonly IReadOnlyMethodInfoSet __pickOverloadsThatCanOnlyBeUsedAsGroupByAccumulators;
         private static readonly IReadOnlyMethodInfoSet __pickWithComputedNOverloads;
@@ -205,7 +203,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
         private static readonly IReadOnlyMethodInfoSet __pickWithSortByOverloads;
         private static readonly IReadOnlyMethodInfoSet __reverseOverloads;
 
-        // static constructor
         static EnumerableMethod()
         {
             // initialize methods before sets of methods
@@ -452,7 +449,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
             ]);
         }
 
-        // public properties
         public static MethodInfo AggregateWithFunc => __aggregateWithFunc;
         public static MethodInfo AggregateWithSeedAndFunc => __aggregateWithSeedAndFunc;
         public static MethodInfo AggregateWithSeedFuncAndResultSelector => __aggregateWithSeedFuncAndResultSelector;
@@ -624,7 +620,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
         public static MethodInfo WhereWithPredicateTakingIndex => __whereWithPredicateTakingIndex;
         public static MethodInfo Zip => __zip;
 
-        // sets of methods
         public static IReadOnlyMethodInfoSet PickOverloads => __pickOverloads;
         public static IReadOnlyMethodInfoSet PickOverloadsThatCanOnlyBeUsedAsGroupByAccumulators => __pickOverloadsThatCanOnlyBeUsedAsGroupByAccumulators;
         public static IReadOnlyMethodInfoSet PickWithComputedNOverloads => __pickWithComputedNOverloads;
@@ -632,7 +627,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
         public static IReadOnlyMethodInfoSet PickWithSortByOverloads => __pickWithSortByOverloads;
         public static IReadOnlyMethodInfoSet ReverseOverloads => __reverseOverloads;
 
-        // public methods
         public static bool IsContainsMethod(MethodInfo method)
         {
             var parameters = method.GetParameters();

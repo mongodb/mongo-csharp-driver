@@ -175,7 +175,6 @@ namespace MongoDB.Driver.Core.Clusters
             }
         }
 
-        // private methods
         private IConnectionPoolFactory CreateAndSetupConnectionPoolFactory(params (ServerId ServerId, EndPoint Endpoint)[] serverInfoCollection)
         {
             var mockConnectionPoolFactory = new Mock<IConnectionPoolFactory>();

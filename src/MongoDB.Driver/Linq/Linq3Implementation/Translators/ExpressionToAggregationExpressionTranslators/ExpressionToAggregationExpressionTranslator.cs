@@ -28,7 +28,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggreg
 {
     internal static class ExpressionToAggregationExpressionTranslator
     {
-        // public static methods
         public static TranslatedExpression Translate(TranslationContext context, Expression expression)
         {
             var translatedExpression = TranslateWithoutUnwrapping(context, expression);

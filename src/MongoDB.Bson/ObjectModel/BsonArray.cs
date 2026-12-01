@@ -27,10 +27,8 @@ namespace MongoDB.Bson
     /// </summary>
     public class BsonArray : BsonValue, IComparable<BsonArray>, IEquatable<BsonArray>, IList<BsonValue>
     {
-        // private fields
         private readonly List<BsonValue> _values;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonArray class.
         /// </summary>
@@ -148,7 +146,6 @@ namespace MongoDB.Bson
             _values = new List<BsonValue>(capacity);
         }
 
-        // public operators
         /// <summary>
         /// Compares two BsonArray values.
         /// </summary>
@@ -171,7 +168,6 @@ namespace MongoDB.Bson
             return object.Equals(lhs, rhs); // handles lhs == null correctly
         }
 
-        // public properties
         /// <summary>
         /// Gets the BsonType of this BsonValue.
         /// </summary>
@@ -213,7 +209,6 @@ namespace MongoDB.Bson
             get { return _values; }
         }
 
-        // public indexers
         /// <summary>
         /// Gets or sets a value by position.
         /// </summary>
@@ -232,7 +227,6 @@ namespace MongoDB.Bson
             }
         }
 
-        // public static methods
         /// <summary>
         /// Creates a new BsonArray.
         /// </summary>
@@ -248,7 +242,6 @@ namespace MongoDB.Bson
             return (BsonArray)BsonTypeMapper.MapToBsonValue(value, BsonType.Array);
         }
 
-        // public methods
         /// <summary>
         /// Adds an element to the array.
         /// </summary>
@@ -714,7 +707,6 @@ namespace MongoDB.Bson
             return sb.ToString();
         }
 
-        // explicit interface implementations
         // our version of Add returns BsonArray
         void ICollection<BsonValue>.Add(BsonValue value)
         {

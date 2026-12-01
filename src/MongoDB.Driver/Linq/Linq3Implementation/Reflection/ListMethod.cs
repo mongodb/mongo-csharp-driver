@@ -21,7 +21,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
 {
     internal static class ListMethod
     {
-        // public methods
         public static bool IsExistsMethod(MethodInfo method)
             =>
                 method.DeclaringType is var declaringType &&

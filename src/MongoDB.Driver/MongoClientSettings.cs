@@ -39,7 +39,6 @@ namespace MongoDB.Driver
         /// </summary>
         public static readonly IExtensionManager Extensions = new ExtensionManager();
 
-        // private fields
         private bool _allowInsecureTls;
         private string _applicationName;
         private AutoEncryptionOptions _autoEncryptionOptions;
@@ -94,7 +93,6 @@ namespace MongoDB.Driver
         private int _frozenHashCode;
         private string _frozenStringRepresentation;
 
-        // constructors
         /// <summary>
         /// Creates a new instance of MongoClientSettings. Usually you would use a connection string instead.
         /// </summary>
@@ -145,7 +143,6 @@ namespace MongoDB.Driver
             _writeEncoding = null;
         }
 
-        // internal properties
         internal IClusterSource ClusterSource
         {
             get => _clusterSource;
@@ -156,7 +153,6 @@ namespace MongoDB.Driver
             }
         }
 
-        // public properties
         /// <summary>
         /// Gets or sets whether to relax TLS constraints as much as possible.
         /// Setting this variable to true will also set SslSettings.CheckCertificateRevocation to false.
@@ -850,7 +846,6 @@ namespace MongoDB.Driver
             }
         }
 
-        // public operators
         /// <summary>
         /// Determines whether two <see cref="MongoClientSettings"/> instances are equal.
         /// </summary>
@@ -877,7 +872,6 @@ namespace MongoDB.Driver
             return !(lhs == rhs);
         }
 
-        // public static methods
         /// <summary>
         /// Gets a MongoClientSettings object intialized with values from a connection string.
         /// </summary>
@@ -973,7 +967,6 @@ namespace MongoDB.Driver
             return clientSettings;
         }
 
-        // public methods
         /// <summary>
         /// Creates a clone of the settings.
         /// </summary>
@@ -1296,7 +1289,6 @@ namespace MongoDB.Driver
             return sb.ToString();
         }
 
-        // internal methods
         internal ClusterKey ToClusterKey()
         {
             return new ClusterKey(
@@ -1339,7 +1331,6 @@ namespace MongoDB.Driver
                 _waitQueueTimeout);
         }
 
-        // private methods
         private void ThrowIfFrozen()
         {
             if (_isFrozen)

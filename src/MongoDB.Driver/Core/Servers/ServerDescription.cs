@@ -77,7 +77,6 @@ namespace MongoDB.Driver.Core.Servers
 
         #endregion
 
-        // fields
         private readonly TimeSpan _averageRoundTripTime;
         private readonly EndPoint _canonicalEndPoint;
         private readonly ElectionId _electionId;
@@ -102,7 +101,6 @@ namespace MongoDB.Driver.Core.Servers
         private readonly ServerType _type;
         private readonly Range<int> _wireVersionRange;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ServerDescription" /> class.
         /// </summary>
@@ -187,7 +185,6 @@ namespace MongoDB.Driver.Core.Servers
             _wireVersionRange = wireVersionRange.WithDefault(null);
         }
 
-        // properties
         /// <summary>
         /// Gets the average round trip time.
         /// </summary>
@@ -487,7 +484,6 @@ namespace MongoDB.Driver.Core.Servers
             get { return _wireVersionRange; }
         }
 
-        // methods
         /// <inheritdoc/>
         public override bool Equals(object obj)
         {

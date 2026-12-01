@@ -22,14 +22,12 @@ namespace MongoDB.Driver.Core.Operations
 {
     internal sealed class BulkWriteConcernError
     {
-        // fields
         private readonly int _code;
         private readonly string _codeName;
         private readonly BsonDocument _details;
         private readonly IEnumerable<string> _errorLabels;
         private readonly string _message;
 
-        // constructors
         public BulkWriteConcernError(int code, string message, BsonDocument details)
             : this(code, null, message, details)
         {
@@ -49,7 +47,6 @@ namespace MongoDB.Driver.Core.Operations
             _errorLabels = Ensure.IsNotNull(errorLabels, nameof(errorLabels));
         }
 
-        // properties
         public int Code
         {
             get { return _code; }

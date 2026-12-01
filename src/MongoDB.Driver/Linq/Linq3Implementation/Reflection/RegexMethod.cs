@@ -22,7 +22,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
 {
     internal static class RegexMethod
     {
-        // private static fields
         private static readonly MethodInfo __isMatch;
         private static readonly MethodInfo __staticIsMatch;
         private static readonly MethodInfo __staticIsMatchWithOptions;
@@ -33,12 +32,10 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
         private static readonly MethodInfo __staticSplit;
         private static readonly MethodInfo __staticSplitWithOptions;
 
-        // sets of methods
         private static readonly IReadOnlyMethodInfoSet __isMatchOverloads;
         private static readonly IReadOnlyMethodInfoSet __replaceOverloads;
         private static readonly IReadOnlyMethodInfoSet __splitOverloads;
 
-        // static constructor
         static RegexMethod()
         {
             __isMatch = ReflectionInfo.Method((Regex regex, string input) => regex.IsMatch(input));
@@ -72,7 +69,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
             ]);
         }
 
-        // public properties
         public static MethodInfo IsMatch => __isMatch;
         public static MethodInfo StaticIsMatch => __staticIsMatch;
         public static MethodInfo StaticIsMatchWithOptions => __staticIsMatchWithOptions;
@@ -83,12 +79,10 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
         public static MethodInfo StaticSplit => __staticSplit;
         public static MethodInfo StaticSplitWithOptions => __staticSplitWithOptions;
 
-        // sets of methods
         public static IReadOnlyMethodInfoSet IsMatchOverloads => __isMatchOverloads;
         public static IReadOnlyMethodInfoSet ReplaceOverloads => __replaceOverloads;
         public static IReadOnlyMethodInfoSet SplitOverloads => __splitOverloads;
 
-        // public methods
         public static bool IsIsMatchMethod(MethodCallExpression expression, out Expression inputExpression, out Regex regex)
         {
             var method = expression.Method;

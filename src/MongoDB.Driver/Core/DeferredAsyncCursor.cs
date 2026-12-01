@@ -27,14 +27,12 @@ namespace MongoDB.Driver
     /// <typeparam name="TDocument">The type of the document.</typeparam>
     public sealed class DeferredAsyncCursor<TDocument> : IAsyncCursor<TDocument>
     {
-        // fields
         private readonly Func<CancellationToken, IAsyncCursor<TDocument>> _execute;
         private readonly Func<CancellationToken, Task<IAsyncCursor<TDocument>>> _executeAsync;
         private IAsyncCursor<TDocument> _cursor;
         private readonly Action _disposeAction;
         private bool _disposed;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="DeferredAsyncCursor{TDocument}" /> class.
         /// </summary>
@@ -51,7 +49,6 @@ namespace MongoDB.Driver
             _executeAsync = Ensure.IsNotNull(executeAsync, nameof(executeAsync));
         }
 
-        // properties
         /// <inheritdoc/>
         public IEnumerable<TDocument> Current
         {
@@ -67,7 +64,6 @@ namespace MongoDB.Driver
             }
         }
 
-        // methods
         /// <inheritdoc/>
         public bool MoveNext(CancellationToken cancellationToken)
         {

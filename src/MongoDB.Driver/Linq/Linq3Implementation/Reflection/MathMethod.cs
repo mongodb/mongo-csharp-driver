@@ -20,7 +20,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
 {
     internal static class MathMethod
     {
-        // private static fields
         private static readonly MethodInfo __absDecimal;
         private static readonly MethodInfo __absDouble;
         private static readonly MethodInfo __absInt16;
@@ -58,14 +57,12 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
         private static readonly MethodInfo __truncateDecimal;
         private static readonly MethodInfo __truncateDouble;
 
-        // sets of methods
         private static readonly IReadOnlyMethodInfoSet __absOverloads;
         private static readonly IReadOnlyMethodInfoSet __logOverloads;
         private static readonly IReadOnlyMethodInfoSet __roundOverloads;
         private static readonly IReadOnlyMethodInfoSet __roundWithPlaceOverloads;
         private static readonly IReadOnlyMethodInfoSet __trigonometricMethods;
 
-        // static constructor
         static MathMethod()
         {
             // initialize methods before sets of methods
@@ -160,7 +157,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
             ]);
         }
 
-        // public properties
         public static MethodInfo AbsDecimal => __absDecimal;
         public static MethodInfo AbsDouble => __absDouble;
         public static MethodInfo AbsInt16 => __absInt16;
@@ -198,7 +194,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
         public static MethodInfo TruncateDecimal => __truncateDecimal;
         public static MethodInfo TruncateDouble => __truncateDouble;
 
-        // sets of methods
         public static IReadOnlyMethodInfoSet AbsOverloads => __absOverloads;
         public static IReadOnlyMethodInfoSet LogOverloads => __logOverloads;
         public static IReadOnlyMethodInfoSet RoundOverloads => __roundOverloads;

@@ -23,16 +23,13 @@ namespace MongoDB.Bson
     /// </summary>
     public class BsonUndefined : BsonValue, IComparable<BsonUndefined>, IEquatable<BsonUndefined>
     {
-        // private static fields
         private static readonly BsonUndefined __value = new BsonUndefined();
 
-        // constructors
         // private so only the singleton instance can be created
         private BsonUndefined()
         {
         }
 
-        // public operators
         /// <summary>
         /// Compares two BsonUndefined values.
         /// </summary>
@@ -56,13 +53,11 @@ namespace MongoDB.Bson
             return lhs.Equals(rhs);
         }
 
-        // public static properties
         /// <summary>
         /// Gets the singleton instance of BsonUndefined.
         /// </summary>
         public static BsonUndefined Value { get { return __value; } }
 
-        // public properties
         /// <summary>
         /// Gets the BsonType of this BsonValue.
         /// </summary>
@@ -71,7 +66,6 @@ namespace MongoDB.Bson
             get { return BsonType.Undefined; }
         }
 
-        // public methods
         /// <summary>
         /// Compares this BsonUndefined to another BsonUndefined.
         /// </summary>

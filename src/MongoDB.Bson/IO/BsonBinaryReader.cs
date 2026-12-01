@@ -25,7 +25,6 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public class BsonBinaryReader : BsonReader
     {
-        // private fields
 #pragma warning disable CA2213 // Disposable never disposed
         private readonly Stream _baseStream;
 #pragma warning restore CA2213 // Disposable never disposed
@@ -33,7 +32,6 @@ namespace MongoDB.Bson.IO
         private BsonBinaryReaderContext _context;
         private readonly Stack<BsonBinaryReaderContext> _contextStack = new(4);
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonBinaryReader class.
         /// </summary>
@@ -66,7 +64,6 @@ namespace MongoDB.Bson.IO
             _context = new BsonBinaryReaderContext(ContextType.TopLevel, 0, 0);
         }
 
-        // public properties
         /// <summary>
         /// Gets the base stream.
         /// </summary>
@@ -97,7 +94,6 @@ namespace MongoDB.Bson.IO
             get { return (BsonBinaryReaderSettings)base.Settings; }
         }
 
-        // public methods
         /// <summary>
         /// Closes the reader.
         /// </summary>
@@ -738,7 +734,6 @@ namespace MongoDB.Bson.IO
             State = BsonReaderState.Type;
         }
 
-        // protected methods
         /// <summary>
         /// Disposes of any resources used by the reader.
         /// </summary>
@@ -757,7 +752,6 @@ namespace MongoDB.Bson.IO
             base.Dispose(disposing);
         }
 
-        // private methods
         private string GenerateDottedElementName()
         {
             string elementName;

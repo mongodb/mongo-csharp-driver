@@ -20,12 +20,10 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public abstract class BsonReaderBookmark
     {
-        // private fields
         private readonly BsonReaderState _state;
         private readonly BsonType _currentBsonType;
         private readonly string _currentName;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonReaderBookmark class.
         /// </summary>
@@ -39,7 +37,6 @@ namespace MongoDB.Bson.IO
             _currentName = currentName;
         }
 
-        // public properties
         /// <summary>
         /// Gets the current state of the reader.
         /// </summary>

@@ -27,7 +27,6 @@ namespace MongoDB.Driver.Core.Operations
 {
     public class ListIndexesOperationTests : OperationTestBase
     {
-        // test methods
         [Fact]
         public void CollectionNamespace_get_should_return_expected_result()
         {
@@ -195,7 +194,6 @@ namespace MongoDB.Driver.Core.Operations
             result.Should().BeSameAs(_messageEncoderSettings);
         }
 
-        // helper methods
         public void DropCollection(bool async)
         {
             var operation = new DropCollectionOperation(_collectionNamespace, _messageEncoderSettings);

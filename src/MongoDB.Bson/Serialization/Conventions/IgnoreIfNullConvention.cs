@@ -20,10 +20,8 @@ namespace MongoDB.Bson.Serialization.Conventions
     /// </summary>
     public class IgnoreIfNullConvention : ConventionBase, IMemberMapConvention
     {
-        // private fields
         private readonly bool _ignoreIfNull;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="IgnoreIfNullConvention" /> class.
         /// </summary>

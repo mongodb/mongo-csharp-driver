@@ -24,11 +24,9 @@ namespace MongoDB.Driver.Core.Servers
     /// </summary>
     public class ServerDescriptionChangedEventArgs : EventArgs
     {
-        // fields
         private readonly ServerDescription _oldServerDescription;
         private readonly ServerDescription _newServerDescription;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ServerDescriptionChangedEventArgs"/> class.
         /// </summary>
@@ -40,7 +38,6 @@ namespace MongoDB.Driver.Core.Servers
             _newServerDescription = Ensure.IsNotNull(newServerDescription, nameof(newServerDescription));
         }
 
-        // properties
         /// <summary>
         /// Gets the old server description.
         /// </summary>

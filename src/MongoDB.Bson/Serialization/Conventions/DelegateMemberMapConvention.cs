@@ -22,10 +22,8 @@ namespace MongoDB.Bson.Serialization.Conventions
     /// </summary>
     public class DelegateMemberMapConvention : ConventionBase, IMemberMapConvention
     {
-        // private fields
         private readonly Action<BsonMemberMap> _action;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="DelegateMemberMapConvention" /> class.
         /// </summary>
@@ -41,7 +39,6 @@ namespace MongoDB.Bson.Serialization.Conventions
             _action = action;
         }
 
-        // public methods
         /// <summary>
         /// Applies a modification to the member map.
         /// </summary>

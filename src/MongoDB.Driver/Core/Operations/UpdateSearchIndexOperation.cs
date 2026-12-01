@@ -27,7 +27,6 @@ namespace MongoDB.Driver.Core.Operations
 {
     internal sealed class UpdateSearchIndexOperation : IWriteOperation<BsonDocument>, IRetryableWriteOperation<BsonDocument>
     {
-        // fields
         private readonly CollectionNamespace _collectionNamespace;
         private readonly BsonDocument _definition;
         private bool _enableOverloadRetargeting;

@@ -24,7 +24,6 @@ namespace MongoDB.Driver
     public class MongoConnectionPoolPausedException : MongoClientException
     {
         #region static
-        // static methods
         internal static MongoConnectionPoolPausedException ForConnectionPool(string poolIdentifier)
         {
             var message = $"The connection pool is in paused state for server {poolIdentifier}.";
@@ -36,7 +35,6 @@ namespace MongoDB.Driver
 
         #endregion
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="MongoConnectionPoolPausedException"/> class.
         /// </summary>

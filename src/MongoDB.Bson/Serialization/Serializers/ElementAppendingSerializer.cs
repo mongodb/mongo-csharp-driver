@@ -28,12 +28,10 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// <seealso cref="MongoDB.Bson.Serialization.IBsonSerializer{TDocument}" />
     public sealed class ElementAppendingSerializer<TDocument> : IBsonSerializer<TDocument>
     {
-        // private fields
         private readonly IBsonSerializer<TDocument> _documentSerializer;
         private readonly List<BsonElement> _elements;
         private readonly Action<BsonWriterSettings> _writerSettingsConfigurator;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ElementAppendingSerializer{TDocument}" /> class.
         /// </summary>
@@ -52,11 +50,9 @@ namespace MongoDB.Bson.Serialization.Serializers
             _writerSettingsConfigurator = writerSettingsConfigurator; // can be null
         }
 
-        // public properties
         /// <inheritdoc />
         public Type ValueType => typeof(TDocument);
 
-        // public methods
         /// <inheritdoc />
         public TDocument Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
         {
@@ -99,7 +95,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             Serialize(context, args, (TDocument)value);
         }
 
-        // private methods
         private void ConfigureElementAppendingContext(BsonSerializationContext.Builder builder, BsonSerializationContext originalContext)
         {
             builder.IsDynamicType = originalContext.IsDynamicType;

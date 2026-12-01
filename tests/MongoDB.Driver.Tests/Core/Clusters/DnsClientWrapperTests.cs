@@ -180,7 +180,6 @@ namespace MongoDB.Driver.Core.Clusters
             exception.Should().Match<Exception>(e => e is OperationCanceledException || e.InnerException is OperationCanceledException);
         }
 
-        // private methods
         private DnsClientWrapper CreateSubject()
         {
             var constructorInfo = typeof(DnsClientWrapper).GetConstructors(BindingFlags.NonPublic | BindingFlags.Instance).Single();

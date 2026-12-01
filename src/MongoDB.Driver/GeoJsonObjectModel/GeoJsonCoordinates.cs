@@ -28,13 +28,11 @@ namespace MongoDB.Driver.GeoJsonObjectModel
     [BsonSerializer(typeof(GeoJsonCoordinatesSerializer))]
     public abstract class GeoJsonCoordinates : IEquatable<GeoJsonCoordinates>
     {
-        // public properties
         /// <summary>
         /// Gets the coordinate values.
         /// </summary>
         public abstract ReadOnlyCollection<double> Values { get; }
 
-        // public operators
         /// <summary>
         /// Determines whether two <see cref="GeoJsonCoordinates"/> instances are equal.
         /// </summary>
@@ -61,7 +59,6 @@ namespace MongoDB.Driver.GeoJsonObjectModel
             return !(lhs == rhs);
         }
 
-        // public methods
         /// <summary>
         /// Determines whether the specified <see cref="GeoJsonCoordinates" /> is equal to this instance.
         /// </summary>

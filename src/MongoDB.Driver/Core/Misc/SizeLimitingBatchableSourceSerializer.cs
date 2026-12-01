@@ -26,14 +26,12 @@ namespace MongoDB.Driver.Core.Misc
     /// <typeparam name="TItem">The type of the items.</typeparam>
     public class SizeLimitingBatchableSourceSerializer<TItem> : SerializerBase<BatchableSource<TItem>>
     {
-        // private fields
         private readonly IElementNameValidator _itemElementNameValidator;
         private readonly IBsonSerializer<TItem> _itemSerializer;
         private readonly int _maxBatchCount;
         private readonly int _maxBatchSize;
         private readonly int _maxItemSize;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="SizeLimitingBatchableSourceSerializer{TItem}" /> class.
         /// </summary>
@@ -56,7 +54,6 @@ namespace MongoDB.Driver.Core.Misc
             _maxBatchSize = Ensure.IsGreaterThanZero(maxBatchSize, nameof(maxBatchSize));
         }
 
-        // public methods
         /// <inheritdoc/>
         public override bool Equals(object obj)
         {

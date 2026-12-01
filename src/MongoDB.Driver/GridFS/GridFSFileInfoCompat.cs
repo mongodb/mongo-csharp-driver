@@ -30,7 +30,6 @@ namespace MongoDB.Driver.GridFS
     [BsonSerializer(typeof(GridFSFileInfoSerializer))]
     public sealed class GridFSFileInfo : BsonDocumentBackedClass
     {
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="GridFSFileInfo"/> class.
         /// </summary>

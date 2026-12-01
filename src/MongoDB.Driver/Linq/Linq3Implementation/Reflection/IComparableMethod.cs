@@ -20,7 +20,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
 {
     internal static class IComparableMethod
     {
-        // public static methods
         public static bool IsCompareToMethod(MethodInfo method)
         {
             var parameters = method.GetParameters();

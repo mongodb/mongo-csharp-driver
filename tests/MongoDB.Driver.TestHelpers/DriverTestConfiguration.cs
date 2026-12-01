@@ -34,14 +34,12 @@ namespace MongoDB.Driver.Tests
     /// </summary>
     public static class DriverTestConfiguration
     {
-        // private static fields
         private static readonly Lazy<IMongoClient> __client;
         private static readonly Lazy<IMongoClient> __clientWithMultipleShardRouters;
         private static readonly CollectionNamespace __collectionNamespace;
         private static readonly DatabaseNamespace __databaseNamespace;
         private static readonly Lazy<IReadOnlyList<IMongoClient>> __directClientsToShardRouters;
 
-        // static constructor
         static DriverTestConfiguration()
         {
             __client = new Lazy<IMongoClient>(() => CreateMongoClient(), isThreadSafe: true);
@@ -56,7 +54,6 @@ namespace MongoDB.Driver.Tests
             MongoClientSettings.Extensions.AddAutoEncryption();
         }
 
-        // public static properties
         /// <summary>
         /// Gets the test client.
         /// </summary>
@@ -103,7 +100,6 @@ namespace MongoDB.Driver.Tests
             get { return __databaseNamespace; }
         }
 
-        // public static methods
         public static IEnumerable<IMongoClient> CreateDirectClientsToServersInClientSettings(MongoClientSettings settings)
         {
             foreach (var server in settings.Servers)

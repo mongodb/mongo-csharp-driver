@@ -42,7 +42,6 @@ namespace MongoDB.Driver.Tests.UnifiedTestOperations
         public Task<OperationResult> ExecuteAsync(Func<BsonDocument, bool, CancellationToken, OperationResult> createAndRunOperationCallback, CancellationToken cancellationToken)
             => Task.FromResult(AssignTask(createAndRunOperationCallback, async: true, cancellationToken));
 
-        // private methods
         private OperationResult AssignTask(Func<BsonDocument, bool, CancellationToken, OperationResult> action, bool async, CancellationToken cancellationToken)
         {
             _threads[_threadKey] = TasksUtils.CreateTaskOnOwnThread(() => action(_operation, async, cancellationToken), cancellationToken);

@@ -28,7 +28,6 @@ namespace MongoDB.Driver.Core.ConnectionPools
 {
     internal sealed partial class ExclusiveConnectionPool : IConnectionPool
     {
-        // fields
         private readonly CheckOutReasonCounter _checkOutReasonCounter;
         private readonly IConnectionFactory _connectionFactory;
         private readonly ListConnectionHolder _connectionHolder;
@@ -45,7 +44,6 @@ namespace MongoDB.Driver.Core.ConnectionPools
 
         private readonly EventLogger<LogCategories.Connection> _eventLogger;
 
-        // constructors
         public ExclusiveConnectionPool(
             ServerId serverId,
             EndPoint endPoint,
@@ -73,7 +71,6 @@ namespace MongoDB.Driver.Core.ConnectionPools
             _serviceStates = new ServiceStates();
         }
 
-        // properties
         public int AvailableCount
         {
             get
@@ -131,10 +128,8 @@ namespace MongoDB.Driver.Core.ConnectionPools
             }
         }
 
-        // internal properties
         internal ListConnectionHolder ConnectionHolder => _connectionHolder;
 
-        // public methods
         public IConnectionHandle AcquireConnection(OperationContext operationContext)
         {
             using var helper = new AcquireConnectionHelper(this);
@@ -259,13 +254,11 @@ namespace MongoDB.Driver.Core.ConnectionPools
             return Generation;
         }
 
-        // internal methods
         internal SemaphoreSlimSignalable.SemaphoreSlimSignalableAwaiter CreateMaxConnectionsAwaiter()
         {
             return _maxConnectionsQueue.CreateAwaiter();
         }
 
-        // private methods
         private void ReleaseConnection(PooledConnection connection)
         {
             _eventLogger.LogAndPublish(new ConnectionPoolCheckingInConnectionEvent(connection.ConnectionId, EventContext.OperationId));

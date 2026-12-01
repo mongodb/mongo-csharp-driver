@@ -23,25 +23,21 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
 {
     public sealed class JsonDrivenCreateIndexTest : JsonDrivenCollectionTest
     {
-        // private fields
         private BsonDocument _keys;
         private string _name;
         private IClientSessionHandle _session;
 
-        // public constructors
         public JsonDrivenCreateIndexTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
             : base(collection, objectMap)
         {
         }
 
-        // public methods
         public override void Arrange(BsonDocument document)
         {
             JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "collectionOptions", "arguments");
             base.Arrange(document);
         }
 
-        // protected methods
         protected override void AssertResult()
         {
         }
@@ -90,7 +86,6 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
             base.SetArgument(name, value);
         }
 
-        // private methods
         private CreateIndexModel<BsonDocument> CreateCreateIndexModel()
         {
             var keysDefinition = new BsonDocumentIndexKeysDefinition<BsonDocument>(_keys);

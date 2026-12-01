@@ -24,11 +24,9 @@ namespace MongoDB.Driver.Core.Misc
     /// <typeparam name="T">The type of the value.</typeparam>
     public sealed class Range<T> : IEquatable<Range<T>> where T : IComparable<T>
     {
-        // fields
         private readonly T _max;
         private readonly T _min;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="Range{T}"/> class.
         /// </summary>
@@ -45,7 +43,6 @@ namespace MongoDB.Driver.Core.Misc
             _max = max;
         }
 
-        // properties
         /// <summary>
         /// Gets the maximum value.
         /// </summary>
@@ -68,7 +65,6 @@ namespace MongoDB.Driver.Core.Misc
             get { return _min; }
         }
 
-        // methods
         /// <inheritdoc/>
         public bool Equals(Range<T> other)
         {

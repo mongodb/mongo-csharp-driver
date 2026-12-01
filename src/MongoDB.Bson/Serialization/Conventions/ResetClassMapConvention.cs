@@ -20,7 +20,6 @@ namespace MongoDB.Bson.Serialization.Conventions
     /// </summary>
     public class ResetClassMapConvention : ConventionBase, IClassMapConvention
     {
-        // public methods
         /// <summary>
         /// Applies a modification to the class map.
         /// </summary>

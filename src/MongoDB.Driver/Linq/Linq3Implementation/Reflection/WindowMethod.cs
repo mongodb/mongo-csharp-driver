@@ -21,7 +21,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
 {
     internal static class WindowMethod
     {
-        // private static fields
         private static readonly MethodInfo __addToSet;
         private static readonly MethodInfo __averageWithDecimal;
         private static readonly MethodInfo __averageWithDouble;
@@ -161,7 +160,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
         private static readonly MethodInfo __top;
         private static readonly MethodInfo __topN;
 
-        // sets of methods
         private static readonly IReadOnlyMethodInfoSet __averageOverloads;
         private static readonly IReadOnlyMethodInfoSet __covariancePopulationOverloads;
         private static readonly IReadOnlyMethodInfoSet __covarianceSampleOverloads;
@@ -181,7 +179,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
         private static readonly IReadOnlyMethodInfoSet __derivativeOrIntegralOverloads;
         private static readonly IReadOnlyMethodInfoSet __standardDeviationOverloads;
 
-        // static constructor
         static WindowMethod()
         {
             // initialize methods before sets of methods
@@ -520,7 +517,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
             ]);
         }
 
-        // public properties
         public static MethodInfo AddToSet => __addToSet;
         public static MethodInfo AverageWithDecimal => __averageWithDecimal;
         public static MethodInfo AverageWithDouble => __averageWithDouble;
@@ -660,7 +656,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
         public static MethodInfo Top => __top;
         public static MethodInfo TopN => __topN;
 
-        // sets of methods
         public static IReadOnlyMethodInfoSet AverageOverloads => __averageOverloads;
         public static IReadOnlyMethodInfoSet CovariancePopulationOverloads => __covariancePopulationOverloads;
         public static IReadOnlyMethodInfoSet CovarianceSampleOverloads => __covarianceSampleOverloads;

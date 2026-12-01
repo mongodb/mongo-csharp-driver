@@ -27,7 +27,6 @@ namespace MongoDB.Driver.Core.Connections
     internal class ClientDocumentHelper
     {
         #region static
-        // private static fields
         private static Lazy<BsonDocument> __driverDocument;
         private static Lazy<BsonDocument> __envDocument;
         private static Lazy<BsonDocument> __osDocument;
@@ -57,7 +56,6 @@ namespace MongoDB.Driver.Core.Connections
             __fileSystemProvider = fileSystemProvider;
         }
 
-        // private static methods
         internal static BsonDocument CreateClientDocument(string applicationName, IReadOnlyList<LibraryInfo> libraryInfos)
         {
             return CreateClientDocument(applicationName, __driverDocument.Value, __osDocument.Value, __platformString.Value, __envDocument.Value, libraryInfos);

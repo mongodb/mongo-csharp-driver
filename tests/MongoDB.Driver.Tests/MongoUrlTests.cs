@@ -461,7 +461,6 @@ namespace MongoDB.Driver.Tests
             genuine.ReplicaSetName.Should().Be("rs0");
         }
 
-        // private methods
         private IEnumerable<MongoUrl> EnumerateBuiltAndParsedUrls(
             MongoUrlBuilder built,
             string connectionString)

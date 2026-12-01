@@ -26,14 +26,11 @@ namespace MongoDB.Bson.Serialization.Conventions
     /// </summary>
     public class ObjectDiscriminatorConvention : IDiscriminatorConvention, IHasSerializationDomain
     {
-        // private static fields
         private static readonly ObjectDiscriminatorConvention __instance = new ObjectDiscriminatorConvention("_t");
 
-        // private fields
         private readonly string _elementName;
         private readonly IBsonSerializationDomain _serializationDomain;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the ObjectDiscriminatorConvention class.
         /// </summary>
@@ -62,7 +59,6 @@ namespace MongoDB.Bson.Serialization.Conventions
             _elementName = elementName;
         }
 
-        // public static properties
         /// <summary>
         /// Gets an instance of the ObjectDiscriminatorConvention.
         /// </summary>
@@ -71,7 +67,6 @@ namespace MongoDB.Bson.Serialization.Conventions
             get { return __instance; }
         }
 
-        // public properties
         /// <summary>
         /// Gets the discriminator element name.
         /// </summary>
@@ -82,7 +77,6 @@ namespace MongoDB.Bson.Serialization.Conventions
 
         IBsonSerializationDomain IHasSerializationDomain.SerializationDomain => _serializationDomain;
 
-        // public methods
         /// <inheritdoc/>
         public override bool Equals(object obj)
         {

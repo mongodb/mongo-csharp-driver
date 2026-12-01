@@ -20,15 +20,12 @@ namespace MongoDB.Driver.Core.Misc
 {
     internal class SystemClock : IClock
     {
-        // public static fields
         public static readonly SystemClock Instance = new SystemClock();
 
-        // constructors
         private SystemClock()
         {
         }
 
-        // public properties
         public long Frequency => Stopwatch.Frequency;
 
         public DateTime UtcNow

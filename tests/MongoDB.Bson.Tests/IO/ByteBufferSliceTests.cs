@@ -468,7 +468,6 @@ namespace MongoDB.Bson.Tests.IO
             action.ShouldThrow<NotSupportedException>();
         }
 
-        // helper methods
         public ByteBufferSlice CreateSubject(int size = 3, int offset = 1, int length = 2)
         {
             var buffer = new ByteArrayBuffer(new byte[size], isReadOnly: true);

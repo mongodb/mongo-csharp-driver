@@ -24,7 +24,6 @@ namespace MongoDB.Driver.GridFS
     /// <typeparam name="TFileId">The type of the file identifier.</typeparam>
     public class GridFSFindOptions<TFileId>
     {
-        // fields
         private bool? _allowDiskUse;
         private int? _batchSize;
         private int? _limit;
@@ -33,7 +32,6 @@ namespace MongoDB.Driver.GridFS
         private int? _skip;
         private SortDefinition<GridFSFileInfo<TFileId>> _sort;
 
-        // properties
         /// <summary>
         /// Gets or sets a value indicating whether the server is allowed to write to disk while executing the Find operation.
         /// </summary>

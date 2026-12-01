@@ -19,10 +19,8 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages
 {
     internal sealed class ResponseCommandMessage : CommandMessage
     {
-        // fields
         private readonly int _responseTo;
 
-        // constructors
         public ResponseCommandMessage(
             int requestId,
             int responseTo,
@@ -33,7 +31,6 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages
             _responseTo = responseTo;
         }
 
-        // public properties
         public int ResponseTo => _responseTo;
     }
 }

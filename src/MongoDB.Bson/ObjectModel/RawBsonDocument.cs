@@ -31,13 +31,11 @@ namespace MongoDB.Bson
     [BsonSerializer(typeof(RawBsonDocumentSerializer))]
     public class RawBsonDocument : BsonDocument, IDisposable
     {
-        // private fields
         private bool _disposed;
         private IByteBuffer _slice;
         private List<IDisposable> _disposableItems = new List<IDisposable>();
         private readonly BsonBinaryReaderSettings _readerSettings = BsonBinaryReaderSettings.Defaults;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="RawBsonDocument"/> class.
         /// </summary>
@@ -63,7 +61,6 @@ namespace MongoDB.Bson
         {
         }
 
-        // public properties
         /// <summary>
         /// Gets the number of elements.
         /// </summary>
@@ -177,7 +174,6 @@ namespace MongoDB.Bson
             }
         }
 
-        // public indexers
         /// <summary>
         /// Gets or sets a value by position.
         /// </summary>
@@ -200,7 +196,6 @@ namespace MongoDB.Bson
             set { Set(name, value); }
         }
 
-        // public methods
         /// <summary>
         /// Adds an element to the document.
         /// </summary>
@@ -754,7 +749,6 @@ namespace MongoDB.Bson
             }
         }
 
-        // protected methods
         /// <summary>
         /// Releases unmanaged and - optionally - managed resources.
         /// </summary>
@@ -792,7 +786,6 @@ namespace MongoDB.Bson
             }
         }
 
-        // private methods
         private IByteBuffer CloneSlice()
         {
             return _slice.GetSlice(0, _slice.Length);

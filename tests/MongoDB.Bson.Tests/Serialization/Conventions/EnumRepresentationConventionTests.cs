@@ -349,7 +349,6 @@ namespace MongoDB.Bson.Tests.Serialization.Conventions
             argumentException.ParamName.Should().Be("representation");
         }
 
-        // private methods
         private BsonMemberMap CreateMemberMap<TMember>(Expression<Func<C, TMember>> member)
         {
             var classMap = new BsonClassMap<C>();

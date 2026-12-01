@@ -29,12 +29,10 @@ namespace MongoDB.Driver.Authentication.Gssapi.Sspi
     [StructLayout(LayoutKind.Sequential)]
     internal struct SecurityBufferDescriptor
     {
-        // fields
         public SecurityBufferType BufferType;
         public int NumBuffers;
         public IntPtr BufferPtr; //Point to SecBuffer
 
-        // constructors
         public SecurityBufferDescriptor(int bufferSize)
         {
             BufferType = SecurityBufferType.Version;
@@ -80,7 +78,6 @@ namespace MongoDB.Driver.Authentication.Gssapi.Sspi
             }
         }
 
-        // methods
         public void Free()
         {
             if (BufferPtr != IntPtr.Zero)

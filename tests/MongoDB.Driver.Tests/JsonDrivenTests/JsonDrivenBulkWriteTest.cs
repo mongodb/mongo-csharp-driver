@@ -26,26 +26,22 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
 {
     internal sealed class JsonDrivenBulkWriteTest : JsonDrivenCollectionTest
     {
-        // private fields
         private readonly BulkWriteOptions _options = new BulkWriteOptions();
         private List<WriteModel<BsonDocument>> _requests;
         private BulkWriteResult<BsonDocument> _result;
         private IClientSessionHandle _session;
 
-        // public constructors
         public JsonDrivenBulkWriteTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
             : base(collection, objectMap)
         {
         }
 
-        // public methods
         public override void Arrange(BsonDocument document)
         {
             JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "collectionOptions", "arguments", "result");
             base.Arrange(document);
         }
 
-        // protected methods
         protected override void AssertResult()
         {
             foreach (var aspect in _expectedResult.AsBsonDocument)
@@ -102,7 +98,6 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
             base.SetArgument(name, value);
         }
 
-        // private methods
         private void AssertResultAspect(string name, BsonValue expectedValue)
         {
             switch (name)

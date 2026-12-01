@@ -27,7 +27,6 @@ namespace MongoDB.Driver
     /// </summary>
     public class MongoCollectionSettings
     {
-        // private fields
         private Setting<bool> _assignIdOnInsert;
         private Setting<ReadConcern> _readConcern;
         private Setting<UTF8Encoding> _readEncoding;
@@ -42,7 +41,6 @@ namespace MongoDB.Driver
         private int _frozenHashCode;
         private string _frozenStringRepresentation;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the MongoCollectionSettings class.
         /// </summary>
@@ -50,7 +48,6 @@ namespace MongoDB.Driver
         {
         }
 
-        // public properties
         /// <summary>
         /// Gets or sets a value indicating whether the driver should assign Id values when missing.
         /// </summary>
@@ -181,7 +178,6 @@ namespace MongoDB.Driver
             }
         }
 
-        // public methods
         /// <summary>
         /// Creates a clone of the settings.
         /// </summary>
@@ -319,7 +315,6 @@ namespace MongoDB.Driver
             return string.Join(";", parts.ToArray());
         }
 
-        // internal methods
         internal void ApplyDefaultValues(MongoDatabaseSettings databaseSettings)
         {
             if (!_assignIdOnInsert.HasBeenSet)

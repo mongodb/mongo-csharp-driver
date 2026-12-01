@@ -30,10 +30,8 @@ namespace MongoDB.Driver.Core.Connections
     /// </summary>
     public class HelloResult : IEquatable<HelloResult>
     {
-        // fields
         private readonly BsonDocument _wrapped;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="HelloResult"/> class.
         /// </summary>
@@ -43,7 +41,6 @@ namespace MongoDB.Driver.Core.Connections
             _wrapped = Ensure.IsNotNull(wrapped, nameof(wrapped));
         }
 
-        // properties
         /// <summary>
         /// Gets the compressor types.
         /// </summary>
@@ -462,7 +459,6 @@ namespace MongoDB.Driver.Core.Connections
             get { return _wrapped.GetValue("helloOk", false).ToBoolean(); }
         }
 
-        // methods
         /// <inheritdoc/>
         public bool Equals(HelloResult other)
         {

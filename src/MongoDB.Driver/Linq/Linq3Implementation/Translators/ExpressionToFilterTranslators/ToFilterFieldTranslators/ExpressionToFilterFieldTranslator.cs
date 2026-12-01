@@ -21,7 +21,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilter
 {
     internal static class ExpressionToFilterFieldTranslator
     {
-        // public static methods
         public static TranslatedFilterField Translate(TranslationContext context, Expression expression)
         {
             switch (expression.NodeType)

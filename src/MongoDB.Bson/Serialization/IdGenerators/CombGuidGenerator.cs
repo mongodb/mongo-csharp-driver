@@ -23,10 +23,8 @@ namespace MongoDB.Bson.Serialization.IdGenerators
     /// </summary>
     public class CombGuidGenerator : IIdGenerator
     {
-        // private static fields
         private static readonly CombGuidGenerator __instance = new CombGuidGenerator();
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the CombGuidGenerator class.
         /// </summary>
@@ -34,7 +32,6 @@ namespace MongoDB.Bson.Serialization.IdGenerators
         {
         }
 
-        // public static properties
         /// <summary>
         /// Gets an instance of CombGuidGenerator.
         /// </summary>
@@ -43,7 +40,6 @@ namespace MongoDB.Bson.Serialization.IdGenerators
             get { return __instance; }
         }
 
-        // public methods
         /// <summary>
         /// Generates an Id for a document.
         /// </summary>

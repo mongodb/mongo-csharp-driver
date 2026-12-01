@@ -22,7 +22,6 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// </summary>
     public sealed class UriSerializer : ClassSerializerBase<Uri>
     {
-        // constructors
         /// <summary>
         /// Initializes a new instance of the UriSerializer class.
         /// </summary>
@@ -30,7 +29,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         {
         }
 
-        // protected methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>

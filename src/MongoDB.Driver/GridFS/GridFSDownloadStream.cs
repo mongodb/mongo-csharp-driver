@@ -26,7 +26,6 @@ namespace MongoDB.Driver.GridFS
     /// <typeparam name="TFileId">The type of the file identifier.</typeparam>
     public abstract class GridFSDownloadStream<TFileId> : Stream
     {
-        // public properties
         /// <summary>
         /// Gets the files collection document.
         /// </summary>
@@ -35,7 +34,6 @@ namespace MongoDB.Driver.GridFS
         /// </value>
         public abstract GridFSFileInfo<TFileId> FileInfo { get; }
 
-        // public methods
         /// <summary>
         /// Closes the GridFS stream.
         /// </summary>

@@ -24,7 +24,6 @@ namespace MongoDB.Driver
     /// </summary>
     public sealed class CollectionNamespace : IEquatable<CollectionNamespace>
     {
-        // static methods
         /// <summary>
         /// Creates a new instance of the <see cref="CollectionNamespace"/> class from a collection full name.
         /// </summary>
@@ -55,12 +54,10 @@ namespace MongoDB.Driver
         public static bool IsValid(string collectionName) =>
             !string.IsNullOrWhiteSpace(collectionName) && !StringUtilities.ContainsNul(collectionName);
 
-        // fields
         private readonly string _collectionName;
         private readonly DatabaseNamespace _databaseNamespace;
         private readonly string _fullName;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="CollectionNamespace"/> class.
         /// </summary>
@@ -83,7 +80,6 @@ namespace MongoDB.Driver
             _fullName = _databaseNamespace.DatabaseName + "." + _collectionName;
         }
 
-        // properties
         /// <summary>
         /// Gets the name of the collection.
         /// </summary>
@@ -117,7 +113,6 @@ namespace MongoDB.Driver
             get { return _fullName; }
         }
 
-        // methods
         /// <inheritdoc/>
         public bool Equals(CollectionNamespace other)
         {

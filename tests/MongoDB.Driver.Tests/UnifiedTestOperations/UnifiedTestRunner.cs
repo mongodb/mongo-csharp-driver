@@ -67,7 +67,6 @@ namespace MongoDB.Driver.Tests.UnifiedTestOperations
             _logger = loggingService.LoggingSettings.CreateLogger<UnifiedTestRunner>();
         }
 
-        // public properties
         public UnifiedEntityMap EntityMap => _entityMap;
 
         public void Run(JsonDrivenTestCase testCase)
@@ -182,7 +181,6 @@ namespace MongoDB.Driver.Tests.UnifiedTestOperations
             _logger.LogDebug("Disposed");
         }
 
-        // private methods
         private BsonDocument AddInitialData(IMongoClient client, BsonArray initialData, bool validateInitialDataPropagation)
         {
             if (initialData == null)

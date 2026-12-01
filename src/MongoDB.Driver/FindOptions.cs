@@ -24,7 +24,6 @@ namespace MongoDB.Driver
     /// </summary>
     public abstract class FindOptionsBase
     {
-        // fields
         private bool? _allowDiskUse;
         private bool? _allowPartialResults;
         private int? _batchSize;
@@ -43,7 +42,6 @@ namespace MongoDB.Driver
         private TimeSpan? _timeout;
         private ExpressionTranslationOptions _translationOptions;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="FindOptionsBase"/> class.
         /// </summary>
@@ -52,7 +50,6 @@ namespace MongoDB.Driver
             _cursorType = CursorType.NonTailable;
         }
 
-        // properties
         /// <summary>
         /// Gets or sets a value indicating whether the server is allowed to write to disk while executing the Find operation.
         /// </summary>
@@ -221,13 +218,11 @@ namespace MongoDB.Driver
     /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
     public class FindOptions<TDocument, TProjection> : FindOptionsBase
     {
-        // fields
         private int? _limit;
         private ProjectionDefinition<TDocument, TProjection> _projection;
         private int? _skip;
         private SortDefinition<TDocument> _sort;
 
-        // properties
         /// <summary>
         /// Gets or sets how many documents to return.
         /// </summary>

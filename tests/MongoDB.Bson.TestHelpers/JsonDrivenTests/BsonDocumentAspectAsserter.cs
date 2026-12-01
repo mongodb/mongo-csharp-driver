@@ -19,7 +19,6 @@ namespace MongoDB.Bson.TestHelpers.JsonDrivenTests
 {
     public class BsonDocumentAspectAsserter : AspectAsserter<BsonDocument>
     {
-        // protected methods
         protected override void AssertAspect(BsonDocument actualValue, string name, BsonValue expectedValue)
         {
             actualValue[name].Should().Be(expectedValue);

@@ -21,12 +21,10 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders
 {
     internal class BinaryMessageEncoderFactory : IMessageEncoderFactory
     {
-        // fields
         private readonly ICompressorSource _compressorSource;
         private readonly MessageEncoderSettings _encoderSettings;
         private readonly Stream _stream;
 
-        // constructors
         public BinaryMessageEncoderFactory(
             Stream stream,
             MessageEncoderSettings encoderSettings,
@@ -37,7 +35,6 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders
             _encoderSettings = encoderSettings; // can be null
         }
 
-        // methods
         public IMessageEncoder GetCommandMessageEncoder()
         {
             return new CommandMessageBinaryEncoder(_stream, _encoderSettings);

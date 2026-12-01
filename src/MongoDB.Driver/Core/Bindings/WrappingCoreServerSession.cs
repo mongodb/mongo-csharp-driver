@@ -21,19 +21,16 @@ namespace MongoDB.Driver
 {
     internal abstract class WrappingCoreServerSession : ICoreServerSession
     {
-        // private fields
         protected bool _disposed;
         private readonly bool _ownsWrapped;
         private readonly ICoreServerSession _wrapped;
 
-        // constructors
         public WrappingCoreServerSession(ICoreServerSession wrapped, bool ownsWrapped)
         {
             _wrapped = Ensure.IsNotNull(wrapped, nameof(wrapped));
             _ownsWrapped = ownsWrapped;
         }
 
-        // public properties
         public BsonDocument Id
         {
             get
@@ -70,7 +67,6 @@ namespace MongoDB.Driver
             }
         }
 
-        // public methods
         public long AdvanceTransactionNumber()
         {
             ThrowIfDisposed();
@@ -95,7 +91,6 @@ namespace MongoDB.Driver
             _wrapped.WasUsed();
         }
 
-        // protected methods
         protected virtual void Dispose(bool disposing)
         {
             if (!_disposed)

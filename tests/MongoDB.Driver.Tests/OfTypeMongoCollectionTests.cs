@@ -835,7 +835,6 @@ namespace MongoDB.Driver.Tests
             _mockDerivedCollection.Verify(c => c.OfType<C>(), Times.Never);
         }
 
-        // private methods
         private IClientSessionHandle CreateSession(bool usingSession)
         {
             if (usingSession)

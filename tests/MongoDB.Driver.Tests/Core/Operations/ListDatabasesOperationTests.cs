@@ -26,13 +26,11 @@ namespace MongoDB.Driver.Core.Operations
 {
     public class ListDatabasesOperationTests : OperationTestBase
     {
-        // constructors
         public ListDatabasesOperationTests()
         {
             _databaseNamespace = CoreTestConfiguration.GetDatabaseNamespaceForTestClass(typeof(ListDatabasesOperationTests));
         }
 
-        // test methods
         [Fact]
         public void constructor_should_initialize_subject()
         {
@@ -229,7 +227,6 @@ namespace MongoDB.Driver.Core.Operations
             result.Should().BeSameAs(_messageEncoderSettings);
         }
 
-        // helper methods
         private void EnsureDatabaseExists(bool async)
         {
             var collectionNamespace = new CollectionNamespace(_databaseNamespace, "test");

@@ -23,10 +23,8 @@ namespace MongoDB.Bson.Serialization.Attributes
     [AttributeUsage(AttributeTargets.Constructor)]
     public class BsonConstructorAttribute : Attribute, IBsonCreatorMapAttribute
     {
-        // private fields
         private readonly string[] _argumentNames;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonConstructorAttribute class.
         /// </summary>
@@ -42,7 +40,6 @@ namespace MongoDB.Bson.Serialization.Attributes
             _argumentNames = argumentNames;
         }
 
-        // public properties
         /// <summary>
         /// Gets the names of the members that the creator arguments values come from.
         /// </summary>
@@ -51,7 +48,6 @@ namespace MongoDB.Bson.Serialization.Attributes
             get { return _argumentNames; }
         }
 
-        // public methods
         /// <summary>
         /// Applies a modification to the creator map.
         /// </summary>

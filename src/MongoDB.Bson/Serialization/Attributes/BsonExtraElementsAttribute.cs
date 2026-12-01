@@ -24,7 +24,6 @@ namespace MongoDB.Bson.Serialization.Attributes
     [BsonMemberMapAttributeUsage(AllowMultipleMembers = false)]
     public class BsonExtraElementsAttribute : Attribute, IBsonMemberMapAttribute
     {
-        // public methods
         /// <summary>
         /// Applies a modification to the member map.
         /// </summary>

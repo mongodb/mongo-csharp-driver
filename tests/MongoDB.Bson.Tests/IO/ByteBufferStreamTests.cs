@@ -1555,7 +1555,6 @@ namespace MongoDB.Bson.Tests.IO
             action.ShouldThrow<ObjectDisposedException>().And.ObjectName.Should().Be("ByteBufferStream");
         }
 
-        // helper methods
         private IEnumerable<int> CalculateChunkSizes(int length, int numberOfChunks)
         {
             var chunkSizes = new List<int>();

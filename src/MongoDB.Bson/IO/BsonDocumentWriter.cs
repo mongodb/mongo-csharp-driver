@@ -22,11 +22,9 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public class BsonDocumentWriter : BsonWriter
     {
-        // private fields
         private readonly BsonDocument _document;
         private BsonDocumentWriterContext _context;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonDocumentWriter class.
         /// </summary>
@@ -54,7 +52,6 @@ namespace MongoDB.Bson.IO
             State = BsonWriterState.Initial;
         }
 
-        // public properties
         /// <summary>
         /// Gets the BsonDocument being written to.
         /// </summary>
@@ -66,7 +63,6 @@ namespace MongoDB.Bson.IO
         /// <inheritdoc />
         public override long Position => 0L;
 
-        // public methods
         /// <summary>
         /// Closes the writer.
         /// </summary>
@@ -505,7 +501,6 @@ namespace MongoDB.Bson.IO
             State = GetNextState();
         }
 
-        // protected methods
         /// <summary>
         /// Disposes of any resources used by the writer.
         /// </summary>
@@ -523,7 +518,6 @@ namespace MongoDB.Bson.IO
             base.Dispose(disposing);
         }
 
-        // private methods
         private BsonWriterState GetNextState()
         {
             if (_context.ContextType == ContextType.Array)

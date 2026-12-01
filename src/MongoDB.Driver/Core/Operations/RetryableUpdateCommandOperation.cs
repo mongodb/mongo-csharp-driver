@@ -103,7 +103,6 @@ namespace MongoDB.Driver.Core.Operations
             return new Type1CommandMessageSection[] { payload };
         }
 
-        // nested types
         private class UpdateRequestSerializer : SealedClassSerializerBase<UpdateRequest>
         {
             public static readonly IBsonSerializer<UpdateRequest> Instance = new UpdateRequestSerializer();
@@ -154,7 +153,6 @@ namespace MongoDB.Driver.Core.Operations
                 writer.WriteEndDocument();
             }
 
-            // private methods
             private void SerializeUpdate(BsonSerializationContext context, BsonSerializationArgs args, UpdateRequest request)
             {
                 var writer = context.Writer;

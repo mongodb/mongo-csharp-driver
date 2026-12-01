@@ -24,27 +24,23 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
 {
     public sealed class JsonDrivenDistinctTest : JsonDrivenCollectionTest
     {
-        // private fields
         private FieldDefinition<BsonDocument, BsonValue> _field;
         private FilterDefinition<BsonDocument> _filter = new BsonDocument();
         private readonly DistinctOptions _options = new DistinctOptions();
         private List<BsonValue> _result;
         private IClientSessionHandle _session;
 
-        // public constructors
         public JsonDrivenDistinctTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
             : base(collection, objectMap)
         {
         }
 
-        // public methods
         public override void Arrange(BsonDocument document)
         {
             JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "collectionOptions", "arguments", "result", "error");
             base.Arrange(document);
         }
 
-        // protected methods
         protected override void AssertResult()
         {
             _result.Should().Equal(_expectedResult.AsBsonArray.Values);

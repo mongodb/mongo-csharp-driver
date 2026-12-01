@@ -207,7 +207,6 @@ namespace MongoDB.Driver.Tests
             }
         }
 
-        // private methods
         private WrappingCoreServerSession CreateDisposedSubject()
         {
             var subject = CreateSubject();
@@ -227,7 +226,6 @@ namespace MongoDB.Driver.Tests
             return new MockWrappingCoreServerSession(mockWrapped.Object, true);
         }
 
-        // nested types
         private class MockWrappingCoreServerSession : WrappingCoreServerSession
         {
             public MockWrappingCoreServerSession(ICoreServerSession wrapped, bool ownsWrapped)

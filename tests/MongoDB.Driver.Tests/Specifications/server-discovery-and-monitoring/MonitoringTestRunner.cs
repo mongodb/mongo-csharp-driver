@@ -351,7 +351,6 @@ namespace MongoDB.Driver.Tests.Specifications.server_discovery_and_monitoring
                 .CreateCluster();
         }
 
-        // nested types
         private class TestCaseFactory : JsonDrivenTestCaseFactory
         {
             protected override string PathPrefix => "MongoDB.Driver.Tests.Specifications.server_discovery_and_monitoring.tests.monitoring.";

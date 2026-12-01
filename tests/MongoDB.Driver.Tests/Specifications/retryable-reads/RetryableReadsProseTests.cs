@@ -458,7 +458,6 @@ namespace MongoDB.Driver.Tests.Specifications.retryable_reads
             }
         }
 
-        // private methods
         private IMongoClient CreateClient(MongoClientSettings mongoClientSettings, EventCapturer eventCapturer, TimeSpan heartbeatInterval, string applicationName = null)
         {
             var clonedClientSettings = mongoClientSettings ?? DriverTestConfiguration.Client.Settings.Clone();

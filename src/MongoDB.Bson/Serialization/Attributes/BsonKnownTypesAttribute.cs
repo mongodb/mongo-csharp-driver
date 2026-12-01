@@ -23,10 +23,8 @@ namespace MongoDB.Bson.Serialization.Attributes
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct, AllowMultiple = true)]
     public class BsonKnownTypesAttribute : Attribute, IBsonClassMapAttribute
     {
-        // private fields
         private readonly Type[] _knownTypes;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonKnownTypesAttribute class.
         /// </summary>
@@ -45,7 +43,6 @@ namespace MongoDB.Bson.Serialization.Attributes
             _knownTypes = new Type[] { knownType };
         }
 
-        // public properties
         /// <summary>
         /// Gets a list of the known types.
         /// </summary>
@@ -54,7 +51,6 @@ namespace MongoDB.Bson.Serialization.Attributes
             get { return _knownTypes; }
         }
 
-        // public methods
         /// <summary>
         /// Applies a modification to the class map.
         /// </summary>

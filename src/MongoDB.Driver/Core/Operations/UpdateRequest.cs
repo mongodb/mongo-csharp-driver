@@ -22,7 +22,6 @@ namespace MongoDB.Driver.Core.Operations
 {
     internal sealed class UpdateRequest : WriteRequest
     {
-        // constructors
         public UpdateRequest(UpdateType updateType, BsonDocument filter, BsonValue update)
             : base(WriteRequestType.Update)
         {
@@ -31,7 +30,6 @@ namespace MongoDB.Driver.Core.Operations
             Update = EnsureUpdateIsValid(update, updateType);
         }
 
-        // properties
         public IEnumerable<BsonDocument> ArrayFilters { get; init; }
         public Collation Collation { get; init; }
         public BsonDocument Filter { get; init; }
@@ -42,10 +40,8 @@ namespace MongoDB.Driver.Core.Operations
         public BsonValue Update { get; init; }
         public UpdateType UpdateType { get; init; }
 
-        // public methods
         public override bool IsRetryable() => !IsMulti;
 
-        // private methods
         private static BsonValue EnsureUpdateIsValid(BsonValue update, UpdateType updateType)
         {
             Ensure.IsNotNull(update, nameof(update));

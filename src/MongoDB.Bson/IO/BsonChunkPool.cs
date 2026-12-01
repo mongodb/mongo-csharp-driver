@@ -25,10 +25,8 @@ namespace MongoDB.Bson.IO
     public sealed class BsonChunkPool : IBsonChunkSource
     {
         #region static
-        // static fields
         private static BsonChunkPool __default = new BsonChunkPool(8192, 64 * 1024); // 512MiB of 64KiB chunks
 
-        // static properties
         /// <summary>
         /// Gets or sets the default chunk pool.
         /// </summary>
@@ -49,14 +47,12 @@ namespace MongoDB.Bson.IO
         }
         #endregion
 
-        // private fields
         private Stack<ReferenceCountedChunk> _chunks = new Stack<ReferenceCountedChunk>();
         private readonly int _chunkSize;
         private bool _disposed;
         private readonly object _lock = new object();
         private readonly int _maxChunkCount;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="BsonChunkPool"/> class.
         /// </summary>
@@ -77,7 +73,6 @@ namespace MongoDB.Bson.IO
             _chunkSize = chunkSize;
         }
 
-        // public properties
         /// <summary>
         /// Gets the chunk size.
         /// </summary>
@@ -117,7 +112,6 @@ namespace MongoDB.Bson.IO
             }
         }
 
-        // public methods
         /// <inheritdoc/>
         public void Dispose()
         {
@@ -151,7 +145,6 @@ namespace MongoDB.Bson.IO
             return new DisposableChunk(referenceCountedChunk);
         }
 
-        // private methods
         private void ReleaseChunk(ReferenceCountedChunk chunk)
         {
             if (!_disposed)
@@ -175,21 +168,17 @@ namespace MongoDB.Bson.IO
             }
         }
 
-        // nested types
         private sealed class DisposableChunk : IBsonChunk
         {
-            // fields
             private bool _disposed;
             private readonly ReferenceCountedChunk _referenceCountedChunk;
 
-            // constructors
             public DisposableChunk(ReferenceCountedChunk referenceCountedChunk)
             {
                 _referenceCountedChunk = referenceCountedChunk;
                 _referenceCountedChunk.IncrementReferenceCount();
             }
 
-            // properties
             public ArraySegment<byte> Bytes
             {
                 get
@@ -199,7 +188,6 @@ namespace MongoDB.Bson.IO
                 }
             }
 
-            // methods
             public void Dispose()
             {
                 if (!_disposed)
@@ -215,7 +203,6 @@ namespace MongoDB.Bson.IO
                 return new DisposableChunk(_referenceCountedChunk);
             }
 
-            // private methods
             private void ThrowIfDisposed()
             {
                 if (_disposed)

@@ -24,26 +24,22 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
 {
     public sealed class JsonDrivenCountDocumentsTest : JsonDrivenCollectionTest
     {
-        // private fields
         private FilterDefinition<BsonDocument> _filter = new BsonDocument();
         private readonly CountOptions _options = new CountOptions();
         private long _result;
         private IClientSessionHandle _session;
 
-        // public constructors
         public JsonDrivenCountDocumentsTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
             : base(collection, objectMap)
         {
         }
 
-        // public methods
         public override void Arrange(BsonDocument document)
         {
             JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "collectionOptions", "arguments", "result", "error");
             base.Arrange(document);
         }
 
-        // protected methods
         protected override void AssertResult()
         {
             _result.Should().Be(_expectedResult.ToInt64());

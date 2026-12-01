@@ -28,7 +28,6 @@ namespace MongoDB.Driver
     /// <seealso cref="MongoDB.Driver.IClientSessionHandle" />
     internal sealed class ClientSessionHandle : IClientSessionHandle, IClientSessionInternal
     {
-        // private fields
         private readonly IMongoClient _client;
         private readonly IClock _clock;
         private readonly ICoreSessionHandle _coreSession;
@@ -37,7 +36,6 @@ namespace MongoDB.Driver
         private readonly IRandom _random;
         private IServerSession _serverSession;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ClientSessionHandle" /> class.
         /// </summary>
@@ -58,7 +56,6 @@ namespace MongoDB.Driver
             _random = random;
         }
 
-        // public properties
         /// <inheritdoc />
         public IMongoClient Client => _client;
 
@@ -96,7 +93,6 @@ namespace MongoDB.Driver
         /// <inheritdoc />
         public ICoreSessionHandle WrappedCoreSession => _coreSession;
 
-        // public methods
         /// <inheritdoc />
         public void AbortTransaction(CancellationToken cancellationToken = default)
             => _coreSession.AbortTransaction(cancellationToken);

@@ -232,7 +232,6 @@ namespace MongoDB.Driver.Core.Misc
             result?.GetType().Should().Be(expectedExceptionType);
         }
 
-        // private methods
         private ConnectionId CreateConnectionId()
         {
             var clusterId = new ClusterId(1);

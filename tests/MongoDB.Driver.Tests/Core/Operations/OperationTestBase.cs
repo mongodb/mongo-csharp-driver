@@ -566,7 +566,6 @@ namespace MongoDB.Driver.Core.Operations
             }
         }
 
-        // private methods
         private void AssertSessionIdWasNotSentIfUnacknowledgedWrite(EventCapturer eventCapturer, ICoreSessionHandle session, Exception ex)
         {
             if (session.IsImplicit)

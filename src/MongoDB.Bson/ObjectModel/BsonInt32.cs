@@ -40,10 +40,8 @@ namespace MongoDB.Bson
         }
         #endregion
 
-        // private fields
         private readonly int _value;
 
-        // constructors
         /// <summary>
         /// Creates a new instance of the BsonInt32 class.
         /// </summary>
@@ -53,7 +51,6 @@ namespace MongoDB.Bson
             _value = value;
         }
 
-        // public properties
         /// <summary>
         /// Gets the BsonType of this BsonValue.
         /// </summary>
@@ -70,7 +67,6 @@ namespace MongoDB.Bson
             get { return _value; }
         }
 
-        // public operators
         /// <summary>
         /// Converts an int to a BsonInt32.
         /// </summary>
@@ -109,7 +105,6 @@ namespace MongoDB.Bson
             return lhs.OperatorEqualsImplementation(rhs);
         }
 
-        // public static methods
         /// <summary>
         /// Creates a new BsonInt32.
         /// </summary>
@@ -125,7 +120,6 @@ namespace MongoDB.Bson
             return (BsonInt32)BsonTypeMapper.MapToBsonValue(value, BsonType.Int32);
         }
 
-        // public methods
         /// <summary>
         /// Compares this BsonInt32 to another BsonInt32.
         /// </summary>
@@ -264,7 +258,6 @@ namespace MongoDB.Bson
             return JsonConvert.ToString(_value);
         }
 
-        // protected methods
         /// <inheritdoc/>
         protected override TypeCode IConvertibleGetTypeCodeImplementation()
         {

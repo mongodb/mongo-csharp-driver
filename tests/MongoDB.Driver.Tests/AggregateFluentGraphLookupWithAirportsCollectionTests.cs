@@ -30,7 +30,6 @@ namespace MongoDB.Driver.Tests
     public class AggregateFluentGraphLookupWithAirportCollectionTests
     {
         #region static
-        // private static fields
         private static readonly IMongoCollection<Airport> __airportsCollection;
         private static readonly IMongoDatabase __database;
         private static readonly Lazy<bool> __ensureTestData;
@@ -39,7 +38,6 @@ namespace MongoDB.Driver.Tests
         private static Airport __jfk, __bos, __ord, __pwm, __lhr;
         private static Traveler __dev, __eliot, __jeff;
 
-        // static constructor
         static AggregateFluentGraphLookupWithAirportCollectionTests()
         {
             var databaseNamespace = DriverTestConfiguration.DatabaseNamespace;
@@ -49,7 +47,6 @@ namespace MongoDB.Driver.Tests
             __travelersCollection = __database.GetCollection<Traveler>("travelers");
         }
 
-        // private static methods
         private static bool CreateTestData()
         {
             __database.DropCollection(__airportsCollection.CollectionNamespace.CollectionName);
@@ -77,7 +74,6 @@ namespace MongoDB.Driver.Tests
 
         #endregion
 
-        // public methods
         [Fact]
         public void GraphLookup_should_add_expected_stage()
         {
@@ -299,7 +295,6 @@ namespace MongoDB.Driver.Tests
                 new AirportDestinationsIncludingStops(__lhr, new[] { __lhr, __jfk, __bos, __pwm }));
         }
 
-        // nested types
         private class Airport
         {
             public int Id { get; set; }

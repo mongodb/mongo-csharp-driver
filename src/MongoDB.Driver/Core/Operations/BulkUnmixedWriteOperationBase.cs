@@ -28,7 +28,6 @@ namespace MongoDB.Driver.Core.Operations
     internal abstract class BulkUnmixedWriteOperationBase<TWriteRequest> : IWriteOperation<BulkWriteOperationResult>, IExecutableInRetryableWriteContext<BulkWriteOperationResult>
         where TWriteRequest : WriteRequest
     {
-        // fields
         private bool? _bypassDocumentValidation;
         private readonly CollectionNamespace _collectionNamespace;
         private BsonValue _comment;
@@ -43,7 +42,6 @@ namespace MongoDB.Driver.Core.Operations
         private bool _retryRequested;
         private WriteConcern _writeConcern = WriteConcern.Acknowledged;
 
-        // constructors
         protected BulkUnmixedWriteOperationBase(
             CollectionNamespace collectionNamespace,
             IEnumerable<TWriteRequest> requests,
@@ -63,7 +61,6 @@ namespace MongoDB.Driver.Core.Operations
             _messageEncoderSettings = messageEncoderSettings;
         }
 
-        // properties
         public bool? BypassDocumentValidation
         {
             get { return _bypassDocumentValidation; }
@@ -138,7 +135,6 @@ namespace MongoDB.Driver.Core.Operations
             set { _writeConcern = Ensure.IsNotNull(value, nameof(value)); }
         }
 
-        // public methods
         public BulkWriteOperationResult Execute(OperationContext operationContext, RetryableWriteContext context) =>
             ExecuteBatches(operationContext, context);
 
@@ -163,12 +159,10 @@ namespace MongoDB.Driver.Core.Operations
             }
         }
 
-        // protected methods
         protected abstract IRetryableWriteOperation<BsonDocument> CreateBatchOperation(Batch batch);
 
         protected abstract bool RequestHasHint(TWriteRequest request);
 
-        // private methods
         private EventContext.OperationIdDisposer BeginOperation() =>
             EventContext.BeginOperation(null, _requests.FirstOrDefault()?.RequestType.ToString().ToLower());
 
@@ -244,7 +238,6 @@ namespace MongoDB.Driver.Core.Operations
             return helper.CreateFinalResultOrThrow(context.Channel);
         }
 
-        // nested types
         private class BatchHelper
         {
             private readonly List<BulkWriteBatchResult> _batchResults = new List<BulkWriteBatchResult>();
@@ -285,7 +278,6 @@ namespace MongoDB.Driver.Core.Operations
                 return combiner.CreateResultOrThrowIfHasErrors(channel?.ConnectionDescription.ConnectionId, remainingRequests);
             }
 
-            // private methods
             private bool ShouldContinue()
             {
                 return !_hasWriteErrors || !_isOrdered;

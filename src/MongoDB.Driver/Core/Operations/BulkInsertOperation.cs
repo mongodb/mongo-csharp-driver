@@ -24,7 +24,6 @@ namespace MongoDB.Driver.Core.Operations
 {
     internal class BulkInsertOperation : BulkUnmixedWriteOperationBase<InsertRequest>
     {
-        // constructors
         public BulkInsertOperation(
             CollectionNamespace collectionNamespace,
             IEnumerable<InsertRequest> requests,
@@ -33,7 +32,6 @@ namespace MongoDB.Driver.Core.Operations
         {
         }
 
-        // methods
         protected override IRetryableWriteOperation<BsonDocument> CreateBatchOperation(Batch batch)
         {
             return new RetryableInsertCommandOperation<InsertRequest>(CollectionNamespace, batch.Requests, InsertRequestSerializer.Instance, MessageEncoderSettings)
@@ -53,7 +51,6 @@ namespace MongoDB.Driver.Core.Operations
             return false;
         }
 
-        // nested types
         private class InsertRequestSerializer : SealedClassSerializerBase<InsertRequest>
         {
             public static InsertRequestSerializer Instance = new InsertRequestSerializer();

@@ -23,16 +23,13 @@ namespace MongoDB.Bson
     /// </summary>
     public class BsonNull : BsonValue, IComparable<BsonNull>, IEquatable<BsonNull>
     {
-        // private static fields
         private static readonly BsonNull __value = new BsonNull();
 
-        // constructors
         // private so only the singleton instance can be created
         private BsonNull()
         {
         }
 
-        // public operators
         /// <summary>
         /// Compares two BsonNull values.
         /// </summary>
@@ -56,13 +53,11 @@ namespace MongoDB.Bson
             return lhs.Equals(rhs);
         }
 
-        // public static properties
         /// <summary>
         /// Gets the singleton instance of BsonNull.
         /// </summary>
         public static BsonNull Value { get { return __value; } }
 
-        // public properties
         /// <summary>
         /// Gets the BsonType of this BsonValue.
         /// </summary>
@@ -71,7 +66,6 @@ namespace MongoDB.Bson
             get { return BsonType.Null; }
         }
 
-        // public methods
         /// <summary>
         /// Compares this BsonNull to another BsonNull.
         /// </summary>

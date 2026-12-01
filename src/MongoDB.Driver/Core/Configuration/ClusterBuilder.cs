@@ -30,7 +30,6 @@ namespace MongoDB.Driver.Core.Configuration
     /// </summary>
     public class ClusterBuilder
     {
-        // fields
         private readonly EventAggregator _eventAggregator;
         private ClusterSettings _clusterSettings;
         private ConnectionPoolSettings _connectionPoolSettings;
@@ -43,7 +42,6 @@ namespace MongoDB.Driver.Core.Configuration
         private TcpStreamSettings _tcpStreamSettings;
         private Socks5ProxyStreamSettings _socks5ProxyStreamSettings;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ClusterBuilder"/> class.
         /// </summary>
@@ -58,7 +56,6 @@ namespace MongoDB.Driver.Core.Configuration
             _eventAggregator = new EventAggregator();
         }
 
-        // public methods
         /// <summary>
         /// Builds the cluster.
         /// </summary>
@@ -220,7 +217,6 @@ namespace MongoDB.Driver.Core.Configuration
             return this;
         }
 
-        // private methods
         private IClusterFactory CreateClusterFactory()
         {
             var clientMetadata = new ClientMetadata(_connectionSettings.ApplicationName, _connectionSettings.LibraryInfo);

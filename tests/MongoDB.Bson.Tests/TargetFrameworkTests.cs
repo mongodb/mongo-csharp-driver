@@ -28,7 +28,6 @@ namespace MongoDB.Bson.Tests
             actualFramework.Should().Be(expectedFramework);
         }
 
-        // private methods
         private string GetExpectedTargetFramework()
         {
             // The driver ships an asset for every framework the tests target, so each test TFM

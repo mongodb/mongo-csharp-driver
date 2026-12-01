@@ -20,16 +20,13 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages
 {
     internal readonly struct CommandMessageDisposer : IDisposable
     {
-        // private fields
         private readonly CommandMessage _message;
 
-        // constructors
         public CommandMessageDisposer(CommandMessage message)
         {
             _message = message;
         }
 
-        // public methods
         public readonly void Dispose()
         {
             if (_message is not null)
@@ -41,7 +38,6 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages
             }
         }
 
-        // private methods
         private static void DisposeSection(CommandMessageSection section)
         {
             switch (section.PayloadType)

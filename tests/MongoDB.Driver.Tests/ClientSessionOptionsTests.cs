@@ -138,7 +138,6 @@ namespace MongoDB.Driver.Tests
             result.SnapshotTime.Should().Be(snapshotTime);
         }
 
-        // private methods
         private ClientSessionOptions CreateSubject(
             bool? causalConsistency = null,
             TransactionOptions defaultTransactionOptions = null,

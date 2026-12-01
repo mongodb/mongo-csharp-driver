@@ -23,7 +23,6 @@ namespace MongoDB.Driver.Core.Misc
 {
     internal static class StreamExtensionMethods
     {
-        // static methods
         public static void EfficientCopyTo(this Stream input, Stream output)
         {
             if (input is IStreamEfficientCopyTo efficientCopyToStream)

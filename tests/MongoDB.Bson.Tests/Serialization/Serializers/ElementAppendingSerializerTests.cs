@@ -303,7 +303,6 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
             result.Should().Be(0);
         }
 
-        // private methods
         private ElementAppendingSerializer<BsonDocument> CreateSubject(
             IEnumerable<BsonElement> elements = null)
         {

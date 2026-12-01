@@ -33,7 +33,6 @@ namespace MongoDB.Driver.Tests
     [Trait("Category", "Integration")]
     public class AsyncCursorTests
     {
-        //public methods
         [Theory]
         [ParameterAttributeData]
         public void Cursor_should_not_throw_exception_after_double_close([Values(false, true)] bool async)
@@ -144,7 +143,6 @@ namespace MongoDB.Driver.Tests
             }
         }
 
-        //private methods
         private void DropCollection(IMongoClient client, string databaseName, string collectionName)
         {
             client.GetDatabase(databaseName).DropCollection(collectionName);

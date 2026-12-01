@@ -22,10 +22,8 @@ namespace MongoDB.Driver
     /// </summary>
     public class IndexOptionDefaults
     {
-        // private fields
         private BsonDocument _storageEngine;
 
-        // public properties
         /// <summary>
         /// Gets or sets the storage engine options.
         /// </summary>
@@ -35,7 +33,6 @@ namespace MongoDB.Driver
             set { _storageEngine = value; }
         }
 
-        // internal methods
         /// <summary>
         /// Returns this instance represented as a BsonDocument.
         /// </summary>

@@ -159,7 +159,6 @@ namespace MongoDB.Driver.Tests.UnifiedTestOperations.Matchers
             }
         }
 
-        // private methods
         private void AssertEvents(List<object> actualEvents, BsonArray expectedEventsDocuments, bool ignoreExtraEvents)
         {
             if (ignoreExtraEvents)
@@ -516,7 +515,6 @@ namespace MongoDB.Driver.Tests.UnifiedTestOperations.Matchers
                 $"But found: {actualEventsDocuments.ToJson(jsonWriterSettings)}.";
         }
 
-        // nested types
         private enum EventSetType
         {
             Command,

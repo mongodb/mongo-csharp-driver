@@ -245,7 +245,6 @@ namespace MongoDB.Driver.Encryption
         }
         #endregion
 
-        // private methods
         private void Check(bool success)
         {
             if (!success)

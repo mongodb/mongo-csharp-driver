@@ -22,7 +22,6 @@ namespace MongoDB.Bson.Serialization
     /// </summary>
     public interface IBsonSerializer
     {
-        // properties
         /// <summary>
         /// Gets the type of the value.
         /// </summary>
@@ -31,7 +30,6 @@ namespace MongoDB.Bson.Serialization
         /// </value>
         Type ValueType { get; }
 
-        // methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>

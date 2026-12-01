@@ -89,7 +89,6 @@ namespace MongoDB.Driver.Core.Operations
             _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
         }
 
-        // public properties
         /// <summary>
         /// Gets or sets the size of the batch.
         /// </summary>
@@ -269,7 +268,6 @@ namespace MongoDB.Driver.Core.Operations
             set { _startAtOperationTime = value; }
         }
 
-        // public methods
         /// <inheritdoc />
         public IChangeStreamCursor<TResult> Execute(OperationContext operationContext, IReadBinding binding)
         {
@@ -360,7 +358,6 @@ namespace MongoDB.Driver.Core.Operations
             }
         }
 
-        // private methods
         private AggregateOperation<RawBsonDocument> CreateAggregateOperation()
         {
             var changeStreamStage = CreateChangeStreamStage();

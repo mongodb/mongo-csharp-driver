@@ -33,13 +33,11 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilter
 {
     internal static class StringExpressionToRegexFilterTranslator
     {
-        // private static fields
         private static readonly IReadOnlyMethodInfoSet __modifierOverloads;
         private static readonly IReadOnlyMethodInfoSet __translatableOverloads;
         private static readonly IReadOnlyMethodInfoSet __withComparisonTypeOverloads;
         private static readonly IReadOnlyMethodInfoSet __withIgnoreCaseAndCultureOverloads;
 
-        // static constructor
         static StringExpressionToRegexFilterTranslator()
         {
             __modifierOverloads = MethodInfoSet.Create(
@@ -71,7 +69,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilter
             ]);
         }
 
-        // public static methods
         public static bool CanTranslate(Expression expression)
         {
             if (expression is MethodCallExpression methodCallExpression)
@@ -188,7 +185,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilter
             throw new ExpressionNotSupportedException(expression);
         }
 
-        // private static methods
         private static AstFilter CreateRegexFilter(AstFilterField field, Modifiers modifiers, string pattern)
         {
             var combinedPattern = "^" + modifiers.LeadingPattern + pattern + modifiers.TrailingPattern + "$";
@@ -775,7 +771,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilter
             return modifiers;
         }
 
-        // nested types
         private class Modifiers
         {
             public Modifiers()

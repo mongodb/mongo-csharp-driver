@@ -148,7 +148,6 @@ namespace MongoDB.Driver.Core.Misc.Tests
             result.Should().Equal(expectedResult);
         }
 
-        // private methods
         private SecureString CreateSecureString(string value)
         {
             var result = new SecureString();

@@ -25,7 +25,6 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// </summary>
     public sealed class IPEndPointSerializer : ClassSerializerBase<IPEndPoint>
     {
-        // constructors
         /// <summary>
         /// Initializes a new instance of the IPEndPointSerializer class.
         /// </summary>
@@ -33,7 +32,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         {
         }
 
-        // protected methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>

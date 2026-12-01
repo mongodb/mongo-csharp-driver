@@ -21,7 +21,6 @@ namespace MongoDB.Bson.TestHelpers.EqualityComparers
 {
     public class FieldsEqualityComparerFactory : IEqualityComparerFactory
     {
-        // methods
         public IEqualityComparer CreateComparer(Type valueType, IEqualityComparerSource source)
         {
             return new FieldsEqualityComparer(source);

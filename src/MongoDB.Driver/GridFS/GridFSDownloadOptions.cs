@@ -20,7 +20,6 @@ namespace MongoDB.Driver.GridFS
     /// </summary>
     public class GridFSDownloadOptions
     {
-        // fields
         private bool? _seekable;
 
         /// <summary>

@@ -29,19 +29,16 @@ namespace MongoDB.Driver.Core.WireProtocol
 {
     internal sealed class CommandMessageFieldEncryptor
     {
-        // private fields
         private readonly byte[] _buffer = new byte[1024];
         private readonly IBinaryCommandFieldEncryptor _commandFieldEncryptor;
         private readonly MessageEncoderSettings _messageEncoderSettings;
 
-        // constructors
         public CommandMessageFieldEncryptor(IBinaryCommandFieldEncryptor commandFieldEncryptor, MessageEncoderSettings messageEncoderSettings)
         {
             _commandFieldEncryptor = commandFieldEncryptor;
             _messageEncoderSettings = messageEncoderSettings;
         }
 
-        // public static methods
         public RequestCommandMessage EncryptFields(string databaseName, RequestCommandMessage unencryptedRequestMessage, CancellationToken cancellationToken)
         {
             var unencryptedCommandBytes = GetUnencryptedCommandBytes(unencryptedRequestMessage);
@@ -56,7 +53,6 @@ namespace MongoDB.Driver.Core.WireProtocol
             return CreateEncryptedRequestMessage(unencryptedRequestMessage, encryptedCommandBytes);
         }
 
-        // private static methods
         private byte[] CombineCommandMessageSectionsIntoSingleDocument(Stream stream)
         {
             using (var inputStream = new BsonStreamAdapter(stream, ownsStream: false))

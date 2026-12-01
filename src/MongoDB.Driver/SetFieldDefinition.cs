@@ -40,11 +40,9 @@ namespace MongoDB.Driver
     /// <typeparam name="TField">The type of the field.</typeparam>
     public sealed class ConstantSetFieldDefinition<TDocument, TField> : SetFieldDefinition<TDocument>
     {
-        // private fields
         private readonly FieldDefinition<TDocument, TField> _field;
         private readonly TField _value;
 
-        // public constructors
         /// <summary>
         /// Initializes an instance of ConstantSetFieldDefinition.
         /// </summary>
@@ -56,7 +54,6 @@ namespace MongoDB.Driver
             _value = value;
         }
 
-        // public methods
         /// <inheritdoc/>
         public override BsonElement Render(RenderArgs<TDocument> args)
         {

@@ -131,7 +131,6 @@ namespace MongoDB.Driver.Core.Operations
             result.Should().Be("{ fakeOperation : 1 }");
         }
 
-        // private methods
         private EndTransactionOperation CreateSubject(
             BsonDocument recoveryToken = null,
             WriteConcern writeConcern = null,
@@ -144,16 +143,13 @@ namespace MongoDB.Driver.Core.Operations
             };
         }
 
-        // nested types
         private class FakeEndTransactionOperation : EndTransactionOperation
         {
-            // public constructors
             public FakeEndTransactionOperation(BsonDocument recoveryToken, WriteConcern writeConcern)
                 : base(recoveryToken, writeConcern)
             {
             }
 
-            // public properties
             protected override string CommandName => "fakeOperation";
         }
     }
@@ -213,13 +209,10 @@ namespace MongoDB.Driver.Core.Operations
 
     internal static class EndTransactionOperationReflector
     {
-        // fields
         public static BsonDocument _recoveryToken(this EndTransactionOperation obj) => (BsonDocument)Reflector.GetFieldValue(obj, nameof(_recoveryToken));
 
-        // properties
         public static string CommandName(this EndTransactionOperation obj) => (string)Reflector.GetPropertyValue(obj, nameof(CommandName));
 
-        // methods
         public static BsonDocument CreateCommand(this EndTransactionOperation obj)
         {
             var methodInfo = typeof(EndTransactionOperation).GetMethod("CreateCommand", BindingFlags.NonPublic | BindingFlags.Instance, null, [typeof(OperationContext), typeof(WriteConcern)], null);

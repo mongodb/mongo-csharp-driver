@@ -55,7 +55,6 @@ namespace MongoDB.Driver.Core.Clusters
         private readonly ClusterSettings _settings;
         private readonly InterlockedInt32 _state;
 
-        // constructors
         protected Cluster(ClusterSettings settings, IClusterableServerFactory serverFactory, IEventSubscriber eventSubscriber, ILoggerFactory loggerFactory, ClientMetadata clientMetadata)
         {
             _settings = Ensure.IsNotNull(settings, nameof(settings));
@@ -73,10 +72,8 @@ namespace MongoDB.Driver.Core.Clusters
             _serverSelectionEventLogger = loggerFactory.CreateEventLogger<LogCategories.ServerSelection>(eventSubscriber);
         }
 
-        // events
         public event EventHandler<ClusterDescriptionChangedEventArgs> DescriptionChanged;
 
-        // properties
         public ClusterId ClusterId => _clusterId;
 
         public ClusterDescription Description => _expirableClusterDescription.ClusterDescription;
@@ -85,7 +82,6 @@ namespace MongoDB.Driver.Core.Clusters
 
         public ClusterSettings Settings => _settings;
 
-        // methods
         public ICoreServerSession AcquireServerSession()
         {
             return _serverSessionPool.AcquireSession();
@@ -355,7 +351,6 @@ namespace MongoDB.Driver.Core.Clusters
             }
         }
 
-        // nested classes
         internal sealed class ExpirableClusterDescription
         {
             private readonly Cluster _cluster;

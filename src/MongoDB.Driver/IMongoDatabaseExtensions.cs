@@ -167,7 +167,6 @@ namespace MongoDB.Driver
             return database.WatchAsync(session, emptyPipeline, options, cancellationToken);
         }
 
-        // private static methods
         private static IQueryable<NoPipelineInput> AsQueryableHelper(IMongoDatabase database, IClientSessionHandle session, AggregateOptions aggregateOptions)
         {
             aggregateOptions = aggregateOptions ?? new AggregateOptions();

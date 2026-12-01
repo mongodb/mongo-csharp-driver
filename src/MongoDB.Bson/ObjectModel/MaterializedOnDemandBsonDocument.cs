@@ -31,11 +31,9 @@ namespace MongoDB.Bson
     [BsonSerializer(typeof(MaterializedOnDemandBsonDocumentSerializer))]
     public abstract class MaterializedOnDemandBsonDocument : BsonDocument, IDisposable
     {
-        // private fields
         private bool _disposed;
         private bool _isMaterialized;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="MaterializedOnDemandBsonDocument"/> class.
         /// </summary>
@@ -43,7 +41,6 @@ namespace MongoDB.Bson
         {
         }
 
-        // public properties
         /// <summary>
         /// Gets the number of elements.
         /// </summary>
@@ -114,7 +111,6 @@ namespace MongoDB.Bson
             }
         }
 
-        // public indexers
         /// <summary>
         /// Gets or sets a value by position.
         /// </summary>
@@ -153,7 +149,6 @@ namespace MongoDB.Bson
             }
         }
 
-        // public methods
         /// <summary>
         /// Adds an element to the document.
         /// </summary>
@@ -607,7 +602,6 @@ namespace MongoDB.Bson
             return base.TryGetValue(name, out value);
         }
 
-        // protected methods
         /// <summary>
         /// Releases unmanaged and - optionally - managed resources.
         /// </summary>
@@ -640,7 +634,6 @@ namespace MongoDB.Bson
             }
         }
 
-        // private methods
         private void EnsureIsMaterialized()
         {
             ThrowIfDisposed();

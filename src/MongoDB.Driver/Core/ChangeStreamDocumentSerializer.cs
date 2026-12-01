@@ -27,10 +27,8 @@ namespace MongoDB.Driver
     /// <typeparam name="TDocument">The type of the document.</typeparam>
     public class ChangeStreamDocumentSerializer<TDocument> : BsonDocumentBackedClassSerializer<ChangeStreamDocument<TDocument>>
     {
-        // private fields
         private readonly IBsonSerializer<TDocument> _documentSerializer;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ChangeStreamDocumentSerializer{TDocument}"/> class.
         /// </summary>
@@ -57,7 +55,6 @@ namespace MongoDB.Driver
             RegisterMember("WallTime", "wallTime", DateTimeSerializer.UtcInstance);
         }
 
-        // public methods
         /// <inheritdoc />
         public override ChangeStreamDocument<TDocument> Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
         {
@@ -79,7 +76,6 @@ namespace MongoDB.Driver
         /// <inheritdoc/>
         public override int GetHashCode() => 0;
 
-        // protected methods
         /// <inheritdoc />
         protected override ChangeStreamDocument<TDocument> CreateInstance(BsonDocument backingDocument)
         {

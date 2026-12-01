@@ -26,12 +26,10 @@ namespace MongoDB.Driver
     /// </summary>
     public class MongoConnectionException : MongoException
     {
-        // fields
         private readonly ConnectionId _connectionId;
         private int? _generation = null;
         private ObjectId? _serviceId = null;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="MongoConnectionException"/> class.
         /// </summary>
@@ -54,7 +52,6 @@ namespace MongoDB.Driver
             _connectionId = Ensure.IsNotNull(connectionId, nameof(connectionId));
         }
 
-        // properties
         /// <summary>
         /// Gets the connection identifier.
         /// </summary>
@@ -92,7 +89,6 @@ namespace MongoDB.Driver
         /// </summary>
         public virtual bool IsNetworkException => true; // true in subclasses, only if they can be considered as a network error
 
-        // properties
         // TODO temporary property for propagating exception generation to server
         // Will be reconsider after SDAM spec error handling adjustments
         internal int? Generation

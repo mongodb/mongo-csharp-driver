@@ -22,7 +22,6 @@ namespace MongoDB.Driver.GridFS
     /// </summary>
     public class GridFSException : MongoException
     {
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="GridFSException"/> class.
         /// </summary>

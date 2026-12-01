@@ -23,10 +23,8 @@ namespace MongoDB.Bson.Serialization
     [AttributeUsage(AttributeTargets.Class, AllowMultiple = false, Inherited = true)]
     public class BsonMemberMapAttributeUsageAttribute : Attribute
     {
-        // private fields
         private bool _allowMultipleMembers;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="BsonMemberMapAttributeUsageAttribute" /> class.
         /// </summary>
@@ -35,7 +33,6 @@ namespace MongoDB.Bson.Serialization
             _allowMultipleMembers = true;
         }
 
-        // public properties
         /// <summary>
         /// Gets or sets a value indicating whether the attribute this attribute applies to is allowed to be applied
         /// to more than one member.

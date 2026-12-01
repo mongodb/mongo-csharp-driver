@@ -58,7 +58,6 @@ namespace MongoDB.Driver.Encryption
         /// </summary>
         public byte[] KeyMaterialBytes => _keyMaterialBytes;
 
-        // internal methods
         internal void SetCredentials(ContextSafeHandle context, Status status)
         {
             if (_dataKeyOptionsBytes != null)
@@ -71,7 +70,6 @@ namespace MongoDB.Driver.Encryption
             SetKeyMaterialIfConfigured(context, status);
         }
 
-        // private methods
         private void SetAlternateKeyNamesIfConfigured(ContextSafeHandle context, Status status)
         {
             foreach (var alternateKeyNameBytes in _alternateKeyNameBytes)

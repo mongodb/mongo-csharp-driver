@@ -23,7 +23,6 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// <typeparam name="TValue">The type of the value.</typeparam>
     public abstract class ClassSerializerBase<TValue> : SerializerBase<TValue> where TValue : class
     {
-        // public methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>
@@ -81,7 +80,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             }
         }
 
-        // protected methods
         /// <summary>
         /// Deserializes a class.
         /// </summary>

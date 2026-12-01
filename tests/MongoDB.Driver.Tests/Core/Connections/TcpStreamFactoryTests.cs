@@ -228,7 +228,6 @@ namespace MongoDB.Driver.Core.Connections
             invoked.Should().BeTrue();
         }
 
-        // nested types
         private class TestSocket : Socket
         {
             public int DisposeAttempts { get; set; } = 0;

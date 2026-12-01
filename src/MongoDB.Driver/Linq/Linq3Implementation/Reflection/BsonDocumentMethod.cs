@@ -20,12 +20,10 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
 {
     internal static class BsonDocumentMethod
     {
-        // private static fields
         private static readonly MethodInfo __addWithNameAndValue;
         private static readonly MethodInfo __getItemWithIndex;
         private static readonly MethodInfo __getItemWithName;
 
-        // static constructor
         static BsonDocumentMethod()
         {
             __addWithNameAndValue = ReflectionInfo.Method((BsonDocument document, string name, BsonValue value) => document.Add(name, value));
@@ -33,7 +31,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
             __getItemWithName = ReflectionInfo.Method((BsonDocument document, string name) => document[name]);
         }
 
-        // public static properties
         public static MethodInfo AddWithNameAndValue => __addWithNameAndValue;
         public static MethodInfo GetItemWithIndex => __getItemWithIndex;
         public static MethodInfo GetItemWithName => __getItemWithName;

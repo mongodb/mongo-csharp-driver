@@ -23,16 +23,13 @@ namespace MongoDB.Shared
     {
         #region static
 
-        // public static methods
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int GetHashCode<T>(T obj) => EqualityComparer<T>.Default.GetHashCode(obj);
 
         #endregion
 
-        // private fields
         private int _hashCode;
 
-        // constructors
         public Hasher()
         {
             _hashCode = 17;
@@ -43,7 +40,6 @@ namespace MongoDB.Shared
             _hashCode = seed;
         }
 
-        // public methods
         public override int GetHashCode()
         {
             return _hashCode;

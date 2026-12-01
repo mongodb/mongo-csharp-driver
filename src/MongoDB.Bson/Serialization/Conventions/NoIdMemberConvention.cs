@@ -25,7 +25,6 @@ namespace MongoDB.Bson.Serialization.Conventions
     /// </summary>
     public class NoIdMemberConvention : ConventionBase, IPostProcessingConvention
     {
-        // public methods
         /// <summary>
         /// Applies a post processing modification to the class map.
         /// </summary>

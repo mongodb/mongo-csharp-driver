@@ -130,7 +130,6 @@ namespace MongoDB.Driver.Core.Bindings
             referenceCounted._referenceCount().Should().Be(expectedReferenceCount);
         }
 
-        // private methods
         private CoreSessionHandle CreateDisposedSubject()
         {
             var subject = CreateSubject();

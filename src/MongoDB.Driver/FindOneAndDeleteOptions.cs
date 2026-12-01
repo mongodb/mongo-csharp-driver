@@ -26,7 +26,6 @@ namespace MongoDB.Driver
     /// <typeparam name="TProjection">The type of the projection (same as TDocument if there is no projection).</typeparam>
     public class FindOneAndDeleteOptions<TDocument, TProjection>
     {
-        // fields
         private Collation _collation;
         private BsonValue _comment;
         private BsonValue _hint;
@@ -36,7 +35,6 @@ namespace MongoDB.Driver
         private SortDefinition<TDocument> _sort;
         private TimeSpan? _timeout;
 
-        // properties
         /// <summary>
         /// Gets or sets the collation.
         /// </summary>

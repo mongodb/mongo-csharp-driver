@@ -26,7 +26,6 @@ namespace MongoDB.Driver
 {
     internal sealed class ClusterKey
     {
-        // fields
         private readonly bool _allowInsecureTls;
         private readonly string _applicationName;
         private readonly Action<ClusterBuilder> _clusterConfigurator;
@@ -66,7 +65,6 @@ namespace MongoDB.Driver
         private readonly bool _useTls;
         private readonly TimeSpan _waitQueueTimeout;
 
-        // constructors
         public ClusterKey(
             bool allowInsecureTls,
             string applicationName,
@@ -147,7 +145,6 @@ namespace MongoDB.Driver
             _hashCode = CalculateHashCode();
         }
 
-        // properties
         public bool AllowInsecureTls => _allowInsecureTls;
         public string ApplicationName { get { return _applicationName; } }
         public Action<ClusterBuilder> ClusterConfigurator { get { return _clusterConfigurator; } }
@@ -186,7 +183,6 @@ namespace MongoDB.Driver
         public bool UseTls => _useTls;
         public TimeSpan WaitQueueTimeout { get { return _waitQueueTimeout; } }
 
-        // methods
         private int CalculateHashCode()
         {
             // keep calculation simple (leave out fields that are rarely used)

@@ -50,10 +50,8 @@ namespace MongoDB.Driver.Authentication.External
             return new GcpCredentials(accessToken);
         }
 
-        // nested types
         private class GcpHttpClientHelper
         {
-            // private static
             private static readonly string __defaultGceMetadataHost = "metadata.google.internal";
             private readonly IHttpClientWrapper _httpClientWrapper;
 

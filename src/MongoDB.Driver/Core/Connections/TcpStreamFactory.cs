@@ -31,10 +31,8 @@ namespace MongoDB.Driver.Core.Connections
     /// </summary>
     internal sealed class TcpStreamFactory : IStreamFactory
     {
-        // fields
         private readonly TcpStreamSettings _settings;
 
-        // constructors
         public TcpStreamFactory()
         {
             _settings = new TcpStreamSettings();
@@ -45,7 +43,6 @@ namespace MongoDB.Driver.Core.Connections
             _settings = Ensure.IsNotNull(settings, nameof(settings));
         }
 
-        // methods
         public Stream CreateStream(EndPoint endPoint, CancellationToken cancellationToken)
         {
 #if NET472

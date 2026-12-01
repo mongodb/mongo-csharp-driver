@@ -24,7 +24,6 @@ namespace MongoDB.Driver.Tests
     [Trait("Category", "Integration")]
     public class AggregateGraphLookupEnumerableFromOrToTests
     {
-        // public methods
         [Fact]
         public void GraphLookup_with_many_to_one_parameters_should_return_expected_result()
         {
@@ -148,7 +147,6 @@ namespace MongoDB.Driver.Tests
             result[1].ToBsonDocument().Should().Be(expectedResult[1].ToBsonDocument());
         }
 
-        // private methods
         private void EnsureTestDataOneToOne(IMongoDatabase database, string collectionName)
         {
             database.DropCollection(collectionName);
@@ -192,7 +190,6 @@ namespace MongoDB.Driver.Tests
             return client.GetDatabase(databaseName);
         }
 
-        // nested types
         private class ManyToOne
         {
             public int Id { get; set; }

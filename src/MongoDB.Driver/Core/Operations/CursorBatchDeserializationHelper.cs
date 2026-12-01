@@ -26,7 +26,6 @@ namespace MongoDB.Driver.Core.Operations
     /// </summary>
     internal static class CursorBatchDeserializationHelper
     {
-        // public methods
         /// <summary>
         /// Deserializes the documents.
         /// </summary>

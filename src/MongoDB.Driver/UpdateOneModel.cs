@@ -27,7 +27,6 @@ namespace MongoDB.Driver
     /// <typeparam name="TDocument">The type of the document.</typeparam>
     public sealed class UpdateOneModel<TDocument> : WriteModel<TDocument>
     {
-        // fields
         private IEnumerable<ArrayFilterDefinition> _arrayFilters;
         private Collation _collation;
         private readonly FilterDefinition<TDocument> _filter;
@@ -36,7 +35,6 @@ namespace MongoDB.Driver
         private bool _isUpsert;
         private readonly UpdateDefinition<TDocument> _update;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="UpdateOneModel{TDocument}"/> class.
         /// </summary>
@@ -48,7 +46,6 @@ namespace MongoDB.Driver
             _update = Ensure.IsNotNull(update, nameof(update));
         }
 
-        // properties
         /// <summary>
         /// Gets or sets the array filters.
         /// </summary>

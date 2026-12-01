@@ -25,7 +25,6 @@ namespace MongoDB.Driver.Core.Clusters.ServerSelectors
     /// </summary>
     public class RandomServerSelector : IServerSelector
     {
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="RandomServerSelector"/> class.
         /// </summary>
@@ -33,7 +32,6 @@ namespace MongoDB.Driver.Core.Clusters.ServerSelectors
         {
         }
 
-        // methods
         /// <inheritdoc/>
         public IEnumerable<ServerDescription> SelectServers(ClusterDescription cluster, IEnumerable<ServerDescription> servers)
         {

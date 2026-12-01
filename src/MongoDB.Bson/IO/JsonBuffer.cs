@@ -24,12 +24,10 @@ namespace MongoDB.Bson.IO
     /// </summary>
     internal class JsonBuffer
     {
-        // private fields
         private readonly StringBuilder _buffer;
         private int _position;
         private readonly TextReader _reader;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="JsonBuffer"/> class.
         /// </summary>
@@ -57,7 +55,6 @@ namespace MongoDB.Bson.IO
             _reader = reader;
         }
 
-        // public properties
         /// <summary>
         /// Gets or sets the current position.
         /// </summary>
@@ -75,7 +72,6 @@ namespace MongoDB.Bson.IO
             }
         }
 
-        // public methods
         /// <summary>
         /// Gets a snippet of a maximum length from the buffer (usually to include in an error message).
         /// </summary>
@@ -182,7 +178,6 @@ namespace MongoDB.Bson.IO
             }
         }
 
-        // private methods
         private void ReadMoreIfAtEndOfBuffer()
         {
             if (_position >= _buffer.Length)

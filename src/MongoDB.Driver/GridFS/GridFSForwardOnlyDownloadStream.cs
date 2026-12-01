@@ -30,7 +30,6 @@ namespace MongoDB.Driver.GridFS
 {
     internal class GridFSForwardOnlyDownloadStream<TFileId> : GridFSDownloadStreamBase<TFileId>
     {
-        // private fields
         private List<BsonDocument> _batch;
         private long _batchPosition;
         private IAsyncCursor<BsonDocument> _cursor;
@@ -44,7 +43,6 @@ namespace MongoDB.Driver.GridFS
         private int _maxAdaptiveRetries = Core.Operations.RetryabilityHelper.OperationRetryBackpressureConstants.DefaultMaxRetries;
         private bool _enableOverloadRetargeting;
 
-        // constructors
         public GridFSForwardOnlyDownloadStream(
             GridFSBucket<TFileId> bucket,
             IReadBinding binding,
@@ -64,7 +62,6 @@ namespace MongoDB.Driver.GridFS
             _idAsBsonValue = idSerializationInfo.SerializeValue(fileInfo.Id);
         }
 
-        // public properties
         public override bool CanSeek
         {
             get { return false; }
@@ -100,7 +97,6 @@ namespace MongoDB.Driver.GridFS
             set => _enableOverloadRetargeting = value;
         }
 
-        // methods
         public override int Read(byte[] buffer, int offset, int count)
         {
             Ensure.IsNotNull(buffer, nameof(buffer));
@@ -154,7 +150,6 @@ namespace MongoDB.Driver.GridFS
             throw new NotSupportedException();
         }
 
-        // protected methods
         protected override void Dispose(bool disposing)
         {
             CloseIfNotAlreadyClosedFromDispose(disposing);
@@ -184,7 +179,6 @@ namespace MongoDB.Driver.GridFS
             base.ThrowIfDisposed();
         }
 
-        // private methods
         private FindOperation<BsonDocument> CreateFirstBatchOperation()
         {
             var chunksCollectionNamespace = Bucket.GetChunksCollectionNamespace();

@@ -27,7 +27,6 @@ namespace MongoDB.Driver.Core.Clusters
     public class ClusterDescriptionTests
     {
         #region static
-        // static fields
         private static readonly ClusterId __clusterId;
         private static readonly DnsEndPoint __endPoint1;
         private static readonly DnsEndPoint __endPoint2;
@@ -36,7 +35,6 @@ namespace MongoDB.Driver.Core.Clusters
         private static readonly ServerId __serverId1;
         private static readonly ServerId __serverId2;
 
-        // static constructor
         static ClusterDescriptionTests()
         {
             __clusterId = new ClusterId();

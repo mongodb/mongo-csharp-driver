@@ -27,7 +27,6 @@ namespace MongoDB.Driver.Core.Configuration
     /// </summary>
     public class SslStreamSettings
     {
-        // fields
         private readonly bool _checkCertificateRevocation;
         private readonly IEnumerable<X509Certificate> _clientCertificates;
         private readonly LocalCertificateSelectionCallback _clientCertificateSelectionCallback;
@@ -37,7 +36,6 @@ namespace MongoDB.Driver.Core.Configuration
         // SslProtocols.Tls13 is not defined on net472, so the (framework-stable) numeric value is used instead.
         internal const SslProtocols SslProtocolsTls13 = (SslProtocols)12288;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="SslStreamSettings"/> class.
         /// </summary>
@@ -60,7 +58,6 @@ namespace MongoDB.Driver.Core.Configuration
             _serverCertificateValidationCallback = serverCertificateValidationCallback.WithDefault(null);
         }
 
-        // properties
         /// <summary>
         /// Gets a value indicating whether to check for certificate revocation.
         /// </summary>
@@ -116,7 +113,6 @@ namespace MongoDB.Driver.Core.Configuration
             get { return _serverCertificateValidationCallback; }
         }
 
-        // methods
         /// <summary>
         /// Returns a new SsslStreamSettings instance with some settings changed.
         /// </summary>

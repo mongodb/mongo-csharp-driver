@@ -25,7 +25,6 @@ namespace MongoDB.Bson.Serialization.Serializers
     public sealed class ReadOnlyCollectionSerializer<TItem> :
         EnumerableInterfaceImplementerSerializerBase<ReadOnlyCollection<TItem>, TItem>
     {
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ReadOnlyCollectionSerializer{TItem}"/> class.
         /// </summary>
@@ -51,7 +50,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         {
         }
 
-        // public methods
         /// <summary>
         /// Returns a serializer that has been reconfigured with the specified item serializer.
         /// </summary>
@@ -62,7 +60,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             return new ReadOnlyCollectionSerializer<TItem>(itemSerializer);
         }
 
-        // protected methods
         /// <summary>
         /// Creates the accumulator.
         /// </summary>

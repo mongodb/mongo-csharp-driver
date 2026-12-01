@@ -30,12 +30,10 @@ namespace MongoDB.Driver.Core.Operations
 {
     public class MapReduceOperationTests : OperationTestBase
     {
-        // fields
         private readonly BsonJavaScript _mapFunction;
         private readonly BsonJavaScript _reduceFunction;
         private readonly IBsonSerializer<BsonDocument> _resultSerializer;
 
-        // constructors
         public MapReduceOperationTests()
         {
             _mapFunction = "function() { emit(this.x, this.v); }";
@@ -43,7 +41,6 @@ namespace MongoDB.Driver.Core.Operations
             _resultSerializer = BsonDocumentSerializer.Instance;
         }
 
-        // test methods
         [Fact]
         public void constructor_should_initialize_instance()
         {
@@ -528,7 +525,6 @@ namespace MongoDB.Driver.Core.Operations
             result.Should().Be(expectedResult);
         }
 
-        // helper methods
         private void EnsureTestData()
         {
             DropCollection();
@@ -538,20 +534,16 @@ namespace MongoDB.Driver.Core.Operations
                 new BsonDocument { { "_id", 3 }, { "x", 2 }, { "v", 4 }, { "y", "a" } });
         }
 
-        // nested types
         private class Reflector
         {
-            // fields
 #pragma warning disable CS0618 // Type or member is obsolete
             private readonly MapReduceOperation<BsonDocument> _instance;
 
-            // constructor
             public Reflector(MapReduceOperation<BsonDocument> instance)
             {
                 _instance = instance;
             }
 
-            // methods
             public BsonDocument CreateOutputOptions()
             {
                 var method = typeof(MapReduceOperation<BsonDocument>).GetMethod("CreateOutputOptions", BindingFlags.NonPublic | BindingFlags.Instance);

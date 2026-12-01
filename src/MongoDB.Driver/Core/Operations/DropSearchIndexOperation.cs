@@ -30,7 +30,6 @@ namespace MongoDB.Driver.Core.Operations
     /// </summary>
     internal sealed class DropSearchIndexOperation : IWriteOperation<BsonDocument>, IRetryableWriteOperation<BsonDocument>
     {
-        // fields
         private readonly CollectionNamespace _collectionNamespace;
         private bool _enableOverloadRetargeting;
         private readonly string _indexName;
@@ -39,7 +38,6 @@ namespace MongoDB.Driver.Core.Operations
         private bool _retryRequested;
         private WriteConcern _writeConcern;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="DropIndexOperation"/> class.
         /// </summary>
@@ -56,10 +54,8 @@ namespace MongoDB.Driver.Core.Operations
             _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings, nameof(messageEncoderSettings));
         }
 
-        // public properties
         public string OperationName => "dropSearchIndex";
 
-        // properties
         public WriteConcern WriteConcern
         {
             get { return _writeConcern; }
@@ -86,7 +82,6 @@ namespace MongoDB.Driver.Core.Operations
             set { _retryRequested = value; }
         }
 
-        // methods
         /// <inheritdoc/>
         public BsonDocument Execute(OperationContext operationContext, IWriteBinding binding)
         {

@@ -138,7 +138,6 @@ namespace MongoDB.Bson.Tests.Serialization
             cm.AllMemberMaps.Select(m => m.MemberName).Should().Equal("Id", "Y", "X");
         }
 
-        // nested types
         public class C
         {
             public int Id { get; set; }

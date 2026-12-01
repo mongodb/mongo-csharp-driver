@@ -197,10 +197,8 @@ namespace MongoDB.Driver.Core.Misc
             return new Range<int>(minWireVersion, maxWireVersion);
         }
 
-        // public static properties
         public static Range<int> SupportedWireVersionRange => __supportedWireVersionRange;
 
-        // public static methods
         public static string GetServerVersionForErrorMessage(int wireVersion)
         {
             var approximateServerVersion = WireVersion.ToServerVersion(wireVersion);

@@ -61,7 +61,6 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
             base.SetArgument(name, value);
         }
 
-        // private methods
         private void AssignTask(Action action)
         {
             if (_testState.Tasks.ContainsKey(_name))

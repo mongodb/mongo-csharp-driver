@@ -26,7 +26,6 @@ namespace MongoDB.Driver
     /// </summary>
     public abstract class ReplaceOneResult
     {
-        // static
         internal static ReplaceOneResult FromCore(BulkWriteResult result)
         {
             if (result.IsAcknowledged)
@@ -44,7 +43,6 @@ namespace MongoDB.Driver
             return Unacknowledged.Instance;
         }
 
-        // properties
         /// <summary>
         /// Gets a value indicating whether the result is acknowledged.
         /// </summary>
@@ -73,7 +71,6 @@ namespace MongoDB.Driver
         /// </summary>
         public abstract BsonValue UpsertedId { get; }
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ReplaceOneResult"/> class.
         /// </summary>
@@ -81,7 +78,6 @@ namespace MongoDB.Driver
         {
         }
 
-        // nested classes
         /// <summary>
         /// The result of an acknowledged update operation.
         /// </summary>

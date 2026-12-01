@@ -21,7 +21,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
 {
     internal static class ISetMethod
     {
-        // public static methods
         public static bool IsSetEqualsMethod(MethodInfo method)
         {
             // many types implement a SetEquals method but the declaringType should always implement ISet<T>

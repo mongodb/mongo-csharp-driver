@@ -23,7 +23,6 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// <typeparam name="TValue">The type of the value.</typeparam>
     public sealed class DiscriminatedWrapperSerializer<TValue> : SerializerBase<TValue>, IHasSerializationDomain
     {
-        // private constants
         private static class Flags
         {
             public const long Discriminator = 1;
@@ -31,14 +30,12 @@ namespace MongoDB.Bson.Serialization.Serializers
             public const long Other = 4;
         }
 
-        // private fields
         private readonly IDiscriminatorConvention _discriminatorConvention;
         private readonly SerializerHelper _helper;
         private readonly SerializerHelper _isPositionedHelper;
         private readonly IBsonSerializationDomain _serializationDomain;
         private readonly IBsonSerializer<TValue> _wrappedSerializer;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="DiscriminatedWrapperSerializer{TValue}" /> class.
         /// </summary>
@@ -71,7 +68,6 @@ namespace MongoDB.Bson.Serialization.Serializers
 
         IBsonSerializationDomain IHasSerializationDomain.SerializationDomain => _serializationDomain;
 
-        // public methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>

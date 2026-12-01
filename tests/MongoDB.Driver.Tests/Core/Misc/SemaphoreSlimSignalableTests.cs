@@ -220,7 +220,6 @@ namespace MongoDB.Driver.Core.Misc
             }
         }
 
-        // private methods
         private Task<SemaphoreSlimSignalable.SemaphoreWaitResult[]> WaitAsync(
             SemaphoreSlimSignalable semaphore,
             bool async,

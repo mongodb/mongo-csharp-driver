@@ -24,11 +24,9 @@ namespace MongoDB.Driver
     /// </summary>
     public class MongoCommandException : MongoServerException
     {
-        // fields
         private readonly BsonDocument _command;
         private readonly BsonDocument _result;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="MongoCommandException"/> class.
         /// </summary>
@@ -70,7 +68,6 @@ namespace MongoDB.Driver
             AddErrorLabelsFromCommandResult(this, result);
         }
 
-        // properties
         /// <summary>
         /// Gets the error code.
         /// </summary>

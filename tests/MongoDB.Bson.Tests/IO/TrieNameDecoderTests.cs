@@ -49,7 +49,6 @@ namespace MongoDB.Bson.Tests.IO
             Assert(trie, "known", true, 10);
         }
 
-        // private methods
         private void Assert(string name, TrieNameDecoder<int> subject, bool found, int value)
         {
             using (var memoryStream = new MemoryStream())

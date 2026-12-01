@@ -25,13 +25,11 @@ namespace MongoDB.Driver.Core.Connections
     /// </summary>
     public sealed class ConnectionId : IEquatable<ConnectionId>
     {
-        // fields
         private readonly ServerId _serverId;
         private readonly long _localValue;
         private readonly long? _serverValue;
         private readonly int _hashCode;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ConnectionId"/> class.
         /// </summary>
@@ -62,7 +60,6 @@ namespace MongoDB.Driver.Core.Connections
             _serverValue = Ensure.IsGreaterThanOrEqualToZero(serverValue, nameof(serverValue));
         }
 
-        // properties
         /// <summary>
         /// Gets the server identifier.
         /// </summary>
@@ -96,7 +93,6 @@ namespace MongoDB.Driver.Core.Connections
             get { return _serverValue; }
         }
 
-        // methods
         /// <inheritdoc/>
         public bool Equals(ConnectionId other)
         {

@@ -33,11 +33,9 @@ namespace MongoDB.Bson.Serialization.Serializers
         public static DecimalSerializer Instance => __instance;
         #endregion
 
-        // private fields
         private readonly BsonType _representation;
         private readonly RepresentationConverter _converter;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="DecimalSerializer"/> class.
         /// </summary>
@@ -81,7 +79,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             _converter = converter;
         }
 
-        // public properties
         /// <summary>
         /// Gets the converter.
         /// </summary>
@@ -104,7 +101,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             get { return _representation; }
         }
 
-        // public methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>
@@ -244,7 +240,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             }
         }
 
-        // explicit interface implementations
         IBsonSerializer IRepresentationConverterConfigurable.WithConverter(RepresentationConverter converter)
         {
             return WithConverter(converter);

@@ -745,7 +745,6 @@ namespace MongoDB.Driver.Core.Connections
             streamMock.Setup(s => s.Close()).Callback(() => tcs.TrySetException(new ObjectDisposedException("stream")));
         }
 
-        // nested type
         private sealed class IgnoreWritesMemoryStream : MemoryStream
         {
             public IgnoreWritesMemoryStream(byte[] bytes) : base(bytes) { }

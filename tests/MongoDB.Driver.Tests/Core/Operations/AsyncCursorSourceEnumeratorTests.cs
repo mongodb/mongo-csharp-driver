@@ -162,7 +162,6 @@ namespace MongoDB.Driver.Tests.Core.Operations
             exception.Should().BeOfType<NotSupportedException>();
         }
 
-        // Helper methods
         private IAsyncCursor<BsonDocument> CreateCursor(int count)
         {
             var firstBatch = Enumerable.Range(0, count)

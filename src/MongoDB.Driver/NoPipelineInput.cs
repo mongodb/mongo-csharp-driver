@@ -34,10 +34,8 @@ namespace MongoDB.Driver
     internal sealed class NoPipelineInputSerializer : IBsonSerializer<NoPipelineInput>, IBsonDocumentSerializer
     {
         #region static
-        // private static fields
         private static readonly NoPipelineInputSerializer __instance = new NoPipelineInputSerializer();
 
-        // public static properties
         /// <summary>
         ///  Gets the instance.
         /// </summary>

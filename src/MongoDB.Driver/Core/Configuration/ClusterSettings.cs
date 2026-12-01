@@ -29,11 +29,9 @@ namespace MongoDB.Driver.Core.Configuration
     public class ClusterSettings
     {
         #region static
-        // static fields
         private static readonly IReadOnlyList<EndPoint> __defaultEndPoints = new EndPoint[] { new DnsEndPoint("localhost", 27017) };
         #endregion
 
-        // fields
         private readonly CryptClientSettings _cryptClientSettings;
         private readonly bool _directConnection;
         private readonly IReadOnlyList<EndPoint> _endPoints;
@@ -49,7 +47,6 @@ namespace MongoDB.Driver.Core.Configuration
         private readonly IServerSelector _preServerSelector;
         private readonly IServerSelector _postServerSelector;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ClusterSettings"/> class.
         /// </summary>
@@ -99,7 +96,6 @@ namespace MongoDB.Driver.Core.Configuration
             _srvAllowedHostsSuffix = srvAllowedHostsSuffix.WithDefault(null);
         }
 
-        // properties
         /// <summary>
         /// Gets the crypt client settings.
         /// </summary>
@@ -241,7 +237,6 @@ namespace MongoDB.Driver.Core.Configuration
             get { return _postServerSelector; }
         }
 
-        // methods
         /// <summary>
         /// Returns a new ClusterSettings instance with some settings changed.
         /// </summary>
@@ -293,7 +288,6 @@ namespace MongoDB.Driver.Core.Configuration
                 srvAllowedHostsSuffix: srvAllowedHostsSuffix.WithDefault(_srvAllowedHostsSuffix));
         }
 
-        // internal methods
         internal ClusterType GetInitialClusterType()
         {
             if (_loadBalanced)

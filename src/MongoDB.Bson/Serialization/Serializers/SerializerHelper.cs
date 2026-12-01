@@ -24,13 +24,11 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// </summary>
     public class SerializerHelper
     {
-        // private fields
         private readonly long _extraMemberFlag;
         private readonly Member[] _members;
         private readonly long _requiredMemberFlags;
         private readonly BsonTrie<long> _trie;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="SerializerHelper"/> class.
         /// </summary>
@@ -67,7 +65,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             }
         }
 
-        // public methods
         /// <summary>
         /// Deserializes the members.
         /// </summary>
@@ -119,7 +116,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             return foundMemberFlags;
         }
 
-        // private methods
         private Member FindFirstMissingRequiredMember(long missingRequiredMemberFlags)
         {
             foreach (var member in _members)
@@ -132,16 +128,13 @@ namespace MongoDB.Bson.Serialization.Serializers
             throw new BsonInternalException();
         }
 
-        // nested types
         /// <summary>
         /// Represents information about a member.
         /// </summary>
         public class Member
         {
-            // private static fields
             private static readonly long[] __validFlags = Enumerable.Range(0, 64).Select(i => 1L << i).ToArray();
 
-            // private fields
             private readonly string _elementName;
             private readonly long _flag;
             private readonly bool _isOptional;
@@ -172,7 +165,6 @@ namespace MongoDB.Bson.Serialization.Serializers
                 _isOptional = isOptional;
             }
 
-            // public properties
             /// <summary>
             /// Gets the flag.
             /// </summary>

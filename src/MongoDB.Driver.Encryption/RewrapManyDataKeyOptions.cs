@@ -23,11 +23,9 @@ namespace MongoDB.Driver.Encryption
     /// </summary>
     public sealed class RewrapManyDataKeyOptions
     {
-        // private fields
         private readonly string _provider;
         private readonly BsonDocument _masterKey;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="RewrapManyDataKeyOptions"/> class.
         /// </summary>
@@ -41,7 +39,6 @@ namespace MongoDB.Driver.Encryption
             _masterKey = masterKey.WithDefault(null);
         }
 
-        // public properties
         /// <summary>
         /// Gets the provider name.
         /// </summary>

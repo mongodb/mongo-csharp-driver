@@ -170,7 +170,6 @@ namespace MongoDB.Driver.Tests
             subject1.Should().Be(subject2);
         }
 
-        // private methods
         private ClusterKey CreateSubject(string notEqualFieldName = null)
         {
             var allowInsecureTls = true;

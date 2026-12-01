@@ -21,17 +21,14 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
 {
     public abstract class JsonDrivenCollectionTest : JsonDrivenCommandTest
     {
-        // protected fields
         protected IMongoCollection<BsonDocument> _collection;
 
-        // constructors
         protected JsonDrivenCollectionTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
             : base(objectMap)
         {
             _collection = collection;
         }
 
-        // public methods
         public override void Arrange(BsonDocument document)
         {
             JsonDrivenHelper.EnsureFieldEquals(document, "object", "collection");
@@ -49,7 +46,6 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
             base.Arrange(document);
         }
 
-        // private methods
         private void ParseCollectionOptions(BsonDocument document)
         {
             JsonDrivenHelper.EnsureAllFieldsAreValid(document, "readConcern", "readPreference", "writeConcern");

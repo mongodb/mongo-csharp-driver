@@ -31,10 +31,8 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Serializers
         where TEnumUnderlyingType : struct
         where TEnum : Enum
     {
-        // private fields
         private readonly IBsonSerializer<TEnum> _enumSerializer;
 
-        // constructors
         public ConvertIntegralTypeToEnumSerializer(IBsonSerializer<TEnum> enumSerializer)
         {
             if (typeof(TEnumUnderlyingType) != Enum.GetUnderlyingType(typeof(TEnum)))
@@ -48,13 +46,10 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Serializers
             _enumSerializer = Ensure.IsNotNull(enumSerializer, nameof(enumSerializer));
         }
 
-        // public properties
         public IBsonSerializer<TEnum> EnumSerializer => _enumSerializer;
 
-        // explicitly implemented properties
         IBsonSerializer IConvertIntegralTypeToEnumSerializer.EnumSerializer => EnumSerializer;
 
-        // public methods
         public override TIntegralType Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
         {
             var enumValue = _enumSerializer.Deserialize(context);

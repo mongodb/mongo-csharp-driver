@@ -1013,7 +1013,6 @@ namespace MongoDB.Bson.Tests.IO
             action.ShouldThrow<InvalidOperationException>();
         }
 
-        // helper methods
         private IEnumerable<IBsonChunk> CreateChunks(IEnumerable<int> chunkSizes)
         {
             return chunkSizes.Select(s => new ByteArrayChunk(s));

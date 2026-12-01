@@ -120,7 +120,6 @@ namespace MongoDB.Driver.Core.Bindings
             subject.IsEmpty.Should().Be(expectedIsEmpty);
         }
 
-        // private methods
         private CoreTransaction CreateSubject(
             long transactionNumber = 0,
             TransactionOptions transactionOptions = null)

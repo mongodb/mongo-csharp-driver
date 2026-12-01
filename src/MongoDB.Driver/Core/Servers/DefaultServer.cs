@@ -33,7 +33,6 @@ namespace MongoDB.Driver.Core.Servers
     internal sealed class DefaultServer : Server
     {
         #region static
-        // static fields
         private static readonly List<Type> __invalidatingExceptions = new List<Type>
         {
             typeof(MongoConnectionException),
@@ -71,16 +70,13 @@ namespace MongoDB.Driver.Core.Servers
             _baseDescription = _currentDescription = new ServerDescription(ServerId, endPoint, reasonChanged: "ServerInitialDescription", heartbeatInterval: settings.HeartbeatInterval);
         }
 
-        // properties
         public override ServerDescription Description => _currentDescription;
 
-        // public methods
         public override void RequestHeartbeat()
         {
             _monitor.RequestHeartbeat();
         }
 
-        // protected methods
         protected override void Dispose(bool disposing)
         {
             _monitor.Dispose();
@@ -184,7 +180,6 @@ namespace MongoDB.Driver.Core.Servers
             RequestHeartbeat();
         }
 
-        // private methods
         private void OnMonitorDescriptionChanged(object sender, ServerDescriptionChangedEventArgs e)
         {
             var currentDescription = _currentDescription;

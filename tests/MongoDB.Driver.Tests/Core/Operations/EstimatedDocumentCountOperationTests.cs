@@ -315,7 +315,6 @@ namespace MongoDB.Driver.Core.Operations
             await VerifyOperationNameIsSet(subject, async, "count");
         }
 
-        // private methods
         private void AssertCommandDocument(BsonDocument actualResult, int? expectedMaxTimeMS = null, BsonDocument readConcern = null)
         {
             var expectedResult = new BsonDocument

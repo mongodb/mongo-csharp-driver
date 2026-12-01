@@ -23,11 +23,9 @@ namespace MongoDB.Bson.IO
     /// <seealso cref="MongoDB.Bson.IO.IBsonWriter" />
     public abstract class WrappingBsonWriter : IBsonWriter
     {
-        // private fields
         private bool _disposed;
         private readonly IBsonWriter _wrapped;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="WrappingBsonWriter"/> class.
         /// </summary>
@@ -41,7 +39,6 @@ namespace MongoDB.Bson.IO
             _wrapped = wrapped;
         }
 
-        // public properties
         /// <inheritdoc />
         public virtual long Position
         {
@@ -97,7 +94,6 @@ namespace MongoDB.Bson.IO
             }
         }
 
-        // public methods
         /// <inheritdoc />
         public virtual void Close()
         {
@@ -343,7 +339,6 @@ namespace MongoDB.Bson.IO
             _wrapped.WriteUndefined();
         }
 
-        // protected methods
         /// <summary>
         /// Releases unmanaged and - optionally - managed resources.
         /// </summary>

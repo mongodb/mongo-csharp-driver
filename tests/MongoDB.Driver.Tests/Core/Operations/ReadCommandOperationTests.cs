@@ -33,7 +33,6 @@ namespace MongoDB.Driver.Core.Operations
 {
     public class ReadCommandOperationTests : OperationTestBase
     {
-        // public methods
         [Fact]
         public void constructor_should_initialize_instance()
         {
@@ -190,7 +189,6 @@ namespace MongoDB.Driver.Core.Operations
             }
         }
 
-        // private methods
         private Mock<IReadBinding> CreateMockReadBinding(ReadPreference readPreference, IChannelSourceHandle channelSource)
         {
             var mockBinding = new Mock<IReadBinding>();

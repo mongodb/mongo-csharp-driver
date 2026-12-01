@@ -31,7 +31,6 @@ namespace MongoDB.Driver
 {
     internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocument>, IMongoCollection
     {
-        // fields
         private readonly IClusterInternal _cluster;
         private readonly CollectionNamespace _collectionNamespace;
         private readonly IMongoDatabase _database;
@@ -40,7 +39,6 @@ namespace MongoDB.Driver
         private readonly IBsonSerializer<TDocument> _documentSerializer;
         private readonly MongoCollectionSettings _settings;
 
-        // constructors
         public MongoCollectionImpl(IMongoDatabase database, CollectionNamespace collectionNamespace, MongoCollectionSettings settings, IClusterInternal cluster, IOperationExecutor operationExecutor)
             : this(database, collectionNamespace, settings, cluster, operationExecutor, Ensure.IsNotNull(settings, "settings").SerializationDomain.LookupSerializer<TDocument>())
         {
@@ -58,7 +56,6 @@ namespace MongoDB.Driver
             _messageEncoderSettings = GetMessageEncoderSettings();
         }
 
-        // properties
         public override CollectionNamespace CollectionNamespace
         {
             get { return _collectionNamespace; }
@@ -91,7 +88,6 @@ namespace MongoDB.Driver
             get { return _settings; }
         }
 
-        // public methods
         public override IAsyncCursor<TResult> Aggregate<TResult>(PipelineDefinition<TDocument, TResult> pipeline, AggregateOptions options, CancellationToken cancellationToken = default)
         {
             using var session = _operationExecutor.StartImplicitSession();
@@ -634,7 +630,6 @@ namespace MongoDB.Driver
             return new MongoCollectionImpl<TDocument>(_database, _collectionNamespace, newSettings, _cluster, _operationExecutor);
         }
 
-        // private methods
         private WriteRequest ConvertWriteModelToWriteRequest(WriteModel<TDocument> model, int index, RenderArgs<TDocument> renderArgs)
         {
             switch (model.ModelType)
@@ -1354,19 +1349,15 @@ namespace MongoDB.Driver
             return _settings.SerializationDomain.LookupSerializer<TResult>();
         }
 
-        // nested types
         private class MongoIndexManager : MongoIndexManagerBase<TDocument>
         {
-            // private fields
             private readonly MongoCollectionImpl<TDocument> _collection;
 
-            // constructors
             public MongoIndexManager(MongoCollectionImpl<TDocument> collection)
             {
                 _collection = collection;
             }
 
-            // public properties
             public override CollectionNamespace CollectionNamespace
             {
                 get { return _collection.CollectionNamespace; }
@@ -1382,7 +1373,6 @@ namespace MongoDB.Driver
                 get { return _collection._settings; }
             }
 
-            // public methods
             public override IEnumerable<string> CreateMany(IEnumerable<CreateIndexModel<TDocument>> models, CancellationToken cancellationToken = default)
                 => CreateMany(models, null, cancellationToken: cancellationToken);
 
@@ -1567,7 +1557,6 @@ namespace MongoDB.Driver
                 return _collection.ExecuteReadOperationAsync(session, operation, options?.Timeout, cancellationToken);
             }
 
-            // private methods
             private CreateIndexesOperation CreateCreateIndexesOperation(IEnumerable<CreateIndexModel<TDocument>> models, CreateManyIndexesOptions options)
             {
                 var requests = CreateCreateIndexRequests(models);
@@ -1660,10 +1649,8 @@ namespace MongoDB.Driver
 
         internal sealed class MongoSearchIndexManager : IMongoSearchIndexManager
         {
-            // private fields
             private readonly MongoCollectionImpl<TDocument> _collection;
 
-            // constructors
             public MongoSearchIndexManager(MongoCollectionImpl<TDocument> collection)
             {
                 _collection = Ensure.IsNotNull(collection, nameof(collection));
@@ -1767,7 +1754,6 @@ namespace MongoDB.Driver
                 await _collection.ExecuteWriteOperationAsync(session, operation, null, cancellationToken).ConfigureAwait(false);
             }
 
-            // private methods
             private PipelineDefinition<TDocument, BsonDocument> CreateListIndexesStage(string indexName)
             {
                 var nameDocument = new BsonDocument() { { "name", indexName, indexName != null } };

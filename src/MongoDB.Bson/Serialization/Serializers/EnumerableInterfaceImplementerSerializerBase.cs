@@ -24,7 +24,6 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// <typeparam name="TValue">The type of the value.</typeparam>
     public abstract class EnumerableInterfaceImplementerSerializerBase<TValue> : EnumerableSerializerBase<TValue> where TValue : IEnumerable
     {
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="EnumerableInterfaceImplementerSerializerBase{TValue}"/> class.
         /// </summary>
@@ -60,7 +59,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         {
         }
 
-        // protected methods
         /// <summary>
         /// Adds the item.
         /// </summary>
@@ -99,7 +97,6 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// <typeparam name="TItem">The type of the items.</typeparam>
     public abstract class EnumerableInterfaceImplementerSerializerBase<TValue, TItem> : EnumerableSerializerBase<TValue, TItem> where TValue : IEnumerable<TItem>
     {
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="EnumerableInterfaceImplementerSerializerBase{TValue, TItem}"/> class.
         /// </summary>
@@ -135,7 +132,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         {
         }
 
-        // protected methods
         /// <summary>
         /// Adds the item.
         /// </summary>

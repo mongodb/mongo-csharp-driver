@@ -119,7 +119,6 @@ namespace MongoDB.Driver.Core.Operations
             result.Should().BeSameAs(resultSerializer);
         }
 
-        // private methods
         private ServerDescription CreateServerDescription(ServerType serverType)
         {
             var endPoint = new DnsEndPoint("localhost", 27017);
@@ -137,7 +136,6 @@ namespace MongoDB.Driver.Core.Operations
             return new FakeCommandOperation<TCommandResult>(databaseNamespace, resultSerializer, messageEncoderSettings);
         }
 
-        // nested types
         private class FakeCommandOperation<TCommandResult> : CommandOperationBase<TCommandResult>
         {
             public FakeCommandOperation(

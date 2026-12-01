@@ -169,7 +169,6 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
             result.Should().Be(0);
         }
 
-        // private methods
         private BsonDocument Deserialize(byte[] bson, PartiallyRawBsonDocumentSerializer serializer)
         {
             using (var stream = new MemoryStream(bson))

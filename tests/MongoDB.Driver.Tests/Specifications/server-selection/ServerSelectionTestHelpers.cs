@@ -96,7 +96,6 @@ namespace MongoDB.Driver.Tests.Specifications.server_selection
             return new ClusterDescription(clusterId, false, null, clusterType, servers);
         }
 
-        // private methods
         private static ClusterType GetClusterType(TopologyDescription topologyDescription) =>
             topologyDescription.type switch
             {

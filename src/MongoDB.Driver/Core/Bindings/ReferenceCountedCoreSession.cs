@@ -21,11 +21,9 @@ namespace MongoDB.Driver.Core.Bindings
     /// <seealso cref="MongoDB.Driver.Core.Bindings.WrappingCoreSession" />
     internal sealed class ReferenceCountedCoreSession : WrappingCoreSession
     {
-        // private fields
         private readonly object _lock = new object();
         private int _referenceCount;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ReferenceCountedCoreSession"/> class.
         /// </summary>
@@ -36,7 +34,6 @@ namespace MongoDB.Driver.Core.Bindings
             _referenceCount = 1;
         }
 
-        // public methods
         /// <summary>
         /// Decrements the reference count.
         /// </summary>

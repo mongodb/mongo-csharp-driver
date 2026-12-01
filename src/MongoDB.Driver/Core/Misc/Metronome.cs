@@ -20,12 +20,10 @@ namespace MongoDB.Driver.Core.Misc
 {
     internal sealed class Metronome
     {
-        // fields
         private readonly IClock _clock;
         private DateTime _nextTick;
         private readonly TimeSpan _period;
 
-        // constructors
         public Metronome(TimeSpan period)
             : this(period, SystemClock.Instance)
         {
@@ -38,7 +36,6 @@ namespace MongoDB.Driver.Core.Misc
             _nextTick = clock.UtcNow;
         }
 
-        // properties
         public DateTime NextTick
         {
             get { return _nextTick; }
@@ -49,7 +46,6 @@ namespace MongoDB.Driver.Core.Misc
             get { return _period; }
         }
 
-        // methods
         public TimeSpan GetNextTickDelay()
         {
             if (_period == Timeout.InfiniteTimeSpan)

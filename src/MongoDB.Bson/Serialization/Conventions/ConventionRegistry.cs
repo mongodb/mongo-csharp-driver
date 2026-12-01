@@ -22,7 +22,6 @@ namespace MongoDB.Bson.Serialization.Conventions
     /// </summary>
     public static class ConventionRegistry
     {
-        // public static methods
         /// <summary>
         /// Looks up the effective set of conventions that apply to a type.
         /// </summary>

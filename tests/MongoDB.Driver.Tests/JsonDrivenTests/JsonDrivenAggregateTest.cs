@@ -26,26 +26,22 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
 {
     public sealed class JsonDrivenAggregateTest : JsonDrivenCollectionTest
     {
-        // private fields
         private readonly AggregateOptions _options = new AggregateOptions();
         private PipelineDefinition<BsonDocument, BsonDocument> _pipeline;
         private List<BsonDocument> _result;
         private IClientSessionHandle _session;
 
-        // public constructors
         public JsonDrivenAggregateTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
             : base(collection, objectMap)
         {
         }
 
-        // public methods
         public override void Arrange(BsonDocument document)
         {
             JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "collectionOptions", "databaseOptions", "arguments", "result", "error");
             base.Arrange(document);
         }
 
-        // protected methods
         protected override void AssertResult()
         {
             _result.Should().Equal(_expectedResult.AsBsonArray.Cast<BsonDocument>());

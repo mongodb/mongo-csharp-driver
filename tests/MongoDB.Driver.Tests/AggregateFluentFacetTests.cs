@@ -31,12 +31,10 @@ namespace MongoDB.Driver.Tests
     public class AggregateFluentFacetTests
     {
         #region static
-        // private static fields
         private static readonly CollectionNamespace __collectionNamespace;
         private static readonly IMongoDatabase __database;
         private static readonly Lazy<bool> __ensureTestData;
 
-        // static constructor
         static AggregateFluentFacetTests()
         {
             var client = DriverTestConfiguration.Client;
@@ -46,7 +44,6 @@ namespace MongoDB.Driver.Tests
             __ensureTestData = new Lazy<bool>(CreateTestData);
         }
 
-        // private static methods
         private static bool CreateTestData()
         {
             var documents = new[]
@@ -497,7 +494,6 @@ namespace MongoDB.Driver.Tests
                 new CategorizedByYearAuto { Id = new MinMax { Min = 1926, Max = 1926 }, Count = 1 });
         }
 
-        // nested types
         private class Exhibit
         {
             public int Id { get; set; }

@@ -26,7 +26,6 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public class ByteBufferStream : BsonStream, IStreamEfficientCopyTo
     {
-        // private fields
         private readonly IByteBuffer _buffer;
         private bool _disposed;
         private int _length;
@@ -34,7 +33,6 @@ namespace MongoDB.Bson.IO
         private int _position;
         private readonly byte[] _temp = new byte[12];
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ByteBufferStream"/> class.
         /// </summary>
@@ -52,7 +50,6 @@ namespace MongoDB.Bson.IO
             _length = buffer.Length;
         }
 
-        // public properties
         /// <summary>
         /// Gets the buffer.
         /// </summary>
@@ -121,7 +118,6 @@ namespace MongoDB.Bson.IO
             }
         }
 
-        // public methods
         /// <inheritdoc/>
         public void EfficientCopyTo(Stream destination)
         {
@@ -263,7 +259,6 @@ namespace MongoDB.Bson.IO
             SetPositionAfterWrite(_position + 1);
         }
 
-        // protected methods
         /// <inheritdoc/>
         protected override void Dispose(bool disposing)
         {
@@ -278,7 +273,6 @@ namespace MongoDB.Bson.IO
             base.Dispose(disposing);
         }
 
-        // private methods
         private void EnsureWriteable()
         {
             if (!CanWrite)

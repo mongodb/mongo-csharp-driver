@@ -24,11 +24,9 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// <typeparam name="TTo">The type of to.</typeparam>
     public sealed class ProjectingDeserializer<TFrom, TTo> : SerializerBase<TTo>
     {
-        // private fields
         private readonly IBsonSerializer<TFrom> _fromSerializer;
         private readonly Func<TFrom, TTo> _projector;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ProjectingDeserializer{TFrom, TTo}"/> class.
         /// </summary>

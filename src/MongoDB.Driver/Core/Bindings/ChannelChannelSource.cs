@@ -22,19 +22,16 @@ namespace MongoDB.Driver.Core.Bindings
 {
     internal sealed class ChannelChannelSource : IChannelSource
     {
-        // fields
         private readonly IChannelHandle _channel;
         private bool _disposed;
         private readonly IServer _server;
 
-        // constructors
         public ChannelChannelSource(IServer server, IChannelHandle channel)
         {
             _server = Ensure.IsNotNull(server, nameof(server));
             _channel = Ensure.IsNotNull(channel, nameof(channel));
         }
 
-        // properties
         public IServer Server
         {
             get { return _server; }
@@ -45,7 +42,6 @@ namespace MongoDB.Driver.Core.Bindings
             get { return _server.Description; }
         }
 
-        // methods
         public void Dispose()
         {
             if (!_disposed)

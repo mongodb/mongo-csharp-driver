@@ -135,7 +135,6 @@ namespace MongoDB.Driver
             return ConvertIfPossibleSerializer.Create(valueType, fieldType, fieldSerializer, serializerRegistry);
         }
 
-        // private static methods
         private static bool HasStringRepresentation(IBsonSerializer serializer)
         {
             var configurableSerializer = serializer as IRepresentationConfigurable;
@@ -162,7 +161,6 @@ namespace MongoDB.Driver
             }
         }
 
-        // nested types
         private static class ConvertIfPossibleSerializer
         {
             public static IBsonSerializer Create(

@@ -21,7 +21,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipeli
 {
     internal static class ExpressionToPipelineTranslator
     {
-        // public static methods
         public static TranslatedPipeline Translate(TranslationContext context, Expression expression)
         {
             if (expression.NodeType == ExpressionType.Constant)

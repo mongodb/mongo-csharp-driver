@@ -23,10 +23,8 @@ namespace MongoDB.Driver.Core.Clusters
     /// </summary>
     public sealed class ClusterId : IEquatable<ClusterId>
     {
-        // fields
         private readonly int _value;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ClusterId"/> class.
         /// </summary>
@@ -44,7 +42,6 @@ namespace MongoDB.Driver.Core.Clusters
             _value = value;
         }
 
-        // properties
         /// <summary>
         /// Gets the value.
         /// </summary>
@@ -56,7 +53,6 @@ namespace MongoDB.Driver.Core.Clusters
             get { return _value; }
         }
 
-        // methods
         /// <inheritdoc/>
         public bool Equals(ClusterId other)
         {

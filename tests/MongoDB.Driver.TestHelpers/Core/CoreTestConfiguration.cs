@@ -38,7 +38,6 @@ namespace MongoDB.Driver
     public static class CoreTestConfiguration
     {
         #region static
-        // static fields
         private static Lazy<IClusterInternal> __cluster = new Lazy<IClusterInternal>(CreateCluster, isThreadSafe: true);
         private static readonly Lazy<ConnectionString> __connectionString = new Lazy<ConnectionString>(CreateConnectionString, isThreadSafe: true);
         private static readonly Lazy<ConnectionString> __connectionStringWithMultipleShardRouters = new Lazy<ConnectionString>(
@@ -53,7 +52,6 @@ namespace MongoDB.Driver
         private static readonly Lazy<string> __storageEngine = new Lazy<string>(GetStorageEngine, isThreadSafe: true);
         private static TraceSource __traceSource;
 
-        // static properties
         internal static IClusterInternal Cluster
         {
             get { return __cluster.Value; }
@@ -123,7 +121,6 @@ namespace MongoDB.Driver
             get { return __traceSource; }
         }
 
-        // static methods
         public static ClusterBuilder ConfigureCluster()
         {
             return ConfigureCluster(new ClusterBuilder());
@@ -380,7 +377,6 @@ namespace MongoDB.Driver
             }
         }
 
-        // private methods
         private static bool AreSessionsSupported(ICluster cluster)
         {
             SpinWait.SpinUntil(() => cluster.Description.Servers.Any(s => s.State == ServerState.Connected), TimeSpan.FromSeconds(30));

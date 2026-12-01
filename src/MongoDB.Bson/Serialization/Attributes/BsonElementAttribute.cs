@@ -23,11 +23,9 @@ namespace MongoDB.Bson.Serialization.Attributes
     [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
     public class BsonElementAttribute : Attribute, IBsonMemberMapAttribute
     {
-        // private fields
         private readonly string _elementName;
         private int _order = int.MaxValue;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonElementAttribute class.
         /// </summary>
@@ -43,7 +41,6 @@ namespace MongoDB.Bson.Serialization.Attributes
             _elementName = elementName;
         }
 
-        // public properties
         /// <summary>
         /// Gets the element name.
         /// </summary>
@@ -61,7 +58,6 @@ namespace MongoDB.Bson.Serialization.Attributes
             set { _order = value; }
         }
 
-        // public methods
         /// <summary>
         /// Applies a modification to the member map.
         /// </summary>

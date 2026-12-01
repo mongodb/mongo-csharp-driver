@@ -27,7 +27,6 @@ namespace MongoDB.Driver
     /// </summary>
     public class MongoDatabaseSettings
     {
-        // private fields
         private Setting<ReadConcern> _readConcern;
         private Setting<UTF8Encoding> _readEncoding;
         private Setting<ReadPreference> _readPreference;
@@ -41,7 +40,6 @@ namespace MongoDB.Driver
         private int _frozenHashCode;
         private string _frozenStringRepresentation;
 
-        // constructors
         /// <summary>
         /// Creates a new instance of MongoDatabaseSettings.
         /// </summary>
@@ -166,7 +164,6 @@ namespace MongoDB.Driver
             }
         }
 
-        // public methods
         /// <summary>
         /// Creates a clone of the settings.
         /// </summary>
@@ -300,7 +297,6 @@ namespace MongoDB.Driver
             return string.Join(";", parts.ToArray());
         }
 
-        // internal methods
         internal void ApplyDefaultValues(IInheritableMongoClientSettings clientSettings)
         {
             if (!_readConcern.HasBeenSet)

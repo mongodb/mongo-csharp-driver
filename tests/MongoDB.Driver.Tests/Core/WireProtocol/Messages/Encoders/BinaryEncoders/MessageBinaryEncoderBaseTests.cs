@@ -37,7 +37,6 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders
             result.Should().Be(maxMessageSize);
         }
 
-        // private methods
         private MessageBinaryEncoderBase CreateSubject(
             Stream stream = null,
             MessageEncoderSettings encoderSettings = null)
@@ -47,7 +46,6 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders
             return new FakeMessageBinaryEncoder(stream, encoderSettings);
         }
 
-        // nested types
         private class FakeMessageBinaryEncoder : MessageBinaryEncoderBase
         {
             public FakeMessageBinaryEncoder(Stream stream, MessageEncoderSettings encoderSettings)

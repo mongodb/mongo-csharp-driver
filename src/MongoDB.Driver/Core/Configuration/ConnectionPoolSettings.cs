@@ -23,7 +23,6 @@ namespace MongoDB.Driver.Core.Configuration
     /// </summary>
     public class ConnectionPoolSettings
     {
-        // fields
         private readonly TimeSpan _maintenanceInterval;
         private readonly int _maxConnections;
         private readonly int _minConnections;
@@ -31,7 +30,6 @@ namespace MongoDB.Driver.Core.Configuration
         private readonly int _maxConnecting;
         private readonly bool _isPausable;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ConnectionPoolSettings"/> class.
         /// </summary>
@@ -72,7 +70,6 @@ namespace MongoDB.Driver.Core.Configuration
             _isPausable = isPausable.WithDefault(true);
         }
 
-        // properties
         /// <summary>
         /// Gets the maintenance interval.
         /// <see cref="System.Threading.Timeout.Infinite"/> values indicates that maintenance thread is disabled.
@@ -129,13 +126,11 @@ namespace MongoDB.Driver.Core.Configuration
             get { return _waitQueueTimeout; }
         }
 
-        // internal properties
         internal bool IsPausable
         {
             get { return _isPausable; }
         }
 
-        // methods
         /// <summary>
         /// Returns a new ConnectionPoolSettings instance with some settings changed.
         /// </summary>

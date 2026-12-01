@@ -265,7 +265,6 @@ namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests.Translator
             AssertWhere(expr, "{ $match : { $expr : { $anyElementTrue : { $map : { input : '$Collection1', as : 'c', in : { $and : [{ $ne : ['$$c.Value1', 3] }, { $anyElementTrue : { $map : { input : '$$c.Collection1', as : 'd', in : { $ne : ['$Value1', 5] } } } }] } } } }  } }");
         }
 
-        // private methods
         private void AssertQuery<TResult>(IQueryable<TResult> query, params string[] expectedStages)
         {
             var actualStages = Translate(query).ToList();

@@ -23,7 +23,6 @@ namespace MongoDB.Bson.IO
     /// <seealso cref="System.IDisposable" />
     public interface IBsonWriter : IDisposable
     {
-        // properties
         /// <summary>
         /// Gets the position.
         /// Not all writers are able to report the position. Those that can't simply return zero.
@@ -43,13 +42,11 @@ namespace MongoDB.Bson.IO
         /// </summary>
         BsonWriterSettings Settings { get; }
 
-        // methods
         /// <summary>
         /// Gets the current state of the writer.
         /// </summary>
         BsonWriterState State { get; }
 
-        // methods
         /// <summary>
         /// Closes the writer.
         /// </summary>

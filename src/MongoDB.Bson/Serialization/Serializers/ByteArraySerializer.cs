@@ -26,17 +26,14 @@ namespace MongoDB.Bson.Serialization.Serializers
         #region static
         private static readonly ByteArraySerializer __instance = new ByteArraySerializer();
 
-        // public static properties
         /// <summary>
         /// Gets a cached instance of a ByteArraySerializer.
         /// </summary>
         public static ByteArraySerializer Instance => __instance;
         #endregion
 
-        // private fields
         private readonly BsonType _representation;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ByteArraySerializer"/> class.
         /// </summary>
@@ -65,7 +62,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             _representation = representation;
         }
 
-        // public properties
         /// <summary>
         /// Gets the representation.
         /// </summary>
@@ -77,7 +73,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             get { return _representation; }
         }
 
-        // public methods
         /// <inheritdoc/>
         public override bool Equals(object obj)
         {
@@ -92,7 +87,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         /// <inheritdoc/>
         public override int GetHashCode() => 0;
 
-        // protected methods
 #pragma warning disable 618 // about obsolete BsonBinarySubType.OldBinary
         /// <summary>
         /// Deserializes a value.
@@ -174,7 +168,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             }
         }
 
-        // explicit interface implementations
         IBsonSerializer IRepresentationConfigurable.WithRepresentation(BsonType representation)
         {
             return WithRepresentation(representation);

@@ -23,22 +23,18 @@ namespace MongoDB.Driver.Core.Misc
     /// </summary>
     internal class InterlockedInt32
     {
-        // fields
         private int _value;
 
-        // constructors
         public InterlockedInt32(int initialValue)
         {
             _value = initialValue;
         }
 
-        // properties
         public int Value
         {
             get { return Interlocked.CompareExchange(ref _value, 0, 0); }
         }
 
-        // methods
         public bool TryChange(int toValue)
         {
             return Interlocked.Exchange(ref _value, toValue) != toValue;

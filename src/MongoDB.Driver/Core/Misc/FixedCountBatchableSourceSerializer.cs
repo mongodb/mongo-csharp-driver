@@ -25,12 +25,10 @@ namespace MongoDB.Driver.Core.Misc
     /// <typeparam name="TItem">The type of the items.</typeparam>
     public class FixedCountBatchableSourceSerializer<TItem> : SerializerBase<BatchableSource<TItem>>
     {
-        // private fields
         private readonly int _count;
         private readonly IElementNameValidator _itemElementNameValidator;
         private readonly IBsonSerializer<TItem> _itemSerializer;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="FixedCountBatchableSourceSerializer{TITem}" /> class.
         /// </summary>
@@ -44,7 +42,6 @@ namespace MongoDB.Driver.Core.Misc
             _count = Ensure.IsBetween(count, 0, int.MaxValue, nameof(count));
         }
 
-        // public methods
         /// <inheritdoc/>
         public override bool Equals(object obj)
         {

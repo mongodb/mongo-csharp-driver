@@ -22,7 +22,6 @@ namespace MongoDB.Bson.TestHelpers.EqualityComparers
 {
     public static class ObjectAssertionsExtensions
     {
-        // static methods
         public static AndConstraint<ObjectAssertions> BeUsing(this ObjectAssertions assertions, object expected, IEqualityComparer comparer, string because = "", params object[] reasonArgs)
         {
             Execute.Assertion

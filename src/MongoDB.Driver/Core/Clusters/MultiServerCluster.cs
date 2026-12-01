@@ -600,7 +600,6 @@ namespace MongoDB.Driver.Core.Clusters
             }
         }
 
-        // nested classes
         private static class State
         {
             public const int Initial = 0;

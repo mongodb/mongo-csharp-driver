@@ -29,7 +29,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggreg
 {
     internal static class GetItemMethodToAggregationExpressionTranslator
     {
-        // public static methods
         public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
         {
             var sourceExpression = expression.Object;
@@ -63,7 +62,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggreg
             throw new ExpressionNotSupportedException(expression);
         }
 
-        // private static methods
         private static IBsonSerializer GetDictionaryValueSerializer(IBsonSerializer serializer)
         {
             if (serializer is IBsonDictionarySerializer dictionarySerializer)

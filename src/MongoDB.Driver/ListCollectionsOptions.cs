@@ -24,13 +24,11 @@ namespace MongoDB.Driver
     /// </summary>
     public sealed class ListCollectionsOptions
     {
-        // fields
         private int? _batchSize;
         private BsonValue _comment;
         private FilterDefinition<BsonDocument> _filter;
         private TimeSpan? _timeout;
 
-        // properties
         /// <summary>
         /// Gets or sets the batch size.
         /// </summary>

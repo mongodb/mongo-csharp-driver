@@ -27,10 +27,8 @@ namespace MongoDB.Bson.Serialization
     public abstract class BsonDocumentBackedClassSerializer<TClass> : ClassSerializerBase<TClass>, IBsonDocumentSerializer
         where TClass : BsonDocumentBackedClass
     {
-        // private fields
         private readonly Dictionary<string, BsonSerializationInfo> _memberSerializationInfo;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="BsonDocumentBackedClassSerializer{TClass}"/> class.
         /// </summary>
@@ -39,7 +37,6 @@ namespace MongoDB.Bson.Serialization
             _memberSerializationInfo = new Dictionary<string, BsonSerializationInfo>();
         }
 
-        // public methods
         /// <inheritdoc/>
         public override bool Equals(object obj)
         {
@@ -67,7 +64,6 @@ namespace MongoDB.Bson.Serialization
             return _memberSerializationInfo.TryGetValue(memberName, out serializationInfo);
         }
 
-        // protected methods
         /// <inheritdoc />
         protected override TClass DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
         {

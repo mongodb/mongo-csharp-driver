@@ -2413,7 +2413,6 @@ namespace MongoDB.Driver
             return stage;
         }
 
-        // private methods
         private static BsonDocument RenderFacets<TInput>(AggregateFacet<TInput>[] facets, RenderArgs<TInput> args)
         {
             var facetsDocument = new BsonDocument();

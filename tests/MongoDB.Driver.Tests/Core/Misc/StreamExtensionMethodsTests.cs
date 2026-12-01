@@ -678,7 +678,6 @@ namespace MongoDB.Driver.Core.Misc
                 .ParamName.Should().Be("stream");
         }
 
-        // helper methods
         private Mock<IByteBuffer> CreateMockByteBuffer(int length)
         {
             var mockBuffer = new Mock<IByteBuffer>();

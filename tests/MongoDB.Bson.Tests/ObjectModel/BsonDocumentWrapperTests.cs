@@ -747,7 +747,6 @@ namespace MongoDB.Bson.Tests
             Assert.Equal(new BsonInt32(1), values[0]);
         }
 
-        // private methods
         private C CreateC()
         {
             return new C { X = 1 };

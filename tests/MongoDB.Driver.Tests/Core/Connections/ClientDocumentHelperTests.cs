@@ -315,7 +315,6 @@ namespace MongoDB.Driver.Core.Connections
             result.Should().Be(expectedResult);
         }
 
-        // private methods
         private BsonDocument CreateClientDocument() =>
             new BsonDocument
             {

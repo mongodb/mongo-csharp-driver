@@ -28,7 +28,6 @@ namespace MongoDB.Driver.Encryption
     {
         private const int BufferOverhead = 32; // fixed overhead added when serializing BsonDocument with BsonBinaryData Object
 
-        // constructors
         public ExplicitEncryptionLibMongoCryptController(
             CryptClient cryptClient,
             ClientEncryptionOptions clientEncryptionOptions)
@@ -38,7 +37,6 @@ namespace MongoDB.Driver.Encryption
         {
         }
 
-        // public methods
         public BsonDocument AddAlternateKeyName(Guid id, string alternateKeyName, CancellationToken cancellationToken)
         {
             Ensure.IsNotNull(alternateKeyName, nameof(alternateKeyName));
@@ -475,7 +473,6 @@ namespace MongoDB.Driver.Encryption
             }
         }
 
-        // private methods
         private static FilterDefinition<BsonDocument> CreateFilter(BsonDocument filter) => new BsonDocumentFilterDefinition<BsonDocument>(filter);
         private static FilterDefinition<BsonDocument> CreateFilterById(Guid id) => CreateFilterById(new BsonBinaryData(GuidConverter.ToBytes(id, GuidRepresentation.Standard), BsonBinarySubType.UuidStandard));
         private static FilterDefinition<BsonDocument> CreateFilterById(BsonBinaryData id) => CreateFilter(new BsonDocument("_id", id));

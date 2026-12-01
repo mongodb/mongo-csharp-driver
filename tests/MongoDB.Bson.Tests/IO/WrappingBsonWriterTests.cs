@@ -930,7 +930,6 @@ namespace MongoDB.Bson.Tests.IO
             mockWrapped.Verify(m => m.Dispose(), Times.Exactly(disposing ? 1 : 0));
         }
 
-        // private methods
         private WrappingBsonWriter CreateDisposedSubject()
         {
             Mock<IBsonWriter> mockWrapped;
@@ -951,19 +950,15 @@ namespace MongoDB.Bson.Tests.IO
             return new MockWrappingBsonWriter(mockWrapped.Object);
         }
 
-        // nested types
         private class MockWrappingBsonWriter : WrappingBsonWriter
         {
-            // constructors
             public MockWrappingBsonWriter(IBsonWriter wrapped)
                 : base(wrapped)
             {
             }
 
-            // public properties
             public bool DisposeTrueWasCalled;
 
-            // public methods
             protected override void Dispose(bool disposing)
             {
                 if (disposing)

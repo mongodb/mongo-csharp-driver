@@ -20,7 +20,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
 {
     internal static class DictionaryMethod
     {
-        // public static methods
         public static bool IsContainsKeyMethod(MethodInfo method)
         {
             return

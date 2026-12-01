@@ -28,7 +28,6 @@ namespace MongoDB.Driver.Core.Clusters
     /// </summary>
     public interface ICluster : IDisposable
     {
-        // properties
         /// <summary>
         /// Gets the cluster identifier.
         /// </summary>

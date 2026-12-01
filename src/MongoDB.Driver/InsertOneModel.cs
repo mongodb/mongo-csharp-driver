@@ -23,10 +23,8 @@ namespace MongoDB.Driver
     /// <typeparam name="TDocument">The type of the document.</typeparam>
     public sealed class InsertOneModel<TDocument> : WriteModel<TDocument>
     {
-        // fields
         private readonly TDocument _document;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="InsertOneModel{TDocument}"/> class.
         /// </summary>
@@ -36,7 +34,6 @@ namespace MongoDB.Driver
             _document = document;
         }
 
-        // properties
         /// <summary>
         /// Gets the document.
         /// </summary>

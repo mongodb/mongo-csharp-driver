@@ -25,10 +25,8 @@ namespace MongoDB.Driver.GridFS
     /// </summary>
     public class GridFSUploadStream : DelegatingStream
     {
-        // fields
         private readonly GridFSUploadStream<ObjectId> _wrappedStream;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="GridFSUploadStream"/> class.
         /// </summary>
@@ -39,7 +37,6 @@ namespace MongoDB.Driver.GridFS
             _wrappedStream = wrappedStream;
         }
 
-        // public properties
         /// <summary>
         /// Gets the id of the file being added to GridFS.
         /// </summary>
@@ -51,7 +48,6 @@ namespace MongoDB.Driver.GridFS
             get { return _wrappedStream.Id; }
         }
 
-        // public methods
         /// <summary>
         /// Aborts an upload operation.
         /// </summary>

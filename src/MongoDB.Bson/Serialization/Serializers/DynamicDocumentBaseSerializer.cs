@@ -27,11 +27,9 @@ namespace MongoDB.Bson.Serialization.Serializers
     public abstract class DynamicDocumentBaseSerializer<T> : SerializerBase<T>, IHasSerializationDomain
         where T : class, IDynamicMetaObjectProvider
     {
-        // private fields
         private IBsonSerializer<object> _objectSerializer;
         private readonly IBsonSerializationDomain _serializationDomain;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="DynamicDocumentBaseSerializer{T}"/> class.
         /// </summary>
@@ -47,7 +45,6 @@ namespace MongoDB.Bson.Serialization.Serializers
 
         IBsonSerializationDomain IHasSerializationDomain.SerializationDomain => _serializationDomain;
 
-        // public methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>
@@ -118,7 +115,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             bsonWriter.WriteEndDocument();
         }
 
-        // protected methods
         /// <summary>
         /// Configures the deserialization context.
         /// </summary>
@@ -154,7 +150,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         /// <returns><c>true</c> if the member should be serialized; otherwise <c>false</c>.</returns>
         protected abstract bool TryGetValueForMember(T document, string memberName, out object value);
 
-        //private methods
         private IBsonSerializer<object> GetObjectSerializer()
         {
             return _objectSerializer ??= _serializationDomain.LookupSerializer<object>();

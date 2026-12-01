@@ -27,7 +27,6 @@ namespace MongoDB.Driver
     /// <typeparam name="TDocument">The type of the document.</typeparam>
     public abstract class WriteModel<TDocument>
     {
-        // static methods
         // These static methods are only called from the Legacy
         // API, so there is type safety in how they got allowed
         // into the system, meaning that even though
@@ -177,19 +176,16 @@ namespace MongoDB.Driver
             return ((BsonDocumentWrapper)wrapper).Wrapped;
         }
 
-        // constructors
         // only MongoDB can define new write models.
         internal WriteModel()
         {
         }
 
-        // properties
         /// <summary>
         /// Gets the type of the model.
         /// </summary>
         public abstract WriteModelType ModelType { get; }
 
-        // public methods
         /// <summary>
         /// Validate model.
         /// </summary>

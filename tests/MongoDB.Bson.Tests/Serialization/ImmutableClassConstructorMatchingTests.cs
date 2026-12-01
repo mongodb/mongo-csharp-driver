@@ -88,13 +88,11 @@ namespace MongoDB.Bson.Tests.Serialization
             result.Z.Should().Be(3);
         }
 
-        // private methods
         private int GetPropertyValue(object value, string propertyName)
         {
             return (int)Reflector.GetPropertyValue(value, propertyName, BindingFlags.Public | BindingFlags.Instance);
         }
 
-        // nested types
         public class BaseWithoutSetter
         {
             public BaseWithoutSetter(int? x)

@@ -932,7 +932,6 @@ namespace MongoDB.Driver.Core.Operations
             await VerifyOperationNameIsSet(subject, async, "aggregate");
         }
 
-        // private methods
         private void EnsureTestData()
         {
             RunOncePerFixture(() =>

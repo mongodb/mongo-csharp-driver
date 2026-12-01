@@ -62,7 +62,6 @@ namespace MongoDB.Driver.Tests.UnifiedTestOperations
         public Task<OperationResult> ExecuteAsync(Func<BsonDocument, bool, CancellationToken, OperationResult> createAndRunOperationCallback, CancellationToken cancellationToken)
             => Task.FromResult(Execute(createAndRunOperationCallback, async: true, cancellationToken));
 
-        // private methods
         private BsonDocument CreateDocumentFromException(Exception ex) =>
             new BsonDocument
             {

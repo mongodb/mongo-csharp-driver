@@ -79,7 +79,6 @@ namespace MongoDB.Driver.Authentication.External
             return new AzureCredentials(accessToken, expirationDateTime);
         }
 
-        // nested types
         private class AzureHttpClientHelper
         {
             #region static

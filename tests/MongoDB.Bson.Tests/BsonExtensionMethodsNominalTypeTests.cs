@@ -163,7 +163,6 @@ namespace MongoDB.Bson.Tests
             e.Message.Should().StartWith("args.NominalType must be equal to nominalType.");
         }
 
-        // nested types
         private class C
         {
             public int X { get; set; }

@@ -24,10 +24,8 @@ namespace MongoDB.Bson.Serialization.Attributes
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct | AttributeTargets.Interface | AttributeTargets.Property | AttributeTargets.Field)]
     public class BsonSerializerAttribute : Attribute, IBsonMemberMapAttribute
     {
-        // private fields
         private Type _serializerType;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonSerializerAttribute class.
         /// </summary>
@@ -44,7 +42,6 @@ namespace MongoDB.Bson.Serialization.Attributes
             _serializerType = serializerType;
         }
 
-        // public properties
         /// <summary>
         /// Gets or sets the type of the serializer to use for a class.
         /// </summary>
@@ -54,7 +51,6 @@ namespace MongoDB.Bson.Serialization.Attributes
             set { _serializerType = value; }
         }
 
-        // public methods
         /// <summary>
         /// Applies a modification to the member map.
         /// </summary>

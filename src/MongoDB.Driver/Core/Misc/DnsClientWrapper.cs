@@ -30,16 +30,13 @@ namespace MongoDB.Driver.Core.Misc
         public static IDnsResolver Instance => __instance;
         #endregion
 
-        // private fields
         private readonly Lazy<LookupClient> _lookupClient;
 
-        // constructors
         private DnsClientWrapper()
         {
             _lookupClient = new Lazy<LookupClient>(() => new LookupClient());
         }
 
-        // public methods
         public List<SrvRecord> ResolveSrvRecords(string service, CancellationToken cancellationToken)
         {
             Ensure.IsNotNull(service, nameof(service));
@@ -70,7 +67,6 @@ namespace MongoDB.Driver.Core.Misc
             return GetTxtRecords(response);
         }
 
-        // private methods
         private List<SrvRecord> GetSrvRecords(IDnsQueryResponse response)
         {
             var wrappedSrvRecords = response.Answers.SrvRecords().ToList();

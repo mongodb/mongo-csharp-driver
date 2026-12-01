@@ -165,7 +165,6 @@ namespace MongoDB.Driver.Core.Operations
             result.Should().Be(expectedResult);
         }
 
-        // private methods
         private ConnectionDescription CreateConnectionDescription(
             bool logicalSessionTimeoutMinutes = false,
             bool? serviceId = null,

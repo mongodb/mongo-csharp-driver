@@ -160,7 +160,6 @@ namespace MongoDB.Driver.Tests
             result.Should().Be(isAboutToExpire);
         }
 
-        // private methods
         private Mock<ICoreServerSession> CreateMockExpiredSession()
         {
             var mockSession = new Mock<ICoreServerSession>();

@@ -24,26 +24,22 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
 {
     public sealed class JsonDrivenFindOneAndDeleteTest : JsonDrivenCollectionTest
     {
-        // private fields
         private FilterDefinition<BsonDocument> _filter;
         private readonly FindOneAndDeleteOptions<BsonDocument> _options = new FindOneAndDeleteOptions<BsonDocument>();
         private BsonDocument _result;
         private IClientSessionHandle _session;
 
-        // public constructors
         public JsonDrivenFindOneAndDeleteTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
             : base(collection, objectMap)
         {
         }
 
-        // public methods
         public override void Arrange(BsonDocument document)
         {
             JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "collectionOptions", "arguments", "result");
             base.Arrange(document);
         }
 
-        // protected methods
         protected override void AssertResult()
         {
             if (_expectedResult.IsBsonNull)

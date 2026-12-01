@@ -31,7 +31,6 @@ namespace MongoDB.Driver.Tests.GridFS
 {
     public class GridFSDownloadStreamBaseTests
     {
-        // public methods
         [Fact]
         public void CanRead_should_return_true()
         {
@@ -287,7 +286,6 @@ namespace MongoDB.Driver.Tests.GridFS
             action.ShouldThrow<NotSupportedException>();
         }
 
-        // private methods
         private IGridFSBucket CreateBucket(int chunkSize)
         {
             var client = DriverTestConfiguration.Client;
@@ -317,7 +315,6 @@ namespace MongoDB.Driver.Tests.GridFS
             return new FakeGridFSDownloadStream(bucket, binding, fileInfo);
         }
 
-        // nested types
         private class FakeGridFSDownloadStream : GridFSDownloadStreamBase<ObjectId>
         {
             public FakeGridFSDownloadStream(GridFSBucket<ObjectId> bucket, IReadBinding binding, GridFSFileInfo<ObjectId> fileInfo)

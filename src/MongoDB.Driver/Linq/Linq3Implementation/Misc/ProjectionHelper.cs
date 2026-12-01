@@ -28,7 +28,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
 {
     internal static class ProjectionHelper
     {
-        // public static methods
         public static (IReadOnlyList<AstProjectStageSpecification>, IBsonSerializer) CreateAggregationProjection(TranslatedExpression expression)
         {
             return expression.Ast.NodeType switch
@@ -54,7 +53,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
             return (projectStage, projectionSerializer);
         }
 
-        // private static methods
         private static (IReadOnlyList<AstProjectStageSpecification>, IBsonSerializer) CreateComputedDocumentProjection(TranslatedExpression expression)
         {
             var computedDocument = (AstComputedDocumentExpression)expression.Ast;

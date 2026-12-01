@@ -27,12 +27,10 @@ namespace MongoDB.Driver.Core.Operations
     internal class BulkWriteBatchResult
     {
         #region static
-        // static fields
         private static readonly IReadOnlyList<BulkWriteOperationUpsert> __noUpserts = new BulkWriteOperationUpsert[0];
         private static readonly IReadOnlyList<BulkWriteOperationError> __noWriteErrors = new BulkWriteOperationError[0];
         private static readonly IReadOnlyList<WriteRequest> __noWriteRequests = new WriteRequest[0];
 
-        // static methods
         public static BulkWriteBatchResult Create(
             bool isOrdered,
             IReadOnlyList<WriteRequest> requests,
@@ -219,7 +217,6 @@ namespace MongoDB.Driver.Core.Operations
 
         #endregion
 
-        // fields
         private readonly int _batchCount;
         private readonly long _deletedCount;
         private readonly IndexMap _indexMap;
@@ -232,7 +229,6 @@ namespace MongoDB.Driver.Core.Operations
         private readonly BulkWriteConcernError _writeConcernError;
         private readonly IReadOnlyList<BulkWriteOperationError> _writeErrors;
 
-        // constructors
         public BulkWriteBatchResult(
             int batchCount,
             IReadOnlyList<WriteRequest> processedRequests,
@@ -259,7 +255,6 @@ namespace MongoDB.Driver.Core.Operations
             _writeConcernError = writeConcernError;
         }
 
-        // properties
         public int BatchCount
         {
             get { return _batchCount; }

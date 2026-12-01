@@ -21,10 +21,8 @@ namespace MongoDB.Driver.Compression;
 
 internal class ZstandardCompressor : ICompressor
 {
-    // private constants
     private const int DefaultCompressionLevel = 6;
 
-    // private fields
     private readonly int _compressionLevel;
 
     public ZstandardCompressor(Optional<int> compressionLevel = default)

@@ -25,13 +25,11 @@ namespace MongoDB.Bson.TestHelpers
     [DebuggerStepThrough]
     public class BsonValueAssertions : ReferenceTypeAssertions<BsonValue, BsonValueAssertions>
     {
-        // constructors
         public BsonValueAssertions(BsonValue value)
         {
             Subject = value;
         }
 
-        // methods
         public AndConstraint<BsonValueAssertions> Be(BsonValue expected, string because = "", params object[] reasonArgs)
         {
             Execute.Assertion

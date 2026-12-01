@@ -31,11 +31,9 @@ namespace MongoDB.Bson.Serialization
     /// <typeparam name="TClass">The type of the class.</typeparam>
     public sealed class BsonClassMapSerializer<TClass> : SerializerBase<TClass>, IBsonIdProvider, IBsonDocumentSerializer, IBsonPolymorphicSerializer, IHasDiscriminatorConvention, IHasSerializationDomain
     {
-        // private fields
         private readonly BsonClassMap _classMap;
         private readonly IBsonSerializationDomain _serializationDomain;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonClassMapSerializer class.
         /// </summary>
@@ -73,7 +71,6 @@ namespace MongoDB.Bson.Serialization
             _classMap = classMap;
         }
 
-        // public properties
         /// <inheritdoc/>
         public IDiscriminatorConvention DiscriminatorConvention => _classMap.GetDiscriminatorConvention();
 
@@ -90,7 +87,6 @@ namespace MongoDB.Bson.Serialization
 
         IBsonSerializationDomain IHasSerializationDomain.SerializationDomain => _serializationDomain;
 
-        // public methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>
@@ -431,7 +427,6 @@ namespace MongoDB.Bson.Serialization
             }
         }
 
-        // private methods
         private BsonCreatorMap ChooseBestCreator(Dictionary<string, object> values)
         {
             // there's only one selector for now, but there might be more in the future (possibly even user provided)
@@ -701,7 +696,6 @@ namespace MongoDB.Bson.Serialization
             return (nominalType != _classMap.ClassType || _classMap.DiscriminatorIsRequired || _classMap.HasRootClass) && !_classMap.IsAnonymous;
         }
 
-        // nested classes
         // helper class that implements member map bit array helper functions
         internal static class FastMemberMapHelper
         {

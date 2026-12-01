@@ -24,14 +24,12 @@ namespace MongoDB.Driver
     /// </summary>
     public sealed class BulkWriteOptions
     {
-        // fields
         private bool? _bypassDocumentValidation;
         private BsonValue _comment;
         private bool _isOrdered;
         private BsonDocument _let;
         private TimeSpan? _timeout;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="BulkWriteOptions"/> class.
         /// </summary>
@@ -40,7 +38,6 @@ namespace MongoDB.Driver
             _isOrdered = true;
         }
 
-        // properties
         /// <summary>
         /// Gets or sets a value indicating whether to bypass document validation.
         /// </summary>

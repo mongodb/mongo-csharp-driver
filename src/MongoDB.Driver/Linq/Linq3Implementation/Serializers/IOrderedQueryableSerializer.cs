@@ -22,13 +22,11 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Serializers
 {
     internal class IOrderedQueryableSerializer<TItem> : IEnumerableSerializerBase<IOrderedQueryable<TItem>, TItem>
     {
-        // constructors
         public IOrderedQueryableSerializer(IBsonSerializer<TItem> itemSerializer)
             : base(itemSerializer)
         {
         }
 
-        // protected methods
         protected override IOrderedQueryable<TItem> CreateDeserializedValue(List<TItem> items) => (IOrderedQueryable<TItem>)items.AsQueryable();
     }
 

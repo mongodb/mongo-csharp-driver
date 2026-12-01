@@ -24,10 +24,8 @@ namespace MongoDB.Driver
     /// </summary>
     public abstract class BulkWriteResult
     {
-        // fields
         private readonly int _requestCount;
 
-        //constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="BulkWriteResult"/> class.
         /// </summary>
@@ -37,7 +35,6 @@ namespace MongoDB.Driver
             _requestCount = requestCount;
         }
 
-        // properties
         /// <summary>
         /// Gets the number of documents that were deleted.
         /// </summary>
@@ -91,10 +88,8 @@ namespace MongoDB.Driver
     /// <typeparam name="TDocument">The type of the document.</typeparam>
     public abstract class BulkWriteResult<TDocument> : BulkWriteResult
     {
-        // private fields
         private readonly IReadOnlyList<WriteModel<TDocument>> _processedRequests;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="BulkWriteResult" /> class.
         /// </summary>
@@ -108,7 +103,6 @@ namespace MongoDB.Driver
             _processedRequests = processedRequests;
         }
 
-        // public properties
         /// <summary>
         /// Gets the processed requests.
         /// </summary>
@@ -117,7 +111,6 @@ namespace MongoDB.Driver
             get { return _processedRequests; }
         }
 
-        // internal static methods
         internal static BulkWriteResult<TDocument> FromCore(Core.Operations.BulkWriteOperationResult result)
         {
             if (result.IsAcknowledged)
@@ -156,21 +149,18 @@ namespace MongoDB.Driver
                 requests);
         }
 
-        // nested classes
         /// <summary>
         /// Result from an acknowledged write concern.
         /// </summary>
         [Serializable]
         public class Acknowledged : BulkWriteResult<TDocument>
         {
-            // private fields
             private readonly long _deletedCount;
             private readonly long _insertedCount;
             private readonly long _matchedCount;
             private readonly long? _modifiedCount;
             private readonly IReadOnlyList<BulkWriteUpsert> _upserts;
 
-            // constructors
             /// <summary>
             /// Initializes a new instance of the <see cref="BulkWriteResult{TDocument}.Acknowledged" /> class.
             /// </summary>
@@ -198,7 +188,6 @@ namespace MongoDB.Driver
                 _upserts = upserts.ToList();
             }
 
-            // public properties
             /// <inheritdoc/>
             public override long DeletedCount
             {
@@ -255,7 +244,6 @@ namespace MongoDB.Driver
         [Serializable]
         public class Unacknowledged : BulkWriteResult<TDocument>
         {
-            // constructors
             /// <summary>
             /// Initializes a new instance of the <see cref="BulkWriteResult{TDocument}.Unacknowledged"/> class.
             /// </summary>
@@ -268,7 +256,6 @@ namespace MongoDB.Driver
             {
             }
 
-            // public properties
             /// <inheritdoc/>
             public override long DeletedCount
             {

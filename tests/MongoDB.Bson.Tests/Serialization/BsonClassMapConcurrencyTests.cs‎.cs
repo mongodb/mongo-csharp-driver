@@ -51,7 +51,6 @@ public class BsonClassMapConcurrencyTests
         completed.Should().BeTrue("LookupClassMap has deadlocked");
     }
 
-    // nested types
     private class ClassA
     {
         [DeadlockTriggeringOptions]

@@ -31,11 +31,9 @@ namespace MongoDB.Driver
     [TypeConverter(typeof(MongoUrlTypeConverter))]
     public class MongoUrl : IEquatable<MongoUrl>
     {
-        // private static fields
         private static readonly object __staticLock = new object();
         private static readonly Dictionary<string, MongoUrl> __cache = new Dictionary<string, MongoUrl>();
 
-        // private fields
         private readonly bool _allowInsecureTls;
         private readonly string _applicationName;
         private readonly string _authenticationMechanism;
@@ -89,7 +87,6 @@ namespace MongoDB.Driver
         private readonly string _redactedUrl;
         private readonly string _originalUrl;
 
-        // constructors
         /// <summary>
         /// Creates a new instance of MongoUrl.
         /// </summary>
@@ -154,7 +151,6 @@ namespace MongoDB.Driver
             _redactedUrl = builder.ToString(); // built from the parsed components, never by transforming _url
         }
 
-        // public properties
         /// <summary>
         /// Gets whether to relax TLS constraints as much as possible.
         /// </summary>
@@ -555,7 +551,6 @@ namespace MongoDB.Driver
             get { return _wTimeout; }
         }
 
-        // public operators
         /// <summary>
         /// Compares two MongoUrls.
         /// </summary>
@@ -578,7 +573,6 @@ namespace MongoDB.Driver
             return !(lhs == rhs);
         }
 
-        // public static methods
         /// <summary>
         /// Clears the URL cache. When a URL is parsed it is stored in the cache so that it doesn't have to be
         /// parsed again. There is rarely a need to call this method.
@@ -623,7 +617,6 @@ namespace MongoDB.Driver
             }
         }
 
-        // public methods
         /// <summary>
         /// Compares two MongoUrls.
         /// </summary>

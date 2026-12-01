@@ -19,18 +19,15 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
 {
     internal static class MongoDBMathMethod
     {
-        // private static fields
         private static readonly MethodInfo __degreesToRadians;
         private static readonly MethodInfo __radiansToDegrees;
 
-        // static constructor
         static MongoDBMathMethod()
         {
             __degreesToRadians = ReflectionInfo.Method((double degrees) => MongoDBMath.DegreesToRadians(degrees));
             __radiansToDegrees = ReflectionInfo.Method((double radians) => MongoDBMath.RadiansToDegrees(radians));
         }
 
-        // public properties
         public static MethodInfo DegreesToRadians => __degreesToRadians;
         public static MethodInfo RadiansToDegrees => __radiansToDegrees;
     }

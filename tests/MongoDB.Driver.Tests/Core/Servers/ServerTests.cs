@@ -757,7 +757,6 @@ namespace MongoDB.Driver.Core.Servers
             result.Should().Be(expectedResult);
         }
 
-        // private methods
         private Server SetupServer(bool exceptionOnConnectionOpen, bool exceptionOnConnectionAcquire)
         {
             var connectionId = new ConnectionId(new ServerId(_clusterId, _endPoint));

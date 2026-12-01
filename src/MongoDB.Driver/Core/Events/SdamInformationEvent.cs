@@ -88,7 +88,6 @@ namespace MongoDB.Driver.Core.Events
         /// </summary>
         public DateTime Timestamp => _timestamp;
 
-        // explicit interface implementations
         EventType IEvent.Type => EventType.SdamInformation;
 
         /// <inheritdoc />
