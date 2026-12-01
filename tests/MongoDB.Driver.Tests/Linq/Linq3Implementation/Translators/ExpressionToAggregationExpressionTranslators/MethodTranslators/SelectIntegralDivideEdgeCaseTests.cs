@@ -96,7 +96,7 @@ public class SelectIntegralDivideEdgeCaseTests : LinqIntegrationTest<SelectInteg
         AssertStages(
             stages,
             "{ $match : { _id : 2 } }",
-            "{ $project : { _v : { $trunc : { $divide : [{ $toDecimal : { $convert : { input : '$ULong', to : 'long', onError : { $toDecimal : '$ULong' } } } }, { $toDecimal : { $convert : { input : NumberDecimal('7'), to : 'long', onError : { $toDecimal : NumberDecimal('7') } } } }] } }, _id : 0 } }");
+            "{ $project : { _v : { $trunc : { $divide : ['$ULong', NumberDecimal('7')] } }, _id : 0 } }");
 
         var result = queryable.ToList();
 
@@ -312,6 +312,20 @@ public class SelectIntegralDivideEdgeCaseTests : LinqIntegrationTest<SelectInteg
         result.Should().Equal(expected);
     }
 
+    [Fact]
+    public void Select_double_backed_ulong_above_long_max_value_divided_by_ulong_should_be_exact()
+    {
+        var collection = Fixture.Collection;
+
+        var queryable = collection.AsQueryable()
+            .Where(x => x.Id == 81)
+            .Select(x => x.DoubleULong / x.ULongDivisor);
+
+        var result = queryable.ToList();
+
+        result.Should().Equal(10_000_000_000_000_002_048UL);
+    }
+
     public class C
     {
         public int Id { get; set; }
@@ -356,7 +370,8 @@ public class SelectIntegralDivideEdgeCaseTests : LinqIntegrationTest<SelectInteg
         new C { Id = 62, DoubleLong = 9_007_199_254_740_991L, LongDivisor = 3L },
         new C { Id = 63, DoubleLong = -1_000_000_000_000_001L, LongDivisor = 1L },
         new C { Id = 71, DoubleULong = 1_000_000_000_000_001UL, ULongDivisor = 1UL },
-        new C { Id = 72, DoubleULong = 9_007_199_254_740_991UL, ULongDivisor = 3UL }
+        new C { Id = 72, DoubleULong = 9_007_199_254_740_991UL, ULongDivisor = 3UL },
+        new C { Id = 81, DoubleULong = 10_000_000_000_000_002_048UL, ULongDivisor = 1UL }
     ];
 
     public sealed class ClassFixture : MongoCollectionFixture<C>
