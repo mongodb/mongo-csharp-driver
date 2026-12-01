@@ -36,6 +36,9 @@ fi
 export AWS_TESTS_ENABLED=true
 export AWS_ECS_ENABLED=true
 
+# The copied source includes reports from the host-side scenarios, which must not count as ECS results
+rm -f build/test-results/*.xml
+
 # dotnet test console output does not reach the Evergreen log from the ECS container, so report the junit results here
 test_status=0
 TEST_CATEGORY=AwsMechanism ./evergreen/execute-tests.sh || test_status=$?
