@@ -1,5 +1,3 @@
-// ABOUTME: Verifies LINQ integral division edge cases (overflow, unsigned and large operands) against C# semantics.
-// ABOUTME: Regression tests for CSHARP-6314.
 /* Copyright 2010-present MongoDB Inc.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");

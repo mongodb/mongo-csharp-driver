@@ -1,5 +1,3 @@
-// ABOUTME: Verifies that LINQ integral division (int / int, long / long) returns the same results as C#.
-// ABOUTME: Regression tests for CSHARP-6314.
 /* Copyright 2010-present MongoDB Inc.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
