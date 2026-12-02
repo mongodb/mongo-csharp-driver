@@ -122,7 +122,7 @@ namespace MongoDB.Driver.Authentication
             return new BsonDocument { { "saslSupportedMechs", $"{identity.Source}.{identity.Username}" } };
         }
 
-        // see https://github.com/mongodb/specifications/blob/master/source/auth/auth.rst#defaults
+        // see https://github.com/mongodb/specifications/blob/master/source/auth/auth.md#default-authentication-methods
         private IAuthenticator CreateAuthenticator(IConnection connection, ConnectionDescription description)
         {
             // If saslSupportedMechs is not present in the hello or legacy hello results for mechanism negotiation, then SCRAM-SHA-1 MUST be used
