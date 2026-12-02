@@ -144,6 +144,15 @@ public sealed class TopologyBuilder
             throw new InvalidOperationException("Servers must be specified as DnsEndPoint or IPEndPoint.");
         }
 
+        var seenServers = new HashSet<EndPoint>(EndPointHelper.EndPointEqualityComparer);
+        foreach (var server in servers)
+        {
+            if (!seenServers.Add(server))
+            {
+                throw new InvalidOperationException($"Server \"{EndPointHelper.ToString(server)}\" is specified more than once.");
+            }
+        }
+
         if (isSrv)
         {
             if (servers.Count != 1)

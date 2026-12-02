@@ -21,7 +21,7 @@ namespace MongoDB.Driver.Encryption;
 /// <summary>
 /// Options for the AWS KMS provider.
 /// </summary>
-public sealed class AwsKmsProviderOptions
+public sealed class AwsKmsProviderOptions : KmsProviderOptions
 {
     /// <summary>
     /// Gets or sets the access key id. Must be set together with <see cref="SecretAccessKey"/>.
@@ -39,13 +39,9 @@ public sealed class AwsKmsProviderOptions
     /// </summary>
     public string SessionToken { get; set; }
 
-    /// <summary>
-    /// Gets or sets the TLS options used to reach the KMS host. The default value is <c>null</c>, which
-    /// uses the default TLS options.
-    /// </summary>
-    public KmsTlsOptions Tls { get; set; }
+    internal override string ProviderType => "aws";
 
-    internal Dictionary<string, object> ToKmsProviderOptions(bool isNamed)
+    internal override Dictionary<string, object> ToKmsProviderOptions(bool isNamed)
     {
         var hasAccessKeyId = !string.IsNullOrEmpty(AccessKeyId);
         var hasSecretAccessKey = !string.IsNullOrEmpty(SecretAccessKey);

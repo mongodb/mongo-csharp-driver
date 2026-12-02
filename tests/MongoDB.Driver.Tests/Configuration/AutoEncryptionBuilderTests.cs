@@ -31,6 +31,23 @@ public class AutoEncryptionBuilderTests
     private static readonly CollectionNamespace __collectionNamespace = CollectionNamespace.FromFullName("medical.patients");
 
     [Fact]
+    public void Constructor_should_initialize_defaults()
+    {
+        var subject = new AutoEncryptionBuilder();
+
+        subject.BypassAutoEncryption.Should().BeFalse();
+        subject.BypassQueryAnalysis.Should().NotHaveValue();
+        subject.EncryptedFields.Should().BeEmpty();
+        subject.ExtraOptions.Should().BeEmpty();
+        subject.KeyExpiration.Should().NotHaveValue();
+        subject.KeyVaultClient.Should().BeNull();
+        subject.KeyVaultNamespace.Should().BeNull();
+        subject.KmsConnector.Should().BeNull();
+        subject.KmsProviders.Should().BeEmpty();
+        subject.Schemas.Should().BeEmpty();
+    }
+
+    [Fact]
     public void ToAutoEncryptionOptions_should_return_null_when_not_configured()
     {
         var subject = new AutoEncryptionBuilder();
@@ -42,7 +59,7 @@ public class AutoEncryptionBuilderTests
     public void ToAutoEncryptionOptions_should_throw_when_KeyVaultNamespace_is_missing()
     {
         var subject = new AutoEncryptionBuilder();
-        subject.RegisterLocalKmsProvider(new byte[96]);
+        subject.KmsProviders.Add(new LocalKmsProviderOptions { Key = new byte[96] });
 
         var exception = Record.Exception(() => subject.ToAutoEncryptionOptions());
 
@@ -51,14 +68,14 @@ public class AutoEncryptionBuilderTests
     }
 
     [Fact]
-    public void ToAutoEncryptionOptions_should_throw_when_no_kms_provider_is_registered()
+    public void ToAutoEncryptionOptions_should_throw_when_no_kms_provider_is_added()
     {
         var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace };
 
         var exception = Record.Exception(() => subject.ToAutoEncryptionOptions());
 
         exception.Should().BeOfType<InvalidOperationException>()
-            .Subject.Message.Should().Contain("KMS provider");
+            .Subject.Message.Should().Contain(nameof(AutoEncryptionBuilder.KmsProviders));
     }
 
     [Fact]
@@ -69,14 +86,14 @@ public class AutoEncryptionBuilderTests
         {
             BypassAutoEncryption = true,
             BypassQueryAnalysis = true,
-            ExtraOptions = new Dictionary<string, object> { { "cryptSharedLibPath", "/lib/mongo_crypt_v1.so" } },
             KeyExpiration = TimeSpan.FromMinutes(5),
             KeyVaultClient = keyVaultClient,
             KeyVaultNamespace = __keyVaultNamespace
         };
+        subject.ExtraOptions.Add("cryptSharedLibPath", "/lib/mongo_crypt_v1.so");
         var tls = new KmsTlsOptions { CheckCertificateRevocation = true, AllowedProtocols = SslProtocols.Tls12 };
-        subject.RegisterKmsProvider("kmip", new Dictionary<string, object> { { "endpoint", "kmip.example.com" } }, tls);
-        subject.RegisterSchema(__collectionNamespace, new BsonDocument("bsonType", "object"));
+        subject.KmsProviders.Add(new KmipKmsProviderOptions { Endpoint = "kmip.example.com", Tls = tls });
+        subject.Schemas.Add(__collectionNamespace, new BsonDocument("bsonType", "object"));
 
         var result = subject.ToAutoEncryptionOptions();
 
@@ -94,27 +111,26 @@ public class AutoEncryptionBuilderTests
     }
 
     [Fact]
-    public void Register_methods_should_not_be_affected_by_later_changes_to_the_arguments()
+    public void ToAutoEncryptionOptions_should_not_be_affected_by_later_changes_to_the_objects_added_to_the_builder()
     {
         var key = new byte[96];
-        var kmsOptions = new Dictionary<string, object> { { "key", key } };
         var tls = new KmsTlsOptions();
         var schema = new BsonDocument("bsonType", "object");
-        var extraOptions = new Dictionary<string, object> { { "cryptSharedLibPath", "/a" } };
-        var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace, ExtraOptions = extraOptions };
-        subject.RegisterKmsProvider("local", kmsOptions, tls);
-        subject.RegisterSchema(__collectionNamespace, schema);
+        var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace };
+        subject.ExtraOptions.Add("cryptSharedLibPath", "/a");
+        var provider = new LocalKmsProviderOptions { Key = key, Tls = tls };
+        subject.KmsProviders.Add(provider);
+        subject.Schemas.Add(__collectionNamespace, schema);
 
+        var result = subject.ToAutoEncryptionOptions();
         key[0] = 1;
-        kmsOptions["key"] = "not a byte array";
-        kmsOptions.Add("extra", 42);
+        provider.Key = new byte[96];
         tls.CheckCertificateRevocation = true;
         schema.Add("required", new BsonArray { "ssn" });
-        extraOptions["cryptSharedLibPath"] = "/b";
-        var result = subject.ToAutoEncryptionOptions();
+        subject.ExtraOptions["cryptSharedLibPath"] = "/b";
 
-        var registeredKey = result.KmsProviders["local"].Should().ContainSingle().Which.Value.Should().BeOfType<byte[]>().Subject;
-        registeredKey.Should().OnlyContain(b => b == 0);
+        var copiedKey = result.KmsProviders["local"].Should().ContainSingle().Which.Value.Should().BeOfType<byte[]>().Subject;
+        copiedKey.Should().OnlyContain(b => b == 0);
         result.TlsOptions["local"].CheckCertificateRevocation.Should().BeFalse();
         result.SchemaMap[__collectionNamespace.FullName].Should().Be(new BsonDocument("bsonType", "object"));
         result.ExtraOptions["cryptSharedLibPath"].Should().Be("/a");
@@ -124,13 +140,13 @@ public class AutoEncryptionBuilderTests
     public void ToAutoEncryptionOptions_should_not_be_affected_by_later_changes_to_the_builder()
     {
         var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace };
-        subject.RegisterLocalKmsProvider(new byte[96]);
+        subject.KmsProviders.Add(new LocalKmsProviderOptions { Key = new byte[96] });
         var result = subject.ToAutoEncryptionOptions();
 
-        subject.RegisterAwsKmsProvider();
-        subject.RegisterKmsProvider("kmip", new Dictionary<string, object> { { "endpoint", "kmip.example.com" } }, new KmsTlsOptions());
-        subject.RegisterSchema(__collectionNamespace, new BsonDocument("bsonType", "object"));
-        subject.RegisterEncryptedFields(CollectionNamespace.FromFullName("medical.visits"), new BsonDocument("fields", new BsonArray()));
+        subject.KmsProviders.Add(new AwsKmsProviderOptions());
+        subject.KmsProviders.Add(new KmipKmsProviderOptions { Endpoint = "kmip.example.com", Tls = new KmsTlsOptions() });
+        subject.Schemas.Add(__collectionNamespace, new BsonDocument("bsonType", "object"));
+        subject.EncryptedFields.Add(CollectionNamespace.FromFullName("medical.visits"), new BsonDocument("fields", new BsonArray()));
 
         result.KmsProviders.Keys.Should().Equal("local");
         result.TlsOptions.Should().BeEmpty();
@@ -142,7 +158,7 @@ public class AutoEncryptionBuilderTests
     public void ToAutoEncryptionOptions_should_not_share_tls_settings_between_results()
     {
         var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace };
-        subject.RegisterKmsProvider("kmip", new Dictionary<string, object> { { "endpoint", "kmip.example.com" } }, new KmsTlsOptions());
+        subject.KmsProviders.Add(new KmipKmsProviderOptions { Endpoint = "kmip.example.com", Tls = new KmsTlsOptions() });
 
         var result1 = subject.ToAutoEncryptionOptions();
         result1.TlsOptions["kmip"].CheckCertificateRevocation = true;
@@ -155,7 +171,7 @@ public class AutoEncryptionBuilderTests
     public void ToAutoEncryptionOptions_should_use_defaults_for_options_that_are_not_set()
     {
         var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace };
-        subject.RegisterLocalKmsProvider(new byte[96]);
+        subject.KmsProviders.Add(new LocalKmsProviderOptions { Key = new byte[96] });
 
         var result = subject.ToAutoEncryptionOptions();
 
@@ -175,8 +191,8 @@ public class AutoEncryptionBuilderTests
     {
         var encryptedFields = new BsonDocument("fields", new BsonArray { new BsonDocument("path", "ssn") });
         var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace };
-        subject.RegisterLocalKmsProvider(new byte[96]);
-        subject.RegisterEncryptedFields(__collectionNamespace, encryptedFields);
+        subject.KmsProviders.Add(new LocalKmsProviderOptions { Key = new byte[96] });
+        subject.EncryptedFields.Add(__collectionNamespace, encryptedFields);
 
         var result = subject.ToAutoEncryptionOptions();
 
@@ -185,11 +201,25 @@ public class AutoEncryptionBuilderTests
     }
 
     [Fact]
+    public void ToAutoEncryptionOptions_should_copy_encrypted_fields()
+    {
+        var encryptedFields = new BsonDocument("fields", new BsonArray());
+        var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace };
+        subject.KmsProviders.Add(new LocalKmsProviderOptions { Key = new byte[96] });
+        subject.EncryptedFields.Add(__collectionNamespace, encryptedFields);
+
+        var result = subject.ToAutoEncryptionOptions();
+        encryptedFields["fields"].AsBsonArray.Add("added");
+
+        result.EncryptedFieldsMap[__collectionNamespace.FullName].Should().Be(new BsonDocument("fields", new BsonArray()));
+    }
+
+    [Fact]
     public void ToAutoEncryptionOptions_should_map_the_KmsConnector()
     {
         var kmsConnector = Mock.Of<IKmsConnector>();
         var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace, KmsConnector = kmsConnector };
-        subject.RegisterLocalKmsProvider(new byte[96]);
+        subject.KmsProviders.Add(new LocalKmsProviderOptions { Key = new byte[96] });
 
         var result = subject.ToAutoEncryptionOptions();
 
@@ -200,7 +230,7 @@ public class AutoEncryptionBuilderTests
     public void ToAutoEncryptionOptions_should_keep_a_zero_KeyExpiration()
     {
         var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace, KeyExpiration = TimeSpan.Zero };
-        subject.RegisterLocalKmsProvider(new byte[96]);
+        subject.KmsProviders.Add(new LocalKmsProviderOptions { Key = new byte[96] });
 
         var result = subject.ToAutoEncryptionOptions();
 
@@ -208,10 +238,10 @@ public class AutoEncryptionBuilderTests
     }
 
     [Fact]
-    public void ToAutoEncryptionOptions_should_throw_when_only_a_schema_is_registered()
+    public void ToAutoEncryptionOptions_should_throw_when_only_a_schema_is_added()
     {
         var subject = new AutoEncryptionBuilder();
-        subject.RegisterSchema(__collectionNamespace, new BsonDocument("bsonType", "object"));
+        subject.Schemas.Add(__collectionNamespace, new BsonDocument("bsonType", "object"));
 
         var exception = Record.Exception(() => subject.ToAutoEncryptionOptions());
 
@@ -220,222 +250,118 @@ public class AutoEncryptionBuilderTests
     }
 
     [Fact]
-    public void RegisterEncryptedFields_should_not_be_affected_by_later_changes_to_the_argument()
+    public void ToAutoEncryptionOptions_should_map_provider_names_to_their_prefixed_name()
     {
-        var encryptedFields = new BsonDocument("fields", new BsonArray());
         var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace };
-        subject.RegisterLocalKmsProvider(new byte[96]);
-        subject.RegisterEncryptedFields(__collectionNamespace, encryptedFields);
+        subject.KmsProviders.Add(new LocalKmsProviderOptions { Key = new byte[96] });
+        subject.KmsProviders.Add(new LocalKmsProviderOptions { Name = "name1", Key = new byte[96] });
+        subject.KmsProviders.Add(new AwsKmsProviderOptions());
+        subject.KmsProviders.Add(new AzureKmsProviderOptions { Name = "eu", TenantId = "t", ClientId = "c", ClientSecret = "s" });
 
-        encryptedFields["fields"].AsBsonArray.Add("added");
         var result = subject.ToAutoEncryptionOptions();
 
-        result.EncryptedFieldsMap[__collectionNamespace.FullName].Should().Be(new BsonDocument("fields", new BsonArray()));
+        result.KmsProviders.Keys.Should().BeEquivalentTo("local", "local:name1", "aws", "azure:eu");
+        result.KmsProviders["aws"].Should().BeEmpty();
     }
 
     [Fact]
-    public void RegisterKmsProvider_should_return_the_same_builder()
-    {
-        var subject = new AutoEncryptionBuilder();
-
-        var result = subject.RegisterKmsProvider("local", new Dictionary<string, object> { { "key", new byte[96] } });
-
-        result.Should().BeSameAs(subject);
-    }
-
-    [Fact]
-    public void RegisterKmsProvider_should_accept_an_empty_dictionary_to_request_on_demand_credentials()
+    public void ToAutoEncryptionOptions_should_throw_when_a_provider_name_is_used_twice()
     {
         var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace };
+        subject.KmsProviders.Add(new LocalKmsProviderOptions { Key = new byte[96] });
+        subject.KmsProviders.Add(new LocalKmsProviderOptions { Key = new byte[96] });
 
-        subject.RegisterKmsProvider("aws", new Dictionary<string, object>());
-
-        subject.ToAutoEncryptionOptions().KmsProviders["aws"].Should().BeEmpty();
-    }
-
-    [Fact]
-    public void RegisterKmsProvider_should_throw_when_the_name_is_already_registered()
-    {
-        var subject = new AutoEncryptionBuilder();
-        subject.RegisterKmsProvider("local", new Dictionary<string, object> { { "key", new byte[96] } });
-
-        var exception = Record.Exception(() => subject.RegisterKmsProvider("local", new Dictionary<string, object> { { "key", new byte[96] } }));
+        var exception = Record.Exception(() => subject.ToAutoEncryptionOptions());
 
         exception.Should().BeOfType<InvalidOperationException>()
             .Subject.Message.Should().Contain("local");
     }
 
     [Fact]
-    public void RegisterKmsProvider_should_allow_the_same_options_under_different_names()
+    public void ToAutoEncryptionOptions_should_throw_when_a_provider_is_null()
     {
         var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace };
-        var options = new Dictionary<string, object> { { "key", new byte[96] } };
+        subject.KmsProviders.Add(null);
 
-        subject.RegisterKmsProvider("local", options).RegisterKmsProvider("local:name1", options);
+        var exception = Record.Exception(() => subject.ToAutoEncryptionOptions());
 
-        subject.ToAutoEncryptionOptions().KmsProviders.Keys.Should().BeEquivalentTo("local", "local:name1");
+        exception.Should().BeOfType<InvalidOperationException>();
     }
 
     [Fact]
-    public void RegisterKmsProvider_should_throw_when_the_name_is_null()
+    public void ToAutoEncryptionOptions_should_throw_when_a_provider_name_is_empty()
     {
-        var subject = new AutoEncryptionBuilder();
+        var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace };
+        subject.KmsProviders.Add(new LocalKmsProviderOptions { Name = "", Key = new byte[96] });
 
-        var exception = Record.Exception(() => subject.RegisterKmsProvider(null, new Dictionary<string, object>()));
+        var exception = Record.Exception(() => subject.ToAutoEncryptionOptions());
 
-        exception.Should().BeOfType<ArgumentNullException>()
-            .Subject.ParamName.Should().Be("name");
+        exception.Should().BeOfType<InvalidOperationException>();
     }
 
     [Fact]
-    public void RegisterKmsProvider_should_throw_when_the_name_is_empty()
+    public void ToAutoEncryptionOptions_should_throw_when_the_local_key_is_missing()
     {
-        var subject = new AutoEncryptionBuilder();
+        var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace };
+        subject.KmsProviders.Add(new LocalKmsProviderOptions());
 
-        var exception = Record.Exception(() => subject.RegisterKmsProvider("", new Dictionary<string, object>()));
+        var exception = Record.Exception(() => subject.ToAutoEncryptionOptions());
 
-        exception.Should().BeOfType<ArgumentException>()
-            .Subject.ParamName.Should().Be("name");
+        exception.Should().BeOfType<InvalidOperationException>()
+            .Subject.Message.Should().Contain(nameof(LocalKmsProviderOptions.Key));
     }
 
     [Fact]
-    public void RegisterKmsProvider_should_throw_when_the_options_are_null()
+    public void ToAutoEncryptionOptions_should_throw_when_a_named_provider_requests_on_demand_credentials()
     {
-        var subject = new AutoEncryptionBuilder();
+        var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace };
+        subject.KmsProviders.Add(new AwsKmsProviderOptions { Name = "name1" });
 
-        var exception = Record.Exception(() => subject.RegisterKmsProvider("local", null));
+        var exception = Record.Exception(() => subject.ToAutoEncryptionOptions());
 
-        exception.Should().BeOfType<ArgumentNullException>()
-            .Subject.ParamName.Should().Be("options");
+        exception.Should().BeOfType<ArgumentException>();
     }
 
     [Fact]
-    public void RegisterKmsProvider_should_throw_when_an_option_value_is_null()
+    public void ToAutoEncryptionOptions_should_throw_when_a_collection_has_both_a_schema_and_encrypted_fields()
     {
-        var subject = new AutoEncryptionBuilder();
+        var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace };
+        subject.KmsProviders.Add(new LocalKmsProviderOptions { Key = new byte[96] });
+        subject.Schemas.Add(__collectionNamespace, new BsonDocument());
+        subject.EncryptedFields.Add(__collectionNamespace, new BsonDocument());
 
-        var exception = Record.Exception(() => subject.RegisterKmsProvider("local", new Dictionary<string, object> { { "key", null } }));
+        var exception = Record.Exception(() => subject.ToAutoEncryptionOptions());
 
-        exception.Should().BeOfType<ArgumentNullException>();
+        exception.Should().BeOfType<InvalidOperationException>()
+            .Subject.Message.Should().Contain(__collectionNamespace.FullName);
+    }
+
+    [Fact]
+    public void ToAutoEncryptionOptions_should_allow_a_schema_and_encrypted_fields_for_different_collections()
+    {
+        var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace };
+        subject.KmsProviders.Add(new LocalKmsProviderOptions { Key = new byte[96] });
+        subject.Schemas.Add(__collectionNamespace, new BsonDocument("a", 1));
+        subject.EncryptedFields.Add(CollectionNamespace.FromFullName("medical.visits"), new BsonDocument("b", 2));
+
+        var result = subject.ToAutoEncryptionOptions();
+
+        result.SchemaMap.Keys.Should().Equal(__collectionNamespace.FullName);
+        result.EncryptedFieldsMap.Keys.Should().Equal("medical.visits");
     }
 
     [Theory]
-    [InlineData(42)]
+    [InlineData(false)]
     [InlineData(true)]
-    public void RegisterKmsProvider_should_throw_when_an_option_value_is_neither_a_string_nor_a_byte_array(object value)
-    {
-        var subject = new AutoEncryptionBuilder();
-
-        var exception = Record.Exception(() => subject.RegisterKmsProvider("local", new Dictionary<string, object> { { "key", value } }));
-
-        exception.Should().BeOfType<ArgumentException>()
-            .Subject.ParamName.Should().Be("options");
-    }
-
-    [Fact]
-    public void RegisterKmsProvider_should_not_register_the_provider_when_the_options_are_invalid()
-    {
-        var subject = new AutoEncryptionBuilder();
-        Record.Exception(() => subject.RegisterKmsProvider("local", new Dictionary<string, object> { { "key", 42 } }));
-
-        var exception = Record.Exception(() => subject.RegisterKmsProvider("local", new Dictionary<string, object> { { "key", new byte[96] } }));
-
-        exception.Should().BeNull();
-    }
-
-    [Fact]
-    public void RegisterSchema_should_return_the_same_builder()
-    {
-        var subject = new AutoEncryptionBuilder();
-
-        var result = subject.RegisterSchema(__collectionNamespace, new BsonDocument());
-
-        result.Should().BeSameAs(subject);
-    }
-
-    [Fact]
-    public void RegisterEncryptedFields_should_return_the_same_builder()
-    {
-        var subject = new AutoEncryptionBuilder();
-
-        var result = subject.RegisterEncryptedFields(__collectionNamespace, new BsonDocument());
-
-        result.Should().BeSameAs(subject);
-    }
-
-    [Fact]
-    public void RegisterSchema_should_allow_different_collections()
+    public void ToAutoEncryptionOptions_should_throw_when_a_document_is_null(bool schema)
     {
         var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace };
-        subject.RegisterLocalKmsProvider(new byte[96]);
+        subject.KmsProviders.Add(new LocalKmsProviderOptions { Key = new byte[96] });
+        (schema ? subject.Schemas : subject.EncryptedFields).Add(__collectionNamespace, null);
 
-        subject
-            .RegisterSchema(__collectionNamespace, new BsonDocument("a", 1))
-            .RegisterSchema(CollectionNamespace.FromFullName("medical.visits"), new BsonDocument("b", 2));
-
-        subject.ToAutoEncryptionOptions().SchemaMap.Keys.Should().BeEquivalentTo("medical.patients", "medical.visits");
-    }
-
-    [Fact]
-    public void RegisterSchema_should_throw_when_the_collection_already_has_a_schema()
-    {
-        var subject = new AutoEncryptionBuilder();
-        subject.RegisterSchema(__collectionNamespace, new BsonDocument());
-
-        var exception = Record.Exception(() => subject.RegisterSchema(__collectionNamespace, new BsonDocument()));
+        var exception = Record.Exception(() => subject.ToAutoEncryptionOptions());
 
         exception.Should().BeOfType<InvalidOperationException>()
             .Subject.Message.Should().Contain(__collectionNamespace.FullName);
-    }
-
-    [Fact]
-    public void RegisterSchema_should_throw_when_the_collection_has_encrypted_fields()
-    {
-        var subject = new AutoEncryptionBuilder();
-        subject.RegisterEncryptedFields(__collectionNamespace, new BsonDocument());
-
-        var exception = Record.Exception(() => subject.RegisterSchema(__collectionNamespace, new BsonDocument()));
-
-        exception.Should().BeOfType<InvalidOperationException>()
-            .Subject.Message.Should().Contain("cannot have both");
-    }
-
-    [Fact]
-    public void RegisterEncryptedFields_should_throw_when_the_collection_already_has_encrypted_fields()
-    {
-        var subject = new AutoEncryptionBuilder();
-        subject.RegisterEncryptedFields(__collectionNamespace, new BsonDocument());
-
-        var exception = Record.Exception(() => subject.RegisterEncryptedFields(__collectionNamespace, new BsonDocument()));
-
-        exception.Should().BeOfType<InvalidOperationException>()
-            .Subject.Message.Should().Contain(__collectionNamespace.FullName);
-    }
-
-    [Fact]
-    public void RegisterEncryptedFields_should_throw_when_the_collection_has_a_schema()
-    {
-        var subject = new AutoEncryptionBuilder();
-        subject.RegisterSchema(__collectionNamespace, new BsonDocument());
-
-        var exception = Record.Exception(() => subject.RegisterEncryptedFields(__collectionNamespace, new BsonDocument()));
-
-        exception.Should().BeOfType<InvalidOperationException>()
-            .Subject.Message.Should().Contain("cannot have both");
-    }
-
-    [Fact]
-    public void RegisterSchema_and_RegisterEncryptedFields_should_throw_for_null_arguments()
-    {
-        var subject = new AutoEncryptionBuilder();
-
-        Record.Exception(() => subject.RegisterSchema(null, new BsonDocument()))
-            .Should().BeOfType<ArgumentNullException>().Subject.ParamName.Should().Be("collectionNamespace");
-        Record.Exception(() => subject.RegisterSchema(__collectionNamespace, null))
-            .Should().BeOfType<ArgumentNullException>().Subject.ParamName.Should().Be("schema");
-        Record.Exception(() => subject.RegisterEncryptedFields(null, new BsonDocument()))
-            .Should().BeOfType<ArgumentNullException>().Subject.ParamName.Should().Be("collectionNamespace");
-        Record.Exception(() => subject.RegisterEncryptedFields(__collectionNamespace, null))
-            .Should().BeOfType<ArgumentNullException>().Subject.ParamName.Should().Be("encryptedFields");
     }
 }

@@ -105,4 +105,24 @@ public class AwsKmsProviderOptionsTests
 
         exception.Should().BeOfType<ArgumentException>().Subject.ParamName.Should().Be("options");
     }
+
+    [Theory]
+    [InlineData(null, "aws")]
+    [InlineData("name1", "aws:name1")]
+    public void GetRegisteredName_should_combine_the_provider_type_and_the_name(string name, string expectedName)
+    {
+        var subject = new AwsKmsProviderOptions { Name = name };
+
+        subject.GetRegisteredName().Should().Be(expectedName);
+    }
+
+    [Fact]
+    public void GetRegisteredName_should_throw_when_the_name_is_empty()
+    {
+        var subject = new AwsKmsProviderOptions { Name = "" };
+
+        var exception = Record.Exception(() => subject.GetRegisteredName());
+
+        exception.Should().BeOfType<InvalidOperationException>();
+    }
 }

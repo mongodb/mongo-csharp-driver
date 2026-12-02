@@ -31,19 +31,18 @@ public sealed class NetworkBuilder
 {
     internal NetworkBuilder()
     {
-        Compressors = Array.Empty<CompressorConfiguration>();
+        Compressors = new();
         ConnectTimeout = MongoDefaults.ConnectTimeout;
         SocketTimeout = MongoDefaults.SocketTimeout != TimeSpan.Zero ? MongoDefaults.SocketTimeout : Timeout.InfiniteTimeSpan;
     }
 
     /// <summary>
-    /// Gets or sets the compressors offered to the server, in preference order. The connection uses the
+    /// Gets the compressors offered to the server, in preference order. The connection uses the
     /// first one the server also supports, or no compression if there is no overlap.
     /// </summary>
-    public IReadOnlyList<CompressorConfiguration> Compressors
+    public List<CompressorConfiguration> Compressors
     {
         get;
-        set => field = Ensure.IsNotNull(value, nameof(Compressors));
     }
 
     /// <summary>
@@ -104,7 +103,7 @@ public sealed class NetworkBuilder
 
     internal void ApplyConnectionString(ConnectionString connectionString)
     {
-        Compressors = connectionString.Compressors;
+        Compressors.AddRange(connectionString.Compressors);
         if (connectionString.ConnectTimeout.HasValue)
         {
             ConnectTimeout = ZeroToInfinite(connectionString.ConnectTimeout.Value);
@@ -124,6 +123,28 @@ public sealed class NetworkBuilder
                 connectionString.ProxyPort,
                 connectionString.ProxyUsername,
                 connectionString.ProxyPassword);
+        }
+    }
+
+    internal void Validate()
+    {
+        if (Compressors.Contains(null))
+        {
+            throw new InvalidOperationException($"{nameof(Compressors)} cannot contain null.");
+        }
+
+        // There are only a few compressor types, so a nested loop is cheaper than allocating a set.
+        for (var i = 0; i < Compressors.Count - 1; i++)
+        {
+            var type = Compressors[i].Type;
+            for (var j = i + 1; j < Compressors.Count; j++)
+            {
+                if (Compressors[j].Type == type)
+                {
+                    throw new InvalidOperationException(
+                        $"{nameof(Compressors)} contains the {type} compressor more than once. The server negotiates compression by type, so each type can be listed only once.");
+                }
+            }
         }
     }
 

@@ -108,4 +108,24 @@ public class AzureKmsProviderOptionsTests
 
         exception.Should().BeOfType<ArgumentException>().Subject.ParamName.Should().Be("options");
     }
+
+    [Theory]
+    [InlineData(null, "azure")]
+    [InlineData("name1", "azure:name1")]
+    public void GetRegisteredName_should_combine_the_provider_type_and_the_name(string name, string expectedName)
+    {
+        var subject = new AzureKmsProviderOptions { Name = name };
+
+        subject.GetRegisteredName().Should().Be(expectedName);
+    }
+
+    [Fact]
+    public void GetRegisteredName_should_throw_when_the_name_is_empty()
+    {
+        var subject = new AzureKmsProviderOptions { Name = "" };
+
+        var exception = Record.Exception(() => subject.GetRegisteredName());
+
+        exception.Should().BeOfType<InvalidOperationException>();
+    }
 }

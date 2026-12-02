@@ -15,11 +15,10 @@
 
 using System;
 using System.Collections.Generic;
-using System.Security;
 using FluentAssertions;
 using MongoDB.Driver.Authentication.Oidc;
 using MongoDB.Driver.Configuration;
-using MongoDB.Driver.Encryption;
+using MongoDB.Driver.Core.Events;
 using Moq;
 using Xunit;
 
@@ -93,21 +92,6 @@ public class MongoClientBuilderExtensionsTests
         var subject = new AuthenticationBuilder();
 
         subject.UseGssapiCredential("user", "pass");
-
-        AssertPasswordCredential(subject.Credential, "GSSAPI", "$external", "user", "pass");
-    }
-
-    [Fact]
-    public void UseGssapiCredential_with_secure_string_password_should_use_password_evidence()
-    {
-        var subject = new AuthenticationBuilder();
-        using var password = new SecureString();
-        foreach (var c in "pass")
-        {
-            password.AppendChar(c);
-        }
-
-        subject.UseGssapiCredential("user", password);
 
         AssertPasswordCredential(subject.Credential, "GSSAPI", "$external", "user", "pass");
     }
@@ -206,7 +190,6 @@ public class MongoClientBuilderExtensionsTests
         ["UseUsernamePassword(authSource)", new Action(() => ((AuthenticationBuilder)null).UseUsernamePassword("u", "p", "db"))],
         ["UseGssapiCredential(user)", new Action(() => ((AuthenticationBuilder)null).UseGssapiCredential("u"))],
         ["UseGssapiCredential(user, string)", new Action(() => ((AuthenticationBuilder)null).UseGssapiCredential("u", "p"))],
-        ["UseGssapiCredential(user, SecureString)", new Action(() => ((AuthenticationBuilder)null).UseGssapiCredential("u", new SecureString()))],
         ["UseOidcCallback", new Action(() => ((AuthenticationBuilder)null).UseOidcCallback(Mock.Of<IOidcCallback>()))],
         ["UseOidcEnvironment", new Action(() => ((AuthenticationBuilder)null).UseOidcEnvironment("azure"))],
         ["UseX509Credential", new Action(() => ((AuthenticationBuilder)null).UseX509Credential())],
@@ -248,191 +231,91 @@ public class MongoClientBuilderExtensionsTests
         ((ArgumentException)exception).ParamName.Should().Be(expectedParamName);
     }
 
-    // ---- AutoEncryptionBuilder ----
+    // ---- DiagnosticsBuilder ----
 
-    public static IEnumerable<object[]> KmsProviderRegistrations =>
-    [
-        [
-            "aws",
-            new Func<AutoEncryptionBuilder, AutoEncryptionBuilder>(b => b.RegisterAwsKmsProvider()),
-            new Dictionary<string, object>()
-        ],
-        [
-            "aws",
-            new Func<AutoEncryptionBuilder, AutoEncryptionBuilder>(b => b.RegisterAwsKmsProvider(
-                new AwsKmsProviderOptions { AccessKeyId = "id", SecretAccessKey = "secret", SessionToken = "token" })),
-            new Dictionary<string, object> { { "accessKeyId", "id" }, { "secretAccessKey", "secret" }, { "sessionToken", "token" } }
-        ],
-        [
-            "aws:name1",
-            new Func<AutoEncryptionBuilder, AutoEncryptionBuilder>(b => b.RegisterAwsKmsProvider(
-                "name1", new AwsKmsProviderOptions { AccessKeyId = "id", SecretAccessKey = "secret" })),
-            new Dictionary<string, object> { { "accessKeyId", "id" }, { "secretAccessKey", "secret" } }
-        ],
-        [
-            "azure",
-            new Func<AutoEncryptionBuilder, AutoEncryptionBuilder>(b => b.RegisterAzureKmsProvider()),
-            new Dictionary<string, object>()
-        ],
-        [
-            "azure",
-            new Func<AutoEncryptionBuilder, AutoEncryptionBuilder>(b => b.RegisterAzureKmsProvider(
-                new AzureKmsProviderOptions { TenantId = "tenant", ClientId = "client", ClientSecret = "secret", IdentityPlatformEndpoint = "login.example.com" })),
-            new Dictionary<string, object>
-            {
-                { "tenantId", "tenant" }, { "clientId", "client" }, { "clientSecret", "secret" }, { "identityPlatformEndpoint", "login.example.com" }
-            }
-        ],
-        [
-            "azure:name1",
-            new Func<AutoEncryptionBuilder, AutoEncryptionBuilder>(b => b.RegisterAzureKmsProvider(
-                "name1", new AzureKmsProviderOptions { TenantId = "tenant", ClientId = "client", ClientSecret = "secret" })),
-            new Dictionary<string, object> { { "tenantId", "tenant" }, { "clientId", "client" }, { "clientSecret", "secret" } }
-        ],
-        [
-            "gcp",
-            new Func<AutoEncryptionBuilder, AutoEncryptionBuilder>(b => b.RegisterGcpKmsProvider()),
-            new Dictionary<string, object>()
-        ],
-        [
-            "gcp",
-            new Func<AutoEncryptionBuilder, AutoEncryptionBuilder>(b => b.RegisterGcpKmsProvider(
-                new GcpKmsProviderOptions { Email = "user@example.com", PrivateKey = "key", Endpoint = "oauth2.example.com" })),
-            new Dictionary<string, object> { { "email", "user@example.com" }, { "privateKey", "key" }, { "endpoint", "oauth2.example.com" } }
-        ],
-        [
-            "gcp:name1",
-            new Func<AutoEncryptionBuilder, AutoEncryptionBuilder>(b => b.RegisterGcpKmsProvider(
-                "name1", new GcpKmsProviderOptions { Email = "user@example.com", PrivateKey = "key" })),
-            new Dictionary<string, object> { { "email", "user@example.com" }, { "privateKey", "key" } }
-        ],
-        [
-            "kmip",
-            new Func<AutoEncryptionBuilder, AutoEncryptionBuilder>(b => b.RegisterKmipKmsProvider(
-                new KmipKmsProviderOptions { Endpoint = "kmip.example.com:5696" })),
-            new Dictionary<string, object> { { "endpoint", "kmip.example.com:5696" } }
-        ],
-        [
-            "kmip:name1",
-            new Func<AutoEncryptionBuilder, AutoEncryptionBuilder>(b => b.RegisterKmipKmsProvider(
-                "name1", new KmipKmsProviderOptions { Endpoint = "kmip.example.com" })),
-            new Dictionary<string, object> { { "endpoint", "kmip.example.com" } }
-        ],
-        [
-            "local",
-            new Func<AutoEncryptionBuilder, AutoEncryptionBuilder>(b => b.RegisterLocalKmsProvider(new byte[96])),
-            new Dictionary<string, object> { { "key", new byte[96] } }
-        ],
-        [
-            "local:name1",
-            new Func<AutoEncryptionBuilder, AutoEncryptionBuilder>(b => b.RegisterLocalKmsProvider("name1", new byte[96])),
-            new Dictionary<string, object> { { "key", new byte[96] } }
-        ]
-    ];
-
-    [Theory]
-    [MemberData(nameof(KmsProviderRegistrations))]
-    public void Register_kms_provider_methods_should_register_the_provider_under_the_expected_name(
-        string expectedName,
-        Func<AutoEncryptionBuilder, AutoEncryptionBuilder> register,
-        Dictionary<string, object> expectedOptions)
+    [Fact]
+    public void Subscribe_with_handler_should_return_the_same_builder_and_subscribe_the_handler()
     {
-        var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace };
+        var subject = new DiagnosticsBuilder();
+        var events = new List<ClusterOpeningEvent>();
 
-        var result = register(subject);
+        var result = subject.Subscribe<ClusterOpeningEvent>(events.Add);
 
         result.Should().BeSameAs(subject);
-        var registered = subject.ToAutoEncryptionOptions().KmsProviders;
-        registered.Keys.Should().Equal(expectedName);
-        registered[expectedName].Keys.Should().BeEquivalentTo(expectedOptions.Keys);
-        foreach (var expected in expectedOptions)
-        {
-            if (expected.Value is byte[] expectedBytes)
-            {
-                registered[expectedName][expected.Key].Should().BeOfType<byte[]>().Subject.Should().Equal(expectedBytes);
-            }
-            else
-            {
-                registered[expectedName][expected.Key].Should().Be(expected.Value);
-            }
-        }
+        var subscribers = subject.GetSubscribers();
+        subscribers.Should().HaveCount(1);
+        subscribers[0].TryGetEventHandler<ClusterOpeningEvent>(out var handler).Should().BeTrue();
+        handler(default);
+        events.Should().HaveCount(1);
+        subscribers[0].TryGetEventHandler<ClusterClosingEvent>(out _).Should().BeFalse();
     }
 
     [Fact]
-    public void Register_kms_provider_methods_should_register_the_tls_options()
+    public void Subscribe_with_handler_should_accumulate_handlers_for_the_same_event_type()
     {
-        var tls = new KmsTlsOptions { CheckCertificateRevocation = true };
-        var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace };
+        var subject = new DiagnosticsBuilder();
+        var calls = new List<string>();
 
         subject
-            .RegisterAwsKmsProvider(new AwsKmsProviderOptions { Tls = tls })
-            .RegisterAzureKmsProvider("name1", new AzureKmsProviderOptions { TenantId = "t", ClientId = "c", ClientSecret = "s", Tls = tls })
-            .RegisterGcpKmsProvider("name1", new GcpKmsProviderOptions { Email = "e", PrivateKey = "k", Tls = tls })
-            .RegisterKmipKmsProvider(new KmipKmsProviderOptions { Endpoint = "kmip.example.com", Tls = tls })
-            .RegisterLocalKmsProvider(new byte[96]);
+            .Subscribe<ClusterOpeningEvent>(_ => calls.Add("first"))
+            .Subscribe<ClusterOpeningEvent>(_ => calls.Add("second"));
 
-        var tlsOptions = subject.ToAutoEncryptionOptions().TlsOptions;
-        tlsOptions.Keys.Should().BeEquivalentTo("aws", "azure:name1", "gcp:name1", "kmip");
-        tlsOptions.Values.Should().OnlyContain(settings => settings.CheckCertificateRevocation);
+        var subscribers = subject.GetSubscribers();
+        subscribers.Should().HaveCount(2);
+        foreach (var subscriber in subscribers)
+        {
+            subscriber.TryGetEventHandler<ClusterOpeningEvent>(out var handler).Should().BeTrue();
+            handler(default);
+        }
+        calls.Should().Equal("first", "second");
     }
 
     [Fact]
-    public void Register_kms_provider_methods_should_throw_when_the_provider_is_registered_twice()
+    public void Subscribe_with_subscriber_should_return_the_same_builder_and_add_the_subscriber()
     {
-        var subject = new AutoEncryptionBuilder().RegisterAwsKmsProvider();
+        var first = Mock.Of<IEventSubscriber>();
+        var second = Mock.Of<IEventSubscriber>();
+        var subject = new DiagnosticsBuilder();
 
-        var exception = Record.Exception(() => subject.RegisterAwsKmsProvider());
+        var result = subject.Subscribe(first).Subscribe(second);
 
-        exception.Should().BeOfType<InvalidOperationException>();
+        result.Should().BeSameAs(subject);
+        subject.GetSubscribers().Should().Equal(first, second);
     }
 
     [Fact]
-    public void Register_kms_provider_methods_should_allow_a_bare_and_a_named_provider_of_the_same_kind()
+    public void Subscribe_should_keep_the_order_of_handlers_and_subscribers()
     {
-        var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace };
+        var subscriber = Mock.Of<IEventSubscriber>();
+        var subject = new DiagnosticsBuilder();
 
-        subject.RegisterLocalKmsProvider(new byte[96]).RegisterLocalKmsProvider("name1", new byte[96]);
+        subject.Subscribe<ClusterOpeningEvent>(_ => { }).Subscribe(subscriber).Subscribe<ClusterClosingEvent>(_ => { });
 
-        subject.ToAutoEncryptionOptions().KmsProviders.Keys.Should().BeEquivalentTo("local", "local:name1");
+        var subscribers = subject.GetSubscribers();
+        subscribers.Should().HaveCount(3);
+        subscribers[1].Should().BeSameAs(subscriber);
     }
 
-    public static IEnumerable<object[]> InvalidKmsProviderArguments =>
-    [
-        ["RegisterAwsKmsProvider(null builder)", typeof(ArgumentNullException), "builder", new Action(() => ((AutoEncryptionBuilder)null).RegisterAwsKmsProvider())],
-        ["RegisterAwsKmsProvider(null options)", typeof(ArgumentNullException), "options", new Action(() => new AutoEncryptionBuilder().RegisterAwsKmsProvider((AwsKmsProviderOptions)null))],
-        ["RegisterAwsKmsProvider(null name)", typeof(ArgumentNullException), "name", new Action(() => new AutoEncryptionBuilder().RegisterAwsKmsProvider(null, new AwsKmsProviderOptions()))],
-        ["RegisterAwsKmsProvider(empty name)", typeof(ArgumentException), "name", new Action(() => new AutoEncryptionBuilder().RegisterAwsKmsProvider("", new AwsKmsProviderOptions()))],
-        ["RegisterAwsKmsProvider(name, null options)", typeof(ArgumentNullException), "options", new Action(() => new AutoEncryptionBuilder().RegisterAwsKmsProvider("n", null))],
-        ["RegisterAzureKmsProvider(null builder)", typeof(ArgumentNullException), "builder", new Action(() => ((AutoEncryptionBuilder)null).RegisterAzureKmsProvider())],
-        ["RegisterAzureKmsProvider(null options)", typeof(ArgumentNullException), "options", new Action(() => new AutoEncryptionBuilder().RegisterAzureKmsProvider((AzureKmsProviderOptions)null))],
-        ["RegisterAzureKmsProvider(empty name)", typeof(ArgumentException), "name", new Action(() => new AutoEncryptionBuilder().RegisterAzureKmsProvider("", new AzureKmsProviderOptions()))],
-        ["RegisterAzureKmsProvider(name, null options)", typeof(ArgumentNullException), "options", new Action(() => new AutoEncryptionBuilder().RegisterAzureKmsProvider("n", null))],
-        ["RegisterGcpKmsProvider(null builder)", typeof(ArgumentNullException), "builder", new Action(() => ((AutoEncryptionBuilder)null).RegisterGcpKmsProvider())],
-        ["RegisterGcpKmsProvider(null options)", typeof(ArgumentNullException), "options", new Action(() => new AutoEncryptionBuilder().RegisterGcpKmsProvider((GcpKmsProviderOptions)null))],
-        ["RegisterGcpKmsProvider(empty name)", typeof(ArgumentException), "name", new Action(() => new AutoEncryptionBuilder().RegisterGcpKmsProvider("", new GcpKmsProviderOptions()))],
-        ["RegisterGcpKmsProvider(name, null options)", typeof(ArgumentNullException), "options", new Action(() => new AutoEncryptionBuilder().RegisterGcpKmsProvider("n", null))],
-        ["RegisterKmipKmsProvider(null builder)", typeof(ArgumentNullException), "builder", new Action(() => ((AutoEncryptionBuilder)null).RegisterKmipKmsProvider(new KmipKmsProviderOptions()))],
-        ["RegisterKmipKmsProvider(null options)", typeof(ArgumentNullException), "options", new Action(() => new AutoEncryptionBuilder().RegisterKmipKmsProvider(null))],
-        ["RegisterKmipKmsProvider(empty name)", typeof(ArgumentException), "name", new Action(() => new AutoEncryptionBuilder().RegisterKmipKmsProvider("", new KmipKmsProviderOptions { Endpoint = "e" }))],
-        ["RegisterKmipKmsProvider(name, null options)", typeof(ArgumentNullException), "options", new Action(() => new AutoEncryptionBuilder().RegisterKmipKmsProvider("n", null))],
-        ["RegisterLocalKmsProvider(null builder)", typeof(ArgumentNullException), "builder", new Action(() => ((AutoEncryptionBuilder)null).RegisterLocalKmsProvider(new byte[96]))],
-        ["RegisterLocalKmsProvider(null key)", typeof(ArgumentNullException), "key", new Action(() => new AutoEncryptionBuilder().RegisterLocalKmsProvider(null))],
-        ["RegisterLocalKmsProvider(empty name)", typeof(ArgumentException), "name", new Action(() => new AutoEncryptionBuilder().RegisterLocalKmsProvider("", new byte[96]))],
-        ["RegisterLocalKmsProvider(name, null key)", typeof(ArgumentNullException), "key", new Action(() => new AutoEncryptionBuilder().RegisterLocalKmsProvider("n", null))]
-    ];
-
-    [Theory]
-    [MemberData(nameof(InvalidKmsProviderArguments))]
-    public void Register_kms_provider_methods_should_throw_for_invalid_arguments(
-        string call,
-        Type expectedException,
-        string expectedParamName,
-        Action action)
+    [Fact]
+    public void Subscribe_with_handler_should_throw_when_handler_is_null()
     {
-        var exception = Record.Exception(action);
+        var subject = new DiagnosticsBuilder();
 
-        exception.Should().BeOfType(expectedException, because: call);
-        ((ArgumentException)exception).ParamName.Should().Be(expectedParamName, because: call);
+        var exception = Record.Exception(() => subject.Subscribe<ClusterOpeningEvent>(null));
+
+        exception.Should().BeOfType<ArgumentNullException>()
+            .Subject.ParamName.Should().Be("handler");
+    }
+
+    [Fact]
+    public void Subscribe_with_subscriber_should_throw_when_subscriber_is_null()
+    {
+        var subject = new DiagnosticsBuilder();
+
+        var exception = Record.Exception(() => subject.Subscribe((IEventSubscriber)null));
+
+        exception.Should().BeOfType<ArgumentNullException>()
+            .Subject.ParamName.Should().Be("subscriber");
     }
 
     private static void AssertPasswordCredential(

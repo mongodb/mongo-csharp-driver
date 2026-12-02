@@ -21,18 +21,16 @@ namespace MongoDB.Driver.Encryption;
 /// <summary>
 /// Options for the KMIP KMS provider.
 /// </summary>
-public sealed class KmipKmsProviderOptions
+public sealed class KmipKmsProviderOptions : KmsProviderOptions
 {
     /// <summary>
     /// Gets or sets the endpoint of the KMIP server, as <c>host</c> or <c>host:port</c>. Required.
     /// </summary>
     public string Endpoint { get; set; }
 
-    /// <summary>
-    /// Gets or sets the TLS options used to reach the KMIP server, including the client certificate. The
-    /// default value is <c>null</c>, which uses the default TLS options.
-    /// </summary>
-    public KmsTlsOptions Tls { get; set; }
+    internal override string ProviderType => "kmip";
+
+    internal override Dictionary<string, object> ToKmsProviderOptions(bool isNamed) => ToKmsProviderOptions();
 
     internal Dictionary<string, object> ToKmsProviderOptions()
     {

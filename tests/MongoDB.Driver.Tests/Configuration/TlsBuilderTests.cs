@@ -106,7 +106,7 @@ public class TlsBuilderTests
         ],
         [
             "TLS options are configured, but TLS is not enabled",
-            new Action<TlsBuilder>(tls => tls.ClientCertificates = [CreateCertificate()])
+            new Action<TlsBuilder>(tls => tls.ClientCertificates.Add(CreateCertificate()))
         ]
     ];
 
@@ -118,42 +118,21 @@ public class TlsBuilderTests
         subject.AllowedProtocols.Should().Be(SslStreamSettings.SslProtocolsTls13 | SslProtocols.Tls12);
         subject.AllowInsecure.Should().BeFalse();
         subject.CheckCertificateRevocation.Should().BeFalse();
-        subject.ClientCertificates.Should().BeNull();
+        subject.ClientCertificates.Should().BeEmpty();
         subject.ClientCertificateSelectionCallback.Should().BeNull();
         subject.Enabled.Should().BeFalse();
         subject.ServerCertificateValidationCallback.Should().BeNull();
     }
 
     [Fact]
-    public void ClientCertificates_should_be_a_snapshot_of_the_assigned_value()
-    {
-        var certificates = new List<X509Certificate>();
-        var subject = new TlsBuilder { ClientCertificates = certificates };
-
-        certificates.Add(CreateCertificate());
-
-        subject.ClientCertificates.Should().BeEmpty();
-    }
-
-    [Fact]
-    public void ClientCertificates_should_keep_the_assigned_certificates()
+    public void ClientCertificates_should_keep_the_added_certificates()
     {
         var certificate = CreateCertificate();
         var subject = new TlsBuilder();
 
-        subject.ClientCertificates = [certificate];
+        subject.ClientCertificates.Add(certificate);
 
-        subject.ClientCertificates.Should().Equal([certificate]);
-    }
-
-    [Fact]
-    public void ClientCertificates_should_accept_null_after_being_set()
-    {
-        var subject = new TlsBuilder { ClientCertificates = [CreateCertificate()] };
-
-        subject.ClientCertificates = null;
-
-        subject.ClientCertificates.Should().BeNull();
+        subject.ClientCertificates.Should().Contain(certificate);
     }
 
     [Theory]
@@ -192,5 +171,17 @@ public class TlsBuilderTests
         using var key = ECDsa.Create();
         var request = new CertificateRequest("CN=test", key, HashAlgorithmName.SHA256);
         return request.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(1));
+    }
+
+    [Fact]
+    public void Validate_should_throw_when_ClientCertificates_contains_null()
+    {
+        var subject = new TlsBuilder { Enabled = true };
+        subject.ClientCertificates.Add(null);
+
+        var exception = Record.Exception(() => subject.Validate());
+
+        exception.Should().BeOfType<InvalidOperationException>();
+        exception.Message.Should().Contain("ClientCertificates cannot contain null");
     }
 }

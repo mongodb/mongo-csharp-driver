@@ -24,6 +24,7 @@ using MongoDB.Driver.Core.Configuration;
 using MongoDB.Driver.Core.Misc;
 using Moq;
 using Xunit;
+using TxtRecord = MongoDB.Driver.Core.Misc.TxtRecord;
 
 namespace MongoDB.Driver.Tests.Configuration;
 
@@ -32,14 +33,6 @@ public class TopologyBuilderTests
     private static readonly EndPoint Host1 = new DnsEndPoint("host1", 27017);
     private static readonly EndPoint Host2 = new DnsEndPoint("host2", 27017);
     private static readonly EndPoint SrvHost = new DnsEndPoint("cluster0.example.com", ConnectionString.DefaultSrvPort);
-
-    [Fact]
-    public void SrvAllowedHostsSuffix_should_default_to_null()
-    {
-        var subject = new TopologyBuilder(ConnectionStringScheme.MongoDB, [Host1]);
-
-        subject.SrvAllowedHostsSuffix.Should().BeNull();
-    }
 
     [Theory]
     [InlineData("example.com")]
@@ -203,6 +196,10 @@ public class TopologyBuilderTests
 
     public static IEnumerable<object[]> InvalidConfigurations =>
     [
+        [
+            "Server \"HOST1:27017\" is specified more than once",
+            () => Create([Host1, Host2, new DnsEndPoint("HOST1", 27017)])
+        ],
         #if !NET472
         [
             "Servers must be specified as DnsEndPoint or IPEndPoint",

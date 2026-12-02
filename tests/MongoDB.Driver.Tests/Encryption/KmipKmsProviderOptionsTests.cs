@@ -51,4 +51,24 @@ public class KmipKmsProviderOptionsTests
 
         exception.Should().BeOfType<ArgumentException>().Subject.ParamName.Should().Be("options");
     }
+
+    [Theory]
+    [InlineData(null, "kmip")]
+    [InlineData("name1", "kmip:name1")]
+    public void GetRegisteredName_should_combine_the_provider_type_and_the_name(string name, string expectedName)
+    {
+        var subject = new KmipKmsProviderOptions { Name = name };
+
+        subject.GetRegisteredName().Should().Be(expectedName);
+    }
+
+    [Fact]
+    public void GetRegisteredName_should_throw_when_the_name_is_empty()
+    {
+        var subject = new KmipKmsProviderOptions { Name = "" };
+
+        var exception = Record.Exception(() => subject.GetRegisteredName());
+
+        exception.Should().BeOfType<InvalidOperationException>();
+    }
 }

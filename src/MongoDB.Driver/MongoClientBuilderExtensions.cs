@@ -14,12 +14,11 @@
  */
 
 
-using System.Collections.Generic;
-using System.Security;
+using System;
 using MongoDB.Driver.Authentication.Oidc;
 using MongoDB.Driver.Configuration;
+using MongoDB.Driver.Core.Events;
 using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Encryption;
 
 namespace MongoDB.Driver;
 
@@ -91,25 +90,6 @@ public static class MongoClientBuilderExtensions
     /// <param name="username">The username.</param>
     /// <param name="password">The password.</param>
     public static AuthenticationBuilder UseGssapiCredential(this AuthenticationBuilder builder, string username, string password)
-    {
-        Ensure.IsNotNull(builder, nameof(builder));
-
-        builder.Credential = MongoCredential.FromComponents(
-            mechanism: "GSSAPI",
-            source: "$external",
-            databaseName: null,
-            username,
-            new PasswordEvidence(password));
-        return builder;
-    }
-
-    /// <summary>
-    /// Authenticates with GSSAPI (Kerberos).
-    /// </summary>
-    /// <param name="builder">The builder.</param>
-    /// <param name="username">The username.</param>
-    /// <param name="password">The password.</param>
-    public static AuthenticationBuilder UseGssapiCredential(this AuthenticationBuilder builder, string username, SecureString password)
     {
         Ensure.IsNotNull(builder, nameof(builder));
 
@@ -229,171 +209,37 @@ public static class MongoClientBuilderExtensions
         return builder;
     }
 
-    // ---- AutoEncryptionBuilder ----
+    // ---- DiagnosticsBuilder ----
 
     /// <summary>
-    /// Registers the AWS KMS provider with credentials obtained on demand from the environment
-    /// (environment variables, ECS task role or EC2 instance profile).
+    /// Subscribes a handler to events of type <typeparamref name="TEvent"/>. Subscriptions accumulate:
+    /// calling this more than once, including more than once for the same event type, adds handlers
+    /// rather than replacing them.
     /// </summary>
+    /// <typeparam name="TEvent">The type of the event.</typeparam>
     /// <param name="builder">The builder.</param>
-    public static AutoEncryptionBuilder RegisterAwsKmsProvider(this AutoEncryptionBuilder builder)
-        => builder.RegisterAwsKmsProvider(new AwsKmsProviderOptions());
-
-    /// <summary>
-    /// Registers the AWS KMS provider.
-    /// </summary>
-    /// <param name="builder">The builder.</param>
-    /// <param name="options">The provider options.</param>
-    public static AutoEncryptionBuilder RegisterAwsKmsProvider(this AutoEncryptionBuilder builder, AwsKmsProviderOptions options)
+    /// <param name="handler">The handler.</param>
+    public static DiagnosticsBuilder Subscribe<TEvent>(this DiagnosticsBuilder builder, Action<TEvent> handler)
     {
         Ensure.IsNotNull(builder, nameof(builder));
-        Ensure.IsNotNull(options, nameof(options));
+        Ensure.IsNotNull(handler, nameof(handler));
 
-        return builder.RegisterKmsProvider("aws", options.ToKmsProviderOptions(isNamed: false), options.Tls);
+        builder.Subscribers.Add(new SingleEventSubscriber<TEvent>(handler));
+        return builder;
     }
 
     /// <summary>
-    /// Registers a named AWS KMS provider, such as <c>"aws:name1"</c>.
+    /// Subscribes the specified subscriber. Subscriptions accumulate: calling this more than once adds
+    /// subscribers rather than replacing them.
     /// </summary>
     /// <param name="builder">The builder.</param>
-    /// <param name="name">The provider name, without the <c>"aws:"</c> prefix.</param>
-    /// <param name="options">The provider options. Named providers do not support on-demand credentials.</param>
-    public static AutoEncryptionBuilder RegisterAwsKmsProvider(this AutoEncryptionBuilder builder, string name, AwsKmsProviderOptions options)
+    /// <param name="subscriber">The subscriber.</param>
+    public static DiagnosticsBuilder Subscribe(this DiagnosticsBuilder builder, IEventSubscriber subscriber)
     {
         Ensure.IsNotNull(builder, nameof(builder));
-        Ensure.IsNotNullOrEmpty(name, nameof(name));
-        Ensure.IsNotNull(options, nameof(options));
+        Ensure.IsNotNull(subscriber, nameof(subscriber));
 
-        return builder.RegisterKmsProvider($"aws:{name}", options.ToKmsProviderOptions(isNamed: true), options.Tls);
-    }
-
-    /// <summary>
-    /// Registers the Azure Key Vault KMS provider with an access token obtained on demand from the Azure
-    /// Instance Metadata Service (managed identity).
-    /// </summary>
-    /// <param name="builder">The builder.</param>
-    public static AutoEncryptionBuilder RegisterAzureKmsProvider(this AutoEncryptionBuilder builder)
-        => builder.RegisterAzureKmsProvider(new AzureKmsProviderOptions());
-
-    /// <summary>
-    /// Registers the Azure Key Vault KMS provider.
-    /// </summary>
-    /// <param name="builder">The builder.</param>
-    /// <param name="options">The provider options.</param>
-    public static AutoEncryptionBuilder RegisterAzureKmsProvider(this AutoEncryptionBuilder builder, AzureKmsProviderOptions options)
-    {
-        Ensure.IsNotNull(builder, nameof(builder));
-        Ensure.IsNotNull(options, nameof(options));
-
-        return builder.RegisterKmsProvider("azure", options.ToKmsProviderOptions(isNamed: false), options.Tls);
-    }
-
-    /// <summary>
-    /// Registers a named Azure Key Vault KMS provider, such as <c>"azure:name1"</c>.
-    /// </summary>
-    /// <param name="builder">The builder.</param>
-    /// <param name="name">The provider name, without the <c>"azure:"</c> prefix.</param>
-    /// <param name="options">The provider options. Named providers do not support on-demand credentials.</param>
-    public static AutoEncryptionBuilder RegisterAzureKmsProvider(this AutoEncryptionBuilder builder, string name, AzureKmsProviderOptions options)
-    {
-        Ensure.IsNotNull(builder, nameof(builder));
-        Ensure.IsNotNullOrEmpty(name, nameof(name));
-        Ensure.IsNotNull(options, nameof(options));
-
-        return builder.RegisterKmsProvider($"azure:{name}", options.ToKmsProviderOptions(isNamed: true), options.Tls);
-    }
-
-    /// <summary>
-    /// Registers the GCP KMS provider with an access token obtained on demand from the GCP metadata server
-    /// (attached service account).
-    /// </summary>
-    /// <param name="builder">The builder.</param>
-    public static AutoEncryptionBuilder RegisterGcpKmsProvider(this AutoEncryptionBuilder builder)
-        => builder.RegisterGcpKmsProvider(new GcpKmsProviderOptions());
-
-    /// <summary>
-    /// Registers the GCP KMS provider.
-    /// </summary>
-    /// <param name="builder">The builder.</param>
-    /// <param name="options">The provider options.</param>
-    public static AutoEncryptionBuilder RegisterGcpKmsProvider(this AutoEncryptionBuilder builder, GcpKmsProviderOptions options)
-    {
-        Ensure.IsNotNull(builder, nameof(builder));
-        Ensure.IsNotNull(options, nameof(options));
-
-        return builder.RegisterKmsProvider("gcp", options.ToKmsProviderOptions(isNamed: false), options.Tls);
-    }
-
-    /// <summary>
-    /// Registers a named GCP KMS provider, such as <c>"gcp:name1"</c>.
-    /// </summary>
-    /// <param name="builder">The builder.</param>
-    /// <param name="name">The provider name, without the <c>"gcp:"</c> prefix.</param>
-    /// <param name="options">The provider options. Named providers do not support on-demand credentials.</param>
-    public static AutoEncryptionBuilder RegisterGcpKmsProvider(this AutoEncryptionBuilder builder, string name, GcpKmsProviderOptions options)
-    {
-        Ensure.IsNotNull(builder, nameof(builder));
-        Ensure.IsNotNullOrEmpty(name, nameof(name));
-        Ensure.IsNotNull(options, nameof(options));
-
-        return builder.RegisterKmsProvider($"gcp:{name}", options.ToKmsProviderOptions(isNamed: true), options.Tls);
-    }
-
-    /// <summary>
-    /// Registers the KMIP KMS provider.
-    /// </summary>
-    /// <param name="builder">The builder.</param>
-    /// <param name="options">The provider options.</param>
-    public static AutoEncryptionBuilder RegisterKmipKmsProvider(this AutoEncryptionBuilder builder, KmipKmsProviderOptions options)
-    {
-        Ensure.IsNotNull(builder, nameof(builder));
-        Ensure.IsNotNull(options, nameof(options));
-
-        return builder.RegisterKmsProvider("kmip", options.ToKmsProviderOptions(), options.Tls);
-    }
-
-    /// <summary>
-    /// Registers a named KMIP KMS provider, such as <c>"kmip:name1"</c>.
-    /// </summary>
-    /// <param name="builder">The builder.</param>
-    /// <param name="name">The provider name, without the <c>"kmip:"</c> prefix.</param>
-    /// <param name="options">The provider options.</param>
-    public static AutoEncryptionBuilder RegisterKmipKmsProvider(this AutoEncryptionBuilder builder, string name, KmipKmsProviderOptions options)
-    {
-        Ensure.IsNotNull(builder, nameof(builder));
-        Ensure.IsNotNullOrEmpty(name, nameof(name));
-        Ensure.IsNotNull(options, nameof(options));
-
-        return builder.RegisterKmsProvider($"kmip:{name}", options.ToKmsProviderOptions(), options.Tls);
-    }
-
-    /// <summary>
-    /// Registers the local KMS provider, which uses a master key held by the application rather than a
-    /// remote key management service.
-    /// </summary>
-    /// <param name="builder">The builder.</param>
-    /// <param name="key">The 96 byte master key.</param>
-    public static AutoEncryptionBuilder RegisterLocalKmsProvider(this AutoEncryptionBuilder builder, byte[] key)
-    {
-        Ensure.IsNotNull(builder, nameof(builder));
-        Ensure.IsNotNull(key, nameof(key));
-
-        return builder.RegisterKmsProvider("local", new Dictionary<string, object> { { "key", key } });
-    }
-
-    /// <summary>
-    /// Registers a named local KMS provider, such as <c>"local:name1"</c>, which uses a master key held by the
-    /// application rather than a remote key management service.
-    /// </summary>
-    /// <param name="builder">The builder.</param>
-    /// <param name="name">The provider name, without the <c>"local:"</c> prefix.</param>
-    /// <param name="key">The 96 byte master key.</param>
-    public static AutoEncryptionBuilder RegisterLocalKmsProvider(this AutoEncryptionBuilder builder, string name, byte[] key)
-    {
-        Ensure.IsNotNull(builder, nameof(builder));
-        Ensure.IsNotNullOrEmpty(name, nameof(name));
-        Ensure.IsNotNull(key, nameof(key));
-
-        return builder.RegisterKmsProvider($"local:{name}", new Dictionary<string, object> { { "key", key } });
+        builder.Subscribers.Add(subscriber);
+        return builder;
     }
 }

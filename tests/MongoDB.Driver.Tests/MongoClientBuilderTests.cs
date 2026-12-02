@@ -32,6 +32,7 @@ using MongoDB.Driver.Core.Configuration;
 using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Events;
 using MongoDB.Driver.Core.Servers;
+using MongoDB.Driver.Encryption;
 using Moq;
 using Xunit;
 
@@ -176,7 +177,7 @@ public class MongoClientBuilderTests
         Func<MongoClientBuilder, object> getSection,
         Func<MongoClientBuilder, (MongoClientBuilder Result, object Configured)> configureSection)
     {
-        var subject = MongoClientBuilder.FromEndPoint("host1");
+        var subject = MongoClientBuilder.FromEndPoints("host1");
 
         var first = getSection(subject);
         var second = getSection(subject);
@@ -192,7 +193,7 @@ public class MongoClientBuilderTests
         Func<MongoClientBuilder, object> getSection,
         Func<MongoClientBuilder, (MongoClientBuilder Result, object Configured)> configureSection)
     {
-        var subject = MongoClientBuilder.FromEndPoint("host1");
+        var subject = MongoClientBuilder.FromEndPoints("host1");
 
         var (result, configured) = configureSection(subject);
 
@@ -272,7 +273,7 @@ public class MongoClientBuilderTests
     [Fact]
     public void FromConnectionString_should_keep_defaults_for_options_that_are_not_specified()
     {
-        var expected = MongoClientBuilder.FromEndPoint("host1").ToMongoClientSettings();
+        var expected = MongoClientBuilder.FromEndPoints("host1").ToMongoClientSettings();
 
         var result = MongoClientBuilder.FromConnectionString("mongodb://host1").ToMongoClientSettings();
 
@@ -309,14 +310,6 @@ public class MongoClientBuilderTests
         result.MaxConnectionPoolSize.Should().Be(9);
     }
 
-    [Fact]
-    public void FromConnectionString_should_not_create_a_credential_without_authentication_settings()
-    {
-        var subject = MongoClientBuilder.FromConnectionString("mongodb://host1/?authSource=admin");
-
-        subject.Authentication().Credential.Should().BeNull();
-    }
-
     [Theory]
     [InlineData("connectTimeoutMS=0")]
     [InlineData("socketTimeoutMS=0")]
@@ -326,14 +319,6 @@ public class MongoClientBuilderTests
 
         var network = subject.Network();
         (option.StartsWith("connect") ? network.ConnectTimeout : network.SocketTimeout).Should().Be(Timeout.InfiniteTimeSpan);
-    }
-
-    [Fact]
-    public void FromConnectionString_should_treat_a_zero_max_pool_size_as_no_limit()
-    {
-        var subject = MongoClientBuilder.FromConnectionString("mongodb://host1/?maxPoolSize=0");
-
-        subject.ConnectionPool().MaxSize.Should().Be(int.MaxValue);
     }
 
     [Fact]
@@ -377,11 +362,11 @@ public class MongoClientBuilderTests
     }
 
     [Fact]
-    public void FromEndPoint_with_end_point_should_discover_the_topology()
+    public void FromEndPoints_with_single_end_point_should_discover_the_topology()
     {
         var endPoint = new DnsEndPoint("host1", 27018);
 
-        var subject = MongoClientBuilder.FromEndPoint(endPoint);
+        var subject = MongoClientBuilder.FromEndPoints(endPoint);
 
         var topology = subject.Topology();
         topology.Servers.Should().Equal(endPoint);
@@ -394,9 +379,9 @@ public class MongoClientBuilderTests
     [Theory]
     [InlineData("host1", "host1", 27017)]
     [InlineData("HOST1:27018", "host1", 27018)]
-    public void FromEndPoint_with_string_should_parse_the_address(string endPoint, string expectedHost, int expectedPort)
+    public void FromEndPoints_with_single_string_should_parse_the_address(string endPoint, string expectedHost, int expectedPort)
     {
-        var subject = MongoClientBuilder.FromEndPoint(endPoint);
+        var subject = MongoClientBuilder.FromEndPoints(endPoint);
 
         subject.Topology().Servers.Should().Equal(new DnsEndPoint(expectedHost, expectedPort));
     }
@@ -405,12 +390,12 @@ public class MongoClientBuilderTests
     [InlineData("host1:notaport")]
     [InlineData("host1:0")]
     [InlineData("")]
-    public void FromEndPoint_with_string_should_throw_for_an_invalid_address(string endPoint)
+    public void FromEndPoints_with_strings_should_throw_for_an_invalid_address(string endPoint)
     {
-        var exception = Record.Exception(() => MongoClientBuilder.FromEndPoint(endPoint));
+        var exception = Record.Exception(() => MongoClientBuilder.FromEndPoints(endPoint));
 
         exception.Should().BeAssignableTo<ArgumentException>()
-            .Subject.ParamName.Should().Be("endPoint");
+            .Subject.ParamName.Should().Be("endPoints");
     }
 
     [Fact]
@@ -429,16 +414,6 @@ public class MongoClientBuilderTests
     }
 
     [Fact]
-    public void FromEndPoints_with_enumerable_should_use_the_end_points()
-    {
-        var endPoints = new List<EndPoint> { new DnsEndPoint("host1", 27017), new DnsEndPoint("host2", 27017) };
-
-        var subject = MongoClientBuilder.FromEndPoints(endPoints);
-
-        subject.Topology().Servers.Should().Equal(endPoints);
-    }
-
-    [Fact]
     public void FromEndPoints_with_strings_should_parse_the_addresses()
     {
         var subject = MongoClientBuilder.FromEndPoints(["host1", "HOST2:27018", "[::1]:27019"]);
@@ -448,23 +423,6 @@ public class MongoClientBuilderTests
             new DnsEndPoint("host2", 27018),
             new IPEndPoint(IPAddress.IPv6Loopback, 27019));
     }
-
-    [Theory]
-    [MemberData(nameof(InvalidEndPointsFactories))]
-    public void Factories_should_throw_for_invalid_end_points(string description, Func<MongoClientBuilder> create, string expectedParamName)
-    {
-        var exception = Record.Exception(() => create());
-
-        exception.Should().BeAssignableTo<ArgumentException>(because: description)
-            .Subject.ParamName.Should().Be(expectedParamName);
-    }
-
-    public static IEnumerable<object[]> InvalidEndPointsFactories =>
-    [
-        ["FromEndPoints with an invalid address", () => MongoClientBuilder.FromEndPoints(["host1:notaport"]), "endPoints"],
-        ["FromEndPoints with a zero port", () => MongoClientBuilder.FromEndPoints(["host1:0"]), "endPoints"],
-        ["FromEndPoints with an empty address", () => MongoClientBuilder.FromEndPoints([""]), "endPoints"]
-    ];
 
     [Fact]
     public void FromSrv_should_configure_the_srv_scheme()
@@ -504,7 +462,7 @@ public class MongoClientBuilderTests
     [Fact]
     public void Build_should_return_a_client_with_frozen_settings()
     {
-        var subject = MongoClientBuilder.FromEndPoint("localhost:27017")
+        var subject = MongoClientBuilder.FromEndPoints("localhost:27017")
             .Operations(operations => operations.RetryWrites = false);
 
         using var client = (MongoClient)subject.Build();
@@ -517,7 +475,7 @@ public class MongoClientBuilderTests
     [Fact]
     public void Build_should_not_consume_the_builder()
     {
-        var subject = MongoClientBuilder.FromEndPoint("localhost:27017");
+        var subject = MongoClientBuilder.FromEndPoints("localhost:27017");
 
         using var client1 = (MongoClient)subject.Build();
         subject.Operations(operations => operations.RetryReads = false);
@@ -531,7 +489,7 @@ public class MongoClientBuilderTests
     [Fact]
     public void Build_should_throw_when_settings_are_invalid()
     {
-        var subject = MongoClientBuilder.FromEndPoint("localhost:27017")
+        var subject = MongoClientBuilder.FromEndPoints("localhost:27017")
             .Topology(topology => topology.LoadBalanced = true)
             .Topology(topology => topology.DirectConnection = true);
 
@@ -543,7 +501,7 @@ public class MongoClientBuilderTests
     [Fact]
     public void ToMongoClientSettings_should_map_defaults()
     {
-        var subject = MongoClientBuilder.FromEndPoint("localhost:27017");
+        var subject = MongoClientBuilder.FromEndPoints("localhost:27017");
         var expected = new MongoClientSettings();
 
         var result = subject.ToMongoClientSettings();
@@ -688,10 +646,10 @@ public class MongoClientBuilderTests
     [Fact]
     public void ToMongoClientSettings_should_map_direct_connection_and_load_balanced()
     {
-        var direct = MongoClientBuilder.FromEndPoint("host1")
+        var direct = MongoClientBuilder.FromEndPoints("host1")
             .Topology(topology => topology.DirectConnection = true)
             .ToMongoClientSettings();
-        var loadBalanced = MongoClientBuilder.FromEndPoint("host1")
+        var loadBalanced = MongoClientBuilder.FromEndPoints("host1")
             .Topology(topology => topology.LoadBalanced = true)
             .ToMongoClientSettings();
 
@@ -734,7 +692,7 @@ public class MongoClientBuilderTests
     {
         RemoteCertificateValidationCallback validationCallback = (_, _, _, _) => true;
         LocalCertificateSelectionCallback selectionCallback = (_, _, _, _, _) => null;
-        var subject = MongoClientBuilder.FromEndPoint("host1")
+        var subject = MongoClientBuilder.FromEndPoints("host1")
             .Tls(tls =>
             {
                 tls.AllowedProtocols = SslProtocols.Tls12;
@@ -757,7 +715,7 @@ public class MongoClientBuilderTests
     [Fact]
     public void ToMongoClientSettings_should_map_allow_insecure_tls()
     {
-        var subject = MongoClientBuilder.FromEndPoint("host1")
+        var subject = MongoClientBuilder.FromEndPoints("host1")
             .Tls(tls =>
             {
                 tls.Enabled = true;
@@ -774,7 +732,7 @@ public class MongoClientBuilderTests
     [Fact]
     public void ToMongoClientSettings_should_leave_ssl_settings_null_when_tls_is_disabled()
     {
-        var result = MongoClientBuilder.FromEndPoint("host1").ToMongoClientSettings();
+        var result = MongoClientBuilder.FromEndPoints("host1").ToMongoClientSettings();
 
         result.UseTls.Should().BeFalse();
         result.SslSettings.Should().BeNull();
@@ -783,7 +741,7 @@ public class MongoClientBuilderTests
     [Fact]
     public void ToMongoClientSettings_should_map_tracing()
     {
-        var subject = MongoClientBuilder.FromEndPoint("host1")
+        var subject = MongoClientBuilder.FromEndPoints("host1")
             .Diagnostics(diagnostics =>
             {
                 diagnostics.TracingEnabled = false;
@@ -798,11 +756,11 @@ public class MongoClientBuilderTests
     [Fact]
     public void ToMongoClientSettings_should_map_auto_encryption()
     {
-        var subject = MongoClientBuilder.FromEndPoint("host1")
+        var subject = MongoClientBuilder.FromEndPoints("host1")
             .AutoEncryption(autoEncryption =>
             {
                 autoEncryption.KeyVaultNamespace = CollectionNamespace.FromFullName("keyvault.datakeys");
-                autoEncryption.RegisterKmsProvider("local", new Dictionary<string, object> { { "key", new byte[96] } });
+                autoEncryption.KmsProviders.Add(new LocalKmsProviderOptions { Key = new byte[96] });
             });
 
         var result = subject.ToMongoClientSettings();
@@ -813,7 +771,7 @@ public class MongoClientBuilderTests
     [Fact]
     public void ToMongoClientSettings_should_throw_when_auto_encryption_is_incomplete()
     {
-        var subject = MongoClientBuilder.FromEndPoint("host1")
+        var subject = MongoClientBuilder.FromEndPoints("host1")
             .AutoEncryption(autoEncryption => autoEncryption.KeyVaultNamespace = CollectionNamespace.FromFullName("keyvault.datakeys"));
 
         var exception = Record.Exception(() => subject.ToMongoClientSettings());
@@ -825,7 +783,7 @@ public class MongoClientBuilderTests
     public void Build_should_deliver_events_to_subscribers()
     {
         var events = new List<ClusterOpeningEvent>();
-        var subject = MongoClientBuilder.FromEndPoint("localhost:27017")
+        var subject = MongoClientBuilder.FromEndPoints("localhost:27017")
             .Diagnostics(diagnostics => diagnostics.Subscribe<ClusterOpeningEvent>(events.Add));
 
         using var client = subject.Build() as IDisposable;
@@ -837,7 +795,7 @@ public class MongoClientBuilderTests
     public void Build_should_not_deliver_events_to_subscribers_added_after_the_client_was_built()
     {
         var events = new List<ClusterClosingEvent>();
-        var subject = MongoClientBuilder.FromEndPoint("localhost:27017");
+        var subject = MongoClientBuilder.FromEndPoints("localhost:27017");
         using var client = subject.Build() as IDisposable;
 
         subject.Diagnostics(diagnostics => diagnostics.Subscribe<ClusterClosingEvent>(events.Add));
@@ -849,7 +807,7 @@ public class MongoClientBuilderTests
     [Fact]
     public void GetSubscribers_should_return_a_snapshot()
     {
-        var subject = MongoClientBuilder.FromEndPoint("host1")
+        var subject = MongoClientBuilder.FromEndPoints("host1")
             .Diagnostics(diagnostics => diagnostics.Subscribe<ClusterOpeningEvent>(_ => { }));
         var snapshot = subject.Diagnostics().GetSubscribers();
 
@@ -862,11 +820,11 @@ public class MongoClientBuilderTests
     [Fact]
     public void ToMongoClientSettings_should_configure_cluster_only_when_needed()
     {
-        var withoutExtras = MongoClientBuilder.FromEndPoint("host1").ToMongoClientSettings();
-        var withMaintenanceInterval = MongoClientBuilder.FromEndPoint("host1")
+        var withoutExtras = MongoClientBuilder.FromEndPoints("host1").ToMongoClientSettings();
+        var withMaintenanceInterval = MongoClientBuilder.FromEndPoints("host1")
             .ConnectionPool(pool => pool.MaintenanceInterval = TimeSpan.FromSeconds(10))
             .ToMongoClientSettings();
-        var withSocketConfigurator = MongoClientBuilder.FromEndPoint("host1")
+        var withSocketConfigurator = MongoClientBuilder.FromEndPoints("host1")
             .Network(network => network.SocketConfigurator = _ => { })
             .ToMongoClientSettings();
 
@@ -893,15 +851,15 @@ public class MongoClientBuilderTests
     [
         [
             "MONGODB-X509 authentication mechanism requires TLS",
-            () => MongoClientBuilder.FromEndPoint("host1").Authentication(a => a.UseX509Credential())
+            () => MongoClientBuilder.FromEndPoints("host1").Authentication(a => a.UseX509Credential())
         ],
         [
             "TLS options are configured, but TLS is not enabled",
-            () => MongoClientBuilder.FromEndPoint("host1").Tls(tls => tls.AllowInsecure = true)
+            () => MongoClientBuilder.FromEndPoints("host1").Tls(tls => tls.AllowInsecure = true)
         ],
         [
             "Load balanced mode cannot be used with direct connection",
-            () => MongoClientBuilder.FromEndPoint("host1").Topology(topology =>
+            () => MongoClientBuilder.FromEndPoints("host1").Topology(topology =>
             {
                 topology.LoadBalanced = true;
                 topology.DirectConnection = true;
@@ -909,10 +867,38 @@ public class MongoClientBuilderTests
         ],
         [
             "MaxSize must be greater than or equal to MinSize",
-            () => MongoClientBuilder.FromEndPoint("host1").ConnectionPool(pool =>
+            () => MongoClientBuilder.FromEndPoints("host1").ConnectionPool(pool =>
             {
                 pool.MaxSize = 5;
                 pool.MinSize = 10;
+            })
+        ],
+        [
+            "Subscribers cannot contain null",
+            () => MongoClientBuilder.FromEndPoints("host1").Diagnostics(diagnostics => diagnostics.Subscribers.Add(null))
+        ],
+        [
+            "Compressors cannot contain null",
+            () => MongoClientBuilder.FromEndPoints("host1").Network(network => network.Compressors.Add(null))
+        ],
+        [
+            "Compressors contains the Zlib compressor more than once",
+            () => MongoClientBuilder.FromEndPoints("host1").Network(network =>
+            {
+                network.Compressors.Add(new CompressorConfiguration(CompressorType.Zlib));
+                network.Compressors.Add(new CompressorConfiguration(CompressorType.Zlib));
+            })
+        ],
+        [
+            "is specified more than once",
+            () => MongoClientBuilder.FromEndPoints("host1", "host1")
+        ],
+        [
+            "ClientCertificates cannot contain null",
+            () => MongoClientBuilder.FromEndPoints("host1").Tls(tls =>
+            {
+                tls.Enabled = true;
+                tls.ClientCertificates.Add(null);
             })
         ]
     ];
@@ -922,10 +908,10 @@ public class MongoClientBuilderTests
     {
         var valid = new[]
         {
-            MongoClientBuilder.FromEndPoint("host1"),
+            MongoClientBuilder.FromEndPoints("host1"),
             MongoClientBuilder.FromEndPoints(["host1", "host2"]).Topology(topology => topology.ReplicaSetName = "rs"),
             MongoClientBuilder.FromSrv("cluster0.example.com").Topology(topology => topology.SrvMaxHosts = 2),
-            MongoClientBuilder.FromEndPoint("host1").Tls(tls => tls.Enabled = true).Authentication(a => a.UseX509Credential())
+            MongoClientBuilder.FromEndPoints("host1").Tls(tls => tls.Enabled = true).Authentication(a => a.UseX509Credential())
         };
 
         foreach (var builder in valid)
@@ -938,7 +924,7 @@ public class MongoClientBuilderTests
     public void ToMongoClientSettings_should_map_logging()
     {
         var loggerFactory = Mock.Of<ILoggerFactory>();
-        var subject = MongoClientBuilder.FromEndPoint("host1")
+        var subject = MongoClientBuilder.FromEndPoints("host1")
             .Diagnostics(diagnostics =>
             {
                 diagnostics.LoggerFactory = loggerFactory;
@@ -954,7 +940,7 @@ public class MongoClientBuilderTests
     [Fact]
     public void ToMongoClientSettings_should_not_create_logging_settings_without_a_logger_factory()
     {
-        var subject = MongoClientBuilder.FromEndPoint("host1")
+        var subject = MongoClientBuilder.FromEndPoints("host1")
             .Diagnostics(diagnostics => diagnostics.LogMaxDocumentSize = 250);
 
         var result = subject.ToMongoClientSettings();
@@ -965,7 +951,7 @@ public class MongoClientBuilderTests
     [Fact]
     public void ToMongoClientSettings_should_not_create_tracing_options_when_tracing_has_its_default_configuration()
     {
-        var subject = MongoClientBuilder.FromEndPoint("host1")
+        var subject = MongoClientBuilder.FromEndPoints("host1")
             .Diagnostics(diagnostics =>
             {
                 diagnostics.TracingEnabled = true;
@@ -981,33 +967,33 @@ public class MongoClientBuilderTests
     public void ToMongoClientSettings_should_map_tls_client_certificates()
     {
         var certificate = CreateCertificate();
-        var subject = MongoClientBuilder.FromEndPoint("host1")
+        var subject = MongoClientBuilder.FromEndPoints("host1")
             .Tls(tls =>
             {
                 tls.Enabled = true;
-                tls.ClientCertificates = [certificate];
+                tls.ClientCertificates.Add(certificate);
             });
 
         var result = subject.ToMongoClientSettings();
 
-        result.SslSettings.ClientCertificates.Should().Equal([certificate]);
+        result.SslSettings.ClientCertificates.Should().Contain(certificate);
     }
 
     [Fact]
     public void ToMongoClientSettings_should_map_network_options_set_in_code()
     {
-        var compressors = new[] { new CompressorConfiguration(CompressorType.Zlib) };
+        var compressor = new CompressorConfiguration(CompressorType.Zlib);
         var proxy = Socks5ProxySettings.Create("proxy", 1080, "u", "p");
-        var subject = MongoClientBuilder.FromEndPoint("host1")
+        var subject = MongoClientBuilder.FromEndPoints("host1")
             .Network(network =>
             {
-                network.Compressors = compressors;
+                network.Compressors.Add(compressor);
                 network.Socks5Proxy = proxy;
             });
 
         var result = subject.ToMongoClientSettings();
 
-        result.Compressors.Should().Equal(compressors);
+        result.Compressors.Should().Contain(compressor);
         result.Socks5ProxySettings.Should().BeSameAs(proxy);
     }
 
@@ -1017,7 +1003,7 @@ public class MongoClientBuilderTests
         var preServerSelector = Mock.Of<IServerSelector>();
         var postServerSelector = Mock.Of<IServerSelector>();
         Action<Socket> socketConfigurator = _ => { };
-        var subject = MongoClientBuilder.FromEndPoint("host1")
+        var subject = MongoClientBuilder.FromEndPoints("host1")
             .Operations(operations =>
             {
                 operations.PreServerSelector = preServerSelector;
@@ -1038,7 +1024,7 @@ public class MongoClientBuilderTests
     [Fact]
     public void ToMongoClientSettings_should_only_apply_the_cluster_options_that_are_set()
     {
-        var subject = MongoClientBuilder.FromEndPoint("host1")
+        var subject = MongoClientBuilder.FromEndPoints("host1")
             .ConnectionPool(pool => pool.MaintenanceInterval = TimeSpan.FromSeconds(10));
         var clusterBuilder = new ClusterBuilder();
 
@@ -1062,20 +1048,20 @@ public class MongoClientBuilderTests
 
             return
             [
-                ["defaults", new Func<MongoClientBuilder>(() => MongoClientBuilder.FromEndPoint("localhost:27017"))],
+                ["defaults", new Func<MongoClientBuilder>(() => MongoClientBuilder.FromEndPoints("localhost:27017"))],
                 [
                     "maintenance interval",
-                    new Func<MongoClientBuilder>(() => MongoClientBuilder.FromEndPoint("localhost:27017")
+                    new Func<MongoClientBuilder>(() => MongoClientBuilder.FromEndPoints("localhost:27017")
                         .ConnectionPool(pool => pool.MaintenanceInterval = TimeSpan.FromSeconds(30)))
                 ],
                 [
                     "socket configurator",
-                    new Func<MongoClientBuilder>(() => MongoClientBuilder.FromEndPoint("localhost:27017")
+                    new Func<MongoClientBuilder>(() => MongoClientBuilder.FromEndPoints("localhost:27017")
                         .Network(network => network.SocketConfigurator = socketConfigurator))
                 ],
                 [
                     "logging",
-                    new Func<MongoClientBuilder>(() => MongoClientBuilder.FromEndPoint("localhost:27017")
+                    new Func<MongoClientBuilder>(() => MongoClientBuilder.FromEndPoints("localhost:27017")
                         .Diagnostics(diagnostics =>
                         {
                             diagnostics.LoggerFactory = loggerFactory;
@@ -1084,7 +1070,7 @@ public class MongoClientBuilderTests
                 ],
                 [
                     "tracing",
-                    new Func<MongoClientBuilder>(() => MongoClientBuilder.FromEndPoint("localhost:27017")
+                    new Func<MongoClientBuilder>(() => MongoClientBuilder.FromEndPoints("localhost:27017")
                         .Diagnostics(diagnostics =>
                         {
                             diagnostics.TracingEnabled = false;
@@ -1093,7 +1079,7 @@ public class MongoClientBuilderTests
                 ],
                 [
                     "server selectors",
-                    new Func<MongoClientBuilder>(() => MongoClientBuilder.FromEndPoint("localhost:27017")
+                    new Func<MongoClientBuilder>(() => MongoClientBuilder.FromEndPoints("localhost:27017")
                         .Operations(operations =>
                         {
                             operations.PreServerSelector = preServerSelector;

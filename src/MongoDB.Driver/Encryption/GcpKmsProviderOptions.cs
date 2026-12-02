@@ -21,7 +21,7 @@ namespace MongoDB.Driver.Encryption;
 /// <summary>
 /// Options for the GCP KMS provider.
 /// </summary>
-public sealed class GcpKmsProviderOptions
+public sealed class GcpKmsProviderOptions : KmsProviderOptions
 {
     /// <summary>
     /// Gets or sets the service account email. Must be set together with <see cref="PrivateKey"/>.
@@ -40,13 +40,9 @@ public sealed class GcpKmsProviderOptions
     /// </summary>
     public string Endpoint { get; set; }
 
-    /// <summary>
-    /// Gets or sets the TLS options used to reach the KMS host. The default value is <c>null</c>, which
-    /// uses the default TLS options.
-    /// </summary>
-    public KmsTlsOptions Tls { get; set; }
+    internal override string ProviderType => "gcp";
 
-    internal Dictionary<string, object> ToKmsProviderOptions(bool isNamed)
+    internal override Dictionary<string, object> ToKmsProviderOptions(bool isNamed)
     {
         var hasEmail = !string.IsNullOrEmpty(Email);
         var hasPrivateKey = !string.IsNullOrEmpty(PrivateKey);

@@ -17,7 +17,6 @@ using System;
 using FluentAssertions;
 using Microsoft.Extensions.Logging;
 using MongoDB.Driver.Configuration;
-using MongoDB.Driver.Core.Events;
 using Moq;
 using Xunit;
 
@@ -34,6 +33,7 @@ public class DiagnosticsBuilderTests
         subject.LogMaxDocumentSize.Should().Be(MongoInternalDefaults.Logging.MaxDocumentSize);
         subject.TracingEnabled.Should().BeTrue();
         subject.TracingQueryTextMaxLength.Should().Be(0);
+        subject.Subscribers.Should().BeEmpty();
         subject.GetSubscribers().Should().BeEmpty();
     }
 
@@ -119,87 +119,25 @@ public class DiagnosticsBuilderTests
     }
 
     [Fact]
-    public void Subscribe_with_handler_should_return_the_same_builder_and_subscribe_the_handler()
+    public void Validate_should_throw_when_Subscribers_contains_null()
     {
         var subject = new DiagnosticsBuilder();
-        var events = new System.Collections.Generic.List<ClusterOpeningEvent>();
+        subject.Subscribers.Add(null);
 
-        var result = subject.Subscribe<ClusterOpeningEvent>(events.Add);
+        var exception = Record.Exception(() => subject.Validate());
 
-        result.Should().BeSameAs(subject);
-        var subscribers = subject.GetSubscribers();
-        subscribers.Should().HaveCount(1);
-        subscribers[0].TryGetEventHandler<ClusterOpeningEvent>(out var handler).Should().BeTrue();
-        handler(default);
-        events.Should().HaveCount(1);
-        subscribers[0].TryGetEventHandler<ClusterClosingEvent>(out _).Should().BeFalse();
+        exception.Should().BeOfType<InvalidOperationException>();
+        exception.Message.Should().Contain("Subscribers cannot contain null");
     }
 
     [Fact]
-    public void Subscribe_with_handler_should_accumulate_handlers_for_the_same_event_type()
+    public void Validate_should_accept_valid_configuration()
     {
         var subject = new DiagnosticsBuilder();
-        var calls = new System.Collections.Generic.List<string>();
+        subject.Subscribers.Add(Mock.Of<MongoDB.Driver.Core.Events.IEventSubscriber>());
 
-        subject
-            .Subscribe<ClusterOpeningEvent>(_ => calls.Add("first"))
-            .Subscribe<ClusterOpeningEvent>(_ => calls.Add("second"));
+        var exception = Record.Exception(() => subject.Validate());
 
-        var subscribers = subject.GetSubscribers();
-        subscribers.Should().HaveCount(2);
-        foreach (var subscriber in subscribers)
-        {
-            subscriber.TryGetEventHandler<ClusterOpeningEvent>(out var handler).Should().BeTrue();
-            handler(default);
-        }
-        calls.Should().Equal("first", "second");
-    }
-
-    [Fact]
-    public void Subscribe_with_subscriber_should_return_the_same_builder_and_add_the_subscriber()
-    {
-        var first = Mock.Of<IEventSubscriber>();
-        var second = Mock.Of<IEventSubscriber>();
-        var subject = new DiagnosticsBuilder();
-
-        var result = subject.Subscribe(first).Subscribe(second);
-
-        result.Should().BeSameAs(subject);
-        subject.GetSubscribers().Should().Equal(first, second);
-    }
-
-    [Fact]
-    public void Subscribe_should_keep_the_order_of_handlers_and_subscribers()
-    {
-        var subscriber = Mock.Of<IEventSubscriber>();
-        var subject = new DiagnosticsBuilder();
-
-        subject.Subscribe<ClusterOpeningEvent>(_ => { }).Subscribe(subscriber).Subscribe<ClusterClosingEvent>(_ => { });
-
-        var subscribers = subject.GetSubscribers();
-        subscribers.Should().HaveCount(3);
-        subscribers[1].Should().BeSameAs(subscriber);
-    }
-
-    [Fact]
-    public void Subscribe_with_handler_should_throw_when_handler_is_null()
-    {
-        var subject = new DiagnosticsBuilder();
-
-        var exception = Record.Exception(() => subject.Subscribe<ClusterOpeningEvent>(null));
-
-        exception.Should().BeOfType<ArgumentNullException>()
-            .Subject.ParamName.Should().Be("handler");
-    }
-
-    [Fact]
-    public void Subscribe_with_subscriber_should_throw_when_subscriber_is_null()
-    {
-        var subject = new DiagnosticsBuilder();
-
-        var exception = Record.Exception(() => subject.Subscribe((IEventSubscriber)null));
-
-        exception.Should().BeOfType<ArgumentNullException>()
-            .Subject.ParamName.Should().Be("subscriber");
+        exception.Should().BeNull();
     }
 }

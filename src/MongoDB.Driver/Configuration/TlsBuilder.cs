@@ -32,6 +32,7 @@ public sealed class TlsBuilder
     internal TlsBuilder()
     {
         AllowedProtocols = SslStreamSettings.SslProtocolsTls13 | SslProtocols.Tls12;
+        ClientCertificates = new List<X509Certificate>();
     }
 
     /// <summary>
@@ -69,12 +70,11 @@ public sealed class TlsBuilder
     }
 
     /// <summary>
-    /// Gets or sets the client certificates presented to the server. The default value is <c>null</c>.
+    /// Gets the client certificates presented to the server. The default value is an empty list.
     /// </summary>
-    public IEnumerable<X509Certificate> ClientCertificates
+    public List<X509Certificate> ClientCertificates
     {
         get;
-        set => field = value?.ToArray();
     }
 
     /// <summary>
@@ -108,6 +108,11 @@ public sealed class TlsBuilder
 
     internal void Validate()
     {
+        if (ClientCertificates.Contains(null))
+        {
+            throw new InvalidOperationException($"{nameof(ClientCertificates)} cannot contain null.");
+        }
+
         if (AllowInsecure && CheckCertificateRevocation)
         {
             throw new InvalidOperationException($"{nameof(AllowInsecure)} and {nameof(CheckCertificateRevocation)} cannot both be true.");

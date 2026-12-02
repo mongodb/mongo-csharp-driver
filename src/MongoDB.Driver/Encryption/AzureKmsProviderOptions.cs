@@ -21,7 +21,7 @@ namespace MongoDB.Driver.Encryption;
 /// <summary>
 /// Options for the Azure Key Vault KMS provider.
 /// </summary>
-public sealed class AzureKmsProviderOptions
+public sealed class AzureKmsProviderOptions : KmsProviderOptions
 {
     /// <summary>
     /// Gets or sets the tenant id. Must be set together with <see cref="ClientId"/> and <see cref="ClientSecret"/>.
@@ -44,13 +44,9 @@ public sealed class AzureKmsProviderOptions
     /// </summary>
     public string IdentityPlatformEndpoint { get; set; }
 
-    /// <summary>
-    /// Gets or sets the TLS options used to reach the KMS host. The default value is <c>null</c>, which
-    /// uses the default TLS options.
-    /// </summary>
-    public KmsTlsOptions Tls { get; set; }
+    internal override string ProviderType => "azure";
 
-    internal Dictionary<string, object> ToKmsProviderOptions(bool isNamed)
+    internal override Dictionary<string, object> ToKmsProviderOptions(bool isNamed)
     {
         var hasTenantId = !string.IsNullOrEmpty(TenantId);
         var hasClientId = !string.IsNullOrEmpty(ClientId);

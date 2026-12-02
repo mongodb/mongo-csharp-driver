@@ -60,17 +60,17 @@ namespace MongoDB.Driver.Tests
         public void ChoosingTheTarget()
         {
             // A single seed, the topology is discovered (standalone server, replica set or sharded cluster).
-            MongoClientBuilder.FromEndPoint("mongo-1.example.com");
+            MongoClientBuilder.FromEndPoints("mongo-1.example.com");
             // A seed list, the topology is discovered.
             MongoClientBuilder.FromEndPoints(["mongo-1.example.com", "mongo-2.example.com:27018"]);
             // Replica set: the name is verified.
             MongoClientBuilder.FromEndPoints(["mongo-1.example.com", "mongo-2.example.com"])
                 .Topology(topology => topology.ReplicaSetName = "rs0");
             // A single server, without topology discovery.
-            MongoClientBuilder.FromEndPoint("localhost:27017")
+            MongoClientBuilder.FromEndPoints("localhost:27017")
                 .Topology(topology => topology.DirectConnection = true);
             // A load balancer in front of the deployment.
-            MongoClientBuilder.FromEndPoint("lb.example.com")
+            MongoClientBuilder.FromEndPoints("lb.example.com")
                 .Topology(topology => topology.LoadBalanced = true);
             // mongodb+srv, with SRV specific options.
             MongoClientBuilder.FromSrv("cluster0.example.mongodb.net")
@@ -82,7 +82,7 @@ namespace MongoDB.Driver.Tests
         public IMongoClient UsernamePasswordAuthentication()
         {
             return MongoClientBuilder
-                .FromEndPoint("localhost:27017")
+                .FromEndPoints("localhost:27017")
                 .Authentication(auth => auth.UseUsernamePassword("user", "pencil"))
                 .Build();
         }
@@ -148,7 +148,7 @@ namespace MongoDB.Driver.Tests
                 {
                     network.ConnectTimeout = TimeSpan.FromSeconds(5);
                     network.SocketTimeout = TimeSpan.FromSeconds(30);
-                    network.Compressors = new[] { new CompressorConfiguration(CompressorType.Snappy) };
+                    network.Compressors.Add(new CompressorConfiguration(CompressorType.Snappy));
                 })
                 .Build();
         }
@@ -176,8 +176,8 @@ namespace MongoDB.Driver.Tests
                 .AutoEncryption(encryption =>
                 {
                     encryption.KeyVaultNamespace = CollectionNamespace.FromFullName("encryption.__keyVault");
-                    encryption.RegisterLocalKmsProvider(localMasterKey);
-                    encryption.RegisterSchema(
+                    encryption.KmsProviders.Add(new LocalKmsProviderOptions { Key = localMasterKey });
+                    encryption.Schemas.Add(
                         CollectionNamespace.FromFullName("medical.patients"),
                         BsonDocument.Parse("{ bsonType : 'object', properties : { ssn : { encrypt : { bsonType : 'string', algorithm : 'AEAD_AES_256_CBC_HMAC_SHA_512-Random' } } } }"));
                 })
@@ -193,9 +193,10 @@ namespace MongoDB.Driver.Tests
                 .AutoEncryption(encryption =>
                 {
                     encryption.KeyVaultNamespace = CollectionNamespace.FromFullName("encryption.__keyVault");
-                    encryption.RegisterAwsKmsProvider();
-                    encryption.RegisterAzureKmsProvider("eu", new AzureKmsProviderOptions
+                    encryption.KmsProviders.Add(new AwsKmsProviderOptions());
+                    encryption.KmsProviders.Add(new AzureKmsProviderOptions
                     {
+                        Name = "eu",
                         TenantId = tenantId,
                         ClientId = clientId,
                         ClientSecret = clientSecret

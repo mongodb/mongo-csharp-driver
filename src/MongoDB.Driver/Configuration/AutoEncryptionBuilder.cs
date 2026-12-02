@@ -16,7 +16,6 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Linq;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Encryption;
@@ -28,11 +27,6 @@ namespace MongoDB.Driver.Configuration;
 /// </summary>
 public sealed class AutoEncryptionBuilder
 {
-    private readonly Dictionary<string, BsonDocument> _encryptedFieldsMap = new();
-    private readonly Dictionary<string, IReadOnlyDictionary<string, object>> _kmsProviders = new();
-    private readonly Dictionary<string, BsonDocument> _schemaMap = new();
-    private readonly Dictionary<string, KmsTlsOptions> _kmsTlsOptions = new();
-
     internal AutoEncryptionBuilder()
     {
     }
@@ -55,16 +49,6 @@ public sealed class AutoEncryptionBuilder
     {
         get;
         set;
-    }
-
-    /// <summary>
-    /// Gets or sets options passed through to libmongocrypt, such as the mongocryptd spawn arguments.
-    /// The dictionary is copied when set. The default value is <c>null</c>.
-    /// </summary>
-    public IReadOnlyDictionary<string, object> ExtraOptions
-    {
-        get;
-        set => field = value == null ? null : new ReadOnlyDictionary<string, object>(value.ToDictionary(o => o.Key, o => o.Value));
     }
 
     /// <summary>
@@ -107,120 +91,42 @@ public sealed class AutoEncryptionBuilder
     }
 
     /// <summary>
-    /// Registers a KMS provider.
+    /// Gets the encrypted fields of the Queryable Encryption collections, keyed by collection. A collection
+    /// cannot have both encrypted fields and a schema. The documents are copied when the client is built.
+    /// The default value is an empty dictionary.
     /// </summary>
-    /// <param name="name">The provider name.</param>
-    /// <param name="options">The provider options.</param>
-    public AutoEncryptionBuilder RegisterKmsProvider(
-        string name,
-        IReadOnlyDictionary<string, object> options)
-        => RegisterKmsProvider(name, options, tls: null);
+    public Dictionary<CollectionNamespace, BsonDocument> EncryptedFields { get; } = new();
 
     /// <summary>
-    /// Registers a KMS provider and the TLS options used to reach it.
+    /// Gets options passed through to libmongocrypt, such as the mongocryptd spawn arguments. The options are
+    /// copied when the client is built. The default value is an empty dictionary.
     /// </summary>
-    /// <param name="name">The provider name</param>
-    /// <param name="options">The provider options.</param>
-    /// <param name="tls">The TLS options used to reach the provider, or <c>null</c> for the defaults.</param>
-    public AutoEncryptionBuilder RegisterKmsProvider(
-        string name,
-        IReadOnlyDictionary<string, object> options,
-        KmsTlsOptions tls)
-    {
-        Ensure.IsNotNullOrEmpty(name, nameof(name));
-        Ensure.IsNotNull(options, nameof(options));
-
-        if (_kmsProviders.ContainsKey(name))
-        {
-            throw new InvalidOperationException($"KMS provider \"{name}\" is already registered.");
-        }
-
-        var optionsCopy = new Dictionary<string, object>();
-        foreach (var option in options)
-        {
-            var value = Ensure.IsNotNull(option.Value, $"{nameof(options)}[\"{option.Key}\"]");
-            optionsCopy.Add(option.Key, value switch
-            {
-                string => value,
-                byte[] bytes => bytes.Clone(),
-                _ => throw new ArgumentException(
-                    $"Invalid KMS provider option type: {value.GetType().Name}. Must be a string or a byte[].",
-                    nameof(options))
-            });
-        }
-
-        _kmsProviders.Add(name, new ReadOnlyDictionary<string, object>(optionsCopy));
-        if (tls != null)
-        {
-            _kmsTlsOptions.Add(name, new KmsTlsOptions(tls));
-        }
-
-        return this;
-    }
+    public Dictionary<string, object> ExtraOptions { get; } = new();
 
     /// <summary>
-    /// Registers the encrypted fields of a Queryable Encryption collection. A collection cannot have both
-    /// encrypted fields and a schema.
+    /// Gets the KMS providers. At least one is required, and each must have a distinct
+    /// <see cref="KmsProviderOptions.Name"/> within its type. The options are copied when the client is
+    /// built. The default value is an empty list.
     /// </summary>
-    /// <param name="collectionNamespace">The collection.</param>
-    /// <param name="encryptedFields">The encryptedFields document.</param>
-    public AutoEncryptionBuilder RegisterEncryptedFields(CollectionNamespace collectionNamespace, BsonDocument encryptedFields)
-    {
-        Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
-        Ensure.IsNotNull(encryptedFields, nameof(encryptedFields));
-
-        var key = collectionNamespace.FullName;
-        if (_schemaMap.ContainsKey(key))
-        {
-            throw new InvalidOperationException(
-                $"Collection \"{key}\" already has a schema registered; a collection cannot have both a schema and encrypted fields.");
-        }
-        if (_encryptedFieldsMap.ContainsKey(key))
-        {
-            throw new InvalidOperationException($"Collection \"{key}\" already has encrypted fields registered.");
-        }
-
-        _encryptedFieldsMap.Add(key, (BsonDocument)encryptedFields.DeepClone());
-        return this;
-    }
+    public List<KmsProviderOptions> KmsProviders { get; } = new();
 
     /// <summary>
-    /// Registers the JSON schema of a client-side field level encryption collection. A collection cannot
-    /// have both a schema and encrypted fields.
+    /// Gets the JSON schemas of the client-side field level encryption collections, keyed by collection. A
+    /// collection cannot have both a schema and encrypted fields. The documents are copied when the client
+    /// is built. The default value is an empty dictionary.
     /// </summary>
-    /// <param name="collectionNamespace">The collection.</param>
-    /// <param name="schema">The JSON schema document.</param>
-    public AutoEncryptionBuilder RegisterSchema(CollectionNamespace collectionNamespace, BsonDocument schema)
-    {
-        Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
-        Ensure.IsNotNull(schema, nameof(schema));
+    public Dictionary<CollectionNamespace, BsonDocument> Schemas { get; } = new();
 
-        var key = collectionNamespace.FullName;
-        if (_encryptedFieldsMap.ContainsKey(key))
-        {
-            throw new InvalidOperationException(
-                $"Collection \"{key}\" already has encrypted fields registered; a collection cannot have both a schema and encrypted fields.");
-        }
-        if (_schemaMap.ContainsKey(key))
-        {
-            throw new InvalidOperationException($"Collection \"{key}\" already has a schema registered.");
-        }
-
-        _schemaMap.Add(key, (BsonDocument)schema.DeepClone());
-        return this;
-    }
-
-    // Returns null when automatic encryption has not been configured. The outer dictionaries are copied so that
-    // later registrations on this builder do not reach a client that was already built; the values are copies
-    // owned by this builder (see the Register* methods) that are never mutated, so sharing them is safe.
-    // The exception is the SslSettings, which are mutable and are therefore created anew on every call.
+    // Returns null when automatic encryption has not been configured. Everything is validated and copied here,
+    // so that later changes to this builder or to the objects added to it do not reach a client that was already
+    // built. The exception is the SslSettings, which are mutable and are therefore created anew on every call.
     internal AutoEncryptionOptions ToAutoEncryptionOptions()
     {
         var isConfigured =
             KeyVaultNamespace != null ||
-            _kmsProviders.Count > 0 ||
-            _schemaMap.Count > 0 ||
-            _encryptedFieldsMap.Count > 0;
+            KmsProviders.Count > 0 ||
+            Schemas.Count > 0 ||
+            EncryptedFields.Count > 0;
         if (!isConfigured)
         {
             return null;
@@ -230,23 +136,72 @@ public sealed class AutoEncryptionBuilder
         {
             throw new InvalidOperationException($"{nameof(KeyVaultNamespace)} must be set when automatic encryption is configured.");
         }
-        if (_kmsProviders.Count == 0)
+        if (KmsProviders.Count == 0)
         {
-            throw new InvalidOperationException("At least one KMS provider must be registered when automatic encryption is configured.");
+            throw new InvalidOperationException($"At least one item must be added to {nameof(KmsProviders)} when automatic encryption is configured.");
+        }
+
+        var kmsProviders = new Dictionary<string, IReadOnlyDictionary<string, object>>();
+        var tlsOptions = new Dictionary<string, SslSettings>();
+        foreach (var provider in KmsProviders)
+        {
+            if (provider == null)
+            {
+                throw new InvalidOperationException($"{nameof(KmsProviders)} cannot contain null.");
+            }
+
+            var name = provider.GetRegisteredName();
+            if (kmsProviders.ContainsKey(name))
+            {
+                throw new InvalidOperationException($"KMS provider \"{name}\" is registered more than once.");
+            }
+
+            kmsProviders.Add(name, new ReadOnlyDictionary<string, object>(provider.ToKmsProviderOptions(isNamed: provider.Name != null)));
+            if (provider.Tls != null)
+            {
+                tlsOptions.Add(name, provider.Tls.ToSslSettings());
+            }
+        }
+
+        var schemaMap = CopyDocuments(Schemas, nameof(Schemas));
+        var encryptedFieldsMap = CopyDocuments(EncryptedFields, nameof(EncryptedFields));
+        foreach (var key in schemaMap.Keys)
+        {
+            if (encryptedFieldsMap.ContainsKey(key))
+            {
+                throw new InvalidOperationException(
+                    $"Collection \"{key}\" has both a schema and encrypted fields; a collection cannot have both.");
+            }
         }
 
         var options = new AutoEncryptionOptions(
             KeyVaultNamespace,
-            new Dictionary<string, IReadOnlyDictionary<string, object>>(_kmsProviders),
+            kmsProviders,
             bypassAutoEncryption: BypassAutoEncryption,
-            extraOptions: Optional.Create(ExtraOptions),
+            extraOptions: Optional.Create<IReadOnlyDictionary<string, object>>(ExtraOptions.Count == 0 ? null : new ReadOnlyDictionary<string, object>(new Dictionary<string, object>(ExtraOptions))),
             keyVaultClient: Optional.Create(KeyVaultClient),
-            schemaMap: Optional.Create<IReadOnlyDictionary<string, BsonDocument>>(_schemaMap.Count == 0 ? null : new Dictionary<string, BsonDocument>(_schemaMap)),
-            tlsOptions: _kmsTlsOptions.ToDictionary(o => o.Key, o => o.Value.ToSslSettings()),
-            encryptedFieldsMap: Optional.Create<IReadOnlyDictionary<string, BsonDocument>>(_encryptedFieldsMap.Count == 0 ? null : new Dictionary<string, BsonDocument>(_encryptedFieldsMap)),
+            schemaMap: Optional.Create<IReadOnlyDictionary<string, BsonDocument>>(schemaMap.Count == 0 ? null : schemaMap),
+            tlsOptions: tlsOptions,
+            encryptedFieldsMap: Optional.Create<IReadOnlyDictionary<string, BsonDocument>>(encryptedFieldsMap.Count == 0 ? null : encryptedFieldsMap),
             bypassQueryAnalysis: BypassQueryAnalysis,
             kmsConnector: Optional.Create(KmsConnector));
         options.SetKeyExpiration(KeyExpiration);
         return options;
+    }
+
+    private static Dictionary<string, BsonDocument> CopyDocuments(Dictionary<CollectionNamespace, BsonDocument> documents, string propertyName)
+    {
+        var copy = new Dictionary<string, BsonDocument>();
+        foreach (var item in documents)
+        {
+            if (item.Value == null)
+            {
+                throw new InvalidOperationException($"{propertyName}[\"{item.Key.FullName}\"] cannot be null.");
+            }
+
+            copy.Add(item.Key.FullName, (BsonDocument)item.Value.DeepClone());
+        }
+
+        return copy;
     }
 }

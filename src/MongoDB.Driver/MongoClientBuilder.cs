@@ -77,27 +77,8 @@ public sealed class MongoClientBuilder
     /// Creates a builder that discovers the topology starting from the given seed servers. Use it for
     /// standalone servers, sharded clusters (the mongos routers) and replica sets alike.
     /// </summary>
-    /// <param name="endPoint">The seed addresses as <c>host</c> or <c>host:port</c>. The default port is 27017.</param>
-    public static MongoClientBuilder FromEndPoint(string endPoint)
-        => FromEndPoint(ParseEndPoint(endPoint, nameof(endPoint)));
-
-    /// <summary>
-    /// Creates a builder that discovers the topology starting from the given seed servers. Use it for
-    /// standalone servers, sharded clusters (the mongos routers) and replica sets alike.
-    /// </summary>
-    /// <param name="endPoint">The seed end point.</param>
-    public static MongoClientBuilder FromEndPoint(EndPoint endPoint)
-    {
-        Ensure.IsNotNull(endPoint, nameof(endPoint));
-        return new MongoClientBuilder(new TopologyBuilder(ConnectionStringScheme.MongoDB, [endPoint]));
-    }
-
-    /// <summary>
-    /// Creates a builder that discovers the topology starting from the given seed servers. Use it for
-    /// standalone servers, sharded clusters (the mongos routers) and replica sets alike.
-    /// </summary>
     /// <param name="endPoints">The seed addresses as <c>host</c> or <c>host:port</c>. The default port is 27017.</param>
-    public static MongoClientBuilder FromEndPoints(IEnumerable<string> endPoints)
+    public static MongoClientBuilder FromEndPoints(params string[] endPoints)
         => FromEndPoints(ParseEndPoints(endPoints, nameof(endPoints)));
 
     /// <summary>
@@ -105,9 +86,9 @@ public sealed class MongoClientBuilder
     /// standalone servers, sharded clusters (the mongos routers) and replica sets alike.
     /// </summary>
     /// <param name="endPoints">The seed end points.</param>
-    public static MongoClientBuilder FromEndPoints(IEnumerable<EndPoint> endPoints)
+    public static MongoClientBuilder FromEndPoints(params EndPoint[] endPoints)
     {
-        Ensure.IsNotNull(endPoints, nameof(endPoints));
+        Ensure.IsNotNullOrEmpty(endPoints, nameof(endPoints));
 
         return new MongoClientBuilder(new TopologyBuilder(ConnectionStringScheme.MongoDB, endPoints.ToArray()));
     }
@@ -130,10 +111,12 @@ public sealed class MongoClientBuilder
             throw new ArgumentException("The SRV host must be a DNS name, not an IP address.", nameof(host));
         }
 
-        // The port is not used by SRV, ConnectionString uses the same placeholder
-        return new(new TopologyBuilder(
+        var mongoClientBuilder = new MongoClientBuilder(new TopologyBuilder(
             ConnectionStringScheme.MongoDBPlusSrv,
             [new DnsEndPoint(dnsEndPoint.Host, ConnectionString.DefaultSrvPort)]));
+        mongoClientBuilder.Tls().Enabled = true;
+
+        return mongoClientBuilder;
     }
 
     /// <summary>
@@ -356,6 +339,8 @@ public sealed class MongoClientBuilder
 
     internal void Validate()
     {
+        _diagnosticsBuilder.Validate();
+        _networkBuilder.Validate();
         _tlsBuilder.Validate();
         _topologyBuilder.Validate();
         _connectionPoolBuilder.Validate();

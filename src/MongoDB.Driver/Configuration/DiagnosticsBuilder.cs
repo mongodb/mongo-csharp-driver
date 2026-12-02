@@ -27,11 +27,10 @@ namespace MongoDB.Driver.Configuration;
 /// </summary>
 public sealed class DiagnosticsBuilder
 {
-    private readonly List<IEventSubscriber> _subscribers = new();
-
     internal DiagnosticsBuilder()
     {
         LogMaxDocumentSize = MongoInternalDefaults.Logging.MaxDocumentSize;
+        Subscribers = new();
         TracingEnabled = true;
     }
 
@@ -57,6 +56,16 @@ public sealed class DiagnosticsBuilder
     }
 
     /// <summary>
+    /// Gets the event subscribers that receive the driver's events (command monitoring, CMAP, SDAM, etc.).
+    /// Add subscribers to this list directly, or use the <c>Subscribe</c> extension methods.
+    /// The default value is an empty list.
+    /// </summary>
+    public List<IEventSubscriber> Subscribers
+    {
+        get;
+    }
+
+    /// <summary>
     /// Gets or sets whether OpenTelemetry tracing is enabled for this client. Tracing only produces activities
     /// while an OpenTelemetry listener is subscribed to the driver's activity source. Set to <c>false</c> to
     /// disable tracing for this client. The default value is <c>true</c>.
@@ -77,34 +86,6 @@ public sealed class DiagnosticsBuilder
         set => field = Ensure.IsGreaterThanOrEqualToZero(value, nameof(TracingQueryTextMaxLength));
     }
 
-    /// <summary>
-    /// Subscribes a handler to events of type <typeparamref name="TEvent"/>. Subscriptions accumulate:
-    /// calling this more than once, including more than once for the same event type, adds handlers
-    /// rather than replacing them.
-    /// </summary>
-    /// <typeparam name="TEvent">The type of the event.</typeparam>
-    /// <param name="handler">The handler.</param>
-    public DiagnosticsBuilder Subscribe<TEvent>(Action<TEvent> handler)
-    {
-        Ensure.IsNotNull(handler, nameof(handler));
-
-        _subscribers.Add(new SingleEventSubscriber<TEvent>(handler));
-        return this;
-    }
-
-    /// <summary>
-    /// Subscribes the specified subscriber. Subscriptions accumulate: calling this more than once adds
-    /// subscribers rather than replacing them.
-    /// </summary>
-    /// <param name="subscriber">The subscriber.</param>
-    public DiagnosticsBuilder Subscribe(IEventSubscriber subscriber)
-    {
-        Ensure.IsNotNull(subscriber, nameof(subscriber));
-
-        _subscribers.Add(subscriber);
-        return this;
-    }
-
     // null when logging is disabled
     internal LoggingSettings CreateLoggingSettings()
         => LoggerFactory == null ? null : new LoggingSettings(LoggerFactory, LogMaxDocumentSize);
@@ -116,5 +97,13 @@ public sealed class DiagnosticsBuilder
             : new TracingOptions { Disabled = !TracingEnabled, QueryTextMaxLength = TracingQueryTextMaxLength };
 
     internal IReadOnlyList<IEventSubscriber> GetSubscribers()
-        => _subscribers.ToArray();
+        => Subscribers.ToArray();
+
+    internal void Validate()
+    {
+        if (Subscribers.Contains(null))
+        {
+            throw new InvalidOperationException($"{nameof(Subscribers)} cannot contain null.");
+        }
+    }
 }

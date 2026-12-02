@@ -138,25 +138,18 @@ public class NetworkBuilderTests
     }
 
     [Fact]
-    public void Compressors_should_be_settable()
+    public void Compressors_should_keep_the_added_compressors()
     {
-        var compressors = new[] { new CompressorConfiguration(CompressorType.Zlib), new CompressorConfiguration(CompressorType.Snappy) };
+        var compressor1 = new CompressorConfiguration(CompressorType.Zlib);
+        var compressor2 = new CompressorConfiguration(CompressorType.Snappy);
+
         var subject = new NetworkBuilder();
 
-        subject.Compressors = compressors;
+        subject.Compressors.Add(compressor1);
+        subject.Compressors.Add(compressor2);
 
-        subject.Compressors.Should().Equal(compressors);
-    }
-
-    [Fact]
-    public void Compressors_should_throw_when_value_is_null()
-    {
-        var subject = new NetworkBuilder();
-
-        var exception = Record.Exception(() => subject.Compressors = null);
-
-        exception.Should().BeOfType<ArgumentNullException>()
-            .Subject.ParamName.Should().Be("Compressors");
+        subject.Compressors.Should().Contain(compressor1);
+        subject.Compressors.Should().Contain(compressor2);
     }
 
     [Fact]
@@ -211,5 +204,44 @@ public class NetworkBuilderTests
         subject.ConnectTimeout.Should().Be(MongoDefaults.ConnectTimeout);
         subject.IPv6.Should().BeFalse();
         subject.Socks5Proxy.Should().BeNull();
+    }
+
+    [Fact]
+    public void Validate_should_throw_when_Compressors_contains_null()
+    {
+        var subject = new NetworkBuilder();
+        subject.Compressors.Add(null);
+
+        var exception = Record.Exception(() => subject.Validate());
+
+        exception.Should().BeOfType<InvalidOperationException>();
+        exception.Message.Should().Contain("Compressors cannot contain null");
+    }
+
+    [Fact]
+    public void Validate_should_throw_when_Compressors_contains_the_same_type_twice()
+    {
+        var subject = new NetworkBuilder();
+        subject.Compressors.Add(new CompressorConfiguration(CompressorType.Zlib));
+        subject.Compressors.Add(new CompressorConfiguration(CompressorType.Snappy));
+        var zlibWithLevel = new CompressorConfiguration(CompressorType.Zlib);
+        zlibWithLevel.Properties["Level"] = 3;
+        subject.Compressors.Add(zlibWithLevel);
+
+        var exception = Record.Exception(() => subject.Validate());
+
+        exception.Should().BeOfType<InvalidOperationException>();
+        exception.Message.Should().Contain("Zlib compressor more than once");
+    }
+
+    [Fact]
+    public void Validate_should_accept_valid_configuration()
+    {
+        var subject = new NetworkBuilder();
+        subject.Compressors.Add(new CompressorConfiguration(CompressorType.Zlib));
+
+        var exception = Record.Exception(() => subject.Validate());
+
+        exception.Should().BeNull();
     }
 }

@@ -207,10 +207,10 @@ namespace MongoDB.Driver.Tests
         {
             var subscriber = Mock.Of<IEventSubscriber>();
 
-            var sameSubscriber1 = MongoClientBuilder.FromEndPoint("host1").Diagnostics(d => d.Subscribe(subscriber)).ToMongoClientSettings().ToClusterKey();
-            var sameSubscriber2 = MongoClientBuilder.FromEndPoint("host1").Diagnostics(d => d.Subscribe(subscriber)).ToMongoClientSettings().ToClusterKey();
-            var otherSubscriber = MongoClientBuilder.FromEndPoint("host1").Diagnostics(d => d.Subscribe(Mock.Of<IEventSubscriber>())).ToMongoClientSettings().ToClusterKey();
-            var sameHandler1 = MongoClientBuilder.FromEndPoint("host1").Diagnostics(d => d.Subscribe<ClusterOpeningEvent>(_ => { })).ToMongoClientSettings().ToClusterKey();
+            var sameSubscriber1 = MongoClientBuilder.FromEndPoints("host1").Diagnostics(d => d.Subscribe(subscriber)).ToMongoClientSettings().ToClusterKey();
+            var sameSubscriber2 = MongoClientBuilder.FromEndPoints("host1").Diagnostics(d => d.Subscribe(subscriber)).ToMongoClientSettings().ToClusterKey();
+            var otherSubscriber = MongoClientBuilder.FromEndPoints("host1").Diagnostics(d => d.Subscribe(Mock.Of<IEventSubscriber>())).ToMongoClientSettings().ToClusterKey();
+            var sameHandler1 = MongoClientBuilder.FromEndPoints("host1").Diagnostics(d => d.Subscribe<ClusterOpeningEvent>(_ => { })).ToMongoClientSettings().ToClusterKey();
 
             sameSubscriber1.Equals(sameSubscriber2).Should().BeTrue();
             sameSubscriber1.Equals(otherSubscriber).Should().BeFalse();
@@ -220,8 +220,8 @@ namespace MongoDB.Driver.Tests
         [Fact]
         public void Equals_should_return_true_if_neither_builder_has_a_cluster_configuration()
         {
-            var key1 = MongoClientBuilder.FromEndPoint("host1").ToMongoClientSettings().ToClusterKey();
-            var key2 = MongoClientBuilder.FromEndPoint("host1").ToMongoClientSettings().ToClusterKey();
+            var key1 = MongoClientBuilder.FromEndPoints("host1").ToMongoClientSettings().ToClusterKey();
+            var key2 = MongoClientBuilder.FromEndPoints("host1").ToMongoClientSettings().ToClusterKey();
 
             key1.ClusterConfigurator.Should().BeNull();
             key1.Equals(key2).Should().BeTrue();
@@ -230,10 +230,10 @@ namespace MongoDB.Driver.Tests
         [Fact]
         public void Equals_should_not_treat_a_builder_cluster_configuration_as_equal_to_a_user_configurator()
         {
-            var builderKey = MongoClientBuilder.FromEndPoint("host1")
+            var builderKey = MongoClientBuilder.FromEndPoints("host1")
                 .ConnectionPool(pool => pool.MaintenanceInterval = TimeSpan.FromSeconds(30))
                 .ToMongoClientSettings().ToClusterKey();
-            var settings = MongoClientBuilder.FromEndPoint("host1").ToMongoClientSettings();
+            var settings = MongoClientBuilder.FromEndPoints("host1").ToMongoClientSettings();
             settings.ClusterConfigurator = _ => { };
             var userKey = settings.ToClusterKey();
 
@@ -242,7 +242,7 @@ namespace MongoDB.Driver.Tests
         }
 
         private static ClusterKey CreateBuilderClusterKey(IServerSelector preServerSelector, Action<Socket> socketConfigurator, TimeSpan maintenanceInterval)
-            => MongoClientBuilder.FromEndPoint("host1")
+            => MongoClientBuilder.FromEndPoints("host1")
                 .Operations(operations => operations.PreServerSelector = preServerSelector)
                 .Network(network => network.SocketConfigurator = socketConfigurator)
                 .ConnectionPool(pool => pool.MaintenanceInterval = maintenanceInterval)
