@@ -144,12 +144,18 @@ public sealed class TopologyBuilder
             throw new InvalidOperationException("Servers must be specified as DnsEndPoint or IPEndPoint.");
         }
 
-        var seenServers = new HashSet<EndPoint>(EndPointHelper.EndPointEqualityComparer);
-        foreach (var server in servers)
+        // A seed list is short, so a nested loop is cheaper than allocating a set. The host names are compared
+        // ignoring case explicitly, because DnsEndPoint.Equals is case-sensitive before .NET 8.
+        for (var i = 0; i < servers.Count - 1; i++)
         {
-            if (!seenServers.Add(server))
+            var (host, port) = servers[i].GetHostAndPort();
+            for (var j = i + 1; j < servers.Count; j++)
             {
-                throw new InvalidOperationException($"Server \"{EndPointHelper.ToString(server)}\" is specified more than once.");
+                var (otherHost, otherPort) = servers[j].GetHostAndPort();
+                if (port == otherPort && string.Equals(host, otherHost, StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new InvalidOperationException($"Server \"{EndPointHelper.ToString(servers[j])}\" is specified more than once.");
+                }
             }
         }
 
