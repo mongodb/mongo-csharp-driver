@@ -174,7 +174,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
         private static readonly IReadOnlyMethodInfoSet __standardDeviationSampleOverloads;
         private static readonly IReadOnlyMethodInfoSet __sumOverloads;
 
-        // sets of sets methods
         private static readonly IReadOnlyMethodInfoSet __covarianceOverloads;
         private static readonly IReadOnlyMethodInfoSet __derivativeOrIntegralOverloads;
         private static readonly IReadOnlyMethodInfoSet __standardDeviationOverloads;
@@ -670,7 +669,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
         public static IReadOnlyMethodInfoSet StandardDeviationSampleOverloads => __standardDeviationSampleOverloads;
         public static IReadOnlyMethodInfoSet SumOverloads => __sumOverloads;
 
-        // sets of sets of methods
         public static IReadOnlyMethodInfoSet CovarianceOverloads => __covarianceOverloads;
         public static IReadOnlyMethodInfoSet DerivativeOrIntegralOverloads => __derivativeOrIntegralOverloads;
         public static IReadOnlyMethodInfoSet StandardDeviationOverloads => __standardDeviationOverloads;

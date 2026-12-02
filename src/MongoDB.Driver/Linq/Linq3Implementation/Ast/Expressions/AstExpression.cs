@@ -28,7 +28,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
 
         public static AstExpression RootVar => __rootVar;
 
-        // public implicit conversions
         public static implicit operator AstExpression(BsonValue value)
         {
             return new AstConstantExpression(value);

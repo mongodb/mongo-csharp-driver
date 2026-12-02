@@ -53,7 +53,6 @@ namespace MongoDB.Driver
             _port = port;
         }
 
-        // factory methods
         /// <summary>
         /// Parses a string representation of a server address.
         /// </summary>

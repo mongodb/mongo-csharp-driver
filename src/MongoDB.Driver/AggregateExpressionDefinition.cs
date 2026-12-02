@@ -33,7 +33,6 @@ namespace MongoDB.Driver
     public abstract class AggregateExpressionDefinition<TSource, TResult>
     {
         #region static
-        // public implicit conversions
         /// <summary>
         /// Performs an implicit conversion from <see cref="BsonValue"/> to <see cref="AggregateExpressionDefinition{TSource, TResult}"/>.
         /// </summary>

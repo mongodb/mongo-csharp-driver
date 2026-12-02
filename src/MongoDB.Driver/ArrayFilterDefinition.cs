@@ -53,7 +53,6 @@ namespace MongoDB.Driver
         /// <inheritdoc />
         public override Type ItemType => typeof(TItem);
 
-        // implicit conversions
         /// <summary>
         /// Performs an implicit conversion from <see cref="BsonDocument"/> to <see cref="ArrayFilterDefinition{TItem}"/>.
         /// </summary>

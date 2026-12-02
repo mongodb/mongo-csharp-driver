@@ -50,7 +50,6 @@ namespace MongoDB.Driver.Core.WireProtocol
         private readonly TimeSpan _roundTripTime;
         private readonly IClusterClock _clusterClock;
         private readonly ICoreSession _session;
-        // streamable fields
         private ConnectionId _lastConnectionId; // ConnectionId the streamable state below belongs to
         private bool _moreToCome = false; // MoreToCome from the previous response
         private int _previousRequestId; // RequestId from the previous response

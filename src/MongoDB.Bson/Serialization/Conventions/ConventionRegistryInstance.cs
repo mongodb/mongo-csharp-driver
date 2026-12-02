@@ -139,7 +139,6 @@ namespace MongoDB.Bson.Serialization.Conventions
             }
         }
 
-        // private class
         private class ConventionPackContainer
         {
             public Func<Type, bool> Filter;

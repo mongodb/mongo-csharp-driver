@@ -36,7 +36,6 @@ namespace MongoDB.Driver
         private TimeSpan? _timeout;
         private ExpressionTranslationOptions _translationOptions;
 
-        // implicit conversions
         /// <summary>
         /// Creates an AggregateOptions instance with the specified translation options.
         /// </summary>

@@ -150,7 +150,6 @@ namespace MongoDB.Driver.Core.Connections
 #endif
         }
 
-        // non-public methods
         private void ConfigureConnectedSocket(Socket socket)
         {
             socket.NoDelay = true;

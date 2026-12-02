@@ -132,7 +132,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
         private static readonly IReadOnlyMethodInfoSet __toUpperOverloads;
         private static readonly IReadOnlyMethodInfoSet __trimOverloads;
 
-        // sets of sets of methods
         private static readonly IReadOnlyMethodInfoSet __anyStringInOrNinOverloads;
         private static readonly IReadOnlyMethodInfoSet __endsWithOrStartsWithOverloads;
         private static readonly IReadOnlyMethodInfoSet __stringInOrNinOverloads;
@@ -606,7 +605,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
         public static IReadOnlyMethodInfoSet ToUpperOverloads => __toUpperOverloads;
         public static IReadOnlyMethodInfoSet TrimOverloads => __trimOverloads;
 
-        // sets of sets methods
         public static IReadOnlyMethodInfoSet AnyStringInOrNinOverloads => __anyStringInOrNinOverloads;
         public static IReadOnlyMethodInfoSet EndsWithOrStartsWithOverloads => __endsWithOrStartsWithOverloads;
         public static IReadOnlyMethodInfoSet StringInOrNinOverloads => __stringInOrNinOverloads;

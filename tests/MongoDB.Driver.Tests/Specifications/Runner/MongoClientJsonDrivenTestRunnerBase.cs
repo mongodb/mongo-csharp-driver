@@ -77,8 +77,6 @@ namespace MongoDB.Driver.Tests.Specifications.Runner
         {
         }
 
-        // Protected
-        // Virtual properties
         protected virtual HashSet<string> DefaultCommandsToNotCapture => _defaultCommandsToNotCapture;
 
         protected virtual string[] ExpectedSharedColumns => _expectedSharedColumns;
@@ -105,7 +103,6 @@ namespace MongoDB.Driver.Tests.Specifications.Runner
 
         protected IDictionary<string, object> ObjectMap => _objectMap;
 
-        // Virtual methods
         protected virtual void AssertEvent(object actualEvent, BsonDocument expectedEvent)
         {
             AssertEvent(actualEvent, expectedEvent, null);

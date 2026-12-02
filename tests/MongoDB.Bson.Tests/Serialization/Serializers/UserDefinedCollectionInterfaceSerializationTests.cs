@@ -42,8 +42,6 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
                 items = new T[0];
             }
 
-            // ICollection<T> Members
-
             public int Count
             {
                 get { return items.Length; }
@@ -81,21 +79,15 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
                 throw new NotImplementedException();
             }
 
-            // IEnumerable<T> Members
-
             public IEnumerator<T> GetEnumerator()
             {
                 return ((IEnumerable<T>)items).GetEnumerator();
             }
 
-            // IEnumerable Members
-
             System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
             {
                 return GetEnumerator();
             }
-
-            // IList<T> members
 
             int IList<T>.IndexOf(T item)
             {

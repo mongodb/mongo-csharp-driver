@@ -287,7 +287,6 @@ namespace MongoDB.Driver.Core.Clusters
             return new CoreSessionHandle(session);
         }
 
-        // private method
         private void InitializeServer(IClusterableServer server)
         {
             ThrowIfDisposed();
