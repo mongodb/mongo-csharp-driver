@@ -43,7 +43,7 @@ namespace MongoDB.Driver.Tests
          * Clearing the OCSP caches may involve clearing out the caches in ~\.dotnet folder
          * and $DOTNET_CLI_HOME/.dotnet, as well as running `dotnet clean` prior to running the tests.
          * See spec for OCSP OS-level cache manipulation commands.
-         *   https://github.com/mongodb/specifications/blob/master/source/ocsp-support/ocsp-support.rst#os-level-ocsp-cache-manipulation
+         *   https://github.com/mongodb/specifications/blob/master/source/ocsp-support/ocsp-support.md#os-level-ocsp-cache-manipulation
          * When testing on Windows, the certificate should be added to the trust store prior to each run in order to
          * reduce the chances of Windows pruning the certificate from the trust store prior to the test running.
          */
