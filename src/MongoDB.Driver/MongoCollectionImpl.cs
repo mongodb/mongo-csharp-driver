@@ -733,6 +733,7 @@ namespace MongoDB.Driver
                 MaxAdaptiveRetries = _database.Client.Settings.MaxAdaptiveRetries,
                 MaxAwaitTime = options.MaxAwaitTime,
                 MaxTime = options.MaxTime,
+                QuerySettings = options.QuerySettings,
                 ReadConcern = _settings.ReadConcern,
                 RetryRequested = _database.Client.Settings.RetryReads
             };
@@ -779,6 +780,7 @@ namespace MongoDB.Driver
                 Let = options.Let,
                 MaxAdaptiveRetries = _database.Client.Settings.MaxAdaptiveRetries,
                 MaxTime = options.MaxTime,
+                QuerySettings = options.QuerySettings,
                 ReadConcern = _settings.ReadConcern,
                 ReadPreference = _settings.ReadPreference,
                 RetryRequested = _database.Client.Settings.RetryWrites,
@@ -880,6 +882,7 @@ namespace MongoDB.Driver
                 Limit = options.Limit,
                 MaxAdaptiveRetries = _database.Client.Settings.MaxAdaptiveRetries,
                 MaxTime = options.MaxTime,
+                QuerySettings = options.QuerySettings,
                 ReadConcern = _settings.ReadConcern,
                 RetryRequested = _database.Client.Settings.RetryReads,
                 Skip = options.Skip
@@ -908,6 +911,7 @@ namespace MongoDB.Driver
                 Filter = filter.Render(renderArgs),
                 MaxAdaptiveRetries = _database.Client.Settings.MaxAdaptiveRetries,
                 MaxTime = options.MaxTime,
+                QuerySettings = options.QuerySettings,
                 ReadConcern = _settings.ReadConcern,
                 RetryRequested = _database.Client.Settings.RetryReads
             };
@@ -935,6 +939,7 @@ namespace MongoDB.Driver
                 Filter = filter.Render(renderArgs),
                 MaxAdaptiveRetries = _database.Client.Settings.MaxAdaptiveRetries,
                 MaxTime = options.MaxTime,
+                QuerySettings = options.QuerySettings,
                 ReadConcern = _settings.ReadConcern,
                 RetryRequested = _database.Client.Settings.RetryReads
             };
@@ -1084,6 +1089,7 @@ namespace MongoDB.Driver
                 Min = options.Min,
                 NoCursorTimeout = options.NoCursorTimeout,
                 Projection = renderedProjection.Document,
+                QuerySettings = options.QuerySettings,
                 ReadConcern = _settings.ReadConcern,
                 RetryRequested = _database.Client.Settings.RetryReads,
                 ReturnKey = options.ReturnKey,

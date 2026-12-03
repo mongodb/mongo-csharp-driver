@@ -38,6 +38,7 @@ namespace MongoDB.Driver
         private TimeSpan? _maxTime;
         private BsonDocument _min;
         private bool? _noCursorTimeout;
+        private BsonDocument _querySettings;
         private bool? _returnKey;
         private bool? _showRecordId;
         private TimeSpan? _timeout;
@@ -168,6 +169,15 @@ namespace MongoDB.Driver
         {
             get { return _noCursorTimeout; }
             set { _noCursorTimeout = value; }
+        }
+
+        /// <summary>
+        /// Gets or sets the query settings document.
+        /// </summary>
+        public BsonDocument QuerySettings
+        {
+            get { return _querySettings; }
+            set { _querySettings = value; }
         }
 
         /// <summary>

@@ -109,6 +109,7 @@ namespace MongoDB.Driver
                 Min = _options.Min,
                 NoCursorTimeout = _options.NoCursorTimeout,
                 Projection = projection,
+                QuerySettings = _options.QuerySettings,
                 ReturnKey = _options.ReturnKey,
                 ShowRecordId = _options.ShowRecordId,
                 Skip = _options.Skip,
@@ -244,6 +245,7 @@ namespace MongoDB.Driver
                 Hint = _options.Hint,
                 Limit = _options.Limit,
                 MaxTime = _options.MaxTime,
+                QuerySettings = _options.QuerySettings,
                 Skip = _options.Skip,
                 Timeout = _options.Timeout
             };

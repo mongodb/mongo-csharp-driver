@@ -41,6 +41,7 @@ namespace MongoDB.Driver.Core.Operations
         private bool _enableOverloadRetargeting;
         private BsonValue _hint;
         private BsonDocument _let;
+        private BsonDocument _querySettings;
         private int _maxAdaptiveRetries;
         private TimeSpan? _maxAwaitTime;
         private TimeSpan? _maxTime;
@@ -170,6 +171,12 @@ namespace MongoDB.Driver.Core.Operations
         /// <value>
         /// The "let" definition.
         /// </value>
+        public BsonDocument QuerySettings
+        {
+            get { return _querySettings; }
+            set { _querySettings = value; }
+        }
+
         public BsonDocument Let
         {
             get { return _let; }
@@ -345,6 +352,7 @@ namespace MongoDB.Driver.Core.Operations
                 { "collation", () => _collation.ToBsonDocument(), _collation != null },
                 { "hint", _hint, _hint != null },
                 { "let", _let, _let != null },
+                { "querySettings", _querySettings, _querySettings != null },
                 { "comment", _comment, _comment != null },
                 { "readConcern", readConcern, readConcern != null },
                 {

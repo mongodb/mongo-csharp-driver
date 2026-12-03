@@ -441,6 +441,34 @@ namespace MongoDB.Driver.Core.Operations
 
         [Theory]
         [ParameterAttributeData]
+        public void CreateCommand_should_return_expected_result_when_QuerySettings_is_set(
+            [Values(null, "{ queryKnobs : { noTableScan : true } }")]
+            string querySettingsJson)
+        {
+            var querySettings = querySettingsJson == null ? null : BsonDocument.Parse(querySettingsJson);
+            var subject = new AggregateOperation<BsonDocument>(_collectionNamespace, __pipeline, __resultSerializer, _messageEncoderSettings)
+            {
+                QuerySettings = querySettings
+            };
+
+            var connectionDescription = OperationTestHelper.CreateConnectionDescription();
+            using var session = OperationTestHelper.CreateSession();
+            using var operationContext = new OperationContext(session);
+
+            var result = subject.CreateCommand(operationContext, connectionDescription);
+
+            var expectedResult = new BsonDocument
+            {
+                { "aggregate", _collectionNamespace.CollectionName },
+                { "pipeline", new BsonArray(__pipeline) },
+                { "querySettings", () => querySettings, querySettings != null },
+                { "cursor", new BsonDocument() }
+            };
+            result.Should().Be(expectedResult);
+        }
+
+        [Theory]
+        [ParameterAttributeData]
         public void CreateCommand_should_return_expected_result_when_Let_is_set(
             [Values(null, "{ y : 'z' }")]
             string letJson)
