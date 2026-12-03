@@ -589,7 +589,6 @@ namespace MongoDB.Driver.Core.Operations
             exception.Should().BeOfType<MongoClientException>();
         }
 
-        // helper methods
         private List<BsonDocument> CreateExpectedPipeline()
         {
             return new List<BsonDocument>

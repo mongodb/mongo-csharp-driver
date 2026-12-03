@@ -25,10 +25,8 @@ namespace MongoDB.Driver.Core.Clusters.ServerSelectors
     /// </summary>
     public class DelegateServerSelector : IServerSelector
     {
-        // fields
         private readonly Func<ClusterDescription, IEnumerable<ServerDescription>, IEnumerable<ServerDescription>> _selector;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="DelegateServerSelector"/> class.
         /// </summary>
@@ -38,7 +36,6 @@ namespace MongoDB.Driver.Core.Clusters.ServerSelectors
             _selector = Ensure.IsNotNull(selector, nameof(selector));
         }
 
-        // methods
         /// <inheritdoc/>
         public IEnumerable<ServerDescription> SelectServers(ClusterDescription cluster, IEnumerable<ServerDescription> servers)
         {

@@ -64,7 +64,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         {
         }
 
-        // public methods
         /// <summary>
         /// Returns a serializer that has been reconfigured with the specified dictionary representation.
         /// </summary>
@@ -115,7 +114,6 @@ namespace MongoDB.Bson.Serialization.Serializers
                 : new ReadOnlyDictionaryInterfaceImplementerSerializer<TDictionary, TKey, TValue>(DictionaryRepresentation, KeySerializer, valueSerializer);
         }
 
-        // explicit interface implementations
         IBsonSerializer IChildSerializerConfigurable.ChildSerializer => ValueSerializer;
 
         IBsonSerializer IChildSerializerConfigurable.WithChildSerializer(IBsonSerializer childSerializer)

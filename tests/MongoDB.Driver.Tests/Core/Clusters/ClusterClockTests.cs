@@ -98,7 +98,6 @@ namespace MongoDB.Driver.Core.Clusters
             e.ParamName.Should().Be("newClusterTime");
         }
 
-        // private methods
         private BsonDocument CreateClusterTime(long timestamp)
         {
             return new BsonDocument

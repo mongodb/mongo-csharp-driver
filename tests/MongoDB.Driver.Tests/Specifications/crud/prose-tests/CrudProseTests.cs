@@ -35,13 +35,11 @@ namespace MongoDB.Driver.Tests.Specifications.crud.prose_tests
     [Trait("Category", "Integration")]
     public class CrudProseTests : LoggableTestClass
     {
-        // public constructors
         public CrudProseTests(ITestOutputHelper output) :
             base(output)
         {
         }
 
-        // public methods
         // https://github.com/mongodb/specifications/blob/7517681e6a3186cb7f3114314a9fe1bc3a747b9f/source/crud/tests/README.md?plain=1#L13
         [Fact]
         public void WriteConcernError_details_should_expose_writeConcernError_errInfo()
@@ -688,7 +686,6 @@ namespace MongoDB.Driver.Tests.Specifications.crud.prose_tests
             document.Names.Should().Contain("_id");
         }
 
-        // private methods
         private FailPoint ConfigureFailPoint(string failpointCommand) =>
             FailPoint.Configure(BsonDocument.Parse(failpointCommand));
 

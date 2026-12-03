@@ -22,11 +22,9 @@ namespace MongoDB.Bson.Serialization.Conventions
     /// </summary>
     public class ReadWriteMemberFinderConvention : ConventionBase, IClassMapConvention
     {
-        // private fields
         private readonly BindingFlags _bindingFlags;
         private readonly MemberTypes _memberTypes;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ReadWriteMemberFinderConvention" /> class.
         /// </summary>
@@ -61,7 +59,6 @@ namespace MongoDB.Bson.Serialization.Conventions
             _bindingFlags = bindingFlags | BindingFlags.DeclaredOnly;
         }
 
-        // public methods
         /// <summary>
         /// Applies a modification to the class map.
         /// </summary>
@@ -90,7 +87,6 @@ namespace MongoDB.Bson.Serialization.Conventions
             }
         }
 
-        // private methods
         private void MapField(BsonClassMap classMap, FieldInfo fieldInfo)
         {
             if (fieldInfo.IsInitOnly || fieldInfo.IsLiteral)

@@ -26,12 +26,10 @@ namespace MongoDB.Driver.GeoJsonObjectModel
     [BsonSerializer(typeof(GeoJsonFeatureSerializer<>))]
     public class GeoJsonFeature<TCoordinates> : GeoJsonObject<TCoordinates> where TCoordinates : GeoJsonCoordinates
     {
-        // private fields
         private readonly GeoJsonGeometry<TCoordinates> _geometry;
         private readonly BsonValue _id;
         private readonly BsonDocument _properties;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="GeoJsonFeature{TCoordinates}"/> class.
         /// </summary>
@@ -58,7 +56,6 @@ namespace MongoDB.Driver.GeoJsonObjectModel
             }
         }
 
-        // public properties
         /// <summary>
         /// Gets the geometry.
         /// </summary>

@@ -23,7 +23,6 @@ namespace MongoDB.Driver
     /// </summary>
     public class CreateIndexOptions
     {
-        // fields
         private bool? _background;
         private int? _bits;
         private Collation _collation;
@@ -42,7 +41,6 @@ namespace MongoDB.Driver
         private int? _version;
         private BsonDocument _weights;
 
-        // properties
         /// <summary>
         /// Gets or sets a value indicating whether to create the index in the background.
         /// </summary>
@@ -204,7 +202,6 @@ namespace MongoDB.Driver
     public class CreateIndexOptions<TDocument> : CreateIndexOptions
     {
         #region static
-        // internal static methods
         internal static CreateIndexOptions<TDocument> CoercedFrom(CreateIndexOptions options)
         {
             if (options == null)
@@ -240,11 +237,9 @@ namespace MongoDB.Driver
         }
         #endregion
 
-        // private fields
         private FilterDefinition<TDocument> _partialFilterExpression;
         private ProjectionDefinition<TDocument> _wildcardProjection;
 
-        // public properties
         /// <summary>
         /// Gets or sets the partial filter expression.
         /// </summary>

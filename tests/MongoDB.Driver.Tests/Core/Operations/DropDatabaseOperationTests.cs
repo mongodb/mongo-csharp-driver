@@ -26,7 +26,6 @@ namespace MongoDB.Driver.Core.Operations
 {
     public class DropDatabaseOperationTests : OperationTestBase
     {
-        // test methods
         [Fact]
         public void constructor_should_initialize_subject()
         {

@@ -32,7 +32,6 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
         {
         }
 
-        // public methods
         public override void Act(CancellationToken cancellationToken)
         {
             // do nothing
@@ -49,7 +48,6 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
             CoreSession.CurrentTransaction.State.Should().Be(_state);
         }
 
-        // protected methods
         protected override void SetArgument(string name, BsonValue value)
         {
             switch (name)
@@ -63,7 +61,6 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
             }
         }
 
-        // private methods
         private CoreTransactionState MapTransactionState(string value)
         {
             switch (value)

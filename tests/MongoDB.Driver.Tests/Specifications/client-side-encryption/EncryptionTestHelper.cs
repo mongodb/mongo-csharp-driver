@@ -347,7 +347,6 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption
             string GetFromEnvVariables(string kmsProvider, string key) => GetKmsProviders(kmsProvider)[kmsProvider][key].ToString();
         }
 
-        // private methods
         /// <summary>
         /// Ensure that used mongocryptd corresponds to used server.
         /// </summary>

@@ -22,13 +22,11 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public sealed class SingleChunkBuffer : IByteBuffer
     {
-        // private fields
         private IBsonChunk _chunk;
         private bool _disposed;
         private bool _isReadOnly;
         private int _length;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="SingleChunkBuffer"/> class.
         /// </summary>
@@ -51,7 +49,6 @@ namespace MongoDB.Bson.IO
             _isReadOnly = isReadOnly;
         }
 
-        // public properties
         /// <inheritdoc/>
         public int Capacity
         {
@@ -93,7 +90,6 @@ namespace MongoDB.Bson.IO
             }
         }
 
-        // public methods
         /// <inheritdoc/>
         public ArraySegment<byte> AccessBackingBytes(int position)
         {
@@ -255,7 +251,6 @@ namespace MongoDB.Bson.IO
             Buffer.BlockCopy(source, offset, segment.Array, segment.Offset + position, count);
         }
 
-        // private methods
         private void EnsureIsReadOnly()
         {
             if (!_isReadOnly)

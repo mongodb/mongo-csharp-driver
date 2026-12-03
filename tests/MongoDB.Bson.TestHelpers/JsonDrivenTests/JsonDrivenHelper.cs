@@ -20,7 +20,6 @@ namespace MongoDB.Bson.TestHelpers.JsonDrivenTests
 {
     public static class JsonDrivenHelper
     {
-        // public static methods
         public static void EnsureAllFieldsAreValid(BsonDocument document, params string[] expectedNames)
         {
             foreach (var actualName in document.Names)

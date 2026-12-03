@@ -113,7 +113,6 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
             Assert.Equal(expectedJson, json);
         }
 
-        // helper methods
         private C CreateValue()
         {
             var tuple = new Tuple<bool>(
@@ -212,7 +211,6 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
             Assert.Equal(expectedJson, json);
         }
 
-        // helper methods
         private C CreateValue()
         {
             var tuple = new Tuple<bool, int>(
@@ -315,7 +313,6 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
             Assert.Equal(expectedJson, json);
         }
 
-        // helper methods
         private C CreateValue()
         {
             var tuple = new Tuple<bool, int, bool>(
@@ -422,7 +419,6 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
             Assert.Equal(expectedJson, json);
         }
 
-        // helper methods
         private C CreateValue()
         {
             var tuple = new Tuple<bool, int, bool, int>(
@@ -533,7 +529,6 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
             Assert.Equal(expectedJson, json);
         }
 
-        // helper methods
         private C CreateValue()
         {
             var tuple = new Tuple<bool, int, bool, int, bool>(
@@ -648,7 +643,6 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
             Assert.Equal(expectedJson, json);
         }
 
-        // helper methods
         private C CreateValue()
         {
             var tuple = new Tuple<bool, int, bool, int, bool, int>(
@@ -767,7 +761,6 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
             Assert.Equal(expectedJson, json);
         }
 
-        // helper methods
         private C CreateValue()
         {
             var tuple = new Tuple<bool, int, bool, int, bool, int, bool>(
@@ -891,7 +884,6 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
             Assert.Equal(expectedJson, json);
         }
 
-        // helper methods
         private C CreateValue()
         {
             var tuple = new Tuple<bool, int, bool, int, bool, int, bool, Tuple<int>>(

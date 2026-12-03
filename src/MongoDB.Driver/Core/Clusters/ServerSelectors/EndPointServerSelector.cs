@@ -26,10 +26,8 @@ namespace MongoDB.Driver.Core.Clusters.ServerSelectors
     /// </summary>
     public class EndPointServerSelector : IServerSelector
     {
-        // fields
         private readonly EndPoint _endPoint;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="EndPointServerSelector"/> class.
         /// </summary>
@@ -44,7 +42,6 @@ namespace MongoDB.Driver.Core.Clusters.ServerSelectors
         /// </summary>
         public EndPoint EndPoint => _endPoint;
 
-        // methods
         /// <inheritdoc/>
         public IEnumerable<ServerDescription> SelectServers(ClusterDescription cluster, IEnumerable<ServerDescription> servers)
         {

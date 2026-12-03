@@ -353,7 +353,6 @@ namespace MongoDB.Driver.Tests.Encryption
             }
         }
 
-        // private methods
         private ClientEncryption CreateSubject(IMongoClient client = null)
         {
             var clientEncryptionOptions = new ClientEncryptionOptions(

@@ -23,7 +23,6 @@ namespace MongoDB.Bson.Serialization.Conventions
     /// </summary>
     public class CamelCaseElementNameConvention : ConventionBase, IMemberMapConvention
     {
-        // public methods
         /// <summary>
         /// Applies a modification to the member map.
         /// </summary>
@@ -35,7 +34,6 @@ namespace MongoDB.Bson.Serialization.Conventions
             memberMap.SetElementName(name);
         }
 
-        // private methods
         private string GetElementName(string memberName)
         {
             if (memberName.Length == 0)

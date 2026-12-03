@@ -36,7 +36,6 @@ namespace MongoDB.Driver
     /// <inheritdoc/>
     public sealed class MongoClient : IMongoClient
     {
-        // private fields
         private bool _disposed;
 #pragma warning disable CA2213 // Disposable fields should be disposed
         private readonly IClusterInternal _cluster;
@@ -47,7 +46,6 @@ namespace MongoDB.Driver
         private readonly MongoClientSettings _settings;
         private readonly ILogger<LogCategories.Client> _logger;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the MongoClient class.
         /// </summary>
@@ -105,17 +103,14 @@ namespace MongoDB.Driver
             }
         }
 
-        // public properties
         /// <inheritdoc/>
         public ICluster Cluster => ThrowIfDisposed(_cluster);
 
         /// <inheritdoc/>
         public MongoClientSettings Settings => ThrowIfDisposed(_settings);
 
-        // internal properties
         internal IAutoEncryptionLibMongoCryptController LibMongoCryptController => ThrowIfDisposed(_libMongoCryptController);
 
-        // internal methods
         internal void ConfigureAutoEncryptionMessageEncoderSettings(MessageEncoderSettings messageEncoderSettings)
         {
             ThrowIfDisposed();
@@ -130,7 +125,6 @@ namespace MongoDB.Driver
             }
         }
 
-        // public methods
         /// <summary>
         /// Appends the specified library information to the metadata sent to the server in the connection handshake.
         /// Only connections opened after this call are affected.
@@ -492,7 +486,6 @@ namespace MongoDB.Driver
             return new MongoClient(newSettings, _operationExecutorFactory);
         }
 
-        // private methods
         private ClientBulkWriteOperation CreateClientBulkWriteOperation(IReadOnlyList<BulkWriteModel> models, ClientBulkWriteOptions options)
         {
             if (_settings.AutoEncryptionOptions != null)

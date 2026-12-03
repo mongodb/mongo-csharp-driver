@@ -23,7 +23,6 @@ namespace MongoDB.Bson.Serialization.IdGenerators
     /// </summary>
     public class BsonBinaryDataGuidGenerator : IIdGenerator
     {
-        // private static fields
         private static readonly BsonBinaryDataGuidGenerator __csharpLegacyInstance = new BsonBinaryDataGuidGenerator(GuidRepresentation.CSharpLegacy);
         private static readonly BsonBinaryDataGuidGenerator __javaLegacyInstance = new BsonBinaryDataGuidGenerator(GuidRepresentation.JavaLegacy);
         private static readonly BsonBinaryDataGuidGenerator __pythonLegacyInstance = new BsonBinaryDataGuidGenerator(GuidRepresentation.PythonLegacy);
@@ -31,10 +30,8 @@ namespace MongoDB.Bson.Serialization.IdGenerators
         private static readonly BsonBinaryDataGuidGenerator __unspecifiedInstance = new BsonBinaryDataGuidGenerator(GuidRepresentation.Unspecified);
         private static readonly byte[] __emptyGuidBytes = Guid.Empty.ToByteArray();
 
-        // private fields
         private readonly GuidRepresentation _guidRepresentation;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonBinaryDataGuidGenerator class.
         /// </summary>
@@ -44,7 +41,6 @@ namespace MongoDB.Bson.Serialization.IdGenerators
             _guidRepresentation = guidRepresentation;
         }
 
-        // public static properties
         /// <summary>
         /// Gets an instance of BsonBinaryDataGuidGenerator for CSharpLegacy GuidRepresentation.
         /// </summary>
@@ -85,13 +81,11 @@ namespace MongoDB.Bson.Serialization.IdGenerators
             get { return __unspecifiedInstance; }
         }
 
-        // public properties
         /// <summary>
         /// Gets the Guid representation.
         /// </summary>
         public GuidRepresentation GuidRepresentation => _guidRepresentation;
 
-        // public static methods
         /// <summary>
         /// Gets the instance of BsonBinaryDataGuidGenerator for a GuidRepresentation.
         /// </summary>
@@ -110,7 +104,6 @@ namespace MongoDB.Bson.Serialization.IdGenerators
             }
         }
 
-        // public methods
         /// <summary>
         /// Generates an Id for a document.
         /// </summary>

@@ -227,13 +227,11 @@ namespace MongoDB.Driver
     internal sealed class QueryVectorArraySerializer<T> : BsonValueSerializerBase<QueryVectorBsonArray<T>>
         where T : struct, IConvertible
     {
-        // constructors
         public QueryVectorArraySerializer()
             : base(BsonType.Array)
         {
         }
 
-        // protected methods
         protected override QueryVectorBsonArray<T> DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args) =>
             throw new NotImplementedException();
 

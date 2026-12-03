@@ -20,14 +20,12 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public class JsonReaderBookmark : BsonReaderBookmark
     {
-        // private fields
         private readonly JsonReaderContext _context;
         private readonly JsonToken _currentToken;
         private readonly BsonValue _currentValue;
         private readonly JsonToken _pushedToken;
         private readonly int _position;
 
-        // constructors
         internal JsonReaderBookmark(
             BsonReaderState state,
             BsonType currentBsonType,
@@ -46,7 +44,6 @@ namespace MongoDB.Bson.IO
             _position = position;
         }
 
-        // internal properties
         internal JsonToken CurrentToken
         {
             get { return _currentToken; }
@@ -67,7 +64,6 @@ namespace MongoDB.Bson.IO
             get { return _pushedToken; }
         }
 
-        // internal methods
         internal JsonReaderContext CloneContext()
         {
             return _context.Clone();

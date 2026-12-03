@@ -25,7 +25,6 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// </summary>
     public sealed class TimeOnlySerializer: StructSerializerBase<TimeOnly>, IRepresentationConfigurable<TimeOnlySerializer>
     {
-        // static
         private static readonly TimeOnlySerializer __instance = new ();
 
         /// <summary>
@@ -33,7 +32,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         /// </summary>
         public static TimeOnlySerializer Instance => __instance;
 
-        // private constants
         private static class Flags
         {
             public const long Hour = 1;
@@ -45,12 +43,10 @@ namespace MongoDB.Bson.Serialization.Serializers
             public const long Ticks = 64;
         }
 
-        // private fields
         private readonly SerializerHelper _helper;
         private readonly BsonType _representation;
         private readonly TimeOnlyUnits _units;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="TimeOnlySerializer"/> class.
         /// </summary>
@@ -106,7 +102,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             );
         }
 
-        // public properties
         /// <inheritdoc />
         public BsonType Representation => _representation;
 
@@ -118,7 +113,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         /// </value>
         public TimeOnlyUnits Units => _units;
 
-        // public methods
         /// <inheritdoc/>
         public override TimeOnly Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
         {
@@ -217,7 +211,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             return new TimeOnlySerializer(representation, units);
         }
 
-        // private methods
         private TimeOnly FromDocument(BsonDeserializationContext context)
         {
             var bsonReader = context.Reader;
@@ -340,7 +333,6 @@ namespace MongoDB.Bson.Serialization.Serializers
                 : timeOnly.Ticks / TicksPerUnit(units);
         }
 
-        // explicit interface implementations
         IBsonSerializer IRepresentationConfigurable.WithRepresentation(BsonType representation)
         {
             return WithRepresentation(representation);

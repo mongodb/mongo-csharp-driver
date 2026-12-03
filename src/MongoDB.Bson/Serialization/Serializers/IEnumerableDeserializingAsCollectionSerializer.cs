@@ -42,10 +42,8 @@ namespace MongoDB.Bson.Serialization.Serializers
         }
         #endregion
 
-        // private fields
         private readonly Lazy<IBsonSerializer<TItem>> _lazyItemSerializer;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the IEnumerableDeserializingAsCollectionSerializer class.
         /// </summary>
@@ -84,7 +82,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             _lazyItemSerializer = new Lazy<IBsonSerializer<TItem>>(serializerRegistry.GetSerializer<TItem>);
         }
 
-        // public properties
         /// <summary>
         /// Gets the item serializer.
         /// </summary>
@@ -93,7 +90,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         /// </value>
         public IBsonSerializer<TItem> ItemSerializer => _lazyItemSerializer.Value;
 
-        // public methods
         /// <inheritdoc/>
         public override TIEnumerable Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
         {
@@ -178,7 +174,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             return new IEnumerableDeserializingAsCollectionSerializer<TIEnumerable, TItem, TCollection>(itemSerializer);
         }
 
-        // explicit interface implementations
         IBsonSerializer IChildSerializerConfigurable.ChildSerializer => ItemSerializer;
 
         IBsonSerializer IChildSerializerConfigurable.WithChildSerializer(IBsonSerializer childSerializer)

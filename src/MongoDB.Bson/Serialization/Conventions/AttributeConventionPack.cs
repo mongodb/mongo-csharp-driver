@@ -26,13 +26,10 @@ namespace MongoDB.Bson.Serialization.Conventions
     /// </summary>
     public class AttributeConventionPack : IConventionPack
     {
-        // private static fields
         private static readonly AttributeConventionPack __attributeConventionPack = new AttributeConventionPack();
 
-        // private fields
         private readonly AttributeConvention _attributeConvention;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="AttributeConventionPack" /> class.
         /// </summary>
@@ -41,7 +38,6 @@ namespace MongoDB.Bson.Serialization.Conventions
             _attributeConvention = new AttributeConvention();
         }
 
-        // public static properties
         /// <summary>
         /// Gets the instance.
         /// </summary>
@@ -50,7 +46,6 @@ namespace MongoDB.Bson.Serialization.Conventions
             get { return __attributeConventionPack; }
         }
 
-        // public properties
         /// <summary>
         /// Gets the conventions.
         /// </summary>
@@ -59,10 +54,8 @@ namespace MongoDB.Bson.Serialization.Conventions
             get { yield return _attributeConvention; }
         }
 
-        // nested classes
         private class AttributeConvention : ConventionBase, IClassMapConvention, ICreatorMapConvention, IMemberMapConvention, IPostProcessingConvention
         {
-            // public methods
             public void Apply(BsonClassMap classMap)
             {
                 foreach (var attribute in classMap.ClassType.GetTypeInfo().GetCustomAttributes(inherit: false).OfType<IBsonClassMapAttribute>())
@@ -108,7 +101,6 @@ namespace MongoDB.Bson.Serialization.Conventions
                 }
             }
 
-            // private methods
             private bool AllowsDuplicate(Type type)
             {
                 var usageAttribute = type.GetTypeInfo().GetCustomAttributes(inherit: true)

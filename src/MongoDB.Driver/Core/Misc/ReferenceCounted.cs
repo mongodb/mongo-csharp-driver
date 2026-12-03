@@ -20,12 +20,10 @@ namespace MongoDB.Driver.Core.Misc
 {
     internal sealed class ReferenceCounted<T> where T : class, IDisposable
     {
-        // fields
         private readonly T _instance;
         private readonly Action<T> _release;
         private int _referenceCount;
 
-        // constructors
         public ReferenceCounted(T instance)
             : this(instance, x => x.Dispose())
         {
@@ -38,7 +36,6 @@ namespace MongoDB.Driver.Core.Misc
             _referenceCount = 1;
         }
 
-        // properties
         public int ReferenceCount
         {
             get { return Interlocked.CompareExchange(ref _referenceCount, 0, 0); }
@@ -49,7 +46,6 @@ namespace MongoDB.Driver.Core.Misc
             get { return _instance; }
         }
 
-        // methods
         public void DecrementReferenceCount()
         {
             var value = Interlocked.Decrement(ref _referenceCount);

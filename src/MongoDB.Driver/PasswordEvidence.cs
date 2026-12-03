@@ -25,10 +25,8 @@ namespace MongoDB.Driver
     /// </summary>
     public sealed class PasswordEvidence : MongoIdentityEvidence
     {
-        // private fields
         private readonly SecureString _securePassword;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="PasswordEvidence" /> class.
         /// Less secure when used in conjunction with SCRAM-SHA-256, due to the need to store the password in a managed
@@ -54,7 +52,6 @@ namespace MongoDB.Driver
             _securePassword = CreateSecureString(password);
         }
 
-        // public properties
         /// <summary>
         /// Gets the password.
         /// </summary>
@@ -63,7 +60,6 @@ namespace MongoDB.Driver
             get { return _securePassword; }
         }
 
-        // public methods
         /// <summary>
         /// Determines whether the specified <see cref="System.Object" /> is equal to this instance.
         /// </summary>
@@ -104,7 +100,6 @@ namespace MongoDB.Driver
             return SecureStringHelper.ToInsecureString(_securePassword);
         }
 
-        // private static methods
         private static SecureString CreateSecureString(string value)
         {
             var secureString = new SecureString();

@@ -26,7 +26,6 @@ namespace MongoDB.Driver.Core.ConnectionPools
 {
     internal sealed class ExclusiveConnectionPoolFactory : IConnectionPoolFactory
     {
-        // fields
         private readonly IConnectionFactory _connectionFactory;
         private readonly IEventSubscriber _eventSubscriber;
         private readonly ConnectionPoolSettings _settings;

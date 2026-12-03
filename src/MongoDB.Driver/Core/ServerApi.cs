@@ -25,12 +25,10 @@ namespace MongoDB.Driver
     /// </summary>
     public class ServerApi : IEquatable<ServerApi>
     {
-        // fields
         private readonly bool? _deprecationErrors;
         private readonly bool? _strict;
         private readonly ServerApiVersion _version;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ServerApi" /> class.
         /// </summary>
@@ -44,7 +42,6 @@ namespace MongoDB.Driver
             _deprecationErrors = deprecationErrors.WithDefault(null);
         }
 
-        // operators
         /// <summary>
         /// Returns true if the two values are not equal.
         /// </summary>
@@ -67,7 +64,6 @@ namespace MongoDB.Driver
             return object.Equals(lhs, rhs);
         }
 
-        // properties
         /// <summary>
         /// Gets the deprecation errors flag.
         /// </summary>
@@ -83,7 +79,6 @@ namespace MongoDB.Driver
         /// </summary>
         public ServerApiVersion Version => _version;
 
-        // methods
         /// <inheritdoc/>
         public bool Equals(ServerApi other)
         {

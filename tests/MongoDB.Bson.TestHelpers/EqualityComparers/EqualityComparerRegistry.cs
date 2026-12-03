@@ -24,10 +24,8 @@ namespace MongoDB.Bson.TestHelpers.EqualityComparers
     public class EqualityComparerRegistry : IEqualityComparerSource
     {
         #region static
-        // static fields
         private static readonly EqualityComparerRegistry __default;
 
-        // static constructor
         static EqualityComparerRegistry()
         {
             var factory =
@@ -37,24 +35,20 @@ namespace MongoDB.Bson.TestHelpers.EqualityComparers
             __default = new EqualityComparerRegistry(factory);
         }
 
-        // static properties
         public static EqualityComparerRegistry Default
         {
             get { return __default; }
         }
         #endregion
 
-        // fields
         private readonly IEqualityComparerFactory _factory;
         private readonly ConcurrentDictionary<Type, ComparerPair> _registry = new ConcurrentDictionary<Type, ComparerPair>();
 
-        // constructors
         public EqualityComparerRegistry(IEqualityComparerFactory factory)
         {
             _factory = factory;
         }
 
-        // methods
         public IEqualityComparer GetComparer(Type valueType)
         {
             return _registry.GetOrAdd(valueType, CreateComparerPair).NonGenericComparer;
@@ -111,7 +105,6 @@ namespace MongoDB.Bson.TestHelpers.EqualityComparers
             }
         }
 
-        // nested types
         private struct ComparerPair
         {
             public object GenericComparer;

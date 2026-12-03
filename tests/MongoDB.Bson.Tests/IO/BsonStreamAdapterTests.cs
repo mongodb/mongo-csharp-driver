@@ -31,7 +31,6 @@ namespace MongoDB.Bson.Tests
 {
     public class BsonStreamAdapterTests
     {
-        // test methods
         [Fact]
         public void BaseStream_should_return_expected_resut()
         {

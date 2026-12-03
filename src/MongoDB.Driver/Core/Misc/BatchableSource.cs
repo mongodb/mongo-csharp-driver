@@ -26,7 +26,6 @@ namespace MongoDB.Driver.Core.Misc
     public sealed class BatchableSource<T> : IBatchableSource<T>
     {
         #region static
-        // private static methods
         private static IReadOnlyList<T> EnumeratorToList(IEnumerator<T> enumerator)
         {
             var list = new List<T>();
@@ -38,14 +37,12 @@ namespace MongoDB.Driver.Core.Misc
         }
         #endregion
 
-        // fields
         private readonly bool _canBeSplit;
         private int _count;
         private readonly IReadOnlyList<T> _items;
         private int _offset;
         private int _processedCount;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="BatchableSource{T}" /> class.
         /// </summary>
@@ -72,7 +69,6 @@ namespace MongoDB.Driver.Core.Misc
             _processedCount = 0;
         }
 
-        // public properties
         /// <summary>
         /// Gets a value indicating whether all items were processed.
         /// </summary>
@@ -124,7 +120,6 @@ namespace MongoDB.Driver.Core.Misc
         /// </value>
         public int ProcessedCount => _processedCount;
 
-        // public methods
         /// <summary>
         /// Advances past the processed items.
         /// </summary>

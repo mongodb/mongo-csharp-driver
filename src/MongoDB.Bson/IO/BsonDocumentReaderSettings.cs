@@ -22,10 +22,8 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public class BsonDocumentReaderSettings : BsonReaderSettings
     {
-        // private static fields
         private static BsonDocumentReaderSettings __defaults = null; // delay creation to pick up the latest default values
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonDocumentReaderSettings class.
         /// </summary>
@@ -33,7 +31,6 @@ namespace MongoDB.Bson.IO
         {
         }
 
-        // public static properties
         /// <summary>
         /// Gets or sets the default settings for a BsonDocumentReader.
         /// </summary>
@@ -50,7 +47,6 @@ namespace MongoDB.Bson.IO
             set { __defaults = value; }
         }
 
-        // public methods
         /// <summary>
         /// Creates a clone of the settings.
         /// </summary>
@@ -60,7 +56,6 @@ namespace MongoDB.Bson.IO
             return (BsonDocumentReaderSettings)CloneImplementation();
         }
 
-        // protected methods
         /// <summary>
         /// Creates a clone of the settings.
         /// </summary>

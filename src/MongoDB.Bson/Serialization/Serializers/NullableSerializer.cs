@@ -123,10 +123,8 @@ namespace MongoDB.Bson.Serialization.Serializers
         INullableSerializer
             where T : struct
     {
-        // private fields
         private readonly Lazy<IBsonSerializer<T>> _lazySerializer;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="NullableSerializer{T}"/> class.
         /// </summary>
@@ -164,16 +162,13 @@ namespace MongoDB.Bson.Serialization.Serializers
             _lazySerializer = new Lazy<IBsonSerializer<T>>(() => serializerRegistry.GetSerializer<T>());
         }
 
-        // public properties
         /// <summary>
         /// Gets the value serializer.
         /// </summary>
         public IBsonSerializer<T> ValueSerializer => _lazySerializer.Value;
 
-        // explicitly implemented properties
         IBsonSerializer INullableSerializer.ValueSerializer => ValueSerializer;
 
-        // public methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>
@@ -249,7 +244,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             }
         }
 
-        // explicit interface implementations
         IBsonSerializer IChildSerializerConfigurable.ChildSerializer
         {
             get { return _lazySerializer.Value; }

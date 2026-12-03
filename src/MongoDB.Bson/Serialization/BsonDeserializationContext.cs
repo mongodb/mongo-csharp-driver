@@ -23,13 +23,11 @@ namespace MongoDB.Bson.Serialization
     /// </summary>
     public class BsonDeserializationContext
     {
-        // private fields
         private readonly bool _allowDuplicateElementNames;
         private readonly IBsonSerializer _dynamicArraySerializer;
         private readonly IBsonSerializer _dynamicDocumentSerializer;
         private readonly IBsonReader _reader;
 
-        // constructors
         private BsonDeserializationContext(
             IBsonReader reader,
             bool allowDuplicateElementNames,
@@ -42,7 +40,6 @@ namespace MongoDB.Bson.Serialization
             _dynamicDocumentSerializer = dynamicDocumentSerializer;
         }
 
-        // public properties
         /// <summary>
         /// Gets a value indicating whether to allow duplicate element names.
         /// </summary>
@@ -87,7 +84,6 @@ namespace MongoDB.Bson.Serialization
             get { return _reader; }
         }
 
-        // public static methods
         /// <summary>
         /// Creates a root context.
         /// </summary>
@@ -121,7 +117,6 @@ namespace MongoDB.Bson.Serialization
             return builder.Build();
         }
 
-        // public methods
         /// <summary>
         /// Creates a new context with some values changed.
         /// </summary>
@@ -140,19 +135,16 @@ namespace MongoDB.Bson.Serialization
             return builder.Build();
         }
 
-        // nested classes
         /// <summary>
         /// Represents a builder for a BsonDeserializationContext.
         /// </summary>
         public class Builder
         {
-            // private fields
             private bool _allowDuplicateElementNames;
             private IBsonSerializer _dynamicArraySerializer;
             private IBsonSerializer _dynamicDocumentSerializer;
             private readonly IBsonReader _reader;
 
-            // constructors
             internal Builder(IBsonReader reader, IBsonSerializationDomain serializationDomain)
             {
                 if (reader == null)
@@ -185,7 +177,6 @@ namespace MongoDB.Bson.Serialization
                 }
             }
 
-            // properties
             /// <summary>
             /// Gets or sets a value indicating whether to allow duplicate element names.
             /// </summary>
@@ -233,7 +224,6 @@ namespace MongoDB.Bson.Serialization
                 get { return _reader; }
             }
 
-            // public methods
             /// <summary>
             /// Builds the BsonDeserializationContext instance.
             /// </summary>

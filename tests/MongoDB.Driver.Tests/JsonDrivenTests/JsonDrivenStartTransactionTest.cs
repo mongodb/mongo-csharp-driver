@@ -24,23 +24,19 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
 {
     public sealed class JsonDrivenStartTransactionTest : JsonDrivenSessionTest
     {
-        // private fields
         private TransactionOptions _options = null;
 
-        // public constructors
         public JsonDrivenStartTransactionTest(Dictionary<string, object> objectMap)
             : base(objectMap)
         {
         }
 
-        // public methods
         public override void Arrange(BsonDocument document)
         {
             JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "arguments", "result");
             base.Arrange(document);
         }
 
-        // protected methods
         protected override void AssertResult()
         {
         }
@@ -68,7 +64,6 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
             base.SetArgument(name, value);
         }
 
-        // private methods
         private TransactionOptions ParseOptions(BsonDocument document)
         {
             JsonDrivenHelper.EnsureAllFieldsAreValid(document, "readConcern", "readPreference", "writeConcern", "maxCommitTimeMS");

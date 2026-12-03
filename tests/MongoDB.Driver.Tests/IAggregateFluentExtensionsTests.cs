@@ -33,7 +33,6 @@ namespace MongoDB.Driver.Tests
 {
     public class IAggregateFluentExtensionsTests : Linq3IntegrationTest
     {
-        // public methods
         [Fact]
         public void ChangeStreamSplitLargeEvent_should_generate_the_correct_stage()
         {
@@ -623,7 +622,6 @@ namespace MongoDB.Driver.Tests
             AssertLast(subject, expectedUnwind);
         }
 
-        // private methods
         private void AssertLast<TDocument>(IAggregateFluent<TDocument> fluent, BsonDocument expectedLast)
         {
             var pipeline = new PipelineStagePipelineDefinition<Person, TDocument>(fluent.Stages);
@@ -680,7 +678,6 @@ namespace MongoDB.Driver.Tests
                 });
         }
 
-        // nested types
         public class Person
         {
             public string FirstName;

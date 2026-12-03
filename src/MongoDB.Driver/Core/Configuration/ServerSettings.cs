@@ -27,7 +27,6 @@ namespace MongoDB.Driver.Core.Configuration
     public class ServerSettings
     {
         #region static
-        // public static methods
         /// <summary>
         /// Gets the default heartbeat interval.
         /// </summary>
@@ -44,12 +43,10 @@ namespace MongoDB.Driver.Core.Configuration
         public static ServerMonitoringMode DefaultServerMonitoringMode => ServerMonitoringMode.Auto;
         #endregion
 
-        // fields
         private readonly TimeSpan _heartbeatInterval;
         private readonly TimeSpan _heartbeatTimeout;
         private readonly ServerMonitoringMode _serverMonitoringMode;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ServerSettings"/> class.
         /// </summary>
@@ -66,7 +63,6 @@ namespace MongoDB.Driver.Core.Configuration
             _serverMonitoringMode = serverMonitoringMode.WithDefault(DefaultServerMonitoringMode);
         }
 
-        // properties
         /// <summary>
         /// Gets the heartbeat interval.
         /// </summary>
@@ -100,7 +96,6 @@ namespace MongoDB.Driver.Core.Configuration
             get { return _serverMonitoringMode; }
         }
 
-        // methods
         /// <summary>
         /// Returns a new ServerSettings instance with some settings changed.
         /// </summary>

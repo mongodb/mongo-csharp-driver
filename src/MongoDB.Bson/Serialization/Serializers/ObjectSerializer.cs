@@ -28,12 +28,10 @@ namespace MongoDB.Bson.Serialization.Serializers
     public sealed class ObjectSerializer : ClassSerializerBase<object>, IHasDiscriminatorConvention, IHasSerializationDomain
     {
         #region static
-        // private static fields
         private static readonly Func<Type, bool> __allAllowedTypes = t => true;
         private static readonly ObjectSerializer __instance = new ObjectSerializer();
         private static readonly Func<Type, bool> __noAllowedTypes = t => false;
 
-        // public static properties
         /// <summary>
         /// An allowed types function that returns true for all types.
         /// </summary>
@@ -55,7 +53,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         public static Func<Type, bool> NoAllowedTypes => __noAllowedTypes;
         #endregion
 
-        // private fields
         private readonly Func<Type, bool> _allowedDeserializationTypes;
         private readonly Func<Type, bool> _allowedSerializationTypes;
         private readonly IDiscriminatorConvention _discriminatorConvention;
@@ -63,7 +60,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         private readonly Lazy<IBsonSerializer<Guid>> _guidSerializer;
         private readonly IBsonSerializationDomain _serializationDomain;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ObjectSerializer"/> class.
         /// </summary>
@@ -190,7 +186,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             }
         }
 
-        // public properties
         /// <summary>
         /// Gets the AllowedDeserializationTypes filter;
         /// </summary>
@@ -213,7 +208,6 @@ namespace MongoDB.Bson.Serialization.Serializers
 
         IBsonSerializationDomain IHasSerializationDomain.SerializationDomain => _serializationDomain;
 
-        // public methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>
@@ -410,7 +404,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             return new ObjectSerializer(_serializationDomain, _discriminatorConvention, _guidRepresentation, allowedDeserializationTypes, allowedSerializationTypes);
         }
 
-        // private methods
         private object DeserializeDiscriminatedValue(BsonDeserializationContext context, BsonDeserializationArgs args)
         {
             var bsonReader = context.Reader;
@@ -521,7 +514,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             }
         }
 
-        // nested types
         private static class DefaultFrameworkAllowedTypes
         {
             private static readonly Func<Type, bool> __allowedTypes = AllowedTypesImplementation;

@@ -27,7 +27,6 @@ namespace MongoDB.Driver.Core.Connections
     /// </summary>
     public sealed class ConnectionDescription : IEquatable<ConnectionDescription>
     {
-        // fields
         private readonly IReadOnlyList<CompressorType> _compressors;
         private readonly ConnectionId _connectionId;
         private readonly HelloResult _helloResult;
@@ -38,7 +37,6 @@ namespace MongoDB.Driver.Core.Connections
         private readonly int _minWireVersion;
         private readonly ObjectId? _serviceId;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ConnectionDescription"/> class.
         /// </summary>
@@ -58,7 +56,6 @@ namespace MongoDB.Driver.Core.Connections
             _serviceId = helloResult.ServiceId;
         }
 
-        // properties
         /// <summary>
         /// Gets the available compressors.
         /// </summary>
@@ -166,7 +163,6 @@ namespace MongoDB.Driver.Core.Connections
             get { return _serviceId; }
         }
 
-        // methods
         /// <inheritdoc/>
         public bool Equals(ConnectionDescription other)
         {

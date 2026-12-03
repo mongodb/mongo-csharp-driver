@@ -1173,7 +1173,6 @@ namespace MongoDB.Driver.Core.Clusters
             _capturedEvents.Any().Should().BeFalse();
         }
 
-        // private methods
         private Mock<IDnsMonitorFactory> CreateMockDnsMonitorFactory()
         {
             var mockDnsMonitorFactory = new Mock<IDnsMonitorFactory>();

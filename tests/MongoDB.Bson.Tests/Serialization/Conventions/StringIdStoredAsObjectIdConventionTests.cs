@@ -93,7 +93,6 @@ namespace MongoDB.Bson.Tests.Serialization.Conventions
             memberMap.IdGenerator.Should().BeOfType<StringObjectIdGenerator>();
         }
 
-        // private methods
         private StringIdStoredAsObjectIdConvention CreateSubject()
             => new StringIdStoredAsObjectIdConvention();
 
@@ -103,7 +102,6 @@ namespace MongoDB.Bson.Tests.Serialization.Conventions
         private BsonMemberMap GetMemberMap<T>(string memberName)
             => new BsonClassMap<T>(cm => cm.AutoMap()).GetMemberMap(memberName);
 
-        // nested types
         private class TestClassWithIntId
         {
             public int Id { get; set; }

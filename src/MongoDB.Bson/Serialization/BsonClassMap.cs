@@ -35,7 +35,6 @@ namespace MongoDB.Bson.Serialization
     /// </summary>
     public class BsonClassMap : IHasSerializationDomain
     {
-        // private fields
         private readonly Type _classType;
         private readonly List<BsonCreatorMap> _creatorMaps;
         private readonly IConventionPack _conventionPack;
@@ -61,7 +60,6 @@ namespace MongoDB.Bson.Serialization
         private int _extraElementsMemberIndex = -1;
         private readonly List<Type> _knownTypes = new List<Type>();
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonClassMap class.
         /// </summary>
@@ -102,7 +100,6 @@ namespace MongoDB.Bson.Serialization
             _baseClassMap = baseClassMap;
         }
 
-        // public properties
         /// <summary>
         /// Gets all the member maps (including maps for inherited members).
         /// </summary>
@@ -247,7 +244,6 @@ namespace MongoDB.Bson.Serialization
             get { return _knownTypes; }
         }
 
-        // internal properties
         /// <summary>
         /// Gets the element name to member index trie.
         /// </summary>
@@ -268,7 +264,6 @@ namespace MongoDB.Bson.Serialization
 
         IBsonSerializationDomain IHasSerializationDomain.SerializationDomain => _serializationDomain;
 
-        // public static methods
         /// <summary>
         /// Gets the type of a member.
         /// </summary>
@@ -375,7 +370,6 @@ namespace MongoDB.Bson.Serialization
         public static bool TryRegisterClassMap<TClass>(Func<BsonClassMap<TClass>> classMapFactory)
             => BsonSerializationDomain.Default.ClassMapRegistry.TryRegisterClassMap(classMapFactory);
 
-        // public methods
         /// <summary>
         /// Automaps the class.
         /// </summary>
@@ -1180,7 +1174,6 @@ namespace MongoDB.Bson.Serialization
             UnmapMember(propertyInfo);
         }
 
-        // internal methods
         /// <summary>
         /// Gets the discriminator convention for the class.
         /// </summary>
@@ -1255,7 +1248,6 @@ namespace MongoDB.Bson.Serialization
             }
         }
 
-        // private methods
         private void AutoMapClass()
         {
             var conventionPack = _serializationDomain.ConventionRegistry.Lookup(_classType);
@@ -1367,7 +1359,6 @@ namespace MongoDB.Bson.Serialization
     /// <typeparam name="TClass">The class.</typeparam>
     public class BsonClassMap<TClass> : BsonClassMap
     {
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonClassMap class.
         /// </summary>
@@ -1410,7 +1401,6 @@ namespace MongoDB.Bson.Serialization
         {
         }
 
-        // public methods
         /// <summary>
         /// Creates an instance.
         /// </summary>
@@ -1594,7 +1584,6 @@ namespace MongoDB.Bson.Serialization
             UnmapMember(propertyLambda);
         }
 
-        // private static methods
         private static MethodInfo[] GetPropertyAccessors(PropertyInfo propertyInfo)
         {
             return propertyInfo.GetAccessors(true);

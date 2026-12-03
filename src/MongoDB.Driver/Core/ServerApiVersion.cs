@@ -25,26 +25,21 @@ namespace MongoDB.Driver
     public sealed class ServerApiVersion : IEquatable<ServerApiVersion>
     {
         #region static
-        // static fields
         private static readonly ServerApiVersion __v1 = new ServerApiVersion("1");
 
-        // static properties
         /// <summary>
         /// Gets an instance of server API version 1.
         /// </summary>
         public static ServerApiVersion V1 => __v1;
         #endregion
 
-        // private fields
         private readonly string _versionString;
 
-        // constructors
         internal ServerApiVersion(string versionString)
         {
             _versionString = Ensure.IsNotNull(versionString, nameof(versionString));
         }
 
-        // operators
         /// <summary>
         /// Returns true if the two values are not equal.
         /// </summary>
@@ -67,7 +62,6 @@ namespace MongoDB.Driver
             return object.Equals(lhs, rhs);
         }
 
-        // methods
         /// <inheritdoc/>
         public bool Equals(ServerApiVersion other)
         {

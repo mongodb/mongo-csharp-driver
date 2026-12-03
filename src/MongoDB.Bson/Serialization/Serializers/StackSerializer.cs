@@ -27,7 +27,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         IChildSerializerConfigurable,
         IBsonArraySerializer
     {
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="StackSerializer"/> class.
         /// </summary>
@@ -53,7 +52,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         {
         }
 
-        // public methods
         /// <summary>
         /// Returns a serializer that has been reconfigured with the specified item serializer.
         /// </summary>
@@ -64,7 +62,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             return new StackSerializer(itemSerializer);
         }
 
-        // protected methods
         /// <summary>
         /// Adds the item.
         /// </summary>
@@ -104,7 +101,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             return (Stack)accumulator;
         }
 
-        // explicit interface implementations
         IBsonSerializer IChildSerializerConfigurable.ChildSerializer
         {
             get { return ItemSerializer; }
@@ -125,7 +121,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         IChildSerializerConfigurable,
         IBsonArraySerializer
     {
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="StackSerializer{TItem}"/> class.
         /// </summary>
@@ -151,7 +146,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         {
         }
 
-        // public methods
         /// <summary>
         /// Returns a serializer that has been reconfigured with the specified item serializer.
         /// </summary>
@@ -162,7 +156,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             return new StackSerializer<TItem>(itemSerializer);
         }
 
-        // protected methods
         /// <summary>
         /// Adds the item.
         /// </summary>
@@ -202,7 +195,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             return (Stack<TItem>)accumulator;
         }
 
-        // explicit interface implementations
         IBsonSerializer IChildSerializerConfigurable.ChildSerializer
         {
             get { return ItemSerializer; }

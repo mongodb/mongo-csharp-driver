@@ -210,7 +210,6 @@ namespace MongoDB.Bson.Tests.Serialization
             domainB.LookupSerializer(typeof(Foo)).Should().BeSameAs(serializerB);
         }
 
-        // private test types
         private sealed class DomainTaggedSerializer<T> : SerializerBase<T>, IHasSerializationDomain
         {
             public DomainTaggedSerializer(IBsonSerializationDomain domain) { SerializationDomain = domain; }

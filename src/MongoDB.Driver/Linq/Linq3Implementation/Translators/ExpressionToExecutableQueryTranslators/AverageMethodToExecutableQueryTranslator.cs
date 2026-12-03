@@ -33,13 +33,11 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
 {
     internal static class AverageMethodToExecutableQueryTranslator<TOutput>
     {
-        // private static fields
         private static readonly IReadOnlyMethodInfoSet __averageOverloads;
         private static readonly IReadOnlyMethodInfoSet __averageWithSelectorOverloads;
         private static readonly IExecutableQueryFinalizer<TOutput, TOutput> __singleFinalizer = new SingleFinalizer<TOutput>();
         private static readonly IExecutableQueryFinalizer<TOutput, TOutput> __singleOrDefaultFinalizer = new SingleOrDefaultFinalizer<TOutput>();
 
-        // static constructor
         static AverageMethodToExecutableQueryTranslator()
         {
             __averageOverloads = MethodInfoSet.Create(
@@ -55,7 +53,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
            ]);
         }
 
-        // public static methods
         public static ExecutableQuery<TDocument, TOutput> Translate<TDocument>(MongoQueryProvider<TDocument> provider, TranslationContext context, MethodCallExpression expression)
         {
             var method = expression.Method;

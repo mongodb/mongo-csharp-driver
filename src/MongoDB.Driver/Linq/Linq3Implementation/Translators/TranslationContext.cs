@@ -127,7 +127,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators
         }
         #endregion
 
-        // private fields
         private readonly TranslationContextData _data;
         private readonly IReadOnlySerializerMap _nodeSerializers;
         private readonly NameGenerator _nameGenerator;
@@ -151,14 +150,12 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators
             _nameGenerator = Ensure.IsNotNull(nameGenerator, nameof(nameGenerator));
         }
 
-        // public properties
         public TranslationContextData Data => _data;
         public NameGenerator NameGenerator => _nameGenerator;
         public IBsonSerializationDomain SerializationDomain => _serializationDomain;
         public SymbolTable SymbolTable => _symbolTable;
         public ExpressionTranslationOptions TranslationOptions => _translationOptions;
 
-        // public methods
         public Symbol CreateRootSymbol(ParameterExpression parameter, IBsonSerializer serializer)
         {
             return CreateSymbolWithVarName(parameter, varName: "ROOT", serializer, isCurrent: true);

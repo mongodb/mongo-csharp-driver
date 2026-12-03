@@ -45,7 +45,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         IBsonArraySerializer,
         IChildSerializerConfigurable
     {
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ArraySerializer{TItem}"/> class.
         /// </summary>
@@ -71,7 +70,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         {
         }
 
-        // public methods
         /// <summary>
         /// Returns a serializer that has been reconfigured with the specified item serializer.
         /// </summary>
@@ -82,7 +80,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             return new ArraySerializer<TItem>(itemSerializer);
         }
 
-        // protected methods
         /// <summary>
         /// Adds the item.
         /// </summary>
@@ -122,7 +119,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             return ((List<TItem>)accumulator).ToArray();
         }
 
-        // explicit interface implementations
         IBsonSerializer IChildSerializerConfigurable.ChildSerializer
         {
             get { return ItemSerializer; }

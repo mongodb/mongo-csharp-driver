@@ -29,10 +29,8 @@ namespace MongoDB.Driver.GridFS
     /// </summary>
     public class GridFSBucket : GridFSBucket<ObjectId>, IGridFSBucket
     {
-        // private fields
         private readonly GridFSBucket<BsonValue> _bsonValueBucket;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="GridFSBucket" /> class.
         /// </summary>
@@ -44,7 +42,6 @@ namespace MongoDB.Driver.GridFS
             _bsonValueBucket = new GridFSBucket<BsonValue>(database, options);
         }
 
-        // methods
         /// <summary>
         /// Deletes a file from GridFS.
         /// </summary>
@@ -234,7 +231,6 @@ namespace MongoDB.Driver.GridFS
             return id;
         }
 
-        // private methods
         private IEnumerable<GridFSFileInfo> TransformFileInfos(IEnumerable<GridFSFileInfo<ObjectId>> fileInfos)
         {
             return fileInfos.Select(fi => new GridFSFileInfo(fi.BackingDocument));

@@ -32,7 +32,6 @@ namespace MongoDB.Driver
 {
     internal sealed class CoreServerSessionPool : ICoreServerSessionPool
     {
-        // private fields
         private readonly ICluster _cluster;
         private readonly ILogger<LogCategories.Client> _logger;
         private readonly ConcurrentStack<ICoreServerSession> _pool = new();
@@ -42,7 +41,6 @@ namespace MongoDB.Driver
         private long _sessionsAcquired;
         private long _sessionsReturned;
 
-        // constructors
         public CoreServerSessionPool(ICluster cluster, ILogger<LogCategories.Client> logger)
         {
             _logger = logger;
@@ -161,7 +159,6 @@ namespace MongoDB.Driver
             }
         }
 
-        // private methods
         private bool IsAboutToExpire(ICoreServerSession session)
         {
             var logicalSessionTimeout = _cluster.Description.LogicalSessionTimeout;
@@ -196,20 +193,16 @@ namespace MongoDB.Driver
             }
         }
 
-        // nested types
         internal sealed class ReleaseOnDisposeCoreServerSession : WrappingCoreServerSession
         {
-            // private fields
             private readonly ICoreServerSessionPool _pool;
 
-            // constructors
             public ReleaseOnDisposeCoreServerSession(ICoreServerSession wrapped, ICoreServerSessionPool pool)
                 : base(wrapped, ownsWrapped: false)
             {
                 _pool = Ensure.IsNotNull(pool, nameof(pool));
             }
 
-            // protected methods
             protected override void Dispose(bool disposing)
             {
                 if (!_disposed)

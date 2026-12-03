@@ -24,7 +24,6 @@ namespace MongoDB.Driver
     /// </summary>
     public sealed class ReplaceOptions<T>
     {
-        // properties
         /// <summary>
         /// Gets or sets a value indicating whether to bypass document validation.
         /// </summary>

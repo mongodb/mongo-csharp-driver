@@ -487,7 +487,6 @@ namespace MongoDB.Driver.Tests
             result.WithWriteConcern(originalWriteConcern).Settings.Should().Be(subject.Settings);
         }
 
-        // private methods
         private static MongoClient CreateClientWithMockedCluster(out Mock<IClusterInternal> mockCluster)
         {
             mockCluster = new Mock<IClusterInternal>();

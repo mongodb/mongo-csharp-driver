@@ -20,7 +20,6 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// </summary>
     public sealed class RawBsonArraySerializer : BsonValueSerializerBase<RawBsonArray>
     {
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="RawBsonArraySerializer"/> class.
         /// </summary>
@@ -29,7 +28,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         {
         }
 
-        // protected methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>

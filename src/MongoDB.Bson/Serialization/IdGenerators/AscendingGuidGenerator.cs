@@ -31,12 +31,10 @@ namespace MongoDB.Bson.Serialization.IdGenerators
     /// </summary>
     public class AscendingGuidGenerator : IIdGenerator
     {
-        // private static fields
         private static readonly AscendingGuidGenerator __instance = new AscendingGuidGenerator();
         private static readonly byte[] __random;
         private static int __increment;
 
-        // static constructor
         static AscendingGuidGenerator()
         {
             var random = ObjectId.CalculateRandomValue();
@@ -46,8 +44,6 @@ namespace MongoDB.Bson.Serialization.IdGenerators
             Array.Copy(random8Bytes, __random, 5); // the 5 bytes we need are the first 5 bytes assuming little-endian
         }
 
-        // public static properties
-
         /// <summary>
         /// Gets an instance of AscendingGuidGenerator.
         /// </summary>
@@ -55,8 +51,6 @@ namespace MongoDB.Bson.Serialization.IdGenerators
         {
             get { return __instance; }
         }
-
-        // public methods
 
         /// <summary>
         /// Generates an ascending Guid for a document. Consecutive invocations

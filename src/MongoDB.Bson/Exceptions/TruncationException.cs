@@ -22,7 +22,6 @@ namespace MongoDB.Bson
     /// </summary>
     public class TruncationException : BsonException
     {
-        // constructors
         /// <summary>
         /// Initializes a new instance of the TruncationException class.
         /// </summary>

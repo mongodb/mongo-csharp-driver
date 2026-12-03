@@ -28,7 +28,6 @@ namespace MongoDB.Driver.Core.Configuration
     /// </summary>
     public class ConnectionSettings
     {
-        // fields
         private readonly string _applicationName;
         private readonly IAuthenticatorFactory _authenticatorFactory;
         private readonly IReadOnlyList<CompressorConfiguration> _compressors;
@@ -38,7 +37,6 @@ namespace MongoDB.Driver.Core.Configuration
         private readonly TimeSpan _maxIdleTime;
         private readonly TimeSpan _maxLifeTime;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ConnectionSettings" /> class.
         /// </summary>
@@ -85,7 +83,6 @@ namespace MongoDB.Driver.Core.Configuration
             _applicationName = ApplicationNameHelper.EnsureApplicationNameIsValid(applicationName.WithDefault(null), nameof(applicationName));
         }
 
-        // properties
         /// <summary>
         /// Gets the name of the application.
         /// </summary>
@@ -165,7 +162,6 @@ namespace MongoDB.Driver.Core.Configuration
             get { return _maxLifeTime; }
         }
 
-        // methods
         /// <summary>
         /// Returns a new ConnectionSettings instance with some settings changed.
         /// </summary>

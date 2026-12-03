@@ -26,7 +26,6 @@ namespace MongoDB.Driver.Core.Servers
 {
     internal sealed class ServerFactory : IClusterableServerFactory
     {
-        // fields
         private readonly IConnectionPoolFactory _connectionPoolFactory;
         private readonly bool _directConnection;
         private readonly IServerMonitorFactory _serverMonitorFactory;
@@ -35,7 +34,6 @@ namespace MongoDB.Driver.Core.Servers
         private readonly ServerSettings _settings;
         private readonly ILoggerFactory _loggerFactory;
 
-        // constructors
         public ServerFactory(
             bool directConnection,
             ServerSettings settings,
@@ -54,7 +52,6 @@ namespace MongoDB.Driver.Core.Servers
             _loggerFactory = loggerFactory;
         }
 
-        // methods
         /// <inheritdoc/>
         public IClusterableServer CreateServer(ClusterType clusterType, ClusterId clusterId, IClusterClock clusterClock, EndPoint endPoint) =>
             clusterType switch

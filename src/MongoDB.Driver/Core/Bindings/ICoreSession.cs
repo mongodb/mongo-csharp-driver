@@ -25,7 +25,6 @@ namespace MongoDB.Driver.Core.Bindings
     /// </summary>
     public interface ICoreSession : IDisposable
     {
-        // properties
         /// <summary>
         /// Gets the cluster time.
         /// </summary>
@@ -122,7 +121,6 @@ namespace MongoDB.Driver.Core.Bindings
         /// </value>
         BsonTimestamp SnapshotTime { get; }
 
-        // methods
         /// <summary>
         /// Aborts the transaction.
         /// </summary>

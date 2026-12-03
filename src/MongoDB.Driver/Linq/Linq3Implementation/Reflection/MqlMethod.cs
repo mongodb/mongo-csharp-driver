@@ -23,7 +23,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
 {
     internal static class MqlMethod
     {
-        // private static fields
         private static readonly MethodInfo __constantWithRepresentation;
         private static readonly MethodInfo __constantWithSerializer;
         private static readonly MethodInfo __convert;
@@ -48,14 +47,12 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
         private static readonly MethodInfo __subtype;
         private static readonly MethodInfo __toHashedIndexKey;
 
-        // sets of methods
         private static readonly IReadOnlyMethodInfoSet __dateFromStringOverloads;
         private static readonly IReadOnlyMethodInfoSet __dateFromStringWithFormatOverloads;
         private static readonly IReadOnlyMethodInfoSet __dateFromStringWithTimezoneOverloads;
         private static readonly IReadOnlyMethodInfoSet __encStrMethodOverloads;
         private static readonly IReadOnlyMethodInfoSet __similarityFunctionOverloads;
 
-        // static constructor
         static MqlMethod()
         {
             // initialize methods before sets of methods
@@ -131,7 +128,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
             ]);
         }
 
-        // public properties
         public static MethodInfo ConstantWithRepresentation => __constantWithRepresentation;
         public static MethodInfo ConstantWithSerializer => __constantWithSerializer;
         public static MethodInfo Convert => __convert;
@@ -156,7 +152,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
         public static MethodInfo Subtype => __subtype;
         public static MethodInfo ToHashedIndexKey => __toHashedIndexKey;
 
-        // sets of methods
         public static IReadOnlyMethodInfoSet DateFromStringOverloads => __dateFromStringOverloads;
         public static IReadOnlyMethodInfoSet DateFromStringWithFormatOverloads => __dateFromStringWithFormatOverloads;
         public static IReadOnlyMethodInfoSet DateFromStringWithTimezoneOverloads => __dateFromStringWithTimezoneOverloads;

@@ -20,19 +20,16 @@ namespace MongoDB.Driver.Core.Events.Diagnostics.PerformanceCounters
 {
     internal class ConnectionPerformanceRecorder
     {
-        // private fields
         private readonly PerformanceCounterPackage _appPackage;
         private readonly PerformanceCounterPackage _serverPackage;
         private Stopwatch _stopwatch;
 
-        // constructors
         public ConnectionPerformanceRecorder(PerformanceCounterPackage appPackage, PerformanceCounterPackage serverPackage)
         {
             _appPackage = appPackage;
             _serverPackage = serverPackage;
         }
 
-        // public methods
         public void Opened()
         {
             _stopwatch = Stopwatch.StartNew();

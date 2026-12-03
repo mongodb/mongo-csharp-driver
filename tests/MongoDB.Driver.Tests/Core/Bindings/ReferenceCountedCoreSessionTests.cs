@@ -110,7 +110,6 @@ namespace MongoDB.Driver.Core.Bindings
             e.ObjectName.Should().Be(subject.GetType().FullName);
         }
 
-        // private methods
         private ReferenceCountedCoreSession CreateDisposedSubject()
         {
             var subject = CreateSubject();

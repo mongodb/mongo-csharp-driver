@@ -23,10 +23,8 @@ namespace MongoDB.Bson.Serialization.Attributes
     [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
     public class BsonIgnoreIfDefaultAttribute : Attribute, IBsonMemberMapAttribute
     {
-        // private fields
         private readonly bool _value;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonIgnoreIfDefaultAttribute class.
         /// </summary>
@@ -44,7 +42,6 @@ namespace MongoDB.Bson.Serialization.Attributes
             _value = value;
         }
 
-        // public properties
         /// <summary>
         /// Gets whether a field or property equal to the default value should be ignored when serializing this class.
         /// </summary>
@@ -53,7 +50,6 @@ namespace MongoDB.Bson.Serialization.Attributes
             get { return _value; }
         }
 
-        // public methods
         /// <summary>
         /// Applies a modification to the member map.
         /// </summary>

@@ -37,7 +37,6 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
             return Task.FromResult(true);
         }
 
-        // public methods
         public override void Assert()
         {
             // do nothing

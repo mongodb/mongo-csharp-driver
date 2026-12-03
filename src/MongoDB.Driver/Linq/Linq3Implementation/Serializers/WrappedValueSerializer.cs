@@ -30,25 +30,21 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Serializers
 
     internal class WrappedValueSerializer<TValue> : SerializerBase<TValue>, IWrappedValueSerializer, IBsonArraySerializer, IBsonDocumentSerializer
     {
-        // private fields
         private readonly string _fieldName;
         private readonly IBsonSerializer<TValue> _valueSerializer;
 
-        // constructors
         public WrappedValueSerializer(string fieldName, IBsonSerializer<TValue> valueSerializer)
         {
             _fieldName = Ensure.IsNotNull(fieldName, nameof(fieldName));
             _valueSerializer = Ensure.IsNotNull(valueSerializer, nameof(valueSerializer));
         }
 
-        // public properties
         public string FieldName => _fieldName;
 
         public IBsonSerializer<TValue> ValueSerializer => _valueSerializer;
 
         IBsonSerializer IWrappedValueSerializer.ValueSerializer => _valueSerializer;
 
-        // public methods
         public override TValue Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
         {
             TValue value;

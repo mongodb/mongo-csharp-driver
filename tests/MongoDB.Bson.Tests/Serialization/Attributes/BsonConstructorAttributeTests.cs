@@ -74,7 +74,6 @@ namespace MongoDB.Bson.Tests.Serialization.Attributes
             creatorMap.Arguments.Should().Equal(expectedArguments);
         }
 
-        // nested types
         private class C
         {
             [BsonConstructor("X")]
@@ -139,7 +138,6 @@ namespace MongoDB.Bson.Tests.Serialization.Attributes
             creatorMap.Arguments.Should().Equal(expectedArguments);
         }
 
-        // nested types
         private class C
         {
             [BsonConstructor]
@@ -166,7 +164,6 @@ namespace MongoDB.Bson.Tests.Serialization.Attributes
             exception.Should().BeOfType<BsonSerializationException>();
         }
 
-        // nested types
         private class C
         {
             [BsonConstructor("X")]
@@ -188,7 +185,6 @@ namespace MongoDB.Bson.Tests.Serialization.Attributes
             exception.Should().BeOfType<BsonSerializationException>();
         }
 
-        // nested types
         private class C
         {
             [BsonConstructor]
@@ -211,7 +207,6 @@ namespace MongoDB.Bson.Tests.Serialization.Attributes
             argumentException.ParamName.Should().Be("arguments");
         }
 
-        // nested types
         private class C
         {
             [BsonConstructor("X", "Y")]

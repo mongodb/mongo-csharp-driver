@@ -70,7 +70,6 @@ namespace MongoDB.Driver.Tests
             }
         }
 
-        // private methods
         private IMongoClient CreateMongoClient(EventCapturer eventCapturer, ReadPreference readPreference) =>
             DriverTestConfiguration.CreateMongoClient((MongoClientSettings settings) =>
             {

@@ -23,7 +23,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggreg
 {
     internal static class IsMatchMethodToAggregationExpressionTranslator
     {
-        // public static methods
         public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
         {
             if (RegexMethod.IsIsMatchMethod(expression, out var inputExpression, out var regex))

@@ -20,10 +20,8 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// </summary>
     public sealed class BsonBooleanSerializer : BsonValueSerializerBase<BsonBoolean>
     {
-        // private static fields
         private static readonly BsonBooleanSerializer __instance = new BsonBooleanSerializer();
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonBooleanSerializer class.
         /// </summary>
@@ -32,7 +30,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         {
         }
 
-        // public static properties
         /// <summary>
         /// Gets an instance of the BsonBooleanSerializer class.
         /// </summary>
@@ -41,7 +38,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             get { return __instance; }
         }
 
-        // protected methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>

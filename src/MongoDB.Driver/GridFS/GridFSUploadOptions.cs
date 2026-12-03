@@ -25,7 +25,6 @@ namespace MongoDB.Driver.GridFS
     /// </summary>
     public class GridFSUploadOptions
     {
-        // fields
         private int? _batchSize;
         private int? _chunkSizeBytes;
         private BsonDocument _metadata;

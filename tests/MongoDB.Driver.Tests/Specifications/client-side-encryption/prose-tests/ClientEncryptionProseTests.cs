@@ -83,7 +83,6 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
 
         private readonly IClusterInternal _cluster;
 
-        // public constructors
         public ClientEncryptionProseTests(ITestOutputHelper testOutputHelper)
             : base(testOutputHelper)
         {
@@ -92,7 +91,6 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
             CoreTestConfiguration.SkipMongocryptdTests_SERVER_106469(checkForSharedLib: true);
         }
 
-        // public methods
         [Theory]
         [ParameterAttributeData]
         public void AutomaticDataEncryptionKeysTest(
@@ -3357,7 +3355,6 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
             }
         }
 
-        // private methods
         private BsonDocument AddAlternateKeyName(
             ClientEncryption clientEncryption,
             Guid id,
@@ -4014,7 +4011,6 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
             nonCsfleSchemaCollectionEncrypted.InsertOne(BsonDocument.Parse("""{"non_csfle_schema": "non_csfle_schema"}"""));
         }
 
-        // nested types
         public enum CertificateType
         {
             TlsWithClientCert,
@@ -4026,14 +4022,12 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
         public class JsonFileReader : EmbeddedResourceJsonFileReader
         {
             #region static
-            // private static fields
             private static readonly string[] __ignoreKeyNames =
             {
                 "dbPointer" // not supported
             };
             private static readonly Lazy<JsonFileReader> __instance = new Lazy<JsonFileReader>(() => new JsonFileReader(), isThreadSafe: true);
 
-            // public static properties
             public static JsonFileReader Instance => __instance.Value;
             #endregion
 
@@ -4061,7 +4055,6 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
                 }
             }
 
-            // private methods
             private IDictionary<string, BsonDocument> ReadDocuments()
             {
                 var documents = ReadJsonDocuments();

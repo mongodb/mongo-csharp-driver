@@ -489,7 +489,6 @@ namespace MongoDB.Driver.Core.Clusters
             exception.Should().BeOfType<OperationCanceledException>();
         }
 
-        // private methods
         private ClusterDescription CreateClusterDescription(ClusterType type)
         {
             var clusterId = new ClusterId(1);

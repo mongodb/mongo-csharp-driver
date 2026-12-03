@@ -24,7 +24,6 @@ namespace MongoDB.Driver
 {
     internal static class TransactionExecutor
     {
-        // constants
         private const string TransientTransactionErrorLabel = "TransientTransactionError";
         private const string UnknownTransactionCommitResultLabel = "UnknownTransactionCommitResult";
         private static readonly TimeSpan __transactionTimeout = TimeSpan.FromSeconds(120);

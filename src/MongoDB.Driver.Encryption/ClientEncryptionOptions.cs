@@ -24,7 +24,6 @@ namespace MongoDB.Driver.Encryption
     /// </summary>
     public sealed class ClientEncryptionOptions
     {
-        // private fields
         private TimeSpan? _keyExpiration;
         private readonly IKmsConnector _kmsConnector;
         private readonly IMongoClient _keyVaultClient;
@@ -32,7 +31,6 @@ namespace MongoDB.Driver.Encryption
         private readonly IReadOnlyDictionary<string, IReadOnlyDictionary<string, object>> _kmsProviders;
         private readonly IReadOnlyDictionary<string, SslSettings> _tlsOptions;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ClientEncryptionOptions"/> class.
         /// </summary>
@@ -69,8 +67,6 @@ namespace MongoDB.Driver.Encryption
             EnsureKmsProvidersAreValid(_kmsProviders);
             EnsureKmsProvidersTlsSettingsAreValid(_tlsOptions);
         }
-
-        // public properties
 
         /// <summary>
         /// Gets the data encryption key cache expiration time.

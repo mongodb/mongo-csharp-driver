@@ -21,13 +21,11 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Serializers
 {
     internal class IEnumerableSerializer<TItem> : IEnumerableSerializerBase<IEnumerable<TItem>, TItem>
     {
-        // constructors
         public IEnumerableSerializer(IBsonSerializer<TItem> itemSerializer)
             : base(itemSerializer)
         {
         }
 
-        // protected methods
         protected override IEnumerable<TItem> CreateDeserializedValue(List<TItem> items) => items;
     }
 

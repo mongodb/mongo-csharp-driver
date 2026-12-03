@@ -98,7 +98,6 @@ namespace MongoDB.Driver.Core.Operations
             e.ParamName.Should().Be("newOperationTime");
         }
 
-        // private methods
         private BsonTimestamp CreateOperationTime(long? timestamp)
         {
             return timestamp.HasValue ? new BsonTimestamp(timestamp.Value) : null;

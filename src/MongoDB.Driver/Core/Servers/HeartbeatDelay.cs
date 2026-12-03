@@ -21,13 +21,11 @@ namespace MongoDB.Driver.Core.Servers
 {
     internal sealed class HeartbeatDelay : IDisposable
     {
-        // fields
         private readonly DateTime _earlyHeartbeatAt;
         private int _earlyHeartbeatHasBeenRequested;
         private readonly TaskCompletionSource<bool> _taskCompletionSource = new TaskCompletionSource<bool>();
         private readonly Timer _timer;
 
-        // constructors
         public HeartbeatDelay(TimeSpan heartbeatInterval, TimeSpan minHeartbeatInterval)
         {
             if (heartbeatInterval != Timeout.InfiniteTimeSpan && minHeartbeatInterval > heartbeatInterval)
@@ -38,13 +36,11 @@ namespace MongoDB.Driver.Core.Servers
             _earlyHeartbeatAt = DateTime.UtcNow + minHeartbeatInterval;
         }
 
-        // properties
         public Task Task
         {
             get { return _taskCompletionSource.Task; }
         }
 
-        // methods
         public void Dispose()
         {
             _timer.Dispose();

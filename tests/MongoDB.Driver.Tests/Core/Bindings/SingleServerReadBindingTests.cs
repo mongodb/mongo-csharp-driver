@@ -152,7 +152,6 @@ public class SingleServerReadBindingTests
         }
     }
 
-    // private methods
     private SingleServerReadBinding CreateDisposedSubject()
     {
         var subject = CreateSubject();

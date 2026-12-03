@@ -22,14 +22,12 @@ namespace MongoDB.Driver
     /// </summary>
     public class ChangeStreamStageOptions
     {
-        // private fields
         private bool? _allChangesForCluster;
         private ChangeStreamFullDocumentOption _fullDocument = ChangeStreamFullDocumentOption.Default;
         private BsonDocument _resumeAfter;
         private BsonDocument _startAfter;
         private BsonTimestamp _startAtOperationTime;
 
-        // public properties
         /// <summary>
         /// Gets or sets whether to include all changes for an entire cluster in the change stream.
         /// </summary>

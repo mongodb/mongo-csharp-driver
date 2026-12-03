@@ -30,7 +30,6 @@ namespace MongoDB.Driver.Core.Servers
     public sealed class TopologyVersion : IEquatable<TopologyVersion>, IConvertibleToBsonDocument
     {
         #region static
-        // public static methods
         /// <summary>
         /// Compares a local TopologyVersion with a server's TopologyVersion and indicates whether the local
         /// TopologyVersion is staler, fresher, or equal to the server's TopologyVersion.
@@ -153,12 +152,10 @@ namespace MongoDB.Driver.Core.Servers
         public static bool IsStalerThanOrEqualTo(TopologyVersion x, TopologyVersion y) => CompareTopologyVersion(x, y) <= 0;
         #endregion
 
-        // private fields
         private readonly long _counter;
         private readonly int _hashCode;
         private readonly ObjectId _processId;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="TopologyVersion"/> class.
         /// </summary>
@@ -171,8 +168,6 @@ namespace MongoDB.Driver.Core.Servers
             _hashCode = new Hasher().Hash(_processId).Hash(_counter).GetHashCode();
         }
 
-        // public properties
-        // properties
         /// <summary>
         /// Gets the process identifier.
         /// </summary>
@@ -181,7 +176,6 @@ namespace MongoDB.Driver.Core.Servers
         /// </value>
         public long Counter => _counter;
 
-        // properties
         /// <summary>
         /// Gets the process identifier.
         /// </summary>
@@ -190,7 +184,6 @@ namespace MongoDB.Driver.Core.Servers
         /// </value>
         public ObjectId ProcessId => _processId;
 
-        // public methods
         /// <inheritdoc />
         public override bool Equals(object obj)
         {

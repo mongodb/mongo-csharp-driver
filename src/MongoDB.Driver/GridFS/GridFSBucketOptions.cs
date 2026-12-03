@@ -23,14 +23,12 @@ namespace MongoDB.Driver.GridFS
     /// </summary>
     public class GridFSBucketOptions
     {
-        // fields
         private string _bucketName;
         private int _chunkSizeBytes;
         private ReadConcern _readConcern;
         private ReadPreference _readPreference;
         private WriteConcern _writeConcern;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="GridFSBucketOptions"/> class.
         /// </summary>
@@ -67,7 +65,6 @@ namespace MongoDB.Driver.GridFS
             _writeConcern = other.WriteConcern;
         }
 
-        // properties
         /// <summary>
         /// Gets or sets the bucket name.
         /// </summary>
@@ -143,10 +140,8 @@ namespace MongoDB.Driver.GridFS
     public class ImmutableGridFSBucketOptions
     {
         #region static
-        // static fields
         private static readonly ImmutableGridFSBucketOptions __defaults = new ImmutableGridFSBucketOptions();
 
-        // static properties
         /// <summary>
         /// Gets the default GridFSBucketOptions.
         /// </summary>
@@ -159,14 +154,12 @@ namespace MongoDB.Driver.GridFS
         }
         #endregion
 
-        // fields
         private readonly string _bucketName;
         private readonly int _chunkSizeBytes;
         private readonly ReadConcern _readConcern;
         private readonly ReadPreference _readPreference;
         private readonly WriteConcern _writeConcern;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ImmutableGridFSBucketOptions"/> class.
         /// </summary>
@@ -190,7 +183,6 @@ namespace MongoDB.Driver.GridFS
             _writeConcern = other.WriteConcern;
         }
 
-        // properties
         /// <summary>
         /// Gets the bucket name.
         /// </summary>

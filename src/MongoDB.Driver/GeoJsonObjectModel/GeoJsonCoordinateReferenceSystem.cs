@@ -24,7 +24,6 @@ namespace MongoDB.Driver.GeoJsonObjectModel
     [BsonSerializer(typeof(GeoJsonCoordinateReferenceSystemSerializer))]
     public abstract class GeoJsonCoordinateReferenceSystem
     {
-        // public properties
         /// <summary>
         /// Gets the type of the GeoJson coordinate reference system.
         /// </summary>

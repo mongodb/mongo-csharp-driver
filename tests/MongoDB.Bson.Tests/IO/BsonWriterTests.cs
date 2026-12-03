@@ -206,7 +206,6 @@ namespace MongoDB.Bson.Tests.IO
             arrayItemValidator.Verify(v => v.IsValidElementName(It.IsAny<string>()), Times.Exactly(arraySize));
         }
 
-        // private methods
         private Mock<IElementNameValidator>[] CreatePrefixValidatorsNestedMock(string[] prefixes)
         {
             var result = new Mock<IElementNameValidator>[prefixes.Length];

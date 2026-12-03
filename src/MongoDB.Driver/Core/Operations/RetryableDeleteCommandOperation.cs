@@ -29,7 +29,6 @@ namespace MongoDB.Driver.Core.Operations
 {
     internal sealed class RetryableDeleteCommandOperation : RetryableWriteCommandOperationBase
     {
-        // private fields
         private readonly CollectionNamespace _collectionNamespace;
         private readonly BatchableSource<DeleteRequest> _deletes;
         private BsonDocument _let;
@@ -96,7 +95,6 @@ namespace MongoDB.Driver.Core.Operations
             return new Type1CommandMessageSection[] { payload };
         }
 
-        // nested types
         private class DeleteRequestSerializer : SealedClassSerializerBase<DeleteRequest>
         {
             public static readonly IBsonSerializer<DeleteRequest> Instance = new DeleteRequestSerializer();

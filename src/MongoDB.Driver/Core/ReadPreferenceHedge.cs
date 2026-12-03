@@ -25,11 +25,9 @@ namespace MongoDB.Driver
     public sealed class ReadPreferenceHedge : IEquatable<ReadPreferenceHedge>
     {
         #region static
-        // private static fields
         private static readonly ReadPreferenceHedge __disabled = new ReadPreferenceHedge(isEnabled: false);
         private static readonly ReadPreferenceHedge __enabled = new ReadPreferenceHedge(isEnabled: true);
 
-        // public static properties
         /// <summary>
         /// Gets a disabled read preference hedge.
         /// </summary>
@@ -41,10 +39,8 @@ namespace MongoDB.Driver
         public static ReadPreferenceHedge Enabled => __enabled;
         #endregion
 
-        // private fields
         private readonly bool _isEnabled;
 
-        // constructors
         /// <summary>
         /// Initializes an instance of ReadPreferenceHedge.
         /// </summary>
@@ -54,13 +50,11 @@ namespace MongoDB.Driver
             _isEnabled = isEnabled;
         }
 
-        // public properties
         /// <summary>
         /// Gets whether hedged reads are enabled.
         /// </summary>
         public bool IsEnabled => _isEnabled;
 
-        // public methods
         /// <inheritdoc/>
         public override bool Equals(object obj)
         {

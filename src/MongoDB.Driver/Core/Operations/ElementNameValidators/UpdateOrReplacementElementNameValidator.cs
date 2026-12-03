@@ -23,10 +23,8 @@ namespace MongoDB.Driver.Core.Operations.ElementNameValidators
     /// </summary>
     public class UpdateOrReplacementElementNameValidator : IElementNameValidator
     {
-        // private fields
         private IElementNameValidator _chosenValidator;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="UpdateOrReplacementElementNameValidator"/> class.
         /// </summary>
@@ -34,7 +32,6 @@ namespace MongoDB.Driver.Core.Operations.ElementNameValidators
         {
         }
 
-        // methods
         /// <inheritdoc/>
         public IElementNameValidator GetValidatorForChildContent(string elementName)
         {

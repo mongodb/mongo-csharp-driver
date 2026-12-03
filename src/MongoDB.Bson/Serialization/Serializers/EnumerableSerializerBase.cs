@@ -26,12 +26,10 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// <typeparam name="TValue">The type of the value.</typeparam>
     public abstract class EnumerableSerializerBase<TValue> : SerializerBase<TValue>, IBsonArraySerializer where TValue : IEnumerable
     {
-        // private fields
         private readonly IDiscriminatorConvention _discriminatorConvention = new ScalarDiscriminatorConvention("_t");
         private readonly Lazy<IBsonSerializer> _lazyItemSerializer;
         private protected readonly IBsonSerializationDomain _serializationDomain;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="EnumerableSerializerBase{TValue}"/> class.
         /// </summary>
@@ -92,7 +90,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             get { return _lazyItemSerializer.Value; }
         }
 
-        // public methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>
@@ -203,7 +200,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             }
         }
 
-        // protected methods
         /// <summary>
         /// Adds the item.
         /// </summary>
@@ -239,12 +235,10 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// <typeparam name="TItem">The type of the items.</typeparam>
     public abstract class EnumerableSerializerBase<TValue, TItem> : SerializerBase<TValue>, IBsonArraySerializer where TValue : IEnumerable<TItem>
     {
-        // private fields
         private readonly IDiscriminatorConvention _discriminatorConvention = new ScalarDiscriminatorConvention("_t");
         private readonly Lazy<IBsonSerializer<TItem>> _lazyItemSerializer;
         private protected readonly IBsonSerializationDomain _serializationDomain;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="EnumerableSerializerBase{TValue, TItem}"/> class.
         /// </summary>
@@ -294,7 +288,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             _lazyItemSerializer = new Lazy<IBsonSerializer<TItem>>(() => serializationDomain.SerializerRegistry.GetSerializer<TItem>());
         }
 
-        // public properties
         /// <summary>
         /// Gets the item serializer.
         /// </summary>
@@ -306,7 +299,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             get { return _lazyItemSerializer.Value; }
         }
 
-        // public methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>
@@ -418,7 +410,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             }
         }
 
-        // protected methods
         /// <summary>
         /// Adds the item.
         /// </summary>

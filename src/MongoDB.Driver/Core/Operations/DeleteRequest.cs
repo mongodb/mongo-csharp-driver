@@ -20,7 +20,6 @@ namespace MongoDB.Driver.Core.Operations
 {
     internal sealed class DeleteRequest : WriteRequest
     {
-        // constructors
         public DeleteRequest(BsonDocument filter)
             : base(WriteRequestType.Delete)
         {
@@ -28,13 +27,11 @@ namespace MongoDB.Driver.Core.Operations
             Limit = 1;
         }
 
-        // properties
         public Collation Collation { get; init; }
         public BsonDocument Filter { get; init; }
         public BsonValue Hint { get; init; }
         public int Limit { get; init; }
 
-        // public methods
         public override bool IsRetryable() => Limit != 0;
     }
 }

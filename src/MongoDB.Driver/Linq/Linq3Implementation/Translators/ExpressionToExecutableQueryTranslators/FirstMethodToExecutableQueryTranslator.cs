@@ -26,13 +26,11 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
 {
     internal static class FirstMethodToExecutableQueryTranslator<TOutput>
     {
-        // private static fields
         private static readonly IExecutableQueryFinalizer<TOutput, TOutput> __firstFinalizer = new FirstFinalizer<TOutput>();
         private static readonly IReadOnlyMethodInfoSet __firstOverloads;
         private static readonly IReadOnlyMethodInfoSet __firstWithPredicateOverloads;
         private static readonly IExecutableQueryFinalizer<TOutput, TOutput> __firstOrDefaultFinalizer = new FirstOrDefaultFinalizer<TOutput>();
 
-        // static constructor
         static FirstMethodToExecutableQueryTranslator()
         {
             __firstOverloads = MethodInfoSet.Create(
@@ -48,7 +46,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
             ]);
         }
 
-        // public static methods
         public static ExecutableQuery<TDocument, TOutput> Translate<TDocument>(MongoQueryProvider<TDocument> provider, TranslationContext context, MethodCallExpression expression)
         {
             var method = expression.Method;

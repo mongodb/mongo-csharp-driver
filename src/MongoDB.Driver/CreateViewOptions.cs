@@ -25,13 +25,11 @@ namespace MongoDB.Driver
     /// <typeparam name="TDocument">The type of the documents.</typeparam>
     public class CreateViewOptions<TDocument>
     {
-        // fields
         private Collation _collation;
         private IBsonSerializer<TDocument> _documentSerializer;
         private IBsonSerializerRegistry _serializerRegistry;
         private TimeSpan? _timeout;
 
-        // properties
         /// <summary>
         /// Gets or sets the collation.
         /// </summary>

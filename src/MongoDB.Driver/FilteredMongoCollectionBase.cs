@@ -26,18 +26,15 @@ namespace MongoDB.Driver
 {
     internal abstract class FilteredMongoCollectionBase<TDocument> : MongoCollectionBase<TDocument>, IFilteredMongoCollection<TDocument>
     {
-        // private fields
         private readonly FilterDefinition<TDocument> _filter;
         private readonly IMongoCollection<TDocument> _wrappedCollection;
 
-        // constructors
         public FilteredMongoCollectionBase(IMongoCollection<TDocument> wrappedCollection, FilterDefinition<TDocument> filter)
         {
             _wrappedCollection = wrappedCollection;
             _filter = filter;
         }
 
-        // public properties
         public override CollectionNamespace CollectionNamespace
         {
             get { return _wrappedCollection.CollectionNamespace; }
@@ -73,13 +70,11 @@ namespace MongoDB.Driver
             get { return _wrappedCollection.Settings; }
         }
 
-        // protected properties
         protected IMongoCollection<TDocument> WrappedCollection
         {
             get { return _wrappedCollection; }
         }
 
-        // public methods
         public override IAsyncCursor<TResult> Aggregate<TResult>(PipelineDefinition<TDocument, TResult> pipeline, AggregateOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
         {
             var filteredPipeline = CreateFilteredPipeline(pipeline);
@@ -330,7 +325,6 @@ namespace MongoDB.Driver
             return _wrappedCollection.MapReduceAsync(session, map, reduce, options, cancellationToken);
         }
 
-        // private methods
         private FilterDefinition<TDocument> CombineFilters(FilterDefinition<TDocument> filter)
         {
             if (_filter == null)

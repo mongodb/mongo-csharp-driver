@@ -151,7 +151,6 @@ namespace MongoDB.Driver.Core.Tests.Core.ConnectionPools
             poolState.ThrowIfNotInitialized();
         }
 
-        // private methods
         private PoolState CreatePoolStateAndValidate(params State[] states)
         {
             var poolState = new PoolState("TestPool");

@@ -65,7 +65,6 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
             base.SetArgument(name, value);
         }
 
-        // private methods
         private Func<object, bool> MapEventNameToCondition(string eventName)
         {
             switch (eventName)

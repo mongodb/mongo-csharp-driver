@@ -26,11 +26,8 @@ namespace MongoDB.Bson.Serialization.Attributes
     [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
     public class BsonDateOnlyOptionsAttribute : BsonSerializationOptionsAttribute
     {
-        // private fields
         private readonly BsonType _representation;
         private readonly DateOnlyDocumentFormat _documentFormat;
-
-        // constructors
 
         /// <summary>
         /// Initializes a new instance of the BsonDateOnlyOptionsAttribute class.
@@ -43,7 +40,6 @@ namespace MongoDB.Bson.Serialization.Attributes
             _documentFormat = documentDocumentFormat;
         }
 
-        // public properties
         /// <summary>
         /// Gets the external representation.
         /// </summary>

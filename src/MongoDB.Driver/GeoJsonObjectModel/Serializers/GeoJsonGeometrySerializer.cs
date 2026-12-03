@@ -26,10 +26,8 @@ namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
     /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
     public class GeoJsonGeometrySerializer<TCoordinates> : ClassSerializerBase<GeoJsonGeometry<TCoordinates>>, IHasSerializationDomain where TCoordinates : GeoJsonCoordinates
     {
-        // private fields
         private readonly IBsonSerializationDomain _serializationDomain;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="GeoJsonGeometrySerializer{TCoordinates}"/> class.
         /// </summary>
@@ -45,7 +43,6 @@ namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
 
         IBsonSerializationDomain IHasSerializationDomain.SerializationDomain => _serializationDomain;
 
-        // protected methods
         /// <summary>
         /// Gets the actual type.
         /// </summary>

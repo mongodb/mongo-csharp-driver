@@ -494,7 +494,6 @@ namespace MongoDB.Driver.Core.Clusters
             _capturedEvents.Any().Should().BeFalse();
         }
 
-        // private methods
         private StubCluster CreateSubject(TimeSpan? serverSelectionTimeout = null, ClusterType? clusterType = null)
         {
             if (serverSelectionTimeout != null)
@@ -505,7 +504,6 @@ namespace MongoDB.Driver.Core.Clusters
             return new StubCluster(_settings, _mockServerFactory.Object, _capturedEvents, LoggerFactory, clusterType);
         }
 
-        // nested types
         private class StubCluster : Cluster
         {
             private readonly Dictionary<EndPoint, IClusterableServer> _servers = new Dictionary<EndPoint, IClusterableServer>();

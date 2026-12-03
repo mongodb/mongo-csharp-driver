@@ -76,7 +76,6 @@ namespace MongoDB.Driver.Authentication.AWS
             authorizationHeader = $"{algorithm} Credential={accessKeyId}/{credentialScope}, SignedHeaders={signedHeaders}, Signature={signature}";
         }
 
-        //private static methods
         private static string GetCanonicalHeaders(SortedDictionary<string, string> requestHeaders)
         {
             return string.Join("\n", requestHeaders.Select(x => $"{x.Key.ToLowerInvariant()}:{x.Value}"));

@@ -24,7 +24,6 @@ namespace MongoDB.Bson.IO
     /// </summary>
     internal static class JsonScanner
     {
-        // public static methods
         /// <summary>
         /// Gets the next JsonToken from a JsonBuffer.
         /// </summary>
@@ -75,7 +74,6 @@ namespace MongoDB.Bson.IO
             }
         }
 
-        // private methods
         private static string FormatMessage(string message, JsonBuffer buffer, int start)
         {
             var maxLength = 20;
@@ -496,7 +494,6 @@ namespace MongoDB.Bson.IO
             return new StringJsonToken(JsonTokenType.UnquotedString, lexeme, lexeme);
         }
 
-        // nested types
         private enum NumberState
         {
             SawLeadingMinus,

@@ -29,7 +29,6 @@ namespace MongoDB.Driver.GridFS
 {
     internal class GridFSSeekableDownloadStream<TFileId> : GridFSDownloadStreamBase<TFileId>
     {
-        // private fields
         private byte[] _chunk;
         private readonly BsonValue _idAsBsonValue;
         private long _n = -1;
@@ -38,7 +37,6 @@ namespace MongoDB.Driver.GridFS
         private int _maxAdaptiveRetries = Core.Operations.RetryabilityHelper.OperationRetryBackpressureConstants.DefaultMaxRetries;
         private bool _enableOverloadRetargeting;
 
-        // constructors
         public GridFSSeekableDownloadStream(
             GridFSBucket<TFileId> bucket,
             IReadBinding binding,
@@ -50,7 +48,6 @@ namespace MongoDB.Driver.GridFS
             _idAsBsonValue = idSerializationInfo.SerializeValue(fileInfo.Id);
         }
 
-        // public properties
         public override bool CanSeek
         {
             get { return true; }
@@ -87,7 +84,6 @@ namespace MongoDB.Driver.GridFS
             set => _enableOverloadRetargeting = value;
         }
 
-        // methods
         public override int Read(byte[] buffer, int offset, int count)
         {
             Ensure.IsNotNull(buffer, nameof(buffer));
@@ -158,7 +154,6 @@ namespace MongoDB.Driver.GridFS
             return newPosition;
         }
 
-        // private methods
         private FindOperation<BsonDocument> CreateGetChunkOperation(long n)
         {
             var chunksCollectionNamespace = Bucket.GetChunksCollectionNamespace();

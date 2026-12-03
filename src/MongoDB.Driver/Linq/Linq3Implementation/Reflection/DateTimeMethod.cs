@@ -20,7 +20,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
 {
     internal static class DateTimeMethod
     {
-        // private static fields
         private static readonly MethodInfo __add;
         private static readonly MethodInfo __addDays;
         private static readonly MethodInfo __addDaysWithTimezone;
@@ -61,7 +60,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
         private static readonly MethodInfo __week;
         private static readonly MethodInfo __weekWithTimezone;
 
-        // sets of methods
         private static readonly IReadOnlyMethodInfoSet __addOrSubtractOverloads;
         private static readonly IReadOnlyMethodInfoSet __addOrSubtractWithTimeSpanOverloads;
         private static readonly IReadOnlyMethodInfoSet __addOrSubtractWithTimezoneOverloads;
@@ -73,7 +71,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
         private static readonly IReadOnlyMethodInfoSet __subtractWithTimezoneOverloads;
         private static readonly IReadOnlyMethodInfoSet __subtractWithUnitOverloads;
 
-        // static constructor
         static DateTimeMethod()
         {
             // initialize methods before sets of methods
@@ -223,7 +220,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
             ]);
         }
 
-        // public properties
         public static MethodInfo Add => __add;
         public static MethodInfo AddDays => __addDays;
         public static MethodInfo AddDaysWithTimezone => __addDaysWithTimezone;
@@ -264,7 +260,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
         public static MethodInfo Week => __week;
         public static MethodInfo WeekWithTimezone => __weekWithTimezone;
 
-        // sets of methods
         public static IReadOnlyMethodInfoSet AddOrSubtractOverloads => __addOrSubtractOverloads;
         public static IReadOnlyMethodInfoSet AddOrSubtractWithTimeSpanOverloads => __addOrSubtractWithTimeSpanOverloads;
         public static IReadOnlyMethodInfoSet AddOrSubtractWithTimezoneOverloads => __addOrSubtractWithTimezoneOverloads;

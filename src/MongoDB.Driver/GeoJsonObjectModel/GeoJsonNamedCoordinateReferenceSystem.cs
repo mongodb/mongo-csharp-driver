@@ -24,10 +24,8 @@ namespace MongoDB.Driver.GeoJsonObjectModel
     [BsonSerializer(typeof(GeoJsonNamedCoordinateReferenceSystemSerializer))]
     public class GeoJsonNamedCoordinateReferenceSystem : GeoJsonCoordinateReferenceSystem
     {
-        // private fields
         private readonly string _name;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="GeoJsonNamedCoordinateReferenceSystem"/> class.
         /// </summary>
@@ -37,7 +35,6 @@ namespace MongoDB.Driver.GeoJsonObjectModel
             _name = name;
         }
 
-        // public properties
         /// <summary>
         /// Gets the name.
         /// </summary>

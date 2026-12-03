@@ -23,12 +23,10 @@ namespace MongoDB.Bson.IO
     /// <typeparam name="TValue">The type of the value.</typeparam>
     public class TrieNameDecoder<TValue> : INameDecoder
     {
-        // private fields
         private bool _found;
         private readonly BsonTrie<TValue> _trie;
         private TValue _value;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="TrieNameDecoder{TValue}"/> class.
         /// </summary>
@@ -38,7 +36,6 @@ namespace MongoDB.Bson.IO
             _trie = trie;
         }
 
-        // public properties
         /// <summary>
         /// Gets a value indicating whether this <see cref="TrieNameDecoder{TValue}"/> is found.
         /// </summary>
@@ -61,7 +58,6 @@ namespace MongoDB.Bson.IO
             get { return _value; }
         }
 
-        // public methods
         /// <summary>
         /// Reads the name.
         /// </summary>

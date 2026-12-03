@@ -519,7 +519,6 @@ namespace MongoDB.Driver
             result.With(originalTagSets).Should().Be(subject);
         }
 
-        // private methods
         private void Equals_Act_and_Assert(ReadPreference lhs, ReadPreference rhs, bool expectedResult)
         {
             var result1 = lhs.Equals(rhs);

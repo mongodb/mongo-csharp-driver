@@ -29,14 +29,12 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
     [Collection(RegisterObjectSerializerFixture.CollectionName)]
     public class SetInterfaceDiscriminatedSerializationTests
     {
-        // nested types
         private class C
         {
             [BsonSerializer(typeof(DiscriminatedInterfaceSerializer<ISet<int>>))]
             public ISet<int> S { get; set; }
         }
 
-        // public methods
         [Fact]
         public void TestEmptyHashSet()
         {
@@ -149,13 +147,11 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
     [Collection(RegisterObjectSerializerFixture.CollectionName)]
     public class SetInterfaceImpliedHashSetImplementationTests
     {
-        // nested types
         private class C
         {
             public ISet<int> S { get; set; }
         }
 
-        // public methods
         [Fact]
         public void TestEmptyHashSet()
         {
@@ -268,14 +264,12 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
     [Collection(RegisterObjectSerializerFixture.CollectionName)]
     public class SetInterfaceImpliedSortedSetImplementationTests
     {
-        // nested types
         private class C
         {
             [BsonSerializer(typeof(ImpliedImplementationInterfaceSerializer<ISet<int>, SortedSet<int>>))]
             public ISet<int> S { get; set; }
         }
 
-        // public methods
         [Fact]
         public void TestEmptyHashSet()
         {

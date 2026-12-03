@@ -39,7 +39,6 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
 
     internal sealed class JsonDrivenTestFactory
     {
-        // private fields
         private readonly string _bucketName;
         private readonly IMongoClient _client;
         private readonly string _databaseName;
@@ -49,7 +48,6 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
         private readonly EventCapturer _eventCapturer;
         private readonly JsonDrivenTestsStateHolder _stateHolder;
 
-        // public constructors
         public JsonDrivenTestFactory(IMongoClient client, string databaseName, string collectionName, string bucketName, Dictionary<string, object> objectMap)
             : this(client, databaseName, collectionName, bucketName, objectMap, null)
         {
@@ -77,7 +75,6 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
             _stateHolder = new JsonDrivenTestsStateHolder();
         }
 
-        // public methods
         public JsonDrivenTest CreateTest(string receiver, string name)
         {
             IMongoDatabase database;

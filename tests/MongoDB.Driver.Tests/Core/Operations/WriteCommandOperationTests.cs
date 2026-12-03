@@ -33,7 +33,6 @@ namespace MongoDB.Driver.Core.Operations
 {
     public class WriteCommandOperationTests : OperationTestBase
     {
-        // public methods
         [Fact]
         public void constructor_should_initialize_instance()
         {
@@ -98,7 +97,6 @@ namespace MongoDB.Driver.Core.Operations
             }
         }
 
-        // private methods
         private Mock<IWriteBinding> CreateMockWriteBinding(IChannelSourceHandle channelSource)
         {
             var mockBinding = new Mock<IWriteBinding>();

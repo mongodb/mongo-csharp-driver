@@ -22,7 +22,6 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public interface IBsonReader : IDisposable
     {
-        // properties
         /// <summary>
         /// Gets the current BsonType.
         /// </summary>
@@ -33,7 +32,6 @@ namespace MongoDB.Bson.IO
         /// </summary>
         BsonReaderState State { get; }
 
-        // methods
         /// <summary>
         /// Closes the reader.
         /// </summary>

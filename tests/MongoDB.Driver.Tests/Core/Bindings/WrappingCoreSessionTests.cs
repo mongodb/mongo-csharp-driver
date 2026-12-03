@@ -497,7 +497,6 @@ namespace MongoDB.Driver.Core.Bindings
             }
         }
 
-        // private methods
         private BsonDocument CreateClusterTime()
         {
             return new BsonDocument
@@ -536,7 +535,6 @@ namespace MongoDB.Driver.Core.Bindings
             return new MockWrappingCoreSession(mockWrapped.Object, ownsWrapped);
         }
 
-        // nested types
         private class MockWrappingCoreSession : WrappingCoreSession
         {
             public MockWrappingCoreSession(ICoreSession wrapped, bool ownsWrapped)

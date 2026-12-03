@@ -24,7 +24,6 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// <typeparam name="TValue">The type of the value.</typeparam>
     public abstract class SerializerBase<TValue> : IBsonSerializer<TValue>
     {
-        // public properties
         /// <summary>
         /// Gets the type of the values.
         /// </summary>
@@ -36,7 +35,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             get { return typeof(TValue); }
         }
 
-        // public methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>
@@ -70,7 +68,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             throw CreateCannotBeSerializedException();
         }
 
-        // protected methods
         /// <summary>
         /// Creates an exception to throw when a type cannot be deserialized.
         /// </summary>
@@ -123,7 +120,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             }
         }
 
-        // explicit interface implementations
         object IBsonSerializer.Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
         {
             return Deserialize(context, args);

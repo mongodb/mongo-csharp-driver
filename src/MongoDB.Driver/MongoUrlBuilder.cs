@@ -32,10 +32,8 @@ namespace MongoDB.Driver
     /// </summary>
     public class MongoUrlBuilder
     {
-        // private constants
         internal const string RedactedMarker = "<redacted>";
 
-        // private fields
         private bool _allowInsecureTls;
         private string _applicationName;
         private string _authenticationMechanism;
@@ -85,7 +83,6 @@ namespace MongoDB.Driver
         private TimeSpan _waitQueueTimeout;
         private TimeSpan? _wTimeout;
 
-        // constructors
         /// <summary>
         /// Creates a new instance of MongoUrlBuilder.
         /// </summary>
@@ -156,7 +153,6 @@ namespace MongoDB.Driver
             InitializeFromConnectionString(connectionString);
         }
 
-        // public properties
         /// <summary>
         /// Gets or sets whether to relax TLS constraints as much as possible.
         /// </summary>
@@ -761,7 +757,6 @@ namespace MongoDB.Driver
             }
         }
 
-        // public methods
         /// <summary>
         /// Returns a WriteConcern value based on this instance's settings and a default enabled value.
         /// </summary>
@@ -808,7 +803,6 @@ namespace MongoDB.Driver
             return BuildUrl(redact: true);
         }
 
-        // internal methods
         /// <summary>
         /// Returns the canonical URL, including credentials and other sensitive values.
         /// </summary>
@@ -1080,7 +1074,6 @@ namespace MongoDB.Driver
             return url.ToString();
         }
 
-        // private methods
         private void InitializeFromConnectionString(ConnectionString connectionString)
         {
             _allowInsecureTls = connectionString.TlsInsecure.GetValueOrDefault(false);

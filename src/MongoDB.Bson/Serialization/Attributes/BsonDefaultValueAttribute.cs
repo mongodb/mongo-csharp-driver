@@ -23,10 +23,8 @@ namespace MongoDB.Bson.Serialization.Attributes
     [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
     public class BsonDefaultValueAttribute : Attribute, IBsonMemberMapAttribute
     {
-        // private fields
         private readonly object _defaultValue;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonDefaultValueAttribute class.
         /// </summary>
@@ -36,7 +34,6 @@ namespace MongoDB.Bson.Serialization.Attributes
             _defaultValue = defaultValue;
         }
 
-        // public properties
         /// <summary>
         /// Gets the default value.
         /// </summary>
@@ -45,7 +42,6 @@ namespace MongoDB.Bson.Serialization.Attributes
             get { return _defaultValue; }
         }
 
-        // public methods
         /// <summary>
         /// Applies a modification to the member map.
         /// </summary>

@@ -549,7 +549,6 @@ namespace MongoDB.Driver
             result.WTimeout.Should().NotHaveValue();
         }
 
-        // helper methods
         private TimeSpan? ToWTimeout(int? wtimeoutSeconds)
         {
             if (wtimeoutSeconds.HasValue)

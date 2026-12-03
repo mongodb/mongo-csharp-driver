@@ -26,7 +26,6 @@ namespace MongoDB.Driver.Authentication
         private readonly SecureString _password;
         private readonly string _username;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="UsernamePasswordCredential"/> class.
         /// </summary>

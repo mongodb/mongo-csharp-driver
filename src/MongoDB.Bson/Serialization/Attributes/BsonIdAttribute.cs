@@ -24,11 +24,9 @@ namespace MongoDB.Bson.Serialization.Attributes
     [BsonMemberMapAttributeUsage(AllowMultipleMembers = false)]
     public class BsonIdAttribute : Attribute, IBsonMemberMapAttribute
     {
-        // private fields
         private Type _idGenerator;
         private int _order = int.MaxValue;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonIdAttribute class.
         /// </summary>
@@ -36,7 +34,6 @@ namespace MongoDB.Bson.Serialization.Attributes
         {
         }
 
-        // public properties
         /// <summary>
         /// Gets or sets the Id generator for the Id.
         /// </summary>
@@ -55,7 +52,6 @@ namespace MongoDB.Bson.Serialization.Attributes
             set { _order = value; }
         }
 
-        // public methods
         /// <summary>
         /// Applies a modification to the member map.
         /// </summary>

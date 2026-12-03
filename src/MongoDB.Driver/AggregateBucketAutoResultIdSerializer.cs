@@ -55,7 +55,6 @@ namespace MongoDB.Driver
             _valueSerializer = Ensure.IsNotNull(valueSerializer, nameof(valueSerializer));
         }
 
-        // public methods
         /// <inheritdoc/>
         public override bool Equals(object obj)
         {
@@ -70,7 +69,6 @@ namespace MongoDB.Driver
         /// <inheritdoc/>
         public override int GetHashCode() => 0;
 
-        // protected methods
         /// <inheritdoc/>
         protected override AggregateBucketAutoResultId<TValue> DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
         {

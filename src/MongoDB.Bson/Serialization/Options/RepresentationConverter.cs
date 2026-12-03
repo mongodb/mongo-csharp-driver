@@ -22,11 +22,9 @@ namespace MongoDB.Bson.Serialization.Options
     /// </summary>
     public class RepresentationConverter
     {
-        // private fields
         private readonly bool _allowOverflow;
         private readonly bool _allowTruncation;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the RepresentationConverter class.
         /// </summary>
@@ -38,7 +36,6 @@ namespace MongoDB.Bson.Serialization.Options
             _allowTruncation = allowTruncation;
         }
 
-        // public properties
         /// <summary>
         /// Gets whether to allow overflow.
         /// </summary>
@@ -55,7 +52,6 @@ namespace MongoDB.Bson.Serialization.Options
             get { return _allowTruncation; }
         }
 
-        // public methods
         /// <inheritdoc/>
         public override bool Equals(object obj)
         {

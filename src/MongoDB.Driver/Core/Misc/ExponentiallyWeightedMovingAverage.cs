@@ -20,23 +20,19 @@ namespace MongoDB.Driver.Core.Misc
 {
     internal class ExponentiallyWeightedMovingAverage
     {
-        // fields
         private readonly double _alpha;
         private TimeSpan? _average;
 
-        // constructors
         public ExponentiallyWeightedMovingAverage(double alpha)
         {
             _alpha = Ensure.IsBetween(alpha, 0.0, 1.0, "alpha");
         }
 
-        // properties
         public TimeSpan Average
         {
             get { return _average.GetValueOrDefault(TimeSpan.Zero); }
         }
 
-        // methods
         public TimeSpan AddSample(TimeSpan value)
         {
             if (!_average.HasValue)

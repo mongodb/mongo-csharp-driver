@@ -23,18 +23,15 @@ namespace MongoDB.Driver.Core.Operations
 {
     internal class BulkWriteBatchResultCombiner
     {
-        // fields
         private readonly IReadOnlyList<BulkWriteBatchResult> _batchResults;
         private readonly bool _isAcknowledged;
 
-        // constructors
         public BulkWriteBatchResultCombiner(IReadOnlyList<BulkWriteBatchResult> batchResults, bool isAcknowledged)
         {
             _batchResults = batchResults;
             _isAcknowledged = isAcknowledged;
         }
 
-        //  methods
         private int CombineBatchCount()
         {
             return _batchResults.Sum(r => r.BatchCount);

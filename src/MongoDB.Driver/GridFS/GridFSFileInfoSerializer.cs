@@ -26,7 +26,6 @@ namespace MongoDB.Driver.GridFS
     /// <typeparam name="TFileId">The type of the file identifier.</typeparam>
     public class GridFSFileInfoSerializer<TFileId> : BsonDocumentBackedClassSerializer<GridFSFileInfo<TFileId>>, IGridFSFileInfoSerializer<TFileId>
     {
-        // constructors
         //DOMAIN-API Remove in 4.0: this parameterless ctor resolves TFileId through the global registry.
         //Attribute-driven lookups under a custom domain are handled by the internal (IBsonSerializationDomain) ctor.
         /// <summary>
@@ -58,7 +57,6 @@ namespace MongoDB.Driver.GridFS
             RegisterMember("UploadDateTime", "uploadDate", new DateTimeSerializer());
         }
 
-        // protected methods
         /// <inheritdoc/>
         protected override GridFSFileInfo<TFileId> CreateInstance(BsonDocument backingDocument)
         {

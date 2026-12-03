@@ -20,17 +20,14 @@ namespace MongoDB.Driver.Core.Operations
 {
     internal sealed class InsertRequest : WriteRequest
     {
-        // constructors
         public InsertRequest(BsonDocument document)
             : base(WriteRequestType.Insert)
         {
             Document = Ensure.IsNotNull(document, nameof(document));
         }
 
-        // properties
         public BsonDocument Document { get; }
 
-        // public methods
         public override bool IsRetryable() => true;
     }
 }

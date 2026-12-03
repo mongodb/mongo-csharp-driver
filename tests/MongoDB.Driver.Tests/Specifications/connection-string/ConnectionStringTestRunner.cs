@@ -33,13 +33,11 @@ namespace MongoDB.Driver.Tests.Specifications.connection_string
 {
     public class ConnectionStringTestRunner : LoggableTestClass
     {
-        // public constructors
         public ConnectionStringTestRunner(ITestOutputHelper testOutputHelper)
             : base(testOutputHelper)
         {
         }
 
-        // public methods
         [Theory]
         [ClassData(typeof(TestCaseFactory))]
         public void RunTestDefinition(JsonDrivenTestCase testCase)

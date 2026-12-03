@@ -30,7 +30,6 @@ namespace MongoDB.Driver.Tests.GridFS
     [Trait("Category", "Integration")]
     public class GridFSUploadStreamTests
     {
-        // public methods
         [Theory]
         [ParameterAttributeData]
         public void CopyTo_should_throw(
@@ -113,7 +112,6 @@ namespace MongoDB.Driver.Tests.GridFS
             uploadedContent.Should().Equal(content1);
         }
 
-        // private methods
         private IGridFSBucket CreateBucket()
         {
             var client = DriverTestConfiguration.Client;

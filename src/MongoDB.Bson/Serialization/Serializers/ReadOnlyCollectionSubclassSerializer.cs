@@ -26,7 +26,6 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// <typeparam name="TItem">The type of the item.</typeparam>
     public sealed class ReadOnlyCollectionSubclassSerializer<TValue, TItem> : EnumerableInterfaceImplementerSerializerBase<TValue, TItem> where TValue : ReadOnlyCollection<TItem>
     {
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ReadOnlyCollectionSubclassSerializer{TValue, TItem}"/> class.
         /// </summary>
@@ -52,7 +51,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         {
         }
 
-        // protected methods
         /// <summary>
         /// Creates the accumulator.
         /// </summary>

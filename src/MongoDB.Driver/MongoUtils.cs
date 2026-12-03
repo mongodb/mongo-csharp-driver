@@ -25,7 +25,6 @@ namespace MongoDB.Driver
     /// </summary>
     public static class MongoUtils
     {
-        // public static methods
         /// <summary>
         /// Gets the MD5 hash of a string.
         /// </summary>

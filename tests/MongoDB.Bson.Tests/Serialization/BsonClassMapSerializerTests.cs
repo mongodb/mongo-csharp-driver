@@ -46,7 +46,6 @@ namespace MongoDB.Bson.Tests.Serialization
             __classMap2.Freeze();
         }
 
-        // public methods
         [Theory]
         [ParameterAttributeData]
         public void Deserialize_should_not_throw_when_all_required_elements_present(
@@ -326,7 +325,6 @@ namespace MongoDB.Bson.Tests.Serialization
             return classMapSerializer;
         }
 
-        // nested classes
         private class MyModel
         {
             public string Id { get; set; }

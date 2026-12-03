@@ -31,7 +31,6 @@ namespace MongoDB.Driver.Core.Operations
     [Obsolete("Use Aggregation pipeline instead.")]
     internal sealed class MapReduceOutputToCollectionOperation : MapReduceOperationBase, IWriteOperation<BsonDocument>, IRetryableWriteOperation<BsonDocument>
     {
-        // fields
         private bool? _bypassDocumentValidation;
         private bool _enableOverloadRetargeting;
         private int _maxAdaptiveRetries;
@@ -40,7 +39,6 @@ namespace MongoDB.Driver.Core.Operations
         private MapReduceOutputMode _outputMode;
         private WriteConcern _writeConcern;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="MapReduceOutputToCollectionOperation"/> class.
         /// </summary>
@@ -65,7 +63,6 @@ namespace MongoDB.Driver.Core.Operations
             _outputMode = MapReduceOutputMode.Replace;
         }
 
-        // properties
         /// <summary>
         /// Gets or sets a value indicating whether to bypass document validation.
         /// </summary>
@@ -153,7 +150,6 @@ namespace MongoDB.Driver.Core.Operations
             set { _writeConcern = value; }
         }
 
-        // methods
         /// <inheritdoc/>
         protected internal override BsonDocument CreateCommand(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber = null)
         {

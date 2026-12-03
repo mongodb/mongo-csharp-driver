@@ -31,13 +31,11 @@ namespace MongoDB.Driver.Tests
     [Trait("Category", "Integration")]
     public class RetryableWritesTests : LoggableTestClass
     {
-        // public constructors
         public RetryableWritesTests(ITestOutputHelper output) :
             base(output)
         {
         }
 
-        // public methods
         [Fact]
         public void Insert_with_RetryWrites_true_should_work_whether_retryable_writes_are_supported_or_not()
         {
@@ -214,7 +212,6 @@ namespace MongoDB.Driver.Tests
             }
         }
 
-        // private methods
         private IMongoClient GetClient(bool retryWrites = true)
         {
             return GetClient(cb => { }, retryWrites);

@@ -269,7 +269,6 @@ namespace MongoDB.Driver.Tests.GridFS
             filter.Should().Be("{ files_id : { $eq : ObjectId('0102030405060708090a0b0c') }, n : NumberLong(2) }");
         }
 
-        // private methods
         private IGridFSBucket CreateBucket(int chunkSize)
         {
             var client = DriverTestConfiguration.Client;

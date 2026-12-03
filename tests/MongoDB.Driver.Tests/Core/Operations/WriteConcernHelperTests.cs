@@ -61,7 +61,6 @@ namespace MongoDB.Driver.Core.Operations
             result.Should().Be(expectedResult);
         }
 
-        // private methods
         private ICoreSessionHandle CreateSession(
             bool isInTransaction)
         {

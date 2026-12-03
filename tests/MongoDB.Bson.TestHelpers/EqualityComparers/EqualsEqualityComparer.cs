@@ -21,7 +21,6 @@ namespace MongoDB.Bson.TestHelpers.EqualityComparers
 {
     public class EqualsEqualityComparer : IEqualityComparer
     {
-        // methods
         public new bool Equals(object x, object y)
         {
             if (x == null) { return y == null; }
@@ -37,7 +36,6 @@ namespace MongoDB.Bson.TestHelpers.EqualityComparers
     public class EqualsEqualityComparer<T> : IEqualityComparer<T>
         where T : IEquatable<T>
     {
-        // methods
         public bool Equals(T x, T y)
         {
             if ((object)x == null) { return (object)y == null; }

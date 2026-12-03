@@ -26,11 +26,9 @@ namespace MongoDB.Bson.Serialization
     /// </summary>
     public class CreatorMapDelegateCompiler : ExpressionVisitor
     {
-        // private fields
         private ParameterExpression _prototypeParameter;
         private Dictionary<MemberInfo, ParameterExpression> _parameters;
 
-        // public methods
         /// <summary>
         /// Creates and compiles a delegate that calls a constructor.
         /// </summary>
@@ -85,7 +83,6 @@ namespace MongoDB.Bson.Serialization
             return lambda.Compile();
         }
 
-        // protected methods
         /// <summary>
         /// Visits a MemberExpression.
         /// </summary>

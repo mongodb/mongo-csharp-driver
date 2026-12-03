@@ -28,7 +28,6 @@ namespace MongoDB.Bson.Serialization
     /// </summary>
     public abstract class ExpressionVisitor
     {
-        // constructors
         /// <summary>
         /// Initializes a new instance of the ExpressionVisitor class.
         /// </summary>
@@ -36,7 +35,6 @@ namespace MongoDB.Bson.Serialization
         {
         }
 
-        // protected methods
         /// <summary>
         /// Visits an Expression.
         /// </summary>

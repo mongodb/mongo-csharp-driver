@@ -27,14 +27,12 @@ namespace MongoDB.Driver.Core.Clusters
 {
     internal sealed class ClusterFactory : IClusterFactory
     {
-        // fields
         private readonly ClientMetadata _clientMetadata;
         private readonly IEventSubscriber _eventSubscriber;
         private readonly ILoggerFactory _loggerFactory;
         private readonly IClusterableServerFactory _serverFactory;
         private readonly ClusterSettings _settings;
 
-        // constructors
         public ClusterFactory(ClusterSettings settings, IClusterableServerFactory serverFactory, IEventSubscriber eventSubscriber, ILoggerFactory loggerFactory, ClientMetadata clientMetadata)
         {
             _settings = Ensure.IsNotNull(settings, nameof(settings));
@@ -44,7 +42,6 @@ namespace MongoDB.Driver.Core.Clusters
             _clientMetadata = Ensure.IsNotNull(clientMetadata, nameof(clientMetadata));
         }
 
-        // methods
         public IClusterInternal CreateCluster()
         {
             var settings = _settings;

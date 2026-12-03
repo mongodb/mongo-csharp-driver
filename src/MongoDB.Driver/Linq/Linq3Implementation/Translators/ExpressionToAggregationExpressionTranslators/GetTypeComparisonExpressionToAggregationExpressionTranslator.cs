@@ -25,7 +25,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggreg
 {
     internal static class GetTypeComparisonExpressionToAggregationExpressionTranslator
     {
-        // public static methods
         public static bool CanTranslate(BinaryExpression expression)
         {
             return CanTranslate(expression, out _, out _);
@@ -50,7 +49,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggreg
             throw new ExpressionNotSupportedException(expression);
         }
 
-        // private static methods
         private static bool CanTranslate(BinaryExpression expression, out MethodCallExpression getTypeMethodCallExpression, out Type comparandType)
         {
             var leftExpression = expression.Left;

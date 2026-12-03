@@ -60,7 +60,6 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
             return Task.FromResult(true);
         }
 
-        // private methods
         private EndPoint GetPrimary()
         {
             foreach (var server in _client.Cluster.Description.Servers)

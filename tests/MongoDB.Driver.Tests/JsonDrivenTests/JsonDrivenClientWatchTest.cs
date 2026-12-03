@@ -23,25 +23,21 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
 {
     internal sealed class JsonDrivenClientWatchTest : JsonDrivenClientTest
     {
-        // private fields
         private readonly FilterDefinition<BsonDocument> _filter = new BsonDocument();
         private readonly ChangeStreamOptions _options = new ChangeStreamOptions();
         private IClientSessionHandle _session;
 
-        // public constructors
         public JsonDrivenClientWatchTest(IMongoClient client, Dictionary<string, object> objectMap)
             : base(client, objectMap)
         {
         }
 
-        // public methods
         public override void Arrange(BsonDocument document)
         {
             JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "clientOptions", "arguments", "result", "error");
             base.Arrange(document);
         }
 
-        // protected methods
         protected override void AssertResult()
         {
         }

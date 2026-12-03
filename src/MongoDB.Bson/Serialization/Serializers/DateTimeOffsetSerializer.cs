@@ -23,7 +23,6 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// </summary>
     public sealed class DateTimeOffsetSerializer : StructSerializerBase<DateTimeOffset>, IRepresentationConfigurable<DateTimeOffsetSerializer>
     {
-        // private constants
         private static class Flags
         {
             public const long DateTime = 1;
@@ -31,11 +30,9 @@ namespace MongoDB.Bson.Serialization.Serializers
             public const long Offset = 4;
         }
 
-        // private fields
         private readonly SerializerHelper _helper;
         private readonly BsonType _representation;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="DateTimeOffsetSerializer"/> class.
         /// </summary>
@@ -73,7 +70,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             );
         }
 
-        // public properties
         /// <summary>
         /// Gets the representation.
         /// </summary>
@@ -85,7 +81,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             get { return _representation; }
         }
 
-        // public methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>
@@ -207,7 +202,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             }
         }
 
-        // explicit interface implementations
         IBsonSerializer IRepresentationConfigurable.WithRepresentation(BsonType representation)
         {
             return WithRepresentation(representation);

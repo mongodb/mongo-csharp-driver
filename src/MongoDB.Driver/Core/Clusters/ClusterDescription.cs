@@ -37,7 +37,6 @@ namespace MongoDB.Driver.Core.Clusters
                 type: ClusterType.Unknown,
                 servers: Enumerable.Empty<ServerDescription>());
 
-        // private static methods
         private static TimeSpan? CalculateLogicalSessionTimeout(ClusterDescription cluster, IEnumerable<ServerDescription> servers)
         {
             TimeSpan? logicalSessionTimeout = null;
@@ -72,7 +71,6 @@ namespace MongoDB.Driver.Core.Clusters
         }
         #endregion
 
-        // fields
         private readonly ClusterId _clusterId;
         private readonly bool _directConnection;
         private readonly Exception _dnsMonitorException;
@@ -80,7 +78,6 @@ namespace MongoDB.Driver.Core.Clusters
         private readonly IReadOnlyList<ServerDescription> _servers;
         private readonly ClusterType _type;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ClusterDescription" /> class.
         /// </summary>
@@ -104,7 +101,6 @@ namespace MongoDB.Driver.Core.Clusters
             _logicalSessionTimeout = CalculateLogicalSessionTimeout(this, _servers);
         }
 
-        // properties
         /// <summary>
         /// Gets the cluster identifier.
         /// </summary>
@@ -178,7 +174,6 @@ namespace MongoDB.Driver.Core.Clusters
             get { return _type; }
         }
 
-        // methods
         /// <inheritdoc/>
         public bool Equals(ClusterDescription other)
         {

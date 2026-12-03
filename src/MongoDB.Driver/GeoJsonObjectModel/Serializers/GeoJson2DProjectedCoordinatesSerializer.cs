@@ -23,10 +23,8 @@ namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
     /// </summary>
     public class GeoJson2DProjectedCoordinatesSerializer : ClassSerializerBase<GeoJson2DProjectedCoordinates>
     {
-        // private static fields
         private static readonly IBsonSerializer<double> __doubleSerializer = new DoubleSerializer();
 
-        // protected methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>

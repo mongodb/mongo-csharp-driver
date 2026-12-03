@@ -23,7 +23,6 @@ namespace MongoDB.Driver
     /// </summary>
     public interface IServerSession : IDisposable
     {
-        // properties
         /// <summary>
         /// Gets the session Id.
         /// </summary>

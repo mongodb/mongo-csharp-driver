@@ -84,7 +84,6 @@ namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests
             AssertStage(result, "{ \"$match\" : { \"$or\" : [{ \"ExtraInfo.Type\" : { \"$in\" : [4, 5] } }, { \"ExtraInfo.NotNullableType\" : { \"$in\" : [4, 5] } }] } }");
         }
 
-        // private methods
         private void AssertStage<T>(IQueryable<T> queryable, string expectedStage)
         {
             var stages = Translate(queryable);
@@ -111,7 +110,6 @@ namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests
             return executableQuery.Pipeline.Ast.Stages.Select(s => (BsonDocument)s.Render()).ToArray();
         }
 
-        // nested types
         private class Car
         {
             public Guid Id { get; set; }

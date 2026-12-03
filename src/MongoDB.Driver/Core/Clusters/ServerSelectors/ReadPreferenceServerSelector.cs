@@ -28,11 +28,9 @@ namespace MongoDB.Driver.Core.Clusters.ServerSelectors
     public class ReadPreferenceServerSelector : IServerSelector
     {
         #region static
-        // static fields
         private static readonly ServerDescription[] __noServers = new ServerDescription[0];
         private static readonly ReadPreferenceServerSelector __primary = new ReadPreferenceServerSelector(ReadPreference.Primary);
 
-        // static properties
         /// <summary>
         /// Gets a ReadPreferenceServerSelector that selects the Primary.
         /// </summary>
@@ -45,11 +43,9 @@ namespace MongoDB.Driver.Core.Clusters.ServerSelectors
         }
         #endregion
 
-        // fields
         private readonly TimeSpan? _maxStaleness; // with InfiniteTimespan converted to null
         private readonly ReadPreference _readPreference;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ReadPreferenceServerSelector"/> class.
         /// </summary>
@@ -67,7 +63,6 @@ namespace MongoDB.Driver.Core.Clusters.ServerSelectors
             }
         }
 
-        // methods
         /// <inheritdoc/>
         public IEnumerable<ServerDescription> SelectServers(ClusterDescription cluster, IEnumerable<ServerDescription> servers)
         {

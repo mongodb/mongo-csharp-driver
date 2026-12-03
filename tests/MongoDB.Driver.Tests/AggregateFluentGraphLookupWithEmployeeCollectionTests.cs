@@ -31,14 +31,12 @@ namespace MongoDB.Driver.Tests
     public class AggregateFluentGraphLookupWithEmployeeCollectionTests
     {
         #region static
-        // private static fields
         private static readonly IMongoDatabase __database;
         private static readonly IMongoCollection<Employee> __employeesCollection;
         private static readonly Lazy<bool> __ensureTestData;
 
         private static Employee __dev, __eliot, __ron, __andrew, __asya, __dan;
 
-        // static constructor
         static AggregateFluentGraphLookupWithEmployeeCollectionTests()
         {
             var databaseNamespace = DriverTestConfiguration.DatabaseNamespace;
@@ -47,7 +45,6 @@ namespace MongoDB.Driver.Tests
             __ensureTestData = new Lazy<bool>(CreateTestData);
         }
 
-        // private static methods
         private static bool CreateTestData()
         {
             __database.DropCollection(__employeesCollection.CollectionNamespace.CollectionName);
@@ -69,7 +66,6 @@ namespace MongoDB.Driver.Tests
         }
         #endregion
 
-        // public methods
         [Fact]
         public void GraphLookup_should_add_expected_stage()
         {
@@ -314,7 +310,6 @@ namespace MongoDB.Driver.Tests
                 }"));
         }
 
-        // nested types
         private class Employee
         {
             [BsonId]

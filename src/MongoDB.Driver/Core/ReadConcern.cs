@@ -125,7 +125,6 @@ namespace MongoDB.Driver
             get { return _level; }
         }
 
-        // methods
         /// <inheritdoc/>
         public override bool Equals(object obj)
         {

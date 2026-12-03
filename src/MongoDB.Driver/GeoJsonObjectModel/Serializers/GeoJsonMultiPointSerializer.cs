@@ -24,17 +24,14 @@ namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
     /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
     public class GeoJsonMultiPointSerializer<TCoordinates> : ClassSerializerBase<GeoJsonMultiPoint<TCoordinates>> where TCoordinates : GeoJsonCoordinates
     {
-        // private constants
         private static class Flags
         {
             public const long Coordinates = 16;
         }
 
-        // private fields
         private readonly IBsonSerializer<GeoJsonMultiPointCoordinates<TCoordinates>> _coordinatesSerializer;
         private readonly GeoJsonObjectSerializerHelper<TCoordinates> _helper;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="GeoJsonMultiPointSerializer{TCoordinates}"/> class.
         /// </summary>
@@ -54,7 +51,6 @@ namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
             );
         }
 
-        // public methods
         /// <inheritdoc/>
         public override bool Equals(object obj)
         {
@@ -69,7 +65,6 @@ namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
         /// <inheritdoc/>
         public override int GetHashCode() => 0;
 
-        // protected methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>
@@ -104,7 +99,6 @@ namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
             _helper.SerializeMembers(context, value, SerializeDerivedMembers);
         }
 
-        // private methods
         private GeoJsonMultiPointCoordinates<TCoordinates> DeserializeCoordinates(BsonDeserializationContext context)
         {
             return _coordinatesSerializer.Deserialize(context);

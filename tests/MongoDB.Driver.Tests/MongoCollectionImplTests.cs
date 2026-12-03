@@ -3760,7 +3760,6 @@ namespace MongoDB.Driver
             newSubject.Settings.WriteConcern.Should().Be(WriteConcern.WMajority);
         }
 
-        // private methods
         private IMongoDatabase CreateDatabase(string databaseName = "foo")
         {
             var mockClient = CreateMockClient();

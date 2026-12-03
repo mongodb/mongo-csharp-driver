@@ -26,7 +26,6 @@ namespace MongoDB.Driver.Authentication
     /// </summary>
     public sealed class SaslConversation : IDisposable
     {
-        // fields
         private readonly List<IDisposable> _itemsNeedingDisposal;
         private bool _isDisposed;
 

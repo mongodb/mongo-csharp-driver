@@ -24,13 +24,11 @@ namespace MongoDB.Bson.Serialization
     /// </summary>
     public sealed class BsonSerializerRegistry : IBsonSerializerRegistry, IHasSerializationDomain
     {
-        // private fields
         private readonly ConcurrentDictionary<Type, IBsonSerializer> _cache;
         private readonly IBsonSerializationDomain _serializationDomain;
         private readonly ConcurrentStack<IBsonSerializationProvider> _serializationProviders;
         private readonly Func<Type, IBsonSerializer> _createSerializer;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="BsonSerializerRegistry"/> class.
         /// </summary>
@@ -51,7 +49,6 @@ namespace MongoDB.Bson.Serialization
 
         IBsonSerializationDomain IHasSerializationDomain.SerializationDomain => _serializationDomain;
 
-        // public methods
         /// <summary>
         /// Gets the serializer for the specified <paramref name="type" />.
         /// If none is already registered, the serialization providers will be used to create a serializer and it will be automatically registered.
@@ -176,7 +173,6 @@ namespace MongoDB.Bson.Serialization
             }
         }
 
-        // private methods
         private IBsonSerializer CreateSerializer(Type type)
         {
             foreach (var serializationProvider in _serializationProviders)

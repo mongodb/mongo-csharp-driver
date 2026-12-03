@@ -1524,7 +1524,6 @@ namespace MongoDB.Driver.Tests
             url.Password.Should().Be("pass");
         }
 
-        // private methods
         private static MongoUrlBuilder RoundTrip(MongoUrlBuilder subject, string expectedUrl)
         {
             var url = subject.ToUnredactedString();

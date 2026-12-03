@@ -26,10 +26,8 @@ namespace MongoDB.Driver.GeoJsonObjectModel
     [BsonSerializer(typeof(GeoJsonMultiLineStringSerializer<>))]
     public class GeoJsonMultiLineString<TCoordinates> : GeoJsonGeometry<TCoordinates> where TCoordinates : GeoJsonCoordinates
     {
-        // private fields
         private readonly GeoJsonMultiLineStringCoordinates<TCoordinates> _coordinates;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="GeoJsonMultiLineString{TCoordinates}"/> class.
         /// </summary>
@@ -55,7 +53,6 @@ namespace MongoDB.Driver.GeoJsonObjectModel
             _coordinates = coordinates;
         }
 
-        // public properties
         /// <summary>
         /// Gets the coordinates.
         /// </summary>

@@ -24,12 +24,10 @@ namespace MongoDB.Driver.Core.Operations
 {
     internal class BulkWriteOperationResultConverter
     {
-        // constructors
         public BulkWriteOperationResultConverter()
         {
         }
 
-        // public methods
         public Exception ToWriteConcernException(ConnectionId connectionId, MongoBulkWriteOperationException bulkWriteException)
         {
             var writeConcernResult = ToWriteConcernResult(bulkWriteException.Result, bulkWriteException);
@@ -58,7 +56,6 @@ namespace MongoDB.Driver.Core.Operations
             return ToWriteConcernResult(bulkWriteResult, null);
         }
 
-        // private methods
         private WriteConcernResult ToWriteConcernResult(BulkWriteOperationResult bulkWriteResult, MongoBulkWriteOperationException bulkWriteException)
         {
             if (!bulkWriteResult.IsAcknowledged)

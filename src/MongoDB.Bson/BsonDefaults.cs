@@ -28,7 +28,6 @@ namespace MongoDB.Bson
          And from the BsonDefaults too.
          */
 
-        // public static properties
         /// <summary>
         /// Gets or sets the dynamic array serializer.
         /// </summary>

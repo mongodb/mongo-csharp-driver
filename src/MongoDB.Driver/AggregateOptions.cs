@@ -24,7 +24,6 @@ namespace MongoDB.Driver
     /// </summary>
     public class AggregateOptions
     {
-        // fields
         private bool? _allowDiskUse;
         private int? _batchSize;
         private bool? _bypassDocumentValidation;
@@ -37,7 +36,6 @@ namespace MongoDB.Driver
         private TimeSpan? _timeout;
         private ExpressionTranslationOptions _translationOptions;
 
-        // implicit conversions
         /// <summary>
         /// Creates an AggregateOptions instance with the specified translation options.
         /// </summary>
@@ -46,7 +44,6 @@ namespace MongoDB.Driver
         public static implicit operator AggregateOptions(ExpressionTranslationOptions translationOptions) =>
             new AggregateOptions { TranslationOptions = translationOptions };
 
-        // properties
         /// <summary>
         /// Gets or sets a value indicating whether to allow disk use.
         /// </summary>

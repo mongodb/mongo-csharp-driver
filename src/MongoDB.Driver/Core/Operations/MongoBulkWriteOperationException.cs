@@ -24,13 +24,11 @@ namespace MongoDB.Driver.Core.Operations
     /// </summary>
     internal sealed class MongoBulkWriteOperationException : MongoServerException
     {
-        // fields
         private readonly BulkWriteOperationResult _result;
         private readonly IReadOnlyList<WriteRequest> _unprocessedRequests;
         private readonly BulkWriteConcernError _writeConcernError;
         private readonly IReadOnlyList<BulkWriteOperationError> _writeErrors;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="MongoBulkWriteOperationException" /> class.
         /// </summary>
@@ -60,7 +58,6 @@ namespace MongoDB.Driver.Core.Operations
             }
         }
 
-        // properties
         /// <summary>
         /// Gets the result of the bulk write operation.
         /// </summary>
@@ -103,7 +100,6 @@ namespace MongoDB.Driver.Core.Operations
             get { return _writeErrors; }
         }
 
-        // methods
         private static string FormatMessage(IReadOnlyList<BulkWriteOperationError> writeErrors, BulkWriteConcernError writeConcernError)
         {
             var sb = new StringBuilder("A bulk write operation resulted in one or more errors.");

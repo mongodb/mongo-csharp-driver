@@ -29,13 +29,11 @@ namespace MongoDB.Driver.Tests
     {
         private static readonly string _shouldSucceedEnvironmentVariableName = "OCSP_TLS_SHOULD_SUCCEED";
 
-        // public constructors
         public OcspIntegrationTests(ITestOutputHelper testOutputHelper)
             : base(testOutputHelper)
         {
         }
 
-        // public methods
         /*
          * This test must be run as its own task in Evergreen.
          * When testing locally, this test should not run alongside other integration tests.
@@ -87,7 +85,6 @@ namespace MongoDB.Driver.Tests
             }
         }
 
-        // private methods
         /* We can't use DriverTestConfiguration.CreateMongoClient because that results in a call to check
          * the cluster type, which fails because a connection cannot be established to the mongod when testing
          * the revoked certificate case */

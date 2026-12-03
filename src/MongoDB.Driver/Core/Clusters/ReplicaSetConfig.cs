@@ -28,7 +28,6 @@ namespace MongoDB.Driver.Core.Clusters
     public sealed class ReplicaSetConfig : IEquatable<ReplicaSetConfig>
     {
         #region static
-        // static properties
         /// <summary>
         /// Gets an empty replica set config.
         /// </summary>
@@ -41,13 +40,11 @@ namespace MongoDB.Driver.Core.Clusters
         }
         #endregion
 
-        // fields
         private readonly List<EndPoint> _members;
         private readonly string _name;
         private readonly EndPoint _primary;
         private readonly int? _version;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ReplicaSetConfig"/> class.
         /// </summary>
@@ -67,7 +64,6 @@ namespace MongoDB.Driver.Core.Clusters
             _version = version;
         }
 
-        // properties
         /// <summary>
         /// Gets the members.
         /// </summary>
@@ -112,7 +108,6 @@ namespace MongoDB.Driver.Core.Clusters
             get { return _version; }
         }
 
-        // members
         /// <inheritdoc/>
         public override bool Equals(object obj)
         {

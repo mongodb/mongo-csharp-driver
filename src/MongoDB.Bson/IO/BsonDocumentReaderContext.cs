@@ -17,14 +17,12 @@ namespace MongoDB.Bson.IO
 {
     internal class BsonDocumentReaderContext
     {
-        // private fields
         private readonly BsonDocumentReaderContext _parentContext;
         private readonly ContextType _contextType;
         private readonly BsonDocument _document;
         private readonly BsonArray _array;
         private int _index;
 
-        // constructors
         internal BsonDocumentReaderContext(
             BsonDocumentReaderContext parentContext,
             ContextType contextType,
@@ -60,7 +58,6 @@ namespace MongoDB.Bson.IO
             _index = index;
         }
 
-        // internal properties
         internal BsonArray Array
         {
             get { return _array; }
@@ -82,7 +79,6 @@ namespace MongoDB.Bson.IO
             set { _index = value; }
         }
 
-        // public methods
         /// <summary>
         /// Creates a clone of the context.
         /// </summary>

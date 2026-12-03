@@ -91,7 +91,6 @@ namespace MongoDB.Driver.Tests.Compression
             }
         }
 
-        // private methods
         private RequestCommandMessage CreateMessage(
             int requestId = 0,
             int responseTo = 0,

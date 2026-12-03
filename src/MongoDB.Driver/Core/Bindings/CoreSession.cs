@@ -32,7 +32,6 @@ namespace MongoDB.Driver.Core.Bindings
     /// <seealso cref="MongoDB.Driver.Core.Bindings.ICoreSession" />
     public sealed class CoreSession : ICoreSession, ICoreSessionInternal
     {
-        // private fields
 #pragma warning disable CA2213 // Disposable fields should be disposed
         private readonly IClusterInternal _cluster;
 #pragma warning restore CA2213 // Disposable fields should be disposed
@@ -45,7 +44,6 @@ namespace MongoDB.Driver.Core.Bindings
         private readonly Lazy<ICoreServerSession> _serverSession;
         private BsonTimestamp _snapshotTime;
 
-        // constructors
         internal CoreSession(
             IClusterInternal cluster,
             ICoreServerSession serverSession,
@@ -75,7 +73,6 @@ namespace MongoDB.Driver.Core.Bindings
             _snapshotTime = options.SnapshotTime;
         }
 
-        // public properties
         /// <summary>
         /// Gets the cluster.
         /// </summary>
@@ -141,7 +138,6 @@ namespace MongoDB.Driver.Core.Bindings
         /// <inheritdoc />
         public BsonTimestamp SnapshotTime => _snapshotTime;
 
-        // public methods
         /// <inheritdoc />
         public void AbortTransaction(CancellationToken cancellationToken = default)
             => ((ICoreSessionInternal)this).AbortTransaction(null, cancellationToken);
@@ -431,7 +427,6 @@ namespace MongoDB.Driver.Core.Bindings
             _serverSession.Value.WasUsed();
         }
 
-        // private methods
         private AbortTransactionOperation CreateAbortTransactionOperation(OperationContext operationContext)
         {
             return new AbortTransactionOperation(_currentTransaction.RecoveryToken, GetTransactionWriteConcern(operationContext));

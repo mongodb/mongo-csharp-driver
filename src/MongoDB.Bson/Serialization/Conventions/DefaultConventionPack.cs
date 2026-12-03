@@ -22,13 +22,10 @@ namespace MongoDB.Bson.Serialization.Conventions
     /// </summary>
     public class DefaultConventionPack : IConventionPack
     {
-        // private static fields
         private static readonly IConventionPack __defaultConventionPack = new DefaultConventionPack(BsonSerializationDomain.Default);
 
-        // private fields
         private readonly IEnumerable<IConvention> _conventions;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="DefaultConventionPack" /> class.
         /// </summary>
@@ -47,7 +44,6 @@ namespace MongoDB.Bson.Serialization.Conventions
             };
         }
 
-        // public static properties
         /// <summary>
         /// Gets the instance.
         /// </summary>
@@ -56,7 +52,6 @@ namespace MongoDB.Bson.Serialization.Conventions
             get { return __defaultConventionPack; }
         }
 
-        // public properties
         /// <summary>
         /// Gets the conventions.
         /// </summary>

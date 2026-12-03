@@ -78,7 +78,6 @@ namespace MongoDB.Driver.Core.Operations
             throw new NotSupportedException();
         }
 
-        // private methods
         private void ThrowIfDisposed()
         {
             if (_disposed)

@@ -43,10 +43,8 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders
 
     internal sealed class MessageEncoderSettings : IEnumerable<KeyValuePair<string, object>>
     {
-        // fields
         private readonly Dictionary<string, object> _settings = new();
 
-        // methods
         public MessageEncoderSettings Add<T>(string name, T value)
         {
             _settings.Add(name, value);

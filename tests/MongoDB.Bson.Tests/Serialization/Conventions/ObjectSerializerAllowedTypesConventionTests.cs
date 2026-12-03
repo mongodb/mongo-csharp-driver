@@ -524,7 +524,6 @@ namespace MongoDB.Bson.Tests.Serialization.Conventions
             subject.Apply(memberMap);
         }
 
-        // private methods
         private static BsonMemberMap CreateMemberMap<TMember>(Expression<Func<TestClass, TMember>> member)
         {
             var classMap = new BsonClassMap<TestClass>();

@@ -19,11 +19,9 @@ namespace MongoDB.Driver.Core.Misc
 {
     internal static class ThreadStaticRandom
     {
-        // static fields
         [ThreadStatic]
         private static Random __threadStaticRandom;
 
-        // static methods
         public static int Next(int maxValue)
         {
             __threadStaticRandom ??= new Random();

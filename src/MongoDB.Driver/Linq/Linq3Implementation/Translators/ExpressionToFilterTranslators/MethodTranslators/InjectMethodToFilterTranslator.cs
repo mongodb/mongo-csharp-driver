@@ -35,7 +35,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilter
             __renderFilterMethodInfo = typeof(InjectMethodToFilterTranslator).GetMethod(nameof(RenderFilter), BindingFlags.NonPublic | BindingFlags.Static);
         }
 
-        // public static methods
         public static AstFilter Translate(TranslationContext context, MethodCallExpression expression)
         {
             var method = expression.Method;
@@ -69,7 +68,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilter
             throw new ExpressionNotSupportedException(expression);
         }
 
-        // private static methods
         private static BsonDocument RenderFilter<TDocument>(
             FilterDefinition<TDocument> filterDefinition,
             IBsonSerializer<TDocument> documentSerializer,

@@ -24,7 +24,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
 {
     internal static class EnumerableProperty
     {
-        // public methods
         public static bool IsCountProperty(MemberExpression expression)
         {
             // Count is not actually a property defined by IEnumerable but rather defined by several sub-interfaces

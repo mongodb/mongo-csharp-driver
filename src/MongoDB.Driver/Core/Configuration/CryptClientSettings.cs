@@ -119,7 +119,6 @@ namespace MongoDB.Driver.Core.Configuration
             KeyExpiration = keyExpiration;
         }
 
-        // methods
         /// <inheritdoc/>
         public override int GetHashCode()
         {

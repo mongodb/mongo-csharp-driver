@@ -23,13 +23,10 @@ namespace MongoDB.Bson
     /// </summary>
     public class BsonObjectId : BsonValue, IComparable<BsonObjectId>, IEquatable<BsonObjectId>
     {
-        // private static fields
         private static readonly BsonObjectId __emptyInstance = new BsonObjectId(ObjectId.Empty);
 
-        // private fields
         private readonly ObjectId _value;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonObjectId class.
         /// </summary>
@@ -39,7 +36,6 @@ namespace MongoDB.Bson
             _value = value;
         }
 
-        // public static properties
         /// <summary>
         /// Gets an instance of BsonObjectId where the value is empty.
         /// </summary>
@@ -48,7 +44,6 @@ namespace MongoDB.Bson
             get { return __emptyInstance; }
         }
 
-        // public properties
         /// <summary>
         /// Gets the BsonType of this BsonValue.
         /// </summary>
@@ -65,7 +60,6 @@ namespace MongoDB.Bson
             get { return _value; }
         }
 
-        // public operators
         /// <summary>
         /// Converts an ObjectId to a BsonObjectId.
         /// </summary>
@@ -99,7 +93,6 @@ namespace MongoDB.Bson
             return lhs.Equals(rhs);
         }
 
-        // public static methods
         /// <summary>
         /// Creates a new BsonObjectId.
         /// </summary>
@@ -115,7 +108,6 @@ namespace MongoDB.Bson
             return (BsonObjectId)BsonTypeMapper.MapToBsonValue(value, BsonType.ObjectId);
         }
 
-        // public methods
         /// <summary>
         /// Compares this BsonObjectId to another BsonObjectId.
         /// </summary>
@@ -185,7 +177,6 @@ namespace MongoDB.Bson
             return _value.ToString();
         }
 
-        // protected methods
         /// <inheritdoc/>
         protected override string IConvertibleToStringImplementation(IFormatProvider provider)
         {

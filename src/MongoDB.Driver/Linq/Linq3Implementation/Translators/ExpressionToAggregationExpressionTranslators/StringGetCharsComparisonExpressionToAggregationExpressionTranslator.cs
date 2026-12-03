@@ -23,7 +23,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggreg
 {
     internal static class StringGetCharsComparisonExpressionToAggregationExpressionTranslator
     {
-        // public static methods
         public static bool CanTranslate(BinaryExpression expression, out MethodCallExpression getCharsExpression)
         {
             if (IsConvertGetCharsExpression(expression.Left, out getCharsExpression))
@@ -60,7 +59,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggreg
             throw new ExpressionNotSupportedException(expression);
         }
 
-        // private static methods
         private static bool IsConvertGetCharsExpression(Expression expression, out MethodCallExpression getCharsExpression)
         {
             if (expression is UnaryExpression unaryExpression &&

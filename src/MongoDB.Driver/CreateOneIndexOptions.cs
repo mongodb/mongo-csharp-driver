@@ -23,12 +23,10 @@ namespace MongoDB.Driver
     /// </summary>
     public class CreateOneIndexOptions
     {
-        // private fields
         private CreateIndexCommitQuorum _commitQuorum;
         private TimeSpan? _maxTime;
         private TimeSpan? _timeout;
 
-        // public properties
         /// <summary>
         /// Gets or sets the commit quorum.
         /// </summary>

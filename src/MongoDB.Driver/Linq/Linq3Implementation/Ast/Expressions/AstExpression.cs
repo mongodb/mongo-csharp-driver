@@ -24,13 +24,10 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
     internal abstract class AstExpression : AstNode
     {
         #region static
-        // private static properties
         private static readonly AstExpression __rootVar = AstExpression.Var("ROOT", isCurrent: true);
 
-        // public static properties
         public static AstExpression RootVar => __rootVar;
 
-        // public implicit conversions
         public static implicit operator AstExpression(BsonValue value)
         {
             return new AstConstantExpression(value);
@@ -61,7 +58,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
             return new AstConstantExpression(value);
         }
 
-        // public static methods
         public static AstExpression Abs(AstExpression arg)
         {
             return new AstUnaryExpression(AstUnaryOperator.Abs, arg);
@@ -1078,7 +1074,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
             return new AstZipExpression(inputs, useLongestLength, defaults);
         }
 
-        // private static methods
         private static bool AllArgsAreConstantBools(AstExpression[] args, out List<bool> values)
         {
             if (args.All(arg => arg.IsBooleanConstant()))
@@ -1126,7 +1121,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
         }
         #endregion static
 
-        // public methods
         public virtual bool CanBeConvertedToFieldPath() => false;
 
         public virtual string ConvertToFieldPath()

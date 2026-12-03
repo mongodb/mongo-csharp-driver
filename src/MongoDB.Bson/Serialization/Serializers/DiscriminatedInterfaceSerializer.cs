@@ -60,14 +60,12 @@ namespace MongoDB.Bson.Serialization.Serializers
         }
         #endregion
 
-        // private fields
         private readonly Type _interfaceType;
         private readonly IDiscriminatorConvention _discriminatorConvention;
         private readonly IBsonSerializer<TInterface> _interfaceSerializer;
         private readonly IBsonSerializer<object> _objectSerializer;
         private readonly IBsonSerializationDomain _serializationDomain;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="DiscriminatedInterfaceSerializer{TInterface}" /> class.
         /// </summary>
@@ -160,7 +158,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             _objectSerializer = objectSerializer;
         }
 
-        // public properties
         /// <summary>
         /// Gets the interface serializer.
         /// </summary>
@@ -170,7 +167,6 @@ namespace MongoDB.Bson.Serialization.Serializers
 
         IBsonSerializationDomain IHasSerializationDomain.SerializationDomain => _serializationDomain;
 
-        // public methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>

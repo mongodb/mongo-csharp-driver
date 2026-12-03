@@ -24,13 +24,11 @@ namespace MongoDB.Driver
     /// </summary>
     public sealed class DistinctOptions
     {
-        // fields
         private Collation _collation;
         private BsonValue _comment;
         private TimeSpan? _maxTime;
         private TimeSpan? _timeout;
 
-        // properties
         /// <summary>
         /// Gets or sets the collation.
         /// </summary>

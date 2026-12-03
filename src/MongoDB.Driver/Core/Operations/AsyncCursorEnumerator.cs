@@ -24,7 +24,6 @@ namespace MongoDB.Driver.Core.Operations
 {
     internal sealed class AsyncCursorEnumerator<TDocument> : IEnumerator<TDocument>, IAsyncEnumerator<TDocument>
     {
-        // private fields
         private IEnumerator<TDocument> _batchEnumerator;
         private readonly CancellationToken _cancellationToken;
         private readonly IAsyncCursor<TDocument> _cursor;
@@ -32,14 +31,12 @@ namespace MongoDB.Driver.Core.Operations
         private bool _finished;
         private bool _started;
 
-        // constructors
         public AsyncCursorEnumerator(IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken)
         {
             _cursor = Ensure.IsNotNull(cursor, nameof(cursor));
             _cancellationToken = cancellationToken;
         }
 
-        // public properties
         public TDocument Current
         {
             get
@@ -62,7 +59,6 @@ namespace MongoDB.Driver.Core.Operations
             get { return Current; }
         }
 
-        // public properties
         public void Dispose()
         {
             if (!_disposed)
@@ -143,7 +139,6 @@ namespace MongoDB.Driver.Core.Operations
             throw new NotSupportedException();
         }
 
-        // private methods
         private void ThrowIfDisposed()
         {
             if (_disposed)

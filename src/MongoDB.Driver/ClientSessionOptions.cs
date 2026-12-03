@@ -25,7 +25,6 @@ namespace MongoDB.Driver
     /// </summary>
     public class ClientSessionOptions
     {
-        // public properties
         /// <summary>
         /// When true or unspecified, an application will read its own writes and subsequent
         /// reads will never observe an earlier version of the data.
@@ -54,7 +53,6 @@ namespace MongoDB.Driver
         /// <value> The snapshot time. </value>
         public BsonTimestamp SnapshotTime { get; set; }
 
-        // internal methods
         internal CoreSessionOptions ToCore(
             bool isImplicit = false,
             int maxAdaptiveRetries = RetryabilityHelper.OperationRetryBackpressureConstants.DefaultMaxRetries,

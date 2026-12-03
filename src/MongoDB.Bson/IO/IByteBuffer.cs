@@ -23,7 +23,6 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public interface IByteBuffer : IDisposable
     {
-        // properties
         /// <summary>
         /// Gets the capacity.
         /// </summary>
@@ -48,7 +47,6 @@ namespace MongoDB.Bson.IO
         /// </value>
         int Length { get; set; }
 
-        // methods
         /// <summary>
         /// Access the backing bytes directly. The returned ArraySegment will point to the desired position and contain
         /// as many bytes as possible up to the next chunk boundary (if any). If the returned ArraySegment does not

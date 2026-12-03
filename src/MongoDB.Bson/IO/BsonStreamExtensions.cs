@@ -23,10 +23,8 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public static class BsonStreamExtensions
     {
-        // static fields
         private static readonly bool[] __validBsonTypes = new bool[256];
 
-        // static constructor
         static BsonStreamExtensions()
         {
             foreach (BsonType bsonType in Enum.GetValues(typeof(BsonType)))
@@ -35,7 +33,6 @@ namespace MongoDB.Bson.IO
             }
         }
 
-        // static methods
         /// <summary>
         /// Backpatches the size.
         /// </summary>

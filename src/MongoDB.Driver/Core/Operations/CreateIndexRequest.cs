@@ -21,13 +21,11 @@ namespace MongoDB.Driver.Core.Operations
 {
     internal sealed class CreateIndexRequest
     {
-        // constructors
         public CreateIndexRequest(BsonDocument keys)
         {
             Keys = Ensure.IsNotNull(keys, nameof(keys));
         }
 
-        // properties
         public BsonDocument AdditionalOptions { get; set; }
         public bool? Background { get; set; }
         public int? Bits { get; set; }
@@ -50,7 +48,6 @@ namespace MongoDB.Driver.Core.Operations
         public BsonDocument Weights { get; set; }
         public BsonDocument WildcardProjection { get; set; }
 
-        // public methods
         public string GetIndexName()
         {
             if (Name != null)
@@ -70,7 +67,6 @@ namespace MongoDB.Driver.Core.Operations
             return IndexNameHelper.GetIndexName(Keys);
         }
 
-        // methods
         public BsonDocument CreateIndexDocument()
         {
             var document = new BsonDocument

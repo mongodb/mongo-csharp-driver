@@ -71,7 +71,6 @@ namespace MongoDB.Driver.Core.Events
             get { return _timestamp; }
         }
 
-        // explicit interface implementations
         EventType IEvent.Type => EventType.ClusterDescriptionChanged;
     }
 }

@@ -25,7 +25,6 @@ namespace MongoDB.Bson.Serialization.Conventions
     {
         private readonly ConcurrentDictionary<Type, BsonValue[]> _cachedTypeAndSubTypeDiscriminators = new();
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the ScalarDiscriminatorConvention class.
         /// </summary>
@@ -40,7 +39,6 @@ namespace MongoDB.Bson.Serialization.Conventions
         {
         }
 
-        // public methods
         /// <summary>
         /// Gets the discriminator value for an actual type.
         /// </summary>

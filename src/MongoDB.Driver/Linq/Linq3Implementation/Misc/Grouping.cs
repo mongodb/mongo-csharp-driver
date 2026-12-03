@@ -22,21 +22,17 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
 {
     internal class Grouping<TKey, TElement> : IGrouping<TKey, TElement>
     {
-        // private fields
         private readonly TKey _key;
         private readonly List<TElement> _elements;
 
-        // constructors
         public Grouping(TKey key, List<TElement> elements)
         {
             _key = key;
             _elements = Ensure.IsNotNull(elements, nameof(elements));
         }
 
-        // public properties
         public TKey Key => _key;
 
-        // public methods
         public IEnumerator<TElement> GetEnumerator()
         {
             return _elements.GetEnumerator();

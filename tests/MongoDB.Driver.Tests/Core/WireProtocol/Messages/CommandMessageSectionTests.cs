@@ -73,7 +73,6 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages
             result.Should().Be(PayloadType.Type0);
         }
 
-        // private methods
         private Type0CommandMessageSection CreateSubject(
             BsonDocument document = null,
             IBsonSerializer<BsonDocument> documentSerializer = null)
@@ -121,7 +120,6 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages
             result.Should().BeSameAs(documentSerializer);
         }
 
-        // private methods
         private Type0CommandMessageSection<BsonDocument> CreateSubject(
             BsonDocument document = null,
             IBsonSerializer<BsonDocument> documentSerializer = null)
@@ -234,7 +232,6 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages
             result.Should().Be(PayloadType.Type1);
         }
 
-        // private methods
         private Type1CommandMessageSection CreateSubject(
             string identifier = null,
             IBatchableSource<BsonDocument> documents = null,
@@ -308,7 +305,6 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages
             result.Should().BeSameAs(identifier);
         }
 
-        // private methods
         private Type1CommandMessageSection<BsonDocument> CreateSubject(
             string identifier = null,
             IBatchableSource<BsonDocument> documents = null,

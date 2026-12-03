@@ -23,11 +23,9 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
 {
     public class JsonDrivenDoesNotExistTest : JsonDrivenCollectionTest
     {
-        // private fields
         private readonly BsonDocument _command;
         private IClientSessionHandle _session;
 
-        // public constructors
         public JsonDrivenDoesNotExistTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
             : base(collection, objectMap)
         {
@@ -38,7 +36,6 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
         {
         }
 
-        // public methods
         public override void Arrange(BsonDocument document)
         {
             JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "arguments");

@@ -24,16 +24,13 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Serializers
     internal abstract class IEnumerableSerializerBase<TEnumerable, TItem> : SerializerBase<TEnumerable>, IBsonArraySerializer
         where TEnumerable : IEnumerable<TItem>
     {
-        // private fields
         private readonly IBsonSerializer<TItem> _itemSerializer;
 
-        // constructors
         public IEnumerableSerializerBase(IBsonSerializer<TItem> itemSerializer)
         {
             _itemSerializer = Ensure.IsNotNull(itemSerializer, nameof(itemSerializer));
         }
 
-        // public methods
         public override TEnumerable Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
         {
             var reader = context.Reader;

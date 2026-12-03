@@ -25,7 +25,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
 {
     internal static class ExpressionToExecutableQueryTranslator
     {
-        // public static methods
         public static ExecutableQuery<TDocument, IAsyncCursor<TOutput>> Translate<TDocument, TOutput>(
             MongoQueryProvider<TDocument> provider,
             Expression expression,

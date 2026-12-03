@@ -23,14 +23,12 @@ namespace MongoDB.Driver
     /// </summary>
     public class TransactionOptions
     {
-        // private fields
         private readonly TimeSpan? _maxCommitTime;
         private readonly ReadConcern _readConcern;
         private readonly ReadPreference _readPreference;
         private readonly TimeSpan? _timeout;
         private readonly WriteConcern _writeConcern;
 
-        // public constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="TransactionOptions" /> class.
         /// </summary>
@@ -70,7 +68,6 @@ namespace MongoDB.Driver
             _maxCommitTime = maxCommitTime.WithDefault(null);
         }
 
-        // public properties
         /// <summary>
         /// Gets the max commit time.
         /// </summary>
@@ -109,7 +106,6 @@ namespace MongoDB.Driver
         /// </value>
         public WriteConcern WriteConcern => _writeConcern;
 
-        // public methods
         /// <summary>
         /// Returns a new TransactionOptions with some values changed.
         /// </summary>

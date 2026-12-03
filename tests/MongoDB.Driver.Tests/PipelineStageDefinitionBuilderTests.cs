@@ -30,7 +30,6 @@ namespace MongoDB.Driver.Tests
     [Trait("Category", "Integration")]
     public class PipelineStageDefinitionBuilderTests
     {
-        // public methods
         [Theory]
         [InlineData(null, "{ $changeStream : { } }")]
         [InlineData(false, "{ $changeStream : { } }")]
@@ -1018,7 +1017,6 @@ namespace MongoDB.Driver.Tests
             exception.Message.Should().Contain(nameof(ManyToOne));
         }
 
-        // private methods
         private IMongoDatabase GetDatabase()
         {
             var client = DriverTestConfiguration.Client;
@@ -1043,7 +1041,6 @@ namespace MongoDB.Driver.Tests
             return stage.Render(new(serializer, registry));
         }
 
-        // nested types
         private class ManyToOne
         {
             public int Id { get; set; }

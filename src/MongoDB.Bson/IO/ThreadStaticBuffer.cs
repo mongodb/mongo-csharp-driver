@@ -60,7 +60,6 @@ namespace MongoDB.Bson.IO
         private const int MaxSize = 16384;
         private const int MaxAllocationSize = 1024 * 1024 * 1024; // 1GB
 
-        // private static fields
         [ThreadStatic]
         private static byte[] __buffer;
         [ThreadStatic]

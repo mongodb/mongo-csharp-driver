@@ -29,10 +29,8 @@ namespace MongoDB.Driver.GeoJsonObjectModel
     [BsonSerializer(typeof(GeoJsonMultiPolygonCoordinatesSerializer<>))]
     public class GeoJsonMultiPolygonCoordinates<TCoordinates> where TCoordinates : GeoJsonCoordinates
     {
-        // private fields
         private readonly ReadOnlyCollection<GeoJsonPolygonCoordinates<TCoordinates>> _polygons;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="GeoJsonMultiPolygonCoordinates{TCoordinates}"/> class.
         /// </summary>
@@ -53,7 +51,6 @@ namespace MongoDB.Driver.GeoJsonObjectModel
             _polygons = new ReadOnlyCollection<GeoJsonPolygonCoordinates<TCoordinates>>(polygonsArray);
         }
 
-        // public properties
         /// <summary>
         /// Gets the Polygons.
         /// </summary>

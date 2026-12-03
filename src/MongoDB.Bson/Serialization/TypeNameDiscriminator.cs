@@ -26,10 +26,8 @@ namespace MongoDB.Bson.Serialization
     /// </summary>
     public static class TypeNameDiscriminator
     {
-        // private static fields
         private static readonly HashSet<Assembly> __wellKnownAssemblies = new HashSet<Assembly>();
 
-        // static constructor
         static TypeNameDiscriminator()
         {
             var representativeTypes = new Type[]
@@ -48,7 +46,6 @@ namespace MongoDB.Bson.Serialization
             }
         }
 
-        // public static methods
         /// <summary>
         /// Resolves a type name discriminator.
         /// </summary>
@@ -165,7 +162,6 @@ namespace MongoDB.Bson.Serialization
             }
         }
 
-        // private static methods
         private static bool TryParseGenericTypeName(string typeName, out string genericTypeDefinitionName, out string[] typeArgumentNames)
         {
             var leftBracketIndex = typeName.IndexOf('[');

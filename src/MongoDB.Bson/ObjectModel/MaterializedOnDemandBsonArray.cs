@@ -30,11 +30,9 @@ namespace MongoDB.Bson
     [BsonSerializer(typeof(MaterializedOnDemandBsonArraySerializer))]
     public abstract class MaterializedOnDemandBsonArray : BsonArray, IDisposable
     {
-        // private fields
         private bool _disposed;
         private bool _isMaterialized;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="MaterializedOnDemandBsonArray"/> class.
         /// </summary>
@@ -42,7 +40,6 @@ namespace MongoDB.Bson
         {
         }
 
-        // public properties
         /// <summary>
         /// Gets or sets the total number of elements the internal data structure can hold without resizing.
         /// </summary>
@@ -106,7 +103,6 @@ namespace MongoDB.Bson
             }
         }
 
-        // public indexers
         /// <summary>
         /// Gets or sets a value by position.
         /// </summary>
@@ -126,7 +122,6 @@ namespace MongoDB.Bson
             }
         }
 
-        // public methods
         /// <summary>
         /// Adds an element to the array.
         /// </summary>
@@ -454,7 +449,6 @@ namespace MongoDB.Bson
             return base.ToString();
         }
 
-        // protected methods
         /// <summary>
         /// Releases unmanaged and - optionally - managed resources.
         /// </summary>
@@ -487,7 +481,6 @@ namespace MongoDB.Bson
             }
         }
 
-        // private methods
         private void EnsureIsMaterialized()
         {
             ThrowIfDisposed();

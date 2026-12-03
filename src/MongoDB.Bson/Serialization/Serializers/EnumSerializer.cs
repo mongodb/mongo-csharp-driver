@@ -25,11 +25,9 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// <typeparam name="TEnum">The type of the enum.</typeparam>
     public sealed class EnumSerializer<TEnum> : StructSerializerBase<TEnum>, IRepresentationConfigurable<EnumSerializer<TEnum>> where TEnum : struct, Enum
     {
-        // private fields
         private readonly BsonType _representation;
         private readonly TypeCode _underlyingTypeCode;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="EnumSerializer{TEnum}"/> class.
         /// </summary>
@@ -74,7 +72,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             _underlyingTypeCode = Type.GetTypeCode(Enum.GetUnderlyingType(typeof(TEnum)));
         }
 
-        // public properties
         /// <summary>
         /// Gets the representation.
         /// </summary>
@@ -84,7 +81,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         public BsonType Representation =>
             _representation;
 
-        // public methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>
@@ -172,13 +168,11 @@ namespace MongoDB.Bson.Serialization.Serializers
             }
         }
 
-        // explicit interface implementations
         IBsonSerializer IRepresentationConfigurable.WithRepresentation(BsonType representation)
         {
             return WithRepresentation(representation);
         }
 
-        // private methods
         private TEnum ConvertDoubleToEnum(double value)
         {
             var int64Value = checked((long)value);

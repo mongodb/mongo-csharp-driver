@@ -23,10 +23,8 @@ namespace MongoDB.Driver
     /// </summary>
     public sealed class DatabaseNamespace : IEquatable<DatabaseNamespace>
     {
-        // static fields
         private static readonly DatabaseNamespace __admin = new DatabaseNamespace("admin");
 
-        // static properties
         /// <summary>
         /// Gets the admin database namespace.
         /// </summary>
@@ -38,7 +36,6 @@ namespace MongoDB.Driver
             get { return __admin; }
         }
 
-        // static methods
         /// <summary>
         /// Determines whether the specified database name is valid.
         /// </summary>
@@ -55,10 +52,8 @@ namespace MongoDB.Driver
             return index == -1;
         }
 
-        // fields
         private readonly string _databaseName;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="DatabaseNamespace"/> class.
         /// </summary>
@@ -69,7 +64,6 @@ namespace MongoDB.Driver
             _databaseName = Ensure.That(databaseName, IsValid, nameof(databaseName), "Database names must be non-empty and not contain '.' or the null character.");
         }
 
-        // properties
         internal CollectionNamespace CommandCollection
         {
             get { return new CollectionNamespace(this, "$cmd"); }
@@ -86,7 +80,6 @@ namespace MongoDB.Driver
             get { return _databaseName; }
         }
 
-        // methods
         /// <inheritdoc/>
         public bool Equals(DatabaseNamespace other)
         {

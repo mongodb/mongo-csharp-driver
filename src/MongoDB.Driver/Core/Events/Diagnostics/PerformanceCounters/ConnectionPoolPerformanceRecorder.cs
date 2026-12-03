@@ -18,12 +18,10 @@ namespace MongoDB.Driver.Core.Events.Diagnostics.PerformanceCounters
 {
     internal class ConnectionPoolPerformanceRecorder
     {
-        // private fields
         private readonly PerformanceCounterPackage _appPackage;
         private readonly int _maxSize;
         private readonly PerformanceCounterPackage _serverPackage;
 
-        // constructors
         public ConnectionPoolPerformanceRecorder(int maxSize, PerformanceCounterPackage appPackage, PerformanceCounterPackage serverPackage)
         {
             _maxSize = maxSize;
@@ -31,7 +29,6 @@ namespace MongoDB.Driver.Core.Events.Diagnostics.PerformanceCounters
             _serverPackage = serverPackage;
         }
 
-        // public methods
         public void Opened()
         {
             _appPackage.CurrentNumberOfOpenConnectionPools.Increment();

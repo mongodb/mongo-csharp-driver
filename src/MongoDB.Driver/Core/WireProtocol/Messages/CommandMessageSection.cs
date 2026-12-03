@@ -35,7 +35,6 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages
 
     internal abstract class Type0CommandMessageSection : CommandMessageSection
     {
-        // constructors
         public Type0CommandMessageSection(
             object document,
             IBsonSerializer documentSerializer,
@@ -51,7 +50,6 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages
             TransactionNumber = transactionNumber;
         }
 
-        // public properties
         public DatabaseNamespace DatabaseNamespace { get; }
         public object Document { get; }
         public IBsonSerializer DocumentSerializer { get; }
@@ -62,7 +60,6 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages
 
     internal sealed class Type0CommandMessageSection<TDocument> : Type0CommandMessageSection
     {
-        // constructors
         public Type0CommandMessageSection(
             TDocument document,
             IBsonSerializer<TDocument> documentSerializer,
@@ -76,7 +73,6 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages
             DocumentSerializer = Ensure.IsNotNull(documentSerializer, nameof(documentSerializer));
         }
 
-        // public properties
         public new TDocument Document { get; }
         public new IBsonSerializer<TDocument> DocumentSerializer { get; }
     }
@@ -101,7 +97,6 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages
 
     internal abstract class Type1CommandMessageSection : BatchableCommandMessageSection
     {
-        // constructors
         public Type1CommandMessageSection(
             string identifier,
             IBatchableSource<object> documents,
@@ -116,7 +111,6 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages
             ElementNameValidator = Ensure.IsNotNull(elementNameValidator, nameof(elementNameValidator));
         }
 
-        // public properties
         public IBsonSerializer DocumentSerializer { get; }
         public abstract Type DocumentType { get; }
         public IElementNameValidator ElementNameValidator { get; }
@@ -125,7 +119,6 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages
 
     internal sealed class Type1CommandMessageSection<TDocument> : Type1CommandMessageSection where TDocument : class
     {
-        // constructors
         public Type1CommandMessageSection(
             string identifier,
             IBatchableSource<TDocument> documents,
@@ -139,7 +132,6 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages
             DocumentSerializer = Ensure.IsNotNull(documentSerializer, nameof(documentSerializer));
         }
 
-        // public properties
         public new IBatchableSource<TDocument> Documents { get; }
         public new IBsonSerializer<TDocument> DocumentSerializer { get; }
         public override Type DocumentType => typeof(TDocument);

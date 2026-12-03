@@ -26,10 +26,8 @@ namespace MongoDB.Driver.GridFS
     /// <seealso cref="System.IO.Stream" />
     public class DelegatingStream : Stream
     {
-        // private fields
         private readonly Stream _wrappedStream;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="DelegatingStream"/> class.
         /// </summary>
@@ -39,7 +37,6 @@ namespace MongoDB.Driver.GridFS
             _wrappedStream = wrappedStream;
         }
 
-        // properties
         /// <inheritdoc/>
         public override bool CanRead
         {
@@ -91,7 +88,6 @@ namespace MongoDB.Driver.GridFS
             set { _wrappedStream.WriteTimeout = value; }
         }
 
-        // methods
         /// <inheritdoc/>
         public override IAsyncResult BeginRead(byte[] buffer, int offset, int count, AsyncCallback callback, object state)
         {

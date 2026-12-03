@@ -27,12 +27,10 @@ namespace MongoDB.Driver.Core.Bindings
     /// <seealso cref="MongoDB.Driver.Core.Bindings.ICoreSession" />
     public abstract class WrappingCoreSession : ICoreSession, ICoreSessionInternal
     {
-        // private fields
         private bool _disposed;
         private readonly bool _ownsWrapped;
         private readonly ICoreSession _wrapped;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="WrappingCoreSession" /> class.
         /// </summary>
@@ -44,7 +42,6 @@ namespace MongoDB.Driver.Core.Bindings
             _ownsWrapped = ownsWrapped;
         }
 
-        // public properties
         /// <inheritdoc />
         public virtual BsonDocument ClusterTime
         {
@@ -180,7 +177,6 @@ namespace MongoDB.Driver.Core.Bindings
             }
         }
 
-        // public methods
         /// <inheritdoc />
         public virtual void AbortTransaction(CancellationToken cancellationToken = default)
         {
@@ -306,7 +302,6 @@ namespace MongoDB.Driver.Core.Bindings
             _wrapped.WasUsed();
         }
 
-        // protected methods
         /// <summary>
         /// Releases unmanaged and - optionally - managed resources.
         /// </summary>

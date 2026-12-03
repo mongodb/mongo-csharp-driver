@@ -190,7 +190,6 @@ namespace MongoDB.Driver
         {
         }
 
-        // private methods
         private ChangeStreamOperationTypeSerializer CreateSubject()
         {
             return new ChangeStreamOperationTypeSerializer();

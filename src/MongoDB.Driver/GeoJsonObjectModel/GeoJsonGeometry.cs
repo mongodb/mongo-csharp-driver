@@ -25,7 +25,6 @@ namespace MongoDB.Driver.GeoJsonObjectModel
     [BsonSerializer(typeof(GeoJsonGeometrySerializer<>))]
     public abstract class GeoJsonGeometry<TCoordinates> : GeoJsonObject<TCoordinates> where TCoordinates : GeoJsonCoordinates
     {
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="GeoJsonGeometry{TCoordinates}"/> class.
         /// </summary>

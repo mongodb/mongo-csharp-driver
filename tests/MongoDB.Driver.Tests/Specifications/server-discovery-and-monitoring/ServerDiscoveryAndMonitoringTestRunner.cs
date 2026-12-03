@@ -561,7 +561,6 @@ namespace MongoDB.Driver.Tests.Specifications.server_discovery_and_monitoring
 
         private class TestCaseFactory : JsonDrivenTestCaseFactory
         {
-            // private constants
             private readonly string[] MonitoringPrefixes =
             {
                 "MongoDB.Driver.Tests.Specifications.server_discovery_and_monitoring.tests.monitoring.",

@@ -173,7 +173,6 @@ namespace MongoDB.Driver.Core.Clusters
             _capturedEvents.Any().Should().BeFalse();
         }
 
-        // private methods
         private SingleServerCluster CreateSubject()
         {
             return new SingleServerCluster(_settings, _mockServerFactory, _capturedEvents, LoggerFactory, new ClientMetadata(null, null));

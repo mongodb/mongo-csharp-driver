@@ -26,10 +26,8 @@ namespace MongoDB.Bson.Serialization.Serializers
         SealedClassSerializerBase<TItem[,,]>,
         IChildSerializerConfigurable
     {
-        // private fields
         private readonly Lazy<IBsonSerializer<TItem>> _lazyItemSerializer;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ThreeDimensionalArraySerializer{TItem}"/> class.
         /// </summary>
@@ -66,7 +64,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             _lazyItemSerializer = new Lazy<IBsonSerializer<TItem>>(() => serializerRegistry.GetSerializer<TItem>());
         }
 
-        // public properties
         /// <summary>
         /// Gets the item serializer.
         /// </summary>
@@ -78,7 +75,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             get { return _lazyItemSerializer.Value; }
         }
 
-        // public methods
         /// <inheritdoc/>
         public override bool Equals(object obj)
         {
@@ -93,7 +89,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         /// <inheritdoc/>
         public override int GetHashCode() => 0;
 
-        // protected methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>
@@ -200,7 +195,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             return new ThreeDimensionalArraySerializer<TItem>(itemSerializer);
         }
 
-        // explicit interface implementations
         IBsonSerializer IChildSerializerConfigurable.ChildSerializer
         {
             get { return ItemSerializer; }

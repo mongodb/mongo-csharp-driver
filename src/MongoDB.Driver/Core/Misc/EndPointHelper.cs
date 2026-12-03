@@ -27,10 +27,8 @@ namespace MongoDB.Driver.Core.Misc
     /// </summary>
     public static class EndPointHelper
     {
-        // static fields
         private static readonly IEqualityComparer<EndPoint> __endPointEqualityComparer = new EndPointEqualityComparerImpl();
 
-        // static properties
         /// <summary>
         /// Gets an end point equality comparer.
         /// </summary>
@@ -42,7 +40,6 @@ namespace MongoDB.Driver.Core.Misc
             get { return __endPointEqualityComparer; }
         }
 
-        // static methods
         /// <summary>
         /// Determines whether a list of end points contains a specific end point.
         /// </summary>
@@ -268,7 +265,6 @@ namespace MongoDB.Driver.Core.Misc
             return port > 0 && port <= ushort.MaxValue;
         }
 
-        // nested classes
         private class EndPointEqualityComparerImpl : IEqualityComparer<EndPoint>
         {
             public bool Equals(EndPoint x, EndPoint y)

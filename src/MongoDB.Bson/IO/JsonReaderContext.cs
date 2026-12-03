@@ -17,11 +17,9 @@ namespace MongoDB.Bson.IO
 {
     internal class JsonReaderContext
     {
-        // private fields
         private readonly JsonReaderContext _parentContext;
         private readonly ContextType _contextType;
 
-        // constructors
         // used by Clone
         private JsonReaderContext()
         {
@@ -33,13 +31,11 @@ namespace MongoDB.Bson.IO
             _contextType = contextType;
         }
 
-        // internal properties
         internal ContextType ContextType
         {
             get { return _contextType; }
         }
 
-        // public methods
         /// <summary>
         /// Creates a clone of the context.
         /// </summary>

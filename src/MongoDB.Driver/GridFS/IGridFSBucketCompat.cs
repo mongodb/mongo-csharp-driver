@@ -26,7 +26,6 @@ namespace MongoDB.Driver.GridFS
     /// </summary>
     public interface IGridFSBucket : IGridFSBucket<ObjectId>
     {
-        // methods
         /// <summary>
         /// Finds matching entries from the files collection.
         /// </summary>

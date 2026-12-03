@@ -22,22 +22,18 @@ namespace MongoDB.Driver.Core.Bindings
 {
     internal sealed class ServerChannelSource : IChannelSource
     {
-        // fields
         private bool _disposed;
         private readonly IServer _server;
 
-        // constructors
         public ServerChannelSource(IServer server)
         {
             _server = Ensure.IsNotNull(server, nameof(server));
         }
 
-        // properties
         public IServer Server => _server;
 
         public ServerDescription ServerDescription => _server.Description;
 
-        // methods
         public void Dispose()
         {
             if (!_disposed)

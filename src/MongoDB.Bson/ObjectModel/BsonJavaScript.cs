@@ -23,10 +23,8 @@ namespace MongoDB.Bson
     /// </summary>
     public class BsonJavaScript : BsonValue, IComparable<BsonJavaScript>, IEquatable<BsonJavaScript>
     {
-        // private fields
         private readonly string _code;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonJavaScript class.
         /// </summary>
@@ -40,7 +38,6 @@ namespace MongoDB.Bson
             _code = code;
         }
 
-        // public properties
         /// <summary>
         /// Gets the BsonType of this BsonValue.
         /// </summary>
@@ -80,7 +77,6 @@ namespace MongoDB.Bson
             return lhs.Equals(rhs);
         }
 
-        // public operators
         /// <summary>
         /// Converts a string to a BsonJavaScript.
         /// </summary>
@@ -106,7 +102,6 @@ namespace MongoDB.Bson
             return (BsonJavaScript)BsonTypeMapper.MapToBsonValue(value, BsonType.JavaScript);
         }
 
-        // public methods
         /// <summary>
         /// Compares this BsonJavaScript to another BsonJavaScript.
         /// </summary>

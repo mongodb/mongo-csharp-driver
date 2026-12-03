@@ -22,10 +22,8 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public abstract class BsonReaderSettings
     {
-        // private fields
         private bool _isFrozen;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonReaderSettings class.
         /// </summary>
@@ -41,7 +39,6 @@ namespace MongoDB.Bson.IO
             get { return _isFrozen; }
         }
 
-        // public methods
         /// <summary>
         /// Creates a clone of the settings.
         /// </summary>
@@ -77,7 +74,6 @@ namespace MongoDB.Bson.IO
             }
         }
 
-        // protected methods
         /// <summary>
         /// Creates a clone of the settings.
         /// </summary>

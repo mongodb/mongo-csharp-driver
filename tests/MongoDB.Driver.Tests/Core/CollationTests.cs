@@ -1049,7 +1049,6 @@ namespace MongoDB.Driver
             result.With(strength: originalStrength).Should().Be(subject);
         }
 
-        // helper methods
         private void Equals_Act_and_Assert(Collation lhs, Collation rhs, bool expectedResult)
         {
             var result1 = lhs.Equals(rhs);

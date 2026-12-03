@@ -24,7 +24,6 @@ namespace MongoDB.Bson.TestHelpers.JsonDrivenTests
     public abstract class JsonDrivenTestCaseFactory<TTestCase> : EmbeddedResourceJsonFileReader, IEnumerable<object[]>
         where TTestCase : IXunitSerializable
     {
-        // public methods
         public IEnumerator<object[]> GetEnumerator()
         {
             return
@@ -39,13 +38,11 @@ namespace MongoDB.Bson.TestHelpers.JsonDrivenTests
             return GetEnumerator();
         }
 
-        // protected methods
         protected abstract IEnumerable<TTestCase> CreateTestCases(BsonDocument document);
     }
 
     public abstract class JsonDrivenTestCaseFactory : JsonDrivenTestCaseFactory<JsonDrivenTestCase>
     {
-        // protected methods
         protected override IEnumerable<JsonDrivenTestCase> CreateTestCases(BsonDocument document)
         {
             var shared = document;

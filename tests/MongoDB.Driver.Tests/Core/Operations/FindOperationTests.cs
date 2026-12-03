@@ -34,7 +34,6 @@ namespace MongoDB.Driver.Core.Operations
 {
     public class FindOperationTests : OperationTestBase
     {
-        // public methods
         [Theory]
         [ParameterAttributeData]
         public void AllowDiskUse_get_and_set_should_work(
@@ -1198,7 +1197,6 @@ namespace MongoDB.Driver.Core.Operations
             result.Should().BeSameAs(value);
         }
 
-        // private methods
         private void EnsureTestData()
         {
             RunOncePerFixture(() =>

@@ -27,10 +27,8 @@ namespace MongoDB.Driver.Core.Bindings
     public sealed class NoCoreSession : ICoreSession, ICoreSessionInternal
     {
         #region static
-        // private static fields
         private static readonly ICoreSession __instance = new NoCoreSession();
 
-        // public static properties
         /// <summary>
         /// Gets the pre-created instance.
         /// </summary>
@@ -39,7 +37,6 @@ namespace MongoDB.Driver.Core.Bindings
         /// </value>
         public static ICoreSession Instance => __instance;
 
-        // public static methods
         /// <summary>
         /// Returns a new handle to a NoCoreSession object.
         /// </summary>
@@ -50,7 +47,6 @@ namespace MongoDB.Driver.Core.Bindings
         }
         #endregion
 
-        // public properties
         /// <inheritdoc />
         public BsonDocument ClusterTime => null;
 
@@ -87,7 +83,6 @@ namespace MongoDB.Driver.Core.Bindings
         /// <inheritdoc />
         public BsonTimestamp SnapshotTime => null;
 
-        // public methods
         /// <inheritdoc />
         public void AbortTransaction(CancellationToken cancellationToken = default)
         {

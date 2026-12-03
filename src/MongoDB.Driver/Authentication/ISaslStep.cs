@@ -23,7 +23,6 @@ namespace MongoDB.Driver.Authentication
     /// </summary>
     public interface ISaslStep
     {
-        // methods
         /// <summary>
         /// Executes the SASL step and create the next step.
         /// </summary>

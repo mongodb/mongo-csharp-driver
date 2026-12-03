@@ -24,11 +24,9 @@ namespace MongoDB.Driver.Core.Operations
 {
     public class MapReduceOperationBaseTests : OperationTestBase
     {
-        // fields
         private readonly BsonJavaScript _mapFunction = "map";
         private readonly BsonJavaScript _reduceFunction = "reduce";
 
-        // test methods
         [Theory]
         [ParameterAttributeData]
         public void Collation_should_get_and_set_value(
@@ -484,7 +482,6 @@ namespace MongoDB.Driver.Core.Operations
             result.Should().Be(value);
         }
 
-        // nested types
 #pragma warning disable CS0618 // Type or member is obsolete
         private class FakeMapReduceOperation : MapReduceOperationBase
 #pragma warning restore CS0618 // Type or member is obsolete

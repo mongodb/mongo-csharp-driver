@@ -82,7 +82,6 @@ namespace MongoDB.Driver.Tests
             mockCoreServerSession.Verify(m => m.Dispose(), Times.Never);
         }
 
-        // private methods
         private ServerSession CreateSubject(out Mock<ICoreServerSession> mockCoreServerSession)
         {
             mockCoreServerSession = new Mock<ICoreServerSession>();

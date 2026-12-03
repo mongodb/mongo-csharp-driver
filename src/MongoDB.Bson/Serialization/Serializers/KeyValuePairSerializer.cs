@@ -63,20 +63,17 @@ namespace MongoDB.Bson.Serialization.Serializers
         IBsonDocumentSerializer,
         IKeyValuePairSerializer
     {
-        // private constants
         private static class Flags
         {
             public const long Key = 1;
             public const long Value = 2;
         }
 
-        // private fields
         private readonly SerializerHelper _helper;
         private readonly Lazy<IBsonSerializer<TKey>> _lazyKeySerializer;
         private readonly BsonType _representation;
         private readonly Lazy<IBsonSerializer<TValue>> _lazyValueSerializer;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="KeyValuePairSerializer{TKey, TValue}"/> class.
         /// </summary>
@@ -162,7 +159,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             );
         }
 
-        // public properties
         /// <summary>
         /// Gets the key serializer.
         /// </summary>
@@ -196,7 +192,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             get { return _lazyValueSerializer.Value; }
         }
 
-        // public methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>
@@ -284,7 +279,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             return false;
         }
 
-        // private methods
         private KeyValuePair<TKey, TValue> DeserializeArrayRepresentation(BsonDeserializationContext context)
         {
             var bsonReader = context.Reader;

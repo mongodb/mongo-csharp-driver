@@ -25,7 +25,6 @@ namespace MongoDB.Driver
     public class MongoCursorNotFoundException : MongoQueryException
     {
         #region static
-        // static methods
         private static string FormatMessage(ConnectionId connectionId, long cursorId)
         {
             return string.Format(
@@ -36,10 +35,8 @@ namespace MongoDB.Driver
         }
         #endregion
 
-        // fields
         private readonly long _cursorId;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="MongoCursorNotFoundException"/> class.
         /// </summary>
@@ -52,7 +49,6 @@ namespace MongoDB.Driver
             _cursorId = cursorId;
         }
 
-        // properties
         /// <summary>
         /// Gets the cursor identifier.
         /// </summary>

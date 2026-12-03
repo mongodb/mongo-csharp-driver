@@ -36,7 +36,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilter
             StringMethod.StringNinOverloads
         ]);
 
-        // public static methods
         public static AstFilter Translate(TranslationContext context, MethodCallExpression expression)
         {
             var method = expression.Method;

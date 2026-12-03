@@ -24,13 +24,11 @@ namespace MongoDB.Bson.TestHelpers
     [DebuggerStepThrough]
     public class BsonDocumentAssertions : ReferenceTypeAssertions<BsonDocument, BsonDocumentAssertions>
     {
-        // constructors
         public BsonDocumentAssertions(BsonDocument value)
         {
             Subject = value;
         }
 
-        // methods
         public AndConstraint<BsonDocumentAssertions> Be(BsonDocument expected, string because = "", params object[] reasonArgs)
         {
             Execute.Assertion

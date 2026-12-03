@@ -123,7 +123,6 @@ namespace MongoDB.Driver
             return client.WatchAsync(session, emptyPipeline, options, cancellationToken);
         }
 
-        // internal static methods
         internal static IClusterInternal GetClusterInternal(this IMongoClient client) => (IClusterInternal)client.Cluster;
     }
 }

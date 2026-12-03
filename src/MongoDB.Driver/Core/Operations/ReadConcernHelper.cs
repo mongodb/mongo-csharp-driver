@@ -67,7 +67,6 @@ namespace MongoDB.Driver.Core.Operations
             return null;
         }
 
-        // private static methods
         private static BsonDocument ToBsonDocument(ICoreSession session, ConnectionDescription connectionDescription, ReadConcern readConcern)
         {
             // causal consistency

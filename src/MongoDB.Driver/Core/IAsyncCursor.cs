@@ -446,7 +446,6 @@ namespace MongoDB.Driver
             return list;
         }
 
-        // private methods
         private static IEnumerable<TDocument> GetFirstBatch<TDocument>(IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken)
         {
             if (cursor.MoveNext(cancellationToken))

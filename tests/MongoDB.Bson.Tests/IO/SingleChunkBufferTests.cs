@@ -824,7 +824,6 @@ namespace MongoDB.Bson.Tests.IO
             action.ShouldThrow<InvalidOperationException>();
         }
 
-        // helper methods
         private SingleChunkBuffer CreateDisposedSubject()
         {
             var subject = CreateSubject();

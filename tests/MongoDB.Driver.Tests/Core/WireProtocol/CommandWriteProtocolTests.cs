@@ -582,7 +582,6 @@ namespace MongoDB.Driver.Core.WireProtocol
             RetryabilityHelper.GetBaseBackoffMs(commandException).Should().Be(50);
         }
 
-        // private methods
         private RawBsonDocument CreateRawBsonDocument(BsonDocument doc)
         {
             using (var memoryStream = new MemoryStream())

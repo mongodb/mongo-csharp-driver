@@ -26,7 +26,6 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
 {
     public sealed class JsonDrivenMapReduceTest : JsonDrivenCollectionTest
     {
-        // private fields
         private BsonJavaScript _map;
 #pragma warning disable CS0618 // Type or member is obsolete
         private readonly MapReduceOptions<BsonDocument, BsonDocument> _options = new MapReduceOptions<BsonDocument, BsonDocument>();
@@ -35,20 +34,17 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
         private List<BsonDocument> _result;
         private IClientSessionHandle _session;
 
-        // public constructors
         public JsonDrivenMapReduceTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
             : base(collection, objectMap)
         {
         }
 
-        // public methods
         public override void Arrange(BsonDocument document)
         {
             JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "collectionOptions", "arguments", "result", "error");
             base.Arrange(document);
         }
 
-        // protected methods
         protected override void AssertResult()
         {
             _result.Should().Equal(_expectedResult.AsBsonArray.Cast<BsonDocument>());

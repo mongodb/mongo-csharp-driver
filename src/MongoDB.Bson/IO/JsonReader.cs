@@ -64,7 +64,6 @@ namespace MongoDB.Bson.IO
         };
         #endregion
 
-        // private fields
         private readonly JsonBuffer _buffer;
         private readonly JsonReaderSettings _jsonReaderSettings; // same value as in base class just declared as derived class
         private JsonReaderContext _context;
@@ -73,7 +72,6 @@ namespace MongoDB.Bson.IO
         private BsonValue _currentValue;
         private JsonToken _pushedToken;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the JsonReader class.
         /// </summary>
@@ -120,7 +118,6 @@ namespace MongoDB.Bson.IO
             _context = new JsonReaderContext(null, ContextType.TopLevel);
         }
 
-        // public methods
         /// <summary>
         /// Closes the reader.
         /// </summary>
@@ -914,7 +911,6 @@ namespace MongoDB.Bson.IO
             }
         }
 
-        // protected methods
         /// <summary>
         /// Disposes of any resources used by the reader.
         /// </summary>
@@ -932,7 +928,6 @@ namespace MongoDB.Bson.IO
             base.Dispose(disposing);
         }
 
-        // private methods
         private string FormatInvalidTokenMessage(JsonToken token)
         {
             return string.Format("Invalid JSON token: '{0}'", token.Lexeme);

@@ -25,7 +25,6 @@ namespace MongoDB.Driver
     internal sealed class CoreServerSession : ICoreServerSession
     {
         #region static
-        // private static methods
         private static BsonDocument GenerateSessionId()
         {
             var guid = Guid.NewGuid();
@@ -34,20 +33,17 @@ namespace MongoDB.Driver
         }
         #endregion
 
-        // private fields
         private readonly BsonDocument _id;
         private bool _isDirty;
         private DateTime? _lastUsedAt;
         private long _transactionNumber;
 
-        // constructors
         public CoreServerSession()
         {
             _id = GenerateSessionId();
             _transactionNumber = 0;
         }
 
-        // public properties
         /// <inheritdoc />
         public BsonDocument Id => _id;
 
@@ -57,7 +53,6 @@ namespace MongoDB.Driver
         /// <inheritdoc />
         public DateTime? LastUsedAt => _lastUsedAt;
 
-        // public methods
         /// <inheritdoc />
         public long AdvanceTransactionNumber()
         {

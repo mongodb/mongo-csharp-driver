@@ -24,11 +24,9 @@ namespace MongoDB.Bson
     /// </summary>
     public class BsonBinaryData : BsonValue, IComparable<BsonBinaryData>, IEquatable<BsonBinaryData>
     {
-        // private fields
         private readonly byte[] _bytes;
         private readonly BsonBinarySubType _subType;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonBinaryData class.
         /// </summary>
@@ -76,7 +74,6 @@ namespace MongoDB.Bson
             _subType = GuidConverter.GetSubType(guidRepresentation);
         }
 
-        // internal static methods
         internal static bool IsValidSubType(long value)
         {
             return value >= 0 && value <= 255;
@@ -90,7 +87,6 @@ namespace MongoDB.Bson
             }
         }
 
-        // public properties
         /// <summary>
         /// Gets the BsonType of this BsonValue.
         /// </summary>
@@ -115,7 +111,6 @@ namespace MongoDB.Bson
             get { return _subType; }
         }
 
-        // public operators
         /// <summary>
         /// Converts a byte array to a BsonBinaryData.
         /// </summary>
@@ -149,7 +144,6 @@ namespace MongoDB.Bson
             return lhs.Equals(rhs);
         }
 
-        // public static methods
         /// <summary>
         /// Creates a new BsonBinaryData.
         /// </summary>
@@ -165,7 +159,6 @@ namespace MongoDB.Bson
             return (BsonBinaryData)BsonTypeMapper.MapToBsonValue(value, BsonType.Binary);
         }
 
-        // public methods
         /// <summary>
         /// Compares this BsonBinaryData to another BsonBinaryData.
         /// </summary>

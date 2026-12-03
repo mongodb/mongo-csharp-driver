@@ -22,16 +22,13 @@ namespace MongoDB.Bson.TestHelpers.EqualityComparers
 {
     public class EqualsEqualityComparerFactory : IEqualityComparerFactory
     {
-        // fields
         private readonly IEqualityComparerFactory _next;
 
-        // constructors
         public EqualsEqualityComparerFactory(IEqualityComparerFactory next)
         {
             _next = next;
         }
 
-        // methods
         public IEqualityComparer CreateComparer(Type valueType, IEqualityComparerSource source)
         {
             if (OverridesEquals(valueType))

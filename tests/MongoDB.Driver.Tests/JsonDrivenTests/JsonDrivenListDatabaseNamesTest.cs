@@ -23,23 +23,19 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
 {
     internal sealed class JsonDrivenListDatabaseNamesTest : JsonDrivenClientTest
     {
-        // private fields
         private IClientSessionHandle _session;
 
-        // public constructors
         public JsonDrivenListDatabaseNamesTest(IMongoClient client, Dictionary<string, object> objectMap)
             : base(client, objectMap)
         {
         }
 
-        // public methods
         public override void Arrange(BsonDocument document)
         {
             JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "command_name", "arguments", "result", "error");
             base.Arrange(document);
         }
 
-        // protected methods
         protected override void AssertResult()
         {
         }

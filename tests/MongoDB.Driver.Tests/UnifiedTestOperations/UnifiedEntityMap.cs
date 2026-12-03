@@ -47,7 +47,6 @@ namespace MongoDB.Driver.Tests.UnifiedTestOperations
 
         #endregion
 
-        // private fields
         private readonly bool _async;
         private readonly Dictionary<string, IEventFormatter> _eventFormatters;
         private readonly LoggingSettings _loggingSettings;
@@ -88,7 +87,6 @@ namespace MongoDB.Driver.Tests.UnifiedTestOperations
             _lastKnownClusterTime = lastKnownClusterTime;
         }
 
-        // public properties
         public bool Async => _async;
 
         public Dictionary<string, GridFSBucket> Buckets
@@ -272,7 +270,6 @@ namespace MongoDB.Driver.Tests.UnifiedTestOperations
             }
         }
 
-        // public methods
         public void AdjustSessionsClusterTime(BsonDocument clusterTime)
         {
             if (clusterTime == null)
@@ -315,7 +312,6 @@ namespace MongoDB.Driver.Tests.UnifiedTestOperations
             _disposables.Add(disposable);
         }
 
-        // private methods
         private AutoEncryptionOptions ConfigureAutoEncryptionOptions(BsonDocument autoEncryptOpts)
         {
             var extraOptions = new Dictionary<string, object>();

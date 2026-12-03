@@ -82,7 +82,6 @@ namespace MongoDB.Driver.Core.ConnectionPools
             _globalCancellationTokenSource.Dispose();
         }
 
-        // private methods
         private void RunMaintenance(MaintenanceExecutingContext maintenanceExecutingContext)
         {
             try
@@ -153,11 +152,9 @@ namespace MongoDB.Driver.Core.ConnectionPools
             _interval = interval;
         }
 
-        // public properties
         public CancellationToken CancellationToken => _cancellationToken;
         public int? MaxGenerationToReap => _maxGenerationToReap;
 
-        // public methods
         public void Dispose()
         {
             Cancel(_maxGenerationToReap); // stop waiting if any

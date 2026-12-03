@@ -25,26 +25,22 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
 {
     public sealed class JsonDrivenFindTest : JsonDrivenCollectionTest
     {
-        // private fields
         private FilterDefinition<BsonDocument> _filter = new BsonDocument();
         private readonly FindOptions<BsonDocument> _options = new FindOptions<BsonDocument>();
         private List<BsonDocument> _result;
         private IClientSessionHandle _session;
 
-        // public constructors
         public JsonDrivenFindTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
             : base(collection, objectMap)
         {
         }
 
-        // public methods
         public override void Arrange(BsonDocument document)
         {
             JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "collectionOptions", "arguments", "result", "results", "error");
             base.Arrange(document);
         }
 
-        // protected methods
         protected override void AssertResult()
         {
             if (_expectedResult is BsonDocument resultDocument && _result.Count == 1)

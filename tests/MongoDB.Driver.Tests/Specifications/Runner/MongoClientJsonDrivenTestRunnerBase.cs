@@ -40,7 +40,6 @@ namespace MongoDB.Driver.Tests.Specifications.Runner
 {
     public abstract class MongoClientJsonDrivenTestRunnerBase : LoggableTestClass
     {
-        // private fields
         private bool _async;
         private readonly string _collectionNameKey = "collection_name";
         private readonly string _databaseNameKey = "database_name";
@@ -73,14 +72,11 @@ namespace MongoDB.Driver.Tests.Specifications.Runner
 
         protected BsonDocument LastKnownClusterTime { get; set; }
 
-        // public constructors
         public MongoClientJsonDrivenTestRunnerBase(ITestOutputHelper testOutputHelper)
             : base(testOutputHelper)
         {
         }
 
-        // Protected
-        // Virtual properties
         protected virtual HashSet<string> DefaultCommandsToNotCapture => _defaultCommandsToNotCapture;
 
         protected virtual string[] ExpectedSharedColumns => _expectedSharedColumns;
@@ -107,7 +103,6 @@ namespace MongoDB.Driver.Tests.Specifications.Runner
 
         protected IDictionary<string, object> ObjectMap => _objectMap;
 
-        // Virtual methods
         protected virtual void AssertEvent(object actualEvent, BsonDocument expectedEvent)
         {
             AssertEvent(actualEvent, expectedEvent, null);
@@ -536,7 +531,6 @@ namespace MongoDB.Driver.Tests.Specifications.Runner
             actualDocuments.Should().BeEquivalentToWithComparer(expectedDocuments, BsonValueEquivalencyComparer.Instance);
         }
 
-        // private methods
         private ReadPreference ReadPreferenceFromBsonValue(BsonValue value)
         {
             if (value.BsonType == BsonType.String)

@@ -28,11 +28,9 @@ namespace MongoDB.Driver
     /// </summary>
     public sealed class Tag : IEquatable<Tag>
     {
-        // fields
         private readonly string _name;
         private readonly string _value;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="Tag"/> class.
         /// </summary>
@@ -44,7 +42,6 @@ namespace MongoDB.Driver
             _value = Ensure.IsNotNull(value, nameof(value));
         }
 
-        // properties
         /// <summary>
         /// Gets the name.
         /// </summary>
@@ -67,7 +64,6 @@ namespace MongoDB.Driver
             get { return _value; }
         }
 
-        // methods
         /// <inheritdoc/>
         public override bool Equals(object obj)
         {

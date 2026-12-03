@@ -713,7 +713,6 @@ namespace MongoDB.Driver.Tests
             }
         }
 
-        // private methods
         private Mock<ICoreSessionHandle> CreateCoreSessionMock(
             ICoreServerSession serverSession = null,
             CoreSessionOptions options = null)

@@ -24,11 +24,9 @@ namespace MongoDB.Bson.Serialization.Conventions
     /// </summary>
     public class ConventionPack : IConventionPack, IEnumerable<IConvention>, IHasSerializationDomain
     {
-        // private fields
         private readonly List<IConvention> _conventions;
         private readonly IBsonSerializationDomain _serializationDomain;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ConventionPack" /> class.
         /// </summary>
@@ -43,7 +41,6 @@ namespace MongoDB.Bson.Serialization.Conventions
             _conventions = new List<IConvention>();
         }
 
-        // public properties
         /// <summary>
         /// Gets the conventions.
         /// </summary>
@@ -54,7 +51,6 @@ namespace MongoDB.Bson.Serialization.Conventions
 
         IBsonSerializationDomain IHasSerializationDomain.SerializationDomain => _serializationDomain;
 
-        // public methods
         /// <summary>
         /// Adds the specified convention.
         /// </summary>
@@ -219,7 +215,6 @@ namespace MongoDB.Bson.Serialization.Conventions
             _conventions.RemoveAll(x => x.Name == name);
         }
 
-        // explicit interface implementations
         IEnumerator IEnumerable.GetEnumerator()
         {
             return _conventions.GetEnumerator();

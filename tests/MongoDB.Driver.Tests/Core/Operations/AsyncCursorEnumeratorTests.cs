@@ -30,7 +30,6 @@ namespace MongoDB.Driver.Core.Operations
 {
     public class AsyncCursorEnumeratorTests
     {
-        // public methods
         [Fact]
         public void constructor_should_throw_when_cursor_is_null()
         {
@@ -232,7 +231,6 @@ namespace MongoDB.Driver.Core.Operations
             action.ShouldThrow<NotSupportedException>();
         }
 
-        // private methods
         private AsyncCursorEnumerator<BsonDocument> CreateSubject(int count)
         {
             var firstBatch = Enumerable.Range(0, count)

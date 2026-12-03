@@ -239,7 +239,6 @@ namespace MongoDB.Driver.Core.Tests.Core.Servers
             }
         }
 
-        // private methods
         private RoundTripTimeMonitor CreateSubject(
             TimeSpan frequency,
             Mock<IConnection> mockConnection,

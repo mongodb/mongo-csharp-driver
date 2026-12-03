@@ -25,36 +25,30 @@ namespace MongoDB.Bson.Serialization.Serializers
     public sealed class DateTimeSerializer : StructSerializerBase<DateTime>, IRepresentationConfigurable<DateTimeSerializer>
     {
         #region static
-        // private static fields
         private static readonly DateTimeSerializer __instance = new DateTimeSerializer();
 
-        // public static properties
         /// <summary>
         /// Gets the default DateTimeSerializer.
         /// </summary>
         public static DateTimeSerializer Instance => __instance;
         #endregion
 
-        // private constants
         private static class Flags
         {
             public const long DateTime = 1;
             public const long Ticks = 2;
         }
 
-        // private static fields
         private static readonly DateTimeSerializer __dateOnlyInstance = new DateTimeSerializer(true);
         private static readonly DateTimeSerializer __localInstance = new DateTimeSerializer(DateTimeKind.Local);
         private static readonly DateTimeSerializer __utcInstance = new DateTimeSerializer(DateTimeKind.Utc);
 
-        // private fields
         private readonly bool _dateOnly;
         private readonly SerializerHelper _helper;
         private readonly DateTimeKind _kind;
         private readonly BsonType _representation;
         private readonly RepresentationConverter _converter;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="DateTimeSerializer"/> class.
         /// </summary>
@@ -137,7 +131,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             );
         }
 
-        // public static properties
         /// <summary>
         /// Gets an instance of DateTimeSerializer with DateOnly=true.
         /// </summary>
@@ -153,7 +146,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         /// </summary>
         public static DateTimeSerializer UtcInstance => __utcInstance;
 
-        // public properties
         /// <summary>
         /// Gets whether this DateTime consists of a Date only.
         /// </summary>
@@ -172,7 +164,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         /// </value>
         public BsonType Representation => _representation;
 
-        // public methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>
@@ -447,7 +438,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             }
         }
 
-        // explicit interface implementations
         IBsonSerializer IRepresentationConfigurable.WithRepresentation(BsonType representation)
         {
             return WithRepresentation(representation);

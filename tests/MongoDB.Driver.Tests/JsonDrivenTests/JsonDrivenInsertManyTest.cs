@@ -24,25 +24,21 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
 {
     public sealed class JsonDrivenInsertManyTest : JsonDrivenCollectionTest
     {
-        // private fields
         private List<BsonDocument> _documents;
         private readonly InsertManyOptions _options = new InsertManyOptions();
         private IClientSessionHandle _session;
 
-        // public constructors
         public JsonDrivenInsertManyTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
             : base(collection, objectMap)
         {
         }
 
-        // public methods
         public override void Arrange(BsonDocument document)
         {
             JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "collectionOptions", "arguments", "result", "error");
             base.Arrange(document);
         }
 
-        // protected methods
         protected override void AssertResult()
         {
             // test has a "result" but the InsertMany method returns void in the C# driver

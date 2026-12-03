@@ -23,11 +23,9 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// </summary>
     public sealed class TimeSpanSerializer : StructSerializerBase<TimeSpan>, IRepresentationConfigurable<TimeSpanSerializer>
     {
-        // private fields
         private readonly BsonType _representation;
         private readonly TimeSpanUnits _units;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="TimeSpanSerializer"/> class.
         /// </summary>
@@ -69,7 +67,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             _units = units;
         }
 
-        // public properties
         /// <summary>
         /// Gets the representation.
         /// </summary>
@@ -92,7 +89,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             get { return _units; }
         }
 
-        // public methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>
@@ -209,7 +205,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             }
         }
 
-        // private methods
         private TimeSpan FromDouble(double value, TimeSpanUnits units)
         {
             if (units == TimeSpanUnits.Nanoseconds)
@@ -299,7 +294,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             }
         }
 
-        // explicit interface implementations
         IBsonSerializer IRepresentationConfigurable.WithRepresentation(BsonType representation)
         {
             return WithRepresentation(representation);

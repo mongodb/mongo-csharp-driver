@@ -22,12 +22,10 @@ namespace MongoDB.Bson
     /// </summary>
     public static class BsonConstants
     {
-        // private static fields
         private static readonly long __dateTimeMaxValueMillisecondsSinceEpoch;
         private static readonly long __dateTimeMinValueMillisecondsSinceEpoch;
         private static readonly DateTime __unixEpoch;
 
-        // static constructor
         static BsonConstants()
         {
             // unixEpoch has to be initialized first
@@ -36,7 +34,6 @@ namespace MongoDB.Bson
             __dateTimeMinValueMillisecondsSinceEpoch = (DateTime.MinValue - __unixEpoch).Ticks / 10000;
         }
 
-        // public static properties
         /// <summary>
         /// Gets the number of milliseconds since the Unix epoch for DateTime.MaxValue.
         /// </summary>

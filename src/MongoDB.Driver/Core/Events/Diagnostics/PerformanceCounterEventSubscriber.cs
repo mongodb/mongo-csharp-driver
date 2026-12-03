@@ -29,7 +29,6 @@ namespace MongoDB.Driver.Core.Events.Diagnostics
     /// </summary>
     public sealed class PerformanceCounterEventSubscriber : IEventSubscriber
     {
-        //static
         /// <summary>
         /// Installs the performance counters.
         /// </summary>
@@ -38,7 +37,6 @@ namespace MongoDB.Driver.Core.Events.Diagnostics
             PerformanceCounterPackage.Install();
         }
 
-        // fields
         private readonly string _applicationName;
         private readonly PerformanceCounterPackage _appPackage;
         private readonly ConcurrentDictionary<string, PerformanceCounterPackage> _packages;
@@ -46,7 +44,6 @@ namespace MongoDB.Driver.Core.Events.Diagnostics
         private readonly ConcurrentDictionary<ServerId, ConnectionPoolPerformanceRecorder> _connectionPoolRecorders;
         private readonly IEventSubscriber _subscriber;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="PerformanceCounterEventSubscriber"/> class.
         /// </summary>
@@ -61,7 +58,6 @@ namespace MongoDB.Driver.Core.Events.Diagnostics
             _subscriber = new ReflectionEventSubscriber(this, bindingFlags: BindingFlags.Instance | BindingFlags.NonPublic);
         }
 
-        // methods
         /// <inheritdoc />
         public bool TryGetEventHandler<TEvent>(out Action<TEvent> handler)
         {

@@ -24,7 +24,6 @@ namespace MongoDB.Driver
     /// </summary>
     public sealed class CountOptions
     {
-        // fields
         private Collation _collation;
         private BsonValue _comment;
         private BsonValue _hint;
@@ -33,7 +32,6 @@ namespace MongoDB.Driver
         private long? _skip;
         private TimeSpan? _timeout;
 
-        // properties
         /// <summary>
         /// Gets or sets the collation.
         /// </summary>

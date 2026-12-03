@@ -21,13 +21,11 @@ namespace MongoDB.Driver.Core.Operations
 {
     internal sealed class BulkWriteOperationError
     {
-        // fields
         private readonly int _code;
         private readonly BsonDocument _details;
         private readonly int _index;
         private readonly string _message;
 
-        // constructors
         public BulkWriteOperationError(int index, int code, string message, BsonDocument details)
         {
             _code = code;
@@ -36,7 +34,6 @@ namespace MongoDB.Driver.Core.Operations
             _message = message;
         }
 
-        // properties
         public ServerErrorCategory Category
         {
             get
@@ -75,7 +72,6 @@ namespace MongoDB.Driver.Core.Operations
             get { return _message; }
         }
 
-        // methods
         public BulkWriteOperationError WithMappedIndex(IndexMap indexMap)
         {
             var mappedIndex = indexMap.Map(_index);

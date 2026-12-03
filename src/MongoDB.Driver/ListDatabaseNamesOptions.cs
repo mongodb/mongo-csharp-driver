@@ -24,13 +24,11 @@ namespace MongoDB.Driver
     /// </summary>
     public sealed class ListDatabaseNamesOptions
     {
-        // fields
         private bool? _authorizedDatabases;
         private BsonValue _comment;
         private FilterDefinition<BsonDocument> _filter;
         private TimeSpan? _timeout;
 
-        // properties
         /// <summary>
         /// Gets or sets the AuthorizedDatabases flag.
         /// </summary>

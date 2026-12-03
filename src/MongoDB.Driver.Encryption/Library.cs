@@ -421,7 +421,6 @@ namespace MongoDB.Driver.Encryption
         private static readonly Lazy<Delegates.mongocrypt_kms_ctx_fail> _mongocrypt_kms_ctx_fail;
         private static readonly Lazy<Delegates.mongocrypt_setopt_retry_kms> _mongocrypt_setopt_retry_kms;
 
-        // nested types
         internal enum StatusType
         {
             MONGOCRYPT_STATUS_OK = 0,

@@ -269,7 +269,6 @@ namespace MongoDB.Bson.TestHelpers
             fieldInfo.SetValue(null, value);
         }
 
-        // private methods
         private static FieldInfo GetDeclaredOrInheritedField(Type type, string name, BindingFlags bindingFlags)
         {
             return

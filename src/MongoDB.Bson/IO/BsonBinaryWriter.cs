@@ -24,7 +24,6 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public class BsonBinaryWriter : BsonWriter
     {
-        // private fields
 #pragma warning disable CA2213 // Disposable never disposed
         private readonly Stream _baseStream;
 #pragma warning restore CA2213 // Disposable never disposed
@@ -32,7 +31,6 @@ namespace MongoDB.Bson.IO
         private BsonBinaryWriterContext _context;
         private readonly Stack<BsonBinaryWriterContext> _contextStack = new(4);
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonBinaryWriter class.
         /// </summary>
@@ -66,7 +64,6 @@ namespace MongoDB.Bson.IO
             State = BsonWriterState.Initial;
         }
 
-        // public properties
         /// <summary>
         /// Gets the base stream.
         /// </summary>
@@ -103,7 +100,6 @@ namespace MongoDB.Bson.IO
             get { return (BsonBinaryWriterSettings)base.Settings; }
         }
 
-        // public methods
         /// <summary>
         /// Closes the writer. Also closes the base stream.
         /// </summary>
@@ -673,7 +669,6 @@ namespace MongoDB.Bson.IO
             State = GetNextState();
         }
 
-        // protected methods
         /// <summary>
         /// Disposes of any resources used by the writer.
         /// </summary>
@@ -691,7 +686,6 @@ namespace MongoDB.Bson.IO
             base.Dispose(disposing);
         }
 
-        // private methods
         private void BackpatchSize()
         {
             var size = _bsonStream.Position - _context.StartPosition;

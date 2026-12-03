@@ -23,7 +23,6 @@ namespace MongoDB.Bson.Serialization.Conventions
     /// </summary>
     public class MemberNameElementNameConvention : ConventionBase, IMemberMapConvention
     {
-        // public methods
         /// <summary>
         /// Applies a modification to the member map.
         /// </summary>

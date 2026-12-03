@@ -29,7 +29,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         IChildSerializerConfigurable
             where TValue : IEnumerable, new()
     {
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="EnumerableInterfaceImplementerSerializer{TValue}"/> class.
         /// </summary>
@@ -65,7 +64,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         {
         }
 
-        // public methods
         /// <summary>
         /// Returns a serializer that has been reconfigured with the specified item serializer.
         /// </summary>
@@ -76,7 +74,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             return new EnumerableInterfaceImplementerSerializer<TValue>(_serializationDomain, itemSerializer);
         }
 
-        // protected methods
         /// <summary>
         /// Creates the accumulator.
         /// </summary>
@@ -86,7 +83,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             return new TValue();
         }
 
-        // explicit interface implementations
         IBsonSerializer IChildSerializerConfigurable.ChildSerializer
         {
             get { return ItemSerializer; }
@@ -108,7 +104,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         IChildSerializerConfigurable
             where TValue : IEnumerable<TItem>
     {
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="EnumerableInterfaceImplementerSerializer{TValue, TItem}"/> class.
         /// </summary>
@@ -144,7 +139,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         {
         }
 
-        // public methods
         /// <summary>
         /// Returns a serializer that has been reconfigured with the specified item serializer.
         /// </summary>
@@ -155,7 +149,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             return new EnumerableInterfaceImplementerSerializer<TValue, TItem>(_serializationDomain, itemSerializer);
         }
 
-        // protected methods
         /// <summary>
         /// Creates the accumulator.
         /// </summary>
@@ -219,7 +212,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             return null;
         }
 
-        // explicit interface implementations
         IBsonSerializer IChildSerializerConfigurable.ChildSerializer
         {
             get { return ItemSerializer; }

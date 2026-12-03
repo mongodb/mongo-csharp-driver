@@ -17,7 +17,6 @@ namespace MongoDB.Bson.IO
 {
     internal class BsonDocumentWriterContext
     {
-        // private fields
         private readonly BsonDocumentWriterContext _parentContext;
         private readonly ContextType _contextType;
         private readonly BsonDocument _document;
@@ -25,7 +24,6 @@ namespace MongoDB.Bson.IO
         private readonly string _code;
         private string _name;
 
-        // constructors
         internal BsonDocumentWriterContext(
             BsonDocumentWriterContext parentContext,
             ContextType contextType,
@@ -56,7 +54,6 @@ namespace MongoDB.Bson.IO
             _code = code;
         }
 
-        // internal properties
         internal BsonDocumentWriterContext ParentContext
         {
             get { return _parentContext; }

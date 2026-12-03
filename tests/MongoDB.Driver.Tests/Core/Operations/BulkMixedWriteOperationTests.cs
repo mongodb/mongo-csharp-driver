@@ -1667,7 +1667,6 @@ namespace MongoDB.Driver.Core.Operations
             }
         }
 
-        // private methods
         private DeleteRequest CreateDeleteRequest(int size)
         {
             var filter = new BsonDocument("filler", "");

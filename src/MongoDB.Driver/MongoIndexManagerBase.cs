@@ -29,7 +29,6 @@ namespace MongoDB.Driver
     /// <typeparam name="TDocument">The type of the document.</typeparam>
     public abstract class MongoIndexManagerBase<TDocument> : IMongoIndexManager<TDocument>
     {
-        // public properties
         /// <inheritdoc />
         public abstract CollectionNamespace CollectionNamespace { get; }
 
@@ -39,7 +38,6 @@ namespace MongoDB.Driver
         /// <inheritdoc />
         public abstract MongoCollectionSettings Settings { get; }
 
-        // public methods
         /// <inheritdoc />
         public virtual string CreateOne(
             CreateIndexModel<TDocument> model,

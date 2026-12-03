@@ -25,14 +25,12 @@ namespace MongoDB.Driver
     /// </summary>
     public abstract class MongoIdentityEvidence
     {
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="MongoIdentityEvidence" /> class.
         /// </summary>
         internal MongoIdentityEvidence()
         { }
 
-        // public operators
         /// <summary>
         /// Compares two MongoIdentityEvidences.
         /// </summary>
@@ -55,7 +53,6 @@ namespace MongoDB.Driver
             return !(lhs == rhs);
         }
 
-        // public methods
         /// <summary>
         /// Determines whether the specified <see cref="System.Object" /> is equal to this instance.
         /// </summary>

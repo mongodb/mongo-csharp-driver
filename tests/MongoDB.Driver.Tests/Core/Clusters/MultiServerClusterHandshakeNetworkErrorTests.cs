@@ -138,7 +138,6 @@ namespace MongoDB.Driver.Core.Clusters
             int GetPort(EndPoint endpoint) => ((DnsEndPoint)endpoint).Port;
         }
 
-        // private method
         private void AssertEvent(ServerDescriptionChangedEvent @event, EndPoint expectedEndPoint, ServerType expectedServerType, string expectedReasonStart, (Type ExceptionType, string ExceptionMessage)? exceptionInfo = null)
         {
             @event.ServerId.ClusterId.Should().Be(__clusterId);

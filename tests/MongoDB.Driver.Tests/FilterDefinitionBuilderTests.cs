@@ -1412,7 +1412,6 @@ namespace MongoDB.Driver.Tests
             ids.Should().Equal(expectedIds);
         }
 
-        // private methods
         private void EnsureTestData()
         {
             var _ = __ensureTestData.Value;
@@ -1425,7 +1424,6 @@ namespace MongoDB.Driver.Tests
             return filter.Render(new(documentSerializer, serializerRegistry));
         }
 
-        // nested types
         private class DocumentWithUInt32Field
         {
             public int Id { get; set; }
@@ -1634,7 +1632,6 @@ namespace MongoDB.Driver.Tests
             ids.Should().Equal(expectedIds);
         }
 
-        // private methods
         private void EnsureTestData()
         {
             var _ = __ensureTestData.Value;
@@ -1647,7 +1644,6 @@ namespace MongoDB.Driver.Tests
             return filter.Render(new(documentSerializer, serializerRegistry));
         }
 
-        // nested types
         private class DocumentWithUInt64Field
         {
             public int Id { get; set; }

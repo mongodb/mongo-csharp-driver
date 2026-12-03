@@ -64,7 +64,6 @@ namespace MongoDB.Driver.Core.Misc
         }
         #endregion
 
-        // fields
         private readonly string _commitHash;
         private readonly int? _commitsAfterRelease;
         private readonly int _major;
@@ -74,7 +73,6 @@ namespace MongoDB.Driver.Core.Misc
         private readonly int? _preReleaseNumericSuffix;
         private readonly string _preReleasePrefix;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="SemanticVersion"/> class.
         /// </summary>
@@ -118,7 +116,6 @@ namespace MongoDB.Driver.Core.Misc
             }
         }
 
-        // properties
         /// <summary>
         /// Gets the internal build commit hash.
         /// </summary>
@@ -179,7 +176,6 @@ namespace MongoDB.Driver.Core.Misc
             get { return _preRelease; }
         }
 
-        // methods
         /// <inheritdoc/>
         public int CompareTo(SemanticVersion other)
         {

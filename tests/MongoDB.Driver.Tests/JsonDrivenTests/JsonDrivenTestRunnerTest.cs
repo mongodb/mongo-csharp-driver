@@ -25,7 +25,6 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
         private IClientSessionHandle _session;
         private readonly IJsonDrivenTestRunner _testRunner;
 
-        // protected constructors
         private protected JsonDrivenTestRunnerTest(IJsonDrivenTestRunner testRunner, Dictionary<string, object> objectMap)
             : base(objectMap)
         {

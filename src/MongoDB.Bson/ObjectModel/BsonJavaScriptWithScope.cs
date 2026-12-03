@@ -22,10 +22,8 @@ namespace MongoDB.Bson
     /// </summary>
     public class BsonJavaScriptWithScope : BsonJavaScript, IComparable<BsonJavaScriptWithScope>, IEquatable<BsonJavaScriptWithScope>
     {
-        // private fields
         private readonly BsonDocument _scope;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonJavaScriptWithScope class.
         /// </summary>
@@ -41,7 +39,6 @@ namespace MongoDB.Bson
             _scope = scope;
         }
 
-        // public operators
         /// <summary>
         /// Compares two BsonJavaScriptWithScope values.
         /// </summary>
@@ -65,7 +62,6 @@ namespace MongoDB.Bson
             return lhs.Equals(rhs);
         }
 
-        // public properties
         /// <summary>
         /// Gets the BsonType of this BsonValue.
         /// </summary>
@@ -82,7 +78,6 @@ namespace MongoDB.Bson
             get { return _scope; }
         }
 
-        // public static methods
         /// <summary>
         /// Creates a new BsonJavaScriptWithScope.
         /// </summary>
@@ -98,7 +93,6 @@ namespace MongoDB.Bson
             return (BsonJavaScriptWithScope)BsonTypeMapper.MapToBsonValue(value, BsonType.JavaScriptWithScope);
         }
 
-        // public methods
         /// <summary>
         /// Creates a shallow clone of the BsonJavaScriptWithScope (see also DeepClone).
         /// </summary>

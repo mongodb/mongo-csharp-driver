@@ -20,7 +20,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilter
 {
     internal static class StartsWithMethodToFilterTranslator
     {
-        // public static methods
         public static AstFilter Translate(TranslationContext context, MethodCallExpression expression)
         {
             if (StringExpressionToRegexFilterTranslator.CanTranslate(expression))

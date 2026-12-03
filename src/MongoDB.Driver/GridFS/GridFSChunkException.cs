@@ -33,7 +33,6 @@ namespace MongoDB.Driver.GridFS
         }
         #endregion
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="GridFSChunkException" /> class.
         /// </summary>

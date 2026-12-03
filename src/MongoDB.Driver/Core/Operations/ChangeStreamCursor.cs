@@ -32,7 +32,6 @@ namespace MongoDB.Driver.Core.Operations
     /// <seealso cref="MongoDB.Driver.IAsyncCursor{TOutput}" />
     internal sealed class ChangeStreamCursor<TDocument> : IChangeStreamCursor<TDocument>
     {
-        // private fields
         private readonly IReadBinding _binding;
         private readonly IChangeStreamOperation<TDocument> _changeStreamOperation;
         private IEnumerable<TDocument> _current;
@@ -48,11 +47,9 @@ namespace MongoDB.Driver.Core.Operations
         private readonly BsonTimestamp _initialStartAtOperationTime;
         private readonly int _maxWireVersion;
 
-        // public properties
         /// <inheritdoc />
         public IEnumerable<TDocument> Current => _current;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ChangeStreamCursor{TDocument}" /> class.
         /// </summary>
@@ -94,7 +91,6 @@ namespace MongoDB.Driver.Core.Operations
             _maxWireVersion = Ensure.IsGreaterThanOrEqualToZero(maxWireVersion, nameof(maxWireVersion));
         }
 
-        // public methods
         /// <inheritdoc />
         public void Dispose()
         {
@@ -175,7 +171,6 @@ namespace MongoDB.Driver.Core.Operations
             return hasMore;
         }
 
-        // private methods
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2202:Do not dispose objects multiple times")]
         private TDocument DeserializeDocument(RawBsonDocument rawDocument)
         {

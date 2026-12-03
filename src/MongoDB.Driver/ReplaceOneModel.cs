@@ -25,7 +25,6 @@ namespace MongoDB.Driver
     /// <typeparam name="TDocument">The type of the document.</typeparam>
     public sealed class ReplaceOneModel<TDocument> : WriteModel<TDocument>
     {
-        // fields
         private Collation _collation;
         private readonly FilterDefinition<TDocument> _filter;
         private BsonValue _hint;
@@ -33,7 +32,6 @@ namespace MongoDB.Driver
         private readonly TDocument _replacement;
         private SortDefinition<TDocument> _sort;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ReplaceOneModel{TDocument}"/> class.
         /// </summary>
@@ -46,7 +44,6 @@ namespace MongoDB.Driver
             _replacement = replacement;
         }
 
-        // properties
         /// <summary>
         /// Gets or sets the collation.
         /// </summary>

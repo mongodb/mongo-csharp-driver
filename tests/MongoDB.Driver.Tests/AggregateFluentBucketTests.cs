@@ -31,12 +31,10 @@ namespace MongoDB.Driver.Tests
     public class AggregateFluentBucketTests : Linq3IntegrationTest
     {
         #region static
-        // private static fields
         private static readonly string __collectionName;
         private static readonly IMongoDatabase __database;
         private static readonly Lazy<bool> __ensureTestData;
 
-        // static constructor
         static AggregateFluentBucketTests()
         {
             var databaseNamespace = DriverTestConfiguration.DatabaseNamespace;
@@ -45,7 +43,6 @@ namespace MongoDB.Driver.Tests
             __ensureTestData = new Lazy<bool>(CreateTestData);
         }
 
-        // private static methods
         private static bool CreateTestData()
         {
             __database.DropCollection(__collectionName);
@@ -69,7 +66,6 @@ namespace MongoDB.Driver.Tests
 
         #endregion
 
-        // public methods
         [Fact]
         public void Bucket_should_add_expected_stage()
         {
@@ -227,7 +223,6 @@ namespace MongoDB.Driver.Tests
             result.Select(b => b.Count).Should().Equal(1, 2, 1);
         }
 
-        // nested types
         private class Exhibit
         {
             [BsonId]

@@ -26,17 +26,14 @@ namespace MongoDB.Driver.Authentication.Gssapi.Sspi
     /// </summary>
     internal class SspiSecurityContext : SafeHandle, ISecurityContext
     {
-        // static fields
         private static readonly int __maxTokenSize;
 
-        // fields
         private readonly string _servicePrincipalName;
         private SspiSecurityCredential _credential;
         private SspiHandle _sspiHandle;
         private bool _isInitialized;
         private bool _isDisposed;
 
-        // constructors
         static SspiSecurityContext()
         {
             __maxTokenSize = GetMaxTokenSize();
@@ -50,7 +47,6 @@ namespace MongoDB.Driver.Authentication.Gssapi.Sspi
             _sspiHandle = new SspiHandle();
         }
 
-        // properties
         public bool IsInitialized
         {
             get { return _isInitialized; }
@@ -61,7 +57,6 @@ namespace MongoDB.Driver.Authentication.Gssapi.Sspi
             get { return base.IsClosed || _sspiHandle.IsZero; }
         }
 
-        // public methods
         public byte[] DecryptMessage(int messageLength, byte[] encryptedBytes)
         {
             byte[] decryptedBytes;
@@ -330,7 +325,6 @@ namespace MongoDB.Driver.Authentication.Gssapi.Sspi
             return outBytes;
         }
 
-        // protected methods
         protected override bool ReleaseHandle()
         {
             return NativeMethods.DeleteSecurityContext(ref _sspiHandle) == 0;
@@ -347,7 +341,6 @@ namespace MongoDB.Driver.Authentication.Gssapi.Sspi
             base.Dispose(disposing);
         }
 
-        // static methods
         private static int GetMaxTokenSize()
         {
             uint count = 0;

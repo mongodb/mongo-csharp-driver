@@ -34,11 +34,9 @@ namespace MongoDB.Bson
     /// </summary>
     public class BsonDocumentWrapper : MaterializedOnDemandBsonDocument
     {
-        // private fields
         private readonly object _wrapped;
         private readonly IBsonSerializer _serializer;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="BsonDocumentWrapper"/> class.
         /// </summary>
@@ -64,7 +62,6 @@ namespace MongoDB.Bson
             _serializer = serializer;
         }
 
-        // public properties
         /// <summary>
         /// Gets the serializer.
         /// </summary>
@@ -84,7 +81,6 @@ namespace MongoDB.Bson
             get { return _wrapped; }
         }
 
-        // public static methods
         /// <summary>
         /// Creates a new instance of the BsonDocumentWrapper class.
         /// </summary>
@@ -165,7 +161,6 @@ namespace MongoDB.Bson
             return values.Cast<object>().Select(v => new BsonDocumentWrapper(v, serializer));
         }
 
-        // public methods
         /// <summary>
         /// Creates a shallow clone of the document (see also DeepClone).
         /// </summary>
@@ -186,7 +181,6 @@ namespace MongoDB.Bson
             }
         }
 
-        // protected methods
         /// <summary>
         /// Materializes the BsonDocument.
         /// </summary>

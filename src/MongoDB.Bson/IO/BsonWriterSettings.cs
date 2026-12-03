@@ -23,11 +23,9 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public abstract class BsonWriterSettings
     {
-        // private fields
         private bool _isFrozen;
         private int _maxSerializationDepth = BsonSerializationDomain.Default.BsonDefaults.MaxSerializationDepth;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonWriterSettings class.
         /// </summary>
@@ -35,7 +33,6 @@ namespace MongoDB.Bson.IO
         {
         }
 
-        // public properties
         /// <summary>
         /// Gets whether the settings are frozen.
         /// </summary>
@@ -57,7 +54,6 @@ namespace MongoDB.Bson.IO
             }
         }
 
-        // public methods
         /// <summary>
         /// Creates a clone of the settings.
         /// </summary>
@@ -93,7 +89,6 @@ namespace MongoDB.Bson.IO
             }
         }
 
-        // protected methods
         /// <summary>
         /// Creates a clone of the settings.
         /// </summary>

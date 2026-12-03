@@ -25,7 +25,6 @@ namespace MongoDB.Driver
     /// </summary>
     public abstract class DeleteResult
     {
-        // static
         internal static DeleteResult FromCore(BulkWriteResult result)
         {
             if (result.IsAcknowledged)
@@ -36,7 +35,6 @@ namespace MongoDB.Driver
             return Unacknowledged.Instance;
         }
 
-        // properties
         /// <summary>
         /// Gets the deleted count. If IsAcknowledged is false, this will throw an exception.
         /// </summary>
@@ -47,7 +45,6 @@ namespace MongoDB.Driver
         /// </summary>
         public abstract bool IsAcknowledged { get; }
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="DeleteResult"/> class.
         /// </summary>
@@ -55,7 +52,6 @@ namespace MongoDB.Driver
         {
         }
 
-        // nested classes
         /// <summary>
         /// The result of an acknowledged delete operation.
         /// </summary>

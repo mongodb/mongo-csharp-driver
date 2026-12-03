@@ -22,10 +22,8 @@ namespace MongoDB.Bson
     /// </summary>
     public class BsonSymbol : BsonValue, IComparable<BsonSymbol>, IEquatable<BsonSymbol>
     {
-        // private fields
         private readonly string _name;
 
-        // constructors
         internal BsonSymbol(string name)
         {
             if (name == null)
@@ -35,7 +33,6 @@ namespace MongoDB.Bson
             _name = name;
         }
 
-        // public properties
         /// <summary>
         /// Gets the BsonType of this BsonValue.
         /// </summary>
@@ -52,7 +49,6 @@ namespace MongoDB.Bson
             get { return _name; }
         }
 
-        // public operators
         /// <summary>
         /// Converts a string to a BsonSymbol.
         /// </summary>
@@ -86,7 +82,6 @@ namespace MongoDB.Bson
             return lhs.Equals(rhs);
         }
 
-        // public static methods
         /// <summary>
         /// Creates a new BsonSymbol.
         /// </summary>
@@ -102,7 +97,6 @@ namespace MongoDB.Bson
             return (BsonSymbol)BsonTypeMapper.MapToBsonValue(value, BsonType.Symbol);
         }
 
-        // public methods
         /// <summary>
         /// Compares this BsonSymbol to another BsonSymbol.
         /// </summary>

@@ -23,11 +23,9 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
 {
     public sealed class JsonDrivenDropIndexTest : JsonDrivenCollectionTest
     {
-        // private fields
         private string _indexName;
         private IClientSessionHandle _session;
 
-        // public constructors
         public JsonDrivenDropIndexTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
             : base(collection, objectMap)
         {
@@ -37,7 +35,6 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
         {
         }
 
-        // public methods
         public override void Arrange(BsonDocument document)
         {
             JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "collectionOptions", "arguments");

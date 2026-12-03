@@ -40,7 +40,6 @@ namespace MongoDB.Bson.Serialization.Conventions
 
         IBsonSerializationDomain IHasSerializationDomain.SerializationDomain => _serializationDomain;
 
-        // public methods
         /// <summary>
         /// Applies a post processing modification to the class map.
         /// </summary>

@@ -21,17 +21,14 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
 {
     public abstract class JsonDrivenDatabaseTest : JsonDrivenCommandTest
     {
-        // protected fields
         protected IMongoDatabase _database;
 
-        // constructors
         protected JsonDrivenDatabaseTest(IMongoDatabase database, Dictionary<string, object> objectMap)
             : base(objectMap)
         {
             _database = database;
         }
 
-        // public methods
         public override void Arrange(BsonDocument document)
         {
             JsonDrivenHelper.EnsureFieldEquals(document, "object", "database");

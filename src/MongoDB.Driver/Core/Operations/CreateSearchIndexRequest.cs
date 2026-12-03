@@ -31,7 +31,6 @@ namespace MongoDB.Driver.Core.Operations
             Definition = Ensure.IsNotNull(definition, nameof(definition));
         }
 
-        // methods
         internal BsonDocument CreateIndexDocument() =>
             new()
             {

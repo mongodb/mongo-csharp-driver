@@ -24,11 +24,9 @@ namespace MongoDB.Driver.Configuration;
 /// </summary>
 public sealed class CompressorConfiguration
 {
-    // private fields
     private readonly IDictionary<string, object> _properties;
     private readonly CompressorType _type;
 
-    // constructors
     /// <summary>
     /// Initializes an instance of <see cref="CompressorConfiguration"/>.
     /// </summary>
@@ -39,7 +37,6 @@ public sealed class CompressorConfiguration
         _properties = new Dictionary<string, object>();
     }
 
-    // public properties
     /// <summary>
     /// Gets the compression properties.
     /// </summary>
@@ -50,7 +47,6 @@ public sealed class CompressorConfiguration
     /// </summary>
     public CompressorType Type => _type;
 
-    // public methods
     /// <inheritdoc/>
     public override bool Equals(object obj)
     {
@@ -79,7 +75,6 @@ public sealed class CompressorConfiguration
             .GetHashCode();
     }
 
-    // private methods
     private bool IsEquivalentTo(IDictionary<string, object> x, IDictionary<string, object> y)
     {
         if (object.ReferenceEquals(x, y))

@@ -33,7 +33,6 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
             return CreateServerSelector(pinnedServerEndpoint);
         }
 
-        // private methods
         private IServerSelector CreateServerSelector(EndPoint endpoint)
         {
             return new CompositeServerSelector(new IServerSelector[]

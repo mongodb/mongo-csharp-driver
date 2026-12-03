@@ -24,7 +24,6 @@ namespace MongoDB.Bson.Serialization.IdGenerators
     // TODO: is it worth trying to remove the dependency on IEquatable<T>?
     public class ZeroIdChecker<T> : IIdGenerator where T : struct, IEquatable<T>
     {
-        // constructors
         /// <summary>
         /// Initializes a new instance of the ZeroIdChecker class.
         /// </summary>
@@ -32,7 +31,6 @@ namespace MongoDB.Bson.Serialization.IdGenerators
         {
         }
 
-        // public methods
         /// <summary>
         /// Generates an Id for a document.
         /// </summary>

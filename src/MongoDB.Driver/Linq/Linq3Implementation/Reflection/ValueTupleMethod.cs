@@ -20,7 +20,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
 {
     internal static class ValueTupleMethod
     {
-        // private static fields
         private static readonly MethodInfo __create1;
         private static readonly MethodInfo __create2;
         private static readonly MethodInfo __create3;
@@ -30,10 +29,8 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
         private static readonly MethodInfo __create7;
         private static readonly MethodInfo __create8;
 
-        // sets of methods
         private static readonly IReadOnlyMethodInfoSet __createOverloads;
 
-        // static constructor
         static ValueTupleMethod()
         {
             // initialize methods before sets of methods
@@ -60,7 +57,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
             ]);
         }
 
-        // public properties
         public static MethodInfo Create1 => __create1;
         public static MethodInfo Create2 => __create2;
         public static MethodInfo Create3 => __create3;
@@ -70,7 +66,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
         public static MethodInfo Create7 => __create7;
         public static MethodInfo Create8 => __create8;
 
-        // sets of methods
         public static IReadOnlyMethodInfoSet CreateOverloads => __createOverloads;
     }
 }

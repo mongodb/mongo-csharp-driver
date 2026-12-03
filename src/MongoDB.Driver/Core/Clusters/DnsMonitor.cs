@@ -28,7 +28,6 @@ namespace MongoDB.Driver.Core.Clusters
 {
     internal class DnsMonitor : IDnsMonitor
     {
-        // private fields
         private readonly CancellationToken _cancellationToken;
         private readonly IDnsMonitoringCluster _cluster;
         private readonly IDnsResolver _dnsResolver;
@@ -41,7 +40,6 @@ namespace MongoDB.Driver.Core.Clusters
 
         private readonly EventLogger<LogCategories.SDAM> _eventLogger;
 
-        // constructors
         public DnsMonitor(IDnsMonitoringCluster cluster,
             IDnsResolver dnsResolver,
             string srvServiceName,
@@ -73,12 +71,10 @@ namespace MongoDB.Driver.Core.Clusters
             _eventLogger = logger.ToEventLogger(eventSubscriber);
         }
 
-        // public properties
         public DnsMonitorState State => _state;
 
         public Exception UnhandledException => _unhandledException;
 
-        // public methods
         public Thread Start()
         {
             var thread = new Thread(ThreadStart)
@@ -90,7 +86,6 @@ namespace MongoDB.Driver.Core.Clusters
             return thread;
         }
 
-        // private methods
         private void ThreadStart()
         {
             _state = DnsMonitorState.Running;

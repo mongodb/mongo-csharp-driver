@@ -23,11 +23,9 @@ namespace MongoDB.Bson.Serialization
     /// </summary>
     public class BsonSerializationContext
     {
-        // private fields
         private readonly Func<Type, bool> _isDynamicType;
         private readonly IBsonWriter _writer;
 
-        // constructors
         private BsonSerializationContext(
             IBsonWriter writer,
             Func<Type, bool> isDynamicType)
@@ -36,7 +34,6 @@ namespace MongoDB.Bson.Serialization
             _isDynamicType = isDynamicType;
         }
 
-        // public properties
         /// <summary>
         /// Gets a function that, when executed, will indicate whether the type
         /// is a dynamic type.
@@ -57,7 +54,6 @@ namespace MongoDB.Bson.Serialization
             get { return _writer; }
         }
 
-        // public static methods
         /// <summary>
         /// Creates a root context.
         /// </summary>
@@ -109,17 +105,14 @@ namespace MongoDB.Bson.Serialization
             return builder.Build();
         }
 
-        // nested classes
         /// <summary>
         /// Represents a builder for a BsonSerializationContext.
         /// </summary>
         public class Builder
         {
-            // private fields
             private Func<Type, bool> _isDynamicType;
             private readonly IBsonWriter _writer;
 
-            // constructors
             internal Builder(IBsonWriter writer, IBsonSerializationDomain serializationDomain)
             {
                 if (writer == null)
@@ -146,7 +139,6 @@ namespace MongoDB.Bson.Serialization
                 _isDynamicType = other?._isDynamicType;
             }
 
-            // properties
             /// <summary>
             /// Gets or sets the function used to determine if a type is a dynamic type.
             /// </summary>
@@ -167,7 +159,6 @@ namespace MongoDB.Bson.Serialization
                 get { return _writer; }
             }
 
-            // public methods
             /// <summary>
             /// Builds the BsonSerializationContext instance.
             /// </summary>

@@ -23,7 +23,6 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages
 {
     internal abstract class CommandMessage : MongoDBMessage
     {
-        // static
         private static readonly HashSet<string> __messagesNotToBeCompressed = new HashSet<string>
         {
             "hello",
@@ -38,12 +37,10 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages
             "copydb"
         };
 
-        // fields
         private bool _moreToCome;
         private readonly int _requestId;
         private readonly List<CommandMessageSection> _sections;
 
-        // constructors
         protected CommandMessage(
             int requestId,
             IEnumerable<CommandMessageSection> sections,
@@ -59,7 +56,6 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages
             }
         }
 
-        // public properties
         public override bool MayBeCompressed
         {
             get
@@ -86,7 +82,6 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages
         public int RequestId => _requestId;
         public IReadOnlyList<CommandMessageSection> Sections => _sections;
 
-        // public methods
         public override IMessageEncoder GetEncoder(IMessageEncoderFactory encoderFactory)
         {
             return encoderFactory.GetCommandMessageEncoder();

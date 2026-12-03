@@ -25,7 +25,6 @@ namespace MongoDB.Driver.Core.Configuration
     /// </summary>
     public class TcpStreamSettings
     {
-        // fields
         private readonly AddressFamily _addressFamily;
         private readonly TimeSpan _connectTimeout;
         private readonly TimeSpan? _readTimeout;
@@ -35,7 +34,6 @@ namespace MongoDB.Driver.Core.Configuration
         private readonly bool _useOperatingSystemBufferSizes;
         private readonly TimeSpan? _writeTimeout;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="TcpStreamSettings"/> class.
         /// </summary>
@@ -90,7 +88,6 @@ namespace MongoDB.Driver.Core.Configuration
             _writeTimeout = other.WriteTimeout;
         }
 
-        // properties
         /// <summary>
         /// Gets the address family.
         /// </summary>
@@ -181,7 +178,6 @@ namespace MongoDB.Driver.Core.Configuration
             get { return _writeTimeout; }
         }
 
-        // methods
         /// <summary>
         /// Returns a new TcpStreamSettings instance with some settings changed.
         /// </summary>

@@ -24,12 +24,10 @@ namespace MongoDB.Driver
     /// </summary>
     public sealed class EstimatedDocumentCountOptions
     {
-        // private fields
         private BsonValue _comment;
         private TimeSpan? _maxTime;
         private TimeSpan? _timeout;
 
-        // public properties
         /// <summary>
         /// Gets or sets the comment.
         /// </summary>

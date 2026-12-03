@@ -22,7 +22,6 @@ namespace MongoDB.Driver.Core.Misc
 {
     internal sealed class DecryptedSecureString : IDisposable
     {
-        // private fields
         private char[] _chars;
         private GCHandle _charsHandle;
         private IntPtr _charsIntPtr;
@@ -33,7 +32,6 @@ namespace MongoDB.Driver.Core.Misc
         private byte[] _utf8Bytes;
         private GCHandle _utf8BytesHandle;
 
-        // constructors
         public DecryptedSecureString(SecureString secureString)
         {
             _secureString = Ensure.IsNotNull(secureString, nameof(secureString));
@@ -45,7 +43,6 @@ namespace MongoDB.Driver.Core.Misc
             Dispose(false);
         }
 
-        // public methods
         public void Dispose()
         {
             Dispose(true);
@@ -79,7 +76,6 @@ namespace MongoDB.Driver.Core.Misc
             return _utf8Bytes;
         }
 
-        // private methods
         private void Dispose(bool disposing)
         {
             if (!_disposed)

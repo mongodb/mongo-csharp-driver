@@ -22,7 +22,6 @@ namespace MongoDB.Bson
     /// </summary>
     public class BsonInternalException : BsonException
     {
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonInternalException class.
         /// </summary>

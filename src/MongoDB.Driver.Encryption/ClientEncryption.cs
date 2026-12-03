@@ -29,12 +29,10 @@ namespace MongoDB.Driver.Encryption
     /// </summary>
     public sealed class ClientEncryption : IDisposable
     {
-        // private fields
         private readonly CryptClient _cryptClient;
         private bool _disposed;
         private readonly ExplicitEncryptionLibMongoCryptController _libMongoCryptController;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ClientEncryption"/> class.
         /// </summary>
@@ -58,7 +56,6 @@ namespace MongoDB.Driver.Encryption
                 clientEncryptionOptions);
         }
 
-        // public methods
         /// <summary>
         /// Adds an alternate key name to the keyAltNames array of the key document in the key vault collection with the given UUID (BSON binary subtype 0x04).
         /// </summary>
@@ -385,7 +382,6 @@ namespace MongoDB.Driver.Encryption
         public Task<RewrapManyDataKeyResult> RewrapManyDataKeyAsync(FilterDefinition<BsonDocument> filter, RewrapManyDataKeyOptions options, CancellationToken cancellationToken = default) =>
             _libMongoCryptController.RewrapManyDataKeyAsync(filter, options, cancellationToken);
 
-        // private methods
         private TEncryptedValue EnsureEncryptedData<TEncryptedValue>(BsonValue encryptedValue) where TEncryptedValue : BsonValue
         {
             if (encryptedValue is TEncryptedValue convertedValue)

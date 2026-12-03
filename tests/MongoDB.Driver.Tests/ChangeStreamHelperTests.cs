@@ -148,7 +148,6 @@ namespace MongoDB.Driver.Tests
             result.StartAtOperationTime.Should().BeSameAs(options.StartAtOperationTime);
         }
 
-        // private methods
         private RenderedPipelineDefinition<ChangeStreamDocument<BsonDocument>> RenderPipeline(PipelineDefinition<ChangeStreamDocument<BsonDocument>, ChangeStreamDocument<BsonDocument>> pipeline)
         {
             var serializerRegistry = BsonSerializer.SerializerRegistry;

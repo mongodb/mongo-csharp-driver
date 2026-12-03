@@ -20,7 +20,6 @@ namespace MongoDB.Bson.TestHelpers.JsonDrivenTests
 {
     public abstract class AspectAsserter
     {
-        // public methods
         public abstract void AssertAspects(object actualValue, BsonDocument aspects);
 
         public virtual void ConfigurePlaceholders(KeyValuePair<string, BsonValue>[] placeholders)
@@ -31,7 +30,6 @@ namespace MongoDB.Bson.TestHelpers.JsonDrivenTests
 
     public abstract class AspectAsserter<TActual> : AspectAsserter
     {
-        // public methods
         public override void AssertAspects(object actualValue, BsonDocument aspects)
         {
             actualValue.Should().BeOfType<TActual>();
@@ -46,7 +44,6 @@ namespace MongoDB.Bson.TestHelpers.JsonDrivenTests
             }
         }
 
-        // protected methods
         protected abstract void AssertAspect(TActual actualValue, string name, BsonValue expectedValue);
     }
 }

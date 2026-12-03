@@ -38,13 +38,11 @@ namespace MongoDB.Driver.Tests.Specifications.server_discovery_and_monitoring.pr
     [Trait("Category", "Integration")]
     public class ServerDiscoveryProseTests : LoggableTestClass
     {
-        // public constructors
         public ServerDiscoveryProseTests(ITestOutputHelper testOutputHelper)
             : base(testOutputHelper)
         {
         }
 
-        // public methods
         [Theory]
         [ParameterAttributeData]
         public void Topology_secondary_discovery_with_directConnection_false_should_work_as_expected([Values(false, true, null)] bool? directConnection)
@@ -162,7 +160,6 @@ namespace MongoDB.Driver.Tests.Specifications.server_discovery_and_monitoring.pr
             }
         }
 
-        // private methods
         private string CreateConnectionString(MongoServerAddress address, bool? directConnection, string replicaSetName)
         {
             var connectionString = $"mongodb://{address.Host}:{address.Port}/?replicaSet={replicaSetName}";

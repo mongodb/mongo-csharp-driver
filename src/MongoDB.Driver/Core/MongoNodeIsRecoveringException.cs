@@ -24,7 +24,6 @@ namespace MongoDB.Driver
     public class MongoNodeIsRecoveringException : MongoCommandException
     {
         #region static
-        // private static methods
         private static string CreateMessage(BsonDocument result)
         {
             var code = result.GetValue("code", -1).ToInt32();
@@ -41,7 +40,6 @@ namespace MongoDB.Driver
         }
         #endregion
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="MongoNodeIsRecoveringException"/> class.
         /// </summary>

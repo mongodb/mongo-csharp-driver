@@ -125,7 +125,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         /// <inheritdoc/>
         public BsonType Representation => _representation;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="MemorySerializerBase{TItem, TMemory}" /> class.
         /// </summary>
@@ -149,7 +148,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         {
         }
 
-        // public methods
         /// <inheritdoc/>
         public override TMemory Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
         {
@@ -211,7 +209,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         /// <inheritdoc/>
         public abstract MemorySerializerBase<TItem, TMemory> WithRepresentation(BsonType representation);
 
-        // explicit interface implementations
         IBsonSerializer IRepresentationConfigurable.WithRepresentation(BsonType representation) =>
             WithRepresentation(representation);
 

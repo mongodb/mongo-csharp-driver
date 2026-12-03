@@ -19,22 +19,18 @@ namespace MongoDB.Driver.Core.Misc
 {
     internal class FrozenClock : IClock
     {
-        // public static methods
         public static FrozenClock FreezeUtcNow()
         {
             return new FrozenClock(DateTime.UtcNow);
         }
 
-        // private fields
         private DateTime _utcNow;
 
-        // constructors
         public FrozenClock(DateTime utcNow)
         {
             _utcNow = utcNow;
         }
 
-        // public properties
         public long Frequency => TimeSpan.TicksPerSecond;
 
         public DateTime UtcNow

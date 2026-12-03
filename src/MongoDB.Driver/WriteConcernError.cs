@@ -26,14 +26,12 @@ namespace MongoDB.Driver
     /// </summary>
     public class WriteConcernError
     {
-        // private fields
         private readonly int _code;
         private readonly string _codeName;
         private readonly BsonDocument _details;
         private readonly IEnumerable<string> _errorLabels;
         private readonly string _message;
 
-        // constructors
         internal WriteConcernError(
             int code,
             string codeName,
@@ -48,7 +46,6 @@ namespace MongoDB.Driver
             _message = message;
         }
 
-        // public properties
         /// <summary>
         /// Gets the error code.
         /// </summary>
@@ -123,7 +120,6 @@ namespace MongoDB.Driver
             return sb.ToString();
         }
 
-        // internal static methods
         internal static WriteConcernError FromCore(Core.Operations.BulkWriteConcernError error)
         {
             return error == null ? null : new WriteConcernError(error.Code, error.CodeName, error.Message, error.Details, error.ErrorLabels);

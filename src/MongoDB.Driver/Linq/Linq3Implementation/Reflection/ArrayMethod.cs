@@ -20,16 +20,13 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
 {
     internal static class ArrayMethod
     {
-        // private static fields
         private static readonly MethodInfo __exists;
 
-        // static constructor
         static ArrayMethod()
         {
             __exists = ReflectionInfo.Method((object[] array, Predicate<object> match) => Array.Exists(array, match));
         }
 
-        // public properties
         public static MethodInfo Exists => __exists;
     }
 }

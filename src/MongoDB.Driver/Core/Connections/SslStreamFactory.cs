@@ -30,7 +30,6 @@ namespace MongoDB.Driver.Core.Connections
     /// </summary>
     public class SslStreamFactory : IStreamFactory
     {
-        // fields
         private readonly SslStreamSettings _settings;
         private readonly IStreamFactory _wrapped;
 
@@ -45,7 +44,6 @@ namespace MongoDB.Driver.Core.Connections
             _wrapped = Ensure.IsNotNull(wrapped, nameof(wrapped));
         }
 
-        // public methods
         /// <inheritdoc />
         public Stream CreateStream(EndPoint endPoint, CancellationToken cancellationToken)
         {
@@ -96,7 +94,6 @@ namespace MongoDB.Driver.Core.Connections
             }
         }
 
-        // private methods
         private SslStream CreateSslStream(Stream stream)
         {
             return new SslStream(

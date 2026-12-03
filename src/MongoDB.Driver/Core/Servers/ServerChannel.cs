@@ -29,13 +29,11 @@ namespace MongoDB.Driver.Core.Servers
 {
     internal sealed class ServerChannel : IChannelHandle
     {
-        // fields
         private readonly IConnectionHandle _connection;
         private readonly IServer _server;
         private readonly InterlockedInt32 _state;
         private readonly bool _decrementOperationsCount;
 
-        // constructors
         public ServerChannel(IServer server, IConnectionHandle connection, bool decrementOperationsCount = true)
         {
             _server = server;
@@ -44,12 +42,10 @@ namespace MongoDB.Driver.Core.Servers
             _decrementOperationsCount = decrementOperationsCount;
         }
 
-        // properties
         public IConnectionHandle Connection => _connection;
 
         public ConnectionDescription ConnectionDescription => _connection.Description;
 
-        // methods
         public TResult Command<TResult>(
             OperationContext operationContext,
             ReadPreference readPreference,
@@ -192,7 +188,6 @@ namespace MongoDB.Driver.Core.Servers
             }
         }
 
-        // nested types
         private static class ChannelState
         {
             public const int Initial = 0;

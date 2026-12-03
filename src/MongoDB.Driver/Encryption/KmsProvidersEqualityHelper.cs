@@ -26,7 +26,6 @@ namespace MongoDB.Driver.Encryption
             return x.IsEquivalentTo(y, KmsProviderIsEquivalentTo);
         }
 
-        // private methods
         private static bool KmsProviderIsEquivalentTo(IReadOnlyDictionary<string, object> x, IReadOnlyDictionary<string, object> y)
         {
             return x.IsEquivalentTo(y, KmsProviderOptionEquals);

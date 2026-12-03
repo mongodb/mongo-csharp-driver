@@ -27,7 +27,6 @@ namespace MongoDB.Driver
     public sealed class WriteConcern : IEquatable<WriteConcern>, IConvertibleToBsonDocument
     {
         #region static
-        // static fields
         private static readonly WriteConcern __acknowledged = new WriteConcern();
         private static readonly WriteConcern __unacknowledged = new WriteConcern(0);
         private static readonly WriteConcern __w1 = new WriteConcern(1);
@@ -35,7 +34,6 @@ namespace MongoDB.Driver
         private static readonly WriteConcern __w3 = new WriteConcern(3);
         private static readonly WriteConcern __wMajority = new WriteConcern("majority");
 
-        // static properties
         /// <summary>
         /// Gets an instance of WriteConcern that represents an acknowledged write concern.
         /// </summary>
@@ -139,13 +137,11 @@ namespace MongoDB.Driver
         }
         #endregion
 
-        // fields
         private readonly bool? _fsync;
         private readonly bool? _journal;
         private readonly WValue _w;
         private readonly TimeSpan? _wTimeout;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="WriteConcern"/> class.
         /// </summary>
@@ -202,7 +198,6 @@ namespace MongoDB.Driver
             }
         }
 
-        // properties
         /// <summary>
         /// Gets the fsync value.
         /// </summary>
@@ -283,7 +278,6 @@ namespace MongoDB.Driver
             get { return _wTimeout; }
         }
 
-        // methods
         /// <inheritdoc/>
         public override bool Equals(object obj)
         {
@@ -441,7 +435,6 @@ namespace MongoDB.Driver
         public abstract class WValue : IEquatable<WValue>
         {
             #region static
-            // static methods
             /// <summary>
             /// Parses the specified value.
             /// </summary>
@@ -460,7 +453,6 @@ namespace MongoDB.Driver
                 }
             }
 
-            // static operators
             /// <summary>
             /// Performs an implicit conversion from <see cref="System.Int32"/> to <see cref="WValue"/>.
             /// </summary>
@@ -498,12 +490,10 @@ namespace MongoDB.Driver
             }
             #endregion
 
-            // constructors
             internal WValue()
             {
             }
 
-            // methods
             /// <inheritdoc/>
             public bool Equals(WValue other)
             {
@@ -522,10 +512,8 @@ namespace MongoDB.Driver
         /// </summary>
         public sealed class WCount : WValue, IEquatable<WCount>
         {
-            // fields
             private readonly int _value;
 
-            // constructors
             /// <summary>
             /// Initializes a new instance of the <see cref="WCount"/> class.
             /// </summary>
@@ -535,7 +523,6 @@ namespace MongoDB.Driver
                 _value = Ensure.IsGreaterThanOrEqualToZero(w, nameof(w));
             }
 
-            // properties
             /// <summary>
             /// Gets the value.
             /// </summary>
@@ -547,7 +534,6 @@ namespace MongoDB.Driver
                 get { return _value; }
             }
 
-            // methods
             /// <inheritdoc/>
             public override bool Equals(object obj)
             {
@@ -589,10 +575,8 @@ namespace MongoDB.Driver
         public sealed class WMode : WValue, IEquatable<WMode>
         {
             #region static
-            // static fields
             private static readonly WMode __majority = new WMode("majority");
 
-            // static properties
             /// <summary>
             /// Gets an instance of WValue that represents the majority mode.
             /// </summary>
@@ -605,10 +589,8 @@ namespace MongoDB.Driver
             }
             #endregion
 
-            // fields
             private readonly string _value;
 
-            // constructors
             /// <summary>
             /// Initializes a new instance of the <see cref="WMode"/> class.
             /// </summary>
@@ -618,7 +600,6 @@ namespace MongoDB.Driver
                 _value = Ensure.IsNotNullOrEmpty(mode, nameof(mode));
             }
 
-            // properties
             /// <summary>
             /// Gets the value.
             /// </summary>
@@ -630,7 +611,6 @@ namespace MongoDB.Driver
                 get { return _value; }
             }
 
-            // methods
             /// <inheritdoc/>
             public override bool Equals(object obj)
             {

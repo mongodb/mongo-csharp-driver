@@ -25,12 +25,10 @@ namespace MongoDB.Bson.Serialization.Conventions
     /// </summary>
     public class NamedExtraElementsMemberConvention : ConventionBase, IClassMapConvention
     {
-        // private fields
         private readonly IEnumerable<string> _names;
         private readonly MemberTypes _memberTypes;
         private readonly BindingFlags _bindingFlags;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the NamedExtraElementsMemberConvention class.
         /// </summary>
@@ -84,7 +82,6 @@ namespace MongoDB.Bson.Serialization.Conventions
             _bindingFlags = bindingFlags | BindingFlags.DeclaredOnly;
         }
 
-        // public methods
         /// <summary>
         /// Applies a modification to the class map.
         /// </summary>

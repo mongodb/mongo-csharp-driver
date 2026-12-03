@@ -21,16 +21,13 @@ namespace MongoDB.Bson.TestHelpers.EqualityComparers
 {
     public class FieldsEqualityComparer : IEqualityComparer
     {
-        // fields
         private readonly IEqualityComparerSource _source;
 
-        // constructors
         public FieldsEqualityComparer(IEqualityComparerSource source)
         {
             _source = source;
         }
 
-        // methods
         public new bool Equals(object x, object y)
         {
             if (x == null) { return y == null; }

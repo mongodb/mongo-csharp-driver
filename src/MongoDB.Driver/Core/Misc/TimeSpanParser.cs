@@ -24,7 +24,6 @@ namespace MongoDB.Driver.Core.Misc
 {
     internal static class TimeSpanParser
     {
-        // methods
         public static string ToString(TimeSpan value)
         {
             const int msInOneSecond = 1000;

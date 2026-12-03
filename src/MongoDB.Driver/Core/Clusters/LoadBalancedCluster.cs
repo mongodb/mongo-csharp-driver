@@ -110,7 +110,6 @@ namespace MongoDB.Driver.Core.Clusters
 
         public event EventHandler<ClusterDescriptionChangedEventArgs> DescriptionChanged;
 
-        // public methods
         public ICoreServerSession AcquireServerSession()
         {
             ThrowIfDisposed();
@@ -288,7 +287,6 @@ namespace MongoDB.Driver.Core.Clusters
             return new CoreSessionHandle(session);
         }
 
-        // private method
         private void InitializeServer(IClusterableServer server)
         {
             ThrowIfDisposed();
@@ -368,7 +366,6 @@ namespace MongoDB.Driver.Core.Clusters
 
         bool IDnsMonitoringCluster.ShouldDnsMonitorStop() => true;  // we need only one successful attempt
 
-        // nested type
         private static class State
         {
             public const int Initial = 0;

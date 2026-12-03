@@ -28,11 +28,9 @@ namespace MongoDB.Driver.Linq.Linq3Implementation
 {
     internal abstract class MongoQueryProvider : IMongoQueryProviderInternal
     {
-        // protected fields
         protected readonly AggregateOptions _options;
         protected readonly IClientSessionHandle _session;
 
-        // constructors
         protected MongoQueryProvider(
             IClientSessionHandle session,
             AggregateOptions options)
@@ -41,7 +39,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation
             _options = options;
         }
 
-        // public properties
         public abstract IMongoClient Client { get; }
         public abstract CollectionNamespace CollectionNamespace { get; }
         public abstract BsonDocument[] LoggedStages { get; }
@@ -50,7 +47,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation
         public abstract IBsonSerializationDomain SerializationDomain { get; }
         public IClientSessionHandle Session => _session;
 
-        // public methods
         public abstract IQueryable CreateQuery(Expression expression);
         public abstract IQueryable<TElement> CreateQuery<TElement>(Expression expression);
         public abstract object Execute(Expression expression);
@@ -61,14 +57,12 @@ namespace MongoDB.Driver.Linq.Linq3Implementation
 
     internal sealed class MongoQueryProvider<TDocument> : MongoQueryProvider, IHasSerializationDomain
     {
-        // private fields
         private readonly IMongoCollection<TDocument> _collection;
         private readonly IMongoDatabase _database;
         private ExecutableQuery<TDocument> _executedQuery;
         private readonly IBsonSerializer _pipelineInputSerializer;
         private readonly IBsonSerializationDomain _serializationDomain;
 
-        // constructors
         public MongoQueryProvider(
             IMongoCollection<TDocument> collection,
             IClientSessionHandle session,
@@ -102,7 +96,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation
             _pipelineInputSerializer = Ensure.IsNotNull(pipelineInputSerializer, nameof(pipelineInputSerializer));
         }
 
-        // public properties
         public override IMongoClient Client => (_database ?? _collection?.Database)?.Client;
         public IMongoCollection<TDocument> Collection => _collection;
         public override CollectionNamespace CollectionNamespace => _collection == null ? null : _collection.CollectionNamespace;
@@ -111,7 +104,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation
         public override IBsonSerializer PipelineInputSerializer => _pipelineInputSerializer;
         public override IBsonSerializationDomain SerializationDomain => _serializationDomain;
 
-        // public methods
         public override IQueryable CreateQuery(Expression expression)
         {
             if (!expression.Type.ImplementsIQueryable(out var outputType))

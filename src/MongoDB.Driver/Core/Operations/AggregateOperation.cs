@@ -31,7 +31,6 @@ namespace MongoDB.Driver.Core.Operations
 {
     internal sealed class AggregateOperation<TResult> : IReadOperation<IAsyncCursor<TResult>>, IExecutableInRetryableReadContext<IAsyncCursor<TResult>>, ICommandCreator
     {
-        // fields
         private bool? _allowDiskUse;
         private int? _batchSize;
         private Collation _collation;
@@ -50,7 +49,6 @@ namespace MongoDB.Driver.Core.Operations
         private readonly IBsonSerializer<TResult> _resultSerializer;
         private bool _retryRequested;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="AggregateOperation{TResult}"/> class.
         /// </summary>
@@ -84,7 +82,6 @@ namespace MongoDB.Driver.Core.Operations
             _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings, nameof(messageEncoderSettings));
         }
 
-        // properties
         /// <summary>
         /// Gets or sets a value indicating whether the server is allowed to use the disk.
         /// </summary>
@@ -274,7 +271,6 @@ namespace MongoDB.Driver.Core.Operations
 
         public bool IsOperationRetryable => true;
 
-        // methods
         /// <inheritdoc/>
         public IAsyncCursor<TResult> Execute(OperationContext operationContext, IReadBinding binding)
         {

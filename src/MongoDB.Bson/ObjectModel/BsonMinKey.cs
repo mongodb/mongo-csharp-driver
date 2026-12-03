@@ -23,16 +23,13 @@ namespace MongoDB.Bson
     /// </summary>
     public class BsonMinKey : BsonValue, IComparable<BsonMinKey>, IEquatable<BsonMinKey>
     {
-        // private static fields
         private static readonly BsonMinKey __value = new BsonMinKey();
 
-        // constructors
         // private so only the singleton instance can be created
         private BsonMinKey()
         {
         }
 
-        // public operators
         /// <summary>
         /// Compares two BsonMinKey values.
         /// </summary>
@@ -56,13 +53,11 @@ namespace MongoDB.Bson
             return lhs.Equals(rhs);
         }
 
-        // public static properties
         /// <summary>
         /// Gets the singleton instance of BsonMinKey.
         /// </summary>
         public static BsonMinKey Value { get { return __value; } }
 
-        // public properties
         /// <summary>
         /// Gets the BsonType of this BsonValue.
         /// </summary>
@@ -71,7 +66,6 @@ namespace MongoDB.Bson
             get { return BsonType.MinKey; }
         }
 
-        // public methods
         /// <summary>
         /// Compares this BsonMinKey to another BsonMinKey.
         /// </summary>

@@ -39,17 +39,14 @@ namespace MongoDB.Driver.Tests.Authentication
 {
     public class MongoAWSAuthenticatorTests
     {
-        // private constants
         private const int ClientNonceLength = 32;
         private const string TestUserName = "permanentuser";
         private const string TestUserPassword = "FAKEFAKEFAKEFAKEFAKEfakefakefakefakefake";
 
         #region static
-        // private static fields
         private static readonly ConnectionDescription __descriptionCommandWireProtocol;
         private static readonly ServerId __serverId = new ServerId(new ClusterId(), new DnsEndPoint("localhost", 27017));
 
-        // static constructor
         static MongoAWSAuthenticatorTests()
         {
             __descriptionCommandWireProtocol = new ConnectionDescription(
@@ -501,7 +498,6 @@ namespace MongoDB.Driver.Tests.Authentication
             MessageHelper.ToCommandPayload(sentMessages[1]).Should().Be(expectedSecondMessage);
         }
 
-        // private methods
         private static IAuthenticator CreateAwsSaslAuthenticator(
             IEnumerable<KeyValuePair<string, object>> mechanismProperties,
             IRandomByteGenerator randomByteGenerator,

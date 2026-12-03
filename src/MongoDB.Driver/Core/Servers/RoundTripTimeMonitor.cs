@@ -85,7 +85,6 @@ namespace MongoDB.Driver.Core.Servers
 
         public bool IsStarted => _roundTripTimeMonitorThread != null;
 
-        // public methods
         public void Dispose()
         {
             if (!_disposed)
@@ -120,7 +119,6 @@ namespace MongoDB.Driver.Core.Servers
             }
         }
 
-        // private methods
         private void MonitorServer()
         {
             _logger?.LogDebug(_serverId, "Monitoring started");

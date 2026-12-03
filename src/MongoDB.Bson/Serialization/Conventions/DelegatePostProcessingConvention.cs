@@ -22,10 +22,8 @@ namespace MongoDB.Bson.Serialization.Conventions
     /// </summary>
     public class DelegatePostProcessingConvention : ConventionBase, IPostProcessingConvention
     {
-        // private fields
         private readonly Action<BsonClassMap> _action;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="DelegatePostProcessingConvention" /> class.
         /// </summary>
@@ -41,7 +39,6 @@ namespace MongoDB.Bson.Serialization.Conventions
             _action = action;
         }
 
-        // public methods
         /// <summary>
         /// Applies a post processing modification to the class map.
         /// </summary>

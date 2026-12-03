@@ -25,20 +25,17 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
 {
     public sealed class JsonDrivenRunCommandTest : JsonDrivenDatabaseTest
     {
-        // private fields
         private BsonDocument _command;
         private ReadConcern _readConcern = new ReadConcern();
         private ReadPreference _readPreference;
         private BsonDocument _result;
         private IClientSessionHandle _session;
 
-        // public constructors
         public JsonDrivenRunCommandTest(IMongoDatabase database, Dictionary<string, object> objectMap)
             : base(database, objectMap)
         {
         }
 
-        // public methods
         public override void Arrange(BsonDocument document)
         {
             var expectedNames = new[] { "name", "object", "command_name", "arguments", "result", "databaseOptions", "error" };
@@ -56,7 +53,6 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
             }
         }
 
-        // protected methods
         protected override void AssertResult()
         {
             var aspectAsserter = new BsonDocumentAspectAsserter();

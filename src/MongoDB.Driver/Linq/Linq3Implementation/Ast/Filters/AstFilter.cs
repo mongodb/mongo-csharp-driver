@@ -26,7 +26,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters
     internal abstract class AstFilter : AstNode
     {
         #region static
-        // public static methods
         public static AstFilter All(AstFilterField field, IEnumerable<BsonValue> values)
         {
             return new AstFieldOperationFilter(field, new AstAllFilterOperation(values));
@@ -248,7 +247,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters
         }
         #endregion
 
-        // public properties
         public virtual bool UsesExpr => false;
     }
 }

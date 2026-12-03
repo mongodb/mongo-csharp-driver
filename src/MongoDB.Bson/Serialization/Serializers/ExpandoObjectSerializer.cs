@@ -28,7 +28,6 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// </remarks>
     public sealed class ExpandoObjectSerializer : DynamicDocumentBaseSerializer<ExpandoObject>
     {
-        // private fields
         private readonly IBsonSerializer<List<object>> _listSerializer;
 
         /// <summary>

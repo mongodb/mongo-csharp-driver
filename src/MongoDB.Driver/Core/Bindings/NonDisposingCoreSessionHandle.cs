@@ -21,10 +21,8 @@ namespace MongoDB.Driver.Core.Bindings
     /// <seealso cref="MongoDB.Driver.Core.Bindings.ICoreSessionHandle" />
     internal sealed class NonDisposingCoreSessionHandle : WrappingCoreSession, ICoreSessionHandle
     {
-        // private fields
         private readonly ICoreSession _wrapped;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="NonDisposingCoreSessionHandle" /> class.
         /// </summary>
@@ -35,7 +33,6 @@ namespace MongoDB.Driver.Core.Bindings
             _wrapped = wrapped;
         }
 
-        // public methods
         /// <inheritdoc />
         public ICoreSessionHandle Fork()
         {
@@ -43,7 +40,6 @@ namespace MongoDB.Driver.Core.Bindings
             return new NonDisposingCoreSessionHandle(_wrapped);
         }
 
-        // protected methods
         /// <inheritdoc />
         protected override void Dispose(bool disposing)
         {

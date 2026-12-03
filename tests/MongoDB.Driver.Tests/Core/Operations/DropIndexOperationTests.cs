@@ -28,7 +28,6 @@ namespace MongoDB.Driver.Core.Operations
 {
     public class DropIndexOperationTests : OperationTestBase
     {
-        // test methods
         [Fact]
         public void CollectionNamespace_get_should_return_expected_result()
         {
@@ -415,7 +414,6 @@ namespace MongoDB.Driver.Core.Operations
             result.Should().BeSameAs(value);
         }
 
-        // private methods
         private void EnsureIndexExists()
         {
             DropCollection();

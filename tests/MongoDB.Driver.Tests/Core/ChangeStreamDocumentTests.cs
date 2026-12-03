@@ -511,7 +511,6 @@ namespace MongoDB.Driver
             result.Should().NotHaveValue();
         }
 
-        // private methods
         private ChangeStreamDocument<BsonDocument> CreateSubject(
             BsonDocument backingDocument = null,
             IBsonSerializer<BsonDocument> documentSerializer = null)

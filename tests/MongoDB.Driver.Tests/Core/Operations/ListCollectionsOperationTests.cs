@@ -28,13 +28,11 @@ namespace MongoDB.Driver.Core.Operations
 {
     public class ListCollectionsOperationTests : OperationTestBase
     {
-        // constructors
         public ListCollectionsOperationTests()
         {
             _databaseNamespace = CoreTestConfiguration.GetDatabaseNamespaceForTestClass(typeof(ListCollectionsOperationTests));
         }
 
-        // test methods
         [Fact]
         public void constructor_should_initialize_subject()
         {
@@ -251,7 +249,6 @@ namespace MongoDB.Driver.Core.Operations
             result.MessageEncoderSettings.Should().BeSameAs(subject.MessageEncoderSettings);
         }
 
-        // helper methods
         private void CreateCappedCollection()
         {
             var collectionNamespace = new CollectionNamespace(_databaseNamespace, "capped");

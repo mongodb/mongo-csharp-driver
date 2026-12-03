@@ -26,7 +26,6 @@ namespace MongoDB.Driver.Core.Connections
 {
     internal sealed class BinaryConnectionFactory : IConnectionFactory
     {
-        // fields
         private readonly IConnectionInitializer _connectionInitializer;
         private readonly IEventSubscriber _eventSubscriber;
         private readonly ILoggerFactory _loggerFactory;
@@ -37,7 +36,6 @@ namespace MongoDB.Driver.Core.Connections
         private readonly TimeSpan _socketReadTimeout;
         private readonly TimeSpan _socketWriteTimeout;
 
-        // constructors
         public BinaryConnectionFactory(
             ConnectionSettings settings,
             IStreamFactory streamFactory,
@@ -60,10 +58,8 @@ namespace MongoDB.Driver.Core.Connections
             _socketWriteTimeout = socketWriteTimeout.HasValue && socketWriteTimeout > TimeSpan.Zero ? socketWriteTimeout.Value : Timeout.InfiniteTimeSpan;
         }
 
-        // properties
         public ConnectionSettings ConnectionSettings => _settings;
 
-        // methods
         public IConnection CreateConnection(ServerId serverId, EndPoint endPoint)
         {
             Ensure.IsNotNull(serverId, nameof(serverId));

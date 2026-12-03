@@ -191,7 +191,6 @@ namespace MongoDB.Driver.Core.Servers
 
         public abstract void RequestHeartbeat();
 
-        // protected methods
         protected abstract void Invalidate(string reasonInvalidated, bool clearConnectionPool, TopologyVersion responseTopologyDescription);
 
         protected abstract void Dispose(bool disposing);
@@ -234,7 +233,6 @@ namespace MongoDB.Driver.Core.Servers
             return IsShutdownException(ex);
         }
 
-        // private methods
         private bool IsOpen() => _state.Value == State.Open;
 
         private void ThrowIfDisposed()
@@ -254,7 +252,6 @@ namespace MongoDB.Driver.Core.Servers
             }
         }
 
-        // nested types
         private static class State
         {
             public const int Initial = 0;

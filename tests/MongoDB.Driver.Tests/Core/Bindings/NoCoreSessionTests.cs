@@ -254,7 +254,6 @@ namespace MongoDB.Driver.Core.Bindings
             subject.WasUsed();
         }
 
-        // private methods
         private BsonDocument CreateClusterTime()
         {
             return new BsonDocument

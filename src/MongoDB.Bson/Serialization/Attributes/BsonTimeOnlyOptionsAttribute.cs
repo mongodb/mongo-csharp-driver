@@ -26,11 +26,9 @@ namespace MongoDB.Bson.Serialization.Attributes
     [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
     public class BsonTimeOnlyOptionsAttribute : BsonSerializationOptionsAttribute
     {
-        // private fields
         private readonly BsonType _representation;
         private readonly TimeOnlyUnits _units;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonTimeOnlyOptionsAttribute class.
         /// </summary>
@@ -51,7 +49,6 @@ namespace MongoDB.Bson.Serialization.Attributes
             _units = units;
         }
 
-        // public properties
         /// <summary>
         /// Gets the external representation.
         /// </summary>

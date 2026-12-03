@@ -90,7 +90,6 @@ namespace MongoDB.Bson.Tests.Serialization
             }
         }
 
-        // nested types
         private class C
         {
             public int X { get; set; }

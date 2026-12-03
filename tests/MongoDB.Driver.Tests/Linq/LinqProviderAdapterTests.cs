@@ -129,7 +129,6 @@ namespace MongoDB.Driver.Tests.Linq
             }
         }
 
-        // nested types
         public class C
         {
             public int Id { get; set; }

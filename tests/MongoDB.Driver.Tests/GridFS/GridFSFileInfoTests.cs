@@ -219,7 +219,6 @@ namespace MongoDB.Driver.Tests.GridFS
             subject.UploadDateTime.Should().Be(document["uploadDate"].ToUniversalTime());
         }
 
-        // private methods
         private BsonDocument CreateFilesCollectionDocument()
         {
             return new BsonDocument

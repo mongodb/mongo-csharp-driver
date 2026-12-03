@@ -31,7 +31,6 @@ namespace MongoDB.Driver.Core.TestHelpers
 {
     internal sealed class MockConnection : IConnectionHandle
     {
-        // fields
         private readonly ConnectionId _connectionId;
         private readonly ConnectionSettings _connectionSettings;
         private bool? _isExpired;
@@ -46,7 +45,6 @@ namespace MongoDB.Driver.Core.TestHelpers
         private readonly Action<ConnectionClosingEvent> _closingEventHandler;
         private readonly Action<ConnectionClosedEvent> _closedEventHandler;
 
-        // constructors
         public MockConnection()
             : this(new ServerId(new ClusterId(), new DnsEndPoint("localhost", 27017)))
         {
@@ -78,7 +76,6 @@ namespace MongoDB.Driver.Core.TestHelpers
             }
         }
 
-        // properties
         public ConnectionId ConnectionId
         {
             get { return _connectionId; }
@@ -138,7 +135,6 @@ namespace MongoDB.Driver.Core.TestHelpers
 
         public ConnectionSettings Settings => _connectionSettings;
 
-        // methods
         public void Dispose()
         {
             _closingEventHandler?.Invoke(new ConnectionClosingEvent(_connectionId, EventContext.OperationId));
@@ -236,7 +232,6 @@ namespace MongoDB.Driver.Core.TestHelpers
             // No-op for mock
         }
 
-        // nested type
         private class ActionQueueItem
         {
             public ActionQueueItem(MongoDBMessage message, Exception exception = null, TimeSpan? delay = null)

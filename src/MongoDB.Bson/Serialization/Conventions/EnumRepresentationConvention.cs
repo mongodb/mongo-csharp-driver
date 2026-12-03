@@ -24,11 +24,9 @@ namespace MongoDB.Bson.Serialization.Conventions
     /// </summary>
     public class EnumRepresentationConvention : ConventionBase, IMemberMapConvention
     {
-        // private fields
         private readonly BsonType _representation;
         private readonly bool _topLevelOnly;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="EnumRepresentationConvention" /> class.
         /// </summary>
@@ -113,7 +111,6 @@ namespace MongoDB.Bson.Serialization.Conventions
             }
         }
 
-        // private methods
         private void EnsureRepresentationIsValidForEnums(BsonType representation)
         {
             if (representation is 0 or BsonType.String or BsonType.Int32 or BsonType.Int64)

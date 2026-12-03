@@ -19,31 +19,24 @@ namespace MongoDB.Driver.Support
 {
     internal abstract class IndexMap
     {
-        // private static fields
         private static readonly IndexMap __identityMap = new RangeBased(0, 0, int.MaxValue);
 
-        // public static properties
         public static IndexMap IdentityMap
         {
             get { return __identityMap; }
         }
 
-        // public properties
         public abstract bool IsIdentityMap { get; }
 
-        // public methods
         public abstract IndexMap Add(int index, int originalIndex);
         public abstract int Map(int index);
 
-        // nested classes
         public class RangeBased : IndexMap
         {
-            // private fields
             private int _index;
             private int _originalIndex;
             private int _count;
 
-            // constructors
             public RangeBased()
             {
             }
@@ -55,13 +48,11 @@ namespace MongoDB.Driver.Support
                 _count = count;
             }
 
-            // public properties
             public override bool IsIdentityMap
             {
                 get { return _index == _originalIndex; }
             }
 
-            // public methods
             public override IndexMap Add(int index, int originalIndex)
             {
                 if (_count == 0)
@@ -97,10 +88,8 @@ namespace MongoDB.Driver.Support
 
         public class DictionaryBased : IndexMap
         {
-            // private fields
             private readonly Dictionary<int, int> _dictionary = new Dictionary<int, int>();
 
-            // constructors
             public DictionaryBased()
             {
             }
@@ -114,13 +103,11 @@ namespace MongoDB.Driver.Support
                 }
             }
 
-            // public properties
             public override bool IsIdentityMap
             {
                 get { return false; }
             }
 
-            // public methods
             public override IndexMap Add(int index, int originalIndex)
             {
                 _dictionary.Add(index, originalIndex);

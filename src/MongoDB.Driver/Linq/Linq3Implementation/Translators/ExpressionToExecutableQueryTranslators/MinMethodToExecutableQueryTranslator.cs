@@ -29,12 +29,10 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
 {
     internal static class MinMethodToExecutableQueryTranslator<TOutput>
     {
-        // private static fields
         private static readonly IExecutableQueryFinalizer<TOutput, TOutput> __finalizer = new SingleFinalizer<TOutput>();
         private static readonly IReadOnlyMethodInfoSet __minOverloads;
         private static readonly IReadOnlyMethodInfoSet __minWithSelectorOverloads;
 
-        // static constructor
         static MinMethodToExecutableQueryTranslator()
         {
             __minOverloads = MethodInfoSet.Create(
@@ -50,7 +48,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
             ]);
         }
 
-        // public static methods
         public static ExecutableQuery<TDocument, TOutput> Translate<TDocument>(MongoQueryProvider<TDocument> provider, TranslationContext context, MethodCallExpression expression)
         {
             var method = expression.Method;

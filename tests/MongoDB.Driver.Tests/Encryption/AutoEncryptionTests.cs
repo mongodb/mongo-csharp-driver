@@ -41,7 +41,6 @@ namespace MongoDB.Driver.Tests.Encryption
         private static readonly CollectionNamespace __collectionNamespace = CollectionNamespace.FromFullName("db.coll");
         #endregion
 
-        // public constructors
         public AutoEncryptionTests(ITestOutputHelper testOutputHelper)
             : base(testOutputHelper)
         {
@@ -155,7 +154,6 @@ namespace MongoDB.Driver.Tests.Encryption
             return new(mongoClientSettings);
         }
 
-        // private methods
         private IReadOnlyDictionary<string, IReadOnlyDictionary<string, object>> GetKmsProviders() => EncryptionTestHelper.GetKmsProviders("local");
     }
 

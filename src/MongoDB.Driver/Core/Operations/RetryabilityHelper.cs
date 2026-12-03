@@ -28,14 +28,12 @@ namespace MongoDB.Driver.Core.Operations
     /// </summary>
     internal static class RetryabilityHelper
     {
-        // private constants
         private const string ResumableChangeStreamErrorLabel = "ResumableChangeStreamError";
         private const string RetryableWriteErrorLabel = "RetryableWriteError";
         private const string RetryableErrorLabel = "RetryableError";
         private const string SystemOverloadedErrorLabel = "SystemOverloadedError";
         public const string NoWritesPerformedErrorLabel = "NoWritesPerformed";
 
-        // private static fields
         private static readonly HashSet<ServerErrorCode> __resumableChangeStreamErrorCodes;
         private static readonly HashSet<Type> __resumableChangeStreamExceptions;
         private static readonly HashSet<Type> __retryableReadExceptions;
@@ -44,7 +42,6 @@ namespace MongoDB.Driver.Core.Operations
         private static readonly HashSet<ServerErrorCode> __retryableWriteErrorCodes;
         private static readonly HashSet<string> __saslCommands;
 
-        // static constructor
         static RetryabilityHelper()
         {
             var resumableAndRetryableExceptions = new HashSet<Type>()
@@ -105,7 +102,6 @@ namespace MongoDB.Driver.Core.Operations
             };
         }
 
-        // public static methods
         public static void AddRetryableWriteErrorLabelIfRequired(MongoException exception, ConnectionDescription connectionDescription)
         {
             if (ShouldRetryableWriteExceptionLabelBeAdded(exception, connectionDescription))
@@ -259,7 +255,6 @@ namespace MongoDB.Driver.Core.Operations
             return exception is MongoException mongoException && mongoException.HasErrorLabel(NoWritesPerformedErrorLabel);
         }
 
-        // private static methods
         private static bool IsNetworkException(Exception exception)
         {
             return exception is MongoConnectionException mongoConnectionException && mongoConnectionException.IsNetworkException;

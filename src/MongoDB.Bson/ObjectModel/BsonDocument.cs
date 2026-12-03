@@ -29,17 +29,14 @@ namespace MongoDB.Bson
     /// </summary>
     public class BsonDocument : BsonValue, IComparable<BsonDocument>, IConvertibleToBsonDocument, IEnumerable<BsonElement>, IEquatable<BsonDocument>
     {
-        // constants
         private const int IndexesThreshold = 8; // the _indexes dictionary will not be created until the document grows to contain 8 elements
 
-        // private fields
         // use a list and a dictionary because we want to preserve the order in which the elements were added
         // if duplicate names are present only the first one will be in the dictionary (the others can only be accessed by index)
         private readonly List<BsonElement> _elements = new List<BsonElement>();
         private Dictionary<string, int> _indexes = null; // maps names to indexes into elements list (not created until there are enough elements to justify it)
         private bool _allowDuplicateNames;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonDocument class.
         /// </summary>
@@ -134,7 +131,6 @@ namespace MongoDB.Bson
             Add(name, value);
         }
 
-        // public operators
         /// <summary>
         /// Compares two BsonDocument values.
         /// </summary>
@@ -157,7 +153,6 @@ namespace MongoDB.Bson
             return object.Equals(lhs, rhs); // handles lhs == null correctly
         }
 
-        // public properties
         /// <summary>
         /// Gets or sets whether to allow duplicate names (allowing duplicate names is not recommended).
         /// </summary>
@@ -208,7 +203,6 @@ namespace MongoDB.Bson
             get { return _elements.Select(e => e.Value); }
         }
 
-        // public indexers
         // note: the return type of the indexers is BsonValue and NOT BsonElement so that we can write code like:
         //     BsonDocument car;
         //     car["color"] = "red"; // changes value of existing element or adds new element
@@ -295,7 +289,6 @@ namespace MongoDB.Bson
             }
         }
 
-        // public static methods
         /// <summary>
         /// Creates a new BsonDocument by mapping an object to a BsonDocument.
         /// </summary>
@@ -350,7 +343,6 @@ namespace MongoDB.Bson
             }
         }
 
-        // public methods
         /// <summary>
         /// Adds an element to the document.
         /// </summary>
@@ -1089,7 +1081,6 @@ namespace MongoDB.Bson
             }
         }
 
-        // private methods
         private void RebuildIndexes()
         {
             if (_elements.Count < IndexesThreshold)
@@ -1116,7 +1107,6 @@ namespace MongoDB.Bson
             }
         }
 
-        // explicit interface implementations
         BsonDocument IConvertibleToBsonDocument.ToBsonDocument()
         {
             return this;

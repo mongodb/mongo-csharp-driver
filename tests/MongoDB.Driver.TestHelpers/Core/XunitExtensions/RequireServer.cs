@@ -311,7 +311,6 @@ namespace MongoDB.Driver.Core.TestHelpers.XunitExtensions
             return VersionLessThanOrEqualTo(SemanticVersion.Parse(version));
         }
 
-        // private methods
         private ClusterType GetActualClusterType() => DriverTestConfiguration.GetActualClusterType(CoreTestConfiguration.Cluster);
 
         private bool CanRunOn(BsonDocument requirements)

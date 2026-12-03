@@ -139,7 +139,6 @@ namespace MongoDB.Driver.Tests.Specifications.uuid.prose_tests
                 0xcc, 0xdd, 0xee, 0xff);
         }
 
-        // private methods
         private void DropCollection<TDocument>(IMongoCollection<TDocument> collection)
         {
             var database = collection.Database;
@@ -166,7 +165,6 @@ namespace MongoDB.Driver.Tests.Specifications.uuid.prose_tests
             return bsonDocumentCollection.FindSync("{}").ToList().Single();
         }
 
-        // nested types
         private class ClassWithGuidIdUsingCSharpLegacyRepresentation
         {
             [BsonGuidRepresentation(GuidRepresentation.CSharpLegacy)]

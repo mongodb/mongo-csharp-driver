@@ -23,13 +23,11 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
 {
     public abstract class JsonDrivenCommandTest : JsonDrivenTest
     {
-        // constructors
         protected JsonDrivenCommandTest(Dictionary<string, object> objectMap)
             : base(objectMap)
         {
         }
 
-        // protected methods
         protected override void AssertException()
         {
             if (_expectedException.Contains("errorCodeName"))
@@ -128,7 +126,6 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
             base.ParseExpectedResult(value);
         }
 
-        // private methods
         private bool LooksLikeAnExpectedException(BsonDocument document)
         {
             var errorFieldNames = new[] { "error", "errorCodeName", "errorContains", "errorLabelsContain", "errorLabelsOmit" };

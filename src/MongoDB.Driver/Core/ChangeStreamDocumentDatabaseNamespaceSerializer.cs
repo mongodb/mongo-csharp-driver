@@ -23,14 +23,11 @@ namespace MongoDB.Driver
     internal class ChangeStreamDocumentDatabaseNamespaceSerializer : SealedClassSerializerBase<DatabaseNamespace>, IBsonDocumentSerializer
     {
         #region static
-        // private static fields
         private static readonly ChangeStreamDocumentDatabaseNamespaceSerializer __instance = new ChangeStreamDocumentDatabaseNamespaceSerializer();
 
-        // public static properties
         public static ChangeStreamDocumentDatabaseNamespaceSerializer Instance => __instance;
         #endregion
 
-        // public methods
         public override DatabaseNamespace Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
         {
             var reader = context.Reader;

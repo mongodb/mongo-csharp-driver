@@ -29,13 +29,11 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
 {
     internal static class CountMethodToExecutableQueryTranslator
     {
-        // private static fields
         private static readonly IReadOnlyMethodInfoSet __countOverloads;
         private static readonly IReadOnlyMethodInfoSet __countWithPredicateOverloads;
         private static readonly IExecutableQueryFinalizer<int, int> _finalizer = new SingleOrDefaultFinalizer<int>();
         private static readonly IBsonSerializer<int> __wrappedInt32Serializer = new WrappedValueSerializer<int>("_v", new Int32Serializer());
 
-        // static constructor
         static CountMethodToExecutableQueryTranslator()
         {
             __countOverloads = MethodInfoSet.Create(
@@ -51,7 +49,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
             ]);
         }
 
-        // public static methods
         public static ExecutableQuery<TDocument, int> Translate<TDocument>(MongoQueryProvider<TDocument> provider, TranslationContext context, MethodCallExpression expression)
         {
             var method = expression.Method;

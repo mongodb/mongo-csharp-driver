@@ -416,7 +416,6 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders
             batch.ProcessedCount.Should().Be(1);
         }
 
-        // private methods
         private int CreateFlags(RequestCommandMessage message)
         {
             var flags = (OpMsgFlags)0;

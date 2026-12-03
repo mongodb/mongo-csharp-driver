@@ -26,7 +26,6 @@ namespace MongoDB.Driver
     /// </summary>
     public interface IClientSession : IDisposable
     {
-        // properties
         /// <summary>
         /// Gets the client.
         /// </summary>
@@ -91,7 +90,6 @@ namespace MongoDB.Driver
         /// </value>
         ICoreSessionHandle WrappedCoreSession { get; }
 
-        // methods
         /// <summary>
         /// Aborts the transaction.
         /// </summary>

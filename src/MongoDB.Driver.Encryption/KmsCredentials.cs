@@ -33,7 +33,6 @@ namespace MongoDB.Driver.Encryption
             _credentialsBytes = credentialsBytes ?? throw new ArgumentNullException(nameof(credentialsBytes));
         }
 
-        // internal methods
         internal void SetCredentials(MongoCryptSafeHandle handle, Status status)
         {
             unsafe

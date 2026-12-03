@@ -73,7 +73,6 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionTo
             stages.Should().Equal(expectedStages.Select(s => BsonDocument.Parse(s)));
         }
 
-        // nested types
         private class Item
         {
             public ObjectId Id { get; set; }

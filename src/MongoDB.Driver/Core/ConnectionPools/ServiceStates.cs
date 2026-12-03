@@ -91,7 +91,6 @@ namespace MongoDB.Driver.Core.ConnectionPools
             return false;
         }
 
-        // nested types
         private class ServiceState
         {
             public int ConnectionCount { get; set; }

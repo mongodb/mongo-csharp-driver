@@ -21,10 +21,8 @@ namespace MongoDB.Driver.Core.Bindings
     internal class NoCoreServerSession : ICoreServerSession
     {
         #region static
-        // private static fields
         private static readonly ICoreServerSession __instance = new NoCoreServerSession();
 
-        // public static properties
         public static ICoreServerSession Instance => __instance;
         #endregion
 

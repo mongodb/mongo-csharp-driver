@@ -24,10 +24,8 @@ namespace MongoDB.Driver.GridFS
     /// </summary>
     public class GridFSFindOptions : GridFSFindOptions<ObjectId>
     {
-        // fields
         private SortDefinition<GridFSFileInfo> _sort;
 
-        // properties
         /// <summary>
         /// Gets or sets the sort order.
         /// </summary>

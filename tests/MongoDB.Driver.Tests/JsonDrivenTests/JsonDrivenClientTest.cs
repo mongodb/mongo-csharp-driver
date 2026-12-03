@@ -21,17 +21,14 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
 {
     internal abstract class JsonDrivenClientTest : JsonDrivenCommandTest
     {
-        // protected fields
         protected IMongoClient _client;
 
-        // constructors
         protected JsonDrivenClientTest(IMongoClient client, Dictionary<string, object> objectMap)
             : base(objectMap)
         {
             _client = client;
         }
 
-        // public methods
         public override void Arrange(BsonDocument document)
         {
             JsonDrivenHelper.EnsureFieldEquals(document, "object", "client");

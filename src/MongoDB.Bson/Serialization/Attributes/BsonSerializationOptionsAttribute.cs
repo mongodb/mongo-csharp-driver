@@ -22,7 +22,6 @@ namespace MongoDB.Bson.Serialization.Attributes
     /// </summary>
     public abstract class BsonSerializationOptionsAttribute : Attribute, IBsonMemberMapAttribute
     {
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonSerializationOptionsAttribute class.
         /// </summary>
@@ -30,7 +29,6 @@ namespace MongoDB.Bson.Serialization.Attributes
         {
         }
 
-        // public methods
         /// <summary>
         /// Applies a modification to the member map.
         /// </summary>
@@ -42,7 +40,6 @@ namespace MongoDB.Bson.Serialization.Attributes
             memberMap.SetSerializer(reconfiguredSerializer);
         }
 
-        // protected methods
         /// <summary>
         /// Reconfigures the specified serializer by applying this attribute to it.
         /// </summary>

@@ -22,10 +22,8 @@ namespace MongoDB.Bson.Serialization.Conventions
     /// </summary>
     public abstract class ConventionBase : IConvention
     {
-        // private fields
         private readonly string _name;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the ConventionBase class.
         /// </summary>
@@ -48,7 +46,6 @@ namespace MongoDB.Bson.Serialization.Conventions
             _name = name;
         }
 
-        // public properties
         /// <summary>
         /// Gets the name of the convention.
         /// </summary>
@@ -57,7 +54,6 @@ namespace MongoDB.Bson.Serialization.Conventions
             get { return _name; }
         }
 
-        // private static methods
         private static string GetName(Type type)
         {
             var name = type.Name;

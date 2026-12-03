@@ -125,7 +125,6 @@ namespace MongoDB.Bson.Tests.IO
                 });
         }
 
-        // private methods
         private void AssertGetBytesUsingThreadStaticBufferWorks()
         {
             using var segment = EncodingHelper.GetBytesUsingThreadStaticBuffer(Utf8Encodings.Strict, "Apples");

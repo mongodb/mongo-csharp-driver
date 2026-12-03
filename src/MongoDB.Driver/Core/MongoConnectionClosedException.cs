@@ -22,7 +22,6 @@ namespace MongoDB.Driver
     /// </summary>
     public class MongoConnectionClosedException : MongoConnectionException
     {
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="MongoConnectionClosedException"/> class.
         /// </summary>

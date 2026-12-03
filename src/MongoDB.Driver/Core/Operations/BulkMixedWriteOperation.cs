@@ -301,7 +301,6 @@ namespace MongoDB.Driver.Core.Operations
             return false;
         }
 
-        // nested types
         private class Batch
         {
             public WriteRequestType BatchType;
@@ -313,14 +312,12 @@ namespace MongoDB.Driver.Core.Operations
 
         private class BatchHelper
         {
-            // private fields
             private readonly List<BulkWriteBatchResult> _batchResults = new List<BulkWriteBatchResult>();
             private bool _hasWriteErrors;
             private readonly bool _isOrdered;
             private List<WriteRequestWithIndex> _unprocessed;
             private readonly WriteConcern _writeConcern;
 
-            // constructors
             public BatchHelper(IEnumerable<WriteRequest> requests, bool ordered, WriteConcern writeConcern)
             {
                 Ensure.IsNotNull(requests, nameof(requests));
@@ -335,7 +332,6 @@ namespace MongoDB.Driver.Core.Operations
                 }
             }
 
-            // public methods
             public IEnumerable<Batch> GetBatches()
             {
                 if (_unprocessed.Count == 0)
@@ -360,7 +356,6 @@ namespace MongoDB.Driver.Core.Operations
                 return combiner.CreateResultOrThrowIfHasErrors(connectionId, _unprocessed.Select(r => r.Request).ToList());
             }
 
-            // private methods
             private Batch GetNextBatch()
             {
                 var batchType = _unprocessed[0].Request.RequestType;

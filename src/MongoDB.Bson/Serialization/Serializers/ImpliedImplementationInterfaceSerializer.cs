@@ -45,11 +45,9 @@ namespace MongoDB.Bson.Serialization.Serializers
         IHasSerializationDomain
             where TImplementation : class, TInterface
     {
-        // private fields
         private readonly Lazy<IBsonSerializer<TImplementation>> _lazyImplementationSerializer;
         private readonly IBsonSerializationDomain _serializationDomain;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ImpliedImplementationInterfaceSerializer{TInterface, TImplementation}"/> class.
         /// </summary>
@@ -113,7 +111,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             _lazyImplementationSerializer = lazyImplementationSerializer;
         }
 
-        // public properties
         /// <summary>
         /// Gets the dictionary representation.
         /// </summary>
@@ -201,7 +198,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             }
         }
 
-        // public methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>
@@ -325,7 +321,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             }
         }
 
-        // explicit interface implementations
         IBsonSerializer IChildSerializerConfigurable.ChildSerializer
         {
             get { return ImplementationSerializer; }

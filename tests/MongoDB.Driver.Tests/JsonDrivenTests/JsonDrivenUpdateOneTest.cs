@@ -25,27 +25,23 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
 {
     public sealed class JsonDrivenUpdateOneTest : JsonDrivenCollectionTest
     {
-        // private fields
         private FilterDefinition<BsonDocument> _filter;
         private readonly UpdateOptions<BsonDocument> _options = new();
         private UpdateResult _result;
         private IClientSessionHandle _session;
         private UpdateDefinition<BsonDocument> _update;
 
-        // public constructors
         public JsonDrivenUpdateOneTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
             : base(collection, objectMap)
         {
         }
 
-        // public methods
         public override void Arrange(BsonDocument document)
         {
             JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "collectionOptions", "arguments", "result", "error");
             base.Arrange(document);
         }
 
-        // protected methods
         protected override void AssertResult()
         {
             foreach (var aspect in _expectedResult.AsBsonDocument)
@@ -106,7 +102,6 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
             base.SetArgument(name, value);
         }
 
-        // private methods
         private void AssertResultAspect(string name, BsonValue expectedValue)
         {
             switch (name)

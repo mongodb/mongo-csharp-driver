@@ -20,10 +20,8 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// </summary>
     public sealed class BsonTimestampSerializer : BsonValueSerializerBase<BsonTimestamp>
     {
-        // private static fields
         private static readonly BsonTimestampSerializer __instance = new BsonTimestampSerializer();
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonTimestampSerializer class.
         /// </summary>
@@ -32,7 +30,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         {
         }
 
-        // public static properties
         /// <summary>
         /// Gets an instance of the BsonTimestampSerializer class.
         /// </summary>
@@ -41,7 +38,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             get { return __instance; }
         }
 
-        // protected methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>

@@ -198,7 +198,6 @@ namespace MongoDB.Driver.Core.Tests.Core.ConnectionPools
             }
         }
 
-        // private methods
         private MaintenanceHelper CreateSubject(ExclusiveConnectionPool pool)
         {
             return new MaintenanceHelper(pool, __dummyInterval);

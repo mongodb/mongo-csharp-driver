@@ -141,7 +141,6 @@ namespace MongoDB.Driver.Tests.UnifiedTestOperations
             return new UnifiedBulkWriteOperation(session, collection, requests, options);
         }
 
-        // private methods
         private void ParseDeleteModel(
             BsonDocument model,
             out FilterDefinition<BsonDocument> filter,

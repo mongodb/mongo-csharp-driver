@@ -23,7 +23,6 @@ namespace MongoDB.Bson.Serialization.Attributes
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct)]
     public class BsonNoIdAttribute : Attribute, IBsonPostProcessingAttribute
     {
-        // public methods
         /// <summary>
         /// Applies the post processing attribute to the class map.
         /// </summary>

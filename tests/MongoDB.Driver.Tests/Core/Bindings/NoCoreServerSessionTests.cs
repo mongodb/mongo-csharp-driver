@@ -90,7 +90,6 @@ namespace MongoDB.Driver.Core.Bindings
             subject.WasUsed();
         }
 
-        // private methods
         private NoCoreServerSession CreateSubject()
         {
             return new NoCoreServerSession();

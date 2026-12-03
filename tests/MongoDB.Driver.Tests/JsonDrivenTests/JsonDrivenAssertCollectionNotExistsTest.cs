@@ -24,17 +24,14 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
 {
     internal sealed class JsonDrivenAssertCollectionNotExistsTest : JsonDrivenTestRunnerTest
     {
-        // private fields
         private string _collectionName;
         private string _databaseName;
 
-        // public constructors
         public JsonDrivenAssertCollectionNotExistsTest(IJsonDrivenTestRunner testRunner, Dictionary<string, object> objectMap)
             : base(testRunner, objectMap)
         {
         }
 
-        // public methods
         public override void Act(CancellationToken cancellationToken)
         {
             // do nothing
@@ -59,7 +56,6 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
             collectionNames.Should().NotContain(_collectionName);
         }
 
-        // protected methods
         protected override void SetArgument(string name, BsonValue value)
         {
             switch (name)

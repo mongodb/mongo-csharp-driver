@@ -434,7 +434,6 @@ namespace MongoDB.Bson.Tests.IO
             stream.Position.Should().Be(stream.Length);
         }
 
-        // private methods
         private static readonly string __hexDigits = "0123456789abcdef";
 
         private byte[] DecodeByteString(string byteString)
@@ -457,7 +456,6 @@ namespace MongoDB.Bson.Tests.IO
             return bytes.ToArray();
         }
 
-        // nested classes
         private class CWithRawBsonArray : IDisposable
         {
             public int Id { get; set; }

@@ -25,11 +25,9 @@ namespace MongoDB.Driver
     /// </summary>
     public class BulkWriteUpsert
     {
-        // private fields
         private readonly BsonValue _id;
         private readonly int _index;
 
-        // constructors
         internal BulkWriteUpsert(
             int index,
             BsonValue id)
@@ -38,7 +36,6 @@ namespace MongoDB.Driver
             _id = id;
         }
 
-        // public properties
         /// <summary>
         /// Gets the id.
         /// </summary>
@@ -55,7 +52,6 @@ namespace MongoDB.Driver
             get { return _index; }
         }
 
-        // public methods
         /// <inheritdoc />
         public override bool Equals(object obj)
         {
@@ -79,13 +75,11 @@ namespace MongoDB.Driver
                 .GetHashCode();
         }
 
-        // internal static methods
         internal static BulkWriteUpsert FromCore(Core.Operations.BulkWriteOperationUpsert upsert)
         {
             return new BulkWriteUpsert(upsert.Index, upsert.Id);
         }
 
-        // internal methods
         internal BulkWriteUpsert WithMappedIndex(IndexMap indexMap)
         {
             var mappedIndex = indexMap.Map(_index);

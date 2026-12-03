@@ -26,12 +26,10 @@ namespace MongoDB.Driver.Core.Operations
     /// <typeparam name="TValue">The type of the value.</typeparam>
     internal class ElementDeserializer<TValue> : SerializerBase<TValue>
     {
-        // private fields
         private readonly bool _deserializeNull;
         private readonly string _elementName;
         private readonly IBsonSerializer<TValue> _valueSerializer;
 
-        // constructors
         public ElementDeserializer(string elementName, IBsonSerializer<TValue> valueSerializer)
             : this(elementName, valueSerializer, true)
         {
@@ -44,7 +42,6 @@ namespace MongoDB.Driver.Core.Operations
             _deserializeNull = deserializeNull;
         }
 
-        // methods
         public override TValue Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
         {
             TValue value = default(TValue);

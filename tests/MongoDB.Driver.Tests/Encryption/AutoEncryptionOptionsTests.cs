@@ -384,7 +384,6 @@ namespace MongoDB.Driver.Tests.Encryption
             result.Should().Be("{ BypassAutoEncryption : False, KmsProviders : { }, KeyVaultNamespace : \"db.coll\", TlsOptions : [] }");
         }
 
-        // private methods
         private object CreateInstance(Type type)
         {
             if (type.IsArray)

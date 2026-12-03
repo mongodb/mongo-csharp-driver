@@ -56,7 +56,6 @@ namespace MongoDB.Driver.Core.Bindings
             Mock.Get(wrapped).Verify(m => m.Dispose(), Times.Never);
         }
 
-        // private methods
         private NonDisposingCoreSessionHandle CreateSubject(
             ICoreSession wrapped)
         {

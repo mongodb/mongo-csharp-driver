@@ -25,18 +25,15 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
 {
     internal sealed class JsonDrivenAssertIndexNotExistsTest : JsonDrivenTestRunnerTest
     {
-        // private fields
         private string _collectionName;
         private string _databaseName;
         private string _indexName;
 
-        // public constructors
         public JsonDrivenAssertIndexNotExistsTest(IJsonDrivenTestRunner testRunner, Dictionary<string, object> objectMap)
             : base(testRunner, objectMap)
         {
         }
 
-        // public methods
         public override void Act(CancellationToken cancellationToken)
         {
             // do nothing
@@ -62,7 +59,6 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
             indexNames.Should().NotContain(_indexName);
         }
 
-        // protected methods
         protected override void SetArgument(string name, BsonValue value)
         {
             switch (name)

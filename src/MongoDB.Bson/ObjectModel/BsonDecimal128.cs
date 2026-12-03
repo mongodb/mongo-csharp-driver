@@ -25,7 +25,6 @@ namespace MongoDB.Bson
     /// <seealso cref="MongoDB.Bson.BsonValue" />
     public class BsonDecimal128 : BsonValue, IComparable<BsonDecimal128>, IEquatable<BsonDecimal128>
     {
-        // private fields
         private readonly Decimal128 _value;
 
         /// <summary>
@@ -37,7 +36,6 @@ namespace MongoDB.Bson
             _value = value;
         }
 
-        // public properties
         /// <inheritdoc />
         public override BsonType BsonType
         {
@@ -52,7 +50,6 @@ namespace MongoDB.Bson
             get { return _value; }
         }
 
-        // public operators
         /// <summary>
         /// Converts a Decimal128 to a BsonDecimal128.
         /// </summary>
@@ -86,7 +83,6 @@ namespace MongoDB.Bson
             return lhs.OperatorEqualsImplementation(rhs);
         }
 
-        // public static methods
         /// <summary>
         /// Creates a new instance of the BsonDecimal128 class.
         /// </summary>
@@ -102,7 +98,6 @@ namespace MongoDB.Bson
             return (BsonDecimal128)BsonTypeMapper.MapToBsonValue(value, BsonType.Decimal128);
         }
 
-        // public methods
         /// <summary>
         /// Compares this BsonDecimal128 to another BsonDecimal128.
         /// </summary>
@@ -215,7 +210,6 @@ namespace MongoDB.Bson
             return JsonConvert.ToString(_value);
         }
 
-        // protected methods
         /// <inheritdoc/>
         protected override TypeCode IConvertibleGetTypeCodeImplementation()
         {

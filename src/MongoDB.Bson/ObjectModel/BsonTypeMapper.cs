@@ -28,7 +28,6 @@ namespace MongoDB.Bson
     /// </summary>
     public static class BsonTypeMapper
     {
-        // private static fields
         // table of from mappings used by MapToBsonValue
         private static readonly Dictionary<Type, Conversion> __fromMappings = new Dictionary<Type, Conversion>
         {
@@ -160,7 +159,6 @@ namespace MongoDB.Bson
 
         private static readonly Dictionary<Type, ICustomBsonTypeMapper> __customTypeMappers = new Dictionary<Type, ICustomBsonTypeMapper>();
 
-        // public static methods
         /// <summary>
         /// Maps an object to an instance of the closest BsonValue class.
         /// </summary>
@@ -521,7 +519,6 @@ namespace MongoDB.Bson
             return false;
         }
 
-        // private static methods
         private static BsonValue Convert(object value, Conversion conversion)
         {
             // note: the ToBoolean conversions use the JavaScript definition of truthiness
@@ -617,7 +614,6 @@ namespace MongoDB.Bson
             throw new BsonInternalException("Unexpected Conversion.");
         }
 
-        // private nested types
         private enum Conversion
         {
             None,

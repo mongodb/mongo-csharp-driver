@@ -537,7 +537,6 @@ namespace MongoDB.Driver.Core.Tests
             }
         }
 
-        // private methods
         private void AbortTransaction(ICoreSessionHandle session, bool async)
         {
             if (async)
@@ -758,7 +757,6 @@ namespace MongoDB.Driver.Core.Tests
 #endif
         }
 
-        // nested types
         private class DisposableBindingBundle<TBinding, TRetryableContext> : IDisposable where TBinding : IDisposable where TRetryableContext : IDisposable
         {
             private readonly TBinding _bindingHandle;

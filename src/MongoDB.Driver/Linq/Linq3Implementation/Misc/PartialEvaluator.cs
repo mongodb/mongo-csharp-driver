@@ -48,23 +48,18 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
         }
         #endregion
 
-        // nested types
         private class SubtreeEvaluator : ExpressionVisitor
         {
-            // private static fields
             private static readonly Expression __falseConstantExpression = Expression.Constant(false, typeof(bool));
             private static readonly Expression __trueConstantExpression = Expression.Constant(true, typeof(bool));
 
-            // private fields
             private readonly HashSet<Expression> _candidates;
 
-            // constructors
             internal SubtreeEvaluator(HashSet<Expression> candidates)
             {
                 _candidates = candidates;
             }
 
-            // public methods
             public override Expression Visit(Expression expression)
             {
                 if (expression == null)
@@ -193,7 +188,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
                 return node.Update(operand);
             }
 
-            // private methods
             private bool BothAreConstant<T>(Expression expression1, Expression expression2, out T constantValue1, out T constantValue2)
             {
                 if (expression1 is ConstantExpression constantExpression1 &&
@@ -253,14 +247,11 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
             }
             #endregion
 
-            // private fields
             private readonly HashSet<Expression> _candidates = new HashSet<Expression>();
             private bool _cannotBeEvaluated;
 
-            // public properties
             public HashSet<Expression> Candidates => _candidates;
 
-            // public methods
             public override Expression Visit(Expression expression)
             {
                 if (expression != null)

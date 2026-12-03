@@ -25,10 +25,8 @@ namespace MongoDB.Driver.GeoJsonObjectModel
     [BsonSerializer(typeof(GeoJson3DGeographicCoordinatesSerializer))]
     public class GeoJson3DGeographicCoordinates : GeoJsonCoordinates
     {
-        // private fields
         private readonly ReadOnlyCollection<double> _values;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="GeoJson3DGeographicCoordinates"/> class.
         /// </summary>
@@ -40,7 +38,6 @@ namespace MongoDB.Driver.GeoJsonObjectModel
             _values = new ReadOnlyCollection<double>(new[] { longitude, latitude, altitude });
         }
 
-        // public properties
         /// <summary>
         /// Gets the coordinate values.
         /// </summary>

@@ -42,17 +42,14 @@ namespace MongoDB.Bson
     /// </summary>
     public class BsonTypeMapperOptions
     {
-        // private static fields
         private static BsonTypeMapperOptions __defaults = new BsonTypeMapperOptions();
 
-        // private fields
         private bool _isFrozen;
         private DuplicateNameHandling _duplicateNameHandling; // default value zero means Overwrite
         private Type _mapBsonArrayTo = typeof(List<object>);
         private Type _mapBsonDocumentTo = typeof(Dictionary<string, object>);
         private bool _mapOldBinaryToByteArray;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonTypeMapperOptions class.
         /// </summary>
@@ -60,7 +57,6 @@ namespace MongoDB.Bson
         {
         }
 
-        // public static properties
         /// <summary>
         /// Gets or sets the default BsonTypeMapperOptions.
         /// </summary>
@@ -80,7 +76,6 @@ namespace MongoDB.Bson
             }
         }
 
-        // public properties
         /// <summary>
         /// Gets or sets how duplicate names should be handled.
         /// </summary>
@@ -141,7 +136,6 @@ namespace MongoDB.Bson
             }
         }
 
-        // public methods
         /// <summary>
         /// Clones the BsonTypeMapperOptions.
         /// </summary>

@@ -28,7 +28,6 @@ namespace MongoDB.Driver
     [BsonSerializer(typeof(ChangeStreamDocumentSerializer<>))]
     public sealed class ChangeStreamDocument<TDocument> : BsonDocumentBackedClass
     {
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ChangeStreamDocument{TDocument}"/> class.
         /// </summary>
@@ -41,7 +40,6 @@ namespace MongoDB.Driver
         {
         }
 
-        // public properties
         /// <summary>
         /// Gets the backing document.
         /// </summary>

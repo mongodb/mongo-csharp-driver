@@ -22,7 +22,6 @@ namespace MongoDB.Bson.TestHelpers.EqualityComparers
 {
     public static class GenericCollectionAssertionsExtensions
     {
-        // static methods
         public static AndConstraint<GenericCollectionAssertions<T>> EqualUsing<T>(
             this GenericCollectionAssertions<T> assertions, IEnumerable<T> expectation, IEqualityComparer<T> comparer, string because = "", params object[] reasonArgs)
         {

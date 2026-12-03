@@ -78,7 +78,6 @@ namespace MongoDB.Driver
     /// <typeparam name="TOutput">The type of the output documents.</typeparam>
     public class MergeStageOptions<TOutput>
     {
-        // private fields
         private BsonDocument _letVariables;
         private IReadOnlyList<string> _onFieldNames;
         private IBsonSerializer<TOutput> _outputSerializer;
@@ -86,7 +85,6 @@ namespace MongoDB.Driver
         private PipelineDefinition<TOutput, TOutput> _whenMatchedPipeline;
         private MergeStageWhenNotMatched? _whenNotMatched;
 
-        // public properties
         /// <summary>
         /// Specifies variables accessible for use in the WhenMatchedPipeline.
         /// </summary>

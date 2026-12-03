@@ -23,17 +23,14 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public class JsonWriterSettings : BsonWriterSettings
     {
-        // private static fields
         private static JsonWriterSettings __defaults = null; // delay creation to pick up the latest default values
 
-        // private fields
         private bool _indent = false;
         private string _indentChars = "  ";
         private string _newLineChars = "\r\n";
         private JsonOutputMode _outputMode = JsonOutputMode.RelaxedExtendedJson;
         private Version _shellVersion;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the JsonWriterSettings class.
         /// </summary>
@@ -41,7 +38,6 @@ namespace MongoDB.Bson.IO
         {
         }
 
-        // public static properties
         /// <summary>
         /// Gets or sets the default JsonWriterSettings.
         /// </summary>
@@ -123,7 +119,6 @@ namespace MongoDB.Bson.IO
             }
         }
 
-        // public methods
         /// <summary>
         /// Creates a clone of the settings.
         /// </summary>
@@ -133,7 +128,6 @@ namespace MongoDB.Bson.IO
             return (JsonWriterSettings)CloneImplementation();
         }
 
-        // protected methods
         /// <summary>
         /// Creates a clone of the settings.
         /// </summary>

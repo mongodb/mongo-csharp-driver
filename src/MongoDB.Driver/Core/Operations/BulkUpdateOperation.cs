@@ -24,7 +24,6 @@ namespace MongoDB.Driver.Core.Operations
     {
         private BsonDocument _let;
 
-        // constructors
         public BulkUpdateOperation(
             CollectionNamespace collectionNamespace,
             IEnumerable<UpdateRequest> requests,
@@ -39,7 +38,6 @@ namespace MongoDB.Driver.Core.Operations
             set => _let = value;
         }
 
-        // methods
         protected override IRetryableWriteOperation<BsonDocument> CreateBatchOperation(Batch batch)
         {
             return new RetryableUpdateCommandOperation(CollectionNamespace, batch.Requests, MessageEncoderSettings)

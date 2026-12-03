@@ -58,7 +58,6 @@ namespace MongoDB.Driver.Tests.Specifications.bson_corpus
             }
         }
 
-        // private methods
         private void AssertException(Exception exception)
         {
             exception
@@ -251,7 +250,6 @@ namespace MongoDB.Driver.Tests.Specifications.bson_corpus
             return unescaped;
         }
 
-        // nested types
         private class TestCaseFactory : JsonDrivenTestCaseFactory
         {
             #region static
@@ -272,10 +270,8 @@ namespace MongoDB.Driver.Tests.Specifications.bson_corpus
             };
             #endregion
 
-            // protected properties
             protected override string PathPrefix => "MongoDB.Driver.Tests.Specifications.bson_corpus.tests.";
 
-            // protected methods
             protected override IEnumerable<JsonDrivenTestCase> CreateTestCases(BsonDocument document)
             {
                 var shared = document;
@@ -297,7 +293,6 @@ namespace MongoDB.Driver.Tests.Specifications.bson_corpus
                 }
             }
 
-            // private methods
             private IEnumerable<JsonDrivenTestCase> CreateTestCases(BsonDocument shared, BsonElement testSection)
             {
                 var tests = testSection.Value.AsBsonArray.Cast<BsonDocument>().ToList();

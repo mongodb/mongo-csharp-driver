@@ -20,10 +20,8 @@ namespace MongoDB.Driver.GridFS
     /// </summary>
     public class GridFSDownloadByNameOptions : GridFSDownloadOptions
     {
-        // fields
         private int _revision = -1;
 
-        // properties
         /// <summary>
         /// Gets or sets which revision of the file to download.
         /// </summary>

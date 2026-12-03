@@ -24,7 +24,6 @@ namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
     /// </summary>
     public class GeoJsonCoordinatesSerializer : ClassSerializerBase<GeoJsonCoordinates>
     {
-        // protected methods
         /// <summary>
         /// Gets the actual type.
         /// </summary>

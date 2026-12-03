@@ -23,12 +23,10 @@ namespace MongoDB.Bson.Serialization.Attributes
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct)]
     public class BsonDiscriminatorAttribute : Attribute, IBsonClassMapAttribute
     {
-        // private fields
         private readonly string _discriminator;
         private bool _required;
         private bool _rootClass;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonDiscriminatorAttribute class.
         /// </summary>
@@ -45,7 +43,6 @@ namespace MongoDB.Bson.Serialization.Attributes
             _discriminator = discriminator;
         }
 
-        // public properties
         /// <summary>
         /// Gets the discriminator.
         /// </summary>
@@ -72,7 +69,6 @@ namespace MongoDB.Bson.Serialization.Attributes
             set { _rootClass = value; }
         }
 
-        // public methods
         /// <summary>
         /// Applies a modification to the class map.
         /// </summary>

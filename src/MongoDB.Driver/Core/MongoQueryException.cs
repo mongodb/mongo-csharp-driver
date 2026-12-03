@@ -23,11 +23,9 @@ namespace MongoDB.Driver
     /// </summary>
     public class MongoQueryException : MongoServerException
     {
-        // fields
         private readonly BsonDocument _query;
         private readonly BsonDocument _queryResult;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="MongoQueryException"/> class.
         /// </summary>
@@ -42,7 +40,6 @@ namespace MongoDB.Driver
             _queryResult = queryResult;
         }
 
-        // properties
         /// <summary>
         /// Gets the query.
         /// </summary>

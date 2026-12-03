@@ -17,13 +17,11 @@ namespace MongoDB.Bson.IO
 {
     internal class JsonWriterContext
     {
-        // private fields
         private readonly JsonWriterContext _parentContext;
         private readonly ContextType _contextType;
         private readonly string _indentation;
         private bool _hasElements = false;
 
-        // constructors
         internal JsonWriterContext(JsonWriterContext parentContext, ContextType contextType, string indentChars)
         {
             _parentContext = parentContext;
@@ -31,7 +29,6 @@ namespace MongoDB.Bson.IO
             _indentation = (parentContext == null) ? indentChars : parentContext.Indentation + indentChars;
         }
 
-        // internal properties
         internal JsonWriterContext ParentContext
         {
             get { return _parentContext; }

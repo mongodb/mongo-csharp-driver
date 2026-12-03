@@ -26,13 +26,11 @@ namespace MongoDB.Driver
     /// </summary>
     public sealed class ChangeStreamUpdateDescription
     {
-        // private fields
         private readonly BsonDocument _disambiguatedPaths;
         private readonly string[] _removedFields;
         private readonly BsonArray _truncatedArrays;
         private readonly BsonDocument _updatedFields;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ChangeStreamUpdateDescription" /> class.
         /// </summary>
@@ -109,7 +107,6 @@ namespace MongoDB.Driver
         /// </remarks>
         public BsonDocument DisambiguatedPaths => _disambiguatedPaths;
 
-        // public properties
         /// <summary>
         /// Gets the removed fields.
         /// </summary>
@@ -134,7 +131,6 @@ namespace MongoDB.Driver
         /// </value>
         public BsonDocument UpdatedFields => _updatedFields;
 
-        // public methods
         /// <inheritdoc />
         public override bool Equals(object obj)
         {

@@ -477,7 +477,6 @@ namespace MongoDB.Bson.Tests.ObjectModel
             result.Should().Be(value);
         }
 
-        // private methods
         private BsonDecimal128 CreateSubject(double doubleValue)
         {
             var decimal128Value = ToDecimal128(doubleValue); ;

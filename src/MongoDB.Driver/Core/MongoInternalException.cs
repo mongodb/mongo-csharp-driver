@@ -22,7 +22,6 @@ namespace MongoDB.Driver
     /// </summary>
     public class MongoInternalException : MongoException
     {
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="MongoInternalException"/> class.
         /// </summary>

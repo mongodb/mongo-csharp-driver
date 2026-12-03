@@ -41,10 +41,8 @@ namespace MongoDB.Bson
         }
         #endregion
 
-        // private fields
         private readonly double _value;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonDouble class.
         /// </summary>
@@ -54,7 +52,6 @@ namespace MongoDB.Bson
             _value = value;
         }
 
-        // public properties
         /// <inheritdoc />
         public override BsonType BsonType
         {
@@ -69,7 +66,6 @@ namespace MongoDB.Bson
             get { return _value; }
         }
 
-        // public operators
         /// <summary>
         /// Converts a double to a BsonDouble.
         /// </summary>
@@ -109,7 +105,6 @@ namespace MongoDB.Bson
             return lhs.OperatorEqualsImplementation(rhs);
         }
 
-        // public static methods
         /// <summary>
         /// Creates a new instance of the BsonDouble class.
         /// </summary>
@@ -125,7 +120,6 @@ namespace MongoDB.Bson
             return (BsonDouble)BsonTypeMapper.MapToBsonValue(value, BsonType.Double);
         }
 
-        // public methods
         /// <summary>
         /// Compares this BsonDouble to another BsonDouble.
         /// </summary>
@@ -238,7 +232,6 @@ namespace MongoDB.Bson
             return JsonConvert.ToString(_value);
         }
 
-        // protected methods
         /// <inheritdoc/>
         protected override TypeCode IConvertibleGetTypeCodeImplementation()
         {

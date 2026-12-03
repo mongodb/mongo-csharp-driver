@@ -23,10 +23,8 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public class NoOpElementNameValidator : IElementNameValidator
     {
-        // private static fields
         private static readonly NoOpElementNameValidator __instance = new NoOpElementNameValidator();
 
-        // public static properties
         /// <summary>
         /// Gets the instance.
         /// </summary>
@@ -38,7 +36,6 @@ namespace MongoDB.Bson.IO
             get { return __instance; }
         }
 
-        // public methods
         /// <summary>
         /// Gets the validator to use for child content (a nested document or array).
         /// </summary>

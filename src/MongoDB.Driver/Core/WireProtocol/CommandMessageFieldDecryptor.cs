@@ -24,16 +24,13 @@ namespace MongoDB.Driver.Core.WireProtocol
 {
     internal sealed class CommandMessageFieldDecryptor
     {
-        // private fields
         private readonly IBinaryDocumentFieldDecryptor _documentFieldDecryptor;
 
-        // constructors
         public CommandMessageFieldDecryptor(IBinaryDocumentFieldDecryptor documentFieldDecryptor)
         {
             _documentFieldDecryptor = documentFieldDecryptor;
         }
 
-        // public methods
         public ResponseCommandMessage DecryptFields(ResponseCommandMessage encryptedResponseMessage, CancellationToken cancellationToken)
         {
             var encryptedDocumentBytes = GetEncryptedDocumentBytes(encryptedResponseMessage);
@@ -48,7 +45,6 @@ namespace MongoDB.Driver.Core.WireProtocol
             return CreateUnencryptedResponseMessage(encryptedResponseMessage, unencryptedDocumentBytes);
         }
 
-        // private methods
         private ResponseCommandMessage CreateUnencryptedResponseMessage(ResponseCommandMessage encryptedResponseMessage, byte[] unencryptedDocumentBytes)
         {
             var unencryptedDocument = new RawBsonDocument(unencryptedDocumentBytes);

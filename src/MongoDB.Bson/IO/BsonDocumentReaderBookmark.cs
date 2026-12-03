@@ -20,11 +20,9 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public class BsonDocumentReaderBookmark : BsonReaderBookmark
     {
-        // private fields
         private readonly BsonDocumentReaderContext _context;
         private readonly BsonValue _currentValue;
 
-        // constructors
         internal BsonDocumentReaderBookmark(
             BsonReaderState state,
             BsonType currentBsonType,
@@ -37,13 +35,11 @@ namespace MongoDB.Bson.IO
             _currentValue = currentValue;
         }
 
-        // internal properties
         internal BsonValue CurrentValue
         {
             get { return _currentValue; }
         }
 
-        // internal methods
         internal BsonDocumentReaderContext CloneContext()
         {
             return _context.Clone();

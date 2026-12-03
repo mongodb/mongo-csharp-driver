@@ -22,11 +22,9 @@ namespace MongoDB.Driver.Core.Operations
 {
     internal sealed class AsyncCursorSourceEnumerableAdapter<TDocument> : IEnumerable<TDocument>, IAsyncEnumerable<TDocument>
     {
-        // private fields
         private readonly CancellationToken _cancellationToken;
         private readonly IAsyncCursorSource<TDocument> _source;
 
-        // constructors
         public AsyncCursorSourceEnumerableAdapter(IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken)
         {
             _source = Ensure.IsNotNull(source, nameof(source));
@@ -38,7 +36,6 @@ namespace MongoDB.Driver.Core.Operations
             return new AsyncCursorSourceEnumerator<TDocument>(_source, cancellationToken);
         }
 
-        // public methods
         public IEnumerator<TDocument> GetEnumerator()
         {
             var cursor = _source.ToCursor(_cancellationToken);

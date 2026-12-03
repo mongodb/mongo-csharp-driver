@@ -26,11 +26,9 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// <typeparam name="TItem">The type of the items.</typeparam>
     public sealed class IOrderedEnumerableSerializer<TItem> : SerializerBase<IOrderedEnumerable<TItem>>, IBsonArraySerializer
     {
-        // private fields
         private readonly IBsonSerializer<TItem> _itemSerializer;
         private readonly string _thenByExceptionMessage;
 
-        // public constructors
         /// <summary>
         /// Initializes a new instance of IOrderedEnumerableSerializer.
         /// </summary>
@@ -42,7 +40,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             _thenByExceptionMessage = thenByExceptionMessage ?? throw new ArgumentNullException(nameof(thenByExceptionMessage));
         }
 
-        // public methods
         /// <inheritdoc/>
         public override IOrderedEnumerable<TItem> Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
         {

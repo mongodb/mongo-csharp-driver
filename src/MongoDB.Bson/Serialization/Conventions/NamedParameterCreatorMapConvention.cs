@@ -24,7 +24,6 @@ namespace MongoDB.Bson.Serialization.Conventions
     /// </summary>
     public class NamedParameterCreatorMapConvention : ConventionBase, ICreatorMapConvention
     {
-        // public methods
         /// <summary>
         /// Applies a modification to the creator map.
         /// </summary>
@@ -56,7 +55,6 @@ namespace MongoDB.Bson.Serialization.Conventions
             }
         }
 
-        // private methods
         private MemberInfo FindMatchingArgument(Type classType, ParameterInfo parameter)
         {
             MemberInfo argument;

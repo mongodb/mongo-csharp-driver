@@ -24,10 +24,8 @@ namespace MongoDB.Bson.Serialization
     /// </summary>
     public sealed class TypeMappingSerializationProvider : BsonSerializationProviderBase
     {
-        // private fields
         private readonly ConcurrentDictionary<Type, Type> _serializerTypes;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="TypeMappingSerializationProvider"/> class.
         /// </summary>
@@ -36,7 +34,6 @@ namespace MongoDB.Bson.Serialization
             _serializerTypes = new ConcurrentDictionary<Type, Type>();
         }
 
-        // public methods
         /// <inheritdoc/>
         public override IBsonSerializer GetSerializer(Type type, IBsonSerializerRegistry serializerRegistry)
         {

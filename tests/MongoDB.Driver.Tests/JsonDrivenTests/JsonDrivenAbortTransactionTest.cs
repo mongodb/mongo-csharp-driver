@@ -23,20 +23,17 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
 {
     public sealed class JsonDrivenAbortTransactionTest : JsonDrivenSessionTest
     {
-        // public constructors
         public JsonDrivenAbortTransactionTest(Dictionary<string, object> objectMap)
             : base(objectMap)
         {
         }
 
-        // public methods
         public override void Arrange(BsonDocument document)
         {
             JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "result");
             base.Arrange(document);
         }
 
-        // protected methods
         protected override void AssertResult()
         {
         }

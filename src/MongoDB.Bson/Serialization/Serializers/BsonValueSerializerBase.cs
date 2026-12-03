@@ -21,10 +21,8 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// <typeparam name="TBsonValue">The type of the BsonValue.</typeparam>
     public abstract class BsonValueSerializerBase<TBsonValue> : SerializerBase<TBsonValue> where TBsonValue : BsonValue
     {
-        // private fields
         private readonly BsonType? _bsonType;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="BsonValueSerializerBase{TBsonValue}"/> class.
         /// </summary>
@@ -34,7 +32,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             _bsonType = bsonType;
         }
 
-        // public methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>
@@ -78,7 +75,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             SerializeValue(context, args, value);
         }
 
-        // protected methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>

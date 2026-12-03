@@ -24,10 +24,8 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// </summary>
     public sealed class BsonDocumentSerializer : BsonValueSerializerBase<BsonDocument>, IBsonDocumentSerializer, IBsonIdProvider
     {
-        // private static fields
         private static readonly BsonDocumentSerializer __instance = new BsonDocumentSerializer();
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonDocumentSerializer class.
         /// </summary>
@@ -36,7 +34,6 @@ namespace MongoDB.Bson.Serialization.Serializers
         {
         }
 
-        // public static properties
         /// <summary>
         /// Gets an instance of the BsonDocumentSerializer class.
         /// </summary>
@@ -45,7 +42,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             get { return __instance; }
         }
 
-        // protected methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>

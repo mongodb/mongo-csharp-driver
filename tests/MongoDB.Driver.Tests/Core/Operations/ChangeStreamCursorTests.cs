@@ -635,7 +635,6 @@ namespace MongoDB.Driver.Core.Operations
             exception.Message.Should().Be("Cannot provide resume functionality when the resume token is missing.");
         }
 
-        // private methods
         private ChangeStreamOperation<BsonDocument> CreateChangeStreamOperation()
         {
             var collectionNamespace = new CollectionNamespace(new DatabaseNamespace("database"), "collection");

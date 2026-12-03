@@ -23,7 +23,6 @@ namespace MongoDB.Driver
     /// </summary>
     public class MongoAuthenticationException : MongoConnectionException
     {
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="MongoAuthenticationException"/> class.
         /// </summary>

@@ -23,7 +23,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
 {
     internal static class ClientSideProjectionHelper
     {
-        // public static methods
         public static void ThrowIfClientSideProjection(
             Expression expression,
             TranslatedPipeline pipeline,

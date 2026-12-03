@@ -33,18 +33,15 @@ namespace MongoDB.Driver.Encryption
 {
     internal abstract class LibMongoCryptControllerBase
     {
-        // protected fields
         protected readonly CryptClient _cryptClient;
         protected readonly IMongoClient _keyVaultClient;
         protected readonly Lazy<IMongoCollection<BsonDocument>> _keyVaultCollection;
         protected readonly CollectionNamespace _keyVaultNamespace;
 
-        // private fields
         private readonly IStreamFactory _kmsStreamFactory;
         private readonly IReadOnlyDictionary<string, IReadOnlyDictionary<string, object>> _kmsProviders;
         private readonly IReadOnlyDictionary<string, SslSettings> _tlsOptions;
 
-        // constructors
         protected LibMongoCryptControllerBase(
              CryptClient cryptClient,
              IMongoClient keyVaultClient,
@@ -62,10 +59,8 @@ namespace MongoDB.Driver.Encryption
             _kmsStreamFactory = kmsConnector != null ? new KmsConnectorStreamFactory(kmsConnector) : new NetworkStreamFactory(); // kmsConnector is optional; null means connect directly to the KMS host
         }
 
-        // public properties
         public IMongoClient KeyVaultClient => _keyVaultClient;
 
-        // protected methods
         protected static void FeedResult(CryptContext context, BsonDocument document)
         {
             var writerSettings = new BsonBinaryWriterSettings();
@@ -167,7 +162,6 @@ namespace MongoDB.Driver.Encryption
         }
 #pragma warning restore CA1822
 
-        // private methods
         private IMongoCollection<BsonDocument> GetKeyVaultCollection()
         {
             var keyVaultDatabase = _keyVaultClient.GetDatabase(_keyVaultNamespace.DatabaseNamespace.DatabaseName);
@@ -370,7 +364,6 @@ namespace MongoDB.Driver.Encryption
             }
         }
 
-        // nested type
         private class NetworkStreamFactory : IStreamFactory
         {
             public Stream CreateStream(EndPoint endPoint, CancellationToken cancellationToken)
@@ -389,7 +382,6 @@ namespace MongoDB.Driver.Encryption
                 return new NetworkStream(socket, ownsSocket: true);
             }
 
-            // private methods
             private static Socket CreateSocket() => new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
         }
     }

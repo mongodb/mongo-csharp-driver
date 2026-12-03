@@ -185,7 +185,6 @@ namespace MongoDB.Driver
         {
         }
 
-        // private methods
         private ChangeStreamUpdateDescriptionSerializer CreateSubject()
         {
             return new ChangeStreamUpdateDescriptionSerializer();

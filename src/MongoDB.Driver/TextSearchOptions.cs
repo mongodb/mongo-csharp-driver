@@ -20,12 +20,10 @@ namespace MongoDB.Driver
     /// </summary>
     public class TextSearchOptions
     {
-        // private fields
         private bool? _caseSensitive;
         private bool? _diacriticSensitive;
         private string _language;
 
-        // public properties
         /// <summary>
         /// Gets or sets whether a text search should be case sensitive.
         /// </summary>

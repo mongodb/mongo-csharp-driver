@@ -26,21 +26,18 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
 {
     internal sealed class JsonDrivenWithTransactionTest : JsonDrivenSessionTest
     {
-        // private fields
         private Func<IClientSessionHandle, CancellationToken, BsonDocument> _callback = null;
         private Func<IClientSessionHandle, CancellationToken, Task<BsonDocument>> _callbackAsync = null;
         private readonly JsonDrivenTestFactory _jsonDrivenTestFactory;
         private BsonDocument _result;
         private TransactionOptions _transactionOptions = null;
 
-        // public constructors
         public JsonDrivenWithTransactionTest(JsonDrivenTestFactory jsonDrivenTestFactory, Dictionary<string, object> objectMap)
             : base(objectMap)
         {
             _jsonDrivenTestFactory = jsonDrivenTestFactory;
         }
 
-        // public methods
         public override void Arrange(BsonDocument document)
         {
             JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "arguments", "result");
@@ -48,7 +45,6 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
             base.Arrange(document);
         }
 
-        // protected methods
         protected override void AssertResult()
         {
             _result.Should().ShouldBeEquivalentTo(_expectedResult.AsBsonDocument);
@@ -85,7 +81,6 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
             base.SetArgument(name, value);
         }
 
-        // private methods
         private TransactionOptions ParseTransactionOptions(BsonDocument document)
         {
             JsonDrivenHelper.EnsureAllFieldsAreValid(document, "readConcern", "readPreference", "writeConcern", "maxCommitTimeMS");

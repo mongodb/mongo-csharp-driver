@@ -25,7 +25,6 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
 {
     public class JsonDrivenDatabaseAggregateTest : JsonDrivenDatabaseTest
     {
-        // private fields
         private readonly AggregateOptions _options = new AggregateOptions();
         private PipelineDefinition<NoPipelineInput, BsonDocument> _pipeline;
         private List<BsonDocument> _result;
@@ -41,7 +40,6 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
             base.Arrange(document);
         }
 
-        // protected methods
         protected override void AssertResult()
         {
             _result.Should().Equal(_expectedResult.AsBsonArray.Cast<BsonDocument>());

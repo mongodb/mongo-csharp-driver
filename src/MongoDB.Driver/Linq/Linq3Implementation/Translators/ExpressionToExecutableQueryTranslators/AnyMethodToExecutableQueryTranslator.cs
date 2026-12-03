@@ -33,13 +33,11 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
 {
     internal static class AnyMethodToExecutableQueryTranslator
     {
-        // private static fields
         private static readonly IReadOnlyMethodInfoSet __anyOverloads;
         private static readonly IReadOnlyMethodInfoSet __anyWithPredicateOverloads;
         private static readonly IExecutableQueryFinalizer<BsonNull, bool> __finalizer = new AnyFinalizer();
         private static readonly IBsonSerializer<BsonNull> __outputSerializer = new WrappedValueSerializer<BsonNull>("_v", BsonNullSerializer.Instance);
 
-        // static constructors
         static AnyMethodToExecutableQueryTranslator()
         {
             __anyOverloads = MethodInfoSet.Create(
@@ -57,7 +55,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
             ]);
         }
 
-        // public static methods
         public static ExecutableQuery<TDocument, bool> Translate<TDocument>(MongoQueryProvider<TDocument> provider, TranslationContext context, MethodCallExpression expression)
         {
             var method = expression.Method;

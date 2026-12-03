@@ -33,7 +33,6 @@ namespace MongoDB.Driver.Core.ConnectionPools
 {
     internal sealed partial class ExclusiveConnectionPool
     {
-        // private methods
         private TimeSpan CalculateRemainingTimeout(TimeSpan timeout, Stopwatch stopwatch)
         {
             if (timeout == Timeout.InfiniteTimeSpan)
@@ -76,7 +75,6 @@ namespace MongoDB.Driver.Core.ConnectionPools
             return new TimeoutException(message);
         }
 
-        // nested classes
         internal enum State
         {
             Uninitialized,
@@ -183,12 +181,10 @@ namespace MongoDB.Driver.Core.ConnectionPools
 
         private sealed class AcquireConnectionHelper : IDisposable
         {
-            // private fields
             private readonly ExclusiveConnectionPool _pool;
 
             private SemaphoreSlimSignalable.SemaphoreWaitResult _poolQueueWaitResult;
 
-            // constructors
             public AcquireConnectionHelper(ExclusiveConnectionPool pool)
             {
                 _pool = pool;
@@ -277,7 +273,6 @@ namespace MongoDB.Driver.Core.ConnectionPools
                 }
             }
 
-            // private methods
             private void ThrowIfTimedOut(OperationContext operationContext, Stopwatch stopwatch)
             {
                 if (operationContext.IsTimedOut())
@@ -555,7 +550,6 @@ namespace MongoDB.Driver.Core.ConnectionPools
                 }
             }
 
-            // private methods
             private MongoConnectionException CreateConnectionClosedException(Exception ex)
             {
                 var connectionException = new MongoConnectionException(ConnectionId, "The underlying connection was closed.", ex);
@@ -1037,7 +1031,6 @@ namespace MongoDB.Driver.Core.ConnectionPools
                 }
             }
 
-            // private methods
             private PooledConnection CreateOpenedInternal(OperationContext operationContext)
             {
                 var stopwatch = StartCreating(operationContext);

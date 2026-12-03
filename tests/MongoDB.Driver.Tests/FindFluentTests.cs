@@ -255,7 +255,6 @@ namespace MongoDB.Driver.Tests
                 "._addSpecial(\"$comment\", \"awesome\")");
         }
 
-        // private methods
         private IClientSessionHandle CreateSession(bool usingSession)
         {
             return usingSession ? Mock.Of<IClientSessionHandle>() : null;

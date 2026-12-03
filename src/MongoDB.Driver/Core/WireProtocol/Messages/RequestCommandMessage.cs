@@ -22,16 +22,13 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages
 {
     internal sealed class RequestCommandMessage : CommandMessage
     {
-        // static
         private static int __lastRequestId;
 
-        // static methods
         public static int GetNextRequestId()
         {
             return Interlocked.Increment(ref __lastRequestId);
         }
 
-        // constructors
         public RequestCommandMessage(
             int requestId,
             IEnumerable<CommandMessageSection> sections,
@@ -40,7 +37,6 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages
         {
         }
 
-        // public properties
         public bool ExhaustAllowed { get; set; }
 
         public Action<IMessageEncoderPostProcessor> PostWriteAction { get; set; }

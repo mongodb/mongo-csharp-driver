@@ -27,23 +27,19 @@ namespace MongoDB.Driver.Authentication.Gssapi.Sspi
     /// </summary>
     internal class SspiSecurityCredential : SafeHandle
     {
-        // fields
         internal SspiHandle _sspiHandle;
 
-        // constructors
         public SspiSecurityCredential()
             : base(IntPtr.Zero, true)
         {
             _sspiHandle = new SspiHandle();
         }
 
-        // properties
         public override bool IsInvalid
         {
             get { return base.IsClosed || _sspiHandle.IsZero; }
         }
 
-        // public methods
         public static SspiSecurityCredential Acquire(SspiPackage package, string username, SecureString password)
         {
             long timestamp;
@@ -95,7 +91,6 @@ namespace MongoDB.Driver.Authentication.Gssapi.Sspi
             return credential;
         }
 
-        // protected methods
         /// <summary>
         /// When overridden in a derived class, executes the code required to free the handle.
         /// </summary>

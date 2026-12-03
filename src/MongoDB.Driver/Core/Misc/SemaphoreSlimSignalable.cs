@@ -78,7 +78,6 @@ namespace MongoDB.Driver.Core.Misc
             }
         }
 
-        // private fields
         private CancellationTokenSource _signalCancellationTokenSource;
 
         private readonly SemaphoreSlim _semaphore;

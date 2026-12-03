@@ -155,7 +155,6 @@ namespace MongoDB.Driver.Tests.Specifications.connection_monitoring_and_pooling
             AssertEvents(test, eventCapturer, eventsFilter);
         }
 
-        // private methods
         private void AssertError(BsonDocument test, Exception ex)
         {
             var containsErrorNode = test.Contains("error");
@@ -785,7 +784,6 @@ namespace MongoDB.Driver.Tests.Specifications.connection_monitoring_and_pooling
             }
         }
 
-        // nested types
         private class TestCaseFactory : JsonDrivenTestCaseFactory
         {
             protected override string PathPrefix => "MongoDB.Driver.Tests.Specifications.connection_monitoring_and_pooling.tests.cmap_format.";

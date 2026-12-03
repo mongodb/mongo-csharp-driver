@@ -32,10 +32,8 @@ namespace MongoDB.Bson.Serialization.Serializers
         public static RegexSerializer RegularExpressionInstance => __regularExpressionInstance;
         #endregion
 
-        // private fields
         private readonly BsonType _representation;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="RegexSerializer"/> class.
         /// </summary>
@@ -64,7 +62,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             _representation = representation;
         }
 
-        // public properties
         /// <summary>
         /// Gets the representation.
         /// </summary>
@@ -76,7 +73,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             get { return _representation; }
         }
 
-        // public methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>
@@ -168,7 +164,6 @@ namespace MongoDB.Bson.Serialization.Serializers
             }
         }
 
-        // explicit interface implementations
         IBsonSerializer IRepresentationConfigurable.WithRepresentation(BsonType representation)
         {
             return WithRepresentation(representation);

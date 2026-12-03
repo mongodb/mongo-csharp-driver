@@ -23,7 +23,6 @@ namespace MongoDB.Driver
     /// <typeparam name="TValue">The type of the value.</typeparam>
     public class AggregateBucketResult<TValue>
     {
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="AggregateBucketResult{TValue}"/> class.
         /// </summary>
@@ -35,7 +34,6 @@ namespace MongoDB.Driver
             Count = count;
         }
 
-        // public properties
         /// <summary>
         /// Gets the inclusive lower boundary of the bucket.
         /// </summary>

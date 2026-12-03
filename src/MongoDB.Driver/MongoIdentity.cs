@@ -22,11 +22,9 @@ namespace MongoDB.Driver
     /// </summary>
     public abstract class MongoIdentity : IEquatable<MongoIdentity>
     {
-        // private fields
         private readonly string _source;
         private readonly string _username;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="MongoIdentity" /> class.
         /// </summary>
@@ -48,7 +46,6 @@ namespace MongoDB.Driver
             _username = username;
         }
 
-        // public properties
         /// <summary>
         /// Gets the source.
         /// </summary>
@@ -65,7 +62,6 @@ namespace MongoDB.Driver
             get { return _username; }
         }
 
-        // public operators
         /// <summary>
         /// Compares two MongoIdentity values.
         /// </summary>
@@ -88,7 +84,6 @@ namespace MongoDB.Driver
             return !(lhs == rhs);
         }
 
-        // public methods
         /// <summary>
         /// Determines whether the specified <see cref="System.Object" /> is equal to this instance.
         /// </summary>

@@ -26,7 +26,6 @@ namespace MongoDB.Driver
     public class MongoIncompatibleDriverException : MongoClientException
     {
         #region static
-        // static methods
         internal static void ThrowIfNotSupported(ClusterDescription description)
         {
             var isIncompatible = description.Servers.Any(IsServerIncompatible);
@@ -65,7 +64,6 @@ namespace MongoDB.Driver
         }
         #endregion
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="MongoIncompatibleDriverException"/> class.
         /// </summary>

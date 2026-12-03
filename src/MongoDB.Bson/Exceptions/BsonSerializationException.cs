@@ -22,7 +22,6 @@ namespace MongoDB.Bson
     /// </summary>
     public class BsonSerializationException : BsonException
     {
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonSerializationException class.
         /// </summary>

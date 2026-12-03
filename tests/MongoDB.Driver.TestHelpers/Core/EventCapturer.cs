@@ -220,7 +220,6 @@ namespace MongoDB.Driver.Core
             return true;
         }
 
-        // private methods
         private void Capture<TEvent>(TEvent @event)
         {
             if (!_enabled)
@@ -377,7 +376,6 @@ namespace MongoDB.Driver.Core
                 _taskCompletionSource = new TaskCompletionSource<bool>();
             }
 
-            // public methods
             public Task Initialize()
             {
                 _eventCapturer._addEventAction += (events, @event) => TriggerNotificationIfCondition(events);
@@ -391,7 +389,6 @@ namespace MongoDB.Driver.Core
                 return _taskCompletionSource.Task;
             }
 
-            // private methods
             private void TriggerNotificationIfCondition(IEnumerable<object> events)
             {
                 if (_condition(events))

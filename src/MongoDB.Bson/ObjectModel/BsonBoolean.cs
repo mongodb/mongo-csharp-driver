@@ -24,14 +24,11 @@ namespace MongoDB.Bson
     /// </summary>
     public class BsonBoolean : BsonValue, IComparable<BsonBoolean>, IEquatable<BsonBoolean>
     {
-        // private static fields
         private static readonly BsonBoolean __falseInstance = new BsonBoolean(false);
         private static readonly BsonBoolean __trueInstance = new BsonBoolean(true);
 
-        // private fields
         private readonly bool _value;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonBoolean class.
         /// </summary>
@@ -41,7 +38,6 @@ namespace MongoDB.Bson
             _value = value;
         }
 
-        // public static properties
         /// <summary>
         /// Gets the instance of BsonBoolean that represents false.
         /// </summary>
@@ -58,7 +54,6 @@ namespace MongoDB.Bson
             get { return __trueInstance; }
         }
 
-        // public properties
         /// <summary>
         /// Gets the BsonType of this BsonValue.
         /// </summary>
@@ -75,7 +70,6 @@ namespace MongoDB.Bson
             get { return _value; }
         }
 
-        // public operators
         /// <summary>
         /// Converts a bool to a BsonBoolean.
         /// </summary>
@@ -109,7 +103,6 @@ namespace MongoDB.Bson
             return lhs.Equals(rhs);
         }
 
-        // public static methods
         /// <summary>
         /// Returns one of the two possible BsonBoolean values.
         /// </summary>
@@ -125,7 +118,6 @@ namespace MongoDB.Bson
             return (BsonBoolean)BsonTypeMapper.MapToBsonValue(value, BsonType.Boolean);
         }
 
-        // public methods
         /// <summary>
         /// Compares this BsonBoolean to another BsonBoolean.
         /// </summary>
@@ -205,7 +197,6 @@ namespace MongoDB.Bson
             return JsonConvert.ToString(_value);
         }
 
-        // protected methods
         /// <inheritdoc/>
         protected override TypeCode IConvertibleGetTypeCodeImplementation()
         {

@@ -27,7 +27,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipeli
 {
     internal static class OrderByMethodToPipelineTranslator
     {
-        // public static methods
         public static TranslatedPipeline Translate(TranslationContext context, MethodCallExpression expression)
         {
             var method = expression.Method;
@@ -62,7 +61,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipeli
             throw new ExpressionNotSupportedException(expression);
         }
 
-        // private static methods
         private static TranslatedPipeline AppendSortStages(TranslatedPipeline pipeline, AstStage[] newSortStages)
         {
             return pipeline.AddStages(newSortStages, pipeline.OutputSerializer);

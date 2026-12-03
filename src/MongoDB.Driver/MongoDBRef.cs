@@ -29,12 +29,10 @@ namespace MongoDB.Driver
     [BsonSerializer(typeof(MongoDBRefSerializer))]
     public class MongoDBRef : IEquatable<MongoDBRef>
     {
-        // private fields
         private readonly string _databaseName;
         private readonly string _collectionName;
         private readonly BsonValue _id;
 
-        // constructors
         // default constructor is private and only used for deserialization
         private MongoDBRef()
         {
@@ -71,7 +69,6 @@ namespace MongoDB.Driver
             _id = id;
         }
 
-        // public properties
         /// <summary>
         /// Gets the name of the database that contains the document.
         /// </summary>
@@ -96,7 +93,6 @@ namespace MongoDB.Driver
             get { return _id; }
         }
 
-        // public operators
         /// <summary>
         /// Determines whether two specified MongoDBRef objects have different values.
         /// </summary>
@@ -119,7 +115,6 @@ namespace MongoDB.Driver
             return MongoDBRef.Equals(lhs, rhs);
         }
 
-        // public static methods
         /// <summary>
         /// Determines whether two specified MongoDBRef objects have the same value.
         /// </summary>
@@ -132,7 +127,6 @@ namespace MongoDB.Driver
             return lhs.Equals(rhs);
         }
 
-        // public methods
         /// <summary>
         /// Determines whether this instance and another specified MongoDBRef object have the same value.
         /// </summary>
@@ -192,7 +186,6 @@ namespace MongoDB.Driver
     /// </summary>
     public class MongoDBRefSerializer : ClassSerializerBase<MongoDBRef>, IBsonDocumentSerializer
     {
-        // private constants
         private static class Flags
         {
             public const long CollectionName = 1;
@@ -200,10 +193,8 @@ namespace MongoDB.Driver
             public const long DatabaseName = 4;
         }
 
-        // private fields
         private readonly SerializerHelper _helper;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="MongoDBRefSerializer"/> class.
         /// </summary>
@@ -217,7 +208,6 @@ namespace MongoDB.Driver
             );
         }
 
-        // public methods
         /// <summary>
         /// Tries to get the serialization info for a member.
         /// </summary>
@@ -254,7 +244,6 @@ namespace MongoDB.Driver
             return true;
         }
 
-        // protected methods
         /// <summary>
         /// Deserializes a value.
         /// </summary>

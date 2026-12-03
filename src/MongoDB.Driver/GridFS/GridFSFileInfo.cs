@@ -27,7 +27,6 @@ namespace MongoDB.Driver.GridFS
     [BsonSerializer(typeof(GridFSFileInfoSerializer<>))]
     public sealed class GridFSFileInfo<TFileId> : BsonDocumentBackedClass
     {
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="GridFSFileInfo" /> class.
         /// </summary>
@@ -82,7 +81,6 @@ namespace MongoDB.Driver.GridFS
             get { return GetValue<TFileId>("Id"); }
         }
 
-        // public properties
         /// <summary>
         /// Gets the length.
         /// </summary>

@@ -27,8 +27,6 @@ namespace MongoDB.Bson.Serialization.Conventions
     /// </summary>
     public sealed class ObjectSerializerAllowedTypesConvention : ConventionBase, IMemberMapConvention
     {
-        // static properties
-
         /// <summary>
         /// A predefined <see cref="ObjectSerializerAllowedTypesConvention"/> where all types are allowed for both serialization and deserialization.
         /// </summary>
@@ -45,14 +43,11 @@ namespace MongoDB.Bson.Serialization.Conventions
         /// </summary>
         public static ObjectSerializerAllowedTypesConvention AllowOnlyDefaultFrameworkTypes { get; } = new();
 
-        //static methods
-
         /// <summary>
         /// Builds a predefined <see cref="ObjectSerializerAllowedTypesConvention"/> where all calling assembly types and default framework types are allowed for both serialization and deserialization.
         /// </summary>
         public static ObjectSerializerAllowedTypesConvention GetAllowAllCallingAssemblyAndDefaultFrameworkTypesConvention() => new(Assembly.GetCallingAssembly());
 
-        // private fields
         private readonly Func<Type, bool> _allowedDeserializationTypes;
         private readonly Func<Type, bool> _allowedSerializationTypes;
         private readonly bool _allowDefaultFrameworkTypes = true;
@@ -199,7 +194,6 @@ namespace MongoDB.Bson.Serialization.Conventions
                    !type.GetInterfaces().Prepend(type).Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IEnumerable<>));
         }
 
-        // private methods
         private IBsonSerializer Reconfigure(IBsonSerializer serializer)
         {
             if (serializer.ValueType == typeof(object) && serializer is ObjectSerializer objectSerializer)

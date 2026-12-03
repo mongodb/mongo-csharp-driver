@@ -20,22 +20,18 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
 {
     internal static class BsonValueMethod
     {
-        // private static fields
         private static readonly MethodInfo __getItemWithInt;
         private static readonly MethodInfo __getItemWithString;
 
-        // static constructor
         static BsonValueMethod()
         {
             __getItemWithInt = ReflectionInfo.IndexerGet((BsonValue v, int index) => v[index]);
             __getItemWithString = ReflectionInfo.IndexerGet((BsonValue v, string index) => v[index]);
         }
 
-        // public static properties
         public static MethodInfo GetItemWithInt => __getItemWithInt;
         public static MethodInfo GetItemWithString => __getItemWithString;
 
-        // public static methods
         public static bool IsGetItemWithIntMethod(MethodInfo method)
         {
             return

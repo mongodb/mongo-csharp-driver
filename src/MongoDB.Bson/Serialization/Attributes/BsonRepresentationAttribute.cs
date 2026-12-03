@@ -24,12 +24,10 @@ namespace MongoDB.Bson.Serialization.Attributes
     [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
     public class BsonRepresentationAttribute : BsonSerializationOptionsAttribute
     {
-        // private fields
         private readonly BsonType _representation;
         private bool _allowOverflow;
         private bool _allowTruncation;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonRepresentationAttribute class.
         /// </summary>
@@ -41,7 +39,6 @@ namespace MongoDB.Bson.Serialization.Attributes
             _allowTruncation = representation == BsonType.Decimal128;
         }
 
-        // public properties
         /// <summary>
         /// Gets the external representation.
         /// </summary>
@@ -68,7 +65,6 @@ namespace MongoDB.Bson.Serialization.Attributes
             set { _allowTruncation = value; }
         }
 
-        // protected methods
         /// <summary>
         /// Reconfigures the specified serializer by applying this attribute to it.
         /// </summary>

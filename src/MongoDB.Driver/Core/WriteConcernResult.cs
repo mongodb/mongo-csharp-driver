@@ -24,10 +24,8 @@ namespace MongoDB.Driver
     /// </summary>
     public class WriteConcernResult
     {
-        // fields
         private readonly BsonDocument _response;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="WriteConcernResult"/> class.
         /// </summary>
@@ -37,7 +35,6 @@ namespace MongoDB.Driver
             _response = Ensure.IsNotNull(response, nameof(response));
         }
 
-        // properties
         /// <summary>
         /// Gets the number of documents affected.
         /// </summary>

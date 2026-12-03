@@ -168,7 +168,6 @@ namespace MongoDB.Driver.Tests
             }
         }
 
-        // private methods
         private FailPoint ConfigureFailPoint(int errorCode)
         {
             var args = BsonDocument.Parse($"{{ mode : {{ times : 1 }}, data : {{ failCommands : [\"insert\"], errorCode : {errorCode} }} }}");

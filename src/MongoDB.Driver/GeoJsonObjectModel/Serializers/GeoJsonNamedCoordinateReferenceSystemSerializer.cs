@@ -25,7 +25,6 @@ namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
     /// </summary>
     public class GeoJsonNamedCoordinateReferenceSystemSerializer : ClassSerializerBase<GeoJsonNamedCoordinateReferenceSystem>
     {
-        // private constants
         private static class Flags
         {
             public const long Type = 1;
@@ -37,11 +36,9 @@ namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
             public const long Name = 1;
         }
 
-        // private fields
         private readonly SerializerHelper _helper;
         private readonly SerializerHelper _propertiesHelper;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="GeoJsonNamedCoordinateReferenceSystemSerializer"/> class.
         /// </summary>
@@ -59,7 +56,6 @@ namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
             );
         }
 
-        // protected methods
         /// <summary>
         /// Deserializes a class.
         /// </summary>

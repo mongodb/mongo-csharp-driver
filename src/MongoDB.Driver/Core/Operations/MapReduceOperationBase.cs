@@ -27,7 +27,6 @@ namespace MongoDB.Driver.Core.Operations
     [Obsolete("Use Aggregation pipeline instead.")]
     internal abstract class MapReduceOperationBase
     {
-        // fields
         private Collation _collation;
         private readonly CollectionNamespace _collectionNamespace;
         private BsonDocument _filter;
@@ -40,7 +39,6 @@ namespace MongoDB.Driver.Core.Operations
         private BsonDocument _scope;
         private BsonDocument _sort;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="MapReduceOperationBase"/> class.
         /// </summary>
@@ -56,7 +54,6 @@ namespace MongoDB.Driver.Core.Operations
             _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings, nameof(messageEncoderSettings));
         }
 
-        // properties
         /// <summary>
         /// Gets or sets the collation.
         /// </summary>
@@ -188,7 +185,6 @@ namespace MongoDB.Driver.Core.Operations
             set { _sort = value; }
         }
 
-        // methods
         protected internal virtual BsonDocument CreateCommand(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber = null)
         {
             return new BsonDocument

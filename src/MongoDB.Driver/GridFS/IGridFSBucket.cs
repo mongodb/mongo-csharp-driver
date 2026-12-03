@@ -27,7 +27,6 @@ namespace MongoDB.Driver.GridFS
     /// <typeparam name="TFileId">The type of the file identifier.</typeparam>
     public interface IGridFSBucket<TFileId>
     {
-        // properties
         /// <summary>
         /// Gets the database where the GridFS files are stored.
         /// </summary>
@@ -44,7 +43,6 @@ namespace MongoDB.Driver.GridFS
         /// </value>
         ImmutableGridFSBucketOptions Options { get; }
 
-        // methods
         /// <summary>
         /// Deletes a file from GridFS.
         /// </summary>

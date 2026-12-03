@@ -41,7 +41,6 @@ namespace MongoDB.Driver.Core.Configuration
         /// </summary>
         public string Platform { get; }
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="LibraryInfo"/> class.
         /// </summary>
@@ -65,7 +64,6 @@ namespace MongoDB.Driver.Core.Configuration
             Platform = NormalizeOptionalValue(platform, nameof(platform));
         }
 
-        // public operators
         /// <summary>
         /// Determines whether two <see cref="LibraryInfo"/> instances are equal.
         /// </summary>
@@ -92,7 +90,6 @@ namespace MongoDB.Driver.Core.Configuration
             return !(lhs == rhs);
         }
 
-        // public methods
         /// <summary>
         /// Determines whether the specified <see cref="LibraryInfo" /> is equal to this instance.
         /// </summary>
@@ -123,7 +120,6 @@ namespace MongoDB.Driver.Core.Configuration
         /// <inheritdoc/>
         public override string ToString() => Platform == null ? $"{Name}-{Version}" : $"{Name}-{Version}-{Platform}";
 
-        // private methods
         private static string EnsureNoSeparator(string value, string paramName)
         {
             if (value != null && value.Contains("|"))

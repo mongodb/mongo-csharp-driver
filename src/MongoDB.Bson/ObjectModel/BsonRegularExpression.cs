@@ -24,7 +24,6 @@ namespace MongoDB.Bson
     /// </summary>
     public class BsonRegularExpression : BsonValue, IComparable<BsonRegularExpression>, IEquatable<BsonRegularExpression>
     {
-        // private static fields
         private static readonly string[] RegexOptionStrings = new[]
         {
             "",    // 0000
@@ -45,11 +44,9 @@ namespace MongoDB.Bson
             "imsx" // 1111
         };
 
-        // private fields
         private readonly string _pattern;
         private readonly string _options;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonRegularExpression class.
         /// </summary>
@@ -116,7 +113,6 @@ namespace MongoDB.Bson
             return RegexOptionStrings[index];
         }
 
-        // public properties
         /// <summary>
         /// Gets the BsonType of this BsonValue.
         /// </summary>
@@ -141,7 +137,6 @@ namespace MongoDB.Bson
             get { return _options; }
         }
 
-        // public operators
         /// <summary>
         /// Converts a Regex to a BsonRegularExpression.
         /// </summary>
@@ -185,7 +180,6 @@ namespace MongoDB.Bson
             return lhs.Equals(rhs);
         }
 
-        // public methods
         /// <summary>
         /// Creates a new BsonRegularExpression.
         /// </summary>
@@ -201,7 +195,6 @@ namespace MongoDB.Bson
             return (BsonRegularExpression)BsonTypeMapper.MapToBsonValue(value, BsonType.RegularExpression);
         }
 
-        // public methods
         /// <summary>
         /// Compares this BsonRegularExpression to another BsonRegularExpression.
         /// </summary>
@@ -302,7 +295,6 @@ namespace MongoDB.Bson
             return string.Format("/{0}/{1}", escaped, _options);
         }
 
-        // private methods
         private string SortOptionsIfNecessary(string options)
         {
             if (IsAlreadySorted(options))

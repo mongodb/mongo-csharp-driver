@@ -24,26 +24,22 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests
 {
     public sealed class JsonDrivenGridFSDownloadTest : JsonDrivenGridFSTest
     {
-        // private fields
         private readonly GridFSDownloadOptions _downloadOptions = new GridFSDownloadOptions();
         private readonly FilterDefinition<BsonDocument> _filter = new BsonDocument();
         private ObjectId _id;
         private IClientSessionHandle _session;
 
-        // public constructors
         public JsonDrivenGridFSDownloadTest(IMongoDatabase database, string bucketName, Dictionary<string, object> objectMap)
             : base(database, bucketName, objectMap)
         {
         }
 
-        // public methods
         public override void Arrange(BsonDocument document)
         {
             JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "databaseOptions", "arguments", "result", "error");
             base.Arrange(document);
         }
 
-        // protected methods
         protected override void AssertResult()
         {
         }

@@ -40,14 +40,12 @@ namespace MongoDB.Bson.Serialization
         }
         #endregion
 
-        // private fields
         // note: while _elementName could have been modeled with an _elementPath of length 1, treating this is a special case avoids some allocations
         private readonly string _elementName;
         private readonly IReadOnlyList<string> _elementPath;
         private readonly IBsonSerializer _serializer;
         private readonly Type _nominalType;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonSerializationInfo class.
         /// </summary>
@@ -68,7 +66,6 @@ namespace MongoDB.Bson.Serialization
             _nominalType = nominalType;
         }
 
-        // public properties
         /// <summary>
         /// Gets the element name.
         /// </summary>

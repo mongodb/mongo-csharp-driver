@@ -69,7 +69,6 @@ namespace MongoDB.Driver.Tests
             }
         }
 
-        // nested types
         private class CustomServerSelector : IServerSelector
         {
             public bool CustomSelectorWasCalled { get; set; }

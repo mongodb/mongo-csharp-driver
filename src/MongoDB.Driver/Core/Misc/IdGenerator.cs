@@ -19,10 +19,8 @@ namespace MongoDB.Driver.Core.Misc
 {
     internal static class IdGenerator<T>
     {
-        // static fields
         private static int __lastId;
 
-        // static methods
         public static int GetNextId()
         {
             return Interlocked.Increment(ref __lastId);
@@ -31,10 +29,8 @@ namespace MongoDB.Driver.Core.Misc
 
     internal static class LongIdGenerator<T>
     {
-        // static fields
         private static long __lastId;
 
-        // static methods
         public static long GetNextId()
         {
             return Interlocked.Increment(ref __lastId);

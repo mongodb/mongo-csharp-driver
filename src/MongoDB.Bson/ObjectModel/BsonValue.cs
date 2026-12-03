@@ -26,7 +26,6 @@ namespace MongoDB.Bson
     /// </summary>
     public abstract class BsonValue : IComparable<BsonValue>, IConvertible, IEquatable<BsonValue>
     {
-        // private static fields
         private static readonly Dictionary<BsonType, int> __bsonTypeSortOrder = new Dictionary<BsonType, int>
         {
             { BsonType.MinKey, 1 },
@@ -51,7 +50,6 @@ namespace MongoDB.Bson
             { BsonType.MaxKey, 15 }
         };
 
-        // public properties
         /// <summary>
         /// Casts the BsonValue to a Boolean (throws an InvalidCastException if the cast is not valid).
         /// </summary>
@@ -592,7 +590,6 @@ namespace MongoDB.Bson
             get { return false; }
         }
 
-        // public operators
         /// <summary>
         /// Casts a BsonValue to a bool.
         /// </summary>
@@ -1121,7 +1118,6 @@ namespace MongoDB.Bson
             return !(lhs < rhs);
         }
 
-        // public indexers
         /// <summary>
         /// Gets or sets a value by position (only applies to BsonDocument and BsonArray).
         /// </summary>
@@ -1160,7 +1156,6 @@ namespace MongoDB.Bson
             }
         }
 
-        // public static methods
         /// <summary>
         /// Creates a new instance of the BsonValue class.
         /// </summary>
@@ -1207,7 +1202,6 @@ namespace MongoDB.Bson
             }
         }
 
-        // public methods
         /// <summary>
         /// Creates a shallow clone of the BsonValue (see also DeepClone).
         /// </summary>
@@ -1367,7 +1361,6 @@ namespace MongoDB.Bson
             throw new NotSupportedException(message);
         }
 
-        // protected methods
         /// <summary>
         /// Implementation of the IConvertible GetTypeCode method.
         /// </summary>
@@ -1545,7 +1538,6 @@ namespace MongoDB.Bson
             return Equals(rhs); // default implementation of == is to call Equals
         }
 
-        // explicit IConvertible implementation
         TypeCode IConvertible.GetTypeCode()
         {
             return IConvertibleGetTypeCodeImplementation();

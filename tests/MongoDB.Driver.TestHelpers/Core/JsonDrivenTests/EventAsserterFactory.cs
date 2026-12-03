@@ -20,7 +20,6 @@ namespace MongoDB.Driver.Core.TestHelpers.JsonDrivenTests
 {
     public static class EventAsserterFactory
     {
-        // public static methods
         public static AspectAsserter CreateAsserter(string name)
         {
             switch (name)

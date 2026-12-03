@@ -25,16 +25,13 @@ namespace MongoDB.Driver
     /// </summary>
     public class MongoServerAddress : IEquatable<MongoServerAddress>
     {
-        // private static fields
         private const string HostPattern = @"(\[[^]]+\]|[^:\[\],/?@#]+)";
         private static readonly Regex __hostRegex = new Regex($"^{HostPattern}$", RegexOptions.Compiled);
         private static readonly Regex __serverAddressRegex = new Regex($@"^(?<host>{HostPattern})(:(?<port>\d+))?$", RegexOptions.Compiled);
 
-        // private fields
         private readonly string _host;
         private readonly int _port;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of MongoServerAddress.
         /// </summary>
@@ -56,7 +53,6 @@ namespace MongoDB.Driver
             _port = port;
         }
 
-        // factory methods
         /// <summary>
         /// Parses a string representation of a server address.
         /// </summary>
@@ -98,7 +94,6 @@ namespace MongoDB.Driver
             return false;
         }
 
-        // private static methods
         private static string EnsureHostIsValid(string host)
         {
             Ensure.IsNotNull(host, nameof(host));
@@ -110,7 +105,6 @@ namespace MongoDB.Driver
             return host;
         }
 
-        // public properties
         /// <summary>
         /// Gets the server's host name.
         /// </summary>
@@ -127,7 +121,6 @@ namespace MongoDB.Driver
             get { return _port; }
         }
 
-        // public operators
         /// <summary>
         /// Compares two server addresses.
         /// </summary>
@@ -150,7 +143,6 @@ namespace MongoDB.Driver
             return !(lhs == rhs);
         }
 
-        // public methods
         /// <summary>
         /// Compares two server addresses.
         /// </summary>

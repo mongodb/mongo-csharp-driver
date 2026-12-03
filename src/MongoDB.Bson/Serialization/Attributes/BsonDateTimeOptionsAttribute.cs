@@ -24,12 +24,10 @@ namespace MongoDB.Bson.Serialization.Attributes
     [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
     public class BsonDateTimeOptionsAttribute : BsonSerializationOptionsAttribute
     {
-        // private fields
         private bool _dateOnly = false;
         private DateTimeKind _kind = DateTimeKind.Utc;
         private BsonType _representation = BsonType.DateTime;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the BsonDateTimeOptionsAttribute class.
         /// </summary>
@@ -37,7 +35,6 @@ namespace MongoDB.Bson.Serialization.Attributes
         {
         }
 
-        // public properties
         /// <summary>
         /// Gets or sets whether the DateTime consists of a Date only.
         /// </summary>
@@ -65,7 +62,6 @@ namespace MongoDB.Bson.Serialization.Attributes
             set { _representation = value; }
         }
 
-        // protected methods
         /// <summary>
         /// Reconfigures the specified serializer by applying this attribute to it.
         /// </summary>

@@ -111,7 +111,6 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders
             WriteMessage((CompressedMessage)message);
         }
 
-        // private methods
         private void EnsureMessageLengthIsValid(int messageLength)
         {
             if (messageLength < 0)

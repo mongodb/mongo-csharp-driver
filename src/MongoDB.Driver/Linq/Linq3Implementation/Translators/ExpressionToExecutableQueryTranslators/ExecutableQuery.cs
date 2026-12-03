@@ -64,7 +64,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
 
     internal class ExecutableQuery<TDocument, TOutput, TResult> : ExecutableQuery<TDocument, TResult>
     {
-        // private fields
         private readonly IMongoCollection<TDocument> _collection;
         private readonly IMongoDatabase _database;
         private readonly IExecutableQueryFinalizer<TOutput, TResult> _finalizer;
@@ -72,7 +71,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
         private readonly AggregateOptions _options;
         private readonly TranslatedPipeline _pipeline;
 
-        // constructors
         public ExecutableQuery(
             IMongoCollection<TDocument> collection,
             AggregateOptions options,
@@ -103,11 +101,9 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
             _finalizer = finalizer;
         }
 
-        // public properties
         public override BsonDocument[] LoggedStages => _loggedStages;
         public override TranslatedPipeline Pipeline => _pipeline;
 
-        // public methods
         public override TResult Execute(IClientSessionHandle session, CancellationToken cancellationToken)
         {
             _loggedStages = RenderPipeline();
@@ -142,7 +138,6 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
             return $"{(_collection == null ? _database.DatabaseNamespace : _collection.CollectionNamespace)}.Aggregate({_pipeline})";
         }
 
-        // private methods
         private BsonDocumentStagePipelineDefinition<TDocument, TOutput> CreateCollectionPipelineDefinition(BsonDocument[] stages)
         {
             var outputSerializer = GetOutputSerializer();
