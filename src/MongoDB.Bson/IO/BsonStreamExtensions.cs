@@ -23,13 +23,13 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public static class BsonStreamExtensions
     {
-        private static readonly bool[] __validBsonTypes = new bool[256];
+        private static readonly bool[] s_validBsonTypes = new bool[256];
 
         static BsonStreamExtensions()
         {
             foreach (BsonType bsonType in Enum.GetValues(typeof(BsonType)))
             {
-                __validBsonTypes[(byte)bsonType] = true;
+                s_validBsonTypes[(byte)bsonType] = true;
             }
         }
 
@@ -126,7 +126,7 @@ namespace MongoDB.Bson.IO
             {
                 throw new EndOfStreamException();
             }
-            if (!__validBsonTypes[b])
+            if (!s_validBsonTypes[b])
             {
                 var message = string.Format("Detected unknown BSON type \"\\x{0:x2}\". Are you using the latest driver version?", b);
                 throw new FormatException(message);

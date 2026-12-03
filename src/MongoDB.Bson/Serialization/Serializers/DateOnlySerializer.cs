@@ -25,12 +25,12 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// </summary>
     public sealed class DateOnlySerializer : StructSerializerBase<DateOnly>, IRepresentationConfigurable<DateOnlySerializer>
     {
-        private static readonly DateOnlySerializer __instance = new();
+        private static readonly DateOnlySerializer s_instance = new();
 
         /// <summary>
         /// Gets the default DateOnlySerializer.
         /// </summary>
-        public static DateOnlySerializer Instance => __instance;
+        public static DateOnlySerializer Instance => s_instance;
 
         private static class Flags
         {

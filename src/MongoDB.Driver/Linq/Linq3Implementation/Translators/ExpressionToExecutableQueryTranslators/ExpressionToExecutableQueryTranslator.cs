@@ -105,9 +105,9 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
         private class IdentityFinalizer<TOutput> : IExecutableQueryFinalizer<TOutput, IAsyncCursor<TOutput>>
         {
             #region static
-            private static readonly IExecutableQueryFinalizer<TOutput, IAsyncCursor<TOutput>> __instance = new IdentityFinalizer<TOutput>();
+            private static readonly IExecutableQueryFinalizer<TOutput, IAsyncCursor<TOutput>> s_instance = new IdentityFinalizer<TOutput>();
 
-            public static IExecutableQueryFinalizer<TOutput, IAsyncCursor<TOutput>> Instance => __instance;
+            public static IExecutableQueryFinalizer<TOutput, IAsyncCursor<TOutput>> Instance => s_instance;
             #endregion
 
             public IAsyncCursor<TOutput> Finalize(IAsyncCursor<TOutput> cursor, CancellationToken cancellationToken)

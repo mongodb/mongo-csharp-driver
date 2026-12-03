@@ -19,13 +19,13 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
 {
     internal static class StringProperty
     {
-        private static readonly PropertyInfo __Length;
+        private static readonly PropertyInfo s_length;
 
         static StringProperty()
         {
-            __Length = ReflectionInfo.Property((string s) => s.Length);
+            s_length = ReflectionInfo.Property((string s) => s.Length);
         }
 
-        public static PropertyInfo Length => __Length;
+        public static PropertyInfo Length => s_length;
     }
 }

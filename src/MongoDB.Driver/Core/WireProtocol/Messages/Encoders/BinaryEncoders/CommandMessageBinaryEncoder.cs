@@ -28,7 +28,7 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders
     internal sealed class CommandMessageBinaryEncoder : MessageBinaryEncoderBase, IMessageEncoder
     {
         private const int EncryptedMaxBatchSize = 2 * 1024 * 1024; // 2 MiB
-        private static readonly ICommandMessageSectionFormatter<Type0CommandMessageSection> __type0SectionFormatter = new Type0SectionFormatter();
+        private static readonly ICommandMessageSectionFormatter<Type0CommandMessageSection> s_type0SectionFormatter = new Type0SectionFormatter();
 
         public CommandMessageBinaryEncoder(Stream stream, MessageEncoderSettings encoderSettings)
             : base(stream, encoderSettings)
@@ -246,7 +246,7 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders
             switch (section)
             {
                 case Type0CommandMessageSection type0Section:
-                    __type0SectionFormatter.FormatSection(type0Section, writer);
+                    s_type0SectionFormatter.FormatSection(type0Section, writer);
                     break;
                 case Type1CommandMessageSection type1Section:
                     var type1SectionFormatter = new Type1SectionFormatter(GetSectionMaxSize());

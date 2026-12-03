@@ -28,9 +28,9 @@ namespace MongoDB.Driver.Core.Misc
 
     internal static class OperatingSystemHelper
     {
-        public static OperatingSystemPlatform CurrentOperatingSystem => __currentOperatingSystem.Value;
+        public static OperatingSystemPlatform CurrentOperatingSystem => s_currentOperatingSystem.Value;
 
-        private static readonly Lazy<OperatingSystemPlatform> __currentOperatingSystem = new(DetermineOperatingSystemPlatform);
+        private static readonly Lazy<OperatingSystemPlatform> s_currentOperatingSystem = new(DetermineOperatingSystemPlatform);
 
         private static OperatingSystemPlatform DetermineOperatingSystemPlatform()
         {

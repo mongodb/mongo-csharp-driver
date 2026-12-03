@@ -23,16 +23,16 @@ namespace MongoDB.Driver.Core.Logging
 {
     internal static class LogCategoryHelper
     {
-        private static readonly IDictionary<Type, string> __catergories = new ConcurrentDictionary<Type, string>();
+        private static readonly IDictionary<Type, string> s_catergories = new ConcurrentDictionary<Type, string>();
 
-        private static readonly string[] __driverNamespaces = new[]
+        private static readonly string[] s_driverNamespaces = new[]
         {
             "MongoDB.Bson",
             "MongoDB.Driver",
             "MongoDB.Driver.Core"
         };
 
-        private static readonly string[] __driverTestsNamespaces = new[]
+        private static readonly string[] s_driverTestsNamespaces = new[]
         {
             "MongoDB.Bson.Tests",
             "MongoDB.Bson.TestHelpers",
@@ -42,7 +42,7 @@ namespace MongoDB.Driver.Core.Logging
             "MongoDB.Driver.Core.TestHelpers"
         };
 
-        private static readonly string __specCategoryPrefix = typeof(LogCategories).FullName;
+        private static readonly string s_specCategoryPrefix = typeof(LogCategories).FullName;
 
         private const string PrefixSpec = "MongoDB";
         private const string PrefixInternal = "MongoDB.Internal";
@@ -54,9 +54,9 @@ namespace MongoDB.Driver.Core.Logging
 
             var prefixOverride = categoryName switch
             {
-                _ when categoryName.StartsWith(__specCategoryPrefix) => PrefixSpec,
-                _ when __driverTestsNamespaces.Any(n => categoryName.StartsWith(n)) => PrefixTests,
-                _ when __driverNamespaces.Any(n => categoryName.StartsWith(n)) => PrefixInternal,
+                _ when categoryName.StartsWith(s_specCategoryPrefix) => PrefixSpec,
+                _ when s_driverTestsNamespaces.Any(n => categoryName.StartsWith(n)) => PrefixTests,
+                _ when s_driverNamespaces.Any(n => categoryName.StartsWith(n)) => PrefixInternal,
                 _ => null,
             };
 
@@ -74,10 +74,10 @@ namespace MongoDB.Driver.Core.Logging
         public static string GetCategoryName<T>() where T : LogCategories.BaseCategory
         {
             var type = typeof(T);
-            if (!__catergories.TryGetValue(type, out var result))
+            if (!s_catergories.TryGetValue(type, out var result))
             {
                 result = DecorateCategoryName(type.FullName.Replace('+', '.'));
-                __catergories.Add(type, result);
+                s_catergories.Add(type, result);
             }
 
             return result;

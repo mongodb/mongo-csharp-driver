@@ -23,7 +23,7 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public class NoOpElementNameValidator : IElementNameValidator
     {
-        private static readonly NoOpElementNameValidator __instance = new NoOpElementNameValidator();
+        private static readonly NoOpElementNameValidator s_instance = new NoOpElementNameValidator();
 
         /// <summary>
         /// Gets the instance.
@@ -33,7 +33,7 @@ namespace MongoDB.Bson.IO
         /// </value>
         public static NoOpElementNameValidator Instance
         {
-            get { return __instance; }
+            get { return s_instance; }
         }
 
         /// <summary>

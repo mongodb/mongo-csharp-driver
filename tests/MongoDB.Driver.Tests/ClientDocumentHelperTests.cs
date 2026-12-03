@@ -33,7 +33,7 @@ namespace MongoDB.Driver.Tests
     [Trait("Category", "Integration")]
     public class ClientDocumentHelperTests
     {
-        private static readonly string __longAString = new string('a', 512);
+        private static readonly string s_longAString = new string('a', 512);
 
         [Theory]
         [ParameterAttributeData]
@@ -68,7 +68,7 @@ namespace MongoDB.Driver.Tests
 
             var environmentVariableDescriptionDocument = BsonDocument.Parse(environmentVariableDescription);
             var expectedValue = environmentVariableDescriptionDocument["expected"];
-            var env = environmentVariableDescriptionDocument["env"].AsBsonArray.Values.Select(v => v.AsString.Replace("#longA#", __longAString)).ToArray();
+            var env = environmentVariableDescriptionDocument["env"].AsBsonArray.Values.Select(v => v.AsString.Replace("#longA#", s_longAString)).ToArray();
             var environmentVariableProviderMock = EnvironmentVariableProviderMock.Create(env);
 
             using var __ = new ClientDocumentHelperProvidersSetter(environmentVariableProviderMock.Object);

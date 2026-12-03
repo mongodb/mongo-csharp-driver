@@ -25,7 +25,7 @@ namespace MongoDB.Driver.Encryption
     /// <seealso cref="System.IDisposable" />
     internal class Binary : IDisposable
     {
-        private static readonly byte[] __empty = Array.Empty<byte>();
+        private static readonly byte[] s_empty = Array.Empty<byte>();
 
         private readonly BinarySafeHandle _handle;
 
@@ -90,7 +90,7 @@ namespace MongoDB.Driver.Encryption
             }
             else
             {
-                return __empty;
+                return s_empty;
             }
         }
 

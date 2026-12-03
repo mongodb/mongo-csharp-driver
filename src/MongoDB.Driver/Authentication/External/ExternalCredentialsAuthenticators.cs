@@ -21,8 +21,8 @@ namespace MongoDB.Driver.Authentication.External
     internal sealed class ExternalCredentialsAuthenticators
     {
         #region static
-        private static readonly Lazy<ExternalCredentialsAuthenticators> __instance = new Lazy<ExternalCredentialsAuthenticators>(() => new ExternalCredentialsAuthenticators(), isThreadSafe: true);
-        public static ExternalCredentialsAuthenticators Instance => __instance.Value;
+        private static readonly Lazy<ExternalCredentialsAuthenticators> s_instance = new Lazy<ExternalCredentialsAuthenticators>(() => new ExternalCredentialsAuthenticators(), isThreadSafe: true);
+        public static ExternalCredentialsAuthenticators Instance => s_instance.Value;
         #endregion
 
         private readonly IHttpClientWrapper _httpClientWrapper;

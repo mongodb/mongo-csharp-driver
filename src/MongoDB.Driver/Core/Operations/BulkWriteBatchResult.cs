@@ -27,9 +27,9 @@ namespace MongoDB.Driver.Core.Operations
     internal class BulkWriteBatchResult
     {
         #region static
-        private static readonly IReadOnlyList<BulkWriteOperationUpsert> __noUpserts = new BulkWriteOperationUpsert[0];
-        private static readonly IReadOnlyList<BulkWriteOperationError> __noWriteErrors = new BulkWriteOperationError[0];
-        private static readonly IReadOnlyList<WriteRequest> __noWriteRequests = new WriteRequest[0];
+        private static readonly IReadOnlyList<BulkWriteOperationUpsert> s_noUpserts = new BulkWriteOperationUpsert[0];
+        private static readonly IReadOnlyList<BulkWriteOperationError> s_noWriteErrors = new BulkWriteOperationError[0];
+        private static readonly IReadOnlyList<WriteRequest> s_noWriteRequests = new WriteRequest[0];
 
         public static BulkWriteBatchResult Create(
             bool isOrdered,
@@ -98,7 +98,7 @@ namespace MongoDB.Driver.Core.Operations
             var deletedCount = 0L;
             var insertedCount = 0L;
             long? modifiedCount = null;
-            var upserts = __noUpserts;
+            var upserts = s_noUpserts;
             if (result.IsAcknowledged)
             {
                 matchedCount = result.MatchedCount;
@@ -108,8 +108,8 @@ namespace MongoDB.Driver.Core.Operations
                 upserts = result.Upserts;
             }
 
-            var unprocessedRequests = __noWriteRequests;
-            var writeErrors = __noWriteErrors;
+            var unprocessedRequests = s_noWriteRequests;
+            var writeErrors = s_noWriteErrors;
             BulkWriteConcernError writeConcernError = null;
             if (exception != null)
             {
@@ -149,7 +149,7 @@ namespace MongoDB.Driver.Core.Operations
         {
             if (!isOrdered || writeErrors.Count == 0)
             {
-                return __noWriteRequests;
+                return s_noWriteRequests;
             }
             else
             {

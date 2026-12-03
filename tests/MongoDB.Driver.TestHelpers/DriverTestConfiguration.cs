@@ -34,21 +34,21 @@ namespace MongoDB.Driver.Tests
     /// </summary>
     public static class DriverTestConfiguration
     {
-        private static readonly Lazy<IMongoClient> __client;
-        private static readonly Lazy<IMongoClient> __clientWithMultipleShardRouters;
-        private static readonly CollectionNamespace __collectionNamespace;
-        private static readonly DatabaseNamespace __databaseNamespace;
-        private static readonly Lazy<IReadOnlyList<IMongoClient>> __directClientsToShardRouters;
+        private static readonly Lazy<IMongoClient> s_client;
+        private static readonly Lazy<IMongoClient> s_clientWithMultipleShardRouters;
+        private static readonly CollectionNamespace s_collectionNamespace;
+        private static readonly DatabaseNamespace s_databaseNamespace;
+        private static readonly Lazy<IReadOnlyList<IMongoClient>> s_directClientsToShardRouters;
 
         static DriverTestConfiguration()
         {
-            __client = new Lazy<IMongoClient>(() => CreateMongoClient(), isThreadSafe: true);
-            __clientWithMultipleShardRouters = new Lazy<IMongoClient>(() => CreateMongoClient(useMultipleShardRouters: true), true);
-            __databaseNamespace = CoreTestConfiguration.DatabaseNamespace;
-            __directClientsToShardRouters = new Lazy<IReadOnlyList<IMongoClient>>(
+            s_client = new Lazy<IMongoClient>(() => CreateMongoClient(), isThreadSafe: true);
+            s_clientWithMultipleShardRouters = new Lazy<IMongoClient>(() => CreateMongoClient(useMultipleShardRouters: true), true);
+            s_databaseNamespace = CoreTestConfiguration.DatabaseNamespace;
+            s_directClientsToShardRouters = new Lazy<IReadOnlyList<IMongoClient>>(
                 () => CreateDirectClientsToHostsInConnectionString(CoreTestConfiguration.ConnectionStringWithMultipleShardRouters).ToList().AsReadOnly(),
                 isThreadSafe: true);
-            __collectionNamespace = new CollectionNamespace(__databaseNamespace, "testcollection");
+            s_collectionNamespace = new CollectionNamespace(s_databaseNamespace, "testcollection");
 
             MongoClientSettings.Extensions.AddAWSAuthentication();
             MongoClientSettings.Extensions.AddAutoEncryption();
@@ -59,7 +59,7 @@ namespace MongoDB.Driver.Tests
         /// </summary>
         public static IMongoClient Client
         {
-            get { return __client.Value; }
+            get { return s_client.Value; }
         }
 
         /// <summary>
@@ -67,7 +67,7 @@ namespace MongoDB.Driver.Tests
         /// </summary>
         public static IMongoClient ClientWithMultipleShardRouters
         {
-            get { return __clientWithMultipleShardRouters.Value; }
+            get { return s_clientWithMultipleShardRouters.Value; }
         }
 
         /// <summary>
@@ -75,7 +75,7 @@ namespace MongoDB.Driver.Tests
         /// </summary>
         public static IReadOnlyList<IMongoClient> DirectClientsToShardRouters
         {
-            get => __directClientsToShardRouters.Value;
+            get => s_directClientsToShardRouters.Value;
         }
 
         /// <summary>
@@ -86,7 +86,7 @@ namespace MongoDB.Driver.Tests
         /// </value>
         public static CollectionNamespace CollectionNamespace
         {
-            get { return __collectionNamespace; }
+            get { return s_collectionNamespace; }
         }
 
         /// <summary>
@@ -97,7 +97,7 @@ namespace MongoDB.Driver.Tests
         /// </value>
         public static DatabaseNamespace DatabaseNamespace
         {
-            get { return __databaseNamespace; }
+            get { return s_databaseNamespace; }
         }
 
         public static IEnumerable<IMongoClient> CreateDirectClientsToServersInClientSettings(MongoClientSettings settings)

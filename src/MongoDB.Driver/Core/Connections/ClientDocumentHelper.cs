@@ -27,38 +27,38 @@ namespace MongoDB.Driver.Core.Connections
     internal class ClientDocumentHelper
     {
         #region static
-        private static Lazy<BsonDocument> __driverDocument;
-        private static Lazy<BsonDocument> __envDocument;
-        private static Lazy<BsonDocument> __osDocument;
-        private static Lazy<string> __platformString;
-        private static IEnvironmentVariableProvider __environmentVariableProvider;
-        private static IFileSystemProvider __fileSystemProvider;
+        private static Lazy<BsonDocument> s_driverDocument;
+        private static Lazy<BsonDocument> s_envDocument;
+        private static Lazy<BsonDocument> s_osDocument;
+        private static Lazy<string> s_platformString;
+        private static IEnvironmentVariableProvider s_environmentVariableProvider;
+        private static IFileSystemProvider s_fileSystemProvider;
 
         internal static void Initialize()
         {
-            __driverDocument = new Lazy<BsonDocument>(CreateDriverDocument);
-            __envDocument = new Lazy<BsonDocument>(CreateEnvDocument);
-            __osDocument = new Lazy<BsonDocument>(CreateOSDocument);
-            __platformString = new Lazy<string>(GetPlatformString);
-            __environmentVariableProvider = EnvironmentVariableProvider.Instance;
-            __fileSystemProvider = FileSystemProvider.Instance;
+            s_driverDocument = new Lazy<BsonDocument>(CreateDriverDocument);
+            s_envDocument = new Lazy<BsonDocument>(CreateEnvDocument);
+            s_osDocument = new Lazy<BsonDocument>(CreateOSDocument);
+            s_platformString = new Lazy<string>(GetPlatformString);
+            s_environmentVariableProvider = EnvironmentVariableProvider.Instance;
+            s_fileSystemProvider = FileSystemProvider.Instance;
         }
 
         static ClientDocumentHelper() => Initialize();
 
         internal static void SetEnvironmentVariableProvider(IEnvironmentVariableProvider environmentVariableProvider)
         {
-            __environmentVariableProvider = environmentVariableProvider;
+            s_environmentVariableProvider = environmentVariableProvider;
         }
 
         internal static void SetFileSystemProvider(IFileSystemProvider fileSystemProvider)
         {
-            __fileSystemProvider = fileSystemProvider;
+            s_fileSystemProvider = fileSystemProvider;
         }
 
         internal static BsonDocument CreateClientDocument(string applicationName, IReadOnlyList<LibraryInfo> libraryInfos)
         {
-            return CreateClientDocument(applicationName, __driverDocument.Value, __osDocument.Value, __platformString.Value, __envDocument.Value, libraryInfos);
+            return CreateClientDocument(applicationName, s_driverDocument.Value, s_osDocument.Value, s_platformString.Value, s_envDocument.Value, libraryInfos);
         }
 
         internal static BsonDocument CreateClientDocument(string applicationName, BsonDocument driverDocument, BsonDocument osDocument, string platformString, BsonDocument envDocument, IReadOnlyList<LibraryInfo> libraryInfos)
@@ -144,24 +144,24 @@ namespace MongoDB.Driver.Core.Connections
             {
                 string result = null;
 
-                if ((__environmentVariableProvider.GetEnvironmentVariable("AWS_EXECUTION_ENV")?.StartsWith("AWS_Lambda_") ?? false) ||
-                    __environmentVariableProvider.GetEnvironmentVariable("AWS_LAMBDA_RUNTIME_API") != null)
+                if ((s_environmentVariableProvider.GetEnvironmentVariable("AWS_EXECUTION_ENV")?.StartsWith("AWS_Lambda_") ?? false) ||
+                    s_environmentVariableProvider.GetEnvironmentVariable("AWS_LAMBDA_RUNTIME_API") != null)
                 {
                     result = awsLambdaName;
                 }
-                if (__environmentVariableProvider.GetEnvironmentVariable("FUNCTIONS_WORKER_RUNTIME") != null)
+                if (s_environmentVariableProvider.GetEnvironmentVariable("FUNCTIONS_WORKER_RUNTIME") != null)
                 {
                     if (result != null) return null;
 
                     result = azureFuncName;
                 }
-                if (__environmentVariableProvider.GetEnvironmentVariable("K_SERVICE") != null || __environmentVariableProvider.GetEnvironmentVariable("FUNCTION_NAME") != null)
+                if (s_environmentVariableProvider.GetEnvironmentVariable("K_SERVICE") != null || s_environmentVariableProvider.GetEnvironmentVariable("FUNCTION_NAME") != null)
                 {
                     if (result != null) return null;
 
                     result = gcpFuncName;
                 }
-                if (__environmentVariableProvider.GetEnvironmentVariable("VERCEL") != null)
+                if (s_environmentVariableProvider.GetEnvironmentVariable("VERCEL") != null)
                 {
                     if (result != null && result != awsLambdaName) return null;
 
@@ -174,9 +174,9 @@ namespace MongoDB.Driver.Core.Connections
             string GetRegion(string name) =>
                 name switch
                 {
-                    awsLambdaName => __environmentVariableProvider.GetEnvironmentVariable("AWS_REGION"),
-                    gcpFuncName => __environmentVariableProvider.GetEnvironmentVariable("FUNCTION_REGION"),
-                    vercelName => __environmentVariableProvider.GetEnvironmentVariable("VERCEL_REGION"),
+                    awsLambdaName => s_environmentVariableProvider.GetEnvironmentVariable("AWS_REGION"),
+                    gcpFuncName => s_environmentVariableProvider.GetEnvironmentVariable("FUNCTION_REGION"),
+                    vercelName => s_environmentVariableProvider.GetEnvironmentVariable("VERCEL_REGION"),
                     _ => null
                 };
 
@@ -197,8 +197,8 @@ namespace MongoDB.Driver.Core.Connections
 
             BsonDocument GetContainerDocument()
             {
-                var isExecutionContainerDocker = __fileSystemProvider.File.Exists("/.dockerenv");
-                var isOrchestratorKubernetes = __environmentVariableProvider.GetEnvironmentVariable("KUBERNETES_SERVICE_HOST") != null;
+                var isExecutionContainerDocker = s_fileSystemProvider.File.Exists("/.dockerenv");
+                var isOrchestratorKubernetes = s_environmentVariableProvider.GetEnvironmentVariable("KUBERNETES_SERVICE_HOST") != null;
 
                 if (isExecutionContainerDocker || isOrchestratorKubernetes)
                 {
@@ -213,7 +213,7 @@ namespace MongoDB.Driver.Core.Connections
             }
 
             int? GetIntValue(string environmentVariable) =>
-                int.TryParse(__environmentVariableProvider.GetEnvironmentVariable(environmentVariable), out var value) ? value : null;
+                int.TryParse(s_environmentVariableProvider.GetEnvironmentVariable(environmentVariable), out var value) ? value : null;
         }
 
         internal static BsonDocument CreateOSDocument()

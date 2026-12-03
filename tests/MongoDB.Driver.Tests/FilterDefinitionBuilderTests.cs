@@ -1216,21 +1216,21 @@ namespace MongoDB.Driver.Tests
     public class FieldDefinitionBuilderUInt32Tests
     {
         #region static
-        private static readonly IMongoCollection<DocumentWithUInt32Field> __collection;
-        private static readonly IMongoDatabase __database;
-        private static readonly Lazy<bool> __ensureTestData = new Lazy<bool>(CreateTestData);
+        private static readonly IMongoCollection<DocumentWithUInt32Field> s_collection;
+        private static readonly IMongoDatabase s_database;
+        private static readonly Lazy<bool> s_ensureTestData = new Lazy<bool>(CreateTestData);
 
         static FieldDefinitionBuilderUInt32Tests()
         {
             var client = DriverTestConfiguration.Client;
-            __database = client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
-            __collection = __database.GetCollection<DocumentWithUInt32Field>(DriverTestConfiguration.CollectionNamespace.CollectionName);
+            s_database = client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
+            s_collection = s_database.GetCollection<DocumentWithUInt32Field>(DriverTestConfiguration.CollectionNamespace.CollectionName);
         }
 
         private static bool CreateTestData()
         {
-            __database.DropCollection(__collection.CollectionNamespace.CollectionName);
-            __collection.InsertMany(new[]
+            s_database.DropCollection(s_collection.CollectionNamespace.CollectionName);
+            s_collection.InsertMany(new[]
             {
                 new DocumentWithUInt32Field { Id = 1, X = 0U },
                 new DocumentWithUInt32Field { Id = 2, X = 1U },
@@ -1259,7 +1259,7 @@ namespace MongoDB.Driver.Tests
             var filter = Builders<DocumentWithUInt32Field>.Filter.Gt("X", value);
 
             var renderedFilter = Render(filter);
-            var ids = __collection.Find(filter).ToList().Select(d => d.Id);
+            var ids = s_collection.Find(filter).ToList().Select(d => d.Id);
 
             renderedFilter.Should().Be(expectedFilter);
             ids.Should().Equal(expectedIds);
@@ -1280,7 +1280,7 @@ namespace MongoDB.Driver.Tests
             var filter = Builders<DocumentWithUInt32Field>.Filter.Gt(d => d.X, value);
 
             var renderedFilter = Render(filter);
-            var ids = __collection.Find(filter).ToList().Select(d => d.Id);
+            var ids = s_collection.Find(filter).ToList().Select(d => d.Id);
 
             renderedFilter.Should().Be(expectedFilter);
             ids.Should().Equal(expectedIds);
@@ -1301,7 +1301,7 @@ namespace MongoDB.Driver.Tests
             var filter = Builders<DocumentWithUInt32Field>.Filter.Gte("X", value);
 
             var renderedFilter = Render(filter);
-            var ids = __collection.Find(filter).ToList().Select(d => d.Id);
+            var ids = s_collection.Find(filter).ToList().Select(d => d.Id);
 
             renderedFilter.Should().Be(expectedFilter);
             ids.Should().Equal(expectedIds);
@@ -1322,7 +1322,7 @@ namespace MongoDB.Driver.Tests
             var filter = Builders<DocumentWithUInt32Field>.Filter.Gte(d => d.X, value);
 
             var renderedFilter = Render(filter);
-            var ids = __collection.Find(filter).ToList().Select(d => d.Id);
+            var ids = s_collection.Find(filter).ToList().Select(d => d.Id);
 
             renderedFilter.Should().Be(expectedFilter);
             ids.Should().Equal(expectedIds);
@@ -1343,7 +1343,7 @@ namespace MongoDB.Driver.Tests
             var filter = Builders<DocumentWithUInt32Field>.Filter.Lt("X", value);
 
             var renderedFilter = Render(filter);
-            var ids = __collection.Find(filter).ToList().Select(d => d.Id);
+            var ids = s_collection.Find(filter).ToList().Select(d => d.Id);
 
             renderedFilter.Should().Be(expectedFilter);
             ids.Should().Equal(expectedIds);
@@ -1364,7 +1364,7 @@ namespace MongoDB.Driver.Tests
             var filter = Builders<DocumentWithUInt32Field>.Filter.Lt(d => d.X, value);
 
             var renderedFilter = Render(filter);
-            var ids = __collection.Find(filter).ToList().Select(d => d.Id);
+            var ids = s_collection.Find(filter).ToList().Select(d => d.Id);
 
             renderedFilter.Should().Be(expectedFilter);
             ids.Should().Equal(expectedIds);
@@ -1385,7 +1385,7 @@ namespace MongoDB.Driver.Tests
             var filter = Builders<DocumentWithUInt32Field>.Filter.Lte("X", value);
 
             var renderedFilter = Render(filter);
-            var ids = __collection.Find(filter).ToList().Select(d => d.Id);
+            var ids = s_collection.Find(filter).ToList().Select(d => d.Id);
 
             renderedFilter.Should().Be(expectedFilter);
             ids.Should().Equal(expectedIds);
@@ -1406,7 +1406,7 @@ namespace MongoDB.Driver.Tests
             var filter = Builders<DocumentWithUInt32Field>.Filter.Lte(d => d.X, value);
 
             var renderedFilter = Render(filter);
-            var ids = __collection.Find(filter).ToList().Select(d => d.Id);
+            var ids = s_collection.Find(filter).ToList().Select(d => d.Id);
 
             renderedFilter.Should().Be(expectedFilter);
             ids.Should().Equal(expectedIds);
@@ -1414,7 +1414,7 @@ namespace MongoDB.Driver.Tests
 
         private void EnsureTestData()
         {
-            var _ = __ensureTestData.Value;
+            var _ = s_ensureTestData.Value;
         }
 
         private BsonDocument Render(FilterDefinition<DocumentWithUInt32Field> filter)
@@ -1436,21 +1436,21 @@ namespace MongoDB.Driver.Tests
     public class FieldDefinitionBuilderUInt64Tests
     {
         #region static
-        private static readonly IMongoCollection<DocumentWithUInt64Field> __collection;
-        private static readonly IMongoDatabase __database;
-        private static readonly Lazy<bool> __ensureTestData = new Lazy<bool>(CreateTestData);
+        private static readonly IMongoCollection<DocumentWithUInt64Field> s_collection;
+        private static readonly IMongoDatabase s_database;
+        private static readonly Lazy<bool> s_ensureTestData = new Lazy<bool>(CreateTestData);
 
         static FieldDefinitionBuilderUInt64Tests()
         {
             var client = DriverTestConfiguration.Client;
-            __database = client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
-            __collection = __database.GetCollection<DocumentWithUInt64Field>(DriverTestConfiguration.CollectionNamespace.CollectionName);
+            s_database = client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
+            s_collection = s_database.GetCollection<DocumentWithUInt64Field>(DriverTestConfiguration.CollectionNamespace.CollectionName);
         }
 
         private static bool CreateTestData()
         {
-            __database.DropCollection(__collection.CollectionNamespace.CollectionName);
-            __collection.InsertMany(new[]
+            s_database.DropCollection(s_collection.CollectionNamespace.CollectionName);
+            s_collection.InsertMany(new[]
             {
                 new DocumentWithUInt64Field { Id = 1, X = 0UL },
                 new DocumentWithUInt64Field { Id = 2, X = 1UL },
@@ -1479,7 +1479,7 @@ namespace MongoDB.Driver.Tests
             var filter = Builders<DocumentWithUInt64Field>.Filter.Gt("X", value);
 
             var renderedFilter = Render(filter);
-            var ids = __collection.Find(filter).ToList().Select(d => d.Id);
+            var ids = s_collection.Find(filter).ToList().Select(d => d.Id);
 
             renderedFilter.Should().Be(expectedFilter);
             ids.Should().Equal(expectedIds);
@@ -1500,7 +1500,7 @@ namespace MongoDB.Driver.Tests
             var filter = Builders<DocumentWithUInt64Field>.Filter.Gt(d => d.X, value);
 
             var renderedFilter = Render(filter);
-            var ids = __collection.Find(filter).ToList().Select(d => d.Id);
+            var ids = s_collection.Find(filter).ToList().Select(d => d.Id);
 
             renderedFilter.Should().Be(expectedFilter);
             ids.Should().Equal(expectedIds);
@@ -1521,7 +1521,7 @@ namespace MongoDB.Driver.Tests
             var filter = Builders<DocumentWithUInt64Field>.Filter.Gte("X", value);
 
             var renderedFilter = Render(filter);
-            var ids = __collection.Find(filter).ToList().Select(d => d.Id);
+            var ids = s_collection.Find(filter).ToList().Select(d => d.Id);
 
             renderedFilter.Should().Be(expectedFilter);
             ids.Should().Equal(expectedIds);
@@ -1542,7 +1542,7 @@ namespace MongoDB.Driver.Tests
             var filter = Builders<DocumentWithUInt64Field>.Filter.Gte(d => d.X, value);
 
             var renderedFilter = Render(filter);
-            var ids = __collection.Find(filter).ToList().Select(d => d.Id);
+            var ids = s_collection.Find(filter).ToList().Select(d => d.Id);
 
             renderedFilter.Should().Be(expectedFilter);
             ids.Should().Equal(expectedIds);
@@ -1563,7 +1563,7 @@ namespace MongoDB.Driver.Tests
             var filter = Builders<DocumentWithUInt64Field>.Filter.Lt("X", value);
 
             var renderedFilter = Render(filter);
-            var ids = __collection.Find(filter).ToList().Select(d => d.Id);
+            var ids = s_collection.Find(filter).ToList().Select(d => d.Id);
 
             renderedFilter.Should().Be(expectedFilter);
             ids.Should().Equal(expectedIds);
@@ -1584,7 +1584,7 @@ namespace MongoDB.Driver.Tests
             var filter = Builders<DocumentWithUInt64Field>.Filter.Lt(d => d.X, value);
 
             var renderedFilter = Render(filter);
-            var ids = __collection.Find(filter).ToList().Select(d => d.Id);
+            var ids = s_collection.Find(filter).ToList().Select(d => d.Id);
 
             renderedFilter.Should().Be(expectedFilter);
             ids.Should().Equal(expectedIds);
@@ -1605,7 +1605,7 @@ namespace MongoDB.Driver.Tests
             var filter = Builders<DocumentWithUInt64Field>.Filter.Lte("X", value);
 
             var renderedFilter = Render(filter);
-            var ids = __collection.Find(filter).ToList().Select(d => d.Id);
+            var ids = s_collection.Find(filter).ToList().Select(d => d.Id);
 
             renderedFilter.Should().Be(expectedFilter);
             ids.Should().Equal(expectedIds);
@@ -1626,7 +1626,7 @@ namespace MongoDB.Driver.Tests
             var filter = Builders<DocumentWithUInt64Field>.Filter.Lte(d => d.X, value);
 
             var renderedFilter = Render(filter);
-            var ids = __collection.Find(filter).ToList().Select(d => d.Id);
+            var ids = s_collection.Find(filter).ToList().Select(d => d.Id);
 
             renderedFilter.Should().Be(expectedFilter);
             ids.Should().Equal(expectedIds);
@@ -1634,7 +1634,7 @@ namespace MongoDB.Driver.Tests
 
         private void EnsureTestData()
         {
-            var _ = __ensureTestData.Value;
+            var _ = s_ensureTestData.Value;
         }
 
         private BsonDocument Render(FilterDefinition<DocumentWithUInt64Field> filter)

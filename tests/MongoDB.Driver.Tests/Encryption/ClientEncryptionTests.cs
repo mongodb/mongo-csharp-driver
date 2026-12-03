@@ -41,9 +41,9 @@ namespace MongoDB.Driver.Tests.Encryption
     public class ClientEncryptionTests
     {
         #region static
-        private static readonly ClusterId __clusterId = new ClusterId();
-        private static readonly EndPoint __endPoint = new DnsEndPoint("localhost", 27017);
-        private static readonly CollectionNamespace __keyVaultCollectionNamespace = CollectionNamespace.FromFullName("datakeys.keyvault");
+        private static readonly ClusterId s_clusterId = new ClusterId();
+        private static readonly EndPoint s_endPoint = new DnsEndPoint("localhost", 27017);
+        private static readonly CollectionNamespace s_keyVaultCollectionNamespace = CollectionNamespace.FromFullName("datakeys.keyvault");
         #endregion
 
         [Fact]
@@ -104,12 +104,12 @@ namespace MongoDB.Driver.Tests.Encryption
             const string kmsProvider = "local";
             const string collectionName = "collName";
             const string encryptedFieldsStr = "{ fields : [{ keyId : null }, { keyId : null }] }";
-            var serverId = new ServerId(__clusterId, __endPoint);
-            var serverDescription = new ServerDescription(serverId, __endPoint, wireVersionRange: new Range<int>(20, 21), type: ServerType.ReplicaSetPrimary);
+            var serverId = new ServerId(s_clusterId, s_endPoint);
+            var serverDescription = new ServerDescription(serverId, s_endPoint, wireVersionRange: new Range<int>(20, 21), type: ServerType.ReplicaSetPrimary);
             var mockCluster = new Mock<IClusterInternal>();
 
             var clusterDescription = new ClusterDescription(
-                __clusterId,
+                s_clusterId,
                 false,
                 null,
                 ClusterType.ReplicaSet,
@@ -194,11 +194,11 @@ namespace MongoDB.Driver.Tests.Encryption
         {
             const string kmsProvider = "local";
             const string collectionName = "collName";
-            var serverId = new ServerId(__clusterId, __endPoint);
-            var serverDescription = new ServerDescription(serverId, __endPoint, wireVersionRange: new Range<int>(20, 21), type: ServerType.ReplicaSetPrimary);
+            var serverId = new ServerId(s_clusterId, s_endPoint);
+            var serverDescription = new ServerDescription(serverId, s_endPoint, wireVersionRange: new Range<int>(20, 21), type: ServerType.ReplicaSetPrimary);
             var mockCluster = new Mock<IClusterInternal>();
             var clusterDescription = new ClusterDescription(
-                __clusterId,
+                s_clusterId,
                 false,
                 null,
                 ClusterType.ReplicaSet,
@@ -357,7 +357,7 @@ namespace MongoDB.Driver.Tests.Encryption
         {
             var clientEncryptionOptions = new ClientEncryptionOptions(
                 client ?? DriverTestConfiguration.Client,
-                __keyVaultCollectionNamespace,
+                s_keyVaultCollectionNamespace,
                 kmsProviders: EncryptionTestHelper.GetKmsProviders("local"));
 
             return new ClientEncryption(clientEncryptionOptions);

@@ -26,8 +26,8 @@ namespace MongoDB.Driver.Core.Misc
     internal class DnsClientWrapper : IDnsResolver
     {
         #region static
-        private static IDnsResolver __instance = new DnsClientWrapper();
-        public static IDnsResolver Instance => __instance;
+        private static IDnsResolver s_instance = new DnsClientWrapper();
+        public static IDnsResolver Instance => s_instance;
         #endregion
 
         private readonly Lazy<LookupClient> _lookupClient;

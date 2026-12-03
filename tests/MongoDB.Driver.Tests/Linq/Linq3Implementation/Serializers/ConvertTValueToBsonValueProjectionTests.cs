@@ -32,24 +32,24 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Serializers
     // Regression test for CSHARP-4368.
     public class ConvertTValueToBsonValueProjectionTests : Linq3IntegrationTest
     {
-        private static readonly IBsonSerializer<Guid> __guidSerializerWithStandardRepresentation;
-        private static readonly IBsonSerializer<Guid?> __nullableGuidSerializerWithStandardRepresentation;
+        private static readonly IBsonSerializer<Guid> s_guidSerializerWithStandardRepresentation;
+        private static readonly IBsonSerializer<Guid?> s_nullableGuidSerializerWithStandardRepresentation;
 
         static ConvertTValueToBsonValueProjectionTests()
         {
-            __guidSerializerWithStandardRepresentation = new GuidSerializer(GuidRepresentation.Standard);
-            __nullableGuidSerializerWithStandardRepresentation = new NullableSerializer<Guid>(__guidSerializerWithStandardRepresentation);
+            s_guidSerializerWithStandardRepresentation = new GuidSerializer(GuidRepresentation.Standard);
+            s_nullableGuidSerializerWithStandardRepresentation = new NullableSerializer<Guid>(s_guidSerializerWithStandardRepresentation);
 
             var guidClassMap = BsonClassMap.RegisterClassMap<Document<Guid>>(
                 cm =>
                 {
-                    cm.MapMember(x => x.V).SetSerializer(__guidSerializerWithStandardRepresentation);
+                    cm.MapMember(x => x.V).SetSerializer(s_guidSerializerWithStandardRepresentation);
                 });
 
             var nullableGuidClassMap = BsonClassMap.RegisterClassMap<Document<Guid?>>(
                 cm =>
                 {
-                    cm.MapMember(x => x.V).SetSerializer(__nullableGuidSerializerWithStandardRepresentation);
+                    cm.MapMember(x => x.V).SetSerializer(s_nullableGuidSerializerWithStandardRepresentation);
                 });
         }
 
@@ -67,7 +67,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Serializers
             return new TestCase { ValueType = typeof(TValue), ValueAsJson = valueAsJson, Projection = projection };
         }
 
-        public static TestCase[] __testCases = new TestCase[]
+        public static TestCase[] s_testCases = new TestCase[]
         {
             CreateTestCase<Anything>("{ X : 1 }", x => (BsonValue)(object)x.V),
             CreateTestCase<Anything>("null", x => (BsonValue)(object)x.V),
@@ -108,11 +108,11 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Serializers
 
         public static IEnumerable<object[]> Convert_to_BsonValue_from_TValue_should_work_MemberData()
         {
-            for (var i = 0; i < __testCases.Length; i++)
+            for (var i = 0; i < s_testCases.Length; i++)
             {
-                var valueType = __testCases[i].ValueType;
-                var valueAsJson = __testCases[i].ValueAsJson;
-                var projectionAsString = __testCases[i].Projection.ToString();
+                var valueType = s_testCases[i].ValueType;
+                var valueAsJson = s_testCases[i].ValueAsJson;
+                var projectionAsString = s_testCases[i].Projection.ToString();
                 yield return new object[] { valueType, i, valueAsJson, projectionAsString };
             }
         }
@@ -130,12 +130,12 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Serializers
         {
             var serializer = typeof(TValue) switch
             {
-                var type when type == typeof(Guid) => (IBsonSerializer<TValue>)__guidSerializerWithStandardRepresentation,
-                var type when type == typeof(Guid?) => (IBsonSerializer<TValue>)__nullableGuidSerializerWithStandardRepresentation,
+                var type when type == typeof(Guid) => (IBsonSerializer<TValue>)s_guidSerializerWithStandardRepresentation,
+                var type when type == typeof(Guid?) => (IBsonSerializer<TValue>)s_nullableGuidSerializerWithStandardRepresentation,
                 _ => BsonSerializer.LookupSerializer<TValue>()
             };
             var value = Deserialize(serializer, valueAsJson);
-            var projection = (Expression<Func<Document<TValue>, BsonValue>>)__testCases[i].Projection;
+            var projection = (Expression<Func<Document<TValue>, BsonValue>>)s_testCases[i].Projection;
             var expectedResult = BsonSerializer.Deserialize<BsonValue>(valueAsJson);
 
             var collection = CreateCollection(value);

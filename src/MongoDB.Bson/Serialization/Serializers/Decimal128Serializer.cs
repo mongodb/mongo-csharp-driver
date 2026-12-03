@@ -25,12 +25,12 @@ namespace MongoDB.Bson.Serialization.Serializers
     public sealed class Decimal128Serializer : StructSerializerBase<Decimal128>, IRepresentationConfigurable<Decimal128Serializer>, IRepresentationConverterConfigurable<Decimal128Serializer>
     {
         #region static
-        private static readonly Decimal128Serializer __instance = new Decimal128Serializer();
+        private static readonly Decimal128Serializer s_instance = new Decimal128Serializer();
 
         /// <summary>
         /// Gets a cached instance of a Decimal128Serializer with Decimal128 representation.
         /// </summary>
-        public static Decimal128Serializer Instance => __instance;
+        public static Decimal128Serializer Instance => s_instance;
         #endregion
 
         private readonly BsonType _representation;

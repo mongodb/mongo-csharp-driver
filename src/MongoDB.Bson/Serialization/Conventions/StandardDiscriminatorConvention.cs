@@ -25,8 +25,8 @@ namespace MongoDB.Bson.Serialization.Conventions
     /// </summary>
     public abstract class StandardDiscriminatorConvention : IDiscriminatorConvention
     {
-        private static readonly ScalarDiscriminatorConvention __scalar = new ScalarDiscriminatorConvention("_t");
-        private static readonly HierarchicalDiscriminatorConvention __hierarchical = new HierarchicalDiscriminatorConvention("_t");
+        private static readonly ScalarDiscriminatorConvention s_scalar = new ScalarDiscriminatorConvention("_t");
+        private static readonly HierarchicalDiscriminatorConvention s_hierarchical = new HierarchicalDiscriminatorConvention("_t");
 
         private readonly string _elementName;
         private protected readonly IBsonSerializationDomain _serializationDomain;
@@ -64,7 +64,7 @@ namespace MongoDB.Bson.Serialization.Conventions
         /// </summary>
         public static ScalarDiscriminatorConvention Scalar
         {
-            get { return __scalar; }
+            get { return s_scalar; }
         }
 
         /// <summary>
@@ -72,7 +72,7 @@ namespace MongoDB.Bson.Serialization.Conventions
         /// </summary>
         public static HierarchicalDiscriminatorConvention Hierarchical
         {
-            get { return __hierarchical; }
+            get { return s_hierarchical; }
         }
 
         /// <summary>

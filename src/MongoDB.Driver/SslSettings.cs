@@ -32,7 +32,7 @@ namespace MongoDB.Driver
     /// </summary>
     public class SslSettings : IEquatable<SslSettings>
     {
-        private static readonly IEqualityComparer<X509CertificateCollection> __certificateCollectionEqualityComparer = new X509CertificateCollectionEqualityComparer();
+        private static readonly IEqualityComparer<X509CertificateCollection> s_certificateCollectionEqualityComparer = new X509CertificateCollectionEqualityComparer();
 
         private bool _checkCertificateRevocation = false;
         private X509CertificateCollection _clientCertificateCollection;
@@ -183,7 +183,7 @@ namespace MongoDB.Driver
             var rhs = (SslSettings)obj;
             return
                 _checkCertificateRevocation == rhs._checkCertificateRevocation &&
-                __certificateCollectionEqualityComparer.Equals(_clientCertificateCollection, rhs._clientCertificateCollection) &&
+                s_certificateCollectionEqualityComparer.Equals(_clientCertificateCollection, rhs._clientCertificateCollection) &&
                 object.Equals(_clientCertificateSelectionCallback, rhs._clientCertificateSelectionCallback) &&
                 _enabledSslProtocols == rhs._enabledSslProtocols &&
                 object.Equals(_serverCertificateValidationCallback, rhs._serverCertificateValidationCallback);
@@ -216,7 +216,7 @@ namespace MongoDB.Driver
                 return _hashCode;
             }
 
-            int? certCollectionHashCode = _clientCertificateCollection != null ? __certificateCollectionEqualityComparer.GetHashCode(_clientCertificateCollection) : null;
+            int? certCollectionHashCode = _clientCertificateCollection != null ? s_certificateCollectionEqualityComparer.GetHashCode(_clientCertificateCollection) : null;
             return new Hasher()
                 .Hash(_checkCertificateRevocation)
                 .Hash(certCollectionHashCode)

@@ -31,8 +31,8 @@ namespace MongoDB.Driver
     [TypeConverter(typeof(MongoUrlTypeConverter))]
     public class MongoUrl : IEquatable<MongoUrl>
     {
-        private static readonly object __staticLock = new object();
-        private static readonly Dictionary<string, MongoUrl> __cache = new Dictionary<string, MongoUrl>();
+        private static readonly object s_staticLock = new object();
+        private static readonly Dictionary<string, MongoUrl> s_cache = new Dictionary<string, MongoUrl>();
 
         private readonly bool _allowInsecureTls;
         private readonly string _applicationName;
@@ -579,9 +579,9 @@ namespace MongoDB.Driver
         /// </summary>
         public static void ClearCache()
         {
-            lock (__staticLock)
+            lock (s_staticLock)
             {
-                __cache.Clear();
+                s_cache.Clear();
             }
         }
 
@@ -593,25 +593,25 @@ namespace MongoDB.Driver
         public static MongoUrl Create(string url)
         {
             // cache previously seen urls to avoid repeated parsing
-            lock (__staticLock)
+            lock (s_staticLock)
             {
                 MongoUrl mongoUrl;
-                if (!__cache.TryGetValue(url, out mongoUrl))
+                if (!s_cache.TryGetValue(url, out mongoUrl))
                 {
                     mongoUrl = new MongoUrl(url);
                     var canonicalUrl = mongoUrl.Url;
                     if (canonicalUrl != url)
                     {
-                        if (__cache.ContainsKey(canonicalUrl))
+                        if (s_cache.ContainsKey(canonicalUrl))
                         {
-                            mongoUrl = __cache[canonicalUrl]; // use existing MongoUrl
+                            mongoUrl = s_cache[canonicalUrl]; // use existing MongoUrl
                         }
                         else
                         {
-                            __cache[canonicalUrl] = mongoUrl; // cache under canonicalUrl also
+                            s_cache[canonicalUrl] = mongoUrl; // cache under canonicalUrl also
                         }
                     }
-                    __cache[url] = mongoUrl;
+                    s_cache[url] = mongoUrl;
                 }
                 return mongoUrl;
             }

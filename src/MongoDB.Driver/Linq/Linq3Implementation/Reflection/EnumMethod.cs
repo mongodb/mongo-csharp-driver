@@ -20,13 +20,13 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
 {
     internal static class EnumMethod
     {
-        private static readonly MethodInfo __hasFlag;
+        private static readonly MethodInfo s_hasFlag;
 
         static EnumMethod()
         {
-            __hasFlag = ReflectionInfo.Method((Enum e, Enum flag) => e.HasFlag(flag));
+            s_hasFlag = ReflectionInfo.Method((Enum e, Enum flag) => e.HasFlag(flag));
         }
 
-        public static MethodInfo HasFlag => __hasFlag;
+        public static MethodInfo HasFlag => s_hasFlag;
     }
 }

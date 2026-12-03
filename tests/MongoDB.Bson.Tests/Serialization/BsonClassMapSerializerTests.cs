@@ -31,19 +31,19 @@ namespace MongoDB.Bson.Tests.Serialization
 {
     public class BsonClassMapSerializerTests
     {
-        private static readonly BsonClassMap __classMap1;
-        private static readonly BsonClassMap __classMap2;
+        private static readonly BsonClassMap s_classMap1;
+        private static readonly BsonClassMap s_classMap2;
 
         static BsonClassMapSerializerTests()
         {
-            __classMap1 = new BsonClassMap(typeof(MyModel));
-            __classMap1.AutoMap();
-            __classMap1.Freeze();
+            s_classMap1 = new BsonClassMap(typeof(MyModel));
+            s_classMap1.AutoMap();
+            s_classMap1.Freeze();
 
-            __classMap2 = new BsonClassMap(typeof(MyModel));
-            __classMap2.AutoMap();
-            __classMap2.MapProperty("Id").SetSerializer(new StringSerializer(BsonType.ObjectId));
-            __classMap2.Freeze();
+            s_classMap2 = new BsonClassMap(typeof(MyModel));
+            s_classMap2.AutoMap();
+            s_classMap2.MapProperty("Id").SetSerializer(new StringSerializer(BsonType.ObjectId));
+            s_classMap2.Freeze();
         }
 
         [Theory]
@@ -138,7 +138,7 @@ namespace MongoDB.Bson.Tests.Serialization
         [Fact]
         public void Equals_null_should_return_false()
         {
-            var x = new BsonClassMapSerializer<MyModel>(__classMap1);
+            var x = new BsonClassMapSerializer<MyModel>(s_classMap1);
 
             var result = x.Equals(null);
 
@@ -148,7 +148,7 @@ namespace MongoDB.Bson.Tests.Serialization
         [Fact]
         public void Equals_object_should_return_false()
         {
-            var x = new BsonClassMapSerializer<MyModel>(__classMap1);
+            var x = new BsonClassMapSerializer<MyModel>(s_classMap1);
             var y = new object();
 
             var result = x.Equals(y);
@@ -159,7 +159,7 @@ namespace MongoDB.Bson.Tests.Serialization
         [Fact]
         public void Equals_self_should_return_true()
         {
-            var x = new BsonClassMapSerializer<MyModel>(__classMap1);
+            var x = new BsonClassMapSerializer<MyModel>(s_classMap1);
 
             var result = x.Equals(x);
 
@@ -169,8 +169,8 @@ namespace MongoDB.Bson.Tests.Serialization
         [Fact]
         public void Equals_with_equal_fields_should_return_true()
         {
-            var x = new BsonClassMapSerializer<MyModel>(__classMap1);
-            var y = new BsonClassMapSerializer<MyModel>(__classMap1);
+            var x = new BsonClassMapSerializer<MyModel>(s_classMap1);
+            var y = new BsonClassMapSerializer<MyModel>(s_classMap1);
 
             var result = x.Equals(y);
 
@@ -180,8 +180,8 @@ namespace MongoDB.Bson.Tests.Serialization
         [Fact]
         public void Equals_with_not_equal_field_should_return_false()
         {
-            var x = new BsonClassMapSerializer<MyModel>(__classMap1);
-            var y = new BsonClassMapSerializer<MyModel>(__classMap2);
+            var x = new BsonClassMapSerializer<MyModel>(s_classMap1);
+            var y = new BsonClassMapSerializer<MyModel>(s_classMap2);
 
             var result = x.Equals(y);
 
@@ -287,7 +287,7 @@ namespace MongoDB.Bson.Tests.Serialization
         [Fact]
         public void GetHashCode_should_return_zero()
         {
-            var x = new BsonClassMapSerializer<MyModel>(__classMap1);
+            var x = new BsonClassMapSerializer<MyModel>(s_classMap1);
 
             var result = x.GetHashCode();
             result.Should().Be(0);

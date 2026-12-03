@@ -42,7 +42,7 @@ namespace MongoDB.Bson
     /// </summary>
     public class BsonTypeMapperOptions
     {
-        private static BsonTypeMapperOptions __defaults = new BsonTypeMapperOptions();
+        private static BsonTypeMapperOptions s_defaults = new BsonTypeMapperOptions();
 
         private bool _isFrozen;
         private DuplicateNameHandling _duplicateNameHandling; // default value zero means Overwrite
@@ -62,16 +62,16 @@ namespace MongoDB.Bson
         /// </summary>
         public static BsonTypeMapperOptions Defaults
         {
-            get { return __defaults; }
+            get { return s_defaults; }
             set
             {
                 if (value.IsFrozen)
                 {
-                    __defaults = value;
+                    s_defaults = value;
                 }
                 else
                 {
-                    __defaults = value.Clone().Freeze();
+                    s_defaults = value.Clone().Freeze();
                 }
             }
         }

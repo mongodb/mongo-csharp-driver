@@ -26,7 +26,7 @@ namespace MongoDB.Driver.Encryption
     {
         private readonly Status _status;
         private readonly IntPtr _id;
-        private bool disposed = false;
+        private bool _disposed = false;
 
         internal KmsRequest(IntPtr id)
         {
@@ -138,14 +138,14 @@ namespace MongoDB.Driver.Encryption
 
         protected virtual void Dispose(bool disposing)
         {
-            if (!disposed)
+            if (!_disposed)
             {
                 if (disposing)
                 {
                     // Dispose managed resources
                     _status?.Dispose();
                 }
-                disposed = true;
+                _disposed = true;
             }
         }
     }

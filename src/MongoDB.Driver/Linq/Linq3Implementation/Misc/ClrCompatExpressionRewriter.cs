@@ -28,10 +28,10 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc;
 /// </summary>
 internal class ClrCompatExpressionRewriter : ExpressionVisitor
 {
-    private static readonly ClrCompatExpressionRewriter __instance = new();
+    private static readonly ClrCompatExpressionRewriter s_instance = new();
 
     public static Expression Rewrite(Expression expression)
-        => __instance.Visit(expression);
+        => s_instance.Visit(expression);
 
     /// <inheritdoc />
     protected override Expression VisitMethodCall(MethodCallExpression node)

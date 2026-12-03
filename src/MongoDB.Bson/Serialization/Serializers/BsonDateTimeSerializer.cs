@@ -20,7 +20,7 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// </summary>
     public sealed class BsonDateTimeSerializer : BsonValueSerializerBase<BsonDateTime>
     {
-        private static readonly BsonDateTimeSerializer __instance = new BsonDateTimeSerializer();
+        private static readonly BsonDateTimeSerializer s_instance = new BsonDateTimeSerializer();
 
         /// <summary>
         /// Initializes a new instance of the BsonDateTimeSerializer class.
@@ -35,7 +35,7 @@ namespace MongoDB.Bson.Serialization.Serializers
         /// </summary>
         public static BsonDateTimeSerializer Instance
         {
-            get { return __instance; }
+            get { return s_instance; }
         }
 
         /// <summary>

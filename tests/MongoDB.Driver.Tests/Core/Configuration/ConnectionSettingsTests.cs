@@ -26,7 +26,7 @@ namespace MongoDB.Driver.Core.Configuration
 {
     public class ConnectionSettingsTests
     {
-        private static readonly ConnectionSettings __defaults = new();
+        private static readonly ConnectionSettings s_defaults = new();
 
         [Fact]
         public void constructor_should_initialize_instance()
@@ -94,12 +94,12 @@ namespace MongoDB.Driver.Core.Configuration
             var subject = new ConnectionSettings(applicationName: "app");
 
             subject.ApplicationName.Should().Be("app");
-            subject.AuthenticatorFactory.Should().Be(__defaults.AuthenticatorFactory);
-            subject.Compressors.Should().Equal(__defaults.Compressors);
+            subject.AuthenticatorFactory.Should().Be(s_defaults.AuthenticatorFactory);
+            subject.Compressors.Should().Equal(s_defaults.Compressors);
             subject.ConnectionIdLocalValueProvider.Should().NotBeNull();
             subject.LibraryInfo.Should().BeNull();
-            subject.MaxIdleTime.Should().Be(__defaults.MaxIdleTime);
-            subject.MaxLifeTime.Should().Be(__defaults.MaxLifeTime);
+            subject.MaxIdleTime.Should().Be(s_defaults.MaxIdleTime);
+            subject.MaxLifeTime.Should().Be(s_defaults.MaxLifeTime);
         }
 
         [Fact]
@@ -111,11 +111,11 @@ namespace MongoDB.Driver.Core.Configuration
 
             subject.ApplicationName.Should().BeNull();
             subject.AuthenticatorFactory.Should().Be(authenticatorFactory);
-            subject.Compressors.Should().BeEquivalentTo(__defaults.Compressors);
+            subject.Compressors.Should().BeEquivalentTo(s_defaults.Compressors);
             subject.ConnectionIdLocalValueProvider.Should().NotBeNull();
             subject.LibraryInfo.Should().BeNull();
-            subject.MaxIdleTime.Should().Be(__defaults.MaxIdleTime);
-            subject.MaxLifeTime.Should().Be(__defaults.MaxLifeTime);
+            subject.MaxIdleTime.Should().Be(s_defaults.MaxIdleTime);
+            subject.MaxLifeTime.Should().Be(s_defaults.MaxLifeTime);
         }
 
         [Fact]
@@ -130,8 +130,8 @@ namespace MongoDB.Driver.Core.Configuration
             subject.Compressors.Should().Equal(compressors);
             subject.ConnectionIdLocalValueProvider.Should().NotBeNull();
             subject.LibraryInfo.Should().BeNull();
-            subject.MaxIdleTime.Should().Be(__defaults.MaxIdleTime);
-            subject.MaxLifeTime.Should().Be(__defaults.MaxLifeTime);
+            subject.MaxIdleTime.Should().Be(s_defaults.MaxIdleTime);
+            subject.MaxLifeTime.Should().Be(s_defaults.MaxLifeTime);
         }
 
         [Fact]
@@ -140,12 +140,12 @@ namespace MongoDB.Driver.Core.Configuration
             var subject = new ConnectionSettings(libraryInfo: new LibraryInfo("lib", "1.0"));
 
             subject.ApplicationName.Should().BeNull();
-            subject.AuthenticatorFactory.Should().Be(__defaults.AuthenticatorFactory);
-            subject.Compressors.Should().Equal(__defaults.Compressors);
+            subject.AuthenticatorFactory.Should().Be(s_defaults.AuthenticatorFactory);
+            subject.Compressors.Should().Equal(s_defaults.Compressors);
             subject.ConnectionIdLocalValueProvider.Should().NotBeNull();
             subject.LibraryInfo.Should().Be(new LibraryInfo("lib", "1.0"));
-            subject.MaxIdleTime.Should().Be(__defaults.MaxIdleTime);
-            subject.MaxLifeTime.Should().Be(__defaults.MaxLifeTime);
+            subject.MaxIdleTime.Should().Be(s_defaults.MaxIdleTime);
+            subject.MaxLifeTime.Should().Be(s_defaults.MaxLifeTime);
         }
 
         [Fact]
@@ -157,11 +157,11 @@ namespace MongoDB.Driver.Core.Configuration
 
             subject.ApplicationName.Should().BeNull();
             subject.AuthenticatorFactory.Should().BeNull();
-            subject.Compressors.Should().Equal(__defaults.Compressors);
+            subject.Compressors.Should().Equal(s_defaults.Compressors);
             subject.ConnectionIdLocalValueProvider.Should().NotBeNull();
             subject.LibraryInfo.Should().BeNull();
             subject.MaxIdleTime.Should().Be(maxIdleTime);
-            subject.MaxLifeTime.Should().Be(__defaults.MaxLifeTime);
+            subject.MaxLifeTime.Should().Be(s_defaults.MaxLifeTime);
         }
 
         [Fact]
@@ -173,10 +173,10 @@ namespace MongoDB.Driver.Core.Configuration
 
             subject.ApplicationName.Should().BeNull();
             subject.AuthenticatorFactory.Should().BeNull();
-            subject.Compressors.Should().Equal(__defaults.Compressors);
+            subject.Compressors.Should().Equal(s_defaults.Compressors);
             subject.ConnectionIdLocalValueProvider.Should().NotBeNull();
             subject.LibraryInfo.Should().BeNull();
-            subject.MaxIdleTime.Should().Be(__defaults.MaxIdleTime);
+            subject.MaxIdleTime.Should().Be(s_defaults.MaxIdleTime);
             subject.MaxLifeTime.Should().Be(maxLifeTime);
         }
 
@@ -191,7 +191,7 @@ namespace MongoDB.Driver.Core.Configuration
 
             result.ApplicationName.Should().Be(newApplicationName);
             result.AuthenticatorFactory.Should().Be(subject.AuthenticatorFactory);
-            result.Compressors.Should().Equal(__defaults.Compressors);
+            result.Compressors.Should().Equal(s_defaults.Compressors);
             result.ConnectionIdLocalValueProvider.Should().Be(subject.ConnectionIdLocalValueProvider);
             result.LibraryInfo.Should().BeNull();
             result.MaxIdleTime.Should().Be(subject.MaxIdleTime);
@@ -263,7 +263,7 @@ namespace MongoDB.Driver.Core.Configuration
 
             result.ApplicationName.Should().Be(subject.ApplicationName);
             result.AuthenticatorFactory.Should().Be(subject.AuthenticatorFactory);
-            result.Compressors.Should().Equal(__defaults.Compressors);
+            result.Compressors.Should().Equal(s_defaults.Compressors);
             result.ConnectionIdLocalValueProvider.Should().Be(subject.ConnectionIdLocalValueProvider);
             result.LibraryInfo.Should().Be(newlibraryInfo);
             result.MaxIdleTime.Should().Be(subject.MaxIdleTime);

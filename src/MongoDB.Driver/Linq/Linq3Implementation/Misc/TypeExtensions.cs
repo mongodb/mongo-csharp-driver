@@ -24,13 +24,13 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
 {
     internal static class TypeExtensions
     {
-        private static readonly Type[] __dictionaryInterfaceDefinitions =
+        private static readonly Type[] s_dictionaryInterfaceDefinitions =
         {
             typeof(IDictionary<,>),
             typeof(IReadOnlyDictionary<,>)
         };
 
-        private static readonly Type[] __tupleTypeDefinitions =
+        private static readonly Type[] s_tupleTypeDefinitions =
         {
             typeof(Tuple<>),
             typeof(Tuple<,>),
@@ -42,7 +42,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
             typeof(Tuple<,,,,,,,>)
         };
 
-        private static readonly Type[] __valueTupleTypeDefinitions =
+        private static readonly Type[] s_valueTupleTypeDefinitions =
         {
             typeof(ValueTuple<>),
             typeof(ValueTuple<,>),
@@ -103,7 +103,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
         public static bool ImplementsDictionaryInterface(this Type type, out Type keyType, out Type valueType)
         {
             // note: returns true for IReadOnlyDictionary also
-            if (TryGetGenericInterface(type, __dictionaryInterfaceDefinitions, out var dictionaryInterface))
+            if (TryGetGenericInterface(type, s_dictionaryInterfaceDefinitions, out var dictionaryInterface))
             {
                 var genericArguments = dictionaryInterface.GetGenericArguments();
                 keyType = genericArguments[0];
@@ -411,7 +411,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
             return
                 type.IsConstructedGenericType &&
                 type.GetGenericTypeDefinition() is var typeDefinition &&
-                __tupleTypeDefinitions.Contains(typeDefinition);
+                s_tupleTypeDefinitions.Contains(typeDefinition);
 
         }
 
@@ -425,7 +425,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
             return
                 type.IsConstructedGenericType &&
                 type.GetGenericTypeDefinition() is var typeDefinition &&
-                __valueTupleTypeDefinitions.Contains(typeDefinition);
+                s_valueTupleTypeDefinitions.Contains(typeDefinition);
         }
 
         public static bool TryGetGenericInterface(this Type type, Type genericInterfaceDefintion, out Type genericInterface)

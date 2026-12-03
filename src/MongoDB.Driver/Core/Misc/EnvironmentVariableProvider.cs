@@ -24,8 +24,8 @@ namespace MongoDB.Driver.Core.Misc
 
     internal class EnvironmentVariableProvider : IEnvironmentVariableProvider
     {
-        private static readonly IEnvironmentVariableProvider __instance = new EnvironmentVariableProvider();
-        public static IEnvironmentVariableProvider Instance => __instance;
+        private static readonly IEnvironmentVariableProvider s_instance = new EnvironmentVariableProvider();
+        public static IEnvironmentVariableProvider Instance => s_instance;
 
         public string GetEnvironmentVariable(string name) => Environment.GetEnvironmentVariable(name);
     }

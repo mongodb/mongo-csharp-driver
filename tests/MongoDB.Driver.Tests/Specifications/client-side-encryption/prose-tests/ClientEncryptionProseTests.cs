@@ -61,8 +61,8 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
     public class ClientEncryptionProseTests : LoggableTestClass
     {
         #region static
-        private static readonly CollectionNamespace __collCollectionNamespace = CollectionNamespace.FromFullName("db.coll");
-        private static readonly CollectionNamespace __keyVaultCollectionNamespace = CollectionNamespace.FromFullName("keyvault.datakeys");
+        private static readonly CollectionNamespace s_collCollectionNamespace = CollectionNamespace.FromFullName("db.coll");
+        private static readonly CollectionNamespace s_keyVaultCollectionNamespace = CollectionNamespace.FromFullName("keyvault.datakeys");
         #endregion
 
         private const string SchemaMap =
@@ -113,7 +113,7 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
                     }]
                 }");
 
-                DropCollection(__collCollectionNamespace, encryptedFields);
+                DropCollection(s_collCollectionNamespace, encryptedFields);
 
                 RunTestCase(testCase);
 
@@ -124,7 +124,7 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
                         case 1: // Case 1: Simple Creation and Validation
                             {
                                 // masterKey will be assigned automatically
-                                var collection = CreateEncryptedCollection(client, clientEncryption, __collCollectionNamespace, encryptedFields, kmsProvider, async, out _);
+                                var collection = CreateEncryptedCollection(client, clientEncryption, s_collCollectionNamespace, encryptedFields, kmsProvider, async, out _);
 
                                 var exception = Record.Exception(() => Insert(collection, async, new BsonDocument("ssn", "123-45-6789")));
                                 exception.Should().BeOfType<MongoBulkWriteException<BsonDocument>>().Which.Message.Should().Contain("Document failed validation");
@@ -132,7 +132,7 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
                             break;
                         case 2: // Case 2: Missing ``encryptedFields``
                             {
-                                var exception = Record.Exception(() => CreateEncryptedCollection(client, clientEncryption, __collCollectionNamespace, encryptedFields: null, kmsProvider, async, out _));
+                                var exception = Record.Exception(() => CreateEncryptedCollection(client, clientEncryption, s_collCollectionNamespace, encryptedFields: null, kmsProvider, async, out _));
 
                                 exception
                                     .Should().BeOfType<MongoEncryptionCreateCollectionException>().Which.InnerException
@@ -143,7 +143,7 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
                             {
                                 var effectiveEncryptedFields = encryptedFields.DeepClone();
                                 effectiveEncryptedFields["fields"].AsBsonArray[0].AsBsonDocument["keyId"] = false;
-                                var exception = Record.Exception(() => CreateEncryptedCollection(client, clientEncryption, __collCollectionNamespace, effectiveEncryptedFields.AsBsonDocument, kmsProvider, async, out _));
+                                var exception = Record.Exception(() => CreateEncryptedCollection(client, clientEncryption, s_collCollectionNamespace, effectiveEncryptedFields.AsBsonDocument, kmsProvider, async, out _));
                                 exception
                                     .Should().BeOfType<MongoEncryptionCreateCollectionException>().Which.InnerException
                                     .Should().BeOfType<MongoCommandException>().Which.Message.Should().Contain("BSON field 'create.encryptedFields.fields.keyId' is the wrong type 'bool', expected type 'binData'");
@@ -152,7 +152,7 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
                         case 4: // Case 4: Insert encrypted value
                             {
                                 var createCollectionOptions = new CreateCollectionOptions { EncryptedFields = encryptedFields };
-                                var collection = CreateEncryptedCollection<BsonDocument>(client, clientEncryption, __collCollectionNamespace, createCollectionOptions, kmsProvider, async, out var effectiveEncryptedFields);
+                                var collection = CreateEncryptedCollection<BsonDocument>(client, clientEncryption, s_collCollectionNamespace, createCollectionOptions, kmsProvider, async, out var effectiveEncryptedFields);
                                 var dataKey = effectiveEncryptedFields["fields"].AsBsonArray[0].AsBsonDocument["keyId"].AsGuid; // get generated datakey
                                 var encryptedValue = ExplicitEncrypt(clientEncryption, new EncryptOptions(algorithm: EncryptionAlgorithm.Unindexed, keyId: dataKey), "123-45-6789", async); // use explicit encryption to encrypt data before inserting
                                 Insert(collection, async, new BsonDocument("ssn", encryptedValue));
@@ -173,12 +173,12 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
             using (var clientEncrypted = ConfigureClientEncrypted(kmsProviderFilter: "local", eventCapturer: eventCapturer))
             {
                 var collLimitSchema = JsonFileReader.Instance.Documents["limits.limits-schema.json"];
-                CreateCollection(client, __collCollectionNamespace, new BsonDocument("$jsonSchema", collLimitSchema));
+                CreateCollection(client, s_collCollectionNamespace, new BsonDocument("$jsonSchema", collLimitSchema));
                 var datakeysLimitsKey = JsonFileReader.Instance.Documents["limits.limits-key.json"];
-                var keyVaultCollection = GetCollection(client, __keyVaultCollectionNamespace);
+                var keyVaultCollection = GetCollection(client, s_keyVaultCollectionNamespace);
                 Insert(keyVaultCollection, async, datakeysLimitsKey);
 
-                var coll = GetCollection(clientEncrypted, __collCollectionNamespace);
+                var coll = GetCollection(clientEncrypted, s_collCollectionNamespace);
 
                 var exception = Record.Exception(
                     () => Insert(
@@ -356,7 +356,7 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
 
                 using (var clientEncrypted = ConfigureClientEncrypted(kmsProviderFilter: "local", extraOptions: extraOptions))
                 {
-                    var coll = GetCollection(clientEncrypted, __collCollectionNamespace);
+                    var coll = GetCollection(clientEncrypted, s_collCollectionNamespace);
 
                     _ = Record.Exception(() => Insert(coll, async, new BsonDocument("unencrypted", "test")));
                 }
@@ -413,7 +413,7 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
                 kmsProviderFilter: "local",
                 extraOptions: extraOptions))
             {
-                var coll = GetCollection(clientEncrypted, __collCollectionNamespace);
+                var coll = GetCollection(clientEncrypted, s_collCollectionNamespace);
                 var exception = Record.Exception(() => Insert(coll, async, new BsonDocument("encrypted", "test")));
 
                 AssertInnerEncryptionExceptionRegex<TimeoutException>(exception, "A timeout occurred after \\d+ms selecting a server");
@@ -436,7 +436,7 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
             using (var clientEncrypted = EnsureEnvironmentAndConfigureTestClientEncrypted())
             using (var mongocryptdClient = new MongoClient("mongodb://localhost:27021/?serverSelectionTimeoutMS=1000"))
             {
-                var coll = GetCollection(clientEncrypted, __collCollectionNamespace);
+                var coll = GetCollection(clientEncrypted, s_collCollectionNamespace);
                 Insert(coll, async, new BsonDocument("unencrypted", "test"));
 
                 var adminDatabase = mongocryptdClient.GetDatabase(DatabaseNamespace.Admin.DatabaseName);
@@ -487,10 +487,10 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
         {
             RequireServer.Check().Supports(Feature.Csfle2QEv2).ClusterTypes(ClusterType.ReplicaSet, ClusterType.Sharded, ClusterType.LoadBalanced);
 
-            using var client = ConfigureClient(keyVaultNamespace: __keyVaultCollectionNamespace, kmsProviders: EncryptionTestHelper.GetKmsProviders("local"));
+            using var client = ConfigureClient(keyVaultNamespace: s_keyVaultCollectionNamespace, kmsProviders: EncryptionTestHelper.GetKmsProviders("local"));
             using var clientEncryption = ConfigureClientEncryption(client, kmsProviderNames: "local");
 
-            var datakeysCollection = GetCollection(client, __keyVaultCollectionNamespace);
+            var datakeysCollection = GetCollection(client, s_keyVaultCollectionNamespace);
             var externalKey = JsonFileReader.Instance.Documents["external.external-key.json"];
             datakeysCollection.InsertOne(externalKey);
 
@@ -510,7 +510,7 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
                     }
                 };
 
-            var collection = CreateEncryptedCollection<Patient>(client, clientEncryption, __collCollectionNamespace, encryptedFields, "local", false, out _);
+            var collection = CreateEncryptedCollection<Patient>(client, clientEncryption, s_collCollectionNamespace, encryptedFields, "local", false, out _);
 
             var patient = new Patient() { Name = "Name", Ssn = "14159265359" };
             collection.InsertOne(patient);
@@ -534,9 +534,9 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
             using (var clientEncrypted = ConfigureClientEncrypted(schemaMap))
             using (var clientEncryption = ConfigureClientEncryption(clientEncrypted))
             {
-                CreateCollection(client, __collCollectionNamespace, new BsonDocument("$jsonSchema", corpusSchema));
+                CreateCollection(client, s_collCollectionNamespace, new BsonDocument("$jsonSchema", corpusSchema));
 
-                var keyVaultCollection = GetCollection(client, __keyVaultCollectionNamespace);
+                var keyVaultCollection = GetCollection(client, s_keyVaultCollectionNamespace);
                 Insert(
                     keyVaultCollection,
                     async,
@@ -602,14 +602,14 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
                     }
                 }
 
-                var coll = GetCollection(clientEncrypted, __collCollectionNamespace);
+                var coll = GetCollection(clientEncrypted, s_collCollectionNamespace);
                 Insert(coll, async, corpusCopied);
 
                 var corpusDecrypted = Find(coll, new BsonDocument(), async).Single();
                 corpusDecrypted.Should().Be(corpus);
 
                 var corpusEncryptedExpected = JsonFileReader.Instance.Documents["corpus.corpus-encrypted.json"];
-                coll = GetCollection(client, __collCollectionNamespace);
+                coll = GetCollection(client, s_collCollectionNamespace);
                 var corpusEncryptedActual = Find(coll, new BsonDocument(), async).Single();
                 foreach (var expectedElement in corpusEncryptedExpected.Elements.Where(c => c.Value.IsBsonDocument))
                 {
@@ -697,7 +697,7 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
                 var dataKeyOptions = CreateDataKeyOptions(kmsProvider);
                 var dataKey = CreateDataKey(clientEncryption, kmsProvider, dataKeyOptions, async);
 
-                var keyVaultCollection = GetCollection(client, __keyVaultCollectionNamespace);
+                var keyVaultCollection = GetCollection(client, s_keyVaultCollectionNamespace);
                 var keyVaultDocument =
                     Find(
                         keyVaultCollection,
@@ -717,7 +717,7 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
                     async);
                 encryptedValue.SubType.Should().Be(BsonBinarySubType.Encrypted);
 
-                var coll = GetCollection(clientEncrypted, __collCollectionNamespace);
+                var coll = GetCollection(clientEncrypted, s_collCollectionNamespace);
                 Insert(
                     coll,
                     async,
@@ -743,7 +743,7 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
 
                 if (kmsProvider == "local") // the test description expects this assert only once for a local kms provider
                 {
-                    coll = GetCollection(clientEncrypted, __collCollectionNamespace);
+                    coll = GetCollection(clientEncrypted, s_collCollectionNamespace);
                     var exception = Record.Exception(() => Insert(coll, async, new BsonDocument("encrypted_placeholder", encryptedValue)));
                     exception.Should().BeOfType<MongoEncryptionException>();
                 }
@@ -993,17 +993,17 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
             ResetProxyMetrics(HttpProxyPort, useTls: false);
 
             using var clientEncrypted = ConfigureClientEncrypted(
-                schemaMap: new BsonDocument(__collCollectionNamespace.FullName, schema),
+                schemaMap: new BsonDocument(s_collCollectionNamespace.FullName, schema),
                 kmsProviderFilter: "aws",
                 autoEncryptionOptionsConfigurator: options => options.With(kmsConnector: Optional.Create<IKmsConnector>(connector)));
 
-            var encryptedCollection = GetCollection(clientEncrypted, __collCollectionNamespace);
+            var encryptedCollection = GetCollection(clientEncrypted, s_collCollectionNamespace);
             Insert(encryptedCollection, async, new BsonDocument { { "_id", 1 }, { "encrypted_string", "hello" } });
 
             var decrypted = Find(encryptedCollection, new BsonDocument("_id", 1), async).Single();
             decrypted["encrypted_string"].AsString.Should().Be("hello");
 
-            var stillEncrypted = Find(GetCollection(client, __collCollectionNamespace), new BsonDocument("_id", 1), async).Single();
+            var stillEncrypted = Find(GetCollection(client, s_collCollectionNamespace), new BsonDocument("_id", 1), async).Single();
             stillEncrypted["encrypted_string"].BsonType.Should().Be(BsonType.Binary);
 
             // Exactly one KMS request is expected since the decrypted key is cached; more than one would indicate a DEK caching regression.
@@ -1067,12 +1067,12 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
             using (var client_keyvault = CreateMongoClient(maxPoolSize: 1, writeConcern: WriteConcern.WMajority, readConcern: ReadConcern.Majority, eventCapturer: clientKeyVaultEventCapturer))
             using (var client_test = ConfigureClient(clearCollections: true, writeConcern: WriteConcern.WMajority, readConcern: ReadConcern.Majority))
             {
-                var dataKeysCollection = GetCollection(client_test, __keyVaultCollectionNamespace);
+                var dataKeysCollection = GetCollection(client_test, s_keyVaultCollectionNamespace);
                 var externalKey = JsonFileReader.Instance.Documents["external.external-key.json"];
                 Insert(dataKeysCollection, async, externalKey);
 
                 var externalSchema = JsonFileReader.Instance.Documents["external.external-schema.json"];
-                CreateCollection(client_test, __collCollectionNamespace, new BsonDocument("$jsonSchema", externalSchema));
+                CreateCollection(client_test, s_collCollectionNamespace, new BsonDocument("$jsonSchema", externalSchema));
 
                 using (var client_encryption = ConfigureClientEncryption(client_test, kmsProviderNames: "local"))
                 {
@@ -1094,7 +1094,7 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
                         IMongoCollection<BsonDocument> collCollection;
                         if (client_encrypted.Settings.AutoEncryptionOptions.BypassAutoEncryption)
                         {
-                            collCollection = GetCollection(client_test, __collCollectionNamespace);
+                            collCollection = GetCollection(client_test, s_collCollectionNamespace);
                             Insert(
                                 collCollection,
                                 async,
@@ -1106,7 +1106,7 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
                         }
                         else
                         {
-                            collCollection = GetCollection(client_encrypted, __collCollectionNamespace);
+                            collCollection = GetCollection(client_encrypted, s_collCollectionNamespace);
                             Insert(
                                 collCollection,
                                 async,
@@ -1117,7 +1117,7 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
                                 });
                         }
 
-                        collCollection = GetCollection(client_encrypted, __collCollectionNamespace);
+                        collCollection = GetCollection(client_encrypted, s_collCollectionNamespace);
                         var findResult = Find(collCollection, BsonDocument.Parse("{ _id : 0 }"), async).Single();
                         findResult.Should().Be($"{{ _id : 0, encrypted : '{value}' }}");
                         var events = eventCapturer.Events.ToList();
@@ -1389,8 +1389,8 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
                 client.GetDatabase(explicitC10CollectionNamespace.DatabaseNamespace.DatabaseName)
                     .DropCollection(explicitC10CollectionNamespace.CollectionName, new DropCollectionOptions { EncryptedFields = encryptedFieldsC10 });
                 CreateCollection(client, explicitC10CollectionNamespace, encryptedFields: encryptedFieldsC10);
-                CreateCollection(client, __keyVaultCollectionNamespace);
-                var keyVaultCollection = GetCollection(client, __keyVaultCollectionNamespace);
+                CreateCollection(client, s_keyVaultCollectionNamespace);
+                var keyVaultCollection = GetCollection(client, s_keyVaultCollectionNamespace);
                 Insert(keyVaultCollection, async, key1Document);
 
                 using (var keyVaultClient = CreateMongoClient())
@@ -1504,11 +1504,11 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
             using (var clientEncrypted = ConfigureClientEncrypted(clientEncryptedSchema, externalKeyVaultClient: externalKeyVaultClient, kmsProviderFilter: "local"))
             using (var clientEncryption = ConfigureClientEncryption(clientEncrypted, kmsProviderNames: "local"))
             {
-                var datakeys = GetCollection(client, __keyVaultCollectionNamespace);
+                var datakeys = GetCollection(client, s_keyVaultCollectionNamespace);
                 var externalKey = JsonFileReader.Instance.Documents["external.external-key.json"];
                 Insert(datakeys, async, externalKey);
 
-                var coll = GetCollection(clientEncrypted, __collCollectionNamespace);
+                var coll = GetCollection(clientEncrypted, s_collCollectionNamespace);
                 var exception = Record.Exception(() => Insert(coll, async, new BsonDocument("encrypted", "test")));
                 if (withExternalKeyVault)
                 {
@@ -2318,7 +2318,7 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
 
             using (var keyVaultClient = ConfigureClient(clearCollections: true, mainCollectionNamespace: explicitEncryption, encryptedFields: encryptedFields))
             {
-                var keyVaultCollection = GetCollection(keyVaultClient, __keyVaultCollectionNamespace);
+                var keyVaultCollection = GetCollection(keyVaultClient, s_keyVaultCollectionNamespace);
                 Insert(keyVaultCollection, async, key1Document);
 
                 using (var clientEncryption = ConfigureClientEncryption(keyVaultClient, kmsProviderNames: kmsProvider))
@@ -2927,7 +2927,7 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
             var key1Document = JsonFileReader.Instance.Documents["etc.data.keys.key1-document.json"];
             var key1Id = key1Document["_id"].AsGuid;
 
-            var keyVaultCollection = GetCollection(keyVaultClient, __keyVaultCollectionNamespace);
+            var keyVaultCollection = GetCollection(keyVaultClient, s_keyVaultCollectionNamespace);
             Insert(keyVaultCollection, async, key1Document);
 
             var encryptOptions = new EncryptOptions(EncryptionAlgorithm.String, keyId: key1Id, contentionFactor: 0);
@@ -3256,7 +3256,7 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
                     .GetDatabase(viewName.DatabaseNamespace.DatabaseName)
                     .CreateView(
                         viewName.CollectionName,
-                        __collCollectionNamespace.CollectionName,
+                        s_collCollectionNamespace.CollectionName,
                         new EmptyPipelineDefinition<BsonDocument>());
 
                 var view = GetCollection(clientEncrypted, viewName);
@@ -3277,7 +3277,7 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
         {
             using (var client = ConfigureClient(clearCollections: true, writeConcern: WriteConcern.WMajority))
             {
-                var keyVaultCollection = GetCollection(client, __keyVaultCollectionNamespace);
+                var keyVaultCollection = GetCollection(client, s_keyVaultCollectionNamespace);
                 keyVaultCollection.Indexes.CreateOne(
                     new CreateIndexModel<BsonDocument>(
                         new BsonDocument("keyAltNames", 1),
@@ -3427,9 +3427,9 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
             var client = CreateMongoClient(maxPoolSize: maxPoolSize, writeConcern: writeConcern, readConcern: readConcern, keyVaultNamespace: keyVaultNamespace, kmsProviders: kmsProviders);
             if (clearCollections)
             {
-                var clientKeyVaultDatabase = client.GetDatabase(__keyVaultCollectionNamespace.DatabaseNamespace.DatabaseName);
-                clientKeyVaultDatabase.DropCollection(__keyVaultCollectionNamespace.CollectionName);
-                mainCollectionNamespace = mainCollectionNamespace ?? __collCollectionNamespace;
+                var clientKeyVaultDatabase = client.GetDatabase(s_keyVaultCollectionNamespace.DatabaseNamespace.DatabaseName);
+                clientKeyVaultDatabase.DropCollection(s_keyVaultCollectionNamespace.CollectionName);
+                mainCollectionNamespace = mainCollectionNamespace ?? s_collCollectionNamespace;
                 var clientDbDatabase = client.GetDatabase(mainCollectionNamespace.DatabaseNamespace.DatabaseName);
                 clientDbDatabase.DropCollection(mainCollectionNamespace.CollectionName, new DropCollectionOptions { EncryptedFields = encryptedFields });
             }
@@ -3489,7 +3489,7 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
 
             var clientEncryptedSettings =
                 CreateMongoClientSettings(
-                    keyVaultNamespace: keyVaultCollectionNamespace ?? __keyVaultCollectionNamespace,
+                    keyVaultNamespace: keyVaultCollectionNamespace ?? s_keyVaultCollectionNamespace,
                     schemaMapDocument: schemaMap,
                     kmsProviders: kmsProviders,
                     externalKeyVaultClient: externalKeyVaultClient,
@@ -3547,7 +3547,7 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
 
             var clientEncryptionOptions = new ClientEncryptionOptions(
                 keyVaultClient: client.Settings.AutoEncryptionOptions?.KeyVaultClient ?? client,
-                keyVaultNamespace: __keyVaultCollectionNamespace,
+                keyVaultNamespace: s_keyVaultCollectionNamespace,
                 kmsProviders: kmsProviders);
 
             if (tlsOptions != null)
@@ -4022,13 +4022,13 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
         public class JsonFileReader : EmbeddedResourceJsonFileReader
         {
             #region static
-            private static readonly string[] __ignoreKeyNames =
+            private static readonly string[] s_ignoreKeyNames =
             {
                 "dbPointer" // not supported
             };
-            private static readonly Lazy<JsonFileReader> __instance = new Lazy<JsonFileReader>(() => new JsonFileReader(), isThreadSafe: true);
+            private static readonly Lazy<JsonFileReader> s_instance = new Lazy<JsonFileReader>(() => new JsonFileReader(), isThreadSafe: true);
 
-            public static JsonFileReader Instance => __instance.Value;
+            public static JsonFileReader Instance => s_instance.Value;
             #endregion
 
             private readonly IReadOnlyDictionary<string, BsonDocument> _documents;
@@ -4085,7 +4085,7 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
             {
                 document.Remove("_path");
                 var ignoredElements = document
-                    .Where(c => __ignoreKeyNames.Any(i => c.Name.Contains(i)))
+                    .Where(c => s_ignoreKeyNames.Any(i => c.Name.Contains(i)))
                     .ToList();
                 foreach (var ignored in ignoredElements.Where(c => c.Value.IsBsonDocument))
                 {
@@ -4136,7 +4136,7 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
             var kmsProviders = EncryptionTestHelper.GetKmsProviders("aws");
             var clientEncryptionOptions = new ClientEncryptionOptions(
                 keyVaultClient: client,
-                keyVaultNamespace: __keyVaultCollectionNamespace,
+                keyVaultNamespace: s_keyVaultCollectionNamespace,
                 kmsProviders: kmsProviders,
                 kmsConnector: Optional.Create(kmsConnector));
             return new ClientEncryption(clientEncryptionOptions);

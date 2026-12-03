@@ -22,16 +22,16 @@ namespace MongoDB.Bson.Tests.IO
 {
     public class BsonBufferValueStraddlesChunksTests
     {
-        private static readonly int __chunkSize = 16 * 1024; // 16KiB
-        private static readonly int __used = 16;
-        private static readonly int __filler = __chunkSize - __used;
+        private static readonly int s_chunkSize = 16 * 1024; // 16KiB
+        private static readonly int s_used = 16;
+        private static readonly int s_filler = s_chunkSize - s_used;
 
         [Fact]
         public void TestNameStraddles()
         {
             var document = new BsonDocument
             {
-                { "x", new string('x', __filler) },
+                { "x", new string('x', s_filler) },
                 { "yyyyyyyy", 1 }
             };
 
@@ -45,7 +45,7 @@ namespace MongoDB.Bson.Tests.IO
         {
             var document = new BsonDocument
             {
-                { "x", new string('x', __filler) },
+                { "x", new string('x', s_filler) },
                 { "y", new BsonArray { 1, 2, 3, 4 } }
             };
 
@@ -59,7 +59,7 @@ namespace MongoDB.Bson.Tests.IO
         {
             var document = new BsonDocument
             {
-                { "x", new string('x', __filler) },
+                { "x", new string('x', s_filler) },
                 { "y", new BsonBinaryData(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8 }) }
             };
 
@@ -73,7 +73,7 @@ namespace MongoDB.Bson.Tests.IO
         {
             var document = new BsonDocument
             {
-                { "x", new string('x', __filler - 4) },
+                { "x", new string('x', s_filler - 4) },
                 { "y", new BsonBinaryData(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8 }) }
             };
 
@@ -87,7 +87,7 @@ namespace MongoDB.Bson.Tests.IO
         {
             var document = new BsonDocument
             {
-                { "x", new string('x', __filler) },
+                { "x", new string('x', s_filler) },
                 { "y", DateTime.UtcNow }
             };
 
@@ -101,7 +101,7 @@ namespace MongoDB.Bson.Tests.IO
         {
             var document = new BsonDocument
             {
-                { "x", new string('x', __filler) },
+                { "x", new string('x', s_filler) },
                 { "y", new BsonDocument { { "a", 1 }, { "b", 2 } } }
             };
 
@@ -115,7 +115,7 @@ namespace MongoDB.Bson.Tests.IO
         {
             var document = new BsonDocument
             {
-                { "x", new string('x', __filler) },
+                { "x", new string('x', s_filler) },
                 { "y", 1.0 }
             };
 
@@ -129,7 +129,7 @@ namespace MongoDB.Bson.Tests.IO
         {
             var document = new BsonDocument
             {
-                { "x", new string('x', __filler) },
+                { "x", new string('x', s_filler) },
                 { "y", 1 }
             };
 
@@ -143,7 +143,7 @@ namespace MongoDB.Bson.Tests.IO
         {
             var document = new BsonDocument
             {
-                { "x", new string('x', __filler) },
+                { "x", new string('x', s_filler) },
                 { "y", 1L }
             };
 
@@ -157,7 +157,7 @@ namespace MongoDB.Bson.Tests.IO
         {
             var document = new BsonDocument
             {
-                { "x", new string('x', __filler) },
+                { "x", new string('x', s_filler) },
                 { "y", new BsonJavaScript("adsfasdf") }
             };
 
@@ -171,7 +171,7 @@ namespace MongoDB.Bson.Tests.IO
         {
             var document = new BsonDocument
             {
-                { "x", new string('x', __filler - 4) },
+                { "x", new string('x', s_filler - 4) },
                 { "y", new BsonJavaScript("adsfasdf") }
             };
 
@@ -185,7 +185,7 @@ namespace MongoDB.Bson.Tests.IO
         {
             var document = new BsonDocument
             {
-                { "x", new string('x', __filler) },
+                { "x", new string('x', s_filler) },
                 { "y", new BsonJavaScriptWithScope("adsfasdf", new BsonDocument("a", 1)) }
             };
 
@@ -199,7 +199,7 @@ namespace MongoDB.Bson.Tests.IO
         {
             var document = new BsonDocument
             {
-                { "x", new string('x', __filler - 4) },
+                { "x", new string('x', s_filler - 4) },
                 { "y", new BsonJavaScriptWithScope("adsfasdf", new BsonDocument("a", 1)) }
             };
 
@@ -213,7 +213,7 @@ namespace MongoDB.Bson.Tests.IO
         {
             var document = new BsonDocument
             {
-                { "x", new string('x', __filler - 8) },
+                { "x", new string('x', s_filler - 8) },
                 { "y", new BsonJavaScriptWithScope("adsfasdf", new BsonDocument("a", 1)) }
             };
 
@@ -227,7 +227,7 @@ namespace MongoDB.Bson.Tests.IO
         {
             var document = new BsonDocument
             {
-                { "x", new string('x', __filler) },
+                { "x", new string('x', s_filler) },
                 { "y", new ObjectId(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 }) }
             };
 
@@ -241,7 +241,7 @@ namespace MongoDB.Bson.Tests.IO
         {
             var document = new BsonDocument
             {
-                { "x", new string('x', __filler) },
+                { "x", new string('x', s_filler) },
                 { "y", "yyyyyyyy" }
             };
 
@@ -255,7 +255,7 @@ namespace MongoDB.Bson.Tests.IO
         {
             var document = new BsonDocument
             {
-                { "x", new string('x', __filler - 4) },
+                { "x", new string('x', s_filler - 4) },
                 { "y", "yyyyyyyy" }
             };
 
@@ -269,7 +269,7 @@ namespace MongoDB.Bson.Tests.IO
         {
             var document = new BsonDocument
             {
-                { "x", new string('x', __filler) },
+                { "x", new string('x', s_filler) },
                 { "y", "yyyyyyyy" }
             };
 
@@ -283,7 +283,7 @@ namespace MongoDB.Bson.Tests.IO
         {
             var document = new BsonDocument
             {
-                { "x", new string('x', __filler - 4) },
+                { "x", new string('x', s_filler - 4) },
                 { "y", "yyyyyyyy" }
             };
 
@@ -297,7 +297,7 @@ namespace MongoDB.Bson.Tests.IO
         {
             var document = new BsonDocument
             {
-                { "x", new string('x', __filler) },
+                { "x", new string('x', s_filler) },
                 { "y", new BsonTimestamp(123456789012345678L) }
             };
 

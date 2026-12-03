@@ -26,9 +26,9 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Ast
     internal sealed class AstPipeline : AstNode
     {
         #region static
-        private static readonly AstPipeline __empty = new AstPipeline([]);
+        private static readonly AstPipeline s_empty = new AstPipeline([]);
 
-        public static AstPipeline Empty => __empty;
+        public static AstPipeline Empty => s_empty;
         #endregion
 
         private readonly IReadOnlyList<AstStage> _stages;

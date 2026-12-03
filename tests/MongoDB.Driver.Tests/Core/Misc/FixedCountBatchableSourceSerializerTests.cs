@@ -27,18 +27,18 @@ namespace MongoDB.Driver.Core.Tests.Core.Misc
 {
     public class FixedCountBatchableSourceSerializerTests
     {
-        private static readonly IBsonSerializer<int> __itemSerializer1 = new Int32Serializer(BsonType.Int32);
-        private static readonly IBsonSerializer<int> __itemSerializer2 = new Int32Serializer(BsonType.String);
-        private static readonly IElementNameValidator __itemElementNameValidator1 = new NoOpElementNameValidator();
-        private static readonly IElementNameValidator __itemElementNameValidator2 = new UpdateElementNameValidator();
-        private static readonly int __count1 = 1;
-        private static readonly int __count2 = 2;
+        private static readonly IBsonSerializer<int> s_itemSerializer1 = new Int32Serializer(BsonType.Int32);
+        private static readonly IBsonSerializer<int> s_itemSerializer2 = new Int32Serializer(BsonType.String);
+        private static readonly IElementNameValidator s_itemElementNameValidator1 = new NoOpElementNameValidator();
+        private static readonly IElementNameValidator s_itemElementNameValidator2 = new UpdateElementNameValidator();
+        private static readonly int s_count1 = 1;
+        private static readonly int s_count2 = 2;
 
         [Fact]
         public void Equals_derived_should_return_false()
         {
-            var x = new FixedCountBatchableSourceSerializer<int>(__itemSerializer1, __itemElementNameValidator1, __count1);
-            var y = new DerivedFromFixedCountBatchableSourceSerializer<int>(__itemSerializer1, __itemElementNameValidator1, __count1);
+            var x = new FixedCountBatchableSourceSerializer<int>(s_itemSerializer1, s_itemElementNameValidator1, s_count1);
+            var y = new DerivedFromFixedCountBatchableSourceSerializer<int>(s_itemSerializer1, s_itemElementNameValidator1, s_count1);
 
             var result = x.Equals(y);
 
@@ -48,7 +48,7 @@ namespace MongoDB.Driver.Core.Tests.Core.Misc
         [Fact]
         public void Equals_null_should_return_false()
         {
-            var x = new FixedCountBatchableSourceSerializer<int>(__itemSerializer1, __itemElementNameValidator1, __count1);
+            var x = new FixedCountBatchableSourceSerializer<int>(s_itemSerializer1, s_itemElementNameValidator1, s_count1);
 
             var result = x.Equals(null);
 
@@ -58,7 +58,7 @@ namespace MongoDB.Driver.Core.Tests.Core.Misc
         [Fact]
         public void Equals_object_should_return_false()
         {
-            var x = new FixedCountBatchableSourceSerializer<int>(__itemSerializer1, __itemElementNameValidator1, __count1);
+            var x = new FixedCountBatchableSourceSerializer<int>(s_itemSerializer1, s_itemElementNameValidator1, s_count1);
             var y = new object();
 
             var result = x.Equals(y);
@@ -69,7 +69,7 @@ namespace MongoDB.Driver.Core.Tests.Core.Misc
         [Fact]
         public void Equals_self_should_return_true()
         {
-            var x = new FixedCountBatchableSourceSerializer<int>(__itemSerializer1, __itemElementNameValidator1, __count1);
+            var x = new FixedCountBatchableSourceSerializer<int>(s_itemSerializer1, s_itemElementNameValidator1, s_count1);
 
             var result = x.Equals(x);
 
@@ -79,8 +79,8 @@ namespace MongoDB.Driver.Core.Tests.Core.Misc
         [Fact]
         public void Equals_with_equal_fields_should_return_true()
         {
-            var x = new FixedCountBatchableSourceSerializer<int>(__itemSerializer1, __itemElementNameValidator1, __count1);
-            var y = new FixedCountBatchableSourceSerializer<int>(__itemSerializer1, __itemElementNameValidator1, __count1);
+            var x = new FixedCountBatchableSourceSerializer<int>(s_itemSerializer1, s_itemElementNameValidator1, s_count1);
+            var y = new FixedCountBatchableSourceSerializer<int>(s_itemSerializer1, s_itemElementNameValidator1, s_count1);
 
             var result = x.Equals(y);
 
@@ -93,12 +93,12 @@ namespace MongoDB.Driver.Core.Tests.Core.Misc
         [InlineData("itemSerializer")]
         public void Equals_with_not_equal_field_should_return_false(string notEqualFieldName)
         {
-            var x = new FixedCountBatchableSourceSerializer<int>(__itemSerializer1, __itemElementNameValidator1, __count1);
+            var x = new FixedCountBatchableSourceSerializer<int>(s_itemSerializer1, s_itemElementNameValidator1, s_count1);
             var y = notEqualFieldName switch
             {
-                "itemSerializer" => new FixedCountBatchableSourceSerializer<int>(__itemSerializer2, __itemElementNameValidator1, __count1),
-                "itemElementNameValidator" => new FixedCountBatchableSourceSerializer<int>(__itemSerializer1, __itemElementNameValidator2, __count1),
-                "count" => new FixedCountBatchableSourceSerializer<int>(__itemSerializer1, __itemElementNameValidator1, __count2),
+                "itemSerializer" => new FixedCountBatchableSourceSerializer<int>(s_itemSerializer2, s_itemElementNameValidator1, s_count1),
+                "itemElementNameValidator" => new FixedCountBatchableSourceSerializer<int>(s_itemSerializer1, s_itemElementNameValidator2, s_count1),
+                "count" => new FixedCountBatchableSourceSerializer<int>(s_itemSerializer1, s_itemElementNameValidator1, s_count2),
                 _ => throw new Exception()
             };
 
@@ -110,7 +110,7 @@ namespace MongoDB.Driver.Core.Tests.Core.Misc
         [Fact]
         public void GetHashCode_should_return_zero()
         {
-            var x = new FixedCountBatchableSourceSerializer<int>(__itemSerializer1, __itemElementNameValidator1, __count1);
+            var x = new FixedCountBatchableSourceSerializer<int>(s_itemSerializer1, s_itemElementNameValidator1, s_count1);
 
             var result = x.GetHashCode();
 

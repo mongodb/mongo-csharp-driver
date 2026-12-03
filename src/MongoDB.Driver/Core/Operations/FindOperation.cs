@@ -31,7 +31,7 @@ namespace MongoDB.Driver.Core.Operations
     internal sealed class FindOperation<TDocument> : IReadOperation<IAsyncCursor<TDocument>>, IExecutableInRetryableReadContext<IAsyncCursor<TDocument>>, ICommandCreator
     {
         #region static
-        private static readonly IBsonSerializer<BsonDocument> __findCommandResultSerializer = new PartiallyRawBsonDocumentSerializer(
+        private static readonly IBsonSerializer<BsonDocument> s_findCommandResultSerializer = new PartiallyRawBsonDocumentSerializer(
             "cursor", new PartiallyRawBsonDocumentSerializer(
                 "firstBatch", new RawBsonArraySerializer()));
         #endregion
@@ -378,7 +378,7 @@ namespace MongoDB.Driver.Core.Operations
             var operation = new ReadCommandOperation<BsonDocument>(
                 _collectionNamespace.DatabaseNamespace,
                 this,
-                __findCommandResultSerializer,
+                s_findCommandResultSerializer,
                 _messageEncoderSettings,
                 OperationName)
             {

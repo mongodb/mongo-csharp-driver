@@ -188,7 +188,7 @@ namespace MongoDB.Driver.Tests.Specifications.bson_corpus
 
         private class TestCaseFactory : JsonDrivenTestCaseFactory
         {
-            private static readonly string[] __ignoredTestNames =
+            private static readonly string[] s_ignoredTestNames =
             {
                 "FLOAT32 with padding", // no applicable API
                 "INT8 with padding", // no applicable API
@@ -210,7 +210,7 @@ namespace MongoDB.Driver.Tests.Specifications.bson_corpus
                 {
                     foreach (var test in CreateTestCases(shared, testSection))
                     {
-                        if (__ignoredTestNames.Any(test.Name.Contains))
+                        if (s_ignoredTestNames.Any(test.Name.Contains))
                         {
                             continue;
                         }
