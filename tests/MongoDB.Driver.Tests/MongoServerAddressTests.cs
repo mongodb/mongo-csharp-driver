@@ -181,7 +181,6 @@ namespace MongoDB.Driver.Tests
             result.Should().Be("MongoServerAddress");
         }
 
-        // private methods
         private static void AssertInvalidHostException(Exception exception, string host)
         {
             var argumentException = Assert.IsType<ArgumentException>(exception);

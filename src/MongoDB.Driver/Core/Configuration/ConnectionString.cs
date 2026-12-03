@@ -50,11 +50,9 @@ namespace MongoDB.Driver.Core.Configuration
     /// </summary>
     public sealed class ConnectionString
     {
-        // constants
         private const int DefaultMongoDBPort = 27017;
         private const int DefaultSrvPort = 53;
 
-        // private static fields
         // the single labels that srvAllowedHostsSuffix may name, per the specification. They name
         // private or special-use namespaces rather than a public registry, so allowing every host
         // under one of them does not allow every host under a public suffix.
@@ -72,7 +70,6 @@ namespace MongoDB.Driver.Core.Configuration
 
         private static readonly Regex __hostNameValidator = new Regex(@"\A[a-zA-Z0-9_.-]+\z");
 
-        // private fields
         private readonly string _originalConnectionString;
         private readonly NameValueCollection _allOptions;
         private readonly NameValueCollection _unknownOptions;
@@ -137,7 +134,6 @@ namespace MongoDB.Driver.Core.Configuration
         private WriteConcern.WValue _w;
         private TimeSpan? _wTimeout;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="ConnectionString" /> class.
         /// </summary>
@@ -179,7 +175,6 @@ namespace MongoDB.Driver.Core.Configuration
             _isResolved = isResolved;
         }
 
-        // public properties
         /// <summary>
         /// Gets all the option names.
         /// </summary>
@@ -584,7 +579,6 @@ namespace MongoDB.Driver.Core.Configuration
             get { return _wTimeout; }
         }
 
-        // public methods
         /// <summary>
         /// Gets the option.
         /// </summary>
@@ -710,7 +704,6 @@ namespace MongoDB.Driver.Core.Configuration
             return _originalConnectionString;
         }
 
-        // private methods
         private ConnectionString BuildResolvedConnectionString(ConnectionStringScheme resolvedScheme, List<string> resolvedHosts, NameValueCollection resolvedOptions)
         {
             var connectionString = resolvedScheme == ConnectionStringScheme.MongoDBPlusSrv ? "mongodb+srv://" : "mongodb://";
@@ -1291,8 +1284,6 @@ namespace MongoDB.Driver.Core.Configuration
             }
         }
 
-        // private static methods
-
         internal static string NormalizeSrvAllowedHostsSuffix(string value)
         {
             if (!TryNormalizeSrvAllowedHostsSuffix(value, out var suffix, out var errorMessage))
@@ -1680,7 +1671,6 @@ namespace MongoDB.Driver.Core.Configuration
             }
         }
 
-        // nested types
         private class CompressorsOptions
         {
             private readonly List<CompressorConfiguration> _compressors;
@@ -1731,7 +1721,6 @@ namespace MongoDB.Driver.Core.Configuration
                 }
             }
 
-            // private methods
             private void BuildIfNotBuilt()
             {
                 if (!_hasBeenBuilt)

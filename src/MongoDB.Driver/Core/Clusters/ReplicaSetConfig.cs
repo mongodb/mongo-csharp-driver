@@ -108,7 +108,6 @@ namespace MongoDB.Driver.Core.Clusters
             get { return _version; }
         }
 
-        // members
         /// <inheritdoc/>
         public override bool Equals(object obj)
         {

@@ -31,13 +31,11 @@ namespace MongoDB.Driver
     /// </summary>
     public class MongoCredential : IEquatable<MongoCredential>
     {
-        // private fields
         private readonly MongoIdentityEvidence _evidence;
         private readonly MongoIdentity _identity;
         private readonly string _mechanism;
         private readonly Dictionary<string, object> _mechanismProperties;
 
-        // constructors
         /// <summary>
         /// Initializes a new instance of the <see cref="MongoCredential" /> class.
         /// </summary>
@@ -61,7 +59,6 @@ namespace MongoDB.Driver
             _mechanismProperties = new Dictionary<string, object>();
         }
 
-        // public properties
         /// <summary>
         /// Gets the evidence.
         /// </summary>
@@ -102,7 +99,6 @@ namespace MongoDB.Driver
             get { return _identity.Username; }
         }
 
-        // public operators
         /// <summary>
         /// Compares two MongoCredentials.
         /// </summary>
@@ -125,7 +121,6 @@ namespace MongoDB.Driver
             return !(lhs == rhs);
         }
 
-        // public static methods
         /// <summary>
         /// Creates a default credential.
         /// </summary>
@@ -279,7 +274,6 @@ namespace MongoDB.Driver
                 new PasswordEvidence(password));
         }
 
-        // public methods
         /// <summary>
         /// Gets the mechanism property.
         /// </summary>
@@ -360,7 +354,6 @@ namespace MongoDB.Driver
             return copy;
         }
 
-        // internal methods
         internal IAuthenticator ToAuthenticator(IReadOnlyList<EndPoint> endPoints, ServerApi serverApi)
         {
             if (_mechanism == MongoDBX509Authenticator.MechanismName && _identity.Source == "$external" && _evidence is ExternalEvidence)
@@ -381,7 +374,6 @@ namespace MongoDB.Driver
             throw new NotSupportedException("Unable to create an authenticator.");
         }
 
-        // internal static methods
         internal static MongoCredential CreateRawOidcCredential(string userName)
             => FromComponents(
                 mechanism: "MONGODB-OIDC",
@@ -401,7 +393,6 @@ namespace MongoDB.Driver
             return FromComponents(mechanism, source, databaseName, username, evidence);
         }
 
-        // private static methods
         private static void EnsureNullOrExternalSource(string source)
         {
             if (source != null && source != "$external")
