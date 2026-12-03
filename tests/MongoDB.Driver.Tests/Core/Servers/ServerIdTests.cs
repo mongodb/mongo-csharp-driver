@@ -24,15 +24,15 @@ namespace MongoDB.Driver.Core.Servers
 {
     public class ServerIdTests
     {
-        private static readonly ClusterId __clusterId = new ClusterId(1);
-        private static readonly DnsEndPoint __endPoint = new DnsEndPoint("localhost", 27017);
+        private static readonly ClusterId s_clusterId = new ClusterId(1);
+        private static readonly DnsEndPoint s_endPoint = new DnsEndPoint("localhost", 27017);
 
         [Fact]
         public void Constructor_should_properly_initializes_instance()
         {
-            var subject = new ServerId(__clusterId, __endPoint);
-            subject.ClusterId.Should().Be(__clusterId);
-            subject.EndPoint.Should().Be(__endPoint);
+            var subject = new ServerId(s_clusterId, s_endPoint);
+            subject.ClusterId.Should().Be(s_clusterId);
+            subject.EndPoint.Should().Be(s_endPoint);
         }
 
         private ServerId CreateSubject(string notEqualField = null)
@@ -74,7 +74,7 @@ namespace MongoDB.Driver.Core.Servers
         [Fact]
         public void ToString_should_return_string_representation()
         {
-            var subject = new ServerId(__clusterId, __endPoint);
+            var subject = new ServerId(s_clusterId, s_endPoint);
             subject.ToString().Should().Be("{ ClusterId : 1, EndPoint : \"Unspecified/localhost:27017\" }");
         }
     }

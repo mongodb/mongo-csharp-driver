@@ -23,18 +23,18 @@ namespace MongoDB.Driver
     public sealed class DocumentsWindow : SetWindowFieldsWindow
     {
         #region static
-        private static readonly KeywordDocumentsWindowBoundary __current = new KeywordDocumentsWindowBoundary("current");
-        private static readonly KeywordDocumentsWindowBoundary __unbounded = new KeywordDocumentsWindowBoundary("unbounded");
+        private static readonly KeywordDocumentsWindowBoundary s_current = new KeywordDocumentsWindowBoundary("current");
+        private static readonly KeywordDocumentsWindowBoundary s_unbounded = new KeywordDocumentsWindowBoundary("unbounded");
 
         /// <summary>
         /// Returns a "current" documents window boundary.
         /// </summary>
-        public static KeywordDocumentsWindowBoundary Current => __current;
+        public static KeywordDocumentsWindowBoundary Current => s_current;
 
         /// <summary>
         /// Returns an "unbounded" documents window boundary.
         /// </summary>
-        public static KeywordDocumentsWindowBoundary Unbounded => __unbounded;
+        public static KeywordDocumentsWindowBoundary Unbounded => s_unbounded;
 
         /// <summary>
         /// Creates a documents window.

@@ -23,7 +23,7 @@ namespace MongoDB.Bson.Tests.Serialization
     // Regression test for CSHARP-400.
     public class SetIdMemberWrongClassErrorTests
     {
-        private static bool __testAlreadyRan = false;
+        private static bool s_testAlreadyRan = false;
         public class B
         {
             public ObjectId Id;
@@ -39,13 +39,13 @@ namespace MongoDB.Bson.Tests.Serialization
         public void TestSetIdMemberErrorMessage()
         {
             // test can only be run once
-            if (__testAlreadyRan)
+            if (s_testAlreadyRan)
             {
                 return;
             }
             else
             {
-                __testAlreadyRan = true;
+                s_testAlreadyRan = true;
             }
 
             var bcm = BsonClassMap.RegisterClassMap<B>();

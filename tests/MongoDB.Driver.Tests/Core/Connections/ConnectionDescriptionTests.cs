@@ -28,23 +28,23 @@ namespace MongoDB.Driver.Core.Connections
 {
     public class ConnectionDescriptionTests
     {
-        private static readonly IEnumerable<CompressorType> __compressors = new[] { CompressorType.Zlib, CompressorType.ZStandard };
+        private static readonly IEnumerable<CompressorType> s_compressors = new[] { CompressorType.Zlib, CompressorType.ZStandard };
 
-        private static readonly ConnectionId __connectionId = new ConnectionId(
+        private static readonly ConnectionId s_connectionId = new ConnectionId(
             new ServerId(new ClusterId(), new DnsEndPoint("localhost", 27017)));
 
-        private static readonly HelloResult __helloResult = new HelloResult(BsonDocument.Parse(
+        private static readonly HelloResult s_helloResult = new HelloResult(BsonDocument.Parse(
             "{ ok : 1, maxWriteBatchSize : 10, maxBsonObjectSize : 20, maxMessageSizeBytes : 30, compression : ['zlib', 'zstd'], maxWireVersion : 14, minWireVersion : 6 }"
         ));
 
-        private static readonly HelloResult __helloResultWithoutCompression = new HelloResult(BsonDocument.Parse(
+        private static readonly HelloResult s_helloResultWithoutCompression = new HelloResult(BsonDocument.Parse(
             "{ ok: 1, maxWriteBatchSize: 10, maxBsonObjectSize: 20, maxMessageSizeBytes: 30 }"
         ));
 
         [Fact]
         public void AvailableCompressors_should_not_be_null()
         {
-            var subject = new ConnectionDescription(__connectionId, __helloResultWithoutCompression);
+            var subject = new ConnectionDescription(s_connectionId, s_helloResultWithoutCompression);
 
             subject.AvailableCompressors.Count.Should().Be(0);
         }
@@ -52,16 +52,16 @@ namespace MongoDB.Driver.Core.Connections
         [Fact]
         public void AvailableCompressors_should_return_expected_result()
         {
-            var subject = new ConnectionDescription(__connectionId, __helloResult);
+            var subject = new ConnectionDescription(s_connectionId, s_helloResult);
 
             subject.AvailableCompressors.Count.Should().Be(2);
-            subject.AvailableCompressors.Should().Equal(__compressors);
+            subject.AvailableCompressors.Should().Equal(s_compressors);
         }
 
         [Fact]
         public void Constructor_should_throw_an_ArgumentNullException_when_connectionId_is_null()
         {
-            Action act = () => new ConnectionDescription(null, __helloResult);
+            Action act = () => new ConnectionDescription(null, s_helloResult);
 
             act.ShouldThrow<ArgumentNullException>();
         }
@@ -69,7 +69,7 @@ namespace MongoDB.Driver.Core.Connections
         [Fact]
         public void Constructor_should_throw_an_ArgumentNullException_when_helloResult_is_null()
         {
-            Action act = () => new ConnectionDescription(__connectionId, null);
+            Action act = () => new ConnectionDescription(s_connectionId, null);
 
             act.ShouldThrow<ArgumentNullException>();
         }
@@ -95,49 +95,49 @@ namespace MongoDB.Driver.Core.Connections
         [Fact]
         public void ConnectionId_should_return_ConnectionId()
         {
-            var subject = new ConnectionDescription(__connectionId, __helloResult);
+            var subject = new ConnectionDescription(s_connectionId, s_helloResult);
 
-            subject.ConnectionId.Should().Be(__connectionId);
+            subject.ConnectionId.Should().Be(s_connectionId);
         }
 
         [Fact]
         public void MaxBatchCount_should_return_helloResult_MaxBatchCount()
         {
-            var subject = new ConnectionDescription(__connectionId, __helloResult);
+            var subject = new ConnectionDescription(s_connectionId, s_helloResult);
 
-            subject.MaxBatchCount.Should().Be(__helloResult.MaxBatchCount);
+            subject.MaxBatchCount.Should().Be(s_helloResult.MaxBatchCount);
         }
 
         [Fact]
         public void MaxDocumentSize_should_return_helloResult_MaxDocumentSize()
         {
-            var subject = new ConnectionDescription(__connectionId, __helloResult);
+            var subject = new ConnectionDescription(s_connectionId, s_helloResult);
 
-            subject.MaxDocumentSize.Should().Be(__helloResult.MaxDocumentSize);
+            subject.MaxDocumentSize.Should().Be(s_helloResult.MaxDocumentSize);
         }
 
         [Fact]
         public void MaxMessageSize_should_return_helloResult_MaxMessageSize()
         {
-            var subject = new ConnectionDescription(__connectionId, __helloResult);
+            var subject = new ConnectionDescription(s_connectionId, s_helloResult);
 
-            subject.MaxMessageSize.Should().Be(__helloResult.MaxMessageSize);
+            subject.MaxMessageSize.Should().Be(s_helloResult.MaxMessageSize);
         }
 
         [Fact]
         public void MaxWireVersion_should_return_helloResult_MaxWireVersion()
         {
-            var subject = new ConnectionDescription(__connectionId, __helloResult);
+            var subject = new ConnectionDescription(s_connectionId, s_helloResult);
 
-            subject.MaxWireVersion.Should().Be(__helloResult.MaxWireVersion);
+            subject.MaxWireVersion.Should().Be(s_helloResult.MaxWireVersion);
         }
 
         [Fact]
         public void MinWireVersion_should_return_helloResult_MinWireVersion()
         {
-            var subject = new ConnectionDescription(__connectionId, __helloResult);
+            var subject = new ConnectionDescription(s_connectionId, s_helloResult);
 
-            subject.MinWireVersion.Should().Be(__helloResult.MinWireVersion);
+            subject.MinWireVersion.Should().Be(s_helloResult.MinWireVersion);
         }
 
         [Fact]

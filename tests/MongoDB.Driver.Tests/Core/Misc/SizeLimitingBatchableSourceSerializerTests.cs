@@ -27,22 +27,22 @@ namespace MongoDB.Driver.Core.Tests.Core.Misc
 {
     public class SizeLimitingBatchableSourceSerializerTests
     {
-        private static readonly IBsonSerializer<int> __itemSerializer1 = new Int32Serializer(BsonType.Int32);
-        private static readonly IBsonSerializer<int> __itemSerializer2 = new Int32Serializer(BsonType.String);
-        private static readonly IElementNameValidator __itemElementNameValidator1 = new NoOpElementNameValidator();
-        private static readonly IElementNameValidator __itemElementNameValidator2 = new UpdateElementNameValidator();
-        private static readonly int __maxBatchCount1 = 1;
-        private static readonly int __maxBatchCount2 = 2;
-        private static readonly int __maxBatchSize1 = 1;
-        private static readonly int __maxBatchSize2 = 2;
-        private static readonly int __maxItemSize1 = 1;
-        private static readonly int __maxItemSize2 = 2;
+        private static readonly IBsonSerializer<int> s_itemSerializer1 = new Int32Serializer(BsonType.Int32);
+        private static readonly IBsonSerializer<int> s_itemSerializer2 = new Int32Serializer(BsonType.String);
+        private static readonly IElementNameValidator s_itemElementNameValidator1 = new NoOpElementNameValidator();
+        private static readonly IElementNameValidator s_itemElementNameValidator2 = new UpdateElementNameValidator();
+        private static readonly int s_maxBatchCount1 = 1;
+        private static readonly int s_maxBatchCount2 = 2;
+        private static readonly int s_maxBatchSize1 = 1;
+        private static readonly int s_maxBatchSize2 = 2;
+        private static readonly int s_maxItemSize1 = 1;
+        private static readonly int s_maxItemSize2 = 2;
 
         [Fact]
         public void Equals_derived_should_return_false()
         {
-            var x = new SizeLimitingBatchableSourceSerializer<int>(__itemSerializer1, __itemElementNameValidator1, __maxBatchCount1, __maxItemSize1, __maxBatchSize1);
-            var y = new DerivedFromSizeLimitingBatchableSourceSerializer<int>(__itemSerializer1, __itemElementNameValidator1, __maxBatchCount1, __maxItemSize1, __maxBatchSize1);
+            var x = new SizeLimitingBatchableSourceSerializer<int>(s_itemSerializer1, s_itemElementNameValidator1, s_maxBatchCount1, s_maxItemSize1, s_maxBatchSize1);
+            var y = new DerivedFromSizeLimitingBatchableSourceSerializer<int>(s_itemSerializer1, s_itemElementNameValidator1, s_maxBatchCount1, s_maxItemSize1, s_maxBatchSize1);
 
             var result = x.Equals(y);
 
@@ -52,7 +52,7 @@ namespace MongoDB.Driver.Core.Tests.Core.Misc
         [Fact]
         public void Equals_null_should_return_false()
         {
-            var x = new SizeLimitingBatchableSourceSerializer<int>(__itemSerializer1, __itemElementNameValidator1, __maxBatchCount1, __maxItemSize1, __maxBatchSize1);
+            var x = new SizeLimitingBatchableSourceSerializer<int>(s_itemSerializer1, s_itemElementNameValidator1, s_maxBatchCount1, s_maxItemSize1, s_maxBatchSize1);
 
             var result = x.Equals(null);
 
@@ -62,7 +62,7 @@ namespace MongoDB.Driver.Core.Tests.Core.Misc
         [Fact]
         public void Equals_object_should_return_false()
         {
-            var x = new SizeLimitingBatchableSourceSerializer<int>(__itemSerializer1, __itemElementNameValidator1, __maxBatchCount1, __maxItemSize1, __maxBatchSize1);
+            var x = new SizeLimitingBatchableSourceSerializer<int>(s_itemSerializer1, s_itemElementNameValidator1, s_maxBatchCount1, s_maxItemSize1, s_maxBatchSize1);
             var y = new object();
 
             var result = x.Equals(y);
@@ -73,7 +73,7 @@ namespace MongoDB.Driver.Core.Tests.Core.Misc
         [Fact]
         public void Equals_self_should_return_true()
         {
-            var x = new SizeLimitingBatchableSourceSerializer<int>(__itemSerializer1, __itemElementNameValidator1, __maxBatchCount1, __maxItemSize1, __maxBatchSize1);
+            var x = new SizeLimitingBatchableSourceSerializer<int>(s_itemSerializer1, s_itemElementNameValidator1, s_maxBatchCount1, s_maxItemSize1, s_maxBatchSize1);
 
             var result = x.Equals(x);
 
@@ -83,8 +83,8 @@ namespace MongoDB.Driver.Core.Tests.Core.Misc
         [Fact]
         public void Equals_with_equal_fields_should_return_true()
         {
-            var x = new SizeLimitingBatchableSourceSerializer<int>(__itemSerializer1, __itemElementNameValidator1, __maxBatchCount1, __maxItemSize1, __maxBatchSize1);
-            var y = new SizeLimitingBatchableSourceSerializer<int>(__itemSerializer1, __itemElementNameValidator1, __maxBatchCount1, __maxItemSize1, __maxBatchSize1);
+            var x = new SizeLimitingBatchableSourceSerializer<int>(s_itemSerializer1, s_itemElementNameValidator1, s_maxBatchCount1, s_maxItemSize1, s_maxBatchSize1);
+            var y = new SizeLimitingBatchableSourceSerializer<int>(s_itemSerializer1, s_itemElementNameValidator1, s_maxBatchCount1, s_maxItemSize1, s_maxBatchSize1);
 
             var result = x.Equals(y);
 
@@ -99,14 +99,14 @@ namespace MongoDB.Driver.Core.Tests.Core.Misc
         [InlineData("maxItemSize")]
         public void Equals_with_not_equal_field_should_return_false(string notEqualFieldName)
         {
-            var x = new SizeLimitingBatchableSourceSerializer<int>(__itemSerializer1, __itemElementNameValidator1, __maxBatchCount1, __maxItemSize1, __maxBatchSize1);
+            var x = new SizeLimitingBatchableSourceSerializer<int>(s_itemSerializer1, s_itemElementNameValidator1, s_maxBatchCount1, s_maxItemSize1, s_maxBatchSize1);
             var y = notEqualFieldName switch
             {
-                "itemSerializer" => new SizeLimitingBatchableSourceSerializer<int>(__itemSerializer2, __itemElementNameValidator1, __maxBatchCount1, __maxItemSize1, __maxBatchSize1),
-                "itemElementNameValidator" => new SizeLimitingBatchableSourceSerializer<int>(__itemSerializer1, __itemElementNameValidator2, __maxBatchCount1, __maxItemSize1, __maxBatchSize1),
-                "maxBatchCount" => new SizeLimitingBatchableSourceSerializer<int>(__itemSerializer1, __itemElementNameValidator1, __maxBatchCount2, __maxItemSize1, __maxBatchSize1),
-                "maxBatchSize" => new SizeLimitingBatchableSourceSerializer<int>(__itemSerializer1, __itemElementNameValidator1, __maxBatchCount1, __maxItemSize2, __maxBatchSize1),
-                "maxItemSize" => new SizeLimitingBatchableSourceSerializer<int>(__itemSerializer1, __itemElementNameValidator1, __maxBatchCount1, __maxItemSize1, __maxBatchSize2),
+                "itemSerializer" => new SizeLimitingBatchableSourceSerializer<int>(s_itemSerializer2, s_itemElementNameValidator1, s_maxBatchCount1, s_maxItemSize1, s_maxBatchSize1),
+                "itemElementNameValidator" => new SizeLimitingBatchableSourceSerializer<int>(s_itemSerializer1, s_itemElementNameValidator2, s_maxBatchCount1, s_maxItemSize1, s_maxBatchSize1),
+                "maxBatchCount" => new SizeLimitingBatchableSourceSerializer<int>(s_itemSerializer1, s_itemElementNameValidator1, s_maxBatchCount2, s_maxItemSize1, s_maxBatchSize1),
+                "maxBatchSize" => new SizeLimitingBatchableSourceSerializer<int>(s_itemSerializer1, s_itemElementNameValidator1, s_maxBatchCount1, s_maxItemSize2, s_maxBatchSize1),
+                "maxItemSize" => new SizeLimitingBatchableSourceSerializer<int>(s_itemSerializer1, s_itemElementNameValidator1, s_maxBatchCount1, s_maxItemSize1, s_maxBatchSize2),
                 _ => throw new Exception()
             };
 
@@ -118,7 +118,7 @@ namespace MongoDB.Driver.Core.Tests.Core.Misc
         [Fact]
         public void GetHashCode_should_return_zero()
         {
-            var x = new SizeLimitingBatchableSourceSerializer<int>(__itemSerializer1, __itemElementNameValidator1, __maxBatchCount1, __maxItemSize1, __maxBatchSize1);
+            var x = new SizeLimitingBatchableSourceSerializer<int>(s_itemSerializer1, s_itemElementNameValidator1, s_maxBatchCount1, s_maxItemSize1, s_maxBatchSize1);
 
             var result = x.GetHashCode();
 

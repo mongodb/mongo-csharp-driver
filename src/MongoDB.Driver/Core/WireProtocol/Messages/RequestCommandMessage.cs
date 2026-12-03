@@ -22,11 +22,11 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages
 {
     internal sealed class RequestCommandMessage : CommandMessage
     {
-        private static int __lastRequestId;
+        private static int s_lastRequestId;
 
         public static int GetNextRequestId()
         {
-            return Interlocked.Increment(ref __lastRequestId);
+            return Interlocked.Increment(ref s_lastRequestId);
         }
 
         public RequestCommandMessage(

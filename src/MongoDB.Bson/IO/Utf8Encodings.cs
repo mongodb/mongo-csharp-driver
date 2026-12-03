@@ -22,15 +22,15 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public static class Utf8Encodings
     {
-        private static readonly UTF8Encoding __lenient = new UTF8Encoding(false, false);
-        private static readonly UTF8Encoding __strict = new UTF8Encoding(false, true);
+        private static readonly UTF8Encoding s_lenient = new UTF8Encoding(false, false);
+        private static readonly UTF8Encoding s_strict = new UTF8Encoding(false, true);
 
         /// <summary>
         /// Gets the lenient instance.
         /// </summary>
         public static UTF8Encoding Lenient
         {
-            get { return __lenient; }
+            get { return s_lenient; }
         }
 
         /// <summary>
@@ -38,7 +38,7 @@ namespace MongoDB.Bson.IO
         /// </summary>
         public static UTF8Encoding Strict
         {
-            get { return __strict; }
+            get { return s_strict; }
         }
     }
 }

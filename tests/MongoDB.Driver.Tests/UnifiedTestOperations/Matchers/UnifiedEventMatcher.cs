@@ -31,7 +31,7 @@ namespace MongoDB.Driver.Tests.UnifiedTestOperations.Matchers
     public class UnifiedEventMatcher
     {
         #region static
-        private static readonly Dictionary<string, (EventType EventType, EventSetType EventSetType)> __eventsMapWithSpec = new()
+        private static readonly Dictionary<string, (EventType EventType, EventSetType EventSetType)> s_eventsMapWithSpec = new()
         {
             { MongoUtils.ToCamelCase(nameof(CommandStartedEvent)), (EventType.CommandStarted, EventSetType.Command) },
             { MongoUtils.ToCamelCase(nameof(CommandSucceededEvent)), (EventType.CommandSucceeded, EventSetType.Command) },
@@ -57,12 +57,12 @@ namespace MongoDB.Driver.Tests.UnifiedTestOperations.Matchers
             { "topologyDescriptionChangedEvent", (EventType.ClusterDescriptionChanged, EventSetType.Sdam) },
         };
 
-        private static readonly Dictionary<EventSetType, Dictionary<EventType, string>> __eventsMapBySetType;
+        private static readonly Dictionary<EventSetType, Dictionary<EventType, string>> s_eventsMapBySetType;
 
         static UnifiedEventMatcher()
         {
-            __eventsMapWithSpec.Values.Select(i => i.EventType).Should().OnlyHaveUniqueItems(); // smoke test for configuration
-            __eventsMapBySetType = __eventsMapWithSpec
+            s_eventsMapWithSpec.Values.Select(i => i.EventType).Should().OnlyHaveUniqueItems(); // smoke test for configuration
+            s_eventsMapBySetType = s_eventsMapWithSpec
                 .GroupBy(gi => gi.Value.EventSetType)
                 .ToDictionary(dk => dk.Key, dv => dv.ToDictionary(idk => idk.Value.EventType, idv => idv.Key));
         }
@@ -70,7 +70,7 @@ namespace MongoDB.Driver.Tests.UnifiedTestOperations.Matchers
         internal static List<object> FilterEventsBySetType(IEnumerable<object> events, string eventSetType)
         {
             var eventTypeEnum = (EventSetType)Enum.Parse(typeof(EventSetType), eventSetType, ignoreCase: true);
-            var eventsBySetType = __eventsMapBySetType[eventTypeEnum];
+            var eventsBySetType = s_eventsMapBySetType[eventTypeEnum];
 
             return events
                 .OfType<IEvent>()
@@ -88,7 +88,7 @@ namespace MongoDB.Driver.Tests.UnifiedTestOperations.Matchers
             {
                 var @event = actualEvent.Should().BeAssignableTo<IEvent>().Subject;
                 return
-                    __eventsMapWithSpec[expectedSpecEvent].EventType == @event.Type &&
+                    s_eventsMapWithSpec[expectedSpecEvent].EventType == @event.Type &&
                     MatchIfComplexEvent(@event, elements);
             };
 
@@ -176,7 +176,7 @@ namespace MongoDB.Driver.Tests.UnifiedTestOperations.Matchers
                 var expectedEventDocument = expectedEventsDocuments[i].AsBsonDocument;
                 var expectedEventType = expectedEventDocument.Elements.Should().ContainSingle().Subject.Name;
                 var expectedEventValue = expectedEventDocument[0].AsBsonDocument;
-                __eventsMapWithSpec[expectedEventType].EventType.Should().Be(actualEvent.Type); // events match
+                s_eventsMapWithSpec[expectedEventType].EventType.Should().Be(actualEvent.Type); // events match
 
                 switch (actualEvent)
                 {

@@ -25,15 +25,15 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilter
 {
     internal static class MemberExpressionToFilterFieldTranslator
     {
-        private static readonly IBsonSerializer<Nullable<bool>> __nullableBooleanSerializer = new NullableSerializer<bool>(BooleanSerializer.Instance);
-        private static readonly IBsonSerializer<Nullable<DateTime>> __nullableDateTimeSerializer = new NullableSerializer<DateTime>(DateTimeSerializer.UtcInstance);
-        private static readonly IBsonSerializer<Nullable<Decimal>> __nullableDecimalSerializer = new NullableSerializer<Decimal>(DecimalSerializer.Instance);
-        private static readonly IBsonSerializer<Nullable<Decimal128>> __nullableDecimal128Serializer = new NullableSerializer<Decimal128>(Decimal128Serializer.Instance);
-        private static readonly IBsonSerializer<Nullable<double>> __nullableDoubleSerializer = new NullableSerializer<Double>(DoubleSerializer.Instance);
-        private static readonly IBsonSerializer<Nullable<Guid>> __nullableGuidSerializer = new NullableSerializer<Guid>(GuidSerializer.StandardInstance);
-        private static readonly IBsonSerializer<Nullable<int>> __nullableInt32Serializer = new NullableSerializer<int>(Int32Serializer.Instance);
-        private static readonly IBsonSerializer<Nullable<long>> __nullableInt64Serializer = new NullableSerializer<long>(Int64Serializer.Instance);
-        private static readonly IBsonSerializer<Nullable<ObjectId>> __nullableObjectIdSerializer = new NullableSerializer<ObjectId>(ObjectIdSerializer.Instance);
+        private static readonly IBsonSerializer<Nullable<bool>> s_nullableBooleanSerializer = new NullableSerializer<bool>(BooleanSerializer.Instance);
+        private static readonly IBsonSerializer<Nullable<DateTime>> s_nullableDateTimeSerializer = new NullableSerializer<DateTime>(DateTimeSerializer.UtcInstance);
+        private static readonly IBsonSerializer<Nullable<Decimal>> s_nullableDecimalSerializer = new NullableSerializer<Decimal>(DecimalSerializer.Instance);
+        private static readonly IBsonSerializer<Nullable<Decimal128>> s_nullableDecimal128Serializer = new NullableSerializer<Decimal128>(Decimal128Serializer.Instance);
+        private static readonly IBsonSerializer<Nullable<double>> s_nullableDoubleSerializer = new NullableSerializer<Double>(DoubleSerializer.Instance);
+        private static readonly IBsonSerializer<Nullable<Guid>> s_nullableGuidSerializer = new NullableSerializer<Guid>(GuidSerializer.StandardInstance);
+        private static readonly IBsonSerializer<Nullable<int>> s_nullableInt32Serializer = new NullableSerializer<int>(Int32Serializer.Instance);
+        private static readonly IBsonSerializer<Nullable<long>> s_nullableInt64Serializer = new NullableSerializer<long>(Int64Serializer.Instance);
+        private static readonly IBsonSerializer<Nullable<ObjectId>> s_nullableObjectIdSerializer = new NullableSerializer<ObjectId>(ObjectIdSerializer.Instance);
 
         public static TranslatedFilterField Translate(TranslationContext context, MemberExpression memberExpression)
         {
@@ -70,15 +70,15 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilter
                     case "AsInt32": return new TranslatedFilterField(field, Int32Serializer.Instance);
                     case "AsInt64": return new TranslatedFilterField(field, Int64Serializer.Instance);
                     case "AsLocalTime": return new TranslatedFilterField(field, DateTimeSerializer.LocalInstance);
-                    case "AsNullableBoolean": return new TranslatedFilterField(field, __nullableBooleanSerializer);
-                    case "AsNullableDecimal": return new TranslatedFilterField(field, __nullableDecimalSerializer);
-                    case "AsNullableDecimal128": return new TranslatedFilterField(field, __nullableDecimal128Serializer);
-                    case "AsNullableDouble": return new TranslatedFilterField(field, __nullableDoubleSerializer);
-                    case "AsNullableGuid": return new TranslatedFilterField(field, __nullableGuidSerializer);
-                    case "AsNullableInt32": return new TranslatedFilterField(field, __nullableInt32Serializer);
-                    case "AsNullableInt64": return new TranslatedFilterField(field, __nullableInt64Serializer);
-                    case "AsNullableObjectId": return new TranslatedFilterField(field, __nullableObjectIdSerializer);
-                    case "AsNullableUniversalTime": return new TranslatedFilterField(field, __nullableDateTimeSerializer);
+                    case "AsNullableBoolean": return new TranslatedFilterField(field, s_nullableBooleanSerializer);
+                    case "AsNullableDecimal": return new TranslatedFilterField(field, s_nullableDecimalSerializer);
+                    case "AsNullableDecimal128": return new TranslatedFilterField(field, s_nullableDecimal128Serializer);
+                    case "AsNullableDouble": return new TranslatedFilterField(field, s_nullableDoubleSerializer);
+                    case "AsNullableGuid": return new TranslatedFilterField(field, s_nullableGuidSerializer);
+                    case "AsNullableInt32": return new TranslatedFilterField(field, s_nullableInt32Serializer);
+                    case "AsNullableInt64": return new TranslatedFilterField(field, s_nullableInt64Serializer);
+                    case "AsNullableObjectId": return new TranslatedFilterField(field, s_nullableObjectIdSerializer);
+                    case "AsNullableUniversalTime": return new TranslatedFilterField(field, s_nullableDateTimeSerializer);
                     case "AsObjectId": return new TranslatedFilterField(field, ObjectIdSerializer.Instance);
                     case "AsRegex": return new TranslatedFilterField(field, RegexSerializer.RegularExpressionInstance);
                     case "AsString": return new TranslatedFilterField(field, StringSerializer.Instance);

@@ -27,7 +27,7 @@ namespace MongoDB.Driver.Core.Bindings
     public sealed class NoCoreSession : ICoreSession, ICoreSessionInternal
     {
         #region static
-        private static readonly ICoreSession __instance = new NoCoreSession();
+        private static readonly ICoreSession s_instance = new NoCoreSession();
 
         /// <summary>
         /// Gets the pre-created instance.
@@ -35,7 +35,7 @@ namespace MongoDB.Driver.Core.Bindings
         /// <value>
         /// The instance.
         /// </value>
-        public static ICoreSession Instance => __instance;
+        public static ICoreSession Instance => s_instance;
 
         /// <summary>
         /// Returns a new handle to a NoCoreSession object.
@@ -43,7 +43,7 @@ namespace MongoDB.Driver.Core.Bindings
         /// <returns>A new handle to the NoCoreSession object.</returns>
         public static ICoreSessionHandle NewHandle()
         {
-            return new CoreSessionHandle(__instance);
+            return new CoreSessionHandle(s_instance);
         }
         #endregion
 

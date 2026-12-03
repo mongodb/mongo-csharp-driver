@@ -1756,7 +1756,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests.Translator
 
         private ProjectedResult<TResult> Project<TResult>(Expression<Func<Root, TResult>> projector)
         {
-            var query = __collection.AsQueryable().Select(projector);
+            var query = s_collection.AsQueryable().Select(projector);
 
             var provider = (MongoQueryProvider<Root>)query.Provider;
             var inputSerializer = (IBsonSerializer<Root>)provider.PipelineInputSerializer;

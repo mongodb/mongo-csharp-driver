@@ -19,19 +19,19 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
 {
     internal static class ObjectMethod
     {
-        private static readonly MethodInfo __equals;
-        private static readonly MethodInfo __getType;
-        private static readonly MethodInfo __toString;
+        private static readonly MethodInfo s_equals;
+        private static readonly MethodInfo s_getType;
+        private static readonly MethodInfo s_toString;
 
         static ObjectMethod()
         {
-            __equals = ReflectionInfo.Method((object o, object obj) => o.Equals(obj));
-            __getType = ReflectionInfo.Method((object o) => o.GetType());
-            __toString = ReflectionInfo.Method((object o) => o.ToString());
+            s_equals = ReflectionInfo.Method((object o, object obj) => o.Equals(obj));
+            s_getType = ReflectionInfo.Method((object o) => o.GetType());
+            s_toString = ReflectionInfo.Method((object o) => o.ToString());
         }
 
-        public static new MethodInfo Equals => __equals;
-        public static new MethodInfo GetType => __getType;
-        public static new MethodInfo ToString => __toString;
+        public static new MethodInfo Equals => s_equals;
+        public static new MethodInfo GetType => s_getType;
+        public static new MethodInfo ToString => s_toString;
     }
 }

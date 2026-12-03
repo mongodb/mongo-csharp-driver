@@ -44,10 +44,10 @@ namespace MongoDB.Driver.Tests.Authentication
         private const string TestUserSource = "source";
         private const string TestUserPassword = "pencil";
 
-        private static readonly ClusterId __clusterId = new ClusterId();
-        private static readonly ServerId __serverId = new ServerId(__clusterId, new DnsEndPoint("localhost", 27017));
-        private static readonly ConnectionDescription __descriptionCommandWireProtocol = new ConnectionDescription(
-            new ConnectionId(__serverId),
+        private static readonly ClusterId s_clusterId = new ClusterId();
+        private static readonly ServerId s_serverId = new ServerId(s_clusterId, new DnsEndPoint("localhost", 27017));
+        private static readonly ConnectionDescription s_descriptionCommandWireProtocol = new ConnectionDescription(
+            new ConnectionId(s_serverId),
             new HelloResult(
                 new BsonDocument("ok", 1)
                 .Add(OppressiveLanguageConstants.LegacyHelloResponseIsWritablePrimaryFieldName, 1)
@@ -62,21 +62,21 @@ namespace MongoDB.Driver.Tests.Authentication
             var serverApi = useServerApi ? new ServerApi(ServerApiVersion.V1, true, true) : null;
             var subject = CreateScramSha1SaslAuthenticator("fyko+d2lbbFgONRv9qkxdawL", serverApi);
 
-            var connection = new MockConnection(__serverId);
+            var connection = new MockConnection(s_serverId);
             var saslStartResponse = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson("{ conversationId : 1, payload : BinData(0,'cj1meWtvK2QybGJiRmdPTlJ2OXFreGRhd0xIbytWZ2s3cXZVT0tVd3VXTElXZzRsLzlTcmFHTUhFRSxzPXJROVpZM01udEJldVAzRTFURFZDNHc9PSxpPTEwMDAw'), done : false, ok : 1 }"));
             connection.EnqueueCommandResponseMessage(saslStartResponse);
             var saslContinueResponse = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson("{ conversationId : 1, payload : BinData(0,'dj1VTVdlSTI1SkQxeU5ZWlJNcFo0Vkh2aFo5ZTA9'), done : true, ok : 1}"));
             connection.EnqueueCommandResponseMessage(saslContinueResponse);
-            connection.Description = __descriptionCommandWireProtocol;
+            connection.Description = s_descriptionCommandWireProtocol;
 
             using var operationContext = new OperationContext(NoCoreSession.NewHandle());
             if (async)
             {
-                await subject.AuthenticateAsync(operationContext, connection, __descriptionCommandWireProtocol);
+                await subject.AuthenticateAsync(operationContext, connection, s_descriptionCommandWireProtocol);
             }
             else
             {
-                subject.Authenticate(operationContext, connection, __descriptionCommandWireProtocol);
+                subject.Authenticate(operationContext, connection, s_descriptionCommandWireProtocol);
             }
 
             SpinWait.SpinUntil(() => connection.GetSentMessages().Count >= 2, TimeSpan.FromSeconds(5)).Should().BeTrue();
@@ -96,7 +96,7 @@ namespace MongoDB.Driver.Tests.Authentication
         {
             var subject = CreateScramSha1SaslAuthenticator("fyko+d2lbbFgONRv9qkxdawL", null);
 
-            var connection = new MockConnection(__serverId, new ConnectionSettings(loadBalanced: true), null);
+            var connection = new MockConnection(s_serverId, new ConnectionSettings(loadBalanced: true), null);
             var saslStartResponse = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson("{ conversationId : 1, payload : BinData(0,'cj1meWtvK2QybGJiRmdPTlJ2OXFreGRhd0xIbytWZ2s3cXZVT0tVd3VXTElXZzRsLzlTcmFHTUhFRSxzPXJROVpZM01udEJldVAzRTFURFZDNHc9PSxpPTEwMDAw'), done : false, ok : 1 }"));
             connection.EnqueueCommandResponseMessage(saslStartResponse);
             var saslContinueResponse = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson("{ conversationId : 1, payload : BinData(0,'dj1VTVdlSTI1SkQxeU5ZWlJNcFo0Vkh2aFo5ZTA9'), done : true, ok : 1}"));
@@ -106,11 +106,11 @@ namespace MongoDB.Driver.Tests.Authentication
             using var operationContext = new OperationContext(NoCoreSession.NewHandle());
             if (async)
             {
-                await subject.AuthenticateAsync(operationContext, connection, __descriptionCommandWireProtocol);
+                await subject.AuthenticateAsync(operationContext, connection, s_descriptionCommandWireProtocol);
             }
             else
             {
-                subject.Authenticate(operationContext, connection, __descriptionCommandWireProtocol);
+                subject.Authenticate(operationContext, connection, s_descriptionCommandWireProtocol);
             }
 
             SpinWait.SpinUntil(() => connection.GetSentMessages().Count >= 2, TimeSpan.FromSeconds(5)).Should().BeTrue();
@@ -132,14 +132,14 @@ namespace MongoDB.Driver.Tests.Authentication
             var subject = CreateScramSha1SaslAuthenticator("fyko+d2lbbFgONRv9qkxdawL", null);
 
             var responseException = CoreExceptionHelper.CreateException(exceptionName);
-            var connection = new MockConnection(__serverId);
+            var connection = new MockConnection(s_serverId);
             connection.EnqueueCommandResponseMessage(responseException);
-            connection.Description = __descriptionCommandWireProtocol;
+            connection.Description = s_descriptionCommandWireProtocol;
 
             using var operationContext = new OperationContext(NoCoreSession.NewHandle());
             var exception = async ?
-                await Record.ExceptionAsync(() => subject.AuthenticateAsync(operationContext, connection, __descriptionCommandWireProtocol)) :
-                Record.Exception(() => subject.Authenticate(operationContext, connection, __descriptionCommandWireProtocol));
+                await Record.ExceptionAsync(() => subject.AuthenticateAsync(operationContext, connection, s_descriptionCommandWireProtocol)) :
+                Record.Exception(() => subject.Authenticate(operationContext, connection, s_descriptionCommandWireProtocol));
 
             exception.Should().BeOfType<MongoAuthenticationException>();
         }
@@ -155,14 +155,14 @@ namespace MongoDB.Driver.Tests.Authentication
             var saslStartResponse = MessageHelper.BuildCommandResponse(
                 RawBsonDocumentHelper.FromJson("{conversationId: 1, payload: BinData(0,'cj1meWtvLWQybGJiRmdPTlJ2OXFreGRhd0xIbytWZ2s3cXZVT0tVd3VXTElXZzRsLzlTcmFHTUhFRSxzPXJROVpZM01udEJldVAzRTFURFZDNHc9PSxpPTEwMDAw'), done: false, ok: 1}"));
 
-            var connection = new MockConnection(__serverId);
+            var connection = new MockConnection(s_serverId);
             connection.EnqueueCommandResponseMessage(saslStartResponse);
-            connection.Description = __descriptionCommandWireProtocol;
+            connection.Description = s_descriptionCommandWireProtocol;
 
             using var operationContext = new OperationContext(NoCoreSession.NewHandle());
             var exception = async ?
-                await Record.ExceptionAsync(() => subject.AuthenticateAsync(operationContext, connection, __descriptionCommandWireProtocol)) :
-                Record.Exception(() => subject.Authenticate(operationContext, connection, __descriptionCommandWireProtocol));
+                await Record.ExceptionAsync(() => subject.AuthenticateAsync(operationContext, connection, s_descriptionCommandWireProtocol)) :
+                Record.Exception(() => subject.Authenticate(operationContext, connection, s_descriptionCommandWireProtocol));
 
             exception.Should().BeOfType<MongoAuthenticationException>();
         }
@@ -180,15 +180,15 @@ namespace MongoDB.Driver.Tests.Authentication
             var saslContinueResponse = MessageHelper.BuildCommandResponse(
                 RawBsonDocumentHelper.FromJson("{conversationId: 1, payload: BinData(0,'dj1VTVdlSTI1SkQxeU5ZWlJNcFo0Vkh2aFo5ZTBh'), done: true, ok: 1}"));
 
-            var connection = new MockConnection(__serverId);
+            var connection = new MockConnection(s_serverId);
             connection.EnqueueCommandResponseMessage(saslStartResponse);
             connection.EnqueueCommandResponseMessage(saslContinueResponse);
-            connection.Description = __descriptionCommandWireProtocol;
+            connection.Description = s_descriptionCommandWireProtocol;
 
             using var operationContext = new OperationContext(NoCoreSession.NewHandle());
             var exception = async ?
-                await Record.ExceptionAsync(() => subject.AuthenticateAsync(operationContext, connection, __descriptionCommandWireProtocol)) :
-                Record.Exception(() => subject.Authenticate(operationContext, connection, __descriptionCommandWireProtocol));
+                await Record.ExceptionAsync(() => subject.AuthenticateAsync(operationContext, connection, s_descriptionCommandWireProtocol)) :
+                Record.Exception(() => subject.Authenticate(operationContext, connection, s_descriptionCommandWireProtocol));
 
             exception.Should().BeOfType<MongoAuthenticationException>();
         }
@@ -215,14 +215,14 @@ namespace MongoDB.Driver.Tests.Authentication
                     done : true,
                     ok : 1 }"));
 
-            var connection = new MockConnection(__serverId);
-            var helloResult = (BsonDocument)__descriptionCommandWireProtocol.HelloResult.Wrapped.Clone();
+            var connection = new MockConnection(s_serverId);
+            var helloResult = (BsonDocument)s_descriptionCommandWireProtocol.HelloResult.Wrapped.Clone();
             if (useSpeculativeAuthenticate)
             {
                 helloResult.Add("speculativeAuthenticate", ((Type0CommandMessageSection<RawBsonDocument>)saslStartResponse.Sections[0]).Document);
             }
 
-            connection.Description = new ConnectionDescription(__descriptionCommandWireProtocol.ConnectionId, new HelloResult(helloResult));
+            connection.Description = new ConnectionDescription(s_descriptionCommandWireProtocol.ConnectionId, new HelloResult(helloResult));
 
             BsonDocument helloCommand = null;
             using var operationContext = new OperationContext(NoCoreSession.NewHandle());
@@ -301,19 +301,19 @@ namespace MongoDB.Driver.Tests.Authentication
             var saslContinueResponse = MessageHelper.BuildCommandResponse(
                 RawBsonDocumentHelper.FromJson(
                     "{conversationId: 1, payload: BinData(0,'dj1VTVdlSTI1SkQxeU5ZWlJNcFo0Vkh2aFo5ZTA9'), done: true, ok: 1}"));
-            var connection = new MockConnection(__serverId);
+            var connection = new MockConnection(s_serverId);
             connection.EnqueueCommandResponseMessage(saslStartResponse);
             connection.EnqueueCommandResponseMessage(saslContinueResponse);
-            connection.Description = __descriptionCommandWireProtocol;
+            connection.Description = s_descriptionCommandWireProtocol;
 
             using var operationContext = new OperationContext(NoCoreSession.NewHandle());
             if (async)
             {
-                await subject.AuthenticateAsync(operationContext, connection, __descriptionCommandWireProtocol);
+                await subject.AuthenticateAsync(operationContext, connection, s_descriptionCommandWireProtocol);
             }
             else
             {
-                subject.Authenticate(operationContext, connection, __descriptionCommandWireProtocol);
+                subject.Authenticate(operationContext, connection, s_descriptionCommandWireProtocol);
             }
 
             SpinWait.SpinUntil(() => connection.GetSentMessages().Count >= 2, TimeSpan.FromSeconds(5))
@@ -330,8 +330,8 @@ namespace MongoDB.Driver.Tests.Authentication
         {
             var saslContext = new SaslContext
             {
-                EndPoint = __serverId.EndPoint,
-                ClusterEndPoints = [__serverId.EndPoint],
+                EndPoint = s_serverId.EndPoint,
+                ClusterEndPoints = [s_serverId.EndPoint],
                 Identity = new MongoExternalIdentity(TestUserSource, TestUserName),
                 IdentityEvidence = new PasswordEvidence(TestUserPassword),
                 Mechanism = "SCRAM-SHA-1",

@@ -25,7 +25,7 @@ namespace MongoDB.Driver.Authentication.AWS.SaslSteps
 {
     internal sealed class AWSLastSaslStep : ISaslStep
     {
-        private static readonly ISet<string> __serverResponseExpectedNames = new HashSet<string>(new[] { "h", "s" });
+        private static readonly ISet<string> s_serverResponseExpectedNames = new HashSet<string>(new[] { "h", "s" });
 
         private readonly IClock _clock;
         private readonly IAWSCredentialsSource _credentialsSource;
@@ -83,9 +83,9 @@ namespace MongoDB.Driver.Authentication.AWS.SaslSteps
         private void ParseServerResponse(SaslConversation conversation, byte[] bytesReceivedFromServer, out byte[] serverNonce, out string host)
         {
             var serverFirstMessageDocument = BsonSerializer.Deserialize<BsonDocument>(bytesReceivedFromServer);
-            if (serverFirstMessageDocument.Names.Any(n => !__serverResponseExpectedNames.Contains(n)))
+            if (serverFirstMessageDocument.Names.Any(n => !s_serverResponseExpectedNames.Contains(n)))
             {
-                var unexpectedNames = serverFirstMessageDocument.Names.Except(__serverResponseExpectedNames);
+                var unexpectedNames = serverFirstMessageDocument.Names.Except(s_serverResponseExpectedNames);
 
                 throw new MongoAuthenticationException(
                     conversation.ConnectionId,

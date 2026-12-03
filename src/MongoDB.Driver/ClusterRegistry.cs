@@ -33,7 +33,7 @@ namespace MongoDB.Driver
     public class ClusterRegistry
     {
         #region static
-        private static readonly ClusterRegistry __instance = new ClusterRegistry();
+        private static readonly ClusterRegistry s_instance = new ClusterRegistry();
 
         /// <summary>
         /// Gets the default cluster registry.
@@ -43,7 +43,7 @@ namespace MongoDB.Driver
         /// </value>
         public static ClusterRegistry Instance
         {
-            get { return __instance; }
+            get { return s_instance; }
         }
         #endregion
 

@@ -26,8 +26,8 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Serializers
 {
     internal static class StandardSerializers
     {
-        private static readonly IBsonSerializer<bool> __booleanSerializer;
-        private static readonly Dictionary<Type, IBsonSerializer> __standardSerializers = new();
+        private static readonly IBsonSerializer<bool> s_booleanSerializer;
+        private static readonly Dictionary<Type, IBsonSerializer> s_standardSerializers = new();
 
         static StandardSerializers()
         {
@@ -48,31 +48,31 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Serializers
             AddStandardSerializers(new UInt32Serializer(representation: BsonType.Int32, strictConverter));
             AddStandardSerializers(new UInt64Serializer(representation: BsonType.Int64, strictConverter));
 
-            __booleanSerializer = (IBsonSerializer<bool>)__standardSerializers[typeof(bool)];
+            s_booleanSerializer = (IBsonSerializer<bool>)s_standardSerializers[typeof(bool)];
 
             static void AddStandardSerializers(IBsonSerializer standardSerializer)
             {
-                __standardSerializers.Add(standardSerializer.ValueType, standardSerializer);
+                s_standardSerializers.Add(standardSerializer.ValueType, standardSerializer);
 
                 var nullableSerializer = NullableSerializer.Create(valueSerializer: standardSerializer);
-                __standardSerializers.Add(nullableSerializer.ValueType, nullableSerializer);
+                s_standardSerializers.Add(nullableSerializer.ValueType, nullableSerializer);
 
                 var arraySerializer = standardSerializer.ValueType == typeof(byte) ?
                     new ByteArraySerializer() : // use this custom serializer for byte arrays
                     ArraySerializerHelper.CreateSerializer(itemSerializer: standardSerializer);
-                __standardSerializers.Add(arraySerializer.ValueType, arraySerializer);
+                s_standardSerializers.Add(arraySerializer.ValueType, arraySerializer);
 
                 var arrayOfNullableSerializer = ArraySerializerHelper.CreateSerializer(itemSerializer: nullableSerializer);
-                __standardSerializers.Add(arrayOfNullableSerializer.ValueType, arrayOfNullableSerializer);
+                s_standardSerializers.Add(arrayOfNullableSerializer.ValueType, arrayOfNullableSerializer);
             }
         }
 
-        public static IBsonSerializer<bool> BooleanSerializer => __booleanSerializer;
+        public static IBsonSerializer<bool> BooleanSerializer => s_booleanSerializer;
 
         public static IBsonSerializer GetSerializer(Type type)
             => TryGetSerializer(type, out var serializer) ? serializer : throw new ArgumentException($"{type} is not a standard type,", nameof(type));
 
         public static bool TryGetSerializer(Type type, out IBsonSerializer serializer)
-            => __standardSerializers.TryGetValue(type, out serializer);
+            => s_standardSerializers.TryGetValue(type, out serializer);
     }
 }

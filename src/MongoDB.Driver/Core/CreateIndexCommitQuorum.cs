@@ -24,18 +24,18 @@ namespace MongoDB.Driver
     public abstract class CreateIndexCommitQuorum
     {
         #region static
-        private static readonly CreateIndexCommitQuorum __majority = new CreateIndexCommitQuorumWithMode("majority");
-        private static readonly CreateIndexCommitQuorum __votingMembers = new CreateIndexCommitQuorumWithMode("votingMembers");
+        private static readonly CreateIndexCommitQuorum s_majority = new CreateIndexCommitQuorumWithMode("majority");
+        private static readonly CreateIndexCommitQuorum s_votingMembers = new CreateIndexCommitQuorumWithMode("votingMembers");
 
         /// <summary>
         /// Gets a create index commit quorum of majority.
         /// </summary>
-        public static CreateIndexCommitQuorum Majority => __majority;
+        public static CreateIndexCommitQuorum Majority => s_majority;
 
         /// <summary>
         /// Gets a create index commit quorum of voting members.
         /// </summary>
-        public static CreateIndexCommitQuorum VotingMembers => __votingMembers;
+        public static CreateIndexCommitQuorum VotingMembers => s_votingMembers;
 
         /// <summary>
         /// Creates a create index commit quorum with a mode value.

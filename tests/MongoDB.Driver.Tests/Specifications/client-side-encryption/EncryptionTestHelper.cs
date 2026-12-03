@@ -31,13 +31,13 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption
 {
     public static class EncryptionTestHelper
     {
-        private static readonly string __allKmsProviderNames =
+        private static readonly string s_allKmsProviderNames =
             CreateKmsProviderFilter("aws", "aws:name1", "aws:name2", "local", "local:name1", "local:name2", "azure", "azure:name1", "gcp", "gcp:name1", "kmip", "kmip:name1");
 
-        private static readonly ConcurrentDictionary<string, IReadOnlyDictionary<string, object>> __kmsProviders = new();
+        private static readonly ConcurrentDictionary<string, IReadOnlyDictionary<string, object>> s_kmsProviders = new();
         private const string KmsProviderFilterDelimiter = ";";
-        private static readonly string __defaultMongocryptdPath = Environment.GetEnvironmentVariable("MONGODB_BINARIES") ?? "";
-        private static readonly Lazy<(bool IsValid, SemanticVersion Version)> __defaultCsfleSetupState = new(IsDefaultCsfleSetupValid, isThreadSafe: true);
+        private static readonly string s_defaultMongocryptdPath = Environment.GetEnvironmentVariable("MONGODB_BINARIES") ?? "";
+        private static readonly Lazy<(bool IsValid, SemanticVersion Version)> s_defaultCsfleSetupState = new(IsDefaultCsfleSetupValid, isThreadSafe: true);
 
         private static IReadOnlyDictionary<string, object> CreateKmsProvider(string name)
         {
@@ -140,11 +140,11 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption
 
             if (!extraOptions.TryGetValue("mongocryptdSpawnPath", out object value))
             {
-                extraOptions.Add("mongocryptdSpawnPath", __defaultMongocryptdPath);
+                extraOptions.Add("mongocryptdSpawnPath", s_defaultMongocryptdPath);
 
-                if (!__defaultCsfleSetupState.Value.IsValid)
+                if (!s_defaultCsfleSetupState.Value.IsValid)
                 {
-                    throw new Exception($"The configured mongocryptd version {__defaultCsfleSetupState.Value.Version} doesn't match the server version {CoreTestConfiguration.ServerVersion}.");
+                    throw new Exception($"The configured mongocryptd version {s_defaultCsfleSetupState.Value.Version} doesn't match the server version {CoreTestConfiguration.ServerVersion}.");
                 }
             }
 
@@ -269,11 +269,11 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption
         public static IReadOnlyDictionary<string, IReadOnlyDictionary<string, object>> GetKmsProviders(string providerNames)
         {
 
-            providerNames ??= __allKmsProviderNames;
+            providerNames ??= s_allKmsProviderNames;
 
             return providerNames.Split([KmsProviderFilterDelimiter], StringSplitOptions.None).Distinct().ToDictionary(
                 n => n,
-                n => (IReadOnlyDictionary<string, object>)__kmsProviders
+                n => (IReadOnlyDictionary<string, object>)s_kmsProviders
                     .GetOrAdd(n, CreateKmsProvider)
                     .ToDictionary(k => k.Key, v => v.Value)); // ensure that inner dictionary is a new instance
         }
@@ -380,7 +380,7 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption
                 }
             }
 
-            var configuredMongocryptdVersion = GetMongocryptdVersion(__defaultMongocryptdPath);
+            var configuredMongocryptdVersion = GetMongocryptdVersion(s_defaultMongocryptdPath);
             if (CompareSemanticVersionsAsReleased(configuredMongocryptdVersion, CoreTestConfiguration.ServerVersion) < 0)
             {
                 return (IsValid: false, MongocryptdVersion: configuredMongocryptdVersion);

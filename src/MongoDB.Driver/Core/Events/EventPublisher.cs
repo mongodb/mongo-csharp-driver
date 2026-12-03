@@ -20,8 +20,8 @@ namespace MongoDB.Driver.Core.Events
 {
     internal sealed class EventPublisher
     {
-        private static readonly Delegate __eventHandlerNull = new Action(() => { });
-        private static readonly int __eventTypesCount = Enum.GetValues(typeof(EventType)).Length;
+        private static readonly Delegate s_eventHandlerNull = new Action(() => { });
+        private static readonly int s_eventTypesCount = Enum.GetValues(typeof(EventType)).Length;
 
         private readonly Delegate[] _eventHandlers;
         private readonly IEventSubscriber _eventSubscriber;
@@ -29,7 +29,7 @@ namespace MongoDB.Driver.Core.Events
         public EventPublisher(IEventSubscriber eventSubscriber)
         {
             _eventSubscriber = Ensure.IsNotNull(eventSubscriber, nameof(eventSubscriber));
-            _eventHandlers = new Delegate[__eventTypesCount];
+            _eventHandlers = new Delegate[s_eventTypesCount];
         }
 
         public bool IsEventTracked<TEvent>() where TEvent : IEvent
@@ -46,11 +46,11 @@ namespace MongoDB.Driver.Core.Events
             if (eventHandler == null)
             {
                 _eventSubscriber.TryGetEventHandler<TEvent>(out var registeredHandler);
-                eventHandler = registeredHandler ?? __eventHandlerNull;
+                eventHandler = registeredHandler ?? s_eventHandlerNull;
                 _eventHandlers[eventType] = eventHandler;
             }
 
-            if (eventHandler != __eventHandlerNull)
+            if (eventHandler != s_eventHandlerNull)
             {
                 var action = (Action<TEvent>)eventHandler;
                 action(@event);

@@ -21,21 +21,21 @@ namespace MongoDB.Driver.Core.Events
 {
     internal static class EventContext
     {
-        private static readonly AsyncLocal<int?> __findOperationBatchSize = new AsyncLocal<int?>();
-        private static readonly AsyncLocal<int?> __findOperationLimit = new AsyncLocal<int?>();
-        private static readonly AsyncLocal<CollectionNamespace> __killCursorsCollectionNamespace = new AsyncLocal<CollectionNamespace>();
-        private static readonly AsyncLocal<long?> __operationId = new AsyncLocal<long?>();
-        private static readonly AsyncLocal<string> __operationName = new AsyncLocal<string>();
+        private static readonly AsyncLocal<int?> s_findOperationBatchSize = new AsyncLocal<int?>();
+        private static readonly AsyncLocal<int?> s_findOperationLimit = new AsyncLocal<int?>();
+        private static readonly AsyncLocal<CollectionNamespace> s_killCursorsCollectionNamespace = new AsyncLocal<CollectionNamespace>();
+        private static readonly AsyncLocal<long?> s_operationId = new AsyncLocal<long?>();
+        private static readonly AsyncLocal<string> s_operationName = new AsyncLocal<string>();
 
         public static int? FindOperationBatchSize
         {
             get
             {
-                return __findOperationBatchSize.Value;
+                return s_findOperationBatchSize.Value;
             }
             private set
             {
-                __findOperationBatchSize.Value = value;
+                s_findOperationBatchSize.Value = value;
             }
         }
 
@@ -43,11 +43,11 @@ namespace MongoDB.Driver.Core.Events
         {
             get
             {
-                return __findOperationLimit.Value;
+                return s_findOperationLimit.Value;
             }
             private set
             {
-                __findOperationLimit.Value = value;
+                s_findOperationLimit.Value = value;
             }
         }
 
@@ -55,11 +55,11 @@ namespace MongoDB.Driver.Core.Events
         {
             get
             {
-                return __killCursorsCollectionNamespace.Value;
+                return s_killCursorsCollectionNamespace.Value;
             }
             private set
             {
-                __killCursorsCollectionNamespace.Value = value;
+                s_killCursorsCollectionNamespace.Value = value;
             }
         }
 
@@ -67,11 +67,11 @@ namespace MongoDB.Driver.Core.Events
         {
             get
             {
-                return __operationId.Value;
+                return s_operationId.Value;
             }
             private set
             {
-                __operationId.Value = value;
+                s_operationId.Value = value;
             }
         }
 
@@ -79,11 +79,11 @@ namespace MongoDB.Driver.Core.Events
         {
             get
             {
-                return __operationName.Value;
+                return s_operationName.Value;
             }
             private set
             {
-                __operationName.Value = value;
+                s_operationName.Value = value;
             }
         }
 

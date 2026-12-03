@@ -27,7 +27,7 @@ namespace MongoDB.Driver.Authentication.Oidc
         public const string EnvironmentMechanismPropertyName = "ENVIRONMENT";
         public const string TokenResourceMechanismPropertyName = "TOKEN_RESOURCE";
 
-        private static readonly ISet<string> __supportedEnvironments = new HashSet<string> { "test", "azure", "gcp", "k8s" };
+        private static readonly ISet<string> s_supportedEnvironments = new HashSet<string> { "test", "azure", "gcp", "k8s" };
         private readonly int _hashCode;
 
         public OidcConfiguration(
@@ -112,7 +112,7 @@ namespace MongoDB.Driver.Authentication.Oidc
                 throw new MongoConfigurationException($"{CallbackMechanismPropertyName} is mutually exclusive with {EnvironmentMechanismPropertyName}.");
             }
 
-            if (Environment != null && !__supportedEnvironments.Contains(Environment))
+            if (Environment != null && !s_supportedEnvironments.Contains(Environment))
             {
                 throw new MongoConfigurationException($"Not supported value of {EnvironmentMechanismPropertyName} mechanism property: {Environment}.");
             }

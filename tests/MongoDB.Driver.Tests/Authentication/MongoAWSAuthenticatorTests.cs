@@ -44,13 +44,13 @@ namespace MongoDB.Driver.Tests.Authentication
         private const string TestUserPassword = "FAKEFAKEFAKEFAKEFAKEfakefakefakefakefake";
 
         #region static
-        private static readonly ConnectionDescription __descriptionCommandWireProtocol;
-        private static readonly ServerId __serverId = new ServerId(new ClusterId(), new DnsEndPoint("localhost", 27017));
+        private static readonly ConnectionDescription s_descriptionCommandWireProtocol;
+        private static readonly ServerId s_serverId = new ServerId(new ClusterId(), new DnsEndPoint("localhost", 27017));
 
         static MongoAWSAuthenticatorTests()
         {
-            __descriptionCommandWireProtocol = new ConnectionDescription(
-                new ConnectionId(__serverId),
+            s_descriptionCommandWireProtocol = new ConnectionDescription(
+                new ConnectionId(s_serverId),
                 new HelloResult(
                     new BsonDocument("ok", 1)
                     .Add(OppressiveLanguageConstants.LegacyHelloResponseIsWritablePrimaryFieldName, 1)
@@ -106,19 +106,19 @@ namespace MongoDB.Driver.Tests.Authentication
 
             var subject = CreateAwsSaslAuthenticator(null, mockRandomByteGenerator.Object, mockClock.Object, null);
 
-            var connection = new MockConnection(__serverId);
+            var connection = new MockConnection(s_serverId);
             connection.EnqueueCommandResponseMessage(saslStartCommandResponse);
             connection.EnqueueCommandResponseMessage(saslContinueCommandResponse);
-            connection.Description = __descriptionCommandWireProtocol;
+            connection.Description = s_descriptionCommandWireProtocol;
 
             using var operationContext = new OperationContext(NoCoreSession.NewHandle());
             if (async)
             {
-                await subject.AuthenticateAsync(operationContext, connection, __descriptionCommandWireProtocol);
+                await subject.AuthenticateAsync(operationContext, connection, s_descriptionCommandWireProtocol);
             }
             else
             {
-                subject.Authenticate(operationContext, connection, __descriptionCommandWireProtocol);
+                subject.Authenticate(operationContext, connection, s_descriptionCommandWireProtocol);
             }
 
             SpinWait.SpinUntil(() => connection.GetSentMessages().Count >= 2, TimeSpan.FromSeconds(5)).Should().BeTrue();
@@ -183,21 +183,21 @@ namespace MongoDB.Driver.Tests.Authentication
 
             var subject = CreateAwsSaslAuthenticator(null, mockRandomByteGenerator.Object, mockClock.Object, serverApi);
 
-            var connection = new MockConnection(__serverId);
+            var connection = new MockConnection(s_serverId);
             var saslStartResponse = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson(saslStartCommandResponseString));
             var saslContinueResponse = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson(saslContinueCommandResponseString));
             connection.EnqueueCommandResponseMessage(saslStartResponse);
             connection.EnqueueCommandResponseMessage(saslContinueResponse);
-            connection.Description = __descriptionCommandWireProtocol;
+            connection.Description = s_descriptionCommandWireProtocol;
 
             using var operationContext = new OperationContext(NoCoreSession.NewHandle());
             if (async)
             {
-                await subject.AuthenticateAsync(operationContext, connection, __descriptionCommandWireProtocol);
+                await subject.AuthenticateAsync(operationContext, connection, s_descriptionCommandWireProtocol);
             }
             else
             {
-                subject.Authenticate(operationContext, connection, __descriptionCommandWireProtocol);
+                subject.Authenticate(operationContext, connection, s_descriptionCommandWireProtocol);
             }
 
             SpinWait.SpinUntil(() => connection.GetSentMessages().Count >= 2, TimeSpan.FromSeconds(5)).Should().BeTrue();
@@ -257,7 +257,7 @@ namespace MongoDB.Driver.Tests.Authentication
 
             var subject = CreateAwsSaslAuthenticator(null, mockRandomByteGenerator.Object, mockClock.Object, null);
 
-            var connection = new MockConnection(__serverId, new ConnectionSettings(loadBalanced: true), null);
+            var connection = new MockConnection(s_serverId, new ConnectionSettings(loadBalanced: true), null);
             var saslStartResponse = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson(saslStartCommandResponseString));
             var saslContinueResponse = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson(saslContinueCommandResponseString));
             connection.EnqueueCommandResponseMessage(saslStartResponse);
@@ -267,11 +267,11 @@ namespace MongoDB.Driver.Tests.Authentication
             using var operationContext = new OperationContext(NoCoreSession.NewHandle());
             if (async)
             {
-                await subject.AuthenticateAsync(operationContext, connection, __descriptionCommandWireProtocol);
+                await subject.AuthenticateAsync(operationContext, connection, s_descriptionCommandWireProtocol);
             }
             else
             {
-                subject.Authenticate(operationContext, connection, __descriptionCommandWireProtocol);
+                subject.Authenticate(operationContext, connection, s_descriptionCommandWireProtocol);
             }
 
             SpinWait.SpinUntil(() => connection.GetSentMessages().Count >= 2, TimeSpan.FromSeconds(5)).Should().BeTrue();
@@ -292,14 +292,14 @@ namespace MongoDB.Driver.Tests.Authentication
             var subject = CreateAwsSaslAuthenticator(null, RandomByteGenerator.Instance, SystemClock.Instance, null);
 
             var commandResponse = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson("{ }")); // return no documents
-            var connection = new MockConnection(__serverId);
+            var connection = new MockConnection(s_serverId);
             connection.EnqueueCommandResponseMessage(commandResponse);
-            connection.Description = __descriptionCommandWireProtocol;
+            connection.Description = s_descriptionCommandWireProtocol;
 
             using var operationContext = new OperationContext(NoCoreSession.NewHandle());
             var exception = async ?
-                await Record.ExceptionAsync(() => subject.AuthenticateAsync(operationContext, connection, __descriptionCommandWireProtocol)) :
-                Record.Exception(() => subject.Authenticate(operationContext, connection, __descriptionCommandWireProtocol));
+                await Record.ExceptionAsync(() => subject.AuthenticateAsync(operationContext, connection, s_descriptionCommandWireProtocol)) :
+                Record.Exception(() => subject.Authenticate(operationContext, connection, s_descriptionCommandWireProtocol));
 
             exception.Should().BeOfType<MongoAuthenticationException>();
         }
@@ -329,15 +329,15 @@ namespace MongoDB.Driver.Tests.Authentication
 
             var subject = CreateAwsSaslAuthenticator(null, mockRandomByteGenerator.Object, SystemClock.Instance, null);
 
-            var connection = new MockConnection(__serverId);
+            var connection = new MockConnection(s_serverId);
             connection.EnqueueCommandResponseMessage(saslStartCommandResponse);
             connection.EnqueueCommandResponseMessage(saslContinueCommandResponse);
-            connection.Description = __descriptionCommandWireProtocol;
+            connection.Description = s_descriptionCommandWireProtocol;
 
             using var operationContext = new OperationContext(NoCoreSession.NewHandle());
             var exception = async ?
-                await Record.ExceptionAsync(() => subject.AuthenticateAsync(operationContext, connection, __descriptionCommandWireProtocol)) :
-                Record.Exception(() => subject.Authenticate(operationContext, connection, __descriptionCommandWireProtocol));
+                await Record.ExceptionAsync(() => subject.AuthenticateAsync(operationContext, connection, s_descriptionCommandWireProtocol)) :
+                Record.Exception(() => subject.Authenticate(operationContext, connection, s_descriptionCommandWireProtocol));
 
             exception.Should().BeOfType<MongoAuthenticationException>();
             exception.Message.Should().Be("Server returned an invalid sts host.");
@@ -366,14 +366,14 @@ namespace MongoDB.Driver.Tests.Authentication
 
             var subject = CreateAwsSaslAuthenticator(null, mockRandomByteGenerator.Object, SystemClock.Instance, null);
 
-            var connection = new MockConnection(__serverId);
+            var connection = new MockConnection(s_serverId);
             connection.EnqueueCommandResponseMessage(saslStartCommandResponse);
-            connection.Description = __descriptionCommandWireProtocol;
+            connection.Description = s_descriptionCommandWireProtocol;
 
             using var operationContext = new OperationContext(NoCoreSession.NewHandle());
             var exception = async ?
-                await Record.ExceptionAsync(() => subject.AuthenticateAsync(operationContext, connection, __descriptionCommandWireProtocol)) :
-                Record.Exception(() => subject.Authenticate(operationContext, connection, __descriptionCommandWireProtocol));
+                await Record.ExceptionAsync(() => subject.AuthenticateAsync(operationContext, connection, s_descriptionCommandWireProtocol)) :
+                Record.Exception(() => subject.Authenticate(operationContext, connection, s_descriptionCommandWireProtocol));
 
             exception.Should().BeOfType<MongoAuthenticationException>();
             exception.Message.Should().Be("Server sent an invalid nonce.");
@@ -405,15 +405,15 @@ namespace MongoDB.Driver.Tests.Authentication
 
             var subject = CreateAwsSaslAuthenticator(null, mockRandomByteGenerator.Object, SystemClock.Instance, null);
 
-            var connection = new MockConnection(__serverId);
+            var connection = new MockConnection(s_serverId);
             connection.EnqueueCommandResponseMessage(saslStartCommandResponse);
             connection.EnqueueCommandResponseMessage(saslContinueCommandResponse);
-            connection.Description = __descriptionCommandWireProtocol;
+            connection.Description = s_descriptionCommandWireProtocol;
 
             using var operationContext = new OperationContext(NoCoreSession.NewHandle());
             var exception = async ?
-                await Record.ExceptionAsync(() => subject.AuthenticateAsync(operationContext, connection, __descriptionCommandWireProtocol)) :
-                Record.Exception(() => subject.Authenticate(operationContext, connection, __descriptionCommandWireProtocol));
+                await Record.ExceptionAsync(() => subject.AuthenticateAsync(operationContext, connection, s_descriptionCommandWireProtocol)) :
+                Record.Exception(() => subject.Authenticate(operationContext, connection, s_descriptionCommandWireProtocol));
 
             exception.Should().BeOfType<MongoAuthenticationException>();
             exception.Message.Should().Be("Server returned unexpected fields: u.");
@@ -471,19 +471,19 @@ namespace MongoDB.Driver.Tests.Authentication
             var properties = new[] { new KeyValuePair<string, object>("AWS_SESSION_TOKEN", sessionToken) };
             var subject = CreateAwsSaslAuthenticator(properties, mockRandomByteGenerator.Object, mockClock.Object, null);
 
-            var connection = new MockConnection(__serverId);
+            var connection = new MockConnection(s_serverId);
             connection.EnqueueCommandResponseMessage(saslStartCommandResponse);
             connection.EnqueueCommandResponseMessage(saslContinueCommandResponse);
-            connection.Description = __descriptionCommandWireProtocol;
+            connection.Description = s_descriptionCommandWireProtocol;
 
             using var operationContext = new OperationContext(NoCoreSession.NewHandle());
             if (async)
             {
-                await subject.AuthenticateAsync(operationContext, connection, __descriptionCommandWireProtocol);
+                await subject.AuthenticateAsync(operationContext, connection, s_descriptionCommandWireProtocol);
             }
             else
             {
-                subject.Authenticate(operationContext, connection, __descriptionCommandWireProtocol);
+                subject.Authenticate(operationContext, connection, s_descriptionCommandWireProtocol);
             }
 
             SpinWait.SpinUntil(() => connection.GetSentMessages().Count >= 2, TimeSpan.FromSeconds(5)).Should().BeTrue();
@@ -506,8 +506,8 @@ namespace MongoDB.Driver.Tests.Authentication
         {
             var saslContext = new SaslContext
             {
-                EndPoint = __serverId.EndPoint,
-                ClusterEndPoints = [__serverId.EndPoint],
+                EndPoint = s_serverId.EndPoint,
+                ClusterEndPoints = [s_serverId.EndPoint],
                 Identity = new MongoExternalIdentity(TestUserName),
                 IdentityEvidence = new PasswordEvidence(TestUserPassword),
                 Mechanism = "MONGODB-AWS",

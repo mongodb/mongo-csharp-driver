@@ -45,8 +45,8 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
             }
         }
 
-        private static readonly string __discriminatorAssemblyName = "MongoDB.Bson.Tests";
-        private readonly string _jsonTemplate = ("{ '_id' : 1, 'R' : #V, 'S' : #V, 'RS' : { '_t' : 'S<Int32>', '_v' : #V }, 'OR' : { '_t' : 'System.Collections.ObjectModel.ReadOnlyCollection`1[System.Int32]', '_v' : #V }, 'OS' : { '_t' : 'MongoDB.Bson.Tests.Serialization.Serializers.ReadOnlyCollectionSubclassTypePreservationTests+S`1[System.Int32], " + __discriminatorAssemblyName + "', '_v' : #V } }").Replace("'", "\"");
+        private static readonly string s_discriminatorAssemblyName = "MongoDB.Bson.Tests";
+        private readonly string _jsonTemplate = ("{ '_id' : 1, 'R' : #V, 'S' : #V, 'RS' : { '_t' : 'S<Int32>', '_v' : #V }, 'OR' : { '_t' : 'System.Collections.ObjectModel.ReadOnlyCollection`1[System.Int32]', '_v' : #V }, 'OS' : { '_t' : 'MongoDB.Bson.Tests.Serialization.Serializers.ReadOnlyCollectionSubclassTypePreservationTests+S`1[System.Int32], " + s_discriminatorAssemblyName + "', '_v' : #V } }").Replace("'", "\"");
 
         [Fact]
         public void TestNull()

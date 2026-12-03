@@ -79,7 +79,7 @@ namespace MongoDB.Driver.Core.Connections
         public bool ShouldCallConnectionFailed => (_shouldTrackFailed || ShouldTraceWithActivityListener()) && _state != null;
 
         private bool ShouldTraceWithActivityListener()
-            => !_tracingDisabled && MongoTelemetry.ActivitySource.HasListeners();
+            => !_tracingDisabled && MongoTelemetry.s_activitySource.HasListeners();
 
         public void CompleteFailedCommandActivity(Exception exception)
         {

@@ -32,23 +32,23 @@ namespace MongoDB.Bson
         private const short ExponentBias = 6176;
         private const short MaxSignificandDigits = 34;
 
-        private static readonly UInt128 __maxSignificand = UInt128.Parse("9999999999999999999999999999999999"); // must be initialized before Decimal128.Parse is called
-        private static readonly Decimal128 __maxDecimalValue = Decimal128.Parse("79228162514264337593543950335");
-        private static readonly Decimal128 __minDecimalValue = Decimal128.Parse("-79228162514264337593543950335");
-        private static readonly Decimal128 __maxValue = Decimal128.Parse("9999999999999999999999999999999999E+6111");
-        private static readonly Decimal128 __minValue = Decimal128.Parse("-9999999999999999999999999999999999E+6111");
+        private static readonly UInt128 s_maxSignificand = UInt128.Parse("9999999999999999999999999999999999"); // must be initialized before Decimal128.Parse is called
+        private static readonly Decimal128 s_maxDecimalValue = Decimal128.Parse("79228162514264337593543950335");
+        private static readonly Decimal128 s_minDecimalValue = Decimal128.Parse("-79228162514264337593543950335");
+        private static readonly Decimal128 s_maxValue = Decimal128.Parse("9999999999999999999999999999999999E+6111");
+        private static readonly Decimal128 s_minValue = Decimal128.Parse("-9999999999999999999999999999999999E+6111");
 
         /// <summary>
         /// Gets the maximum value.
         /// </summary>
         public static Decimal128 MaxValue =>
-            __maxValue;
+            s_maxValue;
 
         /// <summary>
         /// Gets the minimum value.
         /// </summary>
         public static Decimal128 MinValue =>
-            __minValue;
+            s_minValue;
 
         /// <summary>
         /// Represents negative infinity.
@@ -736,7 +736,7 @@ namespace MongoDB.Bson
         {
             if (Flags.IsFirstForm(d._highBits))
             {
-                if (Decimal128.Compare(d, __minDecimalValue) < 0 || Decimal128.Compare(d, __maxDecimalValue) > 0)
+                if (Decimal128.Compare(d, s_minDecimalValue) < 0 || Decimal128.Compare(d, s_maxDecimalValue) > 0)
                 {
                     throw new OverflowException("Value is too large or too small to be converted to a Decimal.");
                 }
@@ -1273,7 +1273,7 @@ namespace MongoDB.Bson
             while (exponent > goal)
             {
                 var significandTimes10 = UInt128.Multiply(significand, (uint)10);
-                if (significandTimes10.CompareTo(Decimal128.__maxSignificand) > 0)
+                if (significandTimes10.CompareTo(Decimal128.s_maxSignificand) > 0)
                 {
                     break;
                 }
@@ -1288,7 +1288,7 @@ namespace MongoDB.Bson
             {
                 throw new ArgumentOutOfRangeException(nameof(exponent));
             }
-            if (significand.CompareTo(__maxSignificand) > 0)
+            if (significand.CompareTo(s_maxSignificand) > 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(significand));
             }
@@ -1883,7 +1883,7 @@ namespace MongoDB.Bson
                 while (exponent > 0)
                 {
                     significand = UInt128.Multiply(significand, (uint)10);
-                    if (significand.CompareTo(__maxSignificand) > 0)
+                    if (significand.CompareTo(s_maxSignificand) > 0)
                     {
                         value = 0;
                         return false;
@@ -1911,11 +1911,11 @@ namespace MongoDB.Bson
         private class Decimal128Comparer : IComparer<Decimal128>
         {
             #region static
-            private static readonly Decimal128Comparer __instance = new Decimal128Comparer();
+            private static readonly Decimal128Comparer s_instance = new Decimal128Comparer();
 
             public static Decimal128Comparer Instance
             {
-                get { return __instance; }
+                get { return s_instance; }
             }
             #endregion
 

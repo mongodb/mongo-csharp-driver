@@ -25,12 +25,12 @@ namespace MongoDB.Bson.Serialization.Serializers
     public sealed class Int32Serializer : StructSerializerBase<int>, IRepresentationConfigurable<Int32Serializer>, IRepresentationConverterConfigurable<Int32Serializer>
     {
         #region static
-        private static readonly Int32Serializer __instance = new Int32Serializer();
+        private static readonly Int32Serializer s_instance = new Int32Serializer();
 
         /// <summary>
         /// Gets a cached instance of an Int32Serializer;
         /// </summary>
-        public static Int32Serializer Instance => __instance;
+        public static Int32Serializer Instance => s_instance;
         #endregion
 
         private readonly BsonType _representation;

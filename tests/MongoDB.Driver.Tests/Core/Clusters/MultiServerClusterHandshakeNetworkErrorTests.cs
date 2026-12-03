@@ -44,13 +44,13 @@ namespace MongoDB.Driver.Core.Clusters
     // Regression test for CSHARP-3173.
     public class MultiServerClusterHandshakeNetworkErrorTests : LoggableTestClass
     {
-        private static readonly ClusterId __clusterId = new ClusterId();
-        private static readonly bool __directConnection = false;
-        private static readonly EndPoint __endPoint1 = new DnsEndPoint("localhost", 27017);
-        private static readonly EndPoint __endPoint2 = new DnsEndPoint("localhost", 27018);
-        private static readonly TimeSpan __heartbeatInterval = TimeSpan.FromMilliseconds(200);
-        private static readonly ServerId __serverId1 = new ServerId(__clusterId, __endPoint1);
-        private static readonly ServerId __serverId2 = new ServerId(__clusterId, __endPoint2);
+        private static readonly ClusterId s_clusterId = new ClusterId();
+        private static readonly bool s_directConnection = false;
+        private static readonly EndPoint s_endPoint1 = new DnsEndPoint("localhost", 27017);
+        private static readonly EndPoint s_endPoint2 = new DnsEndPoint("localhost", 27018);
+        private static readonly TimeSpan s_heartbeatInterval = TimeSpan.FromMilliseconds(200);
+        private static readonly ServerId s_serverId1 = new ServerId(s_clusterId, s_endPoint1);
+        private static readonly ServerId s_serverId2 = new ServerId(s_clusterId, s_endPoint2);
 
         public MultiServerClusterHandshakeNetworkErrorTests(ITestOutputHelper output) : base(output)
         {
@@ -70,19 +70,19 @@ namespace MongoDB.Driver.Core.Clusters
             EndPoint initialSelectedEndpoint = null;
             using (var cluster = CreateAndSetupCluster(hasNetworkErrorBeenTriggered, hasClusterBeenDisposed, eventCapturer, streamable))
             {
-                ForceClusterId(cluster, __clusterId);
+                ForceClusterId(cluster, s_clusterId);
 
                 // 0. Initial heartbeat via `connection.Open`
                 // The next hello or legacy hello response will be delayed because the waiting in the mock.Callbacks
                 cluster.Initialize();
 
                 using var operationContext = new OperationContext(NoCoreSession.NewHandle());
-                var selectedServer = cluster.SelectServer(operationContext, CreateWritableServerAndEndPointSelector(__endPoint1));
+                var selectedServer = cluster.SelectServer(operationContext, CreateWritableServerAndEndPointSelector(s_endPoint1));
                 initialSelectedEndpoint = selectedServer.EndPoint;
-                initialSelectedEndpoint.Should().Be(__endPoint1);
+                initialSelectedEndpoint.Should().Be(s_endPoint1);
 
                 // make sure the next hello or legacy hello check has been called
-                Thread.Sleep(__heartbeatInterval + TimeSpan.FromMilliseconds(50));
+                Thread.Sleep(s_heartbeatInterval + TimeSpan.FromMilliseconds(50));
 
                 // 1. Trigger the command network error BEFORE handshake. At this time hello or legacy hello response is already delayed until `hasNetworkErrorBeenTriggered.SetResult`
                 Exception exception;
@@ -112,7 +112,7 @@ namespace MongoDB.Driver.Core.Clusters
                 selectedServer = cluster.SelectServer(operationContext, WritableServerSelector.Instance);
 
                 // ensure that the selected server is not the same as the initial
-                selectedServer.EndPoint.Should().Be(__endPoint2);
+                selectedServer.EndPoint.Should().Be(s_endPoint2);
 
                 // the 4th event is MongoConnectionException which will trigger the next hello or legacy hello check immediately
                 eventCapturer.WaitForOrThrowIfTimeout(events => events.Count() >= 4, TimeSpan.FromSeconds(5));
@@ -128,8 +128,8 @@ namespace MongoDB.Driver.Core.Clusters
             }
             .OrderBy(c => GetPort(c.NewDescription.EndPoint))
             .ToList();
-            AssertEvent(initialHeartbeatEvents[0], __endPoint1, ServerType.ShardRouter, "Heartbeat");
-            AssertEvent(initialHeartbeatEvents[1], __endPoint2, ServerType.ShardRouter, "Heartbeat"); // the next 27018 events will be suppressed
+            AssertEvent(initialHeartbeatEvents[0], s_endPoint1, ServerType.ShardRouter, "Heartbeat");
+            AssertEvent(initialHeartbeatEvents[1], s_endPoint2, ServerType.ShardRouter, "Heartbeat"); // the next 27018 events will be suppressed
 
             AssertNextEvent(eventCapturer, initialSelectedEndpoint, ServerType.Unknown, "InvalidatedBecause:ChannelException during handshake: MongoDB.Driver.MongoConnectionException: DnsException");
             AssertNextEvent(eventCapturer, initialSelectedEndpoint, ServerType.Unknown, "Heartbeat", (typeof(MongoConnectionException), "DnsException:sdam"));
@@ -140,7 +140,7 @@ namespace MongoDB.Driver.Core.Clusters
 
         private void AssertEvent(ServerDescriptionChangedEvent @event, EndPoint expectedEndPoint, ServerType expectedServerType, string expectedReasonStart, (Type ExceptionType, string ExceptionMessage)? exceptionInfo = null)
         {
-            @event.ServerId.ClusterId.Should().Be(__clusterId);
+            @event.ServerId.ClusterId.Should().Be(s_clusterId);
             @event.NewDescription.EndPoint.Should().Be(expectedEndPoint);
             @event.NewDescription.Type.Should().Be(expectedServerType);
             @event.NewDescription.State.Should().Be(expectedServerType == ServerType.Unknown ? ServerState.Disconnected : ServerState.Connected);
@@ -244,8 +244,8 @@ namespace MongoDB.Driver.Core.Clusters
         {
             (ServerId ServerId, EndPoint Endpoint, bool IsHealthy)[] serverInfoCollection = new[]
             {
-                (__serverId1, __endPoint1, false),
-                (__serverId2, __endPoint2, true),
+                (s_serverId1, s_endPoint1, false),
+                (s_serverId2, s_endPoint2, true),
             };
 
             var clusterSettings = new ClusterSettings(
@@ -256,7 +256,7 @@ namespace MongoDB.Driver.Core.Clusters
             var serverMonitorSettings = new ServerMonitorSettings(
                 ConnectTimeout: TimeSpan.FromMilliseconds(20),
                 HeartbeatTimeout: TimeSpan.FromMilliseconds(10),
-                HeartbeatInterval: __heartbeatInterval);
+                HeartbeatInterval: s_heartbeatInterval);
             var serverSettings = new ServerSettings(serverMonitorSettings.HeartbeatInterval);
 
             MultiServerCluster cluster = null;
@@ -267,7 +267,7 @@ namespace MongoDB.Driver.Core.Clusters
             var serverMonitorConnectionFactory = CreateAndSetupServerMonitorConnectionFactory(hasNetworkErrorBeenTriggered, hasClusterBeenDisposed, streamable, serverInfoCollection);
             var serverMonitorFactory = new ServerMonitorFactory(serverMonitorSettings, serverMonitorConnectionFactory, eventCapturer, serverApi: null, LoggerFactory);
 
-            var serverFactory = new ServerFactory(__directConnection, serverSettings, connectionPoolFactory, serverMonitorFactory, eventCapturer, serverApi: null, loggerFactory: null);
+            var serverFactory = new ServerFactory(s_directConnection, serverSettings, connectionPoolFactory, serverMonitorFactory, eventCapturer, serverApi: null, loggerFactory: null);
 
             return cluster = new MultiServerCluster(clusterSettings, serverFactory, eventCapturer, LoggerFactory, new ClientMetadata(null, null));
         }
@@ -291,7 +291,7 @@ namespace MongoDB.Driver.Core.Clusters
         private void ForceClusterId(MultiServerCluster cluster, ClusterId clusterId)
         {
             Reflector.SetFieldValue(cluster, "_clusterId", clusterId);
-            Reflector.SetFieldValue(cluster, "_expirableClusterDescription", new Cluster.ExpirableClusterDescription(cluster, ClusterDescription.CreateInitial(clusterId, __directConnection)));
+            Reflector.SetFieldValue(cluster, "_expirableClusterDescription", new Cluster.ExpirableClusterDescription(cluster, ClusterDescription.CreateInitial(clusterId, s_directConnection)));
         }
 
         private void SetupServerMonitorConnection(

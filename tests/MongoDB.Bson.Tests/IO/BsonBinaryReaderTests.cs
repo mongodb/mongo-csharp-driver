@@ -434,7 +434,7 @@ namespace MongoDB.Bson.Tests.IO
             stream.Position.Should().Be(stream.Length);
         }
 
-        private static readonly string __hexDigits = "0123456789abcdef";
+        private static readonly string s_hexDigits = "0123456789abcdef";
 
         private byte[] DecodeByteString(string byteString)
         {
@@ -444,8 +444,8 @@ namespace MongoDB.Bson.Tests.IO
                 char c = byteString[i++];
                 if (c == '\\' && ((c = byteString[i++]) != '\\'))
                 {
-                    int x = __hexDigits.IndexOf(char.ToLower(byteString[i++]));
-                    int y = __hexDigits.IndexOf(char.ToLower(byteString[i++]));
+                    int x = s_hexDigits.IndexOf(char.ToLower(byteString[i++]));
+                    int y = s_hexDigits.IndexOf(char.ToLower(byteString[i++]));
                     bytes.Add((byte)(16 * x + y));
                 }
                 else

@@ -28,7 +28,7 @@ namespace MongoDB.Bson
         #region static
         private const int MinPrecreatedValue = -100;
         private const int MaxPrecreatedValue = 100;
-        private static readonly BsonDouble[] __precreatedInstances = new BsonDouble[MaxPrecreatedValue - MinPrecreatedValue + 1];
+        private static readonly BsonDouble[] s_precreatedInstances = new BsonDouble[MaxPrecreatedValue - MinPrecreatedValue + 1];
 
         static BsonDouble()
         {
@@ -36,7 +36,7 @@ namespace MongoDB.Bson
             {
                 var precreatedInstance = new BsonDouble(i);
                 var index = i - MinPrecreatedValue;
-                __precreatedInstances[index] = precreatedInstance;
+                s_precreatedInstances[index] = precreatedInstance;
             }
         }
         #endregion
@@ -77,7 +77,7 @@ namespace MongoDB.Bson
             if (intValue == value && intValue >= MinPrecreatedValue && intValue <= MaxPrecreatedValue)
             {
                 var index = intValue - MinPrecreatedValue;
-                return __precreatedInstances[index];
+                return s_precreatedInstances[index];
             }
             return new BsonDouble(value);
         }

@@ -40,17 +40,17 @@ namespace MongoDB.Bson.IO
 
             public void Dispose()
             {
-                if (_ownerThreadId != __threadId)
+                if (_ownerThreadId != s_threadId)
                 {
                     throw new InvalidOperationException("Attempt to return thread static buffer from the wrong thread.");
                 }
 
-                if (!__isBufferRented)
+                if (!s_isBufferRented)
                 {
                     throw new InvalidOperationException("Attempt to return a thread static buffer that is not in use.");
                 }
 
-                __isBufferRented = false;
+                s_isBufferRented = false;
             }
 
             public byte[] Bytes => _bytes;
@@ -61,15 +61,15 @@ namespace MongoDB.Bson.IO
         private const int MaxAllocationSize = 1024 * 1024 * 1024; // 1GB
 
         [ThreadStatic]
-        private static byte[] __buffer;
+        private static byte[] s_buffer;
         [ThreadStatic]
-        private static bool __isBufferRented;
+        private static bool s_isBufferRented;
         [ThreadStatic]
-        private static int __threadId;
+        private static int s_threadId;
 
         public static RentedBuffer RentBuffer(int size)
         {
-            if (__isBufferRented)
+            if (s_isBufferRented)
             {
                 throw new InvalidOperationException("Thread static buffer is already in use.");
             }
@@ -79,30 +79,30 @@ namespace MongoDB.Bson.IO
                 throw new ArgumentOutOfRangeException(nameof(size), size, $"Valid buffer size range is [1..{MaxAllocationSize}] bytes.");
             }
 
-            if (__threadId == default)
+            if (s_threadId == default)
             {
-                __threadId = Thread.CurrentThread.ManagedThreadId;
+                s_threadId = Thread.CurrentThread.ManagedThreadId;
             }
 
             // Allocate space
             RentedBuffer rentedBuffer;
             if (size > MaxSize)
             {
-                rentedBuffer = new RentedBuffer(__threadId, new byte[size]);
+                rentedBuffer = new RentedBuffer(s_threadId, new byte[size]);
             }
             else
             {
-                if (__buffer == null || __buffer.Length < size)
+                if (s_buffer == null || s_buffer.Length < size)
                 {
                     var newSize = size <= MinSize ? MinSize : PowerOf2.RoundUpToPowerOf2(size);
-                    __buffer = new byte[newSize];
+                    s_buffer = new byte[newSize];
                 }
 
-                rentedBuffer = new RentedBuffer(__threadId, __buffer);
+                rentedBuffer = new RentedBuffer(s_threadId, s_buffer);
             }
 
             // Set this last (in case of an exception in this method we want this to stay as-is.)
-            __isBufferRented = true;
+            s_isBufferRented = true;
             return rentedBuffer;
         }
     }

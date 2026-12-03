@@ -31,19 +31,19 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
 {
     internal static class SumMethodToExecutableQueryTranslator<TOutput>
     {
-        private static readonly IExecutableQueryFinalizer<TOutput, TOutput> __finalizer = new SingleOrDefaultFinalizer<TOutput>();
-        private static readonly IReadOnlyMethodInfoSet __sumOverloads;
-        private static readonly IReadOnlyMethodInfoSet __sumWithSelectorOverloads;
+        private static readonly IExecutableQueryFinalizer<TOutput, TOutput> s_finalizer = new SingleOrDefaultFinalizer<TOutput>();
+        private static readonly IReadOnlyMethodInfoSet s_sumOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_sumWithSelectorOverloads;
 
         static SumMethodToExecutableQueryTranslator()
         {
-            __sumOverloads = MethodInfoSet.Create(
+            s_sumOverloads = MethodInfoSet.Create(
             [
                 QueryableMethod.SumOverloads,
                 MongoQueryableMethod.SumOverloads
             ]);
 
-            __sumWithSelectorOverloads = MethodInfoSet.Create(
+            s_sumWithSelectorOverloads = MethodInfoSet.Create(
             [
                 QueryableMethod.SumWithSelectorOverloads,
                 MongoQueryableMethod.SumWithSelectorOverloads
@@ -55,7 +55,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
             var method = expression.Method;
             var arguments = expression.Arguments;
 
-            if (method.IsOneOf(__sumOverloads))
+            if (method.IsOneOf(s_sumOverloads))
             {
                 var sourceExpression = arguments[0];
                 var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
@@ -63,7 +63,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
 
                 var sourceSerializer = pipeline.OutputSerializer;
                 AstExpression valueAst;
-                if (method.IsOneOf(__sumWithSelectorOverloads))
+                if (method.IsOneOf(s_sumWithSelectorOverloads))
                 {
                     var selectorLambda = ExpressionHelper.UnquoteLambda(arguments[1]);
                     var selectorTranslation = ExpressionToAggregationExpressionTranslator.TranslateLambdaBody(context, selectorLambda, sourceSerializer, asRoot: true);
@@ -89,7 +89,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
                 return ExecutableQuery.Create(
                     provider,
                     pipeline,
-                    __finalizer);
+                    s_finalizer);
             }
 
             throw new ExpressionNotSupportedException(expression);

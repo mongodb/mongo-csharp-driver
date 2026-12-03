@@ -31,13 +31,13 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggreg
 {
     internal static class StartsWithContainsOrEndsWithMethodToAggregationExpressionTranslator
     {
-        private static readonly IReadOnlyMethodInfoSet __translatableOverloads;
-        private static readonly IReadOnlyMethodInfoSet __withComparisonTypeOverloads;
-        private static readonly IReadOnlyMethodInfoSet __withIgnoreCaseAndCultureOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_translatableOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_withComparisonTypeOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_withIgnoreCaseAndCultureOverloads;
 
         static StartsWithContainsOrEndsWithMethodToAggregationExpressionTranslator()
         {
-            __translatableOverloads = MethodInfoSet.Create(
+            s_translatableOverloads = MethodInfoSet.Create(
             [
                 StringMethod.StartsWithWithChar,
                 StringMethod.StartsWithWithString,
@@ -53,7 +53,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggreg
                 StringMethod.EndsWithWithStringAndIgnoreCaseAndCulture
             ]);
 
-            __withComparisonTypeOverloads = MethodInfoSet.Create(
+            s_withComparisonTypeOverloads = MethodInfoSet.Create(
             [
                 StringMethod.StartsWithWithStringAndComparisonType,
                 StringMethod.ContainsWithCharAndComparisonType,
@@ -61,7 +61,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggreg
                 StringMethod.EndsWithWithStringAndComparisonType
             ]);
 
-            __withIgnoreCaseAndCultureOverloads = MethodInfoSet.Create(
+            s_withIgnoreCaseAndCultureOverloads = MethodInfoSet.Create(
             [
                 StringMethod.StartsWithWithStringAndIgnoreCaseAndCulture,
                 StringMethod.EndsWithWithStringAndIgnoreCaseAndCulture
@@ -72,7 +72,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggreg
         {
             var method = expression.Method;
 
-            if (method.IsOneOf(__translatableOverloads))
+            if (method.IsOneOf(s_translatableOverloads))
             {
                 return true;
             }
@@ -216,7 +216,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggreg
 
             bool IsWithComparisonTypeMethod(MethodInfo method)
             {
-                if (method.IsOneOf(__withComparisonTypeOverloads))
+                if (method.IsOneOf(s_withComparisonTypeOverloads))
                 {
                     return true;
                 }
@@ -226,7 +226,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggreg
 
             bool IsWithIgnoreCaseAndCultureMethod(MethodInfo method)
             {
-                if (method.IsOneOf(__withIgnoreCaseAndCultureOverloads))
+                if (method.IsOneOf(s_withIgnoreCaseAndCultureOverloads))
                 {
                     return true;
                 }

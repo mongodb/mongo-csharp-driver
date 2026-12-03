@@ -23,591 +23,591 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
 {
     internal static class StringMethod
     {
-        private static readonly MethodInfo __anyStringInWithEnumerable;
-        private static readonly MethodInfo __anyStringInWithParams;
-        private static readonly MethodInfo __anyStringNinWithEnumerable;
-        private static readonly MethodInfo __anyStringNinWithParams;
-        private static readonly MethodInfo __compare;
-        private static readonly MethodInfo __compareWithIgnoreCase;
-        private static readonly MethodInfo __concatWith1Object;
-        private static readonly MethodInfo __concatWith2Objects;
-        private static readonly MethodInfo __concatWith3Objects;
-        private static readonly MethodInfo __concatWithObjectArray;
-        private static readonly MethodInfo __concatWith2Strings;
-        private static readonly MethodInfo __concatWith3Strings;
-        private static readonly MethodInfo __concatWith4Strings;
-        private static readonly MethodInfo __concatWithStringArray;
-        private static readonly MethodInfo __containsWithChar;
-        private static readonly MethodInfo __containsWithCharAndComparisonType;
-        private static readonly MethodInfo __containsWithString;
-        private static readonly MethodInfo __containsWithStringAndComparisonType;
-        private static readonly MethodInfo __endsWithWithChar;
-        private static readonly MethodInfo __endsWithWithString;
-        private static readonly MethodInfo __endsWithWithStringAndComparisonType;
-        private static readonly MethodInfo __endsWithWithStringAndIgnoreCaseAndCulture;
-        private static readonly MethodInfo __equals;
-        private static readonly MethodInfo __equalsWithComparisonType;
-        private static readonly MethodInfo __getChars;
-        private static readonly MethodInfo __indexOfAny;
-        private static readonly MethodInfo __indexOfAnyWithStartIndex;
-        private static readonly MethodInfo __indexOfAnyWithStartIndexAndCount;
-        private static readonly MethodInfo __indexOfBytesWithValue;
-        private static readonly MethodInfo __indexOfBytesWithValueAndStartIndex;
-        private static readonly MethodInfo __indexOfBytesWithValueAndStartIndexAndCount;
-        private static readonly MethodInfo __indexOfWithChar;
-        private static readonly MethodInfo __indexOfWithCharAndStartIndex;
-        private static readonly MethodInfo __indexOfWithCharAndStartIndexAndCount;
-        private static readonly MethodInfo __indexOfWithString;
-        private static readonly MethodInfo __indexOfWithStringAndStartIndex;
-        private static readonly MethodInfo __indexOfWithStringAndStartIndexAndCount;
-        private static readonly MethodInfo __indexOfWithStringAndComparisonType;
-        private static readonly MethodInfo __indexOfWithStringAndStartIndexAndComparisonType;
-        private static readonly MethodInfo __indexOfWithStringAndStartIndexAndCountAndComparisonType;
-        private static readonly MethodInfo __isNullOrEmpty;
-        private static readonly MethodInfo __isNullOrWhiteSpace;
-        private static readonly MethodInfo __replaceWithChars;
-        private static readonly MethodInfo __replaceWithString;
-        private static readonly MethodInfo __splitWithCharAndOptions;
-        private static readonly MethodInfo __splitWithCharAndCountAndOptions;
-        private static readonly MethodInfo __splitWithChars;
-        private static readonly MethodInfo __splitWithCharsAndCount;
-        private static readonly MethodInfo __splitWithCharsAndCountAndOptions;
-        private static readonly MethodInfo __splitWithCharsAndOptions;
-        private static readonly MethodInfo __splitWithStringAndOptions;
-        private static readonly MethodInfo __splitWithStringAndCountAndOptions;
-        private static readonly MethodInfo __splitWithStringsAndCountAndOptions;
-        private static readonly MethodInfo __splitWithStringsAndOptions;
-        private static readonly MethodInfo __startsWithWithChar;
-        private static readonly MethodInfo __startsWithWithString;
-        private static readonly MethodInfo __startsWithWithStringAndComparisonType;
-        private static readonly MethodInfo __startsWithWithStringAndIgnoreCaseAndCulture;
-        private static readonly MethodInfo __staticEquals;
-        private static readonly MethodInfo __staticEqualsWithComparisonType;
-        private static readonly MethodInfo __stringInWithEnumerable;
-        private static readonly MethodInfo __stringInWithParams;
-        private static readonly MethodInfo __stringNinWithEnumerable;
-        private static readonly MethodInfo __stringNinWithParams;
-        private static readonly MethodInfo __strLenBytes;
-        private static readonly MethodInfo __substrBytes;
-        private static readonly MethodInfo __substring;
-        private static readonly MethodInfo __substringWithLength;
-        private static readonly MethodInfo __toLower;
-        private static readonly MethodInfo __toLowerInvariant;
-        private static readonly MethodInfo __toLowerWithCulture;
-        private static readonly MethodInfo __toUpper;
-        private static readonly MethodInfo __toUpperInvariant;
-        private static readonly MethodInfo __toUpperWithCulture;
-        private static readonly MethodInfo __trim;
-        private static readonly MethodInfo __trimEnd;
-        private static readonly MethodInfo __trimStart;
-        private static readonly MethodInfo __trimWithChars;
+        private static readonly MethodInfo s_anyStringInWithEnumerable;
+        private static readonly MethodInfo s_anyStringInWithParams;
+        private static readonly MethodInfo s_anyStringNinWithEnumerable;
+        private static readonly MethodInfo s_anyStringNinWithParams;
+        private static readonly MethodInfo s_compare;
+        private static readonly MethodInfo s_compareWithIgnoreCase;
+        private static readonly MethodInfo s_concatWith1Object;
+        private static readonly MethodInfo s_concatWith2Objects;
+        private static readonly MethodInfo s_concatWith3Objects;
+        private static readonly MethodInfo s_concatWithObjectArray;
+        private static readonly MethodInfo s_concatWith2Strings;
+        private static readonly MethodInfo s_concatWith3Strings;
+        private static readonly MethodInfo s_concatWith4Strings;
+        private static readonly MethodInfo s_concatWithStringArray;
+        private static readonly MethodInfo s_containsWithChar;
+        private static readonly MethodInfo s_containsWithCharAndComparisonType;
+        private static readonly MethodInfo s_containsWithString;
+        private static readonly MethodInfo s_containsWithStringAndComparisonType;
+        private static readonly MethodInfo s_endsWithWithChar;
+        private static readonly MethodInfo s_endsWithWithString;
+        private static readonly MethodInfo s_endsWithWithStringAndComparisonType;
+        private static readonly MethodInfo s_endsWithWithStringAndIgnoreCaseAndCulture;
+        private static readonly MethodInfo s_equals;
+        private static readonly MethodInfo s_equalsWithComparisonType;
+        private static readonly MethodInfo s_getChars;
+        private static readonly MethodInfo s_indexOfAny;
+        private static readonly MethodInfo s_indexOfAnyWithStartIndex;
+        private static readonly MethodInfo s_indexOfAnyWithStartIndexAndCount;
+        private static readonly MethodInfo s_indexOfBytesWithValue;
+        private static readonly MethodInfo s_indexOfBytesWithValueAndStartIndex;
+        private static readonly MethodInfo s_indexOfBytesWithValueAndStartIndexAndCount;
+        private static readonly MethodInfo s_indexOfWithChar;
+        private static readonly MethodInfo s_indexOfWithCharAndStartIndex;
+        private static readonly MethodInfo s_indexOfWithCharAndStartIndexAndCount;
+        private static readonly MethodInfo s_indexOfWithString;
+        private static readonly MethodInfo s_indexOfWithStringAndStartIndex;
+        private static readonly MethodInfo s_indexOfWithStringAndStartIndexAndCount;
+        private static readonly MethodInfo s_indexOfWithStringAndComparisonType;
+        private static readonly MethodInfo s_indexOfWithStringAndStartIndexAndComparisonType;
+        private static readonly MethodInfo s_indexOfWithStringAndStartIndexAndCountAndComparisonType;
+        private static readonly MethodInfo s_isNullOrEmpty;
+        private static readonly MethodInfo s_isNullOrWhiteSpace;
+        private static readonly MethodInfo s_replaceWithChars;
+        private static readonly MethodInfo s_replaceWithString;
+        private static readonly MethodInfo s_splitWithCharAndOptions;
+        private static readonly MethodInfo s_splitWithCharAndCountAndOptions;
+        private static readonly MethodInfo s_splitWithChars;
+        private static readonly MethodInfo s_splitWithCharsAndCount;
+        private static readonly MethodInfo s_splitWithCharsAndCountAndOptions;
+        private static readonly MethodInfo s_splitWithCharsAndOptions;
+        private static readonly MethodInfo s_splitWithStringAndOptions;
+        private static readonly MethodInfo s_splitWithStringAndCountAndOptions;
+        private static readonly MethodInfo s_splitWithStringsAndCountAndOptions;
+        private static readonly MethodInfo s_splitWithStringsAndOptions;
+        private static readonly MethodInfo s_startsWithWithChar;
+        private static readonly MethodInfo s_startsWithWithString;
+        private static readonly MethodInfo s_startsWithWithStringAndComparisonType;
+        private static readonly MethodInfo s_startsWithWithStringAndIgnoreCaseAndCulture;
+        private static readonly MethodInfo s_staticEquals;
+        private static readonly MethodInfo s_staticEqualsWithComparisonType;
+        private static readonly MethodInfo s_stringInWithEnumerable;
+        private static readonly MethodInfo s_stringInWithParams;
+        private static readonly MethodInfo s_stringNinWithEnumerable;
+        private static readonly MethodInfo s_stringNinWithParams;
+        private static readonly MethodInfo s_strLenBytes;
+        private static readonly MethodInfo s_substrBytes;
+        private static readonly MethodInfo s_substring;
+        private static readonly MethodInfo s_substringWithLength;
+        private static readonly MethodInfo s_toLower;
+        private static readonly MethodInfo s_toLowerInvariant;
+        private static readonly MethodInfo s_toLowerWithCulture;
+        private static readonly MethodInfo s_toUpper;
+        private static readonly MethodInfo s_toUpperInvariant;
+        private static readonly MethodInfo s_toUpperWithCulture;
+        private static readonly MethodInfo s_trim;
+        private static readonly MethodInfo s_trimEnd;
+        private static readonly MethodInfo s_trimStart;
+        private static readonly MethodInfo s_trimWithChars;
 
-        private static readonly IReadOnlyMethodInfoSet __anyStringInOverloads;
-        private static readonly IReadOnlyMethodInfoSet __anyStringNinOverloads;
-        private static readonly IReadOnlyMethodInfoSet __compareOverloads;
-        private static readonly IReadOnlyMethodInfoSet __concatOverloads;
-        private static readonly IReadOnlyMethodInfoSet __containsOverloads;
-        private static readonly IReadOnlyMethodInfoSet __endsWithOverloads;
-        private static readonly IReadOnlyMethodInfoSet __indexOfAnyOverloads;
-        private static readonly IReadOnlyMethodInfoSet __indexOfOverloads;
-        private static readonly IReadOnlyMethodInfoSet __indexOfBytesOverloads;
-        private static readonly IReadOnlyMethodInfoSet __indexOfWithCharOverloads;
-        private static readonly IReadOnlyMethodInfoSet __indexOfWithComparisonTypeOverloads;
-        private static readonly IReadOnlyMethodInfoSet __indexOfWithCountOverloads;
-        private static readonly IReadOnlyMethodInfoSet __indexOfWithStartIndexOverloads;
-        private static readonly IReadOnlyMethodInfoSet __indexOfWithStringOverloads;
-        private static readonly IReadOnlyMethodInfoSet __indexOfWithStringComparisonOverloads;
-        private static readonly IReadOnlyMethodInfoSet __replaceOverloads;
-        private static readonly IReadOnlyMethodInfoSet __splitOverloads;
-        private static readonly IReadOnlyMethodInfoSet __splitWithCharOverloads;
-        private static readonly IReadOnlyMethodInfoSet __splitWithCharsOverloads;
-        private static readonly IReadOnlyMethodInfoSet __splitWithCountOverloads;
-        private static readonly IReadOnlyMethodInfoSet __splitWithOptionsOverloads;
-        private static readonly IReadOnlyMethodInfoSet __splitWithStringOverloads;
-        private static readonly IReadOnlyMethodInfoSet __splitWithStringsOverloads;
-        private static readonly IReadOnlyMethodInfoSet __startsWithOverloads;
-        private static readonly IReadOnlyMethodInfoSet __stringInOverloads;
-        private static readonly IReadOnlyMethodInfoSet __stringNinOverloads;
-        private static readonly IReadOnlyMethodInfoSet __toLowerOverloads;
-        private static readonly IReadOnlyMethodInfoSet __toUpperOverloads;
-        private static readonly IReadOnlyMethodInfoSet __trimOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_anyStringInOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_anyStringNinOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_compareOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_concatOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_containsOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_endsWithOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_indexOfAnyOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_indexOfOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_indexOfBytesOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_indexOfWithCharOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_indexOfWithComparisonTypeOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_indexOfWithCountOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_indexOfWithStartIndexOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_indexOfWithStringOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_indexOfWithStringComparisonOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_replaceOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_splitOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_splitWithCharOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_splitWithCharsOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_splitWithCountOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_splitWithOptionsOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_splitWithStringOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_splitWithStringsOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_startsWithOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_stringInOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_stringNinOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_toLowerOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_toUpperOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_trimOverloads;
 
-        private static readonly IReadOnlyMethodInfoSet __anyStringInOrNinOverloads;
-        private static readonly IReadOnlyMethodInfoSet __endsWithOrStartsWithOverloads;
-        private static readonly IReadOnlyMethodInfoSet __stringInOrNinOverloads;
-        private static readonly IReadOnlyMethodInfoSet __toLowerOrToUpperOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_anyStringInOrNinOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_endsWithOrStartsWithOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_stringInOrNinOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_toLowerOrToUpperOverloads;
 
         static StringMethod()
         {
             // initialize methods before sets of methods
 #if NET6_0_OR_GREATER
-            __containsWithChar = ReflectionInfo.Method((string s, char value) => s.Contains(value));
-            __containsWithCharAndComparisonType = ReflectionInfo.Method((string s, char value, StringComparison comparisonType) => s.Contains(value, comparisonType));
-            __containsWithStringAndComparisonType = ReflectionInfo.Method((string s, string value, StringComparison comparisonType) => s.Contains(value, comparisonType));
-            __endsWithWithChar = ReflectionInfo.Method((string s, char value) => s.EndsWith(value));
-            __startsWithWithChar = ReflectionInfo.Method((string s, char value) => s.StartsWith(value));
+            s_containsWithChar = ReflectionInfo.Method((string s, char value) => s.Contains(value));
+            s_containsWithCharAndComparisonType = ReflectionInfo.Method((string s, char value, StringComparison comparisonType) => s.Contains(value, comparisonType));
+            s_containsWithStringAndComparisonType = ReflectionInfo.Method((string s, string value, StringComparison comparisonType) => s.Contains(value, comparisonType));
+            s_endsWithWithChar = ReflectionInfo.Method((string s, char value) => s.EndsWith(value));
+            s_startsWithWithChar = ReflectionInfo.Method((string s, char value) => s.StartsWith(value));
 #else
-            __containsWithChar = null;
-            __containsWithCharAndComparisonType = null;
-            __containsWithStringAndComparisonType = null;
-            __endsWithWithChar = null;
-            __startsWithWithChar = null;
+            s_containsWithChar = null;
+            s_containsWithCharAndComparisonType = null;
+            s_containsWithStringAndComparisonType = null;
+            s_endsWithWithChar = null;
+            s_startsWithWithChar = null;
 #endif
 
-            __anyStringInWithEnumerable = ReflectionInfo.Method((IEnumerable<string> s, IEnumerable<StringOrRegularExpression> values) => s.AnyStringIn(values));
-            __anyStringInWithParams = ReflectionInfo.Method((IEnumerable<string> s, StringOrRegularExpression[] values) => s.AnyStringIn(values));
-            __anyStringNinWithEnumerable = ReflectionInfo.Method((IEnumerable<string> s, IEnumerable<StringOrRegularExpression> values) => s.AnyStringNin(values));
-            __anyStringNinWithParams = ReflectionInfo.Method((IEnumerable<string> s, StringOrRegularExpression[] values) => s.AnyStringNin(values));
-            __compare = ReflectionInfo.Method((string strA, string strB) => String.Compare(strA, strB));
-            __compareWithIgnoreCase = ReflectionInfo.Method((string strA, string strB, bool ignoreCase) => String.Compare(strA, strB, ignoreCase));
-            __concatWith1Object = ReflectionInfo.Method((object arg) => string.Concat(arg));
-            __concatWith2Objects = ReflectionInfo.Method((object arg0, object arg1) => string.Concat(arg0, arg1));
-            __concatWith3Objects = ReflectionInfo.Method((object arg0, object arg1, object arg2) => string.Concat(arg0, arg1, arg2));
-            __concatWithObjectArray = ReflectionInfo.Method((object[] args) => string.Concat(args));
-            __concatWith2Strings = ReflectionInfo.Method((string str0, string str1) => string.Concat(str0, str1));
-            __concatWith3Strings = ReflectionInfo.Method((string str0, string str1, string str2) => string.Concat(str0, str1, str2));
-            __concatWith4Strings = ReflectionInfo.Method((string str0, string str1, string str2, string str3) => string.Concat(str0, str1, str2, str3));
-            __concatWithStringArray = ReflectionInfo.Method((string[] s) => string.Concat(s));
-            __containsWithString = ReflectionInfo.Method((string s, string value) => s.Contains(value));
-            __endsWithWithString = ReflectionInfo.Method((string s, string value) => s.EndsWith(value));
-            __endsWithWithStringAndComparisonType = ReflectionInfo.Method((string s, string value, StringComparison comparisonType) => s.EndsWith(value, comparisonType));
-            __endsWithWithStringAndIgnoreCaseAndCulture = ReflectionInfo.Method((string s, string value, bool ignoreCase, CultureInfo culture) => s.EndsWith(value, ignoreCase, culture));
-            __equals = ReflectionInfo.Method((string s, string value) => s.Equals(value));
-            __equalsWithComparisonType = ReflectionInfo.Method((string s, string value, StringComparison comparisonType) => s.Equals(value, comparisonType));
-            __getChars = ReflectionInfo.Method((string s, int index) => s[index]);
-            __indexOfAny = ReflectionInfo.Method((string s, char[] anyOf) => s.IndexOfAny(anyOf));
-            __indexOfAnyWithStartIndex = ReflectionInfo.Method((string s, char[] anyOf, int startIndex) => s.IndexOfAny(anyOf, startIndex));
-            __indexOfAnyWithStartIndexAndCount = ReflectionInfo.Method((string s, char[] anyOf, int startIndex, int count) => s.IndexOfAny(anyOf, startIndex, count));
-            __indexOfBytesWithValue = ReflectionInfo.Method((string s, string value) => s.IndexOfBytes(value));
-            __indexOfBytesWithValueAndStartIndex = ReflectionInfo.Method((string s, string value, int startIndex) => s.IndexOfBytes(value, startIndex));
-            __indexOfBytesWithValueAndStartIndexAndCount = ReflectionInfo.Method((string s, string value, int startIndex, int count) => s.IndexOfBytes(value, startIndex, count));
-            __indexOfWithChar = ReflectionInfo.Method((string s, char value) => s.IndexOf(value));
-            __indexOfWithCharAndStartIndex = ReflectionInfo.Method((string s, char value, int startIndex) => s.IndexOf(value, startIndex));
-            __indexOfWithCharAndStartIndexAndCount = ReflectionInfo.Method((string s, char value, int startIndex, int count) => s.IndexOf(value, startIndex, count));
-            __indexOfWithString = ReflectionInfo.Method((string s, string value) => s.IndexOf(value));
-            __indexOfWithStringAndStartIndex = ReflectionInfo.Method((string s, string value, int startIndex) => s.IndexOf(value, startIndex));
-            __indexOfWithStringAndStartIndexAndCount = ReflectionInfo.Method((string s, string value, int startIndex, int count) => s.IndexOf(value, startIndex, count));
-            __indexOfWithStringAndComparisonType = ReflectionInfo.Method((string s, string value, StringComparison comparisonType) => s.IndexOf(value, comparisonType));
-            __indexOfWithStringAndStartIndexAndComparisonType = ReflectionInfo.Method((string s, string value, int startIndex, StringComparison comparisonType) => s.IndexOf(value, startIndex, comparisonType));
-            __indexOfWithStringAndStartIndexAndCountAndComparisonType = ReflectionInfo.Method((string s, string value, int startIndex, int count, StringComparison comparisonType) => s.IndexOf(value, startIndex, count, comparisonType));
-            __isNullOrEmpty = ReflectionInfo.Method((string value) => string.IsNullOrEmpty(value));
-            __isNullOrWhiteSpace = ReflectionInfo.Method((string value) => string.IsNullOrWhiteSpace(value));
-            __replaceWithChars = ReflectionInfo.Method((string s, char oldChar, char newChar) => s.Replace(oldChar, newChar));
-            __replaceWithString = ReflectionInfo.Method((string s, string oldValue, string newValue) => s.Replace(oldValue, newValue));
+            s_anyStringInWithEnumerable = ReflectionInfo.Method((IEnumerable<string> s, IEnumerable<StringOrRegularExpression> values) => s.AnyStringIn(values));
+            s_anyStringInWithParams = ReflectionInfo.Method((IEnumerable<string> s, StringOrRegularExpression[] values) => s.AnyStringIn(values));
+            s_anyStringNinWithEnumerable = ReflectionInfo.Method((IEnumerable<string> s, IEnumerable<StringOrRegularExpression> values) => s.AnyStringNin(values));
+            s_anyStringNinWithParams = ReflectionInfo.Method((IEnumerable<string> s, StringOrRegularExpression[] values) => s.AnyStringNin(values));
+            s_compare = ReflectionInfo.Method((string strA, string strB) => String.Compare(strA, strB));
+            s_compareWithIgnoreCase = ReflectionInfo.Method((string strA, string strB, bool ignoreCase) => String.Compare(strA, strB, ignoreCase));
+            s_concatWith1Object = ReflectionInfo.Method((object arg) => string.Concat(arg));
+            s_concatWith2Objects = ReflectionInfo.Method((object arg0, object arg1) => string.Concat(arg0, arg1));
+            s_concatWith3Objects = ReflectionInfo.Method((object arg0, object arg1, object arg2) => string.Concat(arg0, arg1, arg2));
+            s_concatWithObjectArray = ReflectionInfo.Method((object[] args) => string.Concat(args));
+            s_concatWith2Strings = ReflectionInfo.Method((string str0, string str1) => string.Concat(str0, str1));
+            s_concatWith3Strings = ReflectionInfo.Method((string str0, string str1, string str2) => string.Concat(str0, str1, str2));
+            s_concatWith4Strings = ReflectionInfo.Method((string str0, string str1, string str2, string str3) => string.Concat(str0, str1, str2, str3));
+            s_concatWithStringArray = ReflectionInfo.Method((string[] s) => string.Concat(s));
+            s_containsWithString = ReflectionInfo.Method((string s, string value) => s.Contains(value));
+            s_endsWithWithString = ReflectionInfo.Method((string s, string value) => s.EndsWith(value));
+            s_endsWithWithStringAndComparisonType = ReflectionInfo.Method((string s, string value, StringComparison comparisonType) => s.EndsWith(value, comparisonType));
+            s_endsWithWithStringAndIgnoreCaseAndCulture = ReflectionInfo.Method((string s, string value, bool ignoreCase, CultureInfo culture) => s.EndsWith(value, ignoreCase, culture));
+            s_equals = ReflectionInfo.Method((string s, string value) => s.Equals(value));
+            s_equalsWithComparisonType = ReflectionInfo.Method((string s, string value, StringComparison comparisonType) => s.Equals(value, comparisonType));
+            s_getChars = ReflectionInfo.Method((string s, int index) => s[index]);
+            s_indexOfAny = ReflectionInfo.Method((string s, char[] anyOf) => s.IndexOfAny(anyOf));
+            s_indexOfAnyWithStartIndex = ReflectionInfo.Method((string s, char[] anyOf, int startIndex) => s.IndexOfAny(anyOf, startIndex));
+            s_indexOfAnyWithStartIndexAndCount = ReflectionInfo.Method((string s, char[] anyOf, int startIndex, int count) => s.IndexOfAny(anyOf, startIndex, count));
+            s_indexOfBytesWithValue = ReflectionInfo.Method((string s, string value) => s.IndexOfBytes(value));
+            s_indexOfBytesWithValueAndStartIndex = ReflectionInfo.Method((string s, string value, int startIndex) => s.IndexOfBytes(value, startIndex));
+            s_indexOfBytesWithValueAndStartIndexAndCount = ReflectionInfo.Method((string s, string value, int startIndex, int count) => s.IndexOfBytes(value, startIndex, count));
+            s_indexOfWithChar = ReflectionInfo.Method((string s, char value) => s.IndexOf(value));
+            s_indexOfWithCharAndStartIndex = ReflectionInfo.Method((string s, char value, int startIndex) => s.IndexOf(value, startIndex));
+            s_indexOfWithCharAndStartIndexAndCount = ReflectionInfo.Method((string s, char value, int startIndex, int count) => s.IndexOf(value, startIndex, count));
+            s_indexOfWithString = ReflectionInfo.Method((string s, string value) => s.IndexOf(value));
+            s_indexOfWithStringAndStartIndex = ReflectionInfo.Method((string s, string value, int startIndex) => s.IndexOf(value, startIndex));
+            s_indexOfWithStringAndStartIndexAndCount = ReflectionInfo.Method((string s, string value, int startIndex, int count) => s.IndexOf(value, startIndex, count));
+            s_indexOfWithStringAndComparisonType = ReflectionInfo.Method((string s, string value, StringComparison comparisonType) => s.IndexOf(value, comparisonType));
+            s_indexOfWithStringAndStartIndexAndComparisonType = ReflectionInfo.Method((string s, string value, int startIndex, StringComparison comparisonType) => s.IndexOf(value, startIndex, comparisonType));
+            s_indexOfWithStringAndStartIndexAndCountAndComparisonType = ReflectionInfo.Method((string s, string value, int startIndex, int count, StringComparison comparisonType) => s.IndexOf(value, startIndex, count, comparisonType));
+            s_isNullOrEmpty = ReflectionInfo.Method((string value) => string.IsNullOrEmpty(value));
+            s_isNullOrWhiteSpace = ReflectionInfo.Method((string value) => string.IsNullOrWhiteSpace(value));
+            s_replaceWithChars = ReflectionInfo.Method((string s, char oldChar, char newChar) => s.Replace(oldChar, newChar));
+            s_replaceWithString = ReflectionInfo.Method((string s, string oldValue, string newValue) => s.Replace(oldValue, newValue));
 #if NET6_0_OR_GREATER
-            __splitWithCharAndOptions = ReflectionInfo.Method((string s, char separator, StringSplitOptions options) => s.Split(separator, options));
-            __splitWithCharAndCountAndOptions = ReflectionInfo.Method((string s, char separator, int count, StringSplitOptions options) => s.Split(separator, count, options));
+            s_splitWithCharAndOptions = ReflectionInfo.Method((string s, char separator, StringSplitOptions options) => s.Split(separator, options));
+            s_splitWithCharAndCountAndOptions = ReflectionInfo.Method((string s, char separator, int count, StringSplitOptions options) => s.Split(separator, count, options));
 #else
-            __splitWithCharAndOptions = null;
-            __splitWithCharAndCountAndOptions = null;
+            s_splitWithCharAndOptions = null;
+            s_splitWithCharAndCountAndOptions = null;
 #endif
-            __splitWithChars = ReflectionInfo.Method((string s, char[] separator) => s.Split(separator));
-            __splitWithCharsAndCount = ReflectionInfo.Method((string s, char[] separator, int count) => s.Split(separator, count));
-            __splitWithCharsAndCountAndOptions = ReflectionInfo.Method((string s, char[] separator, int count, StringSplitOptions options) => s.Split(separator, count, options));
-            __splitWithCharsAndOptions = ReflectionInfo.Method((string s, char[] separator, StringSplitOptions options) => s.Split(separator, options));
+            s_splitWithChars = ReflectionInfo.Method((string s, char[] separator) => s.Split(separator));
+            s_splitWithCharsAndCount = ReflectionInfo.Method((string s, char[] separator, int count) => s.Split(separator, count));
+            s_splitWithCharsAndCountAndOptions = ReflectionInfo.Method((string s, char[] separator, int count, StringSplitOptions options) => s.Split(separator, count, options));
+            s_splitWithCharsAndOptions = ReflectionInfo.Method((string s, char[] separator, StringSplitOptions options) => s.Split(separator, options));
 #if NET6_0_OR_GREATER
-            __splitWithStringAndOptions = ReflectionInfo.Method((string s, string separator, StringSplitOptions options) => s.Split(separator, options));
-            __splitWithStringAndCountAndOptions = ReflectionInfo.Method((string s, string separator, int count, StringSplitOptions options) => s.Split(separator, count, options));
+            s_splitWithStringAndOptions = ReflectionInfo.Method((string s, string separator, StringSplitOptions options) => s.Split(separator, options));
+            s_splitWithStringAndCountAndOptions = ReflectionInfo.Method((string s, string separator, int count, StringSplitOptions options) => s.Split(separator, count, options));
 #else
-            __splitWithStringAndOptions = null;
-            __splitWithStringAndCountAndOptions = null;
+            s_splitWithStringAndOptions = null;
+            s_splitWithStringAndCountAndOptions = null;
 #endif
-            __splitWithStringsAndCountAndOptions = ReflectionInfo.Method((string s, string[] separator, int count, StringSplitOptions options) => s.Split(separator, count, options));
-            __splitWithStringsAndOptions = ReflectionInfo.Method((string s, string[] separator, StringSplitOptions options) => s.Split(separator, options));
-            __startsWithWithString = ReflectionInfo.Method((string s, string value) => s.StartsWith(value));
-            __startsWithWithStringAndComparisonType = ReflectionInfo.Method((string s, string value, StringComparison comparisonType) => s.StartsWith(value, comparisonType));
-            __startsWithWithStringAndIgnoreCaseAndCulture = ReflectionInfo.Method((string s, string value, bool ignoreCase, CultureInfo culture) => s.StartsWith(value, ignoreCase, culture));
-            __staticEquals = ReflectionInfo.Method((string a, string b) => string.Equals(a, b));
-            __staticEqualsWithComparisonType = ReflectionInfo.Method((string a, string b, StringComparison comparisonType) => string.Equals(a, b, comparisonType));
-            __stringInWithEnumerable = ReflectionInfo.Method((string s, IEnumerable<StringOrRegularExpression> values) => s.StringIn(values));
-            __stringInWithParams = ReflectionInfo.Method((string s, StringOrRegularExpression[] values) => s.StringIn(values));
-            __stringNinWithEnumerable = ReflectionInfo.Method((string s, IEnumerable<StringOrRegularExpression> values) => s.StringNin(values));
-            __stringNinWithParams = ReflectionInfo.Method((string s, StringOrRegularExpression[] values) => s.StringNin(values));
-            __strLenBytes = ReflectionInfo.Method((string s) => s.StrLenBytes());
-            __substrBytes = ReflectionInfo.Method((string s, int startIndex, int length) => s.SubstrBytes(startIndex, length));
-            __substring = ReflectionInfo.Method((string s, int startIndex) => s.Substring(startIndex));
-            __substringWithLength = ReflectionInfo.Method((string s, int startIndex, int length) => s.Substring(startIndex, length));
-            __toLower = ReflectionInfo.Method((string s) => s.ToLower());
-            __toLowerInvariant = ReflectionInfo.Method((string s) => s.ToLowerInvariant());
-            __toLowerWithCulture = ReflectionInfo.Method((string s, CultureInfo culture) => s.ToLower(culture));
-            __toUpper = ReflectionInfo.Method((string s) => s.ToUpper());
-            __toUpperInvariant = ReflectionInfo.Method((string s) => s.ToUpperInvariant());
-            __toUpperWithCulture = ReflectionInfo.Method((string s, CultureInfo culture) => s.ToUpper(culture));
-            __trim = ReflectionInfo.Method((string s) => s.Trim());
-            __trimEnd = ReflectionInfo.Method((string s, char[] trimChars) => s.TrimEnd(trimChars));
-            __trimStart = ReflectionInfo.Method((string s, char[] trimChars) => s.TrimStart(trimChars));
-            __trimWithChars = ReflectionInfo.Method((string s, char[] trimChars) => s.Trim(trimChars));
+            s_splitWithStringsAndCountAndOptions = ReflectionInfo.Method((string s, string[] separator, int count, StringSplitOptions options) => s.Split(separator, count, options));
+            s_splitWithStringsAndOptions = ReflectionInfo.Method((string s, string[] separator, StringSplitOptions options) => s.Split(separator, options));
+            s_startsWithWithString = ReflectionInfo.Method((string s, string value) => s.StartsWith(value));
+            s_startsWithWithStringAndComparisonType = ReflectionInfo.Method((string s, string value, StringComparison comparisonType) => s.StartsWith(value, comparisonType));
+            s_startsWithWithStringAndIgnoreCaseAndCulture = ReflectionInfo.Method((string s, string value, bool ignoreCase, CultureInfo culture) => s.StartsWith(value, ignoreCase, culture));
+            s_staticEquals = ReflectionInfo.Method((string a, string b) => string.Equals(a, b));
+            s_staticEqualsWithComparisonType = ReflectionInfo.Method((string a, string b, StringComparison comparisonType) => string.Equals(a, b, comparisonType));
+            s_stringInWithEnumerable = ReflectionInfo.Method((string s, IEnumerable<StringOrRegularExpression> values) => s.StringIn(values));
+            s_stringInWithParams = ReflectionInfo.Method((string s, StringOrRegularExpression[] values) => s.StringIn(values));
+            s_stringNinWithEnumerable = ReflectionInfo.Method((string s, IEnumerable<StringOrRegularExpression> values) => s.StringNin(values));
+            s_stringNinWithParams = ReflectionInfo.Method((string s, StringOrRegularExpression[] values) => s.StringNin(values));
+            s_strLenBytes = ReflectionInfo.Method((string s) => s.StrLenBytes());
+            s_substrBytes = ReflectionInfo.Method((string s, int startIndex, int length) => s.SubstrBytes(startIndex, length));
+            s_substring = ReflectionInfo.Method((string s, int startIndex) => s.Substring(startIndex));
+            s_substringWithLength = ReflectionInfo.Method((string s, int startIndex, int length) => s.Substring(startIndex, length));
+            s_toLower = ReflectionInfo.Method((string s) => s.ToLower());
+            s_toLowerInvariant = ReflectionInfo.Method((string s) => s.ToLowerInvariant());
+            s_toLowerWithCulture = ReflectionInfo.Method((string s, CultureInfo culture) => s.ToLower(culture));
+            s_toUpper = ReflectionInfo.Method((string s) => s.ToUpper());
+            s_toUpperInvariant = ReflectionInfo.Method((string s) => s.ToUpperInvariant());
+            s_toUpperWithCulture = ReflectionInfo.Method((string s, CultureInfo culture) => s.ToUpper(culture));
+            s_trim = ReflectionInfo.Method((string s) => s.Trim());
+            s_trimEnd = ReflectionInfo.Method((string s, char[] trimChars) => s.TrimEnd(trimChars));
+            s_trimStart = ReflectionInfo.Method((string s, char[] trimChars) => s.TrimStart(trimChars));
+            s_trimWithChars = ReflectionInfo.Method((string s, char[] trimChars) => s.Trim(trimChars));
 
             // initialize sets of methods after methods
-            __anyStringInOverloads = MethodInfoSet.Create(
+            s_anyStringInOverloads = MethodInfoSet.Create(
             [
-                __anyStringInWithEnumerable,
-                __anyStringInWithParams
+                s_anyStringInWithEnumerable,
+                s_anyStringInWithParams
             ]);
 
-            __anyStringNinOverloads = MethodInfoSet.Create(
+            s_anyStringNinOverloads = MethodInfoSet.Create(
             [
-                __anyStringNinWithEnumerable,
-                __anyStringNinWithParams,
+                s_anyStringNinWithEnumerable,
+                s_anyStringNinWithParams,
             ]);
 
-            __compareOverloads = MethodInfoSet.Create(
+            s_compareOverloads = MethodInfoSet.Create(
             [
-                __compare,
-                __compareWithIgnoreCase
+                s_compare,
+                s_compareWithIgnoreCase
             ]);
 
-            __concatOverloads = MethodInfoSet.Create(
+            s_concatOverloads = MethodInfoSet.Create(
             [
-                __concatWith1Object,
-                __concatWith2Objects,
-                __concatWith2Strings,
-                __concatWith3Objects,
-                __concatWith3Strings,
-                __concatWith4Strings,
-                __concatWithObjectArray,
-                __concatWithStringArray
+                s_concatWith1Object,
+                s_concatWith2Objects,
+                s_concatWith2Strings,
+                s_concatWith3Objects,
+                s_concatWith3Strings,
+                s_concatWith4Strings,
+                s_concatWithObjectArray,
+                s_concatWithStringArray
             ]);
 
-            __containsOverloads = MethodInfoSet.Create(
+            s_containsOverloads = MethodInfoSet.Create(
             [
-                __containsWithChar,
-                __containsWithCharAndComparisonType,
-                __containsWithString,
-                __containsWithStringAndComparisonType
+                s_containsWithChar,
+                s_containsWithCharAndComparisonType,
+                s_containsWithString,
+                s_containsWithStringAndComparisonType
             ]);
 
-            __endsWithOverloads = MethodInfoSet.Create(
+            s_endsWithOverloads = MethodInfoSet.Create(
             [
-                __endsWithWithChar,
-                __endsWithWithString,
-                __endsWithWithStringAndComparisonType,
-                __endsWithWithStringAndIgnoreCaseAndCulture,
+                s_endsWithWithChar,
+                s_endsWithWithString,
+                s_endsWithWithStringAndComparisonType,
+                s_endsWithWithStringAndIgnoreCaseAndCulture,
             ]);
 
-            __indexOfAnyOverloads = MethodInfoSet.Create(
+            s_indexOfAnyOverloads = MethodInfoSet.Create(
             [
-                __indexOfAny,
-                __indexOfAnyWithStartIndex,
-                __indexOfAnyWithStartIndexAndCount,
+                s_indexOfAny,
+                s_indexOfAnyWithStartIndex,
+                s_indexOfAnyWithStartIndexAndCount,
             ]);
 
-            __indexOfOverloads = MethodInfoSet.Create(
+            s_indexOfOverloads = MethodInfoSet.Create(
             [
-                __indexOfAny,
-                __indexOfAnyWithStartIndex,
-                __indexOfAnyWithStartIndexAndCount,
-                __indexOfBytesWithValue,
-                __indexOfBytesWithValueAndStartIndex,
-                __indexOfBytesWithValueAndStartIndexAndCount,
-                __indexOfWithChar,
-                __indexOfWithCharAndStartIndex,
-                __indexOfWithCharAndStartIndexAndCount,
-                __indexOfWithString,
-                __indexOfWithStringAndComparisonType,
-                __indexOfWithStringAndStartIndex,
-                __indexOfWithStringAndStartIndexAndComparisonType,
-                __indexOfWithStringAndStartIndexAndCount,
-                __indexOfWithStringAndStartIndexAndCountAndComparisonType,
+                s_indexOfAny,
+                s_indexOfAnyWithStartIndex,
+                s_indexOfAnyWithStartIndexAndCount,
+                s_indexOfBytesWithValue,
+                s_indexOfBytesWithValueAndStartIndex,
+                s_indexOfBytesWithValueAndStartIndexAndCount,
+                s_indexOfWithChar,
+                s_indexOfWithCharAndStartIndex,
+                s_indexOfWithCharAndStartIndexAndCount,
+                s_indexOfWithString,
+                s_indexOfWithStringAndComparisonType,
+                s_indexOfWithStringAndStartIndex,
+                s_indexOfWithStringAndStartIndexAndComparisonType,
+                s_indexOfWithStringAndStartIndexAndCount,
+                s_indexOfWithStringAndStartIndexAndCountAndComparisonType,
             ]);
 
-            __indexOfBytesOverloads = MethodInfoSet.Create(
+            s_indexOfBytesOverloads = MethodInfoSet.Create(
             [
-                __indexOfBytesWithValue,
-                __indexOfBytesWithValueAndStartIndex,
-                __indexOfBytesWithValueAndStartIndexAndCount
+                s_indexOfBytesWithValue,
+                s_indexOfBytesWithValueAndStartIndex,
+                s_indexOfBytesWithValueAndStartIndexAndCount
             ]);
 
-            __indexOfWithCharOverloads = MethodInfoSet.Create(
+            s_indexOfWithCharOverloads = MethodInfoSet.Create(
             [
-                __indexOfWithChar,
-                __indexOfWithCharAndStartIndex,
-                __indexOfWithCharAndStartIndexAndCount,
+                s_indexOfWithChar,
+                s_indexOfWithCharAndStartIndex,
+                s_indexOfWithCharAndStartIndexAndCount,
             ]);
 
-            __indexOfWithComparisonTypeOverloads = MethodInfoSet.Create(
+            s_indexOfWithComparisonTypeOverloads = MethodInfoSet.Create(
             [
-                __indexOfWithStringAndComparisonType,
-                __indexOfWithStringAndStartIndexAndComparisonType,
-                __indexOfWithStringAndStartIndexAndCountAndComparisonType
+                s_indexOfWithStringAndComparisonType,
+                s_indexOfWithStringAndStartIndexAndComparisonType,
+                s_indexOfWithStringAndStartIndexAndCountAndComparisonType
             ]);
 
-            __indexOfWithCountOverloads = MethodInfoSet.Create(
+            s_indexOfWithCountOverloads = MethodInfoSet.Create(
             [
-                __indexOfAnyWithStartIndexAndCount,
-                __indexOfBytesWithValueAndStartIndexAndCount,
-                __indexOfWithCharAndStartIndexAndCount,
-                __indexOfWithStringAndStartIndexAndCount,
-                __indexOfWithStringAndStartIndexAndCountAndComparisonType
+                s_indexOfAnyWithStartIndexAndCount,
+                s_indexOfBytesWithValueAndStartIndexAndCount,
+                s_indexOfWithCharAndStartIndexAndCount,
+                s_indexOfWithStringAndStartIndexAndCount,
+                s_indexOfWithStringAndStartIndexAndCountAndComparisonType
             ]);
 
-            __indexOfWithStartIndexOverloads = MethodInfoSet.Create(
+            s_indexOfWithStartIndexOverloads = MethodInfoSet.Create(
             [
-                __indexOfAnyWithStartIndex,
-                __indexOfAnyWithStartIndexAndCount,
-                __indexOfBytesWithValueAndStartIndex,
-                __indexOfBytesWithValueAndStartIndexAndCount,
-                __indexOfWithCharAndStartIndex,
-                __indexOfWithCharAndStartIndexAndCount,
-                __indexOfWithStringAndStartIndex,
-                __indexOfWithStringAndStartIndexAndCount,
-                __indexOfWithStringAndStartIndexAndComparisonType,
-                __indexOfWithStringAndStartIndexAndCountAndComparisonType
+                s_indexOfAnyWithStartIndex,
+                s_indexOfAnyWithStartIndexAndCount,
+                s_indexOfBytesWithValueAndStartIndex,
+                s_indexOfBytesWithValueAndStartIndexAndCount,
+                s_indexOfWithCharAndStartIndex,
+                s_indexOfWithCharAndStartIndexAndCount,
+                s_indexOfWithStringAndStartIndex,
+                s_indexOfWithStringAndStartIndexAndCount,
+                s_indexOfWithStringAndStartIndexAndComparisonType,
+                s_indexOfWithStringAndStartIndexAndCountAndComparisonType
             ]);
 
-            __indexOfWithStringOverloads = MethodInfoSet.Create(
+            s_indexOfWithStringOverloads = MethodInfoSet.Create(
             [
-                __indexOfWithString,
-                __indexOfWithStringAndComparisonType,
-                __indexOfWithStringAndStartIndex,
-                __indexOfWithStringAndStartIndexAndComparisonType,
-                __indexOfWithStringAndStartIndexAndCount,
-                __indexOfWithStringAndStartIndexAndCountAndComparisonType
+                s_indexOfWithString,
+                s_indexOfWithStringAndComparisonType,
+                s_indexOfWithStringAndStartIndex,
+                s_indexOfWithStringAndStartIndexAndComparisonType,
+                s_indexOfWithStringAndStartIndexAndCount,
+                s_indexOfWithStringAndStartIndexAndCountAndComparisonType
             ]);
 
-            __indexOfWithStringComparisonOverloads = MethodInfoSet.Create(
+            s_indexOfWithStringComparisonOverloads = MethodInfoSet.Create(
             [
-                __indexOfWithStringAndComparisonType,
-                __indexOfWithStringAndStartIndexAndComparisonType,
-                __indexOfWithStringAndStartIndexAndCountAndComparisonType
+                s_indexOfWithStringAndComparisonType,
+                s_indexOfWithStringAndStartIndexAndComparisonType,
+                s_indexOfWithStringAndStartIndexAndCountAndComparisonType
             ]);
 
-            __replaceOverloads = MethodInfoSet.Create(
+            s_replaceOverloads = MethodInfoSet.Create(
             [
-                __replaceWithChars,
-                __replaceWithString
+                s_replaceWithChars,
+                s_replaceWithString
             ]);
 
-            __splitWithCharOverloads = MethodInfoSet.Create([
-                __splitWithCharAndOptions,
-                __splitWithCharAndCountAndOptions
+            s_splitWithCharOverloads = MethodInfoSet.Create([
+                s_splitWithCharAndOptions,
+                s_splitWithCharAndCountAndOptions
             ]);
 
-            __splitWithCharsOverloads = MethodInfoSet.Create(
+            s_splitWithCharsOverloads = MethodInfoSet.Create(
             [
-                __splitWithChars,
-                __splitWithCharsAndCount,
-                __splitWithCharsAndCountAndOptions,
-                __splitWithCharsAndOptions
+                s_splitWithChars,
+                s_splitWithCharsAndCount,
+                s_splitWithCharsAndCountAndOptions,
+                s_splitWithCharsAndOptions
             ]);
 
-            __splitWithCountOverloads = MethodInfoSet.Create(
+            s_splitWithCountOverloads = MethodInfoSet.Create(
             [
-                __splitWithCharAndCountAndOptions,
-                __splitWithCharsAndCount,
-                __splitWithCharsAndCountAndOptions,
-                __splitWithStringAndCountAndOptions,
-                __splitWithStringsAndCountAndOptions
+                s_splitWithCharAndCountAndOptions,
+                s_splitWithCharsAndCount,
+                s_splitWithCharsAndCountAndOptions,
+                s_splitWithStringAndCountAndOptions,
+                s_splitWithStringsAndCountAndOptions
             ]);
 
-            __splitWithOptionsOverloads = MethodInfoSet.Create(
+            s_splitWithOptionsOverloads = MethodInfoSet.Create(
             [
-                __splitWithCharAndCountAndOptions,
-                __splitWithCharAndOptions,
-                __splitWithCharsAndCountAndOptions,
-                __splitWithCharsAndOptions,
-                __splitWithStringAndCountAndOptions,
-                __splitWithStringAndOptions,
-                __splitWithStringsAndCountAndOptions,
-                __splitWithStringsAndOptions
+                s_splitWithCharAndCountAndOptions,
+                s_splitWithCharAndOptions,
+                s_splitWithCharsAndCountAndOptions,
+                s_splitWithCharsAndOptions,
+                s_splitWithStringAndCountAndOptions,
+                s_splitWithStringAndOptions,
+                s_splitWithStringsAndCountAndOptions,
+                s_splitWithStringsAndOptions
             ]);
 
-            __splitWithStringOverloads = MethodInfoSet.Create(
+            s_splitWithStringOverloads = MethodInfoSet.Create(
             [
-                __splitWithStringAndCountAndOptions,
-                __splitWithStringAndOptions
+                s_splitWithStringAndCountAndOptions,
+                s_splitWithStringAndOptions
             ]);
 
-            __splitWithStringsOverloads = MethodInfoSet.Create(
+            s_splitWithStringsOverloads = MethodInfoSet.Create(
             [
-                __splitWithStringsAndCountAndOptions,
-                __splitWithStringsAndOptions
+                s_splitWithStringsAndCountAndOptions,
+                s_splitWithStringsAndOptions
             ]);
 
-            __splitOverloads = MethodInfoSet.Create(
+            s_splitOverloads = MethodInfoSet.Create(
             [
-                __splitWithCharOverloads,
-                __splitWithCharsOverloads,
-                __splitWithStringOverloads,
-                __splitWithStringsOverloads
+                s_splitWithCharOverloads,
+                s_splitWithCharsOverloads,
+                s_splitWithStringOverloads,
+                s_splitWithStringsOverloads
             ]);
 
-            __startsWithOverloads = MethodInfoSet.Create(
+            s_startsWithOverloads = MethodInfoSet.Create(
             [
-                __startsWithWithChar,
-                __startsWithWithString,
-                __startsWithWithStringAndComparisonType,
-                __startsWithWithStringAndIgnoreCaseAndCulture
+                s_startsWithWithChar,
+                s_startsWithWithString,
+                s_startsWithWithStringAndComparisonType,
+                s_startsWithWithStringAndIgnoreCaseAndCulture
             ]);
 
-            __stringInOverloads = MethodInfoSet.Create(
+            s_stringInOverloads = MethodInfoSet.Create(
             [
-                __stringInWithEnumerable,
-                __stringInWithParams
+                s_stringInWithEnumerable,
+                s_stringInWithParams
             ]);
 
-            __stringNinOverloads = MethodInfoSet.Create(
+            s_stringNinOverloads = MethodInfoSet.Create(
             [
-                __stringNinWithEnumerable,
-                __stringNinWithParams
+                s_stringNinWithEnumerable,
+                s_stringNinWithParams
             ]);
 
-            __toLowerOverloads = MethodInfoSet.Create(
+            s_toLowerOverloads = MethodInfoSet.Create(
             [
-                __toLower,
-                __toLowerInvariant,
-                __toLowerWithCulture,
+                s_toLower,
+                s_toLowerInvariant,
+                s_toLowerWithCulture,
             ]);
 
-            __toUpperOverloads = MethodInfoSet.Create(
+            s_toUpperOverloads = MethodInfoSet.Create(
             [
-                __toUpper,
-                __toUpperInvariant,
-                __toUpperWithCulture,
+                s_toUpper,
+                s_toUpperInvariant,
+                s_toUpperWithCulture,
             ]);
 
-            __trimOverloads = MethodInfoSet.Create(
+            s_trimOverloads = MethodInfoSet.Create(
             [
-                __trim,
-                __trimEnd,
-                __trimStart,
-                __trimWithChars
+                s_trim,
+                s_trimEnd,
+                s_trimStart,
+                s_trimWithChars
             ]);
 
             // initialize sets of sets of methods after sets of methods
-            __anyStringInOrNinOverloads = MethodInfoSet.Create(
+            s_anyStringInOrNinOverloads = MethodInfoSet.Create(
             [
-                __anyStringInOverloads,
-                __anyStringNinOverloads
+                s_anyStringInOverloads,
+                s_anyStringNinOverloads
             ]);
 
-            __endsWithOrStartsWithOverloads = MethodInfoSet.Create(
+            s_endsWithOrStartsWithOverloads = MethodInfoSet.Create(
             [
-                __endsWithOverloads,
-                __startsWithOverloads
+                s_endsWithOverloads,
+                s_startsWithOverloads
             ]);
 
-            __stringInOrNinOverloads = MethodInfoSet.Create(
+            s_stringInOrNinOverloads = MethodInfoSet.Create(
             [
-                __stringInOverloads,
-                __stringNinOverloads
+                s_stringInOverloads,
+                s_stringNinOverloads
             ]);
 
-            __toLowerOrToUpperOverloads = MethodInfoSet.Create(
+            s_toLowerOrToUpperOverloads = MethodInfoSet.Create(
             [
-                __toLowerOverloads,
-                __toUpperOverloads
+                s_toLowerOverloads,
+                s_toUpperOverloads
             ]);
         }
 
-        public static MethodInfo AnyStringInWithEnumerable => __anyStringInWithEnumerable;
-        public static MethodInfo AnyStringInWithParams => __anyStringInWithParams;
-        public static MethodInfo AnyStringNinWithEnumerable => __anyStringNinWithEnumerable;
-        public static MethodInfo AnyStringNinWithParams => __anyStringNinWithParams;
-        public static MethodInfo Compare => __compare;
-        public static MethodInfo CompareWithIgnoreCase => __compareWithIgnoreCase;
-        public static MethodInfo ConcatWith1Object => __concatWith1Object;
-        public static MethodInfo ConcatWith2Objects => __concatWith2Objects;
-        public static MethodInfo ConcatWith3Objects => __concatWith3Objects;
-        public static MethodInfo ConcatWithObjectArray => __concatWithObjectArray;
-        public static MethodInfo ConcatWith2Strings => __concatWith2Strings;
-        public static MethodInfo ConcatWith3Strings => __concatWith3Strings;
-        public static MethodInfo ConcatWith4Strings => __concatWith4Strings;
-        public static MethodInfo ConcatWithStringArray => __concatWithStringArray;
-        public static MethodInfo ContainsWithChar => __containsWithChar;
-        public static MethodInfo ContainsWithCharAndComparisonType => __containsWithCharAndComparisonType;
-        public static MethodInfo ContainsWithString => __containsWithString;
-        public static MethodInfo ContainsWithStringAndComparisonType => __containsWithStringAndComparisonType;
-        public static MethodInfo EndsWithWithChar => __endsWithWithChar;
-        public static MethodInfo EndsWithWithString => __endsWithWithString;
-        public static MethodInfo EndsWithWithStringAndComparisonType => __endsWithWithStringAndComparisonType;
-        public static MethodInfo EndsWithWithStringAndIgnoreCaseAndCulture => __endsWithWithStringAndIgnoreCaseAndCulture;
-        public static MethodInfo EqualsInstanceMethod => __equals;
-        public static MethodInfo EqualsWithComparisonType => __equalsWithComparisonType;
-        public static MethodInfo GetChars => __getChars;
-        public static MethodInfo IndexOfAny => __indexOfAny;
-        public static MethodInfo IndexOfAnyWithStartIndex => __indexOfAnyWithStartIndex;
-        public static MethodInfo IndexOfAnyWithStartIndexAndCount => __indexOfAnyWithStartIndexAndCount;
-        public static MethodInfo IndexOfBytesWithValue => __indexOfBytesWithValue;
-        public static MethodInfo IndexOfBytesWithValueAndStartIndex => __indexOfBytesWithValueAndStartIndex;
-        public static MethodInfo IndexOfBytesWithValueAndStartIndexAndCount => __indexOfBytesWithValueAndStartIndexAndCount;
-        public static MethodInfo IndexOfWithChar => __indexOfWithChar;
-        public static MethodInfo IndexOfWithCharAndStartIndex => __indexOfWithCharAndStartIndex;
-        public static MethodInfo IndexOfWithCharAndStartIndexAndCount => __indexOfWithCharAndStartIndexAndCount;
-        public static MethodInfo IndexOfWithString => __indexOfWithString;
-        public static MethodInfo IndexOfWithStringAndStartIndex => __indexOfWithStringAndStartIndex;
-        public static MethodInfo IndexOfWithStringAndStartIndexAndCount => __indexOfWithStringAndStartIndexAndCount;
-        public static MethodInfo IndexOfWithStringAndComparisonType => __indexOfWithStringAndComparisonType;
-        public static MethodInfo IndexOfWithStringAndStartIndexAndComparisonType => __indexOfWithStringAndStartIndexAndComparisonType;
-        public static MethodInfo IndexOfWithStringAndStartIndexAndCountAndComparisonType => __indexOfWithStringAndStartIndexAndCountAndComparisonType;
-        public static MethodInfo IsNullOrEmpty => __isNullOrEmpty;
-        public static MethodInfo IsNullOrWhiteSpace => __isNullOrWhiteSpace;
-        public static MethodInfo ReplaceWithChars => __replaceWithChars;
-        public static MethodInfo ReplaceWithString => __replaceWithString;
-        public static MethodInfo SplitWithChars => __splitWithChars;
-        public static MethodInfo SplitWithCharsAndCount => __splitWithCharsAndCount;
-        public static MethodInfo SplitWithCharsAndCountAndOptions => __splitWithCharsAndCountAndOptions;
-        public static MethodInfo SplitWithCharsAndOptions => __splitWithCharsAndOptions;
-        public static MethodInfo SplitWithStringsAndCountAndOptions => __splitWithStringsAndCountAndOptions;
-        public static MethodInfo SplitWithStringsAndOptions => __splitWithStringsAndOptions;
-        public static MethodInfo StartsWithWithChar => __startsWithWithChar;
-        public static MethodInfo StartsWithWithString => __startsWithWithString;
-        public static MethodInfo StartsWithWithStringAndComparisonType => __startsWithWithStringAndComparisonType;
-        public static MethodInfo StartsWithWithStringAndIgnoreCaseAndCulture => __startsWithWithStringAndIgnoreCaseAndCulture;
-        public static MethodInfo StaticEquals => __staticEquals;
-        public static MethodInfo StaticEqualsWithComparisonType => __staticEqualsWithComparisonType;
-        public static MethodInfo StringInWithEnumerable => __stringInWithEnumerable;
-        public static MethodInfo StringInWithParams => __stringInWithParams;
-        public static MethodInfo StringNinWithEnumerable => __stringNinWithEnumerable;
-        public static MethodInfo StringNinWithParams => __stringNinWithParams;
-        public static MethodInfo StrLenBytes => __strLenBytes;
-        public static MethodInfo SubstrBytes => __substrBytes;
-        public static MethodInfo Substring => __substring;
-        public static MethodInfo SubstringWithLength => __substringWithLength;
-        public static MethodInfo ToLower => __toLower;
-        public static MethodInfo ToLowerInvariant => __toLowerInvariant;
-        public static MethodInfo ToLowerWithCulture => __toLowerWithCulture;
-        public static MethodInfo ToUpper => __toUpper;
-        public static MethodInfo ToUpperInvariant => __toUpperInvariant;
-        public static MethodInfo ToUpperWithCulture => __toUpperWithCulture;
-        public static MethodInfo Trim => __trim;
-        public static MethodInfo TrimEnd => __trimEnd;
-        public static MethodInfo TrimStart => __trimStart;
-        public static MethodInfo TrimWithChars => __trimWithChars;
+        public static MethodInfo AnyStringInWithEnumerable => s_anyStringInWithEnumerable;
+        public static MethodInfo AnyStringInWithParams => s_anyStringInWithParams;
+        public static MethodInfo AnyStringNinWithEnumerable => s_anyStringNinWithEnumerable;
+        public static MethodInfo AnyStringNinWithParams => s_anyStringNinWithParams;
+        public static MethodInfo Compare => s_compare;
+        public static MethodInfo CompareWithIgnoreCase => s_compareWithIgnoreCase;
+        public static MethodInfo ConcatWith1Object => s_concatWith1Object;
+        public static MethodInfo ConcatWith2Objects => s_concatWith2Objects;
+        public static MethodInfo ConcatWith3Objects => s_concatWith3Objects;
+        public static MethodInfo ConcatWithObjectArray => s_concatWithObjectArray;
+        public static MethodInfo ConcatWith2Strings => s_concatWith2Strings;
+        public static MethodInfo ConcatWith3Strings => s_concatWith3Strings;
+        public static MethodInfo ConcatWith4Strings => s_concatWith4Strings;
+        public static MethodInfo ConcatWithStringArray => s_concatWithStringArray;
+        public static MethodInfo ContainsWithChar => s_containsWithChar;
+        public static MethodInfo ContainsWithCharAndComparisonType => s_containsWithCharAndComparisonType;
+        public static MethodInfo ContainsWithString => s_containsWithString;
+        public static MethodInfo ContainsWithStringAndComparisonType => s_containsWithStringAndComparisonType;
+        public static MethodInfo EndsWithWithChar => s_endsWithWithChar;
+        public static MethodInfo EndsWithWithString => s_endsWithWithString;
+        public static MethodInfo EndsWithWithStringAndComparisonType => s_endsWithWithStringAndComparisonType;
+        public static MethodInfo EndsWithWithStringAndIgnoreCaseAndCulture => s_endsWithWithStringAndIgnoreCaseAndCulture;
+        public static MethodInfo EqualsInstanceMethod => s_equals;
+        public static MethodInfo EqualsWithComparisonType => s_equalsWithComparisonType;
+        public static MethodInfo GetChars => s_getChars;
+        public static MethodInfo IndexOfAny => s_indexOfAny;
+        public static MethodInfo IndexOfAnyWithStartIndex => s_indexOfAnyWithStartIndex;
+        public static MethodInfo IndexOfAnyWithStartIndexAndCount => s_indexOfAnyWithStartIndexAndCount;
+        public static MethodInfo IndexOfBytesWithValue => s_indexOfBytesWithValue;
+        public static MethodInfo IndexOfBytesWithValueAndStartIndex => s_indexOfBytesWithValueAndStartIndex;
+        public static MethodInfo IndexOfBytesWithValueAndStartIndexAndCount => s_indexOfBytesWithValueAndStartIndexAndCount;
+        public static MethodInfo IndexOfWithChar => s_indexOfWithChar;
+        public static MethodInfo IndexOfWithCharAndStartIndex => s_indexOfWithCharAndStartIndex;
+        public static MethodInfo IndexOfWithCharAndStartIndexAndCount => s_indexOfWithCharAndStartIndexAndCount;
+        public static MethodInfo IndexOfWithString => s_indexOfWithString;
+        public static MethodInfo IndexOfWithStringAndStartIndex => s_indexOfWithStringAndStartIndex;
+        public static MethodInfo IndexOfWithStringAndStartIndexAndCount => s_indexOfWithStringAndStartIndexAndCount;
+        public static MethodInfo IndexOfWithStringAndComparisonType => s_indexOfWithStringAndComparisonType;
+        public static MethodInfo IndexOfWithStringAndStartIndexAndComparisonType => s_indexOfWithStringAndStartIndexAndComparisonType;
+        public static MethodInfo IndexOfWithStringAndStartIndexAndCountAndComparisonType => s_indexOfWithStringAndStartIndexAndCountAndComparisonType;
+        public static MethodInfo IsNullOrEmpty => s_isNullOrEmpty;
+        public static MethodInfo IsNullOrWhiteSpace => s_isNullOrWhiteSpace;
+        public static MethodInfo ReplaceWithChars => s_replaceWithChars;
+        public static MethodInfo ReplaceWithString => s_replaceWithString;
+        public static MethodInfo SplitWithChars => s_splitWithChars;
+        public static MethodInfo SplitWithCharsAndCount => s_splitWithCharsAndCount;
+        public static MethodInfo SplitWithCharsAndCountAndOptions => s_splitWithCharsAndCountAndOptions;
+        public static MethodInfo SplitWithCharsAndOptions => s_splitWithCharsAndOptions;
+        public static MethodInfo SplitWithStringsAndCountAndOptions => s_splitWithStringsAndCountAndOptions;
+        public static MethodInfo SplitWithStringsAndOptions => s_splitWithStringsAndOptions;
+        public static MethodInfo StartsWithWithChar => s_startsWithWithChar;
+        public static MethodInfo StartsWithWithString => s_startsWithWithString;
+        public static MethodInfo StartsWithWithStringAndComparisonType => s_startsWithWithStringAndComparisonType;
+        public static MethodInfo StartsWithWithStringAndIgnoreCaseAndCulture => s_startsWithWithStringAndIgnoreCaseAndCulture;
+        public static MethodInfo StaticEquals => s_staticEquals;
+        public static MethodInfo StaticEqualsWithComparisonType => s_staticEqualsWithComparisonType;
+        public static MethodInfo StringInWithEnumerable => s_stringInWithEnumerable;
+        public static MethodInfo StringInWithParams => s_stringInWithParams;
+        public static MethodInfo StringNinWithEnumerable => s_stringNinWithEnumerable;
+        public static MethodInfo StringNinWithParams => s_stringNinWithParams;
+        public static MethodInfo StrLenBytes => s_strLenBytes;
+        public static MethodInfo SubstrBytes => s_substrBytes;
+        public static MethodInfo Substring => s_substring;
+        public static MethodInfo SubstringWithLength => s_substringWithLength;
+        public static MethodInfo ToLower => s_toLower;
+        public static MethodInfo ToLowerInvariant => s_toLowerInvariant;
+        public static MethodInfo ToLowerWithCulture => s_toLowerWithCulture;
+        public static MethodInfo ToUpper => s_toUpper;
+        public static MethodInfo ToUpperInvariant => s_toUpperInvariant;
+        public static MethodInfo ToUpperWithCulture => s_toUpperWithCulture;
+        public static MethodInfo Trim => s_trim;
+        public static MethodInfo TrimEnd => s_trimEnd;
+        public static MethodInfo TrimStart => s_trimStart;
+        public static MethodInfo TrimWithChars => s_trimWithChars;
 
-        public static IReadOnlyMethodInfoSet AnyStringInOverloads => __anyStringInOverloads;
-        public static IReadOnlyMethodInfoSet AnyStringNinOverloads => __anyStringNinOverloads;
-        public static IReadOnlyMethodInfoSet CompareOverloads => __compareOverloads;
-        public static IReadOnlyMethodInfoSet ConcatOverloads => __concatOverloads;
-        public static IReadOnlyMethodInfoSet ContainsOverloads => __containsOverloads;
-        public static IReadOnlyMethodInfoSet EndsWithOverloads => __endsWithOverloads;
-        public static IReadOnlyMethodInfoSet IndexOfAnyOverloads => __indexOfAnyOverloads;
-        public static IReadOnlyMethodInfoSet IndexOfOverloads => __indexOfOverloads;
-        public static IReadOnlyMethodInfoSet IndexOfBytesOverloads => __indexOfBytesOverloads;
-        public static IReadOnlyMethodInfoSet IndexOfWithCountOverloads => __indexOfWithCountOverloads;
-        public static IReadOnlyMethodInfoSet IndexOfWithCharOverloads => __indexOfWithCharOverloads;
-        public static IReadOnlyMethodInfoSet IndexOfWithComparisonTypeOverloads => __indexOfWithComparisonTypeOverloads;
-        public static IReadOnlyMethodInfoSet IndexOfWithStartIndexOverloads => __indexOfWithStartIndexOverloads;
-        public static IReadOnlyMethodInfoSet IndexOfWithStringOverloads => __indexOfWithStringOverloads;
-        public static IReadOnlyMethodInfoSet IndexOfWithStringComparisonOverloads => __indexOfWithStringComparisonOverloads;
-        public static IReadOnlyMethodInfoSet ReplaceOverloads => __replaceOverloads;
-        public static IReadOnlyMethodInfoSet SplitOverloads => __splitOverloads;
-        public static IReadOnlyMethodInfoSet SplitWithCharOverloads => __splitWithCharOverloads;
-        public static IReadOnlyMethodInfoSet SplitWithCharsOverloads => __splitWithCharsOverloads;
-        public static IReadOnlyMethodInfoSet SplitWithCountOverloads => __splitWithCountOverloads;
-        public static IReadOnlyMethodInfoSet SplitWithOptionsOverloads => __splitWithOptionsOverloads;
-        public static IReadOnlyMethodInfoSet SplitWithStringOverloads => __splitWithStringOverloads;
-        public static IReadOnlyMethodInfoSet SplitWithStringsOverloads => __splitWithStringsOverloads;
-        public static IReadOnlyMethodInfoSet StartsWithOverloads => __startsWithOverloads;
-        public static IReadOnlyMethodInfoSet StringInOverloads => __stringInOverloads;
-        public static IReadOnlyMethodInfoSet StringNinOverloads => __stringNinOverloads;
-        public static IReadOnlyMethodInfoSet ToLowerOverloads => __toLowerOverloads;
-        public static IReadOnlyMethodInfoSet ToUpperOverloads => __toUpperOverloads;
-        public static IReadOnlyMethodInfoSet TrimOverloads => __trimOverloads;
+        public static IReadOnlyMethodInfoSet AnyStringInOverloads => s_anyStringInOverloads;
+        public static IReadOnlyMethodInfoSet AnyStringNinOverloads => s_anyStringNinOverloads;
+        public static IReadOnlyMethodInfoSet CompareOverloads => s_compareOverloads;
+        public static IReadOnlyMethodInfoSet ConcatOverloads => s_concatOverloads;
+        public static IReadOnlyMethodInfoSet ContainsOverloads => s_containsOverloads;
+        public static IReadOnlyMethodInfoSet EndsWithOverloads => s_endsWithOverloads;
+        public static IReadOnlyMethodInfoSet IndexOfAnyOverloads => s_indexOfAnyOverloads;
+        public static IReadOnlyMethodInfoSet IndexOfOverloads => s_indexOfOverloads;
+        public static IReadOnlyMethodInfoSet IndexOfBytesOverloads => s_indexOfBytesOverloads;
+        public static IReadOnlyMethodInfoSet IndexOfWithCountOverloads => s_indexOfWithCountOverloads;
+        public static IReadOnlyMethodInfoSet IndexOfWithCharOverloads => s_indexOfWithCharOverloads;
+        public static IReadOnlyMethodInfoSet IndexOfWithComparisonTypeOverloads => s_indexOfWithComparisonTypeOverloads;
+        public static IReadOnlyMethodInfoSet IndexOfWithStartIndexOverloads => s_indexOfWithStartIndexOverloads;
+        public static IReadOnlyMethodInfoSet IndexOfWithStringOverloads => s_indexOfWithStringOverloads;
+        public static IReadOnlyMethodInfoSet IndexOfWithStringComparisonOverloads => s_indexOfWithStringComparisonOverloads;
+        public static IReadOnlyMethodInfoSet ReplaceOverloads => s_replaceOverloads;
+        public static IReadOnlyMethodInfoSet SplitOverloads => s_splitOverloads;
+        public static IReadOnlyMethodInfoSet SplitWithCharOverloads => s_splitWithCharOverloads;
+        public static IReadOnlyMethodInfoSet SplitWithCharsOverloads => s_splitWithCharsOverloads;
+        public static IReadOnlyMethodInfoSet SplitWithCountOverloads => s_splitWithCountOverloads;
+        public static IReadOnlyMethodInfoSet SplitWithOptionsOverloads => s_splitWithOptionsOverloads;
+        public static IReadOnlyMethodInfoSet SplitWithStringOverloads => s_splitWithStringOverloads;
+        public static IReadOnlyMethodInfoSet SplitWithStringsOverloads => s_splitWithStringsOverloads;
+        public static IReadOnlyMethodInfoSet StartsWithOverloads => s_startsWithOverloads;
+        public static IReadOnlyMethodInfoSet StringInOverloads => s_stringInOverloads;
+        public static IReadOnlyMethodInfoSet StringNinOverloads => s_stringNinOverloads;
+        public static IReadOnlyMethodInfoSet ToLowerOverloads => s_toLowerOverloads;
+        public static IReadOnlyMethodInfoSet ToUpperOverloads => s_toUpperOverloads;
+        public static IReadOnlyMethodInfoSet TrimOverloads => s_trimOverloads;
 
-        public static IReadOnlyMethodInfoSet AnyStringInOrNinOverloads => __anyStringInOrNinOverloads;
-        public static IReadOnlyMethodInfoSet EndsWithOrStartsWithOverloads => __endsWithOrStartsWithOverloads;
-        public static IReadOnlyMethodInfoSet StringInOrNinOverloads => __stringInOrNinOverloads;
-        public static IReadOnlyMethodInfoSet ToLowerOrToUpperOverloads => __toLowerOrToUpperOverloads;
+        public static IReadOnlyMethodInfoSet AnyStringInOrNinOverloads => s_anyStringInOrNinOverloads;
+        public static IReadOnlyMethodInfoSet EndsWithOrStartsWithOverloads => s_endsWithOrStartsWithOverloads;
+        public static IReadOnlyMethodInfoSet StringInOrNinOverloads => s_stringInOrNinOverloads;
+        public static IReadOnlyMethodInfoSet ToLowerOrToUpperOverloads => s_toLowerOrToUpperOverloads;
     }
 }

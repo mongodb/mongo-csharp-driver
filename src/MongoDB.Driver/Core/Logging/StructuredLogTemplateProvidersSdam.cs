@@ -20,7 +20,7 @@ namespace MongoDB.Driver.Core.Logging
 {
     internal static partial class StructuredLogTemplateProviders
     {
-        private static readonly string[] __sdamCommonParams = new[]
+        private static readonly string[] s_sdamCommonParams = new[]
         {
             TopologyId,
             DriverConnectionId,
@@ -30,7 +30,7 @@ namespace MongoDB.Driver.Core.Logging
             Message,
         };
 
-        private static string SdamCommonParams(params string[] @params) => Concat(__sdamCommonParams, @params);
+        private static string SdamCommonParams(params string[] @params) => Concat(s_sdamCommonParams, @params);
 
         private static void AddSdamTemplates()
         {

@@ -39,15 +39,15 @@ namespace MongoDB.Driver.Core.Connections
 {
     public class ConnectionInitializerTests
     {
-        private static readonly ServerId __serverId = new ServerId(new ClusterId(), new DnsEndPoint("localhost", 27017));
-        private static readonly ConnectionDescription __emptyConnectionDescription = new ConnectionDescription(new ConnectionId(__serverId), new HelloResult(new BsonDocument()));
+        private static readonly ServerId s_serverId = new ServerId(new ClusterId(), new DnsEndPoint("localhost", 27017));
+        private static readonly ConnectionDescription s_emptyConnectionDescription = new ConnectionDescription(new ConnectionId(s_serverId), new HelloResult(new BsonDocument()));
 
         [Theory]
         [ParameterAttributeData]
         public async Task ConnectionAuthentication_should_throw_if_operationContext_is_null(
             [Values(false, true)] bool async)
         {
-            var connectionInitializerContext = new ConnectionInitializerContext(__emptyConnectionDescription, null);
+            var connectionInitializerContext = new ConnectionInitializerContext(s_emptyConnectionDescription, null);
             var subject = CreateSubject();
             var exception = async ?
                 await Record.ExceptionAsync(() => subject.AuthenticateAsync(null, Mock.Of<IConnection>(), connectionInitializerContext)) :
@@ -62,7 +62,7 @@ namespace MongoDB.Driver.Core.Connections
         public async Task ConnectionAuthentication_should_throw_if_connection_is_null(
             [Values(false, true)] bool async)
         {
-            var connectionInitializerContext = new ConnectionInitializerContext(__emptyConnectionDescription, null);
+            var connectionInitializerContext = new ConnectionInitializerContext(s_emptyConnectionDescription, null);
             var subject = CreateSubject();
             using var operationContext = new OperationContext(NoCoreSession.NewHandle());
             var exception = async ?
@@ -100,7 +100,7 @@ namespace MongoDB.Driver.Core.Connections
         [Fact]
         public void ConnectionInitializerContext_should_not_throw_when_authenticator_is_null()
         {
-            _ = new ConnectionInitializerContext(__emptyConnectionDescription, null);
+            _ = new ConnectionInitializerContext(s_emptyConnectionDescription, null);
         }
 
         [Theory]
@@ -162,7 +162,7 @@ namespace MongoDB.Driver.Core.Connections
             var formattedServerConnectionId = $"{serverConnectionId}" + (serverConnectionId is double ? ".0" : "");
             var helloResponse = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson($"{{ ok : 1, connectionId : {formattedServerConnectionId} }}"));
 
-            var connection = new MockConnection(__serverId);
+            var connection = new MockConnection(s_serverId);
             connection.EnqueueCommandResponseMessage(helloResponse);
 
             var subject = CreateSubject(withServerApi: true);
@@ -182,7 +182,7 @@ namespace MongoDB.Driver.Core.Connections
             var formattedServerConnectionId = $"{serverConnectionId}" + (serverConnectionId is double ? ".0" : "");
             var helloReply = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson($"{{ ok : 1, connectionId : {formattedServerConnectionId} }}"));
 
-            var connection = new MockConnection(__serverId);
+            var connection = new MockConnection(s_serverId);
             connection.EnqueueCommandResponseMessage(helloReply);
 
             var subject = CreateSubject();
@@ -205,7 +205,7 @@ namespace MongoDB.Driver.Core.Connections
             var evidence = new PasswordEvidence("Omega-Phi-9-3");
             var authenticator = CreateAuthenticator(authenticatorType, identity, evidence);
             var connectionSettings = new ConnectionSettings(new AuthenticatorFactory(() => authenticator));
-            var connection = new MockConnection(__serverId, connectionSettings, eventSubscriber: null);
+            var connection = new MockConnection(s_serverId, connectionSettings, eventSubscriber: null);
             connection.EnqueueCommandResponseMessage(helloReply);
 
             var subject = CreateSubject();
@@ -231,7 +231,7 @@ namespace MongoDB.Driver.Core.Connections
         {
             var serverApi = new ServerApi(ServerApiVersion.V1, true, true);
 
-            var connection = new MockConnection(__serverId);
+            var connection = new MockConnection(s_serverId);
             var helloReply = RawBsonDocumentHelper.FromJson($"{{ ok : 1, connectionId : 1, maxWireVersion : {WireVersion.Server44} }}");
             connection.EnqueueCommandResponseMessage(MessageHelper.BuildCommandResponse(helloReply));
 
@@ -257,7 +257,7 @@ namespace MongoDB.Driver.Core.Connections
         [ParameterAttributeData]
         public async Task InitializeConnection_without_serverApi_should_send_legacy_hello([Values(false, true)] bool async)
         {
-            var connection = new MockConnection(__serverId);
+            var connection = new MockConnection(s_serverId);
             var helloReply = RawBsonDocumentHelper.FromJson($"{{ ok : 1, connectionId : 1, maxWireVersion : {WireVersion.Server44} }}");
             connection.EnqueueCommandResponseMessage(MessageHelper.BuildCommandResponse(helloReply));
 
@@ -283,7 +283,7 @@ namespace MongoDB.Driver.Core.Connections
         [ParameterAttributeData]
         public async Task InitializeConnection_without_serverApi_but_with_loadBalancing_should_send_hello([Values(false, true)] bool async)
         {
-            var connection = new MockConnection(__serverId, new ConnectionSettings(loadBalanced: true), null);
+            var connection = new MockConnection(s_serverId, new ConnectionSettings(loadBalanced: true), null);
             var helloReply = RawBsonDocumentHelper.FromJson($"{{ ok : 1, connectionId : 1, maxWireVersion : {WireVersion.Server44}, serviceId : '{ObjectId.GenerateNewId()}' }}");
             connection.EnqueueCommandResponseMessage(MessageHelper.BuildCommandResponse(helloReply));
 
@@ -315,7 +315,7 @@ namespace MongoDB.Driver.Core.Connections
                 RawBsonDocumentHelper.FromJson($"{{ ok : 1, compression : ['{compressorType}'], maxWireVersion : {WireVersion.Server36} }}"));
             var gleReply = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson("{ ok: 1, connectionId: 10 }"));
 
-            var connection = new MockConnection(__serverId);
+            var connection = new MockConnection(s_serverId);
             connection.EnqueueCommandResponseMessage(helloReply);
             connection.EnqueueCommandResponseMessage(gleReply);
 
@@ -351,7 +351,7 @@ namespace MongoDB.Driver.Core.Connections
                 case "SCRAM-SHA-256":
                     return new SaslAuthenticator(ScramShaSaslMechanism.CreateScramSha256Mechanism(saslContext), null);
                 case "default":
-                    return new DefaultAuthenticator(identity, evidence, [__serverId.EndPoint], null);
+                    return new DefaultAuthenticator(identity, evidence, [s_serverId.EndPoint], null);
                 default:
                     throw new Exception("Invalid authenticator type.");
             }
@@ -364,8 +364,8 @@ namespace MongoDB.Driver.Core.Connections
                 Identity = identity,
                 IdentityEvidence = evidence,
                 MechanismProperties = null,
-                EndPoint = __serverId.EndPoint,
-                ClusterEndPoints = [__serverId.EndPoint]
+                EndPoint = s_serverId.EndPoint,
+                ClusterEndPoints = [s_serverId.EndPoint]
             };
 
         private ConnectionInitializer CreateSubject(bool withServerApi = false) =>

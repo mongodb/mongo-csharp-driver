@@ -28,7 +28,7 @@ public class UnobservedExceptionTrackingFactAttribute : FactAttribute
 
 public class UnobservedExceptionTestDiscoverer : IXunitTestCaseDiscoverer
 {
-    private static readonly ConcurrentBag<string> __unobservedExceptions = new();
+    private static readonly ConcurrentBag<string> s_unobservedExceptions = new();
 
     private readonly IMessageSink _diagnosticsMessageSink;
 
@@ -38,7 +38,7 @@ public class UnobservedExceptionTestDiscoverer : IXunitTestCaseDiscoverer
         TaskScheduler.UnobservedTaskException += UnobservedTaskExceptionEventHandler;
     }
 
-    public static IReadOnlyCollection<string> UnobservedExceptions => __unobservedExceptions;
+    public static IReadOnlyCollection<string> UnobservedExceptions => s_unobservedExceptions;
 
     public IEnumerable<IXunitTestCase> Discover(ITestFrameworkDiscoveryOptions discoveryOptions, ITestMethod testMethod, IAttributeInfo factAttribute)
     {
@@ -55,6 +55,6 @@ public class UnobservedExceptionTestDiscoverer : IXunitTestCaseDiscoverer
     }
 
     private void UnobservedTaskExceptionEventHandler(object sender, UnobservedTaskExceptionEventArgs unobservedException) =>
-        __unobservedExceptions.Add(unobservedException.Exception.ToString());
+        s_unobservedExceptions.Add(unobservedException.Exception.ToString());
 }
 

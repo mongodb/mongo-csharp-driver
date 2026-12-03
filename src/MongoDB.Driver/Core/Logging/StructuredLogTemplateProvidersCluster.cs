@@ -20,13 +20,13 @@ namespace MongoDB.Driver.Core.Logging
 {
     internal static partial class StructuredLogTemplateProviders
     {
-        private static readonly string[] __clusterCommonParams = new[]
+        private static readonly string[] s_clusterCommonParams = new[]
         {
             TopologyId,
             Message,
         };
 
-        private static readonly string[] __serverSelectionCommonParams = new[]
+        private static readonly string[] s_serverSelectionCommonParams = new[]
         {
             TopologyId,
             Selector,
@@ -36,9 +36,9 @@ namespace MongoDB.Driver.Core.Logging
             Message,
         };
 
-        private static string ClusterCommonParams(params string[] @params) => Concat(__clusterCommonParams, @params);
+        private static string ClusterCommonParams(params string[] @params) => Concat(s_clusterCommonParams, @params);
 
-        private static string ServerSelectionCommonParams(params string[] @params) => Concat(__serverSelectionCommonParams, @params);
+        private static string ServerSelectionCommonParams(params string[] @params) => Concat(s_serverSelectionCommonParams, @params);
 
         private static void AddClusterTemplates()
         {

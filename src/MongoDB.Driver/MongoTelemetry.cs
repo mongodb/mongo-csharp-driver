@@ -30,7 +30,7 @@ namespace MongoDB.Driver;
 /// </summary>
 public static class MongoTelemetry
 {
-    private static readonly string __driverVersion = ClientDocumentHelper.GetAssemblyVersion(typeof(MongoClient).Assembly);
+    private static readonly string s_driverVersion = ClientDocumentHelper.GetAssemblyVersion(typeof(MongoClient).Assembly);
 
     // OpenTelemetry semantic convention attribute names
     private const string DbSystemAttribute = "db.system.name";
@@ -62,7 +62,7 @@ public static class MongoTelemetry
     /// </summary>
     public const string ActivitySourceName = "MongoDB.Driver";
 
-    internal static readonly ActivitySource ActivitySource = new(ActivitySourceName, __driverVersion);
+    internal static readonly ActivitySource s_activitySource = new(ActivitySourceName, s_driverVersion);
 
     internal static Activity StartCommandActivity(
         string commandName,
@@ -91,7 +91,7 @@ public static class MongoTelemetry
 
         AddConnectionTagsForSampling(ref tags, connectionId);
 
-        var activity = ActivitySource.StartActivity(ActivityKind.Client, tags: tags, name: commandName);
+        var activity = s_activitySource.StartActivity(ActivityKind.Client, tags: tags, name: commandName);
 
         if (activity?.IsAllDataRequested == true)
         {
@@ -151,7 +151,7 @@ public static class MongoTelemetry
         }
 
         // Early return if no listeners to avoid tag construction overhead
-        if (!ActivitySource.HasListeners())
+        if (!s_activitySource.HasListeners())
         {
             return null;
         }
@@ -175,12 +175,12 @@ public static class MongoTelemetry
             tags.Add(DbCollectionNameAttribute, collectionName);
         }
 
-        return ActivitySource.StartActivity(ActivityKind.Client, tags: tags, name: spanName);
+        return s_activitySource.StartActivity(ActivityKind.Client, tags: tags, name: spanName);
     }
 
     internal static Activity StartTransactionActivity()
     {
-        return ActivitySource.StartActivity(ActivityKind.Client, tags: new TagList { { DbSystemAttribute, DbSystemValue } }, name: "transaction");
+        return s_activitySource.StartActivity(ActivityKind.Client, tags: new TagList { { DbSystemAttribute, DbSystemValue } }, name: "transaction");
     }
 
     internal static void RecordException(Activity activity, Exception exception, bool isOperationLevel = false)

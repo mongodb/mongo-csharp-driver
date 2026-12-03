@@ -48,7 +48,7 @@ namespace MongoDB.Driver.Tests.Specifications.connection_monitoring_and_pooling
     public class ConnectionMonitoringAndPoolingTestRunner
     {
         #region static
-        private static readonly string[] __alwaysIgnoredEvents =
+        private static readonly string[] s_alwaysIgnoredEvents =
         {
             nameof(ConnectionPoolOpeningEvent),
             nameof(ConnectionPoolAddingConnectionEvent),
@@ -494,7 +494,7 @@ namespace MongoDB.Driver.Tests.Specifications.connection_monitoring_and_pooling
         private List<object> GetFilteredEvents(EventCapturer eventCapturer, BsonDocument test, Func<object, bool> eventsFilter)
         {
             var ignoredEvents = new List<string>();
-            ignoredEvents.AddRange(__alwaysIgnoredEvents);
+            ignoredEvents.AddRange(s_alwaysIgnoredEvents);
             if (test.TryGetValue("ignore", out var ignore))
             {
                 var testCaseIgnoredEvent = ignore

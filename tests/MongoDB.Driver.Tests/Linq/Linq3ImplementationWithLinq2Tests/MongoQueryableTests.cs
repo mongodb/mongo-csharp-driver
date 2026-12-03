@@ -736,7 +736,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests
         public void GroupJoin_syntax_with_select_many()
         {
             RequireServer.Check();
-            var otherCollection = __otherCollection.AsQueryable();
+            var otherCollection = s_otherCollection.AsQueryable();
             var query = from p in CreateQuery()
                         join o in otherCollection on p.Id equals o.Id into joined
                         from subo in joined
@@ -755,7 +755,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests
         public void GroupJoin_syntax_with_select_many_and_DefaultIfEmpty()
         {
             RequireServer.Check();
-            var otherCollection = __otherCollection.AsQueryable();
+            var otherCollection = s_otherCollection.AsQueryable();
             var query = from p in CreateQuery()
                         join o in otherCollection on p.Id equals o.Id into joined
                         from subo in joined // TODO: .DefaultIfEmpty()
@@ -1942,7 +1942,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests
                 session.StartTransaction();
                 try
                 {
-                    __collection.InsertOne(session, new Root());
+                    s_collection.InsertOne(session, new Root());
 
                     var result_not_in_transaction = CreateQuery().Count(); // checks AsQueryable with no session (outside transaction)
 
@@ -1981,17 +1981,17 @@ namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests
 
         private IQueryable<Root> CreateQuery()
         {
-            return __collection.AsQueryable();
+            return s_collection.AsQueryable();
         }
 
         private IQueryable<Root> CreateQuery(IClientSessionHandle session)
         {
-            return __collection.AsQueryable(session);
+            return s_collection.AsQueryable(session);
         }
 
         private IQueryable<Other> CreateOtherQuery()
         {
-            return __otherCollection.AsQueryable();
+            return s_otherCollection.AsQueryable();
         }
     }
 }

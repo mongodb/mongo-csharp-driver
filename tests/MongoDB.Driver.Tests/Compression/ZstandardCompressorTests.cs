@@ -24,17 +24,17 @@ namespace MongoDB.Driver.Tests.Compression
 {
     public class ZstandardCompressorTests : CompressorTestsBase
     {
-        private static readonly int[] __compressionLevels = { 1, 6, 22 };
+        private static readonly int[] s_compressionLevels = { 1, 6, 22 };
 
         private protected override CompressorType ExpectedCompressorType => CompressorType.ZStandard;
 
         private protected override ICompressor CreateCompressor() => new ZstandardCompressor();
 
         private protected override IEnumerable<ICompressor> CreateRoundTripCompressors() =>
-            __compressionLevels.Select(level => new ZstandardCompressor(level));
+            s_compressionLevels.Select(level => new ZstandardCompressor(level));
 
         private protected override IEnumerable<ICompressor> CreateShrinkingCompressors() =>
-            __compressionLevels.Select(level => new ZstandardCompressor(level));
+            s_compressionLevels.Select(level => new ZstandardCompressor(level));
 
         [Fact]
         public void Compress_should_produce_non_empty_output_for_empty_input()
@@ -53,7 +53,7 @@ namespace MongoDB.Driver.Tests.Compression
         [Fact]
         public void Compress_with_higher_compression_should_produce_smaller_output()
         {
-            AssertHigherCompressionLevelsProduceSmallerOutput(level => new ZstandardCompressor(level), __compressionLevels);
+            AssertHigherCompressionLevelsProduceSmallerOutput(level => new ZstandardCompressor(level), s_compressionLevels);
         }
     }
 }

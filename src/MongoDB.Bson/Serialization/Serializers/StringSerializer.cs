@@ -23,12 +23,12 @@ namespace MongoDB.Bson.Serialization.Serializers
     public sealed class StringSerializer : SealedClassSerializerBase<string>, IRepresentationConfigurable<StringSerializer>
     {
         #region static
-        private static readonly StringSerializer __instance = new StringSerializer();
+        private static readonly StringSerializer s_instance = new StringSerializer();
 
         /// <summary>
         /// Gets a cached instance of a default string serializer.
         /// </summary>
-        public static StringSerializer Instance => __instance;
+        public static StringSerializer Instance => s_instance;
         #endregion
 
         private readonly BsonType _representation;

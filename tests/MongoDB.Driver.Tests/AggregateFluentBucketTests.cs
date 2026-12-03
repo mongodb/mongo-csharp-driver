@@ -31,23 +31,23 @@ namespace MongoDB.Driver.Tests
     public class AggregateFluentBucketTests : Linq3IntegrationTest
     {
         #region static
-        private static readonly string __collectionName;
-        private static readonly IMongoDatabase __database;
-        private static readonly Lazy<bool> __ensureTestData;
+        private static readonly string s_collectionName;
+        private static readonly IMongoDatabase s_database;
+        private static readonly Lazy<bool> s_ensureTestData;
 
         static AggregateFluentBucketTests()
         {
             var databaseNamespace = DriverTestConfiguration.DatabaseNamespace;
-            __database = DriverTestConfiguration.Client.GetDatabase(databaseNamespace.DatabaseName);
-            __collectionName = "bucket";
-            __ensureTestData = new Lazy<bool>(CreateTestData);
+            s_database = DriverTestConfiguration.Client.GetDatabase(databaseNamespace.DatabaseName);
+            s_collectionName = "bucket";
+            s_ensureTestData = new Lazy<bool>(CreateTestData);
         }
 
         private static bool CreateTestData()
         {
-            __database.DropCollection(__collectionName);
+            s_database.DropCollection(s_collectionName);
 
-            var collection = __database.GetCollection<BsonDocument>(__collectionName);
+            var collection = s_database.GetCollection<BsonDocument>(s_collectionName);
             collection.InsertMany(new[]
                 {
                     BsonDocument.Parse("{ _id: 1, title: \"The Pillars of Society\", artist : \"Grosz\", year: 1926, tags: [ \"painting\", \"satire\", \"Expressionism\", \"caricature\" ] }"),
@@ -61,7 +61,7 @@ namespace MongoDB.Driver.Tests
 
         private static void EnsureTestData()
         {
-            var _ = __ensureTestData.Value;
+            var _ = s_ensureTestData.Value;
         }
 
         #endregion
@@ -69,7 +69,7 @@ namespace MongoDB.Driver.Tests
         [Fact]
         public void Bucket_should_add_expected_stage()
         {
-            var collection = __database.GetCollection<BsonDocument>(__collectionName);
+            var collection = s_database.GetCollection<BsonDocument>(s_collectionName);
             var subject = collection.Aggregate();
             var groupBy = (AggregateExpressionDefinition<BsonDocument, BsonValue>)"$year";
             var boundaries = new BsonValue[] { 1900, 1920, 1950 };
@@ -87,7 +87,7 @@ namespace MongoDB.Driver.Tests
         {
             RequireServer.Check();
             EnsureTestData();
-            var collection = __database.GetCollection<BsonDocument>(__collectionName);
+            var collection = s_database.GetCollection<BsonDocument>(s_collectionName);
             var subject = collection.Aggregate();
             var groupBy = (AggregateExpressionDefinition<BsonDocument, BsonValue>)"$year";
             var boundaries = new BsonValue[] { 1900, 1920, 1950 };
@@ -105,7 +105,7 @@ namespace MongoDB.Driver.Tests
         [Fact]
         public void Bucket_with_output_should_add_expected_stage()
         {
-            var collection = __database.GetCollection<BsonDocument>(__collectionName);
+            var collection = s_database.GetCollection<BsonDocument>(s_collectionName);
             var subject = collection.Aggregate();
             var groupBy = (AggregateExpressionDefinition<BsonDocument, BsonValue>)"$year";
             var boundaries = new BsonValue[] { 1900, 1920, 1950 };
@@ -124,7 +124,7 @@ namespace MongoDB.Driver.Tests
         {
             RequireServer.Check();
             EnsureTestData();
-            var collection = __database.GetCollection<BsonDocument>(__collectionName);
+            var collection = s_database.GetCollection<BsonDocument>(s_collectionName);
             var subject = collection.Aggregate();
             var groupBy = (AggregateExpressionDefinition<BsonDocument, BsonValue>)"$year";
             var boundaries = new BsonValue[] { 1900, 1920, 1950 };
@@ -142,7 +142,7 @@ namespace MongoDB.Driver.Tests
         [Fact]
         public void Bucket_typed_should_add_expected_stage()
         {
-            var collection = __database.GetCollection<Exhibit>(__collectionName);
+            var collection = s_database.GetCollection<Exhibit>(s_collectionName);
             var subject = collection.Aggregate();
             var boundaries = new BsonValue[] { 1900, 1920, 1950 };
             var options = new AggregateBucketOptions<BsonValue> { DefaultBucket = (BsonValue)"Unknown" };
@@ -161,7 +161,7 @@ namespace MongoDB.Driver.Tests
         {
             RequireServer.Check();
             EnsureTestData();
-            var collection = __database.GetCollection<Exhibit>(__collectionName);
+            var collection = s_database.GetCollection<Exhibit>(s_collectionName);
             var subject = collection.Aggregate();
             var boundaries = new BsonValue[] { 1900, 1920, 1950 };
             var options = new AggregateBucketOptions<BsonValue> { DefaultBucket = (BsonValue)"Unknown" };
@@ -178,7 +178,7 @@ namespace MongoDB.Driver.Tests
         [Fact]
         public void Bucket_typed_with_output_should_add_expected_stage()
         {
-            var collection = GetCollection<Exhibit>(__collectionName);
+            var collection = GetCollection<Exhibit>(s_collectionName);
             var subject = collection.Aggregate();
             var boundaries = new BsonValue[] { 1900, 1920, 1950 };
             var options = new AggregateBucketOptions<BsonValue> { DefaultBucket = (BsonValue)"Unknown" };
@@ -203,7 +203,7 @@ namespace MongoDB.Driver.Tests
         {
             RequireServer.Check();
             EnsureTestData();
-            var collection = GetCollection<Exhibit>(__collectionName);
+            var collection = GetCollection<Exhibit>(s_collectionName);
             var subject = collection.Aggregate();
             var boundaries = new BsonValue[] { 1900, 1920, 1950 };
             var options = new AggregateBucketOptions<BsonValue> { DefaultBucket = (BsonValue)"Unknown" };

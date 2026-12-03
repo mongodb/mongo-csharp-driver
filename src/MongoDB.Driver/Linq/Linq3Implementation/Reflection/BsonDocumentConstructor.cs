@@ -20,16 +20,16 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
 {
     internal static class BsonDocumentConstructor
     {
-        private static readonly ConstructorInfo __withNoParameters;
-        private static readonly ConstructorInfo __withNameAndValue;
+        private static readonly ConstructorInfo s_withNoParameters;
+        private static readonly ConstructorInfo s_withNameAndValue;
 
         static BsonDocumentConstructor()
         {
-            __withNoParameters = ReflectionInfo.Constructor(() => new BsonDocument());
-            __withNameAndValue = ReflectionInfo.Constructor((string name, BsonValue value) => new BsonDocument(name, value));
+            s_withNoParameters = ReflectionInfo.Constructor(() => new BsonDocument());
+            s_withNameAndValue = ReflectionInfo.Constructor((string name, BsonValue value) => new BsonDocument(name, value));
         }
 
-        public static ConstructorInfo WithNoParameters => __withNoParameters;
-        public static ConstructorInfo WithNameAndValue => __withNameAndValue;
+        public static ConstructorInfo WithNoParameters => s_withNoParameters;
+        public static ConstructorInfo WithNameAndValue => s_withNameAndValue;
     }
 }

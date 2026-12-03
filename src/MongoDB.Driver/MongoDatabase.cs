@@ -779,7 +779,7 @@ namespace MongoDB.Driver
             }
 
             var tracingOptions = _client.Settings.TracingOptions;
-            var isTracingEnabled = tracingOptions?.Disabled != true && MongoTelemetry.ActivitySource.HasListeners();
+            var isTracingEnabled = tracingOptions?.Disabled != true && MongoTelemetry.s_activitySource.HasListeners();
 
             if (operationContext != null)
             {

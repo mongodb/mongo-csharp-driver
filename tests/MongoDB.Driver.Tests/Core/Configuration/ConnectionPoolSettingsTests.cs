@@ -22,7 +22,7 @@ namespace MongoDB.Driver.Core.Configuration
 {
     public class ConnectionPoolSettingsTests
     {
-        private static readonly ConnectionPoolSettings __defaults = new ConnectionPoolSettings();
+        private static readonly ConnectionPoolSettings s_defaults = new ConnectionPoolSettings();
 
         [Fact]
         public void constructor_should_initialize_instance()
@@ -89,10 +89,10 @@ namespace MongoDB.Driver.Core.Configuration
             var subject = new ConnectionPoolSettings(maintenanceInterval: maintenanceInterval);
 
             subject.MaintenanceInterval.Should().Be(maintenanceInterval);
-            subject.MaxConnecting.Should().Be(__defaults.MaxConnecting);
-            subject.MaxConnections.Should().Be(__defaults.MaxConnections);
-            subject.MinConnections.Should().Be(__defaults.MinConnections);
-            subject.WaitQueueTimeout.Should().Be(__defaults.WaitQueueTimeout);
+            subject.MaxConnecting.Should().Be(s_defaults.MaxConnecting);
+            subject.MaxConnections.Should().Be(s_defaults.MaxConnections);
+            subject.MinConnections.Should().Be(s_defaults.MinConnections);
+            subject.WaitQueueTimeout.Should().Be(s_defaults.WaitQueueTimeout);
         }
 
         [Fact]
@@ -102,11 +102,11 @@ namespace MongoDB.Driver.Core.Configuration
 
             var subject = new ConnectionPoolSettings(maxConnecting: maxConnecting);
 
-            subject.MaintenanceInterval.Should().Be(__defaults.MaintenanceInterval);
+            subject.MaintenanceInterval.Should().Be(s_defaults.MaintenanceInterval);
             subject.MaxConnecting.Should().Be(maxConnecting);
-            subject.MaxConnections.Should().Be(__defaults.MaxConnections);
-            subject.MinConnections.Should().Be(__defaults.MinConnections);
-            subject.WaitQueueTimeout.Should().Be(__defaults.WaitQueueTimeout);
+            subject.MaxConnections.Should().Be(s_defaults.MaxConnections);
+            subject.MinConnections.Should().Be(s_defaults.MinConnections);
+            subject.WaitQueueTimeout.Should().Be(s_defaults.WaitQueueTimeout);
         }
 
         [Fact]
@@ -116,11 +116,11 @@ namespace MongoDB.Driver.Core.Configuration
 
             var subject = new ConnectionPoolSettings(maxConnections: maxConnections);
 
-            subject.MaintenanceInterval.Should().Be(__defaults.MaintenanceInterval);
-            subject.MaxConnecting.Should().Be(__defaults.MaxConnecting);
+            subject.MaintenanceInterval.Should().Be(s_defaults.MaintenanceInterval);
+            subject.MaxConnecting.Should().Be(s_defaults.MaxConnecting);
             subject.MaxConnections.Should().Be(maxConnections);
-            subject.MinConnections.Should().Be(__defaults.MinConnections);
-            subject.WaitQueueTimeout.Should().Be(__defaults.WaitQueueTimeout);
+            subject.MinConnections.Should().Be(s_defaults.MinConnections);
+            subject.WaitQueueTimeout.Should().Be(s_defaults.WaitQueueTimeout);
         }
 
         [Fact]
@@ -130,11 +130,11 @@ namespace MongoDB.Driver.Core.Configuration
 
             var subject = new ConnectionPoolSettings(minConnections: minConnections);
 
-            subject.MaintenanceInterval.Should().Be(__defaults.MaintenanceInterval);
-            subject.MaxConnecting.Should().Be(__defaults.MaxConnecting);
+            subject.MaintenanceInterval.Should().Be(s_defaults.MaintenanceInterval);
+            subject.MaxConnecting.Should().Be(s_defaults.MaxConnecting);
             subject.MaxConnections.Should().Be(subject.MaxConnections);
             subject.MinConnections.Should().Be(minConnections);
-            subject.WaitQueueTimeout.Should().Be(__defaults.WaitQueueTimeout);
+            subject.WaitQueueTimeout.Should().Be(s_defaults.WaitQueueTimeout);
         }
 
         [Fact]
@@ -144,8 +144,8 @@ namespace MongoDB.Driver.Core.Configuration
 
             var subject = new ConnectionPoolSettings(waitQueueTimeout: waitQueueTimeout);
 
-            subject.MaintenanceInterval.Should().Be(__defaults.MaintenanceInterval);
-            subject.MaxConnecting.Should().Be(__defaults.MaxConnecting);
+            subject.MaintenanceInterval.Should().Be(s_defaults.MaintenanceInterval);
+            subject.MaxConnecting.Should().Be(s_defaults.MaxConnecting);
             subject.MaxConnections.Should().Be(subject.MaxConnections);
             subject.MinConnections.Should().Be(subject.MinConnections);
             subject.WaitQueueTimeout.Should().Be(waitQueueTimeout);
