@@ -24,9 +24,9 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
     internal abstract class AstExpression : AstNode
     {
         #region static
-        private static readonly AstExpression __rootVar = AstExpression.Var("ROOT", isCurrent: true);
+        private static readonly AstExpression s_rootVar = AstExpression.Var("ROOT", isCurrent: true);
 
-        public static AstExpression RootVar => __rootVar;
+        public static AstExpression RootVar => s_rootVar;
 
         public static implicit operator AstExpression(BsonValue value)
         {

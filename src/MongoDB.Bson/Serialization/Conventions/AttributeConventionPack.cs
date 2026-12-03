@@ -26,7 +26,7 @@ namespace MongoDB.Bson.Serialization.Conventions
     /// </summary>
     public class AttributeConventionPack : IConventionPack
     {
-        private static readonly AttributeConventionPack __attributeConventionPack = new AttributeConventionPack();
+        private static readonly AttributeConventionPack s_attributeConventionPack = new AttributeConventionPack();
 
         private readonly AttributeConvention _attributeConvention;
 
@@ -43,7 +43,7 @@ namespace MongoDB.Bson.Serialization.Conventions
         /// </summary>
         public static IConventionPack Instance
         {
-            get { return __attributeConventionPack; }
+            get { return s_attributeConventionPack; }
         }
 
         /// <summary>

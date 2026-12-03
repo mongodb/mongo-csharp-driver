@@ -27,24 +27,24 @@ namespace MongoDB.Driver.Core.Clusters
     public class ClusterDescriptionTests
     {
         #region static
-        private static readonly ClusterId __clusterId;
-        private static readonly DnsEndPoint __endPoint1;
-        private static readonly DnsEndPoint __endPoint2;
-        private static readonly ServerDescription __serverDescription1;
-        private static readonly ServerDescription __serverDescription2;
-        private static readonly ServerId __serverId1;
-        private static readonly ServerId __serverId2;
+        private static readonly ClusterId s_clusterId;
+        private static readonly DnsEndPoint s_endPoint1;
+        private static readonly DnsEndPoint s_endPoint2;
+        private static readonly ServerDescription s_serverDescription1;
+        private static readonly ServerDescription s_serverDescription2;
+        private static readonly ServerId s_serverId1;
+        private static readonly ServerId s_serverId2;
 
         static ClusterDescriptionTests()
         {
-            __clusterId = new ClusterId();
+            s_clusterId = new ClusterId();
 
-            __endPoint1 = new DnsEndPoint("localhost", 27017);
-            __endPoint2 = new DnsEndPoint("localhost", 27018);
-            __serverId1 = new ServerId(__clusterId, __endPoint1);
-            __serverId2 = new ServerId(__clusterId, __endPoint2);
-            __serverDescription1 = new ServerDescription(__serverId1, __endPoint1);
-            __serverDescription2 = new ServerDescription(__serverId2, __endPoint2);
+            s_endPoint1 = new DnsEndPoint("localhost", 27017);
+            s_endPoint2 = new DnsEndPoint("localhost", 27018);
+            s_serverId1 = new ServerId(s_clusterId, s_endPoint1);
+            s_serverId2 = new ServerId(s_clusterId, s_endPoint2);
+            s_serverDescription1 = new ServerDescription(s_serverId1, s_endPoint1);
+            s_serverDescription2 = new ServerDescription(s_serverId2, s_endPoint2);
         }
         #endregion
 
@@ -53,9 +53,9 @@ namespace MongoDB.Driver.Core.Clusters
         [ParameterAttributeData]
         public void CreateInitial_should_return_initial_description([Values(true, false)] bool directConnection)
         {
-            var subject = ClusterDescription.CreateInitial(__clusterId, directConnection);
+            var subject = ClusterDescription.CreateInitial(s_clusterId, directConnection);
 
-            subject.ClusterId.Should().Be(__clusterId);
+            subject.ClusterId.Should().Be(s_clusterId);
             subject.DirectConnection.Should().Be(directConnection);
             subject.DnsMonitorException.Should().BeNull();
             subject.LogicalSessionTimeout.Should().NotHaveValue();
@@ -70,17 +70,17 @@ namespace MongoDB.Driver.Core.Clusters
         {
             var dnsMonitorException = new Exception();
             var subject = new ClusterDescription(
-                __clusterId,
+                s_clusterId,
                 directConnection: true,
                 dnsMonitorException,
                 ClusterType.ReplicaSet,
-                new[] { __serverDescription1, __serverDescription2 });
+                new[] { s_serverDescription1, s_serverDescription2 });
 
-            subject.ClusterId.Should().Be(__clusterId);
+            subject.ClusterId.Should().Be(s_clusterId);
             subject.DirectConnection.Should().Be(true);
             subject.DnsMonitorException.Should().BeSameAs(dnsMonitorException);
             subject.LogicalSessionTimeout.Should().NotHaveValue();
-            subject.Servers.Should().ContainInOrder(new[] { __serverDescription1, __serverDescription2 });
+            subject.Servers.Should().ContainInOrder(new[] { s_serverDescription1, s_serverDescription2 });
             subject.State.Should().Be(ClusterState.Disconnected);
             subject.Type.Should().Be(ClusterType.ReplicaSet);
         }
@@ -135,8 +135,8 @@ namespace MongoDB.Driver.Core.Clusters
         [Fact]
         public void SdamEquals_should_return_true_if_servers_are_sdam_equal_but_not_equal()
         {
-            var server1 = __serverDescription1.With(averageRoundTripTime: TimeSpan.FromSeconds(1));
-            var server2 = __serverDescription1.With(averageRoundTripTime: TimeSpan.FromSeconds(2));
+            var server1 = s_serverDescription1.With(averageRoundTripTime: TimeSpan.FromSeconds(1));
+            var server2 = s_serverDescription1.With(averageRoundTripTime: TimeSpan.FromSeconds(2));
 
             var subject1 = CreateSubject().WithServerDescription(server1);
             var subject2 = CreateSubject().WithServerDescription(server2);
@@ -287,7 +287,7 @@ namespace MongoDB.Driver.Core.Clusters
         public void State_should_be_connected_if_any_server_is_connected()
         {
             var connected = ServerDescriptionHelper.Connected(new ClusterId(1));
-            var subject = new ClusterDescription(new ClusterId(1), directConnection: false, null, ClusterType.Standalone, [__serverDescription1, connected]);
+            var subject = new ClusterDescription(new ClusterId(1), directConnection: false, null, ClusterType.Standalone, [s_serverDescription1, connected]);
 
             subject.State.Should().Be(ClusterState.Connected);
         }
@@ -295,9 +295,9 @@ namespace MongoDB.Driver.Core.Clusters
         [Fact]
         public void ToString_should_return_string_representation()
         {
-            var subject = new ClusterDescription(new ClusterId(1), directConnection: false, null, ClusterType.Standalone, [__serverDescription1]);
+            var subject = new ClusterDescription(new ClusterId(1), directConnection: false, null, ClusterType.Standalone, [s_serverDescription1]);
             var expected = string.Format("{{ ClusterId : \"1\", Type : \"Standalone\", State : \"Disconnected\", Servers : [{0}] }}",
-                __serverDescription1.ToString());
+                s_serverDescription1.ToString());
             subject.ToString().Should().Be(expected);
         }
 
@@ -305,10 +305,10 @@ namespace MongoDB.Driver.Core.Clusters
         [ParameterAttributeData]
         public void ToString_with_directConnection_should_return_string_representation([Values(true, false)] bool directConnection)
         {
-            var subject = new ClusterDescription(new ClusterId(1), directConnection, dnsMonitorException: null, ClusterType.Standalone, [__serverDescription1]);
+            var subject = new ClusterDescription(new ClusterId(1), directConnection, dnsMonitorException: null, ClusterType.Standalone, [s_serverDescription1]);
             var directConnectionString = directConnection ? $", DirectConnection : \"true\"" : string.Empty;
             var expected = string.Format("{{ ClusterId : \"1\"{1}, Type : \"Standalone\", State : \"Disconnected\", Servers : [{0}] }}",
-                __serverDescription1.ToString(),
+                s_serverDescription1.ToString(),
                 directConnectionString);
             subject.ToString().Should().Be(expected);
         }
@@ -317,8 +317,8 @@ namespace MongoDB.Driver.Core.Clusters
         public void ToString_should_return_string_representation_when_dnsMonitorException_is_not_null()
         {
             var dnsMonitorException = new Exception("DNS");
-            var subject = new ClusterDescription(new ClusterId(1), false, dnsMonitorException, ClusterType.Standalone, [__serverDescription1]);
-            var expected = $"{{ ClusterId : \"1\", Type : \"Standalone\", State : \"Disconnected\", Servers : [{__serverDescription1}], DnsMonitorException : \"{dnsMonitorException}\" }}";
+            var subject = new ClusterDescription(new ClusterId(1), false, dnsMonitorException, ClusterType.Standalone, [s_serverDescription1]);
+            var expected = $"{{ ClusterId : \"1\", Type : \"Standalone\", State : \"Disconnected\", Servers : [{s_serverDescription1}], DnsMonitorException : \"{dnsMonitorException}\" }}";
             subject.ToString().Should().Be(expected);
         }
 
@@ -355,7 +355,7 @@ namespace MongoDB.Driver.Core.Clusters
         public void WithServerDescription_should_add_server_if_server_does_not_exist()
         {
             var subject1 = CreateSubject();
-            var newServerDescription = new ServerDescription(new ServerId(__clusterId, new DnsEndPoint("127.0.0.1", 27018)), new DnsEndPoint("127.0.0.1", 27018));
+            var newServerDescription = new ServerDescription(new ServerId(s_clusterId, new DnsEndPoint("127.0.0.1", 27018)), new DnsEndPoint("127.0.0.1", 27018));
             var subject2 = subject1.WithServerDescription(newServerDescription);
             subject2.Should().NotBeSameAs(subject1);
             subject2.Should().NotBe(subject1);
@@ -386,7 +386,7 @@ namespace MongoDB.Driver.Core.Clusters
         public void WithoutServerDescription_should_remove_server_if_it_exists()
         {
             var subject1 = CreateSubject();
-            var subject2 = subject1.WithoutServerDescription(__endPoint1);
+            var subject2 = subject1.WithoutServerDescription(s_endPoint1);
             subject2.Should().NotBeSameAs(subject1);
             subject2.Servers.Count.Should().Be(1);
         }
@@ -413,7 +413,7 @@ namespace MongoDB.Driver.Core.Clusters
                 directConnection: false,
                 dnsMonitorException,
                 ClusterType.ReplicaSet,
-                [__serverDescription1, __serverDescription2]);
+                [s_serverDescription1, s_serverDescription2]);
 
         private ClusterDescription CreateSubject(string notEqualField = null)
         {
@@ -421,7 +421,7 @@ namespace MongoDB.Driver.Core.Clusters
             Exception dnsMonitorException = null;
             var type = ClusterType.ReplicaSet;
             var directConnection = false;
-            var servers = new[] { __serverDescription1, __serverDescription2 };
+            var servers = new[] { s_serverDescription1, s_serverDescription2 };
 
             if (notEqualField != null)
             {
@@ -431,7 +431,7 @@ namespace MongoDB.Driver.Core.Clusters
                     case "DirectConnection": directConnection = true; break;
                     case "DnsMonitorException": dnsMonitorException = new Exception(); break;
                     case "Type": type = ClusterType.Unknown; break;
-                    case "Servers": servers = [__serverDescription1]; break;
+                    case "Servers": servers = [s_serverDescription1]; break;
                     default: throw new ArgumentException($"Unknown field name: \"{notEqualField}\".", nameof(notEqualField));
                 }
             }

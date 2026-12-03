@@ -25,9 +25,9 @@ namespace MongoDB.Bson
     /// </summary>
     public struct ObjectId : IComparable<ObjectId>, IEquatable<ObjectId>, IConvertible
     {
-        private static readonly ObjectId __emptyInstance = default(ObjectId);
-        private static readonly long __random = CalculateRandomValue();
-        private static int __staticIncrement = (new Random()).Next();
+        private static readonly ObjectId s_emptyInstance = default(ObjectId);
+        private static readonly long s_random = CalculateRandomValue();
+        private static int s_staticIncrement = (new Random()).Next();
 
         private readonly int _a;
         private readonly int _b;
@@ -101,7 +101,7 @@ namespace MongoDB.Bson
         /// </summary>
         public static ObjectId Empty
         {
-            get { return __emptyInstance; }
+            get { return s_emptyInstance; }
         }
 
         /// <summary>
@@ -212,8 +212,8 @@ namespace MongoDB.Bson
         /// <returns>An ObjectId.</returns>
         public static ObjectId GenerateNewId(int timestamp)
         {
-            int increment = Interlocked.Increment(ref __staticIncrement) & 0x00ffffff; // only use low order 3 bytes
-            return Create(timestamp, __random, increment);
+            int increment = Interlocked.Increment(ref s_staticIncrement) & 0x00ffffff; // only use low order 3 bytes
+            return Create(timestamp, s_random, increment);
         }
 
         /// <summary>

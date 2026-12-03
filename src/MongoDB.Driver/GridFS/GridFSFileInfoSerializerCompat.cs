@@ -24,14 +24,14 @@ namespace MongoDB.Driver.GridFS
     /// </summary>
     public class GridFSFileInfoSerializer : BsonDocumentBackedClassSerializer<GridFSFileInfo>
     {
-        private static readonly GridFSFileInfoSerializer __instance = new GridFSFileInfoSerializer();
+        private static readonly GridFSFileInfoSerializer s_instance = new GridFSFileInfoSerializer();
 
         /// <summary>
         /// Gets the pre-created instance.
         /// </summary>
         public static GridFSFileInfoSerializer Instance
         {
-            get { return __instance; }
+            get { return s_instance; }
         }
 
         /// <summary>

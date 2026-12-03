@@ -22,7 +22,7 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public class JsonReaderSettings : BsonReaderSettings
     {
-        private static JsonReaderSettings __defaults = null; // delay creation to pick up the latest default values
+        private static JsonReaderSettings s_defaults = null; // delay creation to pick up the latest default values
 
         /// <summary>
         /// Initializes a new instance of the JsonReaderSettings class.
@@ -38,13 +38,13 @@ namespace MongoDB.Bson.IO
         {
             get
             {
-                if (__defaults == null)
+                if (s_defaults == null)
                 {
-                    __defaults = new JsonReaderSettings();
+                    s_defaults = new JsonReaderSettings();
                 }
-                return __defaults;
+                return s_defaults;
             }
-            set { __defaults = value; }
+            set { s_defaults = value; }
         }
 
         /// <summary>

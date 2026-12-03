@@ -34,7 +34,7 @@ namespace MongoDB.Driver.Core.Operations
     {
         #region static
 
-        private static readonly IBsonSerializer<BsonDocument> __getMoreCommandResultSerializer = new PartiallyRawBsonDocumentSerializer(
+        private static readonly IBsonSerializer<BsonDocument> s_getMoreCommandResultSerializer = new PartiallyRawBsonDocumentSerializer(
             "cursor", new PartiallyRawBsonDocumentSerializer(
                 "nextBatch", new RawBsonArraySerializer()));
 
@@ -344,7 +344,7 @@ namespace MongoDB.Driver.Core.Operations
                 var operation = new ReadCommandOperation<BsonDocument>(
                     _collectionNamespace.DatabaseNamespace,
                     command,
-                    __getMoreCommandResultSerializer,
+                    s_getMoreCommandResultSerializer,
                     _messageEncoderSettings)
                 {
                     EnableOverloadRetargeting = _enableOverloadRetargeting,
@@ -375,7 +375,7 @@ namespace MongoDB.Driver.Core.Operations
                 var operation = new ReadCommandOperation<BsonDocument>(
                     _collectionNamespace.DatabaseNamespace,
                     command,
-                    __getMoreCommandResultSerializer,
+                    s_getMoreCommandResultSerializer,
                     _messageEncoderSettings)
                 {
                     EnableOverloadRetargeting = _enableOverloadRetargeting,

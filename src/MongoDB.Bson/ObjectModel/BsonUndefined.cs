@@ -23,7 +23,7 @@ namespace MongoDB.Bson
     /// </summary>
     public class BsonUndefined : BsonValue, IComparable<BsonUndefined>, IEquatable<BsonUndefined>
     {
-        private static readonly BsonUndefined __value = new BsonUndefined();
+        private static readonly BsonUndefined s_value = new BsonUndefined();
 
         // private so only the singleton instance can be created
         private BsonUndefined()
@@ -56,7 +56,7 @@ namespace MongoDB.Bson
         /// <summary>
         /// Gets the singleton instance of BsonUndefined.
         /// </summary>
-        public static BsonUndefined Value { get { return __value; } }
+        public static BsonUndefined Value { get { return s_value; } }
 
         /// <summary>
         /// Gets the BsonType of this BsonValue.

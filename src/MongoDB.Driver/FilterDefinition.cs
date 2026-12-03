@@ -27,14 +27,14 @@ namespace MongoDB.Driver
     /// <typeparam name="TDocument">The type of the document.</typeparam>
     public abstract class FilterDefinition<TDocument>
     {
-        private static readonly FilterDefinition<TDocument> __empty = new EmptyFilterDefinition<TDocument>();
+        private static readonly FilterDefinition<TDocument> s_empty = new EmptyFilterDefinition<TDocument>();
 
         /// <summary>
         /// Gets an empty filter. An empty filter matches everything.
         /// </summary>
         public static FilterDefinition<TDocument> Empty
         {
-            get { return __empty; }
+            get { return s_empty; }
         }
 
         /// <summary>

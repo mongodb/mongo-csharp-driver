@@ -37,13 +37,13 @@ namespace MongoDB.Driver.Core.Tests.Core.Servers
 {
     public class RoundTripTimeMonitorTests
     {
-        private static readonly EndPoint __endPoint = new DnsEndPoint("localhost", 27017);
-        private static readonly ServerId __serverId = new ServerId(new ClusterId(), __endPoint);
+        private static readonly EndPoint s_endPoint = new DnsEndPoint("localhost", 27017);
+        private static readonly ServerId s_serverId = new ServerId(new ClusterId(), s_endPoint);
 
         [Fact]
         public void Constructor_should_throw_connection_endpoint_is_null()
         {
-            var exception = Record.Exception(() => new RoundTripTimeMonitor(Mock.Of<IConnectionFactory>(), __serverId, endpoint: null, TimeSpan.Zero, TimeSpan.Zero, serverApi: null, logger: null));
+            var exception = Record.Exception(() => new RoundTripTimeMonitor(Mock.Of<IConnectionFactory>(), s_serverId, endpoint: null, TimeSpan.Zero, TimeSpan.Zero, serverApi: null, logger: null));
             var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
             e.ParamName.Should().Be("endpoint");
         }
@@ -51,7 +51,7 @@ namespace MongoDB.Driver.Core.Tests.Core.Servers
         [Fact]
         public void Constructor_should_throw_connection_factory_is_null()
         {
-            var exception = Record.Exception(() => new RoundTripTimeMonitor(connectionFactory: null, __serverId, __endPoint, TimeSpan.Zero, TimeSpan.Zero, serverApi: null, logger: null));
+            var exception = Record.Exception(() => new RoundTripTimeMonitor(connectionFactory: null, s_serverId, s_endPoint, TimeSpan.Zero, TimeSpan.Zero, serverApi: null, logger: null));
             var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
             e.ParamName.Should().Be("connectionFactory");
         }
@@ -59,7 +59,7 @@ namespace MongoDB.Driver.Core.Tests.Core.Servers
         [Fact]
         public void Constructor_should_throw_connection_serverId_is_null()
         {
-            var exception = Record.Exception(() => new RoundTripTimeMonitor(Mock.Of<IConnectionFactory>(), serverId: null, __endPoint, TimeSpan.Zero, TimeSpan.Zero, serverApi: null, logger: null));
+            var exception = Record.Exception(() => new RoundTripTimeMonitor(Mock.Of<IConnectionFactory>(), serverId: null, s_endPoint, TimeSpan.Zero, TimeSpan.Zero, serverApi: null, logger: null));
             var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
             e.ParamName.Should().Be("serverId");
         }
@@ -98,7 +98,7 @@ namespace MongoDB.Driver.Core.Tests.Core.Servers
 
             mockConnectionFactory.Setup(f => f.ConnectionSettings).Returns(() => new ConnectionSettings());
             mockConnectionFactory
-                .Setup(f => f.CreateConnection(__serverId, __endPoint))
+                .Setup(f => f.CreateConnection(s_serverId, s_endPoint))
                 .Returns(
                     () =>
                     {
@@ -154,7 +154,7 @@ namespace MongoDB.Driver.Core.Tests.Core.Servers
             steps.TryDequeue(out _).Should().BeFalse();
 
             mockConnection.Verify(c => c.Dispose(), Times.Exactly(2)); // 1 - exception handling, 2 - monitor disposing
-            mockConnectionFactory.Verify(c => c.CreateConnection(__serverId, __endPoint), Times.Exactly(2));
+            mockConnectionFactory.Verify(c => c.CreateConnection(s_serverId, s_endPoint), Times.Exactly(2));
             subject._disposed().Should().BeTrue();
         }
 
@@ -162,19 +162,19 @@ namespace MongoDB.Driver.Core.Tests.Core.Servers
         public void Start_should_use_serverApi()
         {
             var serverApi = new ServerApi(ServerApiVersion.V1);
-            var connection = new MockConnection(__serverId);
+            var connection = new MockConnection(s_serverId);
 
             var mockConnectionFactory = new Mock<IConnectionFactory>();
             mockConnectionFactory.Setup(f => f.ConnectionSettings).Returns(() => new ConnectionSettings());
             mockConnectionFactory
-                .Setup(x => x.CreateConnection(__serverId, __endPoint))
+                .Setup(x => x.CreateConnection(s_serverId, s_endPoint))
                 .Returns(connection);
 
             Thread thread;
             using (var subject = new RoundTripTimeMonitor(
                 mockConnectionFactory.Object,
-                __serverId,
-                __endPoint,
+                s_serverId,
+                s_endPoint,
                 TimeSpan.FromMilliseconds(10),
                 TimeSpan.FromMilliseconds(10),
                 serverApi,
@@ -202,19 +202,19 @@ namespace MongoDB.Driver.Core.Tests.Core.Servers
         [Fact]
         public void RoundTripTimeMonitor_without_serverApi_but_with_loadBalancedConnection_should_use_hello_command_to_set_up_monitoring()
         {
-            var connection = new MockConnection(__serverId, new ConnectionSettings(loadBalanced: true), null);
+            var connection = new MockConnection(s_serverId, new ConnectionSettings(loadBalanced: true), null);
 
             var mockConnectionFactory = new Mock<IConnectionFactory>();
             mockConnectionFactory.Setup(f => f.ConnectionSettings).Returns(() => new ConnectionSettings());
             mockConnectionFactory
-                .Setup(x => x.CreateConnection(__serverId, __endPoint))
+                .Setup(x => x.CreateConnection(s_serverId, s_endPoint))
                 .Returns(connection);
 
             Thread thread;
             using (var subject = new RoundTripTimeMonitor(
                 mockConnectionFactory.Object,
-                __serverId,
-                __endPoint,
+                s_serverId,
+                s_endPoint,
                 TimeSpan.FromMilliseconds(10),
                 TimeSpan.FromMilliseconds(10),
                 null,
@@ -256,8 +256,8 @@ namespace MongoDB.Driver.Core.Tests.Core.Servers
 
             return new RoundTripTimeMonitor(
                 mockConnectionFactory.Object,
-                __serverId,
-                __endPoint,
+                s_serverId,
+                s_endPoint,
                 frequency,
                 TimeSpan.FromMilliseconds(10),
                 serverApi: null,
@@ -272,7 +272,7 @@ namespace MongoDB.Driver.Core.Tests.Core.Servers
                 { "maxWireVersion", WireVersion.Server44 }
             };
             return new ConnectionDescription(
-                    new ConnectionId(__serverId, 0),
+                    new ConnectionId(s_serverId, 0),
                     new HelloResult(helloDocument));
         }
 
@@ -285,7 +285,7 @@ namespace MongoDB.Driver.Core.Tests.Core.Servers
             var mockConnectionFactory = new Mock<IConnectionFactory>();
             mockConnectionFactory.Setup(f => f.ConnectionSettings).Returns(() => new ConnectionSettings());
             mockConnectionFactory
-                .Setup(f => f.CreateConnection(__serverId, __endPoint))
+                .Setup(f => f.CreateConnection(s_serverId, s_endPoint))
                 .Returns(mockConnection.Object);
 
             return CreateSubject(frequency, mockConnection, mockConnectionFactory);

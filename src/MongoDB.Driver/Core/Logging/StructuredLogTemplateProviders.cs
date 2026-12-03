@@ -65,12 +65,12 @@ namespace MongoDB.Driver.Core.Logging
         public const string TopologyId_Message = $"{{{TopologyId}}} {{{Message}}}";
         public const string TopologyId_Message_SharedLibraryVersion = $"{{{TopologyId}}} {{{Message}}} {{{SharedLibraryVersion}}}";
 
-        private static readonly LogTemplateProvider[] __eventTemplateProviders;
+        private static readonly LogTemplateProvider[] s_eventTemplateProviders;
 
         static StructuredLogTemplateProviders()
         {
             var eventTypesCount = Enum.GetValues(typeof(EventType)).Length;
-            __eventTemplateProviders = new LogTemplateProvider[eventTypesCount];
+            s_eventTemplateProviders = new LogTemplateProvider[eventTypesCount];
 
             AddClusterTemplates();
             AddCmapTemplates();
@@ -79,7 +79,7 @@ namespace MongoDB.Driver.Core.Logging
             AddSdamTemplates();
         }
 
-        public static LogTemplateProvider GetTemplateProvider(EventType eventType) => __eventTemplateProviders[(int)eventType];
+        public static LogTemplateProvider GetTemplateProvider(EventType eventType) => s_eventTemplateProviders[(int)eventType];
 
         public static object[] GetParams(ClusterId clusterId, object arg1)
         {
@@ -225,12 +225,12 @@ namespace MongoDB.Driver.Core.Logging
         {
             var index = (int)(new TEvent().Type);
 
-            if (__eventTemplateProviders[index] != null)
+            if (s_eventTemplateProviders[index] != null)
             {
                 throw new InvalidOperationException($"Template already registered for {typeof(TEvent)} event.");
             }
 
-            __eventTemplateProviders[index] = templateProvider;
+            s_eventTemplateProviders[index] = templateProvider;
         }
 
         private static string Concat(params string[] parameters) =>

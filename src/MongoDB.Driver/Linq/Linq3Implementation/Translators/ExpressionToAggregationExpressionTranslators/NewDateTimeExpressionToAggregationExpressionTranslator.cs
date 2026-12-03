@@ -26,7 +26,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggreg
 {
     internal static class NewDateTimeExpressionToAggregationExpressionTranslator
     {
-        private static readonly ConstructorInfo[] __dateTimeConstructors =
+        private static readonly ConstructorInfo[] s_dateTimeConstructors =
         {
             DateTimeConstructor.WithYearMonthDay,
             DateTimeConstructor.WithYearMonthDayHourMinuteSecond,
@@ -38,7 +38,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggreg
             var constructor = expression.Constructor;
             var arguments = expression.Arguments;
 
-            if (constructor.IsOneOf(__dateTimeConstructors))
+            if (constructor.IsOneOf(s_dateTimeConstructors))
             {
                 var yearExpression = arguments[0];
                 var monthExpression = arguments[1];

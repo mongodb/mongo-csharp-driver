@@ -26,7 +26,7 @@ namespace MongoDB.Driver
     {
         private const string TransientTransactionErrorLabel = "TransientTransactionError";
         private const string UnknownTransactionCommitResultLabel = "UnknownTransactionCommitResult";
-        private static readonly TimeSpan __transactionTimeout = TimeSpan.FromSeconds(120);
+        private static readonly TimeSpan s_transactionTimeout = TimeSpan.FromSeconds(120);
 
         public static TResult ExecuteWithRetries<TResult>(
             IClientSessionHandle clientSession,
@@ -132,7 +132,7 @@ namespace MongoDB.Driver
                 return operationContext.Elapsed + delay >= operationContext.Timeout;
             }
 
-            return operationContext.RootContext.Elapsed + delay >= __transactionTimeout;
+            return operationContext.RootContext.Elapsed + delay >= s_transactionTimeout;
         }
 
         private static void CommitWithRetries(OperationContext operationContext, IClientSessionHandle clientSession, CancellationToken cancellationToken)

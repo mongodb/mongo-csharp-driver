@@ -26,17 +26,17 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggreg
 {
     internal static class TrigMethodToAggregationExpressionTranslator
     {
-        private static readonly IReadOnlyMethodInfoSet __binaryTrigMethods;
-        private static readonly IReadOnlyMethodInfoSet __unaryTrigMethods;
+        private static readonly IReadOnlyMethodInfoSet s_binaryTrigMethods;
+        private static readonly IReadOnlyMethodInfoSet s_unaryTrigMethods;
 
         static TrigMethodToAggregationExpressionTranslator()
         {
-            __binaryTrigMethods = MethodInfoSet.Create(
+            s_binaryTrigMethods = MethodInfoSet.Create(
             [
                 MathMethod.Atan2
             ]);
 
-            __unaryTrigMethods = MethodInfoSet.Create(
+            s_unaryTrigMethods = MethodInfoSet.Create(
             [
                 MathMethod.Acos,
                 MathMethod.Acosh,
@@ -60,7 +60,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggreg
             var method = expression.Method;
             var arguments = expression.Arguments;
 
-            if (method.IsOneOf(__unaryTrigMethods))
+            if (method.IsOneOf(s_unaryTrigMethods))
             {
                 var argExpression = arguments.Single();
                 var argTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, argExpression);
@@ -71,7 +71,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggreg
                 return new TranslatedExpression(expression, ast, DoubleSerializer.Instance);
             }
 
-            if (method.IsOneOf(__binaryTrigMethods))
+            if (method.IsOneOf(s_binaryTrigMethods))
             {
                 var arg1Expression = arguments[0];
                 var arg1Translation = ExpressionToAggregationExpressionTranslator.Translate(context, arg1Expression);

@@ -32,6 +32,7 @@ namespace MongoDB.Bson.Tests.Serialization
     {
 #pragma warning disable 169 // never used
 #pragma warning disable 649 // never assigned to
+#pragma warning disable IDE1006 // fields are mapped by name
         private class A
         {
             private readonly int fieldNotMapped;
@@ -102,6 +103,7 @@ namespace MongoDB.Bson.Tests.Serialization
     public class BsonClassMapMapByNameTests
     {
 #pragma warning disable 169 // never used
+#pragma warning disable IDE1006 // fields are mapped by name
         private class C
         {
             private readonly string f;
@@ -278,7 +280,7 @@ namespace MongoDB.Bson.Tests.Serialization
 
     public class BsonClassMapIsClassMapRegisteredTests
     {
-        private static bool __testAlreadyRan;
+        private static bool s_testAlreadyRan;
 
         public class C
         {
@@ -290,13 +292,13 @@ namespace MongoDB.Bson.Tests.Serialization
         public void TestIsClassMapRegistered()
         {
             // test can only be run once
-            if (__testAlreadyRan)
+            if (s_testAlreadyRan)
             {
                 return;
             }
             else
             {
-                __testAlreadyRan = true;
+                s_testAlreadyRan = true;
             }
             Assert.False(BsonClassMap.IsClassMapRegistered(typeof(C)));
             BsonClassMap.RegisterClassMap<C>(cm => { cm.AutoMap(); });
@@ -306,7 +308,7 @@ namespace MongoDB.Bson.Tests.Serialization
 
     public class BsonClassMapGetRegisteredClassMapTests
     {
-        private static bool __firstTime = true;
+        private static bool s_firstTime = true;
 
         public class C
         {
@@ -324,7 +326,7 @@ namespace MongoDB.Bson.Tests.Serialization
         public void TestGetRegisteredClassMaps()
         {
             // this unit test can only be run once (per process)
-            if (__firstTime)
+            if (s_firstTime)
             {
                 Assert.False(BsonClassMap.IsClassMapRegistered(typeof(C)));
                 Assert.False(BsonClassMap.IsClassMapRegistered(typeof(D)));
@@ -343,7 +345,7 @@ namespace MongoDB.Bson.Tests.Serialization
                 Assert.True(classMapTypes.Contains(typeof(C)));
                 Assert.True(classMapTypes.Contains(typeof(D)));
 
-                __firstTime = false;
+                s_firstTime = false;
             }
         }
     }

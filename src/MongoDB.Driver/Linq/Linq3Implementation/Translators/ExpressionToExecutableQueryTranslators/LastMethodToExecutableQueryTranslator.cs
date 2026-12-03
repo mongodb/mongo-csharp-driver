@@ -28,8 +28,8 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
 {
     internal static class LastMethodToExecutableQueryTranslator<TOutput>
     {
-        private static readonly IExecutableQueryFinalizer<TOutput, TOutput> __singleFinalizer = new SingleFinalizer<TOutput>();
-        private static readonly IExecutableQueryFinalizer<TOutput, TOutput> __singleOrDefaultFinalizer = new SingleOrDefaultFinalizer<TOutput>();
+        private static readonly IExecutableQueryFinalizer<TOutput, TOutput> s_singleFinalizer = new SingleFinalizer<TOutput>();
+        private static readonly IExecutableQueryFinalizer<TOutput, TOutput> s_singleOrDefaultFinalizer = new SingleOrDefaultFinalizer<TOutput>();
 
         public static ExecutableQuery<TDocument, TOutput> Translate<TDocument>(MongoQueryProvider<TDocument> provider, TranslationContext context, MethodCallExpression expression)
         {
@@ -60,7 +60,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
                     AstStage.ReplaceRoot(AstExpression.GetField(AstExpression.RootVar, "_last")),
                     pipeline.OutputSerializer);
 
-                var finalizer = method.Name == "LastOrDefault" ? __singleOrDefaultFinalizer : __singleFinalizer;
+                var finalizer = method.Name == "LastOrDefault" ? s_singleOrDefaultFinalizer : s_singleFinalizer;
 
                 return ExecutableQuery.Create(
                     provider,

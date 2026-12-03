@@ -22,7 +22,7 @@ namespace MongoDB.Driver.Core.Logging
 {
     internal static partial class StructuredLogTemplateProviders
     {
-        private static readonly string[] __commandCommonParams = new[]
+        private static readonly string[] s_commandCommonParams = new[]
         {
             TopologyId,
             DriverConnectionId,
@@ -37,8 +37,8 @@ namespace MongoDB.Driver.Core.Logging
 
         private static string[] CommandCommonParams(params string[] @params) => new[]
         {
-            Concat(__commandCommonParams, @params),
-            Concat(__commandCommonParams, @params.Concat(new[] { ServiceId }).ToArray())
+            Concat(s_commandCommonParams, @params),
+            Concat(s_commandCommonParams, @params.Concat(new[] { ServiceId }).ToArray())
         };
 
         private static void AddCommandTemplates()

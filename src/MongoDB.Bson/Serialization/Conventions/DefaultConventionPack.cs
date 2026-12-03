@@ -22,7 +22,7 @@ namespace MongoDB.Bson.Serialization.Conventions
     /// </summary>
     public class DefaultConventionPack : IConventionPack
     {
-        private static readonly IConventionPack __defaultConventionPack = new DefaultConventionPack(BsonSerializationDomain.Default);
+        private static readonly IConventionPack s_defaultConventionPack = new DefaultConventionPack(BsonSerializationDomain.Default);
 
         private readonly IEnumerable<IConvention> _conventions;
 
@@ -49,7 +49,7 @@ namespace MongoDB.Bson.Serialization.Conventions
         /// </summary>
         public static IConventionPack Instance
         {
-            get { return __defaultConventionPack; }
+            get { return s_defaultConventionPack; }
         }
 
         /// <summary>

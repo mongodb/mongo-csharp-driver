@@ -31,17 +31,17 @@ namespace MongoDB.Driver.Tests
     public class AggregateFluentFacetTests
     {
         #region static
-        private static readonly CollectionNamespace __collectionNamespace;
-        private static readonly IMongoDatabase __database;
-        private static readonly Lazy<bool> __ensureTestData;
+        private static readonly CollectionNamespace s_collectionNamespace;
+        private static readonly IMongoDatabase s_database;
+        private static readonly Lazy<bool> s_ensureTestData;
 
         static AggregateFluentFacetTests()
         {
             var client = DriverTestConfiguration.Client;
             var databaseNamespace = DriverTestConfiguration.DatabaseNamespace;
-            __database = client.GetDatabase(databaseNamespace.DatabaseName);
-            __collectionNamespace = DriverTestConfiguration.CollectionNamespace;
-            __ensureTestData = new Lazy<bool>(CreateTestData);
+            s_database = client.GetDatabase(databaseNamespace.DatabaseName);
+            s_collectionNamespace = DriverTestConfiguration.CollectionNamespace;
+            s_ensureTestData = new Lazy<bool>(CreateTestData);
         }
 
         private static bool CreateTestData()
@@ -54,8 +54,8 @@ namespace MongoDB.Driver.Tests
                 BsonDocument.Parse("{ _id: 4, title: \"The Great Wave off Kanagawa\", artist: \"Hokusai\", tags: [ \"woodblock\", \"ukiyo-e\" ] }")
             };
 
-            __database.DropCollection(__collectionNamespace.CollectionName);
-            var collection = __database.GetCollection<BsonDocument>(__collectionNamespace.CollectionName);
+            s_database.DropCollection(s_collectionNamespace.CollectionName);
+            var collection = s_database.GetCollection<BsonDocument>(s_collectionNamespace.CollectionName);
             collection.InsertMany(documents);
 
             return true;
@@ -63,14 +63,14 @@ namespace MongoDB.Driver.Tests
 
         private static void EnsureTestData()
         {
-            var _ = __ensureTestData.Value;
+            var _ = s_ensureTestData.Value;
         }
         #endregion
 
         [Fact]
         public void Facet_with_1_facet_should_add_the_expected_stage()
         {
-            var collection = __database.GetCollection<BsonDocument>(__collectionNamespace.CollectionName);
+            var collection = s_database.GetCollection<BsonDocument>(s_collectionNamespace.CollectionName);
             var subject = collection.Aggregate();
             var name1 = "categorizedByTags";
             var pipeline1 = PipelineDefinition<BsonDocument, BsonDocument>.Create(
@@ -98,7 +98,7 @@ namespace MongoDB.Driver.Tests
         {
             RequireServer.Check();
             EnsureTestData();
-            var collection = __database.GetCollection<BsonDocument>(__collectionNamespace.CollectionName);
+            var collection = s_database.GetCollection<BsonDocument>(s_collectionNamespace.CollectionName);
             var subject = collection.Aggregate();
             var name1 = "categorizedByTags";
             var pipeline1 = PipelineDefinition<BsonDocument, BsonDocument>.Create(
@@ -124,7 +124,7 @@ namespace MongoDB.Driver.Tests
         [Fact]
         public void Facet_with_2_facets_should_add_the_expected_stage()
         {
-            var collection = __database.GetCollection<BsonDocument>(__collectionNamespace.CollectionName);
+            var collection = s_database.GetCollection<BsonDocument>(s_collectionNamespace.CollectionName);
             var subject = collection.Aggregate();
             var name1 = "categorizedByTags";
             var pipeline1 = PipelineDefinition<BsonDocument, BsonDocument>.Create(
@@ -161,7 +161,7 @@ namespace MongoDB.Driver.Tests
         {
             RequireServer.Check();
             EnsureTestData();
-            var collection = __database.GetCollection<BsonDocument>(__collectionNamespace.CollectionName);
+            var collection = s_database.GetCollection<BsonDocument>(s_collectionNamespace.CollectionName);
             var subject = collection.Aggregate();
             var name1 = "categorizedByTags";
             var pipeline1 = PipelineDefinition<BsonDocument, BsonDocument>.Create(
@@ -195,7 +195,7 @@ namespace MongoDB.Driver.Tests
         [Fact]
         public void Facet_with_3_facets_should_add_the_expected_stage()
         {
-            var collection = __database.GetCollection<BsonDocument>(__collectionNamespace.CollectionName);
+            var collection = s_database.GetCollection<BsonDocument>(s_collectionNamespace.CollectionName);
             var subject = collection.Aggregate();
             var name1 = "categorizedByTags";
             var pipeline1 = PipelineDefinition<BsonDocument, BsonDocument>.Create(
@@ -239,7 +239,7 @@ namespace MongoDB.Driver.Tests
         {
             RequireServer.Check();
             EnsureTestData();
-            var collection = __database.GetCollection<BsonDocument>(__collectionNamespace.CollectionName);
+            var collection = s_database.GetCollection<BsonDocument>(s_collectionNamespace.CollectionName);
             var subject = collection.Aggregate();
             var name1 = "categorizedByTags";
             var pipeline1 = PipelineDefinition<BsonDocument, BsonDocument>.Create(
@@ -282,7 +282,7 @@ namespace MongoDB.Driver.Tests
         [Fact]
         public void Facet_typed_with_1_facet_should_add_the_expected_stage()
         {
-            var collection = __database.GetCollection<Exhibit>(__collectionNamespace.CollectionName);
+            var collection = s_database.GetCollection<Exhibit>(s_collectionNamespace.CollectionName);
             var subject = collection.Aggregate();
             var name1 = "categorizedByTags";
             var pipeline1 = PipelineDefinition<Exhibit, CategorizedByTag>.Create(
@@ -312,7 +312,7 @@ namespace MongoDB.Driver.Tests
         {
             RequireServer.Check();
             EnsureTestData();
-            var collection = __database.GetCollection<Exhibit>(__collectionNamespace.CollectionName);
+            var collection = s_database.GetCollection<Exhibit>(s_collectionNamespace.CollectionName);
             var subject = collection.Aggregate();
             var name1 = "categorizedByTags";
             var pipeline1 = PipelineDefinition<Exhibit, CategorizedByTag>.Create(
@@ -337,7 +337,7 @@ namespace MongoDB.Driver.Tests
         [Fact]
         public void Facet_typed_with_2_facets_should_add_the_expected_stage()
         {
-            var collection = __database.GetCollection<Exhibit>(__collectionNamespace.CollectionName);
+            var collection = s_database.GetCollection<Exhibit>(s_collectionNamespace.CollectionName);
             var subject = collection.Aggregate();
             var name1 = "categorizedByTags";
             var pipeline1 = PipelineDefinition<Exhibit, CategorizedByTag>.Create(
@@ -376,7 +376,7 @@ namespace MongoDB.Driver.Tests
         {
             RequireServer.Check();
             EnsureTestData();
-            var collection = __database.GetCollection<Exhibit>(__collectionNamespace.CollectionName);
+            var collection = s_database.GetCollection<Exhibit>(s_collectionNamespace.CollectionName);
             var subject = collection.Aggregate();
             var name1 = "categorizedByTags";
             var pipeline1 = PipelineDefinition<Exhibit, CategorizedByTag>.Create(
@@ -409,7 +409,7 @@ namespace MongoDB.Driver.Tests
         [Fact]
         public void Facet_typed_with_3_facets_should_add_the_expected_stage()
         {
-            var collection = __database.GetCollection<Exhibit>(__collectionNamespace.CollectionName);
+            var collection = s_database.GetCollection<Exhibit>(s_collectionNamespace.CollectionName);
             var subject = collection.Aggregate();
             var name1 = "categorizedByTags";
             var pipeline1 = PipelineDefinition<Exhibit, CategorizedByTag>.Create(
@@ -455,7 +455,7 @@ namespace MongoDB.Driver.Tests
         {
             RequireServer.Check();
             EnsureTestData();
-            var collection = __database.GetCollection<Exhibit>(__collectionNamespace.CollectionName);
+            var collection = s_database.GetCollection<Exhibit>(s_collectionNamespace.CollectionName);
             var subject = collection.Aggregate();
             var name1 = "categorizedByTags";
             var pipeline1 = PipelineDefinition<Exhibit, CategorizedByTag>.Create(

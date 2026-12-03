@@ -26,7 +26,7 @@ namespace MongoDB.Bson.Serialization.Conventions
     /// </summary>
     public class ObjectDiscriminatorConvention : IDiscriminatorConvention, IHasSerializationDomain
     {
-        private static readonly ObjectDiscriminatorConvention __instance = new ObjectDiscriminatorConvention("_t");
+        private static readonly ObjectDiscriminatorConvention s_instance = new ObjectDiscriminatorConvention("_t");
 
         private readonly string _elementName;
         private readonly IBsonSerializationDomain _serializationDomain;
@@ -64,7 +64,7 @@ namespace MongoDB.Bson.Serialization.Conventions
         /// </summary>
         public static ObjectDiscriminatorConvention Instance
         {
-            get { return __instance; }
+            get { return s_instance; }
         }
 
         /// <summary>

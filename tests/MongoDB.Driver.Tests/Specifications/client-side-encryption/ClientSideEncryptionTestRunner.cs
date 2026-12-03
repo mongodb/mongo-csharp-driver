@@ -34,7 +34,7 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption
     public class ClientSideEncryptionTestRunner : MongoClientJsonDrivenTestRunnerBase
     {
         #region static
-        private static readonly CollectionNamespace __keyVaultCollectionNamespace = CollectionNamespace.FromFullName("keyvault.datakeys");
+        private static readonly CollectionNamespace s_keyVaultCollectionNamespace = CollectionNamespace.FromFullName("keyvault.datakeys");
         #endregion
 
         public ClientSideEncryptionTestRunner(ITestOutputHelper testOutputHelper)
@@ -170,8 +170,8 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption
 
             if (shared.Contains("key_vault_data"))
             {
-                var keyVaultDatabase = client.GetDatabase(__keyVaultCollectionNamespace.DatabaseNamespace.DatabaseName).WithWriteConcern(WriteConcern.WMajority);
-                keyVaultDatabase.DropCollection(__keyVaultCollectionNamespace.CollectionName);
+                var keyVaultDatabase = client.GetDatabase(s_keyVaultCollectionNamespace.DatabaseNamespace.DatabaseName).WithWriteConcern(WriteConcern.WMajority);
+                keyVaultDatabase.DropCollection(s_keyVaultCollectionNamespace.CollectionName);
             }
         }
 
@@ -181,14 +181,14 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption
 
             if (shared.TryGetValue("key_vault_data", out var keyVaultData))
             {
-                var keyVaultDatabase = client.GetDatabase(__keyVaultCollectionNamespace.DatabaseNamespace.DatabaseName);
+                var keyVaultDatabase = client.GetDatabase(s_keyVaultCollectionNamespace.DatabaseNamespace.DatabaseName);
                 var collectionSettings = new MongoCollectionSettings
                 {
                     AssignIdOnInsert = false,
                     ReadConcern = ReadConcern.Majority,
                     WriteConcern = WriteConcern.WMajority
                 };
-                var keyVaultCollection = keyVaultDatabase.GetCollection<BsonDocument>(__keyVaultCollectionNamespace.CollectionName, collectionSettings);
+                var keyVaultCollection = keyVaultDatabase.GetCollection<BsonDocument>(s_keyVaultCollectionNamespace.CollectionName, collectionSettings);
                 var keyVaultDocuments = keyVaultData.AsBsonArray.Select(c => c.AsBsonDocument);
                 if (keyVaultDocuments.Any())
                 {
@@ -233,7 +233,7 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption
 
             IReadOnlyDictionary<string, IReadOnlyDictionary<string, object>> kmsProviders = new Dictionary<string, IReadOnlyDictionary<string, object>>();
             var autoEncryptionOptions = new AutoEncryptionOptions(
-                keyVaultNamespace: __keyVaultCollectionNamespace,
+                keyVaultNamespace: s_keyVaultCollectionNamespace,
                 kmsProviders: kmsProviders,
                 extraOptions: extraOptions);
 

@@ -14,7 +14,7 @@ Read `tests/MongoDB.Driver.Tests/Specifications/AGENTS.md` and `tests/MongoDB.Dr
 ## Review focus
 
 - Embedded-resource JSON paths — every new spec test JSON must be marked `<EmbeddedResource>` in the `.csproj` and namespace-aligned with the runner's path-prefix override. Different runners override different properties: most legacy runners override the singular `PathPrefix` (returning one prefix), while a few override the plural `PathPrefixes` (returning a `string[]` of multiple prefixes). When verifying that JSON resources are discovered, check which property the runner actually overrides — the wrong one is a no-op and yields zero tests. See `tests/MongoDB.Driver.Tests/Specifications/AGENTS.md` for the breakdown of which runners use which.
-- `__ignoredTests` / `__ignoredTestFiles` static skip lists — every entry must justify itself (linked to a Jira/issue or a clear "spec not yet implemented" explanation).
+- `s_ignoredTests` / `s_ignoredTestFiles` static skip lists — every entry must justify itself (linked to a Jira/issue or a clear "spec not yet implemented" explanation).
 - New unified-format operations — added under `UnifiedTestOperations/` following the `Unified<OpName>Operation` naming convention. Matchers in `UnifiedTestOperations/Matchers/` are per-concern (one file per matcher type — value, event, error, log, span; the exact count may grow), **not** per operation; don't expect a 1:1 matcher per new operation.
 - Runner version constraints — `runOn`, `minServerVersion`, `maxServerVersion` honored; legacy and unified formats use different keys.
 - `FailPoint.Configure` always under `using` — leaks poison subsequent tests.

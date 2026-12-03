@@ -23,7 +23,7 @@ namespace MongoDB.Driver
     /// </summary>
     public sealed class DatabaseNamespace : IEquatable<DatabaseNamespace>
     {
-        private static readonly DatabaseNamespace __admin = new DatabaseNamespace("admin");
+        private static readonly DatabaseNamespace s_admin = new DatabaseNamespace("admin");
 
         /// <summary>
         /// Gets the admin database namespace.
@@ -33,7 +33,7 @@ namespace MongoDB.Driver
         /// </value>
         public static DatabaseNamespace Admin
         {
-            get { return __admin; }
+            get { return s_admin; }
         }
 
         /// <summary>

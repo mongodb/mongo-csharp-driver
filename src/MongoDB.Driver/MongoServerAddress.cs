@@ -26,8 +26,8 @@ namespace MongoDB.Driver
     public class MongoServerAddress : IEquatable<MongoServerAddress>
     {
         private const string HostPattern = @"(\[[^]]+\]|[^:\[\],/?@#]+)";
-        private static readonly Regex __hostRegex = new Regex($"^{HostPattern}$", RegexOptions.Compiled);
-        private static readonly Regex __serverAddressRegex = new Regex($@"^(?<host>{HostPattern})(:(?<port>\d+))?$", RegexOptions.Compiled);
+        private static readonly Regex s_hostRegex = new Regex($"^{HostPattern}$", RegexOptions.Compiled);
+        private static readonly Regex s_serverAddressRegex = new Regex($@"^(?<host>{HostPattern})(:(?<port>\d+))?$", RegexOptions.Compiled);
 
         private readonly string _host;
         private readonly int _port;
@@ -79,7 +79,7 @@ namespace MongoDB.Driver
             // don't throw ArgumentNullException if value is null
             if (value != null)
             {
-                Match match = __serverAddressRegex.Match(value);
+                Match match = s_serverAddressRegex.Match(value);
                 if (match.Success)
                 {
                     string host = match.Groups["host"].Value;
@@ -97,7 +97,7 @@ namespace MongoDB.Driver
         private static string EnsureHostIsValid(string host)
         {
             Ensure.IsNotNull(host, nameof(host));
-            if (!__hostRegex.IsMatch(host))
+            if (!s_hostRegex.IsMatch(host))
             {
                 throw new ArgumentException("The host is not valid.", nameof(host));
             }

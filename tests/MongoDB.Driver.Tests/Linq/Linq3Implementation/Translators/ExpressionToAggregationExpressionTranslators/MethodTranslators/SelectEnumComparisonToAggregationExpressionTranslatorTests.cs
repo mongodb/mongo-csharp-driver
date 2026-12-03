@@ -30,7 +30,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionTo
     // Regression test for CSHARP-4410.
     public class SelectEnumComparisonToAggregationExpressionTranslatorTests : LinqIntegrationTest<SelectEnumComparisonToAggregationExpressionTranslatorTests.ClassFixture>
     {
-        private static readonly SelectTestCase[] __selectTestCases;
+        private static readonly SelectTestCase[] s_selectTestCases;
 
         private class SelectTestCase
         {
@@ -56,7 +56,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionTo
 
         static SelectEnumComparisonToAggregationExpressionTranslatorTests()
         {
-            __selectTestCases = new SelectTestCase[]
+            s_selectTestCases = new SelectTestCase[]
             {
                 // test all comparison operators
                 CreateSelectTestCase(x => x.E == E.X, "{ $project : { _v : { $eq : ['$E', 6] }, _id : 0 } }", 4),
@@ -150,11 +150,11 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionTo
 
         public static IEnumerable<object[]> Select_with_enum_comparison_should_work_member_data()
         {
-            for (var i = 0; i < __selectTestCases.Length; i++)
+            for (var i = 0; i < s_selectTestCases.Length; i++)
             {
-                var projectionAsString = __selectTestCases[i].ProjectionAsString;
-                var expectedStage = __selectTestCases[i].ExpectedStage;
-                var expectedResults = __selectTestCases[i].ExpectedResults;
+                var projectionAsString = s_selectTestCases[i].ProjectionAsString;
+                var expectedStage = s_selectTestCases[i].ExpectedStage;
+                var expectedResults = s_selectTestCases[i].ExpectedResults;
                 yield return new object[] { i, projectionAsString, expectedStage, expectedResults };
             }
         }
@@ -164,7 +164,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionTo
         public void Select_with_enum_comparison_should_work(int i, string projectionAsString, string expectedProjectStage, int[] expectedResults)
         {
             var collection = Fixture.Collection;
-            var projection = __selectTestCases[i].Projection;
+            var projection = s_selectTestCases[i].Projection;
             expectedResults ??= new int[0];
 
             var queryable = collection

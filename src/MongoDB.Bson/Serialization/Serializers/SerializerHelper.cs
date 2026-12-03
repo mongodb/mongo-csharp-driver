@@ -133,7 +133,7 @@ namespace MongoDB.Bson.Serialization.Serializers
         /// </summary>
         public class Member
         {
-            private static readonly long[] __validFlags = Enumerable.Range(0, 64).Select(i => 1L << i).ToArray();
+            private static readonly long[] s_validFlags = Enumerable.Range(0, 64).Select(i => 1L << i).ToArray();
 
             private readonly string _elementName;
             private readonly long _flag;
@@ -155,7 +155,7 @@ namespace MongoDB.Bson.Serialization.Serializers
                 {
                     throw new ArgumentException(string.Format("Invalid element name: '{0}'.", elementName));
                 }
-                if (!__validFlags.Contains(flag))
+                if (!s_validFlags.Contains(flag))
                 {
                     throw new ArgumentException(string.Format("Invalid member flag: {0:x}.", flag));
                 }

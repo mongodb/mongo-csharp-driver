@@ -25,12 +25,12 @@ namespace MongoDB.Bson.Serialization.Serializers
     public sealed class SingleSerializer : StructSerializerBase<float>, IRepresentationConfigurable<SingleSerializer>, IRepresentationConverterConfigurable<SingleSerializer>
     {
         #region static
-        private static readonly SingleSerializer __instance = new();
+        private static readonly SingleSerializer s_instance = new();
 
         /// <summary>
         /// Gets a cached instance of an SingleSerializer;
         /// </summary>
-        public static SingleSerializer Instance => __instance;
+        public static SingleSerializer Instance => s_instance;
         #endregion
 
         private readonly BsonType _representation;

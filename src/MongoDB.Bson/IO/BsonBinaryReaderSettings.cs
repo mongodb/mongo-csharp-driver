@@ -24,7 +24,7 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public class BsonBinaryReaderSettings : BsonReaderSettings
     {
-        private static BsonBinaryReaderSettings __defaults = null; // delay creation to pick up the latest default values
+        private static BsonBinaryReaderSettings s_defaults = null; // delay creation to pick up the latest default values
 
         private UTF8Encoding _encoding = Utf8Encodings.Strict;
         private bool _fixOldBinarySubTypeOnInput = true;
@@ -45,13 +45,13 @@ namespace MongoDB.Bson.IO
         {
             get
             {
-                if (__defaults == null)
+                if (s_defaults == null)
                 {
-                    __defaults = new BsonBinaryReaderSettings();
+                    s_defaults = new BsonBinaryReaderSettings();
                 }
-                return __defaults;
+                return s_defaults;
             }
-            set { __defaults = value; }
+            set { s_defaults = value; }
         }
 
         /// <summary>

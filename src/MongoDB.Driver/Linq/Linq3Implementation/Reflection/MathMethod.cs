@@ -20,184 +20,184 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
 {
     internal static class MathMethod
     {
-        private static readonly MethodInfo __absDecimal;
-        private static readonly MethodInfo __absDouble;
-        private static readonly MethodInfo __absInt16;
-        private static readonly MethodInfo __absInt32;
-        private static readonly MethodInfo __absInt64;
-        private static readonly MethodInfo __absSByte;
-        private static readonly MethodInfo __absSingle;
-        private static readonly MethodInfo __acos;
-        private static readonly MethodInfo __acosh = null; // null when target framework does not have this method
-        private static readonly MethodInfo __asin;
-        private static readonly MethodInfo __asinh = null; // null when target framework does not have this method
-        private static readonly MethodInfo __atan;
-        private static readonly MethodInfo __atan2;
-        private static readonly MethodInfo __atanh = null; // null when target framework does not have this method
-        private static readonly MethodInfo __ceilingWithDecimal;
-        private static readonly MethodInfo __ceilingWithDouble;
-        private static readonly MethodInfo __cos;
-        private static readonly MethodInfo __cosh;
-        private static readonly MethodInfo __exp;
-        private static readonly MethodInfo __floorWithDecimal;
-        private static readonly MethodInfo __floorWithDouble;
-        private static readonly MethodInfo __log;
-        private static readonly MethodInfo __logWithNewBase;
-        private static readonly MethodInfo __log10;
-        private static readonly MethodInfo __pow;
-        private static readonly MethodInfo __roundWithDecimal;
-        private static readonly MethodInfo __roundWithDecimalAndDecimals;
-        private static readonly MethodInfo __roundWithDouble;
-        private static readonly MethodInfo __roundWithDoubleAndDigits;
-        private static readonly MethodInfo __sin;
-        private static readonly MethodInfo __sinh;
-        private static readonly MethodInfo __sqrt;
-        private static readonly MethodInfo __tan;
-        private static readonly MethodInfo __tanh;
-        private static readonly MethodInfo __truncateDecimal;
-        private static readonly MethodInfo __truncateDouble;
+        private static readonly MethodInfo s_absDecimal;
+        private static readonly MethodInfo s_absDouble;
+        private static readonly MethodInfo s_absInt16;
+        private static readonly MethodInfo s_absInt32;
+        private static readonly MethodInfo s_absInt64;
+        private static readonly MethodInfo s_absSByte;
+        private static readonly MethodInfo s_absSingle;
+        private static readonly MethodInfo s_acos;
+        private static readonly MethodInfo s_acosh = null; // null when target framework does not have this method
+        private static readonly MethodInfo s_asin;
+        private static readonly MethodInfo s_asinh = null; // null when target framework does not have this method
+        private static readonly MethodInfo s_atan;
+        private static readonly MethodInfo s_atan2;
+        private static readonly MethodInfo s_atanh = null; // null when target framework does not have this method
+        private static readonly MethodInfo s_ceilingWithDecimal;
+        private static readonly MethodInfo s_ceilingWithDouble;
+        private static readonly MethodInfo s_cos;
+        private static readonly MethodInfo s_cosh;
+        private static readonly MethodInfo s_exp;
+        private static readonly MethodInfo s_floorWithDecimal;
+        private static readonly MethodInfo s_floorWithDouble;
+        private static readonly MethodInfo s_log;
+        private static readonly MethodInfo s_logWithNewBase;
+        private static readonly MethodInfo s_log10;
+        private static readonly MethodInfo s_pow;
+        private static readonly MethodInfo s_roundWithDecimal;
+        private static readonly MethodInfo s_roundWithDecimalAndDecimals;
+        private static readonly MethodInfo s_roundWithDouble;
+        private static readonly MethodInfo s_roundWithDoubleAndDigits;
+        private static readonly MethodInfo s_sin;
+        private static readonly MethodInfo s_sinh;
+        private static readonly MethodInfo s_sqrt;
+        private static readonly MethodInfo s_tan;
+        private static readonly MethodInfo s_tanh;
+        private static readonly MethodInfo s_truncateDecimal;
+        private static readonly MethodInfo s_truncateDouble;
 
-        private static readonly IReadOnlyMethodInfoSet __absOverloads;
-        private static readonly IReadOnlyMethodInfoSet __logOverloads;
-        private static readonly IReadOnlyMethodInfoSet __roundOverloads;
-        private static readonly IReadOnlyMethodInfoSet __roundWithPlaceOverloads;
-        private static readonly IReadOnlyMethodInfoSet __trigonometricMethods;
+        private static readonly IReadOnlyMethodInfoSet s_absOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_logOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_roundOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_roundWithPlaceOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_trigonometricMethods;
 
         static MathMethod()
         {
             // initialize methods before sets of methods
 #if NET6_0_OR_GREATER
-            __acosh = ReflectionInfo.Method((double d) => Math.Acosh(d));
-            __asinh = ReflectionInfo.Method((double d) => Math.Asinh(d));
-            __atanh = ReflectionInfo.Method((double d) => Math.Atanh(d));
+            s_acosh = ReflectionInfo.Method((double d) => Math.Acosh(d));
+            s_asinh = ReflectionInfo.Method((double d) => Math.Asinh(d));
+            s_atanh = ReflectionInfo.Method((double d) => Math.Atanh(d));
 #endif
 
-            __absDecimal = ReflectionInfo.Method((decimal value) => Math.Abs(value));
-            __absDouble = ReflectionInfo.Method((double value) => Math.Abs(value));
-            __absInt16 = ReflectionInfo.Method((short value) => Math.Abs(value));
-            __absInt32 = ReflectionInfo.Method((int value) => Math.Abs(value));
-            __absInt64 = ReflectionInfo.Method((long value) => Math.Abs(value));
-            __absSByte = ReflectionInfo.Method((sbyte value) => Math.Abs(value));
-            __absSingle = ReflectionInfo.Method((float value) => Math.Abs(value));
-            __acos = ReflectionInfo.Method((double d) => Math.Acos(d));
-            __asin = ReflectionInfo.Method((double d) => Math.Asin(d));
-            __atan = ReflectionInfo.Method((double d) => Math.Atan(d));
-            __atan2 = ReflectionInfo.Method((double x, double y) => Math.Atan2(x, y));
-            __ceilingWithDecimal = ReflectionInfo.Method((decimal d) => Math.Ceiling(d));
-            __ceilingWithDouble = ReflectionInfo.Method((double a) => Math.Ceiling(a));
-            __cos = ReflectionInfo.Method((double d) => Math.Cos(d));
-            __cosh = ReflectionInfo.Method((double a) => Math.Cosh(a));
-            __exp = ReflectionInfo.Method((double d) => Math.Exp(d));
-            __floorWithDecimal = ReflectionInfo.Method((decimal d) => Math.Floor(d));
-            __floorWithDouble = ReflectionInfo.Method((double d) => Math.Floor(d));
-            __log = ReflectionInfo.Method((double d) => Math.Log(d));
-            __logWithNewBase = ReflectionInfo.Method((double a, double newBase) => Math.Log(a, newBase));
-            __log10 = ReflectionInfo.Method((double d) => Math.Log10(d));
-            __pow = ReflectionInfo.Method((double x, double y) => Math.Pow(x, y));
-            __roundWithDecimal = ReflectionInfo.Method((decimal d) => Math.Round(d));
-            __roundWithDecimalAndDecimals = ReflectionInfo.Method((decimal d, int decimals) => Math.Round(d, decimals));
-            __roundWithDouble = ReflectionInfo.Method((double d) => Math.Round(d));
-            __roundWithDoubleAndDigits = ReflectionInfo.Method((double d, int digits) => Math.Round(d, digits));
-            __sin = ReflectionInfo.Method((double a) => Math.Sin(a));
-            __sinh = ReflectionInfo.Method((double a) => Math.Sinh(a));
-            __sqrt = ReflectionInfo.Method((double d) => Math.Sqrt(d));
-            __tan = ReflectionInfo.Method((double a) => Math.Tan(a));
-            __tanh = ReflectionInfo.Method((double a) => Math.Tanh(a));
-            __truncateDecimal = ReflectionInfo.Method((decimal d) => Math.Truncate(d));
-            __truncateDouble = ReflectionInfo.Method((double d) => Math.Truncate(d));
+            s_absDecimal = ReflectionInfo.Method((decimal value) => Math.Abs(value));
+            s_absDouble = ReflectionInfo.Method((double value) => Math.Abs(value));
+            s_absInt16 = ReflectionInfo.Method((short value) => Math.Abs(value));
+            s_absInt32 = ReflectionInfo.Method((int value) => Math.Abs(value));
+            s_absInt64 = ReflectionInfo.Method((long value) => Math.Abs(value));
+            s_absSByte = ReflectionInfo.Method((sbyte value) => Math.Abs(value));
+            s_absSingle = ReflectionInfo.Method((float value) => Math.Abs(value));
+            s_acos = ReflectionInfo.Method((double d) => Math.Acos(d));
+            s_asin = ReflectionInfo.Method((double d) => Math.Asin(d));
+            s_atan = ReflectionInfo.Method((double d) => Math.Atan(d));
+            s_atan2 = ReflectionInfo.Method((double x, double y) => Math.Atan2(x, y));
+            s_ceilingWithDecimal = ReflectionInfo.Method((decimal d) => Math.Ceiling(d));
+            s_ceilingWithDouble = ReflectionInfo.Method((double a) => Math.Ceiling(a));
+            s_cos = ReflectionInfo.Method((double d) => Math.Cos(d));
+            s_cosh = ReflectionInfo.Method((double a) => Math.Cosh(a));
+            s_exp = ReflectionInfo.Method((double d) => Math.Exp(d));
+            s_floorWithDecimal = ReflectionInfo.Method((decimal d) => Math.Floor(d));
+            s_floorWithDouble = ReflectionInfo.Method((double d) => Math.Floor(d));
+            s_log = ReflectionInfo.Method((double d) => Math.Log(d));
+            s_logWithNewBase = ReflectionInfo.Method((double a, double newBase) => Math.Log(a, newBase));
+            s_log10 = ReflectionInfo.Method((double d) => Math.Log10(d));
+            s_pow = ReflectionInfo.Method((double x, double y) => Math.Pow(x, y));
+            s_roundWithDecimal = ReflectionInfo.Method((decimal d) => Math.Round(d));
+            s_roundWithDecimalAndDecimals = ReflectionInfo.Method((decimal d, int decimals) => Math.Round(d, decimals));
+            s_roundWithDouble = ReflectionInfo.Method((double d) => Math.Round(d));
+            s_roundWithDoubleAndDigits = ReflectionInfo.Method((double d, int digits) => Math.Round(d, digits));
+            s_sin = ReflectionInfo.Method((double a) => Math.Sin(a));
+            s_sinh = ReflectionInfo.Method((double a) => Math.Sinh(a));
+            s_sqrt = ReflectionInfo.Method((double d) => Math.Sqrt(d));
+            s_tan = ReflectionInfo.Method((double a) => Math.Tan(a));
+            s_tanh = ReflectionInfo.Method((double a) => Math.Tanh(a));
+            s_truncateDecimal = ReflectionInfo.Method((decimal d) => Math.Truncate(d));
+            s_truncateDouble = ReflectionInfo.Method((double d) => Math.Truncate(d));
 
             // initialize sets of methods after methods
-            __absOverloads = MethodInfoSet.Create(
+            s_absOverloads = MethodInfoSet.Create(
             [
-                __absDecimal,
-                __absDouble,
-                __absInt16,
-                __absInt32,
-                __absInt64,
-                __absSByte,
-                __absSingle
+                s_absDecimal,
+                s_absDouble,
+                s_absInt16,
+                s_absInt32,
+                s_absInt64,
+                s_absSByte,
+                s_absSingle
             ]);
 
-            __logOverloads = MethodInfoSet.Create(
+            s_logOverloads = MethodInfoSet.Create(
             [
-                __log,
-                __log10, // it's convenient to treat Log10 as if it was an overload
-                __logWithNewBase
+                s_log,
+                s_log10, // it's convenient to treat Log10 as if it was an overload
+                s_logWithNewBase
             ]);
 
-            __roundOverloads = MethodInfoSet.Create(
+            s_roundOverloads = MethodInfoSet.Create(
             [
-                __roundWithDecimal,
-                __roundWithDecimalAndDecimals,
-                __roundWithDouble,
-                __roundWithDoubleAndDigits
+                s_roundWithDecimal,
+                s_roundWithDecimalAndDecimals,
+                s_roundWithDouble,
+                s_roundWithDoubleAndDigits
             ]);
 
-            __roundWithPlaceOverloads = MethodInfoSet.Create(
+            s_roundWithPlaceOverloads = MethodInfoSet.Create(
             [
-                __roundWithDecimalAndDecimals,
-                __roundWithDoubleAndDigits
+                s_roundWithDecimalAndDecimals,
+                s_roundWithDoubleAndDigits
             ]);
 
-            __trigonometricMethods = MethodInfoSet.Create(
+            s_trigonometricMethods = MethodInfoSet.Create(
             [
-                __acos,
-                __acosh,
-                __asin,
-                __asinh,
-                __atan,
-                __atanh,
-                __atan2,
-                __cos,
-                __cosh,
-                __sin,
-                __sinh,
-                __tan,
-                __tanh
+                s_acos,
+                s_acosh,
+                s_asin,
+                s_asinh,
+                s_atan,
+                s_atanh,
+                s_atan2,
+                s_cos,
+                s_cosh,
+                s_sin,
+                s_sinh,
+                s_tan,
+                s_tanh
             ]);
         }
 
-        public static MethodInfo AbsDecimal => __absDecimal;
-        public static MethodInfo AbsDouble => __absDouble;
-        public static MethodInfo AbsInt16 => __absInt16;
-        public static MethodInfo AbsInt32 => __absInt32;
-        public static MethodInfo AbsInt64 => __absInt64;
-        public static MethodInfo AbsSByte => __absSByte;
-        public static MethodInfo AbsSingle => __absSingle;
-        public static MethodInfo Acos => __acos;
-        public static MethodInfo Acosh => __acosh;
-        public static MethodInfo Asin => __asin;
-        public static MethodInfo Asinh => __asinh;
-        public static MethodInfo Atan => __atan;
-        public static MethodInfo Atan2 => __atan2;
-        public static MethodInfo Atanh => __atanh;
-        public static MethodInfo CeilingWithDecimal => __ceilingWithDecimal;
-        public static MethodInfo CeilingWithDouble => __ceilingWithDouble;
-        public static MethodInfo Cos => __cos;
-        public static MethodInfo Cosh => __cosh;
-        public static MethodInfo Exp => __exp;
-        public static MethodInfo FloorWithDecimal => __floorWithDecimal;
-        public static MethodInfo FloorWithDouble => __floorWithDouble;
-        public static MethodInfo Log => __log;
-        public static MethodInfo LogWithNewBase => __logWithNewBase;
-        public static MethodInfo Log10 => __log10;
-        public static MethodInfo Pow => __pow;
-        public static MethodInfo RoundWithDecimal => __roundWithDecimal;
-        public static MethodInfo RoundWithDecimalAndDecimals => __roundWithDecimalAndDecimals;
-        public static MethodInfo RoundWithDouble => __roundWithDouble;
-        public static MethodInfo RoundWithDoubleAndDigits => __roundWithDoubleAndDigits;
-        public static MethodInfo Sin => __sin;
-        public static MethodInfo Sinh => __sinh;
-        public static MethodInfo Sqrt => __sqrt;
-        public static MethodInfo Tan => __tan;
-        public static MethodInfo Tanh => __tanh;
-        public static MethodInfo TruncateDecimal => __truncateDecimal;
-        public static MethodInfo TruncateDouble => __truncateDouble;
+        public static MethodInfo AbsDecimal => s_absDecimal;
+        public static MethodInfo AbsDouble => s_absDouble;
+        public static MethodInfo AbsInt16 => s_absInt16;
+        public static MethodInfo AbsInt32 => s_absInt32;
+        public static MethodInfo AbsInt64 => s_absInt64;
+        public static MethodInfo AbsSByte => s_absSByte;
+        public static MethodInfo AbsSingle => s_absSingle;
+        public static MethodInfo Acos => s_acos;
+        public static MethodInfo Acosh => s_acosh;
+        public static MethodInfo Asin => s_asin;
+        public static MethodInfo Asinh => s_asinh;
+        public static MethodInfo Atan => s_atan;
+        public static MethodInfo Atan2 => s_atan2;
+        public static MethodInfo Atanh => s_atanh;
+        public static MethodInfo CeilingWithDecimal => s_ceilingWithDecimal;
+        public static MethodInfo CeilingWithDouble => s_ceilingWithDouble;
+        public static MethodInfo Cos => s_cos;
+        public static MethodInfo Cosh => s_cosh;
+        public static MethodInfo Exp => s_exp;
+        public static MethodInfo FloorWithDecimal => s_floorWithDecimal;
+        public static MethodInfo FloorWithDouble => s_floorWithDouble;
+        public static MethodInfo Log => s_log;
+        public static MethodInfo LogWithNewBase => s_logWithNewBase;
+        public static MethodInfo Log10 => s_log10;
+        public static MethodInfo Pow => s_pow;
+        public static MethodInfo RoundWithDecimal => s_roundWithDecimal;
+        public static MethodInfo RoundWithDecimalAndDecimals => s_roundWithDecimalAndDecimals;
+        public static MethodInfo RoundWithDouble => s_roundWithDouble;
+        public static MethodInfo RoundWithDoubleAndDigits => s_roundWithDoubleAndDigits;
+        public static MethodInfo Sin => s_sin;
+        public static MethodInfo Sinh => s_sinh;
+        public static MethodInfo Sqrt => s_sqrt;
+        public static MethodInfo Tan => s_tan;
+        public static MethodInfo Tanh => s_tanh;
+        public static MethodInfo TruncateDecimal => s_truncateDecimal;
+        public static MethodInfo TruncateDouble => s_truncateDouble;
 
-        public static IReadOnlyMethodInfoSet AbsOverloads => __absOverloads;
-        public static IReadOnlyMethodInfoSet LogOverloads => __logOverloads;
-        public static IReadOnlyMethodInfoSet RoundOverloads => __roundOverloads;
-        public static IReadOnlyMethodInfoSet RoundWithPlaceOverloads => __roundWithPlaceOverloads;
-        public static IReadOnlyMethodInfoSet TrigonometricMethods => __trigonometricMethods;
+        public static IReadOnlyMethodInfoSet AbsOverloads => s_absOverloads;
+        public static IReadOnlyMethodInfoSet LogOverloads => s_logOverloads;
+        public static IReadOnlyMethodInfoSet RoundOverloads => s_roundOverloads;
+        public static IReadOnlyMethodInfoSet RoundWithPlaceOverloads => s_roundWithPlaceOverloads;
+        public static IReadOnlyMethodInfoSet TrigonometricMethods => s_trigonometricMethods;
     }
 }

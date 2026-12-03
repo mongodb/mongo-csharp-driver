@@ -53,7 +53,7 @@ namespace MongoDB.Driver.TestHelpers.Core
 
             _listener = new ActivityListener
             {
-                ShouldListenTo = source => source.Name == MongoTelemetry.ActivitySource.Name,
+                ShouldListenTo = source => source.Name == MongoTelemetry.s_activitySource.Name,
                 Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
                 ActivityStopped = OnActivityStopped
             };

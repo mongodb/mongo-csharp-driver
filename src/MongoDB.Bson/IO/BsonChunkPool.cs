@@ -25,7 +25,7 @@ namespace MongoDB.Bson.IO
     public sealed class BsonChunkPool : IBsonChunkSource
     {
         #region static
-        private static BsonChunkPool __default = new BsonChunkPool(8192, 64 * 1024); // 512MiB of 64KiB chunks
+        private static BsonChunkPool s_default = new BsonChunkPool(8192, 64 * 1024); // 512MiB of 64KiB chunks
 
         /// <summary>
         /// Gets or sets the default chunk pool.
@@ -35,14 +35,14 @@ namespace MongoDB.Bson.IO
         /// </value>
         public static BsonChunkPool Default
         {
-            get { return __default; }
+            get { return s_default; }
             set
             {
                 if (value == null)
                 {
                     throw new ArgumentNullException("value");
                 }
-                __default = value;
+                s_default = value;
             }
         }
         #endregion

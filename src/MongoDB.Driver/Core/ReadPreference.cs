@@ -29,12 +29,12 @@ namespace MongoDB.Driver
     public sealed class ReadPreference : IEquatable<ReadPreference>
     {
         #region static
-        private static readonly TagSet[] __emptyTagSetsArray = new TagSet[0];
-        private static readonly ReadPreference __nearest = new ReadPreference(ReadPreferenceMode.Nearest);
-        private static readonly ReadPreference __primary = new ReadPreference(ReadPreferenceMode.Primary);
-        private static readonly ReadPreference __primaryPreferred = new ReadPreference(ReadPreferenceMode.PrimaryPreferred);
-        private static readonly ReadPreference __secondary = new ReadPreference(ReadPreferenceMode.Secondary);
-        private static readonly ReadPreference __secondaryPreferred = new ReadPreference(ReadPreferenceMode.SecondaryPreferred);
+        private static readonly TagSet[] s_emptyTagSetsArray = new TagSet[0];
+        private static readonly ReadPreference s_nearest = new ReadPreference(ReadPreferenceMode.Nearest);
+        private static readonly ReadPreference s_primary = new ReadPreference(ReadPreferenceMode.Primary);
+        private static readonly ReadPreference s_primaryPreferred = new ReadPreference(ReadPreferenceMode.PrimaryPreferred);
+        private static readonly ReadPreference s_secondary = new ReadPreference(ReadPreferenceMode.Secondary);
+        private static readonly ReadPreference s_secondaryPreferred = new ReadPreference(ReadPreferenceMode.SecondaryPreferred);
 
         /// <summary>
         /// Gets an instance of ReadPreference that represents a Nearest read preference.
@@ -44,7 +44,7 @@ namespace MongoDB.Driver
         /// </value>
         public static ReadPreference Nearest
         {
-            get { return __nearest; }
+            get { return s_nearest; }
         }
 
         /// <summary>
@@ -55,7 +55,7 @@ namespace MongoDB.Driver
         /// </value>
         public static ReadPreference Primary
         {
-            get { return __primary; }
+            get { return s_primary; }
         }
 
         /// <summary>
@@ -66,7 +66,7 @@ namespace MongoDB.Driver
         /// </value>
         public static ReadPreference PrimaryPreferred
         {
-            get { return __primaryPreferred; }
+            get { return s_primaryPreferred; }
         }
 
         /// <summary>
@@ -77,7 +77,7 @@ namespace MongoDB.Driver
         /// </value>
         public static ReadPreference Secondary
         {
-            get { return __secondary; }
+            get { return s_secondary; }
         }
 
         /// <summary>
@@ -88,7 +88,7 @@ namespace MongoDB.Driver
         /// </value>
         public static ReadPreference SecondaryPreferred
         {
-            get { return __secondaryPreferred; }
+            get { return s_secondaryPreferred; }
         }
 
         /// <summary>
@@ -179,7 +179,7 @@ namespace MongoDB.Driver
             ReadPreferenceHedge hedge = null)
 #pragma warning restore CS0618 // Type or member is obsolete
         {
-            var tagSetsArray = tagSets == null ? __emptyTagSetsArray : tagSets.ToArray();
+            var tagSetsArray = tagSets == null ? s_emptyTagSetsArray : tagSets.ToArray();
             if (tagSetsArray.Length > 0)
             {
                 Ensure.That(mode != ReadPreferenceMode.Primary, "TagSets cannot be used with ReadPreferenceMode Primary.", nameof(tagSets));

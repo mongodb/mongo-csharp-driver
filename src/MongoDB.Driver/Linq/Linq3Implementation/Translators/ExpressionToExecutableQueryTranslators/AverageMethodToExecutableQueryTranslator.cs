@@ -33,20 +33,20 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
 {
     internal static class AverageMethodToExecutableQueryTranslator<TOutput>
     {
-        private static readonly IReadOnlyMethodInfoSet __averageOverloads;
-        private static readonly IReadOnlyMethodInfoSet __averageWithSelectorOverloads;
-        private static readonly IExecutableQueryFinalizer<TOutput, TOutput> __singleFinalizer = new SingleFinalizer<TOutput>();
-        private static readonly IExecutableQueryFinalizer<TOutput, TOutput> __singleOrDefaultFinalizer = new SingleOrDefaultFinalizer<TOutput>();
+        private static readonly IReadOnlyMethodInfoSet s_averageOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_averageWithSelectorOverloads;
+        private static readonly IExecutableQueryFinalizer<TOutput, TOutput> s_singleFinalizer = new SingleFinalizer<TOutput>();
+        private static readonly IExecutableQueryFinalizer<TOutput, TOutput> s_singleOrDefaultFinalizer = new SingleOrDefaultFinalizer<TOutput>();
 
         static AverageMethodToExecutableQueryTranslator()
         {
-            __averageOverloads = MethodInfoSet.Create(
+            s_averageOverloads = MethodInfoSet.Create(
             [
                 QueryableMethod.AverageOverloads,
                 MongoQueryableMethod.AverageOverloads
             ]);
 
-            __averageWithSelectorOverloads = MethodInfoSet.Create(
+            s_averageWithSelectorOverloads = MethodInfoSet.Create(
             [
                 QueryableMethod.AverageWithSelectorOverloads,
                 MongoQueryableMethod.AverageWithSelectorOverloads
@@ -58,7 +58,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
             var method = expression.Method;
             var arguments = expression.Arguments;
 
-            if (method.IsOneOf(__averageOverloads))
+            if (method.IsOneOf(s_averageOverloads))
             {
                 var sourceExpression = arguments[0];
                 var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
@@ -66,7 +66,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
 
                 var sourceSerializer = pipeline.OutputSerializer;
                 AstExpression valueExpression;
-                if (method.IsOneOf(__averageWithSelectorOverloads))
+                if (method.IsOneOf(s_averageWithSelectorOverloads))
                 {
                     var selectorLambda = ExpressionHelper.UnquoteLambda(arguments[1]);
                     var selectorTranslation = ExpressionToAggregationExpressionTranslator.TranslateLambdaBody(context, selectorLambda, sourceSerializer, asRoot: true);
@@ -103,8 +103,8 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
                     provider,
                     pipeline,
                     returnType.IsNullable() // Note: numeric types are never reference types
-                        ? __singleOrDefaultFinalizer
-                        : __singleFinalizer);
+                        ? s_singleOrDefaultFinalizer
+                        : s_singleFinalizer);
             }
 
             throw new ExpressionNotSupportedException(expression);

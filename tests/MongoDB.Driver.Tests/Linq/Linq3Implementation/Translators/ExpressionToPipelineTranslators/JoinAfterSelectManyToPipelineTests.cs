@@ -25,12 +25,12 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionTo
     // Regression test for CSHARP-4054.
     public class JoinAfterSelectManyToPipelineTests : Linq3IntegrationTest
     {
-        private static readonly Movie __movie21 = new Movie { Id = 21 };
-        private static readonly Movie __movie31 = new Movie { Id = 31 };
-        private static readonly Movie __movie32 = new Movie { Id = 32 };
-        private static readonly Person __person1 = new Person { Id = 1, MovieIds = new int[] { } };
-        private static readonly Person __person2 = new Person { Id = 2, MovieIds = new int[] { 21 } };
-        private static readonly Person __person3 = new Person { Id = 3, MovieIds = new int[] { 31, 32 } };
+        private static readonly Movie s_movie21 = new Movie { Id = 21 };
+        private static readonly Movie s_movie31 = new Movie { Id = 31 };
+        private static readonly Movie s_movie32 = new Movie { Id = 32 };
+        private static readonly Person s_person1 = new Person { Id = 1, MovieIds = new int[] { } };
+        private static readonly Person s_person2 = new Person { Id = 2, MovieIds = new int[] { 21 } };
+        private static readonly Person s_person3 = new Person { Id = 3, MovieIds = new int[] { 31, 32 } };
 
         [Fact]
         public void Join_should_work()
@@ -67,25 +67,25 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionTo
 
             var results = queryable.ToList();
             results.Should().HaveCount(3);
-            results[0].person.Should().Be(__person2);
-            results[0].movie.Should().Be(__movie21);
-            results[1].person.Should().Be(__person3);
-            results[1].movie.Should().Be(__movie31);
-            results[2].person.Should().Be(__person3);
-            results[2].movie.Should().Be(__movie32);
+            results[0].person.Should().Be(s_person2);
+            results[0].movie.Should().Be(s_movie21);
+            results[1].person.Should().Be(s_person3);
+            results[1].movie.Should().Be(s_movie31);
+            results[2].person.Should().Be(s_person3);
+            results[2].movie.Should().Be(s_movie32);
         }
 
         private IMongoCollection<Person> CreatePeopleCollection()
         {
             var collection = GetCollection<Person>("people");
-            CreateCollection(collection, __person1, __person2, __person3);
+            CreateCollection(collection, s_person1, s_person2, s_person3);
             return collection;
         }
 
         private IMongoCollection<Movie> CreateMoviesCollection()
         {
             var collection = GetCollection<Movie>("movies");
-            CreateCollection(collection, __movie21, __movie31, __movie32);
+            CreateCollection(collection, s_movie21, s_movie31, s_movie32);
             return collection;
         }
 

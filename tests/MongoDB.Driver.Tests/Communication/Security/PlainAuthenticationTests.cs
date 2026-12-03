@@ -26,7 +26,7 @@ namespace MongoDB.Driver.Tests.Communication.Security
     [Trait("Category", "PlainMechanism")]
     public class PlainAuthenticationTests
     {
-        private static readonly string __collectionName = "test";
+        private static readonly string s_collectionName = "test";
 
         private readonly MongoClientSettings _settings;
 
@@ -46,7 +46,7 @@ namespace MongoDB.Driver.Tests.Communication.Security
             {
                 client
                     .GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
-                    .GetCollection<BsonDocument>(__collectionName)
+                    .GetCollection<BsonDocument>(s_collectionName)
                     .CountDocuments(new BsonDocument());
             });
         }
@@ -59,7 +59,7 @@ namespace MongoDB.Driver.Tests.Communication.Security
 
             var result = client
                 .GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
-                .GetCollection<BsonDocument>(__collectionName)
+                .GetCollection<BsonDocument>(s_collectionName)
                 .FindSync(new BsonDocument())
                 .ToList();
 
@@ -79,7 +79,7 @@ namespace MongoDB.Driver.Tests.Communication.Security
             {
                 client
                     .GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
-                    .GetCollection<BsonDocument>(__collectionName)
+                    .GetCollection<BsonDocument>(s_collectionName)
                     .FindSync(new BsonDocument())
                     .ToList();
             });

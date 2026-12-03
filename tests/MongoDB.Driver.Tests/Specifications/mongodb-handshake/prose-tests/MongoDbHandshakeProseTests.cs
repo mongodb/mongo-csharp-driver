@@ -43,7 +43,7 @@ namespace MongoDB.Driver.Tests.Specifications.mongodb_handshake.prose_tests
     [Trait("Category", "Integration")]
     public class MongoDbHandshakeProseTests : LoggableTestClass
     {
-        private static readonly string __longAString = new string('a', 512);
+        private static readonly string s_longAString = new string('a', 512);
 
         public MongoDbHandshakeProseTests(ITestOutputHelper output) : base(output)
         {
@@ -162,7 +162,7 @@ namespace MongoDB.Driver.Tests.Specifications.mongodb_handshake.prose_tests
         {
             var environmentVariableDescriptionDocument = BsonDocument.Parse(environmentVariableDescription);
             var expectedValue = environmentVariableDescriptionDocument["expected"];
-            var env = environmentVariableDescriptionDocument["env"].AsBsonArray.Values.Select(v => v.AsString.Replace("#longA#", __longAString)).ToArray();
+            var env = environmentVariableDescriptionDocument["env"].AsBsonArray.Values.Select(v => v.AsString.Replace("#longA#", s_longAString)).ToArray();
 
             await AssertHandshakeEnv(env, expectedValue, async);
         }

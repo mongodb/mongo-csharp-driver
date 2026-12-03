@@ -31,17 +31,17 @@ namespace MongoDB.Bson.Serialization.IdGenerators
     /// </summary>
     public class AscendingGuidGenerator : IIdGenerator
     {
-        private static readonly AscendingGuidGenerator __instance = new AscendingGuidGenerator();
-        private static readonly byte[] __random;
-        private static int __increment;
+        private static readonly AscendingGuidGenerator s_instance = new AscendingGuidGenerator();
+        private static readonly byte[] s_random;
+        private static int s_increment;
 
         static AscendingGuidGenerator()
         {
             var random = ObjectId.CalculateRandomValue();
             var random8Bytes = new byte[8];
             BinaryPrimitives.WriteInt64LittleEndian(random8Bytes, random);
-            __random = new byte[5];
-            Array.Copy(random8Bytes, __random, 5); // the 5 bytes we need are the first 5 bytes assuming little-endian
+            s_random = new byte[5];
+            Array.Copy(random8Bytes, s_random, 5); // the 5 bytes we need are the first 5 bytes assuming little-endian
         }
 
         /// <summary>
@@ -49,7 +49,7 @@ namespace MongoDB.Bson.Serialization.IdGenerators
         /// </summary>
         public static AscendingGuidGenerator Instance
         {
-            get { return __instance; }
+            get { return s_instance; }
         }
 
         /// <summary>
@@ -62,8 +62,8 @@ namespace MongoDB.Bson.Serialization.IdGenerators
         /// <returns>A Guid.</returns>
         public object GenerateId(object container, object document)
         {
-            var increment = Interlocked.Increment(ref __increment) & 0x00ffffff;
-            return GenerateId(DateTime.UtcNow.Ticks, __random, increment);
+            var increment = Interlocked.Increment(ref s_increment) & 0x00ffffff;
+            return GenerateId(DateTime.UtcNow.Ticks, s_random, increment);
         }
 
         /// <summary>

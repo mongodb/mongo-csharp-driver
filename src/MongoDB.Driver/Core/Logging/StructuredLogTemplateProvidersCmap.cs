@@ -21,7 +21,7 @@ namespace MongoDB.Driver.Core.Logging
 {
     internal static partial class StructuredLogTemplateProviders
     {
-        private static readonly string[] __cmapCommonParams = new[]
+        private static readonly string[] s_cmapCommonParams = new[]
         {
             TopologyId,
             ServerHost,
@@ -29,7 +29,7 @@ namespace MongoDB.Driver.Core.Logging
             Message,
         };
 
-        private static string CmapCommonParams(params string[] @params) => Concat(__cmapCommonParams, @params);
+        private static string CmapCommonParams(params string[] @params) => Concat(s_cmapCommonParams, @params);
 
         private static void AddCmapTemplates()
         {

@@ -821,7 +821,7 @@ namespace MongoDB.Driver.Tests
 
         private int CalculateTime(bool timeout)
         {
-            return (int)TransactionExecutorReflector.__transactionTimeout().TotalSeconds + (timeout ? 10 : -10);
+            return (int)TransactionExecutorReflector.s_transactionTimeout().TotalSeconds + (timeout ? 10 : -10);
         }
 
         private void SetupTransactionState(ClientSessionHandle clientSession, bool isTransactionInProgress)
@@ -840,6 +840,6 @@ namespace MongoDB.Driver.Tests
     // TransactionExecutor
     internal static class TransactionExecutorReflector
     {
-        public static TimeSpan __transactionTimeout() => (TimeSpan)Reflector.GetStaticFieldValue(typeof(TransactionExecutor), nameof(__transactionTimeout));
+        public static TimeSpan s_transactionTimeout() => (TimeSpan)Reflector.GetStaticFieldValue(typeof(TransactionExecutor), nameof(s_transactionTimeout));
     }
 }

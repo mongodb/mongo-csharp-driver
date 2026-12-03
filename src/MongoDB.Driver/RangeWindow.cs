@@ -24,18 +24,18 @@ namespace MongoDB.Driver
     public sealed class RangeWindow : SetWindowFieldsWindow
     {
         #region static
-        private static readonly KeywordRangeWindowBoundary __current = new KeywordRangeWindowBoundary("current");
-        private static readonly KeywordRangeWindowBoundary __unbounded = new KeywordRangeWindowBoundary("unbounded");
+        private static readonly KeywordRangeWindowBoundary s_current = new KeywordRangeWindowBoundary("current");
+        private static readonly KeywordRangeWindowBoundary s_unbounded = new KeywordRangeWindowBoundary("unbounded");
 
         /// <summary>
         /// Returns a "current" range window boundary.
         /// </summary>
-        public static KeywordRangeWindowBoundary Current => __current;
+        public static KeywordRangeWindowBoundary Current => s_current;
 
         /// <summary>
         /// Returns an "unbounded" range window boundary.
         /// </summary>
-        public static KeywordRangeWindowBoundary Unbounded => __unbounded;
+        public static KeywordRangeWindowBoundary Unbounded => s_unbounded;
 
         /// <summary>
         /// Creates a range window.

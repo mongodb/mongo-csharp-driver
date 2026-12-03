@@ -29,17 +29,17 @@ namespace MongoDB.Driver.Encryption
     {
         // MUST be static fields since otherwise these callbacks can be collected via the garbage collector
         // regardless they're used by mongocrypt level or no
-        private static readonly Library.Delegates.CryptoCallback __cryptoAes256EcbEncryptCallback = new Library.Delegates.CryptoCallback(CipherCallbacks.EncryptEcb);
-        private static readonly Library.Delegates.CryptoCallback __cryptoAes256CbcDecryptCallback = new Library.Delegates.CryptoCallback(CipherCallbacks.DecryptCbc);
-        private static readonly Library.Delegates.CryptoCallback __cryptoAes256CbcEncryptCallback = new Library.Delegates.CryptoCallback(CipherCallbacks.EncryptCbc);
-        private static readonly Library.Delegates.HashCallback __cryptoHashCallback = new Library.Delegates.HashCallback(HashCallback.Hash);
-        private static readonly Library.Delegates.CryptoHmacCallback __cryptoHmacSha256Callback = new Library.Delegates.CryptoHmacCallback(HmacShaCallbacks.HmacSha256);
-        private static readonly Library.Delegates.CryptoHmacCallback __cryptoHmacSha512Callback = new Library.Delegates.CryptoHmacCallback(HmacShaCallbacks.HmacSha512);
-        private static readonly Library.Delegates.RandomCallback __randomCallback = new Library.Delegates.RandomCallback(SecureRandomCallback.GenerateRandom);
-        private static readonly Library.Delegates.CryptoHmacCallback __signRsaesPkcs1HmacCallback = new Library.Delegates.CryptoHmacCallback(SigningRSAESPKCSCallback.RsaSign);
+        private static readonly Library.Delegates.CryptoCallback s_cryptoAes256EcbEncryptCallback = new Library.Delegates.CryptoCallback(CipherCallbacks.EncryptEcb);
+        private static readonly Library.Delegates.CryptoCallback s_cryptoAes256CbcDecryptCallback = new Library.Delegates.CryptoCallback(CipherCallbacks.DecryptCbc);
+        private static readonly Library.Delegates.CryptoCallback s_cryptoAes256CbcEncryptCallback = new Library.Delegates.CryptoCallback(CipherCallbacks.EncryptCbc);
+        private static readonly Library.Delegates.HashCallback s_cryptoHashCallback = new Library.Delegates.HashCallback(HashCallback.Hash);
+        private static readonly Library.Delegates.CryptoHmacCallback s_cryptoHmacSha256Callback = new Library.Delegates.CryptoHmacCallback(HmacShaCallbacks.HmacSha256);
+        private static readonly Library.Delegates.CryptoHmacCallback s_cryptoHmacSha512Callback = new Library.Delegates.CryptoHmacCallback(HmacShaCallbacks.HmacSha512);
+        private static readonly Library.Delegates.RandomCallback s_randomCallback = new Library.Delegates.RandomCallback(SecureRandomCallback.GenerateRandom);
+        private static readonly Library.Delegates.CryptoHmacCallback s_signRsaesPkcs1HmacCallback = new Library.Delegates.CryptoHmacCallback(SigningRSAESPKCSCallback.RsaSign);
 
         // mongocrypt_is_crypto_available is only available in libmongocrypt version >= 1.9
-        private static readonly Version __mongocryptIsCryptoAvailableMinVersion = Version.Parse("1.9");
+        private static readonly Version s_mongocryptIsCryptoAvailableMinVersion = Version.Parse("1.9");
 
         public static CryptClient Create(CryptClientSettings cryptClientSettings)
         {
@@ -95,7 +95,7 @@ namespace MongoDB.Driver.Encryption
             MongoCryptSafeHandle handle = null;
             Status status = null;
 
-            var cryptoAvailable = Version.Parse(Library.Version.Split('-', '+').First()) >= __mongocryptIsCryptoAvailableMinVersion && Library.mongocrypt_is_crypto_available();
+            var cryptoAvailable = Version.Parse(Library.Version.Split('-', '+').First()) >= s_mongocryptIsCryptoAvailableMinVersion && Library.mongocrypt_is_crypto_available();
 
             try
             {
@@ -108,26 +108,26 @@ namespace MongoDB.Driver.Encryption
                         status,
                         Library.mongocrypt_setopt_crypto_hooks(
                             handle,
-                            __cryptoAes256CbcEncryptCallback,
-                            __cryptoAes256CbcDecryptCallback,
-                            __randomCallback,
-                            __cryptoHmacSha512Callback,
-                            __cryptoHmacSha256Callback,
-                            __cryptoHashCallback,
+                            s_cryptoAes256CbcEncryptCallback,
+                            s_cryptoAes256CbcDecryptCallback,
+                            s_randomCallback,
+                            s_cryptoHmacSha512Callback,
+                            s_cryptoHmacSha256Callback,
+                            s_cryptoHashCallback,
                             IntPtr.Zero));
 
                     handle.Check(
                         status,
                         Library.mongocrypt_setopt_crypto_hook_sign_rsaes_pkcs1_v1_5(
                             handle,
-                            __signRsaesPkcs1HmacCallback,
+                            s_signRsaesPkcs1HmacCallback,
                             IntPtr.Zero));
 
                     handle.Check(
                         status,
                         Library.mongocrypt_setopt_aes_256_ecb(
                             handle,
-                            __cryptoAes256EcbEncryptCallback,
+                            s_cryptoAes256EcbEncryptCallback,
                             IntPtr.Zero));
                 }
 

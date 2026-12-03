@@ -25,12 +25,12 @@ namespace MongoDB.Driver
     public sealed class ServerApiVersion : IEquatable<ServerApiVersion>
     {
         #region static
-        private static readonly ServerApiVersion __v1 = new ServerApiVersion("1");
+        private static readonly ServerApiVersion s_v1 = new ServerApiVersion("1");
 
         /// <summary>
         /// Gets an instance of server API version 1.
         /// </summary>
-        public static ServerApiVersion V1 => __v1;
+        public static ServerApiVersion V1 => s_v1;
         #endregion
 
         private readonly string _versionString;

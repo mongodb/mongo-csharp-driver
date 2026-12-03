@@ -140,7 +140,7 @@ namespace MongoDB.Driver.GridFS
     public class ImmutableGridFSBucketOptions
     {
         #region static
-        private static readonly ImmutableGridFSBucketOptions __defaults = new ImmutableGridFSBucketOptions();
+        private static readonly ImmutableGridFSBucketOptions s_defaults = new ImmutableGridFSBucketOptions();
 
         /// <summary>
         /// Gets the default GridFSBucketOptions.
@@ -150,7 +150,7 @@ namespace MongoDB.Driver.GridFS
         /// </value>
         public static ImmutableGridFSBucketOptions Defaults
         {
-            get { return __defaults; }
+            get { return s_defaults; }
         }
         #endregion
 

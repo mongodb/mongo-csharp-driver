@@ -23,8 +23,8 @@ namespace MongoDB.Driver.Tests
 {
     public class FilterDefinitionBuilderEnumComparedToEnumWithStringRepresentationTests
     {
-        private static readonly RenderArgs<C> __args = new(BsonSerializer.SerializerRegistry.GetSerializer<C>(), BsonSerializer.SerializerRegistry);
-        private static readonly FilterDefinitionBuilder<C> __subject = Builders<C>.Filter;
+        private static readonly RenderArgs<C> s_args = new(BsonSerializer.SerializerRegistry.GetSerializer<C>(), BsonSerializer.SerializerRegistry);
+        private static readonly FilterDefinitionBuilder<C> s_subject = Builders<C>.Filter;
 
         public enum E { A, B };
 
@@ -39,9 +39,9 @@ namespace MongoDB.Driver.Tests
         [InlineData(E.B, "{ E : \"B\" }")]
         public void Eq_with_field_name_should_render_correctly(E value, string expectedFilter)
         {
-            var filter = __subject.Eq("E", value);
+            var filter = s_subject.Eq("E", value);
 
-            filter.Render(__args).Should().Be(expectedFilter);
+            filter.Render(s_args).Should().Be(expectedFilter);
         }
 
         [Theory]
@@ -49,9 +49,9 @@ namespace MongoDB.Driver.Tests
         [InlineData(E.B, "{ E : \"B\" }")]
         public void Eq_with_lambda_should_render_correctly(E value, string expectedFilter)
         {
-            var filter = __subject.Eq(x => x.E, value);
+            var filter = s_subject.Eq(x => x.E, value);
 
-            filter.Render(__args).Should().Be(expectedFilter);
+            filter.Render(s_args).Should().Be(expectedFilter);
         }
 
         [Theory]
@@ -59,9 +59,9 @@ namespace MongoDB.Driver.Tests
         [InlineData(E.B, "{ E : { $gt : \"B\" } }")]
         public void Gt_with_field_name_should_render_correctly(E value, string expectedFilter)
         {
-            var filter = __subject.Gt("E", value);
+            var filter = s_subject.Gt("E", value);
 
-            filter.Render(__args).Should().Be(expectedFilter);
+            filter.Render(s_args).Should().Be(expectedFilter);
         }
 
         [Theory]
@@ -69,9 +69,9 @@ namespace MongoDB.Driver.Tests
         [InlineData(E.B, "{ E : { $gt : \"B\" } }")]
         public void Gt_with_lambda_should_render_correctly(E value, string expectedFilter)
         {
-            var filter = __subject.Gt(x => x.E, value);
+            var filter = s_subject.Gt(x => x.E, value);
 
-            filter.Render(__args).Should().Be(expectedFilter);
+            filter.Render(s_args).Should().Be(expectedFilter);
         }
 
         [Theory]
@@ -79,9 +79,9 @@ namespace MongoDB.Driver.Tests
         [InlineData(E.B, "{ E : { $gte : \"B\" } }")]
         public void Gte_with_field_name_should_render_correctly(E value, string expectedFilter)
         {
-            var filter = __subject.Gte("E", value);
+            var filter = s_subject.Gte("E", value);
 
-            filter.Render(__args).Should().Be(expectedFilter);
+            filter.Render(s_args).Should().Be(expectedFilter);
         }
 
         [Theory]
@@ -89,9 +89,9 @@ namespace MongoDB.Driver.Tests
         [InlineData(E.B, "{ E : { $gte : \"B\" } }")]
         public void Gte_with_lambda_should_render_correctly(E value, string expectedFilter)
         {
-            var filter = __subject.Gte(x => x.E, value);
+            var filter = s_subject.Gte(x => x.E, value);
 
-            filter.Render(__args).Should().Be(expectedFilter);
+            filter.Render(s_args).Should().Be(expectedFilter);
         }
 
         [Theory]
@@ -99,9 +99,9 @@ namespace MongoDB.Driver.Tests
         [InlineData(E.B, "{ E : { $lt : \"B\" } }")]
         public void Lt_with_field_name_should_render_correctly(E value, string expectedFilter)
         {
-            var filter = __subject.Lt("E", value);
+            var filter = s_subject.Lt("E", value);
 
-            filter.Render(__args).Should().Be(expectedFilter);
+            filter.Render(s_args).Should().Be(expectedFilter);
         }
 
         [Theory]
@@ -109,9 +109,9 @@ namespace MongoDB.Driver.Tests
         [InlineData(E.B, "{ E : { $lt : \"B\" } }")]
         public void Lt_with_lambda_should_render_correctly(E value, string expectedFilter)
         {
-            var filter = __subject.Lt(x => x.E, value);
+            var filter = s_subject.Lt(x => x.E, value);
 
-            filter.Render(__args).Should().Be(expectedFilter);
+            filter.Render(s_args).Should().Be(expectedFilter);
         }
 
         [Theory]
@@ -119,9 +119,9 @@ namespace MongoDB.Driver.Tests
         [InlineData(E.B, "{ E : { $lte : \"B\" } }")]
         public void Lte_with_field_name_should_render_correctly(E value, string expectedFilter)
         {
-            var filter = __subject.Lte("E", value);
+            var filter = s_subject.Lte("E", value);
 
-            filter.Render(__args).Should().Be(expectedFilter);
+            filter.Render(s_args).Should().Be(expectedFilter);
         }
 
         [Theory]
@@ -129,9 +129,9 @@ namespace MongoDB.Driver.Tests
         [InlineData(E.B, "{ E : { $lte : \"B\" } }")]
         public void Lte_with_lambda_should_render_correctly(E value, string expectedFilter)
         {
-            var filter = __subject.Lte(x => x.E, value);
+            var filter = s_subject.Lte(x => x.E, value);
 
-            filter.Render(__args).Should().Be(expectedFilter);
+            filter.Render(s_args).Should().Be(expectedFilter);
         }
 
         [Theory]
@@ -139,9 +139,9 @@ namespace MongoDB.Driver.Tests
         [InlineData(E.B, "{ E : { $ne : \"B\" } }")]
         public void Ne_with_field_name_should_render_correctly(E value, string expectedFilter)
         {
-            var filter = __subject.Ne("E", value);
+            var filter = s_subject.Ne("E", value);
 
-            filter.Render(__args).Should().Be(expectedFilter);
+            filter.Render(s_args).Should().Be(expectedFilter);
         }
 
         [Theory]
@@ -149,9 +149,9 @@ namespace MongoDB.Driver.Tests
         [InlineData(E.B, "{ E : { $ne : \"B\" } }")]
         public void Ne_with_lambda_should_render_correctly(E value, string expectedFilter)
         {
-            var filter = __subject.Ne(x => x.E, value);
+            var filter = s_subject.Ne(x => x.E, value);
 
-            filter.Render(__args).Should().Be(expectedFilter);
+            filter.Render(s_args).Should().Be(expectedFilter);
         }
 
         [Theory]
@@ -159,9 +159,9 @@ namespace MongoDB.Driver.Tests
         [InlineData(E.B, "{ E : \"B\" }")]
         public void Where_operator_equal_should_render_correctly(E value, string expectedFilter)
         {
-            var filter = __subject.Where(x => x.E == value);
+            var filter = s_subject.Where(x => x.E == value);
 
-            filter.Render(__args).Should().Be(expectedFilter);
+            filter.Render(s_args).Should().Be(expectedFilter);
         }
 
         [Theory]
@@ -169,9 +169,9 @@ namespace MongoDB.Driver.Tests
         [InlineData(E.B, "{ E : { $gt : \"B\" } }")]
         public void Where_operator_greater_than_should_render_correctly(E value, string expectedFilter)
         {
-            var filter = __subject.Where(x => x.E > value);
+            var filter = s_subject.Where(x => x.E > value);
 
-            filter.Render(__args).Should().Be(expectedFilter);
+            filter.Render(s_args).Should().Be(expectedFilter);
         }
 
         [Theory]
@@ -179,9 +179,9 @@ namespace MongoDB.Driver.Tests
         [InlineData(E.B, "{ E : { $gte : \"B\" } }")]
         public void Where_operator_greater_than_or_equal_should_render_correctly(E value, string expectedFilter)
         {
-            var filter = __subject.Where(x => x.E >= value);
+            var filter = s_subject.Where(x => x.E >= value);
 
-            filter.Render(__args).Should().Be(expectedFilter);
+            filter.Render(s_args).Should().Be(expectedFilter);
         }
 
         [Theory]
@@ -189,9 +189,9 @@ namespace MongoDB.Driver.Tests
         [InlineData(E.B, "{ E : { $lt : \"B\" } }")]
         public void Where_operator_less_than_should_render_correctly(E value, string expectedFilter)
         {
-            var filter = __subject.Where(x => x.E < value);
+            var filter = s_subject.Where(x => x.E < value);
 
-            filter.Render(__args).Should().Be(expectedFilter);
+            filter.Render(s_args).Should().Be(expectedFilter);
         }
 
         [Theory]
@@ -199,9 +199,9 @@ namespace MongoDB.Driver.Tests
         [InlineData(E.B, "{ E : { $lte : \"B\" } }")]
         public void Where_operator_less_than_or_equal_should_render_correctly(E value, string expectedFilter)
         {
-            var filter = __subject.Where(x => x.E <= value);
+            var filter = s_subject.Where(x => x.E <= value);
 
-            filter.Render(__args).Should().Be(expectedFilter);
+            filter.Render(s_args).Should().Be(expectedFilter);
         }
 
         [Theory]
@@ -209,9 +209,9 @@ namespace MongoDB.Driver.Tests
         [InlineData(E.B, "{ E : { $ne : \"B\" } }")]
         public void Where_operator_not_equal_should_render_correctly(E value, string expectedFilter)
         {
-            var filter = __subject.Where(x => x.E != value);
+            var filter = s_subject.Where(x => x.E != value);
 
-            filter.Render(__args).Should().Be(expectedFilter);
+            filter.Render(s_args).Should().Be(expectedFilter);
         }
     }
 }

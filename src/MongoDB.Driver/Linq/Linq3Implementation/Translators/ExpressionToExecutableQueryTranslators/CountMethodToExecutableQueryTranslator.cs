@@ -29,20 +29,20 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
 {
     internal static class CountMethodToExecutableQueryTranslator
     {
-        private static readonly IReadOnlyMethodInfoSet __countOverloads;
-        private static readonly IReadOnlyMethodInfoSet __countWithPredicateOverloads;
-        private static readonly IExecutableQueryFinalizer<int, int> _finalizer = new SingleOrDefaultFinalizer<int>();
-        private static readonly IBsonSerializer<int> __wrappedInt32Serializer = new WrappedValueSerializer<int>("_v", new Int32Serializer());
+        private static readonly IReadOnlyMethodInfoSet s_countOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_countWithPredicateOverloads;
+        private static readonly IExecutableQueryFinalizer<int, int> s_finalizer = new SingleOrDefaultFinalizer<int>();
+        private static readonly IBsonSerializer<int> s_wrappedInt32Serializer = new WrappedValueSerializer<int>("_v", new Int32Serializer());
 
         static CountMethodToExecutableQueryTranslator()
         {
-            __countOverloads = MethodInfoSet.Create(
+            s_countOverloads = MethodInfoSet.Create(
             [
                 QueryableMethod.CountOverloads,
                 MongoQueryableMethod.CountOverloads
             ]);
 
-            __countWithPredicateOverloads = MethodInfoSet.Create(
+            s_countWithPredicateOverloads = MethodInfoSet.Create(
             [
                 QueryableMethod.CountWithPredicate,
                 MongoQueryableMethod.CountWithPredicateAsync
@@ -54,12 +54,12 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
             var method = expression.Method;
             var arguments = expression.Arguments;
 
-            if (method.IsOneOf(__countOverloads))
+            if (method.IsOneOf(s_countOverloads))
             {
                 var sourceExpression = arguments[0];
                 var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
 
-                if (method.IsOneOf(__countWithPredicateOverloads))
+                if (method.IsOneOf(s_countWithPredicateOverloads))
                 {
                     ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method, "with a predicate");
 
@@ -73,12 +73,12 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
 
                 pipeline = pipeline.AddStage(
                     AstStage.Count("_v"),
-                    __wrappedInt32Serializer);
+                    s_wrappedInt32Serializer);
 
                 return ExecutableQuery.Create(
                     provider,
                     pipeline,
-                    _finalizer);
+                    s_finalizer);
             }
 
             throw new ExpressionNotSupportedException(expression);

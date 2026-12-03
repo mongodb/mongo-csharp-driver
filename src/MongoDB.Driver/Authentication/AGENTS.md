@@ -63,7 +63,7 @@ Files: `OidcSaslMechanism.cs`, `OidcConfiguration.cs`, `OidcCredentials.cs`, `IO
 Two production flows, selected by the `ENVIRONMENT` mechanism property on `MongoCredential`:
 
 - **Callback** — `ENVIRONMENT` unset; user supplies `IOidcCallback`. For custom integrations (CI tokens, vault, etc.).
-- **Environment** — `ENVIRONMENT` set to one of the values in the private `__supportedEnvironments` set in `OidcConfiguration`: `test`, `azure` (IMDS), `gcp` (metadata service), `k8s` (mounted token). The `test` value is for the spec test harness; `azure`/`gcp`/`k8s` are the real cloud paths. (The set is `private static readonly` — there is no public `SupportedEnvironments` member to grep for.)
+- **Environment** — `ENVIRONMENT` set to one of the values in the private `s_supportedEnvironments` set in `OidcConfiguration`: `test`, `azure` (IMDS), `gcp` (metadata service), `k8s` (mounted token). The `test` value is for the spec test harness; `azure`/`gcp`/`k8s` are the real cloud paths. (The set is `private static readonly` — there is no public `SupportedEnvironments` member to grep for.)
 
 The `OIDC_ENV` environment variable is read **only by the test suite** to pick which environment-flow to exercise — see `tests/MongoDB.Driver.Tests/Specifications/auth/OidcAuthenticationProseTests.cs` (the `OidcEnvironmentName` constant) and `tests/MongoDB.Driver.Tests/UnifiedTestOperations/UnifiedEntityMap.cs`. Production code reads the `ENVIRONMENT` mechanism property.
 

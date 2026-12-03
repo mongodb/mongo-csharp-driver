@@ -20,7 +20,7 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// </summary>
     public sealed class BsonJavaScriptWithScopeSerializer : BsonValueSerializerBase<BsonJavaScriptWithScope>
     {
-        private static readonly BsonJavaScriptWithScopeSerializer __instance = new BsonJavaScriptWithScopeSerializer();
+        private static readonly BsonJavaScriptWithScopeSerializer s_instance = new BsonJavaScriptWithScopeSerializer();
 
         /// <summary>
         /// Initializes a new instance of the BsonJavaScriptWithScopeSerializer class.
@@ -35,7 +35,7 @@ namespace MongoDB.Bson.Serialization.Serializers
         /// </summary>
         public static BsonJavaScriptWithScopeSerializer Instance
         {
-            get { return __instance; }
+            get { return s_instance; }
         }
 
         /// <summary>

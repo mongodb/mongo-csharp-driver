@@ -116,7 +116,7 @@ namespace MongoDB.Bson.Serialization.Serializers
     public abstract class MemorySerializerBase<TItem, TMemory> : StructSerializerBase<TMemory>, IRepresentationConfigurable<MemorySerializerBase<TItem, TMemory>>
         where TMemory : struct
     {
-        private static readonly bool __isByte = (typeof(TItem) == typeof(byte));
+        private static readonly bool s_isByte = (typeof(TItem) == typeof(byte));
 
         private readonly Func<IBsonReader, TItem[]> _readItems;
         private readonly BsonType _representation;
@@ -131,7 +131,7 @@ namespace MongoDB.Bson.Serialization.Serializers
         public MemorySerializerBase(BsonType representation)
         {
             if (representation != BsonType.Array &&
-                !(__isByte && representation == BsonType.Binary))
+                !(s_isByte && representation == BsonType.Binary))
             {
                 throw new ArgumentOutOfRangeException(nameof(representation));
             }
@@ -144,7 +144,7 @@ namespace MongoDB.Bson.Serialization.Serializers
         /// Initializes a new instance of the <see cref="MemorySerializerBase{TItem, TMemory}" /> class.
         /// </summary>
         public MemorySerializerBase() :
-            this(__isByte ? BsonType.Binary : BsonType.Array) // Match the serialization behavior for arrays
+            this(s_isByte ? BsonType.Binary : BsonType.Array) // Match the serialization behavior for arrays
         {
         }
 
@@ -161,7 +161,7 @@ namespace MongoDB.Bson.Serialization.Serializers
 
                     return CreateMemory(items);
                 case BsonType.Binary:
-                    if (!__isByte)
+                    if (!s_isByte)
                     {
                         throw CreateCannotDeserializeFromBsonTypeException(bsonType);
                     }

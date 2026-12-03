@@ -28,11 +28,11 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilter
 {
     internal static class InjectMethodToFilterTranslator
     {
-        private static readonly MethodInfo __renderFilterMethodInfo;
+        private static readonly MethodInfo s_renderFilterMethodInfo;
 
         static InjectMethodToFilterTranslator()
         {
-            __renderFilterMethodInfo = typeof(InjectMethodToFilterTranslator).GetMethod(nameof(RenderFilter), BindingFlags.NonPublic | BindingFlags.Static);
+            s_renderFilterMethodInfo = typeof(InjectMethodToFilterTranslator).GetMethod(nameof(RenderFilter), BindingFlags.NonPublic | BindingFlags.Static);
         }
 
         public static AstFilter Translate(TranslationContext context, MethodCallExpression expression)
@@ -59,7 +59,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilter
                 }
                 var serializerRegistry = context.SerializationDomain.SerializerRegistry;
 
-                var renderFilterMethod = __renderFilterMethodInfo.MakeGenericMethod(filterDefinitionDocumentType);
+                var renderFilterMethod = s_renderFilterMethodInfo.MakeGenericMethod(filterDefinitionDocumentType);
                 var renderedFilter = (BsonDocument)renderFilterMethod.Invoke(null, new[] { filterDefinition, documentSerializer, serializerRegistry, context.TranslationOptions });
 
                 return AstFilter.Raw(renderedFilter);

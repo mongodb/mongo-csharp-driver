@@ -24,12 +24,12 @@ namespace MongoDB.Driver.Tests.Encryption
 {
     public class ClientEncryptionOptionsTests
     {
-        private static readonly CollectionNamespace __keyVaultNamespace = CollectionNamespace.FromFullName("db.coll");
+        private static readonly CollectionNamespace s_keyVaultNamespace = CollectionNamespace.FromFullName("db.coll");
 
         [Fact]
         public void Ctor_should_throw_when_keyVaultClient_is_null()
         {
-            Record.Exception(() => new ClientEncryptionOptions(keyVaultClient: null, keyVaultNamespace: __keyVaultNamespace, Mock.Of<IReadOnlyDictionary<string, IReadOnlyDictionary<string, object>>>()))
+            Record.Exception(() => new ClientEncryptionOptions(keyVaultClient: null, keyVaultNamespace: s_keyVaultNamespace, Mock.Of<IReadOnlyDictionary<string, IReadOnlyDictionary<string, object>>>()))
                 .Should().BeOfType<ArgumentNullException>()
                 .Subject.ParamName
                 .Should().Be("keyVaultClient");
@@ -47,7 +47,7 @@ namespace MongoDB.Driver.Tests.Encryption
         [Fact]
         public void Ctor_should_throw_when_kmsProviders_is_null()
         {
-            Record.Exception(() => new ClientEncryptionOptions(Mock.Of<IMongoClient>(), __keyVaultNamespace, kmsProviders: null))
+            Record.Exception(() => new ClientEncryptionOptions(Mock.Of<IMongoClient>(), s_keyVaultNamespace, kmsProviders: null))
                 .Should().BeOfType<ArgumentNullException>()
                 .Subject.ParamName
                 .Should().Be("kmsProviders");
@@ -61,7 +61,7 @@ namespace MongoDB.Driver.Tests.Encryption
         {
             var exception = Record.Exception(() => new ClientEncryptionOptions(
                 Mock.Of<IMongoClient>(),
-                keyVaultNamespace: __keyVaultNamespace,
+                keyVaultNamespace: s_keyVaultNamespace,
                 kmsProviders: GetKmsProviders(optionType)));
 
             if (shouldFail)
@@ -82,7 +82,7 @@ namespace MongoDB.Driver.Tests.Encryption
             void NegativeTestCase(SslSettings settings) =>
                 Record.Exception(() => new ClientEncryptionOptions(
                     keyVaultClient: Mock.Of<IMongoClient>(),
-                    keyVaultNamespace: __keyVaultNamespace,
+                    keyVaultNamespace: s_keyVaultNamespace,
                     kmsProviders: GetKmsProviders(),
                     tlsOptions: new Dictionary<string, SslSettings>() { { "test", settings } }))
                 .Should().BeOfType<ArgumentException>()

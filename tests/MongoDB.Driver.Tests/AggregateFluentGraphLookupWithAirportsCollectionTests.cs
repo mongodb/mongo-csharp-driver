@@ -30,46 +30,46 @@ namespace MongoDB.Driver.Tests
     public class AggregateFluentGraphLookupWithAirportCollectionTests
     {
         #region static
-        private static readonly IMongoCollection<Airport> __airportsCollection;
-        private static readonly IMongoDatabase __database;
-        private static readonly Lazy<bool> __ensureTestData;
-        private static readonly IMongoCollection<Traveler> __travelersCollection;
+        private static readonly IMongoCollection<Airport> s_airportsCollection;
+        private static readonly IMongoDatabase s_database;
+        private static readonly Lazy<bool> s_ensureTestData;
+        private static readonly IMongoCollection<Traveler> s_travelersCollection;
 
-        private static Airport __jfk, __bos, __ord, __pwm, __lhr;
-        private static Traveler __dev, __eliot, __jeff;
+        private static Airport s_jfk, s_bos, s_ord, s_pwm, s_lhr;
+        private static Traveler s_dev, s_eliot, s_jeff;
 
         static AggregateFluentGraphLookupWithAirportCollectionTests()
         {
             var databaseNamespace = DriverTestConfiguration.DatabaseNamespace;
-            __database = DriverTestConfiguration.Client.GetDatabase(databaseNamespace.DatabaseName);
-            __airportsCollection = __database.GetCollection<Airport>("airports");
-            __ensureTestData = new Lazy<bool>(CreateTestData);
-            __travelersCollection = __database.GetCollection<Traveler>("travelers");
+            s_database = DriverTestConfiguration.Client.GetDatabase(databaseNamespace.DatabaseName);
+            s_airportsCollection = s_database.GetCollection<Airport>("airports");
+            s_ensureTestData = new Lazy<bool>(CreateTestData);
+            s_travelersCollection = s_database.GetCollection<Traveler>("travelers");
         }
 
         private static bool CreateTestData()
         {
-            __database.DropCollection(__airportsCollection.CollectionNamespace.CollectionName);
-            __database.DropCollection(__travelersCollection.CollectionNamespace.CollectionName);
+            s_database.DropCollection(s_airportsCollection.CollectionNamespace.CollectionName);
+            s_database.DropCollection(s_travelersCollection.CollectionNamespace.CollectionName);
 
-            __jfk = new Airport { Id = 0, Name = "JFK", Connects = new[] { "BOS", "ORD" } };
-            __bos = new Airport { Id = 1, Name = "BOS", Connects = new[] { "JFK", "PWM" } };
-            __ord = new Airport { Id = 2, Name = "ORD", Connects = new[] { "JFK" } };
-            __pwm = new Airport { Id = 3, Name = "PWM", Connects = new[] { "BOS", "LHR" } };
-            __lhr = new Airport { Id = 4, Name = "LHR", Connects = new[] { "PWM" } };
-            __airportsCollection.InsertMany(new[] { __jfk, __bos, __ord, __pwm, __lhr });
+            s_jfk = new Airport { Id = 0, Name = "JFK", Connects = new[] { "BOS", "ORD" } };
+            s_bos = new Airport { Id = 1, Name = "BOS", Connects = new[] { "JFK", "PWM" } };
+            s_ord = new Airport { Id = 2, Name = "ORD", Connects = new[] { "JFK" } };
+            s_pwm = new Airport { Id = 3, Name = "PWM", Connects = new[] { "BOS", "LHR" } };
+            s_lhr = new Airport { Id = 4, Name = "LHR", Connects = new[] { "PWM" } };
+            s_airportsCollection.InsertMany(new[] { s_jfk, s_bos, s_ord, s_pwm, s_lhr });
 
-            __dev = new Traveler { Id = 1, Name = "Dev", NearestAirport = "JFK" };
-            __eliot = new Traveler { Id = 2, Name = "Eliot", NearestAirport = "JFK" };
-            __jeff = new Traveler { Id = 3, Name = "Jeff", NearestAirport = "BOS" };
-            __travelersCollection.InsertMany(new[] { __dev, __eliot, __jeff });
+            s_dev = new Traveler { Id = 1, Name = "Dev", NearestAirport = "JFK" };
+            s_eliot = new Traveler { Id = 2, Name = "Eliot", NearestAirport = "JFK" };
+            s_jeff = new Traveler { Id = 3, Name = "Jeff", NearestAirport = "BOS" };
+            s_travelersCollection.InsertMany(new[] { s_dev, s_eliot, s_jeff });
 
             return true;
         }
 
         private static void EnsureTestData()
         {
-            var _ = __ensureTestData.Value;
+            var _ = s_ensureTestData.Value;
         }
 
         #endregion
@@ -77,7 +77,7 @@ namespace MongoDB.Driver.Tests
         [Fact]
         public void GraphLookup_should_add_expected_stage()
         {
-            var subject = __travelersCollection.Aggregate();
+            var subject = s_travelersCollection.Aggregate();
             var connectFromField = (FieldDefinition<Airport, string[]>)"Connects";
             var connectToField = (FieldDefinition<Airport, string>)"Name";
             var startWith = (AggregateExpressionDefinition<Traveler, string>)"$nearestAirport";
@@ -88,10 +88,10 @@ namespace MongoDB.Driver.Tests
                 MaxDepth = 2
             };
 
-            var result = subject.GraphLookup(__airportsCollection, connectFromField, connectToField, startWith, @as, depthField, options);
+            var result = subject.GraphLookup(s_airportsCollection, connectFromField, connectToField, startWith, @as, depthField, options);
 
             var stage = result.Stages.Single();
-            var renderedStage = stage.Render(__travelersCollection.DocumentSerializer, BsonSerializer.SerializerRegistry);
+            var renderedStage = stage.Render(s_travelersCollection.DocumentSerializer, BsonSerializer.SerializerRegistry);
 
             renderedStage.Document.Should().Be(
                 @"{
@@ -112,7 +112,7 @@ namespace MongoDB.Driver.Tests
         {
             RequireServer.Check();
             EnsureTestData();
-            var subject = __travelersCollection.Aggregate();
+            var subject = s_travelersCollection.Aggregate();
             var connectFromField = (FieldDefinition<Airport, string[]>)"Connects";
             var connectToField = (FieldDefinition<Airport, string>)"Name";
             var startWith = (AggregateExpressionDefinition<Traveler, string>)"$nearestAirport";
@@ -124,46 +124,46 @@ namespace MongoDB.Driver.Tests
             };
 
             var result = subject
-                .GraphLookup(__airportsCollection, connectFromField, connectToField, startWith, @as, depthField, options)
+                .GraphLookup(s_airportsCollection, connectFromField, connectToField, startWith, @as, depthField, options)
                 .ToList();
 
             var comparer = new TravelerDestinationsEqualityComparer();
             result.WithComparer(comparer).Should().Equal(
-                new TravelerDestinations(__dev, new[]
+                new TravelerDestinations(s_dev, new[]
                 {
-                    new Destination(__pwm, 2),
-                    new Destination(__ord, 1),
-                    new Destination(__bos, 1),
-                    new Destination(__jfk, 0)
+                    new Destination(s_pwm, 2),
+                    new Destination(s_ord, 1),
+                    new Destination(s_bos, 1),
+                    new Destination(s_jfk, 0)
                 }),
-                new TravelerDestinations(__eliot, new[]
+                new TravelerDestinations(s_eliot, new[]
                 {
-                    new Destination(__pwm, 2),
-                    new Destination(__ord, 1),
-                    new Destination(__bos, 1),
-                    new Destination(__jfk, 0)
+                    new Destination(s_pwm, 2),
+                    new Destination(s_ord, 1),
+                    new Destination(s_bos, 1),
+                    new Destination(s_jfk, 0)
                 }),
-                new TravelerDestinations(__jeff, new[]
+                new TravelerDestinations(s_jeff, new[]
                 {
-                    new Destination(__ord, 2),
-                    new Destination(__pwm, 1),
-                    new Destination(__lhr, 2),
-                    new Destination(__jfk, 1),
-                    new Destination(__bos, 0)
+                    new Destination(s_ord, 2),
+                    new Destination(s_pwm, 1),
+                    new Destination(s_lhr, 2),
+                    new Destination(s_jfk, 1),
+                    new Destination(s_bos, 0)
                 }));
         }
 
         [Fact]
         public void GraphLookup_typed_should_add_expected_stage()
         {
-            var subject = __travelersCollection.Aggregate();
+            var subject = s_travelersCollection.Aggregate();
             var options = new AggregateGraphLookupOptions<Airport, Destination, TravelerDestinations>
             {
                 MaxDepth = 2
             };
 
             var result = subject.GraphLookup(
-                from: __airportsCollection,
+                from: s_airportsCollection,
                 connectFromField: x => x.Connects,
                 connectToField: x => x.Name,
                 startWith: x => x.NearestAirport,
@@ -172,7 +172,7 @@ namespace MongoDB.Driver.Tests
                 options: options);
 
             var stage = result.Stages.Single();
-            var renderedStage = stage.Render(__travelersCollection.DocumentSerializer, BsonSerializer.SerializerRegistry);
+            var renderedStage = stage.Render(s_travelersCollection.DocumentSerializer, BsonSerializer.SerializerRegistry);
             renderedStage.Document.Should().Be(
                 @"{
                     $graphLookup : {
@@ -192,7 +192,7 @@ namespace MongoDB.Driver.Tests
         {
             RequireServer.Check();
             EnsureTestData();
-            var subject = __travelersCollection.Aggregate();
+            var subject = s_travelersCollection.Aggregate();
             var connectFromField = (FieldDefinition<Airport, string[]>)"Connects";
             var connectToField = (FieldDefinition<Airport, string>)"Name";
             var startWith = (AggregateExpressionDefinition<Traveler, string>)"$nearestAirport";
@@ -204,46 +204,46 @@ namespace MongoDB.Driver.Tests
             };
 
             var result = subject
-                .GraphLookup(__airportsCollection, connectFromField, connectToField, startWith, @as, depthField, options)
+                .GraphLookup(s_airportsCollection, connectFromField, connectToField, startWith, @as, depthField, options)
                 .ToList();
 
             var comparer = new TravelerDestinationsEqualityComparer();
             result.WithComparer(comparer).Should().Equal(
-                new TravelerDestinations(__dev, new[]
+                new TravelerDestinations(s_dev, new[]
                 {
-                    new Destination(__pwm, 2),
-                    new Destination(__ord, 1),
-                    new Destination(__bos, 1),
-                    new Destination(__jfk, 0)
+                    new Destination(s_pwm, 2),
+                    new Destination(s_ord, 1),
+                    new Destination(s_bos, 1),
+                    new Destination(s_jfk, 0)
                 }),
-                new TravelerDestinations(__eliot, new[]
+                new TravelerDestinations(s_eliot, new[]
                 {
-                    new Destination(__pwm, 2),
-                    new Destination(__ord, 1),
-                    new Destination(__bos, 1),
-                    new Destination(__jfk, 0)
+                    new Destination(s_pwm, 2),
+                    new Destination(s_ord, 1),
+                    new Destination(s_bos, 1),
+                    new Destination(s_jfk, 0)
                 }),
-                new TravelerDestinations(__jeff, new[]
+                new TravelerDestinations(s_jeff, new[]
                 {
-                    new Destination(__ord, 2),
-                    new Destination(__pwm, 1),
-                    new Destination(__lhr, 2),
-                    new Destination(__jfk, 1),
-                    new Destination(__bos, 0)
+                    new Destination(s_ord, 2),
+                    new Destination(s_pwm, 1),
+                    new Destination(s_lhr, 2),
+                    new Destination(s_jfk, 1),
+                    new Destination(s_bos, 0)
                 }));
         }
 
         [Fact]
         public void GraphLookup_typed_with_array_valued_start_with_should_add_expected_stage()
         {
-            var subject = __airportsCollection.Aggregate();
+            var subject = s_airportsCollection.Aggregate();
             var options = new AggregateGraphLookupOptions<Airport, Airport, AirportDestinationsIncludingStops>
             {
                 MaxDepth = 2
             };
 
             var result = subject.GraphLookup(
-                from: __airportsCollection,
+                from: s_airportsCollection,
                 connectFromField: x => x.Connects,
                 connectToField: x => x.Name,
                 startWith: x => x.Connects,
@@ -251,7 +251,7 @@ namespace MongoDB.Driver.Tests
                 options: options);
 
             var stage = result.Stages.Single();
-            var renderedStage = stage.Render(__airportsCollection.DocumentSerializer, BsonSerializer.SerializerRegistry);
+            var renderedStage = stage.Render(s_airportsCollection.DocumentSerializer, BsonSerializer.SerializerRegistry);
             renderedStage.Document.Should().Be(
                 @"{
                     $graphLookup : {
@@ -270,7 +270,7 @@ namespace MongoDB.Driver.Tests
         {
             RequireServer.Check();
             EnsureTestData();
-            var subject = __airportsCollection.Aggregate();
+            var subject = s_airportsCollection.Aggregate();
             var options = new AggregateGraphLookupOptions<Airport, Airport, AirportDestinationsIncludingStops>
             {
                 MaxDepth = 2
@@ -278,7 +278,7 @@ namespace MongoDB.Driver.Tests
 
             var result = subject
                 .GraphLookup(
-                    from: __airportsCollection,
+                    from: s_airportsCollection,
                     connectFromField: x => x.Connects,
                     connectToField: x => x.Name,
                     startWith: x => x.Connects,
@@ -288,11 +288,11 @@ namespace MongoDB.Driver.Tests
 
             var comparer = new AirportDestinationsIncludingStopsEqualityComparer();
             result.WithComparer(comparer).Should().Equal(
-                new AirportDestinationsIncludingStops(__jfk, new[] { __jfk, __ord, __bos, __pwm, __lhr }),
-                new AirportDestinationsIncludingStops(__bos, new[] { __bos, __ord, __jfk, __pwm, __lhr }),
-                new AirportDestinationsIncludingStops(__ord, new[] { __ord, __jfk, __bos, __pwm }),
-                new AirportDestinationsIncludingStops(__pwm, new[] { __pwm, __ord, __jfk, __bos, __lhr }),
-                new AirportDestinationsIncludingStops(__lhr, new[] { __lhr, __jfk, __bos, __pwm }));
+                new AirportDestinationsIncludingStops(s_jfk, new[] { s_jfk, s_ord, s_bos, s_pwm, s_lhr }),
+                new AirportDestinationsIncludingStops(s_bos, new[] { s_bos, s_ord, s_jfk, s_pwm, s_lhr }),
+                new AirportDestinationsIncludingStops(s_ord, new[] { s_ord, s_jfk, s_bos, s_pwm }),
+                new AirportDestinationsIncludingStops(s_pwm, new[] { s_pwm, s_ord, s_jfk, s_bos, s_lhr }),
+                new AirportDestinationsIncludingStops(s_lhr, new[] { s_lhr, s_jfk, s_bos, s_pwm }));
         }
 
         private class Airport

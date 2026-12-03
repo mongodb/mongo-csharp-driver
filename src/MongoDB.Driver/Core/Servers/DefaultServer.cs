@@ -33,7 +33,7 @@ namespace MongoDB.Driver.Core.Servers
     internal sealed class DefaultServer : Server
     {
         #region static
-        private static readonly List<Type> __invalidatingExceptions = new List<Type>
+        private static readonly List<Type> s_invalidatingExceptions = new List<Type>
         {
             typeof(MongoConnectionException),
             typeof(SocketException),
@@ -249,7 +249,7 @@ namespace MongoDB.Driver.Core.Servers
                 return false;
             }
 
-            if (__invalidatingExceptions.Contains(exception.GetType()))
+            if (s_invalidatingExceptions.Contains(exception.GetType()))
             {
                 invalidatingResponseTopologyVersion = null;
                 return true;

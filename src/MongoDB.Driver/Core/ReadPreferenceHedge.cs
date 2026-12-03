@@ -25,18 +25,18 @@ namespace MongoDB.Driver
     public sealed class ReadPreferenceHedge : IEquatable<ReadPreferenceHedge>
     {
         #region static
-        private static readonly ReadPreferenceHedge __disabled = new ReadPreferenceHedge(isEnabled: false);
-        private static readonly ReadPreferenceHedge __enabled = new ReadPreferenceHedge(isEnabled: true);
+        private static readonly ReadPreferenceHedge s_disabled = new ReadPreferenceHedge(isEnabled: false);
+        private static readonly ReadPreferenceHedge s_enabled = new ReadPreferenceHedge(isEnabled: true);
 
         /// <summary>
         /// Gets a disabled read preference hedge.
         /// </summary>
-        public static ReadPreferenceHedge Disabled => __disabled;
+        public static ReadPreferenceHedge Disabled => s_disabled;
 
         /// <summary>
         /// Gets an enabled read preference hedge.
         /// </summary>
-        public static ReadPreferenceHedge Enabled => __enabled;
+        public static ReadPreferenceHedge Enabled => s_enabled;
         #endregion
 
         private readonly bool _isEnabled;

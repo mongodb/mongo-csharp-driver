@@ -253,7 +253,7 @@ namespace MongoDB.Driver.Tests.Specifications.bson_corpus
         private class TestCaseFactory : JsonDrivenTestCaseFactory
         {
             #region static
-            private static readonly string[] __ignoredTestNames =
+            private static readonly string[] s_ignoredTestNames =
             {
                 "dbpointer.json:", // dbpointer not supported
                 "Bad DBpointer (extra field)", // dbpointer not supported
@@ -282,7 +282,7 @@ namespace MongoDB.Driver.Tests.Specifications.bson_corpus
                     {
                         foreach (var test in CreateTestCases(shared, testSection))
                         {
-                            if (__ignoredTestNames.Any(ignoredTestName => test.Name.Contains(ignoredTestName)))
+                            if (s_ignoredTestNames.Any(ignoredTestName => test.Name.Contains(ignoredTestName)))
                             {
                                 continue;
                             }

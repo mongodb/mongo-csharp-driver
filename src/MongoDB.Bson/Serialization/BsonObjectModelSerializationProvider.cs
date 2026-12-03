@@ -25,11 +25,11 @@ namespace MongoDB.Bson.Serialization
     /// </summary>
     public class BsonObjectModelSerializationProvider : BsonSerializationProviderBase
     {
-        private static readonly Dictionary<Type, IBsonSerializer> __serializers;
+        private static readonly Dictionary<Type, IBsonSerializer> s_serializers;
 
         static BsonObjectModelSerializationProvider()
         {
-            __serializers = new Dictionary<Type, IBsonSerializer>
+            s_serializers = new Dictionary<Type, IBsonSerializer>
             {
                 { typeof(BsonArray), BsonArraySerializer.Instance },
                 { typeof(BsonBinaryData), BsonBinaryDataSerializer.Instance },
@@ -74,7 +74,7 @@ namespace MongoDB.Bson.Serialization
             }
 
             IBsonSerializer serializer;
-            if (__serializers.TryGetValue(type, out serializer))
+            if (s_serializers.TryGetValue(type, out serializer))
             {
                 return serializer;
             }

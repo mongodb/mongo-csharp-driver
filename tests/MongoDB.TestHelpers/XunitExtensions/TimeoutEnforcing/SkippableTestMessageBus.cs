@@ -22,7 +22,7 @@ namespace MongoDB.TestHelpers.XunitExtensions.TimeoutEnforcing
 {
     internal sealed class SkippableTestMessageBus : IMessageBus
     {
-        private static readonly string __skippableExceptionName = typeof(SkipException).FullName;
+        private static readonly string s_skippableExceptionName = typeof(SkipException).FullName;
 
         private readonly IMessageBus _messageBus;
         private int _skippedCount;
@@ -49,7 +49,7 @@ namespace MongoDB.TestHelpers.XunitExtensions.TimeoutEnforcing
         {
             var failed = message as TestFailed;
             if (message is TestFailed testFailed &&
-                testFailed.ExceptionTypes.FirstOrDefault() == __skippableExceptionName)
+                testFailed.ExceptionTypes.FirstOrDefault() == s_skippableExceptionName)
             {
                 _skippedCount++;
                 return _messageBus.QueueMessage(new TestSkipped(failed.Test, failed.Messages[0]));

@@ -11,3 +11,5 @@ e560bcede28659008ff0d72724c600db8fbad4a7
 c60e8ebb3d356bbbe72dcb8d8062403e58805d0d
 # CSHARP-6289: Mark private fields readonly where possible
 f4cc6b199565c35e484cf44701de3aad99dfe2be
+# CSHARP-6330: Remove the section banner comments from class bodies
+8c644c7bf0ae37936037738eed522d8376817184

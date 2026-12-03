@@ -35,10 +35,10 @@ namespace MongoDB.Driver.Tests.Authentication
 {
     public class MongoDBX509AuthenticatorTests
     {
-        private static readonly ClusterId __clusterId = new ClusterId();
-        private static readonly ServerId __serverId = new ServerId(__clusterId, new DnsEndPoint("localhost", 27017));
-        private static readonly ConnectionDescription __descriptionCommandWireProtocol = new ConnectionDescription(
-            new ConnectionId(__serverId),
+        private static readonly ClusterId s_clusterId = new ClusterId();
+        private static readonly ServerId s_serverId = new ServerId(s_clusterId, new DnsEndPoint("localhost", 27017));
+        private static readonly ConnectionDescription s_descriptionCommandWireProtocol = new ConnectionDescription(
+            new ConnectionId(s_serverId),
             new HelloResult(
                 new BsonDocument("ok", 1)
                 .Add(OppressiveLanguageConstants.LegacyHelloResponseIsWritablePrimaryFieldName, 1)
@@ -63,19 +63,19 @@ namespace MongoDB.Driver.Tests.Authentication
 
             var subject = new MongoDBX509Authenticator("CN=client,OU=kerneluser,O=10Gen,L=New York City,ST=New York,C=US", serverApi);
 
-            var connection = new MockConnection(__serverId);
+            var connection = new MockConnection(s_serverId);
             var response = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson("{ok: 1}"));
             connection.EnqueueCommandResponseMessage(response);
-            connection.Description = __descriptionCommandWireProtocol;
+            connection.Description = s_descriptionCommandWireProtocol;
 
             using var operationContext = new OperationContext(NoCoreSession.NewHandle());
             if (async)
             {
-                await subject.AuthenticateAsync(operationContext, connection, __descriptionCommandWireProtocol);
+                await subject.AuthenticateAsync(operationContext, connection, s_descriptionCommandWireProtocol);
             }
             else
             {
-                subject.Authenticate(operationContext, connection, __descriptionCommandWireProtocol);
+                subject.Authenticate(operationContext, connection, s_descriptionCommandWireProtocol);
             }
 
             SpinWait.SpinUntil(() => connection.GetSentMessages().Count >= 1, TimeSpan.FromSeconds(5)).Should().BeTrue();
@@ -94,7 +94,7 @@ namespace MongoDB.Driver.Tests.Authentication
         {
             var subject = new MongoDBX509Authenticator("CN=client,OU=kerneluser,O=10Gen,L=New York City,ST=New York,C=US", null);
 
-            var connection = new MockConnection(__serverId, new ConnectionSettings(loadBalanced: true), null);
+            var connection = new MockConnection(s_serverId, new ConnectionSettings(loadBalanced: true), null);
             var response = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson("{ok: 1}"));
             connection.EnqueueCommandResponseMessage(response);
             connection.Description = null;
@@ -102,11 +102,11 @@ namespace MongoDB.Driver.Tests.Authentication
             using var operationContext = new OperationContext(NoCoreSession.NewHandle());
             if (async)
             {
-                await subject.AuthenticateAsync(operationContext, connection, __descriptionCommandWireProtocol);
+                await subject.AuthenticateAsync(operationContext, connection, s_descriptionCommandWireProtocol);
             }
             else
             {
-                subject.Authenticate(operationContext, connection, __descriptionCommandWireProtocol);
+                subject.Authenticate(operationContext, connection, s_descriptionCommandWireProtocol);
             }
 
             SpinWait.SpinUntil(() => connection.GetSentMessages().Count >= 1, TimeSpan.FromSeconds(5)).Should().BeTrue();
@@ -128,14 +128,14 @@ namespace MongoDB.Driver.Tests.Authentication
             var subject = new MongoDBX509Authenticator("CN=SECRET123,OU=kerneluser,O=10Gen,L=New York City,ST=New York,C=US", serverApi: null);
 
             var response = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson("{ }"));
-            var connection = new MockConnection(__serverId);
+            var connection = new MockConnection(s_serverId);
             connection.Description = CreateConnectionDescription(maxWireVersion: WireVersion.Server44);
             connection.EnqueueCommandResponseMessage(response);
 
             using var operationContext = new OperationContext(NoCoreSession.NewHandle());
             var exception = async ?
-                await Record.ExceptionAsync(() => subject.AuthenticateAsync(operationContext, connection, __descriptionCommandWireProtocol)) :
-                Record.Exception(() => subject.Authenticate(operationContext, connection, __descriptionCommandWireProtocol));
+                await Record.ExceptionAsync(() => subject.AuthenticateAsync(operationContext, connection, s_descriptionCommandWireProtocol)) :
+                Record.Exception(() => subject.Authenticate(operationContext, connection, s_descriptionCommandWireProtocol));
 
             exception.Should().BeOfType<MongoAuthenticationException>();
             exception.Message.Should().Contain("MONGODB-X509");
@@ -153,14 +153,14 @@ namespace MongoDB.Driver.Tests.Authentication
 
             var response = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson("{ok: 1}"));
 
-            var connection = new MockConnection(__serverId);
+            var connection = new MockConnection(s_serverId);
             connection.Description = CreateConnectionDescription(maxWireVersion: WireVersion.Server44);
             connection.EnqueueCommandResponseMessage(response);
 
             using var operationContext = new OperationContext(NoCoreSession.NewHandle());
             var exception = async ?
-                await Record.ExceptionAsync(() => subject.AuthenticateAsync(operationContext, connection, __descriptionCommandWireProtocol)) :
-                Record.Exception(() => subject.Authenticate(operationContext, connection, __descriptionCommandWireProtocol));
+                await Record.ExceptionAsync(() => subject.AuthenticateAsync(operationContext, connection, s_descriptionCommandWireProtocol)) :
+                Record.Exception(() => subject.Authenticate(operationContext, connection, s_descriptionCommandWireProtocol));
 
             exception.Should().BeNull();
         }
@@ -176,7 +176,7 @@ namespace MongoDB.Driver.Tests.Authentication
             var response = MessageHelper.BuildCommandResponse(
                 RawBsonDocumentHelper.FromJson("{ok: 1}"));
 
-            var connection = new MockConnection(__serverId);
+            var connection = new MockConnection(s_serverId);
             connection.EnqueueCommandResponseMessage(response);
             var description = CreateConnectionDescription(maxWireVersion: WireVersion.Server44);
             connection.Description = description;

@@ -26,7 +26,7 @@ namespace MongoDB.Driver.Core.Configuration
 {
     public class ClusterSettingsTests
     {
-        private static readonly ClusterSettings __defaults = new ClusterSettings();
+        private static readonly ClusterSettings s_defaults = new ClusterSettings();
 
         [Fact]
         public void constructor_should_initialize_instance()
@@ -79,13 +79,13 @@ namespace MongoDB.Driver.Core.Configuration
             var subject = new ClusterSettings(directConnection: directConnection);
 
             subject.DirectConnection.Should().Be(directConnection);
-            subject.CryptClientSettings.Should().Be(__defaults.CryptClientSettings);
-            subject.EndPoints.Should().EqualUsing(__defaults.EndPoints, EndPointHelper.EndPointEqualityComparer);
+            subject.CryptClientSettings.Should().Be(s_defaults.CryptClientSettings);
+            subject.EndPoints.Should().EqualUsing(s_defaults.EndPoints, EndPointHelper.EndPointEqualityComparer);
             subject.LoadBalanced.Should().BeFalse();
-            subject.LocalThreshold.Should().Be(__defaults.LocalThreshold);
-            subject.ReplicaSetName.Should().Be(__defaults.ReplicaSetName);
-            subject.Scheme.Should().Be(__defaults.Scheme);
-            subject.ServerSelectionTimeout.Should().Be(__defaults.ServerSelectionTimeout);
+            subject.LocalThreshold.Should().Be(s_defaults.LocalThreshold);
+            subject.ReplicaSetName.Should().Be(s_defaults.ReplicaSetName);
+            subject.Scheme.Should().Be(s_defaults.Scheme);
+            subject.ServerSelectionTimeout.Should().Be(s_defaults.ServerSelectionTimeout);
         }
 
         [Fact]
@@ -95,14 +95,14 @@ namespace MongoDB.Driver.Core.Configuration
 
             var subject = new ClusterSettings(endPoints: endPoints);
 
-            subject.CryptClientSettings.Should().Be(__defaults.CryptClientSettings);
+            subject.CryptClientSettings.Should().Be(s_defaults.CryptClientSettings);
             subject.DirectConnection.Should().Be(false);
             subject.EndPoints.Should().EqualUsing(endPoints, EndPointHelper.EndPointEqualityComparer);
             subject.LoadBalanced.Should().BeFalse();
-            subject.LocalThreshold.Should().Be(__defaults.LocalThreshold);
-            subject.ReplicaSetName.Should().Be(__defaults.ReplicaSetName);
-            subject.Scheme.Should().Be(__defaults.Scheme);
-            subject.ServerSelectionTimeout.Should().Be(__defaults.ServerSelectionTimeout);
+            subject.LocalThreshold.Should().Be(s_defaults.LocalThreshold);
+            subject.ReplicaSetName.Should().Be(s_defaults.ReplicaSetName);
+            subject.Scheme.Should().Be(s_defaults.Scheme);
+            subject.ServerSelectionTimeout.Should().Be(s_defaults.ServerSelectionTimeout);
         }
 
         [Fact]
@@ -111,28 +111,28 @@ namespace MongoDB.Driver.Core.Configuration
             var loadBalanced = true;
             var subject = new ClusterSettings(loadBalanced: loadBalanced);
 
-            subject.CryptClientSettings.Should().Be(__defaults.CryptClientSettings);
+            subject.CryptClientSettings.Should().Be(s_defaults.CryptClientSettings);
             subject.DirectConnection.Should().Be(false);
-            subject.EndPoints.Should().EqualUsing(__defaults.EndPoints, EndPointHelper.EndPointEqualityComparer);
+            subject.EndPoints.Should().EqualUsing(s_defaults.EndPoints, EndPointHelper.EndPointEqualityComparer);
             subject.LoadBalanced.Should().Be(loadBalanced);
-            subject.LocalThreshold.Should().Be(__defaults.LocalThreshold);
-            subject.ReplicaSetName.Should().Be(__defaults.ReplicaSetName);
-            subject.Scheme.Should().Be(__defaults.Scheme);
-            subject.ServerSelectionTimeout.Should().Be(__defaults.ServerSelectionTimeout);
+            subject.LocalThreshold.Should().Be(s_defaults.LocalThreshold);
+            subject.ReplicaSetName.Should().Be(s_defaults.ReplicaSetName);
+            subject.Scheme.Should().Be(s_defaults.Scheme);
+            subject.ServerSelectionTimeout.Should().Be(s_defaults.ServerSelectionTimeout);
         }
 
         [Fact]
         public void constructor_with_infinite_localThreshold_should_initialize_instance()
         {
             var subject = new ClusterSettings(localThreshold: Timeout.InfiniteTimeSpan);
-            subject.CryptClientSettings.Should().Be(__defaults.CryptClientSettings);
+            subject.CryptClientSettings.Should().Be(s_defaults.CryptClientSettings);
             subject.DirectConnection.Should().Be(false);
-            subject.EndPoints.Should().EqualUsing(__defaults.EndPoints, EndPointHelper.EndPointEqualityComparer);
+            subject.EndPoints.Should().EqualUsing(s_defaults.EndPoints, EndPointHelper.EndPointEqualityComparer);
             subject.LoadBalanced.Should().BeFalse();
             subject.LocalThreshold.Should().Be(Timeout.InfiniteTimeSpan);
-            subject.ReplicaSetName.Should().Be(__defaults.ReplicaSetName);
-            subject.Scheme.Should().Be(__defaults.Scheme);
-            subject.ServerSelectionTimeout.Should().Be(__defaults.ServerSelectionTimeout);
+            subject.ReplicaSetName.Should().Be(s_defaults.ReplicaSetName);
+            subject.Scheme.Should().Be(s_defaults.Scheme);
+            subject.ServerSelectionTimeout.Should().Be(s_defaults.ServerSelectionTimeout);
         }
 
         [Fact]
@@ -141,14 +141,14 @@ namespace MongoDB.Driver.Core.Configuration
             var localThreshold = TimeSpan.FromSeconds(1);
             var subject = new ClusterSettings(localThreshold: localThreshold);
 
-            subject.CryptClientSettings.Should().Be(__defaults.CryptClientSettings);
+            subject.CryptClientSettings.Should().Be(s_defaults.CryptClientSettings);
             subject.DirectConnection.Should().Be(false);
-            subject.EndPoints.Should().EqualUsing(__defaults.EndPoints, EndPointHelper.EndPointEqualityComparer);
+            subject.EndPoints.Should().EqualUsing(s_defaults.EndPoints, EndPointHelper.EndPointEqualityComparer);
             subject.LoadBalanced.Should().BeFalse();
             subject.LocalThreshold.Should().Be(localThreshold);
-            subject.ReplicaSetName.Should().Be(__defaults.ReplicaSetName);
-            subject.Scheme.Should().Be(__defaults.Scheme);
-            subject.ServerSelectionTimeout.Should().Be(__defaults.ServerSelectionTimeout);
+            subject.ReplicaSetName.Should().Be(s_defaults.ReplicaSetName);
+            subject.Scheme.Should().Be(s_defaults.Scheme);
+            subject.ServerSelectionTimeout.Should().Be(s_defaults.ServerSelectionTimeout);
         }
 
         [Fact]
@@ -158,14 +158,14 @@ namespace MongoDB.Driver.Core.Configuration
 
             var subject = new ClusterSettings(replicaSetName: replicaSetName);
 
-            subject.CryptClientSettings.Should().Be(__defaults.CryptClientSettings);
+            subject.CryptClientSettings.Should().Be(s_defaults.CryptClientSettings);
             subject.DirectConnection.Should().Be(false);
-            subject.EndPoints.Should().EqualUsing(__defaults.EndPoints, EndPointHelper.EndPointEqualityComparer);
+            subject.EndPoints.Should().EqualUsing(s_defaults.EndPoints, EndPointHelper.EndPointEqualityComparer);
             subject.LoadBalanced.Should().BeFalse();
-            subject.LocalThreshold.Should().Be(__defaults.LocalThreshold);
+            subject.LocalThreshold.Should().Be(s_defaults.LocalThreshold);
             subject.ReplicaSetName.Should().Be(replicaSetName);
-            subject.Scheme.Should().Be(__defaults.Scheme);
-            subject.ServerSelectionTimeout.Should().Be(__defaults.ServerSelectionTimeout);
+            subject.Scheme.Should().Be(s_defaults.Scheme);
+            subject.ServerSelectionTimeout.Should().Be(s_defaults.ServerSelectionTimeout);
         }
 
         [Fact]
@@ -175,14 +175,14 @@ namespace MongoDB.Driver.Core.Configuration
 
             var subject = new ClusterSettings(scheme: scheme);
 
-            subject.CryptClientSettings.Should().Be(__defaults.CryptClientSettings);
+            subject.CryptClientSettings.Should().Be(s_defaults.CryptClientSettings);
             subject.DirectConnection.Should().Be(false);
-            subject.EndPoints.Should().EqualUsing(__defaults.EndPoints, EndPointHelper.EndPointEqualityComparer);
+            subject.EndPoints.Should().EqualUsing(s_defaults.EndPoints, EndPointHelper.EndPointEqualityComparer);
             subject.LoadBalanced.Should().BeFalse();
-            subject.LocalThreshold.Should().Be(__defaults.LocalThreshold);
-            subject.ReplicaSetName.Should().Be(__defaults.ReplicaSetName);
+            subject.LocalThreshold.Should().Be(s_defaults.LocalThreshold);
+            subject.ReplicaSetName.Should().Be(s_defaults.ReplicaSetName);
             subject.Scheme.Should().Be(scheme);
-            subject.ServerSelectionTimeout.Should().Be(__defaults.ServerSelectionTimeout);
+            subject.ServerSelectionTimeout.Should().Be(s_defaults.ServerSelectionTimeout);
         }
 
         [Fact]
@@ -192,15 +192,15 @@ namespace MongoDB.Driver.Core.Configuration
 
             var subject = new ClusterSettings(serverApi: serverApi);
 
-            subject.CryptClientSettings.Should().Be(__defaults.CryptClientSettings);
+            subject.CryptClientSettings.Should().Be(s_defaults.CryptClientSettings);
             subject.DirectConnection.Should().Be(false);
-            subject.EndPoints.Should().EqualUsing(__defaults.EndPoints, EndPointHelper.EndPointEqualityComparer);
+            subject.EndPoints.Should().EqualUsing(s_defaults.EndPoints, EndPointHelper.EndPointEqualityComparer);
             subject.LoadBalanced.Should().BeFalse();
-            subject.LocalThreshold.Should().Be(__defaults.LocalThreshold);
-            subject.ReplicaSetName.Should().Be(__defaults.ReplicaSetName);
-            subject.Scheme.Should().Be(__defaults.Scheme);
+            subject.LocalThreshold.Should().Be(s_defaults.LocalThreshold);
+            subject.ReplicaSetName.Should().Be(s_defaults.ReplicaSetName);
+            subject.Scheme.Should().Be(s_defaults.Scheme);
             subject.ServerApi.Should().Be(serverApi);
-            subject.ServerSelectionTimeout.Should().Be(__defaults.ServerSelectionTimeout);
+            subject.ServerSelectionTimeout.Should().Be(s_defaults.ServerSelectionTimeout);
         }
 
         [Fact]
@@ -210,13 +210,13 @@ namespace MongoDB.Driver.Core.Configuration
 
             var subject = new ClusterSettings(serverSelectionTimeout: serverSelectionTimeout);
 
-            subject.CryptClientSettings.Should().Be(__defaults.CryptClientSettings);
+            subject.CryptClientSettings.Should().Be(s_defaults.CryptClientSettings);
             subject.DirectConnection.Should().Be(false);
-            subject.EndPoints.Should().EqualUsing(__defaults.EndPoints, EndPointHelper.EndPointEqualityComparer);
+            subject.EndPoints.Should().EqualUsing(s_defaults.EndPoints, EndPointHelper.EndPointEqualityComparer);
             subject.LoadBalanced.Should().BeFalse();
-            subject.LocalThreshold.Should().Be(__defaults.LocalThreshold);
-            subject.ReplicaSetName.Should().Be(__defaults.ReplicaSetName);
-            subject.Scheme.Should().Be(__defaults.Scheme);
+            subject.LocalThreshold.Should().Be(s_defaults.LocalThreshold);
+            subject.ReplicaSetName.Should().Be(s_defaults.ReplicaSetName);
+            subject.Scheme.Should().Be(s_defaults.Scheme);
             subject.ServerSelectionTimeout.Should().Be(serverSelectionTimeout);
         }
 

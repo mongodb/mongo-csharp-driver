@@ -25,7 +25,7 @@ namespace MongoDB.Driver
     public class ChangeStreamOperationTypeSerializer : StructSerializerBase<ChangeStreamOperationType>
     {
         #region static
-        private static readonly ChangeStreamOperationTypeSerializer __instance = new ChangeStreamOperationTypeSerializer();
+        private static readonly ChangeStreamOperationTypeSerializer s_instance = new ChangeStreamOperationTypeSerializer();
 
         /// <summary>
         /// Gets a ChangeStreamOperationTypeSerializer.
@@ -33,7 +33,7 @@ namespace MongoDB.Driver
         /// <value>
         /// A ChangeStreamOperationTypeSerializer.
         /// </value>
-        public static ChangeStreamOperationTypeSerializer Instance => __instance;
+        public static ChangeStreamOperationTypeSerializer Instance => s_instance;
         #endregion
 
         /// <inheritdoc />

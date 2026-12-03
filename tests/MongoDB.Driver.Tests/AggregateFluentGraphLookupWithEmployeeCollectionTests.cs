@@ -31,54 +31,54 @@ namespace MongoDB.Driver.Tests
     public class AggregateFluentGraphLookupWithEmployeeCollectionTests
     {
         #region static
-        private static readonly IMongoDatabase __database;
-        private static readonly IMongoCollection<Employee> __employeesCollection;
-        private static readonly Lazy<bool> __ensureTestData;
+        private static readonly IMongoDatabase s_database;
+        private static readonly IMongoCollection<Employee> s_employeesCollection;
+        private static readonly Lazy<bool> s_ensureTestData;
 
-        private static Employee __dev, __eliot, __ron, __andrew, __asya, __dan;
+        private static Employee s_dev, s_eliot, s_ron, s_andrew, s_asya, s_dan;
 
         static AggregateFluentGraphLookupWithEmployeeCollectionTests()
         {
             var databaseNamespace = DriverTestConfiguration.DatabaseNamespace;
-            __database = DriverTestConfiguration.Client.GetDatabase(databaseNamespace.DatabaseName);
-            __employeesCollection = __database.GetCollection<Employee>("employees");
-            __ensureTestData = new Lazy<bool>(CreateTestData);
+            s_database = DriverTestConfiguration.Client.GetDatabase(databaseNamespace.DatabaseName);
+            s_employeesCollection = s_database.GetCollection<Employee>("employees");
+            s_ensureTestData = new Lazy<bool>(CreateTestData);
         }
 
         private static bool CreateTestData()
         {
-            __database.DropCollection(__employeesCollection.CollectionNamespace.CollectionName);
+            s_database.DropCollection(s_employeesCollection.CollectionNamespace.CollectionName);
 
-            __dev = new Employee { Id = 1, Name = "Dev", ReportsTo = null };
-            __eliot = new Employee { Id = 2, Name = "Eliot", ReportsTo = "Dev" };
-            __ron = new Employee { Id = 3, Name = "Ron", ReportsTo = "Eliot" };
-            __andrew = new Employee { Id = 4, Name = "Andrew", ReportsTo = "Eliot" };
-            __asya = new Employee { Id = 5, Name = "Asya", ReportsTo = "Ron" };
-            __dan = new Employee { Id = 6, Name = "Dan", ReportsTo = "Andrew" };
-            __employeesCollection.InsertMany(new[] { __dev, __eliot, __ron, __andrew, __asya, __dan });
+            s_dev = new Employee { Id = 1, Name = "Dev", ReportsTo = null };
+            s_eliot = new Employee { Id = 2, Name = "Eliot", ReportsTo = "Dev" };
+            s_ron = new Employee { Id = 3, Name = "Ron", ReportsTo = "Eliot" };
+            s_andrew = new Employee { Id = 4, Name = "Andrew", ReportsTo = "Eliot" };
+            s_asya = new Employee { Id = 5, Name = "Asya", ReportsTo = "Ron" };
+            s_dan = new Employee { Id = 6, Name = "Dan", ReportsTo = "Andrew" };
+            s_employeesCollection.InsertMany(new[] { s_dev, s_eliot, s_ron, s_andrew, s_asya, s_dan });
 
             return true;
         }
 
         private static void EnsureTestData()
         {
-            var _ = __ensureTestData.Value;
+            var _ = s_ensureTestData.Value;
         }
         #endregion
 
         [Fact]
         public void GraphLookup_should_add_expected_stage()
         {
-            var subject = __employeesCollection.Aggregate();
+            var subject = s_employeesCollection.Aggregate();
             var connectFromField = (FieldDefinition<Employee, string>)"ReportsTo";
             var connectToField = (FieldDefinition<Employee, string>)"Name";
             var startWith = (AggregateExpressionDefinition<Employee, string>)"$reportsTo";
             var @as = (FieldDefinition<EmployeeWithReportingHierarchy, IEnumerable<Employee>>)"ReportingHierarchy";
 
-            var result = subject.GraphLookup(__employeesCollection, connectFromField, connectToField, startWith, @as);
+            var result = subject.GraphLookup(s_employeesCollection, connectFromField, connectToField, startWith, @as);
 
             var stage = result.Stages.Single();
-            var renderedStage = stage.Render(__employeesCollection.DocumentSerializer, BsonSerializer.SerializerRegistry);
+            var renderedStage = stage.Render(s_employeesCollection.DocumentSerializer, BsonSerializer.SerializerRegistry);
             renderedStage.Document.Should().Be(
                 @"{
                     $graphLookup : {
@@ -96,30 +96,30 @@ namespace MongoDB.Driver.Tests
         {
             RequireServer.Check();
             EnsureTestData();
-            var subject = __employeesCollection.Aggregate();
+            var subject = s_employeesCollection.Aggregate();
             var connectFromField = (FieldDefinition<Employee, string>)"ReportsTo";
             var connectToField = (FieldDefinition<Employee, string>)"Name";
             var startWith = (AggregateExpressionDefinition<Employee, string>)"$reportsTo";
             var @as = (FieldDefinition<EmployeeWithReportingHierarchy, IEnumerable<Employee>>)"ReportingHierarchy";
 
             var result = subject
-                .GraphLookup(__employeesCollection, connectFromField, connectToField, startWith, @as)
+                .GraphLookup(s_employeesCollection, connectFromField, connectToField, startWith, @as)
                 .ToList();
 
             var comparer = new EmployeeWithReportingHierarchyEqualityComparer();
             result.WithComparer(comparer).Should().Equal(
-                new EmployeeWithReportingHierarchy(__dev, new Employee[0]),
-                new EmployeeWithReportingHierarchy(__eliot, new[] { __dev }),
-                new EmployeeWithReportingHierarchy(__ron, new[] { __dev, __eliot }),
-                new EmployeeWithReportingHierarchy(__andrew, new[] { __dev, __eliot }),
-                new EmployeeWithReportingHierarchy(__asya, new[] { __dev, __eliot, __ron }),
-                new EmployeeWithReportingHierarchy(__dan, new[] { __dev, __eliot, __andrew }));
+                new EmployeeWithReportingHierarchy(s_dev, new Employee[0]),
+                new EmployeeWithReportingHierarchy(s_eliot, new[] { s_dev }),
+                new EmployeeWithReportingHierarchy(s_ron, new[] { s_dev, s_eliot }),
+                new EmployeeWithReportingHierarchy(s_andrew, new[] { s_dev, s_eliot }),
+                new EmployeeWithReportingHierarchy(s_asya, new[] { s_dev, s_eliot, s_ron }),
+                new EmployeeWithReportingHierarchy(s_dan, new[] { s_dev, s_eliot, s_andrew }));
         }
 
         [Fact]
         public void GraphLookup_with_restrictSearchWithMatch_should_add_expected_stage()
         {
-            var subject = __employeesCollection.Aggregate();
+            var subject = s_employeesCollection.Aggregate();
             var connectFromField = (FieldDefinition<Employee, string>)"ReportsTo";
             var connectToField = (FieldDefinition<Employee, string>)"Name";
             var startWith = (AggregateExpressionDefinition<Employee, string>)"$reportsTo";
@@ -129,10 +129,10 @@ namespace MongoDB.Driver.Tests
                 RestrictSearchWithMatch = Builders<Employee>.Filter.Ne("Id", 1)
             };
 
-            var result = subject.GraphLookup(__employeesCollection, connectFromField, connectToField, startWith, @as, options);
+            var result = subject.GraphLookup(s_employeesCollection, connectFromField, connectToField, startWith, @as, options);
 
             var stage = result.Stages.Single();
-            var renderedStage = stage.Render(__employeesCollection.DocumentSerializer, BsonSerializer.SerializerRegistry);
+            var renderedStage = stage.Render(s_employeesCollection.DocumentSerializer, BsonSerializer.SerializerRegistry);
             renderedStage.Document.Should().Be(
                 @"{
                     $graphLookup : {
@@ -151,7 +151,7 @@ namespace MongoDB.Driver.Tests
         {
             RequireServer.Check();
             EnsureTestData();
-            var subject = __employeesCollection.Aggregate();
+            var subject = s_employeesCollection.Aggregate();
             var connectFromField = (FieldDefinition<Employee, string>)"ReportsTo";
             var connectToField = (FieldDefinition<Employee, string>)"Name";
             var startWith = (AggregateExpressionDefinition<Employee, string>)"$reportsTo";
@@ -162,33 +162,33 @@ namespace MongoDB.Driver.Tests
             };
 
             var result = subject
-                .GraphLookup(__employeesCollection, connectFromField, connectToField, startWith, @as, options)
+                .GraphLookup(s_employeesCollection, connectFromField, connectToField, startWith, @as, options)
                 .ToList();
 
             var comparer = new EmployeeWithReportingHierarchyEqualityComparer();
             result.WithComparer(comparer).Should().Equal(
-                new EmployeeWithReportingHierarchy(__dev, new Employee[0]),
-                new EmployeeWithReportingHierarchy(__eliot, new Employee[0]),
-                new EmployeeWithReportingHierarchy(__ron, new[] { __eliot }),
-                new EmployeeWithReportingHierarchy(__andrew, new[] { __eliot }),
-                new EmployeeWithReportingHierarchy(__asya, new[] { __eliot, __ron }),
-                new EmployeeWithReportingHierarchy(__dan, new[] { __eliot, __andrew }));
+                new EmployeeWithReportingHierarchy(s_dev, new Employee[0]),
+                new EmployeeWithReportingHierarchy(s_eliot, new Employee[0]),
+                new EmployeeWithReportingHierarchy(s_ron, new[] { s_eliot }),
+                new EmployeeWithReportingHierarchy(s_andrew, new[] { s_eliot }),
+                new EmployeeWithReportingHierarchy(s_asya, new[] { s_eliot, s_ron }),
+                new EmployeeWithReportingHierarchy(s_dan, new[] { s_eliot, s_andrew }));
         }
 
         [Fact]
         public void GraphLookup_with_expressions_should_add_expected_stage()
         {
-            var subject = __employeesCollection.Aggregate();
+            var subject = s_employeesCollection.Aggregate();
 
             var result = subject.GraphLookup(
-                __employeesCollection,
+                s_employeesCollection,
                 connectFromField: x => x.ReportsTo,
                 connectToField: x => x.Name,
                 startWith: x => x.ReportsTo,
                 @as: (EmployeeWithReportingHierarchy x) => x.ReportingHierarchy);
 
             var stage = result.Stages.Single();
-            var renderedStage = stage.Render(__employeesCollection.DocumentSerializer, BsonSerializer.SerializerRegistry);
+            var renderedStage = stage.Render(s_employeesCollection.DocumentSerializer, BsonSerializer.SerializerRegistry);
             renderedStage.Document.Should().Be(
                 @"{
                     $graphLookup : {
@@ -206,11 +206,11 @@ namespace MongoDB.Driver.Tests
         {
             RequireServer.Check();
             EnsureTestData();
-            var subject = __employeesCollection.Aggregate();
+            var subject = s_employeesCollection.Aggregate();
 
             var result = subject
                 .GraphLookup(
-                    __employeesCollection,
+                    s_employeesCollection,
                     connectFromField: x => x.ReportsTo,
                     connectToField: x => x.Name,
                     startWith: x => x.ReportsTo,
@@ -219,23 +219,23 @@ namespace MongoDB.Driver.Tests
 
             var comparer = new EmployeeWithReportingHierarchyEqualityComparer();
             result.WithComparer(comparer).Should().Equal(
-                new EmployeeWithReportingHierarchy(__dev, new Employee[0]),
-                new EmployeeWithReportingHierarchy(__eliot, new[] { __dev }),
-                new EmployeeWithReportingHierarchy(__ron, new[] { __dev, __eliot }),
-                new EmployeeWithReportingHierarchy(__andrew, new[] { __dev, __eliot }),
-                new EmployeeWithReportingHierarchy(__asya, new[] { __dev, __eliot, __ron }),
-                new EmployeeWithReportingHierarchy(__dan, new[] { __dev, __eliot, __andrew }));
+                new EmployeeWithReportingHierarchy(s_dev, new Employee[0]),
+                new EmployeeWithReportingHierarchy(s_eliot, new[] { s_dev }),
+                new EmployeeWithReportingHierarchy(s_ron, new[] { s_dev, s_eliot }),
+                new EmployeeWithReportingHierarchy(s_andrew, new[] { s_dev, s_eliot }),
+                new EmployeeWithReportingHierarchy(s_asya, new[] { s_dev, s_eliot, s_ron }),
+                new EmployeeWithReportingHierarchy(s_dan, new[] { s_dev, s_eliot, s_andrew }));
         }
 
         [Fact]
         public void GraphLookup_untyped_based_should_add_expected_stage()
         {
-            var subject = __employeesCollection.Aggregate();
+            var subject = s_employeesCollection.Aggregate();
 
-            var result = subject.GraphLookup(__employeesCollection, "reportsTo", "name", "$reportsTo", "reportingHierarchy");
+            var result = subject.GraphLookup(s_employeesCollection, "reportsTo", "name", "$reportsTo", "reportingHierarchy");
 
             var stage = result.Stages.Single();
-            var renderedStage = stage.Render(__employeesCollection.DocumentSerializer, BsonSerializer.SerializerRegistry);
+            var renderedStage = stage.Render(s_employeesCollection.DocumentSerializer, BsonSerializer.SerializerRegistry);
             renderedStage.Document.Should().Be(
                 @"{
                     $graphLookup : {
@@ -253,10 +253,10 @@ namespace MongoDB.Driver.Tests
         {
             RequireServer.Check();
             EnsureTestData();
-            var subject = __employeesCollection.Aggregate();
+            var subject = s_employeesCollection.Aggregate();
 
             var result = subject
-                .GraphLookup(__employeesCollection, "reportsTo", "name", "$reportsTo", "reportingHierarchy")
+                .GraphLookup(s_employeesCollection, "reportsTo", "name", "$reportsTo", "reportingHierarchy")
                 .ToList();
 
             var comparer = new EmployeeWithReportingHierarchyBsonDocumentEqualityComparer();

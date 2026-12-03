@@ -26,27 +26,27 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
 {
     internal static class SingleMethodToExecutableQueryTranslator<TOutput>
     {
-        private static readonly IExecutableQueryFinalizer<TOutput, TOutput> __singleFinalizer = new SingleFinalizer<TOutput>();
-        private static readonly IReadOnlyMethodInfoSet __singleOverloads;
-        private static readonly IReadOnlyMethodInfoSet __singleOrDefaultOverloads;
-        private static readonly IReadOnlyMethodInfoSet __singleWithPredicateOverloads;
-        private static readonly IExecutableQueryFinalizer<TOutput, TOutput> __singleOrDefaultFinalizer = new SingleOrDefaultFinalizer<TOutput>();
+        private static readonly IExecutableQueryFinalizer<TOutput, TOutput> s_singleFinalizer = new SingleFinalizer<TOutput>();
+        private static readonly IReadOnlyMethodInfoSet s_singleOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_singleOrDefaultOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_singleWithPredicateOverloads;
+        private static readonly IExecutableQueryFinalizer<TOutput, TOutput> s_singleOrDefaultFinalizer = new SingleOrDefaultFinalizer<TOutput>();
 
         static SingleMethodToExecutableQueryTranslator()
         {
-            __singleOverloads = MethodInfoSet.Create(
+            s_singleOverloads = MethodInfoSet.Create(
             [
                 QueryableMethod.SingleOverloads,
                 MongoQueryableMethod.SingleOverloads
             ]);
 
-            __singleWithPredicateOverloads = MethodInfoSet.Create(
+            s_singleWithPredicateOverloads = MethodInfoSet.Create(
             [
                 QueryableMethod.SingleWithPredicateOverloads,
                 MongoQueryableMethod.SingleWithPredicateOverloads
             ]);
 
-            __singleOrDefaultOverloads = MethodInfoSet.Create(
+            s_singleOrDefaultOverloads = MethodInfoSet.Create(
             [
                 QueryableMethod.SingleOrDefaultOverloads,
                 MongoQueryableMethod.SingleOrDefaultOverloads
@@ -58,12 +58,12 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
             var method = expression.Method;
             var arguments = expression.Arguments;
 
-            if (method.IsOneOf(__singleOverloads))
+            if (method.IsOneOf(s_singleOverloads))
             {
                 var sourceExpression = arguments[0];
                 var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
 
-                if (method.IsOneOf(__singleWithPredicateOverloads))
+                if (method.IsOneOf(s_singleWithPredicateOverloads))
                 {
                     ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method, "with a predicate");
 
@@ -79,7 +79,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
                     AstStage.Limit(2),
                     pipeline.OutputSerializer);
 
-                var finalizer = method.IsOneOf(__singleOrDefaultOverloads) ? __singleOrDefaultFinalizer : __singleFinalizer;
+                var finalizer = method.IsOneOf(s_singleOrDefaultOverloads) ? s_singleOrDefaultFinalizer : s_singleFinalizer;
 
                 return ExecutableQuery.Create(
                     provider,

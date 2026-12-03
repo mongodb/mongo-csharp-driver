@@ -1059,7 +1059,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests.Translator
         [Fact]
         public void OfType()
         {
-            Assert(__otherCollection,
+            Assert(s_otherCollection,
                 x => x.Children.OfType<OtherChild2>().Any(y => y.Z == 10),
                 0,
                 "{Children: {$elemMatch: { _t: 'OtherChild2', Z: 10 }}}");
@@ -1087,7 +1087,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests.Translator
         public void Binding_through_a_necessary_conversion()
         {
             long id = 10;
-            var root = __collection.FindSync(x => x.Id == id).FirstOrDefault();
+            var root = s_collection.FindSync(x => x.Id == id).FirstOrDefault();
 
             root.Should().NotBeNull();
             root.A.Should().Be("Awesome");
@@ -1096,7 +1096,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests.Translator
         [Fact]
         public void Binding_through_an_unnecessary_conversion()
         {
-            var root = FindFirstOrDefault(__collection, 10);
+            var root = FindFirstOrDefault(s_collection, 10);
 
             root.Should().NotBeNull();
             root.A.Should().Be("Awesome");
@@ -1105,7 +1105,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests.Translator
         [Fact]
         public void Binding_through_an_unnecessary_conversion_with_a_builder()
         {
-            var root = FindFirstOrDefaultWithBuilder(__collection, 10);
+            var root = FindFirstOrDefaultWithBuilder(s_collection, 10);
 
             root.Should().NotBeNull();
             root.A.Should().Be("Awesome");
@@ -1115,7 +1115,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests.Translator
         public void Injecting_a_filter()
         {
             var filter = Builders<Root>.Filter.Eq(x => x.B, "Balloon");
-            var root = __collection.FindSync(x => filter.Inject()).Single();
+            var root = s_collection.FindSync(x => filter.Inject()).Single();
 
             root.Should().NotBeNull();
             root.A.Should().Be("Awesome");
@@ -1126,7 +1126,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests.Translator
         public void Injecting_a_filter_with_a_conjunction()
         {
             var filter = Builders<Root>.Filter.Eq(x => x.B, "Balloon");
-            var root = __collection.FindSync(x => x.A == "Awesome" && filter.Inject()).Single();
+            var root = s_collection.FindSync(x => x.A == "Awesome" && filter.Inject()).Single();
 
             root.Should().NotBeNull();
             root.A.Should().Be("Awesome");
@@ -1175,7 +1175,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests.Translator
 
         private void Assert(Expression<Func<Root, bool>> filter, int expectedCount, BsonDocument expectedFilter)
         {
-            Assert(__collection, filter, expectedCount, expectedFilter);
+            Assert(s_collection, filter, expectedCount, expectedFilter);
         }
 
         protected override void FillCustomDocuments(List<Root> customDocuments)
@@ -1207,9 +1207,9 @@ namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests.Translator
 
         private void AssertUsingCustomCollection(Expression<Func<Root, bool>> filter, BsonDocument expectedFilter)
         {
-            var expectedResult = __customDocuments.Where(filter.Compile()).ToList();
+            var expectedResult = s_customDocuments.Where(filter.Compile()).ToList();
 
-            var queryResult = Assert(__customCollection, filter, expectedResult.Count, expectedFilter);
+            var queryResult = Assert(s_customCollection, filter, expectedResult.Count, expectedFilter);
 
             queryResult.Select(r => r.Id).Should().Equal(expectedResult.Select(r => r.Id));
         }

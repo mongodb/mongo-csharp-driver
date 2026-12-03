@@ -29,7 +29,7 @@ namespace MongoDB.Driver.Core.Configuration
     public class ClusterSettings
     {
         #region static
-        private static readonly IReadOnlyList<EndPoint> __defaultEndPoints = new EndPoint[] { new DnsEndPoint("localhost", 27017) };
+        private static readonly IReadOnlyList<EndPoint> s_defaultEndPoints = new EndPoint[] { new DnsEndPoint("localhost", 27017) };
         #endregion
 
         private readonly CryptClientSettings _cryptClientSettings;
@@ -82,7 +82,7 @@ namespace MongoDB.Driver.Core.Configuration
         {
             _cryptClientSettings = cryptClientSettings.WithDefault(null);
             _directConnection = directConnection.WithDefault(false);
-            _endPoints = Ensure.IsNotNull(endPoints.WithDefault(__defaultEndPoints), nameof(endPoints)).ToList();
+            _endPoints = Ensure.IsNotNull(endPoints.WithDefault(s_defaultEndPoints), nameof(endPoints)).ToList();
             _loadBalanced = loadBalanced.WithDefault(false);
             _localThreshold = Ensure.IsInfiniteOrGreaterThanOrEqualToZero(localThreshold.WithDefault(TimeSpan.FromMilliseconds(15)), nameof(localThreshold));
             _replicaSetName = replicaSetName.WithDefault(null);

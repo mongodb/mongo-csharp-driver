@@ -29,19 +29,19 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
 {
     internal static class MinMethodToExecutableQueryTranslator<TOutput>
     {
-        private static readonly IExecutableQueryFinalizer<TOutput, TOutput> __finalizer = new SingleFinalizer<TOutput>();
-        private static readonly IReadOnlyMethodInfoSet __minOverloads;
-        private static readonly IReadOnlyMethodInfoSet __minWithSelectorOverloads;
+        private static readonly IExecutableQueryFinalizer<TOutput, TOutput> s_finalizer = new SingleFinalizer<TOutput>();
+        private static readonly IReadOnlyMethodInfoSet s_minOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_minWithSelectorOverloads;
 
         static MinMethodToExecutableQueryTranslator()
         {
-            __minOverloads = MethodInfoSet.Create(
+            s_minOverloads = MethodInfoSet.Create(
             [
                 QueryableMethod.MinOverloads,
                 MongoQueryableMethod.MinOverloads,
             ]);
 
-            __minWithSelectorOverloads = MethodInfoSet.Create(
+            s_minWithSelectorOverloads = MethodInfoSet.Create(
             [
                 QueryableMethod.MinWithSelector,
                 MongoQueryableMethod.MinWithSelectorAsync,
@@ -53,7 +53,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
             var method = expression.Method;
             var arguments = expression.Arguments;
 
-            if (method.IsOneOf(__minOverloads))
+            if (method.IsOneOf(s_minOverloads))
             {
                 var sourceExpression = arguments[0];
                 var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
@@ -62,7 +62,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
                 var sourceSerializer = pipeline.OutputSerializer;
                 AstExpression valueAst;
                 IBsonSerializer valueSerializer;
-                if (method.IsOneOf(__minWithSelectorOverloads))
+                if (method.IsOneOf(s_minWithSelectorOverloads))
                 {
                     var selectorLambda = ExpressionHelper.UnquoteLambda(arguments[1]);
                     var selectorTranslation = ExpressionToAggregationExpressionTranslator.TranslateLambdaBody(context, selectorLambda, sourceSerializer, asRoot: true);
@@ -93,7 +93,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
                 return ExecutableQuery.Create(
                     provider,
                     pipeline,
-                    __finalizer);
+                    s_finalizer);
             }
 
             throw new ExpressionNotSupportedException(expression);

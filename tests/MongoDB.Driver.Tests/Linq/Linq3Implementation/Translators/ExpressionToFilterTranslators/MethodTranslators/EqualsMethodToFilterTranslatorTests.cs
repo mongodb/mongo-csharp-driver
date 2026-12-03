@@ -21,7 +21,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionTo
 {
     public class EqualsMethodToFilterTranslatorTests
     {
-        private static readonly RenderArgs<TestClass> __args = new(
+        private static readonly RenderArgs<TestClass> s_args = new(
             BsonSerializer.SerializerRegistry.GetSerializer<TestClass>(),
             BsonSerializer.SerializerRegistry);
 
@@ -32,7 +32,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionTo
 
             var filter = Builders<TestClass>.Filter.Where(e => e.NullableIntegerProperty.Equals(value));
 
-            filter.Render(__args).Should().Be("{ NullableIntegerProperty : 2 }");
+            filter.Render(s_args).Should().Be("{ NullableIntegerProperty : 2 }");
         }
 
         [Fact]
@@ -42,7 +42,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionTo
 
             var filter = Builders<TestClass>.Filter.Where(e => e.NullableIntegerProperty.Equals(value));
 
-            filter.Render(__args).Should().Be("{ NullableIntegerProperty : 2 }");
+            filter.Render(s_args).Should().Be("{ NullableIntegerProperty : 2 }");
         }
 
         [Fact]
@@ -50,7 +50,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionTo
         {
             var filter = Builders<TestClass>.Filter.Where(e => e.NullableIntegerProperty.Equals(null));
 
-            filter.Render(__args).Should().Be("{ NullableIntegerProperty : null }");
+            filter.Render(s_args).Should().Be("{ NullableIntegerProperty : null }");
         }
 
         [Fact]
@@ -60,7 +60,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionTo
 
             var filter = Builders<TestClass>.Filter.Where(e => e.IntegerProperty.Equals(value));
 
-            filter.Render(__args).Should().Be("{ IntegerProperty : 1 }");
+            filter.Render(s_args).Should().Be("{ IntegerProperty : 1 }");
         }
 
         [Fact]
@@ -70,7 +70,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionTo
 
             var filter = Builders<TestClass>.Filter.Where(e => value.Equals(e.IntegerProperty));
 
-            filter.Render(__args).Should().Be("{ IntegerProperty : 1 }");
+            filter.Render(s_args).Should().Be("{ IntegerProperty : 1 }");
         }
 
         [Fact]
@@ -80,7 +80,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionTo
 
             var filter = Builders<TestClass>.Filter.Where(e => e.NullableIntegerProperty.Equals(value));
 
-            filter.Render(__args).Should().Be("{ $expr : { $eq : ['$NullableIntegerProperty', '2'] } }");
+            filter.Render(s_args).Should().Be("{ $expr : { $eq : ['$NullableIntegerProperty', '2'] } }");
         }
 
         [Fact]
@@ -90,7 +90,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionTo
 
             var filter = Builders<TestClass>.Filter.Where(e => e.NullableIntegerProperty.Equals(value));
 
-            filter.Render(__args).Should().Be("{ NullableIntegerProperty : 2147483648 }");
+            filter.Render(s_args).Should().Be("{ NullableIntegerProperty : 2147483648 }");
         }
 
         public class TestClass

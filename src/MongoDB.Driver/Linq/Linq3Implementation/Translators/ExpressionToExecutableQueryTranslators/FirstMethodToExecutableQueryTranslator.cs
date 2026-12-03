@@ -26,20 +26,20 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
 {
     internal static class FirstMethodToExecutableQueryTranslator<TOutput>
     {
-        private static readonly IExecutableQueryFinalizer<TOutput, TOutput> __firstFinalizer = new FirstFinalizer<TOutput>();
-        private static readonly IReadOnlyMethodInfoSet __firstOverloads;
-        private static readonly IReadOnlyMethodInfoSet __firstWithPredicateOverloads;
-        private static readonly IExecutableQueryFinalizer<TOutput, TOutput> __firstOrDefaultFinalizer = new FirstOrDefaultFinalizer<TOutput>();
+        private static readonly IExecutableQueryFinalizer<TOutput, TOutput> s_firstFinalizer = new FirstFinalizer<TOutput>();
+        private static readonly IReadOnlyMethodInfoSet s_firstOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_firstWithPredicateOverloads;
+        private static readonly IExecutableQueryFinalizer<TOutput, TOutput> s_firstOrDefaultFinalizer = new FirstOrDefaultFinalizer<TOutput>();
 
         static FirstMethodToExecutableQueryTranslator()
         {
-            __firstOverloads = MethodInfoSet.Create(
+            s_firstOverloads = MethodInfoSet.Create(
             [
                 QueryableMethod.FirstOverloads,
                 MongoQueryableMethod.FirstOverloads
             ]);
 
-            __firstWithPredicateOverloads = MethodInfoSet.Create(
+            s_firstWithPredicateOverloads = MethodInfoSet.Create(
             [
                 QueryableMethod.FirstWithPredicateOverloads,
                 MongoQueryableMethod.FirstWithPredicateOverloads
@@ -51,12 +51,12 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
             var method = expression.Method;
             var arguments = expression.Arguments;
 
-            if (method.IsOneOf(__firstOverloads))
+            if (method.IsOneOf(s_firstOverloads))
             {
                 var sourceExpression = arguments[0];
                 var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
 
-                if (method.IsOneOf(__firstWithPredicateOverloads))
+                if (method.IsOneOf(s_firstWithPredicateOverloads))
                 {
                     ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method, "with a predicate");
 
@@ -72,7 +72,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
                     AstStage.Limit(1),
                     pipeline.OutputSerializer);
 
-                var finalizer = method.Name == "FirstOrDefault" ? __firstOrDefaultFinalizer : __firstFinalizer;
+                var finalizer = method.Name == "FirstOrDefault" ? s_firstOrDefaultFinalizer : s_firstFinalizer;
 
                 return ExecutableQuery.Create(
                     provider,

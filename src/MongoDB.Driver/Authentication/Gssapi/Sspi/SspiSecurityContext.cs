@@ -26,7 +26,7 @@ namespace MongoDB.Driver.Authentication.Gssapi.Sspi
     /// </summary>
     internal class SspiSecurityContext : SafeHandle, ISecurityContext
     {
-        private static readonly int __maxTokenSize;
+        private static readonly int s_maxTokenSize;
 
         private readonly string _servicePrincipalName;
         private SspiSecurityCredential _credential;
@@ -36,7 +36,7 @@ namespace MongoDB.Driver.Authentication.Gssapi.Sspi
 
         static SspiSecurityContext()
         {
-            __maxTokenSize = GetMaxTokenSize();
+            s_maxTokenSize = GetMaxTokenSize();
         }
 
         public SspiSecurityContext(string servicePrincipalName, SspiSecurityCredential credential)
@@ -224,7 +224,7 @@ namespace MongoDB.Driver.Authentication.Gssapi.Sspi
         {
             byte[] outBytes;
 
-            var outputBuffer = new SecurityBufferDescriptor(__maxTokenSize);
+            var outputBuffer = new SecurityBufferDescriptor(s_maxTokenSize);
 
             bool credentialAddRefSuccess = false;
             bool contextAddRefSuccess = false;

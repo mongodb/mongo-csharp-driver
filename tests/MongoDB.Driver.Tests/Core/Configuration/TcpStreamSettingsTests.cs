@@ -24,7 +24,7 @@ namespace MongoDB.Driver.Core.Configuration
 {
     public class TcpStreamSettingsTests
     {
-        private static readonly TcpStreamSettings __defaults = new TcpStreamSettings();
+        private static readonly TcpStreamSettings s_defaults = new TcpStreamSettings();
 
         [Fact]
         public void constructor_should_initialize_instance()
@@ -126,12 +126,12 @@ namespace MongoDB.Driver.Core.Configuration
             var subject = new TcpStreamSettings(addressFamily: addressFamily);
 
             subject.AddressFamily.Should().Be(addressFamily);
-            subject.ConnectTimeout.Should().Be(__defaults.ConnectTimeout);
-            subject.ReadTimeout.Should().Be(__defaults.ReadTimeout);
-            subject.ReceiveBufferSize.Should().Be(__defaults.ReceiveBufferSize);
-            subject.SendBufferSize.Should().Be(__defaults.SendBufferSize);
-            subject.SocketConfigurator.Should().Be(__defaults.SocketConfigurator);
-            subject.WriteTimeout.Should().Be(__defaults.WriteTimeout);
+            subject.ConnectTimeout.Should().Be(s_defaults.ConnectTimeout);
+            subject.ReadTimeout.Should().Be(s_defaults.ReadTimeout);
+            subject.ReceiveBufferSize.Should().Be(s_defaults.ReceiveBufferSize);
+            subject.SendBufferSize.Should().Be(s_defaults.SendBufferSize);
+            subject.SocketConfigurator.Should().Be(s_defaults.SocketConfigurator);
+            subject.WriteTimeout.Should().Be(s_defaults.WriteTimeout);
         }
 
         [Fact]
@@ -141,13 +141,13 @@ namespace MongoDB.Driver.Core.Configuration
 
             var subject = new TcpStreamSettings(connectTimeout: connectTimeout);
 
-            subject.AddressFamily.Should().Be(__defaults.AddressFamily);
+            subject.AddressFamily.Should().Be(s_defaults.AddressFamily);
             subject.ConnectTimeout.Should().Be(connectTimeout);
-            subject.ReadTimeout.Should().Be(__defaults.ReadTimeout);
-            subject.ReceiveBufferSize.Should().Be(__defaults.ReceiveBufferSize);
-            subject.SendBufferSize.Should().Be(__defaults.SendBufferSize);
-            subject.SocketConfigurator.Should().Be(__defaults.SocketConfigurator);
-            subject.WriteTimeout.Should().Be(__defaults.WriteTimeout);
+            subject.ReadTimeout.Should().Be(s_defaults.ReadTimeout);
+            subject.ReceiveBufferSize.Should().Be(s_defaults.ReceiveBufferSize);
+            subject.SendBufferSize.Should().Be(s_defaults.SendBufferSize);
+            subject.SocketConfigurator.Should().Be(s_defaults.SocketConfigurator);
+            subject.WriteTimeout.Should().Be(s_defaults.WriteTimeout);
         }
 
         [Fact]
@@ -157,13 +157,13 @@ namespace MongoDB.Driver.Core.Configuration
 
             var subject = new TcpStreamSettings(readTimeout: readTimeout);
 
-            subject.AddressFamily.Should().Be(__defaults.AddressFamily);
+            subject.AddressFamily.Should().Be(s_defaults.AddressFamily);
             subject.ConnectTimeout.Should().Be(subject.ConnectTimeout);
             subject.ReadTimeout.Should().Be(readTimeout);
-            subject.ReceiveBufferSize.Should().Be(__defaults.ReceiveBufferSize);
-            subject.SendBufferSize.Should().Be(__defaults.SendBufferSize);
-            subject.SocketConfigurator.Should().Be(__defaults.SocketConfigurator);
-            subject.WriteTimeout.Should().Be(__defaults.WriteTimeout);
+            subject.ReceiveBufferSize.Should().Be(s_defaults.ReceiveBufferSize);
+            subject.SendBufferSize.Should().Be(s_defaults.SendBufferSize);
+            subject.SocketConfigurator.Should().Be(s_defaults.SocketConfigurator);
+            subject.WriteTimeout.Should().Be(s_defaults.WriteTimeout);
         }
 
         [Fact]
@@ -173,13 +173,13 @@ namespace MongoDB.Driver.Core.Configuration
 
             var subject = new TcpStreamSettings(receiveBufferSize: receiveBufferSize);
 
-            subject.AddressFamily.Should().Be(__defaults.AddressFamily);
+            subject.AddressFamily.Should().Be(s_defaults.AddressFamily);
             subject.ConnectTimeout.Should().Be(subject.ConnectTimeout);
             subject.ReadTimeout.Should().Be(subject.ReadTimeout);
             subject.ReceiveBufferSize.Should().Be(receiveBufferSize);
-            subject.SendBufferSize.Should().Be(__defaults.SendBufferSize);
-            subject.SocketConfigurator.Should().Be(__defaults.SocketConfigurator);
-            subject.WriteTimeout.Should().Be(__defaults.WriteTimeout);
+            subject.SendBufferSize.Should().Be(s_defaults.SendBufferSize);
+            subject.SocketConfigurator.Should().Be(s_defaults.SocketConfigurator);
+            subject.WriteTimeout.Should().Be(s_defaults.WriteTimeout);
         }
 
         [Fact]
@@ -189,13 +189,13 @@ namespace MongoDB.Driver.Core.Configuration
 
             var subject = new TcpStreamSettings(sendBufferSize: sendBufferSize);
 
-            subject.AddressFamily.Should().Be(__defaults.AddressFamily);
+            subject.AddressFamily.Should().Be(s_defaults.AddressFamily);
             subject.ConnectTimeout.Should().Be(subject.ConnectTimeout);
             subject.ReadTimeout.Should().Be(subject.ReadTimeout);
             subject.ReceiveBufferSize.Should().Be(subject.ReceiveBufferSize);
             subject.SendBufferSize.Should().Be(sendBufferSize);
-            subject.SocketConfigurator.Should().Be(__defaults.SocketConfigurator);
-            subject.WriteTimeout.Should().Be(__defaults.WriteTimeout);
+            subject.SocketConfigurator.Should().Be(s_defaults.SocketConfigurator);
+            subject.WriteTimeout.Should().Be(s_defaults.WriteTimeout);
         }
 
         [Fact]
@@ -205,13 +205,13 @@ namespace MongoDB.Driver.Core.Configuration
 
             var subject = new TcpStreamSettings(socketConfigurator: socketConfigurator);
 
-            subject.AddressFamily.Should().Be(__defaults.AddressFamily);
+            subject.AddressFamily.Should().Be(s_defaults.AddressFamily);
             subject.ConnectTimeout.Should().Be(subject.ConnectTimeout);
             subject.ReadTimeout.Should().Be(subject.ReadTimeout);
             subject.ReceiveBufferSize.Should().Be(subject.ReceiveBufferSize);
             subject.SendBufferSize.Should().Be(subject.SendBufferSize);
             subject.SocketConfigurator.Should().Be(socketConfigurator);
-            subject.WriteTimeout.Should().Be(__defaults.WriteTimeout);
+            subject.WriteTimeout.Should().Be(s_defaults.WriteTimeout);
         }
 
         [Fact]
@@ -221,12 +221,12 @@ namespace MongoDB.Driver.Core.Configuration
 
             var subject = new TcpStreamSettings(writeTimeout: writeTimeout);
 
-            subject.AddressFamily.Should().Be(__defaults.AddressFamily);
+            subject.AddressFamily.Should().Be(s_defaults.AddressFamily);
             subject.ConnectTimeout.Should().Be(subject.ConnectTimeout);
             subject.ReadTimeout.Should().Be(subject.ReadTimeout);
-            subject.ReceiveBufferSize.Should().Be(__defaults.ReceiveBufferSize);
-            subject.SendBufferSize.Should().Be(__defaults.SendBufferSize);
-            subject.SocketConfigurator.Should().Be(__defaults.SocketConfigurator);
+            subject.ReceiveBufferSize.Should().Be(s_defaults.ReceiveBufferSize);
+            subject.SendBufferSize.Should().Be(s_defaults.SendBufferSize);
+            subject.SocketConfigurator.Should().Be(s_defaults.SocketConfigurator);
             subject.WriteTimeout.Should().Be(writeTimeout);
         }
 

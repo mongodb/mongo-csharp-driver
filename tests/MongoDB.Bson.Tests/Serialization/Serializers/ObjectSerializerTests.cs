@@ -34,10 +34,10 @@ namespace MongoDB.Bson.Tests.Serialization
     [Collection(RegisterObjectSerializerFixture.CollectionName)]
     public class ObjectSerializerTests
     {
-        private static readonly Func<Type, bool> __defaultAllowedDeserializationTypes = ObjectSerializer.DefaultAllowedTypes;
-        private static readonly Func<Type, bool> __defaultAllowedSerializationTypes = ObjectSerializer.DefaultAllowedTypes;
-        private static readonly IDiscriminatorConvention __defaultDiscriminatorConvention = BsonSerializer.LookupDiscriminatorConvention(typeof(object));
-        private static readonly GuidRepresentation __defaultGuidRepresentation = GuidRepresentation.Unspecified;
+        private static readonly Func<Type, bool> s_defaultAllowedDeserializationTypes = ObjectSerializer.DefaultAllowedTypes;
+        private static readonly Func<Type, bool> s_defaultAllowedSerializationTypes = ObjectSerializer.DefaultAllowedTypes;
+        private static readonly IDiscriminatorConvention s_defaultDiscriminatorConvention = BsonSerializer.LookupDiscriminatorConvention(typeof(object));
+        private static readonly GuidRepresentation s_defaultGuidRepresentation = GuidRepresentation.Unspecified;
 
         public class C
         {
@@ -320,10 +320,10 @@ namespace MongoDB.Bson.Tests.Serialization
         {
             var subject = new ObjectSerializer();
 
-            subject.AllowedDeserializationTypes.Should().BeSameAs(__defaultAllowedDeserializationTypes);
-            subject.AllowedSerializationTypes.Should().BeSameAs(__defaultAllowedSerializationTypes);
-            subject.DiscriminatorConvention.Should().BeSameAs(__defaultDiscriminatorConvention);
-            subject.GuidRepresentation.Should().Be(__defaultGuidRepresentation);
+            subject.AllowedDeserializationTypes.Should().BeSameAs(s_defaultAllowedDeserializationTypes);
+            subject.AllowedSerializationTypes.Should().BeSameAs(s_defaultAllowedSerializationTypes);
+            subject.DiscriminatorConvention.Should().BeSameAs(s_defaultDiscriminatorConvention);
+            subject.GuidRepresentation.Should().Be(s_defaultGuidRepresentation);
         }
 
         [Fact]
@@ -333,10 +333,10 @@ namespace MongoDB.Bson.Tests.Serialization
 
             var subject = new ObjectSerializer(discriminatorConvention);
 
-            subject.AllowedDeserializationTypes.Should().BeSameAs(__defaultAllowedDeserializationTypes);
-            subject.AllowedSerializationTypes.Should().BeSameAs(__defaultAllowedSerializationTypes);
+            subject.AllowedDeserializationTypes.Should().BeSameAs(s_defaultAllowedDeserializationTypes);
+            subject.AllowedSerializationTypes.Should().BeSameAs(s_defaultAllowedSerializationTypes);
             subject.DiscriminatorConvention.Should().BeSameAs(discriminatorConvention);
-            subject.GuidRepresentation.Should().Be(__defaultGuidRepresentation);
+            subject.GuidRepresentation.Should().Be(s_defaultGuidRepresentation);
         }
 
         [Fact]
@@ -357,8 +357,8 @@ namespace MongoDB.Bson.Tests.Serialization
 
             var subject = new ObjectSerializer(discriminatorConvention, guidRepresentation);
 
-            subject.AllowedDeserializationTypes.Should().BeSameAs(__defaultAllowedDeserializationTypes);
-            subject.AllowedSerializationTypes.Should().BeSameAs(__defaultAllowedSerializationTypes);
+            subject.AllowedDeserializationTypes.Should().BeSameAs(s_defaultAllowedDeserializationTypes);
+            subject.AllowedSerializationTypes.Should().BeSameAs(s_defaultAllowedSerializationTypes);
             subject.DiscriminatorConvention.Should().BeSameAs(discriminatorConvention);
             subject.GuidRepresentation.Should().Be(guidRepresentation);
         }
@@ -381,8 +381,8 @@ namespace MongoDB.Bson.Tests.Serialization
 
             subject.AllowedDeserializationTypes.Should().BeSameAs(allowedTypes);
             subject.AllowedSerializationTypes.Should().BeSameAs(allowedTypes);
-            subject.DiscriminatorConvention.Should().BeSameAs(__defaultDiscriminatorConvention);
-            subject.GuidRepresentation.Should().Be(__defaultGuidRepresentation);
+            subject.DiscriminatorConvention.Should().BeSameAs(s_defaultDiscriminatorConvention);
+            subject.GuidRepresentation.Should().Be(s_defaultGuidRepresentation);
         }
 
         [Fact]
@@ -405,7 +405,7 @@ namespace MongoDB.Bson.Tests.Serialization
             subject.AllowedDeserializationTypes.Should().BeSameAs(allowedTypes);
             subject.AllowedSerializationTypes.Should().BeSameAs(allowedTypes);
             subject.DiscriminatorConvention.Should().BeSameAs(discriminatorConvention);
-            subject.GuidRepresentation.Should().Be(__defaultGuidRepresentation);
+            subject.GuidRepresentation.Should().Be(s_defaultGuidRepresentation);
         }
 
         [Fact]

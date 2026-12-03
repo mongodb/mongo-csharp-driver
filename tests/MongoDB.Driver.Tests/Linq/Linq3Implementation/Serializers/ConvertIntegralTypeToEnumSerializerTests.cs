@@ -24,14 +24,14 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Serializers
 {
     public class ConvertIntegralTypeToEnumSerializerTests
     {
-        private static readonly IBsonSerializer<E> __enumSerializer1 = new ESerializer1();
-        private static readonly IBsonSerializer<E> __enumSerializer2 = new ESerializer2();
+        private static readonly IBsonSerializer<E> s_enumSerializer1 = new ESerializer1();
+        private static readonly IBsonSerializer<E> s_enumSerializer2 = new ESerializer2();
 
         [Fact]
         public void Equals_derived_should_return_false()
         {
-            var x = new ConvertIntegralTypeToEnumSerializer<int, int, E>(__enumSerializer1);
-            var y = new DerivedFromConvertIntegralTypeToEnumSerializer<int, int, E>(__enumSerializer1);
+            var x = new ConvertIntegralTypeToEnumSerializer<int, int, E>(s_enumSerializer1);
+            var y = new DerivedFromConvertIntegralTypeToEnumSerializer<int, int, E>(s_enumSerializer1);
 
             var result = x.Equals(y);
 
@@ -41,7 +41,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Serializers
         [Fact]
         public void Equals_null_should_return_false()
         {
-            var x = new ConvertIntegralTypeToEnumSerializer<int, int, E>(__enumSerializer1);
+            var x = new ConvertIntegralTypeToEnumSerializer<int, int, E>(s_enumSerializer1);
 
             var result = x.Equals(null);
 
@@ -51,7 +51,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Serializers
         [Fact]
         public void Equals_object_should_return_false()
         {
-            var x = new ConvertIntegralTypeToEnumSerializer<int, int, E>(__enumSerializer1);
+            var x = new ConvertIntegralTypeToEnumSerializer<int, int, E>(s_enumSerializer1);
             var y = new object();
 
             var result = x.Equals(y);
@@ -62,7 +62,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Serializers
         [Fact]
         public void Equals_self_should_return_true()
         {
-            var x = new ConvertIntegralTypeToEnumSerializer<int, int, E>(__enumSerializer1);
+            var x = new ConvertIntegralTypeToEnumSerializer<int, int, E>(s_enumSerializer1);
 
             var result = x.Equals(x);
 
@@ -72,8 +72,8 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Serializers
         [Fact]
         public void Equals_with_equal_fields_should_return_true()
         {
-            var x = new ConvertIntegralTypeToEnumSerializer<int, int, E>(__enumSerializer1);
-            var y = new ConvertIntegralTypeToEnumSerializer<int, int, E>(__enumSerializer1);
+            var x = new ConvertIntegralTypeToEnumSerializer<int, int, E>(s_enumSerializer1);
+            var y = new ConvertIntegralTypeToEnumSerializer<int, int, E>(s_enumSerializer1);
 
             var result = x.Equals(y);
 
@@ -83,8 +83,8 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Serializers
         [Fact]
         public void Equals_with_not_equal_field_should_return_false()
         {
-            var x = new ConvertIntegralTypeToEnumSerializer<int, int, E>(__enumSerializer1);
-            var y = new ConvertIntegralTypeToEnumSerializer<int, int, E>(__enumSerializer2);
+            var x = new ConvertIntegralTypeToEnumSerializer<int, int, E>(s_enumSerializer1);
+            var y = new ConvertIntegralTypeToEnumSerializer<int, int, E>(s_enumSerializer2);
 
             var result = x.Equals(y);
 
@@ -94,7 +94,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Serializers
         [Fact]
         public void GetHashCode_should_return_zero()
         {
-            var x = new ConvertIntegralTypeToEnumSerializer<int, int, E>(__enumSerializer1);
+            var x = new ConvertIntegralTypeToEnumSerializer<int, int, E>(s_enumSerializer1);
 
             var result = x.GetHashCode();
 

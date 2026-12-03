@@ -134,7 +134,7 @@ namespace MongoDB.Driver
 
     internal static class ValueRangeWindowBoundaryConvertingValueSerializerFactory
     {
-        private static readonly IReadOnlyDictionary<Type, Type[]> __allowedConversions = new Dictionary<Type, Type[]>
+        private static readonly IReadOnlyDictionary<Type, Type[]> s_allowedConversions = new Dictionary<Type, Type[]>
         {
             // sortByType => list of allowed valueTypes
             { typeof(byte), new[] { typeof(sbyte)} },
@@ -173,7 +173,7 @@ namespace MongoDB.Driver
 
         private static bool IsAllowedConversion(Type valueType, Type sortByType)
         {
-            if (__allowedConversions.TryGetValue(sortByType, out var allowedValueTypes))
+            if (s_allowedConversions.TryGetValue(sortByType, out var allowedValueTypes))
             {
                 return allowedValueTypes.Contains(valueType);
             }

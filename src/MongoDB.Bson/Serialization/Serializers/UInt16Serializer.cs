@@ -26,12 +26,12 @@ namespace MongoDB.Bson.Serialization.Serializers
     public sealed class UInt16Serializer : StructSerializerBase<ushort>, IRepresentationConfigurable<UInt16Serializer>, IRepresentationConverterConfigurable<UInt16Serializer>
     {
         #region static
-        private static readonly UInt16Serializer __instance = new();
+        private static readonly UInt16Serializer s_instance = new();
 
         /// <summary>
         /// Gets a cached instance of an UInt16Serializer;
         /// </summary>
-        public static UInt16Serializer Instance => __instance;
+        public static UInt16Serializer Instance => s_instance;
         #endregion
 
         private readonly BsonType _representation;

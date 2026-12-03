@@ -22,11 +22,11 @@ namespace MongoDB.Bson.TestHelpers.EqualityComparers
     public class ReferenceEqualsEqualityComparer : IEqualityComparer
     {
         #region static
-        private static readonly IEqualityComparer __instance = new ReferenceEqualsEqualityComparer();
+        private static readonly IEqualityComparer s_instance = new ReferenceEqualsEqualityComparer();
 
         public static IEqualityComparer Instance
         {
-            get { return __instance; }
+            get { return s_instance; }
         }
         #endregion
 
@@ -45,11 +45,11 @@ namespace MongoDB.Bson.TestHelpers.EqualityComparers
         where T : class, IEquatable<T>
     {
         #region static
-        private static readonly IEqualityComparer<T> __instance = new ReferenceEqualsEqualityComparer<T>();
+        private static readonly IEqualityComparer<T> s_instance = new ReferenceEqualsEqualityComparer<T>();
 
         public static IEqualityComparer<T> Instance
         {
-            get { return __instance; }
+            get { return s_instance; }
         }
         #endregion
 

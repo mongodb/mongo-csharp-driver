@@ -34,13 +34,13 @@ namespace MongoDB.Driver.Core.Operations
         private const string SystemOverloadedErrorLabel = "SystemOverloadedError";
         public const string NoWritesPerformedErrorLabel = "NoWritesPerformed";
 
-        private static readonly HashSet<ServerErrorCode> __resumableChangeStreamErrorCodes;
-        private static readonly HashSet<Type> __resumableChangeStreamExceptions;
-        private static readonly HashSet<Type> __retryableReadExceptions;
-        private static readonly HashSet<Type> __retryableWriteExceptions;
-        private static readonly HashSet<ServerErrorCode> __retryableReadErrorCodes;
-        private static readonly HashSet<ServerErrorCode> __retryableWriteErrorCodes;
-        private static readonly HashSet<string> __saslCommands;
+        private static readonly HashSet<ServerErrorCode> s_resumableChangeStreamErrorCodes;
+        private static readonly HashSet<Type> s_resumableChangeStreamExceptions;
+        private static readonly HashSet<Type> s_retryableReadExceptions;
+        private static readonly HashSet<Type> s_retryableWriteExceptions;
+        private static readonly HashSet<ServerErrorCode> s_retryableReadErrorCodes;
+        private static readonly HashSet<ServerErrorCode> s_retryableWriteErrorCodes;
+        private static readonly HashSet<string> s_saslCommands;
 
         static RetryabilityHelper()
         {
@@ -51,11 +51,11 @@ namespace MongoDB.Driver.Core.Operations
                 typeof(MongoConnectionPoolPausedException)
             };
 
-            __resumableChangeStreamExceptions = new HashSet<Type>(resumableAndRetryableExceptions);
+            s_resumableChangeStreamExceptions = new HashSet<Type>(resumableAndRetryableExceptions);
 
-            __retryableReadExceptions = new HashSet<Type>(resumableAndRetryableExceptions);
+            s_retryableReadExceptions = new HashSet<Type>(resumableAndRetryableExceptions);
 
-            __retryableWriteExceptions = new HashSet<Type>(resumableAndRetryableExceptions);
+            s_retryableWriteExceptions = new HashSet<Type>(resumableAndRetryableExceptions);
 
             var retryableReadAndWriteErrorCodes = new HashSet<ServerErrorCode>
             {
@@ -66,14 +66,14 @@ namespace MongoDB.Driver.Core.Operations
                 ServerErrorCode.SocketException
             };
 
-            __retryableReadErrorCodes = new HashSet<ServerErrorCode>(retryableReadAndWriteErrorCodes)
+            s_retryableReadErrorCodes = new HashSet<ServerErrorCode>(retryableReadAndWriteErrorCodes)
             {
                 ServerErrorCode.ReadConcernMajorityNotAvailableYet
             };
 
-            __retryableWriteErrorCodes = new HashSet<ServerErrorCode>(retryableReadAndWriteErrorCodes);
+            s_retryableWriteErrorCodes = new HashSet<ServerErrorCode>(retryableReadAndWriteErrorCodes);
 
-            __resumableChangeStreamErrorCodes = new HashSet<ServerErrorCode>()
+            s_resumableChangeStreamErrorCodes = new HashSet<ServerErrorCode>()
             {
                 ServerErrorCode.HostUnreachable,
                 ServerErrorCode.HostNotFound,
@@ -95,7 +95,7 @@ namespace MongoDB.Driver.Core.Operations
                 ServerErrorCode.FailedToSatisfyReadPreference
             };
 
-            __saslCommands = new HashSet<string>
+            s_saslCommands = new HashSet<string>
             {
                 SaslAuthenticator.SaslStartCommand,
                 SaslAuthenticator.SaslContinueCommand
@@ -193,13 +193,13 @@ namespace MongoDB.Driver.Core.Operations
             if (exception is MongoCommandException commandException)
             {
                 var code = (ServerErrorCode)commandException.Code;
-                if (__resumableChangeStreamErrorCodes.Contains(code))
+                if (s_resumableChangeStreamErrorCodes.Contains(code))
                 {
                     return true;
                 }
             }
 
-            return __resumableChangeStreamExceptions.Contains(exception.GetType());
+            return s_resumableChangeStreamExceptions.Contains(exception.GetType());
         }
 
         /// <summary>
@@ -214,11 +214,11 @@ namespace MongoDB.Driver.Core.Operations
         public static bool IsReauthenticationRequested(MongoCommandException mongoCommandException, BsonDocument command)
             => mongoCommandException.Code == (int)ServerErrorCode.ReauthenticationRequired &&
                // SASL commands should not be reauthenticated on sending level
-               !__saslCommands.Overlaps(command.Names);
+               !s_saslCommands.Overlaps(command.Names);
 
         public static bool IsRetryableReadException(Exception exception)
         {
-            if (__retryableReadExceptions.Contains(exception.GetType()) || IsNetworkException(exception))
+            if (s_retryableReadExceptions.Contains(exception.GetType()) || IsNetworkException(exception))
             {
                 return true;
             }
@@ -226,7 +226,7 @@ namespace MongoDB.Driver.Core.Operations
             if (exception is MongoCommandException commandException)
             {
                 var code = (ServerErrorCode)commandException.Code;
-                if (__retryableReadErrorCodes.Contains(code))
+                if (s_retryableReadErrorCodes.Contains(code))
                 {
                     return true;
                 }
@@ -276,7 +276,7 @@ namespace MongoDB.Driver.Core.Operations
             // on all servers from 4.4 on we would have returned false in the previous if statement
             // so from this point on we know we are connected to a pre 4.4 server
 
-            if (__retryableWriteExceptions.Contains(exception.GetType()))
+            if (s_retryableWriteExceptions.Contains(exception.GetType()))
             {
                 return true;
             }
@@ -285,7 +285,7 @@ namespace MongoDB.Driver.Core.Operations
             if (commandException != null)
             {
                 var code = (ServerErrorCode)commandException.Code;
-                if (__retryableWriteErrorCodes.Contains(code))
+                if (s_retryableWriteErrorCodes.Contains(code))
                 {
                     return true;
                 }

@@ -24,12 +24,12 @@ namespace MongoDB.Bson.Serialization.Serializers
     public sealed class ByteArraySerializer : SealedClassSerializerBase<byte[]>, IRepresentationConfigurable<ByteArraySerializer>
     {
         #region static
-        private static readonly ByteArraySerializer __instance = new ByteArraySerializer();
+        private static readonly ByteArraySerializer s_instance = new ByteArraySerializer();
 
         /// <summary>
         /// Gets a cached instance of a ByteArraySerializer.
         /// </summary>
-        public static ByteArraySerializer Instance => __instance;
+        public static ByteArraySerializer Instance => s_instance;
         #endregion
 
         private readonly BsonType _representation;

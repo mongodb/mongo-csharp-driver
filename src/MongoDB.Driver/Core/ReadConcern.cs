@@ -25,42 +25,42 @@ namespace MongoDB.Driver
     /// </summary>
     public sealed class ReadConcern : IEquatable<ReadConcern>, IConvertibleToBsonDocument
     {
-        private static readonly ReadConcern __available = new ReadConcern(ReadConcernLevel.Available);
-        private static readonly ReadConcern __default = new ReadConcern();
-        private static readonly ReadConcern __linearizable = new ReadConcern(ReadConcernLevel.Linearizable);
-        private static readonly ReadConcern __local = new ReadConcern(ReadConcernLevel.Local);
-        private static readonly ReadConcern __majority = new ReadConcern(ReadConcernLevel.Majority);
-        private static readonly ReadConcern __snapshot = new ReadConcern(ReadConcernLevel.Snapshot);
+        private static readonly ReadConcern s_available = new ReadConcern(ReadConcernLevel.Available);
+        private static readonly ReadConcern s_default = new ReadConcern();
+        private static readonly ReadConcern s_linearizable = new ReadConcern(ReadConcernLevel.Linearizable);
+        private static readonly ReadConcern s_local = new ReadConcern(ReadConcernLevel.Local);
+        private static readonly ReadConcern s_majority = new ReadConcern(ReadConcernLevel.Majority);
+        private static readonly ReadConcern s_snapshot = new ReadConcern(ReadConcernLevel.Snapshot);
 
         /// <summary>
         /// Gets an available read concern.
         /// </summary>
-        public static ReadConcern Available => __available;
+        public static ReadConcern Available => s_available;
 
         /// <summary>
         /// Gets a default read concern.
         /// </summary>
-        public static ReadConcern Default => __default;
+        public static ReadConcern Default => s_default;
 
         /// <summary>
         /// Gets a linearizable read concern.
         /// </summary>
-        public static ReadConcern Linearizable => __linearizable;
+        public static ReadConcern Linearizable => s_linearizable;
 
         /// <summary>
         /// Gets a local read concern.
         /// </summary>
-        public static ReadConcern Local => __local;
+        public static ReadConcern Local => s_local;
 
         /// <summary>
         /// Gets a majority read concern.
         /// </summary>
-        public static ReadConcern Majority => __majority;
+        public static ReadConcern Majority => s_majority;
 
         /// <summary>
         /// Gets a snapshot read concern.
         /// </summary>
-        public static ReadConcern Snapshot => __snapshot;
+        public static ReadConcern Snapshot => s_snapshot;
 
         /// <summary>
         /// Creates a read concern from a document.

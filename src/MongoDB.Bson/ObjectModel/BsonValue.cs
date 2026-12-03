@@ -26,7 +26,7 @@ namespace MongoDB.Bson
     /// </summary>
     public abstract class BsonValue : IComparable<BsonValue>, IConvertible, IEquatable<BsonValue>
     {
-        private static readonly Dictionary<BsonType, int> __bsonTypeSortOrder = new Dictionary<BsonType, int>
+        private static readonly Dictionary<BsonType, int> s_bsonTypeSortOrder = new Dictionary<BsonType, int>
         {
             { BsonType.MinKey, 1 },
             { BsonType.Undefined, 2 },
@@ -1226,7 +1226,7 @@ namespace MongoDB.Bson
         public int CompareTypeTo(BsonValue other)
         {
             if (object.ReferenceEquals(other, null)) { return 1; }
-            return __bsonTypeSortOrder[BsonType].CompareTo(__bsonTypeSortOrder[other.BsonType]);
+            return s_bsonTypeSortOrder[BsonType].CompareTo(s_bsonTypeSortOrder[other.BsonType]);
         }
 
         /// <summary>
