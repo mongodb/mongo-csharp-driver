@@ -180,6 +180,32 @@ namespace MongoDB.Driver.Core.Operations
             argumentNullException.ParamName.Should().Be("resultSerializer");
         }
 
+        [Theory]
+        [ParameterAttributeData]
+        public void CreateCommand_should_return_expected_result_when_QuerySettings_is_set(
+            [Values(null, "{ queryKnobs : { noTableScan : true } }")]
+            string querySettingsJson)
+        {
+            var querySettings = querySettingsJson == null ? null : BsonDocument.Parse(querySettingsJson);
+            var subject = new FindOperation<BsonDocument>(_collectionNamespace, BsonDocumentSerializer.Instance, _messageEncoderSettings)
+            {
+                QuerySettings = querySettings
+            };
+
+            var connectionDescription = OperationTestHelper.CreateConnectionDescription();
+            using var session = OperationTestHelper.CreateSession();
+            using var operationContext = new OperationContext(session);
+
+            var result = subject.CreateCommand(operationContext, connectionDescription);
+
+            var expectedResult = new BsonDocument
+            {
+                { "find", _collectionNamespace.CollectionName },
+                { "querySettings", () => querySettings, querySettings != null }
+            };
+            result.Should().Be(expectedResult);
+        }
+
         [Fact]
         public void CreateCommand_should_return_expected_result()
         {

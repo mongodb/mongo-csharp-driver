@@ -1111,6 +1111,7 @@ namespace MongoDB.Driver
                     MaxTime = options.MaxTime,
                     Min = options.Min,
                     NoCursorTimeout = options.NoCursorTimeout,
+                    QuerySettings = options.QuerySettings,
                     ReturnKey = options.ReturnKey,
                     ShowRecordId = options.ShowRecordId,
                     Timeout = options.Timeout,

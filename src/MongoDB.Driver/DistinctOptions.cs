@@ -27,6 +27,7 @@ namespace MongoDB.Driver
         private Collation _collation;
         private BsonValue _comment;
         private TimeSpan? _maxTime;
+        private BsonDocument _querySettings;
         private TimeSpan? _timeout;
 
         /// <summary>
@@ -54,6 +55,15 @@ namespace MongoDB.Driver
         {
             get { return _maxTime; }
             set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value, nameof(value)); }
+        }
+
+        /// <summary>
+        /// Gets or sets the query settings document.
+        /// </summary>
+        public BsonDocument QuerySettings
+        {
+            get { return _querySettings; }
+            set { _querySettings = value; }
         }
 
         /// <summary>
