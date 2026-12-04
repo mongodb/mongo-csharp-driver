@@ -27,8 +27,8 @@ using MongoDB.Driver.Core.Clusters.ServerSelectors;
 using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.Servers;
-using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
 using MongoDB.Driver.Encryption;
+using MongoDB.Driver.TestHelpers;
 using MongoDB.Driver.Tests.Specifications.client_side_encryption;
 using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
@@ -359,6 +359,7 @@ namespace MongoDB.Driver.Tests.Encryption
                 client ?? DriverTestConfiguration.Client,
                 __keyVaultCollectionNamespace,
                 kmsProviders: EncryptionTestHelper.GetKmsProviders("local"));
+            TestServerCertificateValidator.ConfigureKmsTls(clientEncryptionOptions);
 
             return new ClientEncryption(clientEncryptionOptions);
         }
