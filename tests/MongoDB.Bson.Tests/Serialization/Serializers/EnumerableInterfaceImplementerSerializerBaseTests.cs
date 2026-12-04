@@ -25,20 +25,20 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
 {
     public class EnumerableInterfaceImplementerSerializerBaseTests
     {
-        private static readonly IBsonSerializer __itemSerializer1;
-        private static readonly IBsonSerializer __itemSerializer2;
+        private static readonly IBsonSerializer s_itemSerializer1;
+        private static readonly IBsonSerializer s_itemSerializer2;
 
         static EnumerableInterfaceImplementerSerializerBaseTests()
         {
-            __itemSerializer1 = new Int32Serializer(BsonType.Int32);
-            __itemSerializer2 = new Int32Serializer(BsonType.String);
+            s_itemSerializer1 = new Int32Serializer(BsonType.Int32);
+            s_itemSerializer2 = new Int32Serializer(BsonType.String);
         }
 
         [Fact]
         public void Equals_derived_should_return_false()
         {
-            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(__itemSerializer1);
-            var y = new DerivedFromConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(__itemSerializer1);
+            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(s_itemSerializer1);
+            var y = new DerivedFromConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(s_itemSerializer1);
 
             var result = x.Equals(y);
 
@@ -48,7 +48,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void Equals_null_should_return_false()
         {
-            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(__itemSerializer1);
+            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(s_itemSerializer1);
 
             var result = x.Equals(null);
 
@@ -58,7 +58,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void Equals_object_should_return_false()
         {
-            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(__itemSerializer1);
+            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(s_itemSerializer1);
             var y = new object();
 
             var result = x.Equals(y);
@@ -69,7 +69,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void Equals_self_should_return_true()
         {
-            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(__itemSerializer1);
+            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(s_itemSerializer1);
 
             var result = x.Equals(x);
 
@@ -79,8 +79,8 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void Equals_with_equal_fields_should_return_true()
         {
-            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(__itemSerializer1);
-            var y = (EnumerableInterfaceImplementerSerializerBase<List<int>>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(__itemSerializer1);
+            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(s_itemSerializer1);
+            var y = (EnumerableInterfaceImplementerSerializerBase<List<int>>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(s_itemSerializer1);
 
             var result = x.Equals(y);
 
@@ -90,8 +90,8 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void Equals_with_not_equal_field_should_return_false()
         {
-            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(__itemSerializer1);
-            var y = (EnumerableInterfaceImplementerSerializerBase<List<int>>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(__itemSerializer2);
+            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(s_itemSerializer1);
+            var y = (EnumerableInterfaceImplementerSerializerBase<List<int>>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(s_itemSerializer2);
 
             var result = x.Equals(y);
 
@@ -101,7 +101,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void GetHashCode_should_return_zero()
         {
-            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(__itemSerializer1);
+            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(s_itemSerializer1);
 
             var result = x.GetHashCode();
 
@@ -131,20 +131,20 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
 
     public class EnumerableInterfaceImplementerSerializerBaseGenericTests
     {
-        private static readonly IBsonSerializer<int> __itemSerializer1;
-        private static readonly IBsonSerializer<int> __itemSerializer2;
+        private static readonly IBsonSerializer<int> s_itemSerializer1;
+        private static readonly IBsonSerializer<int> s_itemSerializer2;
 
         static EnumerableInterfaceImplementerSerializerBaseGenericTests()
         {
-            __itemSerializer1 = new Int32Serializer(BsonType.Int32);
-            __itemSerializer2 = new Int32Serializer(BsonType.String);
+            s_itemSerializer1 = new Int32Serializer(BsonType.Int32);
+            s_itemSerializer2 = new Int32Serializer(BsonType.String);
         }
 
         [Fact]
         public void Equals_derived_should_return_false()
         {
-            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>, int>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(__itemSerializer1);
-            var y = new DerivedFromConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(__itemSerializer1);
+            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>, int>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(s_itemSerializer1);
+            var y = new DerivedFromConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(s_itemSerializer1);
 
             var result = x.Equals(y);
 
@@ -154,7 +154,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void Equals_null_should_return_false()
         {
-            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>, int>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(__itemSerializer1);
+            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>, int>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(s_itemSerializer1);
 
             var result = x.Equals(null);
 
@@ -164,7 +164,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void Equals_object_should_return_false()
         {
-            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>, int>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(__itemSerializer1);
+            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>, int>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(s_itemSerializer1);
             var y = new object();
 
             var result = x.Equals(y);
@@ -175,7 +175,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void Equals_self_should_return_true()
         {
-            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>, int>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(__itemSerializer1);
+            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>, int>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(s_itemSerializer1);
 
             var result = x.Equals(x);
 
@@ -185,8 +185,8 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void Equals_with_equal_fields_should_return_true()
         {
-            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>, int>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(__itemSerializer1);
-            var y = (EnumerableInterfaceImplementerSerializerBase<List<int>, int>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(__itemSerializer1);
+            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>, int>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(s_itemSerializer1);
+            var y = (EnumerableInterfaceImplementerSerializerBase<List<int>, int>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(s_itemSerializer1);
 
             var result = x.Equals(y);
 
@@ -196,8 +196,8 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void Equals_with_not_equal_field_should_return_false()
         {
-            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>, int>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(__itemSerializer1);
-            var y = (EnumerableInterfaceImplementerSerializerBase<List<int>, int>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(__itemSerializer2);
+            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>, int>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(s_itemSerializer1);
+            var y = (EnumerableInterfaceImplementerSerializerBase<List<int>, int>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(s_itemSerializer2);
 
             var result = x.Equals(y);
 
@@ -207,7 +207,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void GetHashCode_should_return_zero()
         {
-            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>, int>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(__itemSerializer1);
+            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>, int>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(s_itemSerializer1);
 
             var result = x.GetHashCode();
 

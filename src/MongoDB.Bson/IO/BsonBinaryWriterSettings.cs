@@ -24,7 +24,7 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public class BsonBinaryWriterSettings : BsonWriterSettings
     {
-        private static BsonBinaryWriterSettings __defaults = null; // delay creation to pick up the latest default values
+        private static BsonBinaryWriterSettings s_defaults = null; // delay creation to pick up the latest default values
 
         private UTF8Encoding _encoding = Utf8Encodings.Strict;
         private bool _fixOldBinarySubTypeOnOutput = true;
@@ -44,13 +44,13 @@ namespace MongoDB.Bson.IO
         {
             get
             {
-                if (__defaults == null)
+                if (s_defaults == null)
                 {
-                    __defaults = new BsonBinaryWriterSettings();
+                    s_defaults = new BsonBinaryWriterSettings();
                 }
-                return __defaults;
+                return s_defaults;
             }
-            set { __defaults = value; }
+            set { s_defaults = value; }
         }
 
         /// <summary>

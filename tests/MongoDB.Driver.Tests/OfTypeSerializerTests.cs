@@ -22,13 +22,13 @@ namespace MongoDB.Driver.Tests
 {
     public class OfTypeSerializerTests
     {
-        private static readonly IBsonSerializer<D> __derivedDocumentSerializer1 = new DSerializer1();
-        private static readonly IBsonSerializer<D> __derivedDocumentSerializer2 = new DSerializer2();
+        private static readonly IBsonSerializer<D> s_derivedDocumentSerializer1 = new DSerializer1();
+        private static readonly IBsonSerializer<D> s_derivedDocumentSerializer2 = new DSerializer2();
 
         [Fact]
         public void Equals_null_should_return_false()
         {
-            var x = new OfTypeSerializer<C, D>(__derivedDocumentSerializer1);
+            var x = new OfTypeSerializer<C, D>(s_derivedDocumentSerializer1);
 
             var result = x.Equals(null);
 
@@ -38,7 +38,7 @@ namespace MongoDB.Driver.Tests
         [Fact]
         public void Equals_object_should_return_false()
         {
-            var x = new OfTypeSerializer<C, D>(__derivedDocumentSerializer1);
+            var x = new OfTypeSerializer<C, D>(s_derivedDocumentSerializer1);
             var y = new object();
 
             var result = x.Equals(y);
@@ -49,7 +49,7 @@ namespace MongoDB.Driver.Tests
         [Fact]
         public void Equals_self_should_return_true()
         {
-            var x = new OfTypeSerializer<C, D>(__derivedDocumentSerializer1);
+            var x = new OfTypeSerializer<C, D>(s_derivedDocumentSerializer1);
 
             var result = x.Equals(x);
 
@@ -59,8 +59,8 @@ namespace MongoDB.Driver.Tests
         [Fact]
         public void Equals_with_equal_fields_should_return_true()
         {
-            var x = new OfTypeSerializer<C, D>(__derivedDocumentSerializer1);
-            var y = new OfTypeSerializer<C, D>(__derivedDocumentSerializer1);
+            var x = new OfTypeSerializer<C, D>(s_derivedDocumentSerializer1);
+            var y = new OfTypeSerializer<C, D>(s_derivedDocumentSerializer1);
 
             var result = x.Equals(y);
 
@@ -70,8 +70,8 @@ namespace MongoDB.Driver.Tests
         [Fact]
         public void Equals_with_not_equal_field_should_return_false()
         {
-            var x = new OfTypeSerializer<C, D>(__derivedDocumentSerializer1);
-            var y = new OfTypeSerializer<C, D>(__derivedDocumentSerializer2);
+            var x = new OfTypeSerializer<C, D>(s_derivedDocumentSerializer1);
+            var y = new OfTypeSerializer<C, D>(s_derivedDocumentSerializer2);
 
             var result = x.Equals(y);
 
@@ -81,7 +81,7 @@ namespace MongoDB.Driver.Tests
         [Fact]
         public void GetHashCode_should_return_zero()
         {
-            var x = new OfTypeSerializer<C, D>(__derivedDocumentSerializer1);
+            var x = new OfTypeSerializer<C, D>(s_derivedDocumentSerializer1);
 
             var result = x.GetHashCode();
 

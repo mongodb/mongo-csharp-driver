@@ -23,7 +23,7 @@ namespace MongoDB.Bson
     /// </summary>
     public class BsonNull : BsonValue, IComparable<BsonNull>, IEquatable<BsonNull>
     {
-        private static readonly BsonNull __value = new BsonNull();
+        private static readonly BsonNull s_value = new BsonNull();
 
         // private so only the singleton instance can be created
         private BsonNull()
@@ -56,7 +56,7 @@ namespace MongoDB.Bson
         /// <summary>
         /// Gets the singleton instance of BsonNull.
         /// </summary>
-        public static BsonNull Value { get { return __value; } }
+        public static BsonNull Value { get { return s_value; } }
 
         /// <summary>
         /// Gets the BsonType of this BsonValue.

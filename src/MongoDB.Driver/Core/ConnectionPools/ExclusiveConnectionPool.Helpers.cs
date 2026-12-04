@@ -87,26 +87,26 @@ namespace MongoDB.Driver.Core.ConnectionPools
         // Not thread safe
         internal sealed class PoolState
         {
-            private static readonly bool[,] __transitions;
+            private static readonly bool[,] s_transitions;
             private State _state;
             private readonly string _poolIdentifier;
 
             static PoolState()
             {
-                __transitions = new bool[5, 5];
-                __transitions[(int)State.Paused, (int)State.Paused] = true;
-                __transitions[(int)State.Paused, (int)State.Ready] = true;
-                __transitions[(int)State.Paused, (int)State.ReadyNonPausable] = true;
-                __transitions[(int)State.Ready, (int)State.Ready] = true;
-                __transitions[(int)State.Ready, (int)State.Paused] = true;
-                __transitions[(int)State.ReadyNonPausable, (int)State.ReadyNonPausable] = true;
-                __transitions[(int)State.Uninitialized, (int)State.Paused] = true;
+                s_transitions = new bool[5, 5];
+                s_transitions[(int)State.Paused, (int)State.Paused] = true;
+                s_transitions[(int)State.Paused, (int)State.Ready] = true;
+                s_transitions[(int)State.Paused, (int)State.ReadyNonPausable] = true;
+                s_transitions[(int)State.Ready, (int)State.Ready] = true;
+                s_transitions[(int)State.Ready, (int)State.Paused] = true;
+                s_transitions[(int)State.ReadyNonPausable, (int)State.ReadyNonPausable] = true;
+                s_transitions[(int)State.Uninitialized, (int)State.Paused] = true;
 
-                __transitions[(int)State.Disposed, (int)State.Disposed] = true;
-                __transitions[(int)State.Paused, (int)State.Disposed] = true;
-                __transitions[(int)State.Ready, (int)State.Disposed] = true;
-                __transitions[(int)State.ReadyNonPausable, (int)State.Disposed] = true;
-                __transitions[(int)State.Uninitialized, (int)State.Disposed] = true;
+                s_transitions[(int)State.Disposed, (int)State.Disposed] = true;
+                s_transitions[(int)State.Paused, (int)State.Disposed] = true;
+                s_transitions[(int)State.Ready, (int)State.Disposed] = true;
+                s_transitions[(int)State.ReadyNonPausable, (int)State.Disposed] = true;
+                s_transitions[(int)State.Uninitialized, (int)State.Disposed] = true;
             }
 
             public PoolState(string poolIdentifier)
@@ -122,7 +122,7 @@ namespace MongoDB.Driver.Core.ConnectionPools
             public bool TransitionState(State newState)
             {
                 var previousState = _state;
-                if (!__transitions[(int)_state, (int)newState])
+                if (!s_transitions[(int)_state, (int)newState])
                 {
                     ThrowIfDisposed();
 

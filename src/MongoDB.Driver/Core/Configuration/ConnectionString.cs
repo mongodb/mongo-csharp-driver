@@ -56,7 +56,7 @@ namespace MongoDB.Driver.Core.Configuration
         // the single labels that srvAllowedHostsSuffix may name, per the specification. They name
         // private or special-use namespaces rather than a public registry, so allowing every host
         // under one of them does not allow every host under a public suffix.
-        private static readonly string[] __validSingleLabelSrvAllowedHostsSuffixes = new[]
+        private static readonly string[] s_validSingleLabelSrvAllowedHostsSuffixes = new[]
         {
             // RFC 6761 special-use names
             "test", "localhost", "invalid", "example",
@@ -68,7 +68,7 @@ namespace MongoDB.Driver.Core.Configuration
             "corp", "home", "mail"
         };
 
-        private static readonly Regex __hostNameValidator = new Regex(@"\A[a-zA-Z0-9_.-]+\z");
+        private static readonly Regex s_hostNameValidator = new Regex(@"\A[a-zA-Z0-9_.-]+\z");
 
         private readonly string _originalConnectionString;
         private readonly NameValueCollection _allOptions;
@@ -1316,7 +1316,7 @@ namespace MongoDB.Driver.Core.Configuration
                 return false;
             }
 
-            if (suffix.IndexOf('.') < 0 && Array.IndexOf(__validSingleLabelSrvAllowedHostsSuffixes, suffix) < 0)
+            if (suffix.IndexOf('.') < 0 && Array.IndexOf(s_validSingleLabelSrvAllowedHostsSuffixes, suffix) < 0)
             {
                 errorMessage = FormatSrvAllowedHostsSuffixLabelsMessage();
                 return false;
@@ -1328,7 +1328,7 @@ namespace MongoDB.Driver.Core.Configuration
 
         private static string FormatSrvAllowedHostsSuffixLabelsMessage() =>
             "srvAllowedHostsSuffix must name at least two domain labels, or one of these single " +
-            $"labels: {string.Join(", ", __validSingleLabelSrvAllowedHostsSuffixes)}. Any other single label " +
+            $"labels: {string.Join(", ", s_validSingleLabelSrvAllowedHostsSuffixes)}. Any other single label " +
             "would allow any host registered under it. Specify a suffix that names the deployment's own domain.";
 
         // The specification requires a hostname returned by an SRV lookup, and the domain it is
@@ -1356,7 +1356,7 @@ namespace MongoDB.Driver.Core.Configuration
                 return false;
             }
 
-            if (!__hostNameValidator.IsMatch(normalizedHost))
+            if (!s_hostNameValidator.IsMatch(normalizedHost))
             {
                 normalizedHost = null;
                 return false;

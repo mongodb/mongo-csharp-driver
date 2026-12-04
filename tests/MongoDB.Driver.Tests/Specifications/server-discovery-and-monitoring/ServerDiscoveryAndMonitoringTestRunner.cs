@@ -561,7 +561,7 @@ namespace MongoDB.Driver.Tests.Specifications.server_discovery_and_monitoring
 
         private class TestCaseFactory : JsonDrivenTestCaseFactory
         {
-            private readonly string[] MonitoringPrefixes =
+            private readonly string[] _monitoringPrefixes =
             {
                 "MongoDB.Driver.Tests.Specifications.server_discovery_and_monitoring.tests.monitoring.",
                 "MongoDB.Driver.Tests.Specifications.server_discovery_and_monitoring.tests.legacy_hello.monitoring."
@@ -582,7 +582,7 @@ namespace MongoDB.Driver.Tests.Specifications.server_discovery_and_monitoring
             protected override bool ShouldReadJsonDocument(string path)
             {
                 return base.ShouldReadJsonDocument(path) &&
-                    !MonitoringPrefixes.Any(prefix => path.StartsWith(prefix)) &&
+                    !_monitoringPrefixes.Any(prefix => path.StartsWith(prefix)) &&
                     !path.StartsWith(IntegrationTestPrefix) &&
                     !path.StartsWith(UnifiedTestPrefix);
             }

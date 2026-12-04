@@ -28,7 +28,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilter
 {
     internal static class StringInOrNinMethodToFilterTranslator
     {
-        private static readonly IReadOnlyMethodInfoSet __translatableOverloads = MethodInfoSet.Create(
+        private static readonly IReadOnlyMethodInfoSet s_translatableOverloads = MethodInfoSet.Create(
         [
             StringMethod.AnyStringInOverloads,
             StringMethod.AnyStringNinOverloads,
@@ -41,7 +41,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilter
             var method = expression.Method;
             var arguments = expression.Arguments;
 
-            if (method.IsOneOf(__translatableOverloads))
+            if (method.IsOneOf(s_translatableOverloads))
             {
                 var fieldExpression = arguments[0];
                 var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, fieldExpression);

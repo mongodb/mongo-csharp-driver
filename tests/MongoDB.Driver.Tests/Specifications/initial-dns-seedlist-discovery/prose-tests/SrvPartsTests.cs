@@ -175,7 +175,7 @@ public class SrvPartsTests
 
         var originalDnsResolver = DnsClientWrapper.Instance;
         // TODO: this is a workaround to set the IDnsResolver, we should implement a way to set services per mongoClient instead.
-        Reflector.SetStaticFieldValue(typeof(DnsClientWrapper), "__instance", MockDnsResolver(resolvedHost, 27017));
+        Reflector.SetStaticFieldValue(typeof(DnsClientWrapper), "s_instance", MockDnsResolver(resolvedHost, 27017));
         try
         {
             var url = new MongoUrl(connectionString);
@@ -208,7 +208,7 @@ public class SrvPartsTests
         }
         finally
         {
-            Reflector.SetStaticFieldValue(typeof(DnsClientWrapper), "__instance", originalDnsResolver);
+            Reflector.SetStaticFieldValue(typeof(DnsClientWrapper), "s_instance", originalDnsResolver);
         }
     }
 

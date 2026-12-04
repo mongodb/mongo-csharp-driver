@@ -23,12 +23,12 @@ namespace MongoDB.Bson.Serialization.IdGenerators
     /// </summary>
     public class BsonBinaryDataGuidGenerator : IIdGenerator
     {
-        private static readonly BsonBinaryDataGuidGenerator __csharpLegacyInstance = new BsonBinaryDataGuidGenerator(GuidRepresentation.CSharpLegacy);
-        private static readonly BsonBinaryDataGuidGenerator __javaLegacyInstance = new BsonBinaryDataGuidGenerator(GuidRepresentation.JavaLegacy);
-        private static readonly BsonBinaryDataGuidGenerator __pythonLegacyInstance = new BsonBinaryDataGuidGenerator(GuidRepresentation.PythonLegacy);
-        private static readonly BsonBinaryDataGuidGenerator __standardInstance = new BsonBinaryDataGuidGenerator(GuidRepresentation.Standard);
-        private static readonly BsonBinaryDataGuidGenerator __unspecifiedInstance = new BsonBinaryDataGuidGenerator(GuidRepresentation.Unspecified);
-        private static readonly byte[] __emptyGuidBytes = Guid.Empty.ToByteArray();
+        private static readonly BsonBinaryDataGuidGenerator s_csharpLegacyInstance = new BsonBinaryDataGuidGenerator(GuidRepresentation.CSharpLegacy);
+        private static readonly BsonBinaryDataGuidGenerator s_javaLegacyInstance = new BsonBinaryDataGuidGenerator(GuidRepresentation.JavaLegacy);
+        private static readonly BsonBinaryDataGuidGenerator s_pythonLegacyInstance = new BsonBinaryDataGuidGenerator(GuidRepresentation.PythonLegacy);
+        private static readonly BsonBinaryDataGuidGenerator s_standardInstance = new BsonBinaryDataGuidGenerator(GuidRepresentation.Standard);
+        private static readonly BsonBinaryDataGuidGenerator s_unspecifiedInstance = new BsonBinaryDataGuidGenerator(GuidRepresentation.Unspecified);
+        private static readonly byte[] s_emptyGuidBytes = Guid.Empty.ToByteArray();
 
         private readonly GuidRepresentation _guidRepresentation;
 
@@ -46,7 +46,7 @@ namespace MongoDB.Bson.Serialization.IdGenerators
         /// </summary>
         public static BsonBinaryDataGuidGenerator CSharpLegacyInstance
         {
-            get { return __csharpLegacyInstance; }
+            get { return s_csharpLegacyInstance; }
         }
 
         /// <summary>
@@ -54,7 +54,7 @@ namespace MongoDB.Bson.Serialization.IdGenerators
         /// </summary>
         public static BsonBinaryDataGuidGenerator JavaLegacyInstance
         {
-            get { return __javaLegacyInstance; }
+            get { return s_javaLegacyInstance; }
         }
 
         /// <summary>
@@ -62,7 +62,7 @@ namespace MongoDB.Bson.Serialization.IdGenerators
         /// </summary>
         public static BsonBinaryDataGuidGenerator PythonLegacyInstance
         {
-            get { return __pythonLegacyInstance; }
+            get { return s_pythonLegacyInstance; }
         }
 
         /// <summary>
@@ -70,7 +70,7 @@ namespace MongoDB.Bson.Serialization.IdGenerators
         /// </summary>
         public static BsonBinaryDataGuidGenerator StandardInstance
         {
-            get { return __standardInstance; }
+            get { return s_standardInstance; }
         }
 
         /// <summary>
@@ -78,7 +78,7 @@ namespace MongoDB.Bson.Serialization.IdGenerators
         /// </summary>
         public static BsonBinaryDataGuidGenerator UnspecifedInstance
         {
-            get { return __unspecifiedInstance; }
+            get { return s_unspecifiedInstance; }
         }
 
         /// <summary>
@@ -95,11 +95,11 @@ namespace MongoDB.Bson.Serialization.IdGenerators
         {
             switch (guidRepresentation)
             {
-                case GuidRepresentation.CSharpLegacy: return __csharpLegacyInstance;
-                case GuidRepresentation.JavaLegacy: return __javaLegacyInstance;
-                case GuidRepresentation.PythonLegacy: return __pythonLegacyInstance;
-                case GuidRepresentation.Standard: return __standardInstance;
-                case GuidRepresentation.Unspecified: return __unspecifiedInstance;
+                case GuidRepresentation.CSharpLegacy: return s_csharpLegacyInstance;
+                case GuidRepresentation.JavaLegacy: return s_javaLegacyInstance;
+                case GuidRepresentation.PythonLegacy: return s_pythonLegacyInstance;
+                case GuidRepresentation.Standard: return s_standardInstance;
+                case GuidRepresentation.Unspecified: return s_unspecifiedInstance;
                 default: throw new ArgumentOutOfRangeException("guidRepresentation");
             }
         }
@@ -133,7 +133,7 @@ namespace MongoDB.Bson.Serialization.IdGenerators
             {
                 throw new ArgumentOutOfRangeException("id", "The binary sub type of the id value passed to the BsonBinaryDataGuidGenerator IsEmpty method is not UuidLegacy or UuidStandard.");
             }
-            return idBsonBinaryData.Bytes.SequenceEqual(__emptyGuidBytes);
+            return idBsonBinaryData.Bytes.SequenceEqual(s_emptyGuidBytes);
         }
     }
 }

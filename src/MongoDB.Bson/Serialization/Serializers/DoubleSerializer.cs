@@ -25,12 +25,12 @@ namespace MongoDB.Bson.Serialization.Serializers
     public sealed class DoubleSerializer : StructSerializerBase<double>, IRepresentationConfigurable<DoubleSerializer>, IRepresentationConverterConfigurable<DoubleSerializer>
     {
         #region static
-        private static readonly DoubleSerializer __instance = new DoubleSerializer();
+        private static readonly DoubleSerializer s_instance = new DoubleSerializer();
 
         /// <summary>
         /// Gets a cached instance of DoubleSerializer;
         /// </summary>
-        public static DoubleSerializer Instance => __instance;
+        public static DoubleSerializer Instance => s_instance;
         #endregion
 
         private readonly BsonType _representation;

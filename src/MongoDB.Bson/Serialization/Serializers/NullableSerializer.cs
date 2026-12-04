@@ -33,72 +33,72 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// </summary>
     public static class NullableSerializer
     {
-        private static readonly IBsonSerializer __nullableBooleanInstance = new NullableSerializer<bool>(BooleanSerializer.Instance);
-        private static readonly IBsonSerializer __nullableDecimalInstance = new NullableSerializer<decimal>(DecimalSerializer.Instance);
-        private static readonly IBsonSerializer __nullableDecimal128Instance = new NullableSerializer<Decimal128>(Decimal128Serializer.Instance);
-        private static readonly IBsonSerializer __nullableDoubleInstance = new NullableSerializer<double>(DoubleSerializer.Instance);
-        private static readonly IBsonSerializer __nullableInt32Instance = new NullableSerializer<int>(Int32Serializer.Instance);
-        private static readonly IBsonSerializer __nullableInt64Instance = new NullableSerializer<long>(Int64Serializer.Instance);
-        private static readonly IBsonSerializer __nullableLocalDateTimeInstance = new NullableSerializer<DateTime>(DateTimeSerializer.LocalInstance);
-        private static readonly IBsonSerializer __nullableObjectIdInstance = new NullableSerializer<ObjectId>(ObjectIdSerializer.Instance);
-        private static readonly IBsonSerializer __nullableSingleInstance = new NullableSerializer<float>(SingleSerializer.Instance);
-        private static readonly IBsonSerializer __nullableStandardGuidInstance = new NullableSerializer<Guid>(GuidSerializer.StandardInstance);
-        private static readonly IBsonSerializer __nullableUtcDateTimeInstance = new NullableSerializer<DateTime>(DateTimeSerializer.UtcInstance);
+        private static readonly IBsonSerializer s_nullableBooleanInstance = new NullableSerializer<bool>(BooleanSerializer.Instance);
+        private static readonly IBsonSerializer s_nullableDecimalInstance = new NullableSerializer<decimal>(DecimalSerializer.Instance);
+        private static readonly IBsonSerializer s_nullableDecimal128Instance = new NullableSerializer<Decimal128>(Decimal128Serializer.Instance);
+        private static readonly IBsonSerializer s_nullableDoubleInstance = new NullableSerializer<double>(DoubleSerializer.Instance);
+        private static readonly IBsonSerializer s_nullableInt32Instance = new NullableSerializer<int>(Int32Serializer.Instance);
+        private static readonly IBsonSerializer s_nullableInt64Instance = new NullableSerializer<long>(Int64Serializer.Instance);
+        private static readonly IBsonSerializer s_nullableLocalDateTimeInstance = new NullableSerializer<DateTime>(DateTimeSerializer.LocalInstance);
+        private static readonly IBsonSerializer s_nullableObjectIdInstance = new NullableSerializer<ObjectId>(ObjectIdSerializer.Instance);
+        private static readonly IBsonSerializer s_nullableSingleInstance = new NullableSerializer<float>(SingleSerializer.Instance);
+        private static readonly IBsonSerializer s_nullableStandardGuidInstance = new NullableSerializer<Guid>(GuidSerializer.StandardInstance);
+        private static readonly IBsonSerializer s_nullableUtcDateTimeInstance = new NullableSerializer<DateTime>(DateTimeSerializer.UtcInstance);
 
         /// <summary>
         /// Gets a serializer for nullable bools.
         /// </summary>
-        public static IBsonSerializer NullableBooleanInstance => __nullableBooleanInstance;
+        public static IBsonSerializer NullableBooleanInstance => s_nullableBooleanInstance;
 
         /// <summary>
         /// Gets a serializer for nullable decimals.
         /// </summary>
-        public static IBsonSerializer NullableDecimalInstance => __nullableDecimalInstance;
+        public static IBsonSerializer NullableDecimalInstance => s_nullableDecimalInstance;
 
         /// <summary>
         /// Gets a serializer for nullable Decimal128s.
         /// </summary>
-        public static IBsonSerializer NullableDecimal128Instance => __nullableDecimal128Instance;
+        public static IBsonSerializer NullableDecimal128Instance => s_nullableDecimal128Instance;
 
         /// <summary>
         /// Gets a serializer for nullable doubles.
         /// </summary>
-        public static IBsonSerializer NullableDoubleInstance => __nullableDoubleInstance;
+        public static IBsonSerializer NullableDoubleInstance => s_nullableDoubleInstance;
 
         /// <summary>
         /// Gets a serializer for nullable ints.
         /// </summary>
-        public static IBsonSerializer NullableInt32Instance => __nullableInt32Instance;
+        public static IBsonSerializer NullableInt32Instance => s_nullableInt32Instance;
 
         /// <summary>
         /// Gets a serializer for nullable longs.
         /// </summary>
-        public static IBsonSerializer NullableInt64Instance => __nullableInt64Instance;
+        public static IBsonSerializer NullableInt64Instance => s_nullableInt64Instance;
 
         /// <summary>
         /// Gets a serializer for local DateTime.
         /// </summary>
-        public static IBsonSerializer NullableLocalDateTimeInstance => __nullableLocalDateTimeInstance;
+        public static IBsonSerializer NullableLocalDateTimeInstance => s_nullableLocalDateTimeInstance;
 
         /// <summary>
         /// Gets a serializer for nullable floats.
         /// </summary>
-        public static IBsonSerializer NullableSingleInstance => __nullableSingleInstance;
+        public static IBsonSerializer NullableSingleInstance => s_nullableSingleInstance;
 
         /// <summary>
         /// Gets a serializer for nullable ObjectIds.
         /// </summary>
-        public static IBsonSerializer NullableObjectIdInstance => __nullableObjectIdInstance;
+        public static IBsonSerializer NullableObjectIdInstance => s_nullableObjectIdInstance;
 
         /// <summary>
         /// Gets a serializer for nullable Guids with standard representation.
         /// </summary>
-        public static IBsonSerializer NullableStandardGuidInstance => __nullableStandardGuidInstance;
+        public static IBsonSerializer NullableStandardGuidInstance => s_nullableStandardGuidInstance;
 
         /// <summary>
         /// Gets a serializer for UTC DateTime.
         /// </summary>
-        public static IBsonSerializer NullableUtcDateTimeInstance => __nullableUtcDateTimeInstance;
+        public static IBsonSerializer NullableUtcDateTimeInstance => s_nullableUtcDateTimeInstance;
 
         /// <summary>
         /// Creates a NullableSerializer.

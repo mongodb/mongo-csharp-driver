@@ -22,16 +22,16 @@ namespace MongoDB.Bson
     /// </summary>
     public static class BsonConstants
     {
-        private static readonly long __dateTimeMaxValueMillisecondsSinceEpoch;
-        private static readonly long __dateTimeMinValueMillisecondsSinceEpoch;
-        private static readonly DateTime __unixEpoch;
+        private static readonly long s_dateTimeMaxValueMillisecondsSinceEpoch;
+        private static readonly long s_dateTimeMinValueMillisecondsSinceEpoch;
+        private static readonly DateTime s_unixEpoch;
 
         static BsonConstants()
         {
             // unixEpoch has to be initialized first
-            __unixEpoch = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-            __dateTimeMaxValueMillisecondsSinceEpoch = (DateTime.MaxValue - __unixEpoch).Ticks / 10000;
-            __dateTimeMinValueMillisecondsSinceEpoch = (DateTime.MinValue - __unixEpoch).Ticks / 10000;
+            s_unixEpoch = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+            s_dateTimeMaxValueMillisecondsSinceEpoch = (DateTime.MaxValue - s_unixEpoch).Ticks / 10000;
+            s_dateTimeMinValueMillisecondsSinceEpoch = (DateTime.MinValue - s_unixEpoch).Ticks / 10000;
         }
 
         /// <summary>
@@ -39,7 +39,7 @@ namespace MongoDB.Bson
         /// </summary>
         public static long DateTimeMaxValueMillisecondsSinceEpoch
         {
-            get { return __dateTimeMaxValueMillisecondsSinceEpoch; }
+            get { return s_dateTimeMaxValueMillisecondsSinceEpoch; }
         }
 
         /// <summary>
@@ -47,12 +47,12 @@ namespace MongoDB.Bson
         /// </summary>
         public static long DateTimeMinValueMillisecondsSinceEpoch
         {
-            get { return __dateTimeMinValueMillisecondsSinceEpoch; }
+            get { return s_dateTimeMinValueMillisecondsSinceEpoch; }
         }
 
         /// <summary>
         /// Gets the Unix Epoch for BSON DateTimes (1970-01-01).
         /// </summary>
-        public static DateTime UnixEpoch { get { return __unixEpoch; } }
+        public static DateTime UnixEpoch { get { return s_unixEpoch; } }
     }
 }

@@ -635,8 +635,8 @@ namespace MongoDB.Bson.Tests.Serialization.DictionaryGenericSerializers
             public Dictionary<string, string> Dictionary;
         }
 
-        private static readonly string id1 = "123456789012345678901234";
-        private static readonly string id2 = "432109876543210987654321";
+        private static readonly string s_id1 = "123456789012345678901234";
+        private static readonly string s_id2 = "432109876543210987654321";
 
         [Fact]
         public void TestSerializeNull()
@@ -667,7 +667,7 @@ namespace MongoDB.Bson.Tests.Serialization.DictionaryGenericSerializers
         [Fact]
         public void TestSerialize1()
         {
-            C c = new C { Dictionary = new Dictionary<string, string> { { "a", id1 } } };
+            C c = new C { Dictionary = new Dictionary<string, string> { { "a", s_id1 } } };
             var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
             var expected = ("{ 'Dictionary' : { \"a\" : ObjectId(\"123456789012345678901234\") } }").Replace("'", "\"");
             Assert.Equal(expected, json);
@@ -680,7 +680,7 @@ namespace MongoDB.Bson.Tests.Serialization.DictionaryGenericSerializers
         [Fact]
         public void TestSerialize2()
         {
-            C c = new C { Dictionary = new Dictionary<string, string> { { "a", id1 }, { "b", id2 } } };
+            C c = new C { Dictionary = new Dictionary<string, string> { { "a", s_id1 }, { "b", s_id2 } } };
             var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
             var expected1 = ("{ 'Dictionary' : { \"a\" : ObjectId(\"123456789012345678901234\"), \"b\" : ObjectId(\"432109876543210987654321\") } }").Replace("'", "\"");
             var expected2 = ("{ 'Dictionary' : { \"b\" : ObjectId(\"432109876543210987654321\"), \"a\" : ObjectId(\"123456789012345678901234\") } }").Replace("'", "\"");

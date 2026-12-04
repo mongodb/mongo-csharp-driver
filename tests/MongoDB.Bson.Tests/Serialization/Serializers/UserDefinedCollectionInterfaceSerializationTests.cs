@@ -35,16 +35,16 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
 
         public sealed class DummyCollection<T> : IFooBarList<T>
         {
-            private T[] items;
+            private T[] _items;
 
             public DummyCollection()
             {
-                items = new T[0];
+                _items = new T[0];
             }
 
             public int Count
             {
-                get { return items.Length; }
+                get { return _items.Length; }
             }
 
             bool ICollection<T>.IsReadOnly
@@ -54,9 +54,9 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
 
             public void Add(T item)
             {
-                var index = items.Length;
-                Array.Resize(ref items, index + 1);
-                items[index] = item;
+                var index = _items.Length;
+                Array.Resize(ref _items, index + 1);
+                _items[index] = item;
             }
 
             public void Clear()
@@ -81,7 +81,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
 
             public IEnumerator<T> GetEnumerator()
             {
-                return ((IEnumerable<T>)items).GetEnumerator();
+                return ((IEnumerable<T>)_items).GetEnumerator();
             }
 
             System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()

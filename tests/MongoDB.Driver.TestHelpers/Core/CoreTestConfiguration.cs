@@ -39,52 +39,52 @@ namespace MongoDB.Driver
     public static class CoreTestConfiguration
     {
         #region static
-        private static Lazy<IClusterInternal> __cluster = new Lazy<IClusterInternal>(CreateCluster, isThreadSafe: true);
-        private static readonly Lazy<ConnectionString> __connectionString = new Lazy<ConnectionString>(CreateConnectionString, isThreadSafe: true);
-        private static readonly Lazy<ConnectionString> __connectionStringWithMultipleShardRouters = new Lazy<ConnectionString>(
+        private static Lazy<IClusterInternal> s_cluster = new Lazy<IClusterInternal>(CreateCluster, isThreadSafe: true);
+        private static readonly Lazy<ConnectionString> s_connectionString = new Lazy<ConnectionString>(CreateConnectionString, isThreadSafe: true);
+        private static readonly Lazy<ConnectionString> s_connectionStringWithMultipleShardRouters = new Lazy<ConnectionString>(
             GetConnectionStringWithMultipleShardRouters, isThreadSafe: true);
-        private static readonly Lazy<DatabaseNamespace> __databaseNamespace = new Lazy<DatabaseNamespace>(GetDatabaseNamespace, isThreadSafe: true);
-        private static readonly Lazy<TimeSpan> __defaultServerSelectionTimeout = new Lazy<TimeSpan>(GetDefaultServerSelectionTimeout, isThreadSafe: true);
-        private static readonly Lazy<int> __maxWireVersion = new Lazy<int>(GetMaxWireVersion, isThreadSafe: true);
-        private static readonly MessageEncoderSettings __messageEncoderSettings = new MessageEncoderSettings();
-        private static readonly Lazy<int> __numberOfMongoses = new Lazy<int>(GetNumberOfMongoses, isThreadSafe: true);
-        private static readonly Lazy<ServerApi> __serverApi = new Lazy<ServerApi>(GetServerApi, isThreadSafe: true);
-        private static readonly Lazy<SemanticVersion> __serverVersion = new Lazy<SemanticVersion>(GetServerVersion, isThreadSafe: true);
-        private static readonly Lazy<string> __storageEngine = new Lazy<string>(GetStorageEngine, isThreadSafe: true);
-        private static TraceSource __traceSource;
+        private static readonly Lazy<DatabaseNamespace> s_databaseNamespace = new Lazy<DatabaseNamespace>(GetDatabaseNamespace, isThreadSafe: true);
+        private static readonly Lazy<TimeSpan> s_defaultServerSelectionTimeout = new Lazy<TimeSpan>(GetDefaultServerSelectionTimeout, isThreadSafe: true);
+        private static readonly Lazy<int> s_maxWireVersion = new Lazy<int>(GetMaxWireVersion, isThreadSafe: true);
+        private static readonly MessageEncoderSettings s_messageEncoderSettings = new MessageEncoderSettings();
+        private static readonly Lazy<int> s_numberOfMongoses = new Lazy<int>(GetNumberOfMongoses, isThreadSafe: true);
+        private static readonly Lazy<ServerApi> s_serverApi = new Lazy<ServerApi>(GetServerApi, isThreadSafe: true);
+        private static readonly Lazy<SemanticVersion> s_serverVersion = new Lazy<SemanticVersion>(GetServerVersion, isThreadSafe: true);
+        private static readonly Lazy<string> s_storageEngine = new Lazy<string>(GetStorageEngine, isThreadSafe: true);
+        private static TraceSource s_traceSource;
 
         internal static IClusterInternal Cluster
         {
-            get { return __cluster.Value; }
+            get { return s_cluster.Value; }
         }
 
         public static ConnectionString ConnectionString
         {
-            get { return __connectionString.Value; }
+            get { return s_connectionString.Value; }
         }
 
         public static ConnectionString ConnectionStringWithMultipleShardRouters
         {
-            get => __connectionStringWithMultipleShardRouters.Value;
+            get => s_connectionStringWithMultipleShardRouters.Value;
         }
 
         // ConnectionString.ToString() is redacted, so tests that need a usable connection string must use these
-        public static string UnredactedConnectionString => __connectionString.Value.ToUnredactedString();
+        public static string UnredactedConnectionString => s_connectionString.Value.ToUnredactedString();
 
         public static string UnredactedConnectionStringWithMultipleShardRouters =>
-            __connectionStringWithMultipleShardRouters.Value.ToUnredactedString();
+            s_connectionStringWithMultipleShardRouters.Value.ToUnredactedString();
 
         public static DatabaseNamespace DatabaseNamespace
         {
-            get { return __databaseNamespace.Value; }
+            get { return s_databaseNamespace.Value; }
         }
 
         public static ICluster ClusterWithConnectedPrimary
         {
             get
             {
-                var timeout = __defaultServerSelectionTimeout.Value;
-                var cluster = __cluster.Value;
+                var timeout = s_defaultServerSelectionTimeout.Value;
+                var cluster = s_cluster.Value;
                 if (!SpinWait.SpinUntil(() => cluster.Description.Servers.Any(s => s.Type == ServerType.ReplicaSetPrimary), timeout))
                 {
                     throw new Exception($"The cluster didn't find a primary during {timeout}. The current cluster description: {cluster.Description}.");
@@ -96,30 +96,30 @@ namespace MongoDB.Driver
 
         internal static MessageEncoderSettings MessageEncoderSettings
         {
-            get { return __messageEncoderSettings; }
+            get { return s_messageEncoderSettings; }
         }
 
-        public static int NumberOfMongoses => __numberOfMongoses.Value;
+        public static int NumberOfMongoses => s_numberOfMongoses.Value;
 
         public static bool RequireApiVersion
         {
-            get { return __serverApi.Value != null; }
+            get { return s_serverApi.Value != null; }
         }
 
         public static ServerApi ServerApi
         {
-            get { return __serverApi.Value; }
+            get { return s_serverApi.Value; }
         }
 
-        public static SemanticVersion ServerVersion => __serverVersion.Value;
+        public static SemanticVersion ServerVersion => s_serverVersion.Value;
 
-        public static int MaxWireVersion => __maxWireVersion.Value;
+        public static int MaxWireVersion => s_maxWireVersion.Value;
 
-        public static string StorageEngine => __storageEngine.Value;
+        public static string StorageEngine => s_storageEngine.Value;
 
         public static TraceSource TraceSource
         {
-            get { return __traceSource; }
+            get { return s_traceSource; }
         }
 
         public static ClusterBuilder ConfigureCluster()
@@ -130,8 +130,8 @@ namespace MongoDB.Driver
         public static ClusterBuilder ConfigureCluster(ClusterBuilder builder)
         {
             builder = builder
-                .ConfigureWithConnectionString(__connectionString.Value, __serverApi.Value)
-                .ConfigureCluster(c => c.With(serverSelectionTimeout: __defaultServerSelectionTimeout.Value))
+                .ConfigureWithConnectionString(s_connectionString.Value, s_serverApi.Value)
+                .ConfigureCluster(c => c.With(serverSelectionTimeout: s_defaultServerSelectionTimeout.Value))
                 .ConfigureServer(s =>
                 {
                     if (Debugger.IsAttached)
@@ -142,10 +142,10 @@ namespace MongoDB.Driver
                     return s;
                 }); ;
 
-            if (__connectionString.Value.Tls.HasValue &&
-                __connectionString.Value.Tls.Value &&
-                __connectionString.Value.AuthMechanism != null &&
-                __connectionString.Value.AuthMechanism == MongoDBX509Authenticator.MechanismName)
+            if (s_connectionString.Value.Tls.HasValue &&
+                s_connectionString.Value.Tls.Value &&
+                s_connectionString.Value.AuthMechanism != null &&
+                s_connectionString.Value.AuthMechanism == MongoDBX509Authenticator.MechanismName)
             {
                 var certificateFilename = Environment.GetEnvironmentVariable("MONGO_X509_CLIENT_CERTIFICATE_PATH");
                 if (certificateFilename != null)
@@ -195,12 +195,12 @@ namespace MongoDB.Driver
                 return builder;
             }
 
-            __traceSource = new TraceSource("mongodb-tests", defaultLevel);
-            __traceSource.Listeners.Clear(); // remove the default listener
+            s_traceSource = new TraceSource("mongodb-tests", defaultLevel);
+            s_traceSource.Listeners.Clear(); // remove the default listener
             var listener = new TextWriterTraceListener(Console.Out);
             listener.TraceOutputOptions = TraceOptions.DateTime;
-            __traceSource.Listeners.Add(listener);
-            return builder.TraceWith(__traceSource);
+            s_traceSource.Listeners.Add(listener);
+            return builder.TraceWith(s_traceSource);
         }
 
         internal static IClusterInternal CreateCluster()
@@ -226,17 +226,17 @@ namespace MongoDB.Driver
             {
                 var anyExpectedServer = e.NewClusterDescription.Servers.Any(
                     description => allowDataBearingServers ? description.IsDataBearing : description.Type.IsWritable());
-                if (__traceSource != null)
+                if (s_traceSource != null)
                 {
-                    __traceSource.TraceEvent(TraceEventType.Information, 0, $"CreateCluster: DescriptionChanged event handler called.");
-                    __traceSource.TraceEvent(TraceEventType.Information, 0, $"CreateCluster: any{expectedServerKey}Server = {anyExpectedServer}.");
-                    __traceSource.TraceEvent(TraceEventType.Information, 0, $"CreateCluster: new description: {e.NewClusterDescription.ToString()}.");
+                    s_traceSource.TraceEvent(TraceEventType.Information, 0, $"CreateCluster: DescriptionChanged event handler called.");
+                    s_traceSource.TraceEvent(TraceEventType.Information, 0, $"CreateCluster: any{expectedServerKey}Server = {anyExpectedServer}.");
+                    s_traceSource.TraceEvent(TraceEventType.Information, 0, $"CreateCluster: new description: {e.NewClusterDescription.ToString()}.");
                 }
                 Volatile.Write(ref hasExpectedServer, anyExpectedServer);
             };
-            if (__traceSource != null)
+            if (s_traceSource != null)
             {
-                __traceSource.TraceEvent(TraceEventType.Information, 0, "CreateCluster: initializing cluster.");
+                s_traceSource.TraceEvent(TraceEventType.Information, 0, "CreateCluster: initializing cluster.");
             }
             cluster.Initialize();
 
@@ -247,9 +247,9 @@ namespace MongoDB.Driver
                 throw new Exception(message);
             }
 
-            if (__traceSource != null)
+            if (s_traceSource != null)
             {
-                __traceSource.TraceEvent(TraceEventType.Information, 0, $"CreateCluster: {expectedServerKey.ToLower()} server found.");
+                s_traceSource.TraceEvent(TraceEventType.Information, 0, $"CreateCluster: {expectedServerKey.ToLower()} server found.");
             }
 
             return cluster;
@@ -257,14 +257,14 @@ namespace MongoDB.Driver
 
         public static CollectionNamespace GetCollectionNamespaceForTestClass(Type testClassType)
         {
-            var collectionName = TruncateCollectionNameIfTooLong(__databaseNamespace.Value, testClassType.Name);
-            return new CollectionNamespace(__databaseNamespace.Value, collectionName);
+            var collectionName = TruncateCollectionNameIfTooLong(s_databaseNamespace.Value, testClassType.Name);
+            return new CollectionNamespace(s_databaseNamespace.Value, collectionName);
         }
 
         public static CollectionNamespace GetCollectionNamespaceForTestMethod(string className, string methodName)
         {
-            var collectionName = TruncateCollectionNameIfTooLong(__databaseNamespace.Value, $"{className}-{methodName}");
-            return new CollectionNamespace(__databaseNamespace.Value, collectionName);
+            var collectionName = TruncateCollectionNameIfTooLong(s_databaseNamespace.Value, $"{className}-{methodName}");
+            return new CollectionNamespace(s_databaseNamespace.Value, collectionName);
         }
 
         public static string GetCryptSharedLibPath() => Environment.GetEnvironmentVariable("CRYPT_SHARED_LIB_PATH");
@@ -282,9 +282,9 @@ namespace MongoDB.Driver
 
         private static DatabaseNamespace GetDatabaseNamespace()
         {
-            if (!string.IsNullOrEmpty(__connectionString.Value.DatabaseName))
+            if (!string.IsNullOrEmpty(s_connectionString.Value.DatabaseName))
             {
-                return new DatabaseNamespace(__connectionString.Value.DatabaseName);
+                return new DatabaseNamespace(s_connectionString.Value.DatabaseName);
             }
 
             var timestamp = DateTime.Now.ToString("MMddHHmm");
@@ -310,7 +310,7 @@ namespace MongoDB.Driver
 
         public static DatabaseNamespace GetDatabaseNamespaceForTestClass(Type testClassType)
         {
-            var databaseName = TruncateDatabaseNameIfTooLong(__databaseNamespace.Value.DatabaseName + "-" + testClassType.Name);
+            var databaseName = TruncateDatabaseNameIfTooLong(s_databaseNamespace.Value.DatabaseName + "-" + testClassType.Name);
             if (databaseName.Length >= 64)
             {
                 databaseName = databaseName.Substring(0, 63);
@@ -325,7 +325,7 @@ namespace MongoDB.Driver
             using (var binding = CreateReadBinding())
             {
                 var command = new BsonDocument("hello", 1);
-                var operation = new ReadCommandOperation<BsonDocument>(DatabaseNamespace.Admin, command, BsonDocumentSerializer.Instance, __messageEncoderSettings);
+                var operation = new ReadCommandOperation<BsonDocument>(DatabaseNamespace.Admin, command, BsonDocumentSerializer.Instance, s_messageEncoderSettings);
                 var response = operation.Execute(operationContext, binding);
                 return response["maxWireVersion"].AsInt32;
             }
@@ -338,7 +338,7 @@ namespace MongoDB.Driver
             using (var binding = CreateReadBinding())
             {
                 var command = new BsonDocument("buildinfo", 1);
-                var operation = new ReadCommandOperation<BsonDocument>(DatabaseNamespace.Admin, command, BsonDocumentSerializer.Instance, __messageEncoderSettings);
+                var operation = new ReadCommandOperation<BsonDocument>(DatabaseNamespace.Admin, command, BsonDocumentSerializer.Instance, s_messageEncoderSettings);
                 var response = operation.Execute(operationContext, binding);
                 return SemanticVersion.Parse(response["version"].AsString);
             }
@@ -351,7 +351,7 @@ namespace MongoDB.Driver
             using (var binding = CreateReadBinding())
             {
                 var command = new BsonDocument("getParameter", new BsonString("*"));
-                var operation = new ReadCommandOperation<BsonDocument>(DatabaseNamespace.Admin, command, BsonDocumentSerializer.Instance, __messageEncoderSettings);
+                var operation = new ReadCommandOperation<BsonDocument>(DatabaseNamespace.Admin, command, BsonDocumentSerializer.Instance, s_messageEncoderSettings);
                 var serverParameters = operation.Execute(operationContext, binding);
 
                 return serverParameters;
@@ -373,7 +373,7 @@ namespace MongoDB.Driver
 
         internal static ICoreSessionHandle StartSession()
         {
-            return StartSession(__cluster.Value);
+            return StartSession(s_cluster.Value);
         }
 
         internal static ICoreSessionHandle StartSession(IClusterInternal cluster, CoreSessionOptions options = null)
@@ -408,7 +408,7 @@ namespace MongoDB.Driver
 
         private static IReadBindingHandle CreateReadBinding(ReadPreference readPreference)
         {
-            return CreateReadBinding(__cluster.Value, readPreference);
+            return CreateReadBinding(s_cluster.Value, readPreference);
         }
 
         private static IReadBindingHandle CreateReadBinding(IClusterInternal cluster, ReadPreference readPreference)
@@ -419,7 +419,7 @@ namespace MongoDB.Driver
 
         private static IReadWriteBindingHandle CreateReadWriteBinding(ICoreSessionHandle session)
         {
-            var binding = new WritableServerBinding(__cluster.Value);
+            var binding = new WritableServerBinding(s_cluster.Value);
             return new ReadWriteBindingHandle(binding);
         }
 
@@ -429,7 +429,7 @@ namespace MongoDB.Driver
             using (var operationContext = new OperationContext(session))
             using (var binding = CreateReadBinding(cluster, ReadPreference.Primary))
             {
-                var operation = new FindOperation<BsonDocument>(collectionNamespace, BsonDocumentSerializer.Instance, __messageEncoderSettings);
+                var operation = new FindOperation<BsonDocument>(collectionNamespace, BsonDocumentSerializer.Instance, s_messageEncoderSettings);
 
                 return operation.Execute(operationContext, binding).ToList();
             }
@@ -437,11 +437,11 @@ namespace MongoDB.Driver
 
         private static int GetNumberOfMongoses()
         {
-            var clusterType = __cluster.Value.Description.Type;
+            var clusterType = s_cluster.Value.Description.Type;
             if (clusterType == ClusterType.Sharded || clusterType == ClusterType.LoadBalanced)
             {
                 var mongosCollection = new CollectionNamespace("config", "mongos");
-                var mongosDocuments = FindDocuments(__cluster.Value, mongosCollection).ToList();
+                var mongosDocuments = FindDocuments(s_cluster.Value, mongosCollection).ToList();
                 return mongosDocuments.Count;
             }
             else
@@ -465,7 +465,7 @@ namespace MongoDB.Driver
         {
             string result;
 
-            var clusterType = __cluster.Value.Description.Type;
+            var clusterType = s_cluster.Value.Description.Type;
             switch (clusterType)
             {
                 case ClusterType.LoadBalanced:
@@ -476,7 +476,7 @@ namespace MongoDB.Driver
                     {
                         // mongos cannot provide this data directly, so we need connection to a particular mongos shard
                         var shardsCollection = new CollectionNamespace("config", "shards");
-                        var shards = FindDocuments(__cluster.Value, shardsCollection).FirstOrDefault();
+                        var shards = FindDocuments(s_cluster.Value, shardsCollection).FirstOrDefault();
                         if (shards != null)
                         {
                             var fullHosts = shards["host"].AsString; // for example: "shard01/localhost:27018,localhost:27019,localhost:27020"
@@ -496,7 +496,7 @@ namespace MongoDB.Driver
                     }
 
                 default:
-                    result = GetStorageEngineForCluster(__cluster.Value);
+                    result = GetStorageEngineForCluster(s_cluster.Value);
                     break;
             }
 
@@ -509,7 +509,7 @@ namespace MongoDB.Driver
                 using (var operationContext = new OperationContext(session))
                 using (var binding = CreateReadBinding(cluster, ReadPreference.PrimaryPreferred))
                 {
-                    var operation = new ReadCommandOperation<BsonDocument>(DatabaseNamespace.Admin, command, BsonDocumentSerializer.Instance, __messageEncoderSettings);
+                    var operation = new ReadCommandOperation<BsonDocument>(DatabaseNamespace.Admin, command, BsonDocumentSerializer.Instance, s_messageEncoderSettings);
 
                     var response = operation.Execute(operationContext, binding);
                     if (response.TryGetValue("storageEngine", out var storageEngine) && storageEngine.AsBsonDocument.TryGetValue("name", out var name))
@@ -524,12 +524,12 @@ namespace MongoDB.Driver
 
         public static void TearDown()
         {
-            if (__cluster.IsValueCreated)
+            if (s_cluster.IsValueCreated)
             {
                 // TODO: DropDatabase
                 //DropDatabase();
-                __cluster.Value.Dispose();
-                __cluster = new Lazy<IClusterInternal>(CreateCluster, isThreadSafe: true);
+                s_cluster.Value.Dispose();
+                s_cluster = new Lazy<IClusterInternal>(CreateCluster, isThreadSafe: true);
             }
         }
 

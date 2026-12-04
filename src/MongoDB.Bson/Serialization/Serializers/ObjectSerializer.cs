@@ -28,14 +28,14 @@ namespace MongoDB.Bson.Serialization.Serializers
     public sealed class ObjectSerializer : ClassSerializerBase<object>, IHasDiscriminatorConvention, IHasSerializationDomain
     {
         #region static
-        private static readonly Func<Type, bool> __allAllowedTypes = t => true;
-        private static readonly ObjectSerializer __instance = new ObjectSerializer();
-        private static readonly Func<Type, bool> __noAllowedTypes = t => false;
+        private static readonly Func<Type, bool> s_allAllowedTypes = t => true;
+        private static readonly ObjectSerializer s_instance = new ObjectSerializer();
+        private static readonly Func<Type, bool> s_noAllowedTypes = t => false;
 
         /// <summary>
         /// An allowed types function that returns true for all types.
         /// </summary>
-        public static Func<Type, bool> AllAllowedTypes => __allAllowedTypes;
+        public static Func<Type, bool> AllAllowedTypes => s_allAllowedTypes;
 
         /// <summary>
         /// An allowed types function that returns true for framework types known to be safe.
@@ -45,12 +45,12 @@ namespace MongoDB.Bson.Serialization.Serializers
         /// <summary>
         /// Gets the standard instance.
         /// </summary>
-        public static ObjectSerializer Instance => __instance;
+        public static ObjectSerializer Instance => s_instance;
 
         /// <summary>
         /// An allowed types function that returns false for all types.
         /// </summary>
-        public static Func<Type, bool> NoAllowedTypes => __noAllowedTypes;
+        public static Func<Type, bool> NoAllowedTypes => s_noAllowedTypes;
         #endregion
 
         private readonly Func<Type, bool> _allowedDeserializationTypes;
@@ -516,9 +516,9 @@ namespace MongoDB.Bson.Serialization.Serializers
 
         private static class DefaultFrameworkAllowedTypes
         {
-            private static readonly Func<Type, bool> __allowedTypes = AllowedTypesImplementation;
+            private static readonly Func<Type, bool> s_allowedTypes = AllowedTypesImplementation;
 
-            private static readonly HashSet<Type> __allowedNonGenericTypesSet = new HashSet<Type>
+            private static readonly HashSet<Type> s_allowedNonGenericTypesSet = new HashSet<Type>
             {
                 typeof(System.Boolean),
                 typeof(System.Byte),
@@ -558,7 +558,7 @@ namespace MongoDB.Bson.Serialization.Serializers
                 typeof(System.Version)
             };
 
-            private static readonly HashSet<Type> __allowedGenericTypesSet = new HashSet<Type>
+            private static readonly HashSet<Type> s_allowedGenericTypesSet = new HashSet<Type>
             {
                 typeof(System.Collections.Generic.Dictionary<,>),
                 typeof(System.Collections.Generic.HashSet<>),
@@ -596,7 +596,7 @@ namespace MongoDB.Bson.Serialization.Serializers
                 typeof(System.ValueTuple<,,,,,,,>)
             };
 
-            public static Func<Type, bool> AllowedTypes => __allowedTypes;
+            public static Func<Type, bool> AllowedTypes => s_allowedTypes;
 
             private static bool AllowedTypesImplementation(Type type)
             {
@@ -604,13 +604,13 @@ namespace MongoDB.Bson.Serialization.Serializers
 
                 static bool IsAllowedType(Type type) =>
                     typeof(BsonValue).IsAssignableFrom(type) ||
-                    __allowedNonGenericTypesSet.Contains(type) ||
+                    s_allowedNonGenericTypesSet.Contains(type) ||
                     type.IsArray && AllowedTypesImplementation(type.GetElementType()) ||
                     type.IsEnum;
 
                 static bool IsAllowedGenericType(Type type) =>
-                    (__allowedGenericTypesSet.Contains(type.GetGenericTypeDefinition()) || type.IsAnonymousType()) &&
-                    type.GetGenericArguments().All(__allowedTypes);
+                    (s_allowedGenericTypesSet.Contains(type.GetGenericTypeDefinition()) || type.IsAnonymousType()) &&
+                    type.GetGenericArguments().All(s_allowedTypes);
             }
         }
     }

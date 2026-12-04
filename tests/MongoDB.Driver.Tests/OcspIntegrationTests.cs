@@ -27,7 +27,7 @@ namespace MongoDB.Driver.Tests
     [Trait("Category", "OCSP")]
     public class OcspIntegrationTests : LoggableTestClass
     {
-        private static readonly string _shouldSucceedEnvironmentVariableName = "OCSP_TLS_SHOULD_SUCCEED";
+        private static readonly string s_shouldSucceedEnvironmentVariableName = "OCSP_TLS_SHOULD_SUCCEED";
 
         public OcspIntegrationTests(ITestOutputHelper testOutputHelper)
             : base(testOutputHelper)
@@ -51,7 +51,7 @@ namespace MongoDB.Driver.Tests
             /* We cannot call RequireServer.Check() because this would result in a connection being made to the mongod
              * and that connection will not succeed if we're testing the revoked certificate case. */
 
-            RequireEnvironment.Check().EnvironmentVariable(_shouldSucceedEnvironmentVariableName);
+            RequireEnvironment.Check().EnvironmentVariable(s_shouldSucceedEnvironmentVariableName);
 
             var shouldSucceed = GetShouldSucceed();
             /* To prevent OCSP caching from polluting the test results, we MUST run the "secure" version before
@@ -110,11 +110,11 @@ namespace MongoDB.Driver.Tests
         private bool GetShouldSucceed()
         {
             var ocspOutcomeEnvironmentVariableValue
-                = Environment.GetEnvironmentVariable(_shouldSucceedEnvironmentVariableName);
+                = Environment.GetEnvironmentVariable(s_shouldSucceedEnvironmentVariableName);
             if (!Boolean.TryParse(ocspOutcomeEnvironmentVariableValue, out var successExpected))
             {
                 throw new Exception(
-                    $"Invalid value of {ocspOutcomeEnvironmentVariableValue} in {_shouldSucceedEnvironmentVariableName}."
+                    $"Invalid value of {ocspOutcomeEnvironmentVariableValue} in {s_shouldSucceedEnvironmentVariableName}."
                     + $" Expected true/false.");
             }
             return successExpected;

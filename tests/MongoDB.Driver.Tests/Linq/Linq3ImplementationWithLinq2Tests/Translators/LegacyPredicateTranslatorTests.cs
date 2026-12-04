@@ -34,10 +34,10 @@ namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests.Translator
     [Trait("Category", "Integration")]
     public class LegacyPredicateTranslatorTests
     {
-        private static IMongoDatabase __database;
-        private static IMongoCollection<C> __collection;
-        private static bool __oneTimeSetupHasRun = false;
-        private static readonly object __oneTimeSetupLock = new object();
+        private static IMongoDatabase s_database;
+        private static IMongoCollection<C> s_collection;
+        private static bool s_oneTimeSetupHasRun = false;
+        private static readonly object s_oneTimeSetupLock = new object();
 
         private readonly ObjectId _id1 = ObjectId.GenerateNewId();
         private readonly ObjectId _id2 = ObjectId.GenerateNewId();
@@ -47,20 +47,20 @@ namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests.Translator
 
         public LegacyPredicateTranslatorTests()
         {
-            lock (__oneTimeSetupLock)
+            lock (s_oneTimeSetupLock)
             {
-                __oneTimeSetupHasRun = __oneTimeSetupHasRun || OneTimeSetup();
+                s_oneTimeSetupHasRun = s_oneTimeSetupHasRun || OneTimeSetup();
             }
         }
 
         public bool OneTimeSetup()
         {
-            __database = DriverTestConfiguration.Client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
-            __collection = __database.GetCollection<C>(DriverTestConfiguration.CollectionNamespace.CollectionName);
+            s_database = DriverTestConfiguration.Client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
+            s_collection = s_database.GetCollection<C>(DriverTestConfiguration.CollectionNamespace.CollectionName);
 
             // documents inserted deliberately out of order to test sorting
-            __database.DropCollection(__collection.CollectionNamespace.CollectionName);
-            __collection.InsertMany(new[]
+            s_database.DropCollection(s_collection.CollectionNamespace.CollectionName);
+            s_collection.InsertMany(new[]
             {
                 new C { Id = _id2, X = 2, LX = 2, Y = 11, Date = new DateTime(2000, 1, 1, 1, 1, 1, 1, DateTimeKind.Utc), D = new D { Z = 22 }, NullableDouble = 2, A = new[] { 2, 3, 4 }, DA = new List<D> { new D { Y = 11, Z = 111 }, new D { Z = 222 } }, L = new List<int> { 2, 3, 4 } },
                 new C { Id = _id1, X = 1, LX = 1, Y = 11, Date = new DateTime(2000, 2, 2, 2, 2, 2, 2, DateTimeKind.Utc), D = new D { Z = 11 }, NullableDouble = 2, S = "abc", SA = new string[] { "Tom", "Dick", "Harry" } },
@@ -1246,7 +1246,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests.Translator
             renderedFilter.Should().Be(expectedFilter);
 
             var filter = new BsonDocumentFilterDefinition<C>(renderedFilter);
-            var list = __collection.FindSync<TDocument>(filter).ToList();
+            var list = s_collection.FindSync<TDocument>(filter).ToList();
             list.Count.Should().Be(expectedCount);
         }
 

@@ -24,7 +24,7 @@ namespace MongoDB.Bson
     /// </summary>
     public class BsonString : BsonValue, IComparable<BsonString>, IEquatable<BsonString>
     {
-        private static readonly BsonString __emptyInstance = new BsonString("");
+        private static readonly BsonString s_emptyInstance = new BsonString("");
 
         private readonly string _value;
 
@@ -46,7 +46,7 @@ namespace MongoDB.Bson
         /// </summary>
         public static BsonString Empty
         {
-            get { return __emptyInstance; }
+            get { return s_emptyInstance; }
         }
 
         /// <summary>
@@ -74,7 +74,7 @@ namespace MongoDB.Bson
         {
             if (value != null && value.Length == 0)
             {
-                return __emptyInstance;
+                return s_emptyInstance;
             }
             return new BsonString(value);
         }

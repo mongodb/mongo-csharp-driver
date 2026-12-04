@@ -102,14 +102,14 @@ namespace MongoDB.Driver
     public sealed class Collation : IEquatable<Collation>, IConvertibleToBsonDocument
     {
         #region static
-        private static readonly Collation __simple = new Collation("simple");
+        private static readonly Collation s_simple = new Collation("simple");
 
         /// <summary>
         /// Gets the simple binary compare collation.
         /// </summary>
         public static Collation Simple
         {
-            get { return __simple; }
+            get { return s_simple; }
         }
 
         /// <summary>

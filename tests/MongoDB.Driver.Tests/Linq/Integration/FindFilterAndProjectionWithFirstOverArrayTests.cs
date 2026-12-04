@@ -28,9 +28,9 @@ namespace MongoDB.Driver.Tests.Linq.Integration;
 // Regression test for CSHARP-5532.
 public class FindFilterAndProjectionWithFirstOverArrayTests : LinqIntegrationTest<FindFilterAndProjectionWithFirstOverArrayTests.ClassFixture>
 {
-    private static readonly ObjectId id1 = ObjectId.Parse("111111111111111111111111");
-    private static readonly ObjectId id2 = ObjectId.Parse("222222222222222222222222");
-    private static readonly ObjectId id3 = ObjectId.Parse("333333333333333333333333");
+    private static readonly ObjectId s_id1 = ObjectId.Parse("111111111111111111111111");
+    private static readonly ObjectId s_id2 = ObjectId.Parse("222222222222222222222222");
+    private static readonly ObjectId s_id3 = ObjectId.Parse("333333333333333333333333");
 
     public FindFilterAndProjectionWithFirstOverArrayTests(ClassFixture fixture)
         : base(fixture)
@@ -41,7 +41,7 @@ public class FindFilterAndProjectionWithFirstOverArrayTests : LinqIntegrationTes
     public void Filter_should_translate_correctly()
     {
         var collection = Fixture.Collection;
-        List<string> jobIds = [id2.ToString()];
+        List<string> jobIds = [s_id2.ToString()];
 
         var find = collection
             .Find(x => x.Parts.Any(a => a.Refs.Any(b => jobIds.Contains(b.id))));
@@ -55,7 +55,7 @@ public class FindFilterAndProjectionWithFirstOverArrayTests : LinqIntegrationTes
     public void Projection_should_translate_correctly()
     {
         var collection = Fixture.Collection;
-        List<string> jobIds = [id2.ToString()];
+        List<string> jobIds = [s_id2.ToString()];
 
         var find = collection
             .Find("{}")
@@ -181,15 +181,15 @@ public class FindFilterAndProjectionWithFirstOverArrayTests : LinqIntegrationTes
                         {
                             new()
                             {
-                                id = id1.ToString(),
+                                id = s_id1.ToString(),
                             },
                             new()
                             {
-                                id = id2.ToString(),
+                                id = s_id2.ToString(),
                             },
                             new()
                             {
-                                id = id3.ToString(),
+                                id = s_id3.ToString(),
                             },
                         }
                     }

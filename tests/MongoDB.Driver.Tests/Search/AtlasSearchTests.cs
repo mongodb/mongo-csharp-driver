@@ -41,7 +41,7 @@ namespace MongoDB.Driver.Tests.Search
 
         #region static
 
-        private static readonly GeoJsonPolygon<GeoJson2DGeographicCoordinates> __testPolygon =
+        private static readonly GeoJsonPolygon<GeoJson2DGeographicCoordinates> s_testPolygon =
             new(new(new(new GeoJson2DGeographicCoordinates[]
             {
                 new(-8.6131, 41.14),
@@ -51,13 +51,13 @@ namespace MongoDB.Driver.Tests.Search
                 new(-8.6131, 41.14),
             })));
 
-        private static readonly GeoWithinBox<GeoJson2DGeographicCoordinates> __testBox =
+        private static readonly GeoWithinBox<GeoJson2DGeographicCoordinates> s_testBox =
             new(new(new(-8.6131, 41.14)), new(new(-8.60308, 41.145)));
 
-        private static readonly GeoWithinCircle<GeoJson2DGeographicCoordinates> __testCircle =
+        private static readonly GeoWithinCircle<GeoJson2DGeographicCoordinates> s_testCircle =
             new(new(new(-8.61308, 41.1413)), 273);
 
-        private static readonly double[] __embedding = new[]
+        private static readonly double[] s_embedding = new[]
         {
             -0.0072121937, -0.030757688, 0.014948666, -0.018497631, -0.019035352, 0.028149737, -0.0019593239,
             -0.02012424, -0.025649332, -0.007985169, 0.007830574, 0.023726976, -0.011507247, -0.022839734,
@@ -546,7 +546,7 @@ namespace MongoDB.Driver.Tests.Search
                 GeoBuilders.Search.GeoShape(
                     x => x.Address.Location,
                     GeoShapeRelation.Intersects,
-                    __testPolygon));
+                    s_testPolygon));
 
             results.Should().NotBeEmpty();
             results.Should().Contain(r => r.Name == "Ribeira Charming Duplex");
@@ -560,9 +560,9 @@ namespace MongoDB.Driver.Tests.Search
         {
             GeoWithinArea<GeoJson2DGeographicCoordinates> geoArea = geometryType switch
             {
-                "box" => __testBox,
-                "circle" => __testCircle,
-                "polygon" => new GeoWithinGeometry<GeoJson2DGeographicCoordinates>(__testPolygon),
+                "box" => s_testBox,
+                "circle" => s_testCircle,
+                "polygon" => new GeoWithinGeometry<GeoJson2DGeographicCoordinates>(s_testPolygon),
                 _ => throw new ArgumentOutOfRangeException(nameof(geometryType), geometryType, "Invalid geometry type")
             };
 
@@ -656,7 +656,7 @@ namespace MongoDB.Driver.Tests.Search
         public void Near()
         {
             var results = GetGeoTestCollection().Aggregate()
-                .Search(GeoBuilders.Search.Near(x => x.Address.Location, __testCircle.Center, 1000))
+                .Search(GeoBuilders.Search.Near(x => x.Address.Location, s_testCircle.Center, 1000))
                 .Limit(1)
                 .ToList();
 
@@ -1285,7 +1285,7 @@ namespace MongoDB.Driver.Tests.Search
         {
             // The lean fixture seeds the 5 magical-children movies plus 14 unrelated docs. With
             // only one Pinocchio variant copied per title (the original Atlas dataset has 4),
-            // top-K ranking under the test's __embedding shifts Pinocchio out of the top 5
+            // top-K ranking under the test's s_embedding shifts Pinocchio out of the top 5
             // in favour of "Oz the Great and Powerful". Expected set updated accordingly.
             var expectedTitles = new[]
             {
@@ -1296,7 +1296,7 @@ namespace MongoDB.Driver.Tests.Search
                 "Oz the Great and Powerful"
             };
 
-            var vectorSearch = Builders<EmbeddedMovie>.Search.VectorSearch(x => x.Embedding, __embedding, limit: 5);
+            var vectorSearch = Builders<EmbeddedMovie>.Search.VectorSearch(x => x.Embedding, s_embedding, limit: 5);
 
             var results = GetEmbeddedMoviesCollection<EmbeddedMovie>()
                 .Aggregate()
@@ -1316,7 +1316,7 @@ namespace MongoDB.Driver.Tests.Search
                 "Harry Potter and the Sorcerer's Stone"
             };
 
-            var vectorSearch = Builders<EmbeddedMovie>.Search.VectorSearch(x => x.Embedding, __embedding, limit: 5);
+            var vectorSearch = Builders<EmbeddedMovie>.Search.VectorSearch(x => x.Embedding, s_embedding, limit: 5);
 
             var results = GetEmbeddedMoviesCollection<EmbeddedMovie>()
                 .Aggregate()
@@ -1345,7 +1345,7 @@ namespace MongoDB.Driver.Tests.Search
                 NumberOfCandidates = 128
             };
 
-            var vectorSearch = Builders<EmbeddedMovie>.Search.VectorSearch(x => x.Embedding, __embedding, limit: 5, options);
+            var vectorSearch = Builders<EmbeddedMovie>.Search.VectorSearch(x => x.Embedding, s_embedding, limit: 5, options);
 
             var results = GetEmbeddedMoviesCollection<EmbeddedMovie>()
                 .Aggregate()
@@ -1373,7 +1373,7 @@ namespace MongoDB.Driver.Tests.Search
                 Exact = true
             };
 
-            var vectorSearch = Builders<EmbeddedMovie>.Search.VectorSearch(x => x.Embedding, __embedding, limit: 5, options);
+            var vectorSearch = Builders<EmbeddedMovie>.Search.VectorSearch(x => x.Embedding, s_embedding, limit: 5, options);
 
             var results = GetEmbeddedMoviesCollection<EmbeddedMovie>()
                 .Aggregate()
@@ -1400,7 +1400,7 @@ namespace MongoDB.Driver.Tests.Search
                 Filter = Builders<EmbeddedMovie>.Search.Text(new[] { "fullplot", "title" }, "time"),
             };
 
-            var vectorSearch = Builders<EmbeddedMovie>.Search.VectorSearch(x => x.Embedding, __embedding, limit: 5, options);
+            var vectorSearch = Builders<EmbeddedMovie>.Search.VectorSearch(x => x.Embedding, s_embedding, limit: 5, options);
 
             var results = GetEmbeddedMoviesCollection<EmbeddedMovie>()
                 .Aggregate()
@@ -1432,7 +1432,7 @@ namespace MongoDB.Driver.Tests.Search
                 Filter = Builders<EmbeddedMovie>.Search.Text(new[] { "fullplot", "title" }, "time"),
             };
 
-            var vectorSearch = Builders<EmbeddedMovie>.Search.VectorSearch(x => x.Embedding, __embedding, limit: 5, options);
+            var vectorSearch = Builders<EmbeddedMovie>.Search.VectorSearch(x => x.Embedding, s_embedding, limit: 5, options);
 
             var results = GetEmbeddedMoviesCollection<EmbeddedMovie>()
                 .Aggregate()

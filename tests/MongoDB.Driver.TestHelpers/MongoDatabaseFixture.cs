@@ -20,11 +20,11 @@ namespace MongoDB.Driver.Tests
 {
     public class MongoDatabaseFixture : IDisposable
     {
-        private static readonly string __timeStamp = DateTime.Now.ToString("MMddHHmm");
+        private static readonly string s_timeStamp = DateTime.Now.ToString("MMddHHmm");
 
         private readonly Lazy<IMongoClient> _client;
         private readonly Lazy<IMongoDatabase> _database;
-        private readonly string _databaseName = $"CSTests{__timeStamp}";
+        private readonly string _databaseName = $"CSTests{s_timeStamp}";
         private bool _fixtureInialized;
         private readonly HashSet<string> _usedCollections = new();
 

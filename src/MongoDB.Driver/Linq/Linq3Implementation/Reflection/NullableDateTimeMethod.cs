@@ -20,13 +20,13 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
 {
     internal static class NullableDateTimeMethod
     {
-        private static readonly MethodInfo __toStringWithFormatAndTimezoneAndOnNull;
+        private static readonly MethodInfo s_toStringWithFormatAndTimezoneAndOnNull;
 
         static NullableDateTimeMethod()
         {
-            __toStringWithFormatAndTimezoneAndOnNull = ReflectionInfo.Method((DateTime? @this, string format, string timezone, string onNull) => @this.ToString(format, timezone, onNull));
+            s_toStringWithFormatAndTimezoneAndOnNull = ReflectionInfo.Method((DateTime? @this, string format, string timezone, string onNull) => @this.ToString(format, timezone, onNull));
         }
 
-        public static MethodInfo ToStringWithFormatAndTimezoneAndOnNull => __toStringWithFormatAndTimezoneAndOnNull;
+        public static MethodInfo ToStringWithFormatAndTimezoneAndOnNull => s_toStringWithFormatAndTimezoneAndOnNull;
     }
 }

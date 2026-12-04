@@ -42,13 +42,13 @@ namespace MongoDB.Driver.Core.Clusters
     // Regression test for CSHARP-3302.
     public class MultiServerClusterHeartbeatConcurrencyTests : LoggableTestClass
     {
-        private static readonly ClusterId __clusterId = new ClusterId();
-        private static readonly bool __directConnection = false;
-        private static readonly EndPoint __endPoint1 = new DnsEndPoint("localhost", 27017);
-        private static readonly EndPoint __endPoint2 = new DnsEndPoint("localhost", 27018);
-        private static readonly TimeSpan __heartbeatInterval = TimeSpan.FromMilliseconds(200);
-        private static readonly ServerId __serverId1 = new ServerId(__clusterId, __endPoint1);
-        private static readonly ServerId __serverId2 = new ServerId(__clusterId, __endPoint2);
+        private static readonly ClusterId s_clusterId = new ClusterId();
+        private static readonly bool s_directConnection = false;
+        private static readonly EndPoint s_endPoint1 = new DnsEndPoint("localhost", 27017);
+        private static readonly EndPoint s_endPoint2 = new DnsEndPoint("localhost", 27018);
+        private static readonly TimeSpan s_heartbeatInterval = TimeSpan.FromMilliseconds(200);
+        private static readonly ServerId s_serverId1 = new ServerId(s_clusterId, s_endPoint1);
+        private static readonly ServerId s_serverId2 = new ServerId(s_clusterId, s_endPoint2);
 
         public MultiServerClusterHeartbeatConcurrencyTests(ITestOutputHelper output) : base(output)
         {
@@ -59,7 +59,7 @@ namespace MongoDB.Driver.Core.Clusters
         {
             var clusterSettings = new ClusterSettings(
                 serverSelectionTimeout: TimeSpan.FromSeconds(30),
-                endPoints: new[] { __endPoint1 });
+                endPoints: new[] { s_endPoint1 });
 
             var allHeartbeatsReceived = new TaskCompletionSource<bool>();
             const int heartbeatsExpectedMinCount = 3;
@@ -67,15 +67,15 @@ namespace MongoDB.Driver.Core.Clusters
             var calledReentrantly = false;
 
             var serverDescription = new ServerDescription(
-                __serverId1,
-                __endPoint1,
+                s_serverId1,
+                s_endPoint1,
                 type: ServerType.ReplicaSetPrimary,
                 state: ServerState.Disconnected,
-                replicaSetConfig: new ReplicaSetConfig(new[] { __endPoint1 }, "rs", __endPoint1, null));
+                replicaSetConfig: new ReplicaSetConfig(new[] { s_endPoint1 }, "rs", s_endPoint1, null));
 
             var serverMock = new Mock<IClusterableServer>();
-            serverMock.Setup(s => s.ServerId).Returns(__serverId1);
-            serverMock.Setup(s => s.EndPoint).Returns(__endPoint1);
+            serverMock.Setup(s => s.ServerId).Returns(s_serverId1);
+            serverMock.Setup(s => s.EndPoint).Returns(s_endPoint1);
             serverMock.Setup(s => s.IsInitialized).Returns(true);
             serverMock.Setup(s => s.Description).Returns(serverDescription);
             serverMock.Setup(s => s.RequestHeartbeat()).Callback(BlockHeartbeatRequested);
@@ -89,14 +89,14 @@ namespace MongoDB.Driver.Core.Clusters
             {
                 cluster._rapidHeartbeatInterval(TimeSpan.FromMilliseconds(10));
 
-                ForceClusterId(cluster, __clusterId);
+                ForceClusterId(cluster, s_clusterId);
 
                 cluster.Initialize();
 
                 // Trigger Cluster._rapidHeartbeatTimer
                 using var cancellationTokenSource = new CancellationTokenSource();
                 using var operationContext = new OperationContext(NoCoreSession.NewHandle(), Timeout.InfiniteTimeSpan, cancellationTokenSource.Token);
-                cluster.SelectServerAsync(operationContext, CreateWritableServerAndEndPointSelector(__endPoint1))
+                cluster.SelectServerAsync(operationContext, CreateWritableServerAndEndPointSelector(s_endPoint1))
                     .IgnoreExceptions();
 
                 // Wait for all heartbeats to complete
@@ -132,12 +132,12 @@ namespace MongoDB.Driver.Core.Clusters
             await Task.Yield();
 
             var noLongerPrimaryEventStalled = new TaskCompletionSource<bool>();
-            var currentPrimaries = new HashSet<ServerId>() { __serverId1 };
+            var currentPrimaries = new HashSet<ServerId>() { s_serverId1 };
 
             EndPoint initialSelectedEndpoint = null;
             using (var cluster = CreateAndSetupCluster(currentPrimaries))
             {
-                ForceClusterId(cluster, __clusterId);
+                ForceClusterId(cluster, s_clusterId);
 
                 cluster.Initialize();
                 foreach (var server in cluster._servers())
@@ -146,14 +146,14 @@ namespace MongoDB.Driver.Core.Clusters
                 }
 
                 using var operationContext = new OperationContext(NoCoreSession.NewHandle(), Timeout.InfiniteTimeSpan);
-                var selectedServer = cluster.SelectServer(operationContext, CreateWritableServerAndEndPointSelector(__endPoint1));
+                var selectedServer = cluster.SelectServer(operationContext, CreateWritableServerAndEndPointSelector(s_endPoint1));
                 initialSelectedEndpoint = selectedServer.EndPoint;
-                initialSelectedEndpoint.Should().Be(__endPoint1);
+                initialSelectedEndpoint.Should().Be(s_endPoint1);
 
                 // Change primary
-                currentPrimaries.Add(__serverId2);
-                selectedServer = cluster.SelectServer(operationContext, CreateWritableServerAndEndPointSelector(__endPoint2));
-                selectedServer.EndPoint.Should().Be(__endPoint2);
+                currentPrimaries.Add(s_serverId2);
+                selectedServer = cluster.SelectServer(operationContext, CreateWritableServerAndEndPointSelector(s_endPoint2));
+                selectedServer.EndPoint.Should().Be(s_endPoint2);
 
                 // Ensure stalling happened
                 await noLongerPrimaryEventStalled.Task;
@@ -162,10 +162,10 @@ namespace MongoDB.Driver.Core.Clusters
             void ProcessServerDescriptionChanged(object sender, ServerDescriptionChangedEventArgs e)
             {
                 // Stall once for first primary
-                if (e.NewServerDescription.ReasonChanged == "InvalidatedBecause:NoLongerPrimary" && currentPrimaries.Remove(__serverId1))
+                if (e.NewServerDescription.ReasonChanged == "InvalidatedBecause:NoLongerPrimary" && currentPrimaries.Remove(s_serverId1))
                 {
                     var server = (IServer)sender;
-                    server.EndPoint.Should().Be(__endPoint1);
+                    server.EndPoint.Should().Be(s_endPoint1);
 
                     // Postpone Server.Invalidate invoke in MultiServerCluster.ProcessReplicaSetChange
                     Thread.Sleep(1000);
@@ -237,8 +237,8 @@ namespace MongoDB.Driver.Core.Clusters
         {
             (ServerId ServerId, EndPoint Endpoint)[] serverInfoCollection = new[]
             {
-                (__serverId1, __endPoint1),
-                (__serverId2, __endPoint2),
+                (s_serverId1, s_endPoint1),
+                (s_serverId2, s_endPoint2),
             };
 
             var clusterSettings = new ClusterSettings(
@@ -248,7 +248,7 @@ namespace MongoDB.Driver.Core.Clusters
             var serverMonitorSettings = new ServerMonitorSettings(
                 ConnectTimeout: TimeSpan.FromMilliseconds(20),
                 HeartbeatTimeout: TimeSpan.FromMilliseconds(10),
-                HeartbeatInterval: __heartbeatInterval);
+                HeartbeatInterval: s_heartbeatInterval);
             var serverSettings = new ServerSettings(serverMonitorSettings.HeartbeatInterval);
 
             var eventCapturer = new EventCapturer();
@@ -256,7 +256,7 @@ namespace MongoDB.Driver.Core.Clusters
             var serverMonitorConnectionFactory = CreateAndSetupServerMonitorConnectionFactory(primaries, serverInfoCollection);
             var serverMonitorFactory = new ServerMonitorFactory(serverMonitorSettings, serverMonitorConnectionFactory, eventCapturer, serverApi: null, LoggerFactory);
 
-            var serverFactory = new ServerFactory(__directConnection, serverSettings, connectionPoolFactory, serverMonitorFactory, eventCapturer, serverApi: null, null);
+            var serverFactory = new ServerFactory(s_directConnection, serverSettings, connectionPoolFactory, serverMonitorFactory, eventCapturer, serverApi: null, null);
             return new MultiServerCluster(clusterSettings, serverFactory, eventCapturer, LoggerFactory, new ClientMetadata(null, null));
         }
 
@@ -274,7 +274,7 @@ namespace MongoDB.Driver.Core.Clusters
         private void ForceClusterId(MultiServerCluster cluster, ClusterId clusterId)
         {
             Reflector.SetFieldValue(cluster, "_clusterId", clusterId);
-            Reflector.SetFieldValue(cluster, "_expirableClusterDescription", new Cluster.ExpirableClusterDescription(cluster, ClusterDescription.CreateInitial(clusterId, __directConnection)));
+            Reflector.SetFieldValue(cluster, "_expirableClusterDescription", new Cluster.ExpirableClusterDescription(cluster, ClusterDescription.CreateInitial(clusterId, s_directConnection)));
         }
 
         private void SetupServerMonitorConnection(

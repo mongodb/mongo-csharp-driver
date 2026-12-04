@@ -315,7 +315,7 @@ namespace MongoDB.Driver.Encryption
                 _ => encryptionAlgorithm.ToString(),
             };
 
-        private static readonly string[] ValidStringQueryTypes = ["prefix", "substring", "suffix"];
+        private static readonly string[] s_validStringQueryTypes = ["prefix", "substring", "suffix"];
         #endregion
 
         private readonly string _algorithm;
@@ -580,8 +580,8 @@ namespace MongoDB.Driver.Encryption
             if (_algorithm == EncryptionAlgorithm.String.ToString() && _queryType != null)
             {
                 Ensure.That(
-                    ValidStringQueryTypes.Contains(_queryType),
-                    $"QueryType '{_queryType}' is not valid for String algorithm. Use: {string.Join(", ", ValidStringQueryTypes)}.");
+                    s_validStringQueryTypes.Contains(_queryType),
+                    $"QueryType '{_queryType}' is not valid for String algorithm. Use: {string.Join(", ", s_validStringQueryTypes)}.");
             }
 
             if (_stringOptions != null && _queryType != null)

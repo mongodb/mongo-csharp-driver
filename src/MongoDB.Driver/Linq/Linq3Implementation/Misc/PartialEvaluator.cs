@@ -29,7 +29,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
     internal static class PartialEvaluator
     {
         #region static
-        private static readonly Type[] __customLinqExtensionMethodClasses = new[]
+        private static readonly Type[] s_customLinqExtensionMethodClasses = new[]
         {
             typeof(DateTimeExtensions),
             typeof(LinqExtensions),
@@ -50,8 +50,8 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
 
         private class SubtreeEvaluator : ExpressionVisitor
         {
-            private static readonly Expression __falseConstantExpression = Expression.Constant(false, typeof(bool));
-            private static readonly Expression __trueConstantExpression = Expression.Constant(true, typeof(bool));
+            private static readonly Expression s_falseConstantExpression = Expression.Constant(false, typeof(bool));
+            private static readonly Expression s_trueConstantExpression = Expression.Constant(true, typeof(bool));
 
             private readonly HashSet<Expression> _candidates;
 
@@ -87,7 +87,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
                         {
                             // true && Q => Q
                             // false && Q => false
-                            return leftValue ? Visit(rightExpression) : __falseConstantExpression;
+                            return leftValue ? Visit(rightExpression) : s_falseConstantExpression;
                         }
 
                         rightExpression = Visit(rightExpression);
@@ -95,7 +95,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
                         {
                             // P && true => P
                             // P && false => false
-                            return rightValue ? leftExpression : __falseConstantExpression;
+                            return rightValue ? leftExpression : s_falseConstantExpression;
                         }
 
                         return node.Update(leftExpression, conversion: null, rightExpression);
@@ -108,7 +108,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
                         {
                             // true || Q => true
                             // false || Q => Q
-                            return leftValue ? __trueConstantExpression : Visit(rightExpression);
+                            return leftValue ? s_trueConstantExpression : Visit(rightExpression);
                         }
 
                         rightExpression = Visit(rightExpression);
@@ -116,7 +116,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
                         {
                             // P || true => true
                             // P || false => P
-                            return rightValue ? __trueConstantExpression : leftExpression;
+                            return rightValue ? s_trueConstantExpression : leftExpression;
                         }
 
                         return node.Update(leftExpression, conversion: null, rightExpression);
@@ -144,10 +144,10 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
                 {
                     return (ifTrueValue, ifFalseValue) switch
                     {
-                        (false, false) => __falseConstantExpression, // T ? false : false => false
+                        (false, false) => s_falseConstantExpression, // T ? false : false => false
                         (false, true) => Expression.Not(test), // T ? false : true => !T
                         (true, false) => test, // T ? true : false => T
-                        (true, true) => __trueConstantExpression // T ? true : true => true
+                        (true, true) => s_trueConstantExpression // T ? true : true => true
                     };
                 }
                 else if (IsConstant<bool>(ifTrue, out ifTrueValue))
@@ -327,7 +327,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
 
             private bool IsCustomLinqExtensionMethod(MethodInfo method)
             {
-                return __customLinqExtensionMethodClasses.Contains(method.DeclaringType);
+                return s_customLinqExtensionMethodClasses.Contains(method.DeclaringType);
             }
         }
     }

@@ -27,7 +27,7 @@ namespace MongoDB.Driver.Tests.UnifiedTestOperations.Matchers
 {
     public class UnifiedValueMatcher
     {
-        private static readonly List<string> __numericTypes = ["int", "long", "double", "decimal"];
+        private static readonly List<string> s_numericTypes = ["int", "long", "double", "decimal"];
 
         private readonly UnifiedEntityMap _entityMap;
 
@@ -227,7 +227,7 @@ namespace MongoDB.Driver.Tests.UnifiedTestOperations.Matchers
             if (expectedTypes.IsString)
             {
                 var expectedType = expectedTypes.AsString;
-                expectedTypeNames = expectedType == "number" ? __numericTypes : [expectedType];
+                expectedTypeNames = expectedType == "number" ? s_numericTypes : [expectedType];
             }
             else if (expectedTypes.IsBsonArray)
             {

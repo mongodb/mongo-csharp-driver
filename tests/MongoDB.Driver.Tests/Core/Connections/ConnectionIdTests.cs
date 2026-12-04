@@ -24,8 +24,8 @@ namespace MongoDB.Driver.Core.Connections
 {
     public class ConnectionIdTests
     {
-        private static readonly ClusterId __clusterId = new ClusterId();
-        private static readonly ServerId __serverId = new ServerId(__clusterId, new DnsEndPoint("localhost", 27017));
+        private static readonly ClusterId s_clusterId = new ClusterId();
+        private static readonly ServerId s_serverId = new ServerId(s_clusterId, new DnsEndPoint("localhost", 27017));
 
         [Fact]
         public void Constructor_should_throw_an_ArgumentNullException_when_serverId_is_null()
@@ -75,8 +75,8 @@ namespace MongoDB.Driver.Core.Connections
         [Fact]
         public void LongLocalValues_of_2_ids_should_not_be_the_same_when_automatically_constructed()
         {
-            var subject = new ConnectionId(__serverId);
-            var subject2 = new ConnectionId(__serverId);
+            var subject = new ConnectionId(s_serverId);
+            var subject2 = new ConnectionId(s_serverId);
 
             subject.LongLocalValue.Should().NotBe(subject2.LongLocalValue);
         }
@@ -87,7 +87,7 @@ namespace MongoDB.Driver.Core.Connections
         [InlineData((long)int.MaxValue + 1)]
         public void LongLocalValue_should_be_what_was_specified_in_the_constructor(long localValue)
         {
-            var subject = new ConnectionId(__serverId, localValue);
+            var subject = new ConnectionId(s_serverId, localValue);
 
             subject.LongLocalValue.Should().Be(localValue);
         }
@@ -98,7 +98,7 @@ namespace MongoDB.Driver.Core.Connections
         [InlineData((long)int.MaxValue + 1)]
         public void WithServerValue_should_set_the_server_value_and_leave_the_LocalValue_alone(long serverValue)
         {
-            var subject = new ConnectionId(__serverId, 10)
+            var subject = new ConnectionId(s_serverId, 10)
                 .WithServerValue(serverValue);
 
             subject.LongLocalValue.Should().Be(10);

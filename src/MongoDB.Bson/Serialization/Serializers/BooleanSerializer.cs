@@ -24,12 +24,12 @@ namespace MongoDB.Bson.Serialization.Serializers
     public sealed class BooleanSerializer : StructSerializerBase<bool>, IRepresentationConfigurable<BooleanSerializer>
     {
         #region static
-        private static readonly BooleanSerializer __instance = new BooleanSerializer();
+        private static readonly BooleanSerializer s_instance = new BooleanSerializer();
 
         /// <summary>
         /// Gets a cached instance of a BooleanSerializer.
         /// </summary>
-        public static BooleanSerializer Instance => __instance;
+        public static BooleanSerializer Instance => s_instance;
         #endregion
 
         private readonly BsonType _representation;

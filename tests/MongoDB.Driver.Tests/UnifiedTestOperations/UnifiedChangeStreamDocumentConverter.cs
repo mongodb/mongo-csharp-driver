@@ -24,8 +24,8 @@ namespace MongoDB.Driver.Tests.UnifiedTestOperations
 {
     public class UnifiedChangeStreamDocumentConverter
     {
-        private static readonly string[] __changeStreamFields = ["_id", "clusterTime", "documentKey", "fullDocument", "fullDocumentBeforeChange", "ns", "operationDescription", "operationType", "to", "splitEvent", "collectionUUID", "updateDescription", "wallTime", "nsType"];
-        private static readonly string[] __nsFields = ["db", "coll"];
+        private static readonly string[] s_changeStreamFields = ["_id", "clusterTime", "documentKey", "fullDocument", "fullDocumentBeforeChange", "ns", "operationDescription", "operationType", "to", "splitEvent", "collectionUUID", "updateDescription", "wallTime", "nsType"];
+        private static readonly string[] s_nsFields = ["db", "coll"];
 
         public static BsonDocument Convert(ChangeStreamDocument<BsonDocument> changeStreamDocument)
         {
@@ -48,7 +48,7 @@ namespace MongoDB.Driver.Tests.UnifiedTestOperations
             AppendOperationTypeFieldValue(result, changeStreamDocument);
 
             // map the rest of change stream document
-            result.AddRange(changeStreamDocument.BackingDocument.Elements.Where(e => !__changeStreamFields.Contains(e.Name)));
+            result.AddRange(changeStreamDocument.BackingDocument.Elements.Where(e => !s_changeStreamFields.Contains(e.Name)));
 
             return result;
         }
@@ -90,7 +90,7 @@ namespace MongoDB.Driver.Tests.UnifiedTestOperations
             }
 
             // map the rest of ns document
-            nsFieldValue.AddRange(changeStreamDocument.BackingDocument["ns"].AsBsonDocument.Where(e => !__nsFields.Contains(e.Name)));
+            nsFieldValue.AddRange(changeStreamDocument.BackingDocument["ns"].AsBsonDocument.Where(e => !s_nsFields.Contains(e.Name)));
             document.Add("ns", nsFieldValue);
         }
 

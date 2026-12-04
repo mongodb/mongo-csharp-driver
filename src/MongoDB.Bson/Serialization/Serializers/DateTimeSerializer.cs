@@ -25,12 +25,12 @@ namespace MongoDB.Bson.Serialization.Serializers
     public sealed class DateTimeSerializer : StructSerializerBase<DateTime>, IRepresentationConfigurable<DateTimeSerializer>
     {
         #region static
-        private static readonly DateTimeSerializer __instance = new DateTimeSerializer();
+        private static readonly DateTimeSerializer s_instance = new DateTimeSerializer();
 
         /// <summary>
         /// Gets the default DateTimeSerializer.
         /// </summary>
-        public static DateTimeSerializer Instance => __instance;
+        public static DateTimeSerializer Instance => s_instance;
         #endregion
 
         private static class Flags
@@ -39,9 +39,9 @@ namespace MongoDB.Bson.Serialization.Serializers
             public const long Ticks = 2;
         }
 
-        private static readonly DateTimeSerializer __dateOnlyInstance = new DateTimeSerializer(true);
-        private static readonly DateTimeSerializer __localInstance = new DateTimeSerializer(DateTimeKind.Local);
-        private static readonly DateTimeSerializer __utcInstance = new DateTimeSerializer(DateTimeKind.Utc);
+        private static readonly DateTimeSerializer s_dateOnlyInstance = new DateTimeSerializer(true);
+        private static readonly DateTimeSerializer s_localInstance = new DateTimeSerializer(DateTimeKind.Local);
+        private static readonly DateTimeSerializer s_utcInstance = new DateTimeSerializer(DateTimeKind.Utc);
 
         private readonly bool _dateOnly;
         private readonly SerializerHelper _helper;
@@ -134,17 +134,17 @@ namespace MongoDB.Bson.Serialization.Serializers
         /// <summary>
         /// Gets an instance of DateTimeSerializer with DateOnly=true.
         /// </summary>
-        public static DateTimeSerializer DateOnlyInstance => __dateOnlyInstance;
+        public static DateTimeSerializer DateOnlyInstance => s_dateOnlyInstance;
 
         /// <summary>
         /// Gets an instance of DateTimeSerializer with Kind=Local.
         /// </summary>
-        public static DateTimeSerializer LocalInstance => __localInstance;
+        public static DateTimeSerializer LocalInstance => s_localInstance;
 
         /// <summary>
         /// Gets an instance of DateTimeSerializer with Kind=Utc.
         /// </summary>
-        public static DateTimeSerializer UtcInstance => __utcInstance;
+        public static DateTimeSerializer UtcInstance => s_utcInstance;
 
         /// <summary>
         /// Gets whether this DateTime consists of a Date only.

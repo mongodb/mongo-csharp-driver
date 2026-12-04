@@ -478,8 +478,8 @@ internal static class ObjectIdReflector
         return (ObjectId)Reflector.InvokeStatic(typeof(ObjectId), nameof(Create), timestamp, random, increment);
     }
 
-    public static void __staticIncrement(int value)
+    public static void s_staticIncrement(int value)
     {
-        Reflector.SetStaticFieldValue(typeof(ObjectId), nameof(__staticIncrement), value);
+        Reflector.SetStaticFieldValue(typeof(ObjectId), nameof(s_staticIncrement), value);
     }
 }
