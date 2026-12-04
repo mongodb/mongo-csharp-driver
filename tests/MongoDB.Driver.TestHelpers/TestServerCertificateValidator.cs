@@ -18,6 +18,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
 using System.Net.Security;
+using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using MongoDB.Driver.Encryption;
 
@@ -30,6 +31,8 @@ namespace MongoDB.Driver.TestHelpers;
 /// </summary>
 public static class TestServerCertificateValidator
 {
+    private const string ServerAuthenticationOid = "1.3.6.1.5.5.7.3.1"; // id-kp-serverAuth
+
     private static readonly Lazy<X509Certificate2> __trustedCaCertificate =
         new Lazy<X509Certificate2>(LoadTrustedCaCertificate, isThreadSafe: true);
 
@@ -114,6 +117,7 @@ public static class TestServerCertificateValidator
         using var ownedCertificate = certificate is X509Certificate2 ? null : new X509Certificate2(certificate);
         var cert2 = ownedCertificate ?? (X509Certificate2)certificate;
         using var customChain = new X509Chain();
+        customChain.ChainPolicy.ApplicationPolicy.Add(new Oid(ServerAuthenticationOid));
 #if !NET472
         customChain.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck; // the test CA has no revocation endpoints
         customChain.ChainPolicy.TrustMode = X509ChainTrustMode.CustomRootTrust;

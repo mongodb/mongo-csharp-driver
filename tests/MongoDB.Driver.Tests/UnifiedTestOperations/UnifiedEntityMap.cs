@@ -33,8 +33,8 @@ using MongoDB.Driver.Core.TestHelpers;
 using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
 using MongoDB.Driver.Encryption;
 using MongoDB.Driver.GridFS;
-using MongoDB.Driver.TestHelpers.Core;
 using MongoDB.Driver.TestHelpers;
+using MongoDB.Driver.TestHelpers.Core;
 using MongoDB.Driver.Tests.Specifications.client_side_encryption;
 using LogLevel = Microsoft.Extensions.Logging.LogLevel;
 
