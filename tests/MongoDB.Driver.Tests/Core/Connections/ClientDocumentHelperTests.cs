@@ -21,7 +21,6 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Configuration;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.TestHelpers.Core;
-using MongoDB.Driver.Tests;
 using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
@@ -34,6 +33,8 @@ namespace MongoDB.Driver.Core.Connections
         public void CreateClientDocument_should_return_expected_result()
         {
             ClientDocumentHelper.Initialize();
+            using var __ = new ClientDocumentHelperProvidersSetter(EnvironmentVariableProviderMock.Create().Object);
+
             var result = ClientDocumentHelper.CreateClientDocument(null, null);
 
             var names = result.Names.ToList();
@@ -177,6 +178,89 @@ namespace MongoDB.Driver.Core.Connections
 
             var result = ClientDocumentHelper.CreateEnvDocument();
             result.Should().Be(expected);
+        }
+
+        [Theory]
+        [InlineData("CLAUDECODE", "claude_code")]
+        [InlineData("CLAUDE_CODE_ENTRYPOINT", "claude_code")]
+        [InlineData("CURSOR_AGENT", "cursor")]
+        [InlineData("CODEX_SANDBOX", "codex_cli")]
+        [InlineData("CLINE_ACTIVE", "cline")]
+        [InlineData("GEMINI_CLI", "gemini_cli")]
+        [InlineData("AUGMENT_AGENT", "auggie_cli")]
+        [InlineData("OPENCODE", "opencode_client")]
+        [InlineData("OPENCODE_CLIENT", "opencode_client")]
+        [InlineData("TRAE_AI_SHELL_ID", "trae_ai")]
+        [InlineData("GOOSE_TERMINAL", "goose")]
+        [InlineData("GOOSE_AGENT", "goose")]
+        public void CreateEnvDocument_should_map_known_agent_variable_to_fixed_name(string variable, string expectedAgent)
+        {
+            var environmentVariableProviderMock = EnvironmentVariableProviderMock.Create($"{variable}=any-value");
+
+            using var __ = new ClientDocumentHelperProvidersSetter(environmentVariableProviderMock.Object);
+
+            var result = ClientDocumentHelper.CreateEnvDocument();
+
+            result.Should().Be(new BsonDocument("agent", expectedAgent));
+        }
+
+        [Fact]
+        public void CreateEnvDocument_should_report_agent_without_faas_fields_when_faas_names_conflict()
+        {
+            var environmentVariableProviderMock = EnvironmentVariableProviderMock.Create("AWS_EXECUTION_ENV=AWS_Lambda_java8", "FUNCTIONS_WORKER_RUNTIME=node", "CLAUDECODE");
+
+            using var __ = new ClientDocumentHelperProvidersSetter(environmentVariableProviderMock.Object);
+
+            var result = ClientDocumentHelper.CreateEnvDocument();
+
+            result.Should().Be(new BsonDocument("agent", "claude_code"));
+        }
+
+        [Theory]
+        [InlineData(60, "\U0001F600", true)] // 60 + 4 bytes fits exactly in 64 bytes
+        [InlineData(61, "\U0001F600", false)] // limit falls inside the 4-byte character
+        [InlineData(62, "\u20ac", false)] // limit falls inside the 3-byte character
+        public void CreateEnvDocument_should_truncate_generic_agent_on_character_boundary(int prefixLength, string character, bool expectedToKeepCharacter)
+        {
+            var prefix = new string('a', prefixLength);
+            var environmentVariableProviderMock = EnvironmentVariableProviderMock.Create($"AI_AGENT={prefix}{character}");
+
+            using var __ = new ClientDocumentHelperProvidersSetter(environmentVariableProviderMock.Object);
+
+            var result = ClientDocumentHelper.CreateEnvDocument();
+
+            result["agent"].AsString.Should().Be(expectedToKeepCharacter ? prefix + character : prefix);
+        }
+
+        [Fact]
+        public void RemoveOneOptionalField_should_remove_agent_after_other_env_fields_and_before_os_fields()
+        {
+            var clientDocument = BsonDocument.Parse(
+                "{ os : { type : 'Windows', name : 'Windows 10' }, env : { name : 'aws.lambda', region : 'us-east-2', agent : 'claude_code' } }");
+            var expectedClientDocuments = new[]
+            {
+                BsonDocument.Parse("{ os : { type : 'Windows', name : 'Windows 10' }, env : { name : 'aws.lambda', agent : 'claude_code' } }"),
+                BsonDocument.Parse("{ os : { type : 'Windows', name : 'Windows 10' }, env : { name : 'aws.lambda' } }"),
+                BsonDocument.Parse("{ os : { type : 'Windows' }, env : { name : 'aws.lambda' } }")
+            };
+
+            var result = clientDocument;
+            foreach (var expectedClientDocument in expectedClientDocuments)
+            {
+                result = ClientDocumentHelper.RemoveOneOptionalField(result);
+
+                result.Should().Be(expectedClientDocument);
+            }
+        }
+
+        [Fact]
+        public void RemoveOneOptionalField_should_remove_env_when_agent_is_its_only_field()
+        {
+            var clientDocument = BsonDocument.Parse("{ os : { type : 'Windows', name : 'Windows 10' }, env : { agent : 'claude_code' } }");
+
+            var result = ClientDocumentHelper.RemoveOneOptionalField(clientDocument);
+
+            result.Should().Be(BsonDocument.Parse("{ os : { type : 'Windows', name : 'Windows 10' } }"));
         }
 
         [Fact]
