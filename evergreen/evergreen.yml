@@ -86,6 +86,7 @@ functions:
             export PATH="$DOTNET_ROOT:$MONGODB_BINARIES:$PATH"
             export DOTNET_ROOT="$DOTNET_ROOT"
             export PROJECT="${project}"
+            export CA_CERTIFICATE="$DRIVERS_TOOLS/.evergreen/x509gen/ca.pem"
           EOT
           # See what we've done
           cat expansion.yml
@@ -313,7 +314,6 @@ functions:
         working_dir: "mongo-csharp-driver"
         script: |
           ${PREPARE_SHELL}
-          OS=${OS} evergreen/add-ca-certs.sh
           AUTH="${AUTH}" SSL="${SSL}" \
           FRAMEWORK=${FRAMEWORK} \
           OS=${OS} \
@@ -349,8 +349,6 @@ functions:
         shell: "bash"
         script: |
           ${PREPARE_SHELL}
-          OS=${OS} \
-            evergreen/add-ca-certs.sh
           AUTH=${AUTH} \
           SSL=${SSL} \
           MONGODB_URI="${MONGODB_URI}" \
@@ -377,8 +375,6 @@ functions:
           export GCE_METADATA_HOST="localhost:5000"
           export AZURE_IMDS_MOCK_ENDPOINT="localhost:8080"
           ${PREPARE_SHELL}
-          OS=${OS} \
-            evergreen/add-ca-certs.sh
           AUTH=${AUTH} \
           SSL=${SSL} \
           MONGODB_URI="${MONGODB_URI}" \
@@ -398,8 +394,6 @@ functions:
         shell: "bash"
         script: |
           ${PREPARE_SHELL}
-          OS=${OS} \
-            evergreen/add-ca-certs.sh
           AUTH=${AUTH} \
           SSL=${SSL} \
           MONGODB_URI="${MONGODB_URI}" \
@@ -668,16 +662,14 @@ functions:
         working_dir: mongo-csharp-driver
         script: |
           ${PREPARE_SHELL}
-          OCSP_TLS_SHOULD_SUCCEED="${OCSP_TLS_SHOULD_SUCCEED}" \
-            OCSP_ALGORITHM=${OCSP_ALGORITHM} \
-            evergreen/add-ca-certs.sh
           set +o xtrace
           AUTH="${AUTH}" \
-            SSL="ssl" \
             TOPOLOGY="${TOPOLOGY}" \
             MONGODB_URI="${MONGODB_URI}" \
+            OS=${OS} \
             OCSP_TLS_SHOULD_SUCCEED="${OCSP_TLS_SHOULD_SUCCEED}" \
-              evergreen/run-tests.sh
+            OCSP_ALGORITHM=${OCSP_ALGORITHM} \
+              evergreen/run-ocsp-tests.sh
           echo "Skipping certificate removal..."
 
   run-ocsp-responder:
@@ -1008,8 +1000,6 @@ functions:
         script: |
           source ../secrets-export.sh
           ${PREPARE_SHELL}
-          OS=${OS} \
-            evergreen/add-ca-certs.sh
           P12_FRIENDLY_NAME="Drivers No-User Client Certificate" \
           P12_FILENAME="client_no_user.p12" \
           OUT_CLIENT_PASSWORD_VAR="MONGO_X509_CLIENT_NO_USER_CERTIFICATE_PASSWORD" \
@@ -1052,8 +1042,6 @@ functions:
         script: |
           export SOCKS5_PROXY_SERVERS_ENABLED=true
           ${PREPARE_SHELL}
-          OS=${OS} \
-            evergreen/add-ca-certs.sh
           SSL=${SSL} \
           MONGODB_URI="${MONGODB_URI}" \
           TOPOLOGY=${TOPOLOGY} \
