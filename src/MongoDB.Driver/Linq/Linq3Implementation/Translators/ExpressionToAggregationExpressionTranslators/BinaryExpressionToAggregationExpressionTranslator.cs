@@ -133,20 +133,17 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggreg
                 ? AstExpression.Divide(ToDecimal(leftAst), ToDecimal(rightAst))
                 : AstExpression.Divide(leftAst, rightAst);
 
-            if (resultType == typeof(int))
+            return resultType switch
             {
-                return AstExpression.Convert(quotientAst, "int");
-            }
+                _ when resultType == typeof(int) => AstExpression.Convert(quotientAst, "int"),
 
-            if (resultType == typeof(ulong))
-            {
                 // $toLong cannot represent values above long.MaxValue
                 // the quotient is exact for Decimal128 and double operands but only as precise as double division for Int64 operands above 2^53
-                return AstExpression.Trunc(quotientAst);
-            }
+                _ when resultType == typeof(ulong) => AstExpression.Trunc(quotientAst),
 
-            // long, and uint and the smaller integral types, all of which fit in a long
-            return AstExpression.Convert(quotientAst, "long");
+                // long, and uint and the smaller integral types, all of which fit in a long
+                _ => AstExpression.Convert(quotientAst, "long")
+            };
 
             // $toDecimal rounds a double to 15 significant digits, so the operand is first converted to long to keep every digit of an integral double
             static AstExpression ToDecimal(AstExpression ast) =>

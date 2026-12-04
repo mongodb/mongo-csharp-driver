@@ -21,12 +21,12 @@ using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators;
 
 // Regression test for CSHARP-6314.
-public class SelectIntegralDivideEdgeCaseTests : LinqIntegrationTest<SelectIntegralDivideEdgeCaseTests.ClassFixture>
+public class BinaryExpressionToAggregationExpressionTranslatorIntegralDivideEdgeCaseTests : LinqIntegrationTest<BinaryExpressionToAggregationExpressionTranslatorIntegralDivideEdgeCaseTests.ClassFixture>
 {
-    public SelectIntegralDivideEdgeCaseTests(ClassFixture fixture)
+    public BinaryExpressionToAggregationExpressionTranslatorIntegralDivideEdgeCaseTests(ClassFixture fixture)
         : base(fixture)
     {
     }
@@ -374,11 +374,11 @@ public class SelectIntegralDivideEdgeCaseTests : LinqIntegrationTest<SelectInteg
 
     public sealed class ClassFixture : MongoCollectionFixture<C>
     {
-        public IEnumerable<C> TestData => SelectIntegralDivideEdgeCaseTests.TestData;
+        public IEnumerable<C> TestData => BinaryExpressionToAggregationExpressionTranslatorIntegralDivideEdgeCaseTests.TestData;
 
         protected override IEnumerable<C> InitialData =>
         [
-            ..SelectIntegralDivideEdgeCaseTests.TestData,
+            ..BinaryExpressionToAggregationExpressionTranslatorIntegralDivideEdgeCaseTests.TestData,
             new C { Id = 1, Int = int.MinValue, Divisor = -1 },
             new C { Id = 3, Int = 0, Divisor = 1, ULong = 18_000_000_000_000_000_000ul },
             new C { Id = 2, Int = 0, Divisor = 1, UInt = 4_000_000_000u, ULong = 18_000_000_000_000_000_000ul }

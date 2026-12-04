@@ -19,12 +19,12 @@ using FluentAssertions;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators;
 
 // Regression test for CSHARP-6314.
-public class SelectIntegralDivideTests : LinqIntegrationTest<SelectIntegralDivideTests.ClassFixture>
+public class BinaryExpressionToAggregationExpressionTranslatorIntegralDivideTests : LinqIntegrationTest<BinaryExpressionToAggregationExpressionTranslatorIntegralDivideTests.ClassFixture>
 {
-    public SelectIntegralDivideTests(ClassFixture fixture)
+    public BinaryExpressionToAggregationExpressionTranslatorIntegralDivideTests(ClassFixture fixture)
         : base(fixture)
     {
     }
