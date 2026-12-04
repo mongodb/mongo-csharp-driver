@@ -20,7 +20,7 @@ using MongoDB.Bson.TestHelpers;
 using MongoDB.Driver.Core.Compression;
 using MongoDB.Driver.Core.Configuration;
 using MongoDB.Driver.Core.Misc;
-using MongoDB.Driver.Tests;
+using MongoDB.Driver.TestHelpers.Core;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
@@ -58,6 +58,7 @@ namespace MongoDB.Driver.Core.Connections
         public void AddClientDocumentToCommand_with_ConnectionInitializer_client_document_should_return_expected_result()
         {
             ClientDocumentHelperReflector.Initialize();
+            using var __ = new ClientDocumentHelperProvidersSetter(EnvironmentVariableProviderMock.Create().Object);
 
             var command = HelloHelper.CreateCommand(null);
             var libraryInfo = new LibraryInfo("lib", "1.0.0");
