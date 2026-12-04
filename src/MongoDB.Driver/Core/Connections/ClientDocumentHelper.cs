@@ -493,18 +493,18 @@ namespace MongoDB.Driver.Core.Connections
             return string.IsNullOrEmpty(value) ? null : value;
         }
 
+        // Unpaired surrogates become U+FFFD because the BSON writer rejects invalid UTF-16.
         private static string TruncateToUtf8ByteCount(string value, int maxByteCount)
         {
             var bytes = Encoding.UTF8.GetBytes(value);
-            if (bytes.Length <= maxByteCount)
+            var byteCount = bytes.Length;
+            if (byteCount > maxByteCount)
             {
-                return value;
-            }
-
-            var byteCount = maxByteCount;
-            while (byteCount > 0 && (bytes[byteCount] & 0xC0) == 0x80) // bytes[byteCount] continues a character that started earlier
-            {
-                byteCount--;
+                byteCount = maxByteCount;
+                while (byteCount > 0 && (bytes[byteCount] & 0xC0) == 0x80) // bytes[byteCount] continues a character that started earlier
+                {
+                    byteCount--;
+                }
             }
 
             return Encoding.UTF8.GetString(bytes, 0, byteCount);
