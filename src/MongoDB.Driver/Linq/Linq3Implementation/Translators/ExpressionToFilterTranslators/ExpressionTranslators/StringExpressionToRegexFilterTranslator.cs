@@ -98,7 +98,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilter
         {
             return
                 IsGetCharsComparison(leftExpression) ||
-                (IsStringEqualityComparison(leftExpression, comparisonOperator) && !IsKnownNotRepresentedAsString(context, leftExpression)) ||
+                (IsStringEqualityComparison(leftExpression, comparisonOperator) && MayBeRepresentedAsString(context, leftExpression)) ||
                 IsStringIndexOfComparison(leftExpression) ||
                 IsStringLengthComparison(leftExpression) || IsStringCountComparison(leftExpression);
         }
@@ -264,11 +264,13 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilter
                 leftGetCharsExpression.Method.Is(StringMethod.GetChars);
         }
 
-        private static bool IsKnownNotRepresentedAsString(TranslationContext context, Expression fieldExpression)
+        // translating the field would throw when it is not represented as a string, so don't attempt it when its serializer says so
+        // when the serializer is unknown the field translator decides
+        private static bool MayBeRepresentedAsString(TranslationContext context, Expression fieldExpression)
         {
             return
-                context.HasResultSerializer(fieldExpression) &&
-                context.GetSerializer(fieldExpression) is not IHasRepresentationSerializer { Representation: BsonType.String };
+                !context.HasResultSerializer(fieldExpression) ||
+                context.GetSerializer(fieldExpression) is IHasRepresentationSerializer { Representation: BsonType.String };
         }
 
         private static bool IsStringEqualityComparison(Expression leftExpression, AstComparisonFilterOperator comparisonOperator)
