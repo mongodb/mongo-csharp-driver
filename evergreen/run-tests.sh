@@ -10,7 +10,8 @@ set -o errexit  # Exit the script with error if any of the commands fail
 #                                   Supported values: "server", "replica_set", "sharded_cluster"
 #   REQUIRE_API_VERSION             Flag to require API version. Values: "true" / nil (default)
 #   CLIENT_PEM                      Path to mongo-orchestration's client.pem
-#   OCSP_TLS_SHOULD_SUCCEED         Set to test OCSP. Values are true/false/nil
+#   TLS_CHECK_REVOCATION            Set to "true" to keep certificate revocation checking enabled (used by the OCSP tests).
+#                                   Otherwise tlsDisableCertificateRevocationCheck=true is appended to the TLS URIs.
 #   MONGODB_X509_CLIENT_P12_PATH    Absolute path to client certificate in p12 format
 #   MONGO_X509_CLIENT_CERTIFICATE_PASSWORD  password for client certificate
 #   FRAMEWORK                       Set to specify .NET framework to test against. Use Target Framework Moniker
@@ -29,7 +30,6 @@ SSL=${SSL:-nossl}
 MONGODB_URI=${MONGODB_URI:-}
 TOPOLOGY=${TOPOLOGY:-server}
 COMPRESSOR=${COMPRESSOR:-none}
-OCSP_TLS_SHOULD_SUCCEED=${OCSP_TLS_SHOULD_SUCCEED:-nil}
 CLIENT_PEM=${CLIENT_PEM:-nil}
 FRAMEWORK=${FRAMEWORK:-}
 
@@ -42,13 +42,13 @@ provision_ssl () {
   uri_environment_variable_name=$1
   # Arguments for auth + SSL
   if [ "$AUTH" != "noauth" ] || [ "$TOPOLOGY" == "replica_set" ]; then
-    if [ "$OCSP_TLS_SHOULD_SUCCEED" != "nil" ]; then
+    if [ "${TLS_CHECK_REVOCATION:-}" == "true" ]; then
       export $uri_environment_variable_name="${!uri_environment_variable_name}&ssl=true"
     else
       export $uri_environment_variable_name="${!uri_environment_variable_name}&ssl=true&tlsDisableCertificateRevocationCheck=true"
     fi
   else
-    if [ "$OCSP_TLS_SHOULD_SUCCEED" != "nil" ]; then
+    if [ "${TLS_CHECK_REVOCATION:-}" == "true" ]; then
       export $uri_environment_variable_name="${!uri_environment_variable_name}/?ssl=true"
     else
       export $uri_environment_variable_name="${!uri_environment_variable_name}/?ssl=true&tlsDisableCertificateRevocationCheck=true"
@@ -103,13 +103,6 @@ echo "Running $AUTH tests over $SSL for $TOPOLOGY with $COMPRESSOR compressor an
 if [ ! -z "$REQUIRE_API_VERSION" ]; then
   export MONGODB_API_VERSION="1"
   echo "Server API version is set to $MONGODB_API_VERSION"
-fi
-
-if [[ "$OS" =~ Windows|windows ]]; then
-  if [ "$OCSP_TLS_SHOULD_SUCCEED" != "nil" ]; then
-    export TEST_CATEGORY="OCSP"
-    certutil.exe -urlcache localhost delete # clear the OS-level cache of all entries with the URL "localhost"
-  fi
 fi
 
 echo "Final MongoDB_URI: $MONGODB_URI"
