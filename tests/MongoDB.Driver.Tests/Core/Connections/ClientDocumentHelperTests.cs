@@ -205,6 +205,18 @@ namespace MongoDB.Driver.Core.Connections
         }
 
         [Fact]
+        public void CreateEnvDocument_should_return_agent_that_can_be_serialized_when_generic_agent_value_has_unpaired_surrogate()
+        {
+            var environmentVariableProviderMock = EnvironmentVariableProviderMock.Create("AI_AGENT=agent\uD800");
+
+            using var __ = new ClientDocumentHelperProvidersSetter(environmentVariableProviderMock.Object);
+
+            var result = ClientDocumentHelper.CreateEnvDocument();
+
+            Record.Exception(() => result.ToBson()).Should().BeNull();
+        }
+
+        [Fact]
         public void CreateEnvDocument_should_report_agent_without_faas_fields_when_faas_names_conflict()
         {
             var environmentVariableProviderMock = EnvironmentVariableProviderMock.Create("AWS_EXECUTION_ENV=AWS_Lambda_java8", "FUNCTIONS_WORKER_RUNTIME=node", "CLAUDECODE");
