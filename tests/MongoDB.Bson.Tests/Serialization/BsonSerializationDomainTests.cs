@@ -210,6 +210,77 @@ namespace MongoDB.Bson.Tests.Serialization
             domainB.LookupSerializer(typeof(Foo)).Should().BeSameAs(serializerB);
         }
 
+        [Fact]
+        public void GetDiscriminatorsForTypeAndSubTypes_should_return_discriminators_for_interface_implementors()
+        {
+            var domain = BsonSerializationDomain.CreateWithDefaultConfiguration("Test");
+            domain.RegisterDiscriminator(typeof(UserCreatedEvent), "UserCreated");
+            domain.RegisterDiscriminator(typeof(UserDeletedEvent), "UserDeleted");
+            domain.RegisterDiscriminator(typeof(SystemPingEvent), "SystemPing");
+            domain.RegisterDiscriminator(typeof(UnrelatedEvent), "Unrelated");
+
+            var result = domain.GetDiscriminatorsForTypeAndSubTypes(typeof(IEvent));
+
+            result.Should().Equal(new BsonValue[] { "SystemPing", "UserCreated", "UserDeleted" });
+        }
+
+        [Fact]
+        public void GetDiscriminatorsForTypeAndSubTypes_should_return_discriminators_for_derived_interface_only()
+        {
+            var domain = BsonSerializationDomain.CreateWithDefaultConfiguration("Test");
+            domain.RegisterDiscriminator(typeof(UserCreatedEvent), "UserCreated");
+            domain.RegisterDiscriminator(typeof(UserDeletedEvent), "UserDeleted");
+            domain.RegisterDiscriminator(typeof(SystemPingEvent), "SystemPing");
+            domain.RegisterDiscriminator(typeof(UnrelatedEvent), "Unrelated");
+
+            var result = domain.GetDiscriminatorsForTypeAndSubTypes(typeof(IAuditEvent));
+
+            result.Should().Equal(new BsonValue[] { "UserCreated", "UserDeleted" });
+        }
+
+        [Fact]
+        public void GetDiscriminatorsForTypeAndSubTypes_should_return_empty_array_when_interface_has_no_registered_implementors()
+        {
+            var domain = BsonSerializationDomain.CreateWithDefaultConfiguration("Test");
+            domain.RegisterDiscriminator(typeof(SystemPingEvent), "SystemPing");
+            domain.RegisterDiscriminator(typeof(UnrelatedEvent), "Unrelated");
+
+            var result = domain.GetDiscriminatorsForTypeAndSubTypes(typeof(IUnimplementedEvent));
+
+            result.Should().BeEmpty();
+        }
+
+        [Fact]
+        public void GetDiscriminatorsForTypeAndSubTypes_should_return_discriminator_once_when_multiple_implementors_share_discriminator()
+        {
+            var domain = BsonSerializationDomain.CreateWithDefaultConfiguration("Test");
+            domain.RegisterDiscriminator(typeof(SharedDiscriminatorEventA), "SharedEvent");
+            domain.RegisterDiscriminator(typeof(SharedDiscriminatorEventB), "SharedEvent");
+            domain.RegisterDiscriminator(typeof(SystemPingEvent), "SystemPing");
+
+            var result = domain.GetDiscriminatorsForTypeAndSubTypes(typeof(IEvent));
+
+            result.Should().Equal(new BsonValue[] { "SharedEvent", "SystemPing" });
+        }
+
+        [Fact]
+        public void GetDiscriminatorsForTypeAndSubTypes_should_return_discriminators_for_class_hierarchy()
+        {
+            var domain = BsonSerializationDomain.CreateWithDefaultConfiguration("Test");
+            domain.RegisterDiscriminator(typeof(Vehicle), "Vehicle");
+            domain.RegisterDiscriminator(typeof(Car), "Car");
+            domain.RegisterDiscriminator(typeof(SportsCar), "SportsCar");
+            domain.RegisterDiscriminator(typeof(Boat), "Boat");
+            domain.RegisterDiscriminator(typeof(UnrelatedEvent), "Unrelated");
+
+            domain.GetDiscriminatorsForTypeAndSubTypes(typeof(Vehicle))
+                .Should().Equal(new BsonValue[] { "Boat", "Car", "SportsCar", "Vehicle" });
+            domain.GetDiscriminatorsForTypeAndSubTypes(typeof(Car))
+                .Should().Equal(new BsonValue[] { "Car", "SportsCar" });
+            domain.GetDiscriminatorsForTypeAndSubTypes(typeof(SportsCar))
+                .Should().Equal(new BsonValue[] { "SportsCar" });
+        }
+
         private sealed class DomainTaggedSerializer<T> : SerializerBase<T>, IHasSerializationDomain
         {
             public DomainTaggedSerializer(IBsonSerializationDomain domain) { SerializationDomain = domain; }
@@ -252,5 +323,33 @@ namespace MongoDB.Bson.Tests.Serialization
         {
             public int A { get; set; }
         }
+
+        private interface IEvent { }
+
+        private interface IAuditEvent : IEvent { }
+
+        private interface IUnimplementedEvent : IEvent { }
+
+        private abstract class BaseAuditEvent : IAuditEvent { }
+
+        private sealed class UserCreatedEvent : BaseAuditEvent { }
+
+        private sealed class UserDeletedEvent : IAuditEvent { }
+
+        private sealed class SystemPingEvent : IEvent { }
+
+        private sealed class UnrelatedEvent { }
+
+        private sealed class SharedDiscriminatorEventA : IEvent { }
+
+        private sealed class SharedDiscriminatorEventB : IEvent { }
+
+        private class Vehicle { }
+
+        private class Car : Vehicle { }
+
+        private class SportsCar : Car { }
+
+        private class Boat : Vehicle { }
     }
 }
