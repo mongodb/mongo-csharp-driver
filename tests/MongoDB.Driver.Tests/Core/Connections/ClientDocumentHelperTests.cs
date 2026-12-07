@@ -205,7 +205,7 @@ namespace MongoDB.Driver.Core.Connections
         }
 
         [Fact]
-        public void CreateEnvDocument_should_return_agent_that_can_be_serialized_when_generic_agent_value_has_unpaired_surrogate()
+        public void CreateEnvDocument_should_replace_unpaired_surrogate_in_generic_agent_value()
         {
             var environmentVariableProviderMock = EnvironmentVariableProviderMock.Create("AI_AGENT=agent\uD800");
 
@@ -213,7 +213,7 @@ namespace MongoDB.Driver.Core.Connections
 
             var result = ClientDocumentHelper.CreateEnvDocument();
 
-            Record.Exception(() => result.ToBson()).Should().BeNull();
+            result.Should().Be(new BsonDocument("agent", "agent\uFFFD"));
         }
 
         [Fact]
