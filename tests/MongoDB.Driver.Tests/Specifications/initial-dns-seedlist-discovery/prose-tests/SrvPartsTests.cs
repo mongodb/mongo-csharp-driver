@@ -48,13 +48,19 @@ public class SrvPartsTests
 
     // https://github.com/mongodb/specifications/blob/master/source/initial-dns-seedlist-discovery/tests/README.md#2-throw-when-return-address-does-not-end-with-srv-domain
     [Theory]
-    [InlineData("mongodb+srv://localhost", "localhost.mongodb")]
-    [InlineData("mongodb+srv://mongo.local", "test_1.evil.local")]
-    [InlineData("mongodb+srv://blogs.mongodb.com", "blogs.evil.com")]
-    public void Throw_when_return_address_does_not_end_with_srv_domain(string uri, string resolvedHost)
+    [InlineData("mongodb+srv://localhost", "localhost.mongodb", false)]
+    [InlineData("mongodb+srv://localhost", "localhost.mongodb", true)]
+    [InlineData("mongodb+srv://mongo.local", "test_1.evil.local", false)]
+    [InlineData("mongodb+srv://mongo.local", "test_1.evil.local", true)]
+    [InlineData("mongodb+srv://blogs.mongodb.com", "blogs.evil.com", false)]
+    [InlineData("mongodb+srv://blogs.mongodb.com", "blogs.evil.com", true)]
+    public async Task Throw_when_return_address_does_not_end_with_srv_domain(string uri, string resolvedHost, bool async)
     {
         var connectionString = new ConnectionString(uri, true, MockDnsResolver(resolvedHost, 2090));
-        var exception = Record.Exception(() => connectionString.Resolve());
+
+        var exception = async
+            ? await Record.ExceptionAsync(() => connectionString.ResolveAsync())
+            : Record.Exception(() => connectionString.Resolve());
 
         exception.Should().BeOfType<MongoConfigurationException>().
             Which.Message.Should().Be("Hosts in the SRV record must have the same parent domain as the seed host.");
@@ -62,12 +68,17 @@ public class SrvPartsTests
 
     // https://github.com/mongodb/specifications/blob/master/source/initial-dns-seedlist-discovery/tests/README.md#3-throw-when-return-address-is-identical-to-srv-hostname
     [Theory]
-    [InlineData("mongodb+srv://localhost", "localhost")]
-    [InlineData("mongodb+srv://mongo.local", "mongo.local")]
-    public void Throw_when_return_address_is_identical_to_srv_hostname(string uri, string resolvedHost)
+    [InlineData("mongodb+srv://localhost", "localhost", false)]
+    [InlineData("mongodb+srv://localhost", "localhost", true)]
+    [InlineData("mongodb+srv://mongo.local", "mongo.local", false)]
+    [InlineData("mongodb+srv://mongo.local", "mongo.local", true)]
+    public async Task Throw_when_return_address_is_identical_to_srv_hostname(string uri, string resolvedHost, bool async)
     {
         var connectionString = new ConnectionString(uri, true, MockDnsResolver(resolvedHost, 2090));
-        var exception = Record.Exception(() => connectionString.Resolve());
+
+        var exception = async
+            ? await Record.ExceptionAsync(() => connectionString.ResolveAsync())
+            : Record.Exception(() => connectionString.Resolve());
 
         exception.Should().BeOfType<MongoConfigurationException>().
             Which.Message.Should().Be("Hosts in the SRV record must have the same parent domain as the seed host.");
@@ -75,26 +86,34 @@ public class SrvPartsTests
 
     // https://github.com/mongodb/specifications/blob/master/source/initial-dns-seedlist-discovery/tests/README.md#4-throw-when-return-address-does-not-contain--separating-shared-part-of-domain
     [Theory]
-    [InlineData("mongodb+srv://localhost", "test_1.cluster_1localhost")]
-    [InlineData("mongodb+srv://mongo.local", "test_1.my_hostmongo.local")]
-    [InlineData("mongodb+srv://blogs.mongodb.com", "cluster.testmongodb.com")]
-    public void Throw_when_return_address_does_not_contain_dot_separating_shared_part_of_domain(string uri, string resolvedHost)
+    [InlineData("mongodb+srv://localhost", "test_1.cluster_1localhost", false)]
+    [InlineData("mongodb+srv://localhost", "test_1.cluster_1localhost", true)]
+    [InlineData("mongodb+srv://mongo.local", "test_1.my_hostmongo.local", false)]
+    [InlineData("mongodb+srv://mongo.local", "test_1.my_hostmongo.local", true)]
+    [InlineData("mongodb+srv://blogs.mongodb.com", "cluster.testmongodb.com", false)]
+    [InlineData("mongodb+srv://blogs.mongodb.com", "cluster.testmongodb.com", true)]
+    public async Task Throw_when_return_address_does_not_contain_dot_separating_shared_part_of_domain(string uri, string resolvedHost, bool async)
     {
         var connectionString = new ConnectionString(uri, true, MockDnsResolver(resolvedHost, 2090));
-        var exception = Record.Exception(() => connectionString.Resolve());
+
+        var exception = async
+            ? await Record.ExceptionAsync(() => connectionString.ResolveAsync())
+            : Record.Exception(() => connectionString.Resolve());
 
         exception.Should().BeOfType<MongoConfigurationException>().
             Which.Message.Should().Be("Hosts in the SRV record must have the same parent domain as the seed host.");
     }
 
     // https://github.com/mongodb/specifications/blob/master/source/initial-dns-seedlist-discovery/tests/README.md#10-accept-a-mixed-case-returned-address-with-srvallowedhostssuffix
-    [Fact]
-    public void Accept_mixed_case_return_address_with_srvAllowedHostsSuffix()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Accept_mixed_case_return_address_with_srvAllowedHostsSuffix(bool async)
     {
         var uri = "mongodb+srv://blogs.mongodb.com/?srvAllowedHostsSuffix=.mongodb.com";
         var connectionString = new ConnectionString(uri, true, MockDnsResolver("CLUSTER.MONGODB.COM.", 2090));
 
-        var resolved = connectionString.Resolve();
+        var resolved = async ? await connectionString.ResolveAsync() : connectionString.Resolve();
 
         resolved.Hosts.Should().ContainSingle()
             .Which.Should().BeOfType<DnsEndPoint>()
@@ -102,13 +121,15 @@ public class SrvPartsTests
     }
 
     // https://github.com/mongodb/specifications/blob/master/source/initial-dns-seedlist-discovery/tests/README.md#12-accept-a-reserved-single-label-as-srvallowedhostssuffix
-    [Fact]
-    public void Accept_reserved_single_label_srvAllowedHostsSuffix()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Accept_reserved_single_label_srvAllowedHostsSuffix(bool async)
     {
         var uri = "mongodb+srv://cluster.localhost/?srvAllowedHostsSuffix=localhost";
         var connectionString = new ConnectionString(uri, true, MockDnsResolver("db.cluster.localhost", 2090));
 
-        var resolved = connectionString.Resolve();
+        var resolved = async ? await connectionString.ResolveAsync() : connectionString.Resolve();
 
         resolved.Hosts.Should().ContainSingle()
             .Which.Should().BeOfType<DnsEndPoint>()
@@ -116,13 +137,15 @@ public class SrvPartsTests
     }
 
     // https://github.com/mongodb/specifications/blob/master/source/initial-dns-seedlist-discovery/tests/README.md#15-accept-an-underscore-in-srvallowedhostssuffix
-    [Fact]
-    public void Accept_underscore_in_srvAllowedHostsSuffix()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Accept_underscore_in_srvAllowedHostsSuffix(bool async)
     {
         var uri = "mongodb+srv://blogs.my_domain.net/?srvAllowedHostsSuffix=.my_domain.net";
         var connectionString = new ConnectionString(uri, true, MockDnsResolver("cluster.my_domain.net", 2090));
 
-        var resolved = connectionString.Resolve();
+        var resolved = async ? await connectionString.ResolveAsync() : connectionString.Resolve();
 
         resolved.Hosts.Should().ContainSingle()
             .Which.Should().BeOfType<DnsEndPoint>()
