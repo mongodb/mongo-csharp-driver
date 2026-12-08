@@ -35,6 +35,7 @@ public class AutoEncryptionBuilderTests
     {
         var subject = new AutoEncryptionBuilder();
 
+        subject.Enabled.Should().BeFalse();
         subject.BypassAutoEncryption.Should().BeFalse();
         subject.BypassQueryAnalysis.Should().NotHaveValue();
         subject.EncryptedFields.Should().BeEmpty();
@@ -48,33 +49,67 @@ public class AutoEncryptionBuilderTests
     }
 
     [Fact]
-    public void ToAutoEncryptionOptions_should_return_null_when_not_configured()
+    public void ToAutoEncryptionOptions_should_return_null_when_not_enabled()
     {
         var subject = new AutoEncryptionBuilder();
 
         subject.ToAutoEncryptionOptions().Should().BeNull();
     }
 
+    [Theory]
+    [InlineData(nameof(AutoEncryptionBuilder.BypassAutoEncryption))]
+    [InlineData(nameof(AutoEncryptionBuilder.BypassQueryAnalysis))]
+    [InlineData(nameof(AutoEncryptionBuilder.EncryptedFields))]
+    [InlineData(nameof(AutoEncryptionBuilder.ExtraOptions))]
+    [InlineData(nameof(AutoEncryptionBuilder.KeyExpiration))]
+    [InlineData(nameof(AutoEncryptionBuilder.KeyVaultClient))]
+    [InlineData(nameof(AutoEncryptionBuilder.KeyVaultNamespace))]
+    [InlineData(nameof(AutoEncryptionBuilder.KmsConnector))]
+    [InlineData(nameof(AutoEncryptionBuilder.KmsProviders))]
+    [InlineData(nameof(AutoEncryptionBuilder.Schemas))]
+    public void ToAutoEncryptionOptions_should_throw_when_not_enabled_and_a_setting_is_changed(string property)
+    {
+        var subject = new AutoEncryptionBuilder();
+        switch (property)
+        {
+            case nameof(AutoEncryptionBuilder.BypassAutoEncryption): subject.BypassAutoEncryption = true; break;
+            case nameof(AutoEncryptionBuilder.BypassQueryAnalysis): subject.BypassQueryAnalysis = false; break;
+            case nameof(AutoEncryptionBuilder.EncryptedFields): subject.EncryptedFields.Add(__collectionNamespace, new BsonDocument()); break;
+            case nameof(AutoEncryptionBuilder.ExtraOptions): subject.ExtraOptions.Add("key", "value"); break;
+            case nameof(AutoEncryptionBuilder.KeyExpiration): subject.KeyExpiration = TimeSpan.Zero; break;
+            case nameof(AutoEncryptionBuilder.KeyVaultClient): subject.KeyVaultClient = new Mock<IMongoClient>().Object; break;
+            case nameof(AutoEncryptionBuilder.KeyVaultNamespace): subject.KeyVaultNamespace = __keyVaultNamespace; break;
+            case nameof(AutoEncryptionBuilder.KmsConnector): subject.KmsConnector = new Mock<IKmsConnector>().Object; break;
+            case nameof(AutoEncryptionBuilder.KmsProviders): subject.KmsProviders.Add(new LocalKmsProviderOptions { Key = new byte[96] }); break;
+            case nameof(AutoEncryptionBuilder.Schemas): subject.Schemas.Add(__collectionNamespace, new BsonDocument()); break;
+        }
+
+        var exception = Record.Exception(() => subject.ToAutoEncryptionOptions());
+
+        exception.Should().BeOfType<MongoConfigurationException>()
+            .Subject.Message.Should().Contain(nameof(AutoEncryptionBuilder.Enabled));
+    }
+
     [Fact]
     public void ToAutoEncryptionOptions_should_throw_when_KeyVaultNamespace_is_missing()
     {
-        var subject = new AutoEncryptionBuilder();
+        var subject = new AutoEncryptionBuilder { Enabled = true };
         subject.KmsProviders.Add(new LocalKmsProviderOptions { Key = new byte[96] });
 
         var exception = Record.Exception(() => subject.ToAutoEncryptionOptions());
 
-        exception.Should().BeOfType<InvalidOperationException>()
+        exception.Should().BeOfType<MongoConfigurationException>()
             .Subject.Message.Should().Contain(nameof(AutoEncryptionBuilder.KeyVaultNamespace));
     }
 
     [Fact]
     public void ToAutoEncryptionOptions_should_throw_when_no_kms_provider_is_added()
     {
-        var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace };
+        var subject = new AutoEncryptionBuilder { Enabled = true, KeyVaultNamespace = __keyVaultNamespace };
 
         var exception = Record.Exception(() => subject.ToAutoEncryptionOptions());
 
-        exception.Should().BeOfType<InvalidOperationException>()
+        exception.Should().BeOfType<MongoConfigurationException>()
             .Subject.Message.Should().Contain(nameof(AutoEncryptionBuilder.KmsProviders));
     }
 
@@ -84,6 +119,7 @@ public class AutoEncryptionBuilderTests
         var keyVaultClient = new MongoClient();
         var subject = new AutoEncryptionBuilder
         {
+            Enabled = true,
             BypassAutoEncryption = true,
             BypassQueryAnalysis = true,
             KeyExpiration = TimeSpan.FromMinutes(5),
@@ -116,7 +152,7 @@ public class AutoEncryptionBuilderTests
         var key = new byte[96];
         var tls = new KmsTlsOptions();
         var schema = new BsonDocument("bsonType", "object");
-        var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace };
+        var subject = new AutoEncryptionBuilder { Enabled = true, KeyVaultNamespace = __keyVaultNamespace };
         subject.ExtraOptions.Add("cryptSharedLibPath", "/a");
         var provider = new LocalKmsProviderOptions { Key = key, Tls = tls };
         subject.KmsProviders.Add(provider);
@@ -139,7 +175,7 @@ public class AutoEncryptionBuilderTests
     [Fact]
     public void ToAutoEncryptionOptions_should_not_be_affected_by_later_changes_to_the_builder()
     {
-        var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace };
+        var subject = new AutoEncryptionBuilder { Enabled = true, KeyVaultNamespace = __keyVaultNamespace };
         subject.KmsProviders.Add(new LocalKmsProviderOptions { Key = new byte[96] });
         var result = subject.ToAutoEncryptionOptions();
 
@@ -157,7 +193,7 @@ public class AutoEncryptionBuilderTests
     [Fact]
     public void ToAutoEncryptionOptions_should_not_share_tls_settings_between_results()
     {
-        var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace };
+        var subject = new AutoEncryptionBuilder { Enabled = true, KeyVaultNamespace = __keyVaultNamespace };
         subject.KmsProviders.Add(new KmipKmsProviderOptions { Endpoint = "kmip.example.com", Tls = new KmsTlsOptions() });
 
         var result1 = subject.ToAutoEncryptionOptions();
@@ -170,7 +206,7 @@ public class AutoEncryptionBuilderTests
     [Fact]
     public void ToAutoEncryptionOptions_should_use_defaults_for_options_that_are_not_set()
     {
-        var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace };
+        var subject = new AutoEncryptionBuilder { Enabled = true, KeyVaultNamespace = __keyVaultNamespace };
         subject.KmsProviders.Add(new LocalKmsProviderOptions { Key = new byte[96] });
 
         var result = subject.ToAutoEncryptionOptions();
@@ -190,7 +226,7 @@ public class AutoEncryptionBuilderTests
     public void ToAutoEncryptionOptions_should_map_encrypted_fields()
     {
         var encryptedFields = new BsonDocument("fields", new BsonArray { new BsonDocument("path", "ssn") });
-        var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace };
+        var subject = new AutoEncryptionBuilder { Enabled = true, KeyVaultNamespace = __keyVaultNamespace };
         subject.KmsProviders.Add(new LocalKmsProviderOptions { Key = new byte[96] });
         subject.EncryptedFields.Add(__collectionNamespace, encryptedFields);
 
@@ -204,7 +240,7 @@ public class AutoEncryptionBuilderTests
     public void ToAutoEncryptionOptions_should_copy_encrypted_fields()
     {
         var encryptedFields = new BsonDocument("fields", new BsonArray());
-        var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace };
+        var subject = new AutoEncryptionBuilder { Enabled = true, KeyVaultNamespace = __keyVaultNamespace };
         subject.KmsProviders.Add(new LocalKmsProviderOptions { Key = new byte[96] });
         subject.EncryptedFields.Add(__collectionNamespace, encryptedFields);
 
@@ -218,7 +254,7 @@ public class AutoEncryptionBuilderTests
     public void ToAutoEncryptionOptions_should_map_the_KmsConnector()
     {
         var kmsConnector = Mock.Of<IKmsConnector>();
-        var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace, KmsConnector = kmsConnector };
+        var subject = new AutoEncryptionBuilder { Enabled = true, KeyVaultNamespace = __keyVaultNamespace, KmsConnector = kmsConnector };
         subject.KmsProviders.Add(new LocalKmsProviderOptions { Key = new byte[96] });
 
         var result = subject.ToAutoEncryptionOptions();
@@ -229,7 +265,7 @@ public class AutoEncryptionBuilderTests
     [Fact]
     public void ToAutoEncryptionOptions_should_keep_a_zero_KeyExpiration()
     {
-        var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace, KeyExpiration = TimeSpan.Zero };
+        var subject = new AutoEncryptionBuilder { Enabled = true, KeyVaultNamespace = __keyVaultNamespace, KeyExpiration = TimeSpan.Zero };
         subject.KmsProviders.Add(new LocalKmsProviderOptions { Key = new byte[96] });
 
         var result = subject.ToAutoEncryptionOptions();
@@ -240,19 +276,19 @@ public class AutoEncryptionBuilderTests
     [Fact]
     public void ToAutoEncryptionOptions_should_throw_when_only_a_schema_is_added()
     {
-        var subject = new AutoEncryptionBuilder();
+        var subject = new AutoEncryptionBuilder { Enabled = true };
         subject.Schemas.Add(__collectionNamespace, new BsonDocument("bsonType", "object"));
 
         var exception = Record.Exception(() => subject.ToAutoEncryptionOptions());
 
-        exception.Should().BeOfType<InvalidOperationException>()
+        exception.Should().BeOfType<MongoConfigurationException>()
             .Subject.Message.Should().Contain(nameof(AutoEncryptionBuilder.KeyVaultNamespace));
     }
 
     [Fact]
     public void ToAutoEncryptionOptions_should_map_provider_names_to_their_prefixed_name()
     {
-        var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace };
+        var subject = new AutoEncryptionBuilder { Enabled = true, KeyVaultNamespace = __keyVaultNamespace };
         subject.KmsProviders.Add(new LocalKmsProviderOptions { Key = new byte[96] });
         subject.KmsProviders.Add(new LocalKmsProviderOptions { Name = "name1", Key = new byte[96] });
         subject.KmsProviders.Add(new AwsKmsProviderOptions());
@@ -267,54 +303,54 @@ public class AutoEncryptionBuilderTests
     [Fact]
     public void ToAutoEncryptionOptions_should_throw_when_a_provider_name_is_used_twice()
     {
-        var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace };
+        var subject = new AutoEncryptionBuilder { Enabled = true, KeyVaultNamespace = __keyVaultNamespace };
         subject.KmsProviders.Add(new LocalKmsProviderOptions { Key = new byte[96] });
         subject.KmsProviders.Add(new LocalKmsProviderOptions { Key = new byte[96] });
 
         var exception = Record.Exception(() => subject.ToAutoEncryptionOptions());
 
-        exception.Should().BeOfType<InvalidOperationException>()
+        exception.Should().BeOfType<MongoConfigurationException>()
             .Subject.Message.Should().Contain("local");
     }
 
     [Fact]
     public void ToAutoEncryptionOptions_should_throw_when_a_provider_is_null()
     {
-        var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace };
+        var subject = new AutoEncryptionBuilder { Enabled = true, KeyVaultNamespace = __keyVaultNamespace };
         subject.KmsProviders.Add(null);
 
         var exception = Record.Exception(() => subject.ToAutoEncryptionOptions());
 
-        exception.Should().BeOfType<InvalidOperationException>();
+        exception.Should().BeOfType<MongoConfigurationException>();
     }
 
     [Fact]
     public void ToAutoEncryptionOptions_should_throw_when_a_provider_name_is_empty()
     {
-        var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace };
+        var subject = new AutoEncryptionBuilder { Enabled = true, KeyVaultNamespace = __keyVaultNamespace };
         subject.KmsProviders.Add(new LocalKmsProviderOptions { Name = "", Key = new byte[96] });
 
         var exception = Record.Exception(() => subject.ToAutoEncryptionOptions());
 
-        exception.Should().BeOfType<InvalidOperationException>();
+        exception.Should().BeOfType<MongoConfigurationException>();
     }
 
     [Fact]
     public void ToAutoEncryptionOptions_should_throw_when_the_local_key_is_missing()
     {
-        var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace };
+        var subject = new AutoEncryptionBuilder { Enabled = true, KeyVaultNamespace = __keyVaultNamespace };
         subject.KmsProviders.Add(new LocalKmsProviderOptions());
 
         var exception = Record.Exception(() => subject.ToAutoEncryptionOptions());
 
-        exception.Should().BeOfType<InvalidOperationException>()
+        exception.Should().BeOfType<MongoConfigurationException>()
             .Subject.Message.Should().Contain(nameof(LocalKmsProviderOptions.Key));
     }
 
     [Fact]
     public void ToAutoEncryptionOptions_should_throw_when_a_named_provider_requests_on_demand_credentials()
     {
-        var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace };
+        var subject = new AutoEncryptionBuilder { Enabled = true, KeyVaultNamespace = __keyVaultNamespace };
         subject.KmsProviders.Add(new AwsKmsProviderOptions { Name = "name1" });
 
         var exception = Record.Exception(() => subject.ToAutoEncryptionOptions());
@@ -325,21 +361,21 @@ public class AutoEncryptionBuilderTests
     [Fact]
     public void ToAutoEncryptionOptions_should_throw_when_a_collection_has_both_a_schema_and_encrypted_fields()
     {
-        var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace };
+        var subject = new AutoEncryptionBuilder { Enabled = true, KeyVaultNamespace = __keyVaultNamespace };
         subject.KmsProviders.Add(new LocalKmsProviderOptions { Key = new byte[96] });
         subject.Schemas.Add(__collectionNamespace, new BsonDocument());
         subject.EncryptedFields.Add(__collectionNamespace, new BsonDocument());
 
         var exception = Record.Exception(() => subject.ToAutoEncryptionOptions());
 
-        exception.Should().BeOfType<InvalidOperationException>()
+        exception.Should().BeOfType<MongoConfigurationException>()
             .Subject.Message.Should().Contain(__collectionNamespace.FullName);
     }
 
     [Fact]
     public void ToAutoEncryptionOptions_should_allow_a_schema_and_encrypted_fields_for_different_collections()
     {
-        var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace };
+        var subject = new AutoEncryptionBuilder { Enabled = true, KeyVaultNamespace = __keyVaultNamespace };
         subject.KmsProviders.Add(new LocalKmsProviderOptions { Key = new byte[96] });
         subject.Schemas.Add(__collectionNamespace, new BsonDocument("a", 1));
         subject.EncryptedFields.Add(CollectionNamespace.FromFullName("medical.visits"), new BsonDocument("b", 2));
@@ -355,13 +391,13 @@ public class AutoEncryptionBuilderTests
     [InlineData(true)]
     public void ToAutoEncryptionOptions_should_throw_when_a_document_is_null(bool schema)
     {
-        var subject = new AutoEncryptionBuilder { KeyVaultNamespace = __keyVaultNamespace };
+        var subject = new AutoEncryptionBuilder { Enabled = true, KeyVaultNamespace = __keyVaultNamespace };
         subject.KmsProviders.Add(new LocalKmsProviderOptions { Key = new byte[96] });
         (schema ? subject.Schemas : subject.EncryptedFields).Add(__collectionNamespace, null);
 
         var exception = Record.Exception(() => subject.ToAutoEncryptionOptions());
 
-        exception.Should().BeOfType<InvalidOperationException>()
+        exception.Should().BeOfType<MongoConfigurationException>()
             .Subject.Message.Should().Contain(__collectionNamespace.FullName);
     }
 }

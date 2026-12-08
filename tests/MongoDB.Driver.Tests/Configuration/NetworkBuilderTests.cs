@@ -214,7 +214,7 @@ public class NetworkBuilderTests
 
         var exception = Record.Exception(() => subject.Validate());
 
-        exception.Should().BeOfType<InvalidOperationException>();
+        exception.Should().BeOfType<MongoConfigurationException>();
         exception.Message.Should().Contain("Compressors cannot contain null");
     }
 
@@ -230,7 +230,7 @@ public class NetworkBuilderTests
 
         var exception = Record.Exception(() => subject.Validate());
 
-        exception.Should().BeOfType<InvalidOperationException>();
+        exception.Should().BeOfType<MongoConfigurationException>();
         exception.Message.Should().Contain("Zlib compressor more than once");
     }
 

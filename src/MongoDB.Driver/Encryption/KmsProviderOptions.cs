@@ -56,7 +56,7 @@ public abstract class KmsProviderOptions
         }
         if (Name.Length == 0)
         {
-            throw new InvalidOperationException($"The {nameof(Name)} of a {ProviderType} KMS provider cannot be empty. Use null for the default provider.");
+            throw new MongoConfigurationException($"The {nameof(Name)} of a {ProviderType} KMS provider cannot be empty. Use null for the default provider.");
         }
 
         return $"{ProviderType}:{Name}";

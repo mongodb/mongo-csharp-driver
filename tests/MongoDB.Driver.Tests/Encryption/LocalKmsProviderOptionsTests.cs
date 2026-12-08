@@ -54,7 +54,7 @@ public class LocalKmsProviderOptionsTests
 
         var exception = Record.Exception(() => subject.ToKmsProviderOptions(isNamed: false));
 
-        exception.Should().BeOfType<InvalidOperationException>()
+        exception.Should().BeOfType<MongoConfigurationException>()
             .Subject.Message.Should().Contain(nameof(LocalKmsProviderOptions.Key));
     }
 
@@ -75,6 +75,6 @@ public class LocalKmsProviderOptionsTests
 
         var exception = Record.Exception(() => subject.GetRegisteredName());
 
-        exception.Should().BeOfType<InvalidOperationException>();
+        exception.Should().BeOfType<MongoConfigurationException>();
     }
 }

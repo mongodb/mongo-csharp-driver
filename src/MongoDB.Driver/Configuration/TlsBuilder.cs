@@ -110,17 +110,17 @@ public sealed class TlsBuilder
     {
         if (ClientCertificates.Contains(null))
         {
-            throw new InvalidOperationException($"{nameof(ClientCertificates)} cannot contain null.");
+            throw new MongoConfigurationException($"{nameof(ClientCertificates)} cannot contain null.");
         }
 
         if (AllowInsecure && CheckCertificateRevocation)
         {
-            throw new InvalidOperationException($"{nameof(AllowInsecure)} and {nameof(CheckCertificateRevocation)} cannot both be true.");
+            throw new MongoConfigurationException($"{nameof(AllowInsecure)} and {nameof(CheckCertificateRevocation)} cannot both be true.");
         }
 
         if (AllowInsecure && ServerCertificateValidationCallback != null)
         {
-            throw new InvalidOperationException(
+            throw new MongoConfigurationException(
                 $"{nameof(AllowInsecure)} cannot be used together with {nameof(ServerCertificateValidationCallback)}, because the callback would override it.");
         }
 
@@ -136,7 +136,7 @@ public sealed class TlsBuilder
                 ServerCertificateValidationCallback != null;
             if (hasTlsOptions)
             {
-                throw new InvalidOperationException("TLS options are configured, but TLS is not enabled. Set Enabled to true or remove the options.");
+                throw new MongoConfigurationException("TLS options are configured, but TLS is not enabled. Set Enabled to true or remove the options.");
             }
         }
     }

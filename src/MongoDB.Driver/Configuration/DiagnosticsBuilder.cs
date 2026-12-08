@@ -103,7 +103,7 @@ public sealed class DiagnosticsBuilder
     {
         if (Subscribers.Contains(null))
         {
-            throw new InvalidOperationException($"{nameof(Subscribers)} cannot contain null.");
+            throw new MongoConfigurationException($"{nameof(Subscribers)} cannot contain null.");
         }
     }
 }

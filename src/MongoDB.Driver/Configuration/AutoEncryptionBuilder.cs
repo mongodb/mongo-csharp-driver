@@ -32,6 +32,16 @@ public sealed class AutoEncryptionBuilder
     }
 
     /// <summary>
+    /// Gets or sets a value indicating whether automatic encryption is enabled. When <c>false</c>, no automatic
+    /// encryption is configured and changing any other setting from its default value is an error. The default value is <c>false</c>.
+    /// </summary>
+    public bool Enabled
+    {
+        get;
+        set;
+    }
+
+    /// <summary>
     /// Gets or sets a value indicating whether to bypass automatic encryption. Decryption still occurs.
     /// The default value is <c>false</c>.
     /// </summary>
@@ -117,28 +127,28 @@ public sealed class AutoEncryptionBuilder
     /// </summary>
     public Dictionary<CollectionNamespace, BsonDocument> Schemas { get; } = new();
 
-    // Returns null when automatic encryption has not been configured. Everything is validated and copied here,
+    // Returns null when automatic encryption is not enabled, and throws if it is not enabled but other settings were changed. Everything is validated and copied here,
     // so that later changes to this builder or to the objects added to it do not reach a client that was already
     // built. The exception is the SslSettings, which are mutable and are therefore created anew on every call.
     internal AutoEncryptionOptions ToAutoEncryptionOptions()
     {
-        var isConfigured =
-            KeyVaultNamespace != null ||
-            KmsProviders.Count > 0 ||
-            Schemas.Count > 0 ||
-            EncryptedFields.Count > 0;
-        if (!isConfigured)
+        if (!Enabled)
         {
+            if (HasNonDefaultValues())
+            {
+                throw new MongoConfigurationException($"{nameof(Enabled)} must be true when any other automatic encryption setting is changed from its default value.");
+            }
+
             return null;
         }
 
         if (KeyVaultNamespace == null)
         {
-            throw new InvalidOperationException($"{nameof(KeyVaultNamespace)} must be set when automatic encryption is configured.");
+            throw new MongoConfigurationException($"{nameof(KeyVaultNamespace)} must be set when automatic encryption is enabled.");
         }
         if (KmsProviders.Count == 0)
         {
-            throw new InvalidOperationException($"At least one item must be added to {nameof(KmsProviders)} when automatic encryption is configured.");
+            throw new MongoConfigurationException($"At least one item must be added to {nameof(KmsProviders)} when automatic encryption is enabled.");
         }
 
         var kmsProviders = new Dictionary<string, IReadOnlyDictionary<string, object>>();
@@ -147,13 +157,13 @@ public sealed class AutoEncryptionBuilder
         {
             if (provider == null)
             {
-                throw new InvalidOperationException($"{nameof(KmsProviders)} cannot contain null.");
+                throw new MongoConfigurationException($"{nameof(KmsProviders)} cannot contain null.");
             }
 
             var name = provider.GetRegisteredName();
             if (kmsProviders.ContainsKey(name))
             {
-                throw new InvalidOperationException($"KMS provider \"{name}\" is registered more than once.");
+                throw new MongoConfigurationException($"KMS provider \"{name}\" is registered more than once.");
             }
 
             kmsProviders.Add(name, new ReadOnlyDictionary<string, object>(provider.ToKmsProviderOptions(isNamed: provider.Name != null)));
@@ -169,7 +179,7 @@ public sealed class AutoEncryptionBuilder
         {
             if (encryptedFieldsMap.ContainsKey(key))
             {
-                throw new InvalidOperationException(
+                throw new MongoConfigurationException(
                     $"Collection \"{key}\" has both a schema and encrypted fields; a collection cannot have both.");
             }
         }
@@ -189,6 +199,18 @@ public sealed class AutoEncryptionBuilder
         return options;
     }
 
+    private bool HasNonDefaultValues() =>
+        BypassAutoEncryption ||
+        BypassQueryAnalysis != null ||
+        KeyExpiration != null ||
+        KeyVaultClient != null ||
+        KeyVaultNamespace != null ||
+        KmsConnector != null ||
+        EncryptedFields.Count > 0 ||
+        ExtraOptions.Count > 0 ||
+        KmsProviders.Count > 0 ||
+        Schemas.Count > 0;
+
     private static Dictionary<string, BsonDocument> CopyDocuments(Dictionary<CollectionNamespace, BsonDocument> documents, string propertyName)
     {
         var copy = new Dictionary<string, BsonDocument>();
@@ -196,7 +218,7 @@ public sealed class AutoEncryptionBuilder
         {
             if (item.Value == null)
             {
-                throw new InvalidOperationException($"{propertyName}[\"{item.Key.FullName}\"] cannot be null.");
+                throw new MongoConfigurationException($"{propertyName}[\"{item.Key.FullName}\"] cannot be null.");
             }
 
             copy.Add(item.Key.FullName, (BsonDocument)item.Value.DeepClone());

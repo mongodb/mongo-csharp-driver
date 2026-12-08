@@ -90,7 +90,7 @@ public class ConnectionPoolBuilderTests
 
         var exception = Record.Exception(() => subject.Validate());
 
-        exception.Should().BeOfType<InvalidOperationException>()
+        exception.Should().BeOfType<MongoConfigurationException>()
             .Subject.Message.Should().Contain("MaxSize must be greater than or equal to MinSize");
     }
 

@@ -130,7 +130,7 @@ public sealed class NetworkBuilder
     {
         if (Compressors.Contains(null))
         {
-            throw new InvalidOperationException($"{nameof(Compressors)} cannot contain null.");
+            throw new MongoConfigurationException($"{nameof(Compressors)} cannot contain null.");
         }
 
         // There are only a few compressor types, so a nested loop is cheaper than allocating a set.
@@ -141,7 +141,7 @@ public sealed class NetworkBuilder
             {
                 if (Compressors[j].Type == type)
                 {
-                    throw new InvalidOperationException(
+                    throw new MongoConfigurationException(
                         $"{nameof(Compressors)} contains the {type} compressor more than once. The server negotiates compression by type, so each type can be listed only once.");
                 }
             }

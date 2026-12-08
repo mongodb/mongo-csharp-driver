@@ -136,12 +136,12 @@ public sealed class TopologyBuilder
 
         if (servers.Count == 0)
         {
-            throw new InvalidOperationException("At least one server must be specified.");
+            throw new MongoConfigurationException("At least one server must be specified.");
         }
 
         if (servers.Any(server => server is not (DnsEndPoint or IPEndPoint)))
         {
-            throw new InvalidOperationException("Servers must be specified as DnsEndPoint or IPEndPoint.");
+            throw new MongoConfigurationException("Servers must be specified as DnsEndPoint or IPEndPoint.");
         }
 
         // A seed list is short, so a nested loop is cheaper than allocating a set. The host names are compared
@@ -154,7 +154,7 @@ public sealed class TopologyBuilder
                 var (otherHost, otherPort) = servers[j].GetHostAndPort();
                 if (port == otherPort && string.Equals(host, otherHost, StringComparison.OrdinalIgnoreCase))
                 {
-                    throw new InvalidOperationException($"Server \"{EndPointHelper.ToString(servers[j])}\" is specified more than once.");
+                    throw new MongoConfigurationException($"Server \"{EndPointHelper.ToString(servers[j])}\" is specified more than once.");
                 }
             }
         }
@@ -163,12 +163,12 @@ public sealed class TopologyBuilder
         {
             if (servers.Count != 1)
             {
-                throw new InvalidOperationException("Only 1 host is allowed when using the mongodb+srv scheme.");
+                throw new MongoConfigurationException("Only 1 host is allowed when using the mongodb+srv scheme.");
             }
 
             if (servers[0] is not DnsEndPoint)
             {
-                throw new InvalidOperationException("The host for the mongodb+srv scheme must be a DNS name, not an IP address.");
+                throw new MongoConfigurationException("The host for the mongodb+srv scheme must be a DNS name, not an IP address.");
             }
         }
 
@@ -176,12 +176,12 @@ public sealed class TopologyBuilder
         {
             if (isSrv)
             {
-                throw new InvalidOperationException("SRV cannot be used with direct connections.");
+                throw new MongoConfigurationException("SRV cannot be used with direct connections.");
             }
 
             if (servers.Count > 1)
             {
-                throw new InvalidOperationException("Multiple host names cannot be used with direct connections.");
+                throw new MongoConfigurationException("Multiple host names cannot be used with direct connections.");
             }
         }
 
@@ -189,45 +189,45 @@ public sealed class TopologyBuilder
         {
             if (!isSrv)
             {
-                throw new InvalidOperationException("SrvMaxHosts can only be used with the mongodb+srv scheme.");
+                throw new MongoConfigurationException("SrvMaxHosts can only be used with the mongodb+srv scheme.");
             }
 
             if (ReplicaSetName != null)
             {
-                throw new InvalidOperationException("Specifying SrvMaxHosts when connecting to a replica set is invalid.");
+                throw new MongoConfigurationException("Specifying SrvMaxHosts when connecting to a replica set is invalid.");
             }
         }
 
         if (!isSrv && SrvServiceName != MongoInternalDefaults.MongoClientSettings.SrvServiceName)
         {
-            throw new InvalidOperationException("Specifying SrvServiceName is only allowed with the mongodb+srv scheme.");
+            throw new MongoConfigurationException("Specifying SrvServiceName is only allowed with the mongodb+srv scheme.");
         }
 
         if (!isSrv && SrvAllowedHostsSuffix != null)
         {
-            throw new InvalidOperationException("Specifying SrvAllowedHostsSuffix is only allowed with the mongodb+srv scheme.");
+            throw new MongoConfigurationException("Specifying SrvAllowedHostsSuffix is only allowed with the mongodb+srv scheme.");
         }
 
         if (LoadBalanced)
         {
             if (servers.Count > 1)
             {
-                throw new InvalidOperationException("Load balanced mode cannot be used with multiple host names.");
+                throw new MongoConfigurationException("Load balanced mode cannot be used with multiple host names.");
             }
 
             if (ReplicaSetName != null)
             {
-                throw new InvalidOperationException("ReplicaSetName cannot be used with load balanced mode.");
+                throw new MongoConfigurationException("ReplicaSetName cannot be used with load balanced mode.");
             }
 
             if (SrvMaxHosts > 0)
             {
-                throw new InvalidOperationException("SrvMaxHosts cannot be used with load balanced mode.");
+                throw new MongoConfigurationException("SrvMaxHosts cannot be used with load balanced mode.");
             }
 
             if (DirectConnection)
             {
-                throw new InvalidOperationException("Load balanced mode cannot be used with direct connection.");
+                throw new MongoConfigurationException("Load balanced mode cannot be used with direct connection.");
             }
         }
     }

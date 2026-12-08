@@ -346,7 +346,7 @@ public class MongoClientBuilderTests
         subject.Tls().Enabled.Should().BeFalse();
         subject.Tls().AllowInsecure.Should().BeTrue();
         var exception = Record.Exception(() => subject.Validate());
-        exception.Should().BeOfType<InvalidOperationException>();
+        exception.Should().BeOfType<MongoConfigurationException>();
     }
 
     [Fact]
@@ -357,7 +357,7 @@ public class MongoClientBuilderTests
 
         var exception = Record.Exception(() => subject.Build());
 
-        exception.Should().BeOfType<InvalidOperationException>()
+        exception.Should().BeOfType<MongoConfigurationException>()
             .Subject.Message.Should().Contain("MaxSize must be greater than or equal to MinSize");
     }
 
@@ -495,7 +495,7 @@ public class MongoClientBuilderTests
 
         var exception = Record.Exception(() => subject.Build());
 
-        exception.Should().BeOfType<InvalidOperationException>();
+        exception.Should().BeOfType<MongoConfigurationException>();
     }
 
     [Fact]
@@ -759,6 +759,7 @@ public class MongoClientBuilderTests
         var subject = MongoClientBuilder.FromEndPoints("host1")
             .AutoEncryption(autoEncryption =>
             {
+                autoEncryption.Enabled = true;
                 autoEncryption.KeyVaultNamespace = CollectionNamespace.FromFullName("keyvault.datakeys");
                 autoEncryption.KmsProviders.Add(new LocalKmsProviderOptions { Key = new byte[96] });
             });
@@ -772,11 +773,15 @@ public class MongoClientBuilderTests
     public void ToMongoClientSettings_should_throw_when_auto_encryption_is_incomplete()
     {
         var subject = MongoClientBuilder.FromEndPoints("host1")
-            .AutoEncryption(autoEncryption => autoEncryption.KeyVaultNamespace = CollectionNamespace.FromFullName("keyvault.datakeys"));
+            .AutoEncryption(autoEncryption =>
+            {
+                autoEncryption.Enabled = true;
+                autoEncryption.KeyVaultNamespace = CollectionNamespace.FromFullName("keyvault.datakeys");
+            });
 
         var exception = Record.Exception(() => subject.ToMongoClientSettings());
 
-        exception.Should().BeOfType<InvalidOperationException>();
+        exception.Should().BeOfType<MongoConfigurationException>();
     }
 
     [Fact]
@@ -841,7 +846,7 @@ public class MongoClientBuilderTests
 
         var exception = Record.Exception(() => subject.Validate());
 
-        exception.Should().BeOfType<InvalidOperationException>();
+        exception.Should().BeOfType<MongoConfigurationException>();
         exception.Message.Should().Contain(expectedMessage);
     }
 

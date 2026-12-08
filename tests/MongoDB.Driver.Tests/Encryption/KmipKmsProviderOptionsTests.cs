@@ -69,6 +69,6 @@ public class KmipKmsProviderOptionsTests
 
         var exception = Record.Exception(() => subject.GetRegisteredName());
 
-        exception.Should().BeOfType<InvalidOperationException>();
+        exception.Should().BeOfType<MongoConfigurationException>();
     }
 }

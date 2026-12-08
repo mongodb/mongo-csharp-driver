@@ -35,7 +35,7 @@ public sealed class LocalKmsProviderOptions : KmsProviderOptions
     {
         if (Key == null)
         {
-            throw new InvalidOperationException($"{nameof(Key)} must be set.");
+            throw new MongoConfigurationException($"{nameof(Key)} must be set.");
         }
 
         return new Dictionary<string, object> { { "key", Key.Clone() } };

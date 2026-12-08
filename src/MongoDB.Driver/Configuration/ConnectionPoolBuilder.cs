@@ -114,7 +114,7 @@ public sealed class ConnectionPoolBuilder
     {
         if (MaxSize < MinSize)
         {
-            throw new InvalidOperationException("MaxSize must be greater than or equal to MinSize.");
+            throw new MongoConfigurationException("MaxSize must be greater than or equal to MinSize.");
         }
     }
 

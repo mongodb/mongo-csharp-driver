@@ -457,7 +457,7 @@ public sealed class MongoClientBuilder
         var credential = _authenticationBuilder.Credential;
         if (credential?.Mechanism == MongoDBX509Authenticator.MechanismName && !_tlsBuilder.Enabled)
         {
-            throw new InvalidOperationException("The MONGODB-X509 authentication mechanism requires TLS to be enabled.");
+            throw new MongoConfigurationException("The MONGODB-X509 authentication mechanism requires TLS to be enabled.");
         }
     }
 

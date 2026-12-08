@@ -65,7 +65,7 @@ public class TlsBuilderTests
 
         var exception = Record.Exception(() => subject.Validate());
 
-        exception.Should().BeOfType<InvalidOperationException>();
+        exception.Should().BeOfType<MongoConfigurationException>();
         exception.Message.Should().Contain(expectedMessage);
     }
 
@@ -181,7 +181,7 @@ public class TlsBuilderTests
 
         var exception = Record.Exception(() => subject.Validate());
 
-        exception.Should().BeOfType<InvalidOperationException>();
+        exception.Should().BeOfType<MongoConfigurationException>();
         exception.Message.Should().Contain("ClientCertificates cannot contain null");
     }
 }

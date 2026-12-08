@@ -175,6 +175,7 @@ namespace MongoDB.Driver.Tests
                 .FromEndPoints(["localhost"])
                 .AutoEncryption(encryption =>
                 {
+                    encryption.Enabled = true;
                     encryption.KeyVaultNamespace = CollectionNamespace.FromFullName("encryption.__keyVault");
                     encryption.KmsProviders.Add(new LocalKmsProviderOptions { Key = localMasterKey });
                     encryption.Schemas.Add(
@@ -192,6 +193,7 @@ namespace MongoDB.Driver.Tests
                 .FromEndPoints(["localhost"])
                 .AutoEncryption(encryption =>
                 {
+                    encryption.Enabled = true;
                     encryption.KeyVaultNamespace = CollectionNamespace.FromFullName("encryption.__keyVault");
                     encryption.KmsProviders.Add(new AwsKmsProviderOptions());
                     encryption.KmsProviders.Add(new AzureKmsProviderOptions

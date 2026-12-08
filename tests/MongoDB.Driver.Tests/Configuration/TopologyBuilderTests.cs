@@ -190,7 +190,7 @@ public class TopologyBuilderTests
 
         var exception = Record.Exception(() => subject.Validate());
 
-        exception.Should().BeOfType<InvalidOperationException>();
+        exception.Should().BeOfType<MongoConfigurationException>();
         exception.Message.Should().Contain(expectedMessage);
     }
 
