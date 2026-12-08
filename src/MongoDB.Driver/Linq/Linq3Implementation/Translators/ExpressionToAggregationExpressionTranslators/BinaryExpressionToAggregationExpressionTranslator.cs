@@ -119,6 +119,37 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggreg
             return false;
         }
 
+        private static AstExpression CreateDivideAst(BinaryExpression expression, AstExpression leftAst, AstExpression rightAst)
+        {
+            if (!expression.Type.IsIntegralOrNullableIntegral())
+            {
+                return AstExpression.Divide(leftAst, rightAst);
+            }
+
+            var resultType = expression.Type.IsNullable(out var valueType) ? valueType : expression.Type;
+
+            // double cannot represent every 64-bit integer so a long is divided using decimal
+            var quotientAst = resultType == typeof(long)
+                ? AstExpression.Divide(ToDecimal(leftAst), ToDecimal(rightAst))
+                : AstExpression.Divide(leftAst, rightAst);
+
+            return resultType switch
+            {
+                _ when resultType == typeof(int) => AstExpression.Convert(quotientAst, "int"),
+
+                // $toLong cannot represent values above long.MaxValue
+                // the quotient is exact for Decimal128 and double operands but only as precise as double division for Int64 operands above 2^53
+                _ when resultType == typeof(ulong) => AstExpression.Trunc(quotientAst),
+
+                // long, and uint and the smaller integral types, all of which fit in a long
+                _ => AstExpression.Convert(quotientAst, "long")
+            };
+
+            // $toDecimal rounds a double to 15 significant digits, so the operand is first converted to long to keep every digit of an integral double
+            static AstExpression ToDecimal(AstExpression ast) =>
+                AstExpression.Convert(AstExpression.Convert(ast, "long"), "decimal");
+        }
+
         private static void EnsureCoalesceArgumentSerializersAreCompatible(Expression expression, IBsonSerializer leftSerializer, IBsonSerializer rightSerializer)
         {
             if (leftSerializer.Equals(rightSerializer) ||
@@ -266,7 +297,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggreg
                 ExpressionType.Add => AstExpression.Add(leftAst, rightAst),
                 ExpressionType.AddChecked => AstExpression.Add(leftAst, rightAst),
                 ExpressionType.And => AstExpression.BitAnd(leftAst, rightAst),
-                ExpressionType.Divide => AstExpression.Divide(leftAst, rightAst),
+                ExpressionType.Divide => CreateDivideAst(expression, leftAst, rightAst),
                 ExpressionType.ExclusiveOr => AstExpression.BitXor(leftAst, rightAst),
                 ExpressionType.Modulo => AstExpression.Mod(leftAst, rightAst),
                 ExpressionType.Multiply => AstExpression.Multiply(leftAst, rightAst),
