@@ -689,58 +689,33 @@ namespace MongoDB.Driver.Tests.Specifications.crud.prose_tests
         // https://github.com/mongodb/specifications/blob/main/source/crud/tests/README.md (test 17)
         // The MongoClient.getCollection(dbName, collName) form in the spec has no equivalent in this driver.
         [Theory]
-        [ParameterAttributeData]
-        public async Task Database_name_with_period_is_rejected([Values(true, false)] bool async)
+        [InlineData("foo.bar", "coll", true)]
+        [InlineData("foo.bar", "coll", false)]
+        [InlineData("foo\0bar", "coll", true)]
+        [InlineData("foo\0bar", "coll", false)]
+        [InlineData("db", "foo\0bar", true)]
+        [InlineData("db", "foo\0bar", false)]
+        public async Task Invalid_database_or_collection_name_is_rejected_by_insertOne(string databaseName, string collectionName, bool async)
         {
             using var client = CreateMongoClient();
 
-            var exception = await RecordInsertOneException(client, "foo.bar", "coll", async);
+            var exception = await RecordInsertOneException(client, databaseName, collectionName, async);
 
             exception.Should().NotBeNull();
         }
 
+        // https://github.com/mongodb/specifications/blob/main/source/crud/tests/README.md (test 17)
         [Theory]
-        [ParameterAttributeData]
-        public async Task Database_name_with_NUL_is_rejected([Values(true, false)] bool async)
-        {
-            using var client = CreateMongoClient();
-
-            var exception = await RecordInsertOneException(client, "foo\0bar", "coll", async);
-
-            exception.Should().NotBeNull();
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public async Task Collection_name_with_NUL_is_rejected([Values(true, false)] bool async)
-        {
-            using var client = CreateMongoClient();
-
-            var exception = await RecordInsertOneException(client, "db", "foo\0bar", async);
-
-            exception.Should().NotBeNull();
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public async Task MongoClient_bulkWrite_database_name_with_NUL_is_rejected([Values(true, false)] bool async)
+        [InlineData("foo\0bar.coll", true)]
+        [InlineData("foo\0bar.coll", false)]
+        [InlineData("db.foo\0bar", true)]
+        [InlineData("db.foo\0bar", false)]
+        public async Task Invalid_database_or_collection_name_is_rejected_by_client_bulkWrite(string namespaceString, bool async)
         {
             RequireServer.Check().Supports(Feature.ClientBulkWrite);
             using var client = CreateMongoClient();
 
-            var exception = await RecordClientBulkWriteException(client, "foo\0bar.coll", async);
-
-            exception.Should().NotBeNull();
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public async Task MongoClient_bulkWrite_collection_name_with_NUL_is_rejected([Values(true, false)] bool async)
-        {
-            RequireServer.Check().Supports(Feature.ClientBulkWrite);
-            using var client = CreateMongoClient();
-
-            var exception = await RecordClientBulkWriteException(client, "db.foo\0bar", async);
+            var exception = await RecordClientBulkWriteException(client, namespaceString, async);
 
             exception.Should().NotBeNull();
         }
