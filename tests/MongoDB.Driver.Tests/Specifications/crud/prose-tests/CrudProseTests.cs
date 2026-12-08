@@ -687,7 +687,7 @@ namespace MongoDB.Driver.Tests.Specifications.crud.prose_tests
         }
 
         // https://github.com/mongodb/specifications/blob/main/source/crud/tests/README.md (test 17)
-        // The MongoClient.getCollection(dbName, collName) form in the spec has no equivalent in this driver.
+        // The MongoClient.getCollection(dbName, collName) form in the spec has no equivalent in our driver.
         [Theory]
         [InlineData("foo.bar", "coll", true)]
         [InlineData("foo.bar", "coll", false)]
@@ -704,7 +704,6 @@ namespace MongoDB.Driver.Tests.Specifications.crud.prose_tests
             exception.Should().NotBeNull();
         }
 
-        // https://github.com/mongodb/specifications/blob/main/source/crud/tests/README.md (test 17)
         [Theory]
         [InlineData("foo\0bar.coll", true)]
         [InlineData("foo\0bar.coll", false)]
