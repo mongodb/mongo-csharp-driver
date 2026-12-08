@@ -686,6 +686,83 @@ namespace MongoDB.Driver.Tests.Specifications.crud.prose_tests
             document.Names.Should().Contain("_id");
         }
 
+        // https://github.com/mongodb/specifications/blob/main/source/crud/tests/README.md (test 17)
+        // The MongoClient.getCollection(dbName, collName) form in the spec has no equivalent in this driver.
+        [Theory]
+        [ParameterAttributeData]
+        public async Task Database_name_with_period_is_rejected([Values(true, false)] bool async)
+        {
+            using var client = CreateMongoClient();
+
+            var exception = await RecordInsertOneException(client, "foo.bar", "coll", async);
+
+            exception.Should().NotBeNull();
+        }
+
+        [Theory]
+        [ParameterAttributeData]
+        public async Task Database_name_with_NUL_is_rejected([Values(true, false)] bool async)
+        {
+            using var client = CreateMongoClient();
+
+            var exception = await RecordInsertOneException(client, "foo\0bar", "coll", async);
+
+            exception.Should().NotBeNull();
+        }
+
+        [Theory]
+        [ParameterAttributeData]
+        public async Task Collection_name_with_NUL_is_rejected([Values(true, false)] bool async)
+        {
+            using var client = CreateMongoClient();
+
+            var exception = await RecordInsertOneException(client, "db", "foo\0bar", async);
+
+            exception.Should().NotBeNull();
+        }
+
+        [Theory]
+        [ParameterAttributeData]
+        public async Task MongoClient_bulkWrite_database_name_with_NUL_is_rejected([Values(true, false)] bool async)
+        {
+            RequireServer.Check().Supports(Feature.ClientBulkWrite);
+            using var client = CreateMongoClient();
+
+            var exception = await RecordClientBulkWriteException(client, "foo\0bar.coll", async);
+
+            exception.Should().NotBeNull();
+        }
+
+        [Theory]
+        [ParameterAttributeData]
+        public async Task MongoClient_bulkWrite_collection_name_with_NUL_is_rejected([Values(true, false)] bool async)
+        {
+            RequireServer.Check().Supports(Feature.ClientBulkWrite);
+            using var client = CreateMongoClient();
+
+            var exception = await RecordClientBulkWriteException(client, "db.foo\0bar", async);
+
+            exception.Should().NotBeNull();
+        }
+
+        private async Task<Exception> RecordInsertOneException(IMongoClient client, string databaseName, string collectionName, bool async)
+        {
+            IMongoCollection<BsonDocument> GetCollection() => client.GetDatabase(databaseName).GetCollection<BsonDocument>(collectionName);
+
+            return async
+                ? await Record.ExceptionAsync(() => GetCollection().InsertOneAsync(new BsonDocument()))
+                : Record.Exception(() => GetCollection().InsertOne(new BsonDocument()));
+        }
+
+        private async Task<Exception> RecordClientBulkWriteException(IMongoClient client, string namespaceString, bool async)
+        {
+            BulkWriteModel[] CreateModels() => [new BulkWriteInsertOneModel<BsonDocument>(namespaceString, new BsonDocument())];
+
+            return async
+                ? await Record.ExceptionAsync(() => client.BulkWriteAsync(CreateModels()))
+                : Record.Exception(() => client.BulkWrite(CreateModels()));
+        }
+
         private FailPoint ConfigureFailPoint(string failpointCommand) =>
             FailPoint.Configure(BsonDocument.Parse(failpointCommand));
 
