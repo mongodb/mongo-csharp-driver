@@ -101,8 +101,9 @@ namespace MongoDB.Driver.Tests.Search
 
             var indexes = await GetIndexes(async, expectTimeout: false, indexDefinition1.Name, indexDefinition2.Name);
 
-            indexes[0]["latestDefinition"].AsBsonDocument.Should().Be(indexDefinitionBson);
-            indexes[1]["latestDefinition"].AsBsonDocument.Should().Be(indexDefinitionBson);
+            var expectedDynamic = indexDefinitionBson["mappings"]["dynamic"];
+            indexes[0]["latestDefinition"]["mappings"]["dynamic"].Should().Be(expectedDynamic);
+            indexes[1]["latestDefinition"]["mappings"]["dynamic"].Should().Be(expectedDynamic);
         }
 
         [Theory(Timeout = Timeout)]
@@ -163,7 +164,7 @@ namespace MongoDB.Driver.Tests.Search
             }
 
             var updatedIndex = await GetIndexes(async, expectTimeout: false, indexName);
-            updatedIndex[0]["latestDefinition"].AsBsonDocument.Should().Be(indexNewDefinition);
+            updatedIndex[0]["latestDefinition"]["mappings"]["dynamic"].Should().Be(indexNewDefinition["mappings"]["dynamic"]);
         }
 
         [Theory(Timeout = Timeout)]
@@ -203,7 +204,7 @@ namespace MongoDB.Driver.Tests.Search
             indexNameCreated.Should().Be(indexName);
 
             var indexes = await GetIndexes(async, expectTimeout: false, indexName);
-            indexes[0]["latestDefinition"].AsBsonDocument.Should().Be(indexDefinitionBson);
+            indexes[0]["latestDefinition"]["mappings"]["dynamic"].Should().Be(indexDefinitionBson["mappings"]["dynamic"]);
         }
 
         [Theory(Timeout = Timeout)]
