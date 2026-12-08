@@ -17,6 +17,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Text.RegularExpressions;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Configuration;
@@ -31,6 +32,21 @@ namespace MongoDB.Driver.Core.Connections
         private static Lazy<BsonDocument> __envDocument;
         private static Lazy<BsonDocument> __osDocument;
         private static Lazy<string> __platformString;
+        private static readonly KeyValuePair<string, string>[] __knownAgentVariables =
+        {
+            new("CLAUDECODE", "claude_code"),
+            new("CLAUDE_CODE_ENTRYPOINT", "claude_code"),
+            new("CURSOR_AGENT", "cursor"),
+            new("CODEX_SANDBOX", "codex_cli"),
+            new("CLINE_ACTIVE", "cline"),
+            new("GEMINI_CLI", "gemini_cli"),
+            new("AUGMENT_AGENT", "auggie_cli"),
+            new("OPENCODE", "opencode_client"),
+            new("OPENCODE_CLIENT", "opencode_client"),
+            new("TRAE_AI_SHELL_ID", "trae_ai"),
+            new("GOOSE_TERMINAL", "goose"),
+            new("GOOSE_AGENT", "goose")
+        };
         private static IEnvironmentVariableProvider __environmentVariableProvider;
         private static IFileSystemProvider __fileSystemProvider;
 
@@ -118,27 +134,27 @@ namespace MongoDB.Driver.Core.Connections
             const string vercelName = "vercel";
 
             var name = GetName();
+            var agent = GetAgent();
 
-            if (name != null)
-            {
-                var timeout = GetTimeoutSec(name);
-                var memoryDb = GetMemoryMb(name);
-                var region = GetRegion(name);
-                var container = GetContainerDocument();
-
-                return new BsonDocument
-                {
-                    { "name", name },
-                    { "timeout_sec", timeout, timeout.HasValue },
-                    { "memory_mb", memoryDb, memoryDb.HasValue },
-                    { "region", region, region != null },
-                    { "container", container, container != null }
-                };
-            }
-            else
+            if (name == null && agent == null)
             {
                 return null;
             }
+
+            var timeout = GetTimeoutSec(name);
+            var memoryDb = GetMemoryMb(name);
+            var region = GetRegion(name);
+            var container = name != null ? GetContainerDocument() : null;
+
+            return new BsonDocument
+            {
+                { "name", name, name != null },
+                { "timeout_sec", timeout, timeout.HasValue },
+                { "memory_mb", memoryDb, memoryDb.HasValue },
+                { "region", region, region != null },
+                { "agent", agent, agent != null },
+                { "container", container, container != null }
+            };
 
             string GetName()
             {
@@ -337,20 +353,26 @@ namespace MongoDB.Driver.Core.Connections
 
         internal static BsonDocument RemoveOneOptionalField(BsonDocument clientDocument)
         {
-            if (clientDocument.TryGetValue("env", out var env))
+            var envDocument = clientDocument.TryGetValue("env", out var env) ? env.AsBsonDocument : null;
+
+            if (envDocument != null && TryRemoveAllElementsExcept(envDocument, "name", "agent"))
             {
-                if (TryRemoveElement(env.AsBsonDocument, "name", onlyLeaveElement: true))
-                {
-                    return clientDocument;
-                }
+                return clientDocument;
             }
 
-            if (clientDocument.TryGetValue("os", out var os))
+            if (envDocument != null && TryRemoveElement(envDocument, "agent"))
             {
-                if (TryRemoveElement(os.AsBsonDocument, "type", onlyLeaveElement: true))
+                if (envDocument.ElementCount == 0)
                 {
-                    return clientDocument;
+                    clientDocument.Remove("env");
                 }
+
+                return clientDocument;
+            }
+
+            if (clientDocument.TryGetValue("os", out var os) && TryRemoveAllElementsExcept(os.AsBsonDocument, "type"))
+            {
+                return clientDocument;
             }
 
             if (TryRemoveElement(clientDocument, "env"))
@@ -365,40 +387,31 @@ namespace MongoDB.Driver.Core.Connections
 
             return null;
 
-            static bool TryRemoveElement(BsonDocument document, string elementName, bool onlyLeaveElement = false)
+            static bool TryRemoveElement(BsonDocument document, string elementName)
             {
-                if (document.TryGetElement(elementName, out var element))
+                if (!document.Contains(elementName))
                 {
-                    if (onlyLeaveElement)
-                    {
-                        if (document.ElementCount == 1)
-                        {
-                            return false;
-                        }
-
-                        RemoveAll(document, elementName);
-                        return true;
-                    }
-                    else
-                    {
-                        document.RemoveElement(element);
-                        return true;
-                    }
+                    return false;
                 }
 
-                return false;
+                document.Remove(elementName);
+                return true;
             }
 
-            static void RemoveAll(BsonDocument document, string protectedField = null)
+            static bool TryRemoveAllElementsExcept(BsonDocument document, params string[] protectedElementNames)
             {
+                var removedAnyElement = false;
                 for (int i = document.ElementCount - 1; i >= 0; i--)
                 {
                     var element = document.GetElement(i);
-                    if (protectedField == null || element.Name != protectedField)
+                    if (Array.IndexOf(protectedElementNames, element.Name) == -1)
                     {
                         document.RemoveElement(element);
+                        removedAnyElement = true;
                     }
                 }
+
+                return removedAnyElement;
             }
         }
 
@@ -451,6 +464,48 @@ namespace MongoDB.Driver.Core.Connections
             }
 
             return platformString;
+        }
+
+        private static string GetAgent()
+        {
+            foreach (var knownAgentVariable in __knownAgentVariables)
+            {
+                if (GetNormalizedEnvironmentVariable(knownAgentVariable.Key) != null)
+                {
+                    return knownAgentVariable.Value;
+                }
+            }
+
+            var genericValue = GetNormalizedEnvironmentVariable("AI_AGENT");
+            if (genericValue == null)
+            {
+                return null;
+            }
+
+            return genericValue is "1" or "true" ? "ai_agent" : TruncateToUtf8ByteCount(genericValue, maxByteCount: 64);
+        }
+
+        private static string GetNormalizedEnvironmentVariable(string environmentVariable)
+        {
+            var value = __environmentVariableProvider.GetEnvironmentVariable(environmentVariable)?.Trim().ToLowerInvariant();
+            return string.IsNullOrEmpty(value) ? null : value;
+        }
+
+        // Unpaired surrogates become U+FFFD because the BSON writer rejects invalid UTF-16.
+        private static string TruncateToUtf8ByteCount(string value, int maxByteCount)
+        {
+            var bytes = Encoding.UTF8.GetBytes(value);
+            var byteCount = bytes.Length;
+            if (byteCount > maxByteCount)
+            {
+                byteCount = maxByteCount;
+                while (byteCount > 0 && (bytes[byteCount] & 0xC0) == 0x80) // bytes[byteCount] continues a character that started earlier
+                {
+                    byteCount--;
+                }
+            }
+
+            return Encoding.UTF8.GetString(bytes, 0, byteCount);
         }
 
         private static bool TryGetType(string typeName, out Type type)

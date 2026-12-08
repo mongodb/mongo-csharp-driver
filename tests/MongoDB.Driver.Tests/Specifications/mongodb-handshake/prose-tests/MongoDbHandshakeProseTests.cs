@@ -32,6 +32,7 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.Servers;
 using MongoDB.Driver.Core.TestHelpers.Logging;
 using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
+using MongoDB.Driver.TestHelpers.Core;
 using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
@@ -42,6 +43,8 @@ namespace MongoDB.Driver.Tests.Specifications.mongodb_handshake.prose_tests
     [Trait("Category", "Integration")]
     public class MongoDbHandshakeProseTests : LoggableTestClass
     {
+        private static readonly string __longAString = new string('a', 512);
+
         public MongoDbHandshakeProseTests(ITestOutputHelper output) : base(output)
         {
         }
@@ -128,6 +131,84 @@ namespace MongoDB.Driver.Tests.Specifications.mongodb_handshake.prose_tests
                 doc.Contains("backpressure").Should().BeTrue();
                 doc["backpressure"].AsString.Should().Be("2");
             }
+        }
+
+        [Theory]
+        [ParameterAttributeData]
+        // Test that environment metadata is properly captured
+        // https://github.com/mongodb/specifications/blob/master/source/mongodb-handshake/tests/README.md#test-1-test-that-environment-metadata-is-properly-captured
+        public async Task Handhake_should_handle_faas_env_variables(
+            [Values(
+            // Valid AWS
+            "{ 'env' : ['AWS_EXECUTION_ENV=AWS_Lambda_java8', 'AWS_REGION=us-east-2', 'AWS_LAMBDA_FUNCTION_MEMORY_SIZE=1024'], expected : { 'name' : 'aws.lambda', 'memory_mb' : 1024, 'region' : 'us-east-2' } }",
+            // Invalid - AWS_EXECUTION_ENV should start with AWS_Lambda_
+            "{ 'env' : ['AWS_EXECUTION_ENV=EC2', 'AWS_REGION=us-east-2'], expected : null }",
+            // Valid Azure
+            "{ 'env' : ['FUNCTIONS_WORKER_RUNTIME=node'], expected: { 'name' : 'azure.func' } }",
+            // Valid GCP
+            "{ 'env' : ['K_SERVICE=servicename', 'FUNCTION_MEMORY_MB=1024', 'FUNCTION_TIMEOUT_SEC=60', 'FUNCTION_REGION=us-central1'], expected: { 'name' : 'gcp.func', 'timeout_sec' : 60, 'memory_mb' : 1024, 'region' : 'us-central1' } }",
+            // Valid VERCEL
+            "{ 'env' : ['VERCEL=1', 'VERCEL_REGION=cdg1'], expected: { 'name' : 'vercel', 'region' : 'cdg1' } }",
+            // Invalid - multiple providers
+            "{ 'env' : ['AWS_EXECUTION_ENV=AWS_Lambda_java8', 'FUNCTIONS_WORKER_RUNTIME=node'], expected: null }",
+            // Invalid - long string
+            "{ 'env' : ['AWS_EXECUTION_ENV=AWS_Lambda_java8', 'AWS_REGION=#longA#'], expected: { 'name' : 'aws.lambda' } }",
+            // Invalid - wrong types
+            "{ 'env' : ['AWS_EXECUTION_ENV=AWS_Lambda_java8', 'AWS_LAMBDA_FUNCTION_MEMORY_SIZE=big'], expected: { 'name' : 'aws.lambda' } }",
+            // Valid container and FaaS provider
+            "{ 'env' : ['AWS_EXECUTION_ENV=AWS_Lambda_java8', 'AWS_REGION=us-east-2', 'AWS_LAMBDA_FUNCTION_MEMORY_SIZE=1024', 'KUBERNETES_SERVICE_HOST=1'], expected : { 'name' : 'aws.lambda', 'memory_mb' : 1024, 'region' : 'us-east-2', 'container' : { 'orchestrator' : 'kubernetes' } } }")]
+            string environmentVariableDescription,
+            [Values(false, true)] bool async)
+        {
+            var environmentVariableDescriptionDocument = BsonDocument.Parse(environmentVariableDescription);
+            var expectedValue = environmentVariableDescriptionDocument["expected"];
+            var env = environmentVariableDescriptionDocument["env"].AsBsonArray.Values.Select(v => v.AsString.Replace("#longA#", __longAString)).ToArray();
+
+            await AssertHandshakeEnv(env, expectedValue, async);
+        }
+
+        [Theory]
+        [ParameterAttributeData]
+        // Test that agent metadata is properly captured
+        // https://github.com/mongodb/specifications/blob/master/source/mongodb-handshake/tests/README.md#test-3-test-that-agent-metadata-is-properly-captured
+        public async Task Handshake_should_handle_agent_env_variables(
+            [Values(
+            // Known agent
+            "{ 'env' : ['CLAUDECODE=1'], expected : { 'agent' : 'claude_code' } }",
+            // Known agent, fixed name
+            "{ 'env' : ['CURSOR_AGENT=some-value-42'], expected : { 'agent' : 'cursor' } }",
+            // Precedence - first known agent wins
+            "{ 'env' : ['CURSOR_AGENT=1', 'GEMINI_CLI=1'], expected : { 'agent' : 'cursor' } }",
+            // Precedence - a known agent wins over the generic variable
+            "{ 'env' : ['AI_AGENT=custom-agent', 'CLAUDECODE=1'], expected : { 'agent' : 'claude_code' } }",
+            // Generic agent with a descriptive value
+            "{ 'env' : ['AI_AGENT=custom-agent'], expected : { 'agent' : 'custom-agent' } }",
+            // Generic agent with a boolean value
+            "{ 'env' : ['AI_AGENT=true'], expected : { 'agent' : 'ai_agent' } }",
+            // Generic agent, boolean value with whitespace
+            "{ 'env' : ['AI_AGENT= true '], expected : { 'agent' : 'ai_agent' } }",
+            // Generic agent, normalization
+            "{ 'env' : ['AI_AGENT= Claude-Code_2-1-238_Agent '], expected : { 'agent' : 'claude-code_2-1-238_agent' } }",
+            // Generic agent, truncation
+            "{ 'env' : ['AI_AGENT=#100a#'], expected : { 'agent' : '#64a#' } }",
+            // Generic agent, truncation on a character boundary
+            "{ 'env' : ['AI_AGENT=#63a#\u00e9'], expected : { 'agent' : '#63a#' } }",
+            // Empty value is unset
+            "{ 'env' : ['AI_AGENT='], expected : null }",
+            // Whitespace-only value is unset
+            "{ 'env' : ['AI_AGENT=   '], expected : null }",
+            // No agent variables
+            "{ 'env' : [], expected : null }",
+            // Agent alongside FaaS
+            "{ 'env' : ['AWS_EXECUTION_ENV=AWS_Lambda_java8', 'AWS_REGION=us-east-2', 'CLAUDECODE=1'], expected : { 'name' : 'aws.lambda', 'region' : 'us-east-2', 'agent' : 'claude_code' } }")]
+            string environmentVariableDescription,
+            [Values(false, true)] bool async)
+        {
+            var environmentVariableDescriptionDocument = BsonDocument.Parse(ExpandRepeatedCharacters(environmentVariableDescription));
+            var expectedValue = environmentVariableDescriptionDocument["expected"];
+            var env = environmentVariableDescriptionDocument["env"].AsBsonArray.Values.Select(v => v.AsString).ToArray();
+
+            await AssertHandshakeEnv(env, expectedValue, async);
         }
 
         [Theory]
@@ -447,6 +528,49 @@ namespace MongoDB.Driver.Tests.Specifications.mongodb_handshake.prose_tests
 
         // wait long enough for the pooled connection to exceed maxConnectionIdleTime (1ms) so the next ping handshakes a new connection
         private static Task WaitForIdleConnection() => Task.Delay(TimeSpan.FromMilliseconds(10));
+
+        private static async Task AssertHandshakeEnv(string[] env, BsonValue expectedValue, bool async)
+        {
+            RequireServer.Check().Authentication(authentication: false); // speculative authentication makes events asserting hard
+
+            ClientDocumentHelperReflector.Initialize();
+
+            var environmentVariableProviderMock = EnvironmentVariableProviderMock.Create(env);
+
+            using var __ = new ClientDocumentHelperProvidersSetter(environmentVariableProviderMock.Object);
+
+            var eventCapturer = CreateHelloEventCapturer();
+
+            using (var client = DriverTestConfiguration.CreateMongoClient(eventCapturer))
+            {
+                var database = client.GetDatabase("db");
+                if (async)
+                {
+                    _ = await database.RunCommandAsync<BsonDocument>("{ ping : 1 }");
+                }
+                else
+                {
+                    _ = database.RunCommand<BsonDocument>("{ ping : 1 }");
+                }
+
+                var command = eventCapturer.Next().Should().BeOfType<CommandStartedEvent>().Subject.Command["client"].AsBsonDocument;
+                eventCapturer.Any().Should().BeFalse();
+                if (expectedValue == BsonNull.Value)
+                {
+                    command.Should().NotContain("env");
+                }
+                else
+                {
+                    command["env"].AsBsonDocument.Should().Be(expectedValue.AsBsonDocument);
+                }
+            }
+        }
+
+        private static string ExpandRepeatedCharacters(string value) =>
+            value
+                .Replace("#100a#", new string('a', 100))
+                .Replace("#64a#", new string('a', 64))
+                .Replace("#63a#", new string('a', 63));
     }
 
     internal static class BinaryConnectionReflector
