@@ -689,6 +689,57 @@ namespace MongoDB.Driver.Tests.Specifications.crud.prose_tests
         }
 
         // private methods
+        // https://github.com/mongodb/specifications/blob/main/source/crud/tests/README.md (test 17)
+        // The MongoClient.getCollection(dbName, collName) form in the spec has no equivalent in our driver.
+        [Theory]
+        [InlineData("foo.bar", "coll", true)]
+        [InlineData("foo.bar", "coll", false)]
+        [InlineData("foo\0bar", "coll", true)]
+        [InlineData("foo\0bar", "coll", false)]
+        [InlineData("db", "foo\0bar", true)]
+        [InlineData("db", "foo\0bar", false)]
+        public async Task Invalid_database_or_collection_name_is_rejected_by_insertOne(string databaseName, string collectionName, bool async)
+        {
+            using var client = CreateMongoClient();
+
+            var exception = await RecordInsertOneException(client, databaseName, collectionName, async);
+
+            exception.Should().NotBeNull();
+        }
+
+        [Theory]
+        [InlineData("foo\0bar.coll", true)]
+        [InlineData("foo\0bar.coll", false)]
+        [InlineData("db.foo\0bar", true)]
+        [InlineData("db.foo\0bar", false)]
+        public async Task Invalid_database_or_collection_name_is_rejected_by_client_bulkWrite(string namespaceString, bool async)
+        {
+            RequireServer.Check().Supports(Feature.ClientBulkWrite);
+            using var client = CreateMongoClient();
+
+            var exception = await RecordClientBulkWriteException(client, namespaceString, async);
+
+            exception.Should().NotBeNull();
+        }
+
+        private async Task<Exception> RecordInsertOneException(IMongoClient client, string databaseName, string collectionName, bool async)
+        {
+            IMongoCollection<BsonDocument> GetCollection() => client.GetDatabase(databaseName).GetCollection<BsonDocument>(collectionName);
+
+            return async
+                ? await Record.ExceptionAsync(() => GetCollection().InsertOneAsync(new BsonDocument()))
+                : Record.Exception(() => GetCollection().InsertOne(new BsonDocument()));
+        }
+
+        private async Task<Exception> RecordClientBulkWriteException(IMongoClient client, string namespaceString, bool async)
+        {
+            BulkWriteModel[] CreateModels() => [new BulkWriteInsertOneModel<BsonDocument>(namespaceString, new BsonDocument())];
+
+            return async
+                ? await Record.ExceptionAsync(() => client.BulkWriteAsync(CreateModels()))
+                : Record.Exception(() => client.BulkWrite(CreateModels()));
+        }
+
         private FailPoint ConfigureFailPoint(string failpointCommand) =>
             FailPoint.Configure(BsonDocument.Parse(failpointCommand));
 
