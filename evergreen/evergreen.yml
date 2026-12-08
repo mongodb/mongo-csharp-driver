@@ -2516,7 +2516,7 @@ buildvariants:
     - name: test-netstandard21
     - name: test-net60
   rules:
-    - if: { version: "*", topology: "*", auth: "*", ssl: "*", os: "macos-14-arm64" }
+    - if: { version: "*", topology: "*", auth: "*", ssl: "*", os: "macos-15-arm64" }
       then:
         remove_tasks:
           - test-netstandard21 # Apple M1 (arm64) cannot load runtimes lower then .NET 6.
@@ -2556,7 +2556,7 @@ buildvariants:
     - name: test-netstandard21
     - name: test-net60
   rules:
-    - if: { version: "*", topology: "*", auth: "*", ssl: "*", os: "macos-14-arm64" }
+    - if: { version: "*", topology: "*", auth: "*", ssl: "*", os: "macos-15-arm64" }
       then:
         remove_tasks:
           - test-netstandard21 # Apple M1 (arm64) cannot load runtimes lower then .NET 6.
@@ -2596,7 +2596,7 @@ buildvariants:
     - name: test-netstandard21
     - name: test-net60
   rules:
-    - if: { compressor : "*", auth: "*", ssl: "*", version: "*", topology: "*", os: "macos-14-arm64" }
+    - if: { compressor : "*", auth: "*", ssl: "*", version: "*", topology: "*", os: "macos-15-arm64" }
       then:
         remove_tasks:
           - test-netstandard21 # Apple M1 (arm64) cannot load runtimes lower then .NET 6.
@@ -2833,7 +2833,7 @@ buildvariants:
     - name: test-csfle-with-mongocryptd-netstandard21
     - name: test-csfle-with-mongocryptd-net60
   rules:
-    - if: { os: "macos-14-arm64", ssl: "*", version: "*", topology: "*" }
+    - if: { os: "macos-15-arm64", ssl: "*", version: "*", topology: "*" }
       then:
         remove_tasks:
         # Apple M1 (arm64) cannot load runtimes lower then .NET 6.
