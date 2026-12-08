@@ -104,7 +104,6 @@ public class Socks5SupportProseTests(ITestOutputHelper testOutputHelper)
 
         var eventList = new List<CommandStartedEvent>();
         var mongoClientSettings = MongoClientSettings.FromConnectionString(connectionString);
-        mongoClientSettings.ClusterSource = DisposingClusterSource.Instance;
         mongoClientSettings.UseTls = useTls;
         mongoClientSettings.ServerSelectionTimeout = TimeSpan.FromSeconds(1.5);
         mongoClientSettings.ClusterConfigurator = cb =>
@@ -112,7 +111,7 @@ public class Socks5SupportProseTests(ITestOutputHelper testOutputHelper)
             cb.Subscribe<CommandStartedEvent>(eventList.Add);
         };
 
-        using var client = new MongoClient(mongoClientSettings);
+        using var client = DriverTestConfiguration.CreateMongoClient(mongoClientSettings);
         var database = client.GetDatabase("admin");
 
         var command = new BsonDocument("hello", 1);

@@ -1655,7 +1655,7 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
 
             async Task SetFailure(string failure, int count)
             {
-                using var client = new HttpClient();
+                using var client = TestServerCertificateValidator.CreateHttpClient();
                 var jsonData = new { count }.ToJson();
                 var content = new StringContent(jsonData, Encoding.UTF8, "application/json");
 
@@ -1670,7 +1670,7 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
 
             async Task ResetServer()
             {
-                using var client = new HttpClient();
+                using var client = TestServerCertificateValidator.CreateHttpClient();
                 var uri = new Uri($"https://{endpoint}/reset");
                 var response = await client.PostAsync(uri, null);
 
@@ -1994,8 +1994,10 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
                     tlsOptions.Add(kmsProvider, new SslSettings()); // configure it regardless global tls configuration to be able to validate certificate
                 }
 
-                tlsOptions[kmsProvider].ServerCertificateValidationCallback = new RemoteCertificateValidationCallback((subject, certificate, chain, policyErrors) =>
+                tlsOptions[kmsProvider].ServerCertificateValidationCallback = new RemoteCertificateValidationCallback((subject, certificate, chain, originalPolicyErrors) =>
                 {
+                    // the test CA is not installed into the OS trust store, so ignore the chain errors caused only by that
+                    var policyErrors = TestServerCertificateValidator.GetEffectivePolicyErrors(certificate, chain, originalPolicyErrors);
                     if (policyErrors == SslPolicyErrors.None)
                     {
                         // certificate is valid
@@ -3562,6 +3564,7 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
             }
 
             clientEncryptionOptionsConfigurator?.Invoke(clientEncryptionOptions);
+            TestServerCertificateValidator.ConfigureKmsTls(clientEncryptionOptions);
 
             return new ClientEncryption(clientEncryptionOptions);
         }
@@ -4148,6 +4151,7 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption.prose_tests
                 keyVaultNamespace: __keyVaultCollectionNamespace,
                 kmsProviders: kmsProviders);
             clientEncryptionOptions.SetKmsConnector(kmsConnector);
+            TestServerCertificateValidator.ConfigureKmsTls(clientEncryptionOptions);
             return new ClientEncryption(clientEncryptionOptions);
         }
 
