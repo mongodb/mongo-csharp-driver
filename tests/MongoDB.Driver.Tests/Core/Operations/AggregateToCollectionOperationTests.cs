@@ -775,7 +775,7 @@ public class AggregateToCollectionOperationTests : OperationTestBase
         [Values(false, true)]
         bool async)
     {
-        RequireServer.Check().ClusterTypes(ClusterType.Standalone, ClusterType.ReplicaSet);
+            RequireServer.Check().ClusterTypes(ClusterType.Standalone, ClusterType.ReplicaSet).DisaggregatedStorage(false);
         EnsureTestData();
         var subject = new AggregateToCollectionOperation(_collectionNamespace, s_pipeline, _messageEncoderSettings)
         {
@@ -898,7 +898,7 @@ public class AggregateToCollectionOperationTests : OperationTestBase
         [Values(false, true)]
         bool async)
     {
-        RequireServer.Check().ClusterType(ClusterType.ReplicaSet);
+            RequireServer.Check().ClusterType(ClusterType.ReplicaSet).DisaggregatedStorage(false);
         EnsureTestData();
         var subject = new AggregateToCollectionOperation(_collectionNamespace, s_pipeline, _messageEncoderSettings)
         {
