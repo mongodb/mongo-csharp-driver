@@ -140,6 +140,11 @@ namespace MongoDB.Driver.Tests.UnifiedTestOperations.Matchers
                                 actualDocument.Names.Should().Contain(expectedName);
                                 AssertExpectedType(actualDocument[expectedName], operatorValue);
                                 continue;
+                            case "$$gte":
+                                var actualGteElement = actualDocument[expectedName];
+                                actualGteElement.IsNumeric.Should().BeTrue();
+                                actualGteElement.ToDouble().Should().BeGreaterOrEqualTo(operatorValue.ToDouble());
+                                continue;
                             case "$$lte":
                                 var actualElement = actualDocument[expectedName];
                                 actualElement.IsNumeric.Should().BeTrue();
