@@ -2502,11 +2502,10 @@ task_groups:
       - func: upload-test-results
       - command: s3.put
         params:
-          aws_key: ${aws_key}
-          aws_secret: ${aws_secret}
+          role_arn: ${S3_ROLE_ARN}
           local_file: mongo-csharp-driver/sls-logs.txt.gz
           remote_file: ${UPLOAD_BUCKET}/${build_variant}/${revision}/${build_id}/sls-logs.txt.gz
-          bucket: mciuploads
+          bucket: ${S3_BUCKET}
           permissions: private
           visibility: signed
           content_type: application/gzip
