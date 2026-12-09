@@ -2494,10 +2494,6 @@ task_groups:
       - func: init-test-results
       - func: make-files-executable
       - func: start-dsc
-        vars:
-          # The newest mainline SLS image has been seen to crash-loop, so pin a known-good tag
-          DSC_SLS_TAG: linux-x86-64-f987ae59a6f61e0b4e3edc73663992e15c4e9261
-          DSC_MONGOD_TAG: 4afceda6cd20deb537d3b1b703a707e6b064b7e1
       - func: fetch-dsc-crypt-shared
       - func: print-dsc-server-version
     teardown_group:
