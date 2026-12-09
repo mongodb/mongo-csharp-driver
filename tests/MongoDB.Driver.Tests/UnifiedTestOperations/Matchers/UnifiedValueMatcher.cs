@@ -70,6 +70,14 @@ namespace MongoDB.Driver.Tests.UnifiedTestOperations.Matchers
                     case "$$type":
                         AssertExpectedType(actual, operatorValue);
                         break;
+                    case "$$gte":
+                        actual.IsNumeric.Should().BeTrue();
+                        actual.ToDouble().Should().BeGreaterOrEqualTo(operatorValue.ToDouble());
+                        break;
+                    case "$$lte":
+                        actual.IsNumeric.Should().BeTrue();
+                        actual.ToDouble().Should().BeLessOrEqualTo(operatorValue.ToDouble());
+                        break;
                     case "$$matchesHexBytes":
                     case "$$matchAsRoot":
                         AssertValuesMatch(actual, operatorValue, true);
@@ -141,14 +149,9 @@ namespace MongoDB.Driver.Tests.UnifiedTestOperations.Matchers
                                 AssertExpectedType(actualDocument[expectedName], operatorValue);
                                 continue;
                             case "$$gte":
-                                var actualGteElement = actualDocument[expectedName];
-                                actualGteElement.IsNumeric.Should().BeTrue();
-                                actualGteElement.ToDouble().Should().BeGreaterOrEqualTo(operatorValue.ToDouble());
-                                continue;
                             case "$$lte":
-                                var actualElement = actualDocument[expectedName];
-                                actualElement.IsNumeric.Should().BeTrue();
-                                actualElement.ToDouble().Should().BeLessOrEqualTo(operatorValue.ToDouble());
+                                actualDocument.Names.Should().Contain(expectedName);
+                                AssertValuesMatch(actualDocument[expectedName], expectedValue, isRoot: true);
                                 continue;
                             case "$$matchAsDocument":
                                 var parsedDocument = BsonDocument.Parse(actualDocument[expectedName].AsString);
