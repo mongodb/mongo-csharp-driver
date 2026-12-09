@@ -524,7 +524,7 @@ namespace MongoDB.Driver.Core.Operations
         public void Execute_should_throw_when_there_is_a_write_concern_error(
             [Values(false, true)] bool async)
         {
-            RequireServer.Check().ClusterType(ClusterType.ReplicaSet);
+            RequireServer.Check().ClusterType(ClusterType.ReplicaSet).DisaggregatedStorage(false);
             EnsureTestData();
             var filter = BsonDocument.Parse("{ x : 1 }");
             var resultSerializer = new FindAndModifyValueDeserializer<BsonDocument>(BsonDocumentSerializer.Instance);

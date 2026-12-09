@@ -88,6 +88,16 @@ namespace MongoDB.Driver.Core.TestHelpers.XunitExtensions
             throw new SkipException($"Test skipped because cluster type is {actualClusterType} and not one of ({clusterTypesString}).");
         }
 
+        public RequireServer DisaggregatedStorage(bool required = true)
+        {
+            var isDisaggregatedStorage = CoreTestConfiguration.IsDisaggregatedStorage;
+            if (isDisaggregatedStorage == required)
+            {
+                return this;
+            }
+            throw new SkipException($"Test skipped because disaggregated storage is {(isDisaggregatedStorage ? "on" : "off")}.");
+        }
+
         public RequireServer DoesNotSupport(Feature feature)
         {
             if (!feature.IsSupported(_maxWireVersion))

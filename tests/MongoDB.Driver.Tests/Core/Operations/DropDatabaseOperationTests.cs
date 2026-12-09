@@ -151,7 +151,7 @@ namespace MongoDB.Driver.Core.Operations
             [Values(false, true)]
             bool async)
         {
-            RequireServer.Check().ClusterType(ClusterType.ReplicaSet);
+            RequireServer.Check().ClusterType(ClusterType.ReplicaSet).DisaggregatedStorage(false);
             var subject = new DropDatabaseOperation(_databaseNamespace, _messageEncoderSettings)
             {
                 WriteConcern = new WriteConcern(9)
