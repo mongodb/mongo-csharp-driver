@@ -1885,8 +1885,8 @@ tasks:
         - func: download-packages
         - func: configure-framework
           vars:
-            DOTNET_SDK_VERSION: 10.0
-            RUNTIME_VERSIONS: 8.0,9.0,10.0
+            DOTNET_SDK_VERSION: 11.0
+            RUNTIME_VERSIONS: 8.0,9.0,10.0,11.0
         - func: bootstrap-mongo-orchestration
         - command: expansions.update
           params:
@@ -1909,6 +1909,7 @@ tasks:
               dotnet test "$FUNCTIONAL_TESTS_PROJECT_PATH" -c "Debug EF8" --results-directory "./artifacts/test-results/EF8" --logger "junit;LogFileName=TEST_{assembly}.xml;FailureBodyFormat=Verbose" --logger "console;verbosity=detailed"
               dotnet test "$FUNCTIONAL_TESTS_PROJECT_PATH" -c "Debug EF9" --results-directory "./artifacts/test-results/EF9" --logger "junit;LogFileName=TEST_{assembly}.xml;FailureBodyFormat=Verbose" --logger "console;verbosity=detailed"
               dotnet test "$FUNCTIONAL_TESTS_PROJECT_PATH" -c "Debug EF10" --results-directory "./artifacts/test-results/EF10" --logger "junit;LogFileName=TEST_{assembly}.xml;FailureBodyFormat=Verbose" --logger "console;verbosity=detailed"
+              dotnet test "$FUNCTIONAL_TESTS_PROJECT_PATH" -c "Debug EF11" --results-directory "./artifacts/test-results/EF11" --logger "junit;LogFileName=TEST_{assembly}.xml;FailureBodyFormat=Verbose" --logger "console;verbosity=detailed"
 
     - name: x509-auth-tests
       commands:
