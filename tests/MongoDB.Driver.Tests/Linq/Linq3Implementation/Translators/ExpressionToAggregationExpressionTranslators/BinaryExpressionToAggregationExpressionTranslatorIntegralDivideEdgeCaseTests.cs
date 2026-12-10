@@ -150,7 +150,7 @@ public class BinaryExpressionToAggregationExpressionTranslatorIntegralDivideEdge
 
         var result = queryable.ToList();
 
-        var expected = TestData.Where(x => x.Id > 20 && x.Id < 30).OrderBy(x => x.Id).Select(x => x.Int / x.LongDivisor);
+        var expected = s_testData.Where(x => x.Id > 20 && x.Id < 30).OrderBy(x => x.Id).Select(x => x.Int / x.LongDivisor);
         result.Should().Equal(expected);
     }
 
@@ -166,7 +166,7 @@ public class BinaryExpressionToAggregationExpressionTranslatorIntegralDivideEdge
 
         var result = queryable.ToList();
 
-        var expected = TestData.Where(x => x.Id > 20 && x.Id < 30).OrderBy(x => x.Id).Select(x => x.Big / x.Divisor);
+        var expected = s_testData.Where(x => x.Id > 20 && x.Id < 30).OrderBy(x => x.Id).Select(x => x.Big / x.Divisor);
         result.Should().Equal(expected);
     }
 
@@ -182,7 +182,7 @@ public class BinaryExpressionToAggregationExpressionTranslatorIntegralDivideEdge
 
         var result = queryable.ToList();
 
-        var expected = TestData.Where(x => x.Id > 30 && x.Id < 40).OrderBy(x => x.Id).Select(x => x.NullableInt / x.NullableInt2);
+        var expected = s_testData.Where(x => x.Id > 30 && x.Id < 40).OrderBy(x => x.Id).Select(x => x.NullableInt / x.NullableInt2);
         result.Should().Equal(expected);
     }
 
@@ -198,7 +198,7 @@ public class BinaryExpressionToAggregationExpressionTranslatorIntegralDivideEdge
 
         var result = queryable.ToList();
 
-        var expected = TestData.Where(x => x.Id > 30 && x.Id < 40).OrderBy(x => x.Id).Select(x => x.NullableLong / x.NullableLong2);
+        var expected = s_testData.Where(x => x.Id > 30 && x.Id < 40).OrderBy(x => x.Id).Select(x => x.NullableLong / x.NullableLong2);
         result.Should().Equal(expected);
     }
 
@@ -214,7 +214,7 @@ public class BinaryExpressionToAggregationExpressionTranslatorIntegralDivideEdge
 
         var result = queryable.ToList();
 
-        var expected = TestData.Where(x => x.Id > 30 && x.Id < 40).OrderBy(x => x.Id).Select(x => x.NullableULong / x.NullableULong2);
+        var expected = s_testData.Where(x => x.Id > 30 && x.Id < 40).OrderBy(x => x.Id).Select(x => x.NullableULong / x.NullableULong2);
         result.Should().Equal(expected);
     }
 
@@ -258,7 +258,7 @@ public class BinaryExpressionToAggregationExpressionTranslatorIntegralDivideEdge
 
         var result = queryable.ToList();
 
-        var expected = TestData.Where(x => x.Id > 60 && x.Id < 70).OrderBy(x => x.Id).Select(x => x.DoubleLong / x.LongDivisor);
+        var expected = s_testData.Where(x => x.Id > 60 && x.Id < 70).OrderBy(x => x.Id).Select(x => x.DoubleLong / x.LongDivisor);
         result.Should().Equal(expected);
     }
 
@@ -274,7 +274,7 @@ public class BinaryExpressionToAggregationExpressionTranslatorIntegralDivideEdge
 
         var result = queryable.ToList();
 
-        var expected = TestData.Where(x => x.Id > 60 && x.Id < 70).OrderBy(x => x.Id).Select(x => (x.DoubleLong + 1) / x.LongDivisor);
+        var expected = s_testData.Where(x => x.Id > 60 && x.Id < 70).OrderBy(x => x.Id).Select(x => (x.DoubleLong + 1) / x.LongDivisor);
         result.Should().Equal(expected);
     }
 
@@ -290,7 +290,7 @@ public class BinaryExpressionToAggregationExpressionTranslatorIntegralDivideEdge
 
         var result = queryable.ToList();
 
-        var expected = TestData.Where(x => x.Id > 70 && x.Id < 80).OrderBy(x => x.Id).Select(x => x.DoubleULong / x.ULongDivisor);
+        var expected = s_testData.Where(x => x.Id > 70 && x.Id < 80).OrderBy(x => x.Id).Select(x => x.DoubleULong / x.ULongDivisor);
         result.Should().Equal(expected);
     }
 
@@ -306,7 +306,7 @@ public class BinaryExpressionToAggregationExpressionTranslatorIntegralDivideEdge
 
         var result = queryable.ToList();
 
-        var expected = TestData.Where(x => x.Id > 70 && x.Id < 80).OrderBy(x => x.Id).Select(x => (x.DoubleULong + 1ul) / x.ULongDivisor);
+        var expected = s_testData.Where(x => x.Id > 70 && x.Id < 80).OrderBy(x => x.Id).Select(x => (x.DoubleULong + 1ul) / x.ULongDivisor);
         result.Should().Equal(expected);
     }
 
@@ -346,7 +346,7 @@ public class BinaryExpressionToAggregationExpressionTranslatorIntegralDivideEdge
         [BsonRepresentation(BsonType.Decimal128)] public ulong ULong { get; set; }
     }
 
-    private static readonly C[] TestData =
+    private static readonly C[] s_testData =
     [
         new C { Id = 11, Big = 638_000_000_000_000_001L, LongDivisor = 10_000_000L },
         new C { Id = 12, Big = 1_700_000_000_123_456_789L, LongDivisor = 1_000_000_000L },
@@ -374,11 +374,11 @@ public class BinaryExpressionToAggregationExpressionTranslatorIntegralDivideEdge
 
     public sealed class ClassFixture : MongoCollectionFixture<C>
     {
-        public IEnumerable<C> TestData => BinaryExpressionToAggregationExpressionTranslatorIntegralDivideEdgeCaseTests.TestData;
+        public IEnumerable<C> TestData => BinaryExpressionToAggregationExpressionTranslatorIntegralDivideEdgeCaseTests.s_testData;
 
         protected override IEnumerable<C> InitialData =>
         [
-            ..BinaryExpressionToAggregationExpressionTranslatorIntegralDivideEdgeCaseTests.TestData,
+            ..BinaryExpressionToAggregationExpressionTranslatorIntegralDivideEdgeCaseTests.s_testData,
             new C { Id = 1, Int = int.MinValue, Divisor = -1 },
             new C { Id = 3, Int = 0, Divisor = 1, ULong = 18_000_000_000_000_000_000ul },
             new C { Id = 2, Int = 0, Divisor = 1, UInt = 4_000_000_000u, ULong = 18_000_000_000_000_000_000ul }

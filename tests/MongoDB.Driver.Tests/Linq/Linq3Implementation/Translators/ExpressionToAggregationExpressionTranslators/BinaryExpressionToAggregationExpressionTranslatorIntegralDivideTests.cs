@@ -46,7 +46,7 @@ public class BinaryExpressionToAggregationExpressionTranslatorIntegralDivideTest
 
         var result = queryable.ToList();
 
-        result.Should().Equal(TestData.OrderBy(x => x.Id).Select(x => x.Age / 10));
+        result.Should().Equal(s_testData.OrderBy(x => x.Id).Select(x => x.Age / 10));
     }
 
     [Fact]
@@ -60,7 +60,7 @@ public class BinaryExpressionToAggregationExpressionTranslatorIntegralDivideTest
 
         var result = queryable.ToList();
 
-        result.Should().Equal(TestData.OrderBy(x => x.Id).Select(x => x.Big / 10L));
+        result.Should().Equal(s_testData.OrderBy(x => x.Id).Select(x => x.Big / 10L));
     }
 
     [Fact]
@@ -74,7 +74,7 @@ public class BinaryExpressionToAggregationExpressionTranslatorIntegralDivideTest
 
         var result = queryable.ToList().OrderBy(x => x.Decade).Select(x => (x.Decade, x.Count));
 
-        var expected = TestData
+        var expected = s_testData
             .GroupBy(x => x.Age / 10)
             .Select(g => (Decade: g.Key, Count: g.Count()))
             .OrderBy(x => x.Decade);
@@ -93,7 +93,7 @@ public class BinaryExpressionToAggregationExpressionTranslatorIntegralDivideTest
 
         var result = queryable.ToList();
 
-        result.Should().Equal(TestData.Where(x => x.Age / 10 == 2).OrderBy(x => x.Id).Select(x => x.Id));
+        result.Should().Equal(s_testData.Where(x => x.Age / 10 == 2).OrderBy(x => x.Id).Select(x => x.Id));
     }
 
     [Fact]
@@ -107,7 +107,7 @@ public class BinaryExpressionToAggregationExpressionTranslatorIntegralDivideTest
 
         var result = queryable.ToList();
 
-        result.Should().Equal(TestData.OrderBy(x => x.Id).Select(x => x.Age / 10.0));
+        result.Should().Equal(s_testData.OrderBy(x => x.Id).Select(x => x.Age / 10.0));
     }
 
     public class C
@@ -117,7 +117,7 @@ public class BinaryExpressionToAggregationExpressionTranslatorIntegralDivideTest
         public long Big { get; set; }
     }
 
-    private static readonly C[] TestData =
+    private static readonly C[] s_testData =
     [
         new C { Id = 1, Age = 25, Big = 9_007_199_254_740_993L },
         new C { Id = 2, Age = -25, Big = -9_007_199_254_740_993L },
@@ -130,6 +130,6 @@ public class BinaryExpressionToAggregationExpressionTranslatorIntegralDivideTest
 
     public sealed class ClassFixture : MongoCollectionFixture<C>
     {
-        protected override IEnumerable<C> InitialData => TestData;
+        protected override IEnumerable<C> InitialData => s_testData;
     }
 }
