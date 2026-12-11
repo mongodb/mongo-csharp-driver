@@ -686,6 +686,43 @@ namespace MongoDB.Driver.Tests.Specifications.crud.prose_tests
             document.Names.Should().Contain("_id");
         }
 
+        // https://github.com/mongodb/specifications/blob/main/source/crud/tests/README.md (test 17)
+        // The MongoClient.getCollection(dbName, collName) form in the spec has no equivalent in our driver.
+        [Theory]
+        [InlineData("foo.bar", "coll", true)]
+        [InlineData("foo.bar", "coll", false)]
+        [InlineData("foo\0bar", "coll", true)]
+        [InlineData("foo\0bar", "coll", false)]
+        [InlineData("db", "foo\0bar", true)]
+        [InlineData("db", "foo\0bar", false)]
+        public async Task Invalid_database_or_collection_name_is_rejected_by_insertOne(string databaseName, string collectionName, bool async)
+        {
+            using var client = CreateMongoClient();
+
+            var exception = async
+                ? await Record.ExceptionAsync(() => client.GetDatabase(databaseName).GetCollection<BsonDocument>(collectionName).InsertOneAsync(new BsonDocument()))
+                : Record.Exception(() => client.GetDatabase(databaseName).GetCollection<BsonDocument>(collectionName).InsertOne(new BsonDocument()));
+
+            exception.Should().BeOfType<ArgumentException>();
+        }
+
+        [Theory]
+        [InlineData("foo\0bar.coll", true)]
+        [InlineData("foo\0bar.coll", false)]
+        [InlineData("db.foo\0bar", true)]
+        [InlineData("db.foo\0bar", false)]
+        public async Task Invalid_database_or_collection_name_is_rejected_by_client_bulkWrite(string namespaceString, bool async)
+        {
+            RequireServer.Check().Supports(Feature.ClientBulkWrite);
+            using var client = CreateMongoClient();
+
+            var exception = async
+                ? await Record.ExceptionAsync(() => client.BulkWriteAsync([new BulkWriteInsertOneModel<BsonDocument>(namespaceString, new BsonDocument())]))
+                : Record.Exception(() => client.BulkWrite([new BulkWriteInsertOneModel<BsonDocument>(namespaceString, new BsonDocument())]));
+
+            exception.Should().BeOfType<ArgumentException>();
+        }
+
         private FailPoint ConfigureFailPoint(string failpointCommand) =>
             FailPoint.Configure(BsonDocument.Parse(failpointCommand));
 
