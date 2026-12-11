@@ -88,6 +88,16 @@ namespace MongoDB.Driver.Core.TestHelpers.XunitExtensions
             throw new SkipException($"Test skipped because cluster type is {actualClusterType} and not one of ({clusterTypesString}).");
         }
 
+        public RequireServer DisaggregatedStorage(bool required = true)
+        {
+            var isDisaggregatedStorage = CoreTestConfiguration.IsDisaggregatedStorage;
+            if (isDisaggregatedStorage == required)
+            {
+                return this;
+            }
+            throw new SkipException($"Test skipped because disaggregated storage is {(isDisaggregatedStorage ? "on" : "off")}.");
+        }
+
         public RequireServer DoesNotSupport(Feature feature)
         {
             if (!feature.IsSupported(_maxWireVersion))
@@ -351,6 +361,14 @@ namespace MongoDB.Driver.Core.TestHelpers.XunitExtensions
                         default:
                             throw new FormatException($"Invalid runOn requirement serverless field value: '{requirement.Value}'.");
                     }
+                case "dsc":
+                    return requirement.Value.AsString switch
+                    {
+                        "require" => CoreTestConfiguration.IsDisaggregatedStorage,
+                        "forbid" => !CoreTestConfiguration.IsDisaggregatedStorage,
+                        "allow" => true,
+                        _ => throw new FormatException($"Invalid runOn requirement dsc field value: '{requirement.Value}'.")
+                    };
                 case "serverParameters":
                     var serverParameters = CoreTestConfiguration.GetServerParameters();
                     foreach (var parameter in requirement.Value.AsBsonDocument)

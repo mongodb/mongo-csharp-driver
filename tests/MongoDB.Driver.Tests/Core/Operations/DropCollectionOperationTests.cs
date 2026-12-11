@@ -249,7 +249,7 @@ namespace MongoDB.Driver.Core.Operations
             [Values(false, true)]
             bool async)
         {
-            RequireServer.Check().ClusterType(ClusterType.ReplicaSet);
+            RequireServer.Check().ClusterType(ClusterType.ReplicaSet).DisaggregatedStorage(false);
             EnsureCollectionExists();
             var subject = new DropCollectionOperation(_collectionNamespace, _messageEncoderSettings)
             {

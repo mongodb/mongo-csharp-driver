@@ -258,7 +258,7 @@ namespace MongoDB.Driver.Core.Operations
             [Values(false, true)]
             bool async)
         {
-            RequireServer.Check().ClusterType(ClusterType.ReplicaSet);
+            RequireServer.Check().ClusterType(ClusterType.ReplicaSet).DisaggregatedStorage(false);
             EnsureCollectionExists(_collectionNamespace, async);
             EnsureCollectionDoesNotExist(_newCollectionNamespace, async);
             var subject = new RenameCollectionOperation(_collectionNamespace, _newCollectionNamespace, _messageEncoderSettings)
