@@ -31,5 +31,18 @@ namespace MongoDB.Driver
             => value is string str
             ? new MongoUrl(str)
             : base.ConvertFrom(context, culture, value);
+
+        /// <inheritdoc />
+        public override bool CanConvertTo(ITypeDescriptorContext context, Type destinationType)
+            => destinationType == typeof(string) || base.CanConvertTo(context, destinationType);
+
+        /// <inheritdoc />
+        /// <remarks>
+        /// The result is the unredacted URL (including credentials), so that converting to a string and back is lossless.
+        /// </remarks>
+        public override object ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType)
+            => value is MongoUrl url && destinationType == typeof(string)
+            ? url.Url
+            : base.ConvertTo(context, culture, value, destinationType);
     }
 }
