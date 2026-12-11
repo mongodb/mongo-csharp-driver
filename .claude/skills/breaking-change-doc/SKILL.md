@@ -1,13 +1,13 @@
 ---
 name: breaking-change-doc
-description: Produce a "breaking change details" document (docs/CSHARP-NNNN-breaking-change.md) for the C# driver from actual changes (git diff / branch / PR) or from a change plan. Use when a change alters public behavior, defaults, exception types, serialized BSON shape or security posture, and users need upgrade guidance. Trigger on "write the breaking change doc", "breaking change details", "upgrade guide for CSHARP-NNNN".
+description: Produce a "breaking change details" document (docs/breaking-changes/{version}/CSHARP-NNNN-breaking-change.md) for the C# driver from actual changes (git diff / branch / PR) or from a change plan. Use when a change alters public behavior, defaults, exception types, serialized BSON shape or security posture, and users need upgrade guidance. Trigger on "write the breaking change doc", "breaking change details", "upgrade guide for CSHARP-NNNN".
 argument-hint: '<ticket CSHARP-NNNN> <version> ["<changeset description>" | <base-ref> [<head-ref>] | --plan <path-or-text>]'
 allowed-tools: Bash, Read, Glob, Grep, Write, Edit
 ---
 
 # breaking-change-doc
 
-Write the user-facing breaking-change document for one change, following `template.md` in this skill folder. Read `template.md` and the reference example `docs/breaking-change-CSHARP-12345.md` before writing.
+Write the user-facing breaking-change document for one change, following `template.md` in this skill folder.
 
 User args: `$ARGUMENTS`
 
@@ -24,8 +24,8 @@ Both must be given in the args or the user's message. Exceptions and rules:
 
 ## Step 1: Determine the input mode
 
-- **Diff mode** (default): the changeset is `git diff <base>...<head>`, given as a description (for example "the last 3 commits"), as refs (`<base-ref> [<head-ref>]`), or not given (base `main`, head `HEAD`; say the defaults are used). Resolve a description to a range and state the refs and the `git diff` command before continuing. If it is ambiguous or a ref does not exist, ask; never fall back silently to `main`. Include uncommitted changes if the branch has none.
-- **Plan mode**: args contain `--plan`, or the user gave a description of intended changes. The plan is the source of truth; read the code it names to verify the "before".
+- **Diff mode** (default): the changeset is `git diff <base>...<head>`, given as a description (for example "the last 3 commits"), as refs (`<base-ref> [<head-ref>]`), or not given (base `main`, head `HEAD`; say the defaults are used). Resolve a description to a range and state the refs and the `git diff` command before continuing. If it is ambiguous or a ref does not exist, ask; never fall back silently to `main`. Uncommitted changes are included only if the range has no commits; if it has commits and the working tree also has uncommitted changes to the source, ask whether to include them.
+- **Plan mode**: args contain `--plan`, or the user gave a description of intended changes. The plan is the source of truth for the "after"; read the code it names, and run the baseline release, to verify the "before". The changed code does not exist, so nothing about the "after" can be run or compiled: mark each such result, message and fix `TODO: verify (plan)` and never invent it. The Ticket must be given (it is not inferred).
 
 ## Step 2: Establish the baseline and confirm it is breaking
 
@@ -37,22 +37,22 @@ If nothing is a break, say so and stop. In plan mode, note which statements are 
 
 Collect from code and tests, not from memory:
 
-- The public types, members and settings touched, with the old and new rules (`git show <tag>:<path>` for the old).
+- The public types, members and settings touched, with the old rules (`git show <tag>:<path>`) and the new rules (from the diff or the plan).
 - The motivation (JIRA, PR, commits). For security fixes, state the risk as who can do what, without an exploit recipe.
-- **Exact error messages and exception types**, from a real run or a test that asserts them.
+- **Exact error messages and exception types**, from a real run or a test that asserts them (plan mode: for the "before" only; for the "after" take the text from the plan or mark it `TODO: verify (plan)`).
 - Who is affected, including indirect entry points (helpers, conventions), and the closest unchanged sibling APIs (to name them, not to describe them).
 - Cases that failed before the change and work since.
 - Any setting that keeps the previous behavior.
 - Related ticket keys with one-line descriptions.
 - For each distinct user situation, a minimal code sample and the data that triggers it, preferably from existing tests, on one running example.
-- Detection steps (see "How to detect") and fix options ranked simplest first, with trade-offs. Compile every fix, and run it if feasible.
+- Detection steps (see "How to detect") and fix options ranked simplest first, with trade-offs. Compile every fix, and run it if feasible (plan mode: not possible; mark `TODO: verify (plan)`).
 - Anything uncertain: mark `TODO: verify` with the doubt; do not assume.
 
 If the changes include unrelated breaking changes (different nature, functionality or security issue), stop and ask whether to produce several documents.
 
 ## Step 4: Write the document
 
-Copy `template.md` to `docs/CSHARP-NNNN-breaking-change.md` and fill it in. For several documents, use `docs/CSHARP-NNNN-<suffix>-breaking-change.md`, each with its own Ticket and Version (ask for them). One document covers the headline ticket; other tickets go in the template's related-tickets item, and those needing their own examples become separate cases.
+Copy `template.md` to `docs/breaking-changes/{version}/CSHARP-NNNN-breaking-change.md` (`{version}` is the Version parameter; create the directory if missing) and fill it in. For several documents, use `docs/breaking-changes/{version}/CSHARP-NNNN-<suffix>-breaking-change.md`, each with its own Ticket and Version (ask for them). One document covers the headline ticket; other tickets go in the template's related-tickets item, and those needing their own examples become separate cases.
 
 **Fill-in rules**
 
@@ -60,7 +60,7 @@ Copy `template.md` to `docs/CSHARP-NNNN-breaking-change.md` and fill it in. For 
 - Keep or delete each `OPTIONAL` block as a whole. Repeat blocks where a `Repeat` comment says so.
 - Preserve the template's sections, order and headings. Order repeated items most common first, then edge cases; titles describe the user's situation, not driver internals.
 - Every cross-reference must point at something that still exists.
-- **Before and after symmetry.** The "before" and "after" sections show the same calls in the same order in one `csharp` block each, with results as trailing `//` comments (exception messages in the same form). Take results from a real run of both versions. If the behavior is not a call and result (removed member, changed default), use a before/after pair of the same shape. These blocks get no status marker. If one half cannot be produced, say why in one sentence.
+- **Before and after symmetry.** The "before" and "after" sections show the same calls in the same order in one `csharp` block each, with results as trailing `//` comments (exception messages in the same form). Take results from a real run of both versions (plan mode: only the "before" is run; the "after" results are `TODO: verify (plan)`). If the behavior is not a call and result (removed member, changed default), use a before/after pair of the same shape. These blocks get no status marker. If one half cannot be produced, say why in one sentence.
 - **How to detect** assumes the reader has not upgraded yet. Prefer, in order:
   1. Code searches (`grep`/`rg` patterns) for changed members, settings and indirect entry points; say what a match does and does not prove.
   2. Data searches (mongosh queries, config and connection string searches), one per data shape.
@@ -89,16 +89,16 @@ Copy `template.md` to `docs/CSHARP-NNNN-breaking-change.md` and fill it in. For 
 
 ## Step 5: Verify before reporting
 
-- Every public identifier exists (`Grep`), and every error message matches the code or test that produces it.
-- Every code sample compiles, including the ❌ blocks (they are the user's existing code).
+- Every public identifier exists (`Grep`; plan mode: the existing ones), and every error message matches the code or test that produces it.
+- Every code sample compiles, including the ❌ blocks (they are the user's existing code). Plan mode: only the "before" code and ❌ blocks are checked; planned APIs and fixes stay `TODO: verify (plan)`.
 - Every ❌ block has a matching ✅ fix, and every marker has a reason.
 - No placeholders, comments, `OPTIONAL` markers or unmentioned `TODO: verify`; every link, ticket key and version is correct.
 - Structure matches `template.md`.
 - "How to detect" works before the upgrade and every search was tested.
-- Before and after sections are symmetrical, with results from real runs.
+- Before and after sections are symmetrical.
 - No sentence restates unchanged behavior.
-- The document matches the diff or plan: nothing claimed that the change does not do, no break left undocumented.
+- The document matches the diff or plan (plan mode: the plan's stated behavior, not code): nothing claimed that the change does not do, no break left undocumented.
 
 ## Step 6: Report
 
-Reply with: the path written, the baseline tag, the Ticket and Version used (state "Ticket was obtained indirectly from <source>, please double-check" if applicable), which `OPTIONAL` blocks were kept or dropped, the breaks documented (one line each), and anything unverified or assumed. Do not commit unless asked; a commit message starts with the Ticket: `CSHARP-NNNN: Add breaking change details`.
+Reply with: the path written, the baseline tag, the Ticket and Version used (state "Ticket was obtained indirectly from <source>, please double-check" if applicable), which `OPTIONAL` blocks were kept or dropped, the breaks documented (one line each), and anything unverified or assumed (in plan mode, the list of `TODO: verify (plan)` items). Do not commit unless asked; a commit message starts with the Ticket: `CSHARP-NNNN: Add breaking change details`.
