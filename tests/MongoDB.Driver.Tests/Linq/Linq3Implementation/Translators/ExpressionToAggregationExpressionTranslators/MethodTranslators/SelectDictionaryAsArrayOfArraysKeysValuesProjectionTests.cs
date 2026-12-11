@@ -30,7 +30,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionTo
 // Regression test for CSHARP-5779.
 public class SelectDictionaryAsArrayOfArraysKeysValuesProjectionTests : LinqIntegrationTest<SelectDictionaryAsArrayOfArraysKeysValuesProjectionTests.ClassFixture>
 {
-    private static readonly bool FilterLimitIsSupported = Feature.FilterLimit.IsSupported(CoreTestConfiguration.MaxWireVersion);
+    private static readonly bool s_filterLimitIsSupported = Feature.FilterLimit.IsSupported(CoreTestConfiguration.MaxWireVersion);
 
     static SelectDictionaryAsArrayOfArraysKeysValuesProjectionTests()
     {
@@ -78,7 +78,7 @@ public class SelectDictionaryAsArrayOfArraysKeysValuesProjectionTests : LinqInte
 
         var stages = Translate(collection, queryable);
 
-        if (FilterLimitIsSupported)
+        if (s_filterLimitIsSupported)
         {
             AssertStages(stages, "{ $project : { _v : { $arrayElemAt : [{ $filter : { input : { $map : { input : '$DictionaryAsArrayOfArrays', as : 'kvp', in : { $arrayElemAt : ['$$kvp', 0] } } }, as : 'k', cond : { $eq : ['$$k', 'b'] }, limit : 1 } }, 0] }, _id : 0 } }");
         }
@@ -124,7 +124,7 @@ public class SelectDictionaryAsArrayOfArraysKeysValuesProjectionTests : LinqInte
 
         var stages = Translate(collection, queryable);
 
-        if (FilterLimitIsSupported)
+        if (s_filterLimitIsSupported)
         {
             AssertStages(stages, "{ $project : { _v : { $let : { vars : { this : { $arrayElemAt : [{ $filter : { input : { $map : { input : '$DictionaryAsArrayOfArrays', as : 'kvp', in : { k : { $arrayElemAt : ['$$kvp', 0] }, v : { $arrayElemAt : ['$$kvp', 1] } } } }, as : 'v', cond : { $eq : ['$$v.v', 2] }, limit : 1 } }, 0] } }, in : '$$this.v' } }, _id : 0 } }");
         }
@@ -170,7 +170,7 @@ public class SelectDictionaryAsArrayOfArraysKeysValuesProjectionTests : LinqInte
 
         var stages = Translate(collection, queryable);
 
-        if (FilterLimitIsSupported)
+        if (s_filterLimitIsSupported)
         {
             AssertStages(stages, "{ $project : { _v : { $arrayElemAt : [{ $filter : { input : '$DictionaryAsArrayOfDocuments.k', as : 'k', cond : { $eq : ['$$k', 'b'] }, limit : 1 } }, 0] }, _id : 0 } }");
         }
@@ -216,7 +216,7 @@ public class SelectDictionaryAsArrayOfArraysKeysValuesProjectionTests : LinqInte
 
         var stages = Translate(collection, queryable);
 
-        if (FilterLimitIsSupported)
+        if (s_filterLimitIsSupported)
         {
             AssertStages(stages, "{ $project : { _v : { $let : { vars : { this : { $arrayElemAt : [{ $filter : { input : '$DictionaryAsArrayOfDocuments', as : 'v', cond : { $eq : ['$$v.v', 2] }, limit : 1 } }, 0] } }, in : '$$this.v' } }, _id : 0 } }");
         }
@@ -262,7 +262,7 @@ public class SelectDictionaryAsArrayOfArraysKeysValuesProjectionTests : LinqInte
 
         var stages = Translate(collection, queryable);
 
-        if (FilterLimitIsSupported)
+        if (s_filterLimitIsSupported)
         {
             AssertStages(stages, "{ $project : { _v : { $arrayElemAt : [{ $filter : { input : { $map : { input : { $objectToArray : '$DictionaryAsDocument' }, as : 'kvp', in : '$$kvp.k' } }, as : 'k', cond : { $eq : ['$$k', 'b'] }, limit : 1 } }, 0] }, _id : 0 } }");
         }
@@ -308,7 +308,7 @@ public class SelectDictionaryAsArrayOfArraysKeysValuesProjectionTests : LinqInte
 
         var stages = Translate(collection, queryable);
 
-        if (FilterLimitIsSupported)
+        if (s_filterLimitIsSupported)
         {
             AssertStages(stages, "{ $project : { _v : { $let : { vars : { this : { $arrayElemAt : [{ $filter : { input : { $objectToArray : '$DictionaryAsDocument' }, as : 'v', cond : { $eq : ['$$v.v', 2] }, limit : 1 } }, 0] } }, in : '$$this.v' } }, _id : 0 } }");
         }
@@ -354,7 +354,7 @@ public class SelectDictionaryAsArrayOfArraysKeysValuesProjectionTests : LinqInte
 
         var stages = Translate(collection, queryable);
 
-        if (FilterLimitIsSupported)
+        if (s_filterLimitIsSupported)
         {
             AssertStages(stages, "{ $project : { _v : { $arrayElemAt : [{ $filter : { input : { $map : { input : '$IDictionaryAsArrayOfArrays', as : 'kvp', in : { $arrayElemAt : ['$$kvp', 0] } } }, as : 'k', cond : { $eq : ['$$k', 'b'] }, limit : 1 } }, 0] }, _id : 0 } }");
         }
@@ -400,7 +400,7 @@ public class SelectDictionaryAsArrayOfArraysKeysValuesProjectionTests : LinqInte
 
         var stages = Translate(collection, queryable);
 
-        if (FilterLimitIsSupported)
+        if (s_filterLimitIsSupported)
         {
             AssertStages(stages, "{ $project : { _v : { $arrayElemAt : [{ $filter : { input : { $map : { input : '$IDictionaryAsArrayOfArrays', as : 'kvp', in : { $arrayElemAt : ['$$kvp', 1] } } }, as : 'v', cond : { $eq : ['$$v', 2] }, limit : 1 } }, 0] }, _id : 0 } }");
         }
@@ -446,7 +446,7 @@ public class SelectDictionaryAsArrayOfArraysKeysValuesProjectionTests : LinqInte
 
         var stages = Translate(collection, queryable);
 
-        if (FilterLimitIsSupported)
+        if (s_filterLimitIsSupported)
         {
             AssertStages(stages, "{ $project : { _v : { $arrayElemAt : [{ $filter : { input : '$IDictionaryAsArrayOfDocuments.k', as : 'k', cond : { $eq : ['$$k', 'b'] }, limit : 1 } }, 0] }, _id : 0 } }");
         }
@@ -492,7 +492,7 @@ public class SelectDictionaryAsArrayOfArraysKeysValuesProjectionTests : LinqInte
 
         var stages = Translate(collection, queryable);
 
-        if (FilterLimitIsSupported)
+        if (s_filterLimitIsSupported)
         {
             AssertStages(stages, "{ $project : { _v : { $arrayElemAt : [{ $filter : { input : '$IDictionaryAsArrayOfDocuments.v', as : 'v', cond : { $eq : ['$$v', 2] }, limit : 1 } }, 0] }, _id : 0 } }");
         }
@@ -538,7 +538,7 @@ public class SelectDictionaryAsArrayOfArraysKeysValuesProjectionTests : LinqInte
 
         var stages = Translate(collection, queryable);
 
-        if (FilterLimitIsSupported)
+        if (s_filterLimitIsSupported)
         {
             AssertStages(stages, "{ $project : { _v : { $arrayElemAt : [{ $filter : { input : { $map : { input : { $objectToArray : '$IDictionaryAsDocument' }, as : 'kvp', in : '$$kvp.k' } }, as : 'k', cond : { $eq : ['$$k', 'b'] }, limit : 1 } }, 0] }, _id : 0 } }");
         }
@@ -584,7 +584,7 @@ public class SelectDictionaryAsArrayOfArraysKeysValuesProjectionTests : LinqInte
 
         var stages = Translate(collection, queryable);
 
-        if (FilterLimitIsSupported)
+        if (s_filterLimitIsSupported)
         {
             AssertStages(stages, "{ $project : { _v : { $arrayElemAt : [{ $filter : { input : { $map : { input : { $objectToArray : '$IDictionaryAsDocument' }, as : 'kvp', in : '$$kvp.v' } }, as : 'v', cond : { $eq : ['$$v', 2] }, limit : 1 } }, 0] }, _id : 0 } }");
         }

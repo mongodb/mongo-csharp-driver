@@ -144,7 +144,7 @@ namespace MongoDB.Driver.Core.Misc
         // note: keep WireVersion.cs and ServerVersion.cs in sync
 
         #region static
-        private static readonly List<WireVersionInfo> __knownWireVersions = new()
+        private static readonly List<WireVersionInfo> s_knownWireVersions = new()
         {
             // 1. Make sure that wireVersion value matches to the item index.
             // 2. The below list contains all wire versions ever existed.
@@ -184,12 +184,12 @@ namespace MongoDB.Driver.Core.Misc
             new WireVersionInfo(wireVersion: 30, major: 9, minor: 1)
         };
 
-        private static readonly Range<int> __supportedWireVersionRange = CreateSupportedWireVersionRange(minWireVersion: Server44, maxWireVersion: Server91);
+        private static readonly Range<int> s_supportedWireVersionRange = CreateSupportedWireVersionRange(minWireVersion: Server44, maxWireVersion: Server91);
 
         private static Range<int> CreateSupportedWireVersionRange(int minWireVersion, int maxWireVersion)
         {
-            if (!__knownWireVersions.Exists(w => w.WireVersion == minWireVersion) ||
-                !__knownWireVersions.Exists(w => w.WireVersion == maxWireVersion))
+            if (!s_knownWireVersions.Exists(w => w.WireVersion == minWireVersion) ||
+                !s_knownWireVersions.Exists(w => w.WireVersion == maxWireVersion))
             {
                 throw new ApplicationException("Min or Max supported wire version is invalid.");
             }
@@ -197,7 +197,7 @@ namespace MongoDB.Driver.Core.Misc
             return new Range<int>(minWireVersion, maxWireVersion);
         }
 
-        public static Range<int> SupportedWireVersionRange => __supportedWireVersionRange;
+        public static Range<int> SupportedWireVersionRange => s_supportedWireVersionRange;
 
         public static string GetServerVersionForErrorMessage(int wireVersion)
         {
@@ -211,12 +211,12 @@ namespace MongoDB.Driver.Core.Misc
         {
             Ensure.IsGreaterThanOrEqualToZero(wireVersion, nameof(wireVersion));
 
-            if (wireVersion > __knownWireVersions.Count - 1)
+            if (wireVersion > s_knownWireVersions.Count - 1)
             {
                 return null;
             }
 
-            return __knownWireVersions[wireVersion].FirstSupportedServerVersion;
+            return s_knownWireVersions[wireVersion].FirstSupportedServerVersion;
         }
         #endregion
 

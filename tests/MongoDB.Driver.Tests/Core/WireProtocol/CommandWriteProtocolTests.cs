@@ -43,10 +43,10 @@ namespace MongoDB.Driver.Core.WireProtocol
 {
     public class CommandWriteProtocolTests
     {
-        private static readonly ClusterId __clusterId = new ClusterId();
-        private static readonly ServerId __serverId = new ServerId(__clusterId, new DnsEndPoint("localhost", 27017));
-        private static readonly ConnectionDescription __connectionDescription = new ConnectionDescription(
-            new ConnectionId(__serverId),
+        private static readonly ClusterId s_clusterId = new ClusterId();
+        private static readonly ServerId s_serverId = new ServerId(s_clusterId, new DnsEndPoint("localhost", 27017));
+        private static readonly ConnectionDescription s_connectionDescription = new ConnectionDescription(
+            new ConnectionId(s_serverId),
             new HelloResult(
                 new BsonDocument("ok", 1)
                 .Add(OppressiveLanguageConstants.LegacyHelloResponseIsWritablePrimaryFieldName, 1)
@@ -71,7 +71,7 @@ namespace MongoDB.Driver.Core.WireProtocol
                 null, // serverApi
                 TimeSpan.Zero);
 
-            var connectionId1 = new ConnectionId(__serverId);
+            var connectionId1 = new ConnectionId(s_serverId);
             var connection1 = CreateConnection(connectionId1);
 
             using var operationContext = new OperationContext(NoCoreSession.NewHandle());
@@ -149,7 +149,7 @@ namespace MongoDB.Driver.Core.WireProtocol
             }
 
             var connection = new MockConnection();
-            connection.Description = __connectionDescription;
+            connection.Description = s_connectionDescription;
             connection.EnqueueCommandResponseMessage(MessageHelper.BuildCommandResponse(CreateRawBsonDocument(new BsonDocument("ok", 1))));
 
             var subject = new CommandWireProtocol<BsonDocument>(
@@ -196,7 +196,7 @@ namespace MongoDB.Driver.Core.WireProtocol
             var serverApi = useServerApi ? new ServerApi(ServerApiVersion.V1, true, true) : null;
 
             var connection = new MockConnection();
-            connection.Description = __connectionDescription;
+            connection.Description = s_connectionDescription;
             var commandResponse = MessageHelper.BuildCommandResponse(CreateRawBsonDocument(new BsonDocument("ok", 1)));
             connection.EnqueueCommandResponseMessage(commandResponse);
             var subject = new CommandWireProtocol<BsonDocument>(
@@ -238,7 +238,7 @@ namespace MongoDB.Driver.Core.WireProtocol
             var serverApi = useServerApi ? new ServerApi(ServerApiVersion.V1, true, true) : null;
 
             var connection = new MockConnection();
-            connection.Description = __connectionDescription;
+            connection.Description = s_connectionDescription;
             var commandResponse = MessageHelper.BuildCommandResponse(CreateRawBsonDocument(new BsonDocument("ok", 1)));
             connection.EnqueueCommandResponseMessage(commandResponse);
             var session = CreateMockSessionInTransaction();
@@ -409,7 +409,7 @@ namespace MongoDB.Driver.Core.WireProtocol
             [Values(false, true)] bool async)
         {
             var snapshotConnectionDescription = new ConnectionDescription(
-                new ConnectionId(__serverId),
+                new ConnectionId(s_serverId),
                 new HelloResult(
                     new BsonDocument("ok", 1)
                     .Add(OppressiveLanguageConstants.LegacyHelloResponseIsWritablePrimaryFieldName, 1)
@@ -476,7 +476,7 @@ namespace MongoDB.Driver.Core.WireProtocol
             [Values(false, true)] bool async)
         {
             var transactionConnectionDescription = new ConnectionDescription(
-                new ConnectionId(__serverId),
+                new ConnectionId(s_serverId),
                 new HelloResult(
                     new BsonDocument("ok", 1)
                     .Add(OppressiveLanguageConstants.LegacyHelloResponseIsWritablePrimaryFieldName, 1)
@@ -546,7 +546,7 @@ namespace MongoDB.Driver.Core.WireProtocol
             [Values(false, true)] bool async)
         {
             var connection = new MockConnection();
-            connection.Description = __connectionDescription;
+            connection.Description = s_connectionDescription;
             var errorResponse = new BsonDocument
             {
                 { "ok", 0 },

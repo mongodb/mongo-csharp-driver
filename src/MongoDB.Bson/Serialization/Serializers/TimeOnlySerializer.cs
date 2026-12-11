@@ -25,12 +25,12 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// </summary>
     public sealed class TimeOnlySerializer: StructSerializerBase<TimeOnly>, IRepresentationConfigurable<TimeOnlySerializer>
     {
-        private static readonly TimeOnlySerializer __instance = new ();
+        private static readonly TimeOnlySerializer s_instance = new ();
 
         /// <summary>
         /// Gets the default TimeOnlySerializer
         /// </summary>
-        public static TimeOnlySerializer Instance => __instance;
+        public static TimeOnlySerializer Instance => s_instance;
 
         private static class Flags
         {

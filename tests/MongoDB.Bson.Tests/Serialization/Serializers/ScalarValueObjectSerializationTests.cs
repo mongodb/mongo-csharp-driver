@@ -25,7 +25,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
     [Collection(RegisterObjectSerializerFixture.CollectionName)]
     public class ScalarValueObjectSerializationTests
     {
-        private static readonly object[] __scalarValues = new object[]
+        private static readonly object[] s_scalarValues = new object[]
         {
             new BsonBinaryData(new byte[] { 1, 2, 3 }),
             true,
@@ -57,7 +57,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         {
             // these scalar values used to fail to be serialized
             // but the new ObjectSerializer can round trip them either at the top level or as properties
-            foreach (var scalarValue in __scalarValues)
+            foreach (var scalarValue in s_scalarValues)
             {
                 var json = scalarValue.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
                 var rehydrated = BsonSerializer.Deserialize<object>(json);

@@ -39,15 +39,15 @@ Many spec areas have **both** legacy and unified subdirectories during the migra
    - **On-disk layout varies by spec.** Some files land at `tests/`, others at `tests/v1/` or `tests/unified/`, and a few use spec-specific subfolders. What matters is that the resulting embedded-resource namespace matches what the runner consumes.
 3. For legacy specs: confirm the runner's `PathPrefix` / `PathPrefixes` override (whichever it uses — see the note in "Two formats" above) covers the new resource namespace.
 4. For UTF specs: confirm the `[UnifiedTestsTheory(...)]` argument on the test method matches the resource namespace. If the spec uses an operation not yet implemented, add an `IUnifiedTestOperation` (or related interface) under `tests/MongoDB.Driver.Tests/UnifiedTestOperations/` **and** wire it into `UnifiedTestOperationFactory.CreateOperation` — that class is the centralized dispatcher (a nested `switch` over `targetEntityId` then `operationName`) that the unified runner consults via `UnifiedEntityMap`. An operation class with no entry in this factory is unreachable from JSON test cases.
-5. Run locally; resolve skips by either fixing the implementation or adding a justified entry to the `__ignoredTests` / `__ignoredTestFiles` `HashSet<string>` statics on `UnifiedTestSpecRunner` itself (a single class hosts every UTF theory method, so the ignore lists are central, not per-spec).
+5. Run locally; resolve skips by either fixing the implementation or adding a justified entry to the `s_ignoredTests` / `s_ignoredTestFiles` `HashSet<string>` statics on `UnifiedTestSpecRunner` itself (a single class hosts every UTF theory method, so the ignore lists are central, not per-spec).
 
 ## Skip / ignore patterns
 
 - **Legacy** — JSON `skipReason`, `runOn`, `minServerVersion`, `maxServerVersion` honored by the runner.
 - **UTF — discovery-time exclusion.** `UnifiedTestsDiscoverer` reads static `HashSet<string>` members on `UnifiedTestSpecRunner` (the single class hosting every UTF theory method) to exclude cases **before** xUnit instantiates them.
-  - The defaults are `__ignoredTests` and `__ignoredTestFiles`.
+  - The defaults are `s_ignoredTests` and `s_ignoredTestFiles`.
   - Each `[UnifiedTestsTheory]` can override them via the `SkippedTestsProvider` / `SkippedFilesProvider` named arguments. The attribute is co-located with the discoverer under `tests/MongoDB.Driver.Tests/UnifiedTestOperations/`.
-  - **Consequence:** a theory pointed at a different `HashSet<string>` static won't be filtered by the default `__ignoredTests`.
+  - **Consequence:** a theory pointed at a different `HashSet<string>` static won't be filtered by the default `s_ignoredTests`.
 - **UTF — runtime skip.** `SkipNotSupportedTestCases` on `UnifiedTestSpecRunner` (`tests/MongoDB.Driver.Tests/Specifications/UnifiedTestSpecRunner.cs`) throws `SkipException` per case while the runner walks the JSON — the inline mechanism, separate from the discovery-time exclusion above.
 
 ## Common pitfalls

@@ -25,12 +25,12 @@ namespace MongoDB.Bson.Serialization.Serializers
     public sealed class Int64Serializer : StructSerializerBase<long>, IRepresentationConfigurable<Int64Serializer>, IRepresentationConverterConfigurable<Int64Serializer>
     {
         #region static
-        private static readonly Int64Serializer __instance = new Int64Serializer();
+        private static readonly Int64Serializer s_instance = new Int64Serializer();
 
         /// <summary>
         /// Gets a cached instance of an Int64Serializer;
         /// </summary>
-        public static Int64Serializer Instance => __instance;
+        public static Int64Serializer Instance => s_instance;
         #endregion
 
         private readonly BsonType _representation;

@@ -29,7 +29,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionTo
     // Regression test for CSHARP-4401.
     public class WhereWithEnumComparisonOperatorsFilterTests : LinqIntegrationTest<WhereWithEnumComparisonOperatorsFilterTests.ClassFixture>
     {
-        private static readonly WhereTestCase[] __whereTestCases;
+        private static readonly WhereTestCase[] s_whereTestCases;
 
         private class WhereTestCase
         {
@@ -55,7 +55,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionTo
 
         static WhereWithEnumComparisonOperatorsFilterTests()
         {
-            __whereTestCases = new WhereTestCase[]
+            s_whereTestCases = new WhereTestCase[]
             {
                 // test all comparison operators
                 CreateWhereTestCase(x => x.E == E.X, "{ $match : { E : 6 } }", 4),
@@ -167,11 +167,11 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionTo
 
         public static IEnumerable<object[]> Where_with_enum_comparison_should_work_member_data()
         {
-            for (var i = 0; i < __whereTestCases.Length; i++)
+            for (var i = 0; i < s_whereTestCases.Length; i++)
             {
-                var predicateAsString = __whereTestCases[i].PredicateAsString;
-                var expectedStage = __whereTestCases[i].ExpectedStage;
-                var expectedResults = __whereTestCases[i].ExpectedResults;
+                var predicateAsString = s_whereTestCases[i].PredicateAsString;
+                var expectedStage = s_whereTestCases[i].ExpectedStage;
+                var expectedResults = s_whereTestCases[i].ExpectedResults;
                 yield return new object[] { i, predicateAsString, expectedStage, expectedResults };
             }
         }
@@ -181,7 +181,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionTo
         public void Where_with_enum_comparison_should_work(int i, string predicateAsString, string expectedMatchStage, int[] expectedResults)
         {
             var collection = Fixture.Collection;
-            var predicate = __whereTestCases[i].Predicate;
+            var predicate = s_whereTestCases[i].Predicate;
             expectedResults ??= new int[0];
 
             var queryable = collection

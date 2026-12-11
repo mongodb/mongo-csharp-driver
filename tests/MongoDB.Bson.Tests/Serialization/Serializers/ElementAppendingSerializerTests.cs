@@ -35,12 +35,12 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         public class CSerializer1 : SerializerBase<C> { }
         public class CSerializer2 : SerializerBase<C> { }
 
-        private static readonly IBsonSerializer<C> __documentSerializer1 = new CSerializer1();
-        private static readonly IBsonSerializer<C> __documentSerializer2 = new CSerializer2();
-        private static readonly List<BsonElement> __elements1 = new List<BsonElement> { new BsonElement("x", 1) };
-        private static readonly List<BsonElement> __elements2 = new List<BsonElement> { new BsonElement("x", 2) };
-        private static readonly Action<BsonWriterSettings> __writerSettingsConfigurator1 = s => { };
-        private static readonly Action<BsonWriterSettings> __writerSettingsConfigurator2 = s => { };
+        private static readonly IBsonSerializer<C> s_documentSerializer1 = new CSerializer1();
+        private static readonly IBsonSerializer<C> s_documentSerializer2 = new CSerializer2();
+        private static readonly List<BsonElement> s_elements1 = new List<BsonElement> { new BsonElement("x", 1) };
+        private static readonly List<BsonElement> s_elements2 = new List<BsonElement> { new BsonElement("x", 2) };
+        private static readonly Action<BsonWriterSettings> s_writerSettingsConfigurator1 = s => { };
+        private static readonly Action<BsonWriterSettings> s_writerSettingsConfigurator2 = s => { };
 
         [Fact]
         public void constructor_should_initialize_instance()
@@ -234,7 +234,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void Equals_null_should_return_false()
         {
-            var x = new ElementAppendingSerializer<C>(__documentSerializer1, __elements1, __writerSettingsConfigurator1);
+            var x = new ElementAppendingSerializer<C>(s_documentSerializer1, s_elements1, s_writerSettingsConfigurator1);
 
             var result = x.Equals(null);
 
@@ -244,7 +244,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void Equals_object_should_return_false()
         {
-            var x = new ElementAppendingSerializer<C>(__documentSerializer1, __elements1, __writerSettingsConfigurator1);
+            var x = new ElementAppendingSerializer<C>(s_documentSerializer1, s_elements1, s_writerSettingsConfigurator1);
             var y = new object();
 
             var result = x.Equals(y);
@@ -255,7 +255,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void Equals_self_should_return_true()
         {
-            var x = new ElementAppendingSerializer<C>(__documentSerializer1, __elements1, __writerSettingsConfigurator1);
+            var x = new ElementAppendingSerializer<C>(s_documentSerializer1, s_elements1, s_writerSettingsConfigurator1);
 
             var result = x.Equals(x);
 
@@ -265,8 +265,8 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void Equals_with_equal_fields_should_return_true()
         {
-            var x = new ElementAppendingSerializer<C>(__documentSerializer1, __elements1, __writerSettingsConfigurator1);
-            var y = new ElementAppendingSerializer<C>(__documentSerializer1, __elements1, __writerSettingsConfigurator1);
+            var x = new ElementAppendingSerializer<C>(s_documentSerializer1, s_elements1, s_writerSettingsConfigurator1);
+            var y = new ElementAppendingSerializer<C>(s_documentSerializer1, s_elements1, s_writerSettingsConfigurator1);
 
             var result = x.Equals(y);
 
@@ -279,12 +279,12 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [InlineData("writerSettingsConfigurator")]
         public void Equals_with_not_equal_field_should_return_false(string notEqualFieldName)
         {
-            var x = new ElementAppendingSerializer<C>(__documentSerializer1, __elements1, __writerSettingsConfigurator1);
+            var x = new ElementAppendingSerializer<C>(s_documentSerializer1, s_elements1, s_writerSettingsConfigurator1);
             var y = notEqualFieldName switch
             {
-                "documentSerializer" => new ElementAppendingSerializer<C>(__documentSerializer2, __elements1, __writerSettingsConfigurator1),
-                "elements" => new ElementAppendingSerializer<C>(__documentSerializer1, __elements2, __writerSettingsConfigurator1),
-                "writerSettingsConfigurator" => new ElementAppendingSerializer<C>(__documentSerializer1, __elements1, __writerSettingsConfigurator2),
+                "documentSerializer" => new ElementAppendingSerializer<C>(s_documentSerializer2, s_elements1, s_writerSettingsConfigurator1),
+                "elements" => new ElementAppendingSerializer<C>(s_documentSerializer1, s_elements2, s_writerSettingsConfigurator1),
+                "writerSettingsConfigurator" => new ElementAppendingSerializer<C>(s_documentSerializer1, s_elements1, s_writerSettingsConfigurator2),
                 _ => throw new Exception()
             };
 
@@ -296,7 +296,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void GetHashCode_should_return_zero()
         {
-            var x = new ElementAppendingSerializer<C>(__documentSerializer1, __elements1, __writerSettingsConfigurator1);
+            var x = new ElementAppendingSerializer<C>(s_documentSerializer1, s_elements1, s_writerSettingsConfigurator1);
 
             var result = x.GetHashCode();
 

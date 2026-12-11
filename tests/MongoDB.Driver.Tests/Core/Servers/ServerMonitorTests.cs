@@ -41,9 +41,9 @@ namespace MongoDB.Driver.Core.Servers
     public class ServerMonitorTests : LoggableTestClass
     {
         #region static
-        private static readonly EndPoint __endPoint = new DnsEndPoint("localhost", 27017);
-        private static readonly ServerId __serverId = new ServerId(new ClusterId(), __endPoint);
-        private static readonly ServerMonitorSettings __serverMonitorSettings = new ServerMonitorSettings(TimeSpan.FromSeconds(30), Timeout.InfiniteTimeSpan, TimeSpan.FromSeconds(30));
+        private static readonly EndPoint s_endPoint = new DnsEndPoint("localhost", 27017);
+        private static readonly ServerId s_serverId = new ServerId(new ClusterId(), s_endPoint);
+        private static readonly ServerMonitorSettings s_serverMonitorSettings = new ServerMonitorSettings(TimeSpan.FromSeconds(30), Timeout.InfiniteTimeSpan, TimeSpan.FromSeconds(30));
         #endregion
 
         public ServerMonitorTests(ITestOutputHelper output) : base(output)
@@ -81,7 +81,7 @@ namespace MongoDB.Driver.Core.Servers
         [Fact]
         public void Constructor_should_throw_when_serverId_is_null()
         {
-            Action act = () => new ServerMonitor(null, __endPoint, Mock.Of<IConnectionFactory>(), __serverMonitorSettings, new EventCapturer(), serverApi: null, loggerFactory: null);
+            Action act = () => new ServerMonitor(null, s_endPoint, Mock.Of<IConnectionFactory>(), s_serverMonitorSettings, new EventCapturer(), serverApi: null, loggerFactory: null);
 
             act.ShouldThrow<ArgumentNullException>();
         }
@@ -89,7 +89,7 @@ namespace MongoDB.Driver.Core.Servers
         [Fact]
         public void Constructor_should_throw_when_endPoint_is_null()
         {
-            Action act = () => new ServerMonitor(__serverId, null, Mock.Of<IConnectionFactory>(), __serverMonitorSettings, new EventCapturer(), serverApi: null, loggerFactory: null);
+            Action act = () => new ServerMonitor(s_serverId, null, Mock.Of<IConnectionFactory>(), s_serverMonitorSettings, new EventCapturer(), serverApi: null, loggerFactory: null);
 
             act.ShouldThrow<ArgumentNullException>();
         }
@@ -97,7 +97,7 @@ namespace MongoDB.Driver.Core.Servers
         [Fact]
         public void Constructor_should_throw_when_connectionFactory_is_null()
         {
-            Action act = () => new ServerMonitor(__serverId, __endPoint, null, __serverMonitorSettings, new EventCapturer(), serverApi: null, loggerFactory: null);
+            Action act = () => new ServerMonitor(s_serverId, s_endPoint, null, s_serverMonitorSettings, new EventCapturer(), serverApi: null, loggerFactory: null);
 
             act.ShouldThrow<ArgumentNullException>();
         }
@@ -105,7 +105,7 @@ namespace MongoDB.Driver.Core.Servers
         [Fact]
         public void Constructor_should_throw_when_eventSubscriber_is_null()
         {
-            Action act = () => new ServerMonitor(__serverId, __endPoint, Mock.Of<IConnectionFactory>(), __serverMonitorSettings, eventSubscriber: null, serverApi: null, loggerFactory: null);
+            Action act = () => new ServerMonitor(s_serverId, s_endPoint, Mock.Of<IConnectionFactory>(), s_serverMonitorSettings, eventSubscriber: null, serverApi: null, loggerFactory: null);
 
             act.ShouldThrow<ArgumentNullException>();
         }
@@ -113,7 +113,7 @@ namespace MongoDB.Driver.Core.Servers
         [Fact]
         public void Constructor_should_throw_when_roundTripTimeMonitor_is_null()
         {
-            var exception = Record.Exception(() => new ServerMonitor(__serverId, __endPoint, Mock.Of<IConnectionFactory>(), __serverMonitorSettings, new EventCapturer(), roundTripTimeMonitor: null, serverApi: null, loggerFactory: null));
+            var exception = Record.Exception(() => new ServerMonitor(s_serverId, s_endPoint, Mock.Of<IConnectionFactory>(), s_serverMonitorSettings, new EventCapturer(), roundTripTimeMonitor: null, serverApi: null, loggerFactory: null));
 
             exception.Should().BeOfType<ArgumentNullException>();
         }
@@ -121,7 +121,7 @@ namespace MongoDB.Driver.Core.Servers
         [Fact]
         public void Constructor_should_throw_when_serverMonitorSettings_is_null()
         {
-            var exception = Record.Exception(() => new ServerMonitor(__serverId, __endPoint, Mock.Of<IConnectionFactory>(), serverMonitorSettings: null, new EventCapturer(), serverApi: null, loggerFactory: null));
+            var exception = Record.Exception(() => new ServerMonitor(s_serverId, s_endPoint, Mock.Of<IConnectionFactory>(), serverMonitorSettings: null, new EventCapturer(), serverApi: null, loggerFactory: null));
 
             exception.Should().BeOfType<ArgumentNullException>();
         }
@@ -133,7 +133,7 @@ namespace MongoDB.Driver.Core.Servers
 
             var description = subject.Description;
 
-            description.EndPoint.Should().Be(__endPoint);
+            description.EndPoint.Should().Be(s_endPoint);
             description.Type.Should().Be(ServerType.Unknown);
             description.State.Should().Be(ServerState.Disconnected);
         }
@@ -146,7 +146,7 @@ namespace MongoDB.Driver.Core.Servers
             subject.Dispose();
 
             var description = subject.Description;
-            description.EndPoint.Should().Be(__endPoint);
+            description.EndPoint.Should().Be(s_endPoint);
             description.Type.Should().Be(ServerType.Unknown);
             description.State.Should().Be(ServerState.Disconnected);
         }
@@ -545,23 +545,23 @@ namespace MongoDB.Driver.Core.Servers
 
             if (captureConnectionEvents)
             {
-                connection = new MockConnection(__serverId, new ConnectionSettings(), eventCapturer);
+                connection = new MockConnection(s_serverId, new ConnectionSettings(), eventCapturer);
             }
             else
             {
-                connection = new MockConnection(__serverId, new ConnectionSettings(loadBalanced: loadBalanced), null);
+                connection = new MockConnection(s_serverId, new ConnectionSettings(loadBalanced: loadBalanced), null);
             }
             mockConnectionFactory = new Mock<IConnectionFactory>();
             mockConnectionFactory.Setup(f => f.ConnectionSettings).Returns(() => new ConnectionSettings());
             mockConnectionFactory
-                .Setup(f => f.CreateConnection(__serverId, __endPoint))
+                .Setup(f => f.CreateConnection(s_serverId, s_endPoint))
                 .Returns(connection);
 
             return new ServerMonitor(
-                __serverId,
-                __endPoint,
+                s_serverId,
+                s_endPoint,
                 mockConnectionFactory.Object,
-                serverMonitorSettings ?? __serverMonitorSettings,
+                serverMonitorSettings ?? s_serverMonitorSettings,
                 eventCapturer ?? new EventCapturer(),
                 mockRoundTripTimeMonitor.Object,
                 serverApi,

@@ -51,7 +51,7 @@ namespace MongoDB.Bson.IO
             }
         }
 
-        private static readonly ArraySegment<byte> __emptySegment = new(new byte[0]);
+        private static readonly ArraySegment<byte> s_emptySegment = new(new byte[0]);
 
         public static DisposableSegment GetBytesUsingThreadStaticBuffer(this Encoding encoding, string value)
         {
@@ -68,7 +68,7 @@ namespace MongoDB.Bson.IO
             var length = value.Length;
             if (length == 0)
             {
-                return new DisposableSegment(__emptySegment);
+                return new DisposableSegment(s_emptySegment);
             }
 
             var maxSize = encoding.GetMaxByteCount(length);

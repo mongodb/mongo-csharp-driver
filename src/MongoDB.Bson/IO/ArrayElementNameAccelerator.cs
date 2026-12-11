@@ -36,15 +36,15 @@ namespace MongoDB.Bson.IO
     internal class ArrayElementNameAccelerator : IArrayElementNameAccelerator
     {
         #region static
-        private static IArrayElementNameAccelerator __default = new ArrayElementNameAccelerator(1000);
+        private static IArrayElementNameAccelerator s_default = new ArrayElementNameAccelerator(1000);
 
         /// <summary>
         /// Gets or sets the default array element name accelerator.
         /// </summary>
         public static IArrayElementNameAccelerator Default
         {
-            get { return __default; }
-            set { __default = value; }
+            get { return s_default; }
+            set { s_default = value; }
         }
         #endregion
 

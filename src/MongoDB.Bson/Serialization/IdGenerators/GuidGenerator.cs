@@ -22,7 +22,7 @@ namespace MongoDB.Bson.Serialization.IdGenerators
     /// </summary>
     public class GuidGenerator : IIdGenerator
     {
-        private static readonly GuidGenerator __instance = new GuidGenerator();
+        private static readonly GuidGenerator s_instance = new GuidGenerator();
 
         /// <summary>
         /// Initializes a new instance of the GuidGenerator class.
@@ -36,7 +36,7 @@ namespace MongoDB.Bson.Serialization.IdGenerators
         /// </summary>
         public static GuidGenerator Instance
         {
-            get { return __instance; }
+            get { return s_instance; }
         }
 
         /// <summary>

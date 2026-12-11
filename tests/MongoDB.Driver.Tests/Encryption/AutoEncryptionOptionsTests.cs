@@ -28,7 +28,7 @@ namespace MongoDB.Driver.Tests.Encryption
 {
     public class AutoEncryptionOptionsTests
     {
-        private static readonly CollectionNamespace __keyVaultNamespace = CollectionNamespace.FromFullName("db.coll");
+        private static readonly CollectionNamespace s_keyVaultNamespace = CollectionNamespace.FromFullName("db.coll");
 
         [Fact]
         public void constructor_should_throw_when_keyVaultNamespace_is_null()
@@ -42,7 +42,7 @@ namespace MongoDB.Driver.Tests.Encryption
         [Fact]
         public void constructor_should_throw_when_kmsProviders_is_null()
         {
-            Record.Exception(() => new AutoEncryptionOptions(__keyVaultNamespace, kmsProviders: null))
+            Record.Exception(() => new AutoEncryptionOptions(s_keyVaultNamespace, kmsProviders: null))
                 .Should().BeOfType<ArgumentNullException>()
                 .Subject.ParamName
                 .Should().Be("kmsProviders");
@@ -56,7 +56,7 @@ namespace MongoDB.Driver.Tests.Encryption
                 { "aws", new Dictionary<string, object>() }
             };
             _ = new AutoEncryptionOptions(
-                keyVaultNamespace: __keyVaultNamespace,
+                keyVaultNamespace: s_keyVaultNamespace,
                 kmsProviders: emptyAwsKmsProviders);
         }
 
@@ -83,7 +83,7 @@ namespace MongoDB.Driver.Tests.Encryption
             };
 
             var exception = Record.Exception(() => new AutoEncryptionOptions(
-                keyVaultNamespace: __keyVaultNamespace,
+                keyVaultNamespace: s_keyVaultNamespace,
                 kmsProviders: GetKmsProviders(),
                 extraOptions: Optional.Create(extraOptions)));
 
@@ -104,7 +104,7 @@ namespace MongoDB.Driver.Tests.Encryption
         public void constructor_should_handle_kmsProviderOptions_type_correctly(Type optionType, bool shouldFail)
         {
             var exception = Record.Exception(() => new AutoEncryptionOptions(
-                keyVaultNamespace: __keyVaultNamespace,
+                keyVaultNamespace: s_keyVaultNamespace,
                 kmsProviders: GetKmsProviders(optionType)));
 
             if (shouldFail)
@@ -133,7 +133,7 @@ namespace MongoDB.Driver.Tests.Encryption
 
             var exception = Record.Exception(
                 () => new AutoEncryptionOptions(
-                    keyVaultNamespace: __keyVaultNamespace,
+                    keyVaultNamespace: s_keyVaultNamespace,
                     kmsProviders: GetKmsProviders(),
                     schemaMap: schemaMap,
                     encryptedFieldsMap: encryptedFieldsMap));
@@ -161,7 +161,7 @@ namespace MongoDB.Driver.Tests.Encryption
 
             void NegativeTestCase(SslSettings settings) =>
                 Record.Exception(() => new AutoEncryptionOptions(
-                    keyVaultNamespace: __keyVaultNamespace,
+                    keyVaultNamespace: s_keyVaultNamespace,
                     kmsProviders: GetKmsProviders(),
                     tlsOptions: new Dictionary<string, SslSettings>() { { "test", settings } }))
                 .Should().BeOfType<ArgumentException>()
@@ -174,12 +174,12 @@ namespace MongoDB.Driver.Tests.Encryption
         {
             // collectionNamespace
             Assert(
-                CreateSubject(collectionNamespace: __keyVaultNamespace),
-                CreateSubject(collectionNamespace: __keyVaultNamespace),
+                CreateSubject(collectionNamespace: s_keyVaultNamespace),
+                CreateSubject(collectionNamespace: s_keyVaultNamespace),
                 expectedResult: true);
 
             Assert(
-                CreateSubject(collectionNamespace: __keyVaultNamespace),
+                CreateSubject(collectionNamespace: s_keyVaultNamespace),
                 CreateSubject(collectionNamespace: CollectionNamespace.FromFullName("db.temp")),
                 expectedResult: false);
 
@@ -344,7 +344,7 @@ namespace MongoDB.Driver.Tests.Encryption
             };
 
             var subject = new AutoEncryptionOptions(
-                keyVaultNamespace: __keyVaultNamespace,
+                keyVaultNamespace: s_keyVaultNamespace,
                 kmsProviders: kmsProviders,
                 bypassAutoEncryption: true,
                 bypassQueryAnalysis: false,
@@ -367,7 +367,7 @@ namespace MongoDB.Driver.Tests.Encryption
                 { "aws:named", new Dictionary<string, object> { { "accessKeyId", "id" }, { "secretAccessKey", "secret" } } }
             };
 
-            var subject = new AutoEncryptionOptions(__keyVaultNamespace, kmsProviders);
+            var subject = new AutoEncryptionOptions(s_keyVaultNamespace, kmsProviders);
 
             var result = subject.ToString();
 
@@ -377,7 +377,7 @@ namespace MongoDB.Driver.Tests.Encryption
         [Fact]
         public void ToString_should_return_expected_result_when_kmsProviders_is_empty()
         {
-            var subject = new AutoEncryptionOptions(__keyVaultNamespace, new Dictionary<string, IReadOnlyDictionary<string, object>>());
+            var subject = new AutoEncryptionOptions(s_keyVaultNamespace, new Dictionary<string, IReadOnlyDictionary<string, object>>());
 
             var result = subject.ToString();
 
@@ -407,7 +407,7 @@ namespace MongoDB.Driver.Tests.Encryption
         {
             var autoEncryptionOptions = new AutoEncryptionOptions(
                 bypassQueryAnalysis: bypassQueryAnalysis,
-                keyVaultNamespace: collectionNamespace ?? __keyVaultNamespace,
+                keyVaultNamespace: collectionNamespace ?? s_keyVaultNamespace,
                 kmsProviders: GetKmsProviders(),
                 schemaMap: schemaMap,
                 encryptedFieldsMap: encryptedFieldsMap,

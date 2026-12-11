@@ -30,19 +30,19 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
 {
     public class EnumerableInterfaceImplementerSerializerTests
     {
-        private static readonly IBsonSerializer __itemSerializer1;
-        private static readonly IBsonSerializer __itemSerializer2;
+        private static readonly IBsonSerializer s_itemSerializer1;
+        private static readonly IBsonSerializer s_itemSerializer2;
 
         static EnumerableInterfaceImplementerSerializerTests()
         {
-            __itemSerializer1 = new Int32Serializer(BsonType.Int32);
-            __itemSerializer2 = new Int32Serializer(BsonType.String);
+            s_itemSerializer1 = new Int32Serializer(BsonType.Int32);
+            s_itemSerializer2 = new Int32Serializer(BsonType.String);
         }
 
         [Fact]
         public void Equals_null_should_return_false()
         {
-            var x = new EnumerableInterfaceImplementerSerializer<List<int>>(__itemSerializer1);
+            var x = new EnumerableInterfaceImplementerSerializer<List<int>>(s_itemSerializer1);
 
             var result = x.Equals(null);
 
@@ -52,7 +52,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void Equals_object_should_return_false()
         {
-            var x = new EnumerableInterfaceImplementerSerializer<List<int>>(__itemSerializer1);
+            var x = new EnumerableInterfaceImplementerSerializer<List<int>>(s_itemSerializer1);
             var y = new object();
 
             var result = x.Equals(y);
@@ -63,7 +63,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void Equals_self_should_return_true()
         {
-            var x = new EnumerableInterfaceImplementerSerializer<List<int>>(__itemSerializer1);
+            var x = new EnumerableInterfaceImplementerSerializer<List<int>>(s_itemSerializer1);
 
             var result = x.Equals(x);
 
@@ -73,8 +73,8 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void Equals_with_equal_fields_should_return_true()
         {
-            var x = new EnumerableInterfaceImplementerSerializer<List<int>>(__itemSerializer1);
-            var y = new EnumerableInterfaceImplementerSerializer<List<int>>(__itemSerializer1);
+            var x = new EnumerableInterfaceImplementerSerializer<List<int>>(s_itemSerializer1);
+            var y = new EnumerableInterfaceImplementerSerializer<List<int>>(s_itemSerializer1);
 
             var result = x.Equals(y);
 
@@ -84,8 +84,8 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void Equals_with_not_equal_field_should_return_false()
         {
-            var x = new EnumerableInterfaceImplementerSerializer<List<int>>(__itemSerializer1);
-            var y = new EnumerableInterfaceImplementerSerializer<List<int>>(__itemSerializer2);
+            var x = new EnumerableInterfaceImplementerSerializer<List<int>>(s_itemSerializer1);
+            var y = new EnumerableInterfaceImplementerSerializer<List<int>>(s_itemSerializer2);
 
             var result = x.Equals(y);
 
@@ -95,7 +95,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void GetHashCode_should_return_zero()
         {
-            var x = new EnumerableInterfaceImplementerSerializer<List<int>>(__itemSerializer1);
+            var x = new EnumerableInterfaceImplementerSerializer<List<int>>(s_itemSerializer1);
 
             var result = x.GetHashCode();
 
@@ -105,13 +105,13 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
 
     public class EnumerableInterfaceImplementerSerializerGenericTests
     {
-        private static readonly IBsonSerializer<int> __itemSerializer1;
-        private static readonly IBsonSerializer<int> __itemSerializer2;
+        private static readonly IBsonSerializer<int> s_itemSerializer1;
+        private static readonly IBsonSerializer<int> s_itemSerializer2;
 
         static EnumerableInterfaceImplementerSerializerGenericTests()
         {
-            __itemSerializer1 = new Int32Serializer(BsonType.Int32);
-            __itemSerializer2 = new Int32Serializer(BsonType.String);
+            s_itemSerializer1 = new Int32Serializer(BsonType.Int32);
+            s_itemSerializer2 = new Int32Serializer(BsonType.String);
         }
 
         public class C : IEnumerable<C>
@@ -161,7 +161,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void Equals_null_should_return_false()
         {
-            var x = new EnumerableInterfaceImplementerSerializer<List<int>, int>(__itemSerializer1);
+            var x = new EnumerableInterfaceImplementerSerializer<List<int>, int>(s_itemSerializer1);
 
             var result = x.Equals(null);
 
@@ -171,7 +171,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void Equals_object_should_return_false()
         {
-            var x = new EnumerableInterfaceImplementerSerializer<List<int>, int>(__itemSerializer1);
+            var x = new EnumerableInterfaceImplementerSerializer<List<int>, int>(s_itemSerializer1);
             var y = new object();
 
             var result = x.Equals(y);
@@ -182,7 +182,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void Equals_self_should_return_true()
         {
-            var x = new EnumerableInterfaceImplementerSerializer<List<int>, int>(__itemSerializer1);
+            var x = new EnumerableInterfaceImplementerSerializer<List<int>, int>(s_itemSerializer1);
 
             var result = x.Equals(x);
 
@@ -192,8 +192,8 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void Equals_with_equal_fields_should_return_true()
         {
-            var x = new EnumerableInterfaceImplementerSerializer<List<int>, int>(__itemSerializer1);
-            var y = new EnumerableInterfaceImplementerSerializer<List<int>, int>(__itemSerializer1);
+            var x = new EnumerableInterfaceImplementerSerializer<List<int>, int>(s_itemSerializer1);
+            var y = new EnumerableInterfaceImplementerSerializer<List<int>, int>(s_itemSerializer1);
 
             var result = x.Equals(y);
 
@@ -203,8 +203,8 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void Equals_with_not_equal_field_should_return_false()
         {
-            var x = new EnumerableInterfaceImplementerSerializer<List<int>, int>(__itemSerializer1);
-            var y = new EnumerableInterfaceImplementerSerializer<List<int>, int>(__itemSerializer2);
+            var x = new EnumerableInterfaceImplementerSerializer<List<int>, int>(s_itemSerializer1);
+            var y = new EnumerableInterfaceImplementerSerializer<List<int>, int>(s_itemSerializer2);
 
             var result = x.Equals(y);
 
@@ -214,7 +214,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void GetHashCode_should_return_zero()
         {
-            var x = new EnumerableInterfaceImplementerSerializer<List<int>, int>(__itemSerializer1);
+            var x = new EnumerableInterfaceImplementerSerializer<List<int>, int>(s_itemSerializer1);
 
             var result = x.GetHashCode();
 
@@ -245,7 +245,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         public void Deserialize_should_prefer_enumerable_ctor_over_set_ctor()
         {
             const string json = "[1, 2, 2, 3]";
-            var subject = new EnumerableInterfaceImplementerSerializer<BothCtorsEnumerable<int>, int>(__itemSerializer1);
+            var subject = new EnumerableInterfaceImplementerSerializer<BothCtorsEnumerable<int>, int>(s_itemSerializer1);
 
             using var reader = new JsonReader(json);
             var context = BsonDeserializationContext.CreateRoot(reader);
@@ -259,7 +259,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         public void Deserialize_should_use_set_ctor_when_no_other_ctor_matches()
         {
             const string json = "[1, 2, 3, 4]";
-            var subject = new EnumerableInterfaceImplementerSerializer<ReadOnlySet<int>, int>(__itemSerializer1);
+            var subject = new EnumerableInterfaceImplementerSerializer<ReadOnlySet<int>, int>(s_itemSerializer1);
 
             using var reader = new JsonReader(json);
             var context = BsonDeserializationContext.CreateRoot(reader);
@@ -272,7 +272,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         public void Deserialize_via_set_ctor_should_collapse_duplicates()
         {
             const string json = "[1, 2, 2, 3]";
-            var subject = new EnumerableInterfaceImplementerSerializer<ReadOnlySet<int>, int>(__itemSerializer1);
+            var subject = new EnumerableInterfaceImplementerSerializer<ReadOnlySet<int>, int>(s_itemSerializer1);
 
             using var reader = new JsonReader(json);
             var context = BsonDeserializationContext.CreateRoot(reader);

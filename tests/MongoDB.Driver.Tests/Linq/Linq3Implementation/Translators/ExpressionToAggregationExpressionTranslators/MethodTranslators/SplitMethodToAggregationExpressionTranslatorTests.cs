@@ -50,10 +50,10 @@ public class SplitMethodToAggregationExpressionTranslatorTests
         exception.Should().BeOfType<ExpressionNotSupportedException>();
     }
 
-    private static readonly char[] __singleCharsSeparator = [','];
-    private static readonly char[] __multipleCharsSeparator = [',', ';'];
-    private static readonly string[] __singleStringsSeparator = [","];
-    private static readonly string[] __multipleStringsSeparator = [",", ";"];
+    private static readonly char[] s_singleCharsSeparator = [','];
+    private static readonly char[] s_multipleCharsSeparator = [',', ';'];
+    private static readonly string[] s_singleStringsSeparator = [","];
+    private static readonly string[] s_multipleStringsSeparator = [",", ";"];
     public static IEnumerable<object[]> SupportedTestCases =
     [
 #if NET6_0_OR_GREATER
@@ -86,7 +86,7 @@ public class SplitMethodToAggregationExpressionTranslatorTests
             "{ $split: [{ $getField: { field: 'StringField', input: '$$ROOT' } }, ','] }"
         ],
         [
-            TestHelpers.MakeLambda<MyModel, string[]>(model => model.StringField.Split(__singleCharsSeparator)),
+            TestHelpers.MakeLambda<MyModel, string[]>(model => model.StringField.Split(s_singleCharsSeparator)),
             "{ $split: [{ $getField: { field: 'StringField', input: '$$ROOT' } }, ','] }"
         ],
         // string.Split(char[], StringSplitOptions.None)
@@ -95,7 +95,7 @@ public class SplitMethodToAggregationExpressionTranslatorTests
             "{ $split: [{ $getField: { field: 'StringField', input: '$$ROOT' } }, ','] }"
         ],
         [
-            TestHelpers.MakeLambda<MyModel, string[]>(model => model.StringField.Split(__singleCharsSeparator, StringSplitOptions.None)),
+            TestHelpers.MakeLambda<MyModel, string[]>(model => model.StringField.Split(s_singleCharsSeparator, StringSplitOptions.None)),
             "{ $split: [{ $getField: { field: 'StringField', input: '$$ROOT' } }, ','] }"
         ],
         // string.Split(char[], StringSplitOptions.RemoveEmptyEntries) — wraps result in $filter
@@ -104,7 +104,7 @@ public class SplitMethodToAggregationExpressionTranslatorTests
             "{ $filter: { input: { $split: [{ $getField: { field: 'StringField', input: '$$ROOT' } }, ','] }, as: 'item', cond: { $ne: ['$$item', ''] } } }"
         ],
         [
-            TestHelpers.MakeLambda<MyModel, string[]>(model => model.StringField.Split(__singleCharsSeparator, StringSplitOptions.RemoveEmptyEntries)),
+            TestHelpers.MakeLambda<MyModel, string[]>(model => model.StringField.Split(s_singleCharsSeparator, StringSplitOptions.RemoveEmptyEntries)),
             "{ $filter: { input: { $split: [{ $getField: { field: 'StringField', input: '$$ROOT' } }, ','] }, as: 'item', cond: { $ne: ['$$item', ''] } } }"
         ],
         // string.Split(char[], int) — limits result count via $slice
@@ -113,7 +113,7 @@ public class SplitMethodToAggregationExpressionTranslatorTests
             "{ $slice: [{ $split: [{ $getField: { field: 'StringField', input: '$$ROOT' } }, ','] }, 3] }"
         ],
         [
-            TestHelpers.MakeLambda<MyModel, string[]>(model => model.StringField.Split(__singleCharsSeparator, 3)),
+            TestHelpers.MakeLambda<MyModel, string[]>(model => model.StringField.Split(s_singleCharsSeparator, 3)),
             "{ $slice: [{ $split: [{ $getField: { field: 'StringField', input: '$$ROOT' } }, ','] }, 3] }"
         ],
         // string.Split(char[], int, StringSplitOptions.None)
@@ -122,7 +122,7 @@ public class SplitMethodToAggregationExpressionTranslatorTests
             "{ $slice: [{ $split: [{ $getField: { field: 'StringField', input: '$$ROOT' } }, ','] }, 3] }"
         ],
         [
-            TestHelpers.MakeLambda<MyModel, string[]>(model => model.StringField.Split(__singleCharsSeparator, 3, StringSplitOptions.None)),
+            TestHelpers.MakeLambda<MyModel, string[]>(model => model.StringField.Split(s_singleCharsSeparator, 3, StringSplitOptions.None)),
             "{ $slice: [{ $split: [{ $getField: { field: 'StringField', input: '$$ROOT' } }, ','] }, 3] }"
         ],
         // string.Split(char[], int, StringSplitOptions.RemoveEmptyEntries) - limits result count via $slice and wraps result in $filter
@@ -131,7 +131,7 @@ public class SplitMethodToAggregationExpressionTranslatorTests
             "{ $slice: [{ $filter : { input : { $split : [{ $getField : { field : 'StringField', input : '$$ROOT' } }, ','] }, as : 'item', cond : { $ne : ['$$item', ''] } } }, 3]}"
         ],
         [
-            TestHelpers.MakeLambda<MyModel, string[]>(model => model.StringField.Split(__singleCharsSeparator, 3, StringSplitOptions.RemoveEmptyEntries)),
+            TestHelpers.MakeLambda<MyModel, string[]>(model => model.StringField.Split(s_singleCharsSeparator, 3, StringSplitOptions.RemoveEmptyEntries)),
             "{ $slice: [{ $filter : { input : { $split : [{ $getField : { field : 'StringField', input : '$$ROOT' } }, ','] }, as : 'item', cond : { $ne : ['$$item', ''] } } }, 3]}"
         ],
         // TODO: Missed cases when StringSplitOptions.TrimEntries. Currently, it is silently ignored. Need jira ticket for that.
@@ -159,7 +159,7 @@ public class SplitMethodToAggregationExpressionTranslatorTests
             "{ $split: [{ $getField: { field: 'StringField', input: '$$ROOT' } }, ','] }"
         ],
         [
-            TestHelpers.MakeLambda<MyModel, string[]>(model => model.StringField.Split(__singleStringsSeparator, StringSplitOptions.None)),
+            TestHelpers.MakeLambda<MyModel, string[]>(model => model.StringField.Split(s_singleStringsSeparator, StringSplitOptions.None)),
             "{ $split: [{ $getField: { field: 'StringField', input: '$$ROOT' } }, ','] }"
         ],
         // string.Split(string[], StringSplitOptions.RemoveEmptyEntries) — wraps result in $filter
@@ -168,7 +168,7 @@ public class SplitMethodToAggregationExpressionTranslatorTests
             "{ $filter: { input: { $split: [{ $getField: { field: 'StringField', input: '$$ROOT' } }, ','] }, as: 'item', cond: { $ne: ['$$item', ''] } } }"
         ],
         [
-            TestHelpers.MakeLambda<MyModel, string[]>(model => model.StringField.Split(__singleStringsSeparator, StringSplitOptions.RemoveEmptyEntries)),
+            TestHelpers.MakeLambda<MyModel, string[]>(model => model.StringField.Split(s_singleStringsSeparator, StringSplitOptions.RemoveEmptyEntries)),
             "{ $filter: { input: { $split: [{ $getField: { field: 'StringField', input: '$$ROOT' } }, ','] }, as: 'item', cond: { $ne: ['$$item', ''] } } }"
         ],
         // string.Split(string[], int, StringSplitOptions.None)
@@ -177,7 +177,7 @@ public class SplitMethodToAggregationExpressionTranslatorTests
             "{ $slice: [{ $split: [{ $getField: { field: 'StringField', input: '$$ROOT' } }, ','] }, 3] }"
         ],
         [
-            TestHelpers.MakeLambda<MyModel, string[]>(model => model.StringField.Split(__singleStringsSeparator, 3, StringSplitOptions.None)),
+            TestHelpers.MakeLambda<MyModel, string[]>(model => model.StringField.Split(s_singleStringsSeparator, 3, StringSplitOptions.None)),
             "{ $slice: [{ $split: [{ $getField: { field: 'StringField', input: '$$ROOT' } }, ','] }, 3] }"
         ],
         // string.Split(string[], int, StringSplitOptions.RemoveEmptyEntries) - limits result count via $slice and wraps result in $filter
@@ -186,7 +186,7 @@ public class SplitMethodToAggregationExpressionTranslatorTests
             "{ $slice: [{ $filter : { input : { $split : [{ $getField : { field : 'StringField', input : '$$ROOT' } }, ','] }, as : 'item', cond : { $ne : ['$$item', ''] } } }, 3]}"
         ],
         [
-            TestHelpers.MakeLambda<MyModel, string[]>(model => model.StringField.Split(__singleStringsSeparator, 3, StringSplitOptions.RemoveEmptyEntries)),
+            TestHelpers.MakeLambda<MyModel, string[]>(model => model.StringField.Split(s_singleStringsSeparator, 3, StringSplitOptions.RemoveEmptyEntries)),
             "{ $slice: [{ $filter : { input : { $split : [{ $getField : { field : 'StringField', input : '$$ROOT' } }, ','] }, as : 'item', cond : { $ne : ['$$item', ''] } } }, 3]}"
         ],
         // TODO: Missed cases when StringSplitOptions.TrimEntries. Currently, it is silently ignored. Need jira ticket for that.
@@ -212,9 +212,9 @@ public class SplitMethodToAggregationExpressionTranslatorTests
     [
         // Multiple char separators are not supported
         [TestHelpers.MakeLambda<MyModel, string[]>(model => model.StringField.Split(new[] { ',', ';' }))],
-        [TestHelpers.MakeLambda<MyModel, string[]>(model => model.StringField.Split(__multipleCharsSeparator))],
+        [TestHelpers.MakeLambda<MyModel, string[]>(model => model.StringField.Split(s_multipleCharsSeparator))],
         // Multiple string separators are not supported
-        [TestHelpers.MakeLambda<MyModel, string[]>(model => model.StringField.Split(__multipleStringsSeparator, StringSplitOptions.None))],
+        [TestHelpers.MakeLambda<MyModel, string[]>(model => model.StringField.Split(s_multipleStringsSeparator, StringSplitOptions.None))],
         [TestHelpers.MakeLambda<MyModel, string[]>(model => model.StringField.Split(new[] { ", ", "; " }, StringSplitOptions.None))],
         // Instance regex Split where regex field is stored as BsonType.String (not RegularExpression)
         [TestHelpers.MakeLambda<MyModel, string[]>(model => model.RegexFieldAsString.Split(model.StringField))],

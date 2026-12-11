@@ -25,7 +25,7 @@ namespace MongoDB.Driver.Core.Configuration
 {
     public class SslStreamSettingsTests
     {
-        private static readonly SslStreamSettings __defaults = new SslStreamSettings();
+        private static readonly SslStreamSettings s_defaults = new SslStreamSettings();
 
         [Fact]
         public void constructor_should_initialize_instance()
@@ -50,29 +50,29 @@ namespace MongoDB.Driver.Core.Configuration
         [Fact]
         public void constructor_with_checkCertificateRevocation_should_initialize_instance()
         {
-            var checkCertificateRevocation = !__defaults.CheckCertificateRevocation;
+            var checkCertificateRevocation = !s_defaults.CheckCertificateRevocation;
 
             var subject = new SslStreamSettings(checkCertificateRevocation: checkCertificateRevocation);
 
             subject.CheckCertificateRevocation.Should().Be(checkCertificateRevocation);
-            subject.ClientCertificates.Should().Equal(__defaults.ClientCertificates);
-            subject.ClientCertificateSelectionCallback.Should().Be(__defaults.ClientCertificateSelectionCallback);
-            subject.EnabledSslProtocols.Should().Be(__defaults.EnabledSslProtocols);
-            subject.ServerCertificateValidationCallback.Should().Be(__defaults.ServerCertificateValidationCallback);
+            subject.ClientCertificates.Should().Equal(s_defaults.ClientCertificates);
+            subject.ClientCertificateSelectionCallback.Should().Be(s_defaults.ClientCertificateSelectionCallback);
+            subject.EnabledSslProtocols.Should().Be(s_defaults.EnabledSslProtocols);
+            subject.ServerCertificateValidationCallback.Should().Be(s_defaults.ServerCertificateValidationCallback);
         }
 
         [Fact]
         public void constructor_with_clientCertificates_should_initialize_instance()
         {
-            var clientCertificates = new[] { X509CertificateLoader.LoadCertificate(__testCert) };
+            var clientCertificates = new[] { X509CertificateLoader.LoadCertificate(s_testCert) };
 
             var subject = new SslStreamSettings(clientCertificates: clientCertificates);
 
-            subject.CheckCertificateRevocation.Should().Be(__defaults.CheckCertificateRevocation);
+            subject.CheckCertificateRevocation.Should().Be(s_defaults.CheckCertificateRevocation);
             subject.ClientCertificates.Should().Equal(clientCertificates);
-            subject.ClientCertificateSelectionCallback.Should().Be(__defaults.ClientCertificateSelectionCallback);
-            subject.EnabledSslProtocols.Should().Be(__defaults.EnabledSslProtocols);
-            subject.ServerCertificateValidationCallback.Should().Be(__defaults.ServerCertificateValidationCallback);
+            subject.ClientCertificateSelectionCallback.Should().Be(s_defaults.ClientCertificateSelectionCallback);
+            subject.EnabledSslProtocols.Should().Be(s_defaults.EnabledSslProtocols);
+            subject.ServerCertificateValidationCallback.Should().Be(s_defaults.ServerCertificateValidationCallback);
         }
 
         [Fact]
@@ -82,11 +82,11 @@ namespace MongoDB.Driver.Core.Configuration
 
             var subject = new SslStreamSettings(clientCertificateSelectionCallback: clientCertificateSelectionCallback);
 
-            subject.CheckCertificateRevocation.Should().Be(__defaults.CheckCertificateRevocation);
-            subject.ClientCertificates.Should().Equal(__defaults.ClientCertificates);
+            subject.CheckCertificateRevocation.Should().Be(s_defaults.CheckCertificateRevocation);
+            subject.ClientCertificates.Should().Equal(s_defaults.ClientCertificates);
             subject.ClientCertificateSelectionCallback.Should().Be(clientCertificateSelectionCallback);
-            subject.EnabledSslProtocols.Should().Be(__defaults.EnabledSslProtocols);
-            subject.ServerCertificateValidationCallback.Should().Be(__defaults.ServerCertificateValidationCallback);
+            subject.EnabledSslProtocols.Should().Be(s_defaults.EnabledSslProtocols);
+            subject.ServerCertificateValidationCallback.Should().Be(s_defaults.ServerCertificateValidationCallback);
         }
 
         [Fact]
@@ -96,11 +96,11 @@ namespace MongoDB.Driver.Core.Configuration
 
             var subject = new SslStreamSettings(enabledProtocols: enabledProtocols);
 
-            subject.CheckCertificateRevocation.Should().Be(__defaults.CheckCertificateRevocation);
-            subject.ClientCertificates.Should().Equal(__defaults.ClientCertificates);
-            subject.ClientCertificateSelectionCallback.Should().Be(__defaults.ClientCertificateSelectionCallback);
+            subject.CheckCertificateRevocation.Should().Be(s_defaults.CheckCertificateRevocation);
+            subject.ClientCertificates.Should().Equal(s_defaults.ClientCertificates);
+            subject.ClientCertificateSelectionCallback.Should().Be(s_defaults.ClientCertificateSelectionCallback);
             subject.EnabledSslProtocols.Should().Be(enabledProtocols);
-            subject.ServerCertificateValidationCallback.Should().Be(__defaults.ServerCertificateValidationCallback);
+            subject.ServerCertificateValidationCallback.Should().Be(s_defaults.ServerCertificateValidationCallback);
         }
 
         [Fact]
@@ -110,10 +110,10 @@ namespace MongoDB.Driver.Core.Configuration
 
             var subject = new SslStreamSettings(serverCertificateValidationCallback: serverCertificateValidationCallback);
 
-            subject.CheckCertificateRevocation.Should().Be(__defaults.CheckCertificateRevocation);
-            subject.ClientCertificates.Should().Equal(__defaults.ClientCertificates);
-            subject.ClientCertificateSelectionCallback.Should().Be(__defaults.ClientCertificateSelectionCallback);
-            subject.EnabledSslProtocols.Should().Be(__defaults.EnabledSslProtocols);
+            subject.CheckCertificateRevocation.Should().Be(s_defaults.CheckCertificateRevocation);
+            subject.ClientCertificates.Should().Equal(s_defaults.ClientCertificates);
+            subject.ClientCertificateSelectionCallback.Should().Be(s_defaults.ClientCertificateSelectionCallback);
+            subject.EnabledSslProtocols.Should().Be(s_defaults.EnabledSslProtocols);
             subject.ServerCertificateValidationCallback.Should().Be(serverCertificateValidationCallback);
         }
 
@@ -136,8 +136,8 @@ namespace MongoDB.Driver.Core.Configuration
         [Fact]
         public void With_clientCertificates_should_return_expected_result()
         {
-            var oldClientCertificates = new[] { X509CertificateLoader.LoadCertificate(__testCert) };
-            var newClientCertificates = new[] { X509CertificateLoader.LoadCertificate(__testCert) };
+            var oldClientCertificates = new[] { X509CertificateLoader.LoadCertificate(s_testCert) };
+            var newClientCertificates = new[] { X509CertificateLoader.LoadCertificate(s_testCert) };
             var subject = new SslStreamSettings(clientCertificates: oldClientCertificates);
 
             var result = subject.With(clientCertificates: newClientCertificates);
@@ -197,7 +197,7 @@ namespace MongoDB.Driver.Core.Configuration
             result.ServerCertificateValidationCallback.Should().Be(newServerCertificateValidationCallback);
         }
 
-        private static readonly byte[] __testCert =
+        private static readonly byte[] s_testCert =
         [
             48, 130, 2, 120, 48, 130, 1, 225, 160, 3, 2, 1, 2, 2, 9, 0, 206, 136, 148, 86, 218, 120, 139, 228, 48, 13,
             6, 9, 42, 134, 72, 134, 247, 13, 1, 1, 5, 5, 0, 48, 85, 49, 11, 48, 9, 6, 3, 85, 4, 6, 19, 2, 85, 83, 49,

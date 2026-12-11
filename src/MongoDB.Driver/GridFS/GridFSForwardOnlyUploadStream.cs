@@ -27,7 +27,7 @@ namespace MongoDB.Driver.GridFS
     internal class GridFSForwardOnlyUploadStream<TFileId> : GridFSUploadStream<TFileId>
     {
         #region static
-        private static readonly Task __completedTask = Task.FromResult(true);
+        private static readonly Task s_completedTask = Task.FromResult(true);
         #endregion
 
         private bool _aborted;
@@ -169,7 +169,7 @@ namespace MongoDB.Driver.GridFS
         public override Task FlushAsync(CancellationToken cancellationToken)
         {
             // do nothing
-            return __completedTask;
+            return s_completedTask;
         }
 
         public override int Read(byte[] buffer, int offset, int count)

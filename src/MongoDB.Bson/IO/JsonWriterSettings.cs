@@ -23,7 +23,7 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public class JsonWriterSettings : BsonWriterSettings
     {
-        private static JsonWriterSettings __defaults = null; // delay creation to pick up the latest default values
+        private static JsonWriterSettings s_defaults = null; // delay creation to pick up the latest default values
 
         private bool _indent = false;
         private string _indentChars = "  ";
@@ -45,13 +45,13 @@ namespace MongoDB.Bson.IO
         {
             get
             {
-                if (__defaults == null)
+                if (s_defaults == null)
                 {
-                    __defaults = new JsonWriterSettings();
+                    s_defaults = new JsonWriterSettings();
                 }
-                return __defaults;
+                return s_defaults;
             }
-            set { __defaults = value; }
+            set { s_defaults = value; }
         }
 
         /// <summary>

@@ -33,7 +33,7 @@ namespace MongoDB.Driver.Core.Operations
 {
     public class AggregateToCollectionOperationTests : OperationTestBase
     {
-        private static readonly BsonDocument[] __pipeline = new[]
+        private static readonly BsonDocument[] s_pipeline = new[]
         {
                 BsonDocument.Parse("{ $match : { _id : 1 } }"),
                 BsonDocument.Parse("{ $out : \"awesome\" }")
@@ -42,11 +42,11 @@ namespace MongoDB.Driver.Core.Operations
         [Fact]
         public void Constructor_with_databaseNamespace_should_create_a_valid_instance()
         {
-            var subject = new AggregateToCollectionOperation(_databaseNamespace, __pipeline, _messageEncoderSettings);
+            var subject = new AggregateToCollectionOperation(_databaseNamespace, s_pipeline, _messageEncoderSettings);
 
             subject.CollectionNamespace.Should().BeNull();
             subject.DatabaseNamespace.Should().BeSameAs(_databaseNamespace);
-            subject.Pipeline.Should().Equal(__pipeline);
+            subject.Pipeline.Should().Equal(s_pipeline);
             subject.MessageEncoderSettings.Should().BeSameAs(_messageEncoderSettings);
 
             subject.AllowDiskUse.Should().NotHaveValue();
@@ -59,11 +59,11 @@ namespace MongoDB.Driver.Core.Operations
         [Fact]
         public void Constructor_with_collectionNamespace_should_create_a_valid_instance()
         {
-            var subject = new AggregateToCollectionOperation(_collectionNamespace, __pipeline, _messageEncoderSettings);
+            var subject = new AggregateToCollectionOperation(_collectionNamespace, s_pipeline, _messageEncoderSettings);
 
             subject.CollectionNamespace.Should().BeSameAs(_collectionNamespace);
             subject.DatabaseNamespace.Should().BeSameAs(_collectionNamespace.DatabaseNamespace);
-            subject.Pipeline.Should().Equal(__pipeline);
+            subject.Pipeline.Should().Equal(s_pipeline);
             subject.MessageEncoderSettings.Should().BeSameAs(_messageEncoderSettings);
 
             subject.AllowDiskUse.Should().NotHaveValue();
@@ -93,7 +93,7 @@ namespace MongoDB.Driver.Core.Operations
         [Fact]
         public void Constructor_should_throw_when_databaseNamespace_is_null()
         {
-            var exception = Record.Exception(() => new AggregateToCollectionOperation((DatabaseNamespace)null, __pipeline, _messageEncoderSettings));
+            var exception = Record.Exception(() => new AggregateToCollectionOperation((DatabaseNamespace)null, s_pipeline, _messageEncoderSettings));
 
             var argumentNullException = exception.Should().BeOfType<ArgumentNullException>().Subject;
             argumentNullException.ParamName.Should().Be("databaseNamespace");
@@ -102,7 +102,7 @@ namespace MongoDB.Driver.Core.Operations
         [Fact]
         public void Constructor_should_throw_when_collectionNamespace_is_null()
         {
-            var exception = Record.Exception(() => new AggregateToCollectionOperation((CollectionNamespace)null, __pipeline, _messageEncoderSettings));
+            var exception = Record.Exception(() => new AggregateToCollectionOperation((CollectionNamespace)null, s_pipeline, _messageEncoderSettings));
 
             var argumentNullException = exception.Should().BeOfType<ArgumentNullException>().Subject;
             argumentNullException.ParamName.Should().Be("collectionNamespace");
@@ -129,7 +129,7 @@ namespace MongoDB.Driver.Core.Operations
         [Fact]
         public void Constructor_should_throw_when_messageEncoderSettings_is_null()
         {
-            var exception = Record.Exception(() => new AggregateToCollectionOperation(_collectionNamespace, __pipeline, null));
+            var exception = Record.Exception(() => new AggregateToCollectionOperation(_collectionNamespace, s_pipeline, null));
 
             var argumentNullException = exception.Should().BeOfType<ArgumentNullException>().Subject;
             argumentNullException.ParamName.Should().Be("messageEncoderSettings");
@@ -141,7 +141,7 @@ namespace MongoDB.Driver.Core.Operations
             [Values(null, false, true)]
             bool? value)
         {
-            var subject = new AggregateToCollectionOperation(_collectionNamespace, __pipeline, _messageEncoderSettings);
+            var subject = new AggregateToCollectionOperation(_collectionNamespace, s_pipeline, _messageEncoderSettings);
 
             subject.AllowDiskUse = value;
             var result = subject.AllowDiskUse;
@@ -155,7 +155,7 @@ namespace MongoDB.Driver.Core.Operations
             [Values(null, false, true)]
             bool? value)
         {
-            var subject = new AggregateToCollectionOperation(_collectionNamespace, __pipeline, _messageEncoderSettings);
+            var subject = new AggregateToCollectionOperation(_collectionNamespace, s_pipeline, _messageEncoderSettings);
 
             subject.BypassDocumentValidation = value;
             var result = subject.BypassDocumentValidation;
@@ -169,7 +169,7 @@ namespace MongoDB.Driver.Core.Operations
             [Values(null, "en_US")]
             string locale)
         {
-            var subject = new AggregateToCollectionOperation(_collectionNamespace, __pipeline, _messageEncoderSettings);
+            var subject = new AggregateToCollectionOperation(_collectionNamespace, s_pipeline, _messageEncoderSettings);
             var value = locale == null ? null : new Collation(locale);
 
             subject.Collation = value;
@@ -181,7 +181,7 @@ namespace MongoDB.Driver.Core.Operations
         [Fact]
         public void Comment_get_and_set_should_work()
         {
-            var subject = new AggregateToCollectionOperation(_collectionNamespace, __pipeline, _messageEncoderSettings);
+            var subject = new AggregateToCollectionOperation(_collectionNamespace, s_pipeline, _messageEncoderSettings);
             var value = (BsonValue)"test";
 
             subject.Comment = value;
@@ -193,7 +193,7 @@ namespace MongoDB.Driver.Core.Operations
         [Fact]
         public void Hint_get_and_set_should_work()
         {
-            var subject = new AggregateToCollectionOperation(_collectionNamespace, __pipeline, _messageEncoderSettings);
+            var subject = new AggregateToCollectionOperation(_collectionNamespace, s_pipeline, _messageEncoderSettings);
             var value = new BsonDocument("x", 1);
 
             subject.Hint = value;
@@ -205,7 +205,7 @@ namespace MongoDB.Driver.Core.Operations
         [Fact]
         public void Let_get_and_set_should_work()
         {
-            var subject = new AggregateToCollectionOperation(_collectionNamespace, __pipeline, _messageEncoderSettings);
+            var subject = new AggregateToCollectionOperation(_collectionNamespace, s_pipeline, _messageEncoderSettings);
             var value = new BsonDocument("x", "y");
 
             subject.Let = value;
@@ -219,7 +219,7 @@ namespace MongoDB.Driver.Core.Operations
         public void MaxTime_get_and_set_should_work(
             [Values(-10000, 0, 1, 10000, 99999)] long maxTimeTicks)
         {
-            var subject = new AggregateToCollectionOperation(_collectionNamespace, __pipeline, _messageEncoderSettings);
+            var subject = new AggregateToCollectionOperation(_collectionNamespace, s_pipeline, _messageEncoderSettings);
             var value = TimeSpan.FromTicks(maxTimeTicks);
 
             subject.MaxTime = value;
@@ -233,7 +233,7 @@ namespace MongoDB.Driver.Core.Operations
         public void MaxTime_set_should_throw_when_value_is_invalid(
             [Values(-10001, -9999, -1)] long maxTimeTicks)
         {
-            var subject = new AggregateToCollectionOperation(_collectionNamespace, __pipeline, _messageEncoderSettings);
+            var subject = new AggregateToCollectionOperation(_collectionNamespace, s_pipeline, _messageEncoderSettings);
             var value = TimeSpan.FromTicks(maxTimeTicks);
 
             var exception = Record.Exception(() => subject.MaxTime = value);
@@ -246,7 +246,7 @@ namespace MongoDB.Driver.Core.Operations
         [ParameterAttributeData]
         public void ReadConcern_get_and_set_should_work([Values(ReadConcernLevel.Local, ReadConcernLevel.Majority)] ReadConcernLevel level)
         {
-            var subject = new AggregateToCollectionOperation(_collectionNamespace, __pipeline, _messageEncoderSettings);
+            var subject = new AggregateToCollectionOperation(_collectionNamespace, s_pipeline, _messageEncoderSettings);
             var value = new ReadConcern(new Optional<ReadConcernLevel?>(level));
 
             subject.ReadConcern = value;
@@ -258,7 +258,7 @@ namespace MongoDB.Driver.Core.Operations
         [Fact]
         public void ReadPreference_get_and_set_should_work()
         {
-            var subject = new AggregateToCollectionOperation(_collectionNamespace, __pipeline, _messageEncoderSettings);
+            var subject = new AggregateToCollectionOperation(_collectionNamespace, s_pipeline, _messageEncoderSettings);
             var value = new ReadPreference(ReadPreferenceMode.Primary);
 
             subject.ReadPreference = value;
@@ -273,7 +273,7 @@ namespace MongoDB.Driver.Core.Operations
             [Values(1, 2)]
             int w)
         {
-            var subject = new AggregateToCollectionOperation(_collectionNamespace, __pipeline, _messageEncoderSettings);
+            var subject = new AggregateToCollectionOperation(_collectionNamespace, s_pipeline, _messageEncoderSettings);
             var value = new WriteConcern(w);
 
             subject.WriteConcern = value;
@@ -302,7 +302,7 @@ namespace MongoDB.Driver.Core.Operations
         [Fact]
         public void CreateCommand_should_return_expected_result()
         {
-            var subject = new AggregateToCollectionOperation(_collectionNamespace, __pipeline, _messageEncoderSettings);
+            var subject = new AggregateToCollectionOperation(_collectionNamespace, s_pipeline, _messageEncoderSettings);
             var connectionDescription = OperationTestHelper.CreateConnectionDescription();
             using var session = OperationTestHelper.CreateSession();
             using var operationContext = new OperationContext(session);
@@ -312,7 +312,7 @@ namespace MongoDB.Driver.Core.Operations
             var expectedResult = new BsonDocument
             {
                 { "aggregate", _collectionNamespace.CollectionName },
-                { "pipeline", new BsonArray(__pipeline) },
+                { "pipeline", new BsonArray(s_pipeline) },
                 { "cursor", new BsonDocument() }
             };
             result.Should().Be(expectedResult);
@@ -324,7 +324,7 @@ namespace MongoDB.Driver.Core.Operations
             [Values(null, false, true)]
             bool? allowDiskUse)
         {
-            var subject = new AggregateToCollectionOperation(_collectionNamespace, __pipeline, _messageEncoderSettings)
+            var subject = new AggregateToCollectionOperation(_collectionNamespace, s_pipeline, _messageEncoderSettings)
             {
                 AllowDiskUse = allowDiskUse
             };
@@ -337,7 +337,7 @@ namespace MongoDB.Driver.Core.Operations
             var expectedResult = new BsonDocument
             {
                 { "aggregate", _collectionNamespace.CollectionName },
-                { "pipeline", new BsonArray(__pipeline) },
+                { "pipeline", new BsonArray(s_pipeline) },
                 { "allowDiskUse", () => allowDiskUse.Value, allowDiskUse != null },
                 { "cursor", new BsonDocument() }
             };
@@ -350,7 +350,7 @@ namespace MongoDB.Driver.Core.Operations
             [Values(null, false, true)]
             bool? bypassDocumentValidation)
         {
-            var subject = new AggregateToCollectionOperation(_collectionNamespace, __pipeline, _messageEncoderSettings)
+            var subject = new AggregateToCollectionOperation(_collectionNamespace, s_pipeline, _messageEncoderSettings)
             {
                 BypassDocumentValidation = bypassDocumentValidation
             };
@@ -363,7 +363,7 @@ namespace MongoDB.Driver.Core.Operations
             var expectedResult = new BsonDocument
             {
                 { "aggregate", _collectionNamespace.CollectionName },
-                { "pipeline", new BsonArray(__pipeline) },
+                { "pipeline", new BsonArray(s_pipeline) },
                 { "bypassDocumentValidation", () => bypassDocumentValidation.Value, bypassDocumentValidation != null },
                 { "cursor", new BsonDocument() }
             };
@@ -377,7 +377,7 @@ namespace MongoDB.Driver.Core.Operations
             string locale)
         {
             var collation = locale == null ? null : new Collation(locale);
-            var subject = new AggregateToCollectionOperation(_collectionNamespace, __pipeline, _messageEncoderSettings)
+            var subject = new AggregateToCollectionOperation(_collectionNamespace, s_pipeline, _messageEncoderSettings)
             {
                 Collation = collation
             };
@@ -390,7 +390,7 @@ namespace MongoDB.Driver.Core.Operations
             var expectedResult = new BsonDocument
             {
                 { "aggregate", _collectionNamespace.CollectionName },
-                { "pipeline", new BsonArray(__pipeline) },
+                { "pipeline", new BsonArray(s_pipeline) },
                 { "collation", () => collation.ToBsonDocument(), collation != null },
                 { "cursor", new BsonDocument() }
             };
@@ -403,7 +403,7 @@ namespace MongoDB.Driver.Core.Operations
             [Values(null, "test")]
             string comment)
         {
-            var subject = new AggregateToCollectionOperation(_collectionNamespace, __pipeline, _messageEncoderSettings)
+            var subject = new AggregateToCollectionOperation(_collectionNamespace, s_pipeline, _messageEncoderSettings)
             {
                 Comment = comment,
             };
@@ -416,7 +416,7 @@ namespace MongoDB.Driver.Core.Operations
             var expectedResult = new BsonDocument
             {
                 { "aggregate", _collectionNamespace.CollectionName },
-                { "pipeline", new BsonArray(__pipeline) },
+                { "pipeline", new BsonArray(s_pipeline) },
                 { "cursor", new BsonDocument() },
                 { "comment", () => comment, comment != null }
             };
@@ -430,7 +430,7 @@ namespace MongoDB.Driver.Core.Operations
             string hintJson)
         {
             var hint = hintJson == null ? null : BsonDocument.Parse(hintJson);
-            var subject = new AggregateToCollectionOperation(_collectionNamespace, __pipeline, _messageEncoderSettings)
+            var subject = new AggregateToCollectionOperation(_collectionNamespace, s_pipeline, _messageEncoderSettings)
             {
                 Hint = hint
             };
@@ -443,7 +443,7 @@ namespace MongoDB.Driver.Core.Operations
             var expectedResult = new BsonDocument
             {
                 { "aggregate", _collectionNamespace.CollectionName },
-                { "pipeline", new BsonArray(__pipeline) },
+                { "pipeline", new BsonArray(s_pipeline) },
                 { "cursor", new BsonDocument() },
                 { "hint", () => hint, hint != null }
             };
@@ -457,7 +457,7 @@ namespace MongoDB.Driver.Core.Operations
             string letJson)
         {
             var let = letJson == null ? null : BsonDocument.Parse(letJson);
-            var subject = new AggregateToCollectionOperation(_collectionNamespace, __pipeline, _messageEncoderSettings)
+            var subject = new AggregateToCollectionOperation(_collectionNamespace, s_pipeline, _messageEncoderSettings)
             {
                 Let = let
             };
@@ -470,7 +470,7 @@ namespace MongoDB.Driver.Core.Operations
             var expectedResult = new BsonDocument
             {
                 { "aggregate", _collectionNamespace.CollectionName },
-                { "pipeline", new BsonArray(__pipeline) },
+                { "pipeline", new BsonArray(s_pipeline) },
                 { "cursor", new BsonDocument() },
                 { "let", () => let, let != null }
             };
@@ -486,7 +486,7 @@ namespace MongoDB.Driver.Core.Operations
         [InlineData(10001, 2)]
         public void CreateCommand_should_return_expected_result_when_MaxTime_is_set(long maxTimeTicks, int expectedMaxTimeMS)
         {
-            var subject = new AggregateToCollectionOperation(_collectionNamespace, __pipeline, _messageEncoderSettings)
+            var subject = new AggregateToCollectionOperation(_collectionNamespace, s_pipeline, _messageEncoderSettings)
             {
                 MaxTime = TimeSpan.FromTicks(maxTimeTicks)
             };
@@ -499,7 +499,7 @@ namespace MongoDB.Driver.Core.Operations
             var expectedResult = new BsonDocument
             {
                 { "aggregate", _collectionNamespace.CollectionName },
-                { "pipeline", new BsonArray(__pipeline) },
+                { "pipeline", new BsonArray(s_pipeline) },
                 { "maxTimeMS", expectedMaxTimeMS },
                 { "cursor", new BsonDocument() }
             };
@@ -512,7 +512,7 @@ namespace MongoDB.Driver.Core.Operations
         [InlineData(-1)]
         public void CreateCommand_should_ignore_maxtime_if_timeout_specified(int timeoutMs)
         {
-            var subject = new AggregateToCollectionOperation(_collectionNamespace, __pipeline, _messageEncoderSettings)
+            var subject = new AggregateToCollectionOperation(_collectionNamespace, s_pipeline, _messageEncoderSettings)
             {
                 MaxTime = TimeSpan.FromTicks(10)
             };
@@ -530,7 +530,7 @@ namespace MongoDB.Driver.Core.Operations
             [Values(ReadConcernLevel.Majority)] ReadConcernLevel readConcernLevel,
             [Values(false, true)] bool withReadConcern)
         {
-            var subject = new AggregateToCollectionOperation(_collectionNamespace, __pipeline, _messageEncoderSettings);
+            var subject = new AggregateToCollectionOperation(_collectionNamespace, s_pipeline, _messageEncoderSettings);
             if (withReadConcern)
             {
                 subject.ReadConcern = new ReadConcern(readConcernLevel);
@@ -544,7 +544,7 @@ namespace MongoDB.Driver.Core.Operations
             var expectedResult = new BsonDocument
             {
                 { "aggregate", _collectionNamespace.CollectionName },
-                { "pipeline", new BsonArray(__pipeline) },
+                { "pipeline", new BsonArray(s_pipeline) },
                 { "readConcern", () => subject.ReadConcern.ToBsonDocument(), withReadConcern },
                 { "cursor", new BsonDocument() }
             };
@@ -558,7 +558,7 @@ namespace MongoDB.Driver.Core.Operations
             int? w)
         {
             var writeConcern = w.HasValue ? new WriteConcern(w.Value) : null;
-            var subject = new AggregateToCollectionOperation(_collectionNamespace, __pipeline, _messageEncoderSettings)
+            var subject = new AggregateToCollectionOperation(_collectionNamespace, s_pipeline, _messageEncoderSettings)
             {
                 WriteConcern = writeConcern
             };
@@ -571,7 +571,7 @@ namespace MongoDB.Driver.Core.Operations
             var expectedResult = new BsonDocument
             {
                 { "aggregate", _collectionNamespace.CollectionName },
-                { "pipeline", new BsonArray(__pipeline) },
+                { "pipeline", new BsonArray(s_pipeline) },
                 { "writeConcern", () => writeConcern.ToBsonDocument(), writeConcern != null },
                 { "cursor", new BsonDocument() }
             };
@@ -680,7 +680,7 @@ namespace MongoDB.Driver.Core.Operations
         {
             RequireServer.Check();
             EnsureTestData();
-            var subject = new AggregateToCollectionOperation(_collectionNamespace, __pipeline, _messageEncoderSettings)
+            var subject = new AggregateToCollectionOperation(_collectionNamespace, s_pipeline, _messageEncoderSettings)
             {
                 AllowDiskUse = allowDiskUse
             };
@@ -702,7 +702,7 @@ namespace MongoDB.Driver.Core.Operations
         {
             RequireServer.Check();
             EnsureTestData();
-            var subject = new AggregateToCollectionOperation(_collectionNamespace, __pipeline, _messageEncoderSettings)
+            var subject = new AggregateToCollectionOperation(_collectionNamespace, s_pipeline, _messageEncoderSettings)
             {
                 BypassDocumentValidation = bypassDocumentValidation
             };
@@ -777,7 +777,7 @@ namespace MongoDB.Driver.Core.Operations
         {
             RequireServer.Check().ClusterTypes(ClusterType.Standalone, ClusterType.ReplicaSet);
             EnsureTestData();
-            var subject = new AggregateToCollectionOperation(_collectionNamespace, __pipeline, _messageEncoderSettings)
+            var subject = new AggregateToCollectionOperation(_collectionNamespace, s_pipeline, _messageEncoderSettings)
             {
                 Comment = "test"
             };
@@ -803,7 +803,7 @@ namespace MongoDB.Driver.Core.Operations
         {
             RequireServer.Check();
             EnsureTestData();
-            var subject = new AggregateToCollectionOperation(_collectionNamespace, __pipeline, _messageEncoderSettings)
+            var subject = new AggregateToCollectionOperation(_collectionNamespace, s_pipeline, _messageEncoderSettings)
             {
                 Hint = "_id_"
             };
@@ -880,7 +880,7 @@ namespace MongoDB.Driver.Core.Operations
             RequireServer.Check();
             EnsureTestData();
             var maxTime = milliseconds == null ? (TimeSpan?)null : TimeSpan.FromMilliseconds(milliseconds.Value);
-            var subject = new AggregateToCollectionOperation(_collectionNamespace, __pipeline, _messageEncoderSettings)
+            var subject = new AggregateToCollectionOperation(_collectionNamespace, s_pipeline, _messageEncoderSettings)
             {
                 MaxTime = maxTime
             };
@@ -900,7 +900,7 @@ namespace MongoDB.Driver.Core.Operations
         {
             RequireServer.Check().ClusterType(ClusterType.ReplicaSet);
             EnsureTestData();
-            var subject = new AggregateToCollectionOperation(_collectionNamespace, __pipeline, _messageEncoderSettings)
+            var subject = new AggregateToCollectionOperation(_collectionNamespace, s_pipeline, _messageEncoderSettings)
             {
                 WriteConcern = new WriteConcern(9)
             };
@@ -917,7 +917,7 @@ namespace MongoDB.Driver.Core.Operations
         {
             RequireServer.Check();
             EnsureTestData();
-            var subject = new AggregateToCollectionOperation(_collectionNamespace, __pipeline, _messageEncoderSettings);
+            var subject = new AggregateToCollectionOperation(_collectionNamespace, s_pipeline, _messageEncoderSettings);
 
             VerifySessionIdWasSentWhenSupported(subject, "aggregate", async);
         }
@@ -927,7 +927,7 @@ namespace MongoDB.Driver.Core.Operations
         public async Task Execute_should_set_operation_name([Values(false, true)] bool async)
         {
             RequireServer.Check();
-            var subject = new AggregateToCollectionOperation(_collectionNamespace, __pipeline, _messageEncoderSettings);
+            var subject = new AggregateToCollectionOperation(_collectionNamespace, s_pipeline, _messageEncoderSettings);
 
             await VerifyOperationNameIsSet(subject, async, "aggregate");
         }

@@ -22,13 +22,13 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public static class Utf8Helper
     {
-        private static readonly string[] __asciiStringTable = new string[128];
+        private static readonly string[] s_asciiStringTable = new string[128];
 
         static Utf8Helper()
         {
-            for (int i = 0; i < __asciiStringTable.Length; ++i)
+            for (int i = 0; i < s_asciiStringTable.Length; ++i)
             {
-                __asciiStringTable[i] = new string((char)i, 1);
+                s_asciiStringTable[i] = new string((char)i, 1);
             }
         }
 
@@ -51,9 +51,9 @@ namespace MongoDB.Bson.IO
                 // special case single character strings
                 case 1:
                     var byte1 = (int)bytes[index];
-                    if (byte1 < __asciiStringTable.Length)
+                    if (byte1 < s_asciiStringTable.Length)
                     {
-                        return __asciiStringTable[byte1];
+                        return s_asciiStringTable[byte1];
                     }
                     break;
             }

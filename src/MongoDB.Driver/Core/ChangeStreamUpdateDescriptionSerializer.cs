@@ -27,8 +27,8 @@ namespace MongoDB.Driver
     public class ChangeStreamUpdateDescriptionSerializer : SealedClassSerializerBase<ChangeStreamUpdateDescription>
     {
         #region static
-        private static readonly ChangeStreamUpdateDescriptionSerializer __instance = new ChangeStreamUpdateDescriptionSerializer();
-        private static readonly IBsonSerializer<string[]> __stringArraySerializer = new ArraySerializer<string>();
+        private static readonly ChangeStreamUpdateDescriptionSerializer s_instance = new ChangeStreamUpdateDescriptionSerializer();
+        private static readonly IBsonSerializer<string[]> s_stringArraySerializer = new ArraySerializer<string>();
 
         /// <summary>
         /// Gets a ChangeStreamUpdateDescriptionSerializer.
@@ -36,7 +36,7 @@ namespace MongoDB.Driver
         /// <value>
         /// A ChangeStreamUpdateDescriptionSerializer.
         /// </value>
-        public static ChangeStreamUpdateDescriptionSerializer Instance => __instance;
+        public static ChangeStreamUpdateDescriptionSerializer Instance => s_instance;
         #endregion
 
         /// <inheritdoc />
@@ -64,7 +64,7 @@ namespace MongoDB.Driver
                         break;
 
                     case "removedFields":
-                        removedFields = __stringArraySerializer.Deserialize(context);
+                        removedFields = s_stringArraySerializer.Deserialize(context);
                         break;
 
                     case "truncatedArrays":
@@ -89,7 +89,7 @@ namespace MongoDB.Driver
             writer.WriteName("updatedFields");
             BsonDocumentSerializer.Instance.Serialize(context, value.UpdatedFields);
             writer.WriteName("removedFields");
-            __stringArraySerializer.Serialize(context, value.RemovedFields);
+            s_stringArraySerializer.Serialize(context, value.RemovedFields);
             if (value.TruncatedArrays != null)
             {
                 writer.WriteName("truncatedArrays");

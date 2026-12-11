@@ -197,7 +197,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionTo
         {
             public readonly int Identifier;
             public DateTime SpawnDate;
-            private string spawnText;
+            private string _spawnText;
 
             public SpawnDataClass(int identifier, DateTime spawnDate)
             {
@@ -207,8 +207,8 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionTo
 
             public string SpawnText
             {
-                get => spawnText;
-                set => spawnText = value;
+                get => _spawnText;
+                set => _spawnText = value;
             }
         }
 
@@ -231,14 +231,14 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionTo
             [BsonElement]
             public readonly int Identifier;
             public DateTime SpawnDate;
-            private string spawnText;
+            private string _spawnText;
 
             // this constructor is required for the test to compile
             public SpawnDataStruct(int identifier, DateTime spawnDate)
             {
                 Identifier = identifier;
                 SpawnDate = spawnDate;
-                spawnText = default;
+                _spawnText = default;
             }
 
             // this constructor is required to be able to deserialize instances of this struct
@@ -247,13 +247,13 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionTo
             {
                 Identifier = identifier;
                 SpawnDate = spawnDate;
-                this.spawnText = spawnText;
+                _spawnText = spawnText;
             }
 
             public string SpawnText
             {
-                get => spawnText;
-                set => spawnText = value;
+                get => _spawnText;
+                set => _spawnText = value;
             }
         }
 

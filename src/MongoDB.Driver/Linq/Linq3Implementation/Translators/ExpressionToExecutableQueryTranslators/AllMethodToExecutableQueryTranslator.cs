@@ -33,8 +33,8 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
 {
     internal static class AllMethodToExecutableQueryTranslator
     {
-        private static readonly AllFinalizer __finalizer = new AllFinalizer();
-        private static readonly IBsonSerializer<BsonNull> __outputSerializer = new WrappedValueSerializer<BsonNull>("_v", BsonNullSerializer.Instance);
+        private static readonly AllFinalizer s_finalizer = new AllFinalizer();
+        private static readonly IBsonSerializer<BsonNull> s_outputSerializer = new WrappedValueSerializer<BsonNull>("_v", BsonNullSerializer.Instance);
 
         public static ExecutableQuery<TDocument, bool> Translate<TDocument>(MongoQueryProvider<TDocument> provider, TranslationContext context, MethodCallExpression expression)
         {
@@ -56,12 +56,12 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
                     AstStage.Project(
                         AstProject.ExcludeId(),
                         AstProject.Set("_v", BsonNull.Value)),
-                    __outputSerializer);
+                    s_outputSerializer);
 
                 return ExecutableQuery.Create(
                     provider,
                     pipeline,
-                    __finalizer);
+                    s_finalizer);
             }
 
             throw new ExpressionNotSupportedException(expression);

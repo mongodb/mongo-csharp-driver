@@ -22,7 +22,7 @@ namespace MongoDB.Bson.IO
     /// </summary>
     public class BsonDocumentWriterSettings : BsonWriterSettings
     {
-        private static BsonDocumentWriterSettings __defaults = null; // delay creation to pick up the latest default values
+        private static BsonDocumentWriterSettings s_defaults = null; // delay creation to pick up the latest default values
 
         /// <summary>
         /// Initializes a new instance of the BsonDocumentWriterSettings class.
@@ -38,13 +38,13 @@ namespace MongoDB.Bson.IO
         {
             get
             {
-                if (__defaults == null)
+                if (s_defaults == null)
                 {
-                    __defaults = new BsonDocumentWriterSettings();
+                    s_defaults = new BsonDocumentWriterSettings();
                 }
-                return __defaults;
+                return s_defaults;
             }
-            set { __defaults = value; }
+            set { s_defaults = value; }
         }
 
         /// <summary>

@@ -23,7 +23,7 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages
 {
     internal abstract class CommandMessage : MongoDBMessage
     {
-        private static readonly HashSet<string> __messagesNotToBeCompressed = new HashSet<string>
+        private static readonly HashSet<string> s_messagesNotToBeCompressed = new HashSet<string>
         {
             "hello",
             OppressiveLanguageConstants.LegacyHelloCommandName,
@@ -64,7 +64,7 @@ namespace MongoDB.Driver.Core.WireProtocol.Messages
                 var command = (BsonDocument)type0Section.Document; // could be a RawBsonDocument but that's OK
                 var commandName = command.GetElement(0).Name;
 
-                if (__messagesNotToBeCompressed.Contains(commandName))
+                if (s_messagesNotToBeCompressed.Contains(commandName))
                 {
                     return false;
                 }

@@ -28,8 +28,8 @@ namespace MongoDB.Driver.Core.Clusters.ServerSelectors
     public class ReadPreferenceServerSelector : IServerSelector
     {
         #region static
-        private static readonly ServerDescription[] __noServers = new ServerDescription[0];
-        private static readonly ReadPreferenceServerSelector __primary = new ReadPreferenceServerSelector(ReadPreference.Primary);
+        private static readonly ServerDescription[] s_noServers = new ServerDescription[0];
+        private static readonly ReadPreferenceServerSelector s_primary = new ReadPreferenceServerSelector(ReadPreference.Primary);
 
         /// <summary>
         /// Gets a ReadPreferenceServerSelector that selects the Primary.
@@ -39,7 +39,7 @@ namespace MongoDB.Driver.Core.Clusters.ServerSelectors
         /// </value>
         public static ReadPreferenceServerSelector Primary
         {
-            get { return __primary; }
+            get { return s_primary; }
         }
         #endregion
 
@@ -76,7 +76,7 @@ namespace MongoDB.Driver.Core.Clusters.ServerSelectors
                 case ClusterType.ReplicaSet: return SelectForReplicaSet(cluster, servers);
                 case ClusterType.Sharded: return SelectForShardedCluster(servers);
                 case ClusterType.Standalone: return SelectForStandaloneCluster(servers);
-                case ClusterType.Unknown: return __noServers;
+                case ClusterType.Unknown: return s_noServers;
                 case ClusterType.LoadBalanced: return SelectForLoadBalancedCluster(servers);
                 default:
                     var message = string.Format("ReadPreferenceServerSelector is not implemented for cluster of type: {0}.", cluster.Type);
@@ -123,7 +123,7 @@ namespace MongoDB.Driver.Core.Clusters.ServerSelectors
                 }
             }
 
-            return __noServers;
+            return s_noServers;
         }
 
         private IEnumerable<ServerDescription> SelectForReplicaSet(ClusterDescription cluster, IEnumerable<ServerDescription> servers)

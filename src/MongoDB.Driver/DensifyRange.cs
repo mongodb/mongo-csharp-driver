@@ -93,18 +93,18 @@ namespace MongoDB.Driver
     public sealed class DensifyBounds
     {
         #region static
-        private static readonly DensifyBounds __full = new DensifyBounds("full");
-        private static readonly DensifyBounds __partition = new DensifyBounds("partition");
+        private static readonly DensifyBounds s_full = new DensifyBounds("full");
+        private static readonly DensifyBounds s_partition = new DensifyBounds("partition");
 
         /// <summary>
         /// Gets a DensifyBounds representing the "full" bounds.
         /// </summary>
-        public static DensifyBounds Full => __full;
+        public static DensifyBounds Full => s_full;
 
         /// <summary>
         /// Gets a DensifyBounds representing the "partition" bounds.
         /// </summary>
-        public static DensifyBounds Partition => __partition;
+        public static DensifyBounds Partition => s_partition;
         #endregion
 
         private readonly string _keyword;
@@ -235,11 +235,11 @@ namespace MongoDB.Driver
     public sealed class DensifyKeywordNumericBounds<TNumber> : DensifyNumericBounds<TNumber>
     {
         #region static
-        private static readonly DensifyKeywordNumericBounds<TNumber> __full = new DensifyKeywordNumericBounds<TNumber>("full");
-        private static readonly DensifyKeywordNumericBounds<TNumber> __partition = new DensifyKeywordNumericBounds<TNumber>("partition");
+        private static readonly DensifyKeywordNumericBounds<TNumber> s_full = new DensifyKeywordNumericBounds<TNumber>("full");
+        private static readonly DensifyKeywordNumericBounds<TNumber> s_partition = new DensifyKeywordNumericBounds<TNumber>("partition");
 
-        internal static DensifyKeywordNumericBounds<TNumber> Full => __full;
-        internal static DensifyKeywordNumericBounds<TNumber> Partition => __partition;
+        internal static DensifyKeywordNumericBounds<TNumber> Full => s_full;
+        internal static DensifyKeywordNumericBounds<TNumber> Partition => s_partition;
         #endregion
 
         private readonly string _keyword;
@@ -378,11 +378,11 @@ namespace MongoDB.Driver
     public sealed class DensifyKeywordDateTimeBounds : DensifyDateTimeBounds
     {
         #region static
-        private static readonly DensifyKeywordDateTimeBounds __full = new DensifyKeywordDateTimeBounds("full");
-        private static readonly DensifyKeywordDateTimeBounds __partition = new DensifyKeywordDateTimeBounds("partition");
+        private static readonly DensifyKeywordDateTimeBounds s_full = new DensifyKeywordDateTimeBounds("full");
+        private static readonly DensifyKeywordDateTimeBounds s_partition = new DensifyKeywordDateTimeBounds("partition");
 
-        internal static DensifyKeywordDateTimeBounds Full => __full;
-        internal static DensifyKeywordDateTimeBounds Partition => __partition;
+        internal static DensifyKeywordDateTimeBounds Full => s_full;
+        internal static DensifyKeywordDateTimeBounds Partition => s_partition;
         #endregion
 
         private readonly string _keyword;

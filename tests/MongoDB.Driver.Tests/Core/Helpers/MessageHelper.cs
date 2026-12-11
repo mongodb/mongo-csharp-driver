@@ -24,17 +24,17 @@ namespace MongoDB.Driver.Core.Helpers
 {
     internal sealed class MessageHelper
     {
-        private static readonly DatabaseNamespace __defaultDatabaseNamespace = new("foo");
-        private static readonly CollectionNamespace __defaultCollectionNamespace = new(__defaultDatabaseNamespace, "bar");
+        private static readonly DatabaseNamespace s_defaultDatabaseNamespace = new("foo");
+        private static readonly CollectionNamespace s_defaultCollectionNamespace = new(s_defaultDatabaseNamespace, "bar");
 
         public static CollectionNamespace DefaultCollectionNamespace
         {
-            get { return __defaultCollectionNamespace; }
+            get { return s_defaultCollectionNamespace; }
         }
 
         public static DatabaseNamespace DefaultDatabaseNamespace
         {
-            get { return __defaultDatabaseNamespace; }
+            get { return s_defaultDatabaseNamespace; }
         }
 
         public static RequestCommandMessage BuildCommand(
@@ -44,7 +44,7 @@ namespace MongoDB.Driver.Core.Helpers
         {
             if (databaseNamespace == null)
             {
-                databaseNamespace = __defaultDatabaseNamespace;
+                databaseNamespace = s_defaultDatabaseNamespace;
             }
 
             var section = new Type0CommandMessageSection<BsonDocument>(

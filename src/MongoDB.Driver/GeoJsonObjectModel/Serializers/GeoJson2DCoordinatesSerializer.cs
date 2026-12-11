@@ -23,7 +23,7 @@ namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
     /// </summary>
     public class GeoJson2DCoordinatesSerializer : ClassSerializerBase<GeoJson2DCoordinates>
     {
-        private static readonly IBsonSerializer<double> __doubleSerializer = new DoubleSerializer();
+        private static readonly IBsonSerializer<double> s_doubleSerializer = new DoubleSerializer();
 
         /// <summary>
         /// Deserializes a value.
@@ -36,8 +36,8 @@ namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
             var bsonReader = context.Reader;
 
             bsonReader.ReadStartArray();
-            var x = __doubleSerializer.Deserialize(context);
-            var y = __doubleSerializer.Deserialize(context);
+            var x = s_doubleSerializer.Deserialize(context);
+            var y = s_doubleSerializer.Deserialize(context);
             bsonReader.ReadEndArray();
 
             return new GeoJson2DCoordinates(x, y);

@@ -38,15 +38,15 @@ namespace MongoDB.Driver.Core.Tests.Core.ConnectionPools
     [Trait("Category", "Pool")]
     public class MaintenanceHelperTests
     {
-        private static readonly TimeSpan __dummyInterval = TimeSpan.FromMinutes(1);
-        private static readonly int __dummyPoolGeneration = 1;
-        private static readonly DnsEndPoint __endPoint = new DnsEndPoint("localhost", 27017);
-        private static readonly ServerId __serverId = new ServerId(new ClusterId(), __endPoint);
+        private static readonly TimeSpan s_dummyInterval = TimeSpan.FromMinutes(1);
+        private static readonly int s_dummyPoolGeneration = 1;
+        private static readonly DnsEndPoint s_endPoint = new DnsEndPoint("localhost", 27017);
+        private static readonly ServerId s_serverId = new ServerId(new ClusterId(), s_endPoint);
 
         [Fact]
         public void Constructor_should_throw_if_connectionPool_is_null()
         {
-            Record.Exception(() => new MaintenanceHelper(connectionPool: null, __dummyInterval)).Should().BeOfType<ArgumentNullException>();
+            Record.Exception(() => new MaintenanceHelper(connectionPool: null, s_dummyInterval)).Should().BeOfType<ArgumentNullException>();
         }
 
         [Fact]
@@ -117,7 +117,7 @@ namespace MongoDB.Driver.Core.Tests.Core.ConnectionPools
                 subject.IsRunning.Should().BeFalse();
                 subject.Start();
                 subject.IsRunning.Should().BeTrue();
-                subject.Stop(__dummyPoolGeneration);
+                subject.Stop(s_dummyPoolGeneration);
                 subject.IsRunning.Should().BeFalse();
             }
             subject.IsRunning.Should().BeFalse();
@@ -153,8 +153,8 @@ namespace MongoDB.Driver.Core.Tests.Core.ConnectionPools
                 connectionFactoryConfigurator: (factory) =>
                 {
                     factory
-                        .Setup(f => f.CreateConnection(__serverId, __endPoint))
-                        .Returns(() => new MockConnection(new ConnectionId(__serverId, ++connectionId), new ConnectionSettings(), eventCapturer));
+                        .Setup(f => f.CreateConnection(s_serverId, s_endPoint))
+                        .Returns(() => new MockConnection(new ConnectionId(s_serverId, ++connectionId), new ConnectionSettings(), eventCapturer));
                 })) // use to ensure that Maintenance attempt has been called
             {
                 var subject = pool._maintenanceHelper();
@@ -200,7 +200,7 @@ namespace MongoDB.Driver.Core.Tests.Core.ConnectionPools
 
         private MaintenanceHelper CreateSubject(ExclusiveConnectionPool pool)
         {
-            return new MaintenanceHelper(pool, __dummyInterval);
+            return new MaintenanceHelper(pool, s_dummyInterval);
         }
 
         private ExclusiveConnectionPool CreatePool(
@@ -214,8 +214,8 @@ namespace MongoDB.Driver.Core.Tests.Core.ConnectionPools
             if (connectionFactoryConfigurator == null)
             {
                 mockConnectionFactory
-                    .Setup(f => f.CreateConnection(__serverId, __endPoint))
-                    .Returns(() => new MockConnection(__serverId, new ConnectionSettings(), eventCapturer));
+                    .Setup(f => f.CreateConnection(s_serverId, s_endPoint))
+                    .Returns(() => new MockConnection(s_serverId, new ConnectionSettings(), eventCapturer));
             }
             else
             {
@@ -223,9 +223,9 @@ namespace MongoDB.Driver.Core.Tests.Core.ConnectionPools
             }
 
             var exclusiveConnectionPool = new ExclusiveConnectionPool(
-                __serverId,
-                __endPoint,
-                new ConnectionPoolSettings(maintenanceInterval: maintenanceInterval.GetValueOrDefault(defaultValue: __dummyInterval), minConnections: minPoolSize),
+                s_serverId,
+                s_endPoint,
+                new ConnectionPoolSettings(maintenanceInterval: maintenanceInterval.GetValueOrDefault(defaultValue: s_dummyInterval), minConnections: minPoolSize),
                 mockConnectionFactory.Object,
                 Mock.Of<IConnectionExceptionHandler>(),
                 eventCapturer.ToEventLogger<LogCategories.Connection>());

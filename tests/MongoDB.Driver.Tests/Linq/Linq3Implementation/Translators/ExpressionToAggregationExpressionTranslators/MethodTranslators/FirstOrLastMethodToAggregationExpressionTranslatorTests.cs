@@ -25,7 +25,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionTo
 {
     public class FirstOrLastMethodToAggregationExpressionTranslatorTests : LinqIntegrationTest<FirstOrLastMethodToAggregationExpressionTranslatorTests.ClassFixture>
     {
-        private static readonly bool FilterLimitIsSupported = Feature.FilterLimit.IsSupported(CoreTestConfiguration.MaxWireVersion);
+        private static readonly bool s_filterLimitIsSupported = Feature.FilterLimit.IsSupported(CoreTestConfiguration.MaxWireVersion);
 
         public FirstOrLastMethodToAggregationExpressionTranslatorTests(ClassFixture fixture)
             : base(fixture)
@@ -63,7 +63,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionTo
 
             var stages = Translate(collection, queryable);
 
-            if (FilterLimitIsSupported)
+            if (s_filterLimitIsSupported)
             {
                 AssertStages(stages, "{ $project : { _v : { $arrayElemAt : [{ $filter : { input : '$A', as : 'x', cond : { $gt : ['$$x', 1] }, limit : 1 } }, 0] }, _id : 0 } }");
             }
@@ -107,7 +107,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionTo
 
             var stages = Translate(collection, queryable);
 
-            if (FilterLimitIsSupported)
+            if (s_filterLimitIsSupported)
             {
                 AssertStages(stages, "{ $project : { _v : { $let : { vars : { values : { $filter : { input : '$A', as : 'x', cond : { $gt : ['$$x', 1] }, limit : 1 } } }, in : { $cond : { if : { $eq : [{ $size : '$$values' }, 0] }, then : 0, else : { $arrayElemAt : ['$$values', 0] } } } } }, _id : 0 } }");
             }

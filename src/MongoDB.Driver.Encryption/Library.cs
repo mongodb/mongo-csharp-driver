@@ -27,205 +27,205 @@ namespace MongoDB.Driver.Encryption
         static Library()
 #pragma warning restore CA1810
         {
-            _mongocrypt_version = new Lazy<Delegates.mongocrypt_version>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_version>("mongocrypt_version"), true);
+            s_mongocryptVersion = new Lazy<Delegates.mongocrypt_version>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_version>("mongocrypt_version"), true);
 
-            _mongocrypt_new = new Lazy<Delegates.mongocrypt_new>(
-                    () => __loader.Value.GetFunction<Delegates.mongocrypt_new>(("mongocrypt_new")), true);
-            _mongocrypt_setopt_log_handler = new Lazy<Delegates.mongocrypt_setopt_log_handler>(
-                    () => __loader.Value.GetFunction<Delegates.mongocrypt_setopt_log_handler>(
+            s_mongocryptNew = new Lazy<Delegates.mongocrypt_new>(
+                    () => s_loader.Value.GetFunction<Delegates.mongocrypt_new>(("mongocrypt_new")), true);
+            s_mongocryptSetoptLogHandler = new Lazy<Delegates.mongocrypt_setopt_log_handler>(
+                    () => s_loader.Value.GetFunction<Delegates.mongocrypt_setopt_log_handler>(
                         ("mongocrypt_setopt_log_handler")), true);
 
-            _mongocrypt_init = new Lazy<Delegates.mongocrypt_init>(
-                    () => __loader.Value.GetFunction<Delegates.mongocrypt_init>(("mongocrypt_init")), true);
-            _mongocrypt_destroy = new Lazy<Delegates.mongocrypt_destroy>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_destroy>(("mongocrypt_destroy")), true);
-            _mongocrypt_status = new Lazy<Delegates.mongocrypt_status>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_status>(("mongocrypt_status")), true);
+            s_mongocryptInit = new Lazy<Delegates.mongocrypt_init>(
+                    () => s_loader.Value.GetFunction<Delegates.mongocrypt_init>(("mongocrypt_init")), true);
+            s_mongocryptDestroy = new Lazy<Delegates.mongocrypt_destroy>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_destroy>(("mongocrypt_destroy")), true);
+            s_mongocryptStatus = new Lazy<Delegates.mongocrypt_status>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_status>(("mongocrypt_status")), true);
 
-            _mongocrypt_setopt_kms_providers = new Lazy<Delegates.mongocrypt_setopt_kms_providers>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_setopt_kms_providers>(
+            s_mongocryptSetoptKmsProviders = new Lazy<Delegates.mongocrypt_setopt_kms_providers>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_setopt_kms_providers>(
                     ("mongocrypt_setopt_kms_providers")), true);
-            _mongocrypt_ctx_setopt_key_encryption_key = new Lazy<Delegates.mongocrypt_ctx_setopt_key_encryption_key>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_ctx_setopt_key_encryption_key>(
+            s_mongocryptCtxSetoptKeyEncryptionKey = new Lazy<Delegates.mongocrypt_ctx_setopt_key_encryption_key>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_ctx_setopt_key_encryption_key>(
                     ("mongocrypt_ctx_setopt_key_encryption_key")), true);
 
-            _mongocrypt_is_crypto_available = new Lazy<Delegates.mongocrypt_is_crypto_available>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_is_crypto_available>("mongocrypt_is_crypto_available"), true);
+            s_mongocryptIsCryptoAvailable = new Lazy<Delegates.mongocrypt_is_crypto_available>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_is_crypto_available>("mongocrypt_is_crypto_available"), true);
 
-            _mongocrypt_setopt_aes_256_ecb = new Lazy<Delegates.mongocrypt_setopt_aes_256_ecb>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_setopt_aes_256_ecb>(
+            s_mongocryptSetoptAes256Ecb = new Lazy<Delegates.mongocrypt_setopt_aes_256_ecb>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_setopt_aes_256_ecb>(
                     ("mongocrypt_setopt_aes_256_ecb")), true);
-            _mongocrypt_setopt_bypass_query_analysis = new Lazy<Delegates.mongocrypt_setopt_bypass_query_analysis>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_setopt_bypass_query_analysis>(
+            s_mongocryptSetoptBypassQueryAnalysis = new Lazy<Delegates.mongocrypt_setopt_bypass_query_analysis>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_setopt_bypass_query_analysis>(
                     ("mongocrypt_setopt_bypass_query_analysis")), true);
-            _mongocrypt_setopt_crypto_hooks = new Lazy<Delegates.mongocrypt_setopt_crypto_hooks>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_setopt_crypto_hooks>(
+            s_mongocryptSetoptCryptoHooks = new Lazy<Delegates.mongocrypt_setopt_crypto_hooks>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_setopt_crypto_hooks>(
                     ("mongocrypt_setopt_crypto_hooks")), true);
-            _mongocrypt_setopt_crypto_hook_sign_rsaes_pkcs1_v1_5 = new Lazy<Delegates.mongocrypt_setopt_crypto_hook_sign_rsaes_pkcs1_v1_5>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_setopt_crypto_hook_sign_rsaes_pkcs1_v1_5>(
+            s_mongocryptSetoptCryptoHookSignRsaesPkcs1V15 = new Lazy<Delegates.mongocrypt_setopt_crypto_hook_sign_rsaes_pkcs1_v1_5>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_setopt_crypto_hook_sign_rsaes_pkcs1_v1_5>(
                     ("mongocrypt_setopt_crypto_hook_sign_rsaes_pkcs1_v1_5")), true);
-            _mongocrypt_setopt_encrypted_field_config_map = new Lazy<Delegates.mongocrypt_setopt_encrypted_field_config_map>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_setopt_encrypted_field_config_map>(
+            s_mongocryptSetoptEncryptedFieldConfigMap = new Lazy<Delegates.mongocrypt_setopt_encrypted_field_config_map>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_setopt_encrypted_field_config_map>(
                     ("mongocrypt_setopt_encrypted_field_config_map")), true);
-            _mongocrypt_setopt_schema_map = new Lazy<Delegates.mongocrypt_setopt_schema_map>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_setopt_schema_map>(
+            s_mongocryptSetoptSchemaMap = new Lazy<Delegates.mongocrypt_setopt_schema_map>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_setopt_schema_map>(
                     ("mongocrypt_setopt_schema_map")), true);
-            _mongocrypt_setopt_key_expiration = new Lazy<Delegates.mongocrypt_setopt_key_expiration>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_setopt_key_expiration>(
+            s_mongocryptSetoptKeyExpiration = new Lazy<Delegates.mongocrypt_setopt_key_expiration>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_setopt_key_expiration>(
                     ("mongocrypt_setopt_key_expiration")), true);
-            _mongocrypt_setopt_enable_multiple_collinfo = new Lazy<Delegates.mongocrypt_setopt_enable_multiple_collinfo>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_setopt_enable_multiple_collinfo>(
+            s_mongocryptSetoptEnableMultipleCollinfo = new Lazy<Delegates.mongocrypt_setopt_enable_multiple_collinfo>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_setopt_enable_multiple_collinfo>(
                     ("mongocrypt_setopt_enable_multiple_collinfo")), true);
 
-            _mongocrypt_setopt_append_crypt_shared_lib_search_path = new Lazy<Delegates.mongocrypt_setopt_append_crypt_shared_lib_search_path>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_setopt_append_crypt_shared_lib_search_path>(("mongocrypt_setopt_append_crypt_shared_lib_search_path")), true);
-            _mongocrypt_setopt_set_crypt_shared_lib_path_override = new Lazy<Delegates.mongocrypt_setopt_set_crypt_shared_lib_path_override>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_setopt_set_crypt_shared_lib_path_override>(("mongocrypt_setopt_set_crypt_shared_lib_path_override")), true);
-            _mongocrypt_setopt_use_need_kms_credentials_state = new Lazy<Delegates.mongocrypt_setopt_use_need_kms_credentials_state>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_setopt_use_need_kms_credentials_state>(("mongocrypt_setopt_use_need_kms_credentials_state")), true);
-            _mongocrypt_crypt_shared_lib_version_string = new Lazy<Delegates.mongocrypt_crypt_shared_lib_version_string>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_crypt_shared_lib_version_string>(("mongocrypt_crypt_shared_lib_version_string")), true);
-            _mongocrypt_crypt_shared_lib_version = new Lazy<Delegates.mongocrypt_crypt_shared_lib_version>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_crypt_shared_lib_version>(("mongocrypt_crypt_shared_lib_version")), true);
+            s_mongocryptSetoptAppendCryptSharedLibSearchPath = new Lazy<Delegates.mongocrypt_setopt_append_crypt_shared_lib_search_path>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_setopt_append_crypt_shared_lib_search_path>(("mongocrypt_setopt_append_crypt_shared_lib_search_path")), true);
+            s_mongocryptSetoptSetCryptSharedLibPathOverride = new Lazy<Delegates.mongocrypt_setopt_set_crypt_shared_lib_path_override>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_setopt_set_crypt_shared_lib_path_override>(("mongocrypt_setopt_set_crypt_shared_lib_path_override")), true);
+            s_mongocryptSetoptUseNeedKmsCredentialsState = new Lazy<Delegates.mongocrypt_setopt_use_need_kms_credentials_state>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_setopt_use_need_kms_credentials_state>(("mongocrypt_setopt_use_need_kms_credentials_state")), true);
+            s_mongocryptCryptSharedLibVersionString = new Lazy<Delegates.mongocrypt_crypt_shared_lib_version_string>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_crypt_shared_lib_version_string>(("mongocrypt_crypt_shared_lib_version_string")), true);
+            s_mongocryptCryptSharedLibVersion = new Lazy<Delegates.mongocrypt_crypt_shared_lib_version>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_crypt_shared_lib_version>(("mongocrypt_crypt_shared_lib_version")), true);
 
-            _mongocrypt_status_new = new Lazy<Delegates.mongocrypt_status_new>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_status_new>(("mongocrypt_status_new")), true);
-            _mongocrypt_status_destroy = new Lazy<Delegates.mongocrypt_status_destroy>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_status_destroy>(("mongocrypt_status_destroy")),
+            s_mongocryptStatusNew = new Lazy<Delegates.mongocrypt_status_new>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_status_new>(("mongocrypt_status_new")), true);
+            s_mongocryptStatusDestroy = new Lazy<Delegates.mongocrypt_status_destroy>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_status_destroy>(("mongocrypt_status_destroy")),
                 true);
 
-            _mongocrypt_status_type = new Lazy<Delegates.mongocrypt_status_type>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_status_type>(("mongocrypt_status_type")), true);
-            _mongocrypt_status_code = new Lazy<Delegates.mongocrypt_status_code>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_status_code>(("mongocrypt_status_code")), true);
-            _mongocrypt_status_message = new Lazy<Delegates.mongocrypt_status_message>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_status_message>(("mongocrypt_status_message")),
+            s_mongocryptStatusType = new Lazy<Delegates.mongocrypt_status_type>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_status_type>(("mongocrypt_status_type")), true);
+            s_mongocryptStatusCode = new Lazy<Delegates.mongocrypt_status_code>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_status_code>(("mongocrypt_status_code")), true);
+            s_mongocryptStatusMessage = new Lazy<Delegates.mongocrypt_status_message>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_status_message>(("mongocrypt_status_message")),
                 true);
-            _mongocrypt_status_ok = new Lazy<Delegates.mongocrypt_status_ok>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_status_ok>(("mongocrypt_status_ok")), true);
-            _mongocrypt_status_set = new Lazy<Delegates.mongocrypt_status_set>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_status_set>(("mongocrypt_status_set")), true);
+            s_mongocryptStatusOk = new Lazy<Delegates.mongocrypt_status_ok>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_status_ok>(("mongocrypt_status_ok")), true);
+            s_mongocryptStatusSet = new Lazy<Delegates.mongocrypt_status_set>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_status_set>(("mongocrypt_status_set")), true);
 
-            _mongocrypt_binary_new = new Lazy<Delegates.mongocrypt_binary_new>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_binary_new>(("mongocrypt_binary_new")), true);
-            _mongocrypt_binary_destroy = new Lazy<Delegates.mongocrypt_binary_destroy>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_binary_destroy>(("mongocrypt_binary_destroy")),
+            s_mongocryptBinaryNew = new Lazy<Delegates.mongocrypt_binary_new>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_binary_new>(("mongocrypt_binary_new")), true);
+            s_mongocryptBinaryDestroy = new Lazy<Delegates.mongocrypt_binary_destroy>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_binary_destroy>(("mongocrypt_binary_destroy")),
                 true);
-            _mongocrypt_binary_new_from_data = new Lazy<Delegates.mongocrypt_binary_new_from_data>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_binary_new_from_data>(
+            s_mongocryptBinaryNewFromData = new Lazy<Delegates.mongocrypt_binary_new_from_data>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_binary_new_from_data>(
                     ("mongocrypt_binary_new_from_data")), true);
-            _mongocrypt_binary_data = new Lazy<Delegates.mongocrypt_binary_data>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_binary_data>(("mongocrypt_binary_data")), true);
-            _mongocrypt_binary_len = new Lazy<Delegates.mongocrypt_binary_len>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_binary_len>(("mongocrypt_binary_len")), true);
+            s_mongocryptBinaryData = new Lazy<Delegates.mongocrypt_binary_data>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_binary_data>(("mongocrypt_binary_data")), true);
+            s_mongocryptBinaryLen = new Lazy<Delegates.mongocrypt_binary_len>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_binary_len>(("mongocrypt_binary_len")), true);
 
-            _mongocrypt_ctx_new = new Lazy<Delegates.mongocrypt_ctx_new>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_ctx_new>(("mongocrypt_ctx_new")), true);
-            _mongocrypt_ctx_setopt_key_material = new Lazy<Delegates.mongocrypt_ctx_setopt_key_material>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_ctx_setopt_key_material>(
+            s_mongocryptCtxNew = new Lazy<Delegates.mongocrypt_ctx_new>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_ctx_new>(("mongocrypt_ctx_new")), true);
+            s_mongocryptCtxSetoptKeyMaterial = new Lazy<Delegates.mongocrypt_ctx_setopt_key_material>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_ctx_setopt_key_material>(
                     ("mongocrypt_ctx_setopt_key_material")), true);
-            _mongocrypt_ctx_setopt_masterkey_aws = new Lazy<Delegates.mongocrypt_ctx_setopt_masterkey_aws>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_ctx_setopt_masterkey_aws>(
+            s_mongocryptCtxSetoptMasterkeyAws = new Lazy<Delegates.mongocrypt_ctx_setopt_masterkey_aws>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_ctx_setopt_masterkey_aws>(
                     ("mongocrypt_ctx_setopt_masterkey_aws")), true);
-            _mongocrypt_ctx_setopt_masterkey_aws_endpoint = new Lazy<Delegates.mongocrypt_ctx_setopt_masterkey_aws_endpoint>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_ctx_setopt_masterkey_aws_endpoint>(
+            s_mongocryptCtxSetoptMasterkeyAwsEndpoint = new Lazy<Delegates.mongocrypt_ctx_setopt_masterkey_aws_endpoint>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_ctx_setopt_masterkey_aws_endpoint>(
                     ("mongocrypt_ctx_setopt_masterkey_aws_endpoint")), true);
-            _mongocrypt_ctx_setopt_masterkey_local = new Lazy<Delegates.mongocrypt_ctx_setopt_masterkey_local>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_ctx_setopt_masterkey_local>(
+            s_mongocryptCtxSetoptMasterkeyLocal = new Lazy<Delegates.mongocrypt_ctx_setopt_masterkey_local>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_ctx_setopt_masterkey_local>(
                     ("mongocrypt_ctx_setopt_masterkey_local")), true);
-            _mongocrypt_ctx_setopt_key_alt_name = new Lazy<Delegates.mongocrypt_ctx_setopt_key_alt_name>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_ctx_setopt_key_alt_name>(
+            s_mongocryptCtxSetoptKeyAltName = new Lazy<Delegates.mongocrypt_ctx_setopt_key_alt_name>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_ctx_setopt_key_alt_name>(
                     ("mongocrypt_ctx_setopt_key_alt_name")), true);
-            _mongocrypt_ctx_setopt_key_id = new Lazy<Delegates.mongocrypt_ctx_setopt_key_id>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_ctx_setopt_key_id>(
+            s_mongocryptCtxSetoptKeyId = new Lazy<Delegates.mongocrypt_ctx_setopt_key_id>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_ctx_setopt_key_id>(
                     ("mongocrypt_ctx_setopt_key_id")), true);
-            _mongocrypt_ctx_setopt_algorithm = new Lazy<Delegates.mongocrypt_ctx_setopt_algorithm>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_ctx_setopt_algorithm>(
+            s_mongocryptCtxSetoptAlgorithm = new Lazy<Delegates.mongocrypt_ctx_setopt_algorithm>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_ctx_setopt_algorithm>(
                     ("mongocrypt_ctx_setopt_algorithm")), true);
-            _mongocrypt_ctx_setopt_algorithm_range = new Lazy<Delegates.mongocrypt_ctx_setopt_algorithm_range>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_ctx_setopt_algorithm_range>(
+            s_mongocryptCtxSetoptAlgorithmRange = new Lazy<Delegates.mongocrypt_ctx_setopt_algorithm_range>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_ctx_setopt_algorithm_range>(
                     ("mongocrypt_ctx_setopt_algorithm_range")), true);
-            _mongocrypt_ctx_setopt_algorithm_text = new Lazy<Delegates.mongocrypt_ctx_setopt_algorithm_text>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_ctx_setopt_algorithm_text>(
+            s_mongocryptCtxSetoptAlgorithmText = new Lazy<Delegates.mongocrypt_ctx_setopt_algorithm_text>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_ctx_setopt_algorithm_text>(
                     ("mongocrypt_ctx_setopt_algorithm_text")), true);
-            _mongocrypt_ctx_setopt_contention_factor = new Lazy<Delegates.mongocrypt_ctx_setopt_contention_factor>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_ctx_setopt_contention_factor>(
+            s_mongocryptCtxSetoptContentionFactor = new Lazy<Delegates.mongocrypt_ctx_setopt_contention_factor>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_ctx_setopt_contention_factor>(
                     ("mongocrypt_ctx_setopt_contention_factor")), true);
-            _mongocrypt_ctx_setopt_query_type = new Lazy<Delegates.mongocrypt_ctx_setopt_query_type>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_ctx_setopt_query_type>(
+            s_mongocryptCtxSetoptQueryType = new Lazy<Delegates.mongocrypt_ctx_setopt_query_type>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_ctx_setopt_query_type>(
                     ("mongocrypt_ctx_setopt_query_type")), true);
-            _mongocrypt_setopt_retry_kms = new Lazy<Delegates.mongocrypt_setopt_retry_kms>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_setopt_retry_kms>(
+            s_mongocryptSetoptRetryKms = new Lazy<Delegates.mongocrypt_setopt_retry_kms>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_setopt_retry_kms>(
                     ("mongocrypt_setopt_retry_kms")), true);
 
-            _mongocrypt_ctx_status = new Lazy<Delegates.mongocrypt_ctx_status>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_ctx_status>(("mongocrypt_ctx_status")), true);
-            _mongocrypt_ctx_encrypt_init = new Lazy<Delegates.mongocrypt_ctx_encrypt_init>(
-                () => __loader.Value
+            s_mongocryptCtxStatus = new Lazy<Delegates.mongocrypt_ctx_status>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_ctx_status>(("mongocrypt_ctx_status")), true);
+            s_mongocryptCtxEncryptInit = new Lazy<Delegates.mongocrypt_ctx_encrypt_init>(
+                () => s_loader.Value
                     .GetFunction<Delegates.mongocrypt_ctx_encrypt_init>(("mongocrypt_ctx_encrypt_init")), true);
-            _mongocrypt_ctx_decrypt_init = new Lazy<Delegates.mongocrypt_ctx_decrypt_init>(
-                () => __loader.Value
+            s_mongocryptCtxDecryptInit = new Lazy<Delegates.mongocrypt_ctx_decrypt_init>(
+                () => s_loader.Value
                     .GetFunction<Delegates.mongocrypt_ctx_decrypt_init>(("mongocrypt_ctx_decrypt_init")), true);
-            _mongocrypt_ctx_explicit_encrypt_init = new Lazy<Delegates.mongocrypt_ctx_explicit_encrypt_init>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_ctx_explicit_encrypt_init>(
+            s_mongocryptCtxExplicitEncryptInit = new Lazy<Delegates.mongocrypt_ctx_explicit_encrypt_init>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_ctx_explicit_encrypt_init>(
                     ("mongocrypt_ctx_explicit_encrypt_init")), true);
-            _mongocrypt_ctx_explicit_encrypt_expression_init = new Lazy<Delegates.mongocrypt_ctx_explicit_encrypt_expression_init>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_ctx_explicit_encrypt_expression_init>(
+            s_mongocryptCtxExplicitEncryptExpressionInit = new Lazy<Delegates.mongocrypt_ctx_explicit_encrypt_expression_init>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_ctx_explicit_encrypt_expression_init>(
                     ("mongocrypt_ctx_explicit_encrypt_expression_init")), true);
-            _mongocrypt_ctx_explicit_decrypt_init = new Lazy<Delegates.mongocrypt_ctx_explicit_decrypt_init>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_ctx_explicit_decrypt_init>(
+            s_mongocryptCtxExplicitDecryptInit = new Lazy<Delegates.mongocrypt_ctx_explicit_decrypt_init>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_ctx_explicit_decrypt_init>(
                     ("mongocrypt_ctx_explicit_decrypt_init")), true);
-            _mongocrypt_ctx_datakey_init = new Lazy<Delegates.mongocrypt_ctx_datakey_init>(
-                () => __loader.Value
+            s_mongocryptCtxDatakeyInit = new Lazy<Delegates.mongocrypt_ctx_datakey_init>(
+                () => s_loader.Value
                     .GetFunction<Delegates.mongocrypt_ctx_datakey_init>(("mongocrypt_ctx_datakey_init")), true);
-            _mongocrypt_ctx_provide_kms_providers = new Lazy<Delegates.mongocrypt_ctx_provide_kms_providers>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_ctx_provide_kms_providers>(("mongocrypt_ctx_provide_kms_providers")), true);
-            _mongocrypt_ctx_state = new Lazy<Delegates.mongocrypt_ctx_state>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_ctx_state>(("mongocrypt_ctx_state")), true);
-            _mongocrypt_ctx_mongo_op = new Lazy<Delegates.mongocrypt_ctx_mongo_op>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_ctx_mongo_op>(("mongocrypt_ctx_mongo_op")), true);
-            _mongocrypt_ctx_mongo_feed = new Lazy<Delegates.mongocrypt_ctx_mongo_feed>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_ctx_mongo_feed>(("mongocrypt_ctx_mongo_feed")),
+            s_mongocryptCtxProvideKmsProviders = new Lazy<Delegates.mongocrypt_ctx_provide_kms_providers>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_ctx_provide_kms_providers>(("mongocrypt_ctx_provide_kms_providers")), true);
+            s_mongocryptCtxState = new Lazy<Delegates.mongocrypt_ctx_state>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_ctx_state>(("mongocrypt_ctx_state")), true);
+            s_mongocryptCtxMongoOp = new Lazy<Delegates.mongocrypt_ctx_mongo_op>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_ctx_mongo_op>(("mongocrypt_ctx_mongo_op")), true);
+            s_mongocryptCtxMongoFeed = new Lazy<Delegates.mongocrypt_ctx_mongo_feed>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_ctx_mongo_feed>(("mongocrypt_ctx_mongo_feed")),
                 true);
-            _mongocrypt_ctx_mongo_done = new Lazy<Delegates.mongocrypt_ctx_mongo_done>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_ctx_mongo_done>(("mongocrypt_ctx_mongo_done")),
+            s_mongocryptCtxMongoDone = new Lazy<Delegates.mongocrypt_ctx_mongo_done>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_ctx_mongo_done>(("mongocrypt_ctx_mongo_done")),
                 true);
 
-            _mongocrypt_ctx_next_kms_ctx = new Lazy<Delegates.mongocrypt_ctx_next_kms_ctx>(
-                () => __loader.Value
+            s_mongocryptCtxNextKmsCtx = new Lazy<Delegates.mongocrypt_ctx_next_kms_ctx>(
+                () => s_loader.Value
                     .GetFunction<Delegates.mongocrypt_ctx_next_kms_ctx>(("mongocrypt_ctx_next_kms_ctx")), true);
-            _mongocrypt_ctx_rewrap_many_datakey_init = new Lazy<Delegates.mongocrypt_ctx_rewrap_many_datakey_init>(
-                () => __loader.Value
+            s_mongocryptCtxRewrapManyDatakeyInit = new Lazy<Delegates.mongocrypt_ctx_rewrap_many_datakey_init>(
+                () => s_loader.Value
                     .GetFunction<Delegates.mongocrypt_ctx_rewrap_many_datakey_init>(("mongocrypt_ctx_rewrap_many_datakey_init")), true);
-            _mongocrypt_kms_ctx_endpoint = new Lazy<Delegates.mongocrypt_kms_ctx_endpoint>(
-                () => __loader.Value
+            s_mongocryptKmsCtxEndpoint = new Lazy<Delegates.mongocrypt_kms_ctx_endpoint>(
+                () => s_loader.Value
                     .GetFunction<Delegates.mongocrypt_kms_ctx_endpoint>(("mongocrypt_kms_ctx_endpoint")), true);
-            _mongocrypt_kms_ctx_message = new Lazy<Delegates.mongocrypt_kms_ctx_message>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_kms_ctx_message>(("mongocrypt_kms_ctx_message")),
+            s_mongocryptKmsCtxMessage = new Lazy<Delegates.mongocrypt_kms_ctx_message>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_kms_ctx_message>(("mongocrypt_kms_ctx_message")),
                 true);
-            _mongocrypt_kms_ctx_bytes_needed = new Lazy<Delegates.mongocrypt_kms_ctx_bytes_needed>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_kms_ctx_bytes_needed>(
+            s_mongocryptKmsCtxBytesNeeded = new Lazy<Delegates.mongocrypt_kms_ctx_bytes_needed>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_kms_ctx_bytes_needed>(
                     ("mongocrypt_kms_ctx_bytes_needed")), true);
-            _mongocrypt_kms_ctx_feed = new Lazy<Delegates.mongocrypt_kms_ctx_feed>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_kms_ctx_feed>(("mongocrypt_kms_ctx_feed")), true);
-            _mongocrypt_kms_ctx_status = new Lazy<Delegates.mongocrypt_kms_ctx_status>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_kms_ctx_status>(("mongocrypt_kms_ctx_status")),
+            s_mongocryptKmsCtxFeed = new Lazy<Delegates.mongocrypt_kms_ctx_feed>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_kms_ctx_feed>(("mongocrypt_kms_ctx_feed")), true);
+            s_mongocryptKmsCtxStatus = new Lazy<Delegates.mongocrypt_kms_ctx_status>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_kms_ctx_status>(("mongocrypt_kms_ctx_status")),
                 true);
-            _mongocrypt_ctx_kms_done = new Lazy<Delegates.mongocrypt_ctx_kms_done>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_ctx_kms_done>(("mongocrypt_ctx_kms_done")), true);
+            s_mongocryptCtxKmsDone = new Lazy<Delegates.mongocrypt_ctx_kms_done>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_ctx_kms_done>(("mongocrypt_ctx_kms_done")), true);
 
-            _mongocrypt_ctx_finalize = new Lazy<Delegates.mongocrypt_ctx_finalize>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_ctx_finalize>(("mongocrypt_ctx_finalize")), true);
-            _mongocrypt_ctx_destroy = new Lazy<Delegates.mongocrypt_ctx_destroy>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_ctx_destroy>(("mongocrypt_ctx_destroy")), true);
-            _mongocrypt_kms_ctx_get_kms_provider = new Lazy<Delegates.mongocrypt_kms_ctx_get_kms_provider>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_kms_ctx_get_kms_provider>(("mongocrypt_kms_ctx_get_kms_provider")), true);
+            s_mongocryptCtxFinalize = new Lazy<Delegates.mongocrypt_ctx_finalize>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_ctx_finalize>(("mongocrypt_ctx_finalize")), true);
+            s_mongocryptCtxDestroy = new Lazy<Delegates.mongocrypt_ctx_destroy>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_ctx_destroy>(("mongocrypt_ctx_destroy")), true);
+            s_mongocryptKmsCtxGetKmsProvider = new Lazy<Delegates.mongocrypt_kms_ctx_get_kms_provider>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_kms_ctx_get_kms_provider>(("mongocrypt_kms_ctx_get_kms_provider")), true);
 
-            _mongocrypt_kms_ctx_usleep = new Lazy<Delegates.mongocrypt_kms_ctx_usleep>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_kms_ctx_usleep>(("mongocrypt_kms_ctx_usleep")), true);
-            _mongocrypt_kms_ctx_fail = new Lazy<Delegates.mongocrypt_kms_ctx_fail>(
-                () => __loader.Value.GetFunction<Delegates.mongocrypt_kms_ctx_fail>(("mongocrypt_kms_ctx_fail")), true);
+            s_mongocryptKmsCtxUsleep = new Lazy<Delegates.mongocrypt_kms_ctx_usleep>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_kms_ctx_usleep>(("mongocrypt_kms_ctx_usleep")), true);
+            s_mongocryptKmsCtxFail = new Lazy<Delegates.mongocrypt_kms_ctx_fail>(
+                () => s_loader.Value.GetFunction<Delegates.mongocrypt_kms_ctx_fail>(("mongocrypt_kms_ctx_fail")), true);
         }
 
         /// <summary>
@@ -243,183 +243,183 @@ namespace MongoDB.Driver.Encryption
             }
         }
 
-        internal static Delegates.mongocrypt_version mongocrypt_version => _mongocrypt_version.Value;
+        internal static Delegates.mongocrypt_version mongocrypt_version => s_mongocryptVersion.Value;
 
-        internal static Delegates.mongocrypt_new mongocrypt_new => _mongocrypt_new.Value;
-        internal static Delegates.mongocrypt_setopt_log_handler mongocrypt_setopt_log_handler => _mongocrypt_setopt_log_handler.Value;
-        internal static Delegates.mongocrypt_setopt_kms_providers mongocrypt_setopt_kms_providers => _mongocrypt_setopt_kms_providers.Value;
-        internal static Delegates.mongocrypt_ctx_setopt_key_encryption_key mongocrypt_ctx_setopt_key_encryption_key => _mongocrypt_ctx_setopt_key_encryption_key.Value;
+        internal static Delegates.mongocrypt_new mongocrypt_new => s_mongocryptNew.Value;
+        internal static Delegates.mongocrypt_setopt_log_handler mongocrypt_setopt_log_handler => s_mongocryptSetoptLogHandler.Value;
+        internal static Delegates.mongocrypt_setopt_kms_providers mongocrypt_setopt_kms_providers => s_mongocryptSetoptKmsProviders.Value;
+        internal static Delegates.mongocrypt_ctx_setopt_key_encryption_key mongocrypt_ctx_setopt_key_encryption_key => s_mongocryptCtxSetoptKeyEncryptionKey.Value;
 
-        internal static Delegates.mongocrypt_is_crypto_available mongocrypt_is_crypto_available => _mongocrypt_is_crypto_available.Value;
+        internal static Delegates.mongocrypt_is_crypto_available mongocrypt_is_crypto_available => s_mongocryptIsCryptoAvailable.Value;
 
-        internal static Delegates.mongocrypt_setopt_aes_256_ecb mongocrypt_setopt_aes_256_ecb => _mongocrypt_setopt_aes_256_ecb.Value;
-        internal static Delegates.mongocrypt_setopt_bypass_query_analysis mongocrypt_setopt_bypass_query_analysis => _mongocrypt_setopt_bypass_query_analysis.Value;
-        internal static Delegates.mongocrypt_setopt_crypto_hooks mongocrypt_setopt_crypto_hooks => _mongocrypt_setopt_crypto_hooks.Value;
-        internal static Delegates.mongocrypt_setopt_crypto_hook_sign_rsaes_pkcs1_v1_5 mongocrypt_setopt_crypto_hook_sign_rsaes_pkcs1_v1_5 => _mongocrypt_setopt_crypto_hook_sign_rsaes_pkcs1_v1_5.Value;
-        internal static Delegates.mongocrypt_setopt_encrypted_field_config_map mongocrypt_setopt_encrypted_field_config_map => _mongocrypt_setopt_encrypted_field_config_map.Value;
-        internal static Delegates.mongocrypt_setopt_schema_map mongocrypt_setopt_schema_map => _mongocrypt_setopt_schema_map.Value;
-        internal static Delegates.mongocrypt_setopt_key_expiration mongocrypt_setopt_key_expiration => _mongocrypt_setopt_key_expiration.Value;
-        internal static Delegates.mongocrypt_setopt_enable_multiple_collinfo mongocrypt_setopt_enable_multiple_collinfo => _mongocrypt_setopt_enable_multiple_collinfo.Value;
+        internal static Delegates.mongocrypt_setopt_aes_256_ecb mongocrypt_setopt_aes_256_ecb => s_mongocryptSetoptAes256Ecb.Value;
+        internal static Delegates.mongocrypt_setopt_bypass_query_analysis mongocrypt_setopt_bypass_query_analysis => s_mongocryptSetoptBypassQueryAnalysis.Value;
+        internal static Delegates.mongocrypt_setopt_crypto_hooks mongocrypt_setopt_crypto_hooks => s_mongocryptSetoptCryptoHooks.Value;
+        internal static Delegates.mongocrypt_setopt_crypto_hook_sign_rsaes_pkcs1_v1_5 mongocrypt_setopt_crypto_hook_sign_rsaes_pkcs1_v1_5 => s_mongocryptSetoptCryptoHookSignRsaesPkcs1V15.Value;
+        internal static Delegates.mongocrypt_setopt_encrypted_field_config_map mongocrypt_setopt_encrypted_field_config_map => s_mongocryptSetoptEncryptedFieldConfigMap.Value;
+        internal static Delegates.mongocrypt_setopt_schema_map mongocrypt_setopt_schema_map => s_mongocryptSetoptSchemaMap.Value;
+        internal static Delegates.mongocrypt_setopt_key_expiration mongocrypt_setopt_key_expiration => s_mongocryptSetoptKeyExpiration.Value;
+        internal static Delegates.mongocrypt_setopt_enable_multiple_collinfo mongocrypt_setopt_enable_multiple_collinfo => s_mongocryptSetoptEnableMultipleCollinfo.Value;
 
-        internal static Delegates.mongocrypt_setopt_append_crypt_shared_lib_search_path mongocrypt_setopt_append_crypt_shared_lib_search_path => _mongocrypt_setopt_append_crypt_shared_lib_search_path.Value;
-        internal static Delegates.mongocrypt_setopt_set_crypt_shared_lib_path_override mongocrypt_setopt_set_crypt_shared_lib_path_override => _mongocrypt_setopt_set_crypt_shared_lib_path_override.Value;
-        internal static Delegates.mongocrypt_setopt_use_need_kms_credentials_state mongocrypt_setopt_use_need_kms_credentials_state => _mongocrypt_setopt_use_need_kms_credentials_state.Value;
-        internal static Delegates.mongocrypt_crypt_shared_lib_version_string mongocrypt_crypt_shared_lib_version_string => _mongocrypt_crypt_shared_lib_version_string.Value;
-        internal static Delegates.mongocrypt_crypt_shared_lib_version mongocrypt_crypt_shared_lib_version => _mongocrypt_crypt_shared_lib_version.Value;
+        internal static Delegates.mongocrypt_setopt_append_crypt_shared_lib_search_path mongocrypt_setopt_append_crypt_shared_lib_search_path => s_mongocryptSetoptAppendCryptSharedLibSearchPath.Value;
+        internal static Delegates.mongocrypt_setopt_set_crypt_shared_lib_path_override mongocrypt_setopt_set_crypt_shared_lib_path_override => s_mongocryptSetoptSetCryptSharedLibPathOverride.Value;
+        internal static Delegates.mongocrypt_setopt_use_need_kms_credentials_state mongocrypt_setopt_use_need_kms_credentials_state => s_mongocryptSetoptUseNeedKmsCredentialsState.Value;
+        internal static Delegates.mongocrypt_crypt_shared_lib_version_string mongocrypt_crypt_shared_lib_version_string => s_mongocryptCryptSharedLibVersionString.Value;
+        internal static Delegates.mongocrypt_crypt_shared_lib_version mongocrypt_crypt_shared_lib_version => s_mongocryptCryptSharedLibVersion.Value;
 
-        internal static Delegates.mongocrypt_init mongocrypt_init => _mongocrypt_init.Value;
-        internal static Delegates.mongocrypt_destroy mongocrypt_destroy => _mongocrypt_destroy.Value;
-        internal static Delegates.mongocrypt_status mongocrypt_status => _mongocrypt_status.Value;
-        internal static Delegates.mongocrypt_status_new mongocrypt_status_new => _mongocrypt_status_new.Value;
-        internal static Delegates.mongocrypt_status_destroy mongocrypt_status_destroy => _mongocrypt_status_destroy.Value;
+        internal static Delegates.mongocrypt_init mongocrypt_init => s_mongocryptInit.Value;
+        internal static Delegates.mongocrypt_destroy mongocrypt_destroy => s_mongocryptDestroy.Value;
+        internal static Delegates.mongocrypt_status mongocrypt_status => s_mongocryptStatus.Value;
+        internal static Delegates.mongocrypt_status_new mongocrypt_status_new => s_mongocryptStatusNew.Value;
+        internal static Delegates.mongocrypt_status_destroy mongocrypt_status_destroy => s_mongocryptStatusDestroy.Value;
 
-        internal static Delegates.mongocrypt_status_type mongocrypt_status_type => _mongocrypt_status_type.Value;
-        internal static Delegates.mongocrypt_status_code mongocrypt_status_code => _mongocrypt_status_code.Value;
-        internal static Delegates.mongocrypt_status_message mongocrypt_status_message => _mongocrypt_status_message.Value;
-        internal static Delegates.mongocrypt_status_ok mongocrypt_status_ok => _mongocrypt_status_ok.Value;
-        internal static Delegates.mongocrypt_status_set mongocrypt_status_set => _mongocrypt_status_set.Value;
+        internal static Delegates.mongocrypt_status_type mongocrypt_status_type => s_mongocryptStatusType.Value;
+        internal static Delegates.mongocrypt_status_code mongocrypt_status_code => s_mongocryptStatusCode.Value;
+        internal static Delegates.mongocrypt_status_message mongocrypt_status_message => s_mongocryptStatusMessage.Value;
+        internal static Delegates.mongocrypt_status_ok mongocrypt_status_ok => s_mongocryptStatusOk.Value;
+        internal static Delegates.mongocrypt_status_set mongocrypt_status_set => s_mongocryptStatusSet.Value;
 
-        internal static Delegates.mongocrypt_binary_new mongocrypt_binary_new => _mongocrypt_binary_new.Value;
-        internal static Delegates.mongocrypt_binary_destroy mongocrypt_binary_destroy => _mongocrypt_binary_destroy.Value;
-        internal static Delegates.mongocrypt_binary_new_from_data mongocrypt_binary_new_from_data => _mongocrypt_binary_new_from_data.Value;
-        internal static Delegates.mongocrypt_binary_data mongocrypt_binary_data => _mongocrypt_binary_data.Value;
-        internal static Delegates.mongocrypt_binary_len mongocrypt_binary_len => _mongocrypt_binary_len.Value;
+        internal static Delegates.mongocrypt_binary_new mongocrypt_binary_new => s_mongocryptBinaryNew.Value;
+        internal static Delegates.mongocrypt_binary_destroy mongocrypt_binary_destroy => s_mongocryptBinaryDestroy.Value;
+        internal static Delegates.mongocrypt_binary_new_from_data mongocrypt_binary_new_from_data => s_mongocryptBinaryNewFromData.Value;
+        internal static Delegates.mongocrypt_binary_data mongocrypt_binary_data => s_mongocryptBinaryData.Value;
+        internal static Delegates.mongocrypt_binary_len mongocrypt_binary_len => s_mongocryptBinaryLen.Value;
 
-        internal static Delegates.mongocrypt_ctx_new mongocrypt_ctx_new => _mongocrypt_ctx_new.Value;
-        internal static Delegates.mongocrypt_ctx_setopt_key_material mongocrypt_ctx_setopt_key_material => _mongocrypt_ctx_setopt_key_material.Value;
-        internal static Delegates.mongocrypt_ctx_setopt_masterkey_aws mongocrypt_ctx_setopt_masterkey_aws => _mongocrypt_ctx_setopt_masterkey_aws.Value;
-        internal static Delegates.mongocrypt_ctx_setopt_masterkey_aws_endpoint mongocrypt_ctx_setopt_masterkey_aws_endpoint => _mongocrypt_ctx_setopt_masterkey_aws_endpoint.Value;
-        internal static Delegates.mongocrypt_ctx_status mongocrypt_ctx_status => _mongocrypt_ctx_status.Value;
-        internal static Delegates.mongocrypt_ctx_encrypt_init mongocrypt_ctx_encrypt_init => _mongocrypt_ctx_encrypt_init.Value;
-        internal static Delegates.mongocrypt_ctx_decrypt_init mongocrypt_ctx_decrypt_init => _mongocrypt_ctx_decrypt_init.Value;
-        internal static Delegates.mongocrypt_ctx_explicit_encrypt_init mongocrypt_ctx_explicit_encrypt_init => _mongocrypt_ctx_explicit_encrypt_init.Value;
-        internal static Delegates.mongocrypt_ctx_explicit_encrypt_expression_init mongocrypt_ctx_explicit_encrypt_expression_init => _mongocrypt_ctx_explicit_encrypt_expression_init.Value;
-        internal static Delegates.mongocrypt_ctx_explicit_decrypt_init mongocrypt_ctx_explicit_decrypt_init => _mongocrypt_ctx_explicit_decrypt_init.Value;
-        internal static Delegates.mongocrypt_ctx_datakey_init mongocrypt_ctx_datakey_init => _mongocrypt_ctx_datakey_init.Value;
-        internal static Delegates.mongocrypt_ctx_provide_kms_providers mongocrypt_ctx_provide_kms_providers => _mongocrypt_ctx_provide_kms_providers.Value;
-        internal static Delegates.mongocrypt_ctx_setopt_masterkey_local mongocrypt_ctx_setopt_masterkey_local => _mongocrypt_ctx_setopt_masterkey_local.Value;
-        internal static Delegates.mongocrypt_ctx_setopt_key_id mongocrypt_ctx_setopt_key_id => _mongocrypt_ctx_setopt_key_id.Value;
-        internal static Delegates.mongocrypt_ctx_setopt_key_alt_name mongocrypt_ctx_setopt_key_alt_name => _mongocrypt_ctx_setopt_key_alt_name.Value;
-        internal static Delegates.mongocrypt_ctx_setopt_algorithm mongocrypt_ctx_setopt_algorithm => _mongocrypt_ctx_setopt_algorithm.Value;
-        internal static Delegates.mongocrypt_ctx_setopt_algorithm_range mongocrypt_ctx_setopt_algorithm_range => _mongocrypt_ctx_setopt_algorithm_range.Value;
-        internal static Delegates.mongocrypt_ctx_setopt_algorithm_text mongocrypt_ctx_setopt_algorithm_text => _mongocrypt_ctx_setopt_algorithm_text.Value;
-        internal static Delegates.mongocrypt_ctx_setopt_contention_factor mongocrypt_ctx_setopt_contention_factor => _mongocrypt_ctx_setopt_contention_factor.Value;
-        internal static Delegates.mongocrypt_ctx_setopt_query_type mongocrypt_ctx_setopt_query_type => _mongocrypt_ctx_setopt_query_type.Value;
-        internal static Delegates.mongocrypt_setopt_retry_kms mongocrypt_setopt_retry_kms => _mongocrypt_setopt_retry_kms.Value;
+        internal static Delegates.mongocrypt_ctx_new mongocrypt_ctx_new => s_mongocryptCtxNew.Value;
+        internal static Delegates.mongocrypt_ctx_setopt_key_material mongocrypt_ctx_setopt_key_material => s_mongocryptCtxSetoptKeyMaterial.Value;
+        internal static Delegates.mongocrypt_ctx_setopt_masterkey_aws mongocrypt_ctx_setopt_masterkey_aws => s_mongocryptCtxSetoptMasterkeyAws.Value;
+        internal static Delegates.mongocrypt_ctx_setopt_masterkey_aws_endpoint mongocrypt_ctx_setopt_masterkey_aws_endpoint => s_mongocryptCtxSetoptMasterkeyAwsEndpoint.Value;
+        internal static Delegates.mongocrypt_ctx_status mongocrypt_ctx_status => s_mongocryptCtxStatus.Value;
+        internal static Delegates.mongocrypt_ctx_encrypt_init mongocrypt_ctx_encrypt_init => s_mongocryptCtxEncryptInit.Value;
+        internal static Delegates.mongocrypt_ctx_decrypt_init mongocrypt_ctx_decrypt_init => s_mongocryptCtxDecryptInit.Value;
+        internal static Delegates.mongocrypt_ctx_explicit_encrypt_init mongocrypt_ctx_explicit_encrypt_init => s_mongocryptCtxExplicitEncryptInit.Value;
+        internal static Delegates.mongocrypt_ctx_explicit_encrypt_expression_init mongocrypt_ctx_explicit_encrypt_expression_init => s_mongocryptCtxExplicitEncryptExpressionInit.Value;
+        internal static Delegates.mongocrypt_ctx_explicit_decrypt_init mongocrypt_ctx_explicit_decrypt_init => s_mongocryptCtxExplicitDecryptInit.Value;
+        internal static Delegates.mongocrypt_ctx_datakey_init mongocrypt_ctx_datakey_init => s_mongocryptCtxDatakeyInit.Value;
+        internal static Delegates.mongocrypt_ctx_provide_kms_providers mongocrypt_ctx_provide_kms_providers => s_mongocryptCtxProvideKmsProviders.Value;
+        internal static Delegates.mongocrypt_ctx_setopt_masterkey_local mongocrypt_ctx_setopt_masterkey_local => s_mongocryptCtxSetoptMasterkeyLocal.Value;
+        internal static Delegates.mongocrypt_ctx_setopt_key_id mongocrypt_ctx_setopt_key_id => s_mongocryptCtxSetoptKeyId.Value;
+        internal static Delegates.mongocrypt_ctx_setopt_key_alt_name mongocrypt_ctx_setopt_key_alt_name => s_mongocryptCtxSetoptKeyAltName.Value;
+        internal static Delegates.mongocrypt_ctx_setopt_algorithm mongocrypt_ctx_setopt_algorithm => s_mongocryptCtxSetoptAlgorithm.Value;
+        internal static Delegates.mongocrypt_ctx_setopt_algorithm_range mongocrypt_ctx_setopt_algorithm_range => s_mongocryptCtxSetoptAlgorithmRange.Value;
+        internal static Delegates.mongocrypt_ctx_setopt_algorithm_text mongocrypt_ctx_setopt_algorithm_text => s_mongocryptCtxSetoptAlgorithmText.Value;
+        internal static Delegates.mongocrypt_ctx_setopt_contention_factor mongocrypt_ctx_setopt_contention_factor => s_mongocryptCtxSetoptContentionFactor.Value;
+        internal static Delegates.mongocrypt_ctx_setopt_query_type mongocrypt_ctx_setopt_query_type => s_mongocryptCtxSetoptQueryType.Value;
+        internal static Delegates.mongocrypt_setopt_retry_kms mongocrypt_setopt_retry_kms => s_mongocryptSetoptRetryKms.Value;
 
-        internal static Delegates.mongocrypt_ctx_state mongocrypt_ctx_state => _mongocrypt_ctx_state.Value;
-        internal static Delegates.mongocrypt_ctx_mongo_op mongocrypt_ctx_mongo_op => _mongocrypt_ctx_mongo_op.Value;
-        internal static Delegates.mongocrypt_ctx_mongo_feed mongocrypt_ctx_mongo_feed => _mongocrypt_ctx_mongo_feed.Value;
-        internal static Delegates.mongocrypt_ctx_mongo_done mongocrypt_ctx_mongo_done => _mongocrypt_ctx_mongo_done.Value;
+        internal static Delegates.mongocrypt_ctx_state mongocrypt_ctx_state => s_mongocryptCtxState.Value;
+        internal static Delegates.mongocrypt_ctx_mongo_op mongocrypt_ctx_mongo_op => s_mongocryptCtxMongoOp.Value;
+        internal static Delegates.mongocrypt_ctx_mongo_feed mongocrypt_ctx_mongo_feed => s_mongocryptCtxMongoFeed.Value;
+        internal static Delegates.mongocrypt_ctx_mongo_done mongocrypt_ctx_mongo_done => s_mongocryptCtxMongoDone.Value;
 
-        internal static Delegates.mongocrypt_ctx_next_kms_ctx mongocrypt_ctx_next_kms_ctx => _mongocrypt_ctx_next_kms_ctx.Value;
-        internal static Delegates.mongocrypt_ctx_rewrap_many_datakey_init mongocrypt_ctx_rewrap_many_datakey_init => _mongocrypt_ctx_rewrap_many_datakey_init.Value;
-        internal static Delegates.mongocrypt_kms_ctx_endpoint mongocrypt_kms_ctx_endpoint => _mongocrypt_kms_ctx_endpoint.Value;
-        internal static Delegates.mongocrypt_kms_ctx_message mongocrypt_kms_ctx_message => _mongocrypt_kms_ctx_message.Value;
-        internal static Delegates.mongocrypt_kms_ctx_bytes_needed mongocrypt_kms_ctx_bytes_needed => _mongocrypt_kms_ctx_bytes_needed.Value;
-        internal static Delegates.mongocrypt_kms_ctx_feed mongocrypt_kms_ctx_feed => _mongocrypt_kms_ctx_feed.Value;
-        internal static Delegates.mongocrypt_kms_ctx_status mongocrypt_kms_ctx_status => _mongocrypt_kms_ctx_status.Value;
-        internal static Delegates.mongocrypt_ctx_kms_done mongocrypt_ctx_kms_done => _mongocrypt_ctx_kms_done.Value;
-        internal static Delegates.mongocrypt_ctx_finalize mongocrypt_ctx_finalize => _mongocrypt_ctx_finalize.Value;
-        internal static Delegates.mongocrypt_ctx_destroy mongocrypt_ctx_destroy => _mongocrypt_ctx_destroy.Value;
-        internal static Delegates.mongocrypt_kms_ctx_get_kms_provider mongocrypt_kms_ctx_get_kms_provider => _mongocrypt_kms_ctx_get_kms_provider.Value;
+        internal static Delegates.mongocrypt_ctx_next_kms_ctx mongocrypt_ctx_next_kms_ctx => s_mongocryptCtxNextKmsCtx.Value;
+        internal static Delegates.mongocrypt_ctx_rewrap_many_datakey_init mongocrypt_ctx_rewrap_many_datakey_init => s_mongocryptCtxRewrapManyDatakeyInit.Value;
+        internal static Delegates.mongocrypt_kms_ctx_endpoint mongocrypt_kms_ctx_endpoint => s_mongocryptKmsCtxEndpoint.Value;
+        internal static Delegates.mongocrypt_kms_ctx_message mongocrypt_kms_ctx_message => s_mongocryptKmsCtxMessage.Value;
+        internal static Delegates.mongocrypt_kms_ctx_bytes_needed mongocrypt_kms_ctx_bytes_needed => s_mongocryptKmsCtxBytesNeeded.Value;
+        internal static Delegates.mongocrypt_kms_ctx_feed mongocrypt_kms_ctx_feed => s_mongocryptKmsCtxFeed.Value;
+        internal static Delegates.mongocrypt_kms_ctx_status mongocrypt_kms_ctx_status => s_mongocryptKmsCtxStatus.Value;
+        internal static Delegates.mongocrypt_ctx_kms_done mongocrypt_ctx_kms_done => s_mongocryptCtxKmsDone.Value;
+        internal static Delegates.mongocrypt_ctx_finalize mongocrypt_ctx_finalize => s_mongocryptCtxFinalize.Value;
+        internal static Delegates.mongocrypt_ctx_destroy mongocrypt_ctx_destroy => s_mongocryptCtxDestroy.Value;
+        internal static Delegates.mongocrypt_kms_ctx_get_kms_provider mongocrypt_kms_ctx_get_kms_provider => s_mongocryptKmsCtxGetKmsProvider.Value;
 
-        internal static Delegates.mongocrypt_kms_ctx_usleep mongocrypt_kms_ctx_usleep => _mongocrypt_kms_ctx_usleep.Value;
-        internal static Delegates.mongocrypt_kms_ctx_fail mongocrypt_kms_ctx_fail => _mongocrypt_kms_ctx_fail.Value;
+        internal static Delegates.mongocrypt_kms_ctx_usleep mongocrypt_kms_ctx_usleep => s_mongocryptKmsCtxUsleep.Value;
+        internal static Delegates.mongocrypt_kms_ctx_fail mongocrypt_kms_ctx_fail => s_mongocryptKmsCtxFail.Value;
 
-        private static readonly Lazy<LibraryLoader> __loader = new Lazy<LibraryLoader>(
+        private static readonly Lazy<LibraryLoader> s_loader = new Lazy<LibraryLoader>(
             () => new LibraryLoader(), true);
-        private static readonly Lazy<Delegates.mongocrypt_version> _mongocrypt_version;
-        private static readonly Lazy<Delegates.mongocrypt_new> _mongocrypt_new;
-        private static readonly Lazy<Delegates.mongocrypt_setopt_log_handler> _mongocrypt_setopt_log_handler;
+        private static readonly Lazy<Delegates.mongocrypt_version> s_mongocryptVersion;
+        private static readonly Lazy<Delegates.mongocrypt_new> s_mongocryptNew;
+        private static readonly Lazy<Delegates.mongocrypt_setopt_log_handler> s_mongocryptSetoptLogHandler;
 
-        private static readonly Lazy<Delegates.mongocrypt_setopt_kms_providers> _mongocrypt_setopt_kms_providers;
-        private static readonly Lazy<Delegates.mongocrypt_ctx_setopt_key_encryption_key> _mongocrypt_ctx_setopt_key_encryption_key;
+        private static readonly Lazy<Delegates.mongocrypt_setopt_kms_providers> s_mongocryptSetoptKmsProviders;
+        private static readonly Lazy<Delegates.mongocrypt_ctx_setopt_key_encryption_key> s_mongocryptCtxSetoptKeyEncryptionKey;
 
-        private static readonly Lazy<Delegates.mongocrypt_is_crypto_available> _mongocrypt_is_crypto_available;
+        private static readonly Lazy<Delegates.mongocrypt_is_crypto_available> s_mongocryptIsCryptoAvailable;
 
-        private static readonly Lazy<Delegates.mongocrypt_setopt_aes_256_ecb> _mongocrypt_setopt_aes_256_ecb;
-        private static readonly Lazy<Delegates.mongocrypt_setopt_bypass_query_analysis> _mongocrypt_setopt_bypass_query_analysis;
-        private static readonly Lazy<Delegates.mongocrypt_setopt_crypto_hooks> _mongocrypt_setopt_crypto_hooks;
-        private static readonly Lazy<Delegates.mongocrypt_setopt_crypto_hook_sign_rsaes_pkcs1_v1_5> _mongocrypt_setopt_crypto_hook_sign_rsaes_pkcs1_v1_5;
-        private static readonly Lazy<Delegates.mongocrypt_setopt_encrypted_field_config_map> _mongocrypt_setopt_encrypted_field_config_map;
-        private static readonly Lazy<Delegates.mongocrypt_setopt_schema_map> _mongocrypt_setopt_schema_map;
-        private static readonly Lazy<Delegates.mongocrypt_setopt_enable_multiple_collinfo> _mongocrypt_setopt_enable_multiple_collinfo;
-        private static readonly Lazy<Delegates.mongocrypt_setopt_key_expiration> _mongocrypt_setopt_key_expiration;
+        private static readonly Lazy<Delegates.mongocrypt_setopt_aes_256_ecb> s_mongocryptSetoptAes256Ecb;
+        private static readonly Lazy<Delegates.mongocrypt_setopt_bypass_query_analysis> s_mongocryptSetoptBypassQueryAnalysis;
+        private static readonly Lazy<Delegates.mongocrypt_setopt_crypto_hooks> s_mongocryptSetoptCryptoHooks;
+        private static readonly Lazy<Delegates.mongocrypt_setopt_crypto_hook_sign_rsaes_pkcs1_v1_5> s_mongocryptSetoptCryptoHookSignRsaesPkcs1V15;
+        private static readonly Lazy<Delegates.mongocrypt_setopt_encrypted_field_config_map> s_mongocryptSetoptEncryptedFieldConfigMap;
+        private static readonly Lazy<Delegates.mongocrypt_setopt_schema_map> s_mongocryptSetoptSchemaMap;
+        private static readonly Lazy<Delegates.mongocrypt_setopt_enable_multiple_collinfo> s_mongocryptSetoptEnableMultipleCollinfo;
+        private static readonly Lazy<Delegates.mongocrypt_setopt_key_expiration> s_mongocryptSetoptKeyExpiration;
 
-        private static readonly Lazy<Delegates.mongocrypt_setopt_append_crypt_shared_lib_search_path> _mongocrypt_setopt_append_crypt_shared_lib_search_path;
-        private static readonly Lazy<Delegates.mongocrypt_setopt_set_crypt_shared_lib_path_override> _mongocrypt_setopt_set_crypt_shared_lib_path_override;
-        private static readonly Lazy<Delegates.mongocrypt_setopt_use_need_kms_credentials_state> _mongocrypt_setopt_use_need_kms_credentials_state;
-        private static readonly Lazy<Delegates.mongocrypt_crypt_shared_lib_version_string> _mongocrypt_crypt_shared_lib_version_string;
-        private static readonly Lazy<Delegates.mongocrypt_crypt_shared_lib_version> _mongocrypt_crypt_shared_lib_version;
+        private static readonly Lazy<Delegates.mongocrypt_setopt_append_crypt_shared_lib_search_path> s_mongocryptSetoptAppendCryptSharedLibSearchPath;
+        private static readonly Lazy<Delegates.mongocrypt_setopt_set_crypt_shared_lib_path_override> s_mongocryptSetoptSetCryptSharedLibPathOverride;
+        private static readonly Lazy<Delegates.mongocrypt_setopt_use_need_kms_credentials_state> s_mongocryptSetoptUseNeedKmsCredentialsState;
+        private static readonly Lazy<Delegates.mongocrypt_crypt_shared_lib_version_string> s_mongocryptCryptSharedLibVersionString;
+        private static readonly Lazy<Delegates.mongocrypt_crypt_shared_lib_version> s_mongocryptCryptSharedLibVersion;
 
-        private static readonly Lazy<Delegates.mongocrypt_init> _mongocrypt_init;
-        private static readonly Lazy<Delegates.mongocrypt_destroy> _mongocrypt_destroy;
+        private static readonly Lazy<Delegates.mongocrypt_init> s_mongocryptInit;
+        private static readonly Lazy<Delegates.mongocrypt_destroy> s_mongocryptDestroy;
 
-        private static readonly Lazy<Delegates.mongocrypt_status> _mongocrypt_status;
+        private static readonly Lazy<Delegates.mongocrypt_status> s_mongocryptStatus;
 
-        private static readonly Lazy<Delegates.mongocrypt_status_new> _mongocrypt_status_new;
-        private static readonly Lazy<Delegates.mongocrypt_status_destroy> _mongocrypt_status_destroy;
-        private static readonly Lazy<Delegates.mongocrypt_status_type> _mongocrypt_status_type;
-        private static readonly Lazy<Delegates.mongocrypt_status_code> _mongocrypt_status_code;
-        private static readonly Lazy<Delegates.mongocrypt_status_message> _mongocrypt_status_message;
-        private static readonly Lazy<Delegates.mongocrypt_status_ok> _mongocrypt_status_ok;
-        private static readonly Lazy<Delegates.mongocrypt_status_set> _mongocrypt_status_set;
+        private static readonly Lazy<Delegates.mongocrypt_status_new> s_mongocryptStatusNew;
+        private static readonly Lazy<Delegates.mongocrypt_status_destroy> s_mongocryptStatusDestroy;
+        private static readonly Lazy<Delegates.mongocrypt_status_type> s_mongocryptStatusType;
+        private static readonly Lazy<Delegates.mongocrypt_status_code> s_mongocryptStatusCode;
+        private static readonly Lazy<Delegates.mongocrypt_status_message> s_mongocryptStatusMessage;
+        private static readonly Lazy<Delegates.mongocrypt_status_ok> s_mongocryptStatusOk;
+        private static readonly Lazy<Delegates.mongocrypt_status_set> s_mongocryptStatusSet;
 
-        private static readonly Lazy<Delegates.mongocrypt_binary_new> _mongocrypt_binary_new;
-        private static readonly Lazy<Delegates.mongocrypt_binary_destroy> _mongocrypt_binary_destroy;
-        private static readonly Lazy<Delegates.mongocrypt_binary_new_from_data> _mongocrypt_binary_new_from_data;
-        private static readonly Lazy<Delegates.mongocrypt_binary_data> _mongocrypt_binary_data;
-        private static readonly Lazy<Delegates.mongocrypt_binary_len> _mongocrypt_binary_len;
+        private static readonly Lazy<Delegates.mongocrypt_binary_new> s_mongocryptBinaryNew;
+        private static readonly Lazy<Delegates.mongocrypt_binary_destroy> s_mongocryptBinaryDestroy;
+        private static readonly Lazy<Delegates.mongocrypt_binary_new_from_data> s_mongocryptBinaryNewFromData;
+        private static readonly Lazy<Delegates.mongocrypt_binary_data> s_mongocryptBinaryData;
+        private static readonly Lazy<Delegates.mongocrypt_binary_len> s_mongocryptBinaryLen;
 
-        private static readonly Lazy<Delegates.mongocrypt_ctx_new> _mongocrypt_ctx_new;
+        private static readonly Lazy<Delegates.mongocrypt_ctx_new> s_mongocryptCtxNew;
 
-        private static readonly Lazy<Delegates.mongocrypt_ctx_setopt_key_material> _mongocrypt_ctx_setopt_key_material;
-        private static readonly Lazy<Delegates.mongocrypt_ctx_setopt_masterkey_aws> _mongocrypt_ctx_setopt_masterkey_aws;
-        private static readonly Lazy<Delegates.mongocrypt_ctx_setopt_masterkey_aws_endpoint> _mongocrypt_ctx_setopt_masterkey_aws_endpoint;
+        private static readonly Lazy<Delegates.mongocrypt_ctx_setopt_key_material> s_mongocryptCtxSetoptKeyMaterial;
+        private static readonly Lazy<Delegates.mongocrypt_ctx_setopt_masterkey_aws> s_mongocryptCtxSetoptMasterkeyAws;
+        private static readonly Lazy<Delegates.mongocrypt_ctx_setopt_masterkey_aws_endpoint> s_mongocryptCtxSetoptMasterkeyAwsEndpoint;
 
-        private static readonly Lazy<Delegates.mongocrypt_ctx_status> _mongocrypt_ctx_status;
-        private static readonly Lazy<Delegates.mongocrypt_ctx_encrypt_init> _mongocrypt_ctx_encrypt_init;
-        private static readonly Lazy<Delegates.mongocrypt_ctx_decrypt_init> _mongocrypt_ctx_decrypt_init;
+        private static readonly Lazy<Delegates.mongocrypt_ctx_status> s_mongocryptCtxStatus;
+        private static readonly Lazy<Delegates.mongocrypt_ctx_encrypt_init> s_mongocryptCtxEncryptInit;
+        private static readonly Lazy<Delegates.mongocrypt_ctx_decrypt_init> s_mongocryptCtxDecryptInit;
 
-        private static readonly Lazy<Delegates.mongocrypt_ctx_explicit_encrypt_init> _mongocrypt_ctx_explicit_encrypt_init;
-        private static readonly Lazy<Delegates.mongocrypt_ctx_explicit_encrypt_expression_init> _mongocrypt_ctx_explicit_encrypt_expression_init;
+        private static readonly Lazy<Delegates.mongocrypt_ctx_explicit_encrypt_init> s_mongocryptCtxExplicitEncryptInit;
+        private static readonly Lazy<Delegates.mongocrypt_ctx_explicit_encrypt_expression_init> s_mongocryptCtxExplicitEncryptExpressionInit;
 
-        private static readonly Lazy<Delegates.mongocrypt_ctx_explicit_decrypt_init> _mongocrypt_ctx_explicit_decrypt_init;
+        private static readonly Lazy<Delegates.mongocrypt_ctx_explicit_decrypt_init> s_mongocryptCtxExplicitDecryptInit;
 
-        private static readonly Lazy<Delegates.mongocrypt_ctx_datakey_init> _mongocrypt_ctx_datakey_init;
-        private static readonly Lazy<Delegates.mongocrypt_ctx_provide_kms_providers> _mongocrypt_ctx_provide_kms_providers;
+        private static readonly Lazy<Delegates.mongocrypt_ctx_datakey_init> s_mongocryptCtxDatakeyInit;
+        private static readonly Lazy<Delegates.mongocrypt_ctx_provide_kms_providers> s_mongocryptCtxProvideKmsProviders;
 
-        private static readonly Lazy<Delegates.mongocrypt_ctx_setopt_masterkey_local> _mongocrypt_ctx_setopt_masterkey_local;
+        private static readonly Lazy<Delegates.mongocrypt_ctx_setopt_masterkey_local> s_mongocryptCtxSetoptMasterkeyLocal;
 
-        private static readonly Lazy<Delegates.mongocrypt_ctx_setopt_key_id> _mongocrypt_ctx_setopt_key_id;
-        private static readonly Lazy<Delegates.mongocrypt_ctx_setopt_key_alt_name> _mongocrypt_ctx_setopt_key_alt_name;
-        private static readonly Lazy<Delegates.mongocrypt_ctx_setopt_algorithm> _mongocrypt_ctx_setopt_algorithm;
-        private static readonly Lazy<Delegates.mongocrypt_ctx_setopt_algorithm_range> _mongocrypt_ctx_setopt_algorithm_range;
-        private static readonly Lazy<Delegates.mongocrypt_ctx_setopt_algorithm_text> _mongocrypt_ctx_setopt_algorithm_text;
-        private static readonly Lazy<Delegates.mongocrypt_ctx_setopt_contention_factor> _mongocrypt_ctx_setopt_contention_factor;
-        private static readonly Lazy<Delegates.mongocrypt_ctx_setopt_query_type> _mongocrypt_ctx_setopt_query_type;
+        private static readonly Lazy<Delegates.mongocrypt_ctx_setopt_key_id> s_mongocryptCtxSetoptKeyId;
+        private static readonly Lazy<Delegates.mongocrypt_ctx_setopt_key_alt_name> s_mongocryptCtxSetoptKeyAltName;
+        private static readonly Lazy<Delegates.mongocrypt_ctx_setopt_algorithm> s_mongocryptCtxSetoptAlgorithm;
+        private static readonly Lazy<Delegates.mongocrypt_ctx_setopt_algorithm_range> s_mongocryptCtxSetoptAlgorithmRange;
+        private static readonly Lazy<Delegates.mongocrypt_ctx_setopt_algorithm_text> s_mongocryptCtxSetoptAlgorithmText;
+        private static readonly Lazy<Delegates.mongocrypt_ctx_setopt_contention_factor> s_mongocryptCtxSetoptContentionFactor;
+        private static readonly Lazy<Delegates.mongocrypt_ctx_setopt_query_type> s_mongocryptCtxSetoptQueryType;
 
-        private static readonly Lazy<Delegates.mongocrypt_ctx_state> _mongocrypt_ctx_state;
-        private static readonly Lazy<Delegates.mongocrypt_ctx_mongo_op> _mongocrypt_ctx_mongo_op;
-        private static readonly Lazy<Delegates.mongocrypt_ctx_mongo_feed> _mongocrypt_ctx_mongo_feed;
-        private static readonly Lazy<Delegates.mongocrypt_ctx_mongo_done> _mongocrypt_ctx_mongo_done;
+        private static readonly Lazy<Delegates.mongocrypt_ctx_state> s_mongocryptCtxState;
+        private static readonly Lazy<Delegates.mongocrypt_ctx_mongo_op> s_mongocryptCtxMongoOp;
+        private static readonly Lazy<Delegates.mongocrypt_ctx_mongo_feed> s_mongocryptCtxMongoFeed;
+        private static readonly Lazy<Delegates.mongocrypt_ctx_mongo_done> s_mongocryptCtxMongoDone;
 
-        private static readonly Lazy<Delegates.mongocrypt_ctx_next_kms_ctx> _mongocrypt_ctx_next_kms_ctx;
-        private static readonly Lazy<Delegates.mongocrypt_ctx_rewrap_many_datakey_init> _mongocrypt_ctx_rewrap_many_datakey_init;
-        private static readonly Lazy<Delegates.mongocrypt_kms_ctx_endpoint> _mongocrypt_kms_ctx_endpoint;
-        private static readonly Lazy<Delegates.mongocrypt_kms_ctx_message> _mongocrypt_kms_ctx_message;
-        private static readonly Lazy<Delegates.mongocrypt_kms_ctx_bytes_needed> _mongocrypt_kms_ctx_bytes_needed;
-        private static readonly Lazy<Delegates.mongocrypt_kms_ctx_feed> _mongocrypt_kms_ctx_feed;
-        private static readonly Lazy<Delegates.mongocrypt_kms_ctx_status> _mongocrypt_kms_ctx_status;
-        private static readonly Lazy<Delegates.mongocrypt_ctx_kms_done> _mongocrypt_ctx_kms_done;
-        private static readonly Lazy<Delegates.mongocrypt_ctx_finalize> _mongocrypt_ctx_finalize;
-        private static readonly Lazy<Delegates.mongocrypt_ctx_destroy> _mongocrypt_ctx_destroy;
-        private static readonly Lazy<Delegates.mongocrypt_kms_ctx_get_kms_provider> _mongocrypt_kms_ctx_get_kms_provider;
+        private static readonly Lazy<Delegates.mongocrypt_ctx_next_kms_ctx> s_mongocryptCtxNextKmsCtx;
+        private static readonly Lazy<Delegates.mongocrypt_ctx_rewrap_many_datakey_init> s_mongocryptCtxRewrapManyDatakeyInit;
+        private static readonly Lazy<Delegates.mongocrypt_kms_ctx_endpoint> s_mongocryptKmsCtxEndpoint;
+        private static readonly Lazy<Delegates.mongocrypt_kms_ctx_message> s_mongocryptKmsCtxMessage;
+        private static readonly Lazy<Delegates.mongocrypt_kms_ctx_bytes_needed> s_mongocryptKmsCtxBytesNeeded;
+        private static readonly Lazy<Delegates.mongocrypt_kms_ctx_feed> s_mongocryptKmsCtxFeed;
+        private static readonly Lazy<Delegates.mongocrypt_kms_ctx_status> s_mongocryptKmsCtxStatus;
+        private static readonly Lazy<Delegates.mongocrypt_ctx_kms_done> s_mongocryptCtxKmsDone;
+        private static readonly Lazy<Delegates.mongocrypt_ctx_finalize> s_mongocryptCtxFinalize;
+        private static readonly Lazy<Delegates.mongocrypt_ctx_destroy> s_mongocryptCtxDestroy;
+        private static readonly Lazy<Delegates.mongocrypt_kms_ctx_get_kms_provider> s_mongocryptKmsCtxGetKmsProvider;
 
-        private static readonly Lazy<Delegates.mongocrypt_kms_ctx_usleep> _mongocrypt_kms_ctx_usleep;
-        private static readonly Lazy<Delegates.mongocrypt_kms_ctx_fail> _mongocrypt_kms_ctx_fail;
-        private static readonly Lazy<Delegates.mongocrypt_setopt_retry_kms> _mongocrypt_setopt_retry_kms;
+        private static readonly Lazy<Delegates.mongocrypt_kms_ctx_usleep> s_mongocryptKmsCtxUsleep;
+        private static readonly Lazy<Delegates.mongocrypt_kms_ctx_fail> s_mongocryptKmsCtxFail;
+        private static readonly Lazy<Delegates.mongocrypt_setopt_retry_kms> s_mongocryptSetoptRetryKms;
 
         internal enum StatusType
         {

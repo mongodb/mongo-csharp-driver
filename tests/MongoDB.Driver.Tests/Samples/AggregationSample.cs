@@ -26,15 +26,15 @@ namespace MongoDB.Driver.Tests.Samples
     [Trait("Category", "Integration")]
     public class AggregationSample
     {
-        private static IMongoCollection<ZipEntry> __collection;
-        private static bool __oneTimeSetupHasRun = false;
-        private static readonly object __oneTimeSetupLock = new object();
+        private static IMongoCollection<ZipEntry> s_collection;
+        private static bool s_oneTimeSetupHasRun = false;
+        private static readonly object s_oneTimeSetupLock = new object();
 
         public AggregationSample()
         {
-            lock (__oneTimeSetupLock)
+            lock (s_oneTimeSetupLock)
             {
-                __oneTimeSetupHasRun = __oneTimeSetupHasRun || OneTimeSetup();
+                s_oneTimeSetupHasRun = s_oneTimeSetupHasRun || OneTimeSetup();
             }
         }
 
@@ -43,10 +43,10 @@ namespace MongoDB.Driver.Tests.Samples
             var client = DriverTestConfiguration.Client;
             var db = client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
             db.DropCollection(DriverTestConfiguration.CollectionNamespace.CollectionName);
-            __collection = db.GetCollection<ZipEntry>(DriverTestConfiguration.CollectionNamespace.CollectionName);
+            s_collection = db.GetCollection<ZipEntry>(DriverTestConfiguration.CollectionNamespace.CollectionName);
 
             // This is a subset of the data from the mongodb docs zip code aggregation examples
-            __collection.InsertMany(new[]
+            s_collection.InsertMany(new[]
             {
                 new ZipEntry { Zip = "01053", City = "LEEDS", State = "MA", Population = 1350 },
                 new ZipEntry { Zip = "01054", City = "LEVERETT", State = "MA", Population = 1748 },
@@ -100,8 +100,8 @@ namespace MongoDB.Driver.Tests.Samples
         public void States_with_pops_over_20000_queryable_syntax()
         {
             var client = DriverTestConfiguration.Client;
-            var database = client.GetDatabase(__collection.CollectionNamespace.DatabaseNamespace.DatabaseName);
-            var collection = database.GetCollection<ZipEntry>(__collection.CollectionNamespace.CollectionName);
+            var database = client.GetDatabase(s_collection.CollectionNamespace.DatabaseNamespace.DatabaseName);
+            var collection = database.GetCollection<ZipEntry>(s_collection.CollectionNamespace.CollectionName);
 
             var queryable = from z in collection.AsQueryable()
                             group z by z.State into g
@@ -205,7 +205,7 @@ namespace MongoDB.Driver.Tests.Samples
         {
             var pipeline = from o in
                                (
-                                    from z in __collection.AsQueryable()
+                                    from z in s_collection.AsQueryable()
                                     group z by new { z.State, z.City } into g
                                     select new { StateAndCity = g.Key, Population = g.Sum(x => x.Population) }
                                )
@@ -237,8 +237,8 @@ namespace MongoDB.Driver.Tests.Samples
         private IMongoCollection<ZipEntry> GetCollection()
         {
             var client = DriverTestConfiguration.Client;
-            var database = client.GetDatabase(__collection.Database.DatabaseNamespace.DatabaseName);
-            return database.GetCollection<ZipEntry>(__collection.CollectionNamespace.CollectionName);
+            var database = client.GetDatabase(s_collection.Database.DatabaseNamespace.DatabaseName);
+            return database.GetCollection<ZipEntry>(s_collection.CollectionNamespace.CollectionName);
         }
 
         [BsonIgnoreExtraElements]

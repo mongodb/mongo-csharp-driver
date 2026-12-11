@@ -28,11 +28,11 @@ namespace MongoDB.Bson.Serialization
     /// </summary>
     public class PrimitiveSerializationProvider : BsonSerializationProviderBase
     {
-        private static readonly Dictionary<Type, Type> __serializersTypes;
+        private static readonly Dictionary<Type, Type> s_serializersTypes;
 
         static PrimitiveSerializationProvider()
         {
-            __serializersTypes = new Dictionary<Type, Type>
+            s_serializersTypes = new Dictionary<Type, Type>
             {
                 { typeof(Boolean), typeof(BooleanSerializer) },
                 { typeof(Byte), typeof(ByteSerializer) },
@@ -107,7 +107,7 @@ namespace MongoDB.Bson.Serialization
             }
 
             Type serializerType;
-            if (__serializersTypes.TryGetValue(type, out serializerType))
+            if (s_serializersTypes.TryGetValue(type, out serializerType))
             {
                 return CreateSerializer(serializerType, serializerRegistry);
             }
@@ -115,7 +115,7 @@ namespace MongoDB.Bson.Serialization
             if (typeInfo.IsGenericType && !typeInfo.ContainsGenericParameters)
             {
                 Type serializerTypeDefinition;
-                if (__serializersTypes.TryGetValue(type.GetGenericTypeDefinition(), out serializerTypeDefinition))
+                if (s_serializersTypes.TryGetValue(type.GetGenericTypeDefinition(), out serializerTypeDefinition))
                 {
                     return CreateGenericSerializer(serializerTypeDefinition, typeInfo.GetGenericArguments(), serializerRegistry);
                 }

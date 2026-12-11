@@ -23,12 +23,12 @@ namespace MongoDB.Bson.Serialization.Serializers
     public sealed class ObjectIdSerializer : StructSerializerBase<ObjectId>, IRepresentationConfigurable<ObjectIdSerializer>
     {
         #region static
-        private static readonly ObjectIdSerializer __instance = new ObjectIdSerializer();
+        private static readonly ObjectIdSerializer s_instance = new ObjectIdSerializer();
 
         /// <summary>
         /// Gets a cached instance of an ObjectId serializer.
         /// </summary>
-        public static ObjectIdSerializer Instance => __instance;
+        public static ObjectIdSerializer Instance => s_instance;
         #endregion
 
         private readonly BsonType _representation;

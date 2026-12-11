@@ -23,12 +23,12 @@ namespace MongoDB.Bson.Serialization.Serializers
     public sealed class CharSerializer : StructSerializerBase<char>, IRepresentationConfigurable<CharSerializer>
     {
         #region static
-        private static readonly CharSerializer __instance = new();
+        private static readonly CharSerializer s_instance = new();
 
         /// <summary>
         /// Returns the default instance of CharSerializer.
         /// </summary>
-        public static CharSerializer Instance => __instance;
+        public static CharSerializer Instance => s_instance;
         #endregion
 
         private readonly BsonType _representation;

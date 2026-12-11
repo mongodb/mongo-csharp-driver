@@ -29,15 +29,15 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
 {
     public class EnumerableSerializerBaseTests
     {
-        private static readonly IBsonSerializer __itemSerializer1 = new Int32Serializer(BsonType.Int32);
-        private static readonly IBsonSerializer __itemSerializer2 = new Int32Serializer(BsonType.String);
+        private static readonly IBsonSerializer s_itemSerializer1 = new Int32Serializer(BsonType.Int32);
+        private static readonly IBsonSerializer s_itemSerializer2 = new Int32Serializer(BsonType.String);
 
 #if NET6_0_OR_GREATER
         [Fact]
         public void Deserialize_a_null_value_into_a_value_type_should_throw()
         {
             const string json = """{ "x" : null }""";
-            var subject = new DerivedFromConcreteEnumerableSerializerBase<ImmutableArray<int>>(__itemSerializer1);
+            var subject = new DerivedFromConcreteEnumerableSerializerBase<ImmutableArray<int>>(s_itemSerializer1);
 
             using var reader = new JsonReader(json);
             reader.ReadStartDocument();
@@ -53,8 +53,8 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void Equals_derived_should_return_false()
         {
-            var x = (EnumerableSerializerBase<List<int>>)new ConcreteEnumerableSerializerBase<List<int>>(__itemSerializer1);
-            var y = new DerivedFromConcreteEnumerableSerializerBase<List<int>>(__itemSerializer1);
+            var x = (EnumerableSerializerBase<List<int>>)new ConcreteEnumerableSerializerBase<List<int>>(s_itemSerializer1);
+            var y = new DerivedFromConcreteEnumerableSerializerBase<List<int>>(s_itemSerializer1);
 
             var result = x.Equals(y);
 
@@ -64,7 +64,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void Equals_null_should_return_false()
         {
-            var x = (EnumerableSerializerBase<List<int>>)new ConcreteEnumerableSerializerBase<List<int>>(__itemSerializer1);
+            var x = (EnumerableSerializerBase<List<int>>)new ConcreteEnumerableSerializerBase<List<int>>(s_itemSerializer1);
 
             var result = x.Equals(null);
 
@@ -74,7 +74,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void Equals_object_should_return_false()
         {
-            var x = (EnumerableSerializerBase<List<int>>)new ConcreteEnumerableSerializerBase<List<int>>(__itemSerializer1);
+            var x = (EnumerableSerializerBase<List<int>>)new ConcreteEnumerableSerializerBase<List<int>>(s_itemSerializer1);
             var y = new object();
 
             var result = x.Equals(y);
@@ -85,7 +85,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void Equals_self_should_return_true()
         {
-            var x = (EnumerableSerializerBase<List<int>>)new ConcreteEnumerableSerializerBase<List<int>>(__itemSerializer1);
+            var x = (EnumerableSerializerBase<List<int>>)new ConcreteEnumerableSerializerBase<List<int>>(s_itemSerializer1);
 
             var result = x.Equals(x);
 
@@ -95,8 +95,8 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void Equals_with_equal_fields_should_return_true()
         {
-            var x = (EnumerableSerializerBase<List<int>>)new ConcreteEnumerableSerializerBase<List<int>>(__itemSerializer1);
-            var y = (EnumerableSerializerBase<List<int>>)new ConcreteEnumerableSerializerBase<List<int>>(__itemSerializer1);
+            var x = (EnumerableSerializerBase<List<int>>)new ConcreteEnumerableSerializerBase<List<int>>(s_itemSerializer1);
+            var y = (EnumerableSerializerBase<List<int>>)new ConcreteEnumerableSerializerBase<List<int>>(s_itemSerializer1);
 
             var result = x.Equals(y);
 
@@ -106,8 +106,8 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void Equals_with_not_equal_field_should_return_false()
         {
-            var x = (EnumerableSerializerBase<List<int>>)new ConcreteEnumerableSerializerBase<List<int>>(__itemSerializer1);
-            var y = (EnumerableSerializerBase<List<int>>)new ConcreteEnumerableSerializerBase<List<int>>(__itemSerializer2);
+            var x = (EnumerableSerializerBase<List<int>>)new ConcreteEnumerableSerializerBase<List<int>>(s_itemSerializer1);
+            var y = (EnumerableSerializerBase<List<int>>)new ConcreteEnumerableSerializerBase<List<int>>(s_itemSerializer2);
 
             var result = x.Equals(y);
 
@@ -117,7 +117,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void GetHashCode_should_return_zero()
         {
-            var x = (EnumerableSerializerBase<List<int>>)new ConcreteEnumerableSerializerBase<List<int>>(__itemSerializer1);
+            var x = (EnumerableSerializerBase<List<int>>)new ConcreteEnumerableSerializerBase<List<int>>(s_itemSerializer1);
 
             var result = x.GetHashCode();
 
@@ -150,15 +150,15 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
 
     public class EnumerableSerializerBaseGenericTests
     {
-        private static readonly IBsonSerializer<int> __itemSerializer1 = new Int32Serializer(BsonType.Int32);
-        private static readonly IBsonSerializer<int> __itemSerializer2 = new Int32Serializer(BsonType.String);
+        private static readonly IBsonSerializer<int> s_itemSerializer1 = new Int32Serializer(BsonType.Int32);
+        private static readonly IBsonSerializer<int> s_itemSerializer2 = new Int32Serializer(BsonType.String);
 
 #if NET6_0_OR_GREATER
         [Fact]
         public void Deserialize_a_null_value_into_a_value_type_should_throw()
         {
             const string json = """{ "x" : null }""";
-            var subject = new ConcreteEnumerableSerializerBase<ImmutableArray<int>, int>(__itemSerializer1);
+            var subject = new ConcreteEnumerableSerializerBase<ImmutableArray<int>, int>(s_itemSerializer1);
 
             using var reader = new JsonReader(json);
             reader.ReadStartDocument();
@@ -174,8 +174,8 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void Equals_derived_should_return_false()
         {
-            var x = (EnumerableSerializerBase<List<int>, int>)new ConcreteEnumerableSerializerBase<List<int>, int>(__itemSerializer1);
-            var y = new DerivedFromConcreteEnumerableSerializerBase<List<int>, int>(__itemSerializer1);
+            var x = (EnumerableSerializerBase<List<int>, int>)new ConcreteEnumerableSerializerBase<List<int>, int>(s_itemSerializer1);
+            var y = new DerivedFromConcreteEnumerableSerializerBase<List<int>, int>(s_itemSerializer1);
 
             var result = x.Equals(y);
 
@@ -185,7 +185,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void Equals_null_should_return_false()
         {
-            var x = (EnumerableSerializerBase<List<int>, int>)new ConcreteEnumerableSerializerBase<List<int>, int>(__itemSerializer1);
+            var x = (EnumerableSerializerBase<List<int>, int>)new ConcreteEnumerableSerializerBase<List<int>, int>(s_itemSerializer1);
 
             var result = x.Equals(null);
 
@@ -195,7 +195,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void Equals_object_should_return_false()
         {
-            var x = (EnumerableSerializerBase<List<int>, int>)new ConcreteEnumerableSerializerBase<List<int>, int>(__itemSerializer1);
+            var x = (EnumerableSerializerBase<List<int>, int>)new ConcreteEnumerableSerializerBase<List<int>, int>(s_itemSerializer1);
             var y = new object();
 
             var result = x.Equals(y);
@@ -206,7 +206,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void Equals_self_should_return_true()
         {
-            var x = (EnumerableSerializerBase<List<int>, int>)new ConcreteEnumerableSerializerBase<List<int>, int>(__itemSerializer1);
+            var x = (EnumerableSerializerBase<List<int>, int>)new ConcreteEnumerableSerializerBase<List<int>, int>(s_itemSerializer1);
 
             var result = x.Equals(x);
 
@@ -216,8 +216,8 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void Equals_with_equal_fields_should_return_true()
         {
-            var x = (EnumerableSerializerBase<List<int>, int>)new ConcreteEnumerableSerializerBase<List<int>, int>(__itemSerializer1);
-            var y = (EnumerableSerializerBase<List<int>, int>)new ConcreteEnumerableSerializerBase<List<int>, int>(__itemSerializer1);
+            var x = (EnumerableSerializerBase<List<int>, int>)new ConcreteEnumerableSerializerBase<List<int>, int>(s_itemSerializer1);
+            var y = (EnumerableSerializerBase<List<int>, int>)new ConcreteEnumerableSerializerBase<List<int>, int>(s_itemSerializer1);
 
             var result = x.Equals(y);
 
@@ -227,8 +227,8 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void Equals_with_not_equal_field_should_return_false()
         {
-            var x = (EnumerableSerializerBase<List<int>, int>)new ConcreteEnumerableSerializerBase<List<int>, int>(__itemSerializer1);
-            var y = (EnumerableSerializerBase<List<int>, int>)new ConcreteEnumerableSerializerBase<List<int>, int>(__itemSerializer2);
+            var x = (EnumerableSerializerBase<List<int>, int>)new ConcreteEnumerableSerializerBase<List<int>, int>(s_itemSerializer1);
+            var y = (EnumerableSerializerBase<List<int>, int>)new ConcreteEnumerableSerializerBase<List<int>, int>(s_itemSerializer2);
 
             var result = x.Equals(y);
 
@@ -238,7 +238,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
         [Fact]
         public void GetHashCode_should_return_zero()
         {
-            var x = (EnumerableSerializerBase<List<int>, int>)new ConcreteEnumerableSerializerBase<List<int>, int>(__itemSerializer1);
+            var x = (EnumerableSerializerBase<List<int>, int>)new ConcreteEnumerableSerializerBase<List<int>, int>(s_itemSerializer1);
 
             var result = x.GetHashCode();
 

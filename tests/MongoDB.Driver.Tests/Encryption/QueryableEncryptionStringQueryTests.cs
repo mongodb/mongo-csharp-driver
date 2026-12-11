@@ -39,9 +39,9 @@ namespace MongoDB.Driver.Tests.Encryption;
 [Trait("Category", "Integration")]
 public class QueryableEncryptionStringQueryTests : LoggableTestClass
 {
-    private static readonly CollectionNamespace __keyVaultCollectionNamespace = CollectionNamespace.FromFullName("keyvault.datakeys");
-    private static readonly CollectionNamespace __prefixSuffixCollectionNamespace = CollectionNamespace.FromFullName("db.prefix-suffix");
-    private static readonly CollectionNamespace __substringCollectionNamespace = CollectionNamespace.FromFullName("db.substring");
+    private static readonly CollectionNamespace s_keyVaultCollectionNamespace = CollectionNamespace.FromFullName("keyvault.datakeys");
+    private static readonly CollectionNamespace s_prefixSuffixCollectionNamespace = CollectionNamespace.FromFullName("db.prefix-suffix");
+    private static readonly CollectionNamespace s_substringCollectionNamespace = CollectionNamespace.FromFullName("db.substring");
 
     public QueryableEncryptionStringQueryTests(ITestOutputHelper testOutputHelper)
         : base(testOutputHelper)
@@ -55,8 +55,8 @@ public class QueryableEncryptionStringQueryTests : LoggableTestClass
         RequireStringSupport();
 
         using var encryptedClient = SetupEncryptedCollections();
-        var prefixSuffix = GetCollection(encryptedClient, __prefixSuffixCollectionNamespace);
-        var substring = GetCollection(encryptedClient, __substringCollectionNamespace);
+        var prefixSuffix = GetCollection(encryptedClient, s_prefixSuffixCollectionNamespace);
+        var substring = GetCollection(encryptedClient, s_substringCollectionNamespace);
 
         Find(prefixSuffix, Builders<TextDocument>.Filter.EncStrStartsWith(x => x.EncryptedText, "foo"), async)
             .Single().EncryptedText.Should().Be("foobarbaz");
@@ -76,8 +76,8 @@ public class QueryableEncryptionStringQueryTests : LoggableTestClass
         RequireStringSupport();
 
         using var encryptedClient = SetupEncryptedCollections();
-        var prefixSuffix = GetCollection(encryptedClient, __prefixSuffixCollectionNamespace);
-        var substring = GetCollection(encryptedClient, __substringCollectionNamespace);
+        var prefixSuffix = GetCollection(encryptedClient, s_prefixSuffixCollectionNamespace);
+        var substring = GetCollection(encryptedClient, s_substringCollectionNamespace);
 
         Where(prefixSuffix, x => Mql.EncStrStartsWith(x.EncryptedText, "foo"), async)
             .Single().EncryptedText.Should().Be("foobarbaz");
@@ -113,22 +113,22 @@ public class QueryableEncryptionStringQueryTests : LoggableTestClass
 
         using (var keyVaultClient = CreateClient())
         {
-            CreateEncryptedCollection(keyVaultClient, __prefixSuffixCollectionNamespace, prefixSuffixFields);
-            CreateEncryptedCollection(keyVaultClient, __substringCollectionNamespace, substringFields);
+            CreateEncryptedCollection(keyVaultClient, s_prefixSuffixCollectionNamespace, prefixSuffixFields);
+            CreateEncryptedCollection(keyVaultClient, s_substringCollectionNamespace, substringFields);
 
             // Majority write concern so the data key is committed before the encrypted client reads it (read concern majority).
             var keyVaultDatabase = keyVaultClient.GetDatabase(
-                __keyVaultCollectionNamespace.DatabaseNamespace.DatabaseName,
+                s_keyVaultCollectionNamespace.DatabaseNamespace.DatabaseName,
                 new MongoDatabaseSettings { WriteConcern = WriteConcern.WMajority });
-            keyVaultDatabase.DropCollection(__keyVaultCollectionNamespace.CollectionName);
+            keyVaultDatabase.DropCollection(s_keyVaultCollectionNamespace.CollectionName);
             keyVaultDatabase
-                .GetCollection<BsonDocument>(__keyVaultCollectionNamespace.CollectionName)
+                .GetCollection<BsonDocument>(s_keyVaultCollectionNamespace.CollectionName)
                 .InsertOne(key1Document);
         }
 
         var encryptedClient = CreateClient(withAutoEncryption: true);
-        GetCollection(encryptedClient, __prefixSuffixCollectionNamespace).InsertOne(new TextDocument { Id = 0, EncryptedText = "foobarbaz" });
-        GetCollection(encryptedClient, __substringCollectionNamespace).InsertOne(new TextDocument { Id = 0, EncryptedText = "foobarbaz" });
+        GetCollection(encryptedClient, s_prefixSuffixCollectionNamespace).InsertOne(new TextDocument { Id = 0, EncryptedText = "foobarbaz" });
+        GetCollection(encryptedClient, s_substringCollectionNamespace).InsertOne(new TextDocument { Id = 0, EncryptedText = "foobarbaz" });
         return encryptedClient;
     }
 
@@ -155,7 +155,7 @@ public class QueryableEncryptionStringQueryTests : LoggableTestClass
 
             // No schemaMap/encryptedFieldsMap: the QE collection's encryptedFields metadata is fetched from the server.
             settings.AutoEncryptionOptions = new AutoEncryptionOptions(
-                keyVaultNamespace: __keyVaultCollectionNamespace,
+                keyVaultNamespace: s_keyVaultCollectionNamespace,
                 kmsProviders: EncryptionTestHelper.GetKmsProviders("local"),
                 extraOptions: extraOptions);
         }

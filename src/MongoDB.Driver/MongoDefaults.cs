@@ -25,33 +25,33 @@ namespace MongoDB.Driver
     /// </summary>
     public static class MongoDefaults
     {
-        private static bool __assignIdOnInsert = true;
-        private static string __authenticationMechanism = null;
-        private static TimeSpan __connectTimeout = TimeSpan.FromSeconds(30);
-        private static TimeSpan __localThreshold = TimeSpan.FromMilliseconds(15);
-        private static TimeSpan __maxConnectionIdleTime = TimeSpan.FromMinutes(10);
-        private static TimeSpan __maxConnectionLifeTime = TimeSpan.FromMinutes(30);
-        private static int __maxBatchCount = 1000;
-        private static int __maxConnectionPoolSize = 100;
-        private static int __maxMessageLength = 16000000; // 16MB (not 16 MiB!)
-        private static int __minConnectionPoolSize = 0;
-        private static TimeSpan __operationTimeout = TimeSpan.FromSeconds(30);
-        private static UTF8Encoding __readEncoding = Utf8Encodings.Strict;
-        private static TimeSpan __serverSelectionTimeout = TimeSpan.FromSeconds(30);
-        private static TimeSpan __socketTimeout = TimeSpan.Zero; // use operating system default (presumably infinite)
-        private static int __tcpReceiveBufferSize = 64 * 1024; // 64KiB (note: larger than 2MiB fails on Mac using Mono)
-        private static int __tcpSendBufferSize = 64 * 1024; // 64KiB (TODO: what is the optimum value for the buffers?)
-        private static TimeSpan __waitQueueTimeout = TimeSpan.FromMinutes(2); // default wait queue timeout is 2 minutes
-        private static UTF8Encoding __writeEncoding = Utf8Encodings.Strict;
-        private static int __maxDocumentSize = 4 * 1024 * 1024; // 4 MiB. Original MongoDB max document size
+        private static bool s_assignIdOnInsert = true;
+        private static string s_authenticationMechanism = null;
+        private static TimeSpan s_connectTimeout = TimeSpan.FromSeconds(30);
+        private static TimeSpan s_localThreshold = TimeSpan.FromMilliseconds(15);
+        private static TimeSpan s_maxConnectionIdleTime = TimeSpan.FromMinutes(10);
+        private static TimeSpan s_maxConnectionLifeTime = TimeSpan.FromMinutes(30);
+        private static int s_maxBatchCount = 1000;
+        private static int s_maxConnectionPoolSize = 100;
+        private static int s_maxMessageLength = 16000000; // 16MB (not 16 MiB!)
+        private static int s_minConnectionPoolSize = 0;
+        private static TimeSpan s_operationTimeout = TimeSpan.FromSeconds(30);
+        private static UTF8Encoding s_readEncoding = Utf8Encodings.Strict;
+        private static TimeSpan s_serverSelectionTimeout = TimeSpan.FromSeconds(30);
+        private static TimeSpan s_socketTimeout = TimeSpan.Zero; // use operating system default (presumably infinite)
+        private static int s_tcpReceiveBufferSize = 64 * 1024; // 64KiB (note: larger than 2MiB fails on Mac using Mono)
+        private static int s_tcpSendBufferSize = 64 * 1024; // 64KiB (TODO: what is the optimum value for the buffers?)
+        private static TimeSpan s_waitQueueTimeout = TimeSpan.FromMinutes(2); // default wait queue timeout is 2 minutes
+        private static UTF8Encoding s_writeEncoding = Utf8Encodings.Strict;
+        private static int s_maxDocumentSize = 4 * 1024 * 1024; // 4 MiB. Original MongoDB max document size
 
         /// <summary>
         /// Gets or sets whether the driver should assign a value to empty Ids on Insert.
         /// </summary>
         public static bool AssignIdOnInsert
         {
-            get { return __assignIdOnInsert; }
-            set { __assignIdOnInsert = value; }
+            get { return s_assignIdOnInsert; }
+            set { s_assignIdOnInsert = value; }
         }
 
         /// <summary>
@@ -59,8 +59,8 @@ namespace MongoDB.Driver
         /// </summary>
         public static string AuthenticationMechanism
         {
-            get { return __authenticationMechanism; }
-            set { __authenticationMechanism = value; }
+            get { return s_authenticationMechanism; }
+            set { s_authenticationMechanism = value; }
         }
 
         /// <summary>
@@ -68,8 +68,8 @@ namespace MongoDB.Driver
         /// </summary>
         public static TimeSpan ConnectTimeout
         {
-            get { return __connectTimeout; }
-            set { __connectTimeout = value; }
+            get { return s_connectTimeout; }
+            set { s_connectTimeout = value; }
         }
 
         /// <summary>
@@ -77,8 +77,8 @@ namespace MongoDB.Driver
         /// </summary>
         public static TimeSpan LocalThreshold
         {
-            get { return __localThreshold; }
-            set { __localThreshold = value; }
+            get { return s_localThreshold; }
+            set { s_localThreshold = value; }
         }
 
         /// <summary>
@@ -86,8 +86,8 @@ namespace MongoDB.Driver
         /// </summary>
         public static int MaxBatchCount
         {
-            get { return __maxBatchCount; }
-            set { __maxBatchCount = value; }
+            get { return s_maxBatchCount; }
+            set { s_maxBatchCount = value; }
         }
 
         /// <summary>
@@ -95,8 +95,8 @@ namespace MongoDB.Driver
         /// </summary>
         public static TimeSpan MaxConnectionIdleTime
         {
-            get { return __maxConnectionIdleTime; }
-            set { __maxConnectionIdleTime = value; }
+            get { return s_maxConnectionIdleTime; }
+            set { s_maxConnectionIdleTime = value; }
         }
 
         /// <summary>
@@ -104,8 +104,8 @@ namespace MongoDB.Driver
         /// </summary>
         public static TimeSpan MaxConnectionLifeTime
         {
-            get { return __maxConnectionLifeTime; }
-            set { __maxConnectionLifeTime = value; }
+            get { return s_maxConnectionLifeTime; }
+            set { s_maxConnectionLifeTime = value; }
         }
 
         /// <summary>
@@ -113,8 +113,8 @@ namespace MongoDB.Driver
         /// </summary>
         public static int MaxConnectionPoolSize
         {
-            get { return __maxConnectionPoolSize; }
-            set { __maxConnectionPoolSize = Ensure.IsGreaterThanZero(value, nameof(MaxConnectionPoolSize)); }
+            get { return s_maxConnectionPoolSize; }
+            set { s_maxConnectionPoolSize = Ensure.IsGreaterThanZero(value, nameof(MaxConnectionPoolSize)); }
         }
 
         /// <summary>
@@ -122,8 +122,8 @@ namespace MongoDB.Driver
         /// </summary>
         public static int MaxDocumentSize
         {
-            get { return __maxDocumentSize; }
-            set { __maxDocumentSize = value; }
+            get { return s_maxDocumentSize; }
+            set { s_maxDocumentSize = value; }
         }
 
         /// <summary>
@@ -131,8 +131,8 @@ namespace MongoDB.Driver
         /// </summary>
         public static int MaxMessageLength
         {
-            get { return __maxMessageLength; }
-            set { __maxMessageLength = value; }
+            get { return s_maxMessageLength; }
+            set { s_maxMessageLength = value; }
         }
 
         /// <summary>
@@ -140,8 +140,8 @@ namespace MongoDB.Driver
         /// </summary>
         public static int MinConnectionPoolSize
         {
-            get { return __minConnectionPoolSize; }
-            set { __minConnectionPoolSize = value; }
+            get { return s_minConnectionPoolSize; }
+            set { s_minConnectionPoolSize = value; }
         }
 
         /// <summary>
@@ -149,8 +149,8 @@ namespace MongoDB.Driver
         /// </summary>
         public static TimeSpan OperationTimeout
         {
-            get { return __operationTimeout; }
-            set { __operationTimeout = value; }
+            get { return s_operationTimeout; }
+            set { s_operationTimeout = value; }
         }
 
         /// <summary>
@@ -158,14 +158,14 @@ namespace MongoDB.Driver
         /// </summary>
         public static UTF8Encoding ReadEncoding
         {
-            get { return __readEncoding; }
+            get { return s_readEncoding; }
             set
             {
                 if (value == null)
                 {
                     throw new ArgumentNullException("value");
                 }
-                __readEncoding = value;
+                s_readEncoding = value;
             }
         }
 
@@ -174,8 +174,8 @@ namespace MongoDB.Driver
         /// </summary>
         public static TimeSpan ServerSelectionTimeout
         {
-            get { return __serverSelectionTimeout; }
-            set { __serverSelectionTimeout = value; }
+            get { return s_serverSelectionTimeout; }
+            set { s_serverSelectionTimeout = value; }
         }
 
         /// <summary>
@@ -183,8 +183,8 @@ namespace MongoDB.Driver
         /// </summary>
         public static TimeSpan SocketTimeout
         {
-            get { return __socketTimeout; }
-            set { __socketTimeout = value; }
+            get { return s_socketTimeout; }
+            set { s_socketTimeout = value; }
         }
 
         /// <summary>
@@ -192,8 +192,8 @@ namespace MongoDB.Driver
         /// </summary>
         public static int TcpReceiveBufferSize
         {
-            get { return __tcpReceiveBufferSize; }
-            set { __tcpReceiveBufferSize = value; }
+            get { return s_tcpReceiveBufferSize; }
+            set { s_tcpReceiveBufferSize = value; }
         }
 
         /// <summary>
@@ -201,8 +201,8 @@ namespace MongoDB.Driver
         /// </summary>
         public static int TcpSendBufferSize
         {
-            get { return __tcpSendBufferSize; }
-            set { __tcpSendBufferSize = value; }
+            get { return s_tcpSendBufferSize; }
+            set { s_tcpSendBufferSize = value; }
         }
 
         /// <summary>
@@ -210,8 +210,8 @@ namespace MongoDB.Driver
         /// </summary>
         public static TimeSpan WaitQueueTimeout
         {
-            get { return __waitQueueTimeout; }
-            set { __waitQueueTimeout = value; }
+            get { return s_waitQueueTimeout; }
+            set { s_waitQueueTimeout = value; }
         }
 
         /// <summary>
@@ -219,14 +219,14 @@ namespace MongoDB.Driver
         /// </summary>
         public static UTF8Encoding WriteEncoding
         {
-            get { return __writeEncoding; }
+            get { return s_writeEncoding; }
             set
             {
                 if (value == null)
                 {
                     throw new ArgumentNullException("value");
                 }
-                __writeEncoding = value;
+                s_writeEncoding = value;
             }
         }
     }

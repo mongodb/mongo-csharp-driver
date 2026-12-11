@@ -27,7 +27,7 @@ namespace MongoDB.Bson.Tests.Serialization
     {
         public class A
         {
-            private static readonly DateTime __staticTime = DateTime.UtcNow;
+            private static readonly DateTime s_staticTime = DateTime.UtcNow;
 
             [BsonElement("a", Order = 0)]
             [BsonIgnoreIfDefault]
@@ -43,7 +43,7 @@ namespace MongoDB.Bson.Tests.Serialization
             {
                 get
                 {
-                    return __staticTime;
+                    return s_staticTime;
                 }
             }
 

@@ -40,7 +40,7 @@ namespace MongoDB.Driver.Tests
     [Trait("Category", "Integration")]
     public class ClusterTests : LoggableTestClass
     {
-        private static readonly HashSet<string> __commandsToNotCapture = new HashSet<string>
+        private static readonly HashSet<string> s_commandsToNotCapture = new HashSet<string>
         {
             "hello",
             OppressiveLanguageConstants.LegacyHelloCommandName,
@@ -154,7 +154,7 @@ namespace MongoDB.Driver.Tests
 
         private EventCapturer CreateEventCapturer() =>
             new EventCapturer()
-                .Capture<CommandStartedEvent>(e => !__commandsToNotCapture.Contains(e.CommandName));
+                .Capture<CommandStartedEvent>(e => !s_commandsToNotCapture.Contains(e.CommandName));
 
         private void CreateCollection()
         {
