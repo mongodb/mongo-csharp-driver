@@ -2,9 +2,9 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
   "serialNumber": "urn:uuid:81169c32-6e20-467a-86c5-c904b1bf1022",
-  "version": 3,
+  "version": 4,
   "metadata": {
-    "timestamp": "2026-11-03T16:53:27Z",
+    "timestamp": "2026-12-11T16:51:49Z",
     "tools": {
       "components": [
         {
@@ -27,10 +27,10 @@
     },
     "component": {
       "type": "library",
-      "bom-ref": "pkg:nuget/mongo-csharp-driver@3.13.0-6-g619336b184",
+      "bom-ref": "pkg:nuget/mongo-csharp-driver@3.14.1-16-g28051cd998",
       "name": "mongo-csharp-driver",
-      "version": "3.13.0-6-g619336b184",
-      "purl": "pkg:nuget/mongo-csharp-driver@3.13.0-6-g619336b184"
+      "version": "3.14.1-16-g28051cd998",
+      "purl": "pkg:nuget/mongo-csharp-driver@3.14.1-16-g28051cd998"
     }
   },
   "components": [
@@ -1102,10 +1102,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:github/mongodb/libmongocrypt@1.21.1",
+      "bom-ref": "pkg:github/mongodb/libmongocrypt@1.21.3",
       "name": "libmongocrypt",
-      "version": "1.21.1",
-      "purl": "pkg:github/mongodb/libmongocrypt@1.21.1"
+      "version": "1.21.3",
+      "purl": "pkg:github/mongodb/libmongocrypt@1.21.3"
     }
   ],
   "dependencies": [
@@ -1145,20 +1145,24 @@
       ]
     },
     {
-      "ref": "pkg:nuget/mongo-csharp-driver@3.13.0-6-g619336b184",
+      "ref": "pkg:nuget/mongo-csharp-driver@3.14.1-16-g28051cd998",
       "dependsOn": [
+        "pkg:github/mongodb/libmongocrypt@1.21.3",
+        "pkg:nuget/AWSSDK.SecurityToken@3.7.100.14",
         "pkg:nuget/DnsClient@1.6.1",
         "pkg:nuget/Microsoft.Extensions.Logging.Abstractions@2.0.0",
+        "pkg:nuget/Microsoft.NETCore.Platforms@5.0.0",
         "pkg:nuget/SharpCompress@0.48.1",
         "pkg:nuget/Snappier@1.3.1",
         "pkg:nuget/System.Buffers@4.6.1",
         "pkg:nuget/System.Diagnostics.DiagnosticSource@6.0.1",
+        "pkg:nuget/System.Memory@4.5.5",
         "pkg:nuget/System.Memory@4.6.3",
         "pkg:nuget/System.Net.Http@4.3.4",
+        "pkg:nuget/System.Numerics.Vectors@4.4.0",
         "pkg:nuget/System.Runtime.CompilerServices.Unsafe@6.1.2",
         "pkg:nuget/System.Runtime.InteropServices.RuntimeInformation@4.3.0",
-        "pkg:nuget/ZstdSharp.Port@0.7.3",
-        "pkg:github/mongodb/libmongocrypt@1.21.1"
+        "pkg:nuget/ZstdSharp.Port@0.7.3"
       ]
     },
     {
