@@ -33,10 +33,6 @@ public sealed class MongoUrlTypeConverter : TypeConverter
         : base.ConvertFrom(context, culture, value);
 
     /// <inheritdoc />
-    public override bool CanConvertTo(ITypeDescriptorContext context, Type destinationType)
-        => destinationType == typeof(string) || base.CanConvertTo(context, destinationType);
-
-    /// <inheritdoc />
     /// <remarks>
     /// The result is the unredacted URL (including credentials), so that converting to a string and back is lossless.
     /// </remarks>
