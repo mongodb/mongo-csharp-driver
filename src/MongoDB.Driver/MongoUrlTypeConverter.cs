@@ -33,9 +33,6 @@ namespace MongoDB.Driver
             : base.ConvertFrom(context, culture, value);
 
         /// <inheritdoc />
-        /// <remarks>
-        /// The result is the unredacted URL (including credentials), so that converting to a string and back is lossless.
-        /// </remarks>
         public override object ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType)
             => value is MongoUrl url && destinationType == typeof(string)
             ? url.Url
