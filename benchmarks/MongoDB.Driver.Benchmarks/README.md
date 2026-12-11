@@ -14,8 +14,8 @@ This suite implements the benchmarks described in this [spec](https://github.com
 
 You can also select the benchmarks to run directly on the command for running the benchmarks as such
 `dotnet run -c Release -- --driverBenchmarks --filter "*BenchmarkClassName*"`. The benchmarks are also grouped into categories namely: BSONBench, WriteBench
-ReadBench, ParallelBench, SingleBench, MultiBench and DriverBench. So if you wanted to only run the WriteBench benchmarks, you can do so
-as follows: `dotnet run -c Release -- --driverBenchmarks --anyCategories "WriteBench"`.
+ReadBench, ParallelBench, SingleBench, MultiBench, BulkWriteBench, LinqBench, LoggingBench and DriverBench. So if you wanted to only run the WriteBench
+benchmarks, you can do so as follows: `dotnet run -c Release -- --driverBenchmarks --anyCategories "WriteBench"`.
 
 Note: You can provide multiple categories but the `--anyCategories` option will select benchmarks that belong to any of the categories.
 You can use the `--allCategories` option to select benchmarks that belong to all the provided categories.
@@ -45,3 +45,28 @@ with the `--evergreen` option to generate the evergreen results json file in ord
 Other benchmarks defined in this project that are not part of the driver benchmark spec
 can also be run using the benchmark runner. You can do the same things as described in the Running the
 Driver Benchmarks section to run your benchmarks. Just omit the `--driverBenchmarks` option.
+
+### LoggingBench
+
+`CommandLoggingBenchmark` measures what the command monitoring log templates cost as a function of
+document size. It feeds pre-built command events through the driver's event logger with a sink that
+accepts Debug and discards the message, so the score covers the driver rendering a log record and
+nothing else. `LogCommandStartedSmallCommand` and `LogCommandFailedSmallServerReply` are the arms to
+watch most closely: they are the only ones that can catch a change which makes truncation cheaper
+for large documents at the expense of the small commands and small error replies that make up the
+bulk of real log volume. They cover the two templates that truncate independently — the command
+templates and the failure template.
+
+`CommandLoggingEndToEndBenchmark` runs one pair — a find returning a reply far above the
+truncation limit, with and without command logging enabled — to confirm that the cost the
+micro-benchmarks measure shows up through the public API. The pair is only meaningful read together,
+as the difference between its arms. Because each benchmark reports as its own metric, anything that
+changes the cost of a find moves both arms, so treat a move in the logging arm alone as the signal
+and a move in both as unrelated. Fixed per-command cost on small commands is covered by the
+micro-benchmarks alone.
+
+Neither class measures what a logging sink costs to consume a record — both discard what they are
+given. That is deliberate: sink cost is not something a driver change can move, and including it
+would only add variance.
+
+LoggingBench deliberately has no composite score; see the comment in `DriverBenchmarkCategory.cs`.
