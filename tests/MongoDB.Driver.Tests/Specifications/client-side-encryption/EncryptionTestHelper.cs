@@ -344,7 +344,19 @@ namespace MongoDB.Driver.Tests.Specifications.client_side_encryption
             return providers;
 
             bool IsPlaceholder(BsonValue value) => value.IsBsonDocument && value.AsBsonDocument.Contains("$$placeholder");
-            string GetFromEnvVariables(string kmsProvider, string key) => GetKmsProviders(kmsProvider)[kmsProvider][key].ToString();
+            string GetFromEnvVariables(string kmsProvider, string key) =>
+                (kmsProvider, key) switch
+                {
+                    ("azure" or "azure:name1", "accessToken") => GetAccessToken("CSFLE_AZURE_ACCESS_TOKEN"),
+                    ("gcp" or "gcp:name1", "accessToken") => GetAccessToken("CSFLE_GCP_ACCESS_TOKEN"),
+                    _ => GetKmsProviders(kmsProvider)[kmsProvider][key].ToString()
+                };
+
+            string GetAccessToken(string variableName)
+            {
+                RequireEnvironment.Check().EnvironmentVariable(variableName);
+                return Environment.GetEnvironmentVariable(variableName);
+            }
         }
 
         /// <summary>

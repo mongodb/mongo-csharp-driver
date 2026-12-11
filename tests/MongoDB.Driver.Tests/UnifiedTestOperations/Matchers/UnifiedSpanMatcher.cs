@@ -67,7 +67,7 @@ namespace MongoDB.Driver.Tests.UnifiedTestOperations.Matchers
                         var actualSpan = actualSpans[actualIndex];
                         if (actualSpan.Name == expectedName)
                         {
-                            AssertSpan(actualSpan, expectedSpan);
+                            AssertSpan(actualSpan, expectedSpan, ignoreExtraSpans);
                             actualIndex++;
                             found = true;
                             break;
@@ -90,12 +90,12 @@ namespace MongoDB.Driver.Tests.UnifiedTestOperations.Matchers
                     var actualSpan = actualSpans[i];
                     var expectedSpan = expectedSpans[i].AsBsonDocument;
 
-                    AssertSpan(actualSpan, expectedSpan);
+                    AssertSpan(actualSpan, expectedSpan, ignoreExtraSpans);
                 }
             }
         }
 
-        private void AssertSpan(CapturedSpan actualSpan, BsonDocument expectedSpan)
+        private void AssertSpan(CapturedSpan actualSpan, BsonDocument expectedSpan, bool ignoreExtraSpans)
         {
             foreach (var element in expectedSpan)
             {
@@ -108,7 +108,7 @@ namespace MongoDB.Driver.Tests.UnifiedTestOperations.Matchers
                         AssertAttributes(actualSpan.Attributes, element.Value.AsBsonDocument);
                         break;
                     case "nested":
-                        AssertNestedSpans(actualSpan.NestedSpans, element.Value.AsBsonArray);
+                        AssertSpans(actualSpan.NestedSpans, element.Value.AsBsonArray, ignoreExtraSpans);
                         break;
                     default:
                         throw new FormatException($"Unexpected span field: '{element.Name}'.");
@@ -165,16 +165,6 @@ namespace MongoDB.Driver.Tests.UnifiedTestOperations.Matchers
                 bool b => new BsonBoolean(b),
                 _ => throw new InvalidOperationException($"Unsupported span attribute type: {value.GetType().Name}")
             };
-        }
-
-        private void AssertNestedSpans(List<CapturedSpan> actualNestedSpans, BsonArray expectedNestedSpans)
-        {
-            actualNestedSpans.Should().HaveSameCount(expectedNestedSpans, "nested spans count should match");
-
-            for (int i = 0; i < expectedNestedSpans.Count; i++)
-            {
-                AssertSpan(actualNestedSpans[i], expectedNestedSpans[i].AsBsonDocument);
-            }
         }
 
         private string GetAssertionErrorMessage(List<CapturedSpan> actualSpans, BsonArray expectedSpans)
