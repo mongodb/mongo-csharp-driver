@@ -144,6 +144,10 @@ namespace MongoDB.Driver.Tests.UnifiedTestOperations
                         options ??= new FindOptions<BsonDocument>();
                         options.Projection = argument.Value.AsBsonDocument;
                         break;
+                    case "querySettings":
+                        options ??= new FindOptions<BsonDocument>();
+                        options.QuerySettings = argument.Value.AsBsonDocument;
+                        break;
                     case "returnKey":
                         options ??= new FindOptions<BsonDocument>();
                         options.ReturnKey = argument.Value.AsBoolean;

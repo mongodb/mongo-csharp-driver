@@ -29,6 +29,7 @@ namespace MongoDB.Driver
         private BsonValue _hint;
         private long? _limit;
         private TimeSpan? _maxTime;
+        private BsonDocument _querySettings;
         private long? _skip;
         private TimeSpan? _timeout;
 
@@ -84,6 +85,15 @@ namespace MongoDB.Driver
         {
             get { return _skip; }
             set { _skip = value; }
+        }
+
+        /// <summary>
+        /// Gets or sets the query settings document.
+        /// </summary>
+        public BsonDocument QuerySettings
+        {
+            get { return _querySettings; }
+            set { _querySettings = value; }
         }
 
         /// <summary>

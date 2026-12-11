@@ -33,6 +33,7 @@ namespace MongoDB.Driver.Core.Operations
         private bool _enableOverloadRetargeting;
         private BsonDocument _filter;
         private BsonValue _hint;
+        private BsonDocument _querySettings;
         private long? _limit;
         private int _maxAdaptiveRetries;
         private TimeSpan? _maxTime;
@@ -68,6 +69,12 @@ namespace MongoDB.Driver.Core.Operations
         {
             get { return _filter; }
             set { _filter = value; }
+        }
+
+        public BsonDocument QuerySettings
+        {
+            get { return _querySettings; }
+            set { _querySettings = value; }
         }
 
         public BsonValue Hint
@@ -163,6 +170,7 @@ namespace MongoDB.Driver.Core.Operations
                 Collation = _collation,
                 Comment = _comment,
                 Hint = _hint,
+                QuerySettings = _querySettings,
                 MaxTime = _maxTime,
                 EnableOverloadRetargeting = _enableOverloadRetargeting,
                 MaxAdaptiveRetries = _maxAdaptiveRetries,

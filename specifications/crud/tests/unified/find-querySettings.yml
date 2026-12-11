@@ -1,0 +1,56 @@
+description: "find-querySettings"
+
+schemaVersion: "1.0"
+
+runOnRequirements:
+  - minServerVersion: "9.0"
+
+createEntities:
+  - client:
+      id: &client0 client0
+      observeEvents: [ commandStartedEvent ]
+  - database:
+      id: &database0 database0
+      client: *client0
+      databaseName: &database0Name crud-tests
+  - collection:
+      id: &collection0 collection0
+      database: *database0
+      collectionName: &collection0Name coll0
+
+tests:
+  - description: "find with querySettings"
+    operations:
+      - name: find
+        object: *collection0
+        arguments:
+          filter: &filter { x: { $gt: 1 } }
+          querySettings: &querySettings { queryFramework: "classic" }
+    expectEvents:
+      - client: *client0
+        events:
+          - commandStartedEvent:
+              command:
+                find: *collection0Name
+                filter: *filter
+                querySettings: *querySettings
+              commandName: find
+              databaseName: *database0Name
+
+  - description: "findOne with querySettings"
+    operations:
+      - name: findOne
+        object: *collection0
+        arguments:
+          filter: &filter1 { _id: 1 }
+          querySettings: *querySettings
+    expectEvents:
+      - client: *client0
+        events:
+          - commandStartedEvent:
+              command:
+                find: *collection0Name
+                filter: *filter1
+                querySettings: *querySettings
+              commandName: find
+              databaseName: *database0Name

@@ -1,0 +1,58 @@
+description: "aggregate-querySettings"
+
+schemaVersion: "1.0"
+
+runOnRequirements:
+  - minServerVersion: "9.0"
+
+createEntities:
+  - client:
+      id: &client0 client0
+      observeEvents: [ commandStartedEvent ]
+  - database:
+      id: &database0 database0
+      client: *client0
+      databaseName: &database0Name crud-tests
+  - collection:
+      id: &collection0 collection0
+      database: *database0
+      collectionName: &collection0Name coll0
+
+tests:
+  - description: "aggregate with querySettings"
+    operations:
+      - name: aggregate
+        object: *collection0
+        arguments:
+          pipeline: &pipeline
+            - $match: { x: { $gt: 1 } }
+          querySettings: &querySettings { queryFramework: "classic" }
+    expectEvents:
+      - client: *client0
+        events:
+          - commandStartedEvent:
+              command:
+                aggregate: *collection0Name
+                pipeline: *pipeline
+                querySettings: *querySettings
+              commandName: aggregate
+              databaseName: *database0Name
+
+  - description: "database-level aggregate with querySettings"
+    operations:
+      - name: aggregate
+        object: *database0
+        arguments:
+          pipeline: &dbPipeline
+            - $documents: [ { x: 1 } ]
+          querySettings: *querySettings
+    expectEvents:
+      - client: *client0
+        events:
+          - commandStartedEvent:
+              command:
+                aggregate: 1
+                pipeline: *dbPipeline
+                querySettings: *querySettings
+              commandName: aggregate
+              databaseName: *database0Name
