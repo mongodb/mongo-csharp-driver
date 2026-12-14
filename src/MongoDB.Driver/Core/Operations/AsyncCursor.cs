@@ -38,6 +38,106 @@ namespace MongoDB.Driver.Core.Operations
         private static IBsonSerializer<BsonDocument> __getMoreCommandResultSerializer = new PartiallyRawBsonDocumentSerializer(
             "cursor", new PartiallyRawBsonDocumentSerializer(
                 "nextBatch", new RawBsonArraySerializer()));
+
+        public static IBsonSerializer<BsonDocument> CommandResultSerializer { get; } = new PartiallyRawBsonDocumentSerializer(
+            "cursor", new PartiallyRawBsonDocumentSerializer(
+                "firstBatch", new RawBsonArraySerializer()));
+
+        public static AsyncCursor<TDocument> FromServerResponse(
+            IChannelSourceHandle channelSource,
+            IChannelHandle channel,
+            BsonDocument commandResult,
+            BsonValue comment,
+            int? batchSize,
+            int? limit,
+            IBsonSerializer<TDocument> serializer,
+            MessageEncoderSettings messageEncoderSettings,
+            TimeSpan? maxTime,
+            bool retryRequested,
+            int maxAdaptiveRetries,
+            bool enableOverloadRetargeting)
+        {
+            var (cursor, firstBatch, atClusterTime) = CreateWithoutFirstBatch(channelSource, channel, commandResult, comment, batchSize, limit, serializer, messageEncoderSettings, maxTime, retryRequested, maxAdaptiveRetries, enableOverloadRetargeting);
+            try
+            {
+                cursor.SetFirstBatch(cursor.DeserializeBatch(firstBatch));
+                channelSource.Session.SetSnapshotTimeIfNeeded(atClusterTime);
+                return cursor;
+            }
+            catch
+            {
+                cursor.CloseAfterFirstBatchFailure(channel);
+                throw;
+            }
+        }
+
+        public static async Task<AsyncCursor<TDocument>> FromServerResponseAsync(
+            IChannelSourceHandle channelSource,
+            IChannelHandle channel,
+            BsonDocument commandResult,
+            BsonValue comment,
+            int? batchSize,
+            int? limit,
+            IBsonSerializer<TDocument> serializer,
+            MessageEncoderSettings messageEncoderSettings,
+            TimeSpan? maxTime,
+            bool retryRequested,
+            int maxAdaptiveRetries,
+            bool enableOverloadRetargeting)
+        {
+            var (cursor, firstBatch, atClusterTime) = CreateWithoutFirstBatch(channelSource, channel, commandResult, comment, batchSize, limit, serializer, messageEncoderSettings, maxTime, retryRequested, maxAdaptiveRetries, enableOverloadRetargeting);
+            try
+            {
+                cursor.SetFirstBatch(cursor.DeserializeBatch(firstBatch));
+                channelSource.Session.SetSnapshotTimeIfNeeded(atClusterTime);
+                return cursor;
+            }
+            catch
+            {
+                await cursor.CloseAfterFirstBatchFailureAsync(channel).ConfigureAwait(false);
+                throw;
+            }
+        }
+
+        private static (AsyncCursor<TDocument> Cursor, RawBsonArray FirstBatch, BsonTimestamp AtClusterTime) CreateWithoutFirstBatch(
+            IChannelSourceHandle channelSource,
+            IChannelHandle channel,
+            BsonDocument commandResult,
+            BsonValue comment,
+            int? batchSize,
+            int? limit,
+            IBsonSerializer<TDocument> serializer,
+            MessageEncoderSettings messageEncoderSettings,
+            TimeSpan? maxTime,
+            bool retryRequested,
+            int maxAdaptiveRetries,
+            bool enableOverloadRetargeting)
+        {
+            var cursorDocument = commandResult["cursor"].AsBsonDocument;
+            var cursorId = cursorDocument["id"].ToInt64();
+            var collectionNamespace = CollectionNamespace.FromFullName(cursorDocument["ns"].AsString);
+            var postBatchResumeToken = (BsonDocument)cursorDocument.GetValue("postBatchResumeToken", null);
+            var firstBatch = (RawBsonArray)cursorDocument["firstBatch"];
+            var atClusterTime = (BsonTimestamp)cursorDocument.GetValue("atClusterTime", null);
+
+            var cursor = new AsyncCursor<TDocument>(
+                ChannelPinningHelper.CreateGetMoreChannelSource(channelSource, channel, cursorId),
+                collectionNamespace,
+                comment,
+                [],
+                cursorId,
+                postBatchResumeToken,
+                batchSize,
+                limit,
+                serializer,
+                messageEncoderSettings,
+                maxTime,
+                retryRequested,
+                maxAdaptiveRetries,
+                enableOverloadRetargeting);
+
+            return (cursor, firstBatch, atClusterTime);
+        }
         #endregion
 
         private readonly int? _batchSize;
@@ -56,7 +156,7 @@ namespace MongoDB.Driver.Core.Operations
         private readonly long? _operationId;
         private BsonDocument _postBatchResumeToken;
         private readonly IBsonSerializer<TDocument> _serializer;
-        private readonly bool _wasFirstBatchEmpty;
+        private bool _wasFirstBatchEmpty;
         private readonly bool _retryRequested;
         private readonly int _maxAdaptiveRetries;
         private readonly bool _enableOverloadRetargeting;
@@ -113,7 +213,7 @@ namespace MongoDB.Driver.Core.Operations
             _channelSource = channelSource;
             _comment = comment;
             _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
-            _firstBatch = Ensure.IsNotNull(firstBatch, nameof(firstBatch));
+            Ensure.IsNotNull(firstBatch, nameof(firstBatch));
             _cursorId = cursorId;
             _postBatchResumeToken = postBatchResumeToken;
             _batchSize = Ensure.IsNullOrGreaterThanOrEqualToZero(batchSize, nameof(batchSize));
@@ -125,12 +225,7 @@ namespace MongoDB.Driver.Core.Operations
             _maxAdaptiveRetries = maxAdaptiveRetries;
             _enableOverloadRetargeting = enableOverloadRetargeting;
 
-            if (_limit > 0 && _firstBatch.Count > _limit)
-            {
-                _firstBatch = _firstBatch.Take(_limit.Value).ToList();
-            }
-            _count = _firstBatch.Count;
-            _wasFirstBatchEmpty = firstBatch.Count == 0;
+            SetFirstBatch(firstBatch);
 
             DisposeChannelSourceIfNoLongerNeeded();
         }
@@ -169,7 +264,7 @@ namespace MongoDB.Driver.Core.Operations
         {
             try
             {
-                CloseIfNotAlreadyClosed(cancellationToken);
+                CloseIfNotAlreadyClosed(cancellationToken: cancellationToken);
             }
             finally
             {
@@ -181,7 +276,7 @@ namespace MongoDB.Driver.Core.Operations
         {
             try
             {
-                await CloseIfNotAlreadyClosedAsync(cancellationToken).ConfigureAwait(false);
+                await CloseIfNotAlreadyClosedAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
             }
             finally
             {
@@ -196,11 +291,7 @@ namespace MongoDB.Driver.Core.Operations
             var batch = (RawBsonArray)cursorDocument["nextBatch"];
             var postBatchResumeToken = (BsonDocument)cursorDocument.GetValue("postBatchResumeToken", null);
 
-            using (batch)
-            {
-                var documents = CursorBatchDeserializationHelper.DeserializeBatch(batch, _serializer, _messageEncoderSettings);
-                return new CursorBatch<TDocument>(cursorId, postBatchResumeToken, documents);
-            }
+            return new CursorBatch<TDocument>(cursorId, postBatchResumeToken, DeserializeBatch(batch));
         }
 
         private BsonDocument CreateGetMoreCommand(ConnectionDescription connectionDescription)
@@ -226,6 +317,14 @@ namespace MongoDB.Driver.Core.Operations
             };
 
             return command;
+        }
+
+        private List<TDocument> DeserializeBatch(RawBsonArray batch)
+        {
+            using (batch)
+            {
+                return CursorBatchDeserializationHelper.DeserializeBatch(batch, _serializer, _messageEncoderSettings);
+            }
         }
 
         private CursorBatch<TDocument> ExecuteGetMoreCommand(IChannelHandle channel, CancellationToken cancellationToken)
@@ -362,7 +461,31 @@ namespace MongoDB.Driver.Core.Operations
             }
         }
 
-        private void CloseIfNotAlreadyClosed(CancellationToken cancellationToken)
+        private void CloseAfterFirstBatchFailure(IChannelHandle heldChannel)
+        {
+            try
+            {
+                CloseIfNotAlreadyClosed(heldChannel: heldChannel);
+            }
+            finally
+            {
+                Dispose();
+            }
+        }
+
+        private async Task CloseAfterFirstBatchFailureAsync(IChannelHandle heldChannel)
+        {
+            try
+            {
+                await CloseIfNotAlreadyClosedAsync(heldChannel: heldChannel).ConfigureAwait(false);
+            }
+            finally
+            {
+                Dispose();
+            }
+        }
+
+        private void CloseIfNotAlreadyClosed(IChannelHandle heldChannel = null, CancellationToken cancellationToken = default)
         {
             if (!_closed)
             {
@@ -372,7 +495,7 @@ namespace MongoDB.Driver.Core.Operations
                     {
                         try
                         {
-                            KillCursors(cancellationToken);
+                            KillCursors(heldChannel, cancellationToken);
                         }
                         catch
                         {
@@ -387,7 +510,7 @@ namespace MongoDB.Driver.Core.Operations
             }
         }
 
-        private async Task CloseIfNotAlreadyClosedAsync(CancellationToken cancellationToken)
+        private async Task CloseIfNotAlreadyClosedAsync(IChannelHandle heldChannel = null, CancellationToken cancellationToken = default)
         {
             if (!_closed)
             {
@@ -397,7 +520,7 @@ namespace MongoDB.Driver.Core.Operations
                     {
                         try
                         {
-                            await KillCursorsAsync(cancellationToken).ConfigureAwait(false);
+                            await KillCursorsAsync(heldChannel, cancellationToken).ConfigureAwait(false);
                         }
                         catch
                         {
@@ -416,7 +539,7 @@ namespace MongoDB.Driver.Core.Operations
         {
             try
             {
-                CloseIfNotAlreadyClosed(CancellationToken.None);
+                CloseIfNotAlreadyClosed(cancellationToken: CancellationToken.None);
             }
             catch
             {
@@ -460,34 +583,56 @@ namespace MongoDB.Driver.Core.Operations
             return exception.Code == (int)ServerErrorCode.CursorNotFound;
         }
 
-        private void KillCursors(CancellationToken cancellationToken)
+        private void KillCursors(IChannelHandle heldChannel, CancellationToken cancellationToken)
         {
             // TODO: CSOT implement proper way to obtain the operationContext
             var operationContext = new OperationContext(null, cancellationToken);
             using (EventContext.BeginOperation(_operationId))
             using (EventContext.BeginKillCursors(_collectionNamespace))
             using (var killCursorOperationContext = operationContext.WithTimeout(TimeSpan.FromSeconds(10)))
-            using (var channel = _channelSource.GetChannel(killCursorOperationContext))
             {
-                if (!channel.Connection.IsExpired)
+                if (heldChannel != null)
                 {
-                    ExecuteKillCursorsCommand(killCursorOperationContext, channel);
+                    if (!heldChannel.Connection.IsExpired)
+                    {
+                        ExecuteKillCursorsCommand(killCursorOperationContext, heldChannel);
+                    }
+                    return;
+                }
+
+                using (var channel = _channelSource.GetChannel(killCursorOperationContext))
+                {
+                    if (!channel.Connection.IsExpired)
+                    {
+                        ExecuteKillCursorsCommand(killCursorOperationContext, channel);
+                    }
                 }
             }
         }
 
-        private async Task KillCursorsAsync(CancellationToken cancellationToken)
+        private async Task KillCursorsAsync(IChannelHandle heldChannel, CancellationToken cancellationToken)
         {
             // TODO: CSOT implement proper way to obtain the operationContext
             var operationContext = new OperationContext(null, cancellationToken);
             using (EventContext.BeginOperation(_operationId))
             using (EventContext.BeginKillCursors(_collectionNamespace))
             using (var killCursorOperationContext = operationContext.WithTimeout(TimeSpan.FromSeconds(10)))
-            using (var channel = await _channelSource.GetChannelAsync(killCursorOperationContext).ConfigureAwait(false))
             {
-                if (!channel.Connection.IsExpired)
+                if (heldChannel != null)
                 {
-                    await ExecuteKillCursorsCommandAsync(killCursorOperationContext, channel).ConfigureAwait(false);
+                    if (!heldChannel.Connection.IsExpired)
+                    {
+                        await ExecuteKillCursorsCommandAsync(killCursorOperationContext, heldChannel).ConfigureAwait(false);
+                    }
+                    return;
+                }
+
+                using (var channel = await _channelSource.GetChannelAsync(killCursorOperationContext).ConfigureAwait(false))
+                {
+                    if (!channel.Connection.IsExpired)
+                    {
+                        await ExecuteKillCursorsCommandAsync(killCursorOperationContext, channel).ConfigureAwait(false);
+                    }
                 }
             }
         }
@@ -542,6 +687,17 @@ namespace MongoDB.Driver.Core.Operations
             _postBatchResumeToken = batch.PostBatchResumeToken;
 
             DisposeChannelSourceIfNoLongerNeeded();
+        }
+
+        private void SetFirstBatch(IReadOnlyList<TDocument> firstBatch)
+        {
+            _firstBatch = firstBatch;
+            if (_limit > 0 && _firstBatch.Count > _limit)
+            {
+                _firstBatch = _firstBatch.Take(_limit.Value).ToList();
+            }
+            _count = _firstBatch.Count;
+            _wasFirstBatchEmpty = firstBatch.Count == 0;
         }
 
         private void ThrowIfDisposed()
