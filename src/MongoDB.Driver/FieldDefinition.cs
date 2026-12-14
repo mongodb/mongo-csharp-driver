@@ -409,7 +409,7 @@ namespace MongoDB.Driver
             resolvedFieldSerializer = documentSerializer;
             for (int i = 0; i < nameParts.Length; i++)
             {
-                if (nameParts[i] == "$" || nameParts[i].All(char.IsDigit))
+                if (IsPositionalOperator(nameParts[i]) || nameParts[i].All(char.IsDigit))
                 {
                     arraySerializer = resolvedFieldSerializer as IBsonArraySerializer;
                     if (arraySerializer != null && arraySerializer.TryGetItemSerializationInfo(out serializationInfo))
@@ -448,6 +448,24 @@ namespace MongoDB.Driver
             }
 
             resolvedFieldName = string.Join(".", nameParts);
+        }
+
+        // matches the positional operator "$", the all positional operator "$[]" and the filtered positional operator "$[identifier]"
+        private static bool IsPositionalOperator(string namePart)
+        {
+            if (namePart == "$")
+            {
+                return true;
+            }
+
+            if (namePart.Length < 3 || !namePart.StartsWith("$[", StringComparison.Ordinal) || namePart[namePart.Length - 1] != ']')
+            {
+                return false;
+            }
+
+            // identifier must be empty ($[]) or start with a lowercase letter and contain only alphanumerics
+            return namePart.Length == 3 ||
+                (char.IsLower(namePart[2]) && namePart.Skip(3).Take(namePart.Length - 4).All(char.IsLetterOrDigit));
         }
     }
 
