@@ -19,72 +19,71 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+public sealed class JsonDrivenInsertOneTest : JsonDrivenCollectionTest
 {
-    public sealed class JsonDrivenInsertOneTest : JsonDrivenCollectionTest
+    private BsonDocument _document;
+    private readonly InsertOneOptions _options = new InsertOneOptions();
+    private IClientSessionHandle _session;
+
+    public JsonDrivenInsertOneTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
+        : base(collection, objectMap)
     {
-        private BsonDocument _document;
-        private readonly InsertOneOptions _options = new InsertOneOptions();
-        private IClientSessionHandle _session;
+    }
 
-        public JsonDrivenInsertOneTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
-            : base(collection, objectMap)
+    public override void Arrange(BsonDocument document)
+    {
+        JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "collectionOptions", "arguments", "result", "error");
+        base.Arrange(document);
+    }
+
+    protected override void AssertResult()
+    {
+        // test has a "result" but the InsertOne method returns void in the C# driver
+    }
+
+    protected override void CallMethod(CancellationToken cancellationToken)
+    {
+        if (_session == null)
         {
+            _collection.InsertOne(_document, _options, cancellationToken);
+        }
+        else
+        {
+            _collection.InsertOne(_session, _document, _options, cancellationToken);
+        }
+    }
+
+    protected override Task CallMethodAsync(CancellationToken cancellationToken)
+    {
+        if (_session == null)
+        {
+            return _collection.InsertOneAsync(_document, _options, cancellationToken);
+        }
+        else
+        {
+            return _collection.InsertOneAsync(_session, _document, _options, cancellationToken);
+        }
+    }
+
+    protected override void SetArgument(string name, BsonValue value)
+    {
+        switch (name)
+        {
+            case "bypassDocumentValidation":
+                _options.BypassDocumentValidation = value.ToBoolean();
+                return;
+
+            case "document":
+                _document = value.AsBsonDocument;
+                return;
+
+            case "session":
+                _session = (IClientSessionHandle)_objectMap[value.AsString];
+                return;
         }
 
-        public override void Arrange(BsonDocument document)
-        {
-            JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "collectionOptions", "arguments", "result", "error");
-            base.Arrange(document);
-        }
-
-        protected override void AssertResult()
-        {
-            // test has a "result" but the InsertOne method returns void in the C# driver
-        }
-
-        protected override void CallMethod(CancellationToken cancellationToken)
-        {
-            if (_session == null)
-            {
-                _collection.InsertOne(_document, _options, cancellationToken);
-            }
-            else
-            {
-                _collection.InsertOne(_session, _document, _options, cancellationToken);
-            }
-        }
-
-        protected override Task CallMethodAsync(CancellationToken cancellationToken)
-        {
-            if (_session == null)
-            {
-                return _collection.InsertOneAsync(_document, _options, cancellationToken);
-            }
-            else
-            {
-                return _collection.InsertOneAsync(_session, _document, _options, cancellationToken);
-            }
-        }
-
-        protected override void SetArgument(string name, BsonValue value)
-        {
-            switch (name)
-            {
-                case "bypassDocumentValidation":
-                    _options.BypassDocumentValidation = value.ToBoolean();
-                    return;
-
-                case "document":
-                    _document = value.AsBsonDocument;
-                    return;
-
-                case "session":
-                    _session = (IClientSessionHandle)_objectMap[value.AsString];
-                    return;
-            }
-
-            base.SetArgument(name, value);
-        }
+        base.SetArgument(name, value);
     }
 }

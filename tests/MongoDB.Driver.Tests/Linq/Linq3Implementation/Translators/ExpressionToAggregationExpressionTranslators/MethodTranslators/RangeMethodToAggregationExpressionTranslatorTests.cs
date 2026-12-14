@@ -19,45 +19,44 @@ using FluentAssertions;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+public class RangeMethodToAggregationExpressionTranslatorTests : LinqIntegrationTest<RangeMethodToAggregationExpressionTranslatorTests.ClassFixture>
 {
-    public class RangeMethodToAggregationExpressionTranslatorTests : LinqIntegrationTest<RangeMethodToAggregationExpressionTranslatorTests.ClassFixture>
+    public RangeMethodToAggregationExpressionTranslatorTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public RangeMethodToAggregationExpressionTranslatorTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void Range_should_work()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Range_should_work()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = collection.AsQueryable().Select(x => Enumerable.Range(x.Start, x.Count));
+        var queryable = collection.AsQueryable().Select(x => Enumerable.Range(x.Start, x.Count));
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _v : { $range : ['$Start', { $add : ['$Start', '$Count'] }] }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _v : { $range : ['$Start', { $add : ['$Start', '$Count'] }] }, _id : 0 } }");
 
-            var results = queryable.ToList();
-            results.Should().HaveCount(2);
-            results[0].Should().Equal(1, 2);
-            results[1].Should().Equal(3, 4, 5, 6);
-        }
+        var results = queryable.ToList();
+        results.Should().HaveCount(2);
+        results[0].Should().Equal(1, 2);
+        results[1].Should().Equal(3, 4, 5, 6);
+    }
 
-        public class C
-        {
-            public int Id { get; set; }
-            public int Start { get; set; }
-            public int Count { get; set; }
-        }
+    public class C
+    {
+        public int Id { get; set; }
+        public int Start { get; set; }
+        public int Count { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<C>
-        {
-            protected override IEnumerable<C> InitialData =>
-            [
-                new C { Id = 1, Start = 1, Count = 2 },
-                new C { Id = 2, Start = 3, Count = 4 }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<C>
+    {
+        protected override IEnumerable<C> InitialData =>
+        [
+            new C { Id = 1, Start = 1, Count = 2 },
+            new C { Id = 2, Start = 3, Count = 4 }
+        ];
     }
 }

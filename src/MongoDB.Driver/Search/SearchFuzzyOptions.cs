@@ -16,52 +16,51 @@
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Search
+namespace MongoDB.Driver.Search;
+
+/// <summary>
+/// Options for fuzzy search.
+/// </summary>
+public sealed class SearchFuzzyOptions
 {
+    private int? _maxEdits;
+    private int? _maxExpansions;
+    private int? _prefixLength;
+
     /// <summary>
-    /// Options for fuzzy search.
+    /// Gets or sets the maximum number of single-character edits required to match the
+    /// specified search term.
     /// </summary>
-    public sealed class SearchFuzzyOptions
+    public int? MaxEdits
     {
-        private int? _maxEdits;
-        private int? _maxExpansions;
-        private int? _prefixLength;
-
-        /// <summary>
-        /// Gets or sets the maximum number of single-character edits required to match the
-        /// specified search term.
-        /// </summary>
-        public int? MaxEdits
-        {
-            get => _maxEdits;
-            set => _maxEdits = Ensure.IsNullOrBetween(value, 1, 2, nameof(value));
-        }
-
-        /// <summary>
-        /// Gets or sets the number of variations to generate and search for.
-        /// </summary>
-        public int? MaxExpansions
-        {
-            get => _maxExpansions;
-            set => _maxExpansions = Ensure.IsNullOrGreaterThanZero(value, nameof(value));
-        }
-
-        /// <summary>
-        /// Gets or sets the number of characters at the beginning of each term in the result that
-        /// must exactly match.
-        /// </summary>
-        public int? PrefixLength
-        {
-            get => _prefixLength;
-            set => _prefixLength = Ensure.IsNullOrGreaterThanOrEqualToZero(value, nameof(value));
-        }
-
-        internal BsonDocument Render()
-            => new()
-            {
-                { "maxEdits", _maxEdits, _maxEdits != null },
-                { "prefixLength", _prefixLength, _prefixLength != null },
-                { "maxExpansions", _maxExpansions, _maxExpansions != null }
-            };
+        get => _maxEdits;
+        set => _maxEdits = Ensure.IsNullOrBetween(value, 1, 2, nameof(value));
     }
+
+    /// <summary>
+    /// Gets or sets the number of variations to generate and search for.
+    /// </summary>
+    public int? MaxExpansions
+    {
+        get => _maxExpansions;
+        set => _maxExpansions = Ensure.IsNullOrGreaterThanZero(value, nameof(value));
+    }
+
+    /// <summary>
+    /// Gets or sets the number of characters at the beginning of each term in the result that
+    /// must exactly match.
+    /// </summary>
+    public int? PrefixLength
+    {
+        get => _prefixLength;
+        set => _prefixLength = Ensure.IsNullOrGreaterThanOrEqualToZero(value, nameof(value));
+    }
+
+    internal BsonDocument Render()
+        => new()
+        {
+            { "maxEdits", _maxEdits, _maxEdits != null },
+            { "prefixLength", _prefixLength, _prefixLength != null },
+            { "maxExpansions", _maxExpansions, _maxExpansions != null }
+        };
 }

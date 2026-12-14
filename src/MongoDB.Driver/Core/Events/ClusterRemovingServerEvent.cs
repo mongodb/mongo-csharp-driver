@@ -17,61 +17,60 @@ using System;
 using MongoDB.Driver.Core.Clusters;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Driver.Core.Events;
+
+/// <summary>
+/// Occurs before a server is removed from the cluster.
+/// </summary>
+public struct ClusterRemovingServerEvent : IEvent
 {
+    private readonly string _reason;
+    private readonly ServerId _serverId;
+    private readonly DateTime _timestamp;
+
     /// <summary>
-    /// Occurs before a server is removed from the cluster.
+    /// Initializes a new instance of the <see cref="ClusterRemovingServerEvent"/> struct.
     /// </summary>
-    public struct ClusterRemovingServerEvent : IEvent
+    /// <param name="serverId">The server identifier.</param>
+    /// <param name="reason">The reason the server is being removed.</param>
+    public ClusterRemovingServerEvent(ServerId serverId, string reason)
     {
-        private readonly string _reason;
-        private readonly ServerId _serverId;
-        private readonly DateTime _timestamp;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ClusterRemovingServerEvent"/> struct.
-        /// </summary>
-        /// <param name="serverId">The server identifier.</param>
-        /// <param name="reason">The reason the server is being removed.</param>
-        public ClusterRemovingServerEvent(ServerId serverId, string reason)
-        {
-            _serverId = serverId;
-            _reason = reason;
-            _timestamp = DateTime.UtcNow;
-        }
-
-        /// <summary>
-        /// Gets the cluster identifier.
-        /// </summary>
-        public ClusterId ClusterId
-        {
-            get { return _serverId.ClusterId; }
-        }
-
-        /// <summary>
-        /// Gets the reason the server is being removed.
-        /// </summary>
-        public string Reason
-        {
-            get { return _reason; }
-        }
-
-        /// <summary>
-        /// Gets the server identifier.
-        /// </summary>
-        public ServerId ServerId
-        {
-            get { return _serverId; }
-        }
-
-        /// <summary>
-        /// Gets the timestamp.
-        /// </summary>
-        public DateTime Timestamp
-        {
-            get { return _timestamp; }
-        }
-
-        EventType IEvent.Type => EventType.ClusterRemovingServer;
+        _serverId = serverId;
+        _reason = reason;
+        _timestamp = DateTime.UtcNow;
     }
+
+    /// <summary>
+    /// Gets the cluster identifier.
+    /// </summary>
+    public ClusterId ClusterId
+    {
+        get { return _serverId.ClusterId; }
+    }
+
+    /// <summary>
+    /// Gets the reason the server is being removed.
+    /// </summary>
+    public string Reason
+    {
+        get { return _reason; }
+    }
+
+    /// <summary>
+    /// Gets the server identifier.
+    /// </summary>
+    public ServerId ServerId
+    {
+        get { return _serverId; }
+    }
+
+    /// <summary>
+    /// Gets the timestamp.
+    /// </summary>
+    public DateTime Timestamp
+    {
+        get { return _timestamp; }
+    }
+
+    EventType IEvent.Type => EventType.ClusterRemovingServer;
 }

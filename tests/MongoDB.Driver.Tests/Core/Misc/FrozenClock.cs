@@ -15,34 +15,33 @@
 
 using System;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Driver.Core.Misc;
+
+internal class FrozenClock : IClock
 {
-    internal class FrozenClock : IClock
+    public static FrozenClock FreezeUtcNow()
     {
-        public static FrozenClock FreezeUtcNow()
-        {
-            return new FrozenClock(DateTime.UtcNow);
-        }
+        return new FrozenClock(DateTime.UtcNow);
+    }
 
-        private DateTime _utcNow;
+    private DateTime _utcNow;
 
-        public FrozenClock(DateTime utcNow)
-        {
-            _utcNow = utcNow;
-        }
+    public FrozenClock(DateTime utcNow)
+    {
+        _utcNow = utcNow;
+    }
 
-        public long Frequency => TimeSpan.TicksPerSecond;
+    public long Frequency => TimeSpan.TicksPerSecond;
 
-        public DateTime UtcNow
-        {
-            get { return _utcNow; }
-        }
+    public DateTime UtcNow
+    {
+        get { return _utcNow; }
+    }
 
-        public long GetTimestamp() => UtcNow.Ticks;
+    public long GetTimestamp() => UtcNow.Ticks;
 
-        public void AdvanceCurrentTime(TimeSpan timeSpan)
-        {
-            _utcNow += timeSpan;
-        }
+    public void AdvanceCurrentTime(TimeSpan timeSpan)
+    {
+        _utcNow += timeSpan;
     }
 }

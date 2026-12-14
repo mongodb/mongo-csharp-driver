@@ -16,20 +16,19 @@
 using MongoDB.Bson;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
+
+internal sealed class AstMatchesNothingFilter : AstFilter
 {
-    internal sealed class AstMatchesNothingFilter : AstFilter
+    public override AstNodeType NodeType => AstNodeType.MatchesNothingFilter;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
     {
-        public override AstNodeType NodeType => AstNodeType.MatchesNothingFilter;
+        return visitor.VisitMatchesNothingFilter(this);
+    }
 
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitMatchesNothingFilter(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument("_id", new BsonDocument("$type", -1));
-        }
+    public override BsonValue Render()
+    {
+        return new BsonDocument("_id", new BsonDocument("$type", -1));
     }
 }

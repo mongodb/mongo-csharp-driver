@@ -16,20 +16,19 @@
 using System.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
+namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection;
+
+internal static class IListMethod
 {
-    internal static class IListMethod
+    public static bool IsGetItemWithIntMethod(MethodInfo method)
     {
-        public static bool IsGetItemWithIntMethod(MethodInfo method)
-        {
-            return
-                !method.IsStatic &&
-                method.Name == "get_Item" &&
-                method.GetParameters() is var parameters &&
-                parameters.Length == 1 &&
-                parameters[0].ParameterType == typeof(int) &&
-                method.DeclaringType.ImplementsIList(out var itemType) &&
-                method.ReturnType == itemType;
-        }
+        return
+            !method.IsStatic &&
+            method.Name == "get_Item" &&
+            method.GetParameters() is var parameters &&
+            parameters.Length == 1 &&
+            parameters[0].ParameterType == typeof(int) &&
+            method.DeclaringType.ImplementsIList(out var itemType) &&
+            method.ReturnType == itemType;
     }
 }

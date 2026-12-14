@@ -15,34 +15,33 @@
 
 using System.Collections.Generic;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+public class AggregateBucketResultEqualityComparer<TValue> : IEqualityComparer<AggregateBucketResult<TValue>>
 {
-    public class AggregateBucketResultEqualityComparer<TValue> : IEqualityComparer<AggregateBucketResult<TValue>>
+    private static readonly AggregateBucketResultEqualityComparer<TValue> s_instance = new AggregateBucketResultEqualityComparer<TValue>();
+
+    public static AggregateBucketResultEqualityComparer<TValue> Instance => s_instance;
+
+    public bool Equals(AggregateBucketResult<TValue> x, AggregateBucketResult<TValue> y)
     {
-        private static readonly AggregateBucketResultEqualityComparer<TValue> s_instance = new AggregateBucketResultEqualityComparer<TValue>();
-
-        public static AggregateBucketResultEqualityComparer<TValue> Instance => s_instance;
-
-        public bool Equals(AggregateBucketResult<TValue> x, AggregateBucketResult<TValue> y)
+        if (object.ReferenceEquals(x, y))
         {
-            if (object.ReferenceEquals(x, y))
-            {
-                return true;
-            }
-
-            if (object.ReferenceEquals(x, null) || object.ReferenceEquals(y, null))
-            {
-                return false;
-            }
-
-            return
-                x.Id.Equals(y.Id) &&
-                x.Count == y.Count;
+            return true;
         }
 
-        public int GetHashCode(AggregateBucketResult<TValue> obj)
+        if (object.ReferenceEquals(x, null) || object.ReferenceEquals(y, null))
         {
-            return 0;
+            return false;
         }
+
+        return
+            x.Id.Equals(y.Id) &&
+            x.Count == y.Count;
+    }
+
+    public int GetHashCode(AggregateBucketResult<TValue> obj)
+    {
+        return 0;
     }
 }

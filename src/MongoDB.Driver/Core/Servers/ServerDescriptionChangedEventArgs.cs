@@ -17,47 +17,46 @@ using System;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Servers
+namespace MongoDB.Driver.Core.Servers;
+
+/// <summary>
+/// Represents the arguments to the event that occurs when the server description changes.
+/// </summary>
+public class ServerDescriptionChangedEventArgs : EventArgs
 {
+    private readonly ServerDescription _oldServerDescription;
+    private readonly ServerDescription _newServerDescription;
+
     /// <summary>
-    /// Represents the arguments to the event that occurs when the server description changes.
+    /// Initializes a new instance of the <see cref="ServerDescriptionChangedEventArgs"/> class.
     /// </summary>
-    public class ServerDescriptionChangedEventArgs : EventArgs
+    /// <param name="oldServerDescription">The old server description.</param>
+    /// <param name="newServerDescription">The new server description.</param>
+    public ServerDescriptionChangedEventArgs(ServerDescription oldServerDescription, ServerDescription newServerDescription)
     {
-        private readonly ServerDescription _oldServerDescription;
-        private readonly ServerDescription _newServerDescription;
+        _oldServerDescription = Ensure.IsNotNull(oldServerDescription, nameof(oldServerDescription));
+        _newServerDescription = Ensure.IsNotNull(newServerDescription, nameof(newServerDescription));
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ServerDescriptionChangedEventArgs"/> class.
-        /// </summary>
-        /// <param name="oldServerDescription">The old server description.</param>
-        /// <param name="newServerDescription">The new server description.</param>
-        public ServerDescriptionChangedEventArgs(ServerDescription oldServerDescription, ServerDescription newServerDescription)
-        {
-            _oldServerDescription = Ensure.IsNotNull(oldServerDescription, nameof(oldServerDescription));
-            _newServerDescription = Ensure.IsNotNull(newServerDescription, nameof(newServerDescription));
-        }
+    /// <summary>
+    /// Gets the old server description.
+    /// </summary>
+    /// <value>
+    /// The old server description.
+    /// </value>
+    public ServerDescription OldServerDescription
+    {
+        get { return _oldServerDescription; }
+    }
 
-        /// <summary>
-        /// Gets the old server description.
-        /// </summary>
-        /// <value>
-        /// The old server description.
-        /// </value>
-        public ServerDescription OldServerDescription
-        {
-            get { return _oldServerDescription; }
-        }
-
-        /// <summary>
-        /// Gets the new server description.
-        /// </summary>
-        /// <value>
-        /// The new server description.
-        /// </value>
-        public ServerDescription NewServerDescription
-        {
-            get { return _newServerDescription; }
-        }
+    /// <summary>
+    /// Gets the new server description.
+    /// </summary>
+    /// <value>
+    /// The new server description.
+    /// </value>
+    public ServerDescription NewServerDescription
+    {
+        get { return _newServerDescription; }
     }
 }

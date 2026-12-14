@@ -13,20 +13,19 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents an Atlas search index type.
+/// </summary>
+public enum SearchIndexType
 {
     /// <summary>
-    /// Represents an Atlas search index type.
+    /// A search index type.
     /// </summary>
-    public enum SearchIndexType
-    {
-        /// <summary>
-        /// A search index type.
-        /// </summary>
-        Search,
-        /// <summary>
-        /// A vector search index type.
-        /// </summary>
-        VectorSearch
-    }
+    Search,
+    /// <summary>
+    /// A vector search index type.
+    /// </summary>
+    VectorSearch
 }

@@ -20,51 +20,50 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+internal class BulkInsertOperation : BulkUnmixedWriteOperationBase<InsertRequest>
 {
-    internal class BulkInsertOperation : BulkUnmixedWriteOperationBase<InsertRequest>
+    public BulkInsertOperation(
+        CollectionNamespace collectionNamespace,
+        IEnumerable<InsertRequest> requests,
+        MessageEncoderSettings messageEncoderSettings)
+        : base(collectionNamespace, requests, messageEncoderSettings)
     {
-        public BulkInsertOperation(
-            CollectionNamespace collectionNamespace,
-            IEnumerable<InsertRequest> requests,
-            MessageEncoderSettings messageEncoderSettings)
-            : base(collectionNamespace, requests, messageEncoderSettings)
+    }
+
+    protected override IRetryableWriteOperation<BsonDocument> CreateBatchOperation(Batch batch)
+    {
+        return new RetryableInsertCommandOperation<InsertRequest>(CollectionNamespace, batch.Requests, InsertRequestSerializer.Instance, MessageEncoderSettings)
         {
+            BypassDocumentValidation = BypassDocumentValidation,
+            Comment = Comment,
+            IsOperationRetryable = batch.Requests.Items.All(r => r.IsRetryable()),
+            IsOrdered = IsOrdered,
+            MaxBatchCount = MaxBatchCount,
+            RetryRequested = RetryRequested,
+            WriteConcern = WriteConcern
+        };
+    }
+
+    protected override bool RequestHasHint(InsertRequest request)
+    {
+        return false;
+    }
+
+    private class InsertRequestSerializer : SealedClassSerializerBase<InsertRequest>
+    {
+        public static InsertRequestSerializer Instance = new InsertRequestSerializer();
+
+        protected override InsertRequest DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+        {
+            var document = BsonDocumentSerializer.Instance.Deserialize(context, args);
+            return new InsertRequest(document);
         }
 
-        protected override IRetryableWriteOperation<BsonDocument> CreateBatchOperation(Batch batch)
+        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, InsertRequest value)
         {
-            return new RetryableInsertCommandOperation<InsertRequest>(CollectionNamespace, batch.Requests, InsertRequestSerializer.Instance, MessageEncoderSettings)
-            {
-                BypassDocumentValidation = BypassDocumentValidation,
-                Comment = Comment,
-                IsOperationRetryable = batch.Requests.Items.All(r => r.IsRetryable()),
-                IsOrdered = IsOrdered,
-                MaxBatchCount = MaxBatchCount,
-                RetryRequested = RetryRequested,
-                WriteConcern = WriteConcern
-            };
-        }
-
-        protected override bool RequestHasHint(InsertRequest request)
-        {
-            return false;
-        }
-
-        private class InsertRequestSerializer : SealedClassSerializerBase<InsertRequest>
-        {
-            public static InsertRequestSerializer Instance = new InsertRequestSerializer();
-
-            protected override InsertRequest DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
-            {
-                var document = BsonDocumentSerializer.Instance.Deserialize(context, args);
-                return new InsertRequest(document);
-            }
-
-            protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, InsertRequest value)
-            {
-                BsonDocumentSerializer.Instance.Serialize(context, args, value.Document);
-            }
+            BsonDocumentSerializer.Instance.Serialize(context, args, value.Document);
         }
     }
 }

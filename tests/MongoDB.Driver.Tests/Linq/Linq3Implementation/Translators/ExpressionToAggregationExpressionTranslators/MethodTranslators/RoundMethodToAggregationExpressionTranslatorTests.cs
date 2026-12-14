@@ -23,94 +23,93 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+public class RoundMethodToAggregationExpressionTranslatorTests : LinqIntegrationTest<RoundMethodToAggregationExpressionTranslatorTests.ClassFixture>
 {
-    public class RoundMethodToAggregationExpressionTranslatorTests : LinqIntegrationTest<RoundMethodToAggregationExpressionTranslatorTests.ClassFixture>
+    public RoundMethodToAggregationExpressionTranslatorTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public RoundMethodToAggregationExpressionTranslatorTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void Math_round_double_should_work()
-        {
-            var collection = Fixture.Collection;
-            var queryable = collection.AsQueryable()
-                .Select(i => Math.Round(i.Double));
+    [Fact]
+    public void Math_round_double_should_work()
+    {
+        var collection = Fixture.Collection;
+        var queryable = collection.AsQueryable()
+            .Select(i => Math.Round(i.Double));
 
-            var stages = Translate(collection, queryable);
-            AssertStages(
-                stages,
-                "{ $project : { _v : { $round : '$Double' }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(
+            stages,
+            "{ $project : { _v : { $round : '$Double' }, _id : 0 } }");
 
-            var results = queryable.ToList();
-            results.Should().Equal(10.0, 10.0, 9.0);
-        }
+        var results = queryable.ToList();
+        results.Should().Equal(10.0, 10.0, 9.0);
+    }
 
-        [Fact]
-        public void Math_round_double_with_digits_should_work()
-        {
-            var collection = Fixture.Collection;
-            var queryable = collection.AsQueryable()
-                .Select(i => Math.Round(i.Double, 1));
+    [Fact]
+    public void Math_round_double_with_digits_should_work()
+    {
+        var collection = Fixture.Collection;
+        var queryable = collection.AsQueryable()
+            .Select(i => Math.Round(i.Double, 1));
 
-            var stages = Translate(collection, queryable);
-            AssertStages(
-                stages,
-                "{ $project : { _v : { $round : ['$Double', 1] }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(
+            stages,
+            "{ $project : { _v : { $round : ['$Double', 1] }, _id : 0 } }");
 
-            var results = queryable.ToList();
-            results.Should().Equal(10.2, 9.7, 9.2);
-        }
+        var results = queryable.ToList();
+        results.Should().Equal(10.2, 9.7, 9.2);
+    }
 
-        [Fact]
-        public void Math_round_decimal_should_work()
-        {
-            var collection = Fixture.Collection;
-            var queryable = collection.AsQueryable()
-                .Select(i => Math.Round(i.Decimal));
+    [Fact]
+    public void Math_round_decimal_should_work()
+    {
+        var collection = Fixture.Collection;
+        var queryable = collection.AsQueryable()
+            .Select(i => Math.Round(i.Decimal));
 
-            var stages = Translate(collection, queryable);
-            AssertStages(
-                stages,
-                "{ $project : { _v : { $round : '$Decimal' }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(
+            stages,
+            "{ $project : { _v : { $round : '$Decimal' }, _id : 0 } }");
 
-            var results = queryable.ToList();
-            results.Should().Equal(10.0m, 10.0m, 9.0m);
-        }
+        var results = queryable.ToList();
+        results.Should().Equal(10.0m, 10.0m, 9.0m);
+    }
 
-        [Fact]
-        public void Math_round_decimal_with_decimals_should_work()
-        {
-            var collection = Fixture.Collection;
-            var queryable = collection.AsQueryable()
-                .Select(i => Math.Round(i.Decimal, 1));
+    [Fact]
+    public void Math_round_decimal_with_decimals_should_work()
+    {
+        var collection = Fixture.Collection;
+        var queryable = collection.AsQueryable()
+            .Select(i => Math.Round(i.Decimal, 1));
 
-            var stages = Translate(collection, queryable);
-            AssertStages(
-                stages,
-                "{ $project : { _v : { $round : ['$Decimal', 1] }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(
+            stages,
+            "{ $project : { _v : { $round : ['$Decimal', 1] }, _id : 0 } }");
 
-            var results = queryable.ToList();
-            results.Should().Equal(10.2m, 9.7m, 9.2m);
-        }
+        var results = queryable.ToList();
+        results.Should().Equal(10.2m, 9.7m, 9.2m);
+    }
 
-        public class Data
-        {
-            public double Double { get; set; }
-            [BsonRepresentation(BsonType.Decimal128)]
-            public decimal Decimal { get; set; }
-        }
+    public class Data
+    {
+        public double Double { get; set; }
+        [BsonRepresentation(BsonType.Decimal128)]
+        public decimal Decimal { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<Data>
-        {
-            protected override IEnumerable<Data> InitialData =>
-            [
-                new Data { Double = 10.234, Decimal = 10.234m },
-                new Data { Double = 9.66, Decimal = 9.66m },
-                new Data { Double = 9.2, Decimal = 9.2m }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<Data>
+    {
+        protected override IEnumerable<Data> InitialData =>
+        [
+            new Data { Double = 10.234, Decimal = 10.234m },
+            new Data { Double = 9.66, Decimal = 9.66m },
+            new Data { Double = 9.2, Decimal = 9.2m }
+        ];
     }
 }

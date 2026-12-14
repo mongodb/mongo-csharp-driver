@@ -13,17 +13,16 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization
+namespace MongoDB.Bson.Serialization;
+
+/// <summary>
+/// Represents an attribute used to modify a member map.
+/// </summary>
+public interface IBsonMemberMapAttribute
 {
     /// <summary>
-    /// Represents an attribute used to modify a member map.
+    /// Applies the attribute to the member map.
     /// </summary>
-    public interface IBsonMemberMapAttribute
-    {
-        /// <summary>
-        /// Applies the attribute to the member map.
-        /// </summary>
-        /// <param name="memberMap">The member map.</param>
-        void Apply(BsonMemberMap memberMap);
-    }
+    /// <param name="memberMap">The member map.</param>
+    void Apply(BsonMemberMap memberMap);
 }

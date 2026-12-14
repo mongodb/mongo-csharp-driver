@@ -18,55 +18,54 @@ using System.Threading.Tasks;
 using MongoDB.Driver.Core.Bindings;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+internal sealed class CompositeWriteOperation<TResult> : IWriteOperation<TResult>
 {
-    internal sealed class CompositeWriteOperation<TResult> : IWriteOperation<TResult>
+    private readonly (IWriteOperation<TResult> Operation, bool IsMainOperation)[] _operations;
+
+    public CompositeWriteOperation(params (IWriteOperation<TResult>, bool IsMainOperation)[] operations)
+        : this(operationName: null, operations)
     {
-        private readonly (IWriteOperation<TResult> Operation, bool IsMainOperation)[] _operations;
+    }
 
-        public CompositeWriteOperation(params (IWriteOperation<TResult>, bool IsMainOperation)[] operations)
-            : this(operationName: null, operations)
+    public CompositeWriteOperation(string operationName, params (IWriteOperation<TResult>, bool IsMainOperation)[] operations)
+    {
+        OperationName = operationName;
+        _operations = Ensure.IsNotNull(operations, nameof(operations));
+        Ensure.IsGreaterThanZero(operations.Length, nameof(operations.Length));
+        Ensure.That(operations.Count(o => o.IsMainOperation) == 1, message: $"{nameof(CompositeWriteOperation<TResult>)} must have a single main operation.");
+    }
+
+    public string OperationName { get; }
+
+    public TResult Execute(OperationContext operationContext, IWriteBinding binding)
+    {
+        TResult result = default;
+        foreach (var operationInfo in _operations)
         {
-        }
-
-        public CompositeWriteOperation(string operationName, params (IWriteOperation<TResult>, bool IsMainOperation)[] operations)
-        {
-            OperationName = operationName;
-            _operations = Ensure.IsNotNull(operations, nameof(operations));
-            Ensure.IsGreaterThanZero(operations.Length, nameof(operations.Length));
-            Ensure.That(operations.Count(o => o.IsMainOperation) == 1, message: $"{nameof(CompositeWriteOperation<TResult>)} must have a single main operation.");
-        }
-
-        public string OperationName { get; }
-
-        public TResult Execute(OperationContext operationContext, IWriteBinding binding)
-        {
-            TResult result = default;
-            foreach (var operationInfo in _operations)
+            var itemResult = operationInfo.Operation.Execute(operationContext, binding);
+            if (operationInfo.IsMainOperation)
             {
-                var itemResult = operationInfo.Operation.Execute(operationContext, binding);
-                if (operationInfo.IsMainOperation)
-                {
-                    result = itemResult;
-                }
+                result = itemResult;
             }
-
-            return result;
         }
 
-        public async Task<TResult> ExecuteAsync(OperationContext operationContext, IWriteBinding binding)
+        return result;
+    }
+
+    public async Task<TResult> ExecuteAsync(OperationContext operationContext, IWriteBinding binding)
+    {
+        TResult result = default;
+        foreach (var operationInfo in _operations)
         {
-            TResult result = default;
-            foreach (var operationInfo in _operations)
+            var itemResult = await operationInfo.Operation.ExecuteAsync(operationContext, binding).ConfigureAwait(false);
+            if (operationInfo.IsMainOperation)
             {
-                var itemResult = await operationInfo.Operation.ExecuteAsync(operationContext, binding).ConfigureAwait(false);
-                if (operationInfo.IsMainOperation)
-                {
-                    result = itemResult;
-                }
+                result = itemResult;
             }
-
-            return result;
         }
+
+        return result;
     }
 }

@@ -17,28 +17,27 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
+
+internal sealed class AstGeoIntersectsFilterOperation : AstFilterOperation
 {
-    internal sealed class AstGeoIntersectsFilterOperation : AstFilterOperation
+    private readonly BsonDocument _geometry;
+
+    public AstGeoIntersectsFilterOperation(BsonDocument geometry)
     {
-        private readonly BsonDocument _geometry;
+        _geometry = Ensure.IsNotNull(geometry, nameof(geometry));
+    }
 
-        public AstGeoIntersectsFilterOperation(BsonDocument geometry)
-        {
-            _geometry = Ensure.IsNotNull(geometry, nameof(geometry));
-        }
+    public BsonDocument Geometry => _geometry;
+    public override AstNodeType NodeType => AstNodeType.GeoIntersectsFilterOperation;
 
-        public BsonDocument Geometry => _geometry;
-        public override AstNodeType NodeType => AstNodeType.GeoIntersectsFilterOperation;
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitGeoIntersectsFilterOperation(this);
+    }
 
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitGeoIntersectsFilterOperation(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument("$geoIntersects", new BsonDocument("$geometry", _geometry));
-        }
+    public override BsonValue Render()
+    {
+        return new BsonDocument("$geoIntersects", new BsonDocument("$geometry", _geometry));
     }
 }

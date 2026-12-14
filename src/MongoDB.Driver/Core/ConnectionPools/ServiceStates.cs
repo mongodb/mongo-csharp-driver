@@ -17,84 +17,83 @@ using System;
 using System.Collections.Generic;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Core.ConnectionPools
+namespace MongoDB.Driver.Core.ConnectionPools;
+
+internal sealed class ServiceStates
 {
-    internal sealed class ServiceStates
+    private readonly Dictionary<ObjectId, ServiceState> _serviceStates = new();
+    private readonly object _lock = new();
+
+    public void IncrementConnectionCount(ObjectId? serviceId)
     {
-        private readonly Dictionary<ObjectId, ServiceState> _serviceStates = new();
-        private readonly object _lock = new();
-
-        public void IncrementConnectionCount(ObjectId? serviceId)
-        {
-            if (serviceId.HasValue)
-            {
-                lock (_lock)
-                {
-                    if (!_serviceStates.TryGetValue(serviceId.Value, out var serviceState))
-                    {
-                        serviceState = new ServiceState();
-                        _serviceStates.Add(serviceId.Value, serviceState);
-                    }
-                    serviceState.ConnectionCount++;
-                }
-            }
-        }
-
-        public void IncrementGeneration(ObjectId serviceId)
+        if (serviceId.HasValue)
         {
             lock (_lock)
             {
-                if (!_serviceStates.TryGetValue(serviceId, out var serviceState))
+                if (!_serviceStates.TryGetValue(serviceId.Value, out var serviceState))
                 {
                     serviceState = new ServiceState();
-                    // a connection can fail during a handshake, in this case serviceId won't be added to the _serviceStates yet
-                    _serviceStates.Add(serviceId, serviceState);
+                    _serviceStates.Add(serviceId.Value, serviceState);
                 }
-                serviceState.Generation++;
+                serviceState.ConnectionCount++;
             }
         }
+    }
 
-        public void DecrementConnectionCount(ObjectId? serviceId)
+    public void IncrementGeneration(ObjectId serviceId)
+    {
+        lock (_lock)
         {
-            if (serviceId.HasValue)
+            if (!_serviceStates.TryGetValue(serviceId, out var serviceState))
             {
-                lock (_lock)
-                {
-                    if (!_serviceStates.TryGetValue(serviceId.Value, out var serviceState))
-                    {
-                        // should not be reached
-                        throw new InvalidOperationException("RemoveServiceState has no target.");
-                    }
-                    if (--serviceState.ConnectionCount == 0)
-                    {
-                        _serviceStates.Remove(serviceId.Value);
-                    }
-                }
+                serviceState = new ServiceState();
+                // a connection can fail during a handshake, in this case serviceId won't be added to the _serviceStates yet
+                _serviceStates.Add(serviceId, serviceState);
             }
+            serviceState.Generation++;
         }
+    }
 
-        public bool TryGetGeneration(ObjectId? serviceId, out int generation)
+    public void DecrementConnectionCount(ObjectId? serviceId)
+    {
+        if (serviceId.HasValue)
         {
-            if (serviceId.HasValue)
+            lock (_lock)
             {
-                lock (_lock)
+                if (!_serviceStates.TryGetValue(serviceId.Value, out var serviceState))
                 {
-                    if (_serviceStates.TryGetValue(serviceId.Value, out var serviceState))
-                    {
-                        generation = serviceState.Generation;
-                        return true;
-                    }
+                    // should not be reached
+                    throw new InvalidOperationException("RemoveServiceState has no target.");
+                }
+                if (--serviceState.ConnectionCount == 0)
+                {
+                    _serviceStates.Remove(serviceId.Value);
                 }
             }
-
-            generation = 0;
-            return false;
         }
+    }
 
-        private class ServiceState
+    public bool TryGetGeneration(ObjectId? serviceId, out int generation)
+    {
+        if (serviceId.HasValue)
         {
-            public int ConnectionCount { get; set; }
-            public int Generation { get; set; }
+            lock (_lock)
+            {
+                if (_serviceStates.TryGetValue(serviceId.Value, out var serviceState))
+                {
+                    generation = serviceState.Generation;
+                    return true;
+                }
+            }
         }
+
+        generation = 0;
+        return false;
+    }
+
+    private class ServiceState
+    {
+        public int ConnectionCount { get; set; }
+        public int Generation { get; set; }
     }
 }

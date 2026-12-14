@@ -13,20 +13,19 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization
+namespace MongoDB.Bson.Serialization;
+
+/// <summary>
+/// Contract for serializers to implement if they serialize an array of items.
+/// </summary>
+public interface IBsonArraySerializer : IBsonSerializer
 {
     /// <summary>
-    /// Contract for serializers to implement if they serialize an array of items.
+    /// Tries to get the serialization info for the individual items of the array.
     /// </summary>
-    public interface IBsonArraySerializer : IBsonSerializer
-    {
-        /// <summary>
-        /// Tries to get the serialization info for the individual items of the array.
-        /// </summary>
-        /// <param name="serializationInfo">The serialization information.</param>
-        /// <returns>
-        ///   <c>true</c> if the serialization info exists; otherwise <c>false</c>.
-        ///</returns>
-        bool TryGetItemSerializationInfo(out BsonSerializationInfo serializationInfo);
-    }
+    /// <param name="serializationInfo">The serialization information.</param>
+    /// <returns>
+    ///   <c>true</c> if the serialization info exists; otherwise <c>false</c>.
+    ///</returns>
+    bool TryGetItemSerializationInfo(out BsonSerializationInfo serializationInfo);
 }

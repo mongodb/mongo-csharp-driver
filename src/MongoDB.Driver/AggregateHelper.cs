@@ -17,79 +17,78 @@ using System;
 using System.Linq;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+internal static class AggregateHelper
 {
-    internal static class AggregateHelper
+    public static RenderedPipelineDefinition<TResult> RenderAggregatePipeline<TDocument, TResult>(PipelineDefinition<TDocument, TResult> pipeline, RenderArgs<TDocument> renderArgs, out bool isAggregateToCollection)
     {
-        public static RenderedPipelineDefinition<TResult> RenderAggregatePipeline<TDocument, TResult>(PipelineDefinition<TDocument, TResult> pipeline, RenderArgs<TDocument> renderArgs, out bool isAggregateToCollection)
+        var renderedPipeline = pipeline.Render(renderArgs);
+
+        var lastStage = renderedPipeline.Documents.LastOrDefault();
+        var lastStageName = lastStage?.GetElement(0).Name;
+        isAggregateToCollection = lastStageName == "$out" || lastStageName == "$merge";
+
+        return renderedPipeline;
+    }
+
+    public static CollectionNamespace GetOutCollection(BsonDocument outStage, DatabaseNamespace defaultDatabaseNamespace)
+    {
+        var stageName = outStage.GetElement(0).Name;
+        switch (stageName)
         {
-            var renderedPipeline = pipeline.Render(renderArgs);
-
-            var lastStage = renderedPipeline.Documents.LastOrDefault();
-            var lastStageName = lastStage?.GetElement(0).Name;
-            isAggregateToCollection = lastStageName == "$out" || lastStageName == "$merge";
-
-            return renderedPipeline;
-        }
-
-        public static CollectionNamespace GetOutCollection(BsonDocument outStage, DatabaseNamespace defaultDatabaseNamespace)
-        {
-            var stageName = outStage.GetElement(0).Name;
-            switch (stageName)
-            {
-                case "$out":
+            case "$out":
+                {
+                    var outValue = outStage[0];
+                    DatabaseNamespace outputDatabaseNamespace;
+                    string outputCollectionName;
+                    if (outValue.IsString)
                     {
-                        var outValue = outStage[0];
-                        DatabaseNamespace outputDatabaseNamespace;
-                        string outputCollectionName;
-                        if (outValue.IsString)
-                        {
-                            outputDatabaseNamespace = defaultDatabaseNamespace;
-                            outputCollectionName = outValue.AsString;
-                        }
-                        else
-                        {
-                            outputDatabaseNamespace = new DatabaseNamespace(outValue["db"].AsString);
-                            outputCollectionName = outValue["coll"].AsString;
-                        }
-                        return new CollectionNamespace(outputDatabaseNamespace, outputCollectionName);
+                        outputDatabaseNamespace = defaultDatabaseNamespace;
+                        outputCollectionName = outValue.AsString;
                     }
-                case "$merge":
+                    else
                     {
-                        var mergeArguments = outStage[0];
-                        DatabaseNamespace outputDatabaseNamespace;
-                        string outputCollectionName;
-                        if (mergeArguments.IsString)
+                        outputDatabaseNamespace = new DatabaseNamespace(outValue["db"].AsString);
+                        outputCollectionName = outValue["coll"].AsString;
+                    }
+                    return new CollectionNamespace(outputDatabaseNamespace, outputCollectionName);
+                }
+            case "$merge":
+                {
+                    var mergeArguments = outStage[0];
+                    DatabaseNamespace outputDatabaseNamespace;
+                    string outputCollectionName;
+                    if (mergeArguments.IsString)
+                    {
+                        outputDatabaseNamespace = defaultDatabaseNamespace;
+                        outputCollectionName = mergeArguments.AsString;
+                    }
+                    else
+                    {
+                        var into = mergeArguments.AsBsonDocument["into"];
+                        if (into.IsString)
                         {
                             outputDatabaseNamespace = defaultDatabaseNamespace;
-                            outputCollectionName = mergeArguments.AsString;
+                            outputCollectionName = into.AsString;
                         }
                         else
                         {
-                            var into = mergeArguments.AsBsonDocument["into"];
-                            if (into.IsString)
+                            if (into.AsBsonDocument.Contains("db"))
                             {
-                                outputDatabaseNamespace = defaultDatabaseNamespace;
-                                outputCollectionName = into.AsString;
+                                outputDatabaseNamespace = new DatabaseNamespace(into["db"].AsString);
                             }
                             else
                             {
-                                if (into.AsBsonDocument.Contains("db"))
-                                {
-                                    outputDatabaseNamespace = new DatabaseNamespace(into["db"].AsString);
-                                }
-                                else
-                                {
-                                    outputDatabaseNamespace = defaultDatabaseNamespace;
-                                }
-                                outputCollectionName = into["coll"].AsString;
+                                outputDatabaseNamespace = defaultDatabaseNamespace;
                             }
+                            outputCollectionName = into["coll"].AsString;
                         }
-                        return new CollectionNamespace(outputDatabaseNamespace, outputCollectionName);
                     }
-                default:
-                    throw new ArgumentException($"Unexpected stage name: {stageName}.");
-            }
+                    return new CollectionNamespace(outputDatabaseNamespace, outputCollectionName);
+                }
+            default:
+                throw new ArgumentException($"Unexpected stage name: {stageName}.");
         }
     }
 }

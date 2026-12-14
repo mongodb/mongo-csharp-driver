@@ -20,55 +20,54 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Attributes;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization
+namespace MongoDB.Bson.Tests.Serialization;
+
+// Regression test for CSHARP-452.
+public class ReadOnlyDateTimeMemberSerializationTests
 {
-    // Regression test for CSHARP-452.
-    public class ReadOnlyDateTimeMemberSerializationTests
+    public class A
     {
-        public class A
+        private static readonly DateTime s_staticTime = DateTime.UtcNow;
+
+        [BsonElement("a", Order = 0)]
+        [BsonIgnoreIfDefault]
+        public DateTime DateTime1
         {
-            private static readonly DateTime s_staticTime = DateTime.UtcNow;
+            get;
+            set;
+        }
 
-            [BsonElement("a", Order = 0)]
-            [BsonIgnoreIfDefault]
-            public DateTime DateTime1
+        [BsonElement("b", Order = 1)]
+        [BsonIgnoreIfDefault]
+        public DateTime DateTime2
+        {
+            get
             {
-                get;
-                set;
-            }
-
-            [BsonElement("b", Order = 1)]
-            [BsonIgnoreIfDefault]
-            public DateTime DateTime2
-            {
-                get
-                {
-                    return s_staticTime;
-                }
-            }
-
-            [BsonElement("c", Order = 2)]
-            [BsonIgnoreIfDefault]
-            public DateTime DateTime3
-            {
-                get
-                {
-                    return DateTime.MinValue;
-                }
+                return s_staticTime;
             }
         }
 
-        [Fact]
-        public void TestReadonlyMembers()
+        [BsonElement("c", Order = 2)]
+        [BsonIgnoreIfDefault]
+        public DateTime DateTime3
         {
-            var document = new A
+            get
             {
-                DateTime1 = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc),
-            };
-
-            var bson = document.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<A>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+                return DateTime.MinValue;
+            }
         }
+    }
+
+    [Fact]
+    public void TestReadonlyMembers()
+    {
+        var document = new A
+        {
+            DateTime1 = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+        };
+
+        var bson = document.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<A>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
     }
 }

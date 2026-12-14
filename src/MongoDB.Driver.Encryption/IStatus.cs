@@ -13,13 +13,12 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Driver.Encryption;
+
+/// <summary>
+/// Interface for checking the status of the various libmongocrypt options.
+/// </summary>
+internal interface IStatus
 {
-    /// <summary>
-    /// Interface for checking the status of the various libmongocrypt options.
-    /// </summary>
-    internal interface IStatus
-    {
-        void Check(Status status);
-    }
+    void Check(Status status);
 }

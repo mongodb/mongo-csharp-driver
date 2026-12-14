@@ -13,31 +13,30 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization.Conventions
+namespace MongoDB.Bson.Serialization.Conventions;
+
+/// <summary>
+/// A convention that sets whether to ignore nulls during serialization.
+/// </summary>
+public class IgnoreIfNullConvention : ConventionBase, IMemberMapConvention
 {
+    private readonly bool _ignoreIfNull;
+
     /// <summary>
-    /// A convention that sets whether to ignore nulls during serialization.
+    /// Initializes a new instance of the <see cref="IgnoreIfNullConvention" /> class.
     /// </summary>
-    public class IgnoreIfNullConvention : ConventionBase, IMemberMapConvention
+    /// <param name="ignoreIfNull">Whether to ignore nulls during serialization.</param>
+    public IgnoreIfNullConvention(bool ignoreIfNull)
     {
-        private readonly bool _ignoreIfNull;
+        _ignoreIfNull = ignoreIfNull;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="IgnoreIfNullConvention" /> class.
-        /// </summary>
-        /// <param name="ignoreIfNull">Whether to ignore nulls during serialization.</param>
-        public IgnoreIfNullConvention(bool ignoreIfNull)
-        {
-            _ignoreIfNull = ignoreIfNull;
-        }
-
-        /// <summary>
-        /// Applies a modification to the member map.
-        /// </summary>
-        /// <param name="memberMap">The member map.</param>
-        public void Apply(BsonMemberMap memberMap)
-        {
-            memberMap.SetIgnoreIfNull(_ignoreIfNull);
-        }
+    /// <summary>
+    /// Applies a modification to the member map.
+    /// </summary>
+    /// <param name="memberMap">The member map.</param>
+    public void Apply(BsonMemberMap memberMap)
+    {
+        memberMap.SetIgnoreIfNull(_ignoreIfNull);
     }
 }

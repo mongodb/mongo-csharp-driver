@@ -18,38 +18,37 @@ using System.Net;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Bindings;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+internal abstract class JsonDrivenTestRunnerTest : JsonDrivenCommandTest
 {
-    internal abstract class JsonDrivenTestRunnerTest : JsonDrivenCommandTest
+    private IClientSessionHandle _session;
+    private readonly IJsonDrivenTestRunner _testRunner;
+
+    private protected JsonDrivenTestRunnerTest(IJsonDrivenTestRunner testRunner, Dictionary<string, object> objectMap)
+        : base(objectMap)
     {
-        private IClientSessionHandle _session;
-        private readonly IJsonDrivenTestRunner _testRunner;
+        _testRunner = testRunner;
+    }
 
-        private protected JsonDrivenTestRunnerTest(IJsonDrivenTestRunner testRunner, Dictionary<string, object> objectMap)
-            : base(objectMap)
+    protected ICoreSessionHandle CoreSession => _session.WrappedCoreSession;
+
+    protected IJsonDrivenTestRunner TestRunner => _testRunner;
+
+    protected EndPoint GetPinnedServerEndpoint()
+    {
+        return _session?.WrappedCoreSession?.CurrentTransaction?.PinnedServer?.EndPoint;
+    }
+
+    protected override void SetArgument(string name, BsonValue value)
+    {
+        switch (name)
         {
-            _testRunner = testRunner;
+            case "session":
+                _session = (IClientSessionHandle)_objectMap[value.AsString];
+                return;
         }
 
-        protected ICoreSessionHandle CoreSession => _session.WrappedCoreSession;
-
-        protected IJsonDrivenTestRunner TestRunner => _testRunner;
-
-        protected EndPoint GetPinnedServerEndpoint()
-        {
-            return _session?.WrappedCoreSession?.CurrentTransaction?.PinnedServer?.EndPoint;
-        }
-
-        protected override void SetArgument(string name, BsonValue value)
-        {
-            switch (name)
-            {
-                case "session":
-                    _session = (IClientSessionHandle)_objectMap[value.AsString];
-                    return;
-            }
-
-            base.SetArgument(name, value);
-        }
+        base.SetArgument(name, value);
     }
 }

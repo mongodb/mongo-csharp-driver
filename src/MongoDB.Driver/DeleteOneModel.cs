@@ -17,59 +17,58 @@ using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Model for deleting a single document.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+public sealed class DeleteOneModel<TDocument> : WriteModel<TDocument>
 {
+    private Collation _collation;
+    private readonly FilterDefinition<TDocument> _filter;
+    private BsonValue _hint;
+
     /// <summary>
-    /// Model for deleting a single document.
+    /// Initializes a new instance of the <see cref="DeleteOneModel{TDocument}"/> class.
     /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    public sealed class DeleteOneModel<TDocument> : WriteModel<TDocument>
+    /// <param name="filter">The filter.</param>
+    public DeleteOneModel(FilterDefinition<TDocument> filter)
     {
-        private Collation _collation;
-        private readonly FilterDefinition<TDocument> _filter;
-        private BsonValue _hint;
+        _filter = Ensure.IsNotNull(filter, nameof(filter));
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="DeleteOneModel{TDocument}"/> class.
-        /// </summary>
-        /// <param name="filter">The filter.</param>
-        public DeleteOneModel(FilterDefinition<TDocument> filter)
-        {
-            _filter = Ensure.IsNotNull(filter, nameof(filter));
-        }
+    /// <summary>
+    /// Gets or sets the collation.
+    /// </summary>
+    public Collation Collation
+    {
+        get { return _collation; }
+        set { _collation = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets the collation.
-        /// </summary>
-        public Collation Collation
-        {
-            get { return _collation; }
-            set { _collation = value; }
-        }
+    /// <summary>
+    /// Gets the filter.
+    /// </summary>
+    public FilterDefinition<TDocument> Filter
+    {
+        get { return _filter; }
+    }
 
-        /// <summary>
-        /// Gets the filter.
-        /// </summary>
-        public FilterDefinition<TDocument> Filter
-        {
-            get { return _filter; }
-        }
+    /// <summary>
+    /// Gets or sets the hint.
+    /// </summary>
+    public BsonValue Hint
+    {
+        get { return _hint; }
+        set { _hint = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets the hint.
-        /// </summary>
-        public BsonValue Hint
-        {
-            get { return _hint; }
-            set { _hint = value; }
-        }
-
-        /// <summary>
-        /// Gets the type of the model.
-        /// </summary>
-        public override WriteModelType ModelType
-        {
-            get { return WriteModelType.DeleteOne; }
-        }
+    /// <summary>
+    /// Gets the type of the model.
+    /// </summary>
+    public override WriteModelType ModelType
+    {
+        get { return WriteModelType.DeleteOne; }
     }
 }

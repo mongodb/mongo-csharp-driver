@@ -22,44 +22,43 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core;
 using MongoDB.Driver.Core.Events;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+internal sealed class JsonDrivenAssertDifferentLsidOnLastTwoCommandsTest : JsonDrivenTestRunnerTest
 {
-    internal sealed class JsonDrivenAssertDifferentLsidOnLastTwoCommandsTest : JsonDrivenTestRunnerTest
+    private readonly EventCapturer _eventCapturer;
+
+    public JsonDrivenAssertDifferentLsidOnLastTwoCommandsTest(IJsonDrivenTestRunner testRunner, EventCapturer eventCapturer, Dictionary<string, object> objectMap)
+        : base(testRunner, objectMap)
     {
-        private readonly EventCapturer _eventCapturer;
+        _eventCapturer = eventCapturer;
+    }
 
-        public JsonDrivenAssertDifferentLsidOnLastTwoCommandsTest(IJsonDrivenTestRunner testRunner, EventCapturer eventCapturer, Dictionary<string, object> objectMap)
-            : base(testRunner, objectMap)
-        {
-            _eventCapturer = eventCapturer;
-        }
+    public override void Act(CancellationToken cancellationToken)
+    {
+        // do nothing
+    }
 
-        public override void Act(CancellationToken cancellationToken)
-        {
-            // do nothing
-        }
+    public override Task ActAsync(CancellationToken cancellationToken)
+    {
+        // do nothing
+        return Task.FromResult(true);
+    }
 
-        public override Task ActAsync(CancellationToken cancellationToken)
-        {
-            // do nothing
-            return Task.FromResult(true);
-        }
+    public override void Assert()
+    {
+        var lastTwoCommands = _eventCapturer
+            .Events
+            .Skip(_eventCapturer.Events.Count - 2)
+            .Select(commandStartedEvent => ((CommandStartedEvent)commandStartedEvent).Command)
+            .ToList();
 
-        public override void Assert()
-        {
-            var lastTwoCommands = _eventCapturer
-                .Events
-                .Skip(_eventCapturer.Events.Count - 2)
-                .Select(commandStartedEvent => ((CommandStartedEvent)commandStartedEvent).Command)
-                .ToList();
+        AssertDifferentLsid(lastTwoCommands[0], lastTwoCommands[1]);
+    }
 
-            AssertDifferentLsid(lastTwoCommands[0], lastTwoCommands[1]);
-        }
-
-        private void AssertDifferentLsid(BsonDocument first, BsonDocument second)
-        {
-            first["lsid"].Should().NotBe(second["lsid"]);
-        }
+    private void AssertDifferentLsid(BsonDocument first, BsonDocument second)
+    {
+        first["lsid"].Should().NotBe(second["lsid"]);
     }
 }
 

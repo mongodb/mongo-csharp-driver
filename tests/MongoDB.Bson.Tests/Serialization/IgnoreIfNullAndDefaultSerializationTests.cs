@@ -22,58 +22,57 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Attributes;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization
+namespace MongoDB.Bson.Tests.Serialization;
+
+// Regression test for CSHARP-133.
+public class IgnoreIfNullAndDefaultSerializationTests
 {
-    // Regression test for CSHARP-133.
-    public class IgnoreIfNullAndDefaultSerializationTests
+    public class C
     {
-        public class C
-        {
-            public string S;
-            [BsonIgnoreIfNull]
-            public string I;
-            [BsonIgnoreIfDefault]
-            [BsonDefaultValue(null)]
-            public string D;
-            [BsonIgnoreIfDefault]
-            public DateTime I2;
-        }
+        public string S;
+        [BsonIgnoreIfNull]
+        public string I;
+        [BsonIgnoreIfDefault]
+        [BsonDefaultValue(null)]
+        public string D;
+        [BsonIgnoreIfDefault]
+        public DateTime I2;
+    }
 
-        [Fact]
-        public void TestNull()
-        {
-            var c = new C { S = null, I = null, D = null };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'S' : null }".Replace("'", "\"");
-            Assert.Equal(expected, json);
+    [Fact]
+    public void TestNull()
+    {
+        var c = new C { S = null, I = null, D = null };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'S' : null }".Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.IsType<C>(rehydrated);
-            Assert.Null(rehydrated.S);
-            Assert.Null(rehydrated.I);
-            Assert.Equal(DateTime.MinValue, rehydrated.I2);
-            Assert.Null(rehydrated.D);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.IsType<C>(rehydrated);
+        Assert.Null(rehydrated.S);
+        Assert.Null(rehydrated.I);
+        Assert.Equal(DateTime.MinValue, rehydrated.I2);
+        Assert.Null(rehydrated.D);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
 
-        [Fact]
-        public void TestNotNull()
-        {
-            var date = new DateTime(1980, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc);
-            var c = new C { S = "xyz", I = "xyz", I2 = date, D = "xyz" };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = ("{ 'S' : 'xyz', 'I' : 'xyz', 'D' : 'xyz', 'I2' : ISODate('" + date.ToString("yyyy-MM-ddTHH:mm:ss.FFFZ", CultureInfo.InvariantCulture) + "') }").Replace("'", "\"");
-            Assert.Equal(expected, json);
+    [Fact]
+    public void TestNotNull()
+    {
+        var date = new DateTime(1980, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc);
+        var c = new C { S = "xyz", I = "xyz", I2 = date, D = "xyz" };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = ("{ 'S' : 'xyz', 'I' : 'xyz', 'D' : 'xyz', 'I2' : ISODate('" + date.ToString("yyyy-MM-ddTHH:mm:ss.FFFZ", CultureInfo.InvariantCulture) + "') }").Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-            var bson = c.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.IsType<C>(rehydrated);
-            Assert.Equal("xyz", rehydrated.S);
-            Assert.Equal("xyz", rehydrated.I);
-            Assert.Equal(date, rehydrated.I2);
-            Assert.Equal("xyz", rehydrated.D);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
+        var bson = c.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.IsType<C>(rehydrated);
+        Assert.Equal("xyz", rehydrated.S);
+        Assert.Equal("xyz", rehydrated.I);
+        Assert.Equal(date, rehydrated.I2);
+        Assert.Equal("xyz", rehydrated.D);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
     }
 }

@@ -19,90 +19,89 @@ using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// A serialize for ChangeStreamUpdateDescription values.
+/// </summary>
+public class ChangeStreamUpdateDescriptionSerializer : SealedClassSerializerBase<ChangeStreamUpdateDescription>
 {
+    #region static
+    private static readonly ChangeStreamUpdateDescriptionSerializer s_instance = new ChangeStreamUpdateDescriptionSerializer();
+    private static readonly IBsonSerializer<string[]> s_stringArraySerializer = new ArraySerializer<string>();
+
     /// <summary>
-    /// A serialize for ChangeStreamUpdateDescription values.
+    /// Gets a ChangeStreamUpdateDescriptionSerializer.
     /// </summary>
-    public class ChangeStreamUpdateDescriptionSerializer : SealedClassSerializerBase<ChangeStreamUpdateDescription>
+    /// <value>
+    /// A ChangeStreamUpdateDescriptionSerializer.
+    /// </value>
+    public static ChangeStreamUpdateDescriptionSerializer Instance => s_instance;
+    #endregion
+
+    /// <inheritdoc />
+    protected override ChangeStreamUpdateDescription DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
     {
-        #region static
-        private static readonly ChangeStreamUpdateDescriptionSerializer s_instance = new ChangeStreamUpdateDescriptionSerializer();
-        private static readonly IBsonSerializer<string[]> s_stringArraySerializer = new ArraySerializer<string>();
+        var reader = context.Reader;
 
-        /// <summary>
-        /// Gets a ChangeStreamUpdateDescriptionSerializer.
-        /// </summary>
-        /// <value>
-        /// A ChangeStreamUpdateDescriptionSerializer.
-        /// </value>
-        public static ChangeStreamUpdateDescriptionSerializer Instance => s_instance;
-        #endregion
+        BsonDocument disambiguatedPaths = null;
+        BsonDocument updatedFields = null;
+        string[] removedFields = null;
+        BsonArray truncatedArrays = null;
 
-        /// <inheritdoc />
-        protected override ChangeStreamUpdateDescription DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+        reader.ReadStartDocument();
+        while (reader.ReadBsonType() != 0)
         {
-            var reader = context.Reader;
-
-            BsonDocument disambiguatedPaths = null;
-            BsonDocument updatedFields = null;
-            string[] removedFields = null;
-            BsonArray truncatedArrays = null;
-
-            reader.ReadStartDocument();
-            while (reader.ReadBsonType() != 0)
+            var fieldName = reader.ReadName();
+            switch (fieldName)
             {
-                var fieldName = reader.ReadName();
-                switch (fieldName)
-                {
-                    case "disambiguatedPaths":
-                        disambiguatedPaths = BsonDocumentSerializer.Instance.Deserialize(context);
-                        break;
+                case "disambiguatedPaths":
+                    disambiguatedPaths = BsonDocumentSerializer.Instance.Deserialize(context);
+                    break;
 
-                    case "updatedFields":
-                        updatedFields = BsonDocumentSerializer.Instance.Deserialize(context);
-                        break;
+                case "updatedFields":
+                    updatedFields = BsonDocumentSerializer.Instance.Deserialize(context);
+                    break;
 
-                    case "removedFields":
-                        removedFields = s_stringArraySerializer.Deserialize(context);
-                        break;
+                case "removedFields":
+                    removedFields = s_stringArraySerializer.Deserialize(context);
+                    break;
 
-                    case "truncatedArrays":
-                        truncatedArrays = BsonArraySerializer.Instance.Deserialize(context);
-                        break;
+                case "truncatedArrays":
+                    truncatedArrays = BsonArraySerializer.Instance.Deserialize(context);
+                    break;
 
-                    default:
-                        throw new FormatException($"Invalid field name: \"{fieldName}\".");
-                }
+                default:
+                    throw new FormatException($"Invalid field name: \"{fieldName}\".");
             }
-            reader.ReadEndDocument();
+        }
+        reader.ReadEndDocument();
 
-            return new ChangeStreamUpdateDescription(updatedFields, removedFields, truncatedArrays, disambiguatedPaths);
+        return new ChangeStreamUpdateDescription(updatedFields, removedFields, truncatedArrays, disambiguatedPaths);
+    }
+
+    /// <inheritdoc />
+    protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, ChangeStreamUpdateDescription value)
+    {
+        var writer = context.Writer;
+
+        writer.WriteStartDocument();
+        writer.WriteName("updatedFields");
+        BsonDocumentSerializer.Instance.Serialize(context, value.UpdatedFields);
+        writer.WriteName("removedFields");
+        s_stringArraySerializer.Serialize(context, value.RemovedFields);
+        if (value.TruncatedArrays != null)
+        {
+            writer.WriteName("truncatedArrays");
+            BsonArraySerializer.Instance.Serialize(context, value.TruncatedArrays);
         }
 
-        /// <inheritdoc />
-        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, ChangeStreamUpdateDescription value)
+        if (value.DisambiguatedPaths != null)
         {
-            var writer = context.Writer;
-
-            writer.WriteStartDocument();
-            writer.WriteName("updatedFields");
-            BsonDocumentSerializer.Instance.Serialize(context, value.UpdatedFields);
-            writer.WriteName("removedFields");
-            s_stringArraySerializer.Serialize(context, value.RemovedFields);
-            if (value.TruncatedArrays != null)
-            {
-                writer.WriteName("truncatedArrays");
-                BsonArraySerializer.Instance.Serialize(context, value.TruncatedArrays);
-            }
-
-            if (value.DisambiguatedPaths != null)
-            {
-                writer.WriteName("disambiguatedPaths");
-                BsonDocumentSerializer.Instance.Serialize(context, value.DisambiguatedPaths);
-            }
-
-            writer.WriteEndDocument();
+            writer.WriteName("disambiguatedPaths");
+            BsonDocumentSerializer.Instance.Serialize(context, value.DisambiguatedPaths);
         }
+
+        writer.WriteEndDocument();
     }
 }

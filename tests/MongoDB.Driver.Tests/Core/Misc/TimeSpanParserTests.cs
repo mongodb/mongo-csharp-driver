@@ -18,35 +18,34 @@ using FluentAssertions;
 using MongoDB.Driver.Core.Misc;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Driver.Core.Misc;
+
+public class TimeSpanParserTests
 {
-    public class TimeSpanParserTests
+    [Theory]
+    [InlineData("2", 2 * 1000)]
+    [InlineData("2ms", 2)]
+    [InlineData("2s", 2 * 1000)]
+    [InlineData("2m", 2 * 1000 * 60)]
+    [InlineData("2h", 2 * 1000 * 60 * 60)]
+    public void Parse_should_return_the_correct_TimeSpan(string value, long expectedMilliseconds)
     {
-        [Theory]
-        [InlineData("2", 2 * 1000)]
-        [InlineData("2ms", 2)]
-        [InlineData("2s", 2 * 1000)]
-        [InlineData("2m", 2 * 1000 * 60)]
-        [InlineData("2h", 2 * 1000 * 60 * 60)]
-        public void Parse_should_return_the_correct_TimeSpan(string value, long expectedMilliseconds)
-        {
-            TimeSpan result;
-            var success = TimeSpanParser.TryParse(value, out result);
+        TimeSpan result;
+        var success = TimeSpanParser.TryParse(value, out result);
 
-            success.Should().BeTrue();
-            result.TotalMilliseconds.Should().Be(expectedMilliseconds);
-        }
+        success.Should().BeTrue();
+        result.TotalMilliseconds.Should().Be(expectedMilliseconds);
+    }
 
-        [Theory]
-        [InlineData(2, "2ms")]
-        [InlineData(2 * 1000, "2s")]
-        [InlineData(2 * 1000 * 60, "2m")]
-        [InlineData(2 * 1000 * 60 * 60, "2h")]
-        public void ToString_should_return_the_correct_string(int milliseconds, string expectedString)
-        {
-            var result = TimeSpanParser.ToString(TimeSpan.FromMilliseconds(milliseconds));
+    [Theory]
+    [InlineData(2, "2ms")]
+    [InlineData(2 * 1000, "2s")]
+    [InlineData(2 * 1000 * 60, "2m")]
+    [InlineData(2 * 1000 * 60 * 60, "2h")]
+    public void ToString_should_return_the_correct_string(int milliseconds, string expectedString)
+    {
+        var result = TimeSpanParser.ToString(TimeSpan.FromMilliseconds(milliseconds));
 
-            result.Should().Be(expectedString);
-        }
+        result.Should().Be(expectedString);
     }
 }

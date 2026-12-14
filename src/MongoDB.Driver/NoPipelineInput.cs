@@ -16,75 +16,74 @@
 using System;
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents the void input data type to a pipeline with no input, such as a database aggregation. No actual instances of this type can be created.
+/// </summary>
+public sealed class NoPipelineInput
 {
-    /// <summary>
-    /// Represents the void input data type to a pipeline with no input, such as a database aggregation. No actual instances of this type can be created.
-    /// </summary>
-    public sealed class NoPipelineInput
+    private NoPipelineInput()
     {
-        private NoPipelineInput()
-        {
-        }
+    }
+}
+
+/// <summary>
+/// The serializer for NoPipelineInput.
+/// </summary>
+internal sealed class NoPipelineInputSerializer : IBsonSerializer<NoPipelineInput>, IBsonDocumentSerializer
+{
+    #region static
+    private static readonly NoPipelineInputSerializer s_instance = new NoPipelineInputSerializer();
+
+    /// <summary>
+    ///  Gets the instance.
+    /// </summary>
+    /// <value>The instance.</value>
+    public static NoPipelineInputSerializer Instance => s_instance;
+    #endregion
+
+    /// <inheritdoc/>
+    public Type ValueType => typeof(NoPipelineInput);
+
+
+    object IBsonSerializer.Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        throw new NotSupportedException();
     }
 
-    /// <summary>
-    /// The serializer for NoPipelineInput.
-    /// </summary>
-    internal sealed class NoPipelineInputSerializer : IBsonSerializer<NoPipelineInput>, IBsonDocumentSerializer
+    /// <inheritdoc/>
+    public NoPipelineInput Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
     {
-        #region static
-        private static readonly NoPipelineInputSerializer s_instance = new NoPipelineInputSerializer();
+        throw new NotSupportedException();
+    }
 
-        /// <summary>
-        ///  Gets the instance.
-        /// </summary>
-        /// <value>The instance.</value>
-        public static NoPipelineInputSerializer Instance => s_instance;
-        #endregion
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return GetType().Equals(obj.GetType());
+    }
 
-        /// <inheritdoc/>
-        public Type ValueType => typeof(NoPipelineInput);
+    /// <inheritdoc/>
+    public override int GetHashCode() => 0;
 
+    void IBsonSerializer.Serialize(BsonSerializationContext context, BsonSerializationArgs args, object value)
+    {
+        throw new NotSupportedException();
+    }
 
-        object IBsonSerializer.Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            throw new NotSupportedException();
-        }
+    /// <inheritdoc/>
+    public void Serialize(BsonSerializationContext context, BsonSerializationArgs args, NoPipelineInput value)
+    {
+        throw new NotSupportedException();
+    }
 
-        /// <inheritdoc/>
-        public NoPipelineInput Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            throw new NotSupportedException();
-        }
-
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
-        {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return GetType().Equals(obj.GetType());
-        }
-
-        /// <inheritdoc/>
-        public override int GetHashCode() => 0;
-
-        void IBsonSerializer.Serialize(BsonSerializationContext context, BsonSerializationArgs args, object value)
-        {
-            throw new NotSupportedException();
-        }
-
-        /// <inheritdoc/>
-        public void Serialize(BsonSerializationContext context, BsonSerializationArgs args, NoPipelineInput value)
-        {
-            throw new NotSupportedException();
-        }
-
-        /// <inheritdoc/>
-        public bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo)
-        {
-            serializationInfo = null;
-            return false;
-        }
+    /// <inheritdoc/>
+    public bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo)
+    {
+        serializationInfo = null;
+        return false;
     }
 }

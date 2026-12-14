@@ -16,97 +16,96 @@
 using System;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents a database namespace.
+/// </summary>
+public sealed class DatabaseNamespace : IEquatable<DatabaseNamespace>
 {
+    private static readonly DatabaseNamespace s_admin = new DatabaseNamespace("admin");
+
     /// <summary>
-    /// Represents a database namespace.
+    /// Gets the admin database namespace.
     /// </summary>
-    public sealed class DatabaseNamespace : IEquatable<DatabaseNamespace>
+    /// <value>
+    /// The admin database namespace.
+    /// </value>
+    public static DatabaseNamespace Admin
     {
-        private static readonly DatabaseNamespace s_admin = new DatabaseNamespace("admin");
+        get { return s_admin; }
+    }
 
-        /// <summary>
-        /// Gets the admin database namespace.
-        /// </summary>
-        /// <value>
-        /// The admin database namespace.
-        /// </value>
-        public static DatabaseNamespace Admin
+    /// <summary>
+    /// Determines whether the specified database name is valid.
+    /// </summary>
+    /// <param name="name">The database name.</param>
+    /// <returns>True if the database name is valid.</returns>
+    public static bool IsValid(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
         {
-            get { return s_admin; }
+            return false;
         }
 
-        /// <summary>
-        /// Determines whether the specified database name is valid.
-        /// </summary>
-        /// <param name="name">The database name.</param>
-        /// <returns>True if the database name is valid.</returns>
-        public static bool IsValid(string name)
-        {
-            if (string.IsNullOrWhiteSpace(name))
-            {
-                return false;
-            }
+        var index = name.IndexOfAny(['\0', '.']);
+        return index == -1;
+    }
 
-            var index = name.IndexOfAny(['\0', '.']);
-            return index == -1;
+    private readonly string _databaseName;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="DatabaseNamespace"/> class.
+    /// </summary>
+    /// <param name="databaseName">The name of the database.</param>
+    public DatabaseNamespace(string databaseName)
+    {
+        Ensure.IsNotNull(databaseName, nameof(databaseName));
+        _databaseName = Ensure.That(databaseName, IsValid, nameof(databaseName), "Database names must be non-empty and not contain '.' or the null character.");
+    }
+
+    internal CollectionNamespace CommandCollection
+    {
+        get { return new CollectionNamespace(this, "$cmd"); }
+    }
+
+    /// <summary>
+    /// Gets the name of the database.
+    /// </summary>
+    /// <value>
+    /// The name of the database.
+    /// </value>
+    public string DatabaseName
+    {
+        get { return _databaseName; }
+    }
+
+    /// <inheritdoc/>
+    public bool Equals(DatabaseNamespace other)
+    {
+        if (other == null)
+        {
+            return false;
         }
 
-        private readonly string _databaseName;
+        return _databaseName == other._databaseName;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="DatabaseNamespace"/> class.
-        /// </summary>
-        /// <param name="databaseName">The name of the database.</param>
-        public DatabaseNamespace(string databaseName)
-        {
-            Ensure.IsNotNull(databaseName, nameof(databaseName));
-            _databaseName = Ensure.That(databaseName, IsValid, nameof(databaseName), "Database names must be non-empty and not contain '.' or the null character.");
-        }
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        return Equals(obj as DatabaseNamespace);
+    }
 
-        internal CollectionNamespace CommandCollection
-        {
-            get { return new CollectionNamespace(this, "$cmd"); }
-        }
+    /// <inheritdoc/>
+    public override int GetHashCode()
+    {
+        return _databaseName.GetHashCode();
+    }
 
-        /// <summary>
-        /// Gets the name of the database.
-        /// </summary>
-        /// <value>
-        /// The name of the database.
-        /// </value>
-        public string DatabaseName
-        {
-            get { return _databaseName; }
-        }
-
-        /// <inheritdoc/>
-        public bool Equals(DatabaseNamespace other)
-        {
-            if (other == null)
-            {
-                return false;
-            }
-
-            return _databaseName == other._databaseName;
-        }
-
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
-        {
-            return Equals(obj as DatabaseNamespace);
-        }
-
-        /// <inheritdoc/>
-        public override int GetHashCode()
-        {
-            return _databaseName.GetHashCode();
-        }
-
-        /// <inheritdoc/>
-        public override string ToString()
-        {
-            return _databaseName;
-        }
+    /// <inheritdoc/>
+    public override string ToString()
+    {
+        return _databaseName;
     }
 }

@@ -26,200 +26,199 @@ using MongoDB.Driver.Core.WireProtocol;
 using MongoDB.Driver.Core.WireProtocol.Messages;
 using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+internal abstract class RetryableWriteCommandOperationBase : IWriteOperation<BsonDocument>, IRetryableWriteOperation<BsonDocument>
 {
-    internal abstract class RetryableWriteCommandOperationBase : IWriteOperation<BsonDocument>, IRetryableWriteOperation<BsonDocument>
+    private BsonValue _comment;
+    private readonly DatabaseNamespace _databaseNamespace;
+    private bool _enableOverloadRetargeting;
+    private bool _isOrdered = true;
+    private int _maxAdaptiveRetries;
+    private int? _maxBatchCount;
+    private readonly MessageEncoderSettings _messageEncoderSettings;
+    private bool _retryRequested;
+    private bool _isOperationRetryable;
+    private WriteConcern _writeConcern = WriteConcern.Acknowledged;
+
+    public RetryableWriteCommandOperationBase(
+        DatabaseNamespace databaseNamespace,
+        MessageEncoderSettings messageEncoderSettings)
     {
-        private BsonValue _comment;
-        private readonly DatabaseNamespace _databaseNamespace;
-        private bool _enableOverloadRetargeting;
-        private bool _isOrdered = true;
-        private int _maxAdaptiveRetries;
-        private int? _maxBatchCount;
-        private readonly MessageEncoderSettings _messageEncoderSettings;
-        private bool _retryRequested;
-        private bool _isOperationRetryable;
-        private WriteConcern _writeConcern = WriteConcern.Acknowledged;
+        _databaseNamespace = Ensure.IsNotNull(databaseNamespace, nameof(databaseNamespace));
+        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings, nameof(messageEncoderSettings));
+    }
 
-        public RetryableWriteCommandOperationBase(
-            DatabaseNamespace databaseNamespace,
-            MessageEncoderSettings messageEncoderSettings)
+    public BsonValue Comment
+    {
+        get { return _comment; }
+        set { _comment = value; }
+    }
+
+    public DatabaseNamespace DatabaseNamespace
+    {
+        get { return _databaseNamespace; }
+    }
+
+    public bool EnableOverloadRetargeting
+    {
+        get { return _enableOverloadRetargeting; }
+        set { _enableOverloadRetargeting = value; }
+    }
+
+    public bool IsOrdered
+    {
+        get { return _isOrdered; }
+        set { _isOrdered = value; }
+    }
+
+    public int MaxAdaptiveRetries
+    {
+        get { return _maxAdaptiveRetries; }
+        set { _maxAdaptiveRetries = value; }
+    }
+
+    public int? MaxBatchCount
+    {
+        get { return _maxBatchCount; }
+        set { _maxBatchCount = Ensure.IsNullOrGreaterThanZero(value, nameof(value)); }
+    }
+
+    public MessageEncoderSettings MessageEncoderSettings
+    {
+        get { return _messageEncoderSettings; }
+    }
+
+    public abstract string OperationName { get; }
+
+    public bool RetryRequested
+    {
+        get { return _retryRequested; }
+        set { _retryRequested = value; }
+    }
+
+    public bool IsOperationRetryable
+    {
+        get { return _isOperationRetryable; }
+        set { _isOperationRetryable = value; }
+    }
+
+    public WriteConcern WriteConcern
+    {
+        get { return _writeConcern; }
+        set { _writeConcern = value; }
+    }
+
+    public virtual BsonDocument Execute(OperationContext operationContext, IWriteBinding binding)
+    {
+        using (var context = new RetryableWriteContext(binding, _retryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting))
         {
-            _databaseNamespace = Ensure.IsNotNull(databaseNamespace, nameof(databaseNamespace));
-            _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings, nameof(messageEncoderSettings));
+            return Execute(operationContext, context);
         }
+    }
 
-        public BsonValue Comment
+    public virtual BsonDocument Execute(OperationContext operationContext, RetryableWriteContext context)
+    {
+        return RetryableWriteOperationExecutor.Execute(operationContext, this, context);
+    }
+
+    public virtual async Task<BsonDocument> ExecuteAsync(OperationContext operationContext, IWriteBinding binding)
+    {
+        using (var context = new RetryableWriteContext(binding, _retryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting))
         {
-            get { return _comment; }
-            set { _comment = value; }
+            return await ExecuteAsync(operationContext, context).ConfigureAwait(false);
         }
+    }
 
-        public DatabaseNamespace DatabaseNamespace
+    public virtual Task<BsonDocument> ExecuteAsync(OperationContext operationContext, RetryableWriteContext context)
+    {
+        return RetryableWriteOperationExecutor.ExecuteAsync(operationContext, this, context);
+    }
+
+    public BsonDocument ExecuteAttempt(OperationContext operationContext, RetryableWriteContext context, int attempt, long? transactionNumber)
+    {
+        var args = GetCommandArgs(operationContext, context, attempt, transactionNumber);
+        return context.Channel.Command<BsonDocument>(
+            operationContext,
+            ReadPreference.Primary,
+            _databaseNamespace,
+            args.Command,
+            args.CommandPayloads,
+            args.PostWriteAction,
+            args.ResponseHandling,
+            BsonDocumentSerializer.Instance,
+            args.MessageEncoderSettings);
+    }
+
+    public Task<BsonDocument> ExecuteAttemptAsync(OperationContext operationContext, RetryableWriteContext context, int attempt, long? transactionNumber)
+    {
+        var args = GetCommandArgs(operationContext, context, attempt, transactionNumber);
+        return context.Channel.CommandAsync<BsonDocument>(
+            operationContext,
+            ReadPreference.Primary,
+            _databaseNamespace,
+            args.Command,
+            args.CommandPayloads,
+            args.PostWriteAction,
+            args.ResponseHandling,
+            BsonDocumentSerializer.Instance,
+            args.MessageEncoderSettings);
+    }
+
+    protected abstract BsonDocument CreateCommand(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber);
+
+    protected abstract IEnumerable<BatchableCommandMessageSection> CreateCommandPayloads(IChannelHandle channel, int attempt);
+
+    private MessageEncoderSettings CreateMessageEncoderSettings(IChannelHandle channel)
+    {
+        var clone = _messageEncoderSettings.Clone();
+        clone.Add(MessageEncoderSettingsName.MaxDocumentSize, channel.ConnectionDescription.MaxDocumentSize);
+        clone.Add(MessageEncoderSettingsName.MaxMessageSize, channel.ConnectionDescription.MaxMessageSize);
+        clone.Add(MessageEncoderSettingsName.MaxWireDocumentSize, channel.ConnectionDescription.MaxWireDocumentSize);
+        return clone;
+    }
+
+    private CommandArgs GetCommandArgs(OperationContext operationContext, RetryableWriteContext context, int attempt, long? transactionNumber)
+    {
+        var args = new CommandArgs();
+        args.Command = CreateCommand(operationContext, context.Channel.ConnectionDescription, transactionNumber);
+        args.CommandPayloads = CreateCommandPayloads(context.Channel, attempt).ToList();
+        args.PostWriteAction = GetPostWriteAction(args.CommandPayloads);
+        args.ResponseHandling = GetResponseHandling();
+        args.MessageEncoderSettings = CreateMessageEncoderSettings(context.Channel);
+        return args;
+    }
+
+    private Action<IMessageEncoderPostProcessor> GetPostWriteAction(List<BatchableCommandMessageSection> commandPayloads)
+    {
+        if (!_writeConcern.IsAcknowledged && _isOrdered)
         {
-            get { return _databaseNamespace; }
-        }
-
-        public bool EnableOverloadRetargeting
-        {
-            get { return _enableOverloadRetargeting; }
-            set { _enableOverloadRetargeting = value; }
-        }
-
-        public bool IsOrdered
-        {
-            get { return _isOrdered; }
-            set { _isOrdered = value; }
-        }
-
-        public int MaxAdaptiveRetries
-        {
-            get { return _maxAdaptiveRetries; }
-            set { _maxAdaptiveRetries = value; }
-        }
-
-        public int? MaxBatchCount
-        {
-            get { return _maxBatchCount; }
-            set { _maxBatchCount = Ensure.IsNullOrGreaterThanZero(value, nameof(value)); }
-        }
-
-        public MessageEncoderSettings MessageEncoderSettings
-        {
-            get { return _messageEncoderSettings; }
-        }
-
-        public abstract string OperationName { get; }
-
-        public bool RetryRequested
-        {
-            get { return _retryRequested; }
-            set { _retryRequested = value; }
-        }
-
-        public bool IsOperationRetryable
-        {
-            get { return _isOperationRetryable; }
-            set { _isOperationRetryable = value; }
-        }
-
-        public WriteConcern WriteConcern
-        {
-            get { return _writeConcern; }
-            set { _writeConcern = value; }
-        }
-
-        public virtual BsonDocument Execute(OperationContext operationContext, IWriteBinding binding)
-        {
-            using (var context = new RetryableWriteContext(binding, _retryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting))
+            return encoder =>
             {
-                return Execute(operationContext, context);
-            }
-        }
-
-        public virtual BsonDocument Execute(OperationContext operationContext, RetryableWriteContext context)
-        {
-            return RetryableWriteOperationExecutor.Execute(operationContext, this, context);
-        }
-
-        public virtual async Task<BsonDocument> ExecuteAsync(OperationContext operationContext, IWriteBinding binding)
-        {
-            using (var context = new RetryableWriteContext(binding, _retryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting))
-            {
-                return await ExecuteAsync(operationContext, context).ConfigureAwait(false);
-            }
-        }
-
-        public virtual Task<BsonDocument> ExecuteAsync(OperationContext operationContext, RetryableWriteContext context)
-        {
-            return RetryableWriteOperationExecutor.ExecuteAsync(operationContext, this, context);
-        }
-
-        public BsonDocument ExecuteAttempt(OperationContext operationContext, RetryableWriteContext context, int attempt, long? transactionNumber)
-        {
-            var args = GetCommandArgs(operationContext, context, attempt, transactionNumber);
-            return context.Channel.Command<BsonDocument>(
-                operationContext,
-                ReadPreference.Primary,
-                _databaseNamespace,
-                args.Command,
-                args.CommandPayloads,
-                args.PostWriteAction,
-                args.ResponseHandling,
-                BsonDocumentSerializer.Instance,
-                args.MessageEncoderSettings);
-        }
-
-        public Task<BsonDocument> ExecuteAttemptAsync(OperationContext operationContext, RetryableWriteContext context, int attempt, long? transactionNumber)
-        {
-            var args = GetCommandArgs(operationContext, context, attempt, transactionNumber);
-            return context.Channel.CommandAsync<BsonDocument>(
-                operationContext,
-                ReadPreference.Primary,
-                _databaseNamespace,
-                args.Command,
-                args.CommandPayloads,
-                args.PostWriteAction,
-                args.ResponseHandling,
-                BsonDocumentSerializer.Instance,
-                args.MessageEncoderSettings);
-        }
-
-        protected abstract BsonDocument CreateCommand(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber);
-
-        protected abstract IEnumerable<BatchableCommandMessageSection> CreateCommandPayloads(IChannelHandle channel, int attempt);
-
-        private MessageEncoderSettings CreateMessageEncoderSettings(IChannelHandle channel)
-        {
-            var clone = _messageEncoderSettings.Clone();
-            clone.Add(MessageEncoderSettingsName.MaxDocumentSize, channel.ConnectionDescription.MaxDocumentSize);
-            clone.Add(MessageEncoderSettingsName.MaxMessageSize, channel.ConnectionDescription.MaxMessageSize);
-            clone.Add(MessageEncoderSettingsName.MaxWireDocumentSize, channel.ConnectionDescription.MaxWireDocumentSize);
-            return clone;
-        }
-
-        private CommandArgs GetCommandArgs(OperationContext operationContext, RetryableWriteContext context, int attempt, long? transactionNumber)
-        {
-            var args = new CommandArgs();
-            args.Command = CreateCommand(operationContext, context.Channel.ConnectionDescription, transactionNumber);
-            args.CommandPayloads = CreateCommandPayloads(context.Channel, attempt).ToList();
-            args.PostWriteAction = GetPostWriteAction(args.CommandPayloads);
-            args.ResponseHandling = GetResponseHandling();
-            args.MessageEncoderSettings = CreateMessageEncoderSettings(context.Channel);
-            return args;
-        }
-
-        private Action<IMessageEncoderPostProcessor> GetPostWriteAction(List<BatchableCommandMessageSection> commandPayloads)
-        {
-            if (!_writeConcern.IsAcknowledged && _isOrdered)
-            {
-                return encoder =>
+                var requestsPayload = commandPayloads.Single();
+                if (!requestsPayload.Documents.AllItemsWereProcessed)
                 {
-                    var requestsPayload = commandPayloads.Single();
-                    if (!requestsPayload.Documents.AllItemsWereProcessed)
-                    {
-                        encoder.ChangeWriteConcernFromW0ToW1();
-                    }
-                };
-            }
-            else
-            {
-                return null;
-            }
+                    encoder.ChangeWriteConcernFromW0ToW1();
+                }
+            };
         }
-
-        private CommandResponseHandling GetResponseHandling()
+        else
         {
-            return _writeConcern.IsAcknowledged ? CommandResponseHandling.Return : CommandResponseHandling.NoResponseExpected;
+            return null;
         }
+    }
 
-        private class CommandArgs
-        {
-            public BsonDocument Command { get; set; }
-            public List<BatchableCommandMessageSection> CommandPayloads { get; set; }
-            public Action<IMessageEncoderPostProcessor> PostWriteAction { get; set; }
-            public CommandResponseHandling ResponseHandling { get; set; }
-            public MessageEncoderSettings MessageEncoderSettings { get; set; }
-        }
+    private CommandResponseHandling GetResponseHandling()
+    {
+        return _writeConcern.IsAcknowledged ? CommandResponseHandling.Return : CommandResponseHandling.NoResponseExpected;
+    }
+
+    private class CommandArgs
+    {
+        public BsonDocument Command { get; set; }
+        public List<BatchableCommandMessageSection> CommandPayloads { get; set; }
+        public Action<IMessageEncoderPostProcessor> PostWriteAction { get; set; }
+        public CommandResponseHandling ResponseHandling { get; set; }
+        public MessageEncoderSettings MessageEncoderSettings { get; set; }
     }
 }

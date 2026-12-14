@@ -22,209 +22,208 @@ using MongoDB.Bson.TestHelpers;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.IO
+namespace MongoDB.Bson.Tests.IO;
+
+public class BsonDocumentReaderTests
 {
-    public class BsonDocumentReaderTests
+    [Fact]
+    public void TestEmptyDocument()
     {
-        [Fact]
-        public void TestEmptyDocument()
+        BsonDocument document = new BsonDocument();
+        using (var bsonReader = new BsonDocumentReader(document))
         {
-            BsonDocument document = new BsonDocument();
-            using (var bsonReader = new BsonDocumentReader(document))
+            var rehydrated = DeserializeBsonDocument(bsonReader);
+            Assert.True(document.Equals(rehydrated));
+        }
+    }
+
+    [Fact]
+    public void TestSingleString()
+    {
+        BsonDocument document = new BsonDocument() { { "abc", "xyz" } };
+        using (var bsonReader = new BsonDocumentReader(document))
+        {
+            var rehydrated = DeserializeBsonDocument(bsonReader);
+            Assert.True(document.Equals(rehydrated));
+        }
+    }
+
+    [Fact]
+    public void TestEmbeddedDocument()
+    {
+        BsonDocument document = new BsonDocument
+        {
+            { "doc", new BsonDocument { { "a", 1 }, { "b", 2 } } }
+        };
+        using (var bsonReader = new BsonDocumentReader(document))
+        {
+            var rehydrated = DeserializeBsonDocument(bsonReader);
+            Assert.True(document.Equals(rehydrated));
+        }
+    }
+
+    [Fact]
+    public void TestArray()
+    {
+        BsonDocument document = new BsonDocument
+        {
+            { "array", new BsonArray { 1, 2, 3 } }
+        };
+        using (var bsonReader = new BsonDocumentReader(document))
+        {
+            var rehydrated = DeserializeBsonDocument(bsonReader);
+            Assert.True(document.Equals(rehydrated));
+        }
+    }
+
+    [Fact]
+    public void TestDateTime()
+    {
+        DateTime jan_1_2010 = DateTime.SpecifyKind(new DateTime(2010, 1, 1), DateTimeKind.Utc);
+        BsonDocument document = new BsonDocument
+        {
+            { "date", jan_1_2010 }
+        };
+        using (var bsonReader = new BsonDocumentReader(document))
+        {
+            var rehydrated = DeserializeBsonDocument(bsonReader);
+            Assert.True(document.Equals(rehydrated));
+        }
+    }
+
+    [Fact]
+    public void TestBinary()
+    {
+        var document = new BsonDocument
+        {
+            { "bin", new BsonBinaryData(new byte[] { 1, 2, 3 }) }
+        };
+        using (var bsonReader = new BsonDocumentReader(document))
+        {
+            var rehydrated = DeserializeBsonDocument(bsonReader);
+            Assert.True(document.Equals(rehydrated));
+        }
+    }
+
+    [Fact]
+    public void TestJavaScript()
+    {
+        var document = new BsonDocument
+        {
+            { "f", new BsonJavaScript("function f() { return 1; }") }
+        };
+        using (var bsonReader = new BsonDocumentReader(document))
+        {
+            var rehydrated = DeserializeBsonDocument(bsonReader);
+            Assert.True(document.Equals(rehydrated));
+        }
+    }
+
+    [Fact]
+    public void TestJavaScriptWithScope()
+    {
+        var document = new BsonDocument
+        {
+            { "f", new BsonJavaScriptWithScope("function f() { return n; }", new BsonDocument("n", 1)) }
+        };
+        using (var bsonReader = new BsonDocumentReader(document))
+        {
+            var rehydrated = DeserializeBsonDocument(bsonReader);
+            Assert.True(document.Equals(rehydrated));
+        }
+    }
+
+    [Fact]
+    public void TestIsAtEndOfFile()
+    {
+        var expected = new BsonDocument("x", 1);
+
+        using (var reader = new BsonDocumentReader(expected))
+        {
+            var count = 0;
+            while (!reader.IsAtEndOfFile())
             {
-                var rehydrated = DeserializeBsonDocument(bsonReader);
-                Assert.True(document.Equals(rehydrated));
+                var document = BsonSerializer.Deserialize<BsonDocument>(reader);
+                Assert.Equal(expected, document);
+                count++;
             }
+            Assert.Equal(1, count);
         }
+    }
 
-        [Fact]
-        public void TestSingleString()
+    [Fact]
+    public void TestMaxKey()
+    {
+        var document = new BsonDocument
         {
-            BsonDocument document = new BsonDocument() { { "abc", "xyz" } };
-            using (var bsonReader = new BsonDocumentReader(document))
-            {
-                var rehydrated = DeserializeBsonDocument(bsonReader);
-                Assert.True(document.Equals(rehydrated));
-            }
-        }
-
-        [Fact]
-        public void TestEmbeddedDocument()
+            { "maxkey", BsonMaxKey.Value }
+        };
+        using (var bsonReader = new BsonDocumentReader(document))
         {
-            BsonDocument document = new BsonDocument
-            {
-                { "doc", new BsonDocument { { "a", 1 }, { "b", 2 } } }
-            };
-            using (var bsonReader = new BsonDocumentReader(document))
-            {
-                var rehydrated = DeserializeBsonDocument(bsonReader);
-                Assert.True(document.Equals(rehydrated));
-            }
+            var rehydrated = DeserializeBsonDocument(bsonReader);
+            Assert.True(document.Equals(rehydrated));
         }
+    }
 
-        [Fact]
-        public void TestArray()
+    [Fact]
+    public void TestMinKey()
+    {
+        var document = new BsonDocument
         {
-            BsonDocument document = new BsonDocument
-            {
-                { "array", new BsonArray { 1, 2, 3 } }
-            };
-            using (var bsonReader = new BsonDocumentReader(document))
-            {
-                var rehydrated = DeserializeBsonDocument(bsonReader);
-                Assert.True(document.Equals(rehydrated));
-            }
-        }
-
-        [Fact]
-        public void TestDateTime()
+            { "minkey", BsonMinKey.Value }
+        };
+        using (var bsonReader = new BsonDocumentReader(document))
         {
-            DateTime jan_1_2010 = DateTime.SpecifyKind(new DateTime(2010, 1, 1), DateTimeKind.Utc);
-            BsonDocument document = new BsonDocument
-            {
-                { "date", jan_1_2010 }
-            };
-            using (var bsonReader = new BsonDocumentReader(document))
-            {
-                var rehydrated = DeserializeBsonDocument(bsonReader);
-                Assert.True(document.Equals(rehydrated));
-            }
+            var rehydrated = DeserializeBsonDocument(bsonReader);
+            Assert.True(document.Equals(rehydrated));
         }
+    }
 
-        [Fact]
-        public void TestBinary()
+    [Fact]
+    public void TestNull()
+    {
+        var document = new BsonDocument
         {
-            var document = new BsonDocument
-            {
-                { "bin", new BsonBinaryData(new byte[] { 1, 2, 3 }) }
-            };
-            using (var bsonReader = new BsonDocumentReader(document))
-            {
-                var rehydrated = DeserializeBsonDocument(bsonReader);
-                Assert.True(document.Equals(rehydrated));
-            }
-        }
-
-        [Fact]
-        public void TestJavaScript()
+            { "maxkey", BsonNull.Value }
+        };
+        using (var bsonReader = new BsonDocumentReader(document))
         {
-            var document = new BsonDocument
-            {
-                { "f", new BsonJavaScript("function f() { return 1; }") }
-            };
-            using (var bsonReader = new BsonDocumentReader(document))
-            {
-                var rehydrated = DeserializeBsonDocument(bsonReader);
-                Assert.True(document.Equals(rehydrated));
-            }
+            var rehydrated = DeserializeBsonDocument(bsonReader);
+            Assert.True(document.Equals(rehydrated));
         }
+    }
 
-        [Fact]
-        public void TestJavaScriptWithScope()
+    [Fact]
+    public void TestSymbol()
+    {
+        var document = new BsonDocument
         {
-            var document = new BsonDocument
-            {
-                { "f", new BsonJavaScriptWithScope("function f() { return n; }", new BsonDocument("n", 1)) }
-            };
-            using (var bsonReader = new BsonDocumentReader(document))
-            {
-                var rehydrated = DeserializeBsonDocument(bsonReader);
-                Assert.True(document.Equals(rehydrated));
-            }
-        }
-
-        [Fact]
-        public void TestIsAtEndOfFile()
+            { "symbol", new BsonSymbol("name") }
+        };
+        using (var bsonReader = new BsonDocumentReader(document))
         {
-            var expected = new BsonDocument("x", 1);
-
-            using (var reader = new BsonDocumentReader(expected))
-            {
-                var count = 0;
-                while (!reader.IsAtEndOfFile())
-                {
-                    var document = BsonSerializer.Deserialize<BsonDocument>(reader);
-                    Assert.Equal(expected, document);
-                    count++;
-                }
-                Assert.Equal(1, count);
-            }
+            var rehydrated = DeserializeBsonDocument(bsonReader);
+            Assert.True(document.Equals(rehydrated));
         }
+    }
 
-        [Fact]
-        public void TestMaxKey()
+    [Fact]
+    public void TestTimestamp()
+    {
+        var document = new BsonDocument
         {
-            var document = new BsonDocument
-            {
-                { "maxkey", BsonMaxKey.Value }
-            };
-            using (var bsonReader = new BsonDocumentReader(document))
-            {
-                var rehydrated = DeserializeBsonDocument(bsonReader);
-                Assert.True(document.Equals(rehydrated));
-            }
-        }
-
-        [Fact]
-        public void TestMinKey()
+            { "timestamp", new BsonTimestamp(1234567890) }
+        };
+        using (var bsonReader = new BsonDocumentReader(document))
         {
-            var document = new BsonDocument
-            {
-                { "minkey", BsonMinKey.Value }
-            };
-            using (var bsonReader = new BsonDocumentReader(document))
-            {
-                var rehydrated = DeserializeBsonDocument(bsonReader);
-                Assert.True(document.Equals(rehydrated));
-            }
+            var rehydrated = DeserializeBsonDocument(bsonReader);
+            Assert.True(document.Equals(rehydrated));
         }
+    }
 
-        [Fact]
-        public void TestNull()
-        {
-            var document = new BsonDocument
-            {
-                { "maxkey", BsonNull.Value }
-            };
-            using (var bsonReader = new BsonDocumentReader(document))
-            {
-                var rehydrated = DeserializeBsonDocument(bsonReader);
-                Assert.True(document.Equals(rehydrated));
-            }
-        }
-
-        [Fact]
-        public void TestSymbol()
-        {
-            var document = new BsonDocument
-            {
-                { "symbol", new BsonSymbol("name") }
-            };
-            using (var bsonReader = new BsonDocumentReader(document))
-            {
-                var rehydrated = DeserializeBsonDocument(bsonReader);
-                Assert.True(document.Equals(rehydrated));
-            }
-        }
-
-        [Fact]
-        public void TestTimestamp()
-        {
-            var document = new BsonDocument
-            {
-                { "timestamp", new BsonTimestamp(1234567890) }
-            };
-            using (var bsonReader = new BsonDocumentReader(document))
-            {
-                var rehydrated = DeserializeBsonDocument(bsonReader);
-                Assert.True(document.Equals(rehydrated));
-            }
-        }
-
-        private BsonDocument DeserializeBsonDocument(IBsonReader bsonReader)
-        {
-            var context = BsonDeserializationContext.CreateRoot(bsonReader);
-            return BsonDocumentSerializer.Instance.Deserialize(context);
-        }
+    private BsonDocument DeserializeBsonDocument(IBsonReader bsonReader)
+    {
+        var context = BsonDeserializationContext.CreateRoot(bsonReader);
+        return BsonDocumentSerializer.Instance.Deserialize(context);
     }
 }

@@ -24,73 +24,72 @@ using MongoDB.Driver.Linq;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+// Regression test for CSHARP-2108.
+public class DateTimeSubtractDateDiffProjectionTests : LinqIntegrationTest<DateTimeSubtractDateDiffProjectionTests.ClassFixture>
 {
-    // Regression test for CSHARP-2108.
-    public class DateTimeSubtractDateDiffProjectionTests : LinqIntegrationTest<DateTimeSubtractDateDiffProjectionTests.ClassFixture>
+    public DateTimeSubtractDateDiffProjectionTests(ClassFixture fixture)
+        : base(fixture, server => server.Supports(Feature.DateOperatorsNewIn50))
     {
-        public DateTimeSubtractDateDiffProjectionTests(ClassFixture fixture)
-            : base(fixture, server => server.Supports(Feature.DateOperatorsNewIn50))
-        {
-        }
+    }
 
-        [Fact]
-        public void Aggregate_Project_should_work()
-        {
-            var collection = Fixture.Collection;
-            var endDate = DateTime.Parse("2020-01-03Z", null, DateTimeStyles.AdjustToUniversal);
+    [Fact]
+    public void Aggregate_Project_should_work()
+    {
+        var collection = Fixture.Collection;
+        var endDate = DateTime.Parse("2020-01-03Z", null, DateTimeStyles.AdjustToUniversal);
 
-            var queryable = collection.Aggregate()
-                .Sort(Builders<C>.Sort.Ascending(x => x.Id))
-                .Project(x => new { Days = endDate.Subtract(x.StartDate, DateTimeUnit.Day) });
+        var queryable = collection.Aggregate()
+            .Sort(Builders<C>.Sort.Ascending(x => x.Id))
+            .Project(x => new { Days = endDate.Subtract(x.StartDate, DateTimeUnit.Day) });
 
-            var stages = Translate(collection, queryable);
-            AssertStages(
-                stages,
-                "{ $sort : { _id : 1 } }",
-                "{ $project : { Days : { $dateDiff : { startDate : '$StartDate', endDate : ISODate('2020-01-03T00:00:00Z'), unit : 'day' } }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(
+            stages,
+            "{ $sort : { _id : 1 } }",
+            "{ $project : { Days : { $dateDiff : { startDate : '$StartDate', endDate : ISODate('2020-01-03T00:00:00Z'), unit : 'day' } }, _id : 0 } }");
 
-            var results = queryable.ToList();
-            results.Should().HaveCount(2);
-            results[0].ShouldBeEquivalentTo(new { Days = 2 });
-            results[1].ShouldBeEquivalentTo(new { Days = 1 });
-        }
+        var results = queryable.ToList();
+        results.Should().HaveCount(2);
+        results[0].ShouldBeEquivalentTo(new { Days = 2 });
+        results[1].ShouldBeEquivalentTo(new { Days = 1 });
+    }
 
-        [Fact]
-        public void Queryable_Select_should_work()
-        {
-            var collection = Fixture.Collection;
-            var endDate = DateTime.Parse("2020-01-03Z", null, DateTimeStyles.AdjustToUniversal);
+    [Fact]
+    public void Queryable_Select_should_work()
+    {
+        var collection = Fixture.Collection;
+        var endDate = DateTime.Parse("2020-01-03Z", null, DateTimeStyles.AdjustToUniversal);
 
-            var queryable = collection.AsQueryable()
-                .OrderBy(x => x.Id)
-                .Select(x => new { Days = endDate.Subtract(x.StartDate, DateTimeUnit.Day) });
+        var queryable = collection.AsQueryable()
+            .OrderBy(x => x.Id)
+            .Select(x => new { Days = endDate.Subtract(x.StartDate, DateTimeUnit.Day) });
 
-            var stages = Translate(collection, queryable);
-            AssertStages(
-                stages,
-                "{ $sort : { _id : 1 } }",
-                "{ $project : { Days : { $dateDiff : { startDate : '$StartDate', endDate : ISODate('2020-01-03T00:00:00Z'), unit : 'day' } }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(
+            stages,
+            "{ $sort : { _id : 1 } }",
+            "{ $project : { Days : { $dateDiff : { startDate : '$StartDate', endDate : ISODate('2020-01-03T00:00:00Z'), unit : 'day' } }, _id : 0 } }");
 
-            var results = queryable.ToList();
-            results.Should().HaveCount(2);
-            results[0].ShouldBeEquivalentTo(new { Days = 2 });
-            results[1].ShouldBeEquivalentTo(new { Days = 1 });
-        }
+        var results = queryable.ToList();
+        results.Should().HaveCount(2);
+        results[0].ShouldBeEquivalentTo(new { Days = 2 });
+        results[1].ShouldBeEquivalentTo(new { Days = 1 });
+    }
 
-        public class C
-        {
-            public int Id { get; set; }
-            public DateTime StartDate { get; set; }
-        }
+    public class C
+    {
+        public int Id { get; set; }
+        public DateTime StartDate { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<C>
-        {
-            protected override IEnumerable<C> InitialData =>
-            [
-                new C { Id = 1, StartDate = DateTime.Parse("2020-01-01Z", null, DateTimeStyles.AdjustToUniversal) },
-                new C { Id = 2, StartDate = DateTime.Parse("2020-01-02Z", null, DateTimeStyles.AdjustToUniversal) }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<C>
+    {
+        protected override IEnumerable<C> InitialData =>
+        [
+            new C { Id = 1, StartDate = DateTime.Parse("2020-01-01Z", null, DateTimeStyles.AdjustToUniversal) },
+            new C { Id = 2, StartDate = DateTime.Parse("2020-01-02Z", null, DateTimeStyles.AdjustToUniversal) }
+        ];
     }
 }

@@ -22,67 +22,66 @@ using FluentAssertions;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.ObjectModel
+namespace MongoDB.Bson.Tests.ObjectModel;
+
+public class BsonStringTests
 {
-    public class BsonStringTests
+    [Theory]
+    [ParameterAttributeData]
+    public void implicit_conversion_from_string_should_return_new_instance(
+        [Values("x")]
+        string value)
     {
-        [Theory]
-        [ParameterAttributeData]
-        public void implicit_conversion_from_string_should_return_new_instance(
-            [Values("x")]
-            string value)
-        {
-            var result1 = (BsonString)value;
-            var result2 = (BsonString)value;
+        var result1 = (BsonString)value;
+        var result2 = (BsonString)value;
 
-            result2.Should().NotBeSameAs(result1);
-        }
+        result2.Should().NotBeSameAs(result1);
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void implicit_conversion_from_string_should_return_precreated_instance(
-            [Values("")]
-            string value)
-        {
-            var result1 = (BsonString)value;
-            var result2 = (BsonString)value;
+    [Theory]
+    [ParameterAttributeData]
+    public void implicit_conversion_from_string_should_return_precreated_instance(
+        [Values("")]
+        string value)
+    {
+        var result1 = (BsonString)value;
+        var result2 = (BsonString)value;
 
-            result2.Should().BeSameAs(result1);
-        }
+        result2.Should().BeSameAs(result1);
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void precreated_instances_should_have_the_expected_value(
-            [Values("")]
-            string value)
-        {
-            var result = (BsonString)value;
+    [Theory]
+    [ParameterAttributeData]
+    public void precreated_instances_should_have_the_expected_value(
+        [Values("")]
+        string value)
+    {
+        var result = (BsonString)value;
 
-            result.Value.Should().Be(value);
-        }
+        result.Value.Should().Be(value);
+    }
 
-        [Theory]
-        [InlineData("-1")]
-        [InlineData("1")]
-        public void ToDecimal_should_return_expected_result(string stringValue)
-        {
-            var subject = new BsonString(stringValue);
+    [Theory]
+    [InlineData("-1")]
+    [InlineData("1")]
+    public void ToDecimal_should_return_expected_result(string stringValue)
+    {
+        var subject = new BsonString(stringValue);
 
-            var result = subject.ToDecimal();
+        var result = subject.ToDecimal();
 
-            result.Should().Be(decimal.Parse(stringValue));
-        }
+        result.Should().Be(decimal.Parse(stringValue));
+    }
 
-        [Theory]
-        [InlineData("-1")]
-        [InlineData("1")]
-        public void ToDecimal128_should_return_expected_result(string stringValue)
-        {
-            var subject = new BsonString(stringValue);
+    [Theory]
+    [InlineData("-1")]
+    [InlineData("1")]
+    public void ToDecimal128_should_return_expected_result(string stringValue)
+    {
+        var subject = new BsonString(stringValue);
 
-            var result = subject.ToDecimal128();
+        var result = subject.ToDecimal128();
 
-            result.Should().Be(Decimal128.Parse(stringValue));
-        }
+        result.Should().Be(Decimal128.Parse(stringValue));
     }
 }

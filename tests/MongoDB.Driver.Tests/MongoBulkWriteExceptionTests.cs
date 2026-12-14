@@ -27,118 +27,117 @@ using MongoDB.Driver.Core.Operations;
 using MongoDB.Driver.Core.Servers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+public class MongoBulkWriteExceptionTests
 {
-    public class MongoBulkWriteExceptionTests
+    private static BulkWriteResult<BsonDocument> s_bulkWriteResult;
+    private static ConnectionId s_connectionId;
+    private static WriteConcernError s_writeConcernError;
+    private static BulkWriteError[] s_writeErrors;
+    private static WriteModel<BsonDocument>[] s_unprocessedRequests;
+    private static bool s_oneTimeSetupHasRun = false;
+    private static readonly object s_oneTimeSetupLock = new object();
+
+    public MongoBulkWriteExceptionTests()
     {
-        private static BulkWriteResult<BsonDocument> s_bulkWriteResult;
-        private static ConnectionId s_connectionId;
-        private static WriteConcernError s_writeConcernError;
-        private static BulkWriteError[] s_writeErrors;
-        private static WriteModel<BsonDocument>[] s_unprocessedRequests;
-        private static bool s_oneTimeSetupHasRun = false;
-        private static readonly object s_oneTimeSetupLock = new object();
-
-        public MongoBulkWriteExceptionTests()
+        lock (s_oneTimeSetupLock)
         {
-            lock (s_oneTimeSetupLock)
-            {
-                s_oneTimeSetupHasRun = s_oneTimeSetupHasRun || OneTimeSetup();
-            }
+            s_oneTimeSetupHasRun = s_oneTimeSetupHasRun || OneTimeSetup();
         }
+    }
 
-        public bool OneTimeSetup()
+    public bool OneTimeSetup()
+    {
+        s_connectionId = new ConnectionId(new ServerId(new ClusterId(1), new DnsEndPoint("localhost", 27017)), 2);
+        var processedRequests = new[] { new InsertOneModel<BsonDocument>(new BsonDocument("b", 1)) };
+        var upserts = new BulkWriteUpsert[0];
+        s_bulkWriteResult = new BulkWriteResult<BsonDocument>.Acknowledged(1, 1, 0, 0, 0, processedRequests, upserts);
+        s_writeConcernError = new WriteConcernError(11, null, "funny", new BsonDocument("c", 1), new[] { "RetryableWriteError" });
+        s_writeErrors = new[] { new BulkWriteError(10, ServerErrorCategory.Uncategorized, 1, "blah", new BsonDocument("a", 1)) };
+        s_unprocessedRequests = new[] { new InsertOneModel<BsonDocument>(new BsonDocument("a", 1)) };
+
+        return true;
+    }
+
+    [Fact]
+    public void constructor_should_initialize_subject()
+    {
+        var subject = new MongoBulkWriteException<BsonDocument>(s_connectionId, s_bulkWriteResult, s_writeErrors, s_writeConcernError, s_unprocessedRequests);
+
+        subject.ConnectionId.Should().BeSameAs(s_connectionId);
+        subject.ErrorLabels.Should().BeEquivalentTo(s_writeConcernError.ErrorLabels);
+        subject.Message.Should().Be("A bulk write operation resulted in one or more errors. WriteErrors: [ { Category : \"Uncategorized\", Code : 1, Message : \"blah\", Details : \"{ \"a\" : 1 }\" } ]. WriteConcernError: { Code : \"11\", Message : \"funny\", Details : \"{ \"c\" : 1 }\", ErrorLabels : [ \"RetryableWriteError\" ] }.");
+        subject.Result.Should().BeSameAs(s_bulkWriteResult);
+        subject.UnprocessedRequests.Should().Equal(s_unprocessedRequests);
+        subject.WriteConcernError.Should().BeSameAs(s_writeConcernError);
+        subject.WriteErrors.Should().Equal(s_writeErrors);
+    }
+
+    [Fact]
+    public void FromCore_should_convert_from_core_exception_with_a_write_concern_error_when_original_models_exists()
+    {
+        var exception = new MongoBulkWriteOperationException(
+            s_connectionId,
+            result: new BulkWriteOperationResult.Acknowledged(
+                requestCount: 1,
+                matchedCount: 1,
+                deletedCount: 0,
+                insertedCount: 0,
+                modifiedCount: 0,
+                processedRequests: new[] { new InsertRequest(new BsonDocument("b", 1)) { CorrelationId = 1 } },
+                upserts: new List<BulkWriteOperationUpsert>()),
+            writeErrors: new[] { new BulkWriteOperationError(10, 1, "blah", new BsonDocument("a", 1)) },
+            writeConcernError: new BulkWriteConcernError(11, "47", "funny", new BsonDocument("c", 1), new[] { "RetryableWriteError" }),
+            unprocessedRequests: new[] { new InsertRequest(new BsonDocument("a", 1)) { CorrelationId = 0 } });
+
+        var models = new[]
         {
-            s_connectionId = new ConnectionId(new ServerId(new ClusterId(1), new DnsEndPoint("localhost", 27017)), 2);
-            var processedRequests = new[] { new InsertOneModel<BsonDocument>(new BsonDocument("b", 1)) };
-            var upserts = new BulkWriteUpsert[0];
-            s_bulkWriteResult = new BulkWriteResult<BsonDocument>.Acknowledged(1, 1, 0, 0, 0, processedRequests, upserts);
-            s_writeConcernError = new WriteConcernError(11, null, "funny", new BsonDocument("c", 1), new[] { "RetryableWriteError" });
-            s_writeErrors = new[] { new BulkWriteError(10, ServerErrorCategory.Uncategorized, 1, "blah", new BsonDocument("a", 1)) };
-            s_unprocessedRequests = new[] { new InsertOneModel<BsonDocument>(new BsonDocument("a", 1)) };
+            new InsertOneModel<BsonDocument>(new BsonDocument("a", 1)),
+            new InsertOneModel<BsonDocument>(new BsonDocument("b", 1))
+        };
+        var mapped = MongoBulkWriteException<BsonDocument>.FromCore(exception, models);
 
-            return true;
-        }
+        mapped.ErrorLabels.Should().BeEquivalentTo(exception.ErrorLabels);
+        mapped.Result.ProcessedRequests.Count.Should().Be(1);
+        mapped.Result.ProcessedRequests[0].Should().BeSameAs(models[1]);
+        mapped.WriteConcernError.Should().NotBeNull();
+        mapped.WriteConcernError.ErrorLabels.Should().BeEquivalentTo(exception.WriteConcernError.ErrorLabels);
+        mapped.WriteErrors.Count.Should().Be(1);
+        mapped.WriteErrors[0].Should().NotBeNull();
+        mapped.UnprocessedRequests.Count.Should().Be(1);
+        mapped.UnprocessedRequests[0].Should().BeSameAs(models[0]);
+    }
 
-        [Fact]
-        public void constructor_should_initialize_subject()
-        {
-            var subject = new MongoBulkWriteException<BsonDocument>(s_connectionId, s_bulkWriteResult, s_writeErrors, s_writeConcernError, s_unprocessedRequests);
+    [Fact]
+    public void FromCore_should_convert_from_core_exception_with_a_write_concern_error_when_original_models_do_not_exist()
+    {
+        var exception = new MongoBulkWriteOperationException(
+            s_connectionId,
+            result: new BulkWriteOperationResult.Acknowledged(
+                requestCount: 1,
+                matchedCount: 1,
+                deletedCount: 0,
+                insertedCount: 0,
+                modifiedCount: 0,
+                processedRequests: new[] { new InsertRequest(new BsonDocumentWrapper(new BsonDocument("b", 1))) { CorrelationId = 1 } },
+                upserts: new List<BulkWriteOperationUpsert>()),
+            writeErrors: new[] { new BulkWriteOperationError(10, 1, "blah", new BsonDocument("a", 1)) },
+            writeConcernError: new BulkWriteConcernError(11, "47", "funny", new BsonDocument("c", 1), new[] { "RetryableWriteError" }),
+            unprocessedRequests: new[] { new InsertRequest(new BsonDocumentWrapper(new BsonDocument("a", 1))) { CorrelationId = 0 } });
 
-            subject.ConnectionId.Should().BeSameAs(s_connectionId);
-            subject.ErrorLabels.Should().BeEquivalentTo(s_writeConcernError.ErrorLabels);
-            subject.Message.Should().Be("A bulk write operation resulted in one or more errors. WriteErrors: [ { Category : \"Uncategorized\", Code : 1, Message : \"blah\", Details : \"{ \"a\" : 1 }\" } ]. WriteConcernError: { Code : \"11\", Message : \"funny\", Details : \"{ \"c\" : 1 }\", ErrorLabels : [ \"RetryableWriteError\" ] }.");
-            subject.Result.Should().BeSameAs(s_bulkWriteResult);
-            subject.UnprocessedRequests.Should().Equal(s_unprocessedRequests);
-            subject.WriteConcernError.Should().BeSameAs(s_writeConcernError);
-            subject.WriteErrors.Should().Equal(s_writeErrors);
-        }
+        var mapped = MongoBulkWriteException<BsonDocument>.FromCore(exception);
 
-        [Fact]
-        public void FromCore_should_convert_from_core_exception_with_a_write_concern_error_when_original_models_exists()
-        {
-            var exception = new MongoBulkWriteOperationException(
-                s_connectionId,
-                result: new BulkWriteOperationResult.Acknowledged(
-                    requestCount: 1,
-                    matchedCount: 1,
-                    deletedCount: 0,
-                    insertedCount: 0,
-                    modifiedCount: 0,
-                    processedRequests: new[] { new InsertRequest(new BsonDocument("b", 1)) { CorrelationId = 1 } },
-                    upserts: new List<BulkWriteOperationUpsert>()),
-                writeErrors: new[] { new BulkWriteOperationError(10, 1, "blah", new BsonDocument("a", 1)) },
-                writeConcernError: new BulkWriteConcernError(11, "47", "funny", new BsonDocument("c", 1), new[] { "RetryableWriteError" }),
-                unprocessedRequests: new[] { new InsertRequest(new BsonDocument("a", 1)) { CorrelationId = 0 } });
-
-            var models = new[]
-            {
-                new InsertOneModel<BsonDocument>(new BsonDocument("a", 1)),
-                new InsertOneModel<BsonDocument>(new BsonDocument("b", 1))
-            };
-            var mapped = MongoBulkWriteException<BsonDocument>.FromCore(exception, models);
-
-            mapped.ErrorLabels.Should().BeEquivalentTo(exception.ErrorLabels);
-            mapped.Result.ProcessedRequests.Count.Should().Be(1);
-            mapped.Result.ProcessedRequests[0].Should().BeSameAs(models[1]);
-            mapped.WriteConcernError.Should().NotBeNull();
-            mapped.WriteConcernError.ErrorLabels.Should().BeEquivalentTo(exception.WriteConcernError.ErrorLabels);
-            mapped.WriteErrors.Count.Should().Be(1);
-            mapped.WriteErrors[0].Should().NotBeNull();
-            mapped.UnprocessedRequests.Count.Should().Be(1);
-            mapped.UnprocessedRequests[0].Should().BeSameAs(models[0]);
-        }
-
-        [Fact]
-        public void FromCore_should_convert_from_core_exception_with_a_write_concern_error_when_original_models_do_not_exist()
-        {
-            var exception = new MongoBulkWriteOperationException(
-                s_connectionId,
-                result: new BulkWriteOperationResult.Acknowledged(
-                    requestCount: 1,
-                    matchedCount: 1,
-                    deletedCount: 0,
-                    insertedCount: 0,
-                    modifiedCount: 0,
-                    processedRequests: new[] { new InsertRequest(new BsonDocumentWrapper(new BsonDocument("b", 1))) { CorrelationId = 1 } },
-                    upserts: new List<BulkWriteOperationUpsert>()),
-                writeErrors: new[] { new BulkWriteOperationError(10, 1, "blah", new BsonDocument("a", 1)) },
-                writeConcernError: new BulkWriteConcernError(11, "47", "funny", new BsonDocument("c", 1), new[] { "RetryableWriteError" }),
-                unprocessedRequests: new[] { new InsertRequest(new BsonDocumentWrapper(new BsonDocument("a", 1))) { CorrelationId = 0 } });
-
-            var mapped = MongoBulkWriteException<BsonDocument>.FromCore(exception);
-
-            mapped.ErrorLabels.Should().BeEquivalentTo(exception.ErrorLabels);
-            mapped.Result.ProcessedRequests.Count.Should().Be(1);
-            mapped.Result.ProcessedRequests[0].Should().BeOfType<InsertOneModel<BsonDocument>>();
-            ((InsertOneModel<BsonDocument>)mapped.Result.ProcessedRequests[0]).Document.Should().Be("{b:1}");
-            mapped.WriteConcernError.Should().NotBeNull();
-            mapped.WriteConcernError.ErrorLabels.Should().BeEquivalentTo(exception.WriteConcernError.ErrorLabels);
-            mapped.WriteErrors.Count.Should().Be(1);
-            mapped.WriteErrors[0].Should().NotBeNull();
-            mapped.UnprocessedRequests.Count.Should().Be(1);
-            mapped.UnprocessedRequests[0].Should().BeOfType<InsertOneModel<BsonDocument>>();
-            ((InsertOneModel<BsonDocument>)mapped.UnprocessedRequests[0]).Document.Should().Be("{a:1}");
-        }
+        mapped.ErrorLabels.Should().BeEquivalentTo(exception.ErrorLabels);
+        mapped.Result.ProcessedRequests.Count.Should().Be(1);
+        mapped.Result.ProcessedRequests[0].Should().BeOfType<InsertOneModel<BsonDocument>>();
+        ((InsertOneModel<BsonDocument>)mapped.Result.ProcessedRequests[0]).Document.Should().Be("{b:1}");
+        mapped.WriteConcernError.Should().NotBeNull();
+        mapped.WriteConcernError.ErrorLabels.Should().BeEquivalentTo(exception.WriteConcernError.ErrorLabels);
+        mapped.WriteErrors.Count.Should().Be(1);
+        mapped.WriteErrors[0].Should().NotBeNull();
+        mapped.UnprocessedRequests.Count.Should().Be(1);
+        mapped.UnprocessedRequests[0].Should().BeOfType<InsertOneModel<BsonDocument>>();
+        ((InsertOneModel<BsonDocument>)mapped.UnprocessedRequests[0]).Document.Should().Be("{a:1}");
     }
 }

@@ -23,73 +23,72 @@ using MongoDB.Driver.Linq;
 using MongoDB.Driver.Tests.Linq.Linq3Implementation;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Integration
+namespace MongoDB.Driver.Tests.Linq.Integration;
+
+// Regression test for CSHARP-5349.
+public class InsertWithConfiguredDiscriminatorTests : Linq3IntegrationTest
 {
-    // Regression test for CSHARP-5349.
-    public class InsertWithConfiguredDiscriminatorTests : Linq3IntegrationTest
+    static InsertWithConfiguredDiscriminatorTests()
     {
-        static InsertWithConfiguredDiscriminatorTests()
-        {
-            BsonSerializer.RegisterDiscriminatorConvention(typeof(BaseNoRoot), new ScalarDiscriminatorConvention("__type"));
-            BsonSerializer.RegisterDiscriminatorConvention(typeof(BaseWithRoot), new HierarchicalDiscriminatorConvention("__type"));
-        }
+        BsonSerializer.RegisterDiscriminatorConvention(typeof(BaseNoRoot), new ScalarDiscriminatorConvention("__type"));
+        BsonSerializer.RegisterDiscriminatorConvention(typeof(BaseWithRoot), new HierarchicalDiscriminatorConvention("__type"));
+    }
 
-        [Fact]
-        public void InsertOne_BaseNoRoot_should_use_the_configured_discriminator()
-        {
-            var collection = GetCollectionOfBaseNoRoot();
+    [Fact]
+    public void InsertOne_BaseNoRoot_should_use_the_configured_discriminator()
+    {
+        var collection = GetCollectionOfBaseNoRoot();
 
-            var documents = collection.AsQueryable().As(BsonDocumentSerializer.Instance).ToList();
+        var documents = collection.AsQueryable().As(BsonDocumentSerializer.Instance).ToList();
 
-            documents.Single().Should().Be("{ _id : 1, __type : 'DerivedNoRoot' }");
-        }
+        documents.Single().Should().Be("{ _id : 1, __type : 'DerivedNoRoot' }");
+    }
 
-        [Fact]
-        public void InsertOne_BaseWithRoot_should_use_the_configured_discriminator()
-        {
-            var collection = GetCollectionOfBaseWithRoot();
+    [Fact]
+    public void InsertOne_BaseWithRoot_should_use_the_configured_discriminator()
+    {
+        var collection = GetCollectionOfBaseWithRoot();
 
-            var documents = collection.AsQueryable().As(BsonDocumentSerializer.Instance).ToList();
+        var documents = collection.AsQueryable().As(BsonDocumentSerializer.Instance).ToList();
 
-            documents.Single().Should().Be("{ _id : 1, __type : ['BaseWithRoot', 'DerivedWithRoot'] }");
-        }
+        documents.Single().Should().Be("{ _id : 1, __type : ['BaseWithRoot', 'DerivedWithRoot'] }");
+    }
 
-        private IMongoCollection<BaseNoRoot> GetCollectionOfBaseNoRoot()
-        {
-            var collection = GetCollection<BaseNoRoot>("test");
-            CreateCollection(
-                collection,
-                new DerivedNoRoot { Id = 1 });
-            return collection;
-        }
+    private IMongoCollection<BaseNoRoot> GetCollectionOfBaseNoRoot()
+    {
+        var collection = GetCollection<BaseNoRoot>("test");
+        CreateCollection(
+            collection,
+            new DerivedNoRoot { Id = 1 });
+        return collection;
+    }
 
-        private IMongoCollection<BaseWithRoot> GetCollectionOfBaseWithRoot()
-        {
-            var collection = GetCollection<BaseWithRoot>("test");
-            CreateCollection(
-                collection,
-                new DerivedWithRoot { Id = 1 });
-            return collection;
-        }
+    private IMongoCollection<BaseWithRoot> GetCollectionOfBaseWithRoot()
+    {
+        var collection = GetCollection<BaseWithRoot>("test");
+        CreateCollection(
+            collection,
+            new DerivedWithRoot { Id = 1 });
+        return collection;
+    }
 
-        private class BaseNoRoot
-        {
-            public int Id { get; set; }
-        }
+    private class BaseNoRoot
+    {
+        public int Id { get; set; }
+    }
 
-        private class DerivedNoRoot : BaseNoRoot
-        {
-        }
+    private class DerivedNoRoot : BaseNoRoot
+    {
+    }
 
-        [BsonDiscriminator(RootClass = true)]
-        [BsonKnownTypes(typeof(DerivedWithRoot))]
-        private class BaseWithRoot
-        {
-            public int Id { get; set; }
-        }
+    [BsonDiscriminator(RootClass = true)]
+    [BsonKnownTypes(typeof(DerivedWithRoot))]
+    private class BaseWithRoot
+    {
+        public int Id { get; set; }
+    }
 
-        private class DerivedWithRoot : BaseWithRoot
-        {
-        }
+    private class DerivedWithRoot : BaseWithRoot
+    {
     }
 }

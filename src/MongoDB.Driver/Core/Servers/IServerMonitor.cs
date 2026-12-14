@@ -15,17 +15,16 @@
 
 using System;
 
-namespace MongoDB.Driver.Core.Servers
+namespace MongoDB.Driver.Core.Servers;
+
+internal interface IServerMonitor : IDisposable
 {
-    internal interface IServerMonitor : IDisposable
-    {
-        event EventHandler<ServerDescriptionChangedEventArgs> DescriptionChanged;
+    event EventHandler<ServerDescriptionChangedEventArgs> DescriptionChanged;
 
-        ServerDescription Description { get; }
-        object Lock { get; }
+    ServerDescription Description { get; }
+    object Lock { get; }
 
-        void CancelCurrentCheck();
-        void Initialize();
-        void RequestHeartbeat();
-    }
+    void CancelCurrentCheck();
+    void Initialize();
+    void RequestHeartbeat();
 }

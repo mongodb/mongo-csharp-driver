@@ -16,10 +16,9 @@
 using System.Reflection;
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Bson.TestHelpers.Reflectors
+namespace MongoDB.Bson.TestHelpers.Reflectors;
+
+public static class BsonDocumentBackedClassReflector
 {
-    public static class BsonDocumentBackedClassReflector
-    {
-        public static IBsonDocumentSerializer _serializer(this BsonDocumentBackedClass obj) => (IBsonDocumentSerializer)Reflector.GetFieldValue(obj, nameof(_serializer), BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.FlattenHierarchy);
-    }
+    public static IBsonDocumentSerializer _serializer(this BsonDocumentBackedClass obj) => (IBsonDocumentSerializer)Reflector.GetFieldValue(obj, nameof(_serializer), BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.FlattenHierarchy);
 }

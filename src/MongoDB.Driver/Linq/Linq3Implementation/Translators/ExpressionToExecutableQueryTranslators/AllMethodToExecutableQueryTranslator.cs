@@ -29,57 +29,56 @@ using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators;
+
+internal static class AllMethodToExecutableQueryTranslator
 {
-    internal static class AllMethodToExecutableQueryTranslator
+    private static readonly AllFinalizer s_finalizer = new AllFinalizer();
+    private static readonly IBsonSerializer<BsonNull> s_outputSerializer = new WrappedValueSerializer<BsonNull>("_v", BsonNullSerializer.Instance);
+
+    public static ExecutableQuery<TDocument, bool> Translate<TDocument>(MongoQueryProvider<TDocument> provider, TranslationContext context, MethodCallExpression expression)
     {
-        private static readonly AllFinalizer s_finalizer = new AllFinalizer();
-        private static readonly IBsonSerializer<BsonNull> s_outputSerializer = new WrappedValueSerializer<BsonNull>("_v", BsonNullSerializer.Instance);
+        var method = expression.Method;
+        var arguments = expression.Arguments;
 
-        public static ExecutableQuery<TDocument, bool> Translate<TDocument>(MongoQueryProvider<TDocument> provider, TranslationContext context, MethodCallExpression expression)
+        if (method.Is(QueryableMethod.All))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var sourceExpression = arguments[0];
+            var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
+            ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method);
 
-            if (method.Is(QueryableMethod.All))
-            {
-                var sourceExpression = arguments[0];
-                var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
-                ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method);
+            var predicateLambda = ExpressionHelper.UnquoteLambda(arguments[1]);
+            var predicateFilter = ExpressionToFilterTranslator.TranslateLambda(context, predicateLambda, parameterSerializer: pipeline.OutputSerializer, asRoot: true);
 
-                var predicateLambda = ExpressionHelper.UnquoteLambda(arguments[1]);
-                var predicateFilter = ExpressionToFilterTranslator.TranslateLambda(context, predicateLambda, parameterSerializer: pipeline.OutputSerializer, asRoot: true);
+            pipeline = pipeline.AddStages(
+                AstStage.Match(AstFilter.Not(predicateFilter)),
+                AstStage.Limit(1),
+                AstStage.Project(
+                    AstProject.ExcludeId(),
+                    AstProject.Set("_v", BsonNull.Value)),
+                s_outputSerializer);
 
-                pipeline = pipeline.AddStages(
-                    AstStage.Match(AstFilter.Not(predicateFilter)),
-                    AstStage.Limit(1),
-                    AstStage.Project(
-                        AstProject.ExcludeId(),
-                        AstProject.Set("_v", BsonNull.Value)),
-                    s_outputSerializer);
-
-                return ExecutableQuery.Create(
-                    provider,
-                    pipeline,
-                    s_finalizer);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            return ExecutableQuery.Create(
+                provider,
+                pipeline,
+                s_finalizer);
         }
 
-        private class AllFinalizer : IExecutableQueryFinalizer<BsonNull, bool>
-        {
-            public bool Finalize(IAsyncCursor<BsonNull> cursor, CancellationToken cancellationToken)
-            {
-                var output = cursor.ToList(cancellationToken);
-                return !output.Any();
-            }
+        throw new ExpressionNotSupportedException(expression);
+    }
 
-            public async Task<bool> FinalizeAsync(IAsyncCursor<BsonNull> cursor, CancellationToken cancellationToken)
-            {
-                var output = await cursor.ToListAsync(cancellationToken).ConfigureAwait(false);
-                return !output.Any();
-            }
+    private class AllFinalizer : IExecutableQueryFinalizer<BsonNull, bool>
+    {
+        public bool Finalize(IAsyncCursor<BsonNull> cursor, CancellationToken cancellationToken)
+        {
+            var output = cursor.ToList(cancellationToken);
+            return !output.Any();
+        }
+
+        public async Task<bool> FinalizeAsync(IAsyncCursor<BsonNull> cursor, CancellationToken cancellationToken)
+        {
+            var output = await cursor.ToListAsync(cancellationToken).ConfigureAwait(false);
+            return !output.Any();
         }
     }
 }

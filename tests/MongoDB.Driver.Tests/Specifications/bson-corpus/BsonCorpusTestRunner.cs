@@ -26,286 +26,285 @@ using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Specifications.bson_corpus
+namespace MongoDB.Driver.Tests.Specifications.bson_corpus;
+
+public class BsonCorpusTestRunner
 {
-    public class BsonCorpusTestRunner
+    [Theory]
+    [ClassData(typeof(TestCaseFactory))]
+    public void RunTestDefinition(JsonDrivenTestCase testCase)
     {
-        [Theory]
-        [ClassData(typeof(TestCaseFactory))]
-        public void RunTestDefinition(JsonDrivenTestCase testCase)
+        var shared = testCase.Shared;
+        var test = testCase.Test;
+
+        JsonDrivenHelper.EnsureAllFieldsAreValid(
+            shared,
+            "_path",
+            "description",
+            "bson_type", // ignored
+            "test_key", // ignored
+            "deprecated", // ignored
+            "valid",
+            "decodeErrors",
+            "parseErrors");
+
+        var testType = test["type"].AsString;
+        switch (testType)
         {
-            var shared = testCase.Shared;
-            var test = testCase.Test;
-
-            JsonDrivenHelper.EnsureAllFieldsAreValid(
-                shared,
-                "_path",
-                "description",
-                "bson_type", // ignored
-                "test_key", // ignored
-                "deprecated", // ignored
-                "valid",
-                "decodeErrors",
-                "parseErrors");
-
-            var testType = test["type"].AsString;
-            switch (testType)
-            {
-                case "valid": RunValidTest(test); break;
-                case "decodeErrors": RunDecodeErrorsTest(test); break;
-                case "parseErrors": RunParseErrorsTest(test); break;
-                default: throw new Exception($"Invalid test type: {testType}.");
-            }
+            case "valid": RunValidTest(test); break;
+            case "decodeErrors": RunDecodeErrorsTest(test); break;
+            case "parseErrors": RunParseErrorsTest(test); break;
+            default: throw new Exception($"Invalid test type: {testType}.");
         }
+    }
 
-        private void AssertException(Exception exception)
+    private void AssertException(Exception exception)
+    {
+        exception
+            .Should()
+            .Match<Exception>(
+                e =>
+                    e is FormatException ||
+                    e is IOException ||
+                    e is ArgumentException ||
+                    e is IndexOutOfRangeException ||
+                    e is OverflowException);
+    }
+
+    private BsonDocument DecodeBson(byte[] bytes)
+    {
+        var readerSettings = new BsonBinaryReaderSettings
         {
-            exception
-                .Should()
-                .Match<Exception>(
-                    e =>
-                        e is FormatException ||
-                        e is IOException ||
-                        e is ArgumentException ||
-                        e is IndexOutOfRangeException ||
-                        e is OverflowException);
+            FixOldBinarySubTypeOnInput = false,
+            FixOldDateTimeMaxValueOnInput = false
+        };
+        using (var stream = new MemoryStream(bytes))
+        using (var reader = new BsonBinaryReader(stream, readerSettings))
+        {
+            var context = BsonDeserializationContext.CreateRoot(reader);
+            return BsonDocumentSerializer.Instance.Deserialize(context);
         }
+    }
 
-        private BsonDocument DecodeBson(byte[] bytes)
+    private BsonDocument DecodeExtendedJson(string extendedJson)
+    {
+        return BsonDocument.Parse(extendedJson);
+    }
+
+    private byte[] EncodeBson(BsonDocument document)
+    {
+        var writerSettings = new BsonBinaryWriterSettings
         {
-            var readerSettings = new BsonBinaryReaderSettings
-            {
-                FixOldBinarySubTypeOnInput = false,
-                FixOldDateTimeMaxValueOnInput = false
-            };
-            using (var stream = new MemoryStream(bytes))
-            using (var reader = new BsonBinaryReader(stream, readerSettings))
-            {
-                var context = BsonDeserializationContext.CreateRoot(reader);
-                return BsonDocumentSerializer.Instance.Deserialize(context);
-            }
+            FixOldBinarySubTypeOnOutput = false,
+        };
+        using (var stream = new MemoryStream())
+        using (var writer = new BsonBinaryWriter(stream, writerSettings))
+        {
+            var context = BsonSerializationContext.CreateRoot(writer);
+            BsonDocumentSerializer.Instance.Serialize(context, document);
+            return stream.ToArray();
         }
+    }
 
-        private BsonDocument DecodeExtendedJson(string extendedJson)
-        {
-            return BsonDocument.Parse(extendedJson);
-        }
+    private string EncodeCanonicalExtendedJson(BsonDocument document)
+    {
+        var json = document.ToJson(new() { OutputMode = JsonOutputMode.CanonicalExtendedJson });
+        return json.Replace(" ", "");
+    }
 
-        private byte[] EncodeBson(BsonDocument document)
+    private string EncodeRelaxedExtendedJson(BsonDocument document)
+    {
+        var writerSettings = new JsonWriterSettings
         {
-            var writerSettings = new BsonBinaryWriterSettings
+            OutputMode = JsonOutputMode.RelaxedExtendedJson,
+        };
+        var json = document.ToJson(new() { OutputMode = JsonOutputMode.RelaxedExtendedJson });
+        return json.Replace(" ", "");
+    }
+
+    private void RunDecodeErrorsTest(BsonDocument test)
+    {
+        JsonDrivenHelper.EnsureAllFieldsAreValid(test, "type", "description", "bson");
+
+        var bson = BsonUtils.ParseHexString(test["bson"].AsString);
+
+        var exception = Record.Exception(() =>
+        {
+            using (var stream = new MemoryStream(bson))
+            using (var reader = new BsonBinaryReader(stream))
             {
-                FixOldBinarySubTypeOnOutput = false,
-            };
-            using (var stream = new MemoryStream())
-            using (var writer = new BsonBinaryWriter(stream, writerSettings))
-            {
-                var context = BsonSerializationContext.CreateRoot(writer);
-                BsonDocumentSerializer.Instance.Serialize(context, document);
-                return stream.ToArray();
-            }
-        }
-
-        private string EncodeCanonicalExtendedJson(BsonDocument document)
-        {
-            var json = document.ToJson(new() { OutputMode = JsonOutputMode.CanonicalExtendedJson });
-            return json.Replace(" ", "");
-        }
-
-        private string EncodeRelaxedExtendedJson(BsonDocument document)
-        {
-            var writerSettings = new JsonWriterSettings
-            {
-                OutputMode = JsonOutputMode.RelaxedExtendedJson,
-            };
-            var json = document.ToJson(new() { OutputMode = JsonOutputMode.RelaxedExtendedJson });
-            return json.Replace(" ", "");
-        }
-
-        private void RunDecodeErrorsTest(BsonDocument test)
-        {
-            JsonDrivenHelper.EnsureAllFieldsAreValid(test, "type", "description", "bson");
-
-            var bson = BsonUtils.ParseHexString(test["bson"].AsString);
-
-            var exception = Record.Exception(() =>
-            {
-                using (var stream = new MemoryStream(bson))
-                using (var reader = new BsonBinaryReader(stream))
+                while (!reader.IsAtEndOfFile())
                 {
-                    while (!reader.IsAtEndOfFile())
-                    {
-                        _ = BsonSerializer.Deserialize<BsonDocument>(reader);
-                    }
-                }
-            });
-
-            AssertException(exception);
-        }
-
-        private void RunParseErrorsTest(BsonDocument test)
-        {
-            JsonDrivenHelper.EnsureAllFieldsAreValid(test, "type", "description", "string");
-
-            var json = test["string"].AsString;
-
-            var exception = Record.Exception(() => BsonDocument.Parse(json));
-
-            AssertException(exception);
-        }
-
-        private void RunValidTest(BsonDocument test)
-        {
-            JsonDrivenHelper.EnsureAllFieldsAreValid(
-                test,
-                "type",
-                "description",
-                "canonical_bson",
-                "canonical_extjson",
-                "relaxed_extjson",
-                "degenerate_bson",
-                "degenerate_extjson",
-                "converted_bson",
-                "converted_extjson",
-                "lossy");
-
-            byte[] cB = null;
-            if (test.TryGetValue("canonical_bson", out var canonicalBson))
-            {
-                cB = BsonUtils.ParseHexString(canonicalBson.AsString);
-            }
-
-            byte[] dB = null;
-            if (test.TryGetValue("degenerate_bson", out var degenerateBson))
-            {
-                dB = BsonUtils.ParseHexString(degenerateBson.AsString);
-            }
-
-            string cEJ = null;
-            if (test.TryGetValue("canonical_extjson", out var canonicalExtendedJson))
-            {
-                cEJ = UnescapeUnicodeCharacters(canonicalExtendedJson.AsString.Replace(" ", ""));
-            }
-
-            string dEJ = null;
-            if (test.TryGetValue("degenerate_extjson", out var degenerateExtendedJson))
-            {
-                dEJ = UnescapeUnicodeCharacters(degenerateExtendedJson.AsString.Replace(" ", ""));
-            }
-
-            string rEJ = null;
-            if (test.TryGetValue("relaxed_extjson", out var relaxedExtendedJson))
-            {
-                rEJ = UnescapeUnicodeCharacters(relaxedExtendedJson.AsString.Replace(" ", ""));
-            }
-
-            if (cB != null)
-            {
-                EncodeBson(DecodeBson(cB)).Should().Equal(cB, "native_to_bson( bson_to_native(cB) ) = cB");
-                EncodeCanonicalExtendedJson(DecodeBson(cB)).Should().Be(cEJ, "native_to_canonical_extended_json( bson_to_native(cB) ) = cEJ");
-                if (rEJ != null)
-                {
-                    EncodeRelaxedExtendedJson(DecodeBson(cB)).Should().Be(rEJ, "native_to_relaxed_extended_json( bson_to_native(cB) ) = rEJ");
+                    _ = BsonSerializer.Deserialize<BsonDocument>(reader);
                 }
             }
+        });
 
-            if (cEJ != null)
-            {
-                EncodeCanonicalExtendedJson(DecodeExtendedJson(cEJ)).Should().Be(cEJ, "native_to_canonical_extended_json( json_to_native(cEJ) ) = cEJ");
-                if (!test.GetValue("lossy", false).ToBoolean())
-                {
-                    EncodeBson(DecodeExtendedJson(cEJ)).Should().Equal(cB, "native_to_bson( json_to_native(cEJ) ) = cB");
-                }
-            }
+        AssertException(exception);
+    }
 
-            if (dB != null)
-            {
-                EncodeBson(DecodeBson(dB)).Should().Equal(cB, "native_to_bson( bson_to_native(dB) ) = cB");
-            }
+    private void RunParseErrorsTest(BsonDocument test)
+    {
+        JsonDrivenHelper.EnsureAllFieldsAreValid(test, "type", "description", "string");
 
-            if (dEJ != null)
-            {
-                EncodeCanonicalExtendedJson(DecodeExtendedJson(dEJ)).Should().Be(cEJ, "native_to_canonical_extended_json( json_to_native(dEJ) ) = cEJ");
-                if (!test.GetValue("lossy", false).ToBoolean())
-                {
-                    EncodeBson(DecodeExtendedJson(dEJ)).Should().Equal(cB, "native_to_bson( json_to_native(dEJ) ) = cB");
-                }
-            }
+        var json = test["string"].AsString;
 
+        var exception = Record.Exception(() => BsonDocument.Parse(json));
+
+        AssertException(exception);
+    }
+
+    private void RunValidTest(BsonDocument test)
+    {
+        JsonDrivenHelper.EnsureAllFieldsAreValid(
+            test,
+            "type",
+            "description",
+            "canonical_bson",
+            "canonical_extjson",
+            "relaxed_extjson",
+            "degenerate_bson",
+            "degenerate_extjson",
+            "converted_bson",
+            "converted_extjson",
+            "lossy");
+
+        byte[] cB = null;
+        if (test.TryGetValue("canonical_bson", out var canonicalBson))
+        {
+            cB = BsonUtils.ParseHexString(canonicalBson.AsString);
+        }
+
+        byte[] dB = null;
+        if (test.TryGetValue("degenerate_bson", out var degenerateBson))
+        {
+            dB = BsonUtils.ParseHexString(degenerateBson.AsString);
+        }
+
+        string cEJ = null;
+        if (test.TryGetValue("canonical_extjson", out var canonicalExtendedJson))
+        {
+            cEJ = UnescapeUnicodeCharacters(canonicalExtendedJson.AsString.Replace(" ", ""));
+        }
+
+        string dEJ = null;
+        if (test.TryGetValue("degenerate_extjson", out var degenerateExtendedJson))
+        {
+            dEJ = UnescapeUnicodeCharacters(degenerateExtendedJson.AsString.Replace(" ", ""));
+        }
+
+        string rEJ = null;
+        if (test.TryGetValue("relaxed_extjson", out var relaxedExtendedJson))
+        {
+            rEJ = UnescapeUnicodeCharacters(relaxedExtendedJson.AsString.Replace(" ", ""));
+        }
+
+        if (cB != null)
+        {
+            EncodeBson(DecodeBson(cB)).Should().Equal(cB, "native_to_bson( bson_to_native(cB) ) = cB");
+            EncodeCanonicalExtendedJson(DecodeBson(cB)).Should().Be(cEJ, "native_to_canonical_extended_json( bson_to_native(cB) ) = cEJ");
             if (rEJ != null)
             {
-                EncodeRelaxedExtendedJson(DecodeExtendedJson(rEJ)).Should().Be(rEJ, "native_to_relaxed_extended_json( json_to_native(rEJ) ) = rEJ");
+                EncodeRelaxedExtendedJson(DecodeBson(cB)).Should().Be(rEJ, "native_to_relaxed_extended_json( bson_to_native(cB) ) = rEJ");
             }
         }
 
-        private string UnescapeUnicodeCharacters(string value)
+        if (cEJ != null)
         {
-            var pattern = @"\\u[0-9a-fA-F]{4}";
-            var unescaped = Regex.Replace(value, pattern, match =>
+            EncodeCanonicalExtendedJson(DecodeExtendedJson(cEJ)).Should().Be(cEJ, "native_to_canonical_extended_json( json_to_native(cEJ) ) = cEJ");
+            if (!test.GetValue("lossy", false).ToBoolean())
             {
-                var bytes = BsonUtils.ParseHexString(match.Value.Substring(2, 4));
-                var c = (char)(bytes[0] << 8 | bytes[1]);
-                return c < 0x20 ? match.Value : new string(c, 1);
-            });
-            return unescaped;
+                EncodeBson(DecodeExtendedJson(cEJ)).Should().Equal(cB, "native_to_bson( json_to_native(cEJ) ) = cB");
+            }
         }
 
-        private class TestCaseFactory : JsonDrivenTestCaseFactory
+        if (dB != null)
         {
-            #region static
-            private static readonly string[] s_ignoredTestNames =
+            EncodeBson(DecodeBson(dB)).Should().Equal(cB, "native_to_bson( bson_to_native(dB) ) = cB");
+        }
+
+        if (dEJ != null)
+        {
+            EncodeCanonicalExtendedJson(DecodeExtendedJson(dEJ)).Should().Be(cEJ, "native_to_canonical_extended_json( json_to_native(dEJ) ) = cEJ");
+            if (!test.GetValue("lossy", false).ToBoolean())
             {
-                "dbpointer.json:", // dbpointer not supported
-                "Bad DBpointer (extra field)", // dbpointer not supported
-                "double.json:-0.0", // minus zero equals zero in .NET
-                "All BSON types", // dbpointer not supported
-                "Bad $date (number, not string or hash)", // requires breaking change
-                "Bad $numberDecimal (number, not string)", // requires breaking change
-                "Bad $numberDouble (number, not string)", // requires breaking change
-                "Bad $numberInt (number, not string)", // requires breaking change
-                "Bad $numberLong (number, not string)", // requires breaking change
-                "Bad $timestamp (type is number, not doc)", // requires breaking change
-                "Bad DBRef (ref is number, not string)", // requires breaking change
-                "Bad DBRef (db is number, not string)", // requires breaking change
-            };
-            #endregion
+                EncodeBson(DecodeExtendedJson(dEJ)).Should().Equal(cB, "native_to_bson( json_to_native(dEJ) ) = cB");
+            }
+        }
 
-            protected override string PathPrefix => "MongoDB.Driver.Tests.Specifications.bson_corpus.tests.";
+        if (rEJ != null)
+        {
+            EncodeRelaxedExtendedJson(DecodeExtendedJson(rEJ)).Should().Be(rEJ, "native_to_relaxed_extended_json( json_to_native(rEJ) ) = rEJ");
+        }
+    }
 
-            protected override IEnumerable<JsonDrivenTestCase> CreateTestCases(BsonDocument document)
+    private string UnescapeUnicodeCharacters(string value)
+    {
+        var pattern = @"\\u[0-9a-fA-F]{4}";
+        var unescaped = Regex.Replace(value, pattern, match =>
+        {
+            var bytes = BsonUtils.ParseHexString(match.Value.Substring(2, 4));
+            var c = (char)(bytes[0] << 8 | bytes[1]);
+            return c < 0x20 ? match.Value : new string(c, 1);
+        });
+        return unescaped;
+    }
+
+    private class TestCaseFactory : JsonDrivenTestCaseFactory
+    {
+        #region static
+        private static readonly string[] s_ignoredTestNames =
+        {
+            "dbpointer.json:", // dbpointer not supported
+            "Bad DBpointer (extra field)", // dbpointer not supported
+            "double.json:-0.0", // minus zero equals zero in .NET
+            "All BSON types", // dbpointer not supported
+            "Bad $date (number, not string or hash)", // requires breaking change
+            "Bad $numberDecimal (number, not string)", // requires breaking change
+            "Bad $numberDouble (number, not string)", // requires breaking change
+            "Bad $numberInt (number, not string)", // requires breaking change
+            "Bad $numberLong (number, not string)", // requires breaking change
+            "Bad $timestamp (type is number, not doc)", // requires breaking change
+            "Bad DBRef (ref is number, not string)", // requires breaking change
+            "Bad DBRef (db is number, not string)", // requires breaking change
+        };
+        #endregion
+
+        protected override string PathPrefix => "MongoDB.Driver.Tests.Specifications.bson_corpus.tests.";
+
+        protected override IEnumerable<JsonDrivenTestCase> CreateTestCases(BsonDocument document)
+        {
+            var shared = document;
+
+            foreach (var testType in new[] { "valid", "decodeErrors", "parseErrors" })
             {
-                var shared = document;
-
-                foreach (var testType in new[] { "valid", "decodeErrors", "parseErrors" })
+                if (shared.TryGetElement(testType, out var testSection))
                 {
-                    if (shared.TryGetElement(testType, out var testSection))
+                    foreach (var test in CreateTestCases(shared, testSection))
                     {
-                        foreach (var test in CreateTestCases(shared, testSection))
+                        if (s_ignoredTestNames.Any(ignoredTestName => test.Name.Contains(ignoredTestName)))
                         {
-                            if (s_ignoredTestNames.Any(ignoredTestName => test.Name.Contains(ignoredTestName)))
-                            {
-                                continue;
-                            }
-
-                            yield return test;
+                            continue;
                         }
+
+                        yield return test;
                     }
                 }
             }
+        }
 
-            private IEnumerable<JsonDrivenTestCase> CreateTestCases(BsonDocument shared, BsonElement testSection)
-            {
-                var tests = testSection.Value.AsBsonArray.Cast<BsonDocument>().ToList();
+        private IEnumerable<JsonDrivenTestCase> CreateTestCases(BsonDocument shared, BsonElement testSection)
+        {
+            var tests = testSection.Value.AsBsonArray.Cast<BsonDocument>().ToList();
 
-                return tests
-                    .Select((test, i) =>
-                    {
-                        var name = GetTestCaseName(shared, test, i);
-                        var enrichedName = $"{name}:type={testSection.Name}";
-                        var enrichedTest = test.DeepClone().AsBsonDocument.Add("type", testSection.Name);
-                        return new JsonDrivenTestCase(enrichedName, shared, enrichedTest);
-                    });
-            }
+            return tests
+                .Select((test, i) =>
+                {
+                    var name = GetTestCaseName(shared, test, i);
+                    var enrichedName = $"{name}:type={testSection.Name}";
+                    var enrichedTest = test.DeepClone().AsBsonDocument.Add("type", testSection.Name);
+                    return new JsonDrivenTestCase(enrichedName, shared, enrichedTest);
+                });
         }
     }
 }

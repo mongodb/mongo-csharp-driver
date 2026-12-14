@@ -13,72 +13,71 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// The operation type of a change stream result.
+/// </summary>
+public enum ChangeStreamOperationType
 {
     /// <summary>
-    /// The operation type of a change stream result.
+    /// An insert operation type.
     /// </summary>
-    public enum ChangeStreamOperationType
-    {
-        /// <summary>
-        /// An insert operation type.
-        /// </summary>
-        Insert,
-        /// <summary>
-        /// An update operation type.
-        /// </summary>
-        Update,
-        /// <summary>
-        /// A replace operation type.
-        /// </summary>
-        Replace,
-        /// <summary>
-        /// A delete operation type.
-        /// </summary>
-        Delete,
-        /// <summary>
-        /// An invalidate operation type.
-        /// </summary>
-        Invalidate,
-        /// <summary>
-        /// A rename operation type.
-        /// </summary>
-        Rename,
-        /// <summary>
-        /// A drop operation type.
-        /// </summary>
-        Drop,
-        /// <summary>
-        /// A dropDatabase operation type.
-        /// </summary>
-        DropDatabase,
-        /// <summary>
-        /// A createIndexes operation type.
-        /// </summary>
-        CreateIndexes,
-        /// <summary>
-        /// A dropIndexes operation type.
-        /// </summary>
-        DropIndexes,
-        /// <summary>
-        /// A modify operation type.
-        /// </summary>
-        Modify,
-        /// <summary>
-        /// A create operation type.
-        /// </summary>
-        Create,
-        /// <summary>
-        /// A shardCollection operation type.
-        /// </summary>
-        ShardCollection,
-        /// <summary>
-        /// A refineCollectionShardKey operation type.
-        /// </summary>
-        RefineCollectionShardKey,
-        /// <summary>
-        /// A reshardCollection operation type.
-        /// </summary>
-        ReshardCollection
-    }
+    Insert,
+    /// <summary>
+    /// An update operation type.
+    /// </summary>
+    Update,
+    /// <summary>
+    /// A replace operation type.
+    /// </summary>
+    Replace,
+    /// <summary>
+    /// A delete operation type.
+    /// </summary>
+    Delete,
+    /// <summary>
+    /// An invalidate operation type.
+    /// </summary>
+    Invalidate,
+    /// <summary>
+    /// A rename operation type.
+    /// </summary>
+    Rename,
+    /// <summary>
+    /// A drop operation type.
+    /// </summary>
+    Drop,
+    /// <summary>
+    /// A dropDatabase operation type.
+    /// </summary>
+    DropDatabase,
+    /// <summary>
+    /// A createIndexes operation type.
+    /// </summary>
+    CreateIndexes,
+    /// <summary>
+    /// A dropIndexes operation type.
+    /// </summary>
+    DropIndexes,
+    /// <summary>
+    /// A modify operation type.
+    /// </summary>
+    Modify,
+    /// <summary>
+    /// A create operation type.
+    /// </summary>
+    Create,
+    /// <summary>
+    /// A shardCollection operation type.
+    /// </summary>
+    ShardCollection,
+    /// <summary>
+    /// A refineCollectionShardKey operation type.
+    /// </summary>
+    RefineCollectionShardKey,
+    /// <summary>
+    /// A reshardCollection operation type.
+    /// </summary>
+    ReshardCollection
 }

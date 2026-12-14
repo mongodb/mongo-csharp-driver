@@ -21,217 +21,216 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Serializers
+namespace MongoDB.Bson.Tests.Serialization.Serializers;
+
+public class EnumerableInterfaceImplementerSerializerBaseTests
 {
-    public class EnumerableInterfaceImplementerSerializerBaseTests
+    private static readonly IBsonSerializer s_itemSerializer1;
+    private static readonly IBsonSerializer s_itemSerializer2;
+
+    static EnumerableInterfaceImplementerSerializerBaseTests()
     {
-        private static readonly IBsonSerializer s_itemSerializer1;
-        private static readonly IBsonSerializer s_itemSerializer2;
-
-        static EnumerableInterfaceImplementerSerializerBaseTests()
-        {
-            s_itemSerializer1 = new Int32Serializer(BsonType.Int32);
-            s_itemSerializer2 = new Int32Serializer(BsonType.String);
-        }
-
-        [Fact]
-        public void Equals_derived_should_return_false()
-        {
-            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(s_itemSerializer1);
-            var y = new DerivedFromConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(s_itemSerializer1);
-
-            var result = x.Equals(y);
-
-            result.Should().Be(false);
-        }
-
-        [Fact]
-        public void Equals_null_should_return_false()
-        {
-            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(s_itemSerializer1);
-
-            var result = x.Equals(null);
-
-            result.Should().Be(false);
-        }
-
-        [Fact]
-        public void Equals_object_should_return_false()
-        {
-            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(s_itemSerializer1);
-            var y = new object();
-
-            var result = x.Equals(y);
-
-            result.Should().Be(false);
-        }
-
-        [Fact]
-        public void Equals_self_should_return_true()
-        {
-            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(s_itemSerializer1);
-
-            var result = x.Equals(x);
-
-            result.Should().Be(true);
-        }
-
-        [Fact]
-        public void Equals_with_equal_fields_should_return_true()
-        {
-            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(s_itemSerializer1);
-            var y = (EnumerableInterfaceImplementerSerializerBase<List<int>>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(s_itemSerializer1);
-
-            var result = x.Equals(y);
-
-            result.Should().Be(true);
-        }
-
-        [Fact]
-        public void Equals_with_not_equal_field_should_return_false()
-        {
-            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(s_itemSerializer1);
-            var y = (EnumerableInterfaceImplementerSerializerBase<List<int>>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(s_itemSerializer2);
-
-            var result = x.Equals(y);
-
-            result.Should().Be(false);
-        }
-
-        [Fact]
-        public void GetHashCode_should_return_zero()
-        {
-            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(s_itemSerializer1);
-
-            var result = x.GetHashCode();
-
-            result.Should().Be(0);
-        }
-
-        public class ConcreteEnumerableInterfaceImplementerSerializerBase<TValue> : EnumerableInterfaceImplementerSerializerBase<TValue>
-            where TValue : class, IList, new()
-        {
-            public ConcreteEnumerableInterfaceImplementerSerializerBase(IBsonSerializer itemSerializer)
-                : base(itemSerializer)
-            {
-            }
-
-            protected override object CreateAccumulator() => throw new NotImplementedException();
-        }
-
-        public class DerivedFromConcreteEnumerableInterfaceImplementerSerializerBase<TValue> : ConcreteEnumerableInterfaceImplementerSerializerBase<TValue>
-            where TValue : class, IList, new()
-        {
-            public DerivedFromConcreteEnumerableInterfaceImplementerSerializerBase(IBsonSerializer itemSerializer)
-                : base(itemSerializer)
-            {
-            }
-        }
+        s_itemSerializer1 = new Int32Serializer(BsonType.Int32);
+        s_itemSerializer2 = new Int32Serializer(BsonType.String);
     }
 
-    public class EnumerableInterfaceImplementerSerializerBaseGenericTests
+    [Fact]
+    public void Equals_derived_should_return_false()
     {
-        private static readonly IBsonSerializer<int> s_itemSerializer1;
-        private static readonly IBsonSerializer<int> s_itemSerializer2;
+        var x = (EnumerableInterfaceImplementerSerializerBase<List<int>>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(s_itemSerializer1);
+        var y = new DerivedFromConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(s_itemSerializer1);
 
-        static EnumerableInterfaceImplementerSerializerBaseGenericTests()
+        var result = x.Equals(y);
+
+        result.Should().Be(false);
+    }
+
+    [Fact]
+    public void Equals_null_should_return_false()
+    {
+        var x = (EnumerableInterfaceImplementerSerializerBase<List<int>>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(s_itemSerializer1);
+
+        var result = x.Equals(null);
+
+        result.Should().Be(false);
+    }
+
+    [Fact]
+    public void Equals_object_should_return_false()
+    {
+        var x = (EnumerableInterfaceImplementerSerializerBase<List<int>>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(s_itemSerializer1);
+        var y = new object();
+
+        var result = x.Equals(y);
+
+        result.Should().Be(false);
+    }
+
+    [Fact]
+    public void Equals_self_should_return_true()
+    {
+        var x = (EnumerableInterfaceImplementerSerializerBase<List<int>>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(s_itemSerializer1);
+
+        var result = x.Equals(x);
+
+        result.Should().Be(true);
+    }
+
+    [Fact]
+    public void Equals_with_equal_fields_should_return_true()
+    {
+        var x = (EnumerableInterfaceImplementerSerializerBase<List<int>>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(s_itemSerializer1);
+        var y = (EnumerableInterfaceImplementerSerializerBase<List<int>>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(s_itemSerializer1);
+
+        var result = x.Equals(y);
+
+        result.Should().Be(true);
+    }
+
+    [Fact]
+    public void Equals_with_not_equal_field_should_return_false()
+    {
+        var x = (EnumerableInterfaceImplementerSerializerBase<List<int>>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(s_itemSerializer1);
+        var y = (EnumerableInterfaceImplementerSerializerBase<List<int>>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(s_itemSerializer2);
+
+        var result = x.Equals(y);
+
+        result.Should().Be(false);
+    }
+
+    [Fact]
+    public void GetHashCode_should_return_zero()
+    {
+        var x = (EnumerableInterfaceImplementerSerializerBase<List<int>>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>>(s_itemSerializer1);
+
+        var result = x.GetHashCode();
+
+        result.Should().Be(0);
+    }
+
+    public class ConcreteEnumerableInterfaceImplementerSerializerBase<TValue> : EnumerableInterfaceImplementerSerializerBase<TValue>
+        where TValue : class, IList, new()
+    {
+        public ConcreteEnumerableInterfaceImplementerSerializerBase(IBsonSerializer itemSerializer)
+            : base(itemSerializer)
         {
-            s_itemSerializer1 = new Int32Serializer(BsonType.Int32);
-            s_itemSerializer2 = new Int32Serializer(BsonType.String);
         }
 
-        [Fact]
-        public void Equals_derived_should_return_false()
+        protected override object CreateAccumulator() => throw new NotImplementedException();
+    }
+
+    public class DerivedFromConcreteEnumerableInterfaceImplementerSerializerBase<TValue> : ConcreteEnumerableInterfaceImplementerSerializerBase<TValue>
+        where TValue : class, IList, new()
+    {
+        public DerivedFromConcreteEnumerableInterfaceImplementerSerializerBase(IBsonSerializer itemSerializer)
+            : base(itemSerializer)
         {
-            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>, int>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(s_itemSerializer1);
-            var y = new DerivedFromConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(s_itemSerializer1);
+        }
+    }
+}
 
-            var result = x.Equals(y);
+public class EnumerableInterfaceImplementerSerializerBaseGenericTests
+{
+    private static readonly IBsonSerializer<int> s_itemSerializer1;
+    private static readonly IBsonSerializer<int> s_itemSerializer2;
 
-            result.Should().Be(false);
+    static EnumerableInterfaceImplementerSerializerBaseGenericTests()
+    {
+        s_itemSerializer1 = new Int32Serializer(BsonType.Int32);
+        s_itemSerializer2 = new Int32Serializer(BsonType.String);
+    }
+
+    [Fact]
+    public void Equals_derived_should_return_false()
+    {
+        var x = (EnumerableInterfaceImplementerSerializerBase<List<int>, int>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(s_itemSerializer1);
+        var y = new DerivedFromConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(s_itemSerializer1);
+
+        var result = x.Equals(y);
+
+        result.Should().Be(false);
+    }
+
+    [Fact]
+    public void Equals_null_should_return_false()
+    {
+        var x = (EnumerableInterfaceImplementerSerializerBase<List<int>, int>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(s_itemSerializer1);
+
+        var result = x.Equals(null);
+
+        result.Should().Be(false);
+    }
+
+    [Fact]
+    public void Equals_object_should_return_false()
+    {
+        var x = (EnumerableInterfaceImplementerSerializerBase<List<int>, int>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(s_itemSerializer1);
+        var y = new object();
+
+        var result = x.Equals(y);
+
+        result.Should().Be(false);
+    }
+
+    [Fact]
+    public void Equals_self_should_return_true()
+    {
+        var x = (EnumerableInterfaceImplementerSerializerBase<List<int>, int>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(s_itemSerializer1);
+
+        var result = x.Equals(x);
+
+        result.Should().Be(true);
+    }
+
+    [Fact]
+    public void Equals_with_equal_fields_should_return_true()
+    {
+        var x = (EnumerableInterfaceImplementerSerializerBase<List<int>, int>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(s_itemSerializer1);
+        var y = (EnumerableInterfaceImplementerSerializerBase<List<int>, int>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(s_itemSerializer1);
+
+        var result = x.Equals(y);
+
+        result.Should().Be(true);
+    }
+
+    [Fact]
+    public void Equals_with_not_equal_field_should_return_false()
+    {
+        var x = (EnumerableInterfaceImplementerSerializerBase<List<int>, int>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(s_itemSerializer1);
+        var y = (EnumerableInterfaceImplementerSerializerBase<List<int>, int>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(s_itemSerializer2);
+
+        var result = x.Equals(y);
+
+        result.Should().Be(false);
+    }
+
+    [Fact]
+    public void GetHashCode_should_return_zero()
+    {
+        var x = (EnumerableInterfaceImplementerSerializerBase<List<int>, int>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(s_itemSerializer1);
+
+        var result = x.GetHashCode();
+
+        result.Should().Be(0);
+    }
+
+    public class ConcreteEnumerableInterfaceImplementerSerializerBase<TValue, TItem> : EnumerableInterfaceImplementerSerializerBase<TValue, TItem>
+        where TValue : class, IEnumerable<TItem>
+    {
+        public ConcreteEnumerableInterfaceImplementerSerializerBase(IBsonSerializer<TItem> itemSerializer)
+            : base(itemSerializer)
+        {
         }
 
-        [Fact]
-        public void Equals_null_should_return_false()
+        protected override object CreateAccumulator() => throw new NotImplementedException();
+    }
+
+    public class DerivedFromConcreteEnumerableInterfaceImplementerSerializerBase<TValue, TItem> : ConcreteEnumerableInterfaceImplementerSerializerBase<TValue, TItem>
+        where TValue : class, IEnumerable<TItem>
+    {
+        public DerivedFromConcreteEnumerableInterfaceImplementerSerializerBase(IBsonSerializer<TItem> itemSerializer)
+            : base(itemSerializer)
         {
-            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>, int>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(s_itemSerializer1);
-
-            var result = x.Equals(null);
-
-            result.Should().Be(false);
-        }
-
-        [Fact]
-        public void Equals_object_should_return_false()
-        {
-            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>, int>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(s_itemSerializer1);
-            var y = new object();
-
-            var result = x.Equals(y);
-
-            result.Should().Be(false);
-        }
-
-        [Fact]
-        public void Equals_self_should_return_true()
-        {
-            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>, int>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(s_itemSerializer1);
-
-            var result = x.Equals(x);
-
-            result.Should().Be(true);
-        }
-
-        [Fact]
-        public void Equals_with_equal_fields_should_return_true()
-        {
-            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>, int>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(s_itemSerializer1);
-            var y = (EnumerableInterfaceImplementerSerializerBase<List<int>, int>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(s_itemSerializer1);
-
-            var result = x.Equals(y);
-
-            result.Should().Be(true);
-        }
-
-        [Fact]
-        public void Equals_with_not_equal_field_should_return_false()
-        {
-            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>, int>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(s_itemSerializer1);
-            var y = (EnumerableInterfaceImplementerSerializerBase<List<int>, int>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(s_itemSerializer2);
-
-            var result = x.Equals(y);
-
-            result.Should().Be(false);
-        }
-
-        [Fact]
-        public void GetHashCode_should_return_zero()
-        {
-            var x = (EnumerableInterfaceImplementerSerializerBase<List<int>, int>)new ConcreteEnumerableInterfaceImplementerSerializerBase<List<int>, int>(s_itemSerializer1);
-
-            var result = x.GetHashCode();
-
-            result.Should().Be(0);
-        }
-
-        public class ConcreteEnumerableInterfaceImplementerSerializerBase<TValue, TItem> : EnumerableInterfaceImplementerSerializerBase<TValue, TItem>
-            where TValue : class, IEnumerable<TItem>
-        {
-            public ConcreteEnumerableInterfaceImplementerSerializerBase(IBsonSerializer<TItem> itemSerializer)
-                : base(itemSerializer)
-            {
-            }
-
-            protected override object CreateAccumulator() => throw new NotImplementedException();
-        }
-
-        public class DerivedFromConcreteEnumerableInterfaceImplementerSerializerBase<TValue, TItem> : ConcreteEnumerableInterfaceImplementerSerializerBase<TValue, TItem>
-            where TValue : class, IEnumerable<TItem>
-        {
-            public DerivedFromConcreteEnumerableInterfaceImplementerSerializerBase(IBsonSerializer<TItem> itemSerializer)
-                : base(itemSerializer)
-            {
-            }
         }
     }
 }

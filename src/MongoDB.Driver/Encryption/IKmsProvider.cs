@@ -17,16 +17,15 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Driver.Encryption;
+
+/// <summary>
+/// Represents KMS Provider.
+/// </summary>
+public interface IKmsProvider
 {
     /// <summary>
-    /// Represents KMS Provider.
+    /// Returns KMS Credentials.
     /// </summary>
-    public interface IKmsProvider
-    {
-        /// <summary>
-        /// Returns KMS Credentials.
-        /// </summary>
-        Task<BsonDocument> GetKmsCredentialsAsync(CancellationToken cancellationToken);
-    }
+    Task<BsonDocument> GetKmsCredentialsAsync(CancellationToken cancellationToken);
 }

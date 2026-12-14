@@ -13,36 +13,35 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Driver.Core.Events;
+
+/// <summary>
+/// Represents the reason a connection was closed.
+/// </summary>
+public enum ConnectionClosedReason
 {
     /// <summary>
-    /// Represents the reason a connection was closed.
+    /// The pool was cleared, making the connection no longer valid.
     /// </summary>
-    public enum ConnectionClosedReason
-    {
-        /// <summary>
-        /// The pool was cleared, making the connection no longer valid.
-        /// </summary>
-        Stale,
+    Stale,
 
-        /// <summary>
-        /// The connection became stale by being available for too long.
-        /// </summary>
-        Idle,
+    /// <summary>
+    /// The connection became stale by being available for too long.
+    /// </summary>
+    Idle,
 
-        /// <summary>
-        /// The connection experienced an error, making it no longer valid.
-        /// </summary>
-        Error,
+    /// <summary>
+    /// The connection experienced an error, making it no longer valid.
+    /// </summary>
+    Error,
 
-        /// <summary>
-        /// The pool was closed, making the connection no longer valid.
-        /// </summary>
-        PoolClosed,
+    /// <summary>
+    /// The pool was closed, making the connection no longer valid.
+    /// </summary>
+    PoolClosed,
 
-        /// <summary>
-        /// The reason the connection was closed is unknown.
-        /// </summary>
-        Unknown
-    }
+    /// <summary>
+    /// The reason the connection was closed is unknown.
+    /// </summary>
+    Unknown
 }

@@ -17,24 +17,23 @@ using System.Collections.Generic;
 using MongoDB.Bson;
 using Xunit;
 
-namespace MongoDB.Bson.Tests
-{
-    public class BsonElementTests
-    {
-        [Fact]
-        public void TestNewBsonArray()
-        {
-            new BsonArray(new List<int>() { 1, 2, 3 });
-            new BsonArray(new int[] { 4, 5, 6 });
-        }
+namespace MongoDB.Bson.Tests;
 
-        [Fact]
-        public void TestStringElement()
-        {
-            BsonElement element = new BsonElement("abc", "def");
-            string value = element.Value.AsString;
-            Assert.Equal("abc", element.Name);
-            Assert.Equal("def", value);
-        }
+public class BsonElementTests
+{
+    [Fact]
+    public void TestNewBsonArray()
+    {
+        new BsonArray(new List<int>() { 1, 2, 3 });
+        new BsonArray(new int[] { 4, 5, 6 });
+    }
+
+    [Fact]
+    public void TestStringElement()
+    {
+        BsonElement element = new BsonElement("abc", "def");
+        string value = element.Value.AsString;
+        Assert.Equal("abc", element.Name);
+        Assert.Equal("def", value);
     }
 }

@@ -15,19 +15,18 @@
 
 using System;
 
-namespace MongoDB.Bson.IO
+namespace MongoDB.Bson.IO;
+
+/// <summary>
+/// Represents a source of chunks.
+/// </summary>
+public interface IBsonChunkSource : IDisposable
 {
     /// <summary>
-    /// Represents a source of chunks.
+    /// Gets the chunk.
     /// </summary>
-    public interface IBsonChunkSource : IDisposable
-    {
-        /// <summary>
-        /// Gets the chunk.
-        /// </summary>
-        /// <remarks>The chunk source is free to return a larger or smaller chunk than requested.</remarks>
-        /// <param name="requestedSize">Size of the requested.</param>
-        /// <returns>A chunk.</returns>
-        IBsonChunk GetChunk(int requestedSize);
-    }
+    /// <remarks>The chunk source is free to return a larger or smaller chunk than requested.</remarks>
+    /// <param name="requestedSize">Size of the requested.</param>
+    /// <returns>A chunk.</returns>
+    IBsonChunk GetChunk(int requestedSize);
 }

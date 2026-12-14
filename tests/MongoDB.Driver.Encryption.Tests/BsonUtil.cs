@@ -19,59 +19,58 @@ using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver.Encryption.Tests
+namespace MongoDB.Driver.Encryption.Tests;
+
+internal class BsonUtil
 {
-    internal class BsonUtil
+    public static BsonDocument ToDocument(Binary bin)
     {
-        public static BsonDocument ToDocument(Binary bin)
+        MemoryStream stream = new MemoryStream(bin.ToArray());
+        using (var jsonReader = new BsonBinaryReader(stream))
         {
-            MemoryStream stream = new MemoryStream(bin.ToArray());
-            using (var jsonReader = new BsonBinaryReader(stream))
-            {
-                var context = BsonDeserializationContext.CreateRoot(jsonReader);
-                return BsonDocumentSerializer.Instance.Deserialize(context);
-            }
+            var context = BsonDeserializationContext.CreateRoot(jsonReader);
+            return BsonDocumentSerializer.Instance.Deserialize(context);
+        }
+    }
+
+    public static byte[] ToBytes(BsonDocument doc)
+    {
+        BsonBinaryWriterSettings settings = new BsonBinaryWriterSettings();
+        return doc.ToBson(null, settings);
+    }
+
+    public static BsonDocument Concat(BsonDocument doc1, BsonDocument doc2)
+    {
+        BsonDocument dest = new BsonDocument();
+        BsonDocumentWriter writer = new BsonDocumentWriter(dest);
+        var context = BsonSerializationContext.CreateRoot(writer);
+
+        writer.WriteStartDocument();
+
+        foreach (var field in doc1)
+        {
+            writer.WriteName(field.Name);
+            BsonValueSerializer.Instance.Serialize(context, field.Value);
         }
 
-        public static byte[] ToBytes(BsonDocument doc)
+        foreach (var field in doc2)
         {
-            BsonBinaryWriterSettings settings = new BsonBinaryWriterSettings();
-            return doc.ToBson(null, settings);
+            writer.WriteName(field.Name);
+            BsonValueSerializer.Instance.Serialize(context, field.Value);
         }
 
-        public static BsonDocument Concat(BsonDocument doc1, BsonDocument doc2)
+        writer.WriteEndDocument();
+        return writer.Document;
+    }
+
+
+    public static BsonDocument FromJSON(string str)
+    {
+        var jsonReaderSettings = new JsonReaderSettings();
+        using (var jsonReader = new JsonReader(str, jsonReaderSettings))
         {
-            BsonDocument dest = new BsonDocument();
-            BsonDocumentWriter writer = new BsonDocumentWriter(dest);
-            var context = BsonSerializationContext.CreateRoot(writer);
-
-            writer.WriteStartDocument();
-
-            foreach (var field in doc1)
-            {
-                writer.WriteName(field.Name);
-                BsonValueSerializer.Instance.Serialize(context, field.Value);
-            }
-
-            foreach (var field in doc2)
-            {
-                writer.WriteName(field.Name);
-                BsonValueSerializer.Instance.Serialize(context, field.Value);
-            }
-
-            writer.WriteEndDocument();
-            return writer.Document;
-        }
-
-
-        public static BsonDocument FromJSON(string str)
-        {
-            var jsonReaderSettings = new JsonReaderSettings();
-            using (var jsonReader = new JsonReader(str, jsonReaderSettings))
-            {
-                var context = BsonDeserializationContext.CreateRoot(jsonReader);
-                return BsonDocumentSerializer.Instance.Deserialize(context);
-            }
+            var context = BsonDeserializationContext.CreateRoot(jsonReader);
+            return BsonDocumentSerializer.Instance.Deserialize(context);
         }
     }
 }

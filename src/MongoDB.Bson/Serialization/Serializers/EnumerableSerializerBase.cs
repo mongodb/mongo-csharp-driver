@@ -18,423 +18,422 @@ using System.Collections;
 using System.Collections.Generic;
 using MongoDB.Bson.Serialization.Conventions;
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a base serializer for enumerable values.
+/// </summary>
+/// <typeparam name="TValue">The type of the value.</typeparam>
+public abstract class EnumerableSerializerBase<TValue> : SerializerBase<TValue>, IBsonArraySerializer where TValue : IEnumerable
 {
+    private readonly IDiscriminatorConvention _discriminatorConvention = new ScalarDiscriminatorConvention("_t");
+    private readonly Lazy<IBsonSerializer> _lazyItemSerializer;
+    private protected readonly IBsonSerializationDomain _serializationDomain;
+
     /// <summary>
-    /// Represents a base serializer for enumerable values.
+    /// Initializes a new instance of the <see cref="EnumerableSerializerBase{TValue}"/> class.
     /// </summary>
-    /// <typeparam name="TValue">The type of the value.</typeparam>
-    public abstract class EnumerableSerializerBase<TValue> : SerializerBase<TValue>, IBsonArraySerializer where TValue : IEnumerable
+    protected EnumerableSerializerBase()
+        : this(BsonSerializationDomain.Default)
     {
-        private readonly IDiscriminatorConvention _discriminatorConvention = new ScalarDiscriminatorConvention("_t");
-        private readonly Lazy<IBsonSerializer> _lazyItemSerializer;
-        private protected readonly IBsonSerializationDomain _serializationDomain;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="EnumerableSerializerBase{TValue}"/> class.
-        /// </summary>
-        protected EnumerableSerializerBase()
-            : this(BsonSerializationDomain.Default)
-        {
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="EnumerableSerializerBase{TValue}"/> class.
-        /// </summary>
-        /// <param name="itemSerializer">The item serializer.</param>
-        protected EnumerableSerializerBase(IBsonSerializer itemSerializer)
-            : this(BsonSerializationDomain.Default, itemSerializer)
-        {
-        }
-
-        internal EnumerableSerializerBase(IBsonSerializationDomain serializationDomain, IBsonSerializer itemSerializer)
-        {
-            if (itemSerializer == null)
-            {
-                throw new ArgumentNullException("itemSerializer");
-            }
-
-            _serializationDomain = serializationDomain;
-            _lazyItemSerializer = new Lazy<IBsonSerializer>(() => itemSerializer);
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="EnumerableSerializerBase{TValue}" /> class.
-        /// </summary>
-        /// <param name="serializerRegistry">The serializer registry.</param>
-        protected EnumerableSerializerBase(IBsonSerializerRegistry serializerRegistry)
-        {
-            if (serializerRegistry == null)
-            {
-                throw new ArgumentNullException("serializerRegistry");
-            }
-
-            _serializationDomain = (serializerRegistry as IHasSerializationDomain)?.SerializationDomain ?? BsonSerializationDomain.Default;
-            _lazyItemSerializer = new Lazy<IBsonSerializer>(() => serializerRegistry.GetSerializer(typeof(object)));
-        }
-
-        internal EnumerableSerializerBase(IBsonSerializationDomain serializationDomain)
-        {
-            _serializationDomain = serializationDomain;
-            _lazyItemSerializer = new Lazy<IBsonSerializer>(() => serializationDomain.SerializerRegistry.GetSerializer(typeof(object)));
-        }
-
-        /// <summary>
-        /// Gets the item serializer.
-        /// </summary>
-        /// <value>
-        /// The item serializer.
-        /// </value>
-        public IBsonSerializer ItemSerializer
-        {
-            get { return _lazyItemSerializer.Value; }
-        }
-
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        public override TValue Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var bsonReader = context.Reader;
-
-            var bsonType = bsonReader.GetCurrentBsonType();
-            switch (bsonType)
-            {
-                case BsonType.Null:
-                    if (typeof(TValue).IsValueType)
-                    {
-                        throw new FormatException($"Cannot deserialize a null value into a value type (type: {BsonUtils.GetFriendlyTypeName(typeof(TValue))}).");
-                    }
-                    bsonReader.ReadNull();
-                    return default;
-
-                case BsonType.Array:
-                    bsonReader.ReadStartArray();
-                    var accumulator = CreateAccumulator();
-                    while (bsonReader.ReadBsonType() != BsonType.EndOfDocument)
-                    {
-                        var item = _lazyItemSerializer.Value.Deserialize(context);
-                        AddItem(accumulator, item);
-                    }
-                    bsonReader.ReadEndArray();
-                    return FinalizeResult(accumulator);
-
-                case BsonType.Document:
-                    var serializer = new DiscriminatedWrapperSerializer<TValue>(_serializationDomain, _discriminatorConvention, this);
-                    if (serializer.IsPositionedAtDiscriminatedWrapper(context))
-                    {
-                        return (TValue)serializer.Deserialize(context);
-                    }
-                    else
-                    {
-                        goto default;
-                    }
-
-                default:
-                    throw CreateCannotDeserializeFromBsonTypeException(bsonType);
-            }
-        }
-
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
-        {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return
-                base.Equals(obj) &&
-                obj is EnumerableSerializerBase<TValue> other &&
-                object.Equals(_lazyItemSerializer.Value, other._lazyItemSerializer.Value);
-        }
-
-        /// <inheritdoc/>
-        public override int GetHashCode() => 0;
-
-        /// <summary>
-        /// Tries to get the serialization info for the individual items of the array.
-        /// </summary>
-        /// <param name="serializationInfo">The serialization information.</param>
-        /// <returns>
-        ///   <c>true</c> if the serialization info exists; otherwise <c>false</c>.
-        /// </returns>
-        public bool TryGetItemSerializationInfo(out BsonSerializationInfo serializationInfo)
-        {
-            var itemSerializer = _lazyItemSerializer.Value;
-            serializationInfo = new BsonSerializationInfo(null, itemSerializer, itemSerializer.ValueType);
-            return true;
-        }
-
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The object.</param>
-        public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, TValue value)
-        {
-            var bsonWriter = context.Writer;
-
-            if (value == null)
-            {
-                bsonWriter.WriteNull();
-            }
-            else
-            {
-                var actualType = value.GetType();
-                if (actualType == args.NominalType || args.SerializeAsNominalType)
-                {
-                    bsonWriter.WriteStartArray();
-                    foreach (var item in EnumerateItemsInSerializationOrder(value))
-                    {
-                        _lazyItemSerializer.Value.Serialize(context, item);
-                    }
-                    bsonWriter.WriteEndArray();
-                }
-                else
-                {
-                    var serializer = new DiscriminatedWrapperSerializer<TValue>(_serializationDomain, _discriminatorConvention, this);
-                    serializer.Serialize(context, value);
-                }
-            }
-        }
-
-        /// <summary>
-        /// Adds the item.
-        /// </summary>
-        /// <param name="accumulator">The accumulator.</param>
-        /// <param name="item">The item.</param>
-        protected abstract void AddItem(object accumulator, object item);
-
-        /// <summary>
-        /// Creates the accumulator.
-        /// </summary>
-        /// <returns>The accumulator.</returns>
-        protected abstract object CreateAccumulator();
-
-        /// <summary>
-        /// Enumerates the items in serialization order.
-        /// </summary>
-        /// <param name="value">The value.</param>
-        /// <returns>The items.</returns>
-        protected abstract IEnumerable EnumerateItemsInSerializationOrder(TValue value);
-
-        /// <summary>
-        /// Finalizes the result.
-        /// </summary>
-        /// <param name="accumulator">The accumulator.</param>
-        /// <returns>The final result.</returns>
-        protected abstract TValue FinalizeResult(object accumulator);
     }
 
     /// <summary>
-    /// Represents a serializer for enumerable values.
+    /// Initializes a new instance of the <see cref="EnumerableSerializerBase{TValue}"/> class.
     /// </summary>
-    /// <typeparam name="TValue">The type of the value.</typeparam>
-    /// <typeparam name="TItem">The type of the items.</typeparam>
-    public abstract class EnumerableSerializerBase<TValue, TItem> : SerializerBase<TValue>, IBsonArraySerializer where TValue : IEnumerable<TItem>
+    /// <param name="itemSerializer">The item serializer.</param>
+    protected EnumerableSerializerBase(IBsonSerializer itemSerializer)
+        : this(BsonSerializationDomain.Default, itemSerializer)
     {
-        private readonly IDiscriminatorConvention _discriminatorConvention = new ScalarDiscriminatorConvention("_t");
-        private readonly Lazy<IBsonSerializer<TItem>> _lazyItemSerializer;
-        private protected readonly IBsonSerializationDomain _serializationDomain;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="EnumerableSerializerBase{TValue, TItem}"/> class.
-        /// </summary>
-        protected EnumerableSerializerBase()
-            : this(BsonSerializationDomain.Default)
+    internal EnumerableSerializerBase(IBsonSerializationDomain serializationDomain, IBsonSerializer itemSerializer)
+    {
+        if (itemSerializer == null)
         {
+            throw new ArgumentNullException("itemSerializer");
         }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="EnumerableSerializerBase{TValue, TItem}"/> class.
-        /// </summary>
-        /// <param name="itemSerializer">The item serializer.</param>
-        protected EnumerableSerializerBase(IBsonSerializer<TItem> itemSerializer)
-            : this(BsonSerializationDomain.Default, itemSerializer)
+        _serializationDomain = serializationDomain;
+        _lazyItemSerializer = new Lazy<IBsonSerializer>(() => itemSerializer);
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="EnumerableSerializerBase{TValue}" /> class.
+    /// </summary>
+    /// <param name="serializerRegistry">The serializer registry.</param>
+    protected EnumerableSerializerBase(IBsonSerializerRegistry serializerRegistry)
+    {
+        if (serializerRegistry == null)
         {
+            throw new ArgumentNullException("serializerRegistry");
         }
 
-        internal EnumerableSerializerBase(IBsonSerializationDomain serializationDomain, IBsonSerializer<TItem> itemSerializer)
+        _serializationDomain = (serializerRegistry as IHasSerializationDomain)?.SerializationDomain ?? BsonSerializationDomain.Default;
+        _lazyItemSerializer = new Lazy<IBsonSerializer>(() => serializerRegistry.GetSerializer(typeof(object)));
+    }
+
+    internal EnumerableSerializerBase(IBsonSerializationDomain serializationDomain)
+    {
+        _serializationDomain = serializationDomain;
+        _lazyItemSerializer = new Lazy<IBsonSerializer>(() => serializationDomain.SerializerRegistry.GetSerializer(typeof(object)));
+    }
+
+    /// <summary>
+    /// Gets the item serializer.
+    /// </summary>
+    /// <value>
+    /// The item serializer.
+    /// </value>
+    public IBsonSerializer ItemSerializer
+    {
+        get { return _lazyItemSerializer.Value; }
+    }
+
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    public override TValue Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var bsonReader = context.Reader;
+
+        var bsonType = bsonReader.GetCurrentBsonType();
+        switch (bsonType)
         {
-            if (itemSerializer == null)
-            {
-                throw new ArgumentNullException("itemSerializer");
-            }
-
-            _serializationDomain = serializationDomain;
-            _lazyItemSerializer = new Lazy<IBsonSerializer<TItem>>(() => itemSerializer);
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="EnumerableSerializerBase{TValue, TItem}" /> class.
-        /// </summary>
-        /// <param name="serializerRegistry">The serializer registry.</param>
-        protected EnumerableSerializerBase(IBsonSerializerRegistry serializerRegistry)
-        {
-            if (serializerRegistry == null)
-            {
-                throw new ArgumentNullException("serializerRegistry");
-            }
-
-            _serializationDomain = (serializerRegistry as IHasSerializationDomain)?.SerializationDomain ?? BsonSerializationDomain.Default;
-            _lazyItemSerializer = new Lazy<IBsonSerializer<TItem>>(() => serializerRegistry.GetSerializer<TItem>());
-        }
-
-        internal EnumerableSerializerBase(IBsonSerializationDomain serializationDomain)
-        {
-            _serializationDomain = serializationDomain;
-            _lazyItemSerializer = new Lazy<IBsonSerializer<TItem>>(() => serializationDomain.SerializerRegistry.GetSerializer<TItem>());
-        }
-
-        /// <summary>
-        /// Gets the item serializer.
-        /// </summary>
-        /// <value>
-        /// The item serializer.
-        /// </value>
-        public IBsonSerializer<TItem> ItemSerializer
-        {
-            get { return _lazyItemSerializer.Value; }
-        }
-
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        public override TValue Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var bsonReader = context.Reader;
-
-            var bsonType = bsonReader.GetCurrentBsonType();
-            switch (bsonType)
-            {
-                case BsonType.Null:
-                    if (typeof(TValue).IsValueType)
-                    {
-                        throw new FormatException($"Cannot deserialize a null value into a value type (type: {BsonUtils.GetFriendlyTypeName(typeof(TValue))}).");
-                    }
-                    bsonReader.ReadNull();
-                    return default;
-
-                case BsonType.Array:
-                    bsonReader.ReadStartArray();
-                    var accumulator = CreateAccumulator();
-                    while (bsonReader.ReadBsonType() != BsonType.EndOfDocument)
-                    {
-                        var item = _lazyItemSerializer.Value.Deserialize(context);
-                        AddItem(accumulator, item);
-                    }
-                    bsonReader.ReadEndArray();
-                    return FinalizeResult(accumulator);
-
-                case BsonType.Document:
-                    var serializer = new DiscriminatedWrapperSerializer<TValue>(_serializationDomain, _discriminatorConvention, this);
-                    if (serializer.IsPositionedAtDiscriminatedWrapper(context))
-                    {
-                        return (TValue)serializer.Deserialize(context);
-                    }
-                    else
-                    {
-                        goto default;
-                    }
-
-                default:
-                    throw CreateCannotDeserializeFromBsonTypeException(bsonType);
-            }
-
-        }
-
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
-        {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return
-                base.Equals(obj) &&
-                obj is EnumerableSerializerBase<TValue, TItem> other &&
-                object.Equals(_lazyItemSerializer.Value, other._lazyItemSerializer.Value);
-        }
-
-        /// <inheritdoc/>
-        public override int GetHashCode() => 0;
-
-        /// <summary>
-        /// Tries to get the serialization info for the individual items of the array.
-        /// </summary>
-        /// <param name="serializationInfo">The serialization information.</param>
-        /// <returns>
-        /// The serialization info for the items.
-        /// </returns>
-        public bool TryGetItemSerializationInfo(out BsonSerializationInfo serializationInfo)
-        {
-            var serializer = _lazyItemSerializer.Value;
-            serializationInfo = new BsonSerializationInfo(null, serializer, serializer.ValueType);
-            return true;
-        }
-
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The object.</param>
-        public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, TValue value)
-        {
-            var bsonWriter = context.Writer;
-
-            if (value == null)
-            {
-                bsonWriter.WriteNull();
-            }
-            else
-            {
-                var actualType = value.GetType();
-                if (actualType == args.NominalType)
+            case BsonType.Null:
+                if (typeof(TValue).IsValueType)
                 {
-                    bsonWriter.WriteStartArray();
-                    foreach (var item in EnumerateItemsInSerializationOrder(value))
-                    {
-                        _lazyItemSerializer.Value.Serialize(context, item);
-                    }
-                    bsonWriter.WriteEndArray();
+                    throw new FormatException($"Cannot deserialize a null value into a value type (type: {BsonUtils.GetFriendlyTypeName(typeof(TValue))}).");
+                }
+                bsonReader.ReadNull();
+                return default;
+
+            case BsonType.Array:
+                bsonReader.ReadStartArray();
+                var accumulator = CreateAccumulator();
+                while (bsonReader.ReadBsonType() != BsonType.EndOfDocument)
+                {
+                    var item = _lazyItemSerializer.Value.Deserialize(context);
+                    AddItem(accumulator, item);
+                }
+                bsonReader.ReadEndArray();
+                return FinalizeResult(accumulator);
+
+            case BsonType.Document:
+                var serializer = new DiscriminatedWrapperSerializer<TValue>(_serializationDomain, _discriminatorConvention, this);
+                if (serializer.IsPositionedAtDiscriminatedWrapper(context))
+                {
+                    return (TValue)serializer.Deserialize(context);
                 }
                 else
                 {
-                    var serializer = new DiscriminatedWrapperSerializer<TValue>(_serializationDomain, _discriminatorConvention, this);
-                    serializer.Serialize(context, value);
+                    goto default;
                 }
+
+            default:
+                throw CreateCannotDeserializeFromBsonTypeException(bsonType);
+        }
+    }
+
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return
+            base.Equals(obj) &&
+            obj is EnumerableSerializerBase<TValue> other &&
+            object.Equals(_lazyItemSerializer.Value, other._lazyItemSerializer.Value);
+    }
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => 0;
+
+    /// <summary>
+    /// Tries to get the serialization info for the individual items of the array.
+    /// </summary>
+    /// <param name="serializationInfo">The serialization information.</param>
+    /// <returns>
+    ///   <c>true</c> if the serialization info exists; otherwise <c>false</c>.
+    /// </returns>
+    public bool TryGetItemSerializationInfo(out BsonSerializationInfo serializationInfo)
+    {
+        var itemSerializer = _lazyItemSerializer.Value;
+        serializationInfo = new BsonSerializationInfo(null, itemSerializer, itemSerializer.ValueType);
+        return true;
+    }
+
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The object.</param>
+    public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, TValue value)
+    {
+        var bsonWriter = context.Writer;
+
+        if (value == null)
+        {
+            bsonWriter.WriteNull();
+        }
+        else
+        {
+            var actualType = value.GetType();
+            if (actualType == args.NominalType || args.SerializeAsNominalType)
+            {
+                bsonWriter.WriteStartArray();
+                foreach (var item in EnumerateItemsInSerializationOrder(value))
+                {
+                    _lazyItemSerializer.Value.Serialize(context, item);
+                }
+                bsonWriter.WriteEndArray();
+            }
+            else
+            {
+                var serializer = new DiscriminatedWrapperSerializer<TValue>(_serializationDomain, _discriminatorConvention, this);
+                serializer.Serialize(context, value);
             }
         }
-
-        /// <summary>
-        /// Adds the item.
-        /// </summary>
-        /// <param name="accumulator">The accumulator.</param>
-        /// <param name="item">The item.</param>
-        protected abstract void AddItem(object accumulator, TItem item);
-
-        /// <summary>
-        /// Creates the accumulator.
-        /// </summary>
-        /// <returns>The accumulator.</returns>
-        protected abstract object CreateAccumulator();
-
-        /// <summary>
-        /// Enumerates the items in serialization order.
-        /// </summary>
-        /// <param name="value">The value.</param>
-        /// <returns>The items.</returns>
-        protected abstract IEnumerable<TItem> EnumerateItemsInSerializationOrder(TValue value);
-
-        /// <summary>
-        /// Finalizes the result.
-        /// </summary>
-        /// <param name="accumulator">The accumulator.</param>
-        /// <returns>The result.</returns>
-        protected abstract TValue FinalizeResult(object accumulator);
     }
+
+    /// <summary>
+    /// Adds the item.
+    /// </summary>
+    /// <param name="accumulator">The accumulator.</param>
+    /// <param name="item">The item.</param>
+    protected abstract void AddItem(object accumulator, object item);
+
+    /// <summary>
+    /// Creates the accumulator.
+    /// </summary>
+    /// <returns>The accumulator.</returns>
+    protected abstract object CreateAccumulator();
+
+    /// <summary>
+    /// Enumerates the items in serialization order.
+    /// </summary>
+    /// <param name="value">The value.</param>
+    /// <returns>The items.</returns>
+    protected abstract IEnumerable EnumerateItemsInSerializationOrder(TValue value);
+
+    /// <summary>
+    /// Finalizes the result.
+    /// </summary>
+    /// <param name="accumulator">The accumulator.</param>
+    /// <returns>The final result.</returns>
+    protected abstract TValue FinalizeResult(object accumulator);
+}
+
+/// <summary>
+/// Represents a serializer for enumerable values.
+/// </summary>
+/// <typeparam name="TValue">The type of the value.</typeparam>
+/// <typeparam name="TItem">The type of the items.</typeparam>
+public abstract class EnumerableSerializerBase<TValue, TItem> : SerializerBase<TValue>, IBsonArraySerializer where TValue : IEnumerable<TItem>
+{
+    private readonly IDiscriminatorConvention _discriminatorConvention = new ScalarDiscriminatorConvention("_t");
+    private readonly Lazy<IBsonSerializer<TItem>> _lazyItemSerializer;
+    private protected readonly IBsonSerializationDomain _serializationDomain;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="EnumerableSerializerBase{TValue, TItem}"/> class.
+    /// </summary>
+    protected EnumerableSerializerBase()
+        : this(BsonSerializationDomain.Default)
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="EnumerableSerializerBase{TValue, TItem}"/> class.
+    /// </summary>
+    /// <param name="itemSerializer">The item serializer.</param>
+    protected EnumerableSerializerBase(IBsonSerializer<TItem> itemSerializer)
+        : this(BsonSerializationDomain.Default, itemSerializer)
+    {
+    }
+
+    internal EnumerableSerializerBase(IBsonSerializationDomain serializationDomain, IBsonSerializer<TItem> itemSerializer)
+    {
+        if (itemSerializer == null)
+        {
+            throw new ArgumentNullException("itemSerializer");
+        }
+
+        _serializationDomain = serializationDomain;
+        _lazyItemSerializer = new Lazy<IBsonSerializer<TItem>>(() => itemSerializer);
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="EnumerableSerializerBase{TValue, TItem}" /> class.
+    /// </summary>
+    /// <param name="serializerRegistry">The serializer registry.</param>
+    protected EnumerableSerializerBase(IBsonSerializerRegistry serializerRegistry)
+    {
+        if (serializerRegistry == null)
+        {
+            throw new ArgumentNullException("serializerRegistry");
+        }
+
+        _serializationDomain = (serializerRegistry as IHasSerializationDomain)?.SerializationDomain ?? BsonSerializationDomain.Default;
+        _lazyItemSerializer = new Lazy<IBsonSerializer<TItem>>(() => serializerRegistry.GetSerializer<TItem>());
+    }
+
+    internal EnumerableSerializerBase(IBsonSerializationDomain serializationDomain)
+    {
+        _serializationDomain = serializationDomain;
+        _lazyItemSerializer = new Lazy<IBsonSerializer<TItem>>(() => serializationDomain.SerializerRegistry.GetSerializer<TItem>());
+    }
+
+    /// <summary>
+    /// Gets the item serializer.
+    /// </summary>
+    /// <value>
+    /// The item serializer.
+    /// </value>
+    public IBsonSerializer<TItem> ItemSerializer
+    {
+        get { return _lazyItemSerializer.Value; }
+    }
+
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    public override TValue Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var bsonReader = context.Reader;
+
+        var bsonType = bsonReader.GetCurrentBsonType();
+        switch (bsonType)
+        {
+            case BsonType.Null:
+                if (typeof(TValue).IsValueType)
+                {
+                    throw new FormatException($"Cannot deserialize a null value into a value type (type: {BsonUtils.GetFriendlyTypeName(typeof(TValue))}).");
+                }
+                bsonReader.ReadNull();
+                return default;
+
+            case BsonType.Array:
+                bsonReader.ReadStartArray();
+                var accumulator = CreateAccumulator();
+                while (bsonReader.ReadBsonType() != BsonType.EndOfDocument)
+                {
+                    var item = _lazyItemSerializer.Value.Deserialize(context);
+                    AddItem(accumulator, item);
+                }
+                bsonReader.ReadEndArray();
+                return FinalizeResult(accumulator);
+
+            case BsonType.Document:
+                var serializer = new DiscriminatedWrapperSerializer<TValue>(_serializationDomain, _discriminatorConvention, this);
+                if (serializer.IsPositionedAtDiscriminatedWrapper(context))
+                {
+                    return (TValue)serializer.Deserialize(context);
+                }
+                else
+                {
+                    goto default;
+                }
+
+            default:
+                throw CreateCannotDeserializeFromBsonTypeException(bsonType);
+        }
+
+    }
+
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return
+            base.Equals(obj) &&
+            obj is EnumerableSerializerBase<TValue, TItem> other &&
+            object.Equals(_lazyItemSerializer.Value, other._lazyItemSerializer.Value);
+    }
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => 0;
+
+    /// <summary>
+    /// Tries to get the serialization info for the individual items of the array.
+    /// </summary>
+    /// <param name="serializationInfo">The serialization information.</param>
+    /// <returns>
+    /// The serialization info for the items.
+    /// </returns>
+    public bool TryGetItemSerializationInfo(out BsonSerializationInfo serializationInfo)
+    {
+        var serializer = _lazyItemSerializer.Value;
+        serializationInfo = new BsonSerializationInfo(null, serializer, serializer.ValueType);
+        return true;
+    }
+
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The object.</param>
+    public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, TValue value)
+    {
+        var bsonWriter = context.Writer;
+
+        if (value == null)
+        {
+            bsonWriter.WriteNull();
+        }
+        else
+        {
+            var actualType = value.GetType();
+            if (actualType == args.NominalType)
+            {
+                bsonWriter.WriteStartArray();
+                foreach (var item in EnumerateItemsInSerializationOrder(value))
+                {
+                    _lazyItemSerializer.Value.Serialize(context, item);
+                }
+                bsonWriter.WriteEndArray();
+            }
+            else
+            {
+                var serializer = new DiscriminatedWrapperSerializer<TValue>(_serializationDomain, _discriminatorConvention, this);
+                serializer.Serialize(context, value);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Adds the item.
+    /// </summary>
+    /// <param name="accumulator">The accumulator.</param>
+    /// <param name="item">The item.</param>
+    protected abstract void AddItem(object accumulator, TItem item);
+
+    /// <summary>
+    /// Creates the accumulator.
+    /// </summary>
+    /// <returns>The accumulator.</returns>
+    protected abstract object CreateAccumulator();
+
+    /// <summary>
+    /// Enumerates the items in serialization order.
+    /// </summary>
+    /// <param name="value">The value.</param>
+    /// <returns>The items.</returns>
+    protected abstract IEnumerable<TItem> EnumerateItemsInSerializationOrder(TValue value);
+
+    /// <summary>
+    /// Finalizes the result.
+    /// </summary>
+    /// <param name="accumulator">The accumulator.</param>
+    /// <returns>The result.</returns>
+    protected abstract TValue FinalizeResult(object accumulator);
 }

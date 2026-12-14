@@ -20,42 +20,41 @@ using MongoDB.Driver.GridFS;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Integration
+namespace MongoDB.Driver.Tests.Linq.Integration;
+
+// Regression test for CSHARP-5403.
+public class GridFSFileInfoFindProjectionTests : LinqIntegrationTest<GridFSFileInfoFindProjectionTests.ClassFixture>
 {
-    // Regression test for CSHARP-5403.
-    public class GridFSFileInfoFindProjectionTests : LinqIntegrationTest<GridFSFileInfoFindProjectionTests.ClassFixture>
+    public GridFSFileInfoFindProjectionTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public GridFSFileInfoFindProjectionTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void Project_Id_should_work()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Project_Id_should_work()
+    {
+        var collection = Fixture.Collection;
 
-            var find = collection
-                .Find(Builders<GridFSFileInfo>.Filter.Where(x => x.Id == ObjectId.Parse("111111111111111111111111")))
-                .Project(x => x.Id);
+        var find = collection
+            .Find(Builders<GridFSFileInfo>.Filter.Where(x => x.Id == ObjectId.Parse("111111111111111111111111")))
+            .Project(x => x.Id);
 
-            var filter = TranslateFindFilter(collection, find);
-            filter.Should().Be("{ _id : { $oid : '111111111111111111111111' } }");
+        var filter = TranslateFindFilter(collection, find);
+        filter.Should().Be("{ _id : { $oid : '111111111111111111111111' } }");
 
-            var projection = TranslateFindProjection(collection, find);
-            projection.Should().Be("{ _id : 1 }");
+        var projection = TranslateFindProjection(collection, find);
+        projection.Should().Be("{ _id : 1 }");
 
-            var result = find.Single();
-            result.Should().Be(ObjectId.Parse("111111111111111111111111"));
-        }
+        var result = find.Single();
+        result.Should().Be(ObjectId.Parse("111111111111111111111111"));
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<GridFSFileInfo, BsonDocument>
-        {
-            protected override IEnumerable<BsonDocument> InitialData =>
-            [
-                BsonDocument.Parse("{ _id : { $oid : '111111111111111111111111' }, filename : 'One' }"),
-                BsonDocument.Parse("{ _id : { $oid : '222222222222222222222222' }, filename : 'Two' }")
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<GridFSFileInfo, BsonDocument>
+    {
+        protected override IEnumerable<BsonDocument> InitialData =>
+        [
+            BsonDocument.Parse("{ _id : { $oid : '111111111111111111111111' }, filename : 'One' }"),
+            BsonDocument.Parse("{ _id : { $oid : '222222222222222222222222' }, filename : 'Two' }")
+        ];
     }
 }

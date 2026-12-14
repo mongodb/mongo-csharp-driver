@@ -16,23 +16,22 @@
 using System;
 using System.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
+namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection;
+
+internal static class DateTimeConstructor
 {
-    internal static class DateTimeConstructor
+    private static readonly ConstructorInfo s_withYearMonthDay;
+    private static readonly ConstructorInfo s_withYearMonthDayHourMinuteSecond;
+    private static readonly ConstructorInfo s_withYearMonthDayHourMinuteSecondMillisecond;
+
+    static DateTimeConstructor()
     {
-        private static readonly ConstructorInfo s_withYearMonthDay;
-        private static readonly ConstructorInfo s_withYearMonthDayHourMinuteSecond;
-        private static readonly ConstructorInfo s_withYearMonthDayHourMinuteSecondMillisecond;
-
-        static DateTimeConstructor()
-        {
-            s_withYearMonthDay = ReflectionInfo.Constructor((int year, int month, int day) => new DateTime(year, month, day));
-            s_withYearMonthDayHourMinuteSecond = ReflectionInfo.Constructor((int year, int month, int day, int hour, int minute, int second) => new DateTime(year, month, day, hour, minute, second));
-            s_withYearMonthDayHourMinuteSecondMillisecond = ReflectionInfo.Constructor((int year, int month, int day, int hour, int minute, int second, int millisecond) => new DateTime(year, month, day, hour, minute, second, millisecond));
-        }
-
-        public static ConstructorInfo WithYearMonthDay => s_withYearMonthDay;
-        public static ConstructorInfo WithYearMonthDayHourMinuteSecond => s_withYearMonthDayHourMinuteSecond;
-        public static ConstructorInfo WithYearMonthDayHourMinuteSecondMillisecond => s_withYearMonthDayHourMinuteSecondMillisecond;
+        s_withYearMonthDay = ReflectionInfo.Constructor((int year, int month, int day) => new DateTime(year, month, day));
+        s_withYearMonthDayHourMinuteSecond = ReflectionInfo.Constructor((int year, int month, int day, int hour, int minute, int second) => new DateTime(year, month, day, hour, minute, second));
+        s_withYearMonthDayHourMinuteSecondMillisecond = ReflectionInfo.Constructor((int year, int month, int day, int hour, int minute, int second, int millisecond) => new DateTime(year, month, day, hour, minute, second, millisecond));
     }
+
+    public static ConstructorInfo WithYearMonthDay => s_withYearMonthDay;
+    public static ConstructorInfo WithYearMonthDayHourMinuteSecond => s_withYearMonthDayHourMinuteSecond;
+    public static ConstructorInfo WithYearMonthDayHourMinuteSecondMillisecond => s_withYearMonthDayHourMinuteSecondMillisecond;
 }

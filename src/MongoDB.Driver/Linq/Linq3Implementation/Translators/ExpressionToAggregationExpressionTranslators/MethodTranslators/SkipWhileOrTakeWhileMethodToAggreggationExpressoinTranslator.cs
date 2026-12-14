@@ -21,82 +21,81 @@ using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class SkipWhileOrTakeWhileMethodToAggregationExpressionTranslator
 {
-    internal static class SkipWhileOrTakeWhileMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(EnumerableOrQueryableMethod.SkipWhileOrTakeWhile))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var sourceExpression = arguments[0];
+            var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
+            NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
+            var itemSerializer = ArraySerializerHelper.GetItemSerializer(sourceTranslation.Serializer);
 
-            if (method.IsOneOf(EnumerableOrQueryableMethod.SkipWhileOrTakeWhile))
+            var predicateExpression = arguments[1];
+            var predicateLambda = ExpressionHelper.UnquoteLambdaIfQueryableMethod(method, predicateExpression);
+
+            var itemParameter = predicateLambda.Parameters[0];
+            var thisSymbol = context.CreateSymbol(itemParameter, "this", itemSerializer);
+
+            AstVarExpression arrayIndexAsVar = null;
+            TranslatedExpression predicateTranslation;
+            if (method.IsOneOf(EnumerableOrQueryableMethod.SkipWhileWithPredicateTakingIndexOrTakeWhileWithPredicateTakingIndex))
             {
-                var sourceExpression = arguments[0];
-                var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
-                NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
-                var itemSerializer = ArraySerializerHelper.GetItemSerializer(sourceTranslation.Serializer);
-
-                var predicateExpression = arguments[1];
-                var predicateLambda = ExpressionHelper.UnquoteLambdaIfQueryableMethod(method, predicateExpression);
-
-                var itemParameter = predicateLambda.Parameters[0];
-                var thisSymbol = context.CreateSymbol(itemParameter, "this", itemSerializer);
-
-                AstVarExpression arrayIndexAsVar = null;
-                TranslatedExpression predicateTranslation;
-                if (method.IsOneOf(EnumerableOrQueryableMethod.SkipWhileWithPredicateTakingIndexOrTakeWhileWithPredicateTakingIndex))
-                {
-                    var indexParameter = predicateLambda.Parameters[1];
-                    var indexSerializer = context.GetSerializer(indexParameter);
-                    var indexSymbol = context.CreateSymbolWithGeneratedVarName(indexParameter, indexSerializer);
-                    arrayIndexAsVar = indexSymbol.Var;
-                    predicateTranslation = ExpressionToAggregationExpressionTranslator.TranslateLambdaBody(context, predicateLambda, thisSymbol, indexSymbol);
-                }
-                else
-                {
-                    predicateTranslation = ExpressionToAggregationExpressionTranslator.TranslateLambdaBody(context, predicateLambda, thisSymbol);
-                }
-
-                var (sourceBinding, sourceAst) = AstExpression.UseVarIfNotSimple("source", sourceTranslation.Ast);
-
-                var valueVar = AstExpression.Var("value");
-                var valuePredicateField = AstExpression.GetField(valueVar, "predicate");
-                var valueCountField = AstExpression.GetField(valueVar, "count");
-
-                var reduceAst = AstExpression.Reduce(
-                    input: sourceAst,
-                    initialValue: new BsonDocument { { "predicate", true }, { "count", 0 } },
-                    @in: AstExpression.Switch(
-                        branches:
-                        [
-                            (AstExpression.Not(valuePredicateField), valueVar),
-                            (predicateTranslation.Ast, AstExpression.ComputedDocument([new AstComputedField("predicate", true), new AstComputedField("count", AstExpression.Add(valueCountField, 1))]))
-                        ],
-                        @default: AstExpression.ComputedDocument([new AstComputedField("predicate", false), new AstComputedField("count", valueCountField)])),
-                    arrayIndexAs: arrayIndexAsVar);
-
-                var whileVar = AstExpression.Var("while");
-                var whileBinding = AstExpression.VarBinding(whileVar, reduceAst);
-                var whileCountField = AstExpression.GetField(whileVar, "count");
-
-                var sliceAst = method switch
-                {
-                    _ when method.IsOneOf(EnumerableOrQueryableMethod.SkipWhile, EnumerableOrQueryableMethod.SkipWhileWithPredicateTakingIndex) => AstExpression.Slice(sourceAst, whileCountField, int.MaxValue),
-                    _ when method.IsOneOf(EnumerableOrQueryableMethod.TakeWhile, EnumerableOrQueryableMethod.TakeWhileWithPredicateTakingIndex) => AstExpression.Slice(sourceAst, whileCountField),
-                    _ => throw new ExpressionNotSupportedException(expression)
-                };
-
-                var ast = AstExpression.Let(
-                    sourceBinding,
-                    whileBinding,
-                    sliceAst);
-
-                var resultSerializer = NestedAsQueryableSerializer.CreateIEnumerableOrNestedAsQueryableSerializer(expression.Type, itemSerializer);
-                return new TranslatedExpression(expression, ast, resultSerializer);
+                var indexParameter = predicateLambda.Parameters[1];
+                var indexSerializer = context.GetSerializer(indexParameter);
+                var indexSymbol = context.CreateSymbolWithGeneratedVarName(indexParameter, indexSerializer);
+                arrayIndexAsVar = indexSymbol.Var;
+                predicateTranslation = ExpressionToAggregationExpressionTranslator.TranslateLambdaBody(context, predicateLambda, thisSymbol, indexSymbol);
+            }
+            else
+            {
+                predicateTranslation = ExpressionToAggregationExpressionTranslator.TranslateLambdaBody(context, predicateLambda, thisSymbol);
             }
 
-            throw new ExpressionNotSupportedException(expression);
+            var (sourceBinding, sourceAst) = AstExpression.UseVarIfNotSimple("source", sourceTranslation.Ast);
+
+            var valueVar = AstExpression.Var("value");
+            var valuePredicateField = AstExpression.GetField(valueVar, "predicate");
+            var valueCountField = AstExpression.GetField(valueVar, "count");
+
+            var reduceAst = AstExpression.Reduce(
+                input: sourceAst,
+                initialValue: new BsonDocument { { "predicate", true }, { "count", 0 } },
+                @in: AstExpression.Switch(
+                    branches:
+                    [
+                        (AstExpression.Not(valuePredicateField), valueVar),
+                        (predicateTranslation.Ast, AstExpression.ComputedDocument([new AstComputedField("predicate", true), new AstComputedField("count", AstExpression.Add(valueCountField, 1))]))
+                    ],
+                    @default: AstExpression.ComputedDocument([new AstComputedField("predicate", false), new AstComputedField("count", valueCountField)])),
+                arrayIndexAs: arrayIndexAsVar);
+
+            var whileVar = AstExpression.Var("while");
+            var whileBinding = AstExpression.VarBinding(whileVar, reduceAst);
+            var whileCountField = AstExpression.GetField(whileVar, "count");
+
+            var sliceAst = method switch
+            {
+                _ when method.IsOneOf(EnumerableOrQueryableMethod.SkipWhile, EnumerableOrQueryableMethod.SkipWhileWithPredicateTakingIndex) => AstExpression.Slice(sourceAst, whileCountField, int.MaxValue),
+                _ when method.IsOneOf(EnumerableOrQueryableMethod.TakeWhile, EnumerableOrQueryableMethod.TakeWhileWithPredicateTakingIndex) => AstExpression.Slice(sourceAst, whileCountField),
+                _ => throw new ExpressionNotSupportedException(expression)
+            };
+
+            var ast = AstExpression.Let(
+                sourceBinding,
+                whileBinding,
+                sliceAst);
+
+            var resultSerializer = NestedAsQueryableSerializer.CreateIEnumerableOrNestedAsQueryableSerializer(expression.Type, itemSerializer);
+            return new TranslatedExpression(expression, ast, resultSerializer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

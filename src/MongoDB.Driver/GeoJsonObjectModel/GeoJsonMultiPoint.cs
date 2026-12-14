@@ -17,56 +17,55 @@ using System;
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver.GeoJsonObjectModel.Serializers;
 
-namespace MongoDB.Driver.GeoJsonObjectModel
+namespace MongoDB.Driver.GeoJsonObjectModel;
+
+/// <summary>
+/// Represents a GeoJson MultiPoint object.
+/// </summary>
+/// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
+[BsonSerializer(typeof(GeoJsonMultiPointSerializer<>))]
+public class GeoJsonMultiPoint<TCoordinates> : GeoJsonGeometry<TCoordinates> where TCoordinates : GeoJsonCoordinates
 {
+    private readonly GeoJsonMultiPointCoordinates<TCoordinates> _coordinates;
+
     /// <summary>
-    /// Represents a GeoJson MultiPoint object.
+    /// Initializes a new instance of the <see cref="GeoJsonMultiPoint{TCoordinates}"/> class.
     /// </summary>
-    /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
-    [BsonSerializer(typeof(GeoJsonMultiPointSerializer<>))]
-    public class GeoJsonMultiPoint<TCoordinates> : GeoJsonGeometry<TCoordinates> where TCoordinates : GeoJsonCoordinates
+    /// <param name="coordinates">The coordinates.</param>
+    public GeoJsonMultiPoint(GeoJsonMultiPointCoordinates<TCoordinates> coordinates)
+        : this(null, coordinates)
     {
-        private readonly GeoJsonMultiPointCoordinates<TCoordinates> _coordinates;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJsonMultiPoint{TCoordinates}"/> class.
-        /// </summary>
-        /// <param name="coordinates">The coordinates.</param>
-        public GeoJsonMultiPoint(GeoJsonMultiPointCoordinates<TCoordinates> coordinates)
-            : this(null, coordinates)
+    /// <summary>
+    /// Initializes a new instance of the <see cref="GeoJsonMultiPoint{TCoordinates}"/> class.
+    /// </summary>
+    /// <param name="args">The additional args.</param>
+    /// <param name="coordinates">The coordinates.</param>
+    public GeoJsonMultiPoint(GeoJsonObjectArgs<TCoordinates> args, GeoJsonMultiPointCoordinates<TCoordinates> coordinates)
+        : base(args)
+    {
+        if (coordinates == null)
         {
+            throw new ArgumentNullException("coordinates");
         }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJsonMultiPoint{TCoordinates}"/> class.
-        /// </summary>
-        /// <param name="args">The additional args.</param>
-        /// <param name="coordinates">The coordinates.</param>
-        public GeoJsonMultiPoint(GeoJsonObjectArgs<TCoordinates> args, GeoJsonMultiPointCoordinates<TCoordinates> coordinates)
-            : base(args)
-        {
-            if (coordinates == null)
-            {
-                throw new ArgumentNullException("coordinates");
-            }
+        _coordinates = coordinates;
+    }
 
-            _coordinates = coordinates;
-        }
+    /// <summary>
+    /// Gets the coordinates.
+    /// </summary>
+    public GeoJsonMultiPointCoordinates<TCoordinates> Coordinates
+    {
+        get { return _coordinates; }
+    }
 
-        /// <summary>
-        /// Gets the coordinates.
-        /// </summary>
-        public GeoJsonMultiPointCoordinates<TCoordinates> Coordinates
-        {
-            get { return _coordinates; }
-        }
-
-        /// <summary>
-        /// Gets the type of the GeoJson object.
-        /// </summary>
-        public override GeoJsonObjectType Type
-        {
-            get { return GeoJsonObjectType.MultiPoint; }
-        }
+    /// <summary>
+    /// Gets the type of the GeoJson object.
+    /// </summary>
+    public override GeoJsonObjectType Type
+    {
+        get { return GeoJsonObjectType.MultiPoint; }
     }
 }

@@ -15,49 +15,48 @@
 
 using System;
 
-namespace MongoDB.Bson.Serialization.Attributes
+namespace MongoDB.Bson.Serialization.Attributes;
+
+/// <summary>
+/// Indicates whether a field or property equal to null should be ignored when serializing this class.
+/// </summary>
+[AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
+public class BsonIgnoreIfNullAttribute : Attribute, IBsonMemberMapAttribute
 {
+    private readonly bool _value;
+
     /// <summary>
-    /// Indicates whether a field or property equal to null should be ignored when serializing this class.
+    /// Initializes a new instance of the BsonIgnoreIfNullAttribute class.
     /// </summary>
-    [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
-    public class BsonIgnoreIfNullAttribute : Attribute, IBsonMemberMapAttribute
+    public BsonIgnoreIfNullAttribute()
     {
-        private readonly bool _value;
+        _value = true;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the BsonIgnoreIfNullAttribute class.
-        /// </summary>
-        public BsonIgnoreIfNullAttribute()
-        {
-            _value = true;
-        }
+    /// <summary>
+    /// Initializes a new instance of the BsonIgnoreIfNullAttribute class.
+    /// </summary>
+    /// <param name="value">Whether a field or property equal to null should be ignored when serializing this class.</param>
+    public BsonIgnoreIfNullAttribute(bool value)
+    {
+        _value = value;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the BsonIgnoreIfNullAttribute class.
-        /// </summary>
-        /// <param name="value">Whether a field or property equal to null should be ignored when serializing this class.</param>
-        public BsonIgnoreIfNullAttribute(bool value)
-        {
-            _value = value;
-        }
+    /// <summary>
+    /// Gets whether a field or property equal to null should be ignored when serializing this class.
+    /// </summary>
+    public bool Value
+    {
+        get { return _value; }
+    }
 
-        /// <summary>
-        /// Gets whether a field or property equal to null should be ignored when serializing this class.
-        /// </summary>
-        public bool Value
-        {
-            get { return _value; }
-        }
-
-        /// <summary>
-        /// Applies a modification to the member map.
-        /// </summary>
-        /// <param name="memberMap">The member map.</param>
-        public void Apply(BsonMemberMap memberMap)
-        {
-            memberMap.SetIgnoreIfDefault(false);
-            memberMap.SetIgnoreIfNull(_value);
-        }
+    /// <summary>
+    /// Applies a modification to the member map.
+    /// </summary>
+    /// <param name="memberMap">The member map.</param>
+    public void Apply(BsonMemberMap memberMap)
+    {
+        memberMap.SetIgnoreIfDefault(false);
+        memberMap.SetIgnoreIfNull(_value);
     }
 }

@@ -19,187 +19,186 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Driver;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+public class MongoCollectionSettingsTests
 {
-    public class MongoCollectionSettingsTests
+    [Fact]
+    public void TestAll()
     {
-        [Fact]
-        public void TestAll()
+        var settings = new MongoCollectionSettings
         {
-            var settings = new MongoCollectionSettings
-            {
-                AssignIdOnInsert = true,
-                ReadConcern = ReadConcern.Majority,
-                ReadPreference = ReadPreference.Primary,
-                WriteConcern = WriteConcern.Acknowledged
-            };
+            AssignIdOnInsert = true,
+            ReadConcern = ReadConcern.Majority,
+            ReadPreference = ReadPreference.Primary,
+            WriteConcern = WriteConcern.Acknowledged
+        };
 
-            Assert.Equal(true, settings.AssignIdOnInsert);
-            Assert.Equal(ReadConcern.Majority, settings.ReadConcern);
-            Assert.Same(ReadPreference.Primary, settings.ReadPreference);
-            Assert.Same(WriteConcern.Acknowledged, settings.WriteConcern);
-        }
+        Assert.Equal(true, settings.AssignIdOnInsert);
+        Assert.Equal(ReadConcern.Majority, settings.ReadConcern);
+        Assert.Same(ReadPreference.Primary, settings.ReadPreference);
+        Assert.Same(WriteConcern.Acknowledged, settings.WriteConcern);
+    }
 
-        [Fact]
-        public void TestApplyDefaultValues()
+    [Fact]
+    public void TestApplyDefaultValues()
+    {
+        var domain = BsonSerializationDomain.CreateWithDefaultConfiguration("FromClient");
+        var clientSettings = new MongoClientSettings { SerializationDomain = domain };
+        var databaseSettings = new MongoDatabaseSettings();
+        databaseSettings.ApplyDefaultValues(clientSettings);
+
+        var settings = new MongoCollectionSettings();
+        settings.ApplyDefaultValues(databaseSettings);
+        Assert.Same(domain, settings.SerializationDomain);
+    }
+
+    [Fact]
+    public void TestAssignIdOnInsert()
+    {
+        var settings = new MongoCollectionSettings();
+        Assert.Equal(false, settings.AssignIdOnInsert);
+
+        var assignIdOnInsert = !settings.AssignIdOnInsert;
+        settings.AssignIdOnInsert = assignIdOnInsert;
+        Assert.Equal(assignIdOnInsert, settings.AssignIdOnInsert);
+
+        settings.Freeze();
+        Assert.Equal(assignIdOnInsert, settings.AssignIdOnInsert);
+        Assert.Throws<InvalidOperationException>(() => { settings.AssignIdOnInsert = assignIdOnInsert; });
+    }
+
+    [Fact]
+    public void TestClone()
+    {
+        // set everything to non default values to test that all settings are cloned
+        var settings = new MongoCollectionSettings
         {
-            var domain = BsonSerializationDomain.CreateWithDefaultConfiguration("FromClient");
-            var clientSettings = new MongoClientSettings { SerializationDomain = domain };
-            var databaseSettings = new MongoDatabaseSettings();
-            databaseSettings.ApplyDefaultValues(clientSettings);
+            AssignIdOnInsert = !MongoDefaults.AssignIdOnInsert,
+            ReadConcern = ReadConcern.Majority,
+            ReadPreference = ReadPreference.Secondary,
+            WriteConcern = WriteConcern.W2
+        };
+        var clone = settings.Clone();
+        Assert.True(clone.Equals(settings));
+    }
 
-            var settings = new MongoCollectionSettings();
-            settings.ApplyDefaultValues(databaseSettings);
-            Assert.Same(domain, settings.SerializationDomain);
-        }
+    [Fact]
+    public void TestConstructor()
+    {
+        var settings = new MongoCollectionSettings();
+        Assert.Equal(false, settings.AssignIdOnInsert);
+        Assert.Equal(null, settings.ReadConcern);
+        Assert.Equal(null, settings.ReadPreference);
+        Assert.Equal(null, settings.WriteConcern);
+    }
 
-        [Fact]
-        public void TestAssignIdOnInsert()
-        {
-            var settings = new MongoCollectionSettings();
-            Assert.Equal(false, settings.AssignIdOnInsert);
+    [Fact]
+    public void TestEquals()
+    {
+        var settings = new MongoCollectionSettings();
+        var clone = settings.Clone();
+        Assert.True(clone.Equals(settings));
 
-            var assignIdOnInsert = !settings.AssignIdOnInsert;
-            settings.AssignIdOnInsert = assignIdOnInsert;
-            Assert.Equal(assignIdOnInsert, settings.AssignIdOnInsert);
+        settings.Freeze();
+        clone.Freeze();
+        Assert.True(clone.Equals(settings));
 
-            settings.Freeze();
-            Assert.Equal(assignIdOnInsert, settings.AssignIdOnInsert);
-            Assert.Throws<InvalidOperationException>(() => { settings.AssignIdOnInsert = assignIdOnInsert; });
-        }
+        clone = settings.Clone();
+        clone.AssignIdOnInsert = !clone.AssignIdOnInsert;
+        Assert.False(clone.Equals(settings));
 
-        [Fact]
-        public void TestClone()
-        {
-            // set everything to non default values to test that all settings are cloned
-            var settings = new MongoCollectionSettings
-            {
-                AssignIdOnInsert = !MongoDefaults.AssignIdOnInsert,
-                ReadConcern = ReadConcern.Majority,
-                ReadPreference = ReadPreference.Secondary,
-                WriteConcern = WriteConcern.W2
-            };
-            var clone = settings.Clone();
-            Assert.True(clone.Equals(settings));
-        }
+        clone = settings.Clone();
+        clone.ReadConcern = ReadConcern.Majority;
+        Assert.False(clone.Equals(settings));
+        clone = settings.Clone();
+        clone.ReadPreference = ReadPreference.Secondary;
+        Assert.False(clone.Equals(settings));
 
-        [Fact]
-        public void TestConstructor()
-        {
-            var settings = new MongoCollectionSettings();
-            Assert.Equal(false, settings.AssignIdOnInsert);
-            Assert.Equal(null, settings.ReadConcern);
-            Assert.Equal(null, settings.ReadPreference);
-            Assert.Equal(null, settings.WriteConcern);
-        }
+        clone = settings.Clone();
+        clone.WriteConcern = WriteConcern.W2;
+        Assert.False(clone.Equals(settings));
+    }
 
-        [Fact]
-        public void TestEquals()
-        {
-            var settings = new MongoCollectionSettings();
-            var clone = settings.Clone();
-            Assert.True(clone.Equals(settings));
+    [Fact]
+    public void TestFeeze()
+    {
+        var settings = new MongoCollectionSettings();
+        Assert.False(settings.IsFrozen);
+        var hashCode = settings.GetHashCode();
+        var stringRepresentation = settings.ToString();
 
-            settings.Freeze();
-            clone.Freeze();
-            Assert.True(clone.Equals(settings));
+        settings.Freeze();
+        Assert.True(settings.IsFrozen);
+        Assert.Equal(hashCode, settings.GetHashCode());
+        Assert.Equal(stringRepresentation, settings.ToString());
+    }
 
-            clone = settings.Clone();
-            clone.AssignIdOnInsert = !clone.AssignIdOnInsert;
-            Assert.False(clone.Equals(settings));
+    [Fact]
+    public void TestFrozenCopy()
+    {
+        var settings = new MongoCollectionSettings();
+        Assert.False(settings.IsFrozen);
 
-            clone = settings.Clone();
-            clone.ReadConcern = ReadConcern.Majority;
-            Assert.False(clone.Equals(settings));
-            clone = settings.Clone();
-            clone.ReadPreference = ReadPreference.Secondary;
-            Assert.False(clone.Equals(settings));
+        var frozenCopy = settings.FrozenCopy();
+        Assert.False(settings.IsFrozen);
+        Assert.True(frozenCopy.IsFrozen);
+        Assert.NotSame(settings, frozenCopy);
 
-            clone = settings.Clone();
-            clone.WriteConcern = WriteConcern.W2;
-            Assert.False(clone.Equals(settings));
-        }
+        var secondFrozenCopy = frozenCopy.FrozenCopy();
+        Assert.True(secondFrozenCopy.IsFrozen);
+        Assert.Same(frozenCopy, secondFrozenCopy);
+    }
 
-        [Fact]
-        public void TestFeeze()
-        {
-            var settings = new MongoCollectionSettings();
-            Assert.False(settings.IsFrozen);
-            var hashCode = settings.GetHashCode();
-            var stringRepresentation = settings.ToString();
+    [Fact]
+    public void TestReadConcern()
+    {
+        var settings = new MongoCollectionSettings();
+        Assert.Equal(null, settings.ReadConcern);
 
-            settings.Freeze();
-            Assert.True(settings.IsFrozen);
-            Assert.Equal(hashCode, settings.GetHashCode());
-            Assert.Equal(stringRepresentation, settings.ToString());
-        }
+        var readConcern = ReadConcern.Majority;
+        settings.ReadConcern = readConcern;
+        Assert.Equal(readConcern, settings.ReadConcern);
 
-        [Fact]
-        public void TestFrozenCopy()
-        {
-            var settings = new MongoCollectionSettings();
-            Assert.False(settings.IsFrozen);
+        settings.Freeze();
+        Assert.Equal(readConcern, settings.ReadConcern);
+        Assert.Throws<InvalidOperationException>(() => { settings.ReadConcern = readConcern; });
+    }
 
-            var frozenCopy = settings.FrozenCopy();
-            Assert.False(settings.IsFrozen);
-            Assert.True(frozenCopy.IsFrozen);
-            Assert.NotSame(settings, frozenCopy);
+    [Fact]
+    public void TestReadPreference()
+    {
+        var settings = new MongoCollectionSettings();
+        Assert.Equal(null, settings.ReadPreference);
 
-            var secondFrozenCopy = frozenCopy.FrozenCopy();
-            Assert.True(secondFrozenCopy.IsFrozen);
-            Assert.Same(frozenCopy, secondFrozenCopy);
-        }
+        var readPreference = ReadPreference.Secondary;
+        settings.ReadPreference = readPreference;
+        Assert.Equal(readPreference, settings.ReadPreference);
 
-        [Fact]
-        public void TestReadConcern()
-        {
-            var settings = new MongoCollectionSettings();
-            Assert.Equal(null, settings.ReadConcern);
+        settings.Freeze();
+        Assert.Equal(readPreference, settings.ReadPreference);
+        Assert.Throws<InvalidOperationException>(() => { settings.ReadPreference = readPreference; });
+    }
 
-            var readConcern = ReadConcern.Majority;
-            settings.ReadConcern = readConcern;
-            Assert.Equal(readConcern, settings.ReadConcern);
+    [Fact]
+    public void TestSerializationDomain()
+    {
+        var settings = new MongoCollectionSettings();
+        Assert.Same(BsonSerializer.DefaultSerializationDomain, settings.SerializationDomain);
+    }
 
-            settings.Freeze();
-            Assert.Equal(readConcern, settings.ReadConcern);
-            Assert.Throws<InvalidOperationException>(() => { settings.ReadConcern = readConcern; });
-        }
+    [Fact]
+    public void TestWriteConcern()
+    {
+        var settings = new MongoCollectionSettings();
+        Assert.Equal(null, settings.WriteConcern);
 
-        [Fact]
-        public void TestReadPreference()
-        {
-            var settings = new MongoCollectionSettings();
-            Assert.Equal(null, settings.ReadPreference);
+        var writeConcern = WriteConcern.W2;
+        settings.WriteConcern = writeConcern;
+        Assert.Equal(writeConcern, settings.WriteConcern);
 
-            var readPreference = ReadPreference.Secondary;
-            settings.ReadPreference = readPreference;
-            Assert.Equal(readPreference, settings.ReadPreference);
-
-            settings.Freeze();
-            Assert.Equal(readPreference, settings.ReadPreference);
-            Assert.Throws<InvalidOperationException>(() => { settings.ReadPreference = readPreference; });
-        }
-
-        [Fact]
-        public void TestSerializationDomain()
-        {
-            var settings = new MongoCollectionSettings();
-            Assert.Same(BsonSerializer.DefaultSerializationDomain, settings.SerializationDomain);
-        }
-
-        [Fact]
-        public void TestWriteConcern()
-        {
-            var settings = new MongoCollectionSettings();
-            Assert.Equal(null, settings.WriteConcern);
-
-            var writeConcern = WriteConcern.W2;
-            settings.WriteConcern = writeConcern;
-            Assert.Equal(writeConcern, settings.WriteConcern);
-
-            settings.Freeze();
-            Assert.Equal(writeConcern, settings.WriteConcern);
-            Assert.Throws<InvalidOperationException>(() => { settings.WriteConcern = writeConcern; });
-        }
+        settings.Freeze();
+        Assert.Equal(writeConcern, settings.WriteConcern);
+        Assert.Throws<InvalidOperationException>(() => { settings.WriteConcern = writeConcern; });
     }
 }

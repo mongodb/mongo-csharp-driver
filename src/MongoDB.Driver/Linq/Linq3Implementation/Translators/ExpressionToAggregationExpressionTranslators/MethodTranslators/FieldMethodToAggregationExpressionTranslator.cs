@@ -19,29 +19,28 @@ using MongoDB.Driver.Linq.Linq3Implementation.ExtensionMethods;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class FieldMethodToAggregationExpressionTranslator
 {
-    internal static class FieldMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.Is(MqlMethod.Field))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var documentExpression = arguments[0];
+            var fieldNameExpression = arguments[1];
 
-            if (method.Is(MqlMethod.Field))
-            {
-                var documentExpression = arguments[0];
-                var fieldNameExpression = arguments[1];
+            var documentTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, documentExpression);
+            var fieldName = fieldNameExpression.GetConstantValue<string>(expression);
+            var fieldSerializer = context.GetSerializer(expression);
 
-                var documentTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, documentExpression);
-                var fieldName = fieldNameExpression.GetConstantValue<string>(expression);
-                var fieldSerializer = context.GetSerializer(expression);
-
-                var ast = AstExpression.GetField(documentTranslation.Ast, fieldName);
-                return new TranslatedExpression(expression, ast, fieldSerializer);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            var ast = AstExpression.GetField(documentTranslation.Ast, fieldName);
+            return new TranslatedExpression(expression, ast, fieldSerializer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

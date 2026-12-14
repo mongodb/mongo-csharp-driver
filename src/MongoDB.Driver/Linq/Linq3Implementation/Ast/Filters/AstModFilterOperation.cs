@@ -17,31 +17,30 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
+
+internal sealed class AstModFilterOperation : AstFilterOperation
 {
-    internal sealed class AstModFilterOperation : AstFilterOperation
+    private readonly BsonValue _divisor;
+    private readonly BsonValue _remainder;
+
+    public AstModFilterOperation(BsonValue divisor, BsonValue remainder)
     {
-        private readonly BsonValue _divisor;
-        private readonly BsonValue _remainder;
+        _divisor = Ensure.IsNotNull(divisor, nameof(divisor));
+        _remainder = Ensure.IsNotNull(remainder, nameof(remainder));
+    }
 
-        public AstModFilterOperation(BsonValue divisor, BsonValue remainder)
-        {
-            _divisor = Ensure.IsNotNull(divisor, nameof(divisor));
-            _remainder = Ensure.IsNotNull(remainder, nameof(remainder));
-        }
+    public BsonValue Divisor => _divisor;
+    public override AstNodeType NodeType => AstNodeType.ModFilterOperation;
+    public BsonValue Remainder => _remainder;
 
-        public BsonValue Divisor => _divisor;
-        public override AstNodeType NodeType => AstNodeType.ModFilterOperation;
-        public BsonValue Remainder => _remainder;
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitModFilterOperation(this);
+    }
 
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitModFilterOperation(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument("$mod", new BsonArray { _divisor, _remainder });
-        }
+    public override BsonValue Render()
+    {
+        return new BsonDocument("$mod", new BsonArray { _divisor, _remainder });
     }
 }

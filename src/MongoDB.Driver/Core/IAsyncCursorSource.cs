@@ -21,398 +21,397 @@ using System.Threading.Tasks;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.Operations;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents an operation that will return a cursor when executed.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+public interface IAsyncCursorSource<TDocument>
 {
     /// <summary>
-    /// Represents an operation that will return a cursor when executed.
+    /// Executes the operation and returns a cursor to the results.
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A cursor.</returns>
+    IAsyncCursor<TDocument> ToCursor(CancellationToken cancellationToken = default(CancellationToken));
+
+    /// <summary>
+    /// Executes the operation and returns a cursor to the results.
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A Task whose result is a cursor.</returns>
+    Task<IAsyncCursor<TDocument>> ToCursorAsync(CancellationToken cancellationToken = default(CancellationToken));
+}
+
+/// <summary>
+/// Represents extension methods for IAsyncCursorSource.
+/// </summary>
+public static class IAsyncCursorSourceExtensions
+{
+    /// <summary>
+    /// Determines whether the cursor returned by a cursor source contains any documents.
     /// </summary>
     /// <typeparam name="TDocument">The type of the document.</typeparam>
-    public interface IAsyncCursorSource<TDocument>
+    /// <param name="source">The source.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>True if the cursor contains any documents.</returns>
+    public static bool Any<TDocument>(this IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        /// <summary>
-        /// Executes the operation and returns a cursor to the results.
-        /// </summary>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>A cursor.</returns>
-        IAsyncCursor<TDocument> ToCursor(CancellationToken cancellationToken = default(CancellationToken));
+        Ensure.IsNotNull(source, nameof(source));
 
-        /// <summary>
-        /// Executes the operation and returns a cursor to the results.
-        /// </summary>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>A Task whose result is a cursor.</returns>
-        Task<IAsyncCursor<TDocument>> ToCursorAsync(CancellationToken cancellationToken = default(CancellationToken));
+        if (source is IQueryable<TDocument> queryable && !cancellationToken.CanBeCanceled)
+        {
+            return Queryable.Any(queryable);
+        }
+
+        using (var cursor = source.ToCursor(cancellationToken))
+        {
+            return cursor.Any(cancellationToken);
+        }
     }
 
     /// <summary>
-    /// Represents extension methods for IAsyncCursorSource.
+    /// Determines whether the cursor returned by a cursor source contains any documents.
     /// </summary>
-    public static class IAsyncCursorSourceExtensions
+    /// <typeparam name="TDocument">The type of the document.</typeparam>
+    /// <param name="source">The source.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A Task whose result is true if the cursor contains any documents.</returns>
+    public static async Task<bool> AnyAsync<TDocument>(this IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        /// <summary>
-        /// Determines whether the cursor returned by a cursor source contains any documents.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="source">The source.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>True if the cursor contains any documents.</returns>
-        public static bool Any<TDocument>(this IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
+        Ensure.IsNotNull(source, nameof(source));
+
+        if (source is IMongoQueryableForwarder<TDocument> queryableForwarder)
         {
-            Ensure.IsNotNull(source, nameof(source));
-
-            if (source is IQueryable<TDocument> queryable && !cancellationToken.CanBeCanceled)
-            {
-                return Queryable.Any(queryable);
-            }
-
-            using (var cursor = source.ToCursor(cancellationToken))
-            {
-                return cursor.Any(cancellationToken);
-            }
+            return await queryableForwarder.AnyAsync(cancellationToken).ConfigureAwait(false);
         }
 
-        /// <summary>
-        /// Determines whether the cursor returned by a cursor source contains any documents.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="source">The source.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>A Task whose result is true if the cursor contains any documents.</returns>
-        public static async Task<bool> AnyAsync<TDocument>(this IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
+        using (var cursor = await source.ToCursorAsync(cancellationToken).ConfigureAwait(false))
         {
-            Ensure.IsNotNull(source, nameof(source));
+            return await cursor.AnyAsync(cancellationToken).ConfigureAwait(false);
+        }
+    }
 
-            if (source is IMongoQueryableForwarder<TDocument> queryableForwarder)
-            {
-                return await queryableForwarder.AnyAsync(cancellationToken).ConfigureAwait(false);
-            }
+    /// <summary>
+    /// Returns the first document of a cursor returned by a cursor source.
+    /// </summary>
+    /// <typeparam name="TDocument">The type of the document.</typeparam>
+    /// <param name="source">The source.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The first document.</returns>
+    public static TDocument First<TDocument>(this IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        Ensure.IsNotNull(source, nameof(source));
 
-            using (var cursor = await source.ToCursorAsync(cancellationToken).ConfigureAwait(false))
-            {
-                return await cursor.AnyAsync(cancellationToken).ConfigureAwait(false);
-            }
+        if (source is IQueryable<TDocument> queryable && !cancellationToken.CanBeCanceled)
+        {
+            return Queryable.First(queryable);
         }
 
-        /// <summary>
-        /// Returns the first document of a cursor returned by a cursor source.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="source">The source.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>The first document.</returns>
-        public static TDocument First<TDocument>(this IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
+        using (var cursor = source.ToCursor(cancellationToken))
         {
-            Ensure.IsNotNull(source, nameof(source));
+            return cursor.First(cancellationToken);
+        }
+    }
 
-            if (source is IQueryable<TDocument> queryable && !cancellationToken.CanBeCanceled)
-            {
-                return Queryable.First(queryable);
-            }
+    /// <summary>
+    /// Returns the first document of a cursor returned by a cursor source.
+    /// </summary>
+    /// <typeparam name="TDocument">The type of the document.</typeparam>
+    /// <param name="source">The source.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A Task whose result is the first document.</returns>
+    public static async Task<TDocument> FirstAsync<TDocument>(this IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        Ensure.IsNotNull(source, nameof(source));
 
-            using (var cursor = source.ToCursor(cancellationToken))
-            {
-                return cursor.First(cancellationToken);
-            }
+        if (source is IMongoQueryableForwarder<TDocument> queryableForwarder)
+        {
+            return await queryableForwarder.FirstAsync(cancellationToken).ConfigureAwait(false);
         }
 
-        /// <summary>
-        /// Returns the first document of a cursor returned by a cursor source.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="source">The source.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>A Task whose result is the first document.</returns>
-        public static async Task<TDocument> FirstAsync<TDocument>(this IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
+        using (var cursor = await source.ToCursorAsync(cancellationToken).ConfigureAwait(false))
         {
-            Ensure.IsNotNull(source, nameof(source));
+            return await cursor.FirstAsync(cancellationToken).ConfigureAwait(false);
+        }
+    }
 
-            if (source is IMongoQueryableForwarder<TDocument> queryableForwarder)
-            {
-                return await queryableForwarder.FirstAsync(cancellationToken).ConfigureAwait(false);
-            }
+    /// <summary>
+    /// Returns the first document of a cursor returned by a cursor source, or a default value if the cursor contains no documents.
+    /// </summary>
+    /// <typeparam name="TDocument">The type of the document.</typeparam>
+    /// <param name="source">The source.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The first document of the cursor, or a default value if the cursor contains no documents.</returns>
+    public static TDocument FirstOrDefault<TDocument>(this IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        Ensure.IsNotNull(source, nameof(source));
 
-            using (var cursor = await source.ToCursorAsync(cancellationToken).ConfigureAwait(false))
-            {
-                return await cursor.FirstAsync(cancellationToken).ConfigureAwait(false);
-            }
+        if (source is IQueryable<TDocument> queryable && !cancellationToken.CanBeCanceled)
+        {
+            return Queryable.FirstOrDefault(queryable);
         }
 
-        /// <summary>
-        /// Returns the first document of a cursor returned by a cursor source, or a default value if the cursor contains no documents.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="source">The source.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>The first document of the cursor, or a default value if the cursor contains no documents.</returns>
-        public static TDocument FirstOrDefault<TDocument>(this IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
+        using (var cursor = source.ToCursor(cancellationToken))
         {
-            Ensure.IsNotNull(source, nameof(source));
+            return cursor.FirstOrDefault(cancellationToken);
+        }
+    }
 
-            if (source is IQueryable<TDocument> queryable && !cancellationToken.CanBeCanceled)
-            {
-                return Queryable.FirstOrDefault(queryable);
-            }
+    /// <summary>
+    /// Returns the first document of a cursor returned by a cursor source, or a default value if the cursor contains no documents.
+    /// </summary>
+    /// <typeparam name="TDocument">The type of the document.</typeparam>
+    /// <param name="source">The source.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A Task whose result is the first document of the cursor, or a default value if the cursor contains no documents.</returns>
+    public static async Task<TDocument> FirstOrDefaultAsync<TDocument>(this IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        Ensure.IsNotNull(source, nameof(source));
 
-            using (var cursor = source.ToCursor(cancellationToken))
-            {
-                return cursor.FirstOrDefault(cancellationToken);
-            }
+        if (source is IMongoQueryableForwarder<TDocument> queryableForwarder)
+        {
+            return await queryableForwarder.FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
         }
 
-        /// <summary>
-        /// Returns the first document of a cursor returned by a cursor source, or a default value if the cursor contains no documents.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="source">The source.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>A Task whose result is the first document of the cursor, or a default value if the cursor contains no documents.</returns>
-        public static async Task<TDocument> FirstOrDefaultAsync<TDocument>(this IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
+        using (var cursor = await source.ToCursorAsync(cancellationToken).ConfigureAwait(false))
         {
-            Ensure.IsNotNull(source, nameof(source));
+            return await cursor.FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        }
+    }
 
-            if (source is IMongoQueryableForwarder<TDocument> queryableForwarder)
-            {
-                return await queryableForwarder.FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
-            }
+    /// <summary>
+    /// Calls a delegate for each document returned by the cursor.
+    /// </summary>
+    /// <typeparam name="TDocument">The type of the document.</typeparam>
+    /// <param name="source">The source.</param>
+    /// <param name="processor">The processor.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A Task that completes when all the documents have been processed.</returns>
+    public static async Task ForEachAsync<TDocument>(this IAsyncCursorSource<TDocument> source, Func<TDocument, Task> processor, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(processor, nameof(processor));
 
-            using (var cursor = await source.ToCursorAsync(cancellationToken).ConfigureAwait(false))
-            {
-                return await cursor.FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
-            }
+        using (var cursor = await source.ToCursorAsync(cancellationToken).ConfigureAwait(false))
+        {
+            await cursor.ForEachAsync(processor, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
+    /// Calls a delegate for each document returned by the cursor.
+    /// </summary>
+    /// <typeparam name="TDocument">The type of the document.</typeparam>
+    /// <param name="source">The source.</param>
+    /// <param name="processor">The processor.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A Task that completes when all the documents have been processed.</returns>
+    public static async Task ForEachAsync<TDocument>(this IAsyncCursorSource<TDocument> source, Func<TDocument, int, Task> processor, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(processor, nameof(processor));
+
+        using (var cursor = await source.ToCursorAsync(cancellationToken).ConfigureAwait(false))
+        {
+            await cursor.ForEachAsync(processor, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
+    /// Calls a delegate for each document returned by the cursor.
+    /// </summary>
+    /// <remarks>
+    /// If your delegate is going to take a long time to execute or is going to block
+    /// consider using a different overload of ForEachAsync that uses a delegate that
+    /// returns a Task instead.
+    /// </remarks>
+    /// <typeparam name="TDocument">The type of the document.</typeparam>
+    /// <param name="source">The source.</param>
+    /// <param name="processor">The processor.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A Task that completes when all the documents have been processed.</returns>
+    public static async Task ForEachAsync<TDocument>(this IAsyncCursorSource<TDocument> source, Action<TDocument> processor, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(processor, nameof(processor));
+
+        using (var cursor = await source.ToCursorAsync(cancellationToken).ConfigureAwait(false))
+        {
+            await cursor.ForEachAsync(processor, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
+    /// Calls a delegate for each document returned by the cursor.
+    /// </summary>
+    /// <remarks>
+    /// If your delegate is going to take a long time to execute or is going to block
+    /// consider using a different overload of ForEachAsync that uses a delegate that
+    /// returns a Task instead.
+    /// </remarks>
+    /// <typeparam name="TDocument">The type of the document.</typeparam>
+    /// <param name="source">The source.</param>
+    /// <param name="processor">The processor.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A Task that completes when all the documents have been processed.</returns>
+    public static async Task ForEachAsync<TDocument>(this IAsyncCursorSource<TDocument> source, Action<TDocument, int> processor, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(processor, nameof(processor));
+
+        using (var cursor = await source.ToCursorAsync(cancellationToken).ConfigureAwait(false))
+        {
+            await cursor.ForEachAsync(processor, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
+    /// Returns the only document of a cursor returned by a cursor source. This method throws an exception if the cursor does not contain exactly one document.
+    /// </summary>
+    /// <typeparam name="TDocument">The type of the document.</typeparam>
+    /// <param name="source">The source.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The only document of a cursor.</returns>
+    public static TDocument Single<TDocument>(this IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        Ensure.IsNotNull(source, nameof(source));
+
+        if (source is IQueryable<TDocument> queryable && !cancellationToken.CanBeCanceled)
+        {
+            return Queryable.Single(queryable);
         }
 
-        /// <summary>
-        /// Calls a delegate for each document returned by the cursor.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="source">The source.</param>
-        /// <param name="processor">The processor.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>A Task that completes when all the documents have been processed.</returns>
-        public static async Task ForEachAsync<TDocument>(this IAsyncCursorSource<TDocument> source, Func<TDocument, Task> processor, CancellationToken cancellationToken = default(CancellationToken))
+        using (var cursor = source.ToCursor(cancellationToken))
         {
-            Ensure.IsNotNull(source, nameof(source));
-            Ensure.IsNotNull(processor, nameof(processor));
+            return cursor.Single(cancellationToken);
+        }
+    }
 
-            using (var cursor = await source.ToCursorAsync(cancellationToken).ConfigureAwait(false))
-            {
-                await cursor.ForEachAsync(processor, cancellationToken).ConfigureAwait(false);
-            }
+    /// <summary>
+    /// Returns the only document of a cursor returned by a cursor source. This method throws an exception if the cursor does not contain exactly one document.
+    /// </summary>
+    /// <typeparam name="TDocument">The type of the document.</typeparam>
+    /// <param name="source">The source.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A Task whose result is the only document of a cursor.</returns>
+    public static async Task<TDocument> SingleAsync<TDocument>(this IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        Ensure.IsNotNull(source, nameof(source));
+
+        if (source is IMongoQueryableForwarder<TDocument> queryableForwarder)
+        {
+            return await queryableForwarder.SingleAsync(cancellationToken).ConfigureAwait(false);
         }
 
-        /// <summary>
-        /// Calls a delegate for each document returned by the cursor.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="source">The source.</param>
-        /// <param name="processor">The processor.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>A Task that completes when all the documents have been processed.</returns>
-        public static async Task ForEachAsync<TDocument>(this IAsyncCursorSource<TDocument> source, Func<TDocument, int, Task> processor, CancellationToken cancellationToken = default(CancellationToken))
+        using (var cursor = await source.ToCursorAsync(cancellationToken).ConfigureAwait(false))
         {
-            Ensure.IsNotNull(source, nameof(source));
-            Ensure.IsNotNull(processor, nameof(processor));
+            return await cursor.SingleAsync(cancellationToken).ConfigureAwait(false);
+        }
+    }
 
-            using (var cursor = await source.ToCursorAsync(cancellationToken).ConfigureAwait(false))
-            {
-                await cursor.ForEachAsync(processor, cancellationToken).ConfigureAwait(false);
-            }
+    /// <summary>
+    /// Returns the only document of a cursor returned by a cursor source, or a default value if the cursor contains no documents.
+    /// This method throws an exception if the cursor contains more than one document.
+    /// </summary>
+    /// <typeparam name="TDocument">The type of the document.</typeparam>
+    /// <param name="source">The source.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The only document of a cursor, or a default value if the cursor contains no documents.</returns>
+    public static TDocument SingleOrDefault<TDocument>(this IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        Ensure.IsNotNull(source, nameof(source));
+
+        if (source is IQueryable<TDocument> queryable && !cancellationToken.CanBeCanceled)
+        {
+            return Queryable.SingleOrDefault(queryable);
         }
 
-        /// <summary>
-        /// Calls a delegate for each document returned by the cursor.
-        /// </summary>
-        /// <remarks>
-        /// If your delegate is going to take a long time to execute or is going to block
-        /// consider using a different overload of ForEachAsync that uses a delegate that
-        /// returns a Task instead.
-        /// </remarks>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="source">The source.</param>
-        /// <param name="processor">The processor.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>A Task that completes when all the documents have been processed.</returns>
-        public static async Task ForEachAsync<TDocument>(this IAsyncCursorSource<TDocument> source, Action<TDocument> processor, CancellationToken cancellationToken = default(CancellationToken))
+        using (var cursor = source.ToCursor(cancellationToken))
         {
-            Ensure.IsNotNull(source, nameof(source));
-            Ensure.IsNotNull(processor, nameof(processor));
+            return cursor.SingleOrDefault(cancellationToken);
+        }
+    }
 
-            using (var cursor = await source.ToCursorAsync(cancellationToken).ConfigureAwait(false))
-            {
-                await cursor.ForEachAsync(processor, cancellationToken).ConfigureAwait(false);
-            }
+    /// <summary>
+    /// Returns the only document of a cursor returned by a cursor source, or a default value if the cursor contains no documents.
+    /// This method throws an exception if the cursor contains more than one document.
+    /// </summary>
+    /// <typeparam name="TDocument">The type of the document.</typeparam>
+    /// <param name="source">The source.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A Task whose result is the only document of a cursor, or a default value if the cursor contains no documents.</returns>
+    public static async Task<TDocument> SingleOrDefaultAsync<TDocument>(this IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        Ensure.IsNotNull(source, nameof(source));
+
+        if (source is IMongoQueryableForwarder<TDocument> queryableForwarder)
+        {
+            return await queryableForwarder.SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
         }
 
-        /// <summary>
-        /// Calls a delegate for each document returned by the cursor.
-        /// </summary>
-        /// <remarks>
-        /// If your delegate is going to take a long time to execute or is going to block
-        /// consider using a different overload of ForEachAsync that uses a delegate that
-        /// returns a Task instead.
-        /// </remarks>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="source">The source.</param>
-        /// <param name="processor">The processor.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>A Task that completes when all the documents have been processed.</returns>
-        public static async Task ForEachAsync<TDocument>(this IAsyncCursorSource<TDocument> source, Action<TDocument, int> processor, CancellationToken cancellationToken = default(CancellationToken))
+        using (var cursor = await source.ToCursorAsync(cancellationToken).ConfigureAwait(false))
         {
-            Ensure.IsNotNull(source, nameof(source));
-            Ensure.IsNotNull(processor, nameof(processor));
-
-            using (var cursor = await source.ToCursorAsync(cancellationToken).ConfigureAwait(false))
-            {
-                await cursor.ForEachAsync(processor, cancellationToken).ConfigureAwait(false);
-            }
+            return await cursor.SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
         }
+    }
 
-        /// <summary>
-        /// Returns the only document of a cursor returned by a cursor source. This method throws an exception if the cursor does not contain exactly one document.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="source">The source.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>The only document of a cursor.</returns>
-        public static TDocument Single<TDocument>(this IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
+    /// <summary>
+    /// Wraps a cursor source in an IEnumerable. Each time GetEnumerator is called a new cursor is fetched from the cursor source.
+    /// </summary>
+    /// <typeparam name="TDocument">The type of the document.</typeparam>
+    /// <param name="source">The source.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>An IEnumerable.</returns>
+    public static IEnumerable<TDocument> ToEnumerable<TDocument>(this IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        return new AsyncCursorSourceEnumerableAdapter<TDocument>(source, cancellationToken);
+    }
+
+    /// <summary>
+    /// Wraps a cursor source in an IAsyncEnumerable. Each time GetAsyncEnumerator is called a new enumerator is returned and a new cursor
+    /// is fetched from the cursor source on the first call to MoveNextAsync.
+    /// </summary>
+    /// <typeparam name="TDocument">The type of the document.</typeparam>
+    /// <param name="source">The source.</param>
+    /// <returns>An IAsyncEnumerable.</returns>
+    public static IAsyncEnumerable<TDocument> ToAsyncEnumerable<TDocument>(this IAsyncCursorSource<TDocument> source)
+    {
+        return new AsyncCursorSourceEnumerableAdapter<TDocument>(source, CancellationToken.None);
+    }
+
+    /// <summary>
+    /// Returns a list containing all the documents returned by the cursor returned by a cursor source.
+    /// </summary>
+    /// <typeparam name="TDocument">The type of the document.</typeparam>
+    /// <param name="source">The source.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The list of documents.</returns>
+    public static List<TDocument> ToList<TDocument>(this IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        Ensure.IsNotNull(source, nameof(source));
+
+        using (var cursor = source.ToCursor(cancellationToken))
         {
-            Ensure.IsNotNull(source, nameof(source));
-
-            if (source is IQueryable<TDocument> queryable && !cancellationToken.CanBeCanceled)
-            {
-                return Queryable.Single(queryable);
-            }
-
-            using (var cursor = source.ToCursor(cancellationToken))
-            {
-                return cursor.Single(cancellationToken);
-            }
+            return cursor.ToList(cancellationToken);
         }
+    }
 
-        /// <summary>
-        /// Returns the only document of a cursor returned by a cursor source. This method throws an exception if the cursor does not contain exactly one document.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="source">The source.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>A Task whose result is the only document of a cursor.</returns>
-        public static async Task<TDocument> SingleAsync<TDocument>(this IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
+    /// <summary>
+    /// Returns a list containing all the documents returned by the cursor returned by a cursor source.
+    /// </summary>
+    /// <typeparam name="TDocument">The type of the document.</typeparam>
+    /// <param name="source">The source.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A Task whose value is the list of documents.</returns>
+    public static async Task<List<TDocument>> ToListAsync<TDocument>(this IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        Ensure.IsNotNull(source, nameof(source));
+
+        using (var cursor = await source.ToCursorAsync(cancellationToken).ConfigureAwait(false))
         {
-            Ensure.IsNotNull(source, nameof(source));
-
-            if (source is IMongoQueryableForwarder<TDocument> queryableForwarder)
-            {
-                return await queryableForwarder.SingleAsync(cancellationToken).ConfigureAwait(false);
-            }
-
-            using (var cursor = await source.ToCursorAsync(cancellationToken).ConfigureAwait(false))
-            {
-                return await cursor.SingleAsync(cancellationToken).ConfigureAwait(false);
-            }
-        }
-
-        /// <summary>
-        /// Returns the only document of a cursor returned by a cursor source, or a default value if the cursor contains no documents.
-        /// This method throws an exception if the cursor contains more than one document.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="source">The source.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>The only document of a cursor, or a default value if the cursor contains no documents.</returns>
-        public static TDocument SingleOrDefault<TDocument>(this IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            Ensure.IsNotNull(source, nameof(source));
-
-            if (source is IQueryable<TDocument> queryable && !cancellationToken.CanBeCanceled)
-            {
-                return Queryable.SingleOrDefault(queryable);
-            }
-
-            using (var cursor = source.ToCursor(cancellationToken))
-            {
-                return cursor.SingleOrDefault(cancellationToken);
-            }
-        }
-
-        /// <summary>
-        /// Returns the only document of a cursor returned by a cursor source, or a default value if the cursor contains no documents.
-        /// This method throws an exception if the cursor contains more than one document.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="source">The source.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>A Task whose result is the only document of a cursor, or a default value if the cursor contains no documents.</returns>
-        public static async Task<TDocument> SingleOrDefaultAsync<TDocument>(this IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            Ensure.IsNotNull(source, nameof(source));
-
-            if (source is IMongoQueryableForwarder<TDocument> queryableForwarder)
-            {
-                return await queryableForwarder.SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
-            }
-
-            using (var cursor = await source.ToCursorAsync(cancellationToken).ConfigureAwait(false))
-            {
-                return await cursor.SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
-            }
-        }
-
-        /// <summary>
-        /// Wraps a cursor source in an IEnumerable. Each time GetEnumerator is called a new cursor is fetched from the cursor source.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="source">The source.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>An IEnumerable.</returns>
-        public static IEnumerable<TDocument> ToEnumerable<TDocument>(this IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            return new AsyncCursorSourceEnumerableAdapter<TDocument>(source, cancellationToken);
-        }
-
-        /// <summary>
-        /// Wraps a cursor source in an IAsyncEnumerable. Each time GetAsyncEnumerator is called a new enumerator is returned and a new cursor
-        /// is fetched from the cursor source on the first call to MoveNextAsync.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="source">The source.</param>
-        /// <returns>An IAsyncEnumerable.</returns>
-        public static IAsyncEnumerable<TDocument> ToAsyncEnumerable<TDocument>(this IAsyncCursorSource<TDocument> source)
-        {
-            return new AsyncCursorSourceEnumerableAdapter<TDocument>(source, CancellationToken.None);
-        }
-
-        /// <summary>
-        /// Returns a list containing all the documents returned by the cursor returned by a cursor source.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="source">The source.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>The list of documents.</returns>
-        public static List<TDocument> ToList<TDocument>(this IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            Ensure.IsNotNull(source, nameof(source));
-
-            using (var cursor = source.ToCursor(cancellationToken))
-            {
-                return cursor.ToList(cancellationToken);
-            }
-        }
-
-        /// <summary>
-        /// Returns a list containing all the documents returned by the cursor returned by a cursor source.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="source">The source.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>A Task whose value is the list of documents.</returns>
-        public static async Task<List<TDocument>> ToListAsync<TDocument>(this IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            Ensure.IsNotNull(source, nameof(source));
-
-            using (var cursor = await source.ToCursorAsync(cancellationToken).ConfigureAwait(false))
-            {
-                return await cursor.ToListAsync(cancellationToken).ConfigureAwait(false);
-            }
+            return await cursor.ToListAsync(cancellationToken).ConfigureAwait(false);
         }
     }
 }

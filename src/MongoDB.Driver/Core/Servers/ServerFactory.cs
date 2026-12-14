@@ -22,61 +22,60 @@ using MongoDB.Driver.Core.Events;
 using MongoDB.Driver.Core.Logging;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.Servers
+namespace MongoDB.Driver.Core.Servers;
+
+internal sealed class ServerFactory : IClusterableServerFactory
 {
-    internal sealed class ServerFactory : IClusterableServerFactory
+    private readonly IConnectionPoolFactory _connectionPoolFactory;
+    private readonly bool _directConnection;
+    private readonly IServerMonitorFactory _serverMonitorFactory;
+    private readonly IEventSubscriber _eventSubscriber;
+    private readonly ServerApi _serverApi;
+    private readonly ServerSettings _settings;
+    private readonly ILoggerFactory _loggerFactory;
+
+    public ServerFactory(
+        bool directConnection,
+        ServerSettings settings,
+        IConnectionPoolFactory connectionPoolFactory,
+        IServerMonitorFactory serverMonitoryFactory,
+        IEventSubscriber eventSubscriber,
+        ServerApi serverApi,
+        ILoggerFactory loggerFactory)
     {
-        private readonly IConnectionPoolFactory _connectionPoolFactory;
-        private readonly bool _directConnection;
-        private readonly IServerMonitorFactory _serverMonitorFactory;
-        private readonly IEventSubscriber _eventSubscriber;
-        private readonly ServerApi _serverApi;
-        private readonly ServerSettings _settings;
-        private readonly ILoggerFactory _loggerFactory;
-
-        public ServerFactory(
-            bool directConnection,
-            ServerSettings settings,
-            IConnectionPoolFactory connectionPoolFactory,
-            IServerMonitorFactory serverMonitoryFactory,
-            IEventSubscriber eventSubscriber,
-            ServerApi serverApi,
-            ILoggerFactory loggerFactory)
-        {
-            _directConnection = directConnection;
-            _settings = Ensure.IsNotNull(settings, nameof(settings));
-            _connectionPoolFactory = Ensure.IsNotNull(connectionPoolFactory, nameof(connectionPoolFactory));
-            _serverMonitorFactory = Ensure.IsNotNull(serverMonitoryFactory, nameof(serverMonitoryFactory));
-            _eventSubscriber = Ensure.IsNotNull(eventSubscriber, nameof(eventSubscriber));
-            _serverApi = serverApi; // can be null
-            _loggerFactory = loggerFactory;
-        }
-
-        /// <inheritdoc/>
-        public IClusterableServer CreateServer(ClusterType clusterType, ClusterId clusterId, IClusterClock clusterClock, EndPoint endPoint) =>
-            clusterType switch
-            {
-                ClusterType.LoadBalanced =>
-                    new LoadBalancedServer(
-                        clusterId,
-                        clusterClock,
-                        _settings,
-                        endPoint,
-                        _connectionPoolFactory,
-                        _serverApi,
-                        _loggerFactory.CreateEventLogger<LogCategories.SDAM>(_eventSubscriber)),
-
-                _ =>
-                    new DefaultServer(
-                        clusterId,
-                        clusterClock,
-                        _directConnection,
-                        _settings,
-                        endPoint,
-                        _connectionPoolFactory,
-                        _serverMonitorFactory,
-                        _serverApi,
-                        _loggerFactory.CreateEventLogger<LogCategories.SDAM>(_eventSubscriber))
-            };
+        _directConnection = directConnection;
+        _settings = Ensure.IsNotNull(settings, nameof(settings));
+        _connectionPoolFactory = Ensure.IsNotNull(connectionPoolFactory, nameof(connectionPoolFactory));
+        _serverMonitorFactory = Ensure.IsNotNull(serverMonitoryFactory, nameof(serverMonitoryFactory));
+        _eventSubscriber = Ensure.IsNotNull(eventSubscriber, nameof(eventSubscriber));
+        _serverApi = serverApi; // can be null
+        _loggerFactory = loggerFactory;
     }
+
+    /// <inheritdoc/>
+    public IClusterableServer CreateServer(ClusterType clusterType, ClusterId clusterId, IClusterClock clusterClock, EndPoint endPoint) =>
+        clusterType switch
+        {
+            ClusterType.LoadBalanced =>
+                new LoadBalancedServer(
+                    clusterId,
+                    clusterClock,
+                    _settings,
+                    endPoint,
+                    _connectionPoolFactory,
+                    _serverApi,
+                    _loggerFactory.CreateEventLogger<LogCategories.SDAM>(_eventSubscriber)),
+
+            _ =>
+                new DefaultServer(
+                    clusterId,
+                    clusterClock,
+                    _directConnection,
+                    _settings,
+                    endPoint,
+                    _connectionPoolFactory,
+                    _serverMonitorFactory,
+                    _serverApi,
+                    _loggerFactory.CreateEventLogger<LogCategories.SDAM>(_eventSubscriber))
+        };
 }

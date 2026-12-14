@@ -19,107 +19,106 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents a MongoDB connection exception.
+/// </summary>
+public class MongoConnectionException : MongoException
 {
+    private readonly ConnectionId _connectionId;
+    private int? _generation = null;
+    private ObjectId? _serviceId = null;
+
     /// <summary>
-    /// Represents a MongoDB connection exception.
+    /// Initializes a new instance of the <see cref="MongoConnectionException"/> class.
     /// </summary>
-    public class MongoConnectionException : MongoException
+    /// <param name="connectionId">The connection identifier.</param>
+    /// <param name="message">The error message.</param>
+    public MongoConnectionException(ConnectionId connectionId, string message)
+        : this(connectionId, message, null)
     {
-        private readonly ConnectionId _connectionId;
-        private int? _generation = null;
-        private ObjectId? _serviceId = null;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MongoConnectionException"/> class.
-        /// </summary>
-        /// <param name="connectionId">The connection identifier.</param>
-        /// <param name="message">The error message.</param>
-        public MongoConnectionException(ConnectionId connectionId, string message)
-            : this(connectionId, message, null)
-        {
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="MongoConnectionException"/> class.
+    /// </summary>
+    /// <param name="connectionId">The connection identifier.</param>
+    /// <param name="message">The error message.</param>
+    /// <param name="innerException">The inner exception.</param>
+    public MongoConnectionException(ConnectionId connectionId, string message, Exception innerException)
+        : base(message, innerException)
+    {
+        _connectionId = Ensure.IsNotNull(connectionId, nameof(connectionId));
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MongoConnectionException"/> class.
-        /// </summary>
-        /// <param name="connectionId">The connection identifier.</param>
-        /// <param name="message">The error message.</param>
-        /// <param name="innerException">The inner exception.</param>
-        public MongoConnectionException(ConnectionId connectionId, string message, Exception innerException)
-            : base(message, innerException)
-        {
-            _connectionId = Ensure.IsNotNull(connectionId, nameof(connectionId));
-        }
+    /// <summary>
+    /// Gets the connection identifier.
+    /// </summary>
+    public ConnectionId ConnectionId
+    {
+        get { return _connectionId; }
+    }
 
-        /// <summary>
-        /// Gets the connection identifier.
-        /// </summary>
-        public ConnectionId ConnectionId
+    /// <summary>
+    /// Whether or not this exception contains a timeout exception.
+    /// </summary>
+    public bool ContainsTimeoutException
+    {
+        get
         {
-            get { return _connectionId; }
-        }
-
-        /// <summary>
-        /// Whether or not this exception contains a timeout exception.
-        /// </summary>
-        public bool ContainsTimeoutException
-        {
-            get
+            for (var exception = InnerException; exception != null; exception = exception.InnerException)
             {
-                for (var exception = InnerException; exception != null; exception = exception.InnerException)
+                if (exception is SocketException socketException &&
+                    socketException.SocketErrorCode == SocketError.TimedOut)
                 {
-                    if (exception is SocketException socketException &&
-                        socketException.SocketErrorCode == SocketError.TimedOut)
-                    {
-                        return true;
-                    }
-
-                    if (exception is TimeoutException)
-                    {
-                        return true;
-                    }
-                }
-                return false;
-            }
-        }
-
-        /// <summary>
-        /// Determines whether the exception is network error or no.
-        /// </summary>
-        public virtual bool IsNetworkException => true; // true in subclasses, only if they can be considered as a network error
-
-        // TODO temporary property for propagating exception generation to server
-        // Will be reconsider after SDAM spec error handling adjustments
-        internal int? Generation
-        {
-            get { return _generation; }
-            set
-            {
-                if (_generation != null)
-                {
-                    throw new InvalidOperationException("Generation is already set.");
+                    return true;
                 }
 
-                _generation = value;
-            }
-        }
-
-        /// <summary>
-        /// A value for propagating a serviceId to the SDAM logic after handshake completed but before acquiring connection.
-        /// </summary>
-        internal ObjectId? ServiceId
-        {
-            get { return _serviceId; }
-            set
-            {
-                if (_serviceId != null)
+                if (exception is TimeoutException)
                 {
-                    throw new InvalidOperationException("Service Id is already set.");
+                    return true;
                 }
-
-                _serviceId = value;
             }
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Determines whether the exception is network error or no.
+    /// </summary>
+    public virtual bool IsNetworkException => true; // true in subclasses, only if they can be considered as a network error
+
+    // TODO temporary property for propagating exception generation to server
+    // Will be reconsider after SDAM spec error handling adjustments
+    internal int? Generation
+    {
+        get { return _generation; }
+        set
+        {
+            if (_generation != null)
+            {
+                throw new InvalidOperationException("Generation is already set.");
+            }
+
+            _generation = value;
+        }
+    }
+
+    /// <summary>
+    /// A value for propagating a serviceId to the SDAM logic after handshake completed but before acquiring connection.
+    /// </summary>
+    internal ObjectId? ServiceId
+    {
+        get { return _serviceId; }
+        set
+        {
+            if (_serviceId != null)
+            {
+                throw new InvalidOperationException("Service Id is already set.");
+            }
+
+            _serviceId = value;
         }
     }
 }

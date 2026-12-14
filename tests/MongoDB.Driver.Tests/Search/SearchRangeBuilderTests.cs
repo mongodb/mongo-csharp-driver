@@ -18,80 +18,79 @@ using FluentAssertions;
 using MongoDB.Driver.Search;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Search
+namespace MongoDB.Driver.Tests.Search;
+
+public class SearchRangeBuilderTests
 {
-    public class SearchRangeBuilderTests
+    [Theory]
+    [InlineData(1, 0, true, true)]
+    public void SearchRange_ctor_should_throw_on_invalid_arguments(int min, int max, bool minInclusive, bool maxInclusive)
     {
-        [Theory]
-        [InlineData(1, 0, true, true)]
-        public void SearchRange_ctor_should_throw_on_invalid_arguments(int min, int max, bool minInclusive, bool maxInclusive)
+        Record.Exception(() => new SearchRange<int>(min, max, minInclusive, maxInclusive))
+            .Should()
+            .BeOfType<ArgumentOutOfRangeException>();
+    }
+
+    [Theory]
+    [InlineData(0, null, true, true)]
+    [InlineData(null, 1, true, true)]
+    [InlineData(0, 0, true, true)]
+    [InlineData(0, 1, true, true)]
+    [InlineData(0, 1, false, true)]
+    [InlineData(0, 1, true, false)]
+    [InlineData(0, 1, false, false)]
+    public void SearchRange_ctor_should_construct_valid_instance(int? min, int? max, bool minInclusive, bool maxInclusive)
+    {
+        var subject = new SearchRange<int>(min, max, minInclusive, maxInclusive);
+        subject.Min.Should().Be(min);
+        subject.Max.Should().Be(max);
+        subject.IsMinInclusive.Should().Be(minInclusive);
+        subject.IsMaxInclusive.Should().Be(maxInclusive);
+    }
+
+    [Theory]
+    [InlineData(1, 0, true, true)]
+    [InlineData(100, -1, false, false)]
+    public void SearchRangeBuilder_should_throw_on_invalid_arguments(int min, int max, bool minInclusive, bool maxInclusive)
+    {
+        SearchRangeBuilder.Lt(min).Gt(max);
+        Record.Exception(() => new SearchRange<int>(min, max, minInclusive, maxInclusive))
+            .Should()
+            .BeOfType<ArgumentOutOfRangeException>();
+    }
+
+    [Theory]
+    [InlineData(0, null, true, false)]
+    [InlineData(null, 1, false, true)]
+    [InlineData(0, 0, true, true)]
+    [InlineData(0, 1, true, true)]
+    [InlineData(0, 1, false, true)]
+    [InlineData(0, 1, true, false)]
+    [InlineData(0, 1, false, false)]
+    public void SearchRangeBuilder_should_return_valid_instance(int? min, int? max, bool minInclusive, bool maxInclusive)
+    {
+        SearchRange<int>? subject = null;
+
+        if (min != null)
         {
-            Record.Exception(() => new SearchRange<int>(min, max, minInclusive, maxInclusive))
-                .Should()
-                .BeOfType<ArgumentOutOfRangeException>();
+            subject = minInclusive ? SearchRangeBuilder.Gte(min.Value) : SearchRangeBuilder.Gt(min.Value);
         }
 
-        [Theory]
-        [InlineData(0, null, true, true)]
-        [InlineData(null, 1, true, true)]
-        [InlineData(0, 0, true, true)]
-        [InlineData(0, 1, true, true)]
-        [InlineData(0, 1, false, true)]
-        [InlineData(0, 1, true, false)]
-        [InlineData(0, 1, false, false)]
-        public void SearchRange_ctor_should_construct_valid_instance(int? min, int? max, bool minInclusive, bool maxInclusive)
+        if (max != null)
         {
-            var subject = new SearchRange<int>(min, max, minInclusive, maxInclusive);
-            subject.Min.Should().Be(min);
-            subject.Max.Should().Be(max);
-            subject.IsMinInclusive.Should().Be(minInclusive);
-            subject.IsMaxInclusive.Should().Be(maxInclusive);
-        }
-
-        [Theory]
-        [InlineData(1, 0, true, true)]
-        [InlineData(100, -1, false, false)]
-        public void SearchRangeBuilder_should_throw_on_invalid_arguments(int min, int max, bool minInclusive, bool maxInclusive)
-        {
-            SearchRangeBuilder.Lt(min).Gt(max);
-            Record.Exception(() => new SearchRange<int>(min, max, minInclusive, maxInclusive))
-                .Should()
-                .BeOfType<ArgumentOutOfRangeException>();
-        }
-
-        [Theory]
-        [InlineData(0, null, true, false)]
-        [InlineData(null, 1, false, true)]
-        [InlineData(0, 0, true, true)]
-        [InlineData(0, 1, true, true)]
-        [InlineData(0, 1, false, true)]
-        [InlineData(0, 1, true, false)]
-        [InlineData(0, 1, false, false)]
-        public void SearchRangeBuilder_should_return_valid_instance(int? min, int? max, bool minInclusive, bool maxInclusive)
-        {
-            SearchRange<int>? subject = null;
-
-            if (min != null)
+            if (subject != null)
             {
-                subject = minInclusive ? SearchRangeBuilder.Gte(min.Value) : SearchRangeBuilder.Gt(min.Value);
+                subject = maxInclusive ? subject.Value.Lte(max.Value) : subject.Value.Lt(max.Value);
             }
-
-            if (max != null)
+            else
             {
-                if (subject != null)
-                {
-                    subject = maxInclusive ? subject.Value.Lte(max.Value) : subject.Value.Lt(max.Value);
-                }
-                else
-                {
-                    subject = maxInclusive ? SearchRangeBuilder.Lte(max.Value) : SearchRangeBuilder.Lt(max.Value);
-                }
+                subject = maxInclusive ? SearchRangeBuilder.Lte(max.Value) : SearchRangeBuilder.Lt(max.Value);
             }
-
-            subject.Value.Min.Should().Be(min);
-            subject.Value.Max.Should().Be(max);
-            subject.Value.IsMinInclusive.Should().Be(minInclusive);
-            subject.Value.IsMaxInclusive.Should().Be(maxInclusive);
         }
+
+        subject.Value.Min.Should().Be(min);
+        subject.Value.Max.Should().Be(max);
+        subject.Value.IsMinInclusive.Should().Be(minInclusive);
+        subject.Value.IsMaxInclusive.Should().Be(maxInclusive);
     }
 }

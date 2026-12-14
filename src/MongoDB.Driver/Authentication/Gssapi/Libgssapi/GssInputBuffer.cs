@@ -16,58 +16,57 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace MongoDB.Driver.Authentication.Gssapi.Libgssapi
+namespace MongoDB.Driver.Authentication.Gssapi.Libgssapi;
+
+[StructLayout(LayoutKind.Sequential)]
+internal sealed class GssInputBuffer : IDisposable
 {
-    [StructLayout(LayoutKind.Sequential)]
-    internal sealed class GssInputBuffer : IDisposable
+    private nuint _length;
+    private IntPtr _value;
+
+    public GssInputBuffer(string inputString)
     {
-        private nuint _length;
-        private IntPtr _value;
+        _length = (nuint)inputString.Length;
+        _value = Marshal.StringToHGlobalAnsi(inputString);
+    }
 
-        public GssInputBuffer(string inputString)
+    public GssInputBuffer(byte[] inputBytes)
+    {
+        if (inputBytes == null)
         {
-            _length = (nuint)inputString.Length;
-            _value = Marshal.StringToHGlobalAnsi(inputString);
+            _length = 0;
+            _value = default;
+            return;
         }
 
-        public GssInputBuffer(byte[] inputBytes)
+        int numBytes = inputBytes.Length;
+        var unmanagedArray = Marshal.AllocHGlobal(numBytes);
+        Marshal.Copy(inputBytes, 0, unmanagedArray, numBytes);
+
+        _length = (nuint)numBytes;
+        _value = unmanagedArray;
+    }
+
+    ~GssInputBuffer()
+    {
+        Dispose(false);
+    }
+
+    public void Dispose()
+    {
+        Dispose(true);
+        GC.SuppressFinalize(this);
+    }
+
+    private void Dispose(bool disposing)
+    {
+        // disposing is unused because we are only cleaning up
+        // unmanaged resources belonging to this class.
+        if (_value != IntPtr.Zero)
         {
-            if (inputBytes == null)
-            {
-                _length = 0;
-                _value = default;
-                return;
-            }
-
-            int numBytes = inputBytes.Length;
-            var unmanagedArray = Marshal.AllocHGlobal(numBytes);
-            Marshal.Copy(inputBytes, 0, unmanagedArray, numBytes);
-
-            _length = (nuint)numBytes;
-            _value = unmanagedArray;
-        }
-
-        ~GssInputBuffer()
-        {
-            Dispose(false);
-        }
-
-        public void Dispose()
-        {
-            Dispose(true);
-            GC.SuppressFinalize(this);
-        }
-
-        private void Dispose(bool disposing)
-        {
-            // disposing is unused because we are only cleaning up
-            // unmanaged resources belonging to this class.
-            if (_value != IntPtr.Zero)
-            {
-                Marshal.FreeHGlobal(_value);
-                _length = 0;
-                _value = IntPtr.Zero;
-            }
+            Marshal.FreeHGlobal(_value);
+            _length = 0;
+            _value = IntPtr.Zero;
         }
     }
 }

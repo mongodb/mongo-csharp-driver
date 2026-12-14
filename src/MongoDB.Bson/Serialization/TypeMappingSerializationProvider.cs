@@ -17,93 +17,92 @@ using System;
 using System.Collections.Concurrent;
 using System.Reflection;
 
-namespace MongoDB.Bson.Serialization
+namespace MongoDB.Bson.Serialization;
+
+/// <summary>
+/// Represents a serialization provider based on a mapping from value types to serializer types.
+/// </summary>
+public sealed class TypeMappingSerializationProvider : BsonSerializationProviderBase
 {
+    private readonly ConcurrentDictionary<Type, Type> _serializerTypes;
+
     /// <summary>
-    /// Represents a serialization provider based on a mapping from value types to serializer types.
+    /// Initializes a new instance of the <see cref="TypeMappingSerializationProvider"/> class.
     /// </summary>
-    public sealed class TypeMappingSerializationProvider : BsonSerializationProviderBase
+    public TypeMappingSerializationProvider()
     {
-        private readonly ConcurrentDictionary<Type, Type> _serializerTypes;
+        _serializerTypes = new ConcurrentDictionary<Type, Type>();
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="TypeMappingSerializationProvider"/> class.
-        /// </summary>
-        public TypeMappingSerializationProvider()
+    /// <inheritdoc/>
+    public override IBsonSerializer GetSerializer(Type type, IBsonSerializerRegistry serializerRegistry)
+    {
+        if (type == null)
         {
-            _serializerTypes = new ConcurrentDictionary<Type, Type>();
+            throw new ArgumentNullException("type");
+        }
+        var typeInfo = type.GetTypeInfo();
+        if (typeInfo.IsGenericType && typeInfo.ContainsGenericParameters)
+        {
+            var message = string.Format("Generic type {0} has unassigned type parameters.", BsonUtils.GetFriendlyTypeName(type));
+            throw new ArgumentException(message, "type");
         }
 
-        /// <inheritdoc/>
-        public override IBsonSerializer GetSerializer(Type type, IBsonSerializerRegistry serializerRegistry)
+        Type serializerType;
+        if (_serializerTypes.TryGetValue(type, out serializerType))
         {
-            if (type == null)
-            {
-                throw new ArgumentNullException("type");
-            }
-            var typeInfo = type.GetTypeInfo();
-            if (typeInfo.IsGenericType && typeInfo.ContainsGenericParameters)
-            {
-                var message = string.Format("Generic type {0} has unassigned type parameters.", BsonUtils.GetFriendlyTypeName(type));
-                throw new ArgumentException(message, "type");
-            }
-
-            Type serializerType;
-            if (_serializerTypes.TryGetValue(type, out serializerType))
-            {
-                return CreateSerializer(serializerType, serializerRegistry);
-            }
-
-            if (typeInfo.IsGenericType && !typeInfo.ContainsGenericParameters)
-            {
-                Type serializerTypeDefinition;
-                if (_serializerTypes.TryGetValue(type.GetGenericTypeDefinition(), out serializerTypeDefinition))
-                {
-                    return CreateGenericSerializer(serializerTypeDefinition, typeInfo.GetGenericArguments(), serializerRegistry);
-                }
-            }
-
-            return null;
+            return CreateSerializer(serializerType, serializerRegistry);
         }
 
-        /// <summary>
-        /// Registers the serializer mapping.
-        /// </summary>
-        /// <param name="type">The type.</param>
-        /// <param name="serializerType">Type of the serializer.</param>
-        public void RegisterMapping(Type type, Type serializerType)
+        if (typeInfo.IsGenericType && !typeInfo.ContainsGenericParameters)
         {
-            if (type == null)
+            Type serializerTypeDefinition;
+            if (_serializerTypes.TryGetValue(type.GetGenericTypeDefinition(), out serializerTypeDefinition))
             {
-                throw new ArgumentNullException("type");
+                return CreateGenericSerializer(serializerTypeDefinition, typeInfo.GetGenericArguments(), serializerRegistry);
             }
-            if (serializerType == null)
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Registers the serializer mapping.
+    /// </summary>
+    /// <param name="type">The type.</param>
+    /// <param name="serializerType">Type of the serializer.</param>
+    public void RegisterMapping(Type type, Type serializerType)
+    {
+        if (type == null)
+        {
+            throw new ArgumentNullException("type");
+        }
+        if (serializerType == null)
+        {
+            throw new ArgumentNullException("serializerType");
+        }
+        var typeInfo = type.GetTypeInfo();
+        var serializerTypeInfo = serializerType.GetTypeInfo();
+        if (typeInfo.ContainsGenericParameters != serializerTypeInfo.ContainsGenericParameters)
+        {
+            throw new ArgumentException("The type and the serializerType must have the same number of type parameters.");
+        }
+        if (typeInfo.ContainsGenericParameters)
+        {
+            if (!typeInfo.IsGenericTypeDefinition || !serializerTypeInfo.IsGenericTypeDefinition)
             {
-                throw new ArgumentNullException("serializerType");
+                throw new ArgumentException("A generic type must either have all or none of the type parameters assigned.");
             }
-            var typeInfo = type.GetTypeInfo();
-            var serializerTypeInfo = serializerType.GetTypeInfo();
-            if (typeInfo.ContainsGenericParameters != serializerTypeInfo.ContainsGenericParameters)
+            if (typeInfo.GetGenericArguments().Length != serializerTypeInfo.GetGenericArguments().Length)
             {
                 throw new ArgumentException("The type and the serializerType must have the same number of type parameters.");
             }
-            if (typeInfo.ContainsGenericParameters)
-            {
-                if (!typeInfo.IsGenericTypeDefinition || !serializerTypeInfo.IsGenericTypeDefinition)
-                {
-                    throw new ArgumentException("A generic type must either have all or none of the type parameters assigned.");
-                }
-                if (typeInfo.GetGenericArguments().Length != serializerTypeInfo.GetGenericArguments().Length)
-                {
-                    throw new ArgumentException("The type and the serializerType must have the same number of type parameters.");
-                }
-            }
+        }
 
-            if (!_serializerTypes.TryAdd(type, serializerType))
-            {
-                var message = string.Format("There is already a serializer mapping registered for type {0}.", BsonUtils.GetFriendlyTypeName(type));
-                throw new BsonSerializationException(message);
-            }
+        if (!_serializerTypes.TryAdd(type, serializerType))
+        {
+            var message = string.Format("There is already a serializer mapping registered for type {0}.", BsonUtils.GetFriendlyTypeName(type));
+            throw new BsonSerializationException(message);
         }
     }
 }

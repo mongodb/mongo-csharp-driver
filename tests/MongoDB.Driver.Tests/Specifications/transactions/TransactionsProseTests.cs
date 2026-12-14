@@ -23,49 +23,48 @@ using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace MongoDB.Driver.Tests.Specifications.transactions
+namespace MongoDB.Driver.Tests.Specifications.transactions;
+
+[Trait("Category", "Integration")]
+public class TransactionsProseTests : LoggableTestClass
 {
-    [Trait("Category", "Integration")]
-    public class TransactionsProseTests : LoggableTestClass
+    private const string CollectionName = "txn-test-col";
+    private const string DatabaseName = "txn-test";
+
+    public TransactionsProseTests(ITestOutputHelper output) : base(output)
     {
-        private const string CollectionName = "txn-test-col";
-        private const string DatabaseName = "txn-test";
+    }
 
-        public TransactionsProseTests(ITestOutputHelper output) : base(output)
+    // https://github.com/mongodb/specifications/blob/fc7996db26d0ea92091a5034c6acb287ef7282fe/source/transactions/tests/README.md#10-write-concern-not-inherited-from-collection-object-inside-transaction
+    [Theory]
+    [ParameterAttributeData]
+    public async Task Ensure_write_concern_is_not_inherited_from_collection_object_inside_transaction([Values(false, true)] bool async)
+    {
+        RequireServer.Check().ClusterTypes(ClusterType.LoadBalanced, ClusterType.ReplicaSet, ClusterType.Sharded);
+
+        using var client = DriverTestConfiguration.CreateMongoClient();
+        var database = client.GetDatabase(DatabaseName).WithWriteConcern(WriteConcern.WMajority);
+        database.DropCollection(CollectionName);
+
+        var collection = client.GetDatabase(DatabaseName).GetCollection<BsonDocument>(CollectionName)
+            .WithWriteConcern(WriteConcern.Unacknowledged);
+
+        using (var session = client.StartSession())
         {
-        }
+            session.StartTransaction();
 
-        // https://github.com/mongodb/specifications/blob/fc7996db26d0ea92091a5034c6acb287ef7282fe/source/transactions/tests/README.md#10-write-concern-not-inherited-from-collection-object-inside-transaction
-        [Theory]
-        [ParameterAttributeData]
-        public async Task Ensure_write_concern_is_not_inherited_from_collection_object_inside_transaction([Values(false, true)] bool async)
-        {
-            RequireServer.Check().ClusterTypes(ClusterType.LoadBalanced, ClusterType.ReplicaSet, ClusterType.Sharded);
-
-            using var client = DriverTestConfiguration.CreateMongoClient();
-            var database = client.GetDatabase(DatabaseName).WithWriteConcern(WriteConcern.WMajority);
-            database.DropCollection(CollectionName);
-
-            var collection = client.GetDatabase(DatabaseName).GetCollection<BsonDocument>(CollectionName)
-                .WithWriteConcern(WriteConcern.Unacknowledged);
-
-            using (var session = client.StartSession())
+            if (async)
             {
-                session.StartTransaction();
-
-                if (async)
-                {
-                    await collection.InsertOneAsync(new BsonDocument("n", 1));
-                    await session.CommitTransactionAsync();
-                }
-                else
-                {
-                    collection.InsertOne(new BsonDocument("n", 1));
-                    session.CommitTransaction();
-                }
+                await collection.InsertOneAsync(new BsonDocument("n", 1));
+                await session.CommitTransactionAsync();
             }
-
-            collection.Find(new BsonDocument("n", 1)).First().Should().NotBeNull().And.Subject["n"].AsInt32.Should().Be(1);
+            else
+            {
+                collection.InsertOne(new BsonDocument("n", 1));
+                session.CommitTransaction();
+            }
         }
+
+        collection.Find(new BsonDocument("n", 1)).First().Should().NotBeNull().And.Subject["n"].AsInt32.Should().Be(1);
     }
 }

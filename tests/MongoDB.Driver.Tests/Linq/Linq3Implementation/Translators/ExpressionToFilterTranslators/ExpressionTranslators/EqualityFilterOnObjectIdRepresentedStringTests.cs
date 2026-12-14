@@ -21,45 +21,44 @@ using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators;
+
+// Regression test for CSHARP-4370.
+public class EqualityFilterOnObjectIdRepresentedStringTests : LinqIntegrationTest<EqualityFilterOnObjectIdRepresentedStringTests.ClassFixture>
 {
-    // Regression test for CSHARP-4370.
-    public class EqualityFilterOnObjectIdRepresentedStringTests : LinqIntegrationTest<EqualityFilterOnObjectIdRepresentedStringTests.ClassFixture>
+    public EqualityFilterOnObjectIdRepresentedStringTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public EqualityFilterOnObjectIdRepresentedStringTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void Where_with_Id_represented_as_ObjectId_should_work()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Where_with_Id_represented_as_ObjectId_should_work()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = collection.AsQueryable()
-                .Where(x => x.SomeId == "bbbbbbbbbbbbbbbbbbbbbbbb");
+        var queryable = collection.AsQueryable()
+            .Where(x => x.SomeId == "bbbbbbbbbbbbbbbbbbbbbbbb");
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $match : { SomeId : ObjectId('bbbbbbbbbbbbbbbbbbbbbbbb') } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $match : { SomeId : ObjectId('bbbbbbbbbbbbbbbbbbbbbbbb') } }");
 
-            var results = queryable.ToList();
-            results.Select(r => r.Id).Should().Equal(2);
-        }
+        var results = queryable.ToList();
+        results.Select(r => r.Id).Should().Equal(2);
+    }
 
-        public class C
-        {
-            public int Id { get; set; }
-            [BsonRepresentation(BsonType.ObjectId)]
-            public string SomeId { get; set; }
-        }
+    public class C
+    {
+        public int Id { get; set; }
+        [BsonRepresentation(BsonType.ObjectId)]
+        public string SomeId { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<C>
-        {
-            protected override IEnumerable<C> InitialData =>
-            [
-                new C { Id = 1, SomeId = "aaaaaaaaaaaaaaaaaaaaaaaa" },
-                new C { Id = 2, SomeId = "bbbbbbbbbbbbbbbbbbbbbbbb" }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<C>
+    {
+        protected override IEnumerable<C> InitialData =>
+        [
+            new C { Id = 1, SomeId = "aaaaaaaaaaaaaaaaaaaaaaaa" },
+            new C { Id = 2, SomeId = "bbbbbbbbbbbbbbbbbbbbbbbb" }
+        ];
     }
 }

@@ -17,11 +17,10 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 
-namespace MongoDB.Bson.TestHelpers.EqualityComparers
+namespace MongoDB.Bson.TestHelpers.EqualityComparers;
+
+public interface IEqualityComparerSource
 {
-    public interface IEqualityComparerSource
-    {
-        IEqualityComparer GetComparer(Type valueType);
-        IEqualityComparer<T> GetComparer<T>();
-    }
+    IEqualityComparer GetComparer(Type valueType);
+    IEqualityComparer<T> GetComparer<T>();
 }

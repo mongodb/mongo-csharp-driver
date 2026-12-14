@@ -17,12 +17,11 @@ using System.Net;
 using MongoDB.Driver.Core.Configuration;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Connections
-{
-    internal interface IConnectionFactory
-    {
-        ConnectionSettings ConnectionSettings { get; }
+namespace MongoDB.Driver.Core.Connections;
 
-        IConnection CreateConnection(ServerId serverId, EndPoint endPoint);
-    }
+internal interface IConnectionFactory
+{
+    ConnectionSettings ConnectionSettings { get; }
+
+    IConnection CreateConnection(ServerId serverId, EndPoint endPoint);
 }

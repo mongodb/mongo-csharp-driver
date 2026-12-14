@@ -19,96 +19,95 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Reflection;
 
-namespace MongoDB.Bson.TestHelpers.EqualityComparers
+namespace MongoDB.Bson.TestHelpers.EqualityComparers;
+
+public class EqualityComparerRegistry : IEqualityComparerSource
 {
-    public class EqualityComparerRegistry : IEqualityComparerSource
+    #region static
+    private static readonly EqualityComparerRegistry s_default;
+
+    static EqualityComparerRegistry()
     {
-        #region static
-        private static readonly EqualityComparerRegistry s_default;
+        var factory =
+            new EnumerableEqualityComparerFactory(
+            new EqualsEqualityComparerFactory(
+            new FieldsEqualityComparerFactory()));
+        s_default = new EqualityComparerRegistry(factory);
+    }
 
-        static EqualityComparerRegistry()
+    public static EqualityComparerRegistry Default
+    {
+        get { return s_default; }
+    }
+    #endregion
+
+    private readonly IEqualityComparerFactory _factory;
+    private readonly ConcurrentDictionary<Type, ComparerPair> _registry = new ConcurrentDictionary<Type, ComparerPair>();
+
+    public EqualityComparerRegistry(IEqualityComparerFactory factory)
+    {
+        _factory = factory;
+    }
+
+    public IEqualityComparer GetComparer(Type valueType)
+    {
+        return _registry.GetOrAdd(valueType, CreateComparerPair).NonGenericComparer;
+    }
+
+    public IEqualityComparer<T> GetComparer<T>()
+    {
+        return (IEqualityComparer<T>)_registry.GetOrAdd(typeof(T), CreateComparerPair<T>).GenericComparer;
+    }
+
+    public void RegisterComparer(Type valueType, IEqualityComparer nonGenericComparer)
+    {
+        var comparerPair = CreateComparerPair(valueType, nonGenericComparer);
+        RegisterComparerPair(valueType, comparerPair);
+    }
+
+    public void RegisterComparer<T>(IEqualityComparer<T> genericComparer)
+    {
+        var comparerPair = CreateComparerPair<T>(genericComparer);
+        RegisterComparerPair(typeof(T), comparerPair);
+    }
+
+    private ComparerPair CreateComparerPair<T>(IEqualityComparer<T> genericComparer)
+    {
+        var nonGenericComparer = new NonGenericEqualityComparerAdapter<T>(genericComparer);
+        return new ComparerPair { NonGenericComparer = nonGenericComparer, GenericComparer = genericComparer };
+    }
+
+    private ComparerPair CreateComparerPair<T>(Type valueType)
+    {
+        var genericComparer = _factory.CreateComparer<T>(this);
+        return CreateComparerPair(genericComparer);
+    }
+
+    private ComparerPair CreateComparerPair(Type valueType)
+    {
+        var nonGenericComparer = _factory.CreateComparer(valueType, this);
+        return CreateComparerPair(valueType, nonGenericComparer);
+    }
+
+    private ComparerPair CreateComparerPair(Type valueType, IEqualityComparer nonGenericComparer)
+    {
+        var genericComparerType = typeof(GenericEqualityComparerAdapter<>).MakeGenericType(valueType);
+        var genericComparerConstructor = genericComparerType.GetTypeInfo().GetConstructor(new[] { typeof(IEqualityComparer) });
+        var genericComparer = genericComparerConstructor.Invoke(new object[] { nonGenericComparer });
+        return new ComparerPair { NonGenericComparer = nonGenericComparer, GenericComparer = genericComparer };
+    }
+
+    private void RegisterComparerPair(Type valueType, ComparerPair comparerPair)
+    {
+        if (!_registry.TryAdd(valueType, comparerPair))
         {
-            var factory =
-                new EnumerableEqualityComparerFactory(
-                new EqualsEqualityComparerFactory(
-                new FieldsEqualityComparerFactory()));
-            s_default = new EqualityComparerRegistry(factory);
+            throw new ArgumentException("A comparer has already been registerd for this type.");
         }
+    }
 
-        public static EqualityComparerRegistry Default
-        {
-            get { return s_default; }
-        }
-        #endregion
-
-        private readonly IEqualityComparerFactory _factory;
-        private readonly ConcurrentDictionary<Type, ComparerPair> _registry = new ConcurrentDictionary<Type, ComparerPair>();
-
-        public EqualityComparerRegistry(IEqualityComparerFactory factory)
-        {
-            _factory = factory;
-        }
-
-        public IEqualityComparer GetComparer(Type valueType)
-        {
-            return _registry.GetOrAdd(valueType, CreateComparerPair).NonGenericComparer;
-        }
-
-        public IEqualityComparer<T> GetComparer<T>()
-        {
-            return (IEqualityComparer<T>)_registry.GetOrAdd(typeof(T), CreateComparerPair<T>).GenericComparer;
-        }
-
-        public void RegisterComparer(Type valueType, IEqualityComparer nonGenericComparer)
-        {
-            var comparerPair = CreateComparerPair(valueType, nonGenericComparer);
-            RegisterComparerPair(valueType, comparerPair);
-        }
-
-        public void RegisterComparer<T>(IEqualityComparer<T> genericComparer)
-        {
-            var comparerPair = CreateComparerPair<T>(genericComparer);
-            RegisterComparerPair(typeof(T), comparerPair);
-        }
-
-        private ComparerPair CreateComparerPair<T>(IEqualityComparer<T> genericComparer)
-        {
-            var nonGenericComparer = new NonGenericEqualityComparerAdapter<T>(genericComparer);
-            return new ComparerPair { NonGenericComparer = nonGenericComparer, GenericComparer = genericComparer };
-        }
-
-        private ComparerPair CreateComparerPair<T>(Type valueType)
-        {
-            var genericComparer = _factory.CreateComparer<T>(this);
-            return CreateComparerPair(genericComparer);
-        }
-
-        private ComparerPair CreateComparerPair(Type valueType)
-        {
-            var nonGenericComparer = _factory.CreateComparer(valueType, this);
-            return CreateComparerPair(valueType, nonGenericComparer);
-        }
-
-        private ComparerPair CreateComparerPair(Type valueType, IEqualityComparer nonGenericComparer)
-        {
-            var genericComparerType = typeof(GenericEqualityComparerAdapter<>).MakeGenericType(valueType);
-            var genericComparerConstructor = genericComparerType.GetTypeInfo().GetConstructor(new[] { typeof(IEqualityComparer) });
-            var genericComparer = genericComparerConstructor.Invoke(new object[] { nonGenericComparer });
-            return new ComparerPair { NonGenericComparer = nonGenericComparer, GenericComparer = genericComparer };
-        }
-
-        private void RegisterComparerPair(Type valueType, ComparerPair comparerPair)
-        {
-            if (!_registry.TryAdd(valueType, comparerPair))
-            {
-                throw new ArgumentException("A comparer has already been registerd for this type.");
-            }
-        }
-
-        private struct ComparerPair
-        {
-            public object GenericComparer;
-            public IEqualityComparer NonGenericComparer;
-        }
+    private struct ComparerPair
+    {
+        public object GenericComparer;
+        public IEqualityComparer NonGenericComparer;
     }
 }

@@ -18,56 +18,55 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Authentication.Oidc
+namespace MongoDB.Driver.Authentication.Oidc;
+
+internal sealed class FileOidcCallback : IOidcCallback
 {
-    internal sealed class FileOidcCallback : IOidcCallback
+    private readonly IFileSystemProvider _fileSystemProvider;
+
+    #region static
+    public static FileOidcCallback CreateFromEnvironmentVariable(
+        IEnvironmentVariableProvider environmentVariableProvider,
+        IFileSystemProvider fileSystemProvider,
+        string[] environmentVariableNames,
+        string defaultPath = null)
     {
-        private readonly IFileSystemProvider _fileSystemProvider;
+        Ensure.IsNotNull(environmentVariableProvider, nameof(environmentVariableProvider));
+        Ensure.IsNotNull(fileSystemProvider, nameof(fileSystemProvider));
+        Ensure.IsNotNullOrEmpty(environmentVariableNames, nameof(environmentVariableNames));
 
-        #region static
-        public static FileOidcCallback CreateFromEnvironmentVariable(
-            IEnvironmentVariableProvider environmentVariableProvider,
-            IFileSystemProvider fileSystemProvider,
-            string[] environmentVariableNames,
-            string defaultPath = null)
+        string filePath = null;
+        foreach (var variableName in environmentVariableNames)
         {
-            Ensure.IsNotNull(environmentVariableProvider, nameof(environmentVariableProvider));
-            Ensure.IsNotNull(fileSystemProvider, nameof(fileSystemProvider));
-            Ensure.IsNotNullOrEmpty(environmentVariableNames, nameof(environmentVariableNames));
-
-            string filePath = null;
-            foreach (var variableName in environmentVariableNames)
+            filePath = environmentVariableProvider.GetEnvironmentVariable(variableName);
+            if (!string.IsNullOrEmpty(filePath))
             {
-                filePath = environmentVariableProvider.GetEnvironmentVariable(variableName);
-                if (!string.IsNullOrEmpty(filePath))
-                {
-                    break;
-                }
+                break;
             }
-
-            filePath ??= defaultPath;
-            return new FileOidcCallback(fileSystemProvider, filePath);
-        }
-        #endregion
-
-        public FileOidcCallback(IFileSystemProvider fileSystemProvider, string filePath)
-        {
-            _fileSystemProvider = Ensure.IsNotNull(fileSystemProvider, nameof(fileSystemProvider));
-            FilePath = Ensure.IsNotNullOrEmpty(filePath, nameof(filePath));
         }
 
-        public string FilePath { get; }
+        filePath ??= defaultPath;
+        return new FileOidcCallback(fileSystemProvider, filePath);
+    }
+    #endregion
 
-        public OidcAccessToken GetOidcAccessToken(OidcCallbackParameters parameters, CancellationToken cancellationToken)
-        {
-            var accessToken = _fileSystemProvider.File.ReadAllText(FilePath);
-            return new(accessToken, expiresIn: null);
-        }
+    public FileOidcCallback(IFileSystemProvider fileSystemProvider, string filePath)
+    {
+        _fileSystemProvider = Ensure.IsNotNull(fileSystemProvider, nameof(fileSystemProvider));
+        FilePath = Ensure.IsNotNullOrEmpty(filePath, nameof(filePath));
+    }
 
-        public async Task<OidcAccessToken> GetOidcAccessTokenAsync(OidcCallbackParameters parameters, CancellationToken cancellationToken)
-        {
-            var accessToken = await _fileSystemProvider.File.ReadAllTextAsync(FilePath).ConfigureAwait(false);
-            return new(accessToken, expiresIn: null);
-        }
+    public string FilePath { get; }
+
+    public OidcAccessToken GetOidcAccessToken(OidcCallbackParameters parameters, CancellationToken cancellationToken)
+    {
+        var accessToken = _fileSystemProvider.File.ReadAllText(FilePath);
+        return new(accessToken, expiresIn: null);
+    }
+
+    public async Task<OidcAccessToken> GetOidcAccessTokenAsync(OidcCallbackParameters parameters, CancellationToken cancellationToken)
+    {
+        var accessToken = await _fileSystemProvider.File.ReadAllTextAsync(FilePath).ConfigureAwait(false);
+        return new(accessToken, expiresIn: null);
     }
 }

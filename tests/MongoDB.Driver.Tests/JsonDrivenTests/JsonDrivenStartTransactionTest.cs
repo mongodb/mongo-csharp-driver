@@ -20,76 +20,75 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+public sealed class JsonDrivenStartTransactionTest : JsonDrivenSessionTest
 {
-    public sealed class JsonDrivenStartTransactionTest : JsonDrivenSessionTest
+    private TransactionOptions _options = null;
+
+    public JsonDrivenStartTransactionTest(Dictionary<string, object> objectMap)
+        : base(objectMap)
     {
-        private TransactionOptions _options = null;
+    }
 
-        public JsonDrivenStartTransactionTest(Dictionary<string, object> objectMap)
-            : base(objectMap)
+    public override void Arrange(BsonDocument document)
+    {
+        JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "arguments", "result");
+        base.Arrange(document);
+    }
+
+    protected override void AssertResult()
+    {
+    }
+
+    protected override void CallMethod(CancellationToken cancellationToken)
+    {
+        _session.StartTransaction(_options);
+    }
+
+    protected override Task CallMethodAsync(CancellationToken cancellationToken)
+    {
+        _session.StartTransaction(_options); // there is no async version, just call the sync version
+        return Task.FromResult(true);
+    }
+
+    protected override void SetArgument(string name, BsonValue value)
+    {
+        switch (name)
         {
+            case "options":
+                _options = ParseOptions(value.AsBsonDocument);
+                return;
         }
 
-        public override void Arrange(BsonDocument document)
+        base.SetArgument(name, value);
+    }
+
+    private TransactionOptions ParseOptions(BsonDocument document)
+    {
+        JsonDrivenHelper.EnsureAllFieldsAreValid(document, "readConcern", "readPreference", "writeConcern", "maxCommitTimeMS");
+
+        var options = new TransactionOptions();
+        if (document.Contains("readConcern"))
         {
-            JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "arguments", "result");
-            base.Arrange(document);
+            options = options.With(readConcern: ReadConcern.FromBsonDocument(document["readConcern"].AsBsonDocument));
         }
 
-        protected override void AssertResult()
+        if (document.Contains("readPreference"))
         {
+            options = options.With(readPreference: ReadPreference.FromBsonDocument(document["readPreference"].AsBsonDocument));
         }
 
-        protected override void CallMethod(CancellationToken cancellationToken)
+        if (document.Contains("writeConcern"))
         {
-            _session.StartTransaction(_options);
+            options = options.With(writeConcern: WriteConcern.FromBsonDocument(document["writeConcern"].AsBsonDocument));
         }
 
-        protected override Task CallMethodAsync(CancellationToken cancellationToken)
+        if (document.Contains("maxCommitTimeMS"))
         {
-            _session.StartTransaction(_options); // there is no async version, just call the sync version
-            return Task.FromResult(true);
+            options = options.With(maxCommitTime: TimeSpan.FromMilliseconds(document["maxCommitTimeMS"].ToInt32()));
         }
 
-        protected override void SetArgument(string name, BsonValue value)
-        {
-            switch (name)
-            {
-                case "options":
-                    _options = ParseOptions(value.AsBsonDocument);
-                    return;
-            }
-
-            base.SetArgument(name, value);
-        }
-
-        private TransactionOptions ParseOptions(BsonDocument document)
-        {
-            JsonDrivenHelper.EnsureAllFieldsAreValid(document, "readConcern", "readPreference", "writeConcern", "maxCommitTimeMS");
-
-            var options = new TransactionOptions();
-            if (document.Contains("readConcern"))
-            {
-                options = options.With(readConcern: ReadConcern.FromBsonDocument(document["readConcern"].AsBsonDocument));
-            }
-
-            if (document.Contains("readPreference"))
-            {
-                options = options.With(readPreference: ReadPreference.FromBsonDocument(document["readPreference"].AsBsonDocument));
-            }
-
-            if (document.Contains("writeConcern"))
-            {
-                options = options.With(writeConcern: WriteConcern.FromBsonDocument(document["writeConcern"].AsBsonDocument));
-            }
-
-            if (document.Contains("maxCommitTimeMS"))
-            {
-                options = options.With(maxCommitTime: TimeSpan.FromMilliseconds(document["maxCommitTimeMS"].ToInt32()));
-            }
-
-            return options;
-        }
+        return options;
     }
 }

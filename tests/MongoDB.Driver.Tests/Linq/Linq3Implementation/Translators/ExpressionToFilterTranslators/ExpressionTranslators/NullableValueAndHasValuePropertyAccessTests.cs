@@ -19,72 +19,71 @@ using FluentAssertions;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators;
+
+// Regression test for CSHARP-4316.
+public class NullableValueAndHasValuePropertyAccessTests : LinqIntegrationTest<NullableValueAndHasValuePropertyAccessTests.ClassFixture>
 {
-    // Regression test for CSHARP-4316.
-    public class NullableValueAndHasValuePropertyAccessTests : LinqIntegrationTest<NullableValueAndHasValuePropertyAccessTests.ClassFixture>
+    public NullableValueAndHasValuePropertyAccessTests(ClassFixture fixture) : base(fixture)
     {
-        public NullableValueAndHasValuePropertyAccessTests(ClassFixture fixture) : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void Value_and_HasValue_should_work_when_properties_on_Nullable_type()
-        {
-            var collection = Fixture.Collection;
-            var matchStage = "{ $match : { 'ActualNullable' : { $ne : null } } }";
-            var projectStage = "{ $project : { _id : '$_id', Value : '$ActualNullable', HasValue : { $ne : ['$ActualNullable', null] } } }";
+    [Fact]
+    public void Value_and_HasValue_should_work_when_properties_on_Nullable_type()
+    {
+        var collection = Fixture.Collection;
+        var matchStage = "{ $match : { 'ActualNullable' : { $ne : null } } }";
+        var projectStage = "{ $project : { _id : '$_id', Value : '$ActualNullable', HasValue : { $ne : ['$ActualNullable', null] } } }";
 
-            var queryable = collection.AsQueryable()
-                .Where(x => x.ActualNullable.HasValue)
-                .Select(x => new { x.Id, x.ActualNullable.Value, x.ActualNullable.HasValue });
+        var queryable = collection.AsQueryable()
+            .Where(x => x.ActualNullable.HasValue)
+            .Select(x => new { x.Id, x.ActualNullable.Value, x.ActualNullable.HasValue });
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, matchStage, projectStage);
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, matchStage, projectStage);
 
-            var results = queryable.ToList();
-            results.Select(r => r.Id).Should().Equal(2);
-        }
+        var results = queryable.ToList();
+        results.Select(r => r.Id).Should().Equal(2);
+    }
 
-        [Fact]
-        public void Value_and_HasValue_should_work_when_properties_not_on_Nullable_type()
-        {
-            var collection = Fixture.Collection;
-            var matchStage = "{ $match : { 'OnlyLooksLikeNullable.HasValue' : true } }";
-            var projectStage = "{ $project : { _id : '$_id', Value : '$OnlyLooksLikeNullable.Value', HasValue : '$OnlyLooksLikeNullable.HasValue' } }";
+    [Fact]
+    public void Value_and_HasValue_should_work_when_properties_not_on_Nullable_type()
+    {
+        var collection = Fixture.Collection;
+        var matchStage = "{ $match : { 'OnlyLooksLikeNullable.HasValue' : true } }";
+        var projectStage = "{ $project : { _id : '$_id', Value : '$OnlyLooksLikeNullable.Value', HasValue : '$OnlyLooksLikeNullable.HasValue' } }";
 
-            var queryable = collection
-                .AsQueryable()
-                .Where(x => x.OnlyLooksLikeNullable.HasValue)
-                .Select(x => new { x.Id, Value = x.OnlyLooksLikeNullable.Value, HasValue = x.OnlyLooksLikeNullable.HasValue });
+        var queryable = collection
+            .AsQueryable()
+            .Where(x => x.OnlyLooksLikeNullable.HasValue)
+            .Select(x => new { x.Id, Value = x.OnlyLooksLikeNullable.Value, HasValue = x.OnlyLooksLikeNullable.HasValue });
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, matchStage, projectStage);
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, matchStage, projectStage);
 
-            var results = queryable.ToList();
-            results.Select(r => r.Id).Should().Equal(1);
-        }
+        var results = queryable.ToList();
+        results.Select(r => r.Id).Should().Equal(1);
+    }
 
-        public class C
-        {
-            public int Id { get; set; }
-            public OnlyLooksLikeNullable OnlyLooksLikeNullable { get; set; }
-            public bool? ActualNullable { get; set; }
-        }
+    public class C
+    {
+        public int Id { get; set; }
+        public OnlyLooksLikeNullable OnlyLooksLikeNullable { get; set; }
+        public bool? ActualNullable { get; set; }
+    }
 
-        public class OnlyLooksLikeNullable
-        {
-            public string Value { get; set; }
-            public bool HasValue { get; set; }
-        }
+    public class OnlyLooksLikeNullable
+    {
+        public string Value { get; set; }
+        public bool HasValue { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<C>
-        {
-            protected override IEnumerable<C> InitialData =>
-            [
-                new C { Id = 1, OnlyLooksLikeNullable = new OnlyLooksLikeNullable { Value = "SomeValue", HasValue = true }, ActualNullable = null },
-                new C { Id = 2, OnlyLooksLikeNullable = new OnlyLooksLikeNullable { Value = null, HasValue = false }, ActualNullable = true }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<C>
+    {
+        protected override IEnumerable<C> InitialData =>
+        [
+            new C { Id = 1, OnlyLooksLikeNullable = new OnlyLooksLikeNullable { Value = "SomeValue", HasValue = true }, ActualNullable = null },
+            new C { Id = 2, OnlyLooksLikeNullable = new OnlyLooksLikeNullable { Value = null, HasValue = false }, ActualNullable = true }
+        ];
     }
 }

@@ -16,137 +16,136 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Driver.Encryption;
+
+/// <summary>
+/// Contains a KMS request to make to a remote server.
+/// </summary>
+/// <seealso cref="IStatus" />
+internal class KmsRequest : IStatus, IDisposable
 {
-    /// <summary>
-    /// Contains a KMS request to make to a remote server.
-    /// </summary>
-    /// <seealso cref="IStatus" />
-    internal class KmsRequest : IStatus, IDisposable
+    private readonly Status _status;
+    private readonly IntPtr _id;
+    private bool _disposed = false;
+
+    internal KmsRequest(IntPtr id)
     {
-        private readonly Status _status;
-        private readonly IntPtr _id;
-        private bool _disposed = false;
+        _id = id;
+        _status = new Status();
+    }
 
-        internal KmsRequest(IntPtr id)
+    /// <summary>
+    /// Gets the bytes needed from the remote side. No more data is need when this returns 0.
+    /// </summary>
+    /// <value>
+    /// The number of bytes needed.
+    /// </value>
+    public uint BytesNeeded
+    {
+        get { return Library.mongocrypt_kms_ctx_bytes_needed(_id); }
+    }
+
+    /// <summary>
+    /// Gets the endpoint.
+    /// </summary>
+    /// <value>
+    /// The endpoint.
+    /// </value>
+    public string Endpoint
+    {
+        get
         {
-            _id = id;
-            _status = new Status();
+            IntPtr stringPointer = IntPtr.Zero;
+            Check(Library.mongocrypt_kms_ctx_endpoint(_id, ref stringPointer));
+            return Marshal.PtrToStringAnsi(stringPointer);
         }
+    }
 
-        /// <summary>
-        /// Gets the bytes needed from the remote side. No more data is need when this returns 0.
-        /// </summary>
-        /// <value>
-        /// The number of bytes needed.
-        /// </value>
-        public uint BytesNeeded
+    /// <summary>
+    /// Gets the kms provider name.
+    /// </summary>
+    /// <value>
+    /// The kms provider name.
+    /// </value>
+    public string KmsProvider
+    {
+        get
         {
-            get { return Library.mongocrypt_kms_ctx_bytes_needed(_id); }
+            var kmsProviderNamePointer = Library.mongocrypt_kms_ctx_get_kms_provider(_id, length: out _);
+            return Marshal.PtrToStringAnsi(kmsProviderNamePointer);
         }
+    }
 
-        /// <summary>
-        /// Gets the endpoint.
-        /// </summary>
-        /// <value>
-        /// The endpoint.
-        /// </value>
-        public string Endpoint
+    /// <summary>
+    /// The number of milliseconds to wait before sending this request.
+    /// </summary>
+    public int Sleep => (int)(Library.mongocrypt_kms_ctx_usleep(_id) / 1000);
+
+    /// <summary>
+    /// Gets the message to send to KMS.
+    /// </summary>
+    /// <returns>The message</returns>
+    public Binary GetMessage()
+    {
+        Binary binary = new Binary();
+        Check(Library.mongocrypt_kms_ctx_message(_id, binary.Handle));
+        return binary;
+    }
+
+    /// <summary>
+    /// Indicates a network-level failure.
+    /// </summary>
+    /// <returns>A boolean indicating whether the failed request may be retried.</returns>
+    public bool Fail() => Library.mongocrypt_kms_ctx_fail(_id);
+
+    /// <summary>
+    /// Feeds the response back to the libmongocrypt
+    /// </summary>
+    /// <param name="buffer">The response.</param>
+    public void Feed(byte[] buffer)
+    {
+        unsafe
         {
-            get
+            fixed (byte* p = buffer)
             {
-                IntPtr stringPointer = IntPtr.Zero;
-                Check(Library.mongocrypt_kms_ctx_endpoint(_id, ref stringPointer));
-                return Marshal.PtrToStringAnsi(stringPointer);
-            }
-        }
-
-        /// <summary>
-        /// Gets the kms provider name.
-        /// </summary>
-        /// <value>
-        /// The kms provider name.
-        /// </value>
-        public string KmsProvider
-        {
-            get
-            {
-                var kmsProviderNamePointer = Library.mongocrypt_kms_ctx_get_kms_provider(_id, length: out _);
-                return Marshal.PtrToStringAnsi(kmsProviderNamePointer);
-            }
-        }
-
-        /// <summary>
-        /// The number of milliseconds to wait before sending this request.
-        /// </summary>
-        public int Sleep => (int)(Library.mongocrypt_kms_ctx_usleep(_id) / 1000);
-
-        /// <summary>
-        /// Gets the message to send to KMS.
-        /// </summary>
-        /// <returns>The message</returns>
-        public Binary GetMessage()
-        {
-            Binary binary = new Binary();
-            Check(Library.mongocrypt_kms_ctx_message(_id, binary.Handle));
-            return binary;
-        }
-
-        /// <summary>
-        /// Indicates a network-level failure.
-        /// </summary>
-        /// <returns>A boolean indicating whether the failed request may be retried.</returns>
-        public bool Fail() => Library.mongocrypt_kms_ctx_fail(_id);
-
-        /// <summary>
-        /// Feeds the response back to the libmongocrypt
-        /// </summary>
-        /// <param name="buffer">The response.</param>
-        public void Feed(byte[] buffer)
-        {
-            unsafe
-            {
-                fixed (byte* p = buffer)
+                IntPtr ptr = (IntPtr)p;
+                using (PinnedBinary pinned = new PinnedBinary(ptr, (uint)buffer.Length))
                 {
-                    IntPtr ptr = (IntPtr)p;
-                    using (PinnedBinary pinned = new PinnedBinary(ptr, (uint)buffer.Length))
-                    {
-                        Check(Library.mongocrypt_kms_ctx_feed(_id, pinned.Handle));
-                    }
+                    Check(Library.mongocrypt_kms_ctx_feed(_id, pinned.Handle));
                 }
             }
         }
+    }
 
-        void IStatus.Check(Status status)
+    void IStatus.Check(Status status)
+    {
+        Library.mongocrypt_kms_ctx_status(_id, status.Handle);
+    }
+
+    private void Check(bool success)
+    {
+        if (!success)
         {
-            Library.mongocrypt_kms_ctx_status(_id, status.Handle);
+            _status.Check(this);
         }
+    }
 
-        private void Check(bool success)
+    public void Dispose()
+    {
+        Dispose(true);
+        GC.SuppressFinalize(this);
+    }
+
+    protected virtual void Dispose(bool disposing)
+    {
+        if (!_disposed)
         {
-            if (!success)
+            if (disposing)
             {
-                _status.Check(this);
+                // Dispose managed resources
+                _status?.Dispose();
             }
-        }
-
-        public void Dispose()
-        {
-            Dispose(true);
-            GC.SuppressFinalize(this);
-        }
-
-        protected virtual void Dispose(bool disposing)
-        {
-            if (!_disposed)
-            {
-                if (disposing)
-                {
-                    // Dispose managed resources
-                    _status?.Dispose();
-                }
-                _disposed = true;
-            }
+            _disposed = true;
         }
     }
 }

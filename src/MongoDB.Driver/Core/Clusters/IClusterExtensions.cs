@@ -19,79 +19,78 @@ using MongoDB.Driver.Core.Bindings;
 using MongoDB.Driver.Core.Clusters.ServerSelectors;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Clusters
+namespace MongoDB.Driver.Core.Clusters;
+
+internal static class IClusterExtensions
 {
-    internal static class IClusterExtensions
+    public static IServer SelectServerAndPinIfNeeded(
+        this IClusterInternal cluster,
+        OperationContext operationContext,
+        IServerSelector selector,
+        IReadOnlyCollection<ServerDescription> deprioritizedServers)
     {
-        public static IServer SelectServerAndPinIfNeeded(
-            this IClusterInternal cluster,
-            OperationContext operationContext,
-            IServerSelector selector,
-            IReadOnlyCollection<ServerDescription> deprioritizedServers)
+        var pinnedServer = GetPinnedServerIfValid(cluster, operationContext.Session);
+        if (pinnedServer != null)
         {
-            var pinnedServer = GetPinnedServerIfValid(cluster, operationContext.Session);
-            if (pinnedServer != null)
-            {
-                return pinnedServer;
-            }
-
-            if (deprioritizedServers != null)
-            {
-                selector = new DeprioritizedServersServerSelector(deprioritizedServers, selector);
-            }
-
-            // Server selection also updates the cluster type, allowing us to determine if the server
-            // should be pinned.
-            var server = cluster.SelectServer(operationContext, selector);
-            PinServerIfNeeded(cluster, operationContext.Session, server);
-            return server;
+            return pinnedServer;
         }
 
-        public static async Task<IServer> SelectServerAndPinIfNeededAsync(
-            this IClusterInternal cluster,
-            OperationContext operationContext,
-            IServerSelector selector,
-            IReadOnlyCollection<ServerDescription> deprioritizedServers)
+        if (deprioritizedServers != null)
         {
-            var pinnedServer = GetPinnedServerIfValid(cluster, operationContext.Session);
-            if (pinnedServer != null)
-            {
-                return pinnedServer;
-            }
-
-            if (deprioritizedServers != null)
-            {
-                selector = new DeprioritizedServersServerSelector(deprioritizedServers, selector);
-            }
-
-            // Server selection also updates the cluster type, allowing us to determine if the server
-            // should be pinned.
-            var server = await cluster.SelectServerAsync(operationContext, selector).ConfigureAwait(false);
-            PinServerIfNeeded(cluster, operationContext.Session, server);
-
-            return server;
+            selector = new DeprioritizedServersServerSelector(deprioritizedServers, selector);
         }
 
-        private static void PinServerIfNeeded(ICluster cluster, ICoreSession session, IServer server)
+        // Server selection also updates the cluster type, allowing us to determine if the server
+        // should be pinned.
+        var server = cluster.SelectServer(operationContext, selector);
+        PinServerIfNeeded(cluster, operationContext.Session, server);
+        return server;
+    }
+
+    public static async Task<IServer> SelectServerAndPinIfNeededAsync(
+        this IClusterInternal cluster,
+        OperationContext operationContext,
+        IServerSelector selector,
+        IReadOnlyCollection<ServerDescription> deprioritizedServers)
+    {
+        var pinnedServer = GetPinnedServerIfValid(cluster, operationContext.Session);
+        if (pinnedServer != null)
         {
-            if (cluster.Description.Type == ClusterType.Sharded && session.IsInTransaction)
-            {
-                session.CurrentTransaction.PinnedServer = server;
-            }
+            return pinnedServer;
         }
 
-        private static IServer GetPinnedServerIfValid(ICluster cluster, ICoreSession session)
+        if (deprioritizedServers != null)
         {
-            if (cluster.Description.Type == ClusterType.Sharded
-                && session.IsInTransaction
-                && session.CurrentTransaction.State != CoreTransactionState.Starting)
-            {
-                return session.CurrentTransaction.PinnedServer;
-            }
-            else
-            {
-                return null;
-            }
+            selector = new DeprioritizedServersServerSelector(deprioritizedServers, selector);
+        }
+
+        // Server selection also updates the cluster type, allowing us to determine if the server
+        // should be pinned.
+        var server = await cluster.SelectServerAsync(operationContext, selector).ConfigureAwait(false);
+        PinServerIfNeeded(cluster, operationContext.Session, server);
+
+        return server;
+    }
+
+    private static void PinServerIfNeeded(ICluster cluster, ICoreSession session, IServer server)
+    {
+        if (cluster.Description.Type == ClusterType.Sharded && session.IsInTransaction)
+        {
+            session.CurrentTransaction.PinnedServer = server;
+        }
+    }
+
+    private static IServer GetPinnedServerIfValid(ICluster cluster, ICoreSession session)
+    {
+        if (cluster.Description.Type == ClusterType.Sharded
+            && session.IsInTransaction
+            && session.CurrentTransaction.State != CoreTransactionState.Starting)
+        {
+            return session.CurrentTransaction.PinnedServer;
+        }
+        else
+        {
+            return null;
         }
     }
 }

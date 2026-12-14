@@ -17,44 +17,43 @@ using System.Collections.Generic;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 
-namespace MongoDB.Driver.Search
+namespace MongoDB.Driver.Search;
+
+/// <summary>
+/// Represents the scoreDetails object for a document from a $rankFusion result.
+/// </summary>
+public sealed class RankFusionScoreDetails
 {
     /// <summary>
-    /// Represents the scoreDetails object for a document from a $rankFusion result.
+    /// Initializes a new instance of the <see cref="RankFusionScoreDetails"/> class.
     /// </summary>
-    public sealed class RankFusionScoreDetails
+    /// <param name="value">The computed score which is the same as the score available via {$meta: "score"}.</param>
+    /// <param name="description">Description of how the score was computed.</param>
+    /// <param name="details">Info about how each input pipeline in the rankFusion stage contributed to the computed score.</param>
+    /// <seealso cref="IAggregateFluentExtensions.RankFusion{TResult, TNewResult}(IAggregateFluent{TResult}, Dictionary{string,PipelineDefinition{TResult,TNewResult}}, Dictionary{string,double}, RankFusionOptions{TNewResult})"/>
+    public RankFusionScoreDetails(double value, string description, BsonDocument[] details)
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="RankFusionScoreDetails"/> class.
-        /// </summary>
-        /// <param name="value">The computed score which is the same as the score available via {$meta: "score"}.</param>
-        /// <param name="description">Description of how the score was computed.</param>
-        /// <param name="details">Info about how each input pipeline in the rankFusion stage contributed to the computed score.</param>
-        /// <seealso cref="IAggregateFluentExtensions.RankFusion{TResult, TNewResult}(IAggregateFluent{TResult}, Dictionary{string,PipelineDefinition{TResult,TNewResult}}, Dictionary{string,double}, RankFusionOptions{TNewResult})"/>
-        public RankFusionScoreDetails(double value, string description, BsonDocument[] details)
-        {
-            Value = value;
-            Description = description;
-            Details = details;
-        }
-
-        /// <summary>
-        /// Gets the computed score which is the same as the score available via {$meta: "score"}.
-        /// </summary>
-        [BsonElement("value")]
-        public double Value { get; }
-
-        /// <summary>
-        /// Gets the description of how the score was computed.
-        /// </summary>
-        [BsonElement("description")]
-        public string Description { get; }
-
-        /// <summary>
-        /// Gets info about how each input pipeline in the rankFusion stage contributed to the computed score.
-        /// </summary>
-        [BsonDefaultValue(null)]
-        [BsonElement("details")]
-        public BsonDocument[] Details { get; }
+        Value = value;
+        Description = description;
+        Details = details;
     }
+
+    /// <summary>
+    /// Gets the computed score which is the same as the score available via {$meta: "score"}.
+    /// </summary>
+    [BsonElement("value")]
+    public double Value { get; }
+
+    /// <summary>
+    /// Gets the description of how the score was computed.
+    /// </summary>
+    [BsonElement("description")]
+    public string Description { get; }
+
+    /// <summary>
+    /// Gets info about how each input pipeline in the rankFusion stage contributed to the computed score.
+    /// </summary>
+    [BsonDefaultValue(null)]
+    [BsonElement("details")]
+    public BsonDocument[] Details { get; }
 }

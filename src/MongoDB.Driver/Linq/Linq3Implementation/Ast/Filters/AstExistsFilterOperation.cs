@@ -16,28 +16,27 @@
 using MongoDB.Bson;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
+
+internal sealed class AstExistsFilterOperation : AstFilterOperation
 {
-    internal sealed class AstExistsFilterOperation : AstFilterOperation
+    private readonly bool _exists;
+
+    public AstExistsFilterOperation(bool exists = true)
     {
-        private readonly bool _exists;
+        _exists = exists;
+    }
 
-        public AstExistsFilterOperation(bool exists = true)
-        {
-            _exists = exists;
-        }
+    public bool Exists => _exists;
+    public override AstNodeType NodeType => AstNodeType.ExistsFilterOperation;
 
-        public bool Exists => _exists;
-        public override AstNodeType NodeType => AstNodeType.ExistsFilterOperation;
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitExistsFilterOperation(this);
+    }
 
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitExistsFilterOperation(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument("$exists", _exists);
-        }
+    public override BsonValue Render()
+    {
+        return new BsonDocument("$exists", _exists);
     }
 }

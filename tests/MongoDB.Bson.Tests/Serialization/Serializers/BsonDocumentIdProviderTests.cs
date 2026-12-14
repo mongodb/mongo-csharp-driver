@@ -19,42 +19,41 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Serializers
+namespace MongoDB.Bson.Tests.Serialization.Serializers;
+
+// Regression test for CSHARP-446.
+public class BsonDocumentIdProviderTests
 {
-    // Regression test for CSHARP-446.
-    public class BsonDocumentIdProviderTests
+    [Fact]
+    public void TestGetDocumentId()
     {
-        [Fact]
-        public void TestGetDocumentId()
-        {
-            var document = new BsonDocument { { "_id", 1 }, { "x", "abc" } };
-            object id;
-            Type nominalType;
-            IIdGenerator idGenerator;
-            Assert.True(((IBsonIdProvider)BsonDocumentSerializer.Instance).GetDocumentId(document, out id, out nominalType, out idGenerator));
-            Assert.IsType<BsonInt32>(id);
-            Assert.Equal(new BsonInt32(1), id);
-            Assert.Equal(typeof(BsonValue), nominalType);
-            Assert.Null(idGenerator);
-        }
+        var document = new BsonDocument { { "_id", 1 }, { "x", "abc" } };
+        object id;
+        Type nominalType;
+        IIdGenerator idGenerator;
+        Assert.True(((IBsonIdProvider)BsonDocumentSerializer.Instance).GetDocumentId(document, out id, out nominalType, out idGenerator));
+        Assert.IsType<BsonInt32>(id);
+        Assert.Equal(new BsonInt32(1), id);
+        Assert.Equal(typeof(BsonValue), nominalType);
+        Assert.Null(idGenerator);
+    }
 
-        [Fact]
-        public void TestSetDocumentIdBsonValue()
-        {
-            var document = new BsonDocument { { "x", "abc" } };
-            var id = new BsonInt32(1);
-            ((IBsonIdProvider)BsonDocumentSerializer.Instance).SetDocumentId(document, id);
-            Assert.True(document["_id"].IsInt32);
-            Assert.Equal(1, document["_id"].AsInt32);
-        }
+    [Fact]
+    public void TestSetDocumentIdBsonValue()
+    {
+        var document = new BsonDocument { { "x", "abc" } };
+        var id = new BsonInt32(1);
+        ((IBsonIdProvider)BsonDocumentSerializer.Instance).SetDocumentId(document, id);
+        Assert.True(document["_id"].IsInt32);
+        Assert.Equal(1, document["_id"].AsInt32);
+    }
 
-        [Fact]
-        public void TestSetDocumentIdInt32()
-        {
-            var document = new BsonDocument { { "x", "abc" } };
-            ((IBsonIdProvider)BsonDocumentSerializer.Instance).SetDocumentId(document, 1); // 1 will be converted to a BsonInt32
-            Assert.True(document["_id"].IsInt32);
-            Assert.Equal(1, document["_id"].AsInt32);
-        }
+    [Fact]
+    public void TestSetDocumentIdInt32()
+    {
+        var document = new BsonDocument { { "x", "abc" } };
+        ((IBsonIdProvider)BsonDocumentSerializer.Instance).SetDocumentId(document, 1); // 1 will be converted to a BsonInt32
+        Assert.True(document["_id"].IsInt32);
+        Assert.Equal(1, document["_id"].AsInt32);
     }
 }

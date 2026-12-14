@@ -20,38 +20,37 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+
+internal sealed class AstComputedArrayExpression : AstExpression
 {
-    internal sealed class AstComputedArrayExpression : AstExpression
+    private readonly IReadOnlyList<AstExpression> _items;
+
+    public AstComputedArrayExpression(IEnumerable<AstExpression> items)
     {
-        private readonly IReadOnlyList<AstExpression> _items;
+        _items = Ensure.IsNotNull(items, nameof(items)).AsReadOnlyList();
+    }
 
-        public AstComputedArrayExpression(IEnumerable<AstExpression> items)
+    public IReadOnlyList<AstExpression> Items => _items;
+    public override AstNodeType NodeType => AstNodeType.ComputedArrayExpression;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitComputedArrayExpression(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonArray(_items.Select(item => item.Render()));
+    }
+
+    public AstComputedArrayExpression Update(IEnumerable<AstExpression> items)
+    {
+        if (items == _items)
         {
-            _items = Ensure.IsNotNull(items, nameof(items)).AsReadOnlyList();
+            return this;
         }
 
-        public IReadOnlyList<AstExpression> Items => _items;
-        public override AstNodeType NodeType => AstNodeType.ComputedArrayExpression;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitComputedArrayExpression(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonArray(_items.Select(item => item.Render()));
-        }
-
-        public AstComputedArrayExpression Update(IEnumerable<AstExpression> items)
-        {
-            if (items == _items)
-            {
-                return this;
-            }
-
-            return new AstComputedArrayExpression(items);
-        }
+        return new AstComputedArrayExpression(items);
     }
 }

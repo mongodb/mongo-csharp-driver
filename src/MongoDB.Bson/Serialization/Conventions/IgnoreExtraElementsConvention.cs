@@ -13,31 +13,30 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization.Conventions
+namespace MongoDB.Bson.Serialization.Conventions;
+
+/// <summary>
+/// A convention that sets whether to ignore extra elements encountered during deserialization.
+/// </summary>
+public class IgnoreExtraElementsConvention : ConventionBase, IClassMapConvention
 {
+    private readonly bool _ignoreExtraElements;
+
     /// <summary>
-    /// A convention that sets whether to ignore extra elements encountered during deserialization.
+    /// Initializes a new instance of the <see cref="IgnoreExtraElementsConvention" /> class.
     /// </summary>
-    public class IgnoreExtraElementsConvention : ConventionBase, IClassMapConvention
+    /// <param name="ignoreExtraElements">Whether to ignore extra elements encountered during deserialization.</param>
+    public IgnoreExtraElementsConvention(bool ignoreExtraElements)
     {
-        private readonly bool _ignoreExtraElements;
+        _ignoreExtraElements = ignoreExtraElements;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="IgnoreExtraElementsConvention" /> class.
-        /// </summary>
-        /// <param name="ignoreExtraElements">Whether to ignore extra elements encountered during deserialization.</param>
-        public IgnoreExtraElementsConvention(bool ignoreExtraElements)
-        {
-            _ignoreExtraElements = ignoreExtraElements;
-        }
-
-        /// <summary>
-        /// Applies a modification to the class map.
-        /// </summary>
-        /// <param name="classMap">The class map.</param>
-        public void Apply(BsonClassMap classMap)
-        {
-            classMap.SetIgnoreExtraElements(_ignoreExtraElements);
-        }
+    /// <summary>
+    /// Applies a modification to the class map.
+    /// </summary>
+    /// <param name="classMap">The class map.</param>
+    public void Apply(BsonClassMap classMap)
+    {
+        classMap.SetIgnoreExtraElements(_ignoreExtraElements);
     }
 }

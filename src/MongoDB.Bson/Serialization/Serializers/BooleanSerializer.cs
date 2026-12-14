@@ -16,183 +16,182 @@
 using System;
 using MongoDB.Bson.IO;
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for Booleans.
+/// </summary>
+public sealed class BooleanSerializer : StructSerializerBase<bool>, IRepresentationConfigurable<BooleanSerializer>
 {
+    #region static
+    private static readonly BooleanSerializer s_instance = new BooleanSerializer();
+
     /// <summary>
-    /// Represents a serializer for Booleans.
+    /// Gets a cached instance of a BooleanSerializer.
     /// </summary>
-    public sealed class BooleanSerializer : StructSerializerBase<bool>, IRepresentationConfigurable<BooleanSerializer>
+    public static BooleanSerializer Instance => s_instance;
+    #endregion
+
+    private readonly BsonType _representation;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="BooleanSerializer"/> class.
+    /// </summary>
+    public BooleanSerializer()
+        : this(BsonType.Boolean)
     {
-        #region static
-        private static readonly BooleanSerializer s_instance = new BooleanSerializer();
+    }
 
-        /// <summary>
-        /// Gets a cached instance of a BooleanSerializer.
-        /// </summary>
-        public static BooleanSerializer Instance => s_instance;
-        #endregion
-
-        private readonly BsonType _representation;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BooleanSerializer"/> class.
-        /// </summary>
-        public BooleanSerializer()
-            : this(BsonType.Boolean)
+    /// <summary>
+    /// Initializes a new instance of the <see cref="BooleanSerializer"/> class.
+    /// </summary>
+    /// <param name="representation">The representation.</param>
+    public BooleanSerializer(BsonType representation)
+    {
+        switch (representation)
         {
+            case BsonType.Boolean:
+            case BsonType.Decimal128:
+            case BsonType.Double:
+            case BsonType.Int32:
+            case BsonType.Int64:
+            case BsonType.String:
+                break;
+
+            default:
+                var message = string.Format("{0} is not a valid representation for a BooleanSerializer.", representation);
+                throw new ArgumentException(message);
         }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BooleanSerializer"/> class.
-        /// </summary>
-        /// <param name="representation">The representation.</param>
-        public BooleanSerializer(BsonType representation)
+        _representation = representation;
+    }
+
+    /// <summary>
+    /// Gets the representation.
+    /// </summary>
+    /// <value>
+    /// The representation.
+    /// </value>
+    public BsonType Representation
+    {
+        get { return _representation; }
+    }
+
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    public override bool Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var bsonReader = context.Reader;
+
+        var bsonType = bsonReader.GetCurrentBsonType();
+        switch (bsonType)
         {
-            switch (representation)
-            {
-                case BsonType.Boolean:
-                case BsonType.Decimal128:
-                case BsonType.Double:
-                case BsonType.Int32:
-                case BsonType.Int64:
-                case BsonType.String:
-                    break;
+            case BsonType.Boolean:
+                return bsonReader.ReadBoolean();
 
-                default:
-                    var message = string.Format("{0} is not a valid representation for a BooleanSerializer.", representation);
-                    throw new ArgumentException(message);
-            }
+            case BsonType.Decimal128:
+                return bsonReader.ReadDecimal128() != Decimal128.Zero;
 
-            _representation = representation;
+            case BsonType.Double:
+                return bsonReader.ReadDouble() != 0.0;
+
+            case BsonType.Int32:
+                return bsonReader.ReadInt32() != 0;
+
+            case BsonType.Int64:
+                return bsonReader.ReadInt64() != 0;
+
+            case BsonType.Null:
+                bsonReader.ReadNull();
+                return false;
+
+            case BsonType.String:
+                return JsonConvert.ToBoolean(bsonReader.ReadString().ToLower());
+
+            default:
+                throw CreateCannotDeserializeFromBsonTypeException(bsonType);
         }
+    }
 
-        /// <summary>
-        /// Gets the representation.
-        /// </summary>
-        /// <value>
-        /// The representation.
-        /// </value>
-        public BsonType Representation
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return
+            base.Equals(obj) &&
+            obj is BooleanSerializer other &&
+            _representation.Equals(other._representation);
+    }
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => 0;
+
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The object.</param>
+    public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, bool value)
+    {
+        var bsonWriter = context.Writer;
+
+        switch (_representation)
         {
-            get { return _representation; }
-        }
+            case BsonType.Boolean:
+                bsonWriter.WriteBoolean(value);
+                break;
 
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        public override bool Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+            case BsonType.Decimal128:
+                bsonWriter.WriteDecimal128(value ? Decimal128.One : Decimal128.Zero);
+                break;
+
+            case BsonType.Double:
+                bsonWriter.WriteDouble(value ? 1.0 : 0.0);
+                break;
+
+            case BsonType.Int32:
+                bsonWriter.WriteInt32(value ? 1 : 0);
+                break;
+
+            case BsonType.Int64:
+                bsonWriter.WriteInt64(value ? 1 : 0);
+                break;
+
+            case BsonType.String:
+                bsonWriter.WriteString(JsonConvert.ToString(value));
+                break;
+
+            default:
+                var message = string.Format("'{0}' is not a valid Boolean representation.", _representation);
+                throw new BsonSerializationException(message);
+        }
+    }
+
+    /// <summary>
+    /// Returns a serializer that has been reconfigured with the specified representation.
+    /// </summary>
+    /// <param name="representation">The representation.</param>
+    /// <returns>The reconfigured serializer.</returns>
+    public BooleanSerializer WithRepresentation(BsonType representation)
+    {
+        if (representation == _representation)
         {
-            var bsonReader = context.Reader;
-
-            var bsonType = bsonReader.GetCurrentBsonType();
-            switch (bsonType)
-            {
-                case BsonType.Boolean:
-                    return bsonReader.ReadBoolean();
-
-                case BsonType.Decimal128:
-                    return bsonReader.ReadDecimal128() != Decimal128.Zero;
-
-                case BsonType.Double:
-                    return bsonReader.ReadDouble() != 0.0;
-
-                case BsonType.Int32:
-                    return bsonReader.ReadInt32() != 0;
-
-                case BsonType.Int64:
-                    return bsonReader.ReadInt64() != 0;
-
-                case BsonType.Null:
-                    bsonReader.ReadNull();
-                    return false;
-
-                case BsonType.String:
-                    return JsonConvert.ToBoolean(bsonReader.ReadString().ToLower());
-
-                default:
-                    throw CreateCannotDeserializeFromBsonTypeException(bsonType);
-            }
+            return this;
         }
-
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
+        else
         {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return
-                base.Equals(obj) &&
-                obj is BooleanSerializer other &&
-                _representation.Equals(other._representation);
+            return new BooleanSerializer(representation);
         }
+    }
 
-        /// <inheritdoc/>
-        public override int GetHashCode() => 0;
-
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The object.</param>
-        public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, bool value)
-        {
-            var bsonWriter = context.Writer;
-
-            switch (_representation)
-            {
-                case BsonType.Boolean:
-                    bsonWriter.WriteBoolean(value);
-                    break;
-
-                case BsonType.Decimal128:
-                    bsonWriter.WriteDecimal128(value ? Decimal128.One : Decimal128.Zero);
-                    break;
-
-                case BsonType.Double:
-                    bsonWriter.WriteDouble(value ? 1.0 : 0.0);
-                    break;
-
-                case BsonType.Int32:
-                    bsonWriter.WriteInt32(value ? 1 : 0);
-                    break;
-
-                case BsonType.Int64:
-                    bsonWriter.WriteInt64(value ? 1 : 0);
-                    break;
-
-                case BsonType.String:
-                    bsonWriter.WriteString(JsonConvert.ToString(value));
-                    break;
-
-                default:
-                    var message = string.Format("'{0}' is not a valid Boolean representation.", _representation);
-                    throw new BsonSerializationException(message);
-            }
-        }
-
-        /// <summary>
-        /// Returns a serializer that has been reconfigured with the specified representation.
-        /// </summary>
-        /// <param name="representation">The representation.</param>
-        /// <returns>The reconfigured serializer.</returns>
-        public BooleanSerializer WithRepresentation(BsonType representation)
-        {
-            if (representation == _representation)
-            {
-                return this;
-            }
-            else
-            {
-                return new BooleanSerializer(representation);
-            }
-        }
-
-        IBsonSerializer IRepresentationConfigurable.WithRepresentation(BsonType representation)
-        {
-            return WithRepresentation(representation);
-        }
+    IBsonSerializer IRepresentationConfigurable.WithRepresentation(BsonType representation)
+    {
+        return WithRepresentation(representation);
     }
 }

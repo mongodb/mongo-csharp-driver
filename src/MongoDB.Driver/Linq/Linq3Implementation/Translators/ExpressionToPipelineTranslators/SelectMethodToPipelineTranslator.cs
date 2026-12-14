@@ -22,48 +22,47 @@ using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
+
+internal static class SelectMethodToPipelineTranslator
 {
-    internal static class SelectMethodToPipelineTranslator
+    public static TranslatedPipeline Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedPipeline Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.Is(QueryableMethod.Select))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var sourceExpression = arguments[0];
+            var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
 
-            if (method.Is(QueryableMethod.Select))
+            var selectorLambda = ExpressionHelper.UnquoteLambda(arguments[1]);
+            if (selectorLambda.Body == selectorLambda.Parameters[0])
             {
-                var sourceExpression = arguments[0];
-                var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
-
-                var selectorLambda = ExpressionHelper.UnquoteLambda(arguments[1]);
-                if (selectorLambda.Body == selectorLambda.Parameters[0])
-                {
-                    return pipeline; // ignore identity projection: Select(x => x)
-                }
-
-                // check for client side projection after handling identity projection
-                ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method);
-
-                var sourceSerializer = pipeline.OutputSerializer;
-                AstProjectStage projectStage;
-                IBsonSerializer projectionSerializer;
-                try
-                {
-                    var selectorTranslation = ExpressionToAggregationExpressionTranslator.TranslateLambdaBody(context, selectorLambda, sourceSerializer, asRoot: true);
-                    (projectStage, projectionSerializer) = ProjectionHelper.CreateProjectStage(selectorTranslation);
-                }
-                catch (ExpressionNotSupportedException) when (context.TranslationOptions?.EnableClientSideProjections ?? false)
-                {
-                    (projectStage, projectionSerializer) = ClientSideProjectionTranslator.CreateProjectSnippetsStage(context, selectorLambda, sourceSerializer);
-                }
-
-                return projectStage == null ?
-                    pipeline.WithNewOutputSerializer(projectionSerializer) : // project directly off $$ROOT with no $project stage
-                    pipeline.AddStage(projectStage, projectionSerializer);
+                return pipeline; // ignore identity projection: Select(x => x)
             }
 
-            throw new ExpressionNotSupportedException(expression);
+            // check for client side projection after handling identity projection
+            ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method);
+
+            var sourceSerializer = pipeline.OutputSerializer;
+            AstProjectStage projectStage;
+            IBsonSerializer projectionSerializer;
+            try
+            {
+                var selectorTranslation = ExpressionToAggregationExpressionTranslator.TranslateLambdaBody(context, selectorLambda, sourceSerializer, asRoot: true);
+                (projectStage, projectionSerializer) = ProjectionHelper.CreateProjectStage(selectorTranslation);
+            }
+            catch (ExpressionNotSupportedException) when (context.TranslationOptions?.EnableClientSideProjections ?? false)
+            {
+                (projectStage, projectionSerializer) = ClientSideProjectionTranslator.CreateProjectSnippetsStage(context, selectorLambda, sourceSerializer);
+            }
+
+            return projectStage == null ?
+                pipeline.WithNewOutputSerializer(projectionSerializer) : // project directly off $$ROOT with no $project stage
+                pipeline.AddStage(projectStage, projectionSerializer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

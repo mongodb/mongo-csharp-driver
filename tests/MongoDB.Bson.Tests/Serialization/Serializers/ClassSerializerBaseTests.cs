@@ -16,81 +16,80 @@
 using FluentAssertions;
 using Xunit;
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+public class ClassSerializerBaseTests
 {
-    public class ClassSerializerBaseTests
+    [Fact]
+    public void Equals_derived_should_return_false()
     {
-        [Fact]
-        public void Equals_derived_should_return_false()
-        {
-            var x = (ClassSerializerBase<string>)new ConcreteClassSerializerBase<string>();
-            var y = new DerivedFromConcreteClassSerializerBase<string>();
+        var x = (ClassSerializerBase<string>)new ConcreteClassSerializerBase<string>();
+        var y = new DerivedFromConcreteClassSerializerBase<string>();
 
-            var result = x.Equals(y);
+        var result = x.Equals(y);
 
-            result.Should().Be(false);
-        }
+        result.Should().Be(false);
+    }
 
-        [Fact]
-        public void Equals_null_should_return_false()
-        {
-            var x = (ClassSerializerBase<string>)new ConcreteClassSerializerBase<string>();
+    [Fact]
+    public void Equals_null_should_return_false()
+    {
+        var x = (ClassSerializerBase<string>)new ConcreteClassSerializerBase<string>();
 
-            var result = x.Equals(null);
+        var result = x.Equals(null);
 
-            result.Should().Be(false);
-        }
+        result.Should().Be(false);
+    }
 
-        [Fact]
-        public void Equals_object_should_return_false()
-        {
-            var x = (ClassSerializerBase<string>)new ConcreteClassSerializerBase<string>();
-            var y = new object();
+    [Fact]
+    public void Equals_object_should_return_false()
+    {
+        var x = (ClassSerializerBase<string>)new ConcreteClassSerializerBase<string>();
+        var y = new object();
 
-            var result = x.Equals(y);
+        var result = x.Equals(y);
 
-            result.Should().Be(false);
-        }
+        result.Should().Be(false);
+    }
 
-        [Fact]
-        public void Equals_self_should_return_true()
-        {
-            var x = (ClassSerializerBase<string>)new ConcreteClassSerializerBase<string>();
+    [Fact]
+    public void Equals_self_should_return_true()
+    {
+        var x = (ClassSerializerBase<string>)new ConcreteClassSerializerBase<string>();
 
-            var result = x.Equals(x);
+        var result = x.Equals(x);
 
-            result.Should().Be(true);
-        }
+        result.Should().Be(true);
+    }
 
-        [Fact]
-        public void Equals_with_equal_fields_should_return_true()
-        {
-            var x = (ClassSerializerBase<string>)new ConcreteClassSerializerBase<string>();
-            var y = (ClassSerializerBase<string>)new ConcreteClassSerializerBase<string>();
+    [Fact]
+    public void Equals_with_equal_fields_should_return_true()
+    {
+        var x = (ClassSerializerBase<string>)new ConcreteClassSerializerBase<string>();
+        var y = (ClassSerializerBase<string>)new ConcreteClassSerializerBase<string>();
 
-            var result = x.Equals(y);
+        var result = x.Equals(y);
 
-            result.Should().Be(true);
-        }
+        result.Should().Be(true);
+    }
 
-        [Fact]
-        public void GetHashCode_should_return_zero()
-        {
-            var x = (ClassSerializerBase<string>)new ConcreteClassSerializerBase<string>();
+    [Fact]
+    public void GetHashCode_should_return_zero()
+    {
+        var x = (ClassSerializerBase<string>)new ConcreteClassSerializerBase<string>();
 
-            var result = x.GetHashCode();
+        var result = x.GetHashCode();
 
-            result.Should().Be(0);
-        }
+        result.Should().Be(0);
+    }
 
-        public class ConcreteClassSerializerBase<TValue> : ClassSerializerBase<TValue>
-            where TValue : class
-        {
-        }
+    public class ConcreteClassSerializerBase<TValue> : ClassSerializerBase<TValue>
+        where TValue : class
+    {
+    }
 
-        public class DerivedFromConcreteClassSerializerBase<TValue> : ConcreteClassSerializerBase<TValue>
-            where TValue : class
-        {
-        }
+    public class DerivedFromConcreteClassSerializerBase<TValue> : ConcreteClassSerializerBase<TValue>
+        where TValue : class
+    {
     }
 }

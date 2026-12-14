@@ -19,22 +19,21 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators
-{
-    internal static class ConstantExpressionToAggregationExpressionTranslator
-    {
-        public static TranslatedExpression Translate(TranslationContext context, ConstantExpression constantExpression)
-        {
-            var constantSerializer = context.GetSerializer(constantExpression);
-            return Translate(constantExpression, constantSerializer);
-        }
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators;
 
-        public static TranslatedExpression Translate(ConstantExpression constantExpression, IBsonSerializer constantSerializer)
-        {
-            var constantValue = constantExpression.Value;
-            var serializedValue = constantSerializer.ToBsonValue(constantValue);
-            var ast = AstExpression.Constant(serializedValue);
-            return new TranslatedExpression(constantExpression, ast, constantSerializer);
-        }
+internal static class ConstantExpressionToAggregationExpressionTranslator
+{
+    public static TranslatedExpression Translate(TranslationContext context, ConstantExpression constantExpression)
+    {
+        var constantSerializer = context.GetSerializer(constantExpression);
+        return Translate(constantExpression, constantSerializer);
+    }
+
+    public static TranslatedExpression Translate(ConstantExpression constantExpression, IBsonSerializer constantSerializer)
+    {
+        var constantValue = constantExpression.Value;
+        var serializedValue = constantSerializer.ToBsonValue(constantValue);
+        var ast = AstExpression.Constant(serializedValue);
+        return new TranslatedExpression(constantExpression, ast, constantSerializer);
     }
 }

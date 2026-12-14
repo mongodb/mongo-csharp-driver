@@ -21,166 +21,165 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Conventions;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Conventions
+namespace MongoDB.Bson.Tests.Serialization.Conventions;
+
+public class ImmutableTypeClassMapConventionTests
 {
-    public class ImmutableTypeClassMapConventionTests
+    private class TestClassA
     {
-        private class TestClassA
+        public string A { get; set; }
+        public string B { get; set; }
+    }
+
+    private class TestClassB
+    {
+        public string A { get; }
+        public string B { get; }
+
+        public TestClassB(string a, string b)
         {
-            public string A { get; set; }
-            public string B { get; set; }
+            A = a;
+            B = b;
+        }
+    }
+
+    private class TestClassC
+    {
+        public string A { get; }
+        public string B { get; }
+
+        public TestClassC(string a)
+            : this(a, null)
+        {
         }
 
-        private class TestClassB
+        public TestClassC(string a, string b)
         {
-            public string A { get; }
-            public string B { get; }
-
-            public TestClassB(string a, string b)
-            {
-                A = a;
-                B = b;
-            }
+            A = a;
+            B = b;
         }
+    }
 
-        private class TestClassC
-        {
-            public string A { get; }
-            public string B { get; }
+    private class TestClassD
+    {
+        public TestClassD(int a) { A = a; }
 
-            public TestClassC(string a)
-                : this(a, null)
-            {
-            }
+        public static TestClassD Default => new TestClassD(0);
 
-            public TestClassC(string a, string b)
-            {
-                A = a;
-                B = b;
-            }
-        }
+        public int A { get; }
+    }
 
-        private class TestClassD
-        {
-            public TestClassD(int a) { A = a; }
+    private class TestClassE
+    {
+        public TestClassE(int a) { A = a; }
 
-            public static TestClassD Default => new TestClassD(0);
+        public static TestClassE Default => new TestClassE(0);
 
-            public int A { get; }
-        }
+        public int A { get; set; }
+    }
 
-        private class TestClassE
-        {
-            public TestClassE(int a) { A = a; }
+    private class TestClassF
+    {
+        public TestClassF(int a) { A = a; }
 
-            public static TestClassE Default => new TestClassE(0);
+        public static TestClassF Default { get; set; } = new TestClassF(0);
 
-            public int A { get; set; }
-        }
+        public int A { get; }
+    }
 
-        private class TestClassF
-        {
-            public TestClassF(int a) { A = a; }
+    [Fact]
+    public void Anonymous_class_should_map_correctly()
+    {
+        var c = new { A = 1, B = 2 };
+        var classMap = BsonClassMap.LookupClassMap(c.GetType());
 
-            public static TestClassF Default { get; set; } = new TestClassF(0);
+        classMap.DeclaredMemberMaps.Select(m => m.MemberName).Should().Equal("A", "B");
+        classMap.CreatorMaps.Count().Should().Be(1);
+    }
 
-            public int A { get; }
-        }
+    [Fact]
+    public void TestClassA_should_map_correctly()
+    {
+        var classMap = BsonClassMap.LookupClassMap(typeof(TestClassA));
 
-        [Fact]
-        public void Anonymous_class_should_map_correctly()
-        {
-            var c = new { A = 1, B = 2 };
-            var classMap = BsonClassMap.LookupClassMap(c.GetType());
+        classMap.DeclaredMemberMaps.Select(m => m.MemberName).Should().Equal("A", "B");
+        classMap.CreatorMaps.Count().Should().Be(0);
+    }
 
-            classMap.DeclaredMemberMaps.Select(m => m.MemberName).Should().Equal("A", "B");
-            classMap.CreatorMaps.Count().Should().Be(1);
-        }
+    [Fact]
+    public void TestClassB_should_map_correctly()
+    {
+        var classMap = BsonClassMap.LookupClassMap(typeof(TestClassB));
 
-        [Fact]
-        public void TestClassA_should_map_correctly()
-        {
-            var classMap = BsonClassMap.LookupClassMap(typeof(TestClassA));
+        classMap.DeclaredMemberMaps.Select(m => m.MemberName).Should().Equal("A", "B");
+        classMap.CreatorMaps.Count().Should().Be(1);
+    }
 
-            classMap.DeclaredMemberMaps.Select(m => m.MemberName).Should().Equal("A", "B");
-            classMap.CreatorMaps.Count().Should().Be(0);
-        }
+    [Fact]
+    public void TestClassC_should_map_correctly()
+    {
+        var classMap = BsonClassMap.LookupClassMap(typeof(TestClassC));
 
-        [Fact]
-        public void TestClassB_should_map_correctly()
-        {
-            var classMap = BsonClassMap.LookupClassMap(typeof(TestClassB));
+        classMap.DeclaredMemberMaps.Select(m => m.MemberName).Should().Equal("A", "B");
+        classMap.CreatorMaps.Count().Should().Be(2);
+    }
 
-            classMap.DeclaredMemberMaps.Select(m => m.MemberName).Should().Equal("A", "B");
-            classMap.CreatorMaps.Count().Should().Be(1);
-        }
+    [Fact]
+    public void TestNoDefaultConstructorClassMapConventionWithTestClassA()
+    {
+        var convention = new ImmutableTypeClassMapConvention();
+        var classMap = new BsonClassMap<TestClassA>();
+        convention.Apply(classMap);
+        Assert.False(classMap.HasCreatorMaps);
+    }
 
-        [Fact]
-        public void TestClassC_should_map_correctly()
-        {
-            var classMap = BsonClassMap.LookupClassMap(typeof(TestClassC));
+    [Fact]
+    public void TestNoDefaultConstructorClassMapConventionWithTestClassB()
+    {
+        var convention = new ImmutableTypeClassMapConvention();
+        var classMap = new BsonClassMap<TestClassB>();
+        convention.Apply(classMap);
+        Assert.True(classMap.HasCreatorMaps);
+        Assert.Equal(1, classMap.CreatorMaps.Count());
+    }
 
-            classMap.DeclaredMemberMaps.Select(m => m.MemberName).Should().Equal("A", "B");
-            classMap.CreatorMaps.Count().Should().Be(2);
-        }
+    [Fact]
+    public void TestNoDefaultConstructorClassMapConventionWithTestClassC()
+    {
+        var convention = new ImmutableTypeClassMapConvention();
+        var classMap = new BsonClassMap<TestClassC>();
+        convention.Apply(classMap);
+        Assert.True(classMap.HasCreatorMaps);
+        Assert.Equal(2, classMap.CreatorMaps.Count());
+    }
 
-        [Fact]
-        public void TestNoDefaultConstructorClassMapConventionWithTestClassA()
-        {
-            var convention = new ImmutableTypeClassMapConvention();
-            var classMap = new BsonClassMap<TestClassA>();
-            convention.Apply(classMap);
-            Assert.False(classMap.HasCreatorMaps);
-        }
+    [Fact]
+    public void TestNoDefaultConstructorClassMapConventionWithTestClassD()
+    {
+        var convention = new ImmutableTypeClassMapConvention();
+        var classMap = new BsonClassMap<TestClassD>();
+        convention.Apply(classMap);
+        Assert.True(classMap.HasCreatorMaps);
+        Assert.Equal(1, classMap.CreatorMaps.Count());
+    }
 
-        [Fact]
-        public void TestNoDefaultConstructorClassMapConventionWithTestClassB()
-        {
-            var convention = new ImmutableTypeClassMapConvention();
-            var classMap = new BsonClassMap<TestClassB>();
-            convention.Apply(classMap);
-            Assert.True(classMap.HasCreatorMaps);
-            Assert.Equal(1, classMap.CreatorMaps.Count());
-        }
+    [Fact]
+    public void TestNoDefaultConstructorClassMapConventionWithTestClassE()
+    {
+        var convention = new ImmutableTypeClassMapConvention();
+        var classMap = new BsonClassMap<TestClassE>();
+        convention.Apply(classMap);
+        Assert.False(classMap.HasCreatorMaps);
+        Assert.Equal(0, classMap.CreatorMaps.Count());
+    }
 
-        [Fact]
-        public void TestNoDefaultConstructorClassMapConventionWithTestClassC()
-        {
-            var convention = new ImmutableTypeClassMapConvention();
-            var classMap = new BsonClassMap<TestClassC>();
-            convention.Apply(classMap);
-            Assert.True(classMap.HasCreatorMaps);
-            Assert.Equal(2, classMap.CreatorMaps.Count());
-        }
-
-        [Fact]
-        public void TestNoDefaultConstructorClassMapConventionWithTestClassD()
-        {
-            var convention = new ImmutableTypeClassMapConvention();
-            var classMap = new BsonClassMap<TestClassD>();
-            convention.Apply(classMap);
-            Assert.True(classMap.HasCreatorMaps);
-            Assert.Equal(1, classMap.CreatorMaps.Count());
-        }
-
-        [Fact]
-        public void TestNoDefaultConstructorClassMapConventionWithTestClassE()
-        {
-            var convention = new ImmutableTypeClassMapConvention();
-            var classMap = new BsonClassMap<TestClassE>();
-            convention.Apply(classMap);
-            Assert.False(classMap.HasCreatorMaps);
-            Assert.Equal(0, classMap.CreatorMaps.Count());
-        }
-
-        [Fact]
-        public void TestNoDefaultConstructorClassMapConventionWithTestClassF()
-        {
-            var convention = new ImmutableTypeClassMapConvention();
-            var classMap = new BsonClassMap<TestClassF>();
-            convention.Apply(classMap);
-            Assert.True(classMap.HasCreatorMaps);
-            Assert.Equal(1, classMap.CreatorMaps.Count());
-        }
+    [Fact]
+    public void TestNoDefaultConstructorClassMapConventionWithTestClassF()
+    {
+        var convention = new ImmutableTypeClassMapConvention();
+        var classMap = new BsonClassMap<TestClassF>();
+        convention.Apply(classMap);
+        Assert.True(classMap.HasCreatorMaps);
+        Assert.Equal(1, classMap.CreatorMaps.Count());
     }
 }

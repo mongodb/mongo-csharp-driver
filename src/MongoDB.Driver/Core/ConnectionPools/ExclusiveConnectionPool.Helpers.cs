@@ -29,1056 +29,1055 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.WireProtocol.Messages;
 using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
 
-namespace MongoDB.Driver.Core.ConnectionPools
+namespace MongoDB.Driver.Core.ConnectionPools;
+
+internal sealed partial class ExclusiveConnectionPool
 {
-    internal sealed partial class ExclusiveConnectionPool
+    private TimeSpan CalculateRemainingTimeout(TimeSpan timeout, Stopwatch stopwatch)
     {
-        private TimeSpan CalculateRemainingTimeout(TimeSpan timeout, Stopwatch stopwatch)
+        if (timeout == Timeout.InfiniteTimeSpan)
         {
-            if (timeout == Timeout.InfiniteTimeSpan)
-            {
-                return Timeout.InfiniteTimeSpan;
-            }
-
-            var elapsed = stopwatch.Elapsed;
-            var remainingTimeout = timeout - elapsed;
-
-            if (remainingTimeout < TimeSpan.Zero)
-            {
-                throw CreateTimeoutException(elapsed, $"Timed out waiting for a connection after {elapsed.TotalMilliseconds}ms.");
-            }
-
-            return remainingTimeout;
+            return Timeout.InfiniteTimeSpan;
         }
 
-        private Exception CreateTimeoutException(TimeSpan elapsed, string message)
+        var elapsed = stopwatch.Elapsed;
+        var remainingTimeout = timeout - elapsed;
+
+        if (remainingTimeout < TimeSpan.Zero)
         {
-            var checkOutsForCursorCount = _checkOutReasonCounter.GetCheckOutsCount(CheckOutReason.Cursor);
-            var checkOutsForTransactionCount = _checkOutReasonCounter.GetCheckOutsCount(CheckOutReason.Transaction);
-
-            // only use the expanded message format when connected to a load balancer
-            if (checkOutsForCursorCount != 0 || checkOutsForTransactionCount != 0)
-            {
-                var maxPoolSize = _settings.MaxConnections;
-                var availableConnectionsCount = AvailableCount;
-                var checkOutsCount = maxPoolSize - availableConnectionsCount;
-                var checkOutsForOtherCount = checkOutsCount - checkOutsForCursorCount - checkOutsForTransactionCount;
-
-                message =
-                    $"Timed out after {elapsed.TotalMilliseconds}ms waiting for a connection from the connection pool. " +
-                    $"maxPoolSize: {maxPoolSize}, " +
-                    $"connections in use by cursors: {checkOutsForCursorCount}, " +
-                    $"connections in use by transactions: {checkOutsForTransactionCount}, " +
-                    $"connections in use by other operations: {checkOutsForOtherCount}.";
-            }
-
-            return new TimeoutException(message);
+            throw CreateTimeoutException(elapsed, $"Timed out waiting for a connection after {elapsed.TotalMilliseconds}ms.");
         }
 
-        internal enum State
+        return remainingTimeout;
+    }
+
+    private Exception CreateTimeoutException(TimeSpan elapsed, string message)
+    {
+        var checkOutsForCursorCount = _checkOutReasonCounter.GetCheckOutsCount(CheckOutReason.Cursor);
+        var checkOutsForTransactionCount = _checkOutReasonCounter.GetCheckOutsCount(CheckOutReason.Transaction);
+
+        // only use the expanded message format when connected to a load balancer
+        if (checkOutsForCursorCount != 0 || checkOutsForTransactionCount != 0)
         {
-            Uninitialized,
-            Paused,
-            Ready,
-            ReadyNonPausable,
-            Disposed
+            var maxPoolSize = _settings.MaxConnections;
+            var availableConnectionsCount = AvailableCount;
+            var checkOutsCount = maxPoolSize - availableConnectionsCount;
+            var checkOutsForOtherCount = checkOutsCount - checkOutsForCursorCount - checkOutsForTransactionCount;
+
+            message =
+                $"Timed out after {elapsed.TotalMilliseconds}ms waiting for a connection from the connection pool. " +
+                $"maxPoolSize: {maxPoolSize}, " +
+                $"connections in use by cursors: {checkOutsForCursorCount}, " +
+                $"connections in use by transactions: {checkOutsForTransactionCount}, " +
+                $"connections in use by other operations: {checkOutsForOtherCount}.";
         }
 
-        // Not thread safe
-        internal sealed class PoolState
+        return new TimeoutException(message);
+    }
+
+    internal enum State
+    {
+        Uninitialized,
+        Paused,
+        Ready,
+        ReadyNonPausable,
+        Disposed
+    }
+
+    // Not thread safe
+    internal sealed class PoolState
+    {
+        private static readonly bool[,] s_transitions;
+        private State _state;
+        private readonly string _poolIdentifier;
+
+        static PoolState()
         {
-            private static readonly bool[,] s_transitions;
-            private State _state;
-            private readonly string _poolIdentifier;
+            s_transitions = new bool[5, 5];
+            s_transitions[(int)State.Paused, (int)State.Paused] = true;
+            s_transitions[(int)State.Paused, (int)State.Ready] = true;
+            s_transitions[(int)State.Paused, (int)State.ReadyNonPausable] = true;
+            s_transitions[(int)State.Ready, (int)State.Ready] = true;
+            s_transitions[(int)State.Ready, (int)State.Paused] = true;
+            s_transitions[(int)State.ReadyNonPausable, (int)State.ReadyNonPausable] = true;
+            s_transitions[(int)State.Uninitialized, (int)State.Paused] = true;
 
-            static PoolState()
-            {
-                s_transitions = new bool[5, 5];
-                s_transitions[(int)State.Paused, (int)State.Paused] = true;
-                s_transitions[(int)State.Paused, (int)State.Ready] = true;
-                s_transitions[(int)State.Paused, (int)State.ReadyNonPausable] = true;
-                s_transitions[(int)State.Ready, (int)State.Ready] = true;
-                s_transitions[(int)State.Ready, (int)State.Paused] = true;
-                s_transitions[(int)State.ReadyNonPausable, (int)State.ReadyNonPausable] = true;
-                s_transitions[(int)State.Uninitialized, (int)State.Paused] = true;
+            s_transitions[(int)State.Disposed, (int)State.Disposed] = true;
+            s_transitions[(int)State.Paused, (int)State.Disposed] = true;
+            s_transitions[(int)State.Ready, (int)State.Disposed] = true;
+            s_transitions[(int)State.ReadyNonPausable, (int)State.Disposed] = true;
+            s_transitions[(int)State.Uninitialized, (int)State.Disposed] = true;
+        }
 
-                s_transitions[(int)State.Disposed, (int)State.Disposed] = true;
-                s_transitions[(int)State.Paused, (int)State.Disposed] = true;
-                s_transitions[(int)State.Ready, (int)State.Disposed] = true;
-                s_transitions[(int)State.ReadyNonPausable, (int)State.Disposed] = true;
-                s_transitions[(int)State.Uninitialized, (int)State.Disposed] = true;
-            }
+        public PoolState(string poolIdentifier)
+        {
+            _state = State.Uninitialized;
+            _poolIdentifier = poolIdentifier;
+        }
 
-            public PoolState(string poolIdentifier)
-            {
-                _state = State.Uninitialized;
-                _poolIdentifier = poolIdentifier;
-            }
+        public bool IsDisposed => _state == State.Disposed;
+        public State State => _state;
 
-            public bool IsDisposed => _state == State.Disposed;
-            public State State => _state;
-
-            // returns whether the current transition is not self-transition
-            public bool TransitionState(State newState)
-            {
-                var previousState = _state;
-                if (!s_transitions[(int)_state, (int)newState])
-                {
-                    ThrowIfDisposed();
-
-                    throw new InvalidOperationException($"Invalid transition {_state} to {newState}.");
-                }
-
-                _state = newState;
-
-                return previousState != newState;
-            }
-
-            public void ThrowIfDisposed()
-            {
-                if (_state == State.Disposed)
-                {
-                    throw new ObjectDisposedException(nameof(ExclusiveConnectionPool));
-                }
-            }
-
-            public void ThrowIfNotReady()
+        // returns whether the current transition is not self-transition
+        public bool TransitionState(State newState)
+        {
+            var previousState = _state;
+            if (!s_transitions[(int)_state, (int)newState])
             {
                 ThrowIfDisposed();
 
-                var state = _state;
-                if (state == State.Paused)
-                {
-                    throw MongoConnectionPoolPausedException.ForConnectionPool(_poolIdentifier);
-                }
-                else if (state != State.Ready && state != State.ReadyNonPausable)
-                {
-                    throw new InvalidOperationException($"ConnectionPool must be ready, but is in {state} state.");
-                }
+                throw new InvalidOperationException($"Invalid transition {_state} to {newState}.");
             }
 
-            public void ThrowIfNotReadyNonPausable()
-            {
-                ThrowIfDisposed();
+            _state = newState;
 
-                var state = _state;
-                if (state != State.ReadyNonPausable)
-                {
-                    throw new InvalidOperationException($"ConnectionPool must be ready non pausable, but is in {state} state.");
-                }
-            }
-
-            public void ThrowIfNotInitialized()
-            {
-                if (_state == State.Uninitialized)
-                {
-                    throw new InvalidOperationException("ConnectionPool must be initialized.");
-                }
-            }
-
-            public override string ToString() => State.ToString();
+            return previousState != newState;
         }
 
-        private sealed class AcquireConnectionHelper : IDisposable
+        public void ThrowIfDisposed()
         {
-            private readonly ExclusiveConnectionPool _pool;
-
-            private SemaphoreSlimSignalable.SemaphoreWaitResult _poolQueueWaitResult;
-
-            public AcquireConnectionHelper(ExclusiveConnectionPool pool)
+            if (_state == State.Disposed)
             {
-                _pool = pool;
+                throw new ObjectDisposedException(nameof(ExclusiveConnectionPool));
             }
+        }
 
-            public IConnectionHandle AcquireConnection(OperationContext operationContext)
+        public void ThrowIfNotReady()
+        {
+            ThrowIfDisposed();
+
+            var state = _state;
+            if (state == State.Paused)
             {
-                var stopwatch = new Stopwatch();
-                try
-                {
-                    StartCheckingOut(stopwatch);
-                    var waitQueueTimeout = operationContext.RemainingTimeoutOrDefault(_pool.Settings.WaitQueueTimeout);
-                    _poolQueueWaitResult = _pool._maxConnectionsQueue.WaitSignaled(waitQueueTimeout, operationContext.CancellationToken);
-
-                    if (_poolQueueWaitResult == SemaphoreSlimSignalable.SemaphoreWaitResult.Entered)
-                    {
-                        PooledConnection pooledConnection;
-                        ThrowIfTimedOut(operationContext, stopwatch);
-
-                        using (var connectionCreator = new ConnectionCreator(_pool))
-                        {
-                            waitQueueTimeout = _pool.CalculateRemainingTimeout(waitQueueTimeout, stopwatch);
-                            pooledConnection = connectionCreator.CreateOpenedOrReuse(operationContext, waitQueueTimeout);
-                        }
-
-                        return EndCheckingOut(pooledConnection, stopwatch);
-                    }
-
-                    stopwatch.Stop();
-                    throw CreateException(stopwatch.Elapsed);
-                }
-                catch (Exception ex)
-                {
-                    stopwatch.Stop();
-                    HandleException(ex, stopwatch.Elapsed);
-                    throw;
-                }
+                throw MongoConnectionPoolPausedException.ForConnectionPool(_poolIdentifier);
             }
-
-            public async Task<IConnectionHandle> AcquireConnectionAsync(OperationContext operationContext)
+            else if (state != State.Ready && state != State.ReadyNonPausable)
             {
-                var stopwatch = new Stopwatch();
-                try
-                {
-                    StartCheckingOut(stopwatch);
-                    var waitQueueTimeout = operationContext.RemainingTimeoutOrDefault(_pool.Settings.WaitQueueTimeout);
-                    _poolQueueWaitResult = await _pool._maxConnectionsQueue.WaitSignaledAsync(waitQueueTimeout, operationContext.CancellationToken).ConfigureAwait(false);
-
-                    if (_poolQueueWaitResult == SemaphoreSlimSignalable.SemaphoreWaitResult.Entered)
-                    {
-                        PooledConnection pooledConnection;
-                        ThrowIfTimedOut(operationContext, stopwatch);
-
-                        using (var connectionCreator = new ConnectionCreator(_pool))
-                        {
-                            waitQueueTimeout = _pool.CalculateRemainingTimeout(waitQueueTimeout, stopwatch);
-                            pooledConnection = await connectionCreator.CreateOpenedOrReuseAsync(operationContext, waitQueueTimeout).ConfigureAwait(false);
-                        }
-
-                        return EndCheckingOut(pooledConnection, stopwatch);
-                    }
-
-                    stopwatch.Stop();
-                    throw CreateException(stopwatch.Elapsed);
-                }
-                catch (Exception ex)
-                {
-                    stopwatch.Stop();
-                    HandleException(ex, stopwatch.Elapsed);
-                    throw;
-                }
+                throw new InvalidOperationException($"ConnectionPool must be ready, but is in {state} state.");
             }
+        }
 
-            public void Dispose()
+        public void ThrowIfNotReadyNonPausable()
+        {
+            ThrowIfDisposed();
+
+            var state = _state;
+            if (state != State.ReadyNonPausable)
             {
+                throw new InvalidOperationException($"ConnectionPool must be ready non pausable, but is in {state} state.");
+            }
+        }
+
+        public void ThrowIfNotInitialized()
+        {
+            if (_state == State.Uninitialized)
+            {
+                throw new InvalidOperationException("ConnectionPool must be initialized.");
+            }
+        }
+
+        public override string ToString() => State.ToString();
+    }
+
+    private sealed class AcquireConnectionHelper : IDisposable
+    {
+        private readonly ExclusiveConnectionPool _pool;
+
+        private SemaphoreSlimSignalable.SemaphoreWaitResult _poolQueueWaitResult;
+
+        public AcquireConnectionHelper(ExclusiveConnectionPool pool)
+        {
+            _pool = pool;
+        }
+
+        public IConnectionHandle AcquireConnection(OperationContext operationContext)
+        {
+            var stopwatch = new Stopwatch();
+            try
+            {
+                StartCheckingOut(stopwatch);
+                var waitQueueTimeout = operationContext.RemainingTimeoutOrDefault(_pool.Settings.WaitQueueTimeout);
+                _poolQueueWaitResult = _pool._maxConnectionsQueue.WaitSignaled(waitQueueTimeout, operationContext.CancellationToken);
+
                 if (_poolQueueWaitResult == SemaphoreSlimSignalable.SemaphoreWaitResult.Entered)
                 {
-                    try
+                    PooledConnection pooledConnection;
+                    ThrowIfTimedOut(operationContext, stopwatch);
+
+                    using (var connectionCreator = new ConnectionCreator(_pool))
                     {
-                        _pool._maxConnectionsQueue.Release();
+                        waitQueueTimeout = _pool.CalculateRemainingTimeout(waitQueueTimeout, stopwatch);
+                        pooledConnection = connectionCreator.CreateOpenedOrReuse(operationContext, waitQueueTimeout);
                     }
-                    catch
-                    {
-                        // TODO: log this, but don't throw... it's a bug if we get here
-                    }
+
+                    return EndCheckingOut(pooledConnection, stopwatch);
                 }
+
+                stopwatch.Stop();
+                throw CreateException(stopwatch.Elapsed);
             }
-
-            private void ThrowIfTimedOut(OperationContext operationContext, Stopwatch stopwatch)
+            catch (Exception ex)
             {
-                if (operationContext.IsTimedOut())
-                {
-                    stopwatch.Stop();
-                    throw _pool.CreateTimeoutException(stopwatch.Elapsed, $"Timed out waiting for a connection after {stopwatch.ElapsedMilliseconds}ms.");
-                }
-            }
-
-            private void StartCheckingOut(Stopwatch stopwatch)
-            {
-                _pool._eventLogger.LogAndPublish(new ConnectionPoolCheckingOutConnectionEvent(_pool._serverId, EventContext.OperationId));
-                stopwatch.Start();
-
-                _pool._poolState.ThrowIfNotReady();
-            }
-
-            private IConnectionHandle EndCheckingOut(PooledConnection pooledConnection, Stopwatch stopwatch)
-            {
-                var reference = new ReferenceCounted<PooledConnection>(pooledConnection, _pool.ReleaseConnection);
-                var connectionHandle = new AcquiredConnection(_pool, reference);
-
-                _pool._eventLogger.LogAndPublish(new ConnectionPoolCheckedOutConnectionEvent(connectionHandle.ConnectionId, stopwatch.Elapsed, EventContext.OperationId));
-
-                // no need to release the semaphore
-                _poolQueueWaitResult = SemaphoreSlimSignalable.SemaphoreWaitResult.None;
-
-                return connectionHandle;
-            }
-
-            private Exception CreateException(TimeSpan elapsed) =>
-                _poolQueueWaitResult switch
-                {
-                    SemaphoreSlimSignalable.SemaphoreWaitResult.Signaled =>
-                        MongoConnectionPoolPausedException.ForConnectionPool(_pool._endPoint),
-                    SemaphoreSlimSignalable.SemaphoreWaitResult.TimedOut =>
-                        _pool.CreateTimeoutException(elapsed, $"Timed out waiting for a connection after {elapsed.TotalMilliseconds}ms."),
-                    // should not be reached
-                    _ => new InvalidOperationException($"Invalid {_poolQueueWaitResult}.")
-                };
-
-            private void HandleException(Exception ex, TimeSpan elapsedTime)
-            {
-                var reason = ex switch
-                {
-                    ObjectDisposedException => ConnectionCheckOutFailedReason.PoolClosed,
-                    TimeoutException => ConnectionCheckOutFailedReason.Timeout,
-                    _ => ConnectionCheckOutFailedReason.ConnectionError
-                };
-
-                _pool._eventLogger.LogAndPublish(new ConnectionPoolCheckingOutConnectionFailedEvent(_pool._serverId, ex, EventContext.OperationId, elapsedTime, reason));
+                stopwatch.Stop();
+                HandleException(ex, stopwatch.Elapsed);
+                throw;
             }
         }
 
-        internal sealed class PooledConnection : IConnection, ICheckOutReasonTracker
+        public async Task<IConnectionHandle> AcquireConnectionAsync(OperationContext operationContext)
         {
-            private CheckOutReason? _checkOutReason;
-            private readonly IConnection _connection;
-            private readonly ExclusiveConnectionPool _connectionPool;
-            private volatile bool _closedWhileInUse;
-            private int _generation;
-            private bool _disposed;
-
-            public PooledConnection(ExclusiveConnectionPool connectionPool, IConnection connection)
+            var stopwatch = new Stopwatch();
+            try
             {
-                _connectionPool = connectionPool;
-                _connection = connection;
-                _generation = connectionPool._generation;
-            }
+                StartCheckingOut(stopwatch);
+                var waitQueueTimeout = operationContext.RemainingTimeoutOrDefault(_pool.Settings.WaitQueueTimeout);
+                _poolQueueWaitResult = await _pool._maxConnectionsQueue.WaitSignaledAsync(waitQueueTimeout, operationContext.CancellationToken).ConfigureAwait(false);
 
-            public CheckOutReason? CheckOutReason
-            {
-                get
+                if (_poolQueueWaitResult == SemaphoreSlimSignalable.SemaphoreWaitResult.Entered)
                 {
-                    return _checkOutReason;
+                    PooledConnection pooledConnection;
+                    ThrowIfTimedOut(operationContext, stopwatch);
+
+                    using (var connectionCreator = new ConnectionCreator(_pool))
+                    {
+                        waitQueueTimeout = _pool.CalculateRemainingTimeout(waitQueueTimeout, stopwatch);
+                        pooledConnection = await connectionCreator.CreateOpenedOrReuseAsync(operationContext, waitQueueTimeout).ConfigureAwait(false);
+                    }
+
+                    return EndCheckingOut(pooledConnection, stopwatch);
                 }
-            }
 
-            public ConnectionId ConnectionId
+                stopwatch.Stop();
+                throw CreateException(stopwatch.Elapsed);
+            }
+            catch (Exception ex)
             {
-                get { return _connection.ConnectionId; }
+                stopwatch.Stop();
+                HandleException(ex, stopwatch.Elapsed);
+                throw;
             }
+        }
 
-            public ConnectionDescription Description
-            {
-                get { return _connection.Description; }
-            }
-
-            public EndPoint EndPoint
-            {
-                get { return _connection.EndPoint; }
-            }
-
-            public int Generation
-            {
-                get { return _generation; }
-            }
-
-            public bool IsDisposed
-            {
-                get { return _disposed; }
-            }
-
-            public bool IsExpired
-            {
-                get { return _disposed || _generation < _connectionPool.GetGeneration(_connection.Description?.ServiceId) || _connection.IsExpired; }
-            }
-
-            public ConnectionSettings Settings
-            {
-                get { return _connection.Settings; }
-            }
-
-            public void CloseWhileInUse()
-            {
-                _closedWhileInUse = true;
-                Dispose();
-            }
-
-            public void Dispose()
-            {
-                if (!_disposed)
-                {
-                    _connection.Dispose();
-                    _disposed = true;
-                }
-            }
-
-            public void Open(OperationContext operationContext)
+        public void Dispose()
+        {
+            if (_poolQueueWaitResult == SemaphoreSlimSignalable.SemaphoreWaitResult.Entered)
             {
                 try
                 {
-                    _connection.Open(operationContext);
-                    SetEffectiveGenerationIfRequired(_connection.Description);
+                    _pool._maxConnectionsQueue.Release();
                 }
-                catch (ObjectDisposedException ex) when (_closedWhileInUse)
+                catch
                 {
-                    throw CreateConnectionClosedException(ex);
-                }
-                catch (MongoConnectionException ex)
-                {
-                    SetEffectiveGenerationIfRequired(_connection.Description);
-                    EnrichExceptionDetails(ex);
-                    throw;
-                }
-            }
-
-            public async Task OpenAsync(OperationContext operationContext)
-            {
-                try
-                {
-                    await _connection.OpenAsync(operationContext).ConfigureAwait(false);
-                    SetEffectiveGenerationIfRequired(_connection.Description);
-                }
-                catch (ObjectDisposedException ex) when (_closedWhileInUse)
-                {
-                    throw CreateConnectionClosedException(ex);
-                }
-                catch (MongoConnectionException ex)
-                {
-                    SetEffectiveGenerationIfRequired(_connection.Description);
-                    EnrichExceptionDetails(ex);
-                    throw;
-                }
-            }
-
-            public void Reauthenticate(OperationContext operationContext)
-            {
-                try
-                {
-                    _connection.Reauthenticate(operationContext);
-                }
-                catch (ObjectDisposedException ex) when (_closedWhileInUse)
-                {
-                    throw CreateConnectionClosedException(ex);
-                }
-            }
-
-            public async Task ReauthenticateAsync(OperationContext operationContext)
-            {
-                try
-                {
-                    await _connection.ReauthenticateAsync(operationContext).ConfigureAwait(false);
-                }
-                catch (ObjectDisposedException ex) when (_closedWhileInUse)
-                {
-                    throw CreateConnectionClosedException(ex);
-                }
-            }
-
-            public ResponseCommandMessage ReceiveMessage(OperationContext operationContext, int responseTo, MessageEncoderSettings messageEncoderSettings)
-            {
-                try
-                {
-                    return _connection.ReceiveMessage(operationContext, responseTo, messageEncoderSettings);
-                }
-                catch (ObjectDisposedException ex) when (_closedWhileInUse)
-                {
-                    throw CreateConnectionClosedException(ex);
-                }
-                catch (MongoConnectionException ex)
-                {
-                    EnrichExceptionDetails(ex);
-                    throw;
-                }
-            }
-
-            public async Task<ResponseCommandMessage> ReceiveMessageAsync(OperationContext operationContext, int responseTo, MessageEncoderSettings messageEncoderSettings)
-            {
-                try
-                {
-                    return await _connection.ReceiveMessageAsync(operationContext, responseTo, messageEncoderSettings).ConfigureAwait(false);
-                }
-                catch (ObjectDisposedException ex) when (_closedWhileInUse)
-                {
-                    throw CreateConnectionClosedException(ex);
-                }
-                catch (MongoConnectionException ex)
-                {
-                    EnrichExceptionDetails(ex);
-                    throw;
-                }
-            }
-
-            public void SendMessage(OperationContext operationContext, RequestCommandMessage message, MessageEncoderSettings messageEncoderSettings)
-            {
-                try
-                {
-                    _connection.SendMessage(operationContext, message, messageEncoderSettings);
-                }
-                catch (ObjectDisposedException ex) when (_closedWhileInUse)
-                {
-                    throw CreateConnectionClosedException(ex);
-                }
-                catch (MongoConnectionException ex)
-                {
-                    EnrichExceptionDetails(ex);
-                    throw;
-                }
-            }
-
-            public async Task SendMessageAsync(OperationContext operationContext, RequestCommandMessage message, MessageEncoderSettings messageEncoderSettings)
-            {
-                try
-                {
-                    await _connection.SendMessageAsync(operationContext, message, messageEncoderSettings).ConfigureAwait(false);
-                }
-                catch (ObjectDisposedException ex) when (_closedWhileInUse)
-                {
-                    throw CreateConnectionClosedException(ex);
-                }
-                catch (MongoConnectionException ex)
-                {
-                    EnrichExceptionDetails(ex);
-                    throw;
-                }
-            }
-
-            public void CompleteCommandActivityWithException(Exception exception)
-            {
-                _connection.CompleteCommandActivityWithException(exception);
-            }
-
-            public void EnsureCommandActivityCompleted()
-            {
-                _connection.EnsureCommandActivityCompleted();
-            }
-
-            public void SetCheckOutReasonIfNotAlreadySet(CheckOutReason reason)
-            {
-                if (_checkOutReason == null)
-                {
-                    _checkOutReason = reason;
-                    _connectionPool._checkOutReasonCounter.Increment(reason);
-                }
-            }
-
-            private MongoConnectionException CreateConnectionClosedException(Exception ex)
-            {
-                var connectionException = new MongoConnectionException(ConnectionId, "The underlying connection was closed.", ex);
-                EnrichExceptionDetails(connectionException);
-                return connectionException;
-            }
-
-            private void EnrichExceptionDetails(MongoConnectionException ex)
-            {
-                // should be refactored in CSHARP-3720
-                ex.Generation = _generation;
-                ex.ServiceId = _connection?.Description?.ServiceId;
-            }
-
-            private void SetEffectiveGenerationIfRequired(ConnectionDescription description)
-            {
-                if (_connectionPool._serviceStates.TryGetGeneration(description?.ServiceId, out var effectiveGeneration))
-                {
-                    _generation = effectiveGeneration;
+                    // TODO: log this, but don't throw... it's a bug if we get here
                 }
             }
         }
 
-        private sealed class AcquiredConnection : IConnectionHandle, ICheckOutReasonTracker
+        private void ThrowIfTimedOut(OperationContext operationContext, Stopwatch stopwatch)
         {
-            private readonly ExclusiveConnectionPool _connectionPool;
-            private bool _disposed;
-            private readonly ReferenceCounted<PooledConnection> _reference;
-
-            public AcquiredConnection(ExclusiveConnectionPool connectionPool, ReferenceCounted<PooledConnection> reference)
+            if (operationContext.IsTimedOut())
             {
-                _connectionPool = connectionPool;
-                _reference = reference;
-            }
-
-            public CheckOutReason? CheckOutReason
-            {
-                get
-                {
-                    return _reference.Instance.CheckOutReason;
-                }
-            }
-
-            public ConnectionId ConnectionId
-            {
-                get { return _reference.Instance.ConnectionId; }
-            }
-
-            public ConnectionDescription Description
-            {
-                get { return _reference.Instance.Description; }
-            }
-
-            public EndPoint EndPoint
-            {
-                get { return _reference.Instance.EndPoint; }
-            }
-
-            public int Generation
-            {
-                get { return _reference.Instance.Generation; }
-            }
-
-            public bool IsExpired
-            {
-                get
-                {
-                    return _connectionPool._poolState.IsDisposed || _reference.Instance.IsExpired;
-                }
-            }
-
-            public ConnectionSettings Settings
-            {
-                get { return _reference.Instance.Settings; }
-            }
-
-            public void Dispose()
-            {
-                if (!_disposed)
-                {
-                    _reference.DecrementReferenceCount();
-                    _disposed = true;
-                }
-            }
-
-            public IConnectionHandle Fork()
-            {
-                ThrowIfDisposed();
-                _reference.IncrementReferenceCount();
-                return new AcquiredConnection(_connectionPool, _reference);
-            }
-
-            public void Open(OperationContext operationContext)
-            {
-                ThrowIfDisposed();
-                _reference.Instance.Open(operationContext);
-            }
-
-            public Task OpenAsync(OperationContext operationContext)
-            {
-                ThrowIfDisposed();
-                return _reference.Instance.OpenAsync(operationContext);
-            }
-
-            public void Reauthenticate(OperationContext operationContext)
-            {
-                ThrowIfDisposed();
-                _reference.Instance.Reauthenticate(operationContext);
-            }
-
-            public Task ReauthenticateAsync(OperationContext operationContext)
-            {
-                ThrowIfDisposed();
-                return _reference.Instance.ReauthenticateAsync(operationContext);
-            }
-
-            public Task<ResponseCommandMessage> ReceiveMessageAsync(OperationContext operationContext, int responseTo, MessageEncoderSettings messageEncoderSettings)
-            {
-                ThrowIfDisposed();
-                return _reference.Instance.ReceiveMessageAsync(operationContext, responseTo, messageEncoderSettings);
-            }
-
-            public ResponseCommandMessage ReceiveMessage(OperationContext operationContext, int responseTo, MessageEncoderSettings messageEncoderSettings)
-            {
-                ThrowIfDisposed();
-                return _reference.Instance.ReceiveMessage(operationContext, responseTo, messageEncoderSettings);
-            }
-
-            public void SendMessage(OperationContext operationContext, RequestCommandMessage message, MessageEncoderSettings messageEncoderSettings)
-            {
-                ThrowIfDisposed();
-                _reference.Instance.SendMessage(operationContext, message, messageEncoderSettings);
-            }
-
-            public Task SendMessageAsync(OperationContext operationContext, RequestCommandMessage message, MessageEncoderSettings messageEncoderSettings)
-            {
-                ThrowIfDisposed();
-                return _reference.Instance.SendMessageAsync(operationContext, message, messageEncoderSettings);
-            }
-
-            public void CompleteCommandActivityWithException(Exception exception)
-            {
-                ThrowIfDisposed();
-                _reference.Instance.CompleteCommandActivityWithException(exception);
-            }
-
-            public void EnsureCommandActivityCompleted()
-            {
-                ThrowIfDisposed();
-                _reference.Instance.EnsureCommandActivityCompleted();
-            }
-
-            public void SetCheckOutReasonIfNotAlreadySet(CheckOutReason reason)
-            {
-                ThrowIfDisposed();
-                _reference.Instance.SetCheckOutReasonIfNotAlreadySet(reason);
-            }
-
-            private void ThrowIfDisposed()
-            {
-                if (_disposed)
-                {
-                    throw new ObjectDisposedException(GetType().Name);
-                }
+                stopwatch.Stop();
+                throw _pool.CreateTimeoutException(stopwatch.Elapsed, $"Timed out waiting for a connection after {stopwatch.ElapsedMilliseconds}ms.");
             }
         }
 
-        internal sealed class ListConnectionHolder
+        private void StartCheckingOut(Stopwatch stopwatch)
         {
-            private readonly SemaphoreSlimSignalable _semaphoreSlimSignalable;
-            private readonly object _lock = new object();
-            private readonly object _lockInUse = new object();
-            private readonly List<PooledConnection> _connections;
-            private readonly List<PooledConnection> _connectionsInUse;
-            private readonly EventLogger<LogCategories.Connection> _eventLogger;
+            _pool._eventLogger.LogAndPublish(new ConnectionPoolCheckingOutConnectionEvent(_pool._serverId, EventContext.OperationId));
+            stopwatch.Start();
 
-            public ListConnectionHolder(EventLogger<LogCategories.Connection> eventLogger, SemaphoreSlimSignalable semaphoreSlimSignalable)
+            _pool._poolState.ThrowIfNotReady();
+        }
+
+        private IConnectionHandle EndCheckingOut(PooledConnection pooledConnection, Stopwatch stopwatch)
+        {
+            var reference = new ReferenceCounted<PooledConnection>(pooledConnection, _pool.ReleaseConnection);
+            var connectionHandle = new AcquiredConnection(_pool, reference);
+
+            _pool._eventLogger.LogAndPublish(new ConnectionPoolCheckedOutConnectionEvent(connectionHandle.ConnectionId, stopwatch.Elapsed, EventContext.OperationId));
+
+            // no need to release the semaphore
+            _poolQueueWaitResult = SemaphoreSlimSignalable.SemaphoreWaitResult.None;
+
+            return connectionHandle;
+        }
+
+        private Exception CreateException(TimeSpan elapsed) =>
+            _poolQueueWaitResult switch
             {
-                _semaphoreSlimSignalable = semaphoreSlimSignalable;
-                _connections = new List<PooledConnection>();
-                _connectionsInUse = new List<PooledConnection>();
-                _eventLogger = eventLogger;
-            }
+                SemaphoreSlimSignalable.SemaphoreWaitResult.Signaled =>
+                    MongoConnectionPoolPausedException.ForConnectionPool(_pool._endPoint),
+                SemaphoreSlimSignalable.SemaphoreWaitResult.TimedOut =>
+                    _pool.CreateTimeoutException(elapsed, $"Timed out waiting for a connection after {elapsed.TotalMilliseconds}ms."),
+                // should not be reached
+                _ => new InvalidOperationException($"Invalid {_poolQueueWaitResult}.")
+            };
 
-            public int Count
+        private void HandleException(Exception ex, TimeSpan elapsedTime)
+        {
+            var reason = ex switch
             {
-                get
-                {
-                    lock (_lock)
-                    {
-                        return _connections.Count;
-                    }
-                }
-            }
+                ObjectDisposedException => ConnectionCheckOutFailedReason.PoolClosed,
+                TimeoutException => ConnectionCheckOutFailedReason.Timeout,
+                _ => ConnectionCheckOutFailedReason.ConnectionError
+            };
 
-            public void Clear()
+            _pool._eventLogger.LogAndPublish(new ConnectionPoolCheckingOutConnectionFailedEvent(_pool._serverId, ex, EventContext.OperationId, elapsedTime, reason));
+        }
+    }
+
+    internal sealed class PooledConnection : IConnection, ICheckOutReasonTracker
+    {
+        private CheckOutReason? _checkOutReason;
+        private readonly IConnection _connection;
+        private readonly ExclusiveConnectionPool _connectionPool;
+        private volatile bool _closedWhileInUse;
+        private int _generation;
+        private bool _disposed;
+
+        public PooledConnection(ExclusiveConnectionPool connectionPool, IConnection connection)
+        {
+            _connectionPool = connectionPool;
+            _connection = connection;
+            _generation = connectionPool._generation;
+        }
+
+        public CheckOutReason? CheckOutReason
+        {
+            get
+            {
+                return _checkOutReason;
+            }
+        }
+
+        public ConnectionId ConnectionId
+        {
+            get { return _connection.ConnectionId; }
+        }
+
+        public ConnectionDescription Description
+        {
+            get { return _connection.Description; }
+        }
+
+        public EndPoint EndPoint
+        {
+            get { return _connection.EndPoint; }
+        }
+
+        public int Generation
+        {
+            get { return _generation; }
+        }
+
+        public bool IsDisposed
+        {
+            get { return _disposed; }
+        }
+
+        public bool IsExpired
+        {
+            get { return _disposed || _generation < _connectionPool.GetGeneration(_connection.Description?.ServiceId) || _connection.IsExpired; }
+        }
+
+        public ConnectionSettings Settings
+        {
+            get { return _connection.Settings; }
+        }
+
+        public void CloseWhileInUse()
+        {
+            _closedWhileInUse = true;
+            Dispose();
+        }
+
+        public void Dispose()
+        {
+            if (!_disposed)
+            {
+                _connection.Dispose();
+                _disposed = true;
+            }
+        }
+
+        public void Open(OperationContext operationContext)
+        {
+            try
+            {
+                _connection.Open(operationContext);
+                SetEffectiveGenerationIfRequired(_connection.Description);
+            }
+            catch (ObjectDisposedException ex) when (_closedWhileInUse)
+            {
+                throw CreateConnectionClosedException(ex);
+            }
+            catch (MongoConnectionException ex)
+            {
+                SetEffectiveGenerationIfRequired(_connection.Description);
+                EnrichExceptionDetails(ex);
+                throw;
+            }
+        }
+
+        public async Task OpenAsync(OperationContext operationContext)
+        {
+            try
+            {
+                await _connection.OpenAsync(operationContext).ConfigureAwait(false);
+                SetEffectiveGenerationIfRequired(_connection.Description);
+            }
+            catch (ObjectDisposedException ex) when (_closedWhileInUse)
+            {
+                throw CreateConnectionClosedException(ex);
+            }
+            catch (MongoConnectionException ex)
+            {
+                SetEffectiveGenerationIfRequired(_connection.Description);
+                EnrichExceptionDetails(ex);
+                throw;
+            }
+        }
+
+        public void Reauthenticate(OperationContext operationContext)
+        {
+            try
+            {
+                _connection.Reauthenticate(operationContext);
+            }
+            catch (ObjectDisposedException ex) when (_closedWhileInUse)
+            {
+                throw CreateConnectionClosedException(ex);
+            }
+        }
+
+        public async Task ReauthenticateAsync(OperationContext operationContext)
+        {
+            try
+            {
+                await _connection.ReauthenticateAsync(operationContext).ConfigureAwait(false);
+            }
+            catch (ObjectDisposedException ex) when (_closedWhileInUse)
+            {
+                throw CreateConnectionClosedException(ex);
+            }
+        }
+
+        public ResponseCommandMessage ReceiveMessage(OperationContext operationContext, int responseTo, MessageEncoderSettings messageEncoderSettings)
+        {
+            try
+            {
+                return _connection.ReceiveMessage(operationContext, responseTo, messageEncoderSettings);
+            }
+            catch (ObjectDisposedException ex) when (_closedWhileInUse)
+            {
+                throw CreateConnectionClosedException(ex);
+            }
+            catch (MongoConnectionException ex)
+            {
+                EnrichExceptionDetails(ex);
+                throw;
+            }
+        }
+
+        public async Task<ResponseCommandMessage> ReceiveMessageAsync(OperationContext operationContext, int responseTo, MessageEncoderSettings messageEncoderSettings)
+        {
+            try
+            {
+                return await _connection.ReceiveMessageAsync(operationContext, responseTo, messageEncoderSettings).ConfigureAwait(false);
+            }
+            catch (ObjectDisposedException ex) when (_closedWhileInUse)
+            {
+                throw CreateConnectionClosedException(ex);
+            }
+            catch (MongoConnectionException ex)
+            {
+                EnrichExceptionDetails(ex);
+                throw;
+            }
+        }
+
+        public void SendMessage(OperationContext operationContext, RequestCommandMessage message, MessageEncoderSettings messageEncoderSettings)
+        {
+            try
+            {
+                _connection.SendMessage(operationContext, message, messageEncoderSettings);
+            }
+            catch (ObjectDisposedException ex) when (_closedWhileInUse)
+            {
+                throw CreateConnectionClosedException(ex);
+            }
+            catch (MongoConnectionException ex)
+            {
+                EnrichExceptionDetails(ex);
+                throw;
+            }
+        }
+
+        public async Task SendMessageAsync(OperationContext operationContext, RequestCommandMessage message, MessageEncoderSettings messageEncoderSettings)
+        {
+            try
+            {
+                await _connection.SendMessageAsync(operationContext, message, messageEncoderSettings).ConfigureAwait(false);
+            }
+            catch (ObjectDisposedException ex) when (_closedWhileInUse)
+            {
+                throw CreateConnectionClosedException(ex);
+            }
+            catch (MongoConnectionException ex)
+            {
+                EnrichExceptionDetails(ex);
+                throw;
+            }
+        }
+
+        public void CompleteCommandActivityWithException(Exception exception)
+        {
+            _connection.CompleteCommandActivityWithException(exception);
+        }
+
+        public void EnsureCommandActivityCompleted()
+        {
+            _connection.EnsureCommandActivityCompleted();
+        }
+
+        public void SetCheckOutReasonIfNotAlreadySet(CheckOutReason reason)
+        {
+            if (_checkOutReason == null)
+            {
+                _checkOutReason = reason;
+                _connectionPool._checkOutReasonCounter.Increment(reason);
+            }
+        }
+
+        private MongoConnectionException CreateConnectionClosedException(Exception ex)
+        {
+            var connectionException = new MongoConnectionException(ConnectionId, "The underlying connection was closed.", ex);
+            EnrichExceptionDetails(connectionException);
+            return connectionException;
+        }
+
+        private void EnrichExceptionDetails(MongoConnectionException ex)
+        {
+            // should be refactored in CSHARP-3720
+            ex.Generation = _generation;
+            ex.ServiceId = _connection?.Description?.ServiceId;
+        }
+
+        private void SetEffectiveGenerationIfRequired(ConnectionDescription description)
+        {
+            if (_connectionPool._serviceStates.TryGetGeneration(description?.ServiceId, out var effectiveGeneration))
+            {
+                _generation = effectiveGeneration;
+            }
+        }
+    }
+
+    private sealed class AcquiredConnection : IConnectionHandle, ICheckOutReasonTracker
+    {
+        private readonly ExclusiveConnectionPool _connectionPool;
+        private bool _disposed;
+        private readonly ReferenceCounted<PooledConnection> _reference;
+
+        public AcquiredConnection(ExclusiveConnectionPool connectionPool, ReferenceCounted<PooledConnection> reference)
+        {
+            _connectionPool = connectionPool;
+            _reference = reference;
+        }
+
+        public CheckOutReason? CheckOutReason
+        {
+            get
+            {
+                return _reference.Instance.CheckOutReason;
+            }
+        }
+
+        public ConnectionId ConnectionId
+        {
+            get { return _reference.Instance.ConnectionId; }
+        }
+
+        public ConnectionDescription Description
+        {
+            get { return _reference.Instance.Description; }
+        }
+
+        public EndPoint EndPoint
+        {
+            get { return _reference.Instance.EndPoint; }
+        }
+
+        public int Generation
+        {
+            get { return _reference.Instance.Generation; }
+        }
+
+        public bool IsExpired
+        {
+            get
+            {
+                return _connectionPool._poolState.IsDisposed || _reference.Instance.IsExpired;
+            }
+        }
+
+        public ConnectionSettings Settings
+        {
+            get { return _reference.Instance.Settings; }
+        }
+
+        public void Dispose()
+        {
+            if (!_disposed)
+            {
+                _reference.DecrementReferenceCount();
+                _disposed = true;
+            }
+        }
+
+        public IConnectionHandle Fork()
+        {
+            ThrowIfDisposed();
+            _reference.IncrementReferenceCount();
+            return new AcquiredConnection(_connectionPool, _reference);
+        }
+
+        public void Open(OperationContext operationContext)
+        {
+            ThrowIfDisposed();
+            _reference.Instance.Open(operationContext);
+        }
+
+        public Task OpenAsync(OperationContext operationContext)
+        {
+            ThrowIfDisposed();
+            return _reference.Instance.OpenAsync(operationContext);
+        }
+
+        public void Reauthenticate(OperationContext operationContext)
+        {
+            ThrowIfDisposed();
+            _reference.Instance.Reauthenticate(operationContext);
+        }
+
+        public Task ReauthenticateAsync(OperationContext operationContext)
+        {
+            ThrowIfDisposed();
+            return _reference.Instance.ReauthenticateAsync(operationContext);
+        }
+
+        public Task<ResponseCommandMessage> ReceiveMessageAsync(OperationContext operationContext, int responseTo, MessageEncoderSettings messageEncoderSettings)
+        {
+            ThrowIfDisposed();
+            return _reference.Instance.ReceiveMessageAsync(operationContext, responseTo, messageEncoderSettings);
+        }
+
+        public ResponseCommandMessage ReceiveMessage(OperationContext operationContext, int responseTo, MessageEncoderSettings messageEncoderSettings)
+        {
+            ThrowIfDisposed();
+            return _reference.Instance.ReceiveMessage(operationContext, responseTo, messageEncoderSettings);
+        }
+
+        public void SendMessage(OperationContext operationContext, RequestCommandMessage message, MessageEncoderSettings messageEncoderSettings)
+        {
+            ThrowIfDisposed();
+            _reference.Instance.SendMessage(operationContext, message, messageEncoderSettings);
+        }
+
+        public Task SendMessageAsync(OperationContext operationContext, RequestCommandMessage message, MessageEncoderSettings messageEncoderSettings)
+        {
+            ThrowIfDisposed();
+            return _reference.Instance.SendMessageAsync(operationContext, message, messageEncoderSettings);
+        }
+
+        public void CompleteCommandActivityWithException(Exception exception)
+        {
+            ThrowIfDisposed();
+            _reference.Instance.CompleteCommandActivityWithException(exception);
+        }
+
+        public void EnsureCommandActivityCompleted()
+        {
+            ThrowIfDisposed();
+            _reference.Instance.EnsureCommandActivityCompleted();
+        }
+
+        public void SetCheckOutReasonIfNotAlreadySet(CheckOutReason reason)
+        {
+            ThrowIfDisposed();
+            _reference.Instance.SetCheckOutReasonIfNotAlreadySet(reason);
+        }
+
+        private void ThrowIfDisposed()
+        {
+            if (_disposed)
+            {
+                throw new ObjectDisposedException(GetType().Name);
+            }
+        }
+    }
+
+    internal sealed class ListConnectionHolder
+    {
+        private readonly SemaphoreSlimSignalable _semaphoreSlimSignalable;
+        private readonly object _lock = new object();
+        private readonly object _lockInUse = new object();
+        private readonly List<PooledConnection> _connections;
+        private readonly List<PooledConnection> _connectionsInUse;
+        private readonly EventLogger<LogCategories.Connection> _eventLogger;
+
+        public ListConnectionHolder(EventLogger<LogCategories.Connection> eventLogger, SemaphoreSlimSignalable semaphoreSlimSignalable)
+        {
+            _semaphoreSlimSignalable = semaphoreSlimSignalable;
+            _connections = new List<PooledConnection>();
+            _connectionsInUse = new List<PooledConnection>();
+            _eventLogger = eventLogger;
+        }
+
+        public int Count
+        {
+            get
             {
                 lock (_lock)
                 {
-                    // In use Connections MUST be closed when they are checked in to the closed pool.
-                    foreach (var connection in _connections)
+                    return _connections.Count;
+                }
+            }
+        }
+
+        public void Clear()
+        {
+            lock (_lock)
+            {
+                // In use Connections MUST be closed when they are checked in to the closed pool.
+                foreach (var connection in _connections)
+                {
+                    RemoveConnection(connection);
+                }
+                _connections.Clear();
+
+                SignalOrReset();
+            }
+        }
+
+        public void Prune(int? maxExpiredGenerationInUse, CancellationToken cancellationToken)
+        {
+            RemoveExpiredConnections(_connections, generation: null, _lock, signal: true);
+
+            if (maxExpiredGenerationInUse.HasValue)
+            {
+                RemoveExpiredConnections(_connectionsInUse, generation: maxExpiredGenerationInUse.Value, _lockInUse, signal: false);
+            }
+
+            void RemoveExpiredConnections(List<PooledConnection> connections, int? generation, object @lock, bool signal)
+            {
+                PooledConnection[] expiredConnections;
+                lock (@lock)
+                {
+                    expiredConnections = connections.Where(c => c.IsExpired && (generation == null || c.Generation <= generation)).ToArray();
+                }
+
+                foreach (var connection in expiredConnections)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+
+                    lock (@lock)
+                    {
+                        // At this point connection is always expired and might be disposed
+                        // If connection is already disposed the removal logic was already executed
+                        if (connection.IsDisposed)
+                        {
+                            continue;
+                        }
+
+                        RemoveConnection(connection);
+                        connections.Remove(connection);
+
+                        if (signal)
+                        {
+                            SignalOrReset();
+                        }
+                    }
+                }
+            }
+        }
+
+        public PooledConnection Acquire()
+        {
+            PooledConnection result = null;
+
+            lock (_lock)
+            {
+                while (_connections.Count > 0 && result == null)
+                {
+                    var lastIndex = _connections.Count - 1;
+                    var connection = _connections[lastIndex];
+                    _connections.RemoveAt(lastIndex);
+                    if (connection.IsExpired)
                     {
                         RemoveConnection(connection);
                     }
-                    _connections.Clear();
-
-                    SignalOrReset();
-                }
-            }
-
-            public void Prune(int? maxExpiredGenerationInUse, CancellationToken cancellationToken)
-            {
-                RemoveExpiredConnections(_connections, generation: null, _lock, signal: true);
-
-                if (maxExpiredGenerationInUse.HasValue)
-                {
-                    RemoveExpiredConnections(_connectionsInUse, generation: maxExpiredGenerationInUse.Value, _lockInUse, signal: false);
-                }
-
-                void RemoveExpiredConnections(List<PooledConnection> connections, int? generation, object @lock, bool signal)
-                {
-                    PooledConnection[] expiredConnections;
-                    lock (@lock)
+                    else
                     {
-                        expiredConnections = connections.Where(c => c.IsExpired && (generation == null || c.Generation <= generation)).ToArray();
-                    }
-
-                    foreach (var connection in expiredConnections)
-                    {
-                        cancellationToken.ThrowIfCancellationRequested();
-
-                        lock (@lock)
-                        {
-                            // At this point connection is always expired and might be disposed
-                            // If connection is already disposed the removal logic was already executed
-                            if (connection.IsDisposed)
-                            {
-                                continue;
-                            }
-
-                            RemoveConnection(connection);
-                            connections.Remove(connection);
-
-                            if (signal)
-                            {
-                                SignalOrReset();
-                            }
-                        }
-                    }
-                }
-            }
-
-            public PooledConnection Acquire()
-            {
-                PooledConnection result = null;
-
-                lock (_lock)
-                {
-                    while (_connections.Count > 0 && result == null)
-                    {
-                        var lastIndex = _connections.Count - 1;
-                        var connection = _connections[lastIndex];
-                        _connections.RemoveAt(lastIndex);
-                        if (connection.IsExpired)
-                        {
-                            RemoveConnection(connection);
-                        }
-                        else
-                        {
-                            result = connection;
-                        }
-                    }
-
-                    SignalOrReset();
-                }
-
-                if (result != null)
-                {
-                    TrackInUseConnection(result);
-
-                    // This connection can be expired and not disposed by Prune. Dispose if needed
-                    if (result.IsExpired)
-                    {
-                        RemoveConnection(result);
-                        result = null;
+                        result = connection;
                     }
                 }
 
-                return result;
+                SignalOrReset();
             }
 
-            public void Return(PooledConnection connection)
+            if (result != null)
             {
-                UntrackInUseConnection(connection);
+                TrackInUseConnection(result);
 
-                lock (_lock)
+                // This connection can be expired and not disposed by Prune. Dispose if needed
+                if (result.IsExpired)
                 {
-                    _connections.Add(connection);
-                    SignalOrReset();
-                }
-            }
-
-            public void RemoveConnection(PooledConnection connection)
-            {
-                _eventLogger.LogAndPublish(new ConnectionPoolRemovingConnectionEvent(connection.ConnectionId, EventContext.OperationId));
-
-                var stopwatch = Stopwatch.StartNew();
-                if (UntrackInUseConnection(connection))
-                {
-                    connection.CloseWhileInUse();
-                }
-                else
-                {
-                    connection.Dispose();
-                }
-
-                stopwatch.Stop();
-
-                _eventLogger.LogAndPublish(new ConnectionPoolRemovedConnectionEvent(connection.ConnectionId, stopwatch.Elapsed, EventContext.OperationId));
-            }
-
-            private void SignalOrReset()
-            {
-                // Should be invoked under lock only
-                if (_connections.Count == 0)
-                {
-                    // no connections are available, clear the signal flag
-                    _semaphoreSlimSignalable.Reset();
-                }
-                else
-                {
-                    // signal that connections are available
-                    _semaphoreSlimSignalable.Signal();
+                    RemoveConnection(result);
+                    result = null;
                 }
             }
 
-            public void TrackInUseConnection(PooledConnection connection)
-            {
-                lock (_lockInUse)
-                {
-                    _connectionsInUse.Add(connection);
-                }
-            }
+            return result;
+        }
 
-            public bool UntrackInUseConnection(PooledConnection connection)
+        public void Return(PooledConnection connection)
+        {
+            UntrackInUseConnection(connection);
+
+            lock (_lock)
             {
-                lock (_lockInUse)
-                {
-                    return _connectionsInUse.Remove(connection);
-                }
+                _connections.Add(connection);
+                SignalOrReset();
             }
         }
 
-        internal sealed class ConnectionCreator : IDisposable
+        public void RemoveConnection(PooledConnection connection)
         {
-            private readonly ExclusiveConnectionPool _pool;
+            _eventLogger.LogAndPublish(new ConnectionPoolRemovingConnectionEvent(connection.ConnectionId, EventContext.OperationId));
 
-            private PooledConnection _connection;
-            private bool _disposeConnection;
-
-            private SemaphoreSlimSignalable.SemaphoreWaitResult _connectingWaitStatus;
-
-            public ConnectionCreator(ExclusiveConnectionPool pool)
+            var stopwatch = Stopwatch.StartNew();
+            if (UntrackInUseConnection(connection))
             {
-                _pool = pool;
-                _connectingWaitStatus = SemaphoreSlimSignalable.SemaphoreWaitResult.None;
-                _connection = null;
-                _disposeConnection = true;
+                connection.CloseWhileInUse();
+            }
+            else
+            {
+                connection.Dispose();
             }
 
-            public PooledConnection CreateOpened(TimeSpan maxConnectingQueueTimeout, CancellationToken cancellationToken)
+            stopwatch.Stop();
+
+            _eventLogger.LogAndPublish(new ConnectionPoolRemovedConnectionEvent(connection.ConnectionId, stopwatch.Elapsed, EventContext.OperationId));
+        }
+
+        private void SignalOrReset()
+        {
+            // Should be invoked under lock only
+            if (_connections.Count == 0)
             {
-                try
+                // no connections are available, clear the signal flag
+                _semaphoreSlimSignalable.Reset();
+            }
+            else
+            {
+                // signal that connections are available
+                _semaphoreSlimSignalable.Signal();
+            }
+        }
+
+        public void TrackInUseConnection(PooledConnection connection)
+        {
+            lock (_lockInUse)
+            {
+                _connectionsInUse.Add(connection);
+            }
+        }
+
+        public bool UntrackInUseConnection(PooledConnection connection)
+        {
+            lock (_lockInUse)
+            {
+                return _connectionsInUse.Remove(connection);
+            }
+        }
+    }
+
+    internal sealed class ConnectionCreator : IDisposable
+    {
+        private readonly ExclusiveConnectionPool _pool;
+
+        private PooledConnection _connection;
+        private bool _disposeConnection;
+
+        private SemaphoreSlimSignalable.SemaphoreWaitResult _connectingWaitStatus;
+
+        public ConnectionCreator(ExclusiveConnectionPool pool)
+        {
+            _pool = pool;
+            _connectingWaitStatus = SemaphoreSlimSignalable.SemaphoreWaitResult.None;
+            _connection = null;
+            _disposeConnection = true;
+        }
+
+        public PooledConnection CreateOpened(TimeSpan maxConnectingQueueTimeout, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var stopwatch = Stopwatch.StartNew();
+                _connectingWaitStatus = _pool._maxConnectingQueue.Wait(maxConnectingQueueTimeout, cancellationToken);
+                stopwatch.Stop();
+                _pool._poolState.ThrowIfNotReady();
+
+                if (_connectingWaitStatus == SemaphoreSlimSignalable.SemaphoreWaitResult.TimedOut)
                 {
-                    var stopwatch = Stopwatch.StartNew();
-                    _connectingWaitStatus = _pool._maxConnectingQueue.Wait(maxConnectingQueueTimeout, cancellationToken);
-                    stopwatch.Stop();
+                    throw _pool.CreateTimeoutException(stopwatch.Elapsed, $"Timed out waiting for in connecting queue after {stopwatch.ElapsedMilliseconds}ms.");
+                }
+
+                using var session = NoCoreSession.NewHandle();
+                using var operationContext = new OperationContext(session, Timeout.InfiniteTimeSpan, cancellationToken);
+                return CreateOpenedInternal(operationContext);
+            }
+            catch (Exception ex)
+            {
+                _pool._connectionExceptionHandler.HandleExceptionOnOpen(ex);
+                throw;
+            }
+        }
+
+        public PooledConnection CreateOpenedOrReuse(OperationContext operationContext, TimeSpan waitQueueTimeout)
+        {
+            try
+            {
+                var connection = _pool._connectionHolder.Acquire();
+                var stopwatch = Stopwatch.StartNew();
+
+                while (connection == null)
+                {
+                    _pool._poolState.ThrowIfNotReady();
+                    var waitTimeout = _pool.CalculateRemainingTimeout(waitQueueTimeout, stopwatch);
+
+                    // Try to acquire connecting semaphore. Possible operation results:
+                    // Entered: The request was successfully fulfilled, and a connection establishment can start
+                    // Signaled: The request was interrupted because Connection was return to pool and can be reused
+                    // Timeout: The request was timed out after WaitQueueTimeout period.
+                    _connectingWaitStatus = _pool._maxConnectingQueue.WaitSignaled(waitTimeout, operationContext.CancellationToken);
+
+                    connection = _connectingWaitStatus switch
+                    {
+                        SemaphoreSlimSignalable.SemaphoreWaitResult.Signaled => _pool._connectionHolder.Acquire(),
+                        SemaphoreSlimSignalable.SemaphoreWaitResult.Entered => CreateOpenedInternal(operationContext),
+                        SemaphoreSlimSignalable.SemaphoreWaitResult.TimedOut => throw CreateTimeoutException(stopwatch.Elapsed),
+                        _ => throw new InvalidOperationException($"Invalid wait result {_connectingWaitStatus}")
+                    };
+                }
+
+                return connection;
+            }
+            catch (Exception ex)
+            {
+                _pool._connectionExceptionHandler.HandleExceptionOnOpen(ex);
+                throw;
+            }
+        }
+
+        public async Task<PooledConnection> CreateOpenedOrReuseAsync(OperationContext operationContext, TimeSpan waitQueueTimeout)
+        {
+            try
+            {
+                var connection = _pool._connectionHolder.Acquire();
+                var stopwatch = Stopwatch.StartNew();
+
+                while (connection == null)
+                {
                     _pool._poolState.ThrowIfNotReady();
 
-                    if (_connectingWaitStatus == SemaphoreSlimSignalable.SemaphoreWaitResult.TimedOut)
+                    var waitTimeout = _pool.CalculateRemainingTimeout(waitQueueTimeout, stopwatch);
+                    // Try to acquire connecting semaphore. Possible operation results:
+                    // Entered: The request was successfully fulfilled, and a connection establishment can start
+                    // Signaled: The request was interrupted because Connection was return to pool and can be reused
+                    // Timeout: The request was timed out after WaitQueueTimeout period.
+                    _connectingWaitStatus = await _pool._maxConnectingQueue.WaitSignaledAsync(waitTimeout, operationContext.CancellationToken).ConfigureAwait(false);
+
+                    connection = _connectingWaitStatus switch
                     {
-                        throw _pool.CreateTimeoutException(stopwatch.Elapsed, $"Timed out waiting for in connecting queue after {stopwatch.ElapsedMilliseconds}ms.");
-                    }
-
-                    using var session = NoCoreSession.NewHandle();
-                    using var operationContext = new OperationContext(session, Timeout.InfiniteTimeSpan, cancellationToken);
-                    return CreateOpenedInternal(operationContext);
-                }
-                catch (Exception ex)
-                {
-                    _pool._connectionExceptionHandler.HandleExceptionOnOpen(ex);
-                    throw;
-                }
-            }
-
-            public PooledConnection CreateOpenedOrReuse(OperationContext operationContext, TimeSpan waitQueueTimeout)
-            {
-                try
-                {
-                    var connection = _pool._connectionHolder.Acquire();
-                    var stopwatch = Stopwatch.StartNew();
-
-                    while (connection == null)
-                    {
-                        _pool._poolState.ThrowIfNotReady();
-                        var waitTimeout = _pool.CalculateRemainingTimeout(waitQueueTimeout, stopwatch);
-
-                        // Try to acquire connecting semaphore. Possible operation results:
-                        // Entered: The request was successfully fulfilled, and a connection establishment can start
-                        // Signaled: The request was interrupted because Connection was return to pool and can be reused
-                        // Timeout: The request was timed out after WaitQueueTimeout period.
-                        _connectingWaitStatus = _pool._maxConnectingQueue.WaitSignaled(waitTimeout, operationContext.CancellationToken);
-
-                        connection = _connectingWaitStatus switch
-                        {
-                            SemaphoreSlimSignalable.SemaphoreWaitResult.Signaled => _pool._connectionHolder.Acquire(),
-                            SemaphoreSlimSignalable.SemaphoreWaitResult.Entered => CreateOpenedInternal(operationContext),
-                            SemaphoreSlimSignalable.SemaphoreWaitResult.TimedOut => throw CreateTimeoutException(stopwatch.Elapsed),
-                            _ => throw new InvalidOperationException($"Invalid wait result {_connectingWaitStatus}")
-                        };
-                    }
-
-                    return connection;
-                }
-                catch (Exception ex)
-                {
-                    _pool._connectionExceptionHandler.HandleExceptionOnOpen(ex);
-                    throw;
-                }
-            }
-
-            public async Task<PooledConnection> CreateOpenedOrReuseAsync(OperationContext operationContext, TimeSpan waitQueueTimeout)
-            {
-                try
-                {
-                    var connection = _pool._connectionHolder.Acquire();
-                    var stopwatch = Stopwatch.StartNew();
-
-                    while (connection == null)
-                    {
-                        _pool._poolState.ThrowIfNotReady();
-
-                        var waitTimeout = _pool.CalculateRemainingTimeout(waitQueueTimeout, stopwatch);
-                        // Try to acquire connecting semaphore. Possible operation results:
-                        // Entered: The request was successfully fulfilled, and a connection establishment can start
-                        // Signaled: The request was interrupted because Connection was return to pool and can be reused
-                        // Timeout: The request was timed out after WaitQueueTimeout period.
-                        _connectingWaitStatus = await _pool._maxConnectingQueue.WaitSignaledAsync(waitTimeout, operationContext.CancellationToken).ConfigureAwait(false);
-
-                        connection = _connectingWaitStatus switch
-                        {
-                            SemaphoreSlimSignalable.SemaphoreWaitResult.Signaled => _pool._connectionHolder.Acquire(),
-                            SemaphoreSlimSignalable.SemaphoreWaitResult.Entered => await CreateOpenedInternalAsync(operationContext).ConfigureAwait(false),
-                            SemaphoreSlimSignalable.SemaphoreWaitResult.TimedOut => throw CreateTimeoutException(stopwatch.Elapsed),
-                            _ => throw new InvalidOperationException($"Invalid wait result {_connectingWaitStatus}")
-                        };
-                    }
-
-                    return connection;
-                }
-                catch (Exception ex)
-                {
-                    _pool._connectionExceptionHandler.HandleExceptionOnOpen(ex);
-                    throw;
-                }
-            }
-
-            public void Dispose()
-            {
-                if (_connectingWaitStatus == SemaphoreSlimSignalable.SemaphoreWaitResult.Entered)
-                {
-                    _pool._maxConnectingQueue.Release();
+                        SemaphoreSlimSignalable.SemaphoreWaitResult.Signaled => _pool._connectionHolder.Acquire(),
+                        SemaphoreSlimSignalable.SemaphoreWaitResult.Entered => await CreateOpenedInternalAsync(operationContext).ConfigureAwait(false),
+                        SemaphoreSlimSignalable.SemaphoreWaitResult.TimedOut => throw CreateTimeoutException(stopwatch.Elapsed),
+                        _ => throw new InvalidOperationException($"Invalid wait result {_connectingWaitStatus}")
+                    };
                 }
 
-                if (_disposeConnection && _connection != null)
-                {
-                    _pool.ConnectionHolder.UntrackInUseConnection(_connection);
-                    _connection.Dispose();
-                }
+                return connection;
             }
-
-            private PooledConnection CreateOpenedInternal(OperationContext operationContext)
+            catch (Exception ex)
             {
-                var stopwatch = StartCreating(operationContext);
-
-                _connection.Open(operationContext);
-
-                FinishCreating(_connection.Description, stopwatch);
-
-                return _connection;
+                _pool._connectionExceptionHandler.HandleExceptionOnOpen(ex);
+                throw;
             }
+        }
 
-            private async Task<PooledConnection> CreateOpenedInternalAsync(OperationContext operationContext)
+        public void Dispose()
+        {
+            if (_connectingWaitStatus == SemaphoreSlimSignalable.SemaphoreWaitResult.Entered)
             {
-                var stopwatch = StartCreating(operationContext);
-
-                await _connection.OpenAsync(operationContext).ConfigureAwait(false);
-
-                FinishCreating(_connection.Description, stopwatch);
-
-                return _connection;
+                _pool._maxConnectingQueue.Release();
             }
 
-            private Stopwatch StartCreating(OperationContext operationContext)
+            if (_disposeConnection && _connection != null)
             {
-                _pool._eventLogger.LogAndPublish(new ConnectionPoolAddingConnectionEvent(_pool._serverId, EventContext.OperationId));
-
-                operationContext.ThrowIfTimedOutOrCanceled();
-
-                var stopwatch = Stopwatch.StartNew();
-                _connection = _pool.CreateNewConnection();
-                return stopwatch;
+                _pool.ConnectionHolder.UntrackInUseConnection(_connection);
+                _connection.Dispose();
             }
+        }
 
-            private void FinishCreating(ConnectionDescription description, Stopwatch stopwatch)
-            {
-                stopwatch.Stop();
-                _pool._eventLogger.LogAndPublish(new ConnectionPoolAddedConnectionEvent(_connection.ConnectionId, stopwatch.Elapsed, EventContext.OperationId));
+        private PooledConnection CreateOpenedInternal(OperationContext operationContext)
+        {
+            var stopwatch = StartCreating(operationContext);
 
-                // Only if reached this stage, connection should not be disposed
-                _disposeConnection = false;
-                _pool._serviceStates.IncrementConnectionCount(description?.ServiceId);
-            }
+            _connection.Open(operationContext);
 
-            private Exception CreateTimeoutException(TimeSpan elapsed)
-            {
-                var message = $"Timed out waiting in connecting queue after {elapsed.TotalMilliseconds}ms.";
-                return _pool.CreateTimeoutException(elapsed, message);
-            }
+            FinishCreating(_connection.Description, stopwatch);
+
+            return _connection;
+        }
+
+        private async Task<PooledConnection> CreateOpenedInternalAsync(OperationContext operationContext)
+        {
+            var stopwatch = StartCreating(operationContext);
+
+            await _connection.OpenAsync(operationContext).ConfigureAwait(false);
+
+            FinishCreating(_connection.Description, stopwatch);
+
+            return _connection;
+        }
+
+        private Stopwatch StartCreating(OperationContext operationContext)
+        {
+            _pool._eventLogger.LogAndPublish(new ConnectionPoolAddingConnectionEvent(_pool._serverId, EventContext.OperationId));
+
+            operationContext.ThrowIfTimedOutOrCanceled();
+
+            var stopwatch = Stopwatch.StartNew();
+            _connection = _pool.CreateNewConnection();
+            return stopwatch;
+        }
+
+        private void FinishCreating(ConnectionDescription description, Stopwatch stopwatch)
+        {
+            stopwatch.Stop();
+            _pool._eventLogger.LogAndPublish(new ConnectionPoolAddedConnectionEvent(_connection.ConnectionId, stopwatch.Elapsed, EventContext.OperationId));
+
+            // Only if reached this stage, connection should not be disposed
+            _disposeConnection = false;
+            _pool._serviceStates.IncrementConnectionCount(description?.ServiceId);
+        }
+
+        private Exception CreateTimeoutException(TimeSpan elapsed)
+        {
+            var message = $"Timed out waiting in connecting queue after {elapsed.TotalMilliseconds}ms.";
+            return _pool.CreateTimeoutException(elapsed, message);
         }
     }
 }

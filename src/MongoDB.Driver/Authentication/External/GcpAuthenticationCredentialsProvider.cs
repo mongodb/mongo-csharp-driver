@@ -20,62 +20,61 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Authentication.External
+namespace MongoDB.Driver.Authentication.External;
+
+internal sealed class GcpCredentials : IExternalCredentials
 {
-    internal sealed class GcpCredentials : IExternalCredentials
+    private readonly string _accessToken;
+
+    public GcpCredentials(string accessToken) => _accessToken = accessToken;
+
+    public string AccessToken => _accessToken;
+
+    public DateTime? Expiration => null;
+
+    public bool ShouldBeRefreshed => true;
+}
+
+internal sealed class GcpAuthenticationCredentialsProvider : IExternalAuthenticationCredentialsProvider<GcpCredentials>
+{
+    private readonly GcpHttpClientHelper _gcpHttpClientHelper;
+
+    public GcpAuthenticationCredentialsProvider(IHttpClientWrapper httpClientWrapper) => _gcpHttpClientHelper = new GcpHttpClientHelper(httpClientWrapper);
+
+    public GcpCredentials CreateCredentialsFromExternalSource(CancellationToken cancellationToken) =>
+        CreateCredentialsFromExternalSourceAsync(cancellationToken).GetAwaiter().GetResult();
+
+    public async Task<GcpCredentials> CreateCredentialsFromExternalSourceAsync(CancellationToken cancellationToken)
     {
-        private readonly string _accessToken;
-
-        public GcpCredentials(string accessToken) => _accessToken = accessToken;
-
-        public string AccessToken => _accessToken;
-
-        public DateTime? Expiration => null;
-
-        public bool ShouldBeRefreshed => true;
+        var accessToken = await _gcpHttpClientHelper.GetAccessTokenAsync(cancellationToken).ConfigureAwait(false);
+        return new GcpCredentials(accessToken);
     }
 
-    internal sealed class GcpAuthenticationCredentialsProvider : IExternalAuthenticationCredentialsProvider<GcpCredentials>
+    private class GcpHttpClientHelper
     {
-        private readonly GcpHttpClientHelper _gcpHttpClientHelper;
+        private static readonly string s_defaultGceMetadataHost = "metadata.google.internal";
+        private readonly IHttpClientWrapper _httpClientWrapper;
 
-        public GcpAuthenticationCredentialsProvider(IHttpClientWrapper httpClientWrapper) => _gcpHttpClientHelper = new GcpHttpClientHelper(httpClientWrapper);
+        public GcpHttpClientHelper(IHttpClientWrapper httpClientWrapper) => _httpClientWrapper = Ensure.IsNotNull(httpClientWrapper, nameof(httpClientWrapper));
 
-        public GcpCredentials CreateCredentialsFromExternalSource(CancellationToken cancellationToken) =>
-            CreateCredentialsFromExternalSourceAsync(cancellationToken).GetAwaiter().GetResult();
-
-        public async Task<GcpCredentials> CreateCredentialsFromExternalSourceAsync(CancellationToken cancellationToken)
+        public async Task<string> GetAccessTokenAsync(CancellationToken cancellationToken)
         {
-            var accessToken = await _gcpHttpClientHelper.GetAccessTokenAsync(cancellationToken).ConfigureAwait(false);
-            return new GcpCredentials(accessToken);
-        }
+            var host = Environment.GetEnvironmentVariable("GCE_METADATA_HOST") ?? s_defaultGceMetadataHost;
 
-        private class GcpHttpClientHelper
-        {
-            private static readonly string s_defaultGceMetadataHost = "metadata.google.internal";
-            private readonly IHttpClientWrapper _httpClientWrapper;
-
-            public GcpHttpClientHelper(IHttpClientWrapper httpClientWrapper) => _httpClientWrapper = Ensure.IsNotNull(httpClientWrapper, nameof(httpClientWrapper));
-
-            public async Task<string> GetAccessTokenAsync(CancellationToken cancellationToken)
+            var tokenRequest = new HttpRequestMessage
             {
-                var host = Environment.GetEnvironmentVariable("GCE_METADATA_HOST") ?? s_defaultGceMetadataHost;
+                RequestUri = new Uri($"http://{host}/computeMetadata/v1/instance/service-accounts/default/token"),
+                Method = HttpMethod.Get
+            };
+            tokenRequest.Headers.Add("Metadata-Flavor", "Google");
 
-                var tokenRequest = new HttpRequestMessage
-                {
-                    RequestUri = new Uri($"http://{host}/computeMetadata/v1/instance/service-accounts/default/token"),
-                    Method = HttpMethod.Get
-                };
-                tokenRequest.Headers.Add("Metadata-Flavor", "Google");
-
-                var response = await _httpClientWrapper.GetHttpContentAsync(tokenRequest, "Failed to acquire gce metadata credentials.", cancellationToken).ConfigureAwait(false);
-                if (string.IsNullOrEmpty(response))
-                {
-                    throw new MongoClientException($"The metadata host response is empty.");
-                }
-                var parsedResponse = BsonDocument.Parse(response);
-                return parsedResponse.GetValue("access_token", defaultValue: null)?.AsString ?? throw new MongoClientException($"The metadata host response {response} doesn't contain access_token.");
+            var response = await _httpClientWrapper.GetHttpContentAsync(tokenRequest, "Failed to acquire gce metadata credentials.", cancellationToken).ConfigureAwait(false);
+            if (string.IsNullOrEmpty(response))
+            {
+                throw new MongoClientException($"The metadata host response is empty.");
             }
+            var parsedResponse = BsonDocument.Parse(response);
+            return parsedResponse.GetValue("access_token", defaultValue: null)?.AsString ?? throw new MongoClientException($"The metadata host response {response} doesn't contain access_token.");
         }
     }
 }

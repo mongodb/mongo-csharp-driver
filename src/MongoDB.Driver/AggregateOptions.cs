@@ -17,131 +17,130 @@ using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Options for an aggregate operation.
+/// </summary>
+public class AggregateOptions
 {
+    private bool? _allowDiskUse;
+    private int? _batchSize;
+    private bool? _bypassDocumentValidation;
+    private Collation _collation;
+    private BsonValue _comment;
+    private BsonValue _hint;
+    private BsonDocument _let;
+    private TimeSpan? _maxAwaitTime;
+    private TimeSpan? _maxTime;
+    private TimeSpan? _timeout;
+    private ExpressionTranslationOptions _translationOptions;
+
     /// <summary>
-    /// Options for an aggregate operation.
+    /// Creates an AggregateOptions instance with the specified translation options.
     /// </summary>
-    public class AggregateOptions
+    /// <param name="translationOptions">The translation options.</param>
+    /// <returns>An AggregateOptions instance.</returns>
+    public static implicit operator AggregateOptions(ExpressionTranslationOptions translationOptions) =>
+        new AggregateOptions { TranslationOptions = translationOptions };
+
+    /// <summary>
+    /// Gets or sets a value indicating whether to allow disk use.
+    /// </summary>
+    public bool? AllowDiskUse
     {
-        private bool? _allowDiskUse;
-        private int? _batchSize;
-        private bool? _bypassDocumentValidation;
-        private Collation _collation;
-        private BsonValue _comment;
-        private BsonValue _hint;
-        private BsonDocument _let;
-        private TimeSpan? _maxAwaitTime;
-        private TimeSpan? _maxTime;
-        private TimeSpan? _timeout;
-        private ExpressionTranslationOptions _translationOptions;
-
-        /// <summary>
-        /// Creates an AggregateOptions instance with the specified translation options.
-        /// </summary>
-        /// <param name="translationOptions">The translation options.</param>
-        /// <returns>An AggregateOptions instance.</returns>
-        public static implicit operator AggregateOptions(ExpressionTranslationOptions translationOptions) =>
-            new AggregateOptions { TranslationOptions = translationOptions };
-
-        /// <summary>
-        /// Gets or sets a value indicating whether to allow disk use.
-        /// </summary>
-        public bool? AllowDiskUse
-        {
-            get { return _allowDiskUse; }
-            set { _allowDiskUse = value; }
-        }
-
-        /// <summary>
-        /// Gets or sets the size of a batch.
-        /// </summary>
-        public int? BatchSize
-        {
-            get { return _batchSize; }
-            set { _batchSize = Ensure.IsNullOrGreaterThanOrEqualToZero(value, nameof(value)); }
-        }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether to bypass document validation.
-        /// </summary>
-        public bool? BypassDocumentValidation
-        {
-            get { return _bypassDocumentValidation; }
-            set { _bypassDocumentValidation = value; }
-        }
-
-        /// <summary>
-        /// Gets or sets the collation.
-        /// </summary>
-        public Collation Collation
-        {
-            get { return _collation; }
-            set { _collation = value; }
-        }
-        /// <summary>
-        /// Gets or sets the comment.
-        /// </summary>
-        public BsonValue Comment
-        {
-            get { return _comment; }
-            set { _comment = value; }
-        }
-
-        /// <summary>
-        /// Gets or sets the hint. This must either be a BsonString representing the index name or a BsonDocument representing the key pattern of the index.
-        /// </summary>
-        public BsonValue Hint
-        {
-            get { return _hint; }
-            set { _hint = value; }
-        }
-
-        /// <summary>
-        /// Gets or sets the "let" definition.
-        /// </summary>
-        public BsonDocument Let
-        {
-            get { return _let; }
-            set { _let = value; }
-        }
-
-        /// <summary>
-        /// Gets or sets the maximum await time.
-        /// </summary>
-        public TimeSpan? MaxAwaitTime
-        {
-            get { return _maxAwaitTime; }
-            set { _maxAwaitTime = value; }
-        }
-
-        /// <summary>
-        /// Gets or sets the maximum time.
-        /// </summary>
-        public TimeSpan? MaxTime
-        {
-            get { return _maxTime; }
-            set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value, nameof(value)); }
-        }
-
-        /// <summary>
-        /// Gets or sets the operation timeout.
-        /// </summary>
-        // TODO: CSOT: Make it public when CSOT will be ready for GA
-        internal TimeSpan? Timeout
-        {
-            get => _timeout;
-            set => _timeout = Ensure.IsNullOrValidTimeout(value, nameof(Timeout));
-        }
-
-        /// <summary>
-        /// Gets or sets the translation options.
-        /// </summary>
-        public ExpressionTranslationOptions TranslationOptions
-        {
-            get { return _translationOptions; }
-            set { _translationOptions = value; }
-        }
-
+        get { return _allowDiskUse; }
+        set { _allowDiskUse = value; }
     }
+
+    /// <summary>
+    /// Gets or sets the size of a batch.
+    /// </summary>
+    public int? BatchSize
+    {
+        get { return _batchSize; }
+        set { _batchSize = Ensure.IsNullOrGreaterThanOrEqualToZero(value, nameof(value)); }
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether to bypass document validation.
+    /// </summary>
+    public bool? BypassDocumentValidation
+    {
+        get { return _bypassDocumentValidation; }
+        set { _bypassDocumentValidation = value; }
+    }
+
+    /// <summary>
+    /// Gets or sets the collation.
+    /// </summary>
+    public Collation Collation
+    {
+        get { return _collation; }
+        set { _collation = value; }
+    }
+    /// <summary>
+    /// Gets or sets the comment.
+    /// </summary>
+    public BsonValue Comment
+    {
+        get { return _comment; }
+        set { _comment = value; }
+    }
+
+    /// <summary>
+    /// Gets or sets the hint. This must either be a BsonString representing the index name or a BsonDocument representing the key pattern of the index.
+    /// </summary>
+    public BsonValue Hint
+    {
+        get { return _hint; }
+        set { _hint = value; }
+    }
+
+    /// <summary>
+    /// Gets or sets the "let" definition.
+    /// </summary>
+    public BsonDocument Let
+    {
+        get { return _let; }
+        set { _let = value; }
+    }
+
+    /// <summary>
+    /// Gets or sets the maximum await time.
+    /// </summary>
+    public TimeSpan? MaxAwaitTime
+    {
+        get { return _maxAwaitTime; }
+        set { _maxAwaitTime = value; }
+    }
+
+    /// <summary>
+    /// Gets or sets the maximum time.
+    /// </summary>
+    public TimeSpan? MaxTime
+    {
+        get { return _maxTime; }
+        set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value, nameof(value)); }
+    }
+
+    /// <summary>
+    /// Gets or sets the operation timeout.
+    /// </summary>
+    // TODO: CSOT: Make it public when CSOT will be ready for GA
+    internal TimeSpan? Timeout
+    {
+        get => _timeout;
+        set => _timeout = Ensure.IsNullOrValidTimeout(value, nameof(Timeout));
+    }
+
+    /// <summary>
+    /// Gets or sets the translation options.
+    /// </summary>
+    public ExpressionTranslationOptions TranslationOptions
+    {
+        get { return _translationOptions; }
+        set { _translationOptions = value; }
+    }
+
 }

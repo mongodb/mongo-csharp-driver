@@ -13,112 +13,111 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.IO
+namespace MongoDB.Bson.IO;
+
+internal class BsonDocumentReaderContext
 {
-    internal class BsonDocumentReaderContext
+    private readonly BsonDocumentReaderContext _parentContext;
+    private readonly ContextType _contextType;
+    private readonly BsonDocument _document;
+    private readonly BsonArray _array;
+    private int _index;
+
+    internal BsonDocumentReaderContext(
+        BsonDocumentReaderContext parentContext,
+        ContextType contextType,
+        BsonArray array)
     {
-        private readonly BsonDocumentReaderContext _parentContext;
-        private readonly ContextType _contextType;
-        private readonly BsonDocument _document;
-        private readonly BsonArray _array;
-        private int _index;
+        _parentContext = parentContext;
+        _contextType = contextType;
+        _array = array;
+    }
 
-        internal BsonDocumentReaderContext(
-            BsonDocumentReaderContext parentContext,
-            ContextType contextType,
-            BsonArray array)
-        {
-            _parentContext = parentContext;
-            _contextType = contextType;
-            _array = array;
-        }
+    internal BsonDocumentReaderContext(
+        BsonDocumentReaderContext parentContext,
+        ContextType contextType,
+        BsonDocument document)
+    {
+        _parentContext = parentContext;
+        _contextType = contextType;
+        _document = document;
+    }
 
-        internal BsonDocumentReaderContext(
-            BsonDocumentReaderContext parentContext,
-            ContextType contextType,
-            BsonDocument document)
-        {
-            _parentContext = parentContext;
-            _contextType = contextType;
-            _document = document;
-        }
+    // used by Clone
+    private BsonDocumentReaderContext(
+        BsonDocumentReaderContext parentContext,
+        ContextType contextType,
+        BsonDocument document,
+        BsonArray array,
+        int index)
+    {
+        _parentContext = parentContext;
+        _contextType = contextType;
+        _document = document;
+        _array = array;
+        _index = index;
+    }
 
-        // used by Clone
-        private BsonDocumentReaderContext(
-            BsonDocumentReaderContext parentContext,
-            ContextType contextType,
-            BsonDocument document,
-            BsonArray array,
-            int index)
-        {
-            _parentContext = parentContext;
-            _contextType = contextType;
-            _document = document;
-            _array = array;
-            _index = index;
-        }
+    internal BsonArray Array
+    {
+        get { return _array; }
+    }
 
-        internal BsonArray Array
-        {
-            get { return _array; }
-        }
+    internal ContextType ContextType
+    {
+        get { return _contextType; }
+    }
 
-        internal ContextType ContextType
-        {
-            get { return _contextType; }
-        }
+    internal BsonDocument Document
+    {
+        get { return _document; }
+    }
 
-        internal BsonDocument Document
-        {
-            get { return _document; }
-        }
+    internal int Index
+    {
+        get { return _index; }
+        set { _index = value; }
+    }
 
-        internal int Index
-        {
-            get { return _index; }
-            set { _index = value; }
-        }
+    /// <summary>
+    /// Creates a clone of the context.
+    /// </summary>
+    /// <returns>A clone of the context.</returns>
+    public BsonDocumentReaderContext Clone()
+    {
+        return new BsonDocumentReaderContext(_parentContext, _contextType, _document, _array, _index);
+    }
 
-        /// <summary>
-        /// Creates a clone of the context.
-        /// </summary>
-        /// <returns>A clone of the context.</returns>
-        public BsonDocumentReaderContext Clone()
+    public bool TryGetNextElement(out BsonElement element)
+    {
+        if (_index < _document.ElementCount)
         {
-            return new BsonDocumentReaderContext(_parentContext, _contextType, _document, _array, _index);
+            element = _document.GetElement(_index++);
+            return true;
         }
+        else
+        {
+            element = default(BsonElement);
+            return false;
+        }
+    }
 
-        public bool TryGetNextElement(out BsonElement element)
+    public bool TryGetNextValue(out BsonValue value)
+    {
+        if (_index < _array.Count)
         {
-            if (_index < _document.ElementCount)
-            {
-                element = _document.GetElement(_index++);
-                return true;
-            }
-            else
-            {
-                element = default(BsonElement);
-                return false;
-            }
+            value = _array[_index++];
+            return true;
         }
+        else
+        {
+            value = null;
+            return false;
+        }
+    }
 
-        public bool TryGetNextValue(out BsonValue value)
-        {
-            if (_index < _array.Count)
-            {
-                value = _array[_index++];
-                return true;
-            }
-            else
-            {
-                value = null;
-                return false;
-            }
-        }
-
-        public BsonDocumentReaderContext PopContext()
-        {
-            return _parentContext;
-        }
+    public BsonDocumentReaderContext PopContext()
+    {
+        return _parentContext;
     }
 }

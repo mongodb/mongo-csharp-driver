@@ -18,57 +18,56 @@ using System.Threading.Tasks;
 using MongoDB.Bson.IO;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Authentication.ScramSha
+namespace MongoDB.Driver.Authentication.ScramSha;
+
+internal sealed class ScramShaFirstSaslStep : ISaslStep
 {
-    internal sealed class ScramShaFirstSaslStep : ISaslStep
+    private readonly IScramShaAlgorithm _algorithm;
+    private readonly ScramCache _cache;
+    private readonly UsernamePasswordCredential _credential;
+    private readonly IRandom _random;
+
+    public ScramShaFirstSaslStep(IScramShaAlgorithm algorithm, UsernamePasswordCredential credential, IRandom random, ScramCache cache)
     {
-        private readonly IScramShaAlgorithm _algorithm;
-        private readonly ScramCache _cache;
-        private readonly UsernamePasswordCredential _credential;
-        private readonly IRandom _random;
+        _algorithm = algorithm;
+        _credential = credential;
+        _random = random;
+        _cache = cache;
+    }
 
-        public ScramShaFirstSaslStep(IScramShaAlgorithm algorithm, UsernamePasswordCredential credential, IRandom random, ScramCache cache)
-        {
-            _algorithm = algorithm;
-            _credential = credential;
-            _random = random;
-            _cache = cache;
-        }
+    public (byte[] BytesToSendToServer, ISaslStep NextStep) Execute(
+        SaslConversation conversation,
+        byte[] bytesReceivedFromServer,
+        CancellationToken cancellationToken)
+    {
+        const string gs2Header = "n,,";
+        var username = "n=" + PrepUsername(_credential.Username);
+        var r = GenerateRandomString();
+        var nonce = "r=" + r;
 
-        public (byte[] BytesToSendToServer, ISaslStep NextStep) Execute(
-            SaslConversation conversation,
-            byte[] bytesReceivedFromServer,
-            CancellationToken cancellationToken)
-        {
-            const string gs2Header = "n,,";
-            var username = "n=" + PrepUsername(_credential.Username);
-            var r = GenerateRandomString();
-            var nonce = "r=" + r;
+        var clientFirstMessageBare = username + "," + nonce;
+        var clientFirstMessage = gs2Header + clientFirstMessageBare;
+        var clientFirstMessageBytes = Utf8Encodings.Strict.GetBytes(clientFirstMessage);
 
-            var clientFirstMessageBare = username + "," + nonce;
-            var clientFirstMessage = gs2Header + clientFirstMessageBare;
-            var clientFirstMessageBytes = Utf8Encodings.Strict.GetBytes(clientFirstMessage);
+        var nextStep = new ScramShaSecondSaslStep(_algorithm, _credential, _cache, clientFirstMessageBare, r);
+        return (clientFirstMessageBytes, nextStep);
+    }
 
-            var nextStep = new ScramShaSecondSaslStep(_algorithm, _credential, _cache, clientFirstMessageBare, r);
-            return (clientFirstMessageBytes, nextStep);
-        }
+    public Task<(byte[] BytesToSendToServer, ISaslStep NextStep)> ExecuteAsync(
+        SaslConversation conversation,
+        byte[] bytesReceivedFromServer,
+        CancellationToken cancellationToken)
+        => Task.FromResult(Execute(conversation, bytesReceivedFromServer, cancellationToken));
 
-        public Task<(byte[] BytesToSendToServer, ISaslStep NextStep)> ExecuteAsync(
-            SaslConversation conversation,
-            byte[] bytesReceivedFromServer,
-            CancellationToken cancellationToken)
-            => Task.FromResult(Execute(conversation, bytesReceivedFromServer, cancellationToken));
+    private string GenerateRandomString()
+    {
+        const string legalCharacters = "!\"#$%&'()*+-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~";
 
-        private string GenerateRandomString()
-        {
-            const string legalCharacters = "!\"#$%&'()*+-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~";
+        return _random.GenerateString(20, legalCharacters);
+    }
 
-            return _random.GenerateString(20, legalCharacters);
-        }
-
-        private string PrepUsername(string username)
-        {
-            return username.Replace("=", "=3D").Replace(",", "=2C");
-        }
+    private string PrepUsername(string username)
+    {
+        return username.Replace("=", "=3D").Replace(",", "=2C");
     }
 }

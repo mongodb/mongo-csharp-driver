@@ -16,22 +16,21 @@
 using System;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Authentication.Oidc
+namespace MongoDB.Driver.Authentication.Oidc;
+
+internal abstract class OidcSaslStep
 {
-    internal abstract class OidcSaslStep
+    public OidcCredentials UsedCredentials { get; private set; }
+
+    protected (byte[], ISaslStep) PreparePayload(OidcCredentials oidcCredentials)
     {
-        public OidcCredentials UsedCredentials { get; private set; }
-
-        protected (byte[], ISaslStep) PreparePayload(OidcCredentials oidcCredentials)
+        if (oidcCredentials?.AccessToken == null)
         {
-            if (oidcCredentials?.AccessToken == null)
-            {
-                throw new InvalidOperationException("OIDC credentials have not been provided.");
-            }
-
-            UsedCredentials = oidcCredentials;
-            var payload = new BsonDocument("jwt", oidcCredentials.AccessToken).ToBson();
-            return (payload, null);
+            throw new InvalidOperationException("OIDC credentials have not been provided.");
         }
+
+        UsedCredentials = oidcCredentials;
+        var payload = new BsonDocument("jwt", oidcCredentials.AccessToken).ToBson();
+        return (payload, null);
     }
 }

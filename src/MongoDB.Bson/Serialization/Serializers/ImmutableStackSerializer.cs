@@ -18,44 +18,43 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for ImmutableStacks.
+/// </summary>
+/// <typeparam name="T">The type of element stored by the collection.</typeparam>
+public class ImmutableStackSerializer<T>: EnumerableInterfaceImplementerSerializerBase<ImmutableStack<T>, T>
 {
     /// <summary>
-    /// Represents a serializer for ImmutableStacks.
+    /// Initializes a new instance of the <see cref="ImmutableStackSerializer{T}"/> class.
     /// </summary>
-    /// <typeparam name="T">The type of element stored by the collection.</typeparam>
-    public class ImmutableStackSerializer<T>: EnumerableInterfaceImplementerSerializerBase<ImmutableStack<T>, T>
+    public ImmutableStackSerializer()
+        : this(BsonSerializationDomain.Default)
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ImmutableStackSerializer{T}"/> class.
-        /// </summary>
-        public ImmutableStackSerializer()
-            : this(BsonSerializationDomain.Default)
-        {
-        }
+    }
 
-        internal ImmutableStackSerializer(IBsonSerializationDomain serializationDomain)
-            : base(serializationDomain)
-        {
-        }
+    internal ImmutableStackSerializer(IBsonSerializationDomain serializationDomain)
+        : base(serializationDomain)
+    {
+    }
 
-        /// <inheritdoc/>
-        protected override object CreateAccumulator()
-        {
-            return new List<T>();
-        }
+    /// <inheritdoc/>
+    protected override object CreateAccumulator()
+    {
+        return new List<T>();
+    }
 
-        /// <inheritdoc/>
-        protected override IEnumerable<T> EnumerateItemsInSerializationOrder(ImmutableStack<T> value)
-        {
-            return value.Reverse();
-        }
+    /// <inheritdoc/>
+    protected override IEnumerable<T> EnumerateItemsInSerializationOrder(ImmutableStack<T> value)
+    {
+        return value.Reverse();
+    }
 
-        /// <inheritdoc/>
-        protected override ImmutableStack<T> FinalizeResult(object accumulator)
-        {
-            return ImmutableStack.CreateRange((List<T>)accumulator);
-        }
+    /// <inheritdoc/>
+    protected override ImmutableStack<T> FinalizeResult(object accumulator)
+    {
+        return ImmutableStack.CreateRange((List<T>)accumulator);
     }
 }
 #endif

@@ -20,85 +20,84 @@ using FluentAssertions;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+// Regression test for CSHARP-3614.
+public class SelectConditionalNullNestedObjectProjectionTests : LinqIntegrationTest<SelectConditionalNullNestedObjectProjectionTests.ClassFixture>
 {
-    // Regression test for CSHARP-3614.
-    public class SelectConditionalNullNestedObjectProjectionTests : LinqIntegrationTest<SelectConditionalNullNestedObjectProjectionTests.ClassFixture>
+    public SelectConditionalNullNestedObjectProjectionTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public SelectConditionalNullNestedObjectProjectionTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void Test()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Test()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = collection.AsQueryable()
-                .Select(x => new BookDto
-                {
-                    Id = x.Id,
-                    PageCount = x.PageCount,
-                    Author = x.Author == null
-                        ? null
-                        : new AuthorDto
-                        {
-                            Id = x.Author.Id,
-                            Name = x.Author.Name
-                        }
-                });
+        var queryable = collection.AsQueryable()
+            .Select(x => new BookDto
+            {
+                Id = x.Id,
+                PageCount = x.PageCount,
+                Author = x.Author == null
+                    ? null
+                    : new AuthorDto
+                    {
+                        Id = x.Author.Id,
+                        Name = x.Author.Name
+                    }
+            });
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _id : '$_id', PageCount : '$PageCount', Author : { $cond : { if : { $eq : ['$Author', null] }, then : null, else : { _id : '$Author._id', Name : '$Author.Name' } } } } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _id : '$_id', PageCount : '$PageCount', Author : { $cond : { if : { $eq : ['$Author', null] }, then : null, else : { _id : '$Author._id', Name : '$Author.Name' } } } } }");
 
-            var results = queryable.ToList().OrderBy(r => r.Id).ToList();
-            results.Should().HaveCount(2);
-            results[0].Should().BeOfType<BookDto>();
-            results[0].Id.Should().Be(1);
-            results[0].PageCount.Should().Be(1);
-            results[0].Author.Should().BeNull();
-            results[1].Should().BeOfType<BookDto>();
-            results[1].Id.Should().Be(2);
-            results[1].PageCount.Should().Be(2);
-            results[1].Author.Should().BeOfType<AuthorDto>();
-            results[1].Author.ShouldBeEquivalentTo(new AuthorDto { Id = 2, Name = "Two" });
-        }
+        var results = queryable.ToList().OrderBy(r => r.Id).ToList();
+        results.Should().HaveCount(2);
+        results[0].Should().BeOfType<BookDto>();
+        results[0].Id.Should().Be(1);
+        results[0].PageCount.Should().Be(1);
+        results[0].Author.Should().BeNull();
+        results[1].Should().BeOfType<BookDto>();
+        results[1].Id.Should().Be(2);
+        results[1].PageCount.Should().Be(2);
+        results[1].Author.Should().BeOfType<AuthorDto>();
+        results[1].Author.ShouldBeEquivalentTo(new AuthorDto { Id = 2, Name = "Two" });
+    }
 
-        private class BookDto
-        {
-            public int Id { get; set; }
-            public int PageCount { get; set; }
-            public AuthorDto Author { get; set; }
-        }
+    private class BookDto
+    {
+        public int Id { get; set; }
+        public int PageCount { get; set; }
+        public AuthorDto Author { get; set; }
+    }
 
-        private class AuthorDto
-        {
-            public int Id { get; set; }
-            public string Name { get; set; }
-        }
+    private class AuthorDto
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
+    }
 
-        public class Author : IEquatable<Author>
-        {
-            public int Id { get; set; }
-            public string Name { get; set; }
-            public bool Equals(Author other) => Id == other.Id && Name == other.Name;
-        }
+    public class Author : IEquatable<Author>
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public bool Equals(Author other) => Id == other.Id && Name == other.Name;
+    }
 
-        public class Book
-        {
-            public int Id { get; set; }
-            public int PageCount { get; set; }
-            public Author Author { get; set; }
-        }
+    public class Book
+    {
+        public int Id { get; set; }
+        public int PageCount { get; set; }
+        public Author Author { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<Book>
-        {
-            protected override IEnumerable<Book> InitialData =>
-            [
-                new Book { Id = 1, PageCount = 1, Author = null },
-                new Book { Id = 2, PageCount = 2, Author = new Author { Id = 2, Name = "Two" } }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<Book>
+    {
+        protected override IEnumerable<Book> InitialData =>
+        [
+            new Book { Id = 1, PageCount = 1, Author = null },
+            new Book { Id = 2, PageCount = 2, Author = new Author { Id = 2, Name = "Two" } }
+        ];
     }
 }

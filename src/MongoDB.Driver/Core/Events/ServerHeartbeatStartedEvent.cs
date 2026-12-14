@@ -18,66 +18,65 @@ using MongoDB.Driver.Core.Clusters;
 using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Driver.Core.Events;
+
+/// <summary>
+/// Occurs before heartbeat is issued.
+/// </summary>
+public struct ServerHeartbeatStartedEvent : IEvent
 {
+    private readonly bool _awaited;
+    private readonly ConnectionId _connectionId;
+    private readonly DateTime _timestamp;
+
     /// <summary>
-    /// Occurs before heartbeat is issued.
+    /// Initializes a new instance of the <see cref="ServerHeartbeatStartedEvent"/> struct.
     /// </summary>
-    public struct ServerHeartbeatStartedEvent : IEvent
+    /// <param name="connectionId">The connection identifier.</param>
+    /// <param name="awaited">The awaited flag.</param>
+    public ServerHeartbeatStartedEvent(ConnectionId connectionId, bool awaited)
     {
-        private readonly bool _awaited;
-        private readonly ConnectionId _connectionId;
-        private readonly DateTime _timestamp;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ServerHeartbeatStartedEvent"/> struct.
-        /// </summary>
-        /// <param name="connectionId">The connection identifier.</param>
-        /// <param name="awaited">The awaited flag.</param>
-        public ServerHeartbeatStartedEvent(ConnectionId connectionId, bool awaited)
-        {
-            _awaited = awaited;
-            _connectionId = connectionId;
-            _timestamp = DateTime.UtcNow;
-        }
-
-        /// <summary>
-        /// Determines if this heartbeat event is for an awaitable hello.
-        /// </summary>
-        public bool Awaited => _awaited;
-
-        /// <summary>
-        /// Gets the cluster identifier.
-        /// </summary>
-        public ClusterId ClusterId
-        {
-            get { return _connectionId.ServerId.ClusterId; }
-        }
-
-        /// <summary>
-        /// Gets the connection identifier.
-        /// </summary>
-        public ConnectionId ConnectionId
-        {
-            get { return _connectionId; }
-        }
-
-        /// <summary>
-        /// Gets the server identifier.
-        /// </summary>
-        public ServerId ServerId
-        {
-            get { return _connectionId.ServerId; }
-        }
-
-        /// <summary>
-        /// Gets the timestamp.
-        /// </summary>
-        public DateTime Timestamp
-        {
-            get { return _timestamp; }
-        }
-
-        EventType IEvent.Type => EventType.ServerHeartbeatStarted;
+        _awaited = awaited;
+        _connectionId = connectionId;
+        _timestamp = DateTime.UtcNow;
     }
+
+    /// <summary>
+    /// Determines if this heartbeat event is for an awaitable hello.
+    /// </summary>
+    public bool Awaited => _awaited;
+
+    /// <summary>
+    /// Gets the cluster identifier.
+    /// </summary>
+    public ClusterId ClusterId
+    {
+        get { return _connectionId.ServerId.ClusterId; }
+    }
+
+    /// <summary>
+    /// Gets the connection identifier.
+    /// </summary>
+    public ConnectionId ConnectionId
+    {
+        get { return _connectionId; }
+    }
+
+    /// <summary>
+    /// Gets the server identifier.
+    /// </summary>
+    public ServerId ServerId
+    {
+        get { return _connectionId.ServerId; }
+    }
+
+    /// <summary>
+    /// Gets the timestamp.
+    /// </summary>
+    public DateTime Timestamp
+    {
+        get { return _timestamp; }
+    }
+
+    EventType IEvent.Type => EventType.ServerHeartbeatStarted;
 }

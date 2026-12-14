@@ -18,628 +18,627 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Threading;
 
-namespace MongoDB.Bson
+namespace MongoDB.Bson;
+
+/// <summary>
+/// Represents an ObjectId (see also BsonObjectId).
+/// </summary>
+public struct ObjectId : IComparable<ObjectId>, IEquatable<ObjectId>, IConvertible
 {
+    private static readonly ObjectId s_emptyInstance = default(ObjectId);
+    private static readonly long s_random = CalculateRandomValue();
+    private static int s_staticIncrement = (new Random()).Next();
+
+    private readonly int _a;
+    private readonly int _b;
+    private readonly int _c;
+
     /// <summary>
-    /// Represents an ObjectId (see also BsonObjectId).
+    /// Initializes a new instance of the ObjectId class.
     /// </summary>
-    public struct ObjectId : IComparable<ObjectId>, IEquatable<ObjectId>, IConvertible
+    /// <param name="bytes">The bytes.</param>
+    public ObjectId(byte[] bytes)
     {
-        private static readonly ObjectId s_emptyInstance = default(ObjectId);
-        private static readonly long s_random = CalculateRandomValue();
-        private static int s_staticIncrement = (new Random()).Next();
-
-        private readonly int _a;
-        private readonly int _b;
-        private readonly int _c;
-
-        /// <summary>
-        /// Initializes a new instance of the ObjectId class.
-        /// </summary>
-        /// <param name="bytes">The bytes.</param>
-        public ObjectId(byte[] bytes)
+        if (bytes == null)
         {
-            if (bytes == null)
-            {
-                throw new ArgumentNullException(nameof(bytes));
-            }
-            if (bytes.Length != 12)
-            {
-                throw new ArgumentException("Byte array must be 12 bytes long", nameof(bytes));
-            }
-
-            FromBytesSpan(bytes, out _a, out _b, out _c);
+            throw new ArgumentNullException(nameof(bytes));
+        }
+        if (bytes.Length != 12)
+        {
+            throw new ArgumentException("Byte array must be 12 bytes long", nameof(bytes));
         }
 
-        /// <summary>
-        /// Initializes a new instance of the ObjectId class.
-        /// </summary>
-        /// <param name="bytes">The bytes.</param>
-        /// <param name="index">The index into the byte array where the ObjectId starts.</param>
-        internal ObjectId(byte[] bytes, int index)
+        FromBytesSpan(bytes, out _a, out _b, out _c);
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the ObjectId class.
+    /// </summary>
+    /// <param name="bytes">The bytes.</param>
+    /// <param name="index">The index into the byte array where the ObjectId starts.</param>
+    internal ObjectId(byte[] bytes, int index)
+    {
+        FromBytesSpan(bytes.AsSpan(index, 12), out _a, out _b, out _c);
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the ObjectId class.
+    /// </summary>
+    /// <param name="span">The span of bytes.</param>
+    internal ObjectId(ReadOnlySpan<byte> span)
+    {
+        if (span.Length != 12)
         {
-            FromBytesSpan(bytes.AsSpan(index, 12), out _a, out _b, out _c);
+            throw new ArgumentException("Span must be 12 bytes long", nameof(span));
+        }
+        FromBytesSpan(span, out _a, out _b, out _c);
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the ObjectId class.
+    /// </summary>
+    /// <param name="value">The value.</param>
+    public ObjectId(string value)
+    {
+        if (value == null)
+        {
+            throw new ArgumentNullException(nameof(value));
+        }
+        Span<byte> bytes = stackalloc byte[12];
+        BsonUtils.ParseHexString(value.AsSpan(), bytes);
+        FromBytesSpan(bytes, out _a, out _b, out _c);
+    }
+
+    private ObjectId(int a, int b, int c)
+    {
+        _a = a;
+        _b = b;
+        _c = c;
+    }
+
+    /// <summary>
+    /// Gets an instance of ObjectId where the value is empty.
+    /// </summary>
+    public static ObjectId Empty
+    {
+        get { return s_emptyInstance; }
+    }
+
+    /// <summary>
+    /// Gets the timestamp.
+    /// </summary>
+    public int Timestamp
+    {
+        get { return _a; }
+    }
+
+    /// <summary>
+    /// Gets the creation time (derived from the timestamp).
+    /// </summary>
+    public DateTime CreationTime
+    {
+        get { return BsonConstants.UnixEpoch.AddSeconds((uint)Timestamp); }
+    }
+
+    /// <summary>
+    /// Compares two ObjectIds.
+    /// </summary>
+    /// <param name="lhs">The first ObjectId.</param>
+    /// <param name="rhs">The other ObjectId</param>
+    /// <returns>True if the first ObjectId is less than the second ObjectId.</returns>
+    public static bool operator <(ObjectId lhs, ObjectId rhs)
+    {
+        return lhs.CompareTo(rhs) < 0;
+    }
+
+    /// <summary>
+    /// Compares two ObjectIds.
+    /// </summary>
+    /// <param name="lhs">The first ObjectId.</param>
+    /// <param name="rhs">The other ObjectId</param>
+    /// <returns>True if the first ObjectId is less than or equal to the second ObjectId.</returns>
+    public static bool operator <=(ObjectId lhs, ObjectId rhs)
+    {
+        return lhs.CompareTo(rhs) <= 0;
+    }
+
+    /// <summary>
+    /// Compares two ObjectIds.
+    /// </summary>
+    /// <param name="lhs">The first ObjectId.</param>
+    /// <param name="rhs">The other ObjectId.</param>
+    /// <returns>True if the two ObjectIds are equal.</returns>
+    public static bool operator ==(ObjectId lhs, ObjectId rhs)
+    {
+        return lhs.Equals(rhs);
+    }
+
+    /// <summary>
+    /// Compares two ObjectIds.
+    /// </summary>
+    /// <param name="lhs">The first ObjectId.</param>
+    /// <param name="rhs">The other ObjectId.</param>
+    /// <returns>True if the two ObjectIds are not equal.</returns>
+    public static bool operator !=(ObjectId lhs, ObjectId rhs)
+    {
+        return !(lhs == rhs);
+    }
+
+    /// <summary>
+    /// Compares two ObjectIds.
+    /// </summary>
+    /// <param name="lhs">The first ObjectId.</param>
+    /// <param name="rhs">The other ObjectId</param>
+    /// <returns>True if the first ObjectId is greather than or equal to the second ObjectId.</returns>
+    public static bool operator >=(ObjectId lhs, ObjectId rhs)
+    {
+        return lhs.CompareTo(rhs) >= 0;
+    }
+
+    /// <summary>
+    /// Compares two ObjectIds.
+    /// </summary>
+    /// <param name="lhs">The first ObjectId.</param>
+    /// <param name="rhs">The other ObjectId</param>
+    /// <returns>True if the first ObjectId is greather than the second ObjectId.</returns>
+    public static bool operator >(ObjectId lhs, ObjectId rhs)
+    {
+        return lhs.CompareTo(rhs) > 0;
+    }
+
+    /// <summary>
+    /// Generates a new ObjectId with a unique value.
+    /// </summary>
+    /// <returns>An ObjectId.</returns>
+    public static ObjectId GenerateNewId()
+    {
+        return GenerateNewId(GetTimestampFromDateTime(DateTime.UtcNow));
+    }
+
+    /// <summary>
+    /// Generates a new ObjectId with a unique value (with the timestamp component based on a given DateTime).
+    /// </summary>
+    /// <param name="timestamp">The timestamp component (expressed as a DateTime).</param>
+    /// <returns>An ObjectId.</returns>
+    public static ObjectId GenerateNewId(DateTime timestamp)
+    {
+        return GenerateNewId(GetTimestampFromDateTime(timestamp));
+    }
+
+    /// <summary>
+    /// Generates a new ObjectId with a unique value (with the given timestamp).
+    /// </summary>
+    /// <param name="timestamp">The timestamp component.</param>
+    /// <returns>An ObjectId.</returns>
+    public static ObjectId GenerateNewId(int timestamp)
+    {
+        int increment = Interlocked.Increment(ref s_staticIncrement) & 0x00ffffff; // only use low order 3 bytes
+        return Create(timestamp, s_random, increment);
+    }
+
+    /// <summary>
+    /// Parses a string and creates a new ObjectId.
+    /// </summary>
+    /// <param name="s">The string value.</param>
+    /// <returns>A ObjectId.</returns>
+    public static ObjectId Parse(string s)
+    {
+        if (s == null)
+        {
+            throw new ArgumentNullException(nameof(s));
         }
 
-        /// <summary>
-        /// Initializes a new instance of the ObjectId class.
-        /// </summary>
-        /// <param name="span">The span of bytes.</param>
-        internal ObjectId(ReadOnlySpan<byte> span)
+        ObjectId objectId;
+        if (TryParse(s, out objectId))
         {
-            if (span.Length != 12)
-            {
-                throw new ArgumentException("Span must be 12 bytes long", nameof(span));
-            }
-            FromBytesSpan(span, out _a, out _b, out _c);
+            return objectId;
         }
-
-        /// <summary>
-        /// Initializes a new instance of the ObjectId class.
-        /// </summary>
-        /// <param name="value">The value.</param>
-        public ObjectId(string value)
+        else
         {
-            if (value == null)
-            {
-                throw new ArgumentNullException(nameof(value));
-            }
-            Span<byte> bytes = stackalloc byte[12];
-            BsonUtils.ParseHexString(value.AsSpan(), bytes);
-            FromBytesSpan(bytes, out _a, out _b, out _c);
+            var message = string.Format("'{0}' is not a valid 24 digit hex string.", s);
+            throw new FormatException(message);
         }
+    }
 
-        private ObjectId(int a, int b, int c)
+    /// <summary>
+    /// Tries to parse a string and create a new ObjectId.
+    /// </summary>
+    /// <param name="s">The string value.</param>
+    /// <param name="objectId">The new ObjectId.</param>
+    /// <returns>True if the string was parsed successfully.</returns>
+    public static bool TryParse(string s, out ObjectId objectId)
+    {
+        if (s == null)
         {
-            _a = a;
-            _b = b;
-            _c = c;
-        }
-
-        /// <summary>
-        /// Gets an instance of ObjectId where the value is empty.
-        /// </summary>
-        public static ObjectId Empty
-        {
-            get { return s_emptyInstance; }
-        }
-
-        /// <summary>
-        /// Gets the timestamp.
-        /// </summary>
-        public int Timestamp
-        {
-            get { return _a; }
-        }
-
-        /// <summary>
-        /// Gets the creation time (derived from the timestamp).
-        /// </summary>
-        public DateTime CreationTime
-        {
-            get { return BsonConstants.UnixEpoch.AddSeconds((uint)Timestamp); }
-        }
-
-        /// <summary>
-        /// Compares two ObjectIds.
-        /// </summary>
-        /// <param name="lhs">The first ObjectId.</param>
-        /// <param name="rhs">The other ObjectId</param>
-        /// <returns>True if the first ObjectId is less than the second ObjectId.</returns>
-        public static bool operator <(ObjectId lhs, ObjectId rhs)
-        {
-            return lhs.CompareTo(rhs) < 0;
-        }
-
-        /// <summary>
-        /// Compares two ObjectIds.
-        /// </summary>
-        /// <param name="lhs">The first ObjectId.</param>
-        /// <param name="rhs">The other ObjectId</param>
-        /// <returns>True if the first ObjectId is less than or equal to the second ObjectId.</returns>
-        public static bool operator <=(ObjectId lhs, ObjectId rhs)
-        {
-            return lhs.CompareTo(rhs) <= 0;
-        }
-
-        /// <summary>
-        /// Compares two ObjectIds.
-        /// </summary>
-        /// <param name="lhs">The first ObjectId.</param>
-        /// <param name="rhs">The other ObjectId.</param>
-        /// <returns>True if the two ObjectIds are equal.</returns>
-        public static bool operator ==(ObjectId lhs, ObjectId rhs)
-        {
-            return lhs.Equals(rhs);
-        }
-
-        /// <summary>
-        /// Compares two ObjectIds.
-        /// </summary>
-        /// <param name="lhs">The first ObjectId.</param>
-        /// <param name="rhs">The other ObjectId.</param>
-        /// <returns>True if the two ObjectIds are not equal.</returns>
-        public static bool operator !=(ObjectId lhs, ObjectId rhs)
-        {
-            return !(lhs == rhs);
-        }
-
-        /// <summary>
-        /// Compares two ObjectIds.
-        /// </summary>
-        /// <param name="lhs">The first ObjectId.</param>
-        /// <param name="rhs">The other ObjectId</param>
-        /// <returns>True if the first ObjectId is greather than or equal to the second ObjectId.</returns>
-        public static bool operator >=(ObjectId lhs, ObjectId rhs)
-        {
-            return lhs.CompareTo(rhs) >= 0;
-        }
-
-        /// <summary>
-        /// Compares two ObjectIds.
-        /// </summary>
-        /// <param name="lhs">The first ObjectId.</param>
-        /// <param name="rhs">The other ObjectId</param>
-        /// <returns>True if the first ObjectId is greather than the second ObjectId.</returns>
-        public static bool operator >(ObjectId lhs, ObjectId rhs)
-        {
-            return lhs.CompareTo(rhs) > 0;
-        }
-
-        /// <summary>
-        /// Generates a new ObjectId with a unique value.
-        /// </summary>
-        /// <returns>An ObjectId.</returns>
-        public static ObjectId GenerateNewId()
-        {
-            return GenerateNewId(GetTimestampFromDateTime(DateTime.UtcNow));
-        }
-
-        /// <summary>
-        /// Generates a new ObjectId with a unique value (with the timestamp component based on a given DateTime).
-        /// </summary>
-        /// <param name="timestamp">The timestamp component (expressed as a DateTime).</param>
-        /// <returns>An ObjectId.</returns>
-        public static ObjectId GenerateNewId(DateTime timestamp)
-        {
-            return GenerateNewId(GetTimestampFromDateTime(timestamp));
-        }
-
-        /// <summary>
-        /// Generates a new ObjectId with a unique value (with the given timestamp).
-        /// </summary>
-        /// <param name="timestamp">The timestamp component.</param>
-        /// <returns>An ObjectId.</returns>
-        public static ObjectId GenerateNewId(int timestamp)
-        {
-            int increment = Interlocked.Increment(ref s_staticIncrement) & 0x00ffffff; // only use low order 3 bytes
-            return Create(timestamp, s_random, increment);
-        }
-
-        /// <summary>
-        /// Parses a string and creates a new ObjectId.
-        /// </summary>
-        /// <param name="s">The string value.</param>
-        /// <returns>A ObjectId.</returns>
-        public static ObjectId Parse(string s)
-        {
-            if (s == null)
-            {
-                throw new ArgumentNullException(nameof(s));
-            }
-
-            ObjectId objectId;
-            if (TryParse(s, out objectId))
-            {
-                return objectId;
-            }
-            else
-            {
-                var message = string.Format("'{0}' is not a valid 24 digit hex string.", s);
-                throw new FormatException(message);
-            }
-        }
-
-        /// <summary>
-        /// Tries to parse a string and create a new ObjectId.
-        /// </summary>
-        /// <param name="s">The string value.</param>
-        /// <param name="objectId">The new ObjectId.</param>
-        /// <returns>True if the string was parsed successfully.</returns>
-        public static bool TryParse(string s, out ObjectId objectId)
-        {
-            if (s == null)
-            {
-                // don't throw ArgumentNullException if s is null
-                objectId = default(ObjectId);
-                return false;
-            }
-            return TryParse(s.AsSpan(), out objectId);
-        }
-
-        /// <summary>
-        /// Tries to parse a span of chars and create a new ObjectId.
-        /// </summary>
-        /// <param name="s">The span value.</param>
-        /// <param name="objectId">The new ObjectId.</param>
-        /// <returns>True if the string was parsed successfully.</returns>
-        public static bool TryParse(ReadOnlySpan<char> s, out ObjectId objectId)
-        {
-            if (s.Length == 24)
-            {
-                Span<byte> bytes = stackalloc byte[12];
-                if (BsonUtils.TryParseHexString(s, bytes))
-                {
-                    objectId = new ObjectId(bytes);
-                    return true;
-                }
-            }
-
+            // don't throw ArgumentNullException if s is null
             objectId = default(ObjectId);
             return false;
         }
+        return TryParse(s.AsSpan(), out objectId);
+    }
 
-        internal static long CalculateRandomValue()
+    /// <summary>
+    /// Tries to parse a span of chars and create a new ObjectId.
+    /// </summary>
+    /// <param name="s">The span value.</param>
+    /// <param name="objectId">The new ObjectId.</param>
+    /// <returns>True if the string was parsed successfully.</returns>
+    public static bool TryParse(ReadOnlySpan<char> s, out ObjectId objectId)
+    {
+        if (s.Length == 24)
         {
+            Span<byte> bytes = stackalloc byte[12];
+            if (BsonUtils.TryParseHexString(s, bytes))
+            {
+                objectId = new ObjectId(bytes);
+                return true;
+            }
+        }
+
+        objectId = default(ObjectId);
+        return false;
+    }
+
+    internal static long CalculateRandomValue()
+    {
 #if NET472
-            var seed = (int)DateTime.UtcNow.Ticks ^ GetMachineHash() ^ GetPid();
-            var random = new Random(seed);
+        var seed = (int)DateTime.UtcNow.Ticks ^ GetMachineHash() ^ GetPid();
+        var random = new Random(seed);
 #else
-            var random = new Random();
+        var random = new Random();
 #endif
-            var high = random.Next();
-            var low = random.Next();
-            var combined = (long)((ulong)(uint)high << 32 | (ulong)(uint)low);
-            return combined & 0xffffffffff; // low order 5 bytes
+        var high = random.Next();
+        var low = random.Next();
+        var combined = (long)((ulong)(uint)high << 32 | (ulong)(uint)low);
+        return combined & 0xffffffffff; // low order 5 bytes
+    }
+
+    private static ObjectId Create(int timestamp, long random, int increment)
+    {
+        if (random < 0 || random > 0xffffffffff)
+        {
+            throw new ArgumentOutOfRangeException(nameof(random), "The random value must be between 0 and 1099511627775 (it must fit in 5 bytes).");
+        }
+        if (increment < 0 || increment > 0xffffff)
+        {
+            throw new ArgumentOutOfRangeException(nameof(increment), "The increment value must be between 0 and 16777215 (it must fit in 3 bytes).");
         }
 
-        private static ObjectId Create(int timestamp, long random, int increment)
-        {
-            if (random < 0 || random > 0xffffffffff)
-            {
-                throw new ArgumentOutOfRangeException(nameof(random), "The random value must be between 0 and 1099511627775 (it must fit in 5 bytes).");
-            }
-            if (increment < 0 || increment > 0xffffff)
-            {
-                throw new ArgumentOutOfRangeException(nameof(increment), "The increment value must be between 0 and 16777215 (it must fit in 3 bytes).");
-            }
+        var a = timestamp;
+        var b = (int)(random >> 8); // first 4 bytes of random
+        var c = (int)(random << 24) | increment; // 5th byte of random and 3 byte increment
+        return new ObjectId(a, b, c);
+    }
 
-            var a = timestamp;
-            var b = (int)(random >> 8); // first 4 bytes of random
-            var c = (int)(random << 24) | increment; // 5th byte of random and 3 byte increment
-            return new ObjectId(a, b, c);
+    /// <summary>
+    /// Gets the current process id.  This method exists because of how CAS operates on the call stack, checking
+    /// for permissions before executing the method.  Hence, if we inlined this call, the calling method would not execute
+    /// before throwing an exception requiring the try/catch at an even higher level that we don't necessarily control.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static int GetCurrentProcessId()
+    {
+        using var process = Process.GetCurrentProcess();
+        return process.Id;
+    }
+
+    private static int GetMachineHash()
+    {
+        // use instead of Dns.HostName so it will work offline
+        var machineName = GetMachineName();
+        return 0x00ffffff & machineName.GetHashCode(); // use first 3 bytes of hash
+    }
+
+    private static string GetMachineName()
+    {
+        try
+        {
+            return Environment.MachineName;
+        }
+        catch
+        {
+            return "";
+        }
+    }
+
+    private static short GetPid()
+    {
+        try
+        {
+            return (short)GetCurrentProcessId(); // use low order two bytes only
+        }
+        catch
+        {
+            return 0;
+        }
+    }
+
+    private static int GetTimestampFromDateTime(DateTime timestamp)
+    {
+        var secondsSinceEpoch = (long)Math.Floor((BsonUtils.ToUniversalTime(timestamp) - BsonConstants.UnixEpoch).TotalSeconds);
+        if (secondsSinceEpoch < uint.MinValue || secondsSinceEpoch > uint.MaxValue)
+        {
+            throw new ArgumentOutOfRangeException(nameof(timestamp));
+        }
+        return (int)(uint)secondsSinceEpoch;
+    }
+
+    private static void FromBytesSpan(ReadOnlySpan<byte> bytes, out int a, out int b, out int c)
+    {
+        a = (bytes[0] << 24) | (bytes[1] << 16) | (bytes[2] << 8) | bytes[3];
+        b = (bytes[4] << 24) | (bytes[5] << 16) | (bytes[6] << 8) | bytes[7];
+        c = (bytes[8] << 24) | (bytes[9] << 16) | (bytes[10] << 8) | bytes[11];
+    }
+
+    /// <summary>
+    /// Compares this ObjectId to another ObjectId.
+    /// </summary>
+    /// <param name="other">The other ObjectId.</param>
+    /// <returns>A 32-bit signed integer that indicates whether this ObjectId is less than, equal to, or greather than the other.</returns>
+    public int CompareTo(ObjectId other)
+    {
+        int result = ((uint)_a).CompareTo((uint)other._a);
+        if (result != 0) { return result; }
+        result = ((uint)_b).CompareTo((uint)other._b);
+        if (result != 0) { return result; }
+        return ((uint)_c).CompareTo((uint)other._c);
+    }
+
+    /// <summary>
+    /// Compares this ObjectId to another ObjectId.
+    /// </summary>
+    /// <param name="rhs">The other ObjectId.</param>
+    /// <returns>True if the two ObjectIds are equal.</returns>
+    public bool Equals(ObjectId rhs)
+    {
+        return
+            _a == rhs._a &&
+            _b == rhs._b &&
+            _c == rhs._c;
+    }
+
+    /// <summary>
+    /// Compares this ObjectId to another object.
+    /// </summary>
+    /// <param name="obj">The other object.</param>
+    /// <returns>True if the other object is an ObjectId and equal to this one.</returns>
+    public override bool Equals(object obj)
+    {
+        if (obj is ObjectId)
+        {
+            return Equals((ObjectId)obj);
+        }
+        else
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Gets the hash code.
+    /// </summary>
+    /// <returns>The hash code.</returns>
+    public override int GetHashCode()
+    {
+        int hash = 17;
+        hash = 37 * hash + _a.GetHashCode();
+        hash = 37 * hash + _b.GetHashCode();
+        hash = 37 * hash + _c.GetHashCode();
+        return hash;
+    }
+
+    /// <summary>
+    /// Converts the ObjectId to a byte array.
+    /// </summary>
+    /// <returns>A byte array.</returns>
+    public byte[] ToByteArray()
+    {
+        var bytes = new byte[12];
+        ToByteArray(bytes, 0);
+        return bytes;
+    }
+
+    /// <summary>
+    /// Converts the ObjectId to a byte array.
+    /// </summary>
+    /// <param name="destination">The destination.</param>
+    /// <param name="offset">The offset.</param>
+    public void ToByteArray(byte[] destination, int offset)
+    {
+        if (destination == null)
+        {
+            throw new ArgumentNullException(nameof(destination));
         }
 
-        /// <summary>
-        /// Gets the current process id.  This method exists because of how CAS operates on the call stack, checking
-        /// for permissions before executing the method.  Hence, if we inlined this call, the calling method would not execute
-        /// before throwing an exception requiring the try/catch at an even higher level that we don't necessarily control.
-        /// </summary>
-        [MethodImpl(MethodImplOptions.NoInlining)]
-        private static int GetCurrentProcessId()
+        if (offset + 12 > destination.Length)
         {
-            using var process = Process.GetCurrentProcess();
-            return process.Id;
+            throw new ArgumentException("Not enough room in destination buffer.", nameof(offset));
         }
 
-        private static int GetMachineHash()
+        ToByteSpan(destination.AsSpan(offset, 12));
+    }
+
+    /// <summary>
+    /// Converts the ObjectId to a byte buffer provided by the input span.
+    /// </summary>
+    /// <param name="destination">The destination byte span.</param>
+    /// <exception cref="ArgumentException">Not enough room in destination span.</exception>
+    public void ToByteSpan(Span<byte> destination)
+    {
+        if (destination.Length < 12)
         {
-            // use instead of Dns.HostName so it will work offline
-            var machineName = GetMachineName();
-            return 0x00ffffff & machineName.GetHashCode(); // use first 3 bytes of hash
+            throw new ArgumentException("Not enough room in destination span.", nameof(destination));
         }
 
-        private static string GetMachineName()
+        destination[0] = (byte)(_a >> 24);
+        destination[1] = (byte)(_a >> 16);
+        destination[2] = (byte)(_a >> 8);
+        destination[3] = (byte)(_a);
+        destination[4] = (byte)(_b >> 24);
+        destination[5] = (byte)(_b >> 16);
+        destination[6] = (byte)(_b >> 8);
+        destination[7] = (byte)(_b);
+        destination[8] = (byte)(_c >> 24);
+        destination[9] = (byte)(_c >> 16);
+        destination[10] = (byte)(_c >> 8);
+        destination[11] = (byte)(_c);
+    }
+
+    /// <summary>
+    /// Fills a character span with the characters corresponding to the string representation of the value.
+    /// </summary>
+    /// <param name="destination">The span to fill the characters in.</param>
+    /// <exception cref="ArgumentException">Not enough room in destination span.</exception>
+    public void ToCharSpan(Span<char> destination)
+    {
+        if (destination.Length < 24)
         {
-            try
-            {
-                return Environment.MachineName;
-            }
-            catch
-            {
-                return "";
-            }
+            throw new ArgumentException("Not enough room in destination span.", nameof(destination));
         }
 
-        private static short GetPid()
-        {
-            try
-            {
-                return (short)GetCurrentProcessId(); // use low order two bytes only
-            }
-            catch
-            {
-                return 0;
-            }
-        }
+        destination[0] = BsonUtils.ToHexChar((_a >> 28) & 0x0f);
+        destination[1] = BsonUtils.ToHexChar((_a >> 24) & 0x0f);
+        destination[2] = BsonUtils.ToHexChar((_a >> 20) & 0x0f);
+        destination[3] = BsonUtils.ToHexChar((_a >> 16) & 0x0f);
+        destination[4] = BsonUtils.ToHexChar((_a >> 12) & 0x0f);
+        destination[5] = BsonUtils.ToHexChar((_a >> 8) & 0x0f);
+        destination[6] = BsonUtils.ToHexChar((_a >> 4) & 0x0f);
+        destination[7] = BsonUtils.ToHexChar(_a & 0x0f);
+        destination[8] = BsonUtils.ToHexChar((_b >> 28) & 0x0f);
+        destination[9] = BsonUtils.ToHexChar((_b >> 24) & 0x0f);
+        destination[10] = BsonUtils.ToHexChar((_b >> 20) & 0x0f);
+        destination[11] = BsonUtils.ToHexChar((_b >> 16) & 0x0f);
+        destination[12] = BsonUtils.ToHexChar((_b >> 12) & 0x0f);
+        destination[13] = BsonUtils.ToHexChar((_b >> 8) & 0x0f);
+        destination[14] = BsonUtils.ToHexChar((_b >> 4) & 0x0f);
+        destination[15] = BsonUtils.ToHexChar(_b & 0x0f);
+        destination[16] = BsonUtils.ToHexChar((_c >> 28) & 0x0f);
+        destination[17] = BsonUtils.ToHexChar((_c >> 24) & 0x0f);
+        destination[18] = BsonUtils.ToHexChar((_c >> 20) & 0x0f);
+        destination[19] = BsonUtils.ToHexChar((_c >> 16) & 0x0f);
+        destination[20] = BsonUtils.ToHexChar((_c >> 12) & 0x0f);
+        destination[21] = BsonUtils.ToHexChar((_c >> 8) & 0x0f);
+        destination[22] = BsonUtils.ToHexChar((_c >> 4) & 0x0f);
+        destination[23] = BsonUtils.ToHexChar(_c & 0x0f);
+    }
 
-        private static int GetTimestampFromDateTime(DateTime timestamp)
-        {
-            var secondsSinceEpoch = (long)Math.Floor((BsonUtils.ToUniversalTime(timestamp) - BsonConstants.UnixEpoch).TotalSeconds);
-            if (secondsSinceEpoch < uint.MinValue || secondsSinceEpoch > uint.MaxValue)
-            {
-                throw new ArgumentOutOfRangeException(nameof(timestamp));
-            }
-            return (int)(uint)secondsSinceEpoch;
-        }
-
-        private static void FromBytesSpan(ReadOnlySpan<byte> bytes, out int a, out int b, out int c)
-        {
-            a = (bytes[0] << 24) | (bytes[1] << 16) | (bytes[2] << 8) | bytes[3];
-            b = (bytes[4] << 24) | (bytes[5] << 16) | (bytes[6] << 8) | bytes[7];
-            c = (bytes[8] << 24) | (bytes[9] << 16) | (bytes[10] << 8) | bytes[11];
-        }
-
-        /// <summary>
-        /// Compares this ObjectId to another ObjectId.
-        /// </summary>
-        /// <param name="other">The other ObjectId.</param>
-        /// <returns>A 32-bit signed integer that indicates whether this ObjectId is less than, equal to, or greather than the other.</returns>
-        public int CompareTo(ObjectId other)
-        {
-            int result = ((uint)_a).CompareTo((uint)other._a);
-            if (result != 0) { return result; }
-            result = ((uint)_b).CompareTo((uint)other._b);
-            if (result != 0) { return result; }
-            return ((uint)_c).CompareTo((uint)other._c);
-        }
-
-        /// <summary>
-        /// Compares this ObjectId to another ObjectId.
-        /// </summary>
-        /// <param name="rhs">The other ObjectId.</param>
-        /// <returns>True if the two ObjectIds are equal.</returns>
-        public bool Equals(ObjectId rhs)
-        {
-            return
-                _a == rhs._a &&
-                _b == rhs._b &&
-                _c == rhs._c;
-        }
-
-        /// <summary>
-        /// Compares this ObjectId to another object.
-        /// </summary>
-        /// <param name="obj">The other object.</param>
-        /// <returns>True if the other object is an ObjectId and equal to this one.</returns>
-        public override bool Equals(object obj)
-        {
-            if (obj is ObjectId)
-            {
-                return Equals((ObjectId)obj);
-            }
-            else
-            {
-                return false;
-            }
-        }
-
-        /// <summary>
-        /// Gets the hash code.
-        /// </summary>
-        /// <returns>The hash code.</returns>
-        public override int GetHashCode()
-        {
-            int hash = 17;
-            hash = 37 * hash + _a.GetHashCode();
-            hash = 37 * hash + _b.GetHashCode();
-            hash = 37 * hash + _c.GetHashCode();
-            return hash;
-        }
-
-        /// <summary>
-        /// Converts the ObjectId to a byte array.
-        /// </summary>
-        /// <returns>A byte array.</returns>
-        public byte[] ToByteArray()
-        {
-            var bytes = new byte[12];
-            ToByteArray(bytes, 0);
-            return bytes;
-        }
-
-        /// <summary>
-        /// Converts the ObjectId to a byte array.
-        /// </summary>
-        /// <param name="destination">The destination.</param>
-        /// <param name="offset">The offset.</param>
-        public void ToByteArray(byte[] destination, int offset)
-        {
-            if (destination == null)
-            {
-                throw new ArgumentNullException(nameof(destination));
-            }
-
-            if (offset + 12 > destination.Length)
-            {
-                throw new ArgumentException("Not enough room in destination buffer.", nameof(offset));
-            }
-
-            ToByteSpan(destination.AsSpan(offset, 12));
-        }
-
-        /// <summary>
-        /// Converts the ObjectId to a byte buffer provided by the input span.
-        /// </summary>
-        /// <param name="destination">The destination byte span.</param>
-        /// <exception cref="ArgumentException">Not enough room in destination span.</exception>
-        public void ToByteSpan(Span<byte> destination)
-        {
-            if (destination.Length < 12)
-            {
-                throw new ArgumentException("Not enough room in destination span.", nameof(destination));
-            }
-
-            destination[0] = (byte)(_a >> 24);
-            destination[1] = (byte)(_a >> 16);
-            destination[2] = (byte)(_a >> 8);
-            destination[3] = (byte)(_a);
-            destination[4] = (byte)(_b >> 24);
-            destination[5] = (byte)(_b >> 16);
-            destination[6] = (byte)(_b >> 8);
-            destination[7] = (byte)(_b);
-            destination[8] = (byte)(_c >> 24);
-            destination[9] = (byte)(_c >> 16);
-            destination[10] = (byte)(_c >> 8);
-            destination[11] = (byte)(_c);
-        }
-
-        /// <summary>
-        /// Fills a character span with the characters corresponding to the string representation of the value.
-        /// </summary>
-        /// <param name="destination">The span to fill the characters in.</param>
-        /// <exception cref="ArgumentException">Not enough room in destination span.</exception>
-        public void ToCharSpan(Span<char> destination)
-        {
-            if (destination.Length < 24)
-            {
-                throw new ArgumentException("Not enough room in destination span.", nameof(destination));
-            }
-
-            destination[0] = BsonUtils.ToHexChar((_a >> 28) & 0x0f);
-            destination[1] = BsonUtils.ToHexChar((_a >> 24) & 0x0f);
-            destination[2] = BsonUtils.ToHexChar((_a >> 20) & 0x0f);
-            destination[3] = BsonUtils.ToHexChar((_a >> 16) & 0x0f);
-            destination[4] = BsonUtils.ToHexChar((_a >> 12) & 0x0f);
-            destination[5] = BsonUtils.ToHexChar((_a >> 8) & 0x0f);
-            destination[6] = BsonUtils.ToHexChar((_a >> 4) & 0x0f);
-            destination[7] = BsonUtils.ToHexChar(_a & 0x0f);
-            destination[8] = BsonUtils.ToHexChar((_b >> 28) & 0x0f);
-            destination[9] = BsonUtils.ToHexChar((_b >> 24) & 0x0f);
-            destination[10] = BsonUtils.ToHexChar((_b >> 20) & 0x0f);
-            destination[11] = BsonUtils.ToHexChar((_b >> 16) & 0x0f);
-            destination[12] = BsonUtils.ToHexChar((_b >> 12) & 0x0f);
-            destination[13] = BsonUtils.ToHexChar((_b >> 8) & 0x0f);
-            destination[14] = BsonUtils.ToHexChar((_b >> 4) & 0x0f);
-            destination[15] = BsonUtils.ToHexChar(_b & 0x0f);
-            destination[16] = BsonUtils.ToHexChar((_c >> 28) & 0x0f);
-            destination[17] = BsonUtils.ToHexChar((_c >> 24) & 0x0f);
-            destination[18] = BsonUtils.ToHexChar((_c >> 20) & 0x0f);
-            destination[19] = BsonUtils.ToHexChar((_c >> 16) & 0x0f);
-            destination[20] = BsonUtils.ToHexChar((_c >> 12) & 0x0f);
-            destination[21] = BsonUtils.ToHexChar((_c >> 8) & 0x0f);
-            destination[22] = BsonUtils.ToHexChar((_c >> 4) & 0x0f);
-            destination[23] = BsonUtils.ToHexChar(_c & 0x0f);
-        }
-
-        /// <summary>
-        /// Returns a string representation of the value.
-        /// </summary>
-        /// <returns>A string representation of the value.</returns>
-        public override string ToString()
-        {
+    /// <summary>
+    /// Returns a string representation of the value.
+    /// </summary>
+    /// <returns>A string representation of the value.</returns>
+    public override string ToString()
+    {
 #if NET6_0_OR_GREATER
-            return string.Create(24, this, static (span, input) => input.ToCharSpan(span));
+        return string.Create(24, this, static (span, input) => input.ToCharSpan(span));
 #else
-            var c = new char[24];
-            ToCharSpan(c);
-            return new string(c);
+        var c = new char[24];
+        ToCharSpan(c);
+        return new string(c);
 #endif
-        }
+    }
 
-        TypeCode IConvertible.GetTypeCode()
+    TypeCode IConvertible.GetTypeCode()
+    {
+        return TypeCode.Object;
+    }
+
+    bool IConvertible.ToBoolean(IFormatProvider provider)
+    {
+        throw new InvalidCastException();
+    }
+
+    byte IConvertible.ToByte(IFormatProvider provider)
+    {
+        throw new InvalidCastException();
+    }
+
+    char IConvertible.ToChar(IFormatProvider provider)
+    {
+        throw new InvalidCastException();
+    }
+
+    DateTime IConvertible.ToDateTime(IFormatProvider provider)
+    {
+        throw new InvalidCastException();
+    }
+
+    decimal IConvertible.ToDecimal(IFormatProvider provider)
+    {
+        throw new InvalidCastException();
+    }
+
+    double IConvertible.ToDouble(IFormatProvider provider)
+    {
+        throw new InvalidCastException();
+    }
+
+    short IConvertible.ToInt16(IFormatProvider provider)
+    {
+        throw new InvalidCastException();
+    }
+
+    int IConvertible.ToInt32(IFormatProvider provider)
+    {
+        throw new InvalidCastException();
+    }
+
+    long IConvertible.ToInt64(IFormatProvider provider)
+    {
+        throw new InvalidCastException();
+    }
+
+    sbyte IConvertible.ToSByte(IFormatProvider provider)
+    {
+        throw new InvalidCastException();
+    }
+
+    float IConvertible.ToSingle(IFormatProvider provider)
+    {
+        throw new InvalidCastException();
+    }
+
+    string IConvertible.ToString(IFormatProvider provider)
+    {
+        return ToString();
+    }
+
+    object IConvertible.ToType(Type conversionType, IFormatProvider provider)
+    {
+        switch (Type.GetTypeCode(conversionType))
         {
-            return TypeCode.Object;
+            case TypeCode.String:
+                return ((IConvertible)this).ToString(provider);
+            case TypeCode.Object:
+                if (conversionType == typeof(object) || conversionType == typeof(ObjectId))
+                {
+                    return this;
+                }
+                if (conversionType == typeof(BsonObjectId))
+                {
+                    return new BsonObjectId(this);
+                }
+                if (conversionType == typeof(BsonString))
+                {
+                    return new BsonString(((IConvertible)this).ToString(provider));
+                }
+                break;
         }
 
-        bool IConvertible.ToBoolean(IFormatProvider provider)
-        {
-            throw new InvalidCastException();
-        }
+        throw new InvalidCastException();
+    }
 
-        byte IConvertible.ToByte(IFormatProvider provider)
-        {
-            throw new InvalidCastException();
-        }
+    ushort IConvertible.ToUInt16(IFormatProvider provider)
+    {
+        throw new InvalidCastException();
+    }
 
-        char IConvertible.ToChar(IFormatProvider provider)
-        {
-            throw new InvalidCastException();
-        }
+    uint IConvertible.ToUInt32(IFormatProvider provider)
+    {
+        throw new InvalidCastException();
+    }
 
-        DateTime IConvertible.ToDateTime(IFormatProvider provider)
-        {
-            throw new InvalidCastException();
-        }
-
-        decimal IConvertible.ToDecimal(IFormatProvider provider)
-        {
-            throw new InvalidCastException();
-        }
-
-        double IConvertible.ToDouble(IFormatProvider provider)
-        {
-            throw new InvalidCastException();
-        }
-
-        short IConvertible.ToInt16(IFormatProvider provider)
-        {
-            throw new InvalidCastException();
-        }
-
-        int IConvertible.ToInt32(IFormatProvider provider)
-        {
-            throw new InvalidCastException();
-        }
-
-        long IConvertible.ToInt64(IFormatProvider provider)
-        {
-            throw new InvalidCastException();
-        }
-
-        sbyte IConvertible.ToSByte(IFormatProvider provider)
-        {
-            throw new InvalidCastException();
-        }
-
-        float IConvertible.ToSingle(IFormatProvider provider)
-        {
-            throw new InvalidCastException();
-        }
-
-        string IConvertible.ToString(IFormatProvider provider)
-        {
-            return ToString();
-        }
-
-        object IConvertible.ToType(Type conversionType, IFormatProvider provider)
-        {
-            switch (Type.GetTypeCode(conversionType))
-            {
-                case TypeCode.String:
-                    return ((IConvertible)this).ToString(provider);
-                case TypeCode.Object:
-                    if (conversionType == typeof(object) || conversionType == typeof(ObjectId))
-                    {
-                        return this;
-                    }
-                    if (conversionType == typeof(BsonObjectId))
-                    {
-                        return new BsonObjectId(this);
-                    }
-                    if (conversionType == typeof(BsonString))
-                    {
-                        return new BsonString(((IConvertible)this).ToString(provider));
-                    }
-                    break;
-            }
-
-            throw new InvalidCastException();
-        }
-
-        ushort IConvertible.ToUInt16(IFormatProvider provider)
-        {
-            throw new InvalidCastException();
-        }
-
-        uint IConvertible.ToUInt32(IFormatProvider provider)
-        {
-            throw new InvalidCastException();
-        }
-
-        ulong IConvertible.ToUInt64(IFormatProvider provider)
-        {
-            throw new InvalidCastException();
-        }
+    ulong IConvertible.ToUInt64(IFormatProvider provider)
+    {
+        throw new InvalidCastException();
     }
 }

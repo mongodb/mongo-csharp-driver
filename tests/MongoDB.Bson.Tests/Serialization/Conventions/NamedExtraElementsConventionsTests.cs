@@ -18,93 +18,92 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Conventions;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Conventions
+namespace MongoDB.Bson.Tests.Serialization.Conventions;
+
+public class NamedExtraElementsConventionsTests
 {
-    public class NamedExtraElementsConventionsTests
+    private readonly NamedExtraElementsMemberConvention _subject;
+
+    public NamedExtraElementsConventionsTests()
     {
-        private readonly NamedExtraElementsMemberConvention _subject;
+        _subject = new NamedExtraElementsMemberConvention(new[] { "One", "Two" });
+    }
 
-        public NamedExtraElementsConventionsTests()
-        {
-            _subject = new NamedExtraElementsMemberConvention(new[] { "One", "Two" });
-        }
+    [Fact]
+    public void TestDoesNotMapExtraElementsWhenOneIsNotFound()
+    {
+        var classMap = new BsonClassMap<TestClass1>();
 
-        [Fact]
-        public void TestDoesNotMapExtraElementsWhenOneIsNotFound()
-        {
-            var classMap = new BsonClassMap<TestClass1>();
+        _subject.Apply(classMap);
 
-            _subject.Apply(classMap);
+        Assert.Null(classMap.ExtraElementsMemberMap);
+    }
 
-            Assert.Null(classMap.ExtraElementsMemberMap);
-        }
+    [Fact]
+    public void TestMapsExtraElementsWhenFirstNameExists()
+    {
+        var classMap = new BsonClassMap<TestClass2>();
 
-        [Fact]
-        public void TestMapsExtraElementsWhenFirstNameExists()
-        {
-            var classMap = new BsonClassMap<TestClass2>();
+        _subject.Apply(classMap);
 
-            _subject.Apply(classMap);
+        Assert.NotNull(classMap.ExtraElementsMemberMap);
+    }
 
-            Assert.NotNull(classMap.ExtraElementsMemberMap);
-        }
+    [Fact]
+    public void TestMapsExtraElementsWhenSecondNameExists()
+    {
+        var classMap = new BsonClassMap<TestClass3>();
 
-        [Fact]
-        public void TestMapsExtraElementsWhenSecondNameExists()
-        {
-            var classMap = new BsonClassMap<TestClass3>();
+        _subject.Apply(classMap);
 
-            _subject.Apply(classMap);
+        Assert.NotNull(classMap.ExtraElementsMemberMap);
+    }
 
-            Assert.NotNull(classMap.ExtraElementsMemberMap);
-        }
+    [Fact]
+    public void TestMapsExtraElementsWhenBothExist()
+    {
+        var classMap = new BsonClassMap<TestClass4>();
 
-        [Fact]
-        public void TestMapsExtraElementsWhenBothExist()
-        {
-            var classMap = new BsonClassMap<TestClass4>();
+        _subject.Apply(classMap);
 
-            _subject.Apply(classMap);
+        Assert.NotNull(classMap.ExtraElementsMemberMap);
+        Assert.Equal("One", classMap.ExtraElementsMemberMap.MemberName);
+    }
 
-            Assert.NotNull(classMap.ExtraElementsMemberMap);
-            Assert.Equal("One", classMap.ExtraElementsMemberMap.MemberName);
-        }
+    [Fact]
+    public void TestDoesNotMapExtraElementsWhenIsNotValidType()
+    {
+        var classMap = new BsonClassMap<TestClass5>();
 
-        [Fact]
-        public void TestDoesNotMapExtraElementsWhenIsNotValidType()
-        {
-            var classMap = new BsonClassMap<TestClass5>();
+        _subject.Apply(classMap);
 
-            _subject.Apply(classMap);
+        Assert.Null(classMap.ExtraElementsMemberMap);
+    }
 
-            Assert.Null(classMap.ExtraElementsMemberMap);
-        }
+    private class TestClass1
+    {
+        public BsonDocument None { get; set; }
+    }
 
-        private class TestClass1
-        {
-            public BsonDocument None { get; set; }
-        }
+    private class TestClass2
+    {
+        public BsonDocument One { get; set; }
+    }
 
-        private class TestClass2
-        {
-            public BsonDocument One { get; set; }
-        }
+    private class TestClass3
+    {
+        public BsonDocument Two { get; set; }
+    }
 
-        private class TestClass3
-        {
-            public BsonDocument Two { get; set; }
-        }
+    private class TestClass4
+    {
+        public BsonDocument One { get; set; }
 
-        private class TestClass4
-        {
-            public BsonDocument One { get; set; }
+        public BsonDocument Two { get; set; }
+    }
 
-            public BsonDocument Two { get; set; }
-        }
-
-        private class TestClass5
-        {
-            public int One { get; set; }
-        }
+    private class TestClass5
+    {
+        public int One { get; set; }
     }
 }

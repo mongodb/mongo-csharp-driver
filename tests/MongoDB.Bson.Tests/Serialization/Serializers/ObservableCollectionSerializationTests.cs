@@ -19,39 +19,38 @@ using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Serializers
+namespace MongoDB.Bson.Tests.Serialization.Serializers;
+
+// Regression test for CSHARP-170.
+public class ObservableCollectionSerializationTests
 {
-    // Regression test for CSHARP-170.
-    public class ObservableCollectionSerializationTests
+    public class C
     {
-        public class C
-        {
-            public Collection<int> Collection;
-            public ObservableCollection<int> Observable;
-        }
+        public Collection<int> Collection;
+        public ObservableCollection<int> Observable;
+    }
 
-        [Fact]
-        public void TestDeserializeDouble()
+    [Fact]
+    public void TestDeserializeDouble()
+    {
+        var obj = new C
         {
-            var obj = new C
-            {
-                Collection = new Collection<int> { 1, 2, 3 },
-                Observable = new ObservableCollection<int> { 1, 2, 3 }
-            };
-            var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'Collection' : [1, 2, 3], 'Observable' : [1, 2, 3] }".Replace("'", "\"");
-            Assert.Equal(expected, json);
+            Collection = new Collection<int> { 1, 2, 3 },
+            Observable = new ObservableCollection<int> { 1, 2, 3 }
+        };
+        var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'Collection' : [1, 2, 3], 'Observable' : [1, 2, 3] }".Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-            var bson = obj.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.Equal(3, rehydrated.Collection.Count);
-            Assert.Equal(1, rehydrated.Collection[0]);
-            Assert.Equal(2, rehydrated.Collection[1]);
-            Assert.Equal(3, rehydrated.Collection[2]);
-            Assert.Equal(3, rehydrated.Observable.Count);
-            Assert.Equal(1, rehydrated.Observable[0]);
-            Assert.Equal(2, rehydrated.Observable[1]);
-            Assert.Equal(3, rehydrated.Observable[2]);
-        }
+        var bson = obj.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.Equal(3, rehydrated.Collection.Count);
+        Assert.Equal(1, rehydrated.Collection[0]);
+        Assert.Equal(2, rehydrated.Collection[1]);
+        Assert.Equal(3, rehydrated.Collection[2]);
+        Assert.Equal(3, rehydrated.Observable.Count);
+        Assert.Equal(1, rehydrated.Observable[0]);
+        Assert.Equal(2, rehydrated.Observable[1]);
+        Assert.Equal(3, rehydrated.Observable[2]);
     }
 }

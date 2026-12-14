@@ -17,85 +17,84 @@ using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents the results of an operation performed with an acknowledged WriteConcern.
+/// </summary>
+public class WriteConcernResult
 {
+    private readonly BsonDocument _response;
+
     /// <summary>
-    /// Represents the results of an operation performed with an acknowledged WriteConcern.
+    /// Initializes a new instance of the <see cref="WriteConcernResult"/> class.
     /// </summary>
-    public class WriteConcernResult
+    /// <param name="response">The response.</param>
+    public WriteConcernResult(BsonDocument response)
     {
-        private readonly BsonDocument _response;
+        _response = Ensure.IsNotNull(response, nameof(response));
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="WriteConcernResult"/> class.
-        /// </summary>
-        /// <param name="response">The response.</param>
-        public WriteConcernResult(BsonDocument response)
+    /// <summary>
+    /// Gets the number of documents affected.
+    /// </summary>
+    public long DocumentsAffected
+    {
+        get
         {
-            _response = Ensure.IsNotNull(response, nameof(response));
+            BsonValue value;
+            return _response.TryGetValue("n", out value) ? value.ToInt64() : 0;
         }
+    }
 
-        /// <summary>
-        /// Gets the number of documents affected.
-        /// </summary>
-        public long DocumentsAffected
-        {
-            get
-            {
-                BsonValue value;
-                return _response.TryGetValue("n", out value) ? value.ToInt64() : 0;
-            }
-        }
+    /// <summary>
+    /// Gets whether the result has a LastErrorMessage.
+    /// </summary>
+    public bool HasLastErrorMessage
+    {
+        get { return _response.GetValue("err", false).ToBoolean(); }
+    }
 
-        /// <summary>
-        /// Gets whether the result has a LastErrorMessage.
-        /// </summary>
-        public bool HasLastErrorMessage
+    /// <summary>
+    /// Gets the last error message (null if none).
+    /// </summary>
+    public string LastErrorMessage
+    {
+        get
         {
-            get { return _response.GetValue("err", false).ToBoolean(); }
+            var err = _response.GetValue("err", false);
+            return (err.ToBoolean()) ? err.ToString() : null;
         }
+    }
 
-        /// <summary>
-        /// Gets the last error message (null if none).
-        /// </summary>
-        public string LastErrorMessage
+    /// <summary>
+    /// Gets the _id of an upsert that resulted in an insert.
+    /// </summary>
+    public BsonValue Upserted
+    {
+        get
         {
-            get
-            {
-                var err = _response.GetValue("err", false);
-                return (err.ToBoolean()) ? err.ToString() : null;
-            }
+            return _response.GetValue("upserted", null);
         }
+    }
 
-        /// <summary>
-        /// Gets the _id of an upsert that resulted in an insert.
-        /// </summary>
-        public BsonValue Upserted
+    /// <summary>
+    /// Gets whether the last command updated an existing document.
+    /// </summary>
+    public bool UpdatedExisting
+    {
+        get
         {
-            get
-            {
-                return _response.GetValue("upserted", null);
-            }
+            var updatedExisting = _response.GetValue("updatedExisting", false);
+            return updatedExisting.ToBoolean();
         }
+    }
 
-        /// <summary>
-        /// Gets whether the last command updated an existing document.
-        /// </summary>
-        public bool UpdatedExisting
-        {
-            get
-            {
-                var updatedExisting = _response.GetValue("updatedExisting", false);
-                return updatedExisting.ToBoolean();
-            }
-        }
-
-        /// <summary>
-        /// Gets the wrapped result.
-        /// </summary>
-        public BsonDocument Response
-        {
-            get { return _response; }
-        }
+    /// <summary>
+    /// Gets the wrapped result.
+    /// </summary>
+    public BsonDocument Response
+    {
+        get { return _response; }
     }
 }

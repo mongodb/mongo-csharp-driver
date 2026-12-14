@@ -22,75 +22,74 @@ using MongoDB.Bson.TestHelpers;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.Operations;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public class UnifiedCloseCursorOperation<T> : IUnifiedEntityTestOperation
 {
-    public class UnifiedCloseCursorOperation<T> : IUnifiedEntityTestOperation
+    private readonly IAsyncCursor<T> _cursor;
+
+    public UnifiedCloseCursorOperation(IAsyncCursor<T> cursor)
     {
-        private readonly IAsyncCursor<T> _cursor;
-
-        public UnifiedCloseCursorOperation(IAsyncCursor<T> cursor)
-        {
-            _cursor = Ensure.IsNotNull(cursor, nameof(cursor));
-        }
-
-        public OperationResult Execute(CancellationToken cancellationToken)
-        {
-            try
-            {
-                _cursor.Dispose();
-                return OperationResult.Empty();
-            }
-            catch (Exception ex)
-            {
-                return OperationResult.FromException(ex);
-            }
-        }
-
-        public Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken) =>
-            Task.FromResult(Execute(cancellationToken));
+        _cursor = Ensure.IsNotNull(cursor, nameof(cursor));
     }
 
-    public class UnifiedCloseCursorOperationBuilder
+    public OperationResult Execute(CancellationToken cancellationToken)
     {
-        private readonly UnifiedEntityMap _entityMap;
-
-        public UnifiedCloseCursorOperationBuilder(UnifiedEntityMap entityMap) => _entityMap = entityMap;
-
-        public IUnifiedEntityTestOperation Build(string targetEntityId, BsonDocument operationArguments)
+        try
         {
-            if (_entityMap.ChangeStreams.TryGetValue(targetEntityId, out var changeStreamEnumerator))
-            {
-                var changeStreamCursor = (ChangeStreamCursor<ChangeStreamDocument<BsonDocument>>)GetCursor(changeStreamEnumerator);
-                var asyncCursor = (AsyncCursor<RawBsonDocument>)changeStreamCursor._cursor();
-                return new UnifiedCloseCursorOperation<RawBsonDocument>(asyncCursor);
-            }
-            else if (_entityMap.Cursors.TryGetValue(targetEntityId, out var enumerator))
-            {
-                var asyncCursor = (AsyncCursor<BsonDocument>)GetCursor(enumerator);
-                return new UnifiedCloseCursorOperation<BsonDocument>(asyncCursor);
-            }
-            else
-            {
-                throw new FormatException("No supported enumerator found.");
-            }
-
-            IAsyncCursor<T> GetCursor<T>(IEnumerator<T> enumerator) => ((AsyncCursorEnumerator<T>)enumerator)._cursor();
+            _cursor.Dispose();
+            return OperationResult.Empty();
+        }
+        catch (Exception ex)
+        {
+            return OperationResult.FromException(ex);
         }
     }
 
-    internal static class AsyncCursorEnumeratorReflector
-    {
-        public static IAsyncCursor<TDocument> _cursor<TDocument>(this AsyncCursorEnumerator<TDocument> enumerator)
-        {
-            return (IAsyncCursor<TDocument>)Reflector.GetFieldValue(enumerator, nameof(_cursor));
-        }
-    }
+    public Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(Execute(cancellationToken));
+}
 
-    internal static class ChangeStreamCursorReflector
+public class UnifiedCloseCursorOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
+
+    public UnifiedCloseCursorOperationBuilder(UnifiedEntityMap entityMap) => _entityMap = entityMap;
+
+    public IUnifiedEntityTestOperation Build(string targetEntityId, BsonDocument operationArguments)
     {
-        public static IAsyncCursor<RawBsonDocument> _cursor(this ChangeStreamCursor<ChangeStreamDocument<BsonDocument>> cursor)
+        if (_entityMap.ChangeStreams.TryGetValue(targetEntityId, out var changeStreamEnumerator))
         {
-            return (IAsyncCursor<RawBsonDocument>)Reflector.GetFieldValue(cursor, nameof(_cursor));
+            var changeStreamCursor = (ChangeStreamCursor<ChangeStreamDocument<BsonDocument>>)GetCursor(changeStreamEnumerator);
+            var asyncCursor = (AsyncCursor<RawBsonDocument>)changeStreamCursor._cursor();
+            return new UnifiedCloseCursorOperation<RawBsonDocument>(asyncCursor);
         }
+        else if (_entityMap.Cursors.TryGetValue(targetEntityId, out var enumerator))
+        {
+            var asyncCursor = (AsyncCursor<BsonDocument>)GetCursor(enumerator);
+            return new UnifiedCloseCursorOperation<BsonDocument>(asyncCursor);
+        }
+        else
+        {
+            throw new FormatException("No supported enumerator found.");
+        }
+
+        IAsyncCursor<T> GetCursor<T>(IEnumerator<T> enumerator) => ((AsyncCursorEnumerator<T>)enumerator)._cursor();
+    }
+}
+
+internal static class AsyncCursorEnumeratorReflector
+{
+    public static IAsyncCursor<TDocument> _cursor<TDocument>(this AsyncCursorEnumerator<TDocument> enumerator)
+    {
+        return (IAsyncCursor<TDocument>)Reflector.GetFieldValue(enumerator, nameof(_cursor));
+    }
+}
+
+internal static class ChangeStreamCursorReflector
+{
+    public static IAsyncCursor<RawBsonDocument> _cursor(this ChangeStreamCursor<ChangeStreamDocument<BsonDocument>> cursor)
+    {
+        return (IAsyncCursor<RawBsonDocument>)Reflector.GetFieldValue(cursor, nameof(_cursor));
     }
 }

@@ -13,53 +13,52 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for BsonRegularExpressions.
+/// </summary>
+public sealed class BsonRegularExpressionSerializer : BsonValueSerializerBase<BsonRegularExpression>
 {
+    private static readonly BsonRegularExpressionSerializer s_instance = new BsonRegularExpressionSerializer();
+
     /// <summary>
-    /// Represents a serializer for BsonRegularExpressions.
+    /// Initializes a new instance of the BsonRegularExpressionSerializer class.
     /// </summary>
-    public sealed class BsonRegularExpressionSerializer : BsonValueSerializerBase<BsonRegularExpression>
+    public BsonRegularExpressionSerializer()
+        : base(BsonType.RegularExpression)
     {
-        private static readonly BsonRegularExpressionSerializer s_instance = new BsonRegularExpressionSerializer();
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the BsonRegularExpressionSerializer class.
-        /// </summary>
-        public BsonRegularExpressionSerializer()
-            : base(BsonType.RegularExpression)
-        {
-        }
+    /// <summary>
+    /// Gets an instance of the BsonRegularExpressionSerializer class.
+    /// </summary>
+    public static BsonRegularExpressionSerializer Instance
+    {
+        get { return s_instance; }
+    }
 
-        /// <summary>
-        /// Gets an instance of the BsonRegularExpressionSerializer class.
-        /// </summary>
-        public static BsonRegularExpressionSerializer Instance
-        {
-            get { return s_instance; }
-        }
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    protected override BsonRegularExpression DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var bsonReader = context.Reader;
+        return bsonReader.ReadRegularExpression();
+    }
 
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        protected override BsonRegularExpression DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var bsonReader = context.Reader;
-            return bsonReader.ReadRegularExpression();
-        }
-
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The object.</param>
-        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, BsonRegularExpression value)
-        {
-            var bsonWriter = context.Writer;
-            bsonWriter.WriteRegularExpression(value);
-        }
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The object.</param>
+    protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, BsonRegularExpression value)
+    {
+        var bsonWriter = context.Writer;
+        bsonWriter.WriteRegularExpression(value);
     }
 }

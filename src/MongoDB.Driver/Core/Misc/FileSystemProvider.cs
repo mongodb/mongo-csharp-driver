@@ -13,19 +13,18 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Core.Misc
-{
-    /// <summary>
-    /// Abstractions of the file system.
-    /// </summary>
-    internal interface IFileSystemProvider
-    {
-        IFile File { get; }
-    }
+namespace MongoDB.Driver.Core.Misc;
 
-    internal class FileSystemProvider : IFileSystemProvider
-    {
-        public static IFileSystemProvider Instance { get; } = new FileSystemProvider();
-        public IFile File { get; } = new FileWrapper();
-    }
+/// <summary>
+/// Abstractions of the file system.
+/// </summary>
+internal interface IFileSystemProvider
+{
+    IFile File { get; }
+}
+
+internal class FileSystemProvider : IFileSystemProvider
+{
+    public static IFileSystemProvider Instance { get; } = new FileSystemProvider();
+    public IFile File { get; } = new FileWrapper();
 }

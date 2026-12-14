@@ -14,21 +14,20 @@
  */
 using System;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Driver.Encryption;
+
+/// <summary>
+/// An exception that indicates that an error occured while loading a library.
+/// </summary>
+#pragma warning disable CA1032
+public class LibraryLoadingException : Exception
+#pragma warning restore CA1032
 {
     /// <summary>
-    /// An exception that indicates that an error occured while loading a library.
+    /// Initializes an instance of a <see cref="LibraryLoadingException"/>
     /// </summary>
-#pragma warning disable CA1032
-    public class LibraryLoadingException : Exception
-#pragma warning restore CA1032
+    /// <param name="message">The message.</param>
+    public LibraryLoadingException(string message) : base(message)
     {
-        /// <summary>
-        /// Initializes an instance of a <see cref="LibraryLoadingException"/>
-        /// </summary>
-        /// <param name="message">The message.</param>
-        public LibraryLoadingException(string message) : base(message)
-        {
-        }
     }
 }

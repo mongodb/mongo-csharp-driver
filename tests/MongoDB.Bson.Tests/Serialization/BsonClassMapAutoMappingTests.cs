@@ -20,20 +20,19 @@ using MongoDB.Bson.Serialization.Conventions;
 using MongoDB.Bson.Serialization.Options;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization
-{
-    public class BsonClassMapAutoMappingTests
-    {
-        private class A
-        {
-            public ObjectId Match { get; set; }
-            public string NoMatch { get; set; }
-        }
+namespace MongoDB.Bson.Tests.Serialization;
 
-        private class B
-        {
-            [BsonRepresentation(BsonType.ObjectId)]
-            public ObjectId Match { get; set; }
-        }
+public class BsonClassMapAutoMappingTests
+{
+    private class A
+    {
+        public ObjectId Match { get; set; }
+        public string NoMatch { get; set; }
+    }
+
+    private class B
+    {
+        [BsonRepresentation(BsonType.ObjectId)]
+        public ObjectId Match { get; set; }
     }
 }

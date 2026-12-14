@@ -13,27 +13,26 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Driver.Encryption;
+
+/// <summary>
+/// Rewrap many data keys result.
+/// </summary>
+public sealed class RewrapManyDataKeyResult
 {
     /// <summary>
-    /// Rewrap many data keys result.
+    /// Create RewrapManyDataKeyResult.
     /// </summary>
-    public sealed class RewrapManyDataKeyResult
-    {
-        /// <summary>
-        /// Create RewrapManyDataKeyResult.
-        /// </summary>
-        public RewrapManyDataKeyResult() { }
+    public RewrapManyDataKeyResult() { }
 
-        /// <summary>
-        /// Create RewrapManyDataKeyResult.
-        /// </summary>
-        /// <param name="bulkWriteResult">The bulkWriteResult.</param>
-        public RewrapManyDataKeyResult(BulkWriteResult bulkWriteResult) => BulkWriteResult = bulkWriteResult;
+    /// <summary>
+    /// Create RewrapManyDataKeyResult.
+    /// </summary>
+    /// <param name="bulkWriteResult">The bulkWriteResult.</param>
+    public RewrapManyDataKeyResult(BulkWriteResult bulkWriteResult) => BulkWriteResult = bulkWriteResult;
 
-        /// <summary>
-        /// Bulk write result.
-        /// </summary>
-        public BulkWriteResult BulkWriteResult { get; }
-    }
+    /// <summary>
+    /// Bulk write result.
+    /// </summary>
+    public BulkWriteResult BulkWriteResult { get; }
 }

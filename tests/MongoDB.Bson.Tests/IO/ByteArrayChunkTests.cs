@@ -20,146 +20,145 @@ using MongoDB.Bson.TestHelpers;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.IO
+namespace MongoDB.Bson.Tests.IO;
+
+public class ByteArrayChunkTests
 {
-    public class ByteArrayChunkTests
+    [Fact]
+    public void Bytes_get_should_return_expected_result()
     {
-        [Fact]
-        public void Bytes_get_should_return_expected_result()
-        {
-            var size = 1;
-            var bytes = new byte[size];
-            var subject = new ByteArrayChunk(bytes);
+        var size = 1;
+        var bytes = new byte[size];
+        var subject = new ByteArrayChunk(bytes);
 
-            var result = subject.Bytes;
+        var result = subject.Bytes;
 
-            result.Array.Should().BeSameAs(bytes);
-            result.Offset.Should().Be(0);
-            result.Count.Should().Be(size);
-        }
+        result.Array.Should().BeSameAs(bytes);
+        result.Offset.Should().Be(0);
+        result.Count.Should().Be(size);
+    }
 
-        [Fact]
-        public void Bytes_get_should_throw_when_subject_is_disposed()
-        {
-            var subject = new ByteArrayChunk(1);
-            subject.Dispose();
+    [Fact]
+    public void Bytes_get_should_throw_when_subject_is_disposed()
+    {
+        var subject = new ByteArrayChunk(1);
+        subject.Dispose();
 
-            Action action = () => { var _ = subject.Bytes; };
+        Action action = () => { var _ = subject.Bytes; };
 
-            action.ShouldThrow<ObjectDisposedException>().And.ObjectName.Should().Be("ByteArrayChunk");
-        }
+        action.ShouldThrow<ObjectDisposedException>().And.ObjectName.Should().Be("ByteArrayChunk");
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void constructor_with_bytes_should_initialize_subject(
-            [Values(1, 2, 16)]
-            int size)
-        {
-            var bytes = new byte[size];
+    [Theory]
+    [ParameterAttributeData]
+    public void constructor_with_bytes_should_initialize_subject(
+        [Values(1, 2, 16)]
+        int size)
+    {
+        var bytes = new byte[size];
 
-            var subject = new ByteArrayChunk(bytes);
+        var subject = new ByteArrayChunk(bytes);
 
-            var segment = subject.Bytes;
-            segment.Array.Should().BeSameAs(bytes);
-            segment.Offset.Should().Be(0);
-            segment.Count.Should().Be(size);
-        }
+        var segment = subject.Bytes;
+        segment.Array.Should().BeSameAs(bytes);
+        segment.Offset.Should().Be(0);
+        segment.Count.Should().Be(size);
+    }
 
-        [Fact]
-        public void constructor_with_bytes_should_throw_when_bytes_is_null()
-        {
-            Action action = () => new ByteArrayChunk(null);
+    [Fact]
+    public void constructor_with_bytes_should_throw_when_bytes_is_null()
+    {
+        Action action = () => new ByteArrayChunk(null);
 
-            action.ShouldThrow<ArgumentNullException>().And.ParamName.Should().Be("bytes");
-        }
+        action.ShouldThrow<ArgumentNullException>().And.ParamName.Should().Be("bytes");
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void constructor_with_size_should_initialize_subject(
-            [Values(1, 2, 16)]
-            int size)
-        {
-            var subject = new ByteArrayChunk(size);
+    [Theory]
+    [ParameterAttributeData]
+    public void constructor_with_size_should_initialize_subject(
+        [Values(1, 2, 16)]
+        int size)
+    {
+        var subject = new ByteArrayChunk(size);
 
-            var segment = subject.Bytes;
-            segment.Array.Should().NotBeNull();
-            segment.Offset.Should().Be(0);
-            segment.Count.Should().Be(size);
-        }
+        var segment = subject.Bytes;
+        segment.Array.Should().NotBeNull();
+        segment.Offset.Should().Be(0);
+        segment.Count.Should().Be(size);
+    }
 
-        [Fact]
-        public void constructor_with_size_should_throw_when_size_is_less_than_zero()
-        {
-            Action action = () => new ByteArrayChunk(-1);
+    [Fact]
+    public void constructor_with_size_should_throw_when_size_is_less_than_zero()
+    {
+        Action action = () => new ByteArrayChunk(-1);
 
-            action.ShouldThrow<ArgumentOutOfRangeException>().And.ParamName.Should().Be("size");
-        }
+        action.ShouldThrow<ArgumentOutOfRangeException>().And.ParamName.Should().Be("size");
+    }
 
-        [Fact]
-        public void Disposed_can_be_called_more_than_once()
-        {
-            var subject = new ByteArrayChunk(1);
+    [Fact]
+    public void Disposed_can_be_called_more_than_once()
+    {
+        var subject = new ByteArrayChunk(1);
 
-            subject.Dispose();
-            subject.Dispose();
-        }
+        subject.Dispose();
+        subject.Dispose();
+    }
 
-        [Fact]
-        public void Dispose_forked_handle_should_not_dispose_subject()
-        {
-            var subject = new ByteArrayChunk(1);
-            var forked = subject.Fork();
+    [Fact]
+    public void Dispose_forked_handle_should_not_dispose_subject()
+    {
+        var subject = new ByteArrayChunk(1);
+        var forked = subject.Fork();
 
-            forked.Dispose();
+        forked.Dispose();
 
-            Reflector.GetFieldValue(subject, "_disposed").Should().Be(false);
-        }
+        Reflector.GetFieldValue(subject, "_disposed").Should().Be(false);
+    }
 
-        [Fact]
-        public void Dispose_should_dispose_subject()
-        {
-            var subject = new ByteArrayChunk(1);
+    [Fact]
+    public void Dispose_should_dispose_subject()
+    {
+        var subject = new ByteArrayChunk(1);
 
-            subject.Dispose();
+        subject.Dispose();
 
-            Reflector.GetFieldValue(subject, "_disposed").Should().Be(true);
-        }
+        Reflector.GetFieldValue(subject, "_disposed").Should().Be(true);
+    }
 
-        [Fact]
-        public void Dispose_should_not_dispose_forked_handle()
-        {
-            var subject = new ByteArrayChunk(1);
-            var forked = subject.Fork();
+    [Fact]
+    public void Dispose_should_not_dispose_forked_handle()
+    {
+        var subject = new ByteArrayChunk(1);
+        var forked = subject.Fork();
 
-            subject.Dispose();
+        subject.Dispose();
 
-            Reflector.GetFieldValue(forked, "_disposed").Should().Be(false);
-        }
+        Reflector.GetFieldValue(forked, "_disposed").Should().Be(false);
+    }
 
-        [Fact]
-        public void Fork_should_return_a_new_handle()
-        {
-            var subject = new ByteArrayChunk(1);
+    [Fact]
+    public void Fork_should_return_a_new_handle()
+    {
+        var subject = new ByteArrayChunk(1);
 
-            var result = subject.Fork();
+        var result = subject.Fork();
 
-            result.Should().NotBeSameAs(subject);
-            var subjectSegment = subject.Bytes;
-            var resultSegment = result.Bytes;
-            resultSegment.Array.Should().BeSameAs(subjectSegment.Array);
-            resultSegment.Offset.Should().Be(subjectSegment.Offset);
-            resultSegment.Count.Should().Be(subjectSegment.Count);
-        }
+        result.Should().NotBeSameAs(subject);
+        var subjectSegment = subject.Bytes;
+        var resultSegment = result.Bytes;
+        resultSegment.Array.Should().BeSameAs(subjectSegment.Array);
+        resultSegment.Offset.Should().Be(subjectSegment.Offset);
+        resultSegment.Count.Should().Be(subjectSegment.Count);
+    }
 
-        [Fact]
-        public void Fork_should_throw_when_subject_is_disposed()
-        {
-            var subject = new ByteArrayChunk(1);
-            subject.Dispose();
+    [Fact]
+    public void Fork_should_throw_when_subject_is_disposed()
+    {
+        var subject = new ByteArrayChunk(1);
+        subject.Dispose();
 
-            Action action = () => subject.Fork();
+        Action action = () => subject.Fork();
 
-            action.ShouldThrow<ObjectDisposedException>().And.ObjectName.Should().Be("ByteArrayChunk");
-        }
+        action.ShouldThrow<ObjectDisposedException>().And.ObjectName.Should().Be("ByteArrayChunk");
     }
 }

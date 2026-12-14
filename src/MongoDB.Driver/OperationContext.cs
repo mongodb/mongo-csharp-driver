@@ -19,192 +19,191 @@ using System.Threading.Tasks;
 using MongoDB.Driver.Core.Bindings;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+internal sealed class OperationContext : IDisposable
 {
-    internal sealed class OperationContext : IDisposable
+    private CancellationTokenSource _remainingTimeoutCancellationTokenSource;
+    private CancellationTokenSource _combinedCancellationTokenSource;
+
+    public OperationContext(ICoreSessionHandle session, TimeSpan? timeout = null, CancellationToken cancellationToken = default)
+        : this(session, SystemClock.Instance, SystemClock.Instance.GetTimestamp(), timeout, cancellationToken)
     {
-        private CancellationTokenSource _remainingTimeoutCancellationTokenSource;
-        private CancellationTokenSource _combinedCancellationTokenSource;
+    }
 
-        public OperationContext(ICoreSessionHandle session, TimeSpan? timeout = null, CancellationToken cancellationToken = default)
-            : this(session, SystemClock.Instance, SystemClock.Instance.GetTimestamp(), timeout, cancellationToken)
+    internal OperationContext(ICoreSessionHandle session, IClock clock, TimeSpan? timeout, CancellationToken cancellationToken)
+        : this(session, clock, clock.GetTimestamp(), timeout, cancellationToken)
+    {
+    }
+
+    internal OperationContext(ICoreSessionHandle session, IClock clock, long initialTimestamp, TimeSpan? timeout, CancellationToken cancellationToken)
+    {
+        Session = Ensure.IsNotNull(session, nameof(session));
+        Clock = Ensure.IsNotNull(clock, nameof(clock));
+        InitialTimestamp = initialTimestamp;
+        Timeout = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(timeout, nameof(timeout));
+        CancellationToken = cancellationToken;
+        RootContext = this;
+    }
+
+    public CancellationToken CancellationToken { get; }
+
+    public OperationContext RootContext { get; private init; }
+
+    // OpenTelemetry operation metadata
+    internal string OperationName { get; init; }
+    internal string DatabaseName { get; init; }
+    internal string CollectionName { get; init; }
+    internal bool IsTracingEnabled { get; init; }
+
+    public TimeSpan RemainingTimeout
+    {
+        get
         {
-        }
-
-        internal OperationContext(ICoreSessionHandle session, IClock clock, TimeSpan? timeout, CancellationToken cancellationToken)
-            : this(session, clock, clock.GetTimestamp(), timeout, cancellationToken)
-        {
-        }
-
-        internal OperationContext(ICoreSessionHandle session, IClock clock, long initialTimestamp, TimeSpan? timeout, CancellationToken cancellationToken)
-        {
-            Session = Ensure.IsNotNull(session, nameof(session));
-            Clock = Ensure.IsNotNull(clock, nameof(clock));
-            InitialTimestamp = initialTimestamp;
-            Timeout = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(timeout, nameof(timeout));
-            CancellationToken = cancellationToken;
-            RootContext = this;
-        }
-
-        public CancellationToken CancellationToken { get; }
-
-        public OperationContext RootContext { get; private init; }
-
-        // OpenTelemetry operation metadata
-        internal string OperationName { get; init; }
-        internal string DatabaseName { get; init; }
-        internal string CollectionName { get; init; }
-        internal bool IsTracingEnabled { get; init; }
-
-        public TimeSpan RemainingTimeout
-        {
-            get
+            if (Timeout == null || Timeout == System.Threading.Timeout.InfiniteTimeSpan)
             {
-                if (Timeout == null || Timeout == System.Threading.Timeout.InfiniteTimeSpan)
-                {
-                    return System.Threading.Timeout.InfiniteTimeSpan;
-                }
-
-                var result = Timeout.Value - Elapsed;
-                if (result < TimeSpan.Zero)
-                {
-                    result = TimeSpan.Zero;
-                }
-
-                return result;
+                return System.Threading.Timeout.InfiniteTimeSpan;
             }
-        }
 
-        public ICoreSessionHandle Session { get; }
-
-        [Obsolete("Do not use this property, unless it's needed to avoid breaking changes in public API")]
-        public CancellationToken CombinedCancellationToken
-        {
-            get
+            var result = Timeout.Value - Elapsed;
+            if (result < TimeSpan.Zero)
             {
-                if (_combinedCancellationTokenSource != null)
-                {
-                    return _combinedCancellationTokenSource.Token;
-                }
+                result = TimeSpan.Zero;
+            }
 
-                if (RemainingTimeout == System.Threading.Timeout.InfiniteTimeSpan)
-                {
-                    return CancellationToken;
-                }
+            return result;
+        }
+    }
 
-                _remainingTimeoutCancellationTokenSource = new CancellationTokenSource(RemainingTimeout);
-                _combinedCancellationTokenSource = CancellationTokenSource.CreateLinkedTokenSource(CancellationToken, _remainingTimeoutCancellationTokenSource.Token);
+    public ICoreSessionHandle Session { get; }
+
+    [Obsolete("Do not use this property, unless it's needed to avoid breaking changes in public API")]
+    public CancellationToken CombinedCancellationToken
+    {
+        get
+        {
+            if (_combinedCancellationTokenSource != null)
+            {
                 return _combinedCancellationTokenSource.Token;
             }
-        }
-        private long InitialTimestamp { get; }
 
-        private IClock Clock { get; }
-
-        public TimeSpan Elapsed
-        {
-            get
+            if (RemainingTimeout == System.Threading.Timeout.InfiniteTimeSpan)
             {
-                var totalSeconds = (Clock.GetTimestamp() - InitialTimestamp) / (double)Clock.Frequency;
-                return TimeSpan.FromSeconds(totalSeconds);
+                return CancellationToken;
             }
+
+            _remainingTimeoutCancellationTokenSource = new CancellationTokenSource(RemainingTimeout);
+            _combinedCancellationTokenSource = CancellationTokenSource.CreateLinkedTokenSource(CancellationToken, _remainingTimeoutCancellationTokenSource.Token);
+            return _combinedCancellationTokenSource.Token;
         }
+    }
+    private long InitialTimestamp { get; }
 
-        public TimeSpan? Timeout { get; }
+    private IClock Clock { get; }
 
-        public void Dispose()
+    public TimeSpan Elapsed
+    {
+        get
         {
-            _remainingTimeoutCancellationTokenSource?.Dispose();
-            _combinedCancellationTokenSource?.Dispose();
+            var totalSeconds = (Clock.GetTimestamp() - InitialTimestamp) / (double)Clock.Frequency;
+            return TimeSpan.FromSeconds(totalSeconds);
         }
+    }
 
-        public OperationContext Fork() =>
-            new(Session, Clock, InitialTimestamp, Timeout, CancellationToken)
-            {
-                RootContext = RootContext
-            };
+    public TimeSpan? Timeout { get; }
 
-        internal OperationContext ForkWithOperationMetadata(string operationName, string databaseName, string collectionName, bool isTracingEnabled) =>
-            new(Session, Clock, InitialTimestamp, Timeout, CancellationToken)
-            {
-                RootContext = RootContext,
-                OperationName = operationName,
-                DatabaseName = databaseName,
-                CollectionName = collectionName,
-                IsTracingEnabled = isTracingEnabled
-            };
+    public void Dispose()
+    {
+        _remainingTimeoutCancellationTokenSource?.Dispose();
+        _combinedCancellationTokenSource?.Dispose();
+    }
 
-        public bool IsTimedOut()
+    public OperationContext Fork() =>
+        new(Session, Clock, InitialTimestamp, Timeout, CancellationToken)
         {
-            // Dotnet APIs like task.WaitAsync truncating the timeout to milliseconds.
-            // We should truncate the remaining timeout to the milliseconds, in order to maintain the consistent state:
-            // if operationContext.WaitTaskAsync() failed with TimeoutException, we want IsTimedOut() returns true.
-            return (int)RemainingTimeout.TotalMilliseconds == 0;
+            RootContext = RootContext
+        };
+
+    internal OperationContext ForkWithOperationMetadata(string operationName, string databaseName, string collectionName, bool isTracingEnabled) =>
+        new(Session, Clock, InitialTimestamp, Timeout, CancellationToken)
+        {
+            RootContext = RootContext,
+            OperationName = operationName,
+            DatabaseName = databaseName,
+            CollectionName = collectionName,
+            IsTracingEnabled = isTracingEnabled
+        };
+
+    public bool IsTimedOut()
+    {
+        // Dotnet APIs like task.WaitAsync truncating the timeout to milliseconds.
+        // We should truncate the remaining timeout to the milliseconds, in order to maintain the consistent state:
+        // if operationContext.WaitTaskAsync() failed with TimeoutException, we want IsTimedOut() returns true.
+        return (int)RemainingTimeout.TotalMilliseconds == 0;
+    }
+
+    public bool IsCancelledOrTimedOut() => IsTimedOut() || CancellationToken.IsCancellationRequested;
+
+    public void ThrowIfTimedOutOrCanceled()
+    {
+        CancellationToken.ThrowIfCancellationRequested();
+        if (IsTimedOut())
+        {
+            throw new TimeoutException();
+        }
+    }
+
+    public void WaitTask(Task task)
+    {
+        task.WaitTask(RemainingTimeout, CancellationToken);
+    }
+
+    public async Task WaitTaskAsync(Task task)
+    {
+        if (task.IsCompleted)
+        {
+            await task.ConfigureAwait(false); // re-throws exception if any
+            return;
         }
 
-        public bool IsCancelledOrTimedOut() => IsTimedOut() || CancellationToken.IsCancellationRequested;
+        var timeout = RemainingTimeout;
+        if (timeout == TimeSpan.Zero)
+        {
+            throw new TimeoutException();
+        }
 
-        public void ThrowIfTimedOutOrCanceled()
+        try
+        {
+            await task.WaitAsync(timeout, CancellationToken).ConfigureAwait(false);
+        }
+        catch (TaskCanceledException)
         {
             CancellationToken.ThrowIfCancellationRequested();
-            if (IsTimedOut())
-            {
-                throw new TimeoutException();
-            }
+            throw;
         }
+    }
 
-        public void WaitTask(Task task)
+    public OperationContext WithTimeout(TimeSpan timeout)
+    {
+        Ensure.IsInfiniteOrGreaterThanOrEqualToZero(timeout, nameof(timeout));
+
+        var remainingTimeout = RemainingTimeout;
+        if (timeout == System.Threading.Timeout.InfiniteTimeSpan)
         {
-            task.WaitTask(RemainingTimeout, CancellationToken);
+            timeout = remainingTimeout;
         }
-
-        public async Task WaitTaskAsync(Task task)
+        else if (remainingTimeout != System.Threading.Timeout.InfiniteTimeSpan && remainingTimeout < timeout)
         {
-            if (task.IsCompleted)
-            {
-                await task.ConfigureAwait(false); // re-throws exception if any
-                return;
-            }
-
-            var timeout = RemainingTimeout;
-            if (timeout == TimeSpan.Zero)
-            {
-                throw new TimeoutException();
-            }
-
-            try
-            {
-                await task.WaitAsync(timeout, CancellationToken).ConfigureAwait(false);
-            }
-            catch (TaskCanceledException)
-            {
-                CancellationToken.ThrowIfCancellationRequested();
-                throw;
-            }
+            timeout = remainingTimeout;
         }
 
-        public OperationContext WithTimeout(TimeSpan timeout)
+        return new OperationContext(Session, Clock, timeout, CancellationToken)
         {
-            Ensure.IsInfiniteOrGreaterThanOrEqualToZero(timeout, nameof(timeout));
-
-            var remainingTimeout = RemainingTimeout;
-            if (timeout == System.Threading.Timeout.InfiniteTimeSpan)
-            {
-                timeout = remainingTimeout;
-            }
-            else if (remainingTimeout != System.Threading.Timeout.InfiniteTimeSpan && remainingTimeout < timeout)
-            {
-                timeout = remainingTimeout;
-            }
-
-            return new OperationContext(Session, Clock, timeout, CancellationToken)
-            {
-                RootContext = RootContext,
-                OperationName = OperationName,
-                DatabaseName = DatabaseName,
-                CollectionName = CollectionName,
-                IsTracingEnabled = IsTracingEnabled
-            };
-        }
+            RootContext = RootContext,
+            OperationName = OperationName,
+            DatabaseName = DatabaseName,
+            CollectionName = CollectionName,
+            IsTracingEnabled = IsTracingEnabled
+        };
     }
 }

@@ -20,25 +20,24 @@ using MongoDB.Driver.Linq.Linq3Implementation.ExtensionMethods;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators
-{
-    internal static class ArrayIndexExpressionToAggregationExpressionTranslator
-    {
-        public static TranslatedExpression Translate(TranslationContext context, BinaryExpression expression)
-        {
-            if (expression.NodeType == ExpressionType.ArrayIndex)
-            {
-                var arrayExpression = expression.Left;
-                var arrayTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, arrayExpression);
-                var indexExpression = expression.Right;
-                var indexTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, indexExpression);
-                var ast = AstExpression.ArrayElemAt(arrayTranslation.Ast, indexTranslation.Ast);
-                var arraySerializer = arrayTranslation.Serializer;
-                var itemSerializer = arraySerializer.GetItemSerializer(indexExpression, arrayExpression);
-                return new TranslatedExpression(expression, ast, itemSerializer);
-            }
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators;
 
-            throw new ExpressionNotSupportedException(expression);
+internal static class ArrayIndexExpressionToAggregationExpressionTranslator
+{
+    public static TranslatedExpression Translate(TranslationContext context, BinaryExpression expression)
+    {
+        if (expression.NodeType == ExpressionType.ArrayIndex)
+        {
+            var arrayExpression = expression.Left;
+            var arrayTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, arrayExpression);
+            var indexExpression = expression.Right;
+            var indexTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, indexExpression);
+            var ast = AstExpression.ArrayElemAt(arrayTranslation.Ast, indexTranslation.Ast);
+            var arraySerializer = arrayTranslation.Serializer;
+            var itemSerializer = arraySerializer.GetItemSerializer(indexExpression, arrayExpression);
+            return new TranslatedExpression(expression, ast, itemSerializer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

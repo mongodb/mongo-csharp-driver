@@ -13,53 +13,52 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for BsonJavaScripts.
+/// </summary>
+public sealed class BsonJavaScriptSerializer : BsonValueSerializerBase<BsonJavaScript>
 {
+    private static readonly BsonJavaScriptSerializer s_instance = new BsonJavaScriptSerializer();
+
     /// <summary>
-    /// Represents a serializer for BsonJavaScripts.
+    /// Initializes a new instance of the BsonJavaScriptSerializer class.
     /// </summary>
-    public sealed class BsonJavaScriptSerializer : BsonValueSerializerBase<BsonJavaScript>
+    public BsonJavaScriptSerializer()
+        : base(BsonType.JavaScript)
     {
-        private static readonly BsonJavaScriptSerializer s_instance = new BsonJavaScriptSerializer();
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the BsonJavaScriptSerializer class.
-        /// </summary>
-        public BsonJavaScriptSerializer()
-            : base(BsonType.JavaScript)
-        {
-        }
+    /// <summary>
+    /// Gets an instance of the BsonJavaScriptSerializer class.
+    /// </summary>
+    public static BsonJavaScriptSerializer Instance
+    {
+        get { return s_instance; }
+    }
 
-        /// <summary>
-        /// Gets an instance of the BsonJavaScriptSerializer class.
-        /// </summary>
-        public static BsonJavaScriptSerializer Instance
-        {
-            get { return s_instance; }
-        }
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    protected override BsonJavaScript DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var bsonReader = context.Reader;
+        return new BsonJavaScript(bsonReader.ReadJavaScript());
+    }
 
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        protected override BsonJavaScript DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var bsonReader = context.Reader;
-            return new BsonJavaScript(bsonReader.ReadJavaScript());
-        }
-
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The object.</param>
-        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, BsonJavaScript value)
-        {
-            var bsonWriter = context.Writer;
-            bsonWriter.WriteJavaScript(value.Code);
-        }
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The object.</param>
+    protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, BsonJavaScript value)
+    {
+        var bsonWriter = context.Writer;
+        bsonWriter.WriteJavaScript(value.Code);
     }
 }

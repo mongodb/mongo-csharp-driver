@@ -15,130 +15,129 @@
 
 using System;
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// An interface implemented by DowncastingSerializer.
+/// </summary>
+public interface IDowncastingSerializer
 {
     /// <summary>
-    /// An interface implemented by DowncastingSerializer.
+    /// The base type that the serializer will downcast from.
     /// </summary>
-    public interface IDowncastingSerializer
-    {
-        /// <summary>
-        /// The base type that the serializer will downcast from.
-        /// </summary>
-        Type BaseType { get; }
-
-        /// <summary>
-        /// The serializer for the derived type.
-        /// </summary>
-        IBsonSerializer DerivedSerializer { get; }
-
-        /// <summary>
-        /// The derived type that the serializer will downcast to.
-        /// </summary>
-        Type DerivedType { get; }
-    }
+    Type BaseType { get; }
 
     /// <summary>
-    /// Static factory class for DowncastingSerializer.
+    /// The serializer for the derived type.
     /// </summary>
-    public static class DowncastingSerializer
-    {
-        /// <summary>
-        /// Creates a new DowncastingSerializer.
-        /// </summary>
-        /// <param name="baseType">The base type.</param>
-        /// <param name="derivedType">The derived type.</param>
-        /// <param name="derivedTypeSerializer">The derived type serializer.</param>
-        /// <returns>A <see cref="DowncastingSerializer"/> instance.</returns>
-        public static IBsonSerializer Create(
-            Type baseType,
-            Type derivedType,
-            IBsonSerializer derivedTypeSerializer)
-        {
-            var downcastingSerializerType = typeof(DowncastingSerializer<,>).MakeGenericType(baseType, derivedType);
-            return (IBsonSerializer)Activator.CreateInstance(downcastingSerializerType, derivedTypeSerializer);
-        }
-    }
+    IBsonSerializer DerivedSerializer { get; }
 
     /// <summary>
-    /// A serializer for TBase where the actual values are of type TDerived.
+    /// The derived type that the serializer will downcast to.
     /// </summary>
-    /// <typeparam name="TBase">The base type.</typeparam>
-    /// <typeparam name="TDerived">The derived type.</typeparam>
-    public sealed class DowncastingSerializer<TBase, TDerived> : SerializerBase<TBase>, IBsonArraySerializer, IBsonDocumentSerializer, IDowncastingSerializer
-        where TDerived : TBase
+    Type DerivedType { get; }
+}
+
+/// <summary>
+/// Static factory class for DowncastingSerializer.
+/// </summary>
+public static class DowncastingSerializer
+{
+    /// <summary>
+    /// Creates a new DowncastingSerializer.
+    /// </summary>
+    /// <param name="baseType">The base type.</param>
+    /// <param name="derivedType">The derived type.</param>
+    /// <param name="derivedTypeSerializer">The derived type serializer.</param>
+    /// <returns>A <see cref="DowncastingSerializer"/> instance.</returns>
+    public static IBsonSerializer Create(
+        Type baseType,
+        Type derivedType,
+        IBsonSerializer derivedTypeSerializer)
     {
-        private readonly IBsonSerializer<TDerived> _derivedSerializer;
+        var downcastingSerializerType = typeof(DowncastingSerializer<,>).MakeGenericType(baseType, derivedType);
+        return (IBsonSerializer)Activator.CreateInstance(downcastingSerializerType, derivedTypeSerializer);
+    }
+}
 
-        /// <summary>
-        /// Initializes a new instance of DowncastingSerializer.
-        /// </summary>
-        /// <param name="derivedSerializer">The derived type serializer.</param>
-        /// <exception cref="ArgumentNullException"></exception>
-        public DowncastingSerializer(IBsonSerializer<TDerived> derivedSerializer)
+/// <summary>
+/// A serializer for TBase where the actual values are of type TDerived.
+/// </summary>
+/// <typeparam name="TBase">The base type.</typeparam>
+/// <typeparam name="TDerived">The derived type.</typeparam>
+public sealed class DowncastingSerializer<TBase, TDerived> : SerializerBase<TBase>, IBsonArraySerializer, IBsonDocumentSerializer, IDowncastingSerializer
+    where TDerived : TBase
+{
+    private readonly IBsonSerializer<TDerived> _derivedSerializer;
+
+    /// <summary>
+    /// Initializes a new instance of DowncastingSerializer.
+    /// </summary>
+    /// <param name="derivedSerializer">The derived type serializer.</param>
+    /// <exception cref="ArgumentNullException"></exception>
+    public DowncastingSerializer(IBsonSerializer<TDerived> derivedSerializer)
+    {
+        _derivedSerializer = derivedSerializer ?? throw new ArgumentNullException(nameof(derivedSerializer));
+    }
+
+    /// <inheritdoc/>
+    public Type BaseType => typeof(TBase);
+
+    /// <summary>
+    /// The serializer for the derived type.
+    /// </summary>
+    public IBsonSerializer<TDerived> DerivedSerializer => _derivedSerializer;
+
+    IBsonSerializer IDowncastingSerializer.DerivedSerializer => _derivedSerializer;
+
+    /// <inheritdoc/>
+    public Type DerivedType => typeof(TDerived);
+
+    /// <inheritdoc/>
+    public override TBase Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        return _derivedSerializer.Deserialize(context);
+    }
+
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return
+            base.Equals(obj) &&
+            obj is DowncastingSerializer<TBase, TDerived> other &&
+            object.Equals(_derivedSerializer, other._derivedSerializer);
+    }
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => 0;
+
+    /// <inheritdoc/>
+    public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, TBase value)
+    {
+        _derivedSerializer.Serialize(context, (TDerived)value);
+    }
+
+    /// <inheritdoc/>
+    public bool TryGetItemSerializationInfo(out BsonSerializationInfo serializationInfo)
+    {
+        if (_derivedSerializer is IBsonArraySerializer arraySerializer)
         {
-            _derivedSerializer = derivedSerializer ?? throw new ArgumentNullException(nameof(derivedSerializer));
+            return arraySerializer.TryGetItemSerializationInfo(out serializationInfo);
         }
 
-        /// <inheritdoc/>
-        public Type BaseType => typeof(TBase);
+        throw new InvalidOperationException($"The class {_derivedSerializer.GetType().FullName} does not implement IBsonArraySerializer.");
+    }
 
-        /// <summary>
-        /// The serializer for the derived type.
-        /// </summary>
-        public IBsonSerializer<TDerived> DerivedSerializer => _derivedSerializer;
-
-        IBsonSerializer IDowncastingSerializer.DerivedSerializer => _derivedSerializer;
-
-        /// <inheritdoc/>
-        public Type DerivedType => typeof(TDerived);
-
-        /// <inheritdoc/>
-        public override TBase Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+    /// <inheritdoc/>
+    public bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo)
+    {
+        if (_derivedSerializer is IBsonDocumentSerializer documentSerializer)
         {
-            return _derivedSerializer.Deserialize(context);
+            return documentSerializer.TryGetMemberSerializationInfo(memberName, out serializationInfo);
         }
 
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
-        {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return
-                base.Equals(obj) &&
-                obj is DowncastingSerializer<TBase, TDerived> other &&
-                object.Equals(_derivedSerializer, other._derivedSerializer);
-        }
-
-        /// <inheritdoc/>
-        public override int GetHashCode() => 0;
-
-        /// <inheritdoc/>
-        public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, TBase value)
-        {
-            _derivedSerializer.Serialize(context, (TDerived)value);
-        }
-
-        /// <inheritdoc/>
-        public bool TryGetItemSerializationInfo(out BsonSerializationInfo serializationInfo)
-        {
-            if (_derivedSerializer is IBsonArraySerializer arraySerializer)
-            {
-                return arraySerializer.TryGetItemSerializationInfo(out serializationInfo);
-            }
-
-            throw new InvalidOperationException($"The class {_derivedSerializer.GetType().FullName} does not implement IBsonArraySerializer.");
-        }
-
-        /// <inheritdoc/>
-        public bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo)
-        {
-            if (_derivedSerializer is IBsonDocumentSerializer documentSerializer)
-            {
-                return documentSerializer.TryGetMemberSerializationInfo(memberName, out serializationInfo);
-            }
-
-            throw new InvalidOperationException($"The class {_derivedSerializer.GetType().FullName} does not implement IBsonDocumentSerializer.");
-        }
+        throw new InvalidOperationException($"The class {_derivedSerializer.GetType().FullName} does not implement IBsonDocumentSerializer.");
     }
 }

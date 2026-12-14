@@ -18,73 +18,72 @@ using FluentAssertions;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+public class CreateOneIndexOptionsTest
 {
-    public class CreateOneIndexOptionsTest
+    [Theory]
+    [ParameterAttributeData]
+    public void CommitQuorum_get_should_return_expected_result(
+        [Values(null, 1, 2)] int? w)
     {
-        [Theory]
-        [ParameterAttributeData]
-        public void CommitQuorum_get_should_return_expected_result(
-            [Values(null, 1, 2)] int? w)
-        {
-            var commitQuorum = w.HasValue ? CreateIndexCommitQuorum.Create(w.Value) : null;
-            var subject = new CreateOneIndexOptions() { CommitQuorum = commitQuorum };
+        var commitQuorum = w.HasValue ? CreateIndexCommitQuorum.Create(w.Value) : null;
+        var subject = new CreateOneIndexOptions() { CommitQuorum = commitQuorum };
 
-            var result = subject.CommitQuorum;
+        var result = subject.CommitQuorum;
 
-            result.Should().BeSameAs(commitQuorum);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void CommitQuorum_set_should_have_expected_result(
-            [Values(null, 1, 2)] int? w)
-        {
-            var commitQuorum = w.HasValue ? CreateIndexCommitQuorum.Create(w.Value) : null;
-            var subject = new CreateOneIndexOptions() { CommitQuorum = commitQuorum };
-
-            subject.CommitQuorum = commitQuorum;
-
-            subject.CommitQuorum.Should().Be(commitQuorum);
-        }
-
-        [Fact]
-        public void MaxTime_get_should_return_expected_result()
-        {
-            var subject = new CreateOneIndexOptions { MaxTime = TimeSpan.FromSeconds(123) };
-
-            var result = subject.MaxTime;
-
-            result.Should().Be(TimeSpan.FromSeconds(123));
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void MaxTime_set_should_have_expected_result(
-            [Values(null, -10000, 0, 1, 9999, 10000, 10001)] int? maxTimeTicks)
-        {
-            var subject = new CreateOneIndexOptions();
-            var maxTime = maxTimeTicks == null ? (TimeSpan?)null : TimeSpan.FromTicks(maxTimeTicks.Value);
-
-            subject.MaxTime = maxTime;
-
-            subject.MaxTime.Should().Be(maxTime);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void MaxTime_set_should_throw_when_value_is_invalid(
-            [Values(-10001, -9999, -1)] long maxTimeTicks)
-        {
-            var subject = new CreateOneIndexOptions();
-            var value = TimeSpan.FromTicks(maxTimeTicks);
-
-            var exception = Record.Exception(() => subject.MaxTime = value);
-
-            var e = exception.Should().BeOfType<ArgumentOutOfRangeException>().Subject;
-            e.ParamName.Should().Be("value");
-        }
-
+        result.Should().BeSameAs(commitQuorum);
     }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void CommitQuorum_set_should_have_expected_result(
+        [Values(null, 1, 2)] int? w)
+    {
+        var commitQuorum = w.HasValue ? CreateIndexCommitQuorum.Create(w.Value) : null;
+        var subject = new CreateOneIndexOptions() { CommitQuorum = commitQuorum };
+
+        subject.CommitQuorum = commitQuorum;
+
+        subject.CommitQuorum.Should().Be(commitQuorum);
+    }
+
+    [Fact]
+    public void MaxTime_get_should_return_expected_result()
+    {
+        var subject = new CreateOneIndexOptions { MaxTime = TimeSpan.FromSeconds(123) };
+
+        var result = subject.MaxTime;
+
+        result.Should().Be(TimeSpan.FromSeconds(123));
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void MaxTime_set_should_have_expected_result(
+        [Values(null, -10000, 0, 1, 9999, 10000, 10001)] int? maxTimeTicks)
+    {
+        var subject = new CreateOneIndexOptions();
+        var maxTime = maxTimeTicks == null ? (TimeSpan?)null : TimeSpan.FromTicks(maxTimeTicks.Value);
+
+        subject.MaxTime = maxTime;
+
+        subject.MaxTime.Should().Be(maxTime);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void MaxTime_set_should_throw_when_value_is_invalid(
+        [Values(-10001, -9999, -1)] long maxTimeTicks)
+    {
+        var subject = new CreateOneIndexOptions();
+        var value = TimeSpan.FromTicks(maxTimeTicks);
+
+        var exception = Record.Exception(() => subject.MaxTime = value);
+
+        var e = exception.Should().BeOfType<ArgumentOutOfRangeException>().Subject;
+        e.ParamName.Should().Be("value");
+    }
+
 }
 

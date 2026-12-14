@@ -21,43 +21,42 @@ using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+// Regression test for CSHARP-4993.
+public class SelectDecimalDivideTests : LinqIntegrationTest<SelectDecimalDivideTests.ClassFixture>
 {
-    // Regression test for CSHARP-4993.
-    public class SelectDecimalDivideTests : LinqIntegrationTest<SelectDecimalDivideTests.ClassFixture>
+    public SelectDecimalDivideTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public SelectDecimalDivideTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void Select_decimal_divide_should_work()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Select_decimal_divide_should_work()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = collection.AsQueryable()
-                .Select(x => x.D / 1.3M);
+        var queryable = collection.AsQueryable()
+            .Select(x => x.D / 1.3M);
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _v : { $divide : ['$D', NumberDecimal('1.3')] }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _v : { $divide : ['$D', NumberDecimal('1.3')] }, _id : 0 } }");
 
-            var result = queryable.First();
-            result.Should().Be(769.23076923076923076923076923M);
-        }
+        var result = queryable.First();
+        result.Should().Be(769.23076923076923076923076923M);
+    }
 
-        public class C
-        {
-            public int Id { get; set; }
-            [BsonRepresentation(BsonType.Decimal128)] public decimal D { get; set; }
-        }
+    public class C
+    {
+        public int Id { get; set; }
+        [BsonRepresentation(BsonType.Decimal128)] public decimal D { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<C>
-        {
-            protected override IEnumerable<C> InitialData =>
-            [
-                new C { Id = 1, D = 1000.0M }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<C>
+    {
+        protected override IEnumerable<C> InitialData =>
+        [
+            new C { Id = 1, D = 1000.0M }
+        ];
     }
 }

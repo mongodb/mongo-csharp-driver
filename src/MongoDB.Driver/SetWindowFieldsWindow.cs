@@ -13,13 +13,12 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents a window for a SetWindowFields window method.
+/// </summary>
+public abstract class SetWindowFieldsWindow
 {
-    /// <summary>
-    /// Represents a window for a SetWindowFields window method.
-    /// </summary>
-    public abstract class SetWindowFieldsWindow
-    {
-        internal SetWindowFieldsWindow() { } // disallow user defined subclasses
-    }
+    internal SetWindowFieldsWindow() { } // disallow user defined subclasses
 }

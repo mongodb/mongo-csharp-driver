@@ -13,53 +13,52 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for BsonInt64s.
+/// </summary>
+public sealed class BsonInt64Serializer : BsonValueSerializerBase<BsonInt64>
 {
+    private static readonly BsonInt64Serializer s_instance = new BsonInt64Serializer();
+
     /// <summary>
-    /// Represents a serializer for BsonInt64s.
+    /// Initializes a new instance of the BsonInt64Serializer class.
     /// </summary>
-    public sealed class BsonInt64Serializer : BsonValueSerializerBase<BsonInt64>
+    public BsonInt64Serializer()
+        : base(BsonType.Int64)
     {
-        private static readonly BsonInt64Serializer s_instance = new BsonInt64Serializer();
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the BsonInt64Serializer class.
-        /// </summary>
-        public BsonInt64Serializer()
-            : base(BsonType.Int64)
-        {
-        }
+    /// <summary>
+    /// Gets an instance of the BsonInt64Serializer class.
+    /// </summary>
+    public static BsonInt64Serializer Instance
+    {
+        get { return s_instance; }
+    }
 
-        /// <summary>
-        /// Gets an instance of the BsonInt64Serializer class.
-        /// </summary>
-        public static BsonInt64Serializer Instance
-        {
-            get { return s_instance; }
-        }
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    protected override BsonInt64 DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var bsonReader = context.Reader;
+        return (BsonInt64)bsonReader.ReadInt64();
+    }
 
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        protected override BsonInt64 DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var bsonReader = context.Reader;
-            return (BsonInt64)bsonReader.ReadInt64();
-        }
-
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The object.</param>
-        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, BsonInt64 value)
-        {
-            var bsonWriter = context.Writer;
-            bsonWriter.WriteInt64(value.Value);
-        }
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The object.</param>
+    protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, BsonInt64 value)
+    {
+        var bsonWriter = context.Writer;
+        bsonWriter.WriteInt64(value.Value);
     }
 }

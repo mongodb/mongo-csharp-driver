@@ -16,10 +16,9 @@
 using System.Net;
 using MongoDB.Driver.Core.Clusters;
 
-namespace MongoDB.Driver.Core.Servers
+namespace MongoDB.Driver.Core.Servers;
+
+internal interface IClusterableServerFactory
 {
-    internal interface IClusterableServerFactory
-    {
-        IClusterableServer CreateServer(ClusterType clusterType, ClusterId clusterId, IClusterClock clusterClock, EndPoint endPoint);
-    }
+    IClusterableServer CreateServer(ClusterType clusterType, ClusterId clusterId, IClusterClock clusterClock, EndPoint endPoint);
 }

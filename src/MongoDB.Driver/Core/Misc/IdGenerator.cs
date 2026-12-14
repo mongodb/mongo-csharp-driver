@@ -15,25 +15,24 @@
 
 using System.Threading;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Driver.Core.Misc;
+
+internal static class IdGenerator<T>
 {
-    internal static class IdGenerator<T>
-    {
-        private static int s_lastId;
+    private static int s_lastId;
 
-        public static int GetNextId()
-        {
-            return Interlocked.Increment(ref s_lastId);
-        }
+    public static int GetNextId()
+    {
+        return Interlocked.Increment(ref s_lastId);
     }
+}
 
-    internal static class LongIdGenerator<T>
+internal static class LongIdGenerator<T>
+{
+    private static long s_lastId;
+
+    public static long GetNextId()
     {
-        private static long s_lastId;
-
-        public static long GetNextId()
-        {
-            return Interlocked.Increment(ref s_lastId);
-        }
+        return Interlocked.Increment(ref s_lastId);
     }
 }

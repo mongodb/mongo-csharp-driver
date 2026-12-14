@@ -17,54 +17,53 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages;
+
+internal sealed class AstUnwindStage : AstStage
 {
-    internal sealed class AstUnwindStage : AstStage
+    private readonly string _includeArrayIndex;
+    private readonly string _path;
+    private readonly bool? _preserveNullAndEmptyArrays;
+
+    public AstUnwindStage(
+        string path,
+        string includeArrayIndex = null,
+        bool? preserveNullAndEmptyArrays = null)
     {
-        private readonly string _includeArrayIndex;
-        private readonly string _path;
-        private readonly bool? _preserveNullAndEmptyArrays;
+        _path = Ensure.IsNotNull(path, nameof(path));
+        _includeArrayIndex = includeArrayIndex;
+        _preserveNullAndEmptyArrays = preserveNullAndEmptyArrays;
+    }
 
-        public AstUnwindStage(
-            string path,
-            string includeArrayIndex = null,
-            bool? preserveNullAndEmptyArrays = null)
+    public string IncludeArrayIndex => _includeArrayIndex;
+    public override AstNodeType NodeType => AstNodeType.UnwindStage;
+    public string Path => _path;
+    public bool? PreserveNullAndEmptyArrays => _preserveNullAndEmptyArrays;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitUnwindStage(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument("$unwind", RenderUnwind());
+    }
+
+    private BsonValue RenderUnwind()
+    {
+        if (_includeArrayIndex == null && _preserveNullAndEmptyArrays == null)
         {
-            _path = Ensure.IsNotNull(path, nameof(path));
-            _includeArrayIndex = includeArrayIndex;
-            _preserveNullAndEmptyArrays = preserveNullAndEmptyArrays;
+            return "$" + _path;
         }
-
-        public string IncludeArrayIndex => _includeArrayIndex;
-        public override AstNodeType NodeType => AstNodeType.UnwindStage;
-        public string Path => _path;
-        public bool? PreserveNullAndEmptyArrays => _preserveNullAndEmptyArrays;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
+        else
         {
-            return visitor.VisitUnwindStage(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument("$unwind", RenderUnwind());
-        }
-
-        private BsonValue RenderUnwind()
-        {
-            if (_includeArrayIndex == null && _preserveNullAndEmptyArrays == null)
+            return new BsonDocument
             {
-                return "$" + _path;
-            }
-            else
-            {
-                return new BsonDocument
-                {
-                    { "path", "$" + _path },
-                    { "includeArrayIndex", _includeArrayIndex, _includeArrayIndex != null },
-                    { "preserveNullAndEmptyArrays", () => _preserveNullAndEmptyArrays.Value, _preserveNullAndEmptyArrays != null }
-                };
-            }
+                { "path", "$" + _path },
+                { "includeArrayIndex", _includeArrayIndex, _includeArrayIndex != null },
+                { "preserveNullAndEmptyArrays", () => _preserveNullAndEmptyArrays.Value, _preserveNullAndEmptyArrays != null }
+            };
         }
     }
 }

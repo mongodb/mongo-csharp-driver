@@ -18,103 +18,102 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public class UnifiedRunCommandOperation : IUnifiedEntityTestOperation
 {
-    public class UnifiedRunCommandOperation : IUnifiedEntityTestOperation
+    private readonly IMongoDatabase _database;
+    private readonly string _commandName;
+    private readonly BsonDocument _command;
+    private readonly ReadPreference _readPreference = null;
+    private readonly IClientSessionHandle _session = null;
+
+    public UnifiedRunCommandOperation(
+        IMongoDatabase database,
+        string commandName,
+        BsonDocument command,
+        IClientSessionHandle session,
+        ReadPreference readPreference)
     {
-        private readonly IMongoDatabase _database;
-        private readonly string _commandName;
-        private readonly BsonDocument _command;
-        private readonly ReadPreference _readPreference = null;
-        private readonly IClientSessionHandle _session = null;
+        _database = database;
+        _commandName = commandName;
+        _command = command;
+        _readPreference = readPreference;
+        _session = session;
+    }
 
-        public UnifiedRunCommandOperation(
-            IMongoDatabase database,
-            string commandName,
-            BsonDocument command,
-            IClientSessionHandle session,
-            ReadPreference readPreference)
+    public OperationResult Execute(CancellationToken cancellationToken)
+    {
+        try
         {
-            _database = database;
-            _commandName = commandName;
-            _command = command;
-            _readPreference = readPreference;
-            _session = session;
+            var result = _session == null
+                ? _database.RunCommand<BsonDocument>(_command, _readPreference, cancellationToken: cancellationToken)
+                : _database.RunCommand<BsonDocument>(_session, _command, _readPreference, cancellationToken: cancellationToken);
+
+            return OperationResult.FromResult(result);
         }
-
-        public OperationResult Execute(CancellationToken cancellationToken)
+        catch (Exception exception)
         {
-            try
-            {
-                var result = _session == null
-                    ? _database.RunCommand<BsonDocument>(_command, _readPreference, cancellationToken: cancellationToken)
-                    : _database.RunCommand<BsonDocument>(_session, _command, _readPreference, cancellationToken: cancellationToken);
-
-                return OperationResult.FromResult(result);
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
-        }
-
-        public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
-        {
-            try
-            {
-                var result = _session == null
-                    ? await _database.RunCommandAsync<BsonDocument>(_command, _readPreference, cancellationToken: cancellationToken)
-                    : await _database.RunCommandAsync<BsonDocument>(_session, _command, _readPreference, cancellationToken: cancellationToken);
-
-                return OperationResult.FromResult(result);
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
+            return OperationResult.FromException(exception);
         }
     }
 
-    public class UnifiedRunCommandOperationBuilder
+    public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
     {
-        private readonly UnifiedEntityMap _entityMap;
-
-        public UnifiedRunCommandOperationBuilder(UnifiedEntityMap entityMap)
+        try
         {
-            _entityMap = entityMap;
+            var result = _session == null
+                ? await _database.RunCommandAsync<BsonDocument>(_command, _readPreference, cancellationToken: cancellationToken)
+                : await _database.RunCommandAsync<BsonDocument>(_session, _command, _readPreference, cancellationToken: cancellationToken);
+
+            return OperationResult.FromResult(result);
         }
-
-        public UnifiedRunCommandOperation Build(string targetDatabaseId, BsonDocument arguments)
+        catch (Exception exception)
         {
-            var database = _entityMap.Databases[targetDatabaseId];
+            return OperationResult.FromException(exception);
+        }
+    }
+}
 
-            string commandName = null;
-            BsonDocument command = null;
-            IClientSessionHandle session = null;
-            ReadPreference readPreference = null;
+public class UnifiedRunCommandOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
 
-            foreach (var argument in arguments)
+    public UnifiedRunCommandOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedRunCommandOperation Build(string targetDatabaseId, BsonDocument arguments)
+    {
+        var database = _entityMap.Databases[targetDatabaseId];
+
+        string commandName = null;
+        BsonDocument command = null;
+        IClientSessionHandle session = null;
+        ReadPreference readPreference = null;
+
+        foreach (var argument in arguments)
+        {
+            switch (argument.Name)
             {
-                switch (argument.Name)
-                {
-                    case "commandName":
-                        commandName = argument.Value.AsString;
-                        break;
-                    case "command":
-                        command = argument.Value.AsBsonDocument;
-                        break;
-                    case "readPreference":
-                        readPreference = ReadPreference.FromBsonDocument(argument.Value.AsBsonDocument);
-                        break;
-                    case "session":
-                        session = _entityMap.Sessions[argument.Value.AsString];
-                        break;
-                    default:
-                        throw new FormatException($"Invalid RunCommandOperation argument name: '{argument.Name}'.");
-                }
+                case "commandName":
+                    commandName = argument.Value.AsString;
+                    break;
+                case "command":
+                    command = argument.Value.AsBsonDocument;
+                    break;
+                case "readPreference":
+                    readPreference = ReadPreference.FromBsonDocument(argument.Value.AsBsonDocument);
+                    break;
+                case "session":
+                    session = _entityMap.Sessions[argument.Value.AsString];
+                    break;
+                default:
+                    throw new FormatException($"Invalid RunCommandOperation argument name: '{argument.Name}'.");
             }
-
-            return new UnifiedRunCommandOperation(database, commandName, command, session, readPreference);
         }
+
+        return new UnifiedRunCommandOperation(database, commandName, command, session, readPreference);
     }
 }

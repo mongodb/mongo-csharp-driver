@@ -29,22 +29,22 @@ using MongoDB.Driver.Support;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Specifications.retryable_writes.prose_tests
+namespace MongoDB.Driver.Tests.Specifications.retryable_writes.prose_tests;
+
+[Trait("Category", "Integration")]
+public class PoolClearRetryability
 {
-    [Trait("Category", "Integration")]
-    public class PoolClearRetryability
+    [Theory]
+    [ParameterAttributeData]
+    public async Task PoolClearedError_write_retryablity_test([Values(false, true)] bool async)
     {
-        [Theory]
-        [ParameterAttributeData]
-        public async Task PoolClearedError_write_retryablity_test([Values(false, true)] bool async)
-        {
-            RequireServer.Check().ClusterTypes(ClusterType.ReplicaSet, ClusterType.Sharded);
+        RequireServer.Check().ClusterTypes(ClusterType.ReplicaSet, ClusterType.Sharded);
 
-            var heartbeatInterval = TimeSpan.FromMilliseconds(50);
-            var eventsWaitTimeout = TimeSpan.FromMilliseconds(5000);
+        var heartbeatInterval = TimeSpan.FromMilliseconds(50);
+        var eventsWaitTimeout = TimeSpan.FromMilliseconds(5000);
 
-            var failPointCommand = BsonDocument.Parse(
-                $@"{{
+        var failPointCommand = BsonDocument.Parse(
+            $@"{{
                     configureFailPoint : 'failCommand',
                     mode : {{ 'times' : 1 }},
                     data :
@@ -57,71 +57,70 @@ namespace MongoDB.Driver.Tests.Specifications.retryable_writes.prose_tests
                     }}
                 }}");
 
-            IServerSelector failPointSelector = WritableServerSelector.Instance;
-            var settings = DriverTestConfiguration.GetClientSettings();
+        IServerSelector failPointSelector = WritableServerSelector.Instance;
+        var settings = DriverTestConfiguration.GetClientSettings();
 
-            if (CoreTestConfiguration.Cluster.Description.Type == ClusterType.Sharded)
-            {
-                var serverAddress = settings.Servers.First();
-                settings.Servers = [serverAddress];
-                settings.DirectConnection = true;
-
-                failPointSelector = new EndPointServerSelector(serverAddress.ToEndPoint());
-            }
-
-            settings.MaxConnectionPoolSize = 1;
-            settings.RetryWrites = true;
-
-            var eventCapturer = new EventCapturer()
-               .Capture<ConnectionPoolClearedEvent>()
-               .Capture<ConnectionPoolCheckedOutConnectionEvent>()
-               .Capture<ConnectionPoolCheckingOutConnectionFailedEvent>()
-               .CaptureCommandEvents("insert");
-
-            using var failPoint = FailPoint.Configure(failPointSelector, failPointCommand);
-
-            using var client = CreateClient(settings, eventCapturer, heartbeatInterval);
-            var database = client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
-            var collection = database.GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName);
-
-            eventCapturer.Clear();
-
-            if (async)
-            {
-                await ThreadingUtilities.ExecuteTasksOnNewThreads(2, async _ =>
-                {
-                    await collection.InsertOneAsync(new BsonDocument("x", 1));
-                });
-            }
-            else
-            {
-                ThreadingUtilities.ExecuteOnNewThreads(2, _ =>
-                {
-                    collection.InsertOne(new BsonDocument("x", 1));
-                });
-            }
-
-            // wait for 2 CommandSucceededEvent events, meaning that all other events should be received
-            eventCapturer.WaitForOrThrowIfTimeout(
-                events => events.OfType<CommandSucceededEvent>().Count() == 2,
-                eventsWaitTimeout);
-
-            eventCapturer.Events.OfType<CommandStartedEvent>().Count().Should().Be(3);
-            eventCapturer.Events.OfType<CommandFailedEvent>().Count().Should().Be(1);
-            eventCapturer.Events.OfType<CommandSucceededEvent>().Count().Should().Be(2);
-            eventCapturer.Events.OfType<ConnectionPoolClearedEvent>().Count().Should().Be(1);
-            eventCapturer.Events.OfType<ConnectionPoolCheckedOutConnectionEvent>().Count().Should().Be(3);
-            eventCapturer.Events.OfType<ConnectionPoolCheckingOutConnectionFailedEvent>().Count().Should().Be(1);
-        }
-
-        private IMongoClient CreateClient(MongoClientSettings mongoClientSettings, EventCapturer eventCapturer, TimeSpan heartbeatInterval, string applicationName = null)
+        if (CoreTestConfiguration.Cluster.Description.Type == ClusterType.Sharded)
         {
-            var clonedClientSettings = mongoClientSettings ?? DriverTestConfiguration.Client.Settings.Clone();
-            clonedClientSettings.ApplicationName = applicationName;
-            clonedClientSettings.HeartbeatInterval = heartbeatInterval;
-            clonedClientSettings.ClusterConfigurator = builder => builder.Subscribe(eventCapturer);
+            var serverAddress = settings.Servers.First();
+            settings.Servers = [serverAddress];
+            settings.DirectConnection = true;
 
-            return DriverTestConfiguration.CreateMongoClient(clonedClientSettings);
+            failPointSelector = new EndPointServerSelector(serverAddress.ToEndPoint());
         }
+
+        settings.MaxConnectionPoolSize = 1;
+        settings.RetryWrites = true;
+
+        var eventCapturer = new EventCapturer()
+           .Capture<ConnectionPoolClearedEvent>()
+           .Capture<ConnectionPoolCheckedOutConnectionEvent>()
+           .Capture<ConnectionPoolCheckingOutConnectionFailedEvent>()
+           .CaptureCommandEvents("insert");
+
+        using var failPoint = FailPoint.Configure(failPointSelector, failPointCommand);
+
+        using var client = CreateClient(settings, eventCapturer, heartbeatInterval);
+        var database = client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
+        var collection = database.GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName);
+
+        eventCapturer.Clear();
+
+        if (async)
+        {
+            await ThreadingUtilities.ExecuteTasksOnNewThreads(2, async _ =>
+            {
+                await collection.InsertOneAsync(new BsonDocument("x", 1));
+            });
+        }
+        else
+        {
+            ThreadingUtilities.ExecuteOnNewThreads(2, _ =>
+            {
+                collection.InsertOne(new BsonDocument("x", 1));
+            });
+        }
+
+        // wait for 2 CommandSucceededEvent events, meaning that all other events should be received
+        eventCapturer.WaitForOrThrowIfTimeout(
+            events => events.OfType<CommandSucceededEvent>().Count() == 2,
+            eventsWaitTimeout);
+
+        eventCapturer.Events.OfType<CommandStartedEvent>().Count().Should().Be(3);
+        eventCapturer.Events.OfType<CommandFailedEvent>().Count().Should().Be(1);
+        eventCapturer.Events.OfType<CommandSucceededEvent>().Count().Should().Be(2);
+        eventCapturer.Events.OfType<ConnectionPoolClearedEvent>().Count().Should().Be(1);
+        eventCapturer.Events.OfType<ConnectionPoolCheckedOutConnectionEvent>().Count().Should().Be(3);
+        eventCapturer.Events.OfType<ConnectionPoolCheckingOutConnectionFailedEvent>().Count().Should().Be(1);
+    }
+
+    private IMongoClient CreateClient(MongoClientSettings mongoClientSettings, EventCapturer eventCapturer, TimeSpan heartbeatInterval, string applicationName = null)
+    {
+        var clonedClientSettings = mongoClientSettings ?? DriverTestConfiguration.Client.Settings.Clone();
+        clonedClientSettings.ApplicationName = applicationName;
+        clonedClientSettings.HeartbeatInterval = heartbeatInterval;
+        clonedClientSettings.ClusterConfigurator = builder => builder.Subscribe(eventCapturer);
+
+        return DriverTestConfiguration.CreateMongoClient(clonedClientSettings);
     }
 }

@@ -24,168 +24,167 @@ using MongoDB.Bson.Serialization.Options;
 using MongoDB.Bson.Serialization.Serializers;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Serializers
+namespace MongoDB.Bson.Tests.Serialization.Serializers;
+
+// Regression test for CSHARP-460.
+public class UserDefinedCollectionInterfaceSerializationTests
 {
-    // Regression test for CSHARP-460.
-    public class UserDefinedCollectionInterfaceSerializationTests
+    public interface IFooBarList<T> : IList<T>
     {
-        public interface IFooBarList<T> : IList<T>
+    }
+
+    public sealed class DummyCollection<T> : IFooBarList<T>
+    {
+        private T[] _items;
+
+        public DummyCollection()
         {
+            _items = new T[0];
         }
 
-        public sealed class DummyCollection<T> : IFooBarList<T>
+        public int Count
         {
-            private T[] _items;
-
-            public DummyCollection()
-            {
-                _items = new T[0];
-            }
-
-            public int Count
-            {
-                get { return _items.Length; }
-            }
-
-            bool ICollection<T>.IsReadOnly
-            {
-                get { return false; }
-            }
-
-            public void Add(T item)
-            {
-                var index = _items.Length;
-                Array.Resize(ref _items, index + 1);
-                _items[index] = item;
-            }
-
-            public void Clear()
-            {
-                throw new NotImplementedException();
-            }
-
-            bool ICollection<T>.Contains(T item)
-            {
-                throw new NotImplementedException();
-            }
-
-            void ICollection<T>.CopyTo(T[] array, int arrayIndex)
-            {
-                throw new NotImplementedException();
-            }
-
-            public bool Remove(T item)
-            {
-                throw new NotImplementedException();
-            }
-
-            public IEnumerator<T> GetEnumerator()
-            {
-                return ((IEnumerable<T>)_items).GetEnumerator();
-            }
-
-            System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
-            {
-                return GetEnumerator();
-            }
-
-            int IList<T>.IndexOf(T item)
-            {
-                throw new NotImplementedException();
-            }
-
-            void IList<T>.Insert(int index, T item)
-            {
-                throw new NotImplementedException();
-            }
-
-            void IList<T>.RemoveAt(int index)
-            {
-                throw new NotImplementedException();
-            }
-
-            T IList<T>.this[int index]
-            {
-                get
-                {
-                    throw new NotImplementedException();
-                }
-                set
-                {
-                    throw new NotImplementedException();
-                }
-            }
+            get { return _items.Length; }
         }
 
-        public class A
+        bool ICollection<T>.IsReadOnly
         {
-            [BsonElement("a", Order = 0)]
-            [BsonIgnoreIfDefault]
-            public DummyCollection<int> Values1
+            get { return false; }
+        }
+
+        public void Add(T item)
+        {
+            var index = _items.Length;
+            Array.Resize(ref _items, index + 1);
+            _items[index] = item;
+        }
+
+        public void Clear()
+        {
+            throw new NotImplementedException();
+        }
+
+        bool ICollection<T>.Contains(T item)
+        {
+            throw new NotImplementedException();
+        }
+
+        void ICollection<T>.CopyTo(T[] array, int arrayIndex)
+        {
+            throw new NotImplementedException();
+        }
+
+        public bool Remove(T item)
+        {
+            throw new NotImplementedException();
+        }
+
+        public IEnumerator<T> GetEnumerator()
+        {
+            return ((IEnumerable<T>)_items).GetEnumerator();
+        }
+
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
+        }
+
+        int IList<T>.IndexOf(T item)
+        {
+            throw new NotImplementedException();
+        }
+
+        void IList<T>.Insert(int index, T item)
+        {
+            throw new NotImplementedException();
+        }
+
+        void IList<T>.RemoveAt(int index)
+        {
+            throw new NotImplementedException();
+        }
+
+        T IList<T>.this[int index]
+        {
+            get
             {
-                get;
-                set;
+                throw new NotImplementedException();
             }
-
-            [BsonElement("b", Order = 0)]
-            [BsonIgnoreIfDefault]
-            public DummyCollection<KeyValuePair<int, int>> Values2
+            set
             {
-                get;
-                set;
+                throw new NotImplementedException();
             }
         }
+    }
 
-        [Fact]
-        public void TestUserCollection()
+    public class A
+    {
+        [BsonElement("a", Order = 0)]
+        [BsonIgnoreIfDefault]
+        public DummyCollection<int> Values1
         {
-            const int Count = 10;
-
-            var collection1 = new DummyCollection<int>();
-            var collection2 = new DummyCollection<KeyValuePair<int, int>>();
-            for (var i = 0; i < Count; ++i)
-            {
-                collection1.Add(i);
-                collection2.Add(new KeyValuePair<int, int>(i, i));
-            }
-
-            var document = new A
-            {
-                Values1 = collection1,
-                Values2 = collection2,
-            };
-
-            var bson = document.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<A>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-            Assert.Equal(10, rehydrated.Values1.Count);
-            Assert.Equal(10, rehydrated.Values2.Count);
+            get;
+            set;
         }
 
-        [Fact]
-        public void TestKeyValuePair1()
+        [BsonElement("b", Order = 0)]
+        [BsonIgnoreIfDefault]
+        public DummyCollection<KeyValuePair<int, int>> Values2
         {
-            var p = new KeyValuePair<string, int>("a", 42);
-            var json = p.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = ("{ \"k\" : \"a\", \"v\" : 42 }").Replace("'", "\"");
-            Assert.Equal(expected, json);
+            get;
+            set;
+        }
+    }
 
-            var bson = p.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<KeyValuePair<string, int>>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    [Fact]
+    public void TestUserCollection()
+    {
+        const int Count = 10;
+
+        var collection1 = new DummyCollection<int>();
+        var collection2 = new DummyCollection<KeyValuePair<int, int>>();
+        for (var i = 0; i < Count; ++i)
+        {
+            collection1.Add(i);
+            collection2.Add(new KeyValuePair<int, int>(i, i));
         }
 
-        [Fact]
-        public void TestKeyValuePair2()
+        var document = new A
         {
-            var p = new KeyValuePair<string, int>("a", 42);
-            var json = p.ToJson(serializer: new KeyValuePairSerializer<string, int>(BsonType.Array));
-            var expected = ("[\"a\", 42]").Replace("'", "\"");
-            Assert.Equal(expected, json);
+            Values1 = collection1,
+            Values2 = collection2,
+        };
 
-            var bson = p.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<KeyValuePair<string, int>>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
+        var bson = document.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<A>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+        Assert.Equal(10, rehydrated.Values1.Count);
+        Assert.Equal(10, rehydrated.Values2.Count);
+    }
+
+    [Fact]
+    public void TestKeyValuePair1()
+    {
+        var p = new KeyValuePair<string, int>("a", 42);
+        var json = p.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = ("{ \"k\" : \"a\", \"v\" : 42 }").Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = p.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<KeyValuePair<string, int>>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+    }
+
+    [Fact]
+    public void TestKeyValuePair2()
+    {
+        var p = new KeyValuePair<string, int>("a", 42);
+        var json = p.ToJson(serializer: new KeyValuePairSerializer<string, int>(BsonType.Array));
+        var expected = ("[\"a\", 42]").Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var bson = p.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<KeyValuePair<string, int>>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
     }
 }

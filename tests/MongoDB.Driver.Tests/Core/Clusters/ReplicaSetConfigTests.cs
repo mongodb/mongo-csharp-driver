@@ -25,70 +25,69 @@ using MongoDB.Driver.Core.Helpers;
 using MongoDB.Driver.Core.Servers;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Clusters
+namespace MongoDB.Driver.Core.Clusters;
+
+public class ReplicaSetConfigTests
 {
-    public class ReplicaSetConfigTests
+    private static readonly EndPoint[] s_endPoints =
+        new[] { new DnsEndPoint("localhost", 27017), new DnsEndPoint("localhost", 27018) };
+    private static readonly string s_name = "rs1";
+    private static readonly int s_version = 10;
+
+    [Fact]
+    public void Constructor_should_throw_if_endpoints_is_null()
     {
-        private static readonly EndPoint[] s_endPoints =
-            new[] { new DnsEndPoint("localhost", 27017), new DnsEndPoint("localhost", 27018) };
-        private static readonly string s_name = "rs1";
-        private static readonly int s_version = 10;
+        Action act = () => new ReplicaSetConfig(null, s_name, s_endPoints[0], s_version);
 
-        [Fact]
-        public void Constructor_should_throw_if_endpoints_is_null()
-        {
-            Action act = () => new ReplicaSetConfig(null, s_name, s_endPoints[0], s_version);
-
-            act.ShouldThrow<ArgumentNullException>();
-        }
-
-        [Fact]
-        public void Constructor_should_assign_properties_correctly()
-        {
-            var subject = new ReplicaSetConfig(s_endPoints, s_name, s_endPoints[0], s_version);
-
-            subject.Members.Should().BeEquivalentTo(s_endPoints);
-            subject.Name.Should().Be(s_name);
-            subject.Primary.Should().Be(s_endPoints[0]);
-            subject.Version.Should().Be(s_version);
-        }
-
-        [Fact]
-        public void Equals_should_ignore_revision()
-        {
-            var subject1 = new ReplicaSetConfig(s_endPoints, s_name, s_endPoints[0], s_version);
-            var subject2 = new ReplicaSetConfig(s_endPoints, s_name, s_endPoints[0], s_version);
-            subject1.Equals(subject2).Should().BeTrue();
-            subject1.Equals((object)subject2).Should().BeTrue();
-            subject1.GetHashCode().Should().Be(subject2.GetHashCode());
-        }
-
-        [Fact]
-        public void Equals_should_not_be_the_same_when_a_field_is_different()
-        {
-            var subject1 = new ReplicaSetConfig(s_endPoints, s_name, s_endPoints[0], s_version);
-
-            var subject2 = new ReplicaSetConfig(new[] { s_endPoints[0] }, s_name, s_endPoints[0], s_version);
-            var subject3 = new ReplicaSetConfig(s_endPoints, null, s_endPoints[0], s_version);
-            var subject4 = new ReplicaSetConfig(s_endPoints, s_name, s_endPoints[1], s_version);
-            var subject5 = new ReplicaSetConfig(s_endPoints, s_name, null, s_version);
-            var subject6 = new ReplicaSetConfig(s_endPoints, s_name, s_endPoints[0], s_version + 1);
-            var subject7 = new ReplicaSetConfig(s_endPoints, s_name, s_endPoints[0], null);
-
-            subject1.Should().NotBe(subject2);
-            subject1.Should().NotBe(subject3);
-            subject1.Should().NotBe(subject4);
-            subject1.Should().NotBe(subject5);
-            subject1.Should().NotBe(subject6);
-            subject1.Should().NotBe(subject7);
-
-            subject2.Should().NotBe(subject1);
-            subject3.Should().NotBe(subject1);
-            subject4.Should().NotBe(subject1);
-            subject5.Should().NotBe(subject1);
-            subject6.Should().NotBe(subject1);
-            subject7.Should().NotBe(subject1);
-        }
-
+        act.ShouldThrow<ArgumentNullException>();
     }
+
+    [Fact]
+    public void Constructor_should_assign_properties_correctly()
+    {
+        var subject = new ReplicaSetConfig(s_endPoints, s_name, s_endPoints[0], s_version);
+
+        subject.Members.Should().BeEquivalentTo(s_endPoints);
+        subject.Name.Should().Be(s_name);
+        subject.Primary.Should().Be(s_endPoints[0]);
+        subject.Version.Should().Be(s_version);
+    }
+
+    [Fact]
+    public void Equals_should_ignore_revision()
+    {
+        var subject1 = new ReplicaSetConfig(s_endPoints, s_name, s_endPoints[0], s_version);
+        var subject2 = new ReplicaSetConfig(s_endPoints, s_name, s_endPoints[0], s_version);
+        subject1.Equals(subject2).Should().BeTrue();
+        subject1.Equals((object)subject2).Should().BeTrue();
+        subject1.GetHashCode().Should().Be(subject2.GetHashCode());
+    }
+
+    [Fact]
+    public void Equals_should_not_be_the_same_when_a_field_is_different()
+    {
+        var subject1 = new ReplicaSetConfig(s_endPoints, s_name, s_endPoints[0], s_version);
+
+        var subject2 = new ReplicaSetConfig(new[] { s_endPoints[0] }, s_name, s_endPoints[0], s_version);
+        var subject3 = new ReplicaSetConfig(s_endPoints, null, s_endPoints[0], s_version);
+        var subject4 = new ReplicaSetConfig(s_endPoints, s_name, s_endPoints[1], s_version);
+        var subject5 = new ReplicaSetConfig(s_endPoints, s_name, null, s_version);
+        var subject6 = new ReplicaSetConfig(s_endPoints, s_name, s_endPoints[0], s_version + 1);
+        var subject7 = new ReplicaSetConfig(s_endPoints, s_name, s_endPoints[0], null);
+
+        subject1.Should().NotBe(subject2);
+        subject1.Should().NotBe(subject3);
+        subject1.Should().NotBe(subject4);
+        subject1.Should().NotBe(subject5);
+        subject1.Should().NotBe(subject6);
+        subject1.Should().NotBe(subject7);
+
+        subject2.Should().NotBe(subject1);
+        subject3.Should().NotBe(subject1);
+        subject4.Should().NotBe(subject1);
+        subject5.Should().NotBe(subject1);
+        subject6.Should().NotBe(subject1);
+        subject7.Should().NotBe(subject1);
+    }
+
 }

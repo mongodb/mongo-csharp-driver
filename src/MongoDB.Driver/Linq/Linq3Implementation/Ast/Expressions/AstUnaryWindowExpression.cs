@@ -17,48 +17,47 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+
+internal sealed class AstUnaryWindowExpression : AstWindowExpression
 {
-    internal sealed class AstUnaryWindowExpression : AstWindowExpression
+    private readonly AstExpression _arg;
+    private readonly AstUnaryWindowOperator _operator;
+    private readonly AstWindow _window;
+
+    public AstUnaryWindowExpression(AstUnaryWindowOperator @operator, AstExpression arg, AstWindow window)
     {
-        private readonly AstExpression _arg;
-        private readonly AstUnaryWindowOperator _operator;
-        private readonly AstWindow _window;
+        _operator = @operator;
+        _arg = Ensure.IsNotNull(arg, nameof(arg));
+        _window = window;
+    }
 
-        public AstUnaryWindowExpression(AstUnaryWindowOperator @operator, AstExpression arg, AstWindow window)
+    public AstExpression Arg => _arg;
+    public override AstNodeType NodeType => AstNodeType.UnaryWindowExpression;
+    public AstUnaryWindowOperator Operator => _operator;
+    public AstWindow Window => _window;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitUnaryWindowExpression(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument
         {
-            _operator = @operator;
-            _arg = Ensure.IsNotNull(arg, nameof(arg));
-            _window = window;
+            { _operator.Render(), _arg.Render() },
+            { "window", _window?.Render(), _window != null }
+        };
+    }
+
+    public AstUnaryWindowExpression Update(AstUnaryWindowOperator @operator, AstExpression arg, AstWindow window)
+    {
+        if (@operator == _operator && arg == _arg && window == _window)
+        {
+            return this;
         }
 
-        public AstExpression Arg => _arg;
-        public override AstNodeType NodeType => AstNodeType.UnaryWindowExpression;
-        public AstUnaryWindowOperator Operator => _operator;
-        public AstWindow Window => _window;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitUnaryWindowExpression(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument
-            {
-                { _operator.Render(), _arg.Render() },
-                { "window", _window?.Render(), _window != null }
-            };
-        }
-
-        public AstUnaryWindowExpression Update(AstUnaryWindowOperator @operator, AstExpression arg, AstWindow window)
-        {
-            if (@operator == _operator && arg == _arg && window == _window)
-            {
-                return this;
-            }
-
-            return new AstUnaryWindowExpression(@operator, arg, window);
-        }
+        return new AstUnaryWindowExpression(@operator, arg, window);
     }
 }

@@ -18,61 +18,60 @@ using System.Linq;
 using System.Reflection;
 using Xunit.Sdk;
 
-namespace MongoDB.TestHelpers.XunitExtensions
+namespace MongoDB.TestHelpers.XunitExtensions;
+
+public class ParameterAttributeDataAttribute : DataAttribute
 {
-    public class ParameterAttributeDataAttribute : DataAttribute
+    public override IEnumerable<object[]> GetData(MethodInfo testMethod)
     {
-        public override IEnumerable<object[]> GetData(MethodInfo testMethod)
-        {
-            var parameterValueSets = GenerateParameterValueSets(testMethod);
-            return CartesianProduct(parameterValueSets);
-        }
+        var parameterValueSets = GenerateParameterValueSets(testMethod);
+        return CartesianProduct(parameterValueSets);
+    }
 
-        private static IEnumerable<object[]> CartesianProduct(object[][] sets)
+    private static IEnumerable<object[]> CartesianProduct(object[][] sets)
+    {
+        if (sets.Length == 1)
         {
-            if (sets.Length == 1)
+            foreach (var value in sets[0])
             {
-                foreach (var value in sets[0])
-                {
-                    yield return new[] { value };
-                }
+                yield return new[] { value };
             }
-            else
+        }
+        else
+        {
+            var otherValuesCartesianProduct = CartesianProduct(sets.Skip(1).ToArray());
+            foreach (var value in sets[0])
             {
-                var otherValuesCartesianProduct = CartesianProduct(sets.Skip(1).ToArray());
-                foreach (var value in sets[0])
+                foreach (var otherValues in otherValuesCartesianProduct)
                 {
-                    foreach (var otherValues in otherValuesCartesianProduct)
-                    {
-                        yield return new[] { value }.Concat(otherValues).ToArray();
-                    }
+                    yield return new[] { value }.Concat(otherValues).ToArray();
                 }
             }
         }
+    }
 
-        private object[] GenerateParameterValueSet(ParameterInfo parameterInfo)
+    private object[] GenerateParameterValueSet(ParameterInfo parameterInfo)
+    {
+        var valueSet = new List<object>();
+        foreach (var attribute in parameterInfo.GetCustomAttributes())
         {
-            var valueSet = new List<object>();
-            foreach (var attribute in parameterInfo.GetCustomAttributes())
+            var valueGenerator = attribute as IValueGeneratorAttribute;
+            if (valueGenerator != null)
             {
-                var valueGenerator = attribute as IValueGeneratorAttribute;
-                if (valueGenerator != null)
-                {
-                    valueSet.AddRange(valueGenerator.GenerateValues());
-                }
+                valueSet.AddRange(valueGenerator.GenerateValues());
             }
-            return valueSet.ToArray();
         }
+        return valueSet.ToArray();
+    }
 
-        private object[][] GenerateParameterValueSets(MethodInfo methodInfo)
+    private object[][] GenerateParameterValueSets(MethodInfo methodInfo)
+    {
+        var parameterInfos = methodInfo.GetParameters();
+        var parameterValueSets = new object[parameterInfos.Length][];
+        for (var i = 0; i < parameterInfos.Length; i++)
         {
-            var parameterInfos = methodInfo.GetParameters();
-            var parameterValueSets = new object[parameterInfos.Length][];
-            for (var i = 0; i < parameterInfos.Length; i++)
-            {
-                parameterValueSets[i] = GenerateParameterValueSet(parameterInfos[i]);
-            }
-            return parameterValueSets;
+            parameterValueSets[i] = GenerateParameterValueSet(parameterInfos[i]);
         }
+        return parameterValueSets;
     }
 }

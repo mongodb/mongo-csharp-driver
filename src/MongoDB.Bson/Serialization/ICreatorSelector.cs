@@ -15,10 +15,9 @@
 
 using System.Collections.Generic;
 
-namespace MongoDB.Bson.Serialization
+namespace MongoDB.Bson.Serialization;
+
+internal interface ICreatorSelector
 {
-    internal interface ICreatorSelector
-    {
-        BsonCreatorMap SelectCreator(BsonClassMap classMap, Dictionary<string, object> values);
-    }
+    BsonCreatorMap SelectCreator(BsonClassMap classMap, Dictionary<string, object> values);
 }

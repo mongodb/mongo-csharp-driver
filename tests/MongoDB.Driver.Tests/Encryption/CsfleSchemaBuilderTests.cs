@@ -21,674 +21,673 @@ using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver.Encryption;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Encryption
+namespace MongoDB.Driver.Tests.Encryption;
+
+public class CsfleSchemaBuilderTests
 {
-    public class CsfleSchemaBuilderTests
+    private readonly CollectionNamespace _collectionNamespace = CollectionNamespace.FromFullName("medicalRecords.patients");
+    private const string KeyIdString = "6f4af470-00d1-401f-ac39-f45902a0c0c8";
+    private static readonly Guid s_keyId = Guid.Parse(KeyIdString);
+
+    [Fact]
+    public void CsfleSchemaBuilder_works_as_expected()
     {
-        private readonly CollectionNamespace _collectionNamespace = CollectionNamespace.FromFullName("medicalRecords.patients");
-        private const string KeyIdString = "6f4af470-00d1-401f-ac39-f45902a0c0c8";
-        private static readonly Guid s_keyId = Guid.Parse(KeyIdString);
-
-        [Fact]
-        public void CsfleSchemaBuilder_works_as_expected()
+        var builder = CsfleSchemaBuilder.Create(schemaBuilder =>
         {
-            var builder = CsfleSchemaBuilder.Create(schemaBuilder =>
+            schemaBuilder.Encrypt<Patient>(_collectionNamespace, builder =>
             {
-                schemaBuilder.Encrypt<Patient>(_collectionNamespace, builder =>
-                {
-                    builder
-                        .EncryptMetadata(keyId: s_keyId)
-                        .Property(p => p.MedicalRecords, BsonType.Array,
-                            EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random)
-                        .Property("bloodType", BsonType.String,
-                            algorithm: EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random)
-                        .Property(p => p.Ssn, BsonType.Int32,
-                            EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Deterministic)
-                        .Property(p => p.Insurance, innerBuilder =>
-                        {
-                            innerBuilder
-                                .Property(i => i.PolicyNumber, BsonType.Int32,
-                                    EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Deterministic);
-                        })
-                        .PatternProperty("_PIIString$", BsonType.String, EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Deterministic)
-                        .PatternProperty("_PIIArray$", BsonType.Array, EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random)
-                        .PatternProperty<Insurance>("insurance", innerBuilder =>
-                        {
-                            innerBuilder
-                                .PatternProperty("_PIIString$", BsonType.String,
-                                    EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Deterministic)
-                                .PatternProperty("_PIINumber$", BsonType.Int32,
-                                    algorithm: EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Deterministic);
-                        });
+                builder
+                    .EncryptMetadata(keyId: s_keyId)
+                    .Property(p => p.MedicalRecords, BsonType.Array,
+                        EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random)
+                    .Property("bloodType", BsonType.String,
+                        algorithm: EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random)
+                    .Property(p => p.Ssn, BsonType.Int32,
+                        EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Deterministic)
+                    .Property(p => p.Insurance, innerBuilder =>
+                    {
+                        innerBuilder
+                            .Property(i => i.PolicyNumber, BsonType.Int32,
+                                EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Deterministic);
+                    })
+                    .PatternProperty("_PIIString$", BsonType.String, EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Deterministic)
+                    .PatternProperty("_PIIArray$", BsonType.Array, EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random)
+                    .PatternProperty<Insurance>("insurance", innerBuilder =>
+                    {
+                        innerBuilder
+                            .PatternProperty("_PIIString$", BsonType.String,
+                                EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Deterministic)
+                            .PatternProperty("_PIINumber$", BsonType.Int32,
+                                algorithm: EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Deterministic);
+                    });
 
-                });
             });
+        });
 
-            var expected = new Dictionary<string, string>
-            {
-                [_collectionNamespace.FullName] = """
-                                   {
+        var expected = new Dictionary<string, string>
+        {
+            [_collectionNamespace.FullName] = """
+                               {
+                                 "bsonType": "object",
+                                 "encryptMetadata": {
+                                   "keyId": [{ "$binary" : { "base64" : "b0r0cADRQB+sOfRZAqDAyA==", "subType" : "04" } }]
+                                 },
+                                 "properties": {
+                                   "insurance": {
                                      "bsonType": "object",
-                                     "encryptMetadata": {
-                                       "keyId": [{ "$binary" : { "base64" : "b0r0cADRQB+sOfRZAqDAyA==", "subType" : "04" } }]
-                                     },
                                      "properties": {
-                                       "insurance": {
-                                         "bsonType": "object",
-                                         "properties": {
-                                           "policyNumber": {
-                                             "encrypt": {
-                                               "bsonType": "int",
-                                               "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Deterministic"
-                                             }
-                                           }
-                                         }
-                                       },
-                                       "medicalRecords": {
-                                         "encrypt": {
-                                           "bsonType": "array",
-                                           "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random"
-                                         }
-                                       },
-                                       "bloodType": {
-                                         "encrypt": {
-                                           "bsonType": "string",
-                                           "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random"
-                                         }
-                                       },
-                                       "ssn": {
+                                       "policyNumber": {
                                          "encrypt": {
                                            "bsonType": "int",
                                            "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Deterministic"
                                          }
                                        }
+                                     }
+                                   },
+                                   "medicalRecords": {
+                                     "encrypt": {
+                                       "bsonType": "array",
+                                       "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random"
+                                     }
+                                   },
+                                   "bloodType": {
+                                     "encrypt": {
+                                       "bsonType": "string",
+                                       "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random"
+                                     }
+                                   },
+                                   "ssn": {
+                                     "encrypt": {
+                                       "bsonType": "int",
+                                       "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Deterministic"
+                                     }
+                                   }
+                                 },
+                                 "patternProperties": {
+                                     "_PIIString$": {
+                                       "encrypt": {
+                                         "bsonType": "string",
+                                         "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Deterministic",
+                                       },
                                      },
-                                     "patternProperties": {
+                                     "_PIIArray$": {
+                                       "encrypt": {
+                                         "bsonType": "array",
+                                         "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random",
+                                       },
+                                     },
+                                     "insurance": {
+                                       "bsonType": "object",
+                                       "patternProperties": {
+                                         "_PIINumber$": {
+                                           "encrypt": {
+                                             "bsonType": "int",
+                                             "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Deterministic",
+                                           },
+                                         },
                                          "_PIIString$": {
                                            "encrypt": {
                                              "bsonType": "string",
                                              "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Deterministic",
                                            },
                                          },
-                                         "_PIIArray$": {
-                                           "encrypt": {
-                                             "bsonType": "array",
-                                             "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random",
-                                           },
-                                         },
-                                         "insurance": {
-                                           "bsonType": "object",
-                                           "patternProperties": {
-                                             "_PIINumber$": {
-                                               "encrypt": {
-                                                 "bsonType": "int",
-                                                 "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Deterministic",
-                                               },
-                                             },
-                                             "_PIIString$": {
-                                               "encrypt": {
-                                                 "bsonType": "string",
-                                                 "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Deterministic",
-                                               },
-                                             },
-                                           },
-                                         },
-                                        },
-                                   }
-                                   """
-            };
-
-            AssertOutcomeCsfleSchemaBuilder(builder, expected);
-        }
-
-        [Fact]
-        public void CsfleSchemaBuilder_with_multiple_types_works_as_expected()
-        {
-            var testCollectionNamespace = CollectionNamespace.FromFullName("test.class");
-
-            var builder = CsfleSchemaBuilder.Create(schemaBuilder =>
-            {
-                schemaBuilder.Encrypt<Patient>(_collectionNamespace, builder =>
-                {
-                    builder
-                        .EncryptMetadata(keyId: s_keyId)
-                        .Property(p => p.MedicalRecords, BsonType.Array,
-                            EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random);
-                });
-
-                schemaBuilder.Encrypt<TestClass>(testCollectionNamespace, builder =>
-                {
-                    builder.Property(t => t.TestString, BsonType.String);
-                });
-            });
-
-            var expected = new Dictionary<string, string>
-            {
-                [_collectionNamespace.FullName] = """
-                                   {
-                                     "bsonType": "object",
-                                     "encryptMetadata": {
-                                       "keyId": [{ "$binary" : { "base64" : "b0r0cADRQB+sOfRZAqDAyA==", "subType" : "04" } }]
-                                     },
-                                     "properties": {
-                                       "medicalRecords": {
-                                         "encrypt": {
-                                           "bsonType": "array",
-                                           "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random"
-                                         }
                                        },
                                      },
-                                   }
-                                   """,
-                [testCollectionNamespace.FullName] = """
-                                            {
-                                              "bsonType": "object",
-                                              "properties": {
-                                                "TestString": {
-                                                  "encrypt": {
-                                                    "bsonType": "string",
-                                                  }
-                                                },
-                                              }
-                                            }
-                                            """
-            };
+                                    },
+                               }
+                               """
+        };
 
-            AssertOutcomeCsfleSchemaBuilder(builder, expected);
-        }
+        AssertOutcomeCsfleSchemaBuilder(builder, expected);
+    }
 
-        [Fact]
-        public void CsfleSchemaBuilder_with_no_schemas_throws()
+    [Fact]
+    public void CsfleSchemaBuilder_with_multiple_types_works_as_expected()
+    {
+        var testCollectionNamespace = CollectionNamespace.FromFullName("test.class");
+
+        var builder = CsfleSchemaBuilder.Create(schemaBuilder =>
         {
-            var builder = CsfleSchemaBuilder.Create(_ =>
+            schemaBuilder.Encrypt<Patient>(_collectionNamespace, builder =>
             {
-                // No schemas added
-            });
-
-            var exception = Record.Exception(() => builder.Build());
-
-            exception.Should().NotBeNull();
-            exception.Should().BeOfType<InvalidOperationException>();
-        }
-
-        [Theory]
-        [InlineData(
-            EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random,
-            null,
-            """ "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random" """)]
-        [InlineData(
-            null,
-            KeyIdString,
-            """ "keyId": [{ "$binary" : { "base64" : "b0r0cADRQB+sOfRZAqDAyA==", "subType" : "04" } }] """)]
-        public void EncryptedCollection_Metadata_works_as_expected(EncryptionAlgorithm? algorithm, string keyString, string expectedContent)
-        {
-            Guid? keyId = keyString is null ? null : Guid.Parse(keyString);
-            var builder = new EncryptedCollectionBuilder<Patient>();
-
-            builder.EncryptMetadata(keyId, algorithm);
-
-            var expected = $$"""
-                             {
-                               "bsonType": "object",
-                               "encryptMetadata": {
-                                       {{expectedContent}}
-                               }
-                             }
-                             """;
-
-            AssertOutcomeCollectionBuilder(builder, expected);
-        }
-
-        [Theory]
-        [InlineData(BsonType.Array,
-            EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random,
-            null,
-            """ "bsonType": "array", "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random" """)]
-        [InlineData(BsonType.Array,
-            null,
-            KeyIdString,
-            """ "bsonType": "array", "keyId": [{ "$binary" : { "base64" : "b0r0cADRQB+sOfRZAqDAyA==", "subType" : "04" } }] """)]
-        [InlineData(BsonType.Array,
-            EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random,
-            KeyIdString,
-            """ "bsonType": "array", "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random", "keyId": [{ "$binary" : { "base64" : "b0r0cADRQB+sOfRZAqDAyA==", "subType" : "04" } }] """)]
-        public void EncryptedCollection_PatternProperty_works_as_expected(BsonType bsonType, EncryptionAlgorithm? algorithm, string keyString, string expectedContent)
-        {
-            Guid? keyId = keyString is null ? null : Guid.Parse(keyString);
-            var builder = new EncryptedCollectionBuilder<Patient>();
-
-            builder.PatternProperty("randomRegex*", bsonType, algorithm, keyId);
-
-            var expected = $$"""
-                             {
-                               "bsonType": "object",
-                               "patternProperties": {
-                                 "randomRegex*": {
-                                   "encrypt": {
-                                       {{expectedContent}}
-                                   }
-                                 }
-                               }
-                             }
-                             """;
-
-            AssertOutcomeCollectionBuilder(builder, expected);
-        }
-
-        [Theory]
-        [InlineData(null,
-            null,
-            null,
-            "")]
-        [InlineData(new[] { BsonType.Array, BsonType.String },
-            EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random,
-            null,
-            """ "bsonType": ["array", "string"], "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random" """)]
-        [InlineData(new[] { BsonType.Array, BsonType.String },
-            null,
-            KeyIdString,
-            """ "bsonType": ["array", "string"], "keyId": [{ "$binary" : { "base64" : "b0r0cADRQB+sOfRZAqDAyA==", "subType" : "04" } }] """)]
-        [InlineData(new[] { BsonType.Array, BsonType.String },
-            EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random,
-            KeyIdString,
-            """ "bsonType": ["array", "string"], "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random", "keyId": [{ "$binary" : { "base64" : "b0r0cADRQB+sOfRZAqDAyA==", "subType" : "04" } }] """)]
-        public void EncryptedCollection_PatternProperty_with_multiple_bson_types_works_as_expected(IEnumerable<BsonType> bsonTypes, EncryptionAlgorithm? algorithm, string keyString, string expectedContent)
-        {
-            Guid? keyId = keyString is null ? null : Guid.Parse(keyString);
-            var builder = new EncryptedCollectionBuilder<Patient>();
-
-            builder.PatternProperty("randomRegex*", bsonTypes, algorithm, keyId);
-
-            var expected = $$"""
-                             {
-                               "bsonType": "object",
-                               "patternProperties": {
-                                 "randomRegex*": {
-                                   "encrypt": {
-                                       {{expectedContent}}
-                                   }
-                                 }
-                               }
-                             }
-                             """;
-
-            AssertOutcomeCollectionBuilder(builder, expected);
-        }
-
-        [Fact]
-        public void EncryptedCollection_PatternProperty_nested_with_string_works_as_expected()
-        {
-            Guid? keyId = Guid.Parse(KeyIdString);
-            var builder = new EncryptedCollectionBuilder<Patient>();
-
-            builder.PatternProperty<Insurance>("insurance", innerBuilder =>
-            {
-                innerBuilder
-                    .EncryptMetadata(keyId)
-                    .Property("policyNumber", BsonType.Int32,
-                        EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Deterministic)
-                    .PatternProperty("randomRegex*", BsonType.String,
+                builder
+                    .EncryptMetadata(keyId: s_keyId)
+                    .Property(p => p.MedicalRecords, BsonType.Array,
                         EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random);
             });
 
-            var expected = """
-                           {
-                               "bsonType": "object",
-                               "patternProperties": {
-                                   "insurance": {
-                                       "bsonType": "object",
-                                       "encryptMetadata": {
-                                         "keyId": [{ "$binary" : { "base64" : "b0r0cADRQB+sOfRZAqDAyA==", "subType" : "04" } }]
-                                       },
-                                       "properties": {
-                                           "policyNumber": {
-                                               "encrypt": {
-                                                   "bsonType": "int",
-                                                   "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Deterministic"
-                                               }
+            schemaBuilder.Encrypt<TestClass>(testCollectionNamespace, builder =>
+            {
+                builder.Property(t => t.TestString, BsonType.String);
+            });
+        });
+
+        var expected = new Dictionary<string, string>
+        {
+            [_collectionNamespace.FullName] = """
+                               {
+                                 "bsonType": "object",
+                                 "encryptMetadata": {
+                                   "keyId": [{ "$binary" : { "base64" : "b0r0cADRQB+sOfRZAqDAyA==", "subType" : "04" } }]
+                                 },
+                                 "properties": {
+                                   "medicalRecords": {
+                                     "encrypt": {
+                                       "bsonType": "array",
+                                       "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random"
+                                     }
+                                   },
+                                 },
+                               }
+                               """,
+            [testCollectionNamespace.FullName] = """
+                                        {
+                                          "bsonType": "object",
+                                          "properties": {
+                                            "TestString": {
+                                              "encrypt": {
+                                                "bsonType": "string",
+                                              }
+                                            },
+                                          }
+                                        }
+                                        """
+        };
+
+        AssertOutcomeCsfleSchemaBuilder(builder, expected);
+    }
+
+    [Fact]
+    public void CsfleSchemaBuilder_with_no_schemas_throws()
+    {
+        var builder = CsfleSchemaBuilder.Create(_ =>
+        {
+            // No schemas added
+        });
+
+        var exception = Record.Exception(() => builder.Build());
+
+        exception.Should().NotBeNull();
+        exception.Should().BeOfType<InvalidOperationException>();
+    }
+
+    [Theory]
+    [InlineData(
+        EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random,
+        null,
+        """ "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random" """)]
+    [InlineData(
+        null,
+        KeyIdString,
+        """ "keyId": [{ "$binary" : { "base64" : "b0r0cADRQB+sOfRZAqDAyA==", "subType" : "04" } }] """)]
+    public void EncryptedCollection_Metadata_works_as_expected(EncryptionAlgorithm? algorithm, string keyString, string expectedContent)
+    {
+        Guid? keyId = keyString is null ? null : Guid.Parse(keyString);
+        var builder = new EncryptedCollectionBuilder<Patient>();
+
+        builder.EncryptMetadata(keyId, algorithm);
+
+        var expected = $$"""
+                         {
+                           "bsonType": "object",
+                           "encryptMetadata": {
+                                   {{expectedContent}}
+                           }
+                         }
+                         """;
+
+        AssertOutcomeCollectionBuilder(builder, expected);
+    }
+
+    [Theory]
+    [InlineData(BsonType.Array,
+        EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random,
+        null,
+        """ "bsonType": "array", "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random" """)]
+    [InlineData(BsonType.Array,
+        null,
+        KeyIdString,
+        """ "bsonType": "array", "keyId": [{ "$binary" : { "base64" : "b0r0cADRQB+sOfRZAqDAyA==", "subType" : "04" } }] """)]
+    [InlineData(BsonType.Array,
+        EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random,
+        KeyIdString,
+        """ "bsonType": "array", "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random", "keyId": [{ "$binary" : { "base64" : "b0r0cADRQB+sOfRZAqDAyA==", "subType" : "04" } }] """)]
+    public void EncryptedCollection_PatternProperty_works_as_expected(BsonType bsonType, EncryptionAlgorithm? algorithm, string keyString, string expectedContent)
+    {
+        Guid? keyId = keyString is null ? null : Guid.Parse(keyString);
+        var builder = new EncryptedCollectionBuilder<Patient>();
+
+        builder.PatternProperty("randomRegex*", bsonType, algorithm, keyId);
+
+        var expected = $$"""
+                         {
+                           "bsonType": "object",
+                           "patternProperties": {
+                             "randomRegex*": {
+                               "encrypt": {
+                                   {{expectedContent}}
+                               }
+                             }
+                           }
+                         }
+                         """;
+
+        AssertOutcomeCollectionBuilder(builder, expected);
+    }
+
+    [Theory]
+    [InlineData(null,
+        null,
+        null,
+        "")]
+    [InlineData(new[] { BsonType.Array, BsonType.String },
+        EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random,
+        null,
+        """ "bsonType": ["array", "string"], "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random" """)]
+    [InlineData(new[] { BsonType.Array, BsonType.String },
+        null,
+        KeyIdString,
+        """ "bsonType": ["array", "string"], "keyId": [{ "$binary" : { "base64" : "b0r0cADRQB+sOfRZAqDAyA==", "subType" : "04" } }] """)]
+    [InlineData(new[] { BsonType.Array, BsonType.String },
+        EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random,
+        KeyIdString,
+        """ "bsonType": ["array", "string"], "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random", "keyId": [{ "$binary" : { "base64" : "b0r0cADRQB+sOfRZAqDAyA==", "subType" : "04" } }] """)]
+    public void EncryptedCollection_PatternProperty_with_multiple_bson_types_works_as_expected(IEnumerable<BsonType> bsonTypes, EncryptionAlgorithm? algorithm, string keyString, string expectedContent)
+    {
+        Guid? keyId = keyString is null ? null : Guid.Parse(keyString);
+        var builder = new EncryptedCollectionBuilder<Patient>();
+
+        builder.PatternProperty("randomRegex*", bsonTypes, algorithm, keyId);
+
+        var expected = $$"""
+                         {
+                           "bsonType": "object",
+                           "patternProperties": {
+                             "randomRegex*": {
+                               "encrypt": {
+                                   {{expectedContent}}
+                               }
+                             }
+                           }
+                         }
+                         """;
+
+        AssertOutcomeCollectionBuilder(builder, expected);
+    }
+
+    [Fact]
+    public void EncryptedCollection_PatternProperty_nested_with_string_works_as_expected()
+    {
+        Guid? keyId = Guid.Parse(KeyIdString);
+        var builder = new EncryptedCollectionBuilder<Patient>();
+
+        builder.PatternProperty<Insurance>("insurance", innerBuilder =>
+        {
+            innerBuilder
+                .EncryptMetadata(keyId)
+                .Property("policyNumber", BsonType.Int32,
+                    EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Deterministic)
+                .PatternProperty("randomRegex*", BsonType.String,
+                    EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random);
+        });
+
+        var expected = """
+                       {
+                           "bsonType": "object",
+                           "patternProperties": {
+                               "insurance": {
+                                   "bsonType": "object",
+                                   "encryptMetadata": {
+                                     "keyId": [{ "$binary" : { "base64" : "b0r0cADRQB+sOfRZAqDAyA==", "subType" : "04" } }]
+                                   },
+                                   "properties": {
+                                       "policyNumber": {
+                                           "encrypt": {
+                                               "bsonType": "int",
+                                               "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Deterministic"
                                            }
-                                       },
-                                       "patternProperties": {
-                                           "randomRegex*": {
-                                               "encrypt": {
-                                                   "bsonType": "string",
-                                                   "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random"
-                                               }
+                                       }
+                                   },
+                                   "patternProperties": {
+                                       "randomRegex*": {
+                                           "encrypt": {
+                                               "bsonType": "string",
+                                               "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random"
                                            }
                                        }
                                    }
                                }
                            }
-                           """;
+                       }
+                       """;
 
-            AssertOutcomeCollectionBuilder(builder, expected);
-        }
+        AssertOutcomeCollectionBuilder(builder, expected);
+    }
 
-        [Theory]
-        [InlineData(BsonType.Array,
-            EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random,
-            null,
-            """ "bsonType": "array", "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random" """)]
-        [InlineData(BsonType.Array,
-            null,
-            KeyIdString,
-            """ "bsonType": "array", "keyId": [{ "$binary" : { "base64" : "b0r0cADRQB+sOfRZAqDAyA==", "subType" : "04" } }] """)]
-        [InlineData(BsonType.Array,
-            EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random,
-            KeyIdString,
-            """ "bsonType": "array", "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random", "keyId": [{ "$binary" : { "base64" : "b0r0cADRQB+sOfRZAqDAyA==", "subType" : "04" } }] """)]
-        public void EncryptedCollection_Property_with_expression_works_as_expected(BsonType bsonType, EncryptionAlgorithm? algorithm, string keyString, string expectedContent)
-        {
-            Guid? keyId = keyString is null ? null : Guid.Parse(keyString);
-            var builder = new EncryptedCollectionBuilder<Patient>();
+    [Theory]
+    [InlineData(BsonType.Array,
+        EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random,
+        null,
+        """ "bsonType": "array", "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random" """)]
+    [InlineData(BsonType.Array,
+        null,
+        KeyIdString,
+        """ "bsonType": "array", "keyId": [{ "$binary" : { "base64" : "b0r0cADRQB+sOfRZAqDAyA==", "subType" : "04" } }] """)]
+    [InlineData(BsonType.Array,
+        EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random,
+        KeyIdString,
+        """ "bsonType": "array", "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random", "keyId": [{ "$binary" : { "base64" : "b0r0cADRQB+sOfRZAqDAyA==", "subType" : "04" } }] """)]
+    public void EncryptedCollection_Property_with_expression_works_as_expected(BsonType bsonType, EncryptionAlgorithm? algorithm, string keyString, string expectedContent)
+    {
+        Guid? keyId = keyString is null ? null : Guid.Parse(keyString);
+        var builder = new EncryptedCollectionBuilder<Patient>();
 
-            builder.Property(p => p.MedicalRecords, bsonType, algorithm, keyId);
+        builder.Property(p => p.MedicalRecords, bsonType, algorithm, keyId);
 
-            var expected = $$"""
-                              {
-                                "bsonType": "object",
-                                "properties": {
-                                  "medicalRecords": {
-                                    "encrypt": {
-                                        {{expectedContent}}
-                                    }
-                                  }
+        var expected = $$"""
+                          {
+                            "bsonType": "object",
+                            "properties": {
+                              "medicalRecords": {
+                                "encrypt": {
+                                    {{expectedContent}}
                                 }
                               }
-                              """;
+                            }
+                          }
+                          """;
 
-            AssertOutcomeCollectionBuilder(builder, expected);
-        }
+        AssertOutcomeCollectionBuilder(builder, expected);
+    }
 
-        [Theory]
-        [InlineData(null,
-            null,
-            null,
-            "")]
-        [InlineData(new[] { BsonType.Array, BsonType.String },
-            EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random,
-            null,
-            """ "bsonType": ["array", "string"], "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random" """)]
-        [InlineData(new[] { BsonType.Array, BsonType.String },
-            null,
-            KeyIdString,
-            """ "bsonType": ["array", "string"], "keyId": [{ "$binary" : { "base64" : "b0r0cADRQB+sOfRZAqDAyA==", "subType" : "04" } }] """)]
-        [InlineData(new[] { BsonType.Array, BsonType.String },
-            EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random,
-            KeyIdString,
-            """ "bsonType": ["array", "string"], "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random", "keyId": [{ "$binary" : { "base64" : "b0r0cADRQB+sOfRZAqDAyA==", "subType" : "04" } }] """)]
-        public void EncryptedCollection_Property_with_multiple_bson_types_works_as_expected(IEnumerable<BsonType> bsonTypes, EncryptionAlgorithm? algorithm, string keyString, string expectedContent)
-        {
-            Guid? keyId = keyString is null ? null : Guid.Parse(keyString);
-            var builder = new EncryptedCollectionBuilder<Patient>();
+    [Theory]
+    [InlineData(null,
+        null,
+        null,
+        "")]
+    [InlineData(new[] { BsonType.Array, BsonType.String },
+        EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random,
+        null,
+        """ "bsonType": ["array", "string"], "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random" """)]
+    [InlineData(new[] { BsonType.Array, BsonType.String },
+        null,
+        KeyIdString,
+        """ "bsonType": ["array", "string"], "keyId": [{ "$binary" : { "base64" : "b0r0cADRQB+sOfRZAqDAyA==", "subType" : "04" } }] """)]
+    [InlineData(new[] { BsonType.Array, BsonType.String },
+        EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random,
+        KeyIdString,
+        """ "bsonType": ["array", "string"], "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random", "keyId": [{ "$binary" : { "base64" : "b0r0cADRQB+sOfRZAqDAyA==", "subType" : "04" } }] """)]
+    public void EncryptedCollection_Property_with_multiple_bson_types_works_as_expected(IEnumerable<BsonType> bsonTypes, EncryptionAlgorithm? algorithm, string keyString, string expectedContent)
+    {
+        Guid? keyId = keyString is null ? null : Guid.Parse(keyString);
+        var builder = new EncryptedCollectionBuilder<Patient>();
 
-            builder.Property(p => p.MedicalRecords, bsonTypes, algorithm, keyId);
+        builder.Property(p => p.MedicalRecords, bsonTypes, algorithm, keyId);
 
-            var expected = $$"""
-                             {
-                               "bsonType": "object",
-                               "properties": {
-                                 "medicalRecords": {
-                                   "encrypt": {
-                                       {{expectedContent}}
-                                   }
-                                 }
+        var expected = $$"""
+                         {
+                           "bsonType": "object",
+                           "properties": {
+                             "medicalRecords": {
+                               "encrypt": {
+                                   {{expectedContent}}
                                }
                              }
-                             """;
+                           }
+                         }
+                         """;
 
-            AssertOutcomeCollectionBuilder(builder, expected);
-        }
+        AssertOutcomeCollectionBuilder(builder, expected);
+    }
 
-        [Theory]
-        [InlineData(BsonType.Array,
-            EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random,
-            null,
-            """ "bsonType": "array", "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random" """)]
-        [InlineData(BsonType.Array,
-            null,
-            KeyIdString,
-            """ "bsonType": "array", "keyId": [{ "$binary" : { "base64" : "b0r0cADRQB+sOfRZAqDAyA==", "subType" : "04" } }] """)]
-        [InlineData(BsonType.Array,
-            EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random,
-            KeyIdString,
-            """ "bsonType": "array", "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random", "keyId": [{ "$binary" : { "base64" : "b0r0cADRQB+sOfRZAqDAyA==", "subType" : "04" } }] """)]
-        public void EncryptedCollection_Property_with_string_works_as_expected(BsonType bsonType, EncryptionAlgorithm? algorithm, string keyString, string expectedContent)
-        {
-            Guid? keyId = keyString is null ? null : Guid.Parse(keyString);
-            var builder = new EncryptedCollectionBuilder<Patient>();
+    [Theory]
+    [InlineData(BsonType.Array,
+        EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random,
+        null,
+        """ "bsonType": "array", "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random" """)]
+    [InlineData(BsonType.Array,
+        null,
+        KeyIdString,
+        """ "bsonType": "array", "keyId": [{ "$binary" : { "base64" : "b0r0cADRQB+sOfRZAqDAyA==", "subType" : "04" } }] """)]
+    [InlineData(BsonType.Array,
+        EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random,
+        KeyIdString,
+        """ "bsonType": "array", "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random", "keyId": [{ "$binary" : { "base64" : "b0r0cADRQB+sOfRZAqDAyA==", "subType" : "04" } }] """)]
+    public void EncryptedCollection_Property_with_string_works_as_expected(BsonType bsonType, EncryptionAlgorithm? algorithm, string keyString, string expectedContent)
+    {
+        Guid? keyId = keyString is null ? null : Guid.Parse(keyString);
+        var builder = new EncryptedCollectionBuilder<Patient>();
 
-            builder.Property("medicalRecords", bsonType, algorithm, keyId);
+        builder.Property("medicalRecords", bsonType, algorithm, keyId);
 
-            var expected = $$"""
-                             {
-                               "bsonType": "object",
-                               "properties": {
-                                 "medicalRecords": {
-                                   "encrypt": {
-                                       {{expectedContent}}
-                                   }
-                                 }
+        var expected = $$"""
+                         {
+                           "bsonType": "object",
+                           "properties": {
+                             "medicalRecords": {
+                               "encrypt": {
+                                   {{expectedContent}}
                                }
                              }
-                             """;
+                           }
+                         }
+                         """;
 
-            AssertOutcomeCollectionBuilder(builder, expected);
-        }
+        AssertOutcomeCollectionBuilder(builder, expected);
+    }
 
-        [Fact]
-        public void EncryptedCollection_PatternProperty_nested_with_string_uses_pattern_verbatim()
+    [Fact]
+    public void EncryptedCollection_PatternProperty_nested_with_string_uses_pattern_verbatim()
+    {
+        var builder = new EncryptedCollectionBuilder<Patient>();
+
+        builder.PatternProperty<Insurance>("Insurance", innerBuilder =>
         {
-            var builder = new EncryptedCollectionBuilder<Patient>();
+            innerBuilder.Property("policyNumber", BsonType.Int32,
+                EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Deterministic);
+        });
 
-            builder.PatternProperty<Insurance>("Insurance", innerBuilder =>
-            {
-                innerBuilder.Property("policyNumber", BsonType.Int32,
-                    EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Deterministic);
-            });
-
-            var expected = """
-                           {
-                               "bsonType": "object",
-                               "patternProperties": {
-                                   "Insurance": {
-                                       "bsonType": "object",
-                                       "properties": {
-                                           "policyNumber": {
-                                               "encrypt": {
-                                                   "bsonType": "int",
-                                                   "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Deterministic"
-                                               }
+        var expected = """
+                       {
+                           "bsonType": "object",
+                           "patternProperties": {
+                               "Insurance": {
+                                   "bsonType": "object",
+                                   "properties": {
+                                       "policyNumber": {
+                                           "encrypt": {
+                                               "bsonType": "int",
+                                               "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Deterministic"
                                            }
                                        }
                                    }
                                }
                            }
-                           """;
+                       }
+                       """;
 
-            AssertOutcomeCollectionBuilder(builder, expected);
-        }
+        AssertOutcomeCollectionBuilder(builder, expected);
+    }
 
-        [Fact]
-        public void EncryptedCollection_Property_nested_works_as_expected()
+    [Fact]
+    public void EncryptedCollection_Property_nested_works_as_expected()
+    {
+        Guid? keyId = Guid.Parse(KeyIdString);
+        var builder = new EncryptedCollectionBuilder<Patient>();
+
+        builder.Property(p => p.Insurance, innerBuilder =>
         {
-            Guid? keyId = Guid.Parse(KeyIdString);
-            var builder = new EncryptedCollectionBuilder<Patient>();
+            innerBuilder
+                .EncryptMetadata(keyId)
+                .Property("policyNumber", BsonType.Int32,
+                    EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Deterministic)
+                .PatternProperty("randomRegex*", BsonType.String,
+                    EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random);
+        });
 
-            builder.Property(p => p.Insurance, innerBuilder =>
-            {
-                innerBuilder
-                    .EncryptMetadata(keyId)
-                    .Property("policyNumber", BsonType.Int32,
-                        EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Deterministic)
-                    .PatternProperty("randomRegex*", BsonType.String,
-                        EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random);
-            });
-
-            var expected = """
-                           {
-                               "bsonType": "object",
-                               "properties": {
-                                   "insurance": {
-                                       "bsonType": "object",
-                                       "encryptMetadata": {
-                                         "keyId": [{ "$binary" : { "base64" : "b0r0cADRQB+sOfRZAqDAyA==", "subType" : "04" } }]
-                                       },
-                                       "properties": {
-                                           "policyNumber": {
-                                               "encrypt": {
-                                                   "bsonType": "int",
-                                                   "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Deterministic"
-                                               }
+        var expected = """
+                       {
+                           "bsonType": "object",
+                           "properties": {
+                               "insurance": {
+                                   "bsonType": "object",
+                                   "encryptMetadata": {
+                                     "keyId": [{ "$binary" : { "base64" : "b0r0cADRQB+sOfRZAqDAyA==", "subType" : "04" } }]
+                                   },
+                                   "properties": {
+                                       "policyNumber": {
+                                           "encrypt": {
+                                               "bsonType": "int",
+                                               "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Deterministic"
                                            }
-                                       },
-                                       "patternProperties": {
-                                           "randomRegex*": {
-                                               "encrypt": {
-                                                   "bsonType": "string",
-                                                   "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random"
-                                               }
+                                       }
+                                   },
+                                   "patternProperties": {
+                                       "randomRegex*": {
+                                           "encrypt": {
+                                               "bsonType": "string",
+                                               "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random"
                                            }
                                        }
                                    }
                                }
                            }
-                           """;
+                       }
+                       """;
 
-            AssertOutcomeCollectionBuilder(builder, expected);
-        }
+        AssertOutcomeCollectionBuilder(builder, expected);
+    }
 
-        [Fact]
-        public void EncryptedCollection_Property_nested_with_string_works_as_expected()
+    [Fact]
+    public void EncryptedCollection_Property_nested_with_string_works_as_expected()
+    {
+        Guid? keyId = Guid.Parse(KeyIdString);
+        var builder = new EncryptedCollectionBuilder<Patient>();
+
+        builder.Property<Insurance>("insurance", innerBuilder =>
         {
-            Guid? keyId = Guid.Parse(KeyIdString);
-            var builder = new EncryptedCollectionBuilder<Patient>();
+            innerBuilder
+                .EncryptMetadata(keyId)
+                .Property("policyNumber", BsonType.Int32,
+                    EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Deterministic)
+                .PatternProperty("randomRegex*", BsonType.String,
+                    EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random);
+        });
 
-            builder.Property<Insurance>("insurance", innerBuilder =>
-            {
-                innerBuilder
-                    .EncryptMetadata(keyId)
-                    .Property("policyNumber", BsonType.Int32,
-                        EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Deterministic)
-                    .PatternProperty("randomRegex*", BsonType.String,
-                        EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random);
-            });
-
-            var expected = """
-                           {
-                               "bsonType": "object",
-                               "properties": {
-                                   "insurance": {
-                                       "bsonType": "object",
-                                       "encryptMetadata": {
-                                         "keyId": [{ "$binary" : { "base64" : "b0r0cADRQB+sOfRZAqDAyA==", "subType" : "04" } }]
-                                       },
-                                       "properties": {
-                                           "policyNumber": {
-                                               "encrypt": {
-                                                   "bsonType": "int",
-                                                   "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Deterministic"
-                                               }
+        var expected = """
+                       {
+                           "bsonType": "object",
+                           "properties": {
+                               "insurance": {
+                                   "bsonType": "object",
+                                   "encryptMetadata": {
+                                     "keyId": [{ "$binary" : { "base64" : "b0r0cADRQB+sOfRZAqDAyA==", "subType" : "04" } }]
+                                   },
+                                   "properties": {
+                                       "policyNumber": {
+                                           "encrypt": {
+                                               "bsonType": "int",
+                                               "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Deterministic"
                                            }
-                                       },
-                                       "patternProperties": {
-                                           "randomRegex*": {
-                                               "encrypt": {
-                                                   "bsonType": "string",
-                                                   "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random"
-                                               }
+                                       }
+                                   },
+                                   "patternProperties": {
+                                       "randomRegex*": {
+                                           "encrypt": {
+                                               "bsonType": "string",
+                                               "algorithm": "AEAD_AES_256_CBC_HMAC_SHA_512-Random"
                                            }
                                        }
                                    }
                                }
                            }
-                           """;
+                       }
+                       """;
 
-            AssertOutcomeCollectionBuilder(builder, expected);
-        }
+        AssertOutcomeCollectionBuilder(builder, expected);
+    }
 
-        [Fact]
-        public void EncryptedCollection_Property_with_empty_bson_types_throws()
+    [Fact]
+    public void EncryptedCollection_Property_with_empty_bson_types_throws()
+    {
+        var builder = new EncryptedCollectionBuilder<Patient>();
+
+        var recordedException = Record.Exception(() => builder.Property("test", []));
+        recordedException.Should().NotBeNull();
+        recordedException.Should().BeOfType<ArgumentException>();
+    }
+
+    [Fact]
+    public void EncryptedCollection_Metadata_with_empty_algorithm_and_key_throws()
+    {
+        var builder = new EncryptedCollectionBuilder<Patient>();
+
+        var recordedException = Record.Exception(() => builder.EncryptMetadata(null, null));
+        recordedException.Should().NotBeNull();
+        recordedException.Should().BeOfType<ArgumentException>();
+    }
+
+    private void AssertOutcomeCsfleSchemaBuilder(CsfleSchemaBuilder builder, Dictionary<string, string> expectedSchema)
+    {
+        var builtSchema = builder.Build();
+        expectedSchema.Should().HaveCount(builtSchema.Count);
+        foreach (var collectionNamespace in expectedSchema.Keys)
         {
-            var builder = new EncryptedCollectionBuilder<Patient>();
-
-            var recordedException = Record.Exception(() => builder.Property("test", []));
-            recordedException.Should().NotBeNull();
-            recordedException.Should().BeOfType<ArgumentException>();
+            var parsed = BsonDocument.Parse(expectedSchema[collectionNamespace]);
+            builtSchema[collectionNamespace].Should().BeEquivalentTo(parsed);
         }
+    }
 
-        [Fact]
-        public void EncryptedCollection_Metadata_with_empty_algorithm_and_key_throws()
-        {
-            var builder = new EncryptedCollectionBuilder<Patient>();
+    private void AssertOutcomeCollectionBuilder<T>(EncryptedCollectionBuilder<T> builder, string expected)
+    {
+        var builtSchema = builder.Build();
+        var expectedSchema = BsonDocument.Parse(expected);
+        builtSchema.Should().BeEquivalentTo(expectedSchema);
+    }
 
-            var recordedException = Record.Exception(() => builder.EncryptMetadata(null, null));
-            recordedException.Should().NotBeNull();
-            recordedException.Should().BeOfType<ArgumentException>();
-        }
+    internal class TestClass
+    {
+        public ObjectId Id { get; set; }
 
-        private void AssertOutcomeCsfleSchemaBuilder(CsfleSchemaBuilder builder, Dictionary<string, string> expectedSchema)
-        {
-            var builtSchema = builder.Build();
-            expectedSchema.Should().HaveCount(builtSchema.Count);
-            foreach (var collectionNamespace in expectedSchema.Keys)
-            {
-                var parsed = BsonDocument.Parse(expectedSchema[collectionNamespace]);
-                builtSchema[collectionNamespace].Should().BeEquivalentTo(parsed);
-            }
-        }
+        public string TestString { get; set; }
+    }
 
-        private void AssertOutcomeCollectionBuilder<T>(EncryptedCollectionBuilder<T> builder, string expected)
-        {
-            var builtSchema = builder.Build();
-            var expectedSchema = BsonDocument.Parse(expected);
-            builtSchema.Should().BeEquivalentTo(expectedSchema);
-        }
+    internal class Patient
+    {
+        [BsonId]
+        public ObjectId Id { get; set; }
 
-        internal class TestClass
-        {
-            public ObjectId Id { get; set; }
+        [BsonElement("name")]
+        public string Name { get; set; }
 
-            public string TestString { get; set; }
-        }
+        [BsonElement("ssn")]
+        public int Ssn { get; set; }
 
-        internal class Patient
-        {
-            [BsonId]
-            public ObjectId Id { get; set; }
+        [BsonElement("bloodType")]
+        public string BloodType { get; set; }
 
-            [BsonElement("name")]
-            public string Name { get; set; }
+        [BsonElement("medicalRecords")]
+        public List<MedicalRecord> MedicalRecords { get; set; }
 
-            [BsonElement("ssn")]
-            public int Ssn { get; set; }
+        [BsonElement("insurance")]
+        public Insurance Insurance { get; set; }
+    }
 
-            [BsonElement("bloodType")]
-            public string BloodType { get; set; }
+    internal class MedicalRecord
+    {
+        [BsonElement("weight")]
+        public int Weight { get; set; }
 
-            [BsonElement("medicalRecords")]
-            public List<MedicalRecord> MedicalRecords { get; set; }
+        [BsonElement("bloodPressure")]
+        public string BloodPressure { get; set; }
+    }
 
-            [BsonElement("insurance")]
-            public Insurance Insurance { get; set; }
-        }
+    internal class Insurance
+    {
+        [BsonElement("provider")]
+        public string Provider { get; set; }
 
-        internal class MedicalRecord
-        {
-            [BsonElement("weight")]
-            public int Weight { get; set; }
-
-            [BsonElement("bloodPressure")]
-            public string BloodPressure { get; set; }
-        }
-
-        internal class Insurance
-        {
-            [BsonElement("provider")]
-            public string Provider { get; set; }
-
-            [BsonElement("policyNumber")]
-            public int PolicyNumber { get; set; }
-        }
+        [BsonElement("policyNumber")]
+        public int PolicyNumber { get; set; }
     }
 }

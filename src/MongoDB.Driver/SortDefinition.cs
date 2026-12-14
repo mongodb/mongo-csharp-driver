@@ -17,168 +17,167 @@ using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// The direction of the sort.
+/// </summary>
+public enum SortDirection
 {
     /// <summary>
-    /// The direction of the sort.
+    /// Ascending.
     /// </summary>
-    public enum SortDirection
+    Ascending,
+    /// <summary>
+    /// Descending.
+    /// </summary>
+    Descending
+}
+
+/// <summary>
+/// Base class for sorts.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+public abstract class SortDefinition<TDocument>
+{
+    /// <summary>
+    /// Renders the sort to a <see cref="BsonDocument"/>.
+    /// </summary>
+    /// <param name="args">The render arguments.</param>
+    /// <returns>A <see cref="BsonDocument"/>.</returns>
+    public abstract BsonDocument Render(RenderArgs<TDocument> args);
+
+    // TODO: remove this and refactor Render to return a BsonValue in 4.0
+    internal virtual BsonValue RenderAsBsonValue(RenderArgs<TDocument> args) => Render(args);
+
+    /// <summary>
+    /// Performs an implicit conversion from <see cref="BsonDocument"/> to <see cref="SortDefinition{TDocument}"/>.
+    /// </summary>
+    /// <param name="document">The document.</param>
+    /// <returns>
+    /// The result of the conversion.
+    /// </returns>
+    public static implicit operator SortDefinition<TDocument>(BsonDocument document)
     {
-        /// <summary>
-        /// Ascending.
-        /// </summary>
-        Ascending,
-        /// <summary>
-        /// Descending.
-        /// </summary>
-        Descending
+        if (document == null)
+        {
+            return null;
+        }
+
+        return new BsonDocumentSortDefinition<TDocument>(document);
     }
 
     /// <summary>
-    /// Base class for sorts.
+    /// Performs an implicit conversion from <see cref="System.String"/> to <see cref="SortDefinition{TDocument}"/>.
     /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    public abstract class SortDefinition<TDocument>
+    /// <param name="json">The JSON string.</param>
+    /// <returns>
+    /// The result of the conversion.
+    /// </returns>
+    public static implicit operator SortDefinition<TDocument>(string json)
     {
-        /// <summary>
-        /// Renders the sort to a <see cref="BsonDocument"/>.
-        /// </summary>
-        /// <param name="args">The render arguments.</param>
-        /// <returns>A <see cref="BsonDocument"/>.</returns>
-        public abstract BsonDocument Render(RenderArgs<TDocument> args);
-
-        // TODO: remove this and refactor Render to return a BsonValue in 4.0
-        internal virtual BsonValue RenderAsBsonValue(RenderArgs<TDocument> args) => Render(args);
-
-        /// <summary>
-        /// Performs an implicit conversion from <see cref="BsonDocument"/> to <see cref="SortDefinition{TDocument}"/>.
-        /// </summary>
-        /// <param name="document">The document.</param>
-        /// <returns>
-        /// The result of the conversion.
-        /// </returns>
-        public static implicit operator SortDefinition<TDocument>(BsonDocument document)
+        if (json == null)
         {
-            if (document == null)
-            {
-                return null;
-            }
-
-            return new BsonDocumentSortDefinition<TDocument>(document);
+            return null;
         }
 
-        /// <summary>
-        /// Performs an implicit conversion from <see cref="System.String"/> to <see cref="SortDefinition{TDocument}"/>.
-        /// </summary>
-        /// <param name="json">The JSON string.</param>
-        /// <returns>
-        /// The result of the conversion.
-        /// </returns>
-        public static implicit operator SortDefinition<TDocument>(string json)
-        {
-            if (json == null)
-            {
-                return null;
-            }
+        return new JsonSortDefinition<TDocument>(json);
+    }
+}
 
-            return new JsonSortDefinition<TDocument>(json);
-        }
+/// <summary>
+/// A <see cref="BsonDocument"/> based sort.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+public sealed class BsonDocumentSortDefinition<TDocument> : SortDefinition<TDocument>
+{
+    private readonly BsonDocument _document;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="BsonDocumentSortDefinition{TDocument}"/> class.
+    /// </summary>
+    /// <param name="document">The document.</param>
+    public BsonDocumentSortDefinition(BsonDocument document)
+    {
+        _document = Ensure.IsNotNull(document, nameof(document));
     }
 
     /// <summary>
-    /// A <see cref="BsonDocument"/> based sort.
+    /// Gets the document.
     /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    public sealed class BsonDocumentSortDefinition<TDocument> : SortDefinition<TDocument>
+    public BsonDocument Document
     {
-        private readonly BsonDocument _document;
+        get { return _document; }
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BsonDocumentSortDefinition{TDocument}"/> class.
-        /// </summary>
-        /// <param name="document">The document.</param>
-        public BsonDocumentSortDefinition(BsonDocument document)
-        {
-            _document = Ensure.IsNotNull(document, nameof(document));
-        }
+    /// <inheritdoc />
+    public override BsonDocument Render(RenderArgs<TDocument> args)
+    {
+        return _document;
+    }
+}
 
-        /// <summary>
-        /// Gets the document.
-        /// </summary>
-        public BsonDocument Document
-        {
-            get { return _document; }
-        }
+/// <summary>
+/// A JSON <see cref="String" /> based sort.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+public sealed class JsonSortDefinition<TDocument> : SortDefinition<TDocument>
+{
+    private readonly string _json;
 
-        /// <inheritdoc />
-        public override BsonDocument Render(RenderArgs<TDocument> args)
-        {
-            return _document;
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="JsonSortDefinition{TDocument}"/> class.
+    /// </summary>
+    /// <param name="json">The json.</param>
+    public JsonSortDefinition(string json)
+    {
+        _json = Ensure.IsNotNullOrEmpty(json, nameof(json));
     }
 
     /// <summary>
-    /// A JSON <see cref="String" /> based sort.
+    /// Gets the json.
     /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    public sealed class JsonSortDefinition<TDocument> : SortDefinition<TDocument>
+    public string Json
     {
-        private readonly string _json;
+        get { return _json; }
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="JsonSortDefinition{TDocument}"/> class.
-        /// </summary>
-        /// <param name="json">The json.</param>
-        public JsonSortDefinition(string json)
-        {
-            _json = Ensure.IsNotNullOrEmpty(json, nameof(json));
-        }
+    /// <inheritdoc />
+    public override BsonDocument Render(RenderArgs<TDocument> args)
+    {
+        return BsonDocument.Parse(_json);
+    }
+}
 
-        /// <summary>
-        /// Gets the json.
-        /// </summary>
-        public string Json
-        {
-            get { return _json; }
-        }
+/// <summary>
+/// An <see cref="Object" /> based sort.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+public sealed class ObjectSortDefinition<TDocument> : SortDefinition<TDocument>
+{
+    private readonly object _obj;
 
-        /// <inheritdoc />
-        public override BsonDocument Render(RenderArgs<TDocument> args)
-        {
-            return BsonDocument.Parse(_json);
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ObjectSortDefinition{TDocument}"/> class.
+    /// </summary>
+    /// <param name="obj">The object.</param>
+    public ObjectSortDefinition(object obj)
+    {
+        _obj = Ensure.IsNotNull(obj, nameof(obj));
     }
 
     /// <summary>
-    /// An <see cref="Object" /> based sort.
+    /// Gets the object.
     /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    public sealed class ObjectSortDefinition<TDocument> : SortDefinition<TDocument>
+    public object Object
     {
-        private readonly object _obj;
+        get { return _obj; }
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ObjectSortDefinition{TDocument}"/> class.
-        /// </summary>
-        /// <param name="obj">The object.</param>
-        public ObjectSortDefinition(object obj)
-        {
-            _obj = Ensure.IsNotNull(obj, nameof(obj));
-        }
-
-        /// <summary>
-        /// Gets the object.
-        /// </summary>
-        public object Object
-        {
-            get { return _obj; }
-        }
-
-        /// <inheritdoc />
-        public override BsonDocument Render(RenderArgs<TDocument> args)
-        {
-            var serializer = args.SerializerRegistry.GetSerializer(_obj.GetType());
-            return new BsonDocumentWrapper(_obj, serializer);
-        }
+    /// <inheritdoc />
+    public override BsonDocument Render(RenderArgs<TDocument> args)
+    {
+        var serializer = args.SerializerRegistry.GetSerializer(_obj.GetType());
+        return new BsonDocumentWrapper(_obj, serializer);
     }
 }

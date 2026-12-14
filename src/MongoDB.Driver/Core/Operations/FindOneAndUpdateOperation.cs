@@ -21,149 +21,148 @@ using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+internal sealed class FindOneAndUpdateOperation<TResult> : FindAndModifyOperationBase<TResult>
 {
-    internal sealed class FindOneAndUpdateOperation<TResult> : FindAndModifyOperationBase<TResult>
+    private IEnumerable<BsonDocument> _arrayFilters;
+    private bool? _bypassDocumentValidation;
+    private readonly BsonDocument _filter;
+    private BsonValue _hint;
+    private bool _isUpsert;
+    private BsonDocument _let;
+    private TimeSpan? _maxTime;
+    private BsonDocument _projection;
+    private ReturnDocument _returnDocument;
+    private BsonDocument _sort;
+    private readonly BsonValue _update;
+
+    public FindOneAndUpdateOperation(CollectionNamespace collectionNamespace, BsonDocument filter, BsonValue update, IBsonSerializer<TResult> resultSerializer, MessageEncoderSettings messageEncoderSettings)
+        : base(collectionNamespace, resultSerializer, messageEncoderSettings)
     {
-        private IEnumerable<BsonDocument> _arrayFilters;
-        private bool? _bypassDocumentValidation;
-        private readonly BsonDocument _filter;
-        private BsonValue _hint;
-        private bool _isUpsert;
-        private BsonDocument _let;
-        private TimeSpan? _maxTime;
-        private BsonDocument _projection;
-        private ReturnDocument _returnDocument;
-        private BsonDocument _sort;
-        private readonly BsonValue _update;
+        _filter = Ensure.IsNotNull(filter, nameof(filter));
+        _update = EnsureUpdateIsValid(update);
+        _returnDocument = ReturnDocument.Before;
+    }
 
-        public FindOneAndUpdateOperation(CollectionNamespace collectionNamespace, BsonDocument filter, BsonValue update, IBsonSerializer<TResult> resultSerializer, MessageEncoderSettings messageEncoderSettings)
-            : base(collectionNamespace, resultSerializer, messageEncoderSettings)
+    public IEnumerable<BsonDocument> ArrayFilters
+    {
+        get { return _arrayFilters; }
+        set { _arrayFilters = value; }
+    }
+
+    public bool? BypassDocumentValidation
+    {
+        get { return _bypassDocumentValidation; }
+        set { _bypassDocumentValidation = value; }
+    }
+
+    public BsonDocument Filter
+    {
+        get { return _filter; }
+    }
+
+    public BsonValue Hint
+    {
+        get { return _hint; }
+        set { _hint = value; }
+    }
+
+    public bool IsUpsert
+    {
+        get { return _isUpsert; }
+        set { _isUpsert = value; }
+    }
+
+    public BsonDocument Let
+    {
+        get { return _let; }
+        set { _let = value; }
+    }
+
+    public TimeSpan? MaxTime
+    {
+        get { return _maxTime; }
+        set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value, nameof(value)); }
+    }
+
+    public BsonDocument Projection
+    {
+        get { return _projection; }
+        set { _projection = value; }
+    }
+
+    public ReturnDocument ReturnDocument
+    {
+        get { return _returnDocument; }
+        set { _returnDocument = value; }
+    }
+
+    public BsonDocument Sort
+    {
+        get { return _sort; }
+        set { _sort = value; }
+    }
+
+    public BsonValue Update
+    {
+        get { return _update; }
+    }
+
+    public override BsonDocument CreateCommand(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber)
+    {
+        var readConcern = ReadConcernHelper.GetReadConcernForWriteCommand(operationContext.Session, connectionDescription);
+        var writeConcern = WriteConcernHelper.GetEffectiveWriteConcern(operationContext, WriteConcern);
+        return new BsonDocument
         {
-            _filter = Ensure.IsNotNull(filter, nameof(filter));
-            _update = EnsureUpdateIsValid(update);
-            _returnDocument = ReturnDocument.Before;
-        }
+            { "findAndModify", CollectionNamespace.CollectionName },
+            { "query", _filter },
+            { "update", _update },
+            { "new", true, _returnDocument == ReturnDocument.After },
+            { "sort", _sort, _sort != null },
+            { "fields", _projection, _projection != null },
+            { "upsert", true, _isUpsert },
+            { "maxTimeMS", () => MaxTimeHelper.ToMaxTimeMS(_maxTime.Value), _maxTime.HasValue && !operationContext.IsRootContextTimeoutConfigured() },
+            { "readConcern", readConcern, readConcern != null },
+            { "writeConcern", writeConcern, writeConcern != null },
+            { "bypassDocumentValidation", () => _bypassDocumentValidation.Value, _bypassDocumentValidation.HasValue },
+            { "collation", () => Collation.ToBsonDocument(), Collation != null },
+            { "comment", Comment, Comment != null },
+            { "hint", _hint, _hint != null },
+            { "arrayFilters", () => new BsonArray(_arrayFilters), _arrayFilters != null },
+            { "txnNumber", () => transactionNumber, transactionNumber.HasValue },
+            { "let", _let, _let != null }
+        };
+    }
 
-        public IEnumerable<BsonDocument> ArrayFilters
+    private BsonValue EnsureUpdateIsValid(BsonValue update)
+    {
+        Ensure.IsNotNull(update, nameof(update));
+
+        switch (update)
         {
-            get { return _arrayFilters; }
-            set { _arrayFilters = value; }
-        }
-
-        public bool? BypassDocumentValidation
-        {
-            get { return _bypassDocumentValidation; }
-            set { _bypassDocumentValidation = value; }
-        }
-
-        public BsonDocument Filter
-        {
-            get { return _filter; }
-        }
-
-        public BsonValue Hint
-        {
-            get { return _hint; }
-            set { _hint = value; }
-        }
-
-        public bool IsUpsert
-        {
-            get { return _isUpsert; }
-            set { _isUpsert = value; }
-        }
-
-        public BsonDocument Let
-        {
-            get { return _let; }
-            set { _let = value; }
-        }
-
-        public TimeSpan? MaxTime
-        {
-            get { return _maxTime; }
-            set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value, nameof(value)); }
-        }
-
-        public BsonDocument Projection
-        {
-            get { return _projection; }
-            set { _projection = value; }
-        }
-
-        public ReturnDocument ReturnDocument
-        {
-            get { return _returnDocument; }
-            set { _returnDocument = value; }
-        }
-
-        public BsonDocument Sort
-        {
-            get { return _sort; }
-            set { _sort = value; }
-        }
-
-        public BsonValue Update
-        {
-            get { return _update; }
-        }
-
-        public override BsonDocument CreateCommand(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber)
-        {
-            var readConcern = ReadConcernHelper.GetReadConcernForWriteCommand(operationContext.Session, connectionDescription);
-            var writeConcern = WriteConcernHelper.GetEffectiveWriteConcern(operationContext, WriteConcern);
-            return new BsonDocument
-            {
-                { "findAndModify", CollectionNamespace.CollectionName },
-                { "query", _filter },
-                { "update", _update },
-                { "new", true, _returnDocument == ReturnDocument.After },
-                { "sort", _sort, _sort != null },
-                { "fields", _projection, _projection != null },
-                { "upsert", true, _isUpsert },
-                { "maxTimeMS", () => MaxTimeHelper.ToMaxTimeMS(_maxTime.Value), _maxTime.HasValue && !operationContext.IsRootContextTimeoutConfigured() },
-                { "readConcern", readConcern, readConcern != null },
-                { "writeConcern", writeConcern, writeConcern != null },
-                { "bypassDocumentValidation", () => _bypassDocumentValidation.Value, _bypassDocumentValidation.HasValue },
-                { "collation", () => Collation.ToBsonDocument(), Collation != null },
-                { "comment", Comment, Comment != null },
-                { "hint", _hint, _hint != null },
-                { "arrayFilters", () => new BsonArray(_arrayFilters), _arrayFilters != null },
-                { "txnNumber", () => transactionNumber, transactionNumber.HasValue },
-                { "let", _let, _let != null }
-            };
-        }
-
-        private BsonValue EnsureUpdateIsValid(BsonValue update)
-        {
-            Ensure.IsNotNull(update, nameof(update));
-
-            switch (update)
-            {
-                case BsonDocument document:
+            case BsonDocument document:
+                {
+                    if (document.ElementCount == 0)
                     {
-                        if (document.ElementCount == 0)
-                        {
-                            throw new ArgumentException("Updates must have at least 1 update operator.", nameof(update));
-                        }
-
-                        break;
+                        throw new ArgumentException("Updates must have at least 1 update operator.", nameof(update));
                     }
-                case BsonArray array:
+
+                    break;
+                }
+            case BsonArray array:
+                {
+                    if (array.Count == 0)
                     {
-                        if (array.Count == 0)
-                        {
-                            throw new ArgumentException("Updates must have at least 1 update operator in a pipeline.", nameof(update));
-                        }
-
-                        break;
+                        throw new ArgumentException("Updates must have at least 1 update operator in a pipeline.", nameof(update));
                     }
-                default:
-                    throw new ArgumentException("Updates must be BsonDocument or BsonArray.", nameof(update));
-            }
 
-            return update;
+                    break;
+                }
+            default:
+                throw new ArgumentException("Updates must be BsonDocument or BsonArray.", nameof(update));
         }
+
+        return update;
     }
 }

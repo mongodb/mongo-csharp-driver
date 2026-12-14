@@ -17,68 +17,67 @@ using System;
 using MongoDB.Bson.Serialization.Options;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Bson.Serialization.Attributes
+namespace MongoDB.Bson.Serialization.Attributes;
+
+/// <summary>
+/// Specifies the external representation and related options for this field or property.
+/// </summary>
+[AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
+public class BsonTimeSpanOptionsAttribute : BsonSerializationOptionsAttribute
 {
+    private readonly BsonType _representation;
+    private TimeSpanUnits _units;
+
     /// <summary>
-    /// Specifies the external representation and related options for this field or property.
+    /// Initializes a new instance of the BsonTimeSpanOptionsAttribute class.
     /// </summary>
-    [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
-    public class BsonTimeSpanOptionsAttribute : BsonSerializationOptionsAttribute
+    /// <param name="representation">The external representation.</param>
+    public BsonTimeSpanOptionsAttribute(BsonType representation)
     {
-        private readonly BsonType _representation;
-        private TimeSpanUnits _units;
+        _representation = representation;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the BsonTimeSpanOptionsAttribute class.
-        /// </summary>
-        /// <param name="representation">The external representation.</param>
-        public BsonTimeSpanOptionsAttribute(BsonType representation)
+    /// <summary>
+    /// Initializes a new instance of the BsonTimeSpanOptionsAttribute class.
+    /// </summary>
+    /// <param name="representation">The external representation.</param>
+    /// <param name="units">The TimeSpanUnits.</param>
+    public BsonTimeSpanOptionsAttribute(BsonType representation, TimeSpanUnits units)
+    {
+        _representation = representation;
+        _units = units;
+    }
+
+    /// <summary>
+    /// Gets the external representation.
+    /// </summary>
+    public BsonType Representation
+    {
+        get { return _representation; }
+    }
+
+    /// <summary>
+    /// Gets or sets the TimeSpanUnits.
+    /// </summary>
+    public TimeSpanUnits Units
+    {
+        get { return _units; }
+        set { _units = value; }
+    }
+
+    /// <summary>
+    /// Reconfigures the specified serializer by applying this attribute to it.
+    /// </summary>
+    /// <param name="serializer">The serializer.</param>
+    /// <returns>A reconfigured serializer.</returns>
+    protected override IBsonSerializer Apply(IBsonSerializer serializer)
+    {
+        var timeSpanSerializer = serializer as TimeSpanSerializer;
+        if (timeSpanSerializer != null)
         {
-            _representation = representation;
+            return timeSpanSerializer.WithRepresentation(_representation, _units);
         }
 
-        /// <summary>
-        /// Initializes a new instance of the BsonTimeSpanOptionsAttribute class.
-        /// </summary>
-        /// <param name="representation">The external representation.</param>
-        /// <param name="units">The TimeSpanUnits.</param>
-        public BsonTimeSpanOptionsAttribute(BsonType representation, TimeSpanUnits units)
-        {
-            _representation = representation;
-            _units = units;
-        }
-
-        /// <summary>
-        /// Gets the external representation.
-        /// </summary>
-        public BsonType Representation
-        {
-            get { return _representation; }
-        }
-
-        /// <summary>
-        /// Gets or sets the TimeSpanUnits.
-        /// </summary>
-        public TimeSpanUnits Units
-        {
-            get { return _units; }
-            set { _units = value; }
-        }
-
-        /// <summary>
-        /// Reconfigures the specified serializer by applying this attribute to it.
-        /// </summary>
-        /// <param name="serializer">The serializer.</param>
-        /// <returns>A reconfigured serializer.</returns>
-        protected override IBsonSerializer Apply(IBsonSerializer serializer)
-        {
-            var timeSpanSerializer = serializer as TimeSpanSerializer;
-            if (timeSpanSerializer != null)
-            {
-                return timeSpanSerializer.WithRepresentation(_representation, _units);
-            }
-
-            return base.Apply(serializer);
-        }
+        return base.Apply(serializer);
     }
 }

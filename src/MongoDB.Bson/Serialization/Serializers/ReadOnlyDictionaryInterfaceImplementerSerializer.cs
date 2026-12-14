@@ -17,152 +17,151 @@ using System;
 using System.Collections.Generic;
 using MongoDB.Bson.Serialization.Options;
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for a class that implements <see cref="IDictionary{TKey, TValue}"/>.
+/// </summary>
+/// <typeparam name="TDictionary">The type of the dictionary.</typeparam>
+/// <typeparam name="TKey">The type of the key.</typeparam>
+/// <typeparam name="TValue">The type of the value.</typeparam>
+public sealed class ReadOnlyDictionaryInterfaceImplementerSerializer<TDictionary, TKey, TValue> :
+    DictionarySerializerBase<TDictionary, TKey, TValue>,
+    IChildSerializerConfigurable,
+    IMultipleChildSerializersConfigurable,
+    IDictionaryRepresentationConfigurable<ReadOnlyDictionaryInterfaceImplementerSerializer<TDictionary, TKey, TValue>>
+        where TDictionary : class, IReadOnlyDictionary<TKey, TValue>
 {
     /// <summary>
-    /// Represents a serializer for a class that implements <see cref="IDictionary{TKey, TValue}"/>.
+    /// Initializes a new instance of the <see cref="ReadOnlyDictionaryInterfaceImplementerSerializer{TDictionary, TKey, TValue}"/> class.
     /// </summary>
-    /// <typeparam name="TDictionary">The type of the dictionary.</typeparam>
-    /// <typeparam name="TKey">The type of the key.</typeparam>
-    /// <typeparam name="TValue">The type of the value.</typeparam>
-    public sealed class ReadOnlyDictionaryInterfaceImplementerSerializer<TDictionary, TKey, TValue> :
-        DictionarySerializerBase<TDictionary, TKey, TValue>,
-        IChildSerializerConfigurable,
-        IMultipleChildSerializersConfigurable,
-        IDictionaryRepresentationConfigurable<ReadOnlyDictionaryInterfaceImplementerSerializer<TDictionary, TKey, TValue>>
-            where TDictionary : class, IReadOnlyDictionary<TKey, TValue>
+    public ReadOnlyDictionaryInterfaceImplementerSerializer()
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ReadOnlyDictionaryInterfaceImplementerSerializer{TDictionary, TKey, TValue}"/> class.
-        /// </summary>
-        public ReadOnlyDictionaryInterfaceImplementerSerializer()
+    }
+
+    internal ReadOnlyDictionaryInterfaceImplementerSerializer(IBsonSerializationDomain serializationDomain)
+        : base(serializationDomain, DictionaryRepresentation.Document)
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ReadOnlyDictionaryInterfaceImplementerSerializer{TDictionary, TKey, TValue}"/> class.
+    /// </summary>
+    /// <param name="dictionaryRepresentation">The dictionary representation.</param>
+    public ReadOnlyDictionaryInterfaceImplementerSerializer(DictionaryRepresentation dictionaryRepresentation)
+        : base(dictionaryRepresentation)
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ReadOnlyDictionaryInterfaceImplementerSerializer{TDictionary, TKey, TValue}"/> class.
+    /// </summary>
+    /// <param name="dictionaryRepresentation">The dictionary representation.</param>
+    /// <param name="keySerializer">The key serializer.</param>
+    /// <param name="valueSerializer">The value serializer.</param>
+    public ReadOnlyDictionaryInterfaceImplementerSerializer(DictionaryRepresentation dictionaryRepresentation, IBsonSerializer<TKey> keySerializer, IBsonSerializer<TValue> valueSerializer)
+        : base(dictionaryRepresentation, keySerializer, valueSerializer)
+    {
+    }
+
+    /// <summary>
+    /// Returns a serializer that has been reconfigured with the specified dictionary representation.
+    /// </summary>
+    /// <param name="dictionaryRepresentation">The dictionary representation.</param>
+    /// <returns>The reconfigured serializer.</returns>
+    public ReadOnlyDictionaryInterfaceImplementerSerializer<TDictionary, TKey, TValue> WithDictionaryRepresentation(DictionaryRepresentation dictionaryRepresentation)
+    {
+        return dictionaryRepresentation == DictionaryRepresentation
+            ? this
+            : new ReadOnlyDictionaryInterfaceImplementerSerializer<TDictionary, TKey, TValue>(dictionaryRepresentation, KeySerializer, ValueSerializer);
+    }
+
+    /// <summary>
+    /// Returns a serializer that has been reconfigured with the specified dictionary representation and key value serializers.
+    /// </summary>
+    /// <param name="dictionaryRepresentation">The dictionary representation.</param>
+    /// <param name="keySerializer">The key serializer.</param>
+    /// <param name="valueSerializer">The value serializer.</param>
+    /// <returns>The reconfigured serializer.</returns>
+    public ReadOnlyDictionaryInterfaceImplementerSerializer<TDictionary, TKey, TValue> WithDictionaryRepresentation(DictionaryRepresentation dictionaryRepresentation, IBsonSerializer<TKey> keySerializer, IBsonSerializer<TValue> valueSerializer)
+    {
+        return dictionaryRepresentation == DictionaryRepresentation && keySerializer == KeySerializer && valueSerializer == ValueSerializer
+            ? this
+            : new ReadOnlyDictionaryInterfaceImplementerSerializer<TDictionary, TKey, TValue>(dictionaryRepresentation, keySerializer, valueSerializer);
+    }
+
+    /// <summary>
+    /// Returns a serializer that has been reconfigured with the specified key serializer.
+    /// </summary>
+    /// <param name="keySerializer">The key serializer.</param>
+    /// <returns>The reconfigured serializer.</returns>
+    public ReadOnlyDictionaryInterfaceImplementerSerializer<TDictionary, TKey, TValue> WithKeySerializer(IBsonSerializer<TKey> keySerializer)
+    {
+        return keySerializer == KeySerializer
+            ? this
+            : new ReadOnlyDictionaryInterfaceImplementerSerializer<TDictionary, TKey, TValue>(DictionaryRepresentation, keySerializer, ValueSerializer);
+    }
+
+    /// <summary>
+    /// Returns a serializer that has been reconfigured with the specified value serializer.
+    /// </summary>
+    /// <param name="valueSerializer">The value serializer.</param>
+    /// <returns>The reconfigured serializer.</returns>
+    public ReadOnlyDictionaryInterfaceImplementerSerializer<TDictionary, TKey, TValue> WithValueSerializer(IBsonSerializer<TValue> valueSerializer)
+    {
+        return valueSerializer == ValueSerializer
+            ? this
+            : new ReadOnlyDictionaryInterfaceImplementerSerializer<TDictionary, TKey, TValue>(DictionaryRepresentation, KeySerializer, valueSerializer);
+    }
+
+    IBsonSerializer IChildSerializerConfigurable.ChildSerializer => ValueSerializer;
+
+    IBsonSerializer IChildSerializerConfigurable.WithChildSerializer(IBsonSerializer childSerializer)
+    {
+        return WithValueSerializer((IBsonSerializer<TValue>)childSerializer);
+    }
+
+    IBsonSerializer IDictionaryRepresentationConfigurable.WithDictionaryRepresentation(DictionaryRepresentation dictionaryRepresentation)
+    {
+        return WithDictionaryRepresentation(dictionaryRepresentation);
+    }
+
+    IBsonSerializer[] IMultipleChildSerializersConfigurable.ChildSerializers => [KeySerializer, ValueSerializer];
+
+    IBsonSerializer IMultipleChildSerializersConfigurable.WithChildSerializers(IBsonSerializer[] childSerializers)
+    {
+        if (childSerializers.Length != 2)
         {
+            throw new Exception("Wrong number of child serializers passed.");
         }
 
-        internal ReadOnlyDictionaryInterfaceImplementerSerializer(IBsonSerializationDomain serializationDomain)
-            : base(serializationDomain, DictionaryRepresentation.Document)
+        var newKeySerializer = (IBsonSerializer<TKey>)childSerializers[0];
+        var newValueSerializer = (IBsonSerializer<TValue>)childSerializers[1];
+
+        return newKeySerializer.Equals(KeySerializer) && newValueSerializer.Equals(ValueSerializer)
+            ? this
+            : new ReadOnlyDictionaryInterfaceImplementerSerializer<TDictionary, TKey, TValue>(DictionaryRepresentation, newKeySerializer,
+                newValueSerializer);
+    }
+
+    /// <inheritdoc/>
+    protected override ICollection<KeyValuePair<TKey, TValue>> CreateAccumulator()
+    {
+        return new Dictionary<TKey, TValue>();
+    }
+
+    /// <inheritdoc/>
+    protected override TDictionary FinalizeAccumulator(ICollection<KeyValuePair<TKey, TValue>> accumulator)
+    {
+        try
         {
+            return (TDictionary)Activator.CreateInstance(typeof(TDictionary), new object[] { accumulator });
         }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ReadOnlyDictionaryInterfaceImplementerSerializer{TDictionary, TKey, TValue}"/> class.
-        /// </summary>
-        /// <param name="dictionaryRepresentation">The dictionary representation.</param>
-        public ReadOnlyDictionaryInterfaceImplementerSerializer(DictionaryRepresentation dictionaryRepresentation)
-            : base(dictionaryRepresentation)
+        catch (MissingMethodException exception)
         {
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ReadOnlyDictionaryInterfaceImplementerSerializer{TDictionary, TKey, TValue}"/> class.
-        /// </summary>
-        /// <param name="dictionaryRepresentation">The dictionary representation.</param>
-        /// <param name="keySerializer">The key serializer.</param>
-        /// <param name="valueSerializer">The value serializer.</param>
-        public ReadOnlyDictionaryInterfaceImplementerSerializer(DictionaryRepresentation dictionaryRepresentation, IBsonSerializer<TKey> keySerializer, IBsonSerializer<TValue> valueSerializer)
-            : base(dictionaryRepresentation, keySerializer, valueSerializer)
-        {
-        }
-
-        /// <summary>
-        /// Returns a serializer that has been reconfigured with the specified dictionary representation.
-        /// </summary>
-        /// <param name="dictionaryRepresentation">The dictionary representation.</param>
-        /// <returns>The reconfigured serializer.</returns>
-        public ReadOnlyDictionaryInterfaceImplementerSerializer<TDictionary, TKey, TValue> WithDictionaryRepresentation(DictionaryRepresentation dictionaryRepresentation)
-        {
-            return dictionaryRepresentation == DictionaryRepresentation
-                ? this
-                : new ReadOnlyDictionaryInterfaceImplementerSerializer<TDictionary, TKey, TValue>(dictionaryRepresentation, KeySerializer, ValueSerializer);
-        }
-
-        /// <summary>
-        /// Returns a serializer that has been reconfigured with the specified dictionary representation and key value serializers.
-        /// </summary>
-        /// <param name="dictionaryRepresentation">The dictionary representation.</param>
-        /// <param name="keySerializer">The key serializer.</param>
-        /// <param name="valueSerializer">The value serializer.</param>
-        /// <returns>The reconfigured serializer.</returns>
-        public ReadOnlyDictionaryInterfaceImplementerSerializer<TDictionary, TKey, TValue> WithDictionaryRepresentation(DictionaryRepresentation dictionaryRepresentation, IBsonSerializer<TKey> keySerializer, IBsonSerializer<TValue> valueSerializer)
-        {
-            return dictionaryRepresentation == DictionaryRepresentation && keySerializer == KeySerializer && valueSerializer == ValueSerializer
-                ? this
-                : new ReadOnlyDictionaryInterfaceImplementerSerializer<TDictionary, TKey, TValue>(dictionaryRepresentation, keySerializer, valueSerializer);
-        }
-
-        /// <summary>
-        /// Returns a serializer that has been reconfigured with the specified key serializer.
-        /// </summary>
-        /// <param name="keySerializer">The key serializer.</param>
-        /// <returns>The reconfigured serializer.</returns>
-        public ReadOnlyDictionaryInterfaceImplementerSerializer<TDictionary, TKey, TValue> WithKeySerializer(IBsonSerializer<TKey> keySerializer)
-        {
-            return keySerializer == KeySerializer
-                ? this
-                : new ReadOnlyDictionaryInterfaceImplementerSerializer<TDictionary, TKey, TValue>(DictionaryRepresentation, keySerializer, ValueSerializer);
-        }
-
-        /// <summary>
-        /// Returns a serializer that has been reconfigured with the specified value serializer.
-        /// </summary>
-        /// <param name="valueSerializer">The value serializer.</param>
-        /// <returns>The reconfigured serializer.</returns>
-        public ReadOnlyDictionaryInterfaceImplementerSerializer<TDictionary, TKey, TValue> WithValueSerializer(IBsonSerializer<TValue> valueSerializer)
-        {
-            return valueSerializer == ValueSerializer
-                ? this
-                : new ReadOnlyDictionaryInterfaceImplementerSerializer<TDictionary, TKey, TValue>(DictionaryRepresentation, KeySerializer, valueSerializer);
-        }
-
-        IBsonSerializer IChildSerializerConfigurable.ChildSerializer => ValueSerializer;
-
-        IBsonSerializer IChildSerializerConfigurable.WithChildSerializer(IBsonSerializer childSerializer)
-        {
-            return WithValueSerializer((IBsonSerializer<TValue>)childSerializer);
-        }
-
-        IBsonSerializer IDictionaryRepresentationConfigurable.WithDictionaryRepresentation(DictionaryRepresentation dictionaryRepresentation)
-        {
-            return WithDictionaryRepresentation(dictionaryRepresentation);
-        }
-
-        IBsonSerializer[] IMultipleChildSerializersConfigurable.ChildSerializers => [KeySerializer, ValueSerializer];
-
-        IBsonSerializer IMultipleChildSerializersConfigurable.WithChildSerializers(IBsonSerializer[] childSerializers)
-        {
-            if (childSerializers.Length != 2)
-            {
-                throw new Exception("Wrong number of child serializers passed.");
-            }
-
-            var newKeySerializer = (IBsonSerializer<TKey>)childSerializers[0];
-            var newValueSerializer = (IBsonSerializer<TValue>)childSerializers[1];
-
-            return newKeySerializer.Equals(KeySerializer) && newValueSerializer.Equals(ValueSerializer)
-                ? this
-                : new ReadOnlyDictionaryInterfaceImplementerSerializer<TDictionary, TKey, TValue>(DictionaryRepresentation, newKeySerializer,
-                    newValueSerializer);
-        }
-
-        /// <inheritdoc/>
-        protected override ICollection<KeyValuePair<TKey, TValue>> CreateAccumulator()
-        {
-            return new Dictionary<TKey, TValue>();
-        }
-
-        /// <inheritdoc/>
-        protected override TDictionary FinalizeAccumulator(ICollection<KeyValuePair<TKey, TValue>> accumulator)
-        {
-            try
-            {
-                return (TDictionary)Activator.CreateInstance(typeof(TDictionary), new object[] { accumulator });
-            }
-            catch (MissingMethodException exception)
-            {
-                throw new MissingMethodException(
-                    $"No suitable constructor found for IReadOnlyDictionary type: '{typeof(TDictionary).FullName}'.",
-                    exception);
-            }
+            throw new MissingMethodException(
+                $"No suitable constructor found for IReadOnlyDictionary type: '{typeof(TDictionary).FullName}'.",
+                exception);
         }
     }
 }

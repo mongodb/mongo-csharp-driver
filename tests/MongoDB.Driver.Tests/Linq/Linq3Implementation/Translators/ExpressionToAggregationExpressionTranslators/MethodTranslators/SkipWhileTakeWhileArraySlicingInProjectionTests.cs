@@ -20,142 +20,141 @@ using MongoDB.Driver.TestHelpers;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+// Regression test for CSHARP-4883.
+public class SkipWhileTakeWhileArraySlicingInProjectionTests : LinqIntegrationTest<SkipWhileTakeWhileArraySlicingInProjectionTests.ClassFixture>
 {
-    // Regression test for CSHARP-4883.
-    public class SkipWhileTakeWhileArraySlicingInProjectionTests : LinqIntegrationTest<SkipWhileTakeWhileArraySlicingInProjectionTests.ClassFixture>
+    public SkipWhileTakeWhileArraySlicingInProjectionTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public SkipWhileTakeWhileArraySlicingInProjectionTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void SkipWhile_should_work(
-            [Values(false, true)] bool withNestedAsQueryable)
-        {
-            var collection = Fixture.Collection;
+    [Theory]
+    [ParameterAttributeData]
+    public void SkipWhile_should_work(
+        [Values(false, true)] bool withNestedAsQueryable)
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = withNestedAsQueryable ?
-                collection.AsQueryable().Select(x => x.A.AsQueryable().SkipWhile(x => x < 3).ToArray()) :
-                collection.AsQueryable().Select(x => x.A.SkipWhile(x => x < 3).ToArray());
+        var queryable = withNestedAsQueryable ?
+            collection.AsQueryable().Select(x => x.A.AsQueryable().SkipWhile(x => x < 3).ToArray()) :
+            collection.AsQueryable().Select(x => x.A.SkipWhile(x => x < 3).ToArray());
 
-            var stages = Translate(collection, queryable);
-            AssertStages(
-                stages,
-                """
+        var stages = Translate(collection, queryable);
+        AssertStages(
+            stages,
+            """
+            {
+                $project :
                 {
-                    $project :
+                    _v :
                     {
-                        _v :
+                        $let :
                         {
-                            $let :
+                            vars :
                             {
-                                vars :
+                                "while" :
                                 {
-                                    "while" :
+                                    $reduce :
                                     {
-                                        $reduce :
-                                        {
-                                             input : "$A",
-                                             initialValue : { predicate : true, count : 0 },
-                                             in :
+                                         input : "$A",
+                                         initialValue : { predicate : true, count : 0 },
+                                         in :
+                                         {
+                                             $switch :
                                              {
-                                                 $switch :
-                                                 {
-                                                    branches :
-                                                    [
-                                                        { case : { $not : "$$value.predicate" }, then : "$$value" },
-                                                        { case : { $lt : ["$$this", 3] }, then : { predicate : true, count : { $add : ["$$value.count", 1] } } },
-                                                    ],
-                                                    default : { predicate : false, count : "$$value.count" }
-                                                 }
+                                                branches :
+                                                [
+                                                    { case : { $not : "$$value.predicate" }, then : "$$value" },
+                                                    { case : { $lt : ["$$this", 3] }, then : { predicate : true, count : { $add : ["$$value.count", 1] } } },
+                                                ],
+                                                default : { predicate : false, count : "$$value.count" }
                                              }
                                          }
-                                    }
-                                },
-                                in : { $slice : ["$A", "$$while.count", 2147483647] }
-                            }
-                        },
-                        _id : 0
-                    }
+                                     }
+                                }
+                            },
+                            in : { $slice : ["$A", "$$while.count", 2147483647] }
+                        }
+                    },
+                    _id : 0
                 }
-                """);
+            }
+            """);
 
-            var result = queryable.Single();
-            result.Should().Equal(3, 2, 1);
-        }
+        var result = queryable.Single();
+        result.Should().Equal(3, 2, 1);
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void TakeWhile_should_work(
-            [Values(false, true)] bool withNestedAsQueryable)
-        {
-            var collection = Fixture.Collection;
+    [Theory]
+    [ParameterAttributeData]
+    public void TakeWhile_should_work(
+        [Values(false, true)] bool withNestedAsQueryable)
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = withNestedAsQueryable ?
-                collection.AsQueryable().Select(x => x.A.AsQueryable().TakeWhile(x => x < 3).ToArray()) :
-                collection.AsQueryable().Select(x => x.A.TakeWhile(x => x < 3).ToArray());
+        var queryable = withNestedAsQueryable ?
+            collection.AsQueryable().Select(x => x.A.AsQueryable().TakeWhile(x => x < 3).ToArray()) :
+            collection.AsQueryable().Select(x => x.A.TakeWhile(x => x < 3).ToArray());
 
-            var stages = Translate(collection, queryable);
-            AssertStages(
-                stages,
-                """
+        var stages = Translate(collection, queryable);
+        AssertStages(
+            stages,
+            """
+            {
+                $project :
                 {
-                    $project :
+                    _v :
                     {
-                        _v :
+                        $let :
                         {
-                            $let :
+                            vars :
                             {
-                                vars :
+                                "while" :
                                 {
-                                    "while" :
+                                    $reduce :
                                     {
-                                        $reduce :
-                                        {
-                                             input : "$A",
-                                             initialValue : { predicate : true, count : 0 },
-                                             in :
+                                         input : "$A",
+                                         initialValue : { predicate : true, count : 0 },
+                                         in :
+                                         {
+                                             $switch :
                                              {
-                                                 $switch :
-                                                 {
-                                                    branches :
-                                                    [
-                                                        { case : { $not : "$$value.predicate" }, then : "$$value" },
-                                                        { case : { $lt : ["$$this", 3] }, then : { predicate : true, count : { $add : ["$$value.count", 1] } } },
-                                                    ],
-                                                    default : { predicate : false, count : "$$value.count" }
-                                                 }
+                                                branches :
+                                                [
+                                                    { case : { $not : "$$value.predicate" }, then : "$$value" },
+                                                    { case : { $lt : ["$$this", 3] }, then : { predicate : true, count : { $add : ["$$value.count", 1] } } },
+                                                ],
+                                                default : { predicate : false, count : "$$value.count" }
                                              }
                                          }
-                                    }
-                                },
-                                in : { $slice : ["$A", "$$while.count"] }
-                            }
-                        },
-                        _id : 0
-                    }
+                                     }
+                                }
+                            },
+                            in : { $slice : ["$A", "$$while.count"] }
+                        }
+                    },
+                    _id : 0
                 }
-                """);
+            }
+            """);
 
-            var result = queryable.Single();
-            result.Should().Equal(1, 2);
-        }
+        var result = queryable.Single();
+        result.Should().Equal(1, 2);
+    }
 
-        public class C
-        {
-            public int Id { get; set; }
-            public int[] A { get; set; }
-        }
+    public class C
+    {
+        public int Id { get; set; }
+        public int[] A { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<C>
-        {
-            protected override IEnumerable<C> InitialData { get; } =
-            [
-                new C { Id = 1, A = [1, 2, 3, 2, 1] }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<C>
+    {
+        protected override IEnumerable<C> InitialData { get; } =
+        [
+            new C { Id = 1, A = [1, 2, 3, 2, 1] }
+        ];
     }
 }

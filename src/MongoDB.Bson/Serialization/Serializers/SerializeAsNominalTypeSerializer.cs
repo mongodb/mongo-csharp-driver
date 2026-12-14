@@ -15,86 +15,85 @@
 
 using System;
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for a class that will be serialized as if it were one of its base classes.
+/// </summary>
+/// <typeparam name="TActualType">The actual type.</typeparam>
+/// <typeparam name="TNominalType">The nominal type.</typeparam>
+public sealed class SerializeAsNominalTypeSerializer<TActualType, TNominalType> : SerializerBase<TActualType> where TActualType : class, TNominalType
 {
+    private readonly Lazy<IBsonSerializer<TNominalType>> _lazyNominalTypeSerializer;
+
     /// <summary>
-    /// Represents a serializer for a class that will be serialized as if it were one of its base classes.
+    /// Initializes a new instance of the <see cref="SerializeAsNominalTypeSerializer{TActualType, TNominalType}"/> class.
     /// </summary>
-    /// <typeparam name="TActualType">The actual type.</typeparam>
-    /// <typeparam name="TNominalType">The nominal type.</typeparam>
-    public sealed class SerializeAsNominalTypeSerializer<TActualType, TNominalType> : SerializerBase<TActualType> where TActualType : class, TNominalType
+    public SerializeAsNominalTypeSerializer()
+        : this(BsonSerializationDomain.Default.SerializerRegistry)
     {
-        private readonly Lazy<IBsonSerializer<TNominalType>> _lazyNominalTypeSerializer;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="SerializeAsNominalTypeSerializer{TActualType, TNominalType}"/> class.
-        /// </summary>
-        public SerializeAsNominalTypeSerializer()
-            : this(BsonSerializationDomain.Default.SerializerRegistry)
+    /// <summary>
+    /// Initializes a new instance of the <see cref="SerializeAsNominalTypeSerializer{TActualType, TNominalType}"/> class.
+    /// </summary>
+    /// <param name="nominalTypeSerializer">The base class serializer.</param>
+    public SerializeAsNominalTypeSerializer(IBsonSerializer<TNominalType> nominalTypeSerializer)
+    {
+        if (nominalTypeSerializer == null)
         {
+            throw new ArgumentNullException("nominalTypeSerializer");
         }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="SerializeAsNominalTypeSerializer{TActualType, TNominalType}"/> class.
-        /// </summary>
-        /// <param name="nominalTypeSerializer">The base class serializer.</param>
-        public SerializeAsNominalTypeSerializer(IBsonSerializer<TNominalType> nominalTypeSerializer)
-        {
-            if (nominalTypeSerializer == null)
-            {
-                throw new ArgumentNullException("nominalTypeSerializer");
-            }
+        _lazyNominalTypeSerializer = new Lazy<IBsonSerializer<TNominalType>>(() => nominalTypeSerializer);
+    }
 
-            _lazyNominalTypeSerializer = new Lazy<IBsonSerializer<TNominalType>>(() => nominalTypeSerializer);
+    /// <summary>
+    /// Initializes a new instance of the <see cref="SerializeAsNominalTypeSerializer{TActualType, TNominalType}" /> class.
+    /// </summary>
+    /// <param name="serializerRegistry">The serializer registry.</param>
+    public SerializeAsNominalTypeSerializer(IBsonSerializerRegistry serializerRegistry)
+    {
+        if (serializerRegistry == null)
+        {
+            throw new ArgumentNullException("serializerRegistry");
         }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="SerializeAsNominalTypeSerializer{TActualType, TNominalType}" /> class.
-        /// </summary>
-        /// <param name="serializerRegistry">The serializer registry.</param>
-        public SerializeAsNominalTypeSerializer(IBsonSerializerRegistry serializerRegistry)
-        {
-            if (serializerRegistry == null)
-            {
-                throw new ArgumentNullException("serializerRegistry");
-            }
+        _lazyNominalTypeSerializer = new Lazy<IBsonSerializer<TNominalType>>(() => serializerRegistry.GetSerializer<TNominalType>());
+    }
 
-            _lazyNominalTypeSerializer = new Lazy<IBsonSerializer<TNominalType>>(() => serializerRegistry.GetSerializer<TNominalType>());
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return
+            base.Equals(obj) &&
+            obj is SerializeAsNominalTypeSerializer<TActualType, TNominalType> other &&
+            object.Equals(_lazyNominalTypeSerializer.Value, other._lazyNominalTypeSerializer.Value);
+    }
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => 0;
+
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The value.</param>
+    public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, TActualType value)
+    {
+        if (value == null)
+        {
+            var bsonWriter = context.Writer;
+            bsonWriter.WriteNull();
         }
-
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
+        else
         {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return
-                base.Equals(obj) &&
-                obj is SerializeAsNominalTypeSerializer<TActualType, TNominalType> other &&
-                object.Equals(_lazyNominalTypeSerializer.Value, other._lazyNominalTypeSerializer.Value);
-        }
-
-        /// <inheritdoc/>
-        public override int GetHashCode() => 0;
-
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The value.</param>
-        public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, TActualType value)
-        {
-            if (value == null)
-            {
-                var bsonWriter = context.Writer;
-                bsonWriter.WriteNull();
-            }
-            else
-            {
-                args.NominalType = typeof(TNominalType);
-                args.SerializeAsNominalType = true;
-                _lazyNominalTypeSerializer.Value.Serialize(context, args, value);
-            }
+            args.NominalType = typeof(TNominalType);
+            args.SerializeAsNominalType = true;
+            _lazyNominalTypeSerializer.Value.Serialize(context, args, value);
         }
     }
 }

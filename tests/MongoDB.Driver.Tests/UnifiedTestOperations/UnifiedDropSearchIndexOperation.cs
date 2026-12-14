@@ -19,75 +19,74 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public class UnifiedDropSearchIndexOperation : IUnifiedEntityTestOperation
 {
-    public class UnifiedDropSearchIndexOperation : IUnifiedEntityTestOperation
+    private readonly IMongoCollection<BsonDocument> _collection;
+    private readonly string _indexName;
+
+    public UnifiedDropSearchIndexOperation(IMongoCollection<BsonDocument> collection, string indexName)
     {
-        private readonly IMongoCollection<BsonDocument> _collection;
-        private readonly string _indexName;
+        _collection = Ensure.IsNotNull(collection, nameof(collection));
+        _indexName = Ensure.IsNotNullOrEmpty(indexName, nameof(indexName));
+    }
 
-        public UnifiedDropSearchIndexOperation(IMongoCollection<BsonDocument> collection, string indexName)
+    public OperationResult Execute(CancellationToken cancellationToken)
+    {
+        try
         {
-            _collection = Ensure.IsNotNull(collection, nameof(collection));
-            _indexName = Ensure.IsNotNullOrEmpty(indexName, nameof(indexName));
+            _collection.SearchIndexes.DropOne(_indexName, cancellationToken);
+
+            return OperationResult.Empty();
         }
-
-        public OperationResult Execute(CancellationToken cancellationToken)
+        catch (Exception exception)
         {
-            try
-            {
-                _collection.SearchIndexes.DropOne(_indexName, cancellationToken);
-
-                return OperationResult.Empty();
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
-        }
-
-        public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
-        {
-            try
-            {
-                await _collection.SearchIndexes.DropOneAsync(_indexName, cancellationToken);
-
-                return OperationResult.Empty();
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
+            return OperationResult.FromException(exception);
         }
     }
 
-    public class UnifiedDropSearchIndexOperationBuilder
+    public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
     {
-        private readonly UnifiedEntityMap _entityMap;
-
-        public UnifiedDropSearchIndexOperationBuilder(UnifiedEntityMap entityMap)
+        try
         {
-            _entityMap = entityMap;
+            await _collection.SearchIndexes.DropOneAsync(_indexName, cancellationToken);
+
+            return OperationResult.Empty();
         }
-
-        public UnifiedDropSearchIndexOperation Build(string targetCollectionId, BsonDocument arguments)
+        catch (Exception exception)
         {
-            var collection = _entityMap.Collections[targetCollectionId];
-            string indexName = null;
+            return OperationResult.FromException(exception);
+        }
+    }
+}
 
-            foreach (var argument in arguments)
+public class UnifiedDropSearchIndexOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
+
+    public UnifiedDropSearchIndexOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedDropSearchIndexOperation Build(string targetCollectionId, BsonDocument arguments)
+    {
+        var collection = _entityMap.Collections[targetCollectionId];
+        string indexName = null;
+
+        foreach (var argument in arguments)
+        {
+            switch (argument.Name)
             {
-                switch (argument.Name)
-                {
-                    case "name":
-                        indexName = argument.Value.AsString;
-                        break;
-                    default:
-                        throw new FormatException($"Invalid DropSearchIndexOperation argument name: '{argument.Name}'.");
-                }
+                case "name":
+                    indexName = argument.Value.AsString;
+                    break;
+                default:
+                    throw new FormatException($"Invalid DropSearchIndexOperation argument name: '{argument.Name}'.");
             }
-
-            return new(collection, indexName);
         }
+
+        return new(collection, indexName);
     }
 }

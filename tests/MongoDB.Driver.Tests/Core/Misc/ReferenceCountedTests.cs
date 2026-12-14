@@ -25,54 +25,53 @@ using MongoDB.Driver.Core.Servers;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Driver.Core.Misc;
+
+public class ReferenceCountedTests
 {
-    public class ReferenceCountedTests
+    private readonly Mock<IDisposable> _mockDisposable;
+
+    public ReferenceCountedTests()
     {
-        private readonly Mock<IDisposable> _mockDisposable;
+        _mockDisposable = new Mock<IDisposable>();
+    }
 
-        public ReferenceCountedTests()
-        {
-            _mockDisposable = new Mock<IDisposable>();
-        }
+    [Fact]
+    public void Constructor_should_throw_if_instance_is_null()
+    {
+        Action act = () => new ReferenceCounted<IDisposable>(null);
 
-        [Fact]
-        public void Constructor_should_throw_if_instance_is_null()
-        {
-            Action act = () => new ReferenceCounted<IDisposable>(null);
+        act.ShouldThrow<ArgumentNullException>();
+    }
 
-            act.ShouldThrow<ArgumentNullException>();
-        }
+    [Fact]
+    public void Initial_reference_count_should_be_one()
+    {
+        var subject = new ReferenceCounted<IDisposable>(_mockDisposable.Object);
 
-        [Fact]
-        public void Initial_reference_count_should_be_one()
-        {
-            var subject = new ReferenceCounted<IDisposable>(_mockDisposable.Object);
+        subject.ReferenceCount.Should().Be(1);
+    }
 
-            subject.ReferenceCount.Should().Be(1);
-        }
+    [Fact]
+    public void Decrement_should_not_call_dispose_when_reference_count_is_greater_than_zero()
+    {
+        var subject = new ReferenceCounted<IDisposable>(_mockDisposable.Object);
 
-        [Fact]
-        public void Decrement_should_not_call_dispose_when_reference_count_is_greater_than_zero()
-        {
-            var subject = new ReferenceCounted<IDisposable>(_mockDisposable.Object);
+        subject.IncrementReferenceCount();
+        subject.DecrementReferenceCount();
 
-            subject.IncrementReferenceCount();
-            subject.DecrementReferenceCount();
+        subject.ReferenceCount.Should().Be(1);
+        _mockDisposable.Verify(d => d.Dispose(), Times.Never);
+    }
 
-            subject.ReferenceCount.Should().Be(1);
-            _mockDisposable.Verify(d => d.Dispose(), Times.Never);
-        }
+    [Fact]
+    public void Decrement_should_call_dispose_when_reference_count_is_zero()
+    {
+        var subject = new ReferenceCounted<IDisposable>(_mockDisposable.Object);
 
-        [Fact]
-        public void Decrement_should_call_dispose_when_reference_count_is_zero()
-        {
-            var subject = new ReferenceCounted<IDisposable>(_mockDisposable.Object);
+        subject.DecrementReferenceCount();
 
-            subject.DecrementReferenceCount();
-
-            subject.ReferenceCount.Should().Be(0);
-            _mockDisposable.Verify(d => d.Dispose(), Times.Once);
-        }
+        subject.ReferenceCount.Should().Be(0);
+        _mockDisposable.Verify(d => d.Dispose(), Times.Once);
     }
 }

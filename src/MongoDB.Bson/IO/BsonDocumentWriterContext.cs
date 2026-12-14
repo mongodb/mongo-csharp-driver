@@ -13,76 +13,75 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.IO
+namespace MongoDB.Bson.IO;
+
+internal class BsonDocumentWriterContext
 {
-    internal class BsonDocumentWriterContext
+    private readonly BsonDocumentWriterContext _parentContext;
+    private readonly ContextType _contextType;
+    private readonly BsonDocument _document;
+    private readonly BsonArray _array;
+    private readonly string _code;
+    private string _name;
+
+    internal BsonDocumentWriterContext(
+        BsonDocumentWriterContext parentContext,
+        ContextType contextType,
+        BsonDocument document)
     {
-        private readonly BsonDocumentWriterContext _parentContext;
-        private readonly ContextType _contextType;
-        private readonly BsonDocument _document;
-        private readonly BsonArray _array;
-        private readonly string _code;
-        private string _name;
+        _parentContext = parentContext;
+        _contextType = contextType;
+        _document = document;
+    }
 
-        internal BsonDocumentWriterContext(
-            BsonDocumentWriterContext parentContext,
-            ContextType contextType,
-            BsonDocument document)
-        {
-            _parentContext = parentContext;
-            _contextType = contextType;
-            _document = document;
-        }
+    internal BsonDocumentWriterContext(
+        BsonDocumentWriterContext parentContext,
+        ContextType contextType,
+        BsonArray array)
+    {
+        _parentContext = parentContext;
+        _contextType = contextType;
+        _array = array;
+    }
 
-        internal BsonDocumentWriterContext(
-            BsonDocumentWriterContext parentContext,
-            ContextType contextType,
-            BsonArray array)
-        {
-            _parentContext = parentContext;
-            _contextType = contextType;
-            _array = array;
-        }
+    internal BsonDocumentWriterContext(
+        BsonDocumentWriterContext parentContext,
+        ContextType contextType,
+        string code)
+    {
+        _parentContext = parentContext;
+        _contextType = contextType;
+        _code = code;
+    }
 
-        internal BsonDocumentWriterContext(
-            BsonDocumentWriterContext parentContext,
-            ContextType contextType,
-            string code)
-        {
-            _parentContext = parentContext;
-            _contextType = contextType;
-            _code = code;
-        }
+    internal BsonDocumentWriterContext ParentContext
+    {
+        get { return _parentContext; }
+    }
 
-        internal BsonDocumentWriterContext ParentContext
-        {
-            get { return _parentContext; }
-        }
+    internal string Name
+    {
+        get { return _name; }
+        set { _name = value; }
+    }
 
-        internal string Name
-        {
-            get { return _name; }
-            set { _name = value; }
-        }
+    internal ContextType ContextType
+    {
+        get { return _contextType; }
+    }
 
-        internal ContextType ContextType
-        {
-            get { return _contextType; }
-        }
+    internal BsonDocument Document
+    {
+        get { return _document; }
+    }
 
-        internal BsonDocument Document
-        {
-            get { return _document; }
-        }
+    internal BsonArray Array
+    {
+        get { return _array; }
+    }
 
-        internal BsonArray Array
-        {
-            get { return _array; }
-        }
-
-        internal string Code
-        {
-            get { return _code; }
-        }
+    internal string Code
+    {
+        get { return _code; }
     }
 }

@@ -16,152 +16,151 @@
 using System;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.Configuration
+namespace MongoDB.Driver.Core.Configuration;
+
+/// <summary>
+/// Represents settings for a connection pool.
+/// </summary>
+public class ConnectionPoolSettings
 {
+    private readonly TimeSpan _maintenanceInterval;
+    private readonly int _maxConnections;
+    private readonly int _minConnections;
+    private readonly TimeSpan _waitQueueTimeout;
+    private readonly int _maxConnecting;
+    private readonly bool _isPausable;
+
     /// <summary>
-    /// Represents settings for a connection pool.
+    /// Initializes a new instance of the <see cref="ConnectionPoolSettings"/> class.
     /// </summary>
-    public class ConnectionPoolSettings
+    /// <param name="maintenanceInterval">The maintenance interval.</param>
+    /// <param name="maxConnections">The maximum number of connections.</param>
+    /// <param name="minConnections">The minimum number of connections.</param>
+    /// <param name="waitQueueTimeout">The wait queue timeout.</param>
+    /// <param name="maxConnecting">The maximum concurrently connecting connections.</param>
+    public ConnectionPoolSettings(
+        Optional<TimeSpan> maintenanceInterval = default(Optional<TimeSpan>),
+        Optional<int> maxConnections = default(Optional<int>),
+        Optional<int> minConnections = default(Optional<int>),
+        Optional<TimeSpan> waitQueueTimeout = default(Optional<TimeSpan>),
+        Optional<int> maxConnecting = default(Optional<int>))
+        : this(maintenanceInterval: maintenanceInterval,
+              maxConnections: maxConnections,
+              minConnections: minConnections,
+              waitQueueTimeout: waitQueueTimeout,
+              maxConnecting: maxConnecting,
+              isPausable: true)
     {
-        private readonly TimeSpan _maintenanceInterval;
-        private readonly int _maxConnections;
-        private readonly int _minConnections;
-        private readonly TimeSpan _waitQueueTimeout;
-        private readonly int _maxConnecting;
-        private readonly bool _isPausable;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ConnectionPoolSettings"/> class.
-        /// </summary>
-        /// <param name="maintenanceInterval">The maintenance interval.</param>
-        /// <param name="maxConnections">The maximum number of connections.</param>
-        /// <param name="minConnections">The minimum number of connections.</param>
-        /// <param name="waitQueueTimeout">The wait queue timeout.</param>
-        /// <param name="maxConnecting">The maximum concurrently connecting connections.</param>
-        public ConnectionPoolSettings(
-            Optional<TimeSpan> maintenanceInterval = default(Optional<TimeSpan>),
-            Optional<int> maxConnections = default(Optional<int>),
-            Optional<int> minConnections = default(Optional<int>),
-            Optional<TimeSpan> waitQueueTimeout = default(Optional<TimeSpan>),
-            Optional<int> maxConnecting = default(Optional<int>))
-            : this(maintenanceInterval: maintenanceInterval,
-                  maxConnections: maxConnections,
-                  minConnections: minConnections,
-                  waitQueueTimeout: waitQueueTimeout,
-                  maxConnecting: maxConnecting,
-                  isPausable: true)
-        {
-        }
-
-        private ConnectionPoolSettings(
-            Optional<TimeSpan> maintenanceInterval = default(Optional<TimeSpan>),
-            Optional<int> maxConnections = default(Optional<int>),
-            Optional<int> minConnections = default(Optional<int>),
-            Optional<TimeSpan> waitQueueTimeout = default(Optional<TimeSpan>),
-            Optional<bool> isPausable = default(Optional<bool>),
-            Optional<int> maxConnecting = default(Optional<int>))
-        {
-            _maintenanceInterval = Ensure.IsInfiniteOrGreaterThanOrEqualToZero(maintenanceInterval.WithDefault(TimeSpan.FromMinutes(1)), nameof(maintenanceInterval));
-            _maxConnections = Ensure.IsGreaterThanZero(maxConnections.WithDefault(100), nameof(maxConnections));
-            _maxConnecting = Ensure.IsGreaterThanZero(maxConnecting.WithDefault(MongoInternalDefaults.ConnectionPool.MaxConnecting), nameof(maxConnecting));
-            _minConnections = Ensure.IsGreaterThanOrEqualToZero(minConnections.WithDefault(0), nameof(minConnections));
-            _waitQueueTimeout = Ensure.IsInfiniteOrGreaterThanOrEqualToZero(waitQueueTimeout.WithDefault(TimeSpan.FromMinutes(2)), nameof(waitQueueTimeout));
-
-            _isPausable = isPausable.WithDefault(true);
-        }
-
-        /// <summary>
-        /// Gets the maintenance interval.
-        /// <see cref="System.Threading.Timeout.Infinite"/> values indicates that maintenance thread is disabled.
-        /// </summary>
-        /// <value>
-        /// The maintenance interval.
-        /// </value>
-        public TimeSpan MaintenanceInterval
-        {
-            get { return _maintenanceInterval; }
-        }
-
-        /// <summary>
-        /// Gets the maximum number of connections a pool may be establishing concurrently. Defaults to 2.
-        /// </summary>
-        /// <value>
-        /// The maximum concurrently connecting connections.
-        /// </value>
-        public int MaxConnecting
-        {
-            get { return _maxConnecting; }
-        }
-
-        /// <summary>
-        /// Gets the maximum number of connections.
-        /// </summary>
-        /// <value>
-        /// The maximum number of connections.
-        /// </value>
-        public int MaxConnections
-        {
-            get { return _maxConnections; }
-        }
-
-        /// <summary>
-        /// Gets the minimum number of connections.
-        /// </summary>
-        /// <value>
-        /// The minimum number of connections.
-        /// </value>
-        public int MinConnections
-        {
-            get { return _minConnections; }
-        }
-
-        /// <summary>
-        /// Gets the wait queue timeout.
-        /// </summary>
-        /// <value>
-        /// The wait queue timeout.
-        /// </value>
-        public TimeSpan WaitQueueTimeout
-        {
-            get { return _waitQueueTimeout; }
-        }
-
-        internal bool IsPausable
-        {
-            get { return _isPausable; }
-        }
-
-        /// <summary>
-        /// Returns a new ConnectionPoolSettings instance with some settings changed.
-        /// </summary>
-        /// <param name="maintenanceInterval">The maintenance interval.</param>
-        /// <param name="maxConnecting">The maximum concurrently connecting connections.</param>
-        /// <param name="maxConnections">The maximum connections.</param>
-        /// <param name="minConnections">The minimum connections.</param>
-        /// <param name="waitQueueTimeout">The wait queue timeout.</param>
-        /// <returns>A new ConnectionPoolSettings instance.</returns>
-        public ConnectionPoolSettings With(
-            Optional<TimeSpan> maintenanceInterval = default(Optional<TimeSpan>),
-            Optional<int> maxConnections = default(Optional<int>),
-            Optional<int> minConnections = default(Optional<int>),
-            Optional<TimeSpan> waitQueueTimeout = default(Optional<TimeSpan>),
-            Optional<int> maxConnecting = default(Optional<int>))
-        {
-            return new ConnectionPoolSettings(
-                maintenanceInterval: maintenanceInterval.WithDefault(_maintenanceInterval),
-                maxConnections: maxConnections.WithDefault(_maxConnections),
-                minConnections: minConnections.WithDefault(_minConnections),
-                waitQueueTimeout: waitQueueTimeout.WithDefault(_waitQueueTimeout),
-                maxConnecting: maxConnecting.WithDefault(_maxConnecting));
-        }
-
-        internal ConnectionPoolSettings WithInternal(Optional<bool> isPausable = default(Optional<bool>)) =>
-            new ConnectionPoolSettings(
-                maintenanceInterval: _maintenanceInterval,
-                maxConnections: _maxConnections,
-                minConnections: _minConnections,
-                waitQueueTimeout: _waitQueueTimeout,
-                isPausable: isPausable.WithDefault(_isPausable),
-                maxConnecting: _maxConnecting);
     }
+
+    private ConnectionPoolSettings(
+        Optional<TimeSpan> maintenanceInterval = default(Optional<TimeSpan>),
+        Optional<int> maxConnections = default(Optional<int>),
+        Optional<int> minConnections = default(Optional<int>),
+        Optional<TimeSpan> waitQueueTimeout = default(Optional<TimeSpan>),
+        Optional<bool> isPausable = default(Optional<bool>),
+        Optional<int> maxConnecting = default(Optional<int>))
+    {
+        _maintenanceInterval = Ensure.IsInfiniteOrGreaterThanOrEqualToZero(maintenanceInterval.WithDefault(TimeSpan.FromMinutes(1)), nameof(maintenanceInterval));
+        _maxConnections = Ensure.IsGreaterThanZero(maxConnections.WithDefault(100), nameof(maxConnections));
+        _maxConnecting = Ensure.IsGreaterThanZero(maxConnecting.WithDefault(MongoInternalDefaults.ConnectionPool.MaxConnecting), nameof(maxConnecting));
+        _minConnections = Ensure.IsGreaterThanOrEqualToZero(minConnections.WithDefault(0), nameof(minConnections));
+        _waitQueueTimeout = Ensure.IsInfiniteOrGreaterThanOrEqualToZero(waitQueueTimeout.WithDefault(TimeSpan.FromMinutes(2)), nameof(waitQueueTimeout));
+
+        _isPausable = isPausable.WithDefault(true);
+    }
+
+    /// <summary>
+    /// Gets the maintenance interval.
+    /// <see cref="System.Threading.Timeout.Infinite"/> values indicates that maintenance thread is disabled.
+    /// </summary>
+    /// <value>
+    /// The maintenance interval.
+    /// </value>
+    public TimeSpan MaintenanceInterval
+    {
+        get { return _maintenanceInterval; }
+    }
+
+    /// <summary>
+    /// Gets the maximum number of connections a pool may be establishing concurrently. Defaults to 2.
+    /// </summary>
+    /// <value>
+    /// The maximum concurrently connecting connections.
+    /// </value>
+    public int MaxConnecting
+    {
+        get { return _maxConnecting; }
+    }
+
+    /// <summary>
+    /// Gets the maximum number of connections.
+    /// </summary>
+    /// <value>
+    /// The maximum number of connections.
+    /// </value>
+    public int MaxConnections
+    {
+        get { return _maxConnections; }
+    }
+
+    /// <summary>
+    /// Gets the minimum number of connections.
+    /// </summary>
+    /// <value>
+    /// The minimum number of connections.
+    /// </value>
+    public int MinConnections
+    {
+        get { return _minConnections; }
+    }
+
+    /// <summary>
+    /// Gets the wait queue timeout.
+    /// </summary>
+    /// <value>
+    /// The wait queue timeout.
+    /// </value>
+    public TimeSpan WaitQueueTimeout
+    {
+        get { return _waitQueueTimeout; }
+    }
+
+    internal bool IsPausable
+    {
+        get { return _isPausable; }
+    }
+
+    /// <summary>
+    /// Returns a new ConnectionPoolSettings instance with some settings changed.
+    /// </summary>
+    /// <param name="maintenanceInterval">The maintenance interval.</param>
+    /// <param name="maxConnecting">The maximum concurrently connecting connections.</param>
+    /// <param name="maxConnections">The maximum connections.</param>
+    /// <param name="minConnections">The minimum connections.</param>
+    /// <param name="waitQueueTimeout">The wait queue timeout.</param>
+    /// <returns>A new ConnectionPoolSettings instance.</returns>
+    public ConnectionPoolSettings With(
+        Optional<TimeSpan> maintenanceInterval = default(Optional<TimeSpan>),
+        Optional<int> maxConnections = default(Optional<int>),
+        Optional<int> minConnections = default(Optional<int>),
+        Optional<TimeSpan> waitQueueTimeout = default(Optional<TimeSpan>),
+        Optional<int> maxConnecting = default(Optional<int>))
+    {
+        return new ConnectionPoolSettings(
+            maintenanceInterval: maintenanceInterval.WithDefault(_maintenanceInterval),
+            maxConnections: maxConnections.WithDefault(_maxConnections),
+            minConnections: minConnections.WithDefault(_minConnections),
+            waitQueueTimeout: waitQueueTimeout.WithDefault(_waitQueueTimeout),
+            maxConnecting: maxConnecting.WithDefault(_maxConnecting));
+    }
+
+    internal ConnectionPoolSettings WithInternal(Optional<bool> isPausable = default(Optional<bool>)) =>
+        new ConnectionPoolSettings(
+            maintenanceInterval: _maintenanceInterval,
+            maxConnections: _maxConnections,
+            minConnections: _minConnections,
+            waitQueueTimeout: _waitQueueTimeout,
+            isPausable: isPausable.WithDefault(_isPausable),
+            maxConnecting: _maxConnecting);
 }

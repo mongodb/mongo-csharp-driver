@@ -19,517 +19,516 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Attributes;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization
+namespace MongoDB.Bson.Tests.Serialization;
+
+// Regression test for CSHARP-476.
+public class CreatorMapMatchingTests
 {
-    // Regression test for CSHARP-476.
-    public class CreatorMapMatchingTests
+    // make sure class maps are registered before tests run
+    static CreatorMapMatchingTests()
     {
-        // make sure class maps are registered before tests run
-        static CreatorMapMatchingTests()
+        TDelegate.RegisterClassMap();
+        TExpressionCallingConstructor.RegisterClassMap();
+        TExpressionCallingFactoryMethod.RegisterClassMap();
+        TExpressionCallingArbitraryCode.RegisterClassMap();
+    }
+
+    public class TBsonConstructor
+    {
+        private readonly int _chosen;
+        private readonly int _x;
+        private readonly int _y;
+
+        [BsonConstructor]
+        public TBsonConstructor()
         {
-            TDelegate.RegisterClassMap();
-            TExpressionCallingConstructor.RegisterClassMap();
-            TExpressionCallingFactoryMethod.RegisterClassMap();
-            TExpressionCallingArbitraryCode.RegisterClassMap();
+            _chosen = 0;
         }
 
-        public class TBsonConstructor
+        [BsonConstructor] // let convention find the matching properties
+        public TBsonConstructor(int x)
         {
-            private readonly int _chosen;
-            private readonly int _x;
-            private readonly int _y;
-
-            [BsonConstructor]
-            public TBsonConstructor()
-            {
-                _chosen = 0;
-            }
-
-            [BsonConstructor] // let convention find the matching properties
-            public TBsonConstructor(int x)
-            {
-                _chosen = 1;
-                _x = x;
-            }
-
-            [BsonConstructor] // let convention find the matching properties
-            public TBsonConstructor(int x, int y)
-            {
-                _chosen = 2;
-                _x = x;
-                _y = y;
-            }
-
-            [BsonIgnore]
-            public int Chosen { get { return _chosen; } }
-            [BsonElement]
-            public int X { get { return _x; } }
-            [BsonElement]
-            [BsonDefaultValue(2)]
-            public int Y { get { return _y; } }
+            _chosen = 1;
+            _x = x;
         }
 
-        [Fact]
-        public void TestTBsonConstructor()
+        [BsonConstructor] // let convention find the matching properties
+        public TBsonConstructor(int x, int y)
         {
-            var json = "{ }";
-            var r = BsonSerializer.Deserialize<TBsonConstructor>(json);
-            Assert.Equal(0, r.Chosen);
-            Assert.Equal(0, r.X);
-            Assert.Equal(0, r.Y); // note: unable to apply default value
-
-            json = "{ X : 1 }";
-            r = BsonSerializer.Deserialize<TBsonConstructor>(json);
-            Assert.Equal(2, r.Chosen); // passed default value to constructor
-            Assert.Equal(1, r.X);
-            Assert.Equal(2, r.Y);
-
-            json = "{ X : 1, Y : 3 }";
-            r = BsonSerializer.Deserialize<TBsonConstructor>(json);
-            Assert.Equal(2, r.Chosen);
-            Assert.Equal(1, r.X);
-            Assert.Equal(3, r.Y);
+            _chosen = 2;
+            _x = x;
+            _y = y;
         }
 
-        public class TBsonFactoryMethod
+        [BsonIgnore]
+        public int Chosen { get { return _chosen; } }
+        [BsonElement]
+        public int X { get { return _x; } }
+        [BsonElement]
+        [BsonDefaultValue(2)]
+        public int Y { get { return _y; } }
+    }
+
+    [Fact]
+    public void TestTBsonConstructor()
+    {
+        var json = "{ }";
+        var r = BsonSerializer.Deserialize<TBsonConstructor>(json);
+        Assert.Equal(0, r.Chosen);
+        Assert.Equal(0, r.X);
+        Assert.Equal(0, r.Y); // note: unable to apply default value
+
+        json = "{ X : 1 }";
+        r = BsonSerializer.Deserialize<TBsonConstructor>(json);
+        Assert.Equal(2, r.Chosen); // passed default value to constructor
+        Assert.Equal(1, r.X);
+        Assert.Equal(2, r.Y);
+
+        json = "{ X : 1, Y : 3 }";
+        r = BsonSerializer.Deserialize<TBsonConstructor>(json);
+        Assert.Equal(2, r.Chosen);
+        Assert.Equal(1, r.X);
+        Assert.Equal(3, r.Y);
+    }
+
+    public class TBsonFactoryMethod
+    {
+        internal int _chosen;
+        internal int _x;
+        internal int _y;
+
+        [BsonIgnore]
+        public int Chosen { get { return _chosen; } }
+        [BsonElement]
+        public int X { get { return _x; } }
+        [BsonElement]
+        [BsonDefaultValue(2)]
+        public int Y { get { return _y; } }
+
+        [BsonFactoryMethod]
+        public static TBsonFactoryMethod FactoryMethod()
         {
-            internal int _chosen;
-            internal int _x;
-            internal int _y;
-
-            [BsonIgnore]
-            public int Chosen { get { return _chosen; } }
-            [BsonElement]
-            public int X { get { return _x; } }
-            [BsonElement]
-            [BsonDefaultValue(2)]
-            public int Y { get { return _y; } }
-
-            [BsonFactoryMethod]
-            public static TBsonFactoryMethod FactoryMethod()
-            {
-                var instance = new TBsonFactoryMethod();
-                instance._chosen = 0;
-                return instance;
-            }
-
-            [BsonFactoryMethod("X")]
-            public static TBsonFactoryMethod FactoryMethod(int x)
-            {
-                var instance = new TBsonFactoryMethod();
-                instance._chosen = 1;
-                instance._x = x;
-                return instance;
-            }
-
-            [BsonFactoryMethod("X", "Y")]
-            public static TBsonFactoryMethod FactoryMethod(int x, int y)
-            {
-                var instance = new TBsonFactoryMethod();
-                instance._chosen = 2;
-                instance._x = x;
-                instance._y = y;
-                return instance;
-            }
+            var instance = new TBsonFactoryMethod();
+            instance._chosen = 0;
+            return instance;
         }
 
-        [Fact]
-        public void TestTBsonFactoryMethod()
+        [BsonFactoryMethod("X")]
+        public static TBsonFactoryMethod FactoryMethod(int x)
         {
-            var json = "{ }";
-            var r = BsonSerializer.Deserialize<TBsonFactoryMethod>(json);
-            Assert.Equal(0, r.Chosen);
-            Assert.Equal(0, r.X);
-            Assert.Equal(0, r.Y); // note: unable to apply default value
-
-            json = "{ X : 1 }";
-            r = BsonSerializer.Deserialize<TBsonFactoryMethod>(json);
-            Assert.Equal(2, r.Chosen); // passed default value to factory method
-            Assert.Equal(1, r.X);
-            Assert.Equal(2, r.Y);
-
-            json = "{ X : 1, Y : 3 }";
-            r = BsonSerializer.Deserialize<TBsonFactoryMethod>(json);
-            Assert.Equal(2, r.Chosen);
-            Assert.Equal(1, r.X);
-            Assert.Equal(3, r.Y);
+            var instance = new TBsonFactoryMethod();
+            instance._chosen = 1;
+            instance._x = x;
+            return instance;
         }
 
-        public class TDelegate
+        [BsonFactoryMethod("X", "Y")]
+        public static TBsonFactoryMethod FactoryMethod(int x, int y)
         {
-            private readonly int _chosen;
-            private readonly int _x;
-            private readonly int _y;
+            var instance = new TBsonFactoryMethod();
+            instance._chosen = 2;
+            instance._x = x;
+            instance._y = y;
+            return instance;
+        }
+    }
 
-            public TDelegate()
-            {
-                _chosen = 0;
-            }
+    [Fact]
+    public void TestTBsonFactoryMethod()
+    {
+        var json = "{ }";
+        var r = BsonSerializer.Deserialize<TBsonFactoryMethod>(json);
+        Assert.Equal(0, r.Chosen);
+        Assert.Equal(0, r.X);
+        Assert.Equal(0, r.Y); // note: unable to apply default value
 
-            public TDelegate(int x)
-            {
-                _chosen = 1;
-                _x = x;
-            }
+        json = "{ X : 1 }";
+        r = BsonSerializer.Deserialize<TBsonFactoryMethod>(json);
+        Assert.Equal(2, r.Chosen); // passed default value to factory method
+        Assert.Equal(1, r.X);
+        Assert.Equal(2, r.Y);
 
-            public TDelegate(int x, int y)
-            {
-                _chosen = 2;
-                _x = x;
-                _y = y;
-            }
+        json = "{ X : 1, Y : 3 }";
+        r = BsonSerializer.Deserialize<TBsonFactoryMethod>(json);
+        Assert.Equal(2, r.Chosen);
+        Assert.Equal(1, r.X);
+        Assert.Equal(3, r.Y);
+    }
 
-            [BsonIgnore]
-            public int Chosen { get { return _chosen; } }
-            [BsonElement]
-            public int X { get { return _x; } }
-            [BsonElement]
-            [BsonDefaultValue(2)]
-            public int Y { get { return _y; } }
+    public class TDelegate
+    {
+        private readonly int _chosen;
+        private readonly int _x;
+        private readonly int _y;
 
-            public static void RegisterClassMap()
-            {
-                BsonClassMap.RegisterClassMap<TDelegate>(cm =>
-                {
-                    cm.AutoMap();
-                    cm.MapCreator((Func<TDelegate>)(() => new TDelegate()));
-                    cm.MapCreator((Func<int, TDelegate>)((int x) => new TDelegate(x)), "X");
-                    cm.MapCreator((Func<int, int, TDelegate>)((int x, int y) => new TDelegate(x, y)), "X", "Y");
-                });
-            }
+        public TDelegate()
+        {
+            _chosen = 0;
         }
 
-        [Fact]
-        public void TestTDelegate()
+        public TDelegate(int x)
         {
-            var json = "{ }";
-            var r = BsonSerializer.Deserialize<TDelegate>(json);
-            Assert.Equal(0, r.Chosen);
-            Assert.Equal(0, r.X);
-            Assert.Equal(0, r.Y); // note: unable to apply default value
-
-            json = "{ X : 1 }";
-            r = BsonSerializer.Deserialize<TDelegate>(json);
-            Assert.Equal(2, r.Chosen); // passed default value to delegate
-            Assert.Equal(1, r.X);
-            Assert.Equal(2, r.Y);
-
-            json = "{ X : 1, Y : 3 }";
-            r = BsonSerializer.Deserialize<TDelegate>(json);
-            Assert.Equal(2, r.Chosen);
-            Assert.Equal(1, r.X);
-            Assert.Equal(3, r.Y);
+            _chosen = 1;
+            _x = x;
         }
 
-        public class TExpressionCallingConstructor
+        public TDelegate(int x, int y)
         {
-            private readonly int _chosen;
-            private readonly int _x;
-            private readonly int _y;
-
-            public TExpressionCallingConstructor()
-            {
-                _chosen = 0;
-            }
-
-            public TExpressionCallingConstructor(int x)
-            {
-                _chosen = 1;
-                _x = x;
-            }
-
-            public TExpressionCallingConstructor(int x, int y)
-            {
-                _chosen = 2;
-                _x = x;
-                _y = y;
-            }
-
-            [BsonIgnore]
-            public int Chosen { get { return _chosen; } }
-            [BsonElement]
-            public int X { get { return _x; } }
-            [BsonElement]
-            [BsonDefaultValue(2)]
-            public int Y { get { return _y; } }
-
-            public static void RegisterClassMap()
-            {
-                BsonClassMap.RegisterClassMap<TExpressionCallingConstructor>(cm =>
-                {
-                    cm.AutoMap();
-                    cm.MapCreator(c => new TExpressionCallingConstructor());
-                    cm.MapCreator(c => new TExpressionCallingConstructor(c.X));
-                    cm.MapCreator(c => new TExpressionCallingConstructor(c.X, c.Y));
-                });
-            }
+            _chosen = 2;
+            _x = x;
+            _y = y;
         }
 
-        [Fact]
-        public void TestTExpressionCallingConstructor()
+        [BsonIgnore]
+        public int Chosen { get { return _chosen; } }
+        [BsonElement]
+        public int X { get { return _x; } }
+        [BsonElement]
+        [BsonDefaultValue(2)]
+        public int Y { get { return _y; } }
+
+        public static void RegisterClassMap()
         {
-            var json = "{ }";
-            var r = BsonSerializer.Deserialize<TExpressionCallingConstructor>(json);
-            Assert.Equal(0, r.Chosen);
-            Assert.Equal(0, r.X);
-            Assert.Equal(0, r.Y); // note: unable to apply default value
+            BsonClassMap.RegisterClassMap<TDelegate>(cm =>
+            {
+                cm.AutoMap();
+                cm.MapCreator((Func<TDelegate>)(() => new TDelegate()));
+                cm.MapCreator((Func<int, TDelegate>)((int x) => new TDelegate(x)), "X");
+                cm.MapCreator((Func<int, int, TDelegate>)((int x, int y) => new TDelegate(x, y)), "X", "Y");
+            });
+        }
+    }
 
-            json = "{ X : 1 }";
-            r = BsonSerializer.Deserialize<TExpressionCallingConstructor>(json);
-            Assert.Equal(2, r.Chosen); // passed default value to delegate
-            Assert.Equal(1, r.X);
-            Assert.Equal(2, r.Y);
+    [Fact]
+    public void TestTDelegate()
+    {
+        var json = "{ }";
+        var r = BsonSerializer.Deserialize<TDelegate>(json);
+        Assert.Equal(0, r.Chosen);
+        Assert.Equal(0, r.X);
+        Assert.Equal(0, r.Y); // note: unable to apply default value
 
-            json = "{ X : 1, Y : 3 }";
-            r = BsonSerializer.Deserialize<TExpressionCallingConstructor>(json);
-            Assert.Equal(2, r.Chosen);
-            Assert.Equal(1, r.X);
-            Assert.Equal(3, r.Y);
+        json = "{ X : 1 }";
+        r = BsonSerializer.Deserialize<TDelegate>(json);
+        Assert.Equal(2, r.Chosen); // passed default value to delegate
+        Assert.Equal(1, r.X);
+        Assert.Equal(2, r.Y);
+
+        json = "{ X : 1, Y : 3 }";
+        r = BsonSerializer.Deserialize<TDelegate>(json);
+        Assert.Equal(2, r.Chosen);
+        Assert.Equal(1, r.X);
+        Assert.Equal(3, r.Y);
+    }
+
+    public class TExpressionCallingConstructor
+    {
+        private readonly int _chosen;
+        private readonly int _x;
+        private readonly int _y;
+
+        public TExpressionCallingConstructor()
+        {
+            _chosen = 0;
         }
 
-        public class TExpressionCallingFactoryMethod
+        public TExpressionCallingConstructor(int x)
         {
-            internal int _chosen;
-            internal int _x;
-            internal int _y;
-
-            [BsonIgnore]
-            public int Chosen { get { return _chosen; } }
-            [BsonElement]
-            public int X { get { return _x; } }
-            [BsonElement]
-            [BsonDefaultValue(2)]
-            public int Y { get { return _y; } }
-
-            public static TExpressionCallingFactoryMethod FactoryMethod()
-            {
-                var instance = new TExpressionCallingFactoryMethod();
-                instance._chosen = 0;
-                return instance;
-            }
-
-            public static TExpressionCallingFactoryMethod FactoryMethod(int x)
-            {
-                var instance = new TExpressionCallingFactoryMethod();
-                instance._chosen = 1;
-                instance._x = x;
-                return instance;
-            }
-
-            public static TExpressionCallingFactoryMethod FactoryMethod(int x, int y)
-            {
-                var instance = new TExpressionCallingFactoryMethod();
-                instance._chosen = 2;
-                instance._x = x;
-                instance._y = y;
-                return instance;
-            }
-
-            public static void RegisterClassMap()
-            {
-                BsonClassMap.RegisterClassMap<TExpressionCallingFactoryMethod>(cm =>
-                {
-                    cm.AutoMap();
-                    cm.MapCreator(c => TExpressionCallingFactoryMethod.FactoryMethod());
-                    cm.MapCreator(c => TExpressionCallingFactoryMethod.FactoryMethod(c.X));
-                    cm.MapCreator(c => TExpressionCallingFactoryMethod.FactoryMethod(c.X, c.Y));
-                });
-            }
+            _chosen = 1;
+            _x = x;
         }
 
-        [Fact]
-        public void TestTExpressionCallingFactoryMethod()
+        public TExpressionCallingConstructor(int x, int y)
         {
-            var json = "{ }";
-            var r = BsonSerializer.Deserialize<TExpressionCallingFactoryMethod>(json);
-            Assert.Equal(0, r.Chosen);
-            Assert.Equal(0, r.X);
-            Assert.Equal(0, r.Y); // note: unable to apply default value
-
-            json = "{ X : 1 }";
-            r = BsonSerializer.Deserialize<TExpressionCallingFactoryMethod>(json);
-            Assert.Equal(2, r.Chosen); // passed default value to factory method
-            Assert.Equal(1, r.X);
-            Assert.Equal(2, r.Y);
-
-            json = "{ X : 1, Y : 3 }";
-            r = BsonSerializer.Deserialize<TExpressionCallingFactoryMethod>(json);
-            Assert.Equal(2, r.Chosen);
-            Assert.Equal(1, r.X);
-            Assert.Equal(3, r.Y);
+            _chosen = 2;
+            _x = x;
+            _y = y;
         }
 
-        public class TExpressionCallingArbitraryCode
+        [BsonIgnore]
+        public int Chosen { get { return _chosen; } }
+        [BsonElement]
+        public int X { get { return _x; } }
+        [BsonElement]
+        [BsonDefaultValue(2)]
+        public int Y { get { return _y; } }
+
+        public static void RegisterClassMap()
         {
-            internal int _chosen;
-            internal int _x;
-            internal int _y;
-
-            public TExpressionCallingArbitraryCode()
+            BsonClassMap.RegisterClassMap<TExpressionCallingConstructor>(cm =>
             {
-                _chosen = 0;
-            }
+                cm.AutoMap();
+                cm.MapCreator(c => new TExpressionCallingConstructor());
+                cm.MapCreator(c => new TExpressionCallingConstructor(c.X));
+                cm.MapCreator(c => new TExpressionCallingConstructor(c.X, c.Y));
+            });
+        }
+    }
 
-            public TExpressionCallingArbitraryCode(int x)
-            {
-                _chosen = 1;
-                _x = x;
-            }
+    [Fact]
+    public void TestTExpressionCallingConstructor()
+    {
+        var json = "{ }";
+        var r = BsonSerializer.Deserialize<TExpressionCallingConstructor>(json);
+        Assert.Equal(0, r.Chosen);
+        Assert.Equal(0, r.X);
+        Assert.Equal(0, r.Y); // note: unable to apply default value
 
-            public TExpressionCallingArbitraryCode(int x, int y)
-            {
-                _chosen = 2;
-                _x = x;
-                _y = y;
-            }
+        json = "{ X : 1 }";
+        r = BsonSerializer.Deserialize<TExpressionCallingConstructor>(json);
+        Assert.Equal(2, r.Chosen); // passed default value to delegate
+        Assert.Equal(1, r.X);
+        Assert.Equal(2, r.Y);
 
-            [BsonIgnore]
-            public int Chosen { get { return _chosen; } }
-            [BsonElement]
-            public int X { get { return _x; } }
-            [BsonElement]
-            [BsonDefaultValue(2)]
-            public int Y { get { return _y; } }
+        json = "{ X : 1, Y : 3 }";
+        r = BsonSerializer.Deserialize<TExpressionCallingConstructor>(json);
+        Assert.Equal(2, r.Chosen);
+        Assert.Equal(1, r.X);
+        Assert.Equal(3, r.Y);
+    }
 
-            public static TExpressionCallingArbitraryCode FactoryMethod(int x)
-            {
-                var instance = new TExpressionCallingArbitraryCode();
-                instance._chosen = -1;
-                instance._x = x;
-                return instance;
-            }
+    public class TExpressionCallingFactoryMethod
+    {
+        internal int _chosen;
+        internal int _x;
+        internal int _y;
 
-            public static TExpressionCallingArbitraryCode FactoryMethod(int x, int y)
-            {
-                var instance = new TExpressionCallingArbitraryCode();
-                instance._chosen = -2;
-                instance._x = x;
-                instance._y = y;
-                return instance;
-            }
+        [BsonIgnore]
+        public int Chosen { get { return _chosen; } }
+        [BsonElement]
+        public int X { get { return _x; } }
+        [BsonElement]
+        [BsonDefaultValue(2)]
+        public int Y { get { return _y; } }
 
-            public static void RegisterClassMap()
-            {
-                BsonClassMap.RegisterClassMap<TExpressionCallingArbitraryCode>(cm =>
-                {
-                    cm.AutoMap();
-                    cm.MapCreator(c => (c.X >= 0) ? new TExpressionCallingArbitraryCode(c.X) : TExpressionCallingArbitraryCode.FactoryMethod(c.X));
-                    cm.MapCreator(c => (c.X >= 0) ? new TExpressionCallingArbitraryCode(c.X, c.Y) : TExpressionCallingArbitraryCode.FactoryMethod(c.X, c.Y));
-                });
-            }
+        public static TExpressionCallingFactoryMethod FactoryMethod()
+        {
+            var instance = new TExpressionCallingFactoryMethod();
+            instance._chosen = 0;
+            return instance;
         }
 
-        [Fact]
-        public void TestTExpressionCallingArbitraryCode()
+        public static TExpressionCallingFactoryMethod FactoryMethod(int x)
         {
-            var json = "{ X : 1 }";
-            var r = BsonSerializer.Deserialize<TExpressionCallingArbitraryCode>(json);
-            Assert.Equal(2, r.Chosen); // passed default value to factory method
-            Assert.Equal(1, r.X);
-            Assert.Equal(2, r.Y);
-
-            json = "{ X : 1, Y : 3 }";
-            r = BsonSerializer.Deserialize<TExpressionCallingArbitraryCode>(json);
-            Assert.Equal(2, r.Chosen);
-            Assert.Equal(1, r.X);
-            Assert.Equal(3, r.Y);
-
-            json = "{ X : -1 }";
-            r = BsonSerializer.Deserialize<TExpressionCallingArbitraryCode>(json);
-            Assert.Equal(-2, r.Chosen); // passed default value to factory method
-            Assert.Equal(-1, r.X);
-            Assert.Equal(2, r.Y);
-
-            json = "{ X : -1, Y : 3 }";
-            r = BsonSerializer.Deserialize<TExpressionCallingArbitraryCode>(json);
-            Assert.Equal(-2, r.Chosen);
-            Assert.Equal(-1, r.X);
-            Assert.Equal(3, r.Y);
+            var instance = new TExpressionCallingFactoryMethod();
+            instance._chosen = 1;
+            instance._x = x;
+            return instance;
         }
 
-        public class TBaseClass
+        public static TExpressionCallingFactoryMethod FactoryMethod(int x, int y)
         {
-            protected int _chosen;
-            private readonly int _x;
-
-            [BsonConstructor]
-            public TBaseClass()
-            {
-                _chosen = 0;
-            }
-
-            [BsonConstructor("X")]
-            public TBaseClass(int x)
-            {
-                _chosen = 1;
-                _x = x;
-            }
-
-            [BsonIgnore]
-            public int Chosen { get { return _chosen; } }
-            [BsonElement]
-            public int X { get { return _x; } }
+            var instance = new TExpressionCallingFactoryMethod();
+            instance._chosen = 2;
+            instance._x = x;
+            instance._y = y;
+            return instance;
         }
 
-        public class TDerivedClass : TBaseClass
+        public static void RegisterClassMap()
         {
-            private readonly int _y;
-            private int _z;
-
-            [BsonConstructor]
-            public TDerivedClass() : base()
+            BsonClassMap.RegisterClassMap<TExpressionCallingFactoryMethod>(cm =>
             {
-            }
+                cm.AutoMap();
+                cm.MapCreator(c => TExpressionCallingFactoryMethod.FactoryMethod());
+                cm.MapCreator(c => TExpressionCallingFactoryMethod.FactoryMethod(c.X));
+                cm.MapCreator(c => TExpressionCallingFactoryMethod.FactoryMethod(c.X, c.Y));
+            });
+        }
+    }
 
-            [BsonConstructor("X")] // note: "X" is defined in the base class
-            public TDerivedClass(int x) : base(x)
-            {
-            }
+    [Fact]
+    public void TestTExpressionCallingFactoryMethod()
+    {
+        var json = "{ }";
+        var r = BsonSerializer.Deserialize<TExpressionCallingFactoryMethod>(json);
+        Assert.Equal(0, r.Chosen);
+        Assert.Equal(0, r.X);
+        Assert.Equal(0, r.Y); // note: unable to apply default value
 
-            [BsonConstructor] // let convention find the matching properties
-            public TDerivedClass(int x, int y) : base(x)
-            {
-                _chosen = 2;
-                _y = y;
-            }
+        json = "{ X : 1 }";
+        r = BsonSerializer.Deserialize<TExpressionCallingFactoryMethod>(json);
+        Assert.Equal(2, r.Chosen); // passed default value to factory method
+        Assert.Equal(1, r.X);
+        Assert.Equal(2, r.Y);
 
-            [BsonElement]
-            [BsonDefaultValue(2)]
-            public int Y { get { return _y; } }
-            [BsonDefaultValue(3)]
-            public int Z { get { return _z; } set { _z = value; } }
+        json = "{ X : 1, Y : 3 }";
+        r = BsonSerializer.Deserialize<TExpressionCallingFactoryMethod>(json);
+        Assert.Equal(2, r.Chosen);
+        Assert.Equal(1, r.X);
+        Assert.Equal(3, r.Y);
+    }
+
+    public class TExpressionCallingArbitraryCode
+    {
+        internal int _chosen;
+        internal int _x;
+        internal int _y;
+
+        public TExpressionCallingArbitraryCode()
+        {
+            _chosen = 0;
         }
 
-        [Fact]
-        public void TestTDerivedClass()
+        public TExpressionCallingArbitraryCode(int x)
         {
-            var json = "{ }";
-            var r = BsonSerializer.Deserialize<TDerivedClass>(json);
-            Assert.Equal(0, r.Chosen);
-            Assert.Equal(0, r.X);
-            Assert.Equal(0, r.Y); // note: unable to apply default value
-            Assert.Equal(3, r.Z);
-
-            json = "{ X : 1 }";
-            r = BsonSerializer.Deserialize<TDerivedClass>(json);
-            Assert.Equal(2, r.Chosen); // passed default value to constructor
-            Assert.Equal(1, r.X);
-            Assert.Equal(2, r.Y);
-            Assert.Equal(3, r.Z);
-
-            json = "{ X : 1, Y : 3 }";
-            r = BsonSerializer.Deserialize<TDerivedClass>(json);
-            Assert.Equal(2, r.Chosen);
-            Assert.Equal(1, r.X);
-            Assert.Equal(3, r.Y);
-            Assert.Equal(3, r.Z);
-
-            json = "{ X : 1, Y : 3, Z : 4 }";
-            r = BsonSerializer.Deserialize<TDerivedClass>(json);
-            Assert.Equal(2, r.Chosen);
-            Assert.Equal(1, r.X);
-            Assert.Equal(3, r.Y);
-            Assert.Equal(4, r.Z);
+            _chosen = 1;
+            _x = x;
         }
+
+        public TExpressionCallingArbitraryCode(int x, int y)
+        {
+            _chosen = 2;
+            _x = x;
+            _y = y;
+        }
+
+        [BsonIgnore]
+        public int Chosen { get { return _chosen; } }
+        [BsonElement]
+        public int X { get { return _x; } }
+        [BsonElement]
+        [BsonDefaultValue(2)]
+        public int Y { get { return _y; } }
+
+        public static TExpressionCallingArbitraryCode FactoryMethod(int x)
+        {
+            var instance = new TExpressionCallingArbitraryCode();
+            instance._chosen = -1;
+            instance._x = x;
+            return instance;
+        }
+
+        public static TExpressionCallingArbitraryCode FactoryMethod(int x, int y)
+        {
+            var instance = new TExpressionCallingArbitraryCode();
+            instance._chosen = -2;
+            instance._x = x;
+            instance._y = y;
+            return instance;
+        }
+
+        public static void RegisterClassMap()
+        {
+            BsonClassMap.RegisterClassMap<TExpressionCallingArbitraryCode>(cm =>
+            {
+                cm.AutoMap();
+                cm.MapCreator(c => (c.X >= 0) ? new TExpressionCallingArbitraryCode(c.X) : TExpressionCallingArbitraryCode.FactoryMethod(c.X));
+                cm.MapCreator(c => (c.X >= 0) ? new TExpressionCallingArbitraryCode(c.X, c.Y) : TExpressionCallingArbitraryCode.FactoryMethod(c.X, c.Y));
+            });
+        }
+    }
+
+    [Fact]
+    public void TestTExpressionCallingArbitraryCode()
+    {
+        var json = "{ X : 1 }";
+        var r = BsonSerializer.Deserialize<TExpressionCallingArbitraryCode>(json);
+        Assert.Equal(2, r.Chosen); // passed default value to factory method
+        Assert.Equal(1, r.X);
+        Assert.Equal(2, r.Y);
+
+        json = "{ X : 1, Y : 3 }";
+        r = BsonSerializer.Deserialize<TExpressionCallingArbitraryCode>(json);
+        Assert.Equal(2, r.Chosen);
+        Assert.Equal(1, r.X);
+        Assert.Equal(3, r.Y);
+
+        json = "{ X : -1 }";
+        r = BsonSerializer.Deserialize<TExpressionCallingArbitraryCode>(json);
+        Assert.Equal(-2, r.Chosen); // passed default value to factory method
+        Assert.Equal(-1, r.X);
+        Assert.Equal(2, r.Y);
+
+        json = "{ X : -1, Y : 3 }";
+        r = BsonSerializer.Deserialize<TExpressionCallingArbitraryCode>(json);
+        Assert.Equal(-2, r.Chosen);
+        Assert.Equal(-1, r.X);
+        Assert.Equal(3, r.Y);
+    }
+
+    public class TBaseClass
+    {
+        protected int _chosen;
+        private readonly int _x;
+
+        [BsonConstructor]
+        public TBaseClass()
+        {
+            _chosen = 0;
+        }
+
+        [BsonConstructor("X")]
+        public TBaseClass(int x)
+        {
+            _chosen = 1;
+            _x = x;
+        }
+
+        [BsonIgnore]
+        public int Chosen { get { return _chosen; } }
+        [BsonElement]
+        public int X { get { return _x; } }
+    }
+
+    public class TDerivedClass : TBaseClass
+    {
+        private readonly int _y;
+        private int _z;
+
+        [BsonConstructor]
+        public TDerivedClass() : base()
+        {
+        }
+
+        [BsonConstructor("X")] // note: "X" is defined in the base class
+        public TDerivedClass(int x) : base(x)
+        {
+        }
+
+        [BsonConstructor] // let convention find the matching properties
+        public TDerivedClass(int x, int y) : base(x)
+        {
+            _chosen = 2;
+            _y = y;
+        }
+
+        [BsonElement]
+        [BsonDefaultValue(2)]
+        public int Y { get { return _y; } }
+        [BsonDefaultValue(3)]
+        public int Z { get { return _z; } set { _z = value; } }
+    }
+
+    [Fact]
+    public void TestTDerivedClass()
+    {
+        var json = "{ }";
+        var r = BsonSerializer.Deserialize<TDerivedClass>(json);
+        Assert.Equal(0, r.Chosen);
+        Assert.Equal(0, r.X);
+        Assert.Equal(0, r.Y); // note: unable to apply default value
+        Assert.Equal(3, r.Z);
+
+        json = "{ X : 1 }";
+        r = BsonSerializer.Deserialize<TDerivedClass>(json);
+        Assert.Equal(2, r.Chosen); // passed default value to constructor
+        Assert.Equal(1, r.X);
+        Assert.Equal(2, r.Y);
+        Assert.Equal(3, r.Z);
+
+        json = "{ X : 1, Y : 3 }";
+        r = BsonSerializer.Deserialize<TDerivedClass>(json);
+        Assert.Equal(2, r.Chosen);
+        Assert.Equal(1, r.X);
+        Assert.Equal(3, r.Y);
+        Assert.Equal(3, r.Z);
+
+        json = "{ X : 1, Y : 3, Z : 4 }";
+        r = BsonSerializer.Deserialize<TDerivedClass>(json);
+        Assert.Equal(2, r.Chosen);
+        Assert.Equal(1, r.X);
+        Assert.Equal(3, r.Y);
+        Assert.Equal(4, r.Z);
     }
 }

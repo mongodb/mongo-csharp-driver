@@ -26,150 +26,149 @@ using MongoDB.Driver.Core.Operations.ElementNameValidators;
 using MongoDB.Driver.Core.WireProtocol.Messages;
 using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+internal sealed class RetryableUpdateCommandOperation : RetryableWriteCommandOperationBase
 {
-    internal sealed class RetryableUpdateCommandOperation : RetryableWriteCommandOperationBase
+    private bool? _bypassDocumentValidation;
+    private readonly CollectionNamespace _collectionNamespace;
+    private BsonDocument _let;
+    private readonly BatchableSource<UpdateRequest> _updates;
+
+    public RetryableUpdateCommandOperation(
+        CollectionNamespace collectionNamespace,
+        BatchableSource<UpdateRequest> updates,
+        MessageEncoderSettings messageEncoderSettings)
+        : base(Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace)).DatabaseNamespace, messageEncoderSettings)
     {
-        private bool? _bypassDocumentValidation;
-        private readonly CollectionNamespace _collectionNamespace;
-        private BsonDocument _let;
-        private readonly BatchableSource<UpdateRequest> _updates;
+        _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
+        _updates = Ensure.IsNotNull(updates, nameof(updates));
+    }
 
-        public RetryableUpdateCommandOperation(
-            CollectionNamespace collectionNamespace,
-            BatchableSource<UpdateRequest> updates,
-            MessageEncoderSettings messageEncoderSettings)
-            : base(Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace)).DatabaseNamespace, messageEncoderSettings)
+    public bool? BypassDocumentValidation
+    {
+        get { return _bypassDocumentValidation; }
+        set { _bypassDocumentValidation = value; }
+    }
+
+    public CollectionNamespace CollectionNamespace
+    {
+        get { return _collectionNamespace; }
+    }
+
+    public override string OperationName => null;
+
+    public BsonDocument Let
+    {
+        get { return _let; }
+        set { _let = value; }
+    }
+
+    public BatchableSource<UpdateRequest> Updates
+    {
+        get { return _updates; }
+    }
+
+    protected override BsonDocument CreateCommand(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber)
+    {
+        var readConcern = ReadConcernHelper.GetReadConcernForWriteCommand(operationContext.Session, connectionDescription);
+        var writeConcern = WriteConcernHelper.GetEffectiveWriteConcern(operationContext, WriteConcern);
+        return new BsonDocument
         {
-            _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
-            _updates = Ensure.IsNotNull(updates, nameof(updates));
+            { "update", _collectionNamespace.CollectionName },
+            { "ordered", IsOrdered },
+            { "bypassDocumentValidation", () => _bypassDocumentValidation.Value, _bypassDocumentValidation.HasValue },
+            { "comment", Comment, Comment != null },
+            { "readConcern", readConcern, readConcern != null },
+            { "writeConcern", writeConcern, writeConcern != null },
+            { "txnNumber", () => transactionNumber.Value, transactionNumber.HasValue },
+            { "let", _let, _let != null }
+        };
+    }
+
+    protected override IEnumerable<BatchableCommandMessageSection> CreateCommandPayloads(IChannelHandle channel, int attempt)
+    {
+        BatchableSource<UpdateRequest> updates;
+        if (attempt == 1)
+        {
+            updates = _updates;
         }
-
-        public bool? BypassDocumentValidation
+        else
         {
-            get { return _bypassDocumentValidation; }
-            set { _bypassDocumentValidation = value; }
+            updates = new BatchableSource<UpdateRequest>(_updates.Items, _updates.Offset, _updates.ProcessedCount, canBeSplit: false);
         }
+        var maxBatchCount = Math.Min(MaxBatchCount ?? int.MaxValue, channel.ConnectionDescription.MaxBatchCount);
+        var maxDocumentSize = channel.ConnectionDescription.MaxWireDocumentSize;
+        var payload = new Type1CommandMessageSection<UpdateRequest>("updates", _updates, UpdateRequestSerializer.Instance, NoOpElementNameValidator.Instance, maxBatchCount, maxDocumentSize);
+        return new Type1CommandMessageSection[] { payload };
+    }
 
-        public CollectionNamespace CollectionNamespace
+    private class UpdateRequestSerializer : SealedClassSerializerBase<UpdateRequest>
+    {
+        public static readonly IBsonSerializer<UpdateRequest> Instance = new UpdateRequestSerializer();
+
+        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, UpdateRequest value)
         {
-            get { return _collectionNamespace; }
-        }
-
-        public override string OperationName => null;
-
-        public BsonDocument Let
-        {
-            get { return _let; }
-            set { _let = value; }
-        }
-
-        public BatchableSource<UpdateRequest> Updates
-        {
-            get { return _updates; }
-        }
-
-        protected override BsonDocument CreateCommand(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber)
-        {
-            var readConcern = ReadConcernHelper.GetReadConcernForWriteCommand(operationContext.Session, connectionDescription);
-            var writeConcern = WriteConcernHelper.GetEffectiveWriteConcern(operationContext, WriteConcern);
-            return new BsonDocument
+            var writer = context.Writer;
+            writer.WriteStartDocument();
+            writer.WriteName("q");
+            BsonDocumentSerializer.Instance.Serialize(context, value.Filter);
+            writer.WriteName("u");
+            SerializeUpdate(context, args, value);
+            if (value.IsMulti)
             {
-                { "update", _collectionNamespace.CollectionName },
-                { "ordered", IsOrdered },
-                { "bypassDocumentValidation", () => _bypassDocumentValidation.Value, _bypassDocumentValidation.HasValue },
-                { "comment", Comment, Comment != null },
-                { "readConcern", readConcern, readConcern != null },
-                { "writeConcern", writeConcern, writeConcern != null },
-                { "txnNumber", () => transactionNumber.Value, transactionNumber.HasValue },
-                { "let", _let, _let != null }
-            };
-        }
-
-        protected override IEnumerable<BatchableCommandMessageSection> CreateCommandPayloads(IChannelHandle channel, int attempt)
-        {
-            BatchableSource<UpdateRequest> updates;
-            if (attempt == 1)
-            {
-                updates = _updates;
+                writer.WriteName("multi");
+                writer.WriteBoolean(value.IsMulti);
             }
-            else
+            if (value.IsUpsert)
             {
-                updates = new BatchableSource<UpdateRequest>(_updates.Items, _updates.Offset, _updates.ProcessedCount, canBeSplit: false);
+                writer.WriteName("upsert");
+                writer.WriteBoolean(value.IsUpsert);
             }
-            var maxBatchCount = Math.Min(MaxBatchCount ?? int.MaxValue, channel.ConnectionDescription.MaxBatchCount);
-            var maxDocumentSize = channel.ConnectionDescription.MaxWireDocumentSize;
-            var payload = new Type1CommandMessageSection<UpdateRequest>("updates", _updates, UpdateRequestSerializer.Instance, NoOpElementNameValidator.Instance, maxBatchCount, maxDocumentSize);
-            return new Type1CommandMessageSection[] { payload };
+            if (value.Collation != null)
+            {
+                writer.WriteName("collation");
+                BsonDocumentSerializer.Instance.Serialize(context, value.Collation.ToBsonDocument());
+            }
+            if (value.ArrayFilters != null)
+            {
+                writer.WriteName("arrayFilters");
+                writer.WriteStartArray();
+                foreach (var arrayFilter in value.ArrayFilters)
+                {
+                    BsonDocumentSerializer.Instance.Serialize(context, arrayFilter);
+                }
+                writer.WriteEndArray();
+            }
+            if (value.Hint != null)
+            {
+                writer.WriteName("hint");
+                BsonValueSerializer.Instance.Serialize(context, value.Hint);
+            }
+            if (value.Sort != null)
+            {
+                writer.WriteName("sort");
+                BsonDocumentSerializer.Instance.Serialize(context, value.Sort);
+            }
+            writer.WriteEndDocument();
         }
 
-        private class UpdateRequestSerializer : SealedClassSerializerBase<UpdateRequest>
+        private void SerializeUpdate(BsonSerializationContext context, BsonSerializationArgs args, UpdateRequest request)
         {
-            public static readonly IBsonSerializer<UpdateRequest> Instance = new UpdateRequestSerializer();
-
-            protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, UpdateRequest value)
+            var writer = context.Writer;
+            writer.PushElementNameValidator(ElementNameValidatorFactory.ForUpdateType(request.UpdateType));
+            try
             {
-                var writer = context.Writer;
-                writer.WriteStartDocument();
-                writer.WriteName("q");
-                BsonDocumentSerializer.Instance.Serialize(context, value.Filter);
-                writer.WriteName("u");
-                SerializeUpdate(context, args, value);
-                if (value.IsMulti)
+                var position = writer.Position;
+                BsonValueSerializer.Instance.Serialize(context, request.Update);
+                if (request.UpdateType == UpdateType.Update && writer.Position == position + 8)
                 {
-                    writer.WriteName("multi");
-                    writer.WriteBoolean(value.IsMulti);
+                    throw new BsonSerializationException("Update documents cannot be empty.");
                 }
-                if (value.IsUpsert)
-                {
-                    writer.WriteName("upsert");
-                    writer.WriteBoolean(value.IsUpsert);
-                }
-                if (value.Collation != null)
-                {
-                    writer.WriteName("collation");
-                    BsonDocumentSerializer.Instance.Serialize(context, value.Collation.ToBsonDocument());
-                }
-                if (value.ArrayFilters != null)
-                {
-                    writer.WriteName("arrayFilters");
-                    writer.WriteStartArray();
-                    foreach (var arrayFilter in value.ArrayFilters)
-                    {
-                        BsonDocumentSerializer.Instance.Serialize(context, arrayFilter);
-                    }
-                    writer.WriteEndArray();
-                }
-                if (value.Hint != null)
-                {
-                    writer.WriteName("hint");
-                    BsonValueSerializer.Instance.Serialize(context, value.Hint);
-                }
-                if (value.Sort != null)
-                {
-                    writer.WriteName("sort");
-                    BsonDocumentSerializer.Instance.Serialize(context, value.Sort);
-                }
-                writer.WriteEndDocument();
             }
-
-            private void SerializeUpdate(BsonSerializationContext context, BsonSerializationArgs args, UpdateRequest request)
+            finally
             {
-                var writer = context.Writer;
-                writer.PushElementNameValidator(ElementNameValidatorFactory.ForUpdateType(request.UpdateType));
-                try
-                {
-                    var position = writer.Position;
-                    BsonValueSerializer.Instance.Serialize(context, request.Update);
-                    if (request.UpdateType == UpdateType.Update && writer.Position == position + 8)
-                    {
-                        throw new BsonSerializationException("Update documents cannot be empty.");
-                    }
-                }
-                finally
-                {
-                    writer.PopElementNameValidator();
-                }
+                writer.PopElementNameValidator();
             }
         }
     }

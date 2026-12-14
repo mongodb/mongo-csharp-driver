@@ -20,66 +20,65 @@ using MongoDB.Bson.TestHelpers;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators;
+
+// Regression test for CSHARP-4572.
+[Collection(RegisterObjectSerializerFixture.CollectionName)]
+public class DowncastInFilterTests : LinqIntegrationTest<DowncastInFilterTests.ClassFixture>
 {
-    // Regression test for CSHARP-4572.
-    [Collection(RegisterObjectSerializerFixture.CollectionName)]
-    public class DowncastInFilterTests : LinqIntegrationTest<DowncastInFilterTests.ClassFixture>
+    public DowncastInFilterTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public DowncastInFilterTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void Builders_Filter_Eq_with_downcast_should_work()
-        {
-            var collection = Fixture.Collection;
-            var filter = Builders<IMyInterface>.Filter.Eq(x => ((MyClass)x).TestValue, 42);
+    [Fact]
+    public void Builders_Filter_Eq_with_downcast_should_work()
+    {
+        var collection = Fixture.Collection;
+        var filter = Builders<IMyInterface>.Filter.Eq(x => ((MyClass)x).TestValue, 42);
 
-            var find = collection.Find(filter);
+        var find = collection.Find(filter);
 
-            var renderedFilter = TranslateFindFilter(collection, find);
-            renderedFilter.Should().Be("{ TestValue : 42 }");
+        var renderedFilter = TranslateFindFilter(collection, find);
+        renderedFilter.Should().Be("{ TestValue : 42 }");
 
-            var results = find.ToList();
-            results.Select(x => x.Id).Should().Equal(2);
-        }
+        var results = find.ToList();
+        results.Select(x => x.Id).Should().Equal(2);
+    }
 
-        [Fact]
-        public void Where_with_downcast_should_work()
-        {
-            var collection = Fixture.Collection;
-            var filter = Builders<IMyInterface>.Filter.Eq(x => ((MyClass)x).TestValue, 42);
+    [Fact]
+    public void Where_with_downcast_should_work()
+    {
+        var collection = Fixture.Collection;
+        var filter = Builders<IMyInterface>.Filter.Eq(x => ((MyClass)x).TestValue, 42);
 
-            var queryable = collection.AsQueryable()
-                .Where(x => ((MyClass)x).TestValue == 42);
+        var queryable = collection.AsQueryable()
+            .Where(x => ((MyClass)x).TestValue == 42);
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $match : { TestValue : 42 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $match : { TestValue : 42 } }");
 
-            var results = queryable.ToList();
-            results.Select(x => x.Id).Should().Equal(2);
-        }
+        var results = queryable.ToList();
+        results.Select(x => x.Id).Should().Equal(2);
+    }
 
-        public interface IMyInterface
-        {
-            int Id { get; set; }
-        }
+    public interface IMyInterface
+    {
+        int Id { get; set; }
+    }
 
-        public class MyClass : IMyInterface
-        {
-            public int Id { get; set; }
-            public int TestValue { get; set; }
-        }
+    public class MyClass : IMyInterface
+    {
+        public int Id { get; set; }
+        public int TestValue { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<IMyInterface>
-        {
-            protected override IEnumerable<IMyInterface> InitialData =>
-            [
-                new MyClass { Id = 1, TestValue = 1 },
-                new MyClass { Id = 2, TestValue = 42 }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<IMyInterface>
+    {
+        protected override IEnumerable<IMyInterface> InitialData =>
+        [
+            new MyClass { Id = 1, TestValue = 1 },
+            new MyClass { Id = 2, TestValue = 42 }
+        ];
     }
 }

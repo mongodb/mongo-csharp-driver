@@ -18,116 +18,115 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Authentication.Oidc
+namespace MongoDB.Driver.Authentication.Oidc;
+
+internal sealed class OidcSaslMechanism : ISaslMechanism
 {
-    internal sealed class OidcSaslMechanism : ISaslMechanism
+    public const string MechanismName = "MONGODB-OIDC";
+
+    public static OidcSaslMechanism Create(SaslContext context)
+        => Create(context, OidcCallbackAdapterCachingFactory.Instance);
+
+    public static OidcSaslMechanism Create(
+        SaslContext context,
+        IOidcCallbackAdapterFactory callbackAdapterFactory)
     {
-        public const string MechanismName = "MONGODB-OIDC";
-
-        public static OidcSaslMechanism Create(SaslContext context)
-            => Create(context, OidcCallbackAdapterCachingFactory.Instance);
-
-        public static OidcSaslMechanism Create(
-            SaslContext context,
-            IOidcCallbackAdapterFactory callbackAdapterFactory)
+        Ensure.IsNotNull(context, nameof(context));
+        Ensure.IsNotNull(callbackAdapterFactory, nameof(callbackAdapterFactory));
+        if (context.Mechanism != MechanismName)
         {
-            Ensure.IsNotNull(context, nameof(context));
-            Ensure.IsNotNull(callbackAdapterFactory, nameof(callbackAdapterFactory));
-            if (context.Mechanism != MechanismName)
-            {
-                throw new InvalidOperationException($"Unexpected authentication mechanism: {context.Mechanism}");
-            }
-
-            if (context.Identity.Source != "$external")
-            {
-                throw new ArgumentException("MONGODB-OIDC authentication must use the $external authentication source.", nameof(context.Identity.Source));
-            }
-
-            if (context.IdentityEvidence is PasswordEvidence)
-            {
-                throw new NotSupportedException("OIDC authenticator cannot be constructed with password.");
-            }
-
-            var configuration = new OidcConfiguration(context.ClusterEndPoints, context.Identity.Username, context.MechanismProperties);
-            var callbackAdapter = callbackAdapterFactory.Get(configuration);
-            return new OidcSaslMechanism(callbackAdapter, configuration);
+            throw new InvalidOperationException($"Unexpected authentication mechanism: {context.Mechanism}");
         }
 
-        private readonly IOidcCallbackAdapter _oidcCallback;
-
-        private OidcSaslMechanism(IOidcCallbackAdapter oidcCallback, OidcConfiguration configuration)
+        if (context.Identity.Source != "$external")
         {
-            _oidcCallback = oidcCallback;
-            Configuration = configuration;
+            throw new ArgumentException("MONGODB-OIDC authentication must use the $external authentication source.", nameof(context.Identity.Source));
         }
 
-        public OidcConfiguration Configuration { get; }
-
-        public string DatabaseName => "$external";
-
-        public string Name => MechanismName;
-
-        public ISaslStep CreateSpeculativeAuthenticationStep()
+        if (context.IdentityEvidence is PasswordEvidence)
         {
-            var oidcCredentials = _oidcCallback.CachedCredentials;
-
-            if (oidcCredentials?.IsExpired != false)
-            {
-                return null;
-            }
-
-            return new OidcCachedCredentialsSaslStep(oidcCredentials);
+            throw new NotSupportedException("OIDC authenticator cannot be constructed with password.");
         }
 
-        public BsonDocument CustomizeSaslStartCommand(BsonDocument startCommand) => startCommand;
+        var configuration = new OidcConfiguration(context.ClusterEndPoints, context.Identity.Username, context.MechanismProperties);
+        var callbackAdapter = callbackAdapterFactory.Get(configuration);
+        return new OidcSaslMechanism(callbackAdapter, configuration);
+    }
 
-        public void Dispose()
+    private readonly IOidcCallbackAdapter _oidcCallback;
+
+    private OidcSaslMechanism(IOidcCallbackAdapter oidcCallback, OidcConfiguration configuration)
+    {
+        _oidcCallback = oidcCallback;
+        Configuration = configuration;
+    }
+
+    public OidcConfiguration Configuration { get; }
+
+    public string DatabaseName => "$external";
+
+    public string Name => MechanismName;
+
+    public ISaslStep CreateSpeculativeAuthenticationStep()
+    {
+        var oidcCredentials = _oidcCallback.CachedCredentials;
+
+        if (oidcCredentials?.IsExpired != false)
         {
-            _oidcCallback?.Dispose();
+            return null;
         }
 
-        public ISaslStep Initialize(SaslConversation conversation, ConnectionDescription description)
+        return new OidcCachedCredentialsSaslStep(oidcCredentials);
+    }
+
+    public BsonDocument CustomizeSaslStartCommand(BsonDocument startCommand) => startCommand;
+
+    public void Dispose()
+    {
+        _oidcCallback?.Dispose();
+    }
+
+    public ISaslStep Initialize(SaslConversation conversation, ConnectionDescription description)
+    {
+        var cachedCredentials = _oidcCallback.CachedCredentials;
+
+        if (cachedCredentials != null)
         {
-            var cachedCredentials = _oidcCallback.CachedCredentials;
-
-            if (cachedCredentials != null)
-            {
-                return new OidcCachedCredentialsSaslStep(cachedCredentials);
-            }
-
-            return new OidcObtainCredentialsSaslStep(_oidcCallback, Configuration.PrincipalName);
+            return new OidcCachedCredentialsSaslStep(cachedCredentials);
         }
 
-        public void OnReAuthenticationRequired()
-            => _oidcCallback.InvalidateCachedCredentials();
+        return new OidcObtainCredentialsSaslStep(_oidcCallback, Configuration.PrincipalName);
+    }
 
-        public bool TryHandleAuthenticationException(
-            MongoException exception,
-            ISaslStep step,
-            SaslConversation conversation,
-            ConnectionDescription description,
-            out ISaslStep nextStep)
+    public void OnReAuthenticationRequired()
+        => _oidcCallback.InvalidateCachedCredentials();
+
+    public bool TryHandleAuthenticationException(
+        MongoException exception,
+        ISaslStep step,
+        SaslConversation conversation,
+        ConnectionDescription description,
+        out ISaslStep nextStep)
+    {
+        nextStep = null;
+        if (!IsAuthenticationError(exception))
         {
-            nextStep = null;
-            if (!IsAuthenticationError(exception))
-            {
-                return false;
-            }
-
-            var oidcStep = (OidcSaslStep)step;
-            _oidcCallback.InvalidateCachedCredentials(oidcStep.UsedCredentials);
-
-            if (step is OidcCachedCredentialsSaslStep)
-            {
-                nextStep = new OidcObtainCredentialsSaslStep(_oidcCallback, Configuration.PrincipalName);
-                return true;
-            }
-
             return false;
         }
 
-        private static bool IsAuthenticationError(MongoException ex)
-            => ex is MongoCommandException mongoCommandException &&
-               mongoCommandException.Code == (int)ServerErrorCode.AuthenticationFailed;
+        var oidcStep = (OidcSaslStep)step;
+        _oidcCallback.InvalidateCachedCredentials(oidcStep.UsedCredentials);
+
+        if (step is OidcCachedCredentialsSaslStep)
+        {
+            nextStep = new OidcObtainCredentialsSaslStep(_oidcCallback, Configuration.PrincipalName);
+            return true;
+        }
+
+        return false;
     }
+
+    private static bool IsAuthenticationError(MongoException ex)
+        => ex is MongoCommandException mongoCommandException &&
+           mongoCommandException.Code == (int)ServerErrorCode.AuthenticationFailed;
 }

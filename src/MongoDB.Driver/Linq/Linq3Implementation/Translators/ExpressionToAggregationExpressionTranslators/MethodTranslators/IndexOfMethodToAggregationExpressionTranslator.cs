@@ -23,128 +23,127 @@ using MongoDB.Driver.Linq.Linq3Implementation.ExtensionMethods;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class IndexOfMethodToAggregationExpressionTranslator
 {
-    internal static class IndexOfMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        if (IsStringIndexOfMethod(expression, out var objectExpression, out var valueExpression, out var startIndexExpression, out var countExpression, out var comparisonTypeExpression))
         {
-            if (IsStringIndexOfMethod(expression, out var objectExpression, out var valueExpression, out var startIndexExpression, out var countExpression, out var comparisonTypeExpression))
+            var objectTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, objectExpression);
+            var valueTranslation = TranslateValue();
+            TranslatedExpression startIndexTranslation = null;
+            if (startIndexExpression != null)
             {
-                var objectTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, objectExpression);
-                var valueTranslation = TranslateValue();
-                TranslatedExpression startIndexTranslation = null;
-                if (startIndexExpression != null)
-                {
-                    startIndexTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, startIndexExpression);
-                    SerializationHelper.EnsureRepresentationIsNumeric(expression, startIndexExpression, startIndexTranslation);
-                }
-                TranslatedExpression countTranslation = null;
-                if (countExpression != null)
-                {
-                    countTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, countExpression);
-                    SerializationHelper.EnsureRepresentationIsNumeric(expression, countExpression, countTranslation);
-                }
-                var ordinal = GetOrdinalFromComparisonType();
+                startIndexTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, startIndexExpression);
+                SerializationHelper.EnsureRepresentationIsNumeric(expression, startIndexExpression, startIndexTranslation);
+            }
+            TranslatedExpression countTranslation = null;
+            if (countExpression != null)
+            {
+                countTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, countExpression);
+                SerializationHelper.EnsureRepresentationIsNumeric(expression, countExpression, countTranslation);
+            }
+            var ordinal = GetOrdinalFromComparisonType();
 
-                var endAst = CreateEndAst(startIndexTranslation?.Ast, countTranslation?.Ast);
+            var endAst = CreateEndAst(startIndexTranslation?.Ast, countTranslation?.Ast);
 
-                AstExpression ast;
-                if (expression.Method.IsOneOf(StringMethod.IndexOfBytesOverloads) || ordinal)
-                {
-                    ast = AstExpression.IndexOfBytes(objectTranslation.Ast, valueTranslation.Ast, startIndexTranslation?.Ast, endAst);
-                }
-                else
-                {
-                    ast = AstExpression.IndexOfCP(objectTranslation.Ast, valueTranslation.Ast, startIndexTranslation?.Ast, endAst);
-                }
-
-                return new TranslatedExpression(expression, ast, new Int32Serializer());
+            AstExpression ast;
+            if (expression.Method.IsOneOf(StringMethod.IndexOfBytesOverloads) || ordinal)
+            {
+                ast = AstExpression.IndexOfBytes(objectTranslation.Ast, valueTranslation.Ast, startIndexTranslation?.Ast, endAst);
+            }
+            else
+            {
+                ast = AstExpression.IndexOfCP(objectTranslation.Ast, valueTranslation.Ast, startIndexTranslation?.Ast, endAst);
             }
 
-            throw new ExpressionNotSupportedException(expression);
+            return new TranslatedExpression(expression, ast, new Int32Serializer());
+        }
 
-            TranslatedExpression TranslateValue()
+        throw new ExpressionNotSupportedException(expression);
+
+        TranslatedExpression TranslateValue()
+        {
+            if (valueExpression.Type == typeof(char))
             {
-                if (valueExpression.Type == typeof(char))
-                {
-                    var c = valueExpression.GetConstantValue<char>(containingExpression: expression);
-                    var value = new string(c, 1);
-                    return new TranslatedExpression(valueExpression, value, new StringSerializer());
-                }
-                else
-                {
-                    return ExpressionToAggregationExpressionTranslator.Translate(context, valueExpression);
-                }
+                var c = valueExpression.GetConstantValue<char>(containingExpression: expression);
+                var value = new string(c, 1);
+                return new TranslatedExpression(valueExpression, value, new StringSerializer());
             }
-
-            bool GetOrdinalFromComparisonType()
+            else
             {
-                if (comparisonTypeExpression == null)
-                {
-                    return false;
-                }
-
-                var comparisonType = comparisonTypeExpression.GetConstantValue<StringComparison>(containingExpression: expression);
-                switch (comparisonType)
-                {
-                    case StringComparison.CurrentCulture: return false;
-                    case StringComparison.Ordinal: return true;
-                }
-
-                throw new ExpressionNotSupportedException(comparisonTypeExpression, expression);
-            }
-
-            AstExpression CreateEndAst(AstExpression startIndexAst, AstExpression countAst)
-            {
-                if (startIndexAst == null || countAst == null)
-                {
-                    return null;
-                }
-
-                return AstExpression.Add(startIndexAst, countAst);
+                return ExpressionToAggregationExpressionTranslator.Translate(context, valueExpression);
             }
         }
 
-        private static bool IsStringIndexOfMethod(
-            MethodCallExpression expression,
-            out Expression instanceExpression,
-            out Expression valueExpression,
-            out Expression startIndexExpression,
-            out Expression countExpression,
-            out Expression comparisonTypeExpression)
+        bool GetOrdinalFromComparisonType()
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
-
-            if (method.IsOneOf(StringMethod.IndexOfOverloads))
+            if (comparisonTypeExpression == null)
             {
-                if (method.IsOneOf(StringMethod.IndexOfBytesOverloads))
-                {
-                    instanceExpression = arguments[0];
-                    valueExpression = arguments[1];
-                    startIndexExpression = method.IsOneOf(StringMethod.IndexOfWithStartIndexOverloads) ? arguments[2] : null;
-                    countExpression = method.IsOneOf(StringMethod.IndexOfWithCountOverloads) ? arguments[3] : null;
-                    comparisonTypeExpression = null;
-                    return true;
-                }
-                else
-                {
-                    instanceExpression = expression.Object;
-                    valueExpression = arguments[0];
-                    startIndexExpression = method.IsOneOf(StringMethod.IndexOfWithStartIndexOverloads) ? arguments[1] : null;
-                    countExpression = method.IsOneOf(StringMethod.IndexOfWithCountOverloads) ? arguments[2] : null;
-                    comparisonTypeExpression = method.IsOneOf(StringMethod.IndexOfWithStringComparisonOverloads) ? arguments.Last() : null;
-                    return true;
-                }
+                return false;
             }
 
-            instanceExpression = null;
-            valueExpression = null;
-            startIndexExpression = null;
-            countExpression = null;
-            comparisonTypeExpression = null;
-            return false;
+            var comparisonType = comparisonTypeExpression.GetConstantValue<StringComparison>(containingExpression: expression);
+            switch (comparisonType)
+            {
+                case StringComparison.CurrentCulture: return false;
+                case StringComparison.Ordinal: return true;
+            }
+
+            throw new ExpressionNotSupportedException(comparisonTypeExpression, expression);
         }
+
+        AstExpression CreateEndAst(AstExpression startIndexAst, AstExpression countAst)
+        {
+            if (startIndexAst == null || countAst == null)
+            {
+                return null;
+            }
+
+            return AstExpression.Add(startIndexAst, countAst);
+        }
+    }
+
+    private static bool IsStringIndexOfMethod(
+        MethodCallExpression expression,
+        out Expression instanceExpression,
+        out Expression valueExpression,
+        out Expression startIndexExpression,
+        out Expression countExpression,
+        out Expression comparisonTypeExpression)
+    {
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(StringMethod.IndexOfOverloads))
+        {
+            if (method.IsOneOf(StringMethod.IndexOfBytesOverloads))
+            {
+                instanceExpression = arguments[0];
+                valueExpression = arguments[1];
+                startIndexExpression = method.IsOneOf(StringMethod.IndexOfWithStartIndexOverloads) ? arguments[2] : null;
+                countExpression = method.IsOneOf(StringMethod.IndexOfWithCountOverloads) ? arguments[3] : null;
+                comparisonTypeExpression = null;
+                return true;
+            }
+            else
+            {
+                instanceExpression = expression.Object;
+                valueExpression = arguments[0];
+                startIndexExpression = method.IsOneOf(StringMethod.IndexOfWithStartIndexOverloads) ? arguments[1] : null;
+                countExpression = method.IsOneOf(StringMethod.IndexOfWithCountOverloads) ? arguments[2] : null;
+                comparisonTypeExpression = method.IsOneOf(StringMethod.IndexOfWithStringComparisonOverloads) ? arguments.Last() : null;
+                return true;
+            }
+        }
+
+        instanceExpression = null;
+        valueExpression = null;
+        startIndexExpression = null;
+        countExpression = null;
+        comparisonTypeExpression = null;
+        return false;
     }
 }

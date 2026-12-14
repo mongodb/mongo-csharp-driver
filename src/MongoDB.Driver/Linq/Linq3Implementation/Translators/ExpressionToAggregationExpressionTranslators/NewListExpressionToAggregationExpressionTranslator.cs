@@ -20,38 +20,37 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators;
+
+internal static class NewListExpressionToAggregationExpressionTranslator
 {
-    internal static class NewListExpressionToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, NewExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, NewExpression expression)
+        var listType = expression.Type;
+        var listItemType = listType.GetGenericArguments()[0];
+        var arguments = expression.Arguments;
+
+        if (arguments.Count == 1)
         {
-            var listType = expression.Type;
-            var listItemType = listType.GetGenericArguments()[0];
-            var arguments = expression.Arguments;
-
-            if (arguments.Count == 1)
+            var argument = arguments[0];
+            var argumentType = argument.Type;
+            if (argumentType.IsConstructedGenericType && argumentType.GetGenericTypeDefinition().ImplementsInterface(typeof(IEnumerable<>)))
             {
-                var argument = arguments[0];
-                var argumentType = argument.Type;
-                if (argumentType.IsConstructedGenericType && argumentType.GetGenericTypeDefinition().ImplementsInterface(typeof(IEnumerable<>)))
+                var enumerableInterface = argumentType.GetIEnumerableGenericInterface();
+                var argumentItemType = enumerableInterface.GetGenericArguments()[0];
+                if (argumentItemType == listItemType)
                 {
-                    var enumerableInterface = argumentType.GetIEnumerableGenericInterface();
-                    var argumentItemType = enumerableInterface.GetGenericArguments()[0];
-                    if (argumentItemType == listItemType)
-                    {
-                        var collectionExpression = argument;
-                        var collectionTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, collectionExpression);
-                        var listSerializerType = typeof(EnumerableInterfaceImplementerSerializer<,>).MakeGenericType(listType, listItemType);
-                        var listItemSerializer = ArraySerializerHelper.GetItemSerializer(collectionTranslation.Serializer);
-                        var listSerializer = (IBsonSerializer)Activator.CreateInstance(listSerializerType, listItemSerializer);
+                    var collectionExpression = argument;
+                    var collectionTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, collectionExpression);
+                    var listSerializerType = typeof(EnumerableInterfaceImplementerSerializer<,>).MakeGenericType(listType, listItemType);
+                    var listItemSerializer = ArraySerializerHelper.GetItemSerializer(collectionTranslation.Serializer);
+                    var listSerializer = (IBsonSerializer)Activator.CreateInstance(listSerializerType, listItemSerializer);
 
-                        return new TranslatedExpression(expression, collectionTranslation.Ast, listSerializer);
-                    }
+                    return new TranslatedExpression(expression, collectionTranslation.Ast, listSerializer);
                 }
             }
-
-            throw new ExpressionNotSupportedException(expression);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

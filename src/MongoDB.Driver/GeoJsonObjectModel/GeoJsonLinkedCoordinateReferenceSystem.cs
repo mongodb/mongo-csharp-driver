@@ -16,59 +16,58 @@
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver.GeoJsonObjectModel.Serializers;
 
-namespace MongoDB.Driver.GeoJsonObjectModel
+namespace MongoDB.Driver.GeoJsonObjectModel;
+
+/// <summary>
+/// Represents a GeoJson linked coordinate reference system.
+/// </summary>
+[BsonSerializer(typeof(GeoJsonLinkedCoordinateReferenceSystemSerializer))]
+public class GeoJsonLinkedCoordinateReferenceSystem : GeoJsonCoordinateReferenceSystem
 {
+    private readonly string _href;
+    private readonly string _hrefType;
+
     /// <summary>
-    /// Represents a GeoJson linked coordinate reference system.
+    /// Initializes a new instance of the <see cref="GeoJsonLinkedCoordinateReferenceSystem"/> class.
     /// </summary>
-    [BsonSerializer(typeof(GeoJsonLinkedCoordinateReferenceSystemSerializer))]
-    public class GeoJsonLinkedCoordinateReferenceSystem : GeoJsonCoordinateReferenceSystem
+    /// <param name="href">The href.</param>
+    public GeoJsonLinkedCoordinateReferenceSystem(string href)
     {
-        private readonly string _href;
-        private readonly string _hrefType;
+        _href = href;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJsonLinkedCoordinateReferenceSystem"/> class.
-        /// </summary>
-        /// <param name="href">The href.</param>
-        public GeoJsonLinkedCoordinateReferenceSystem(string href)
-        {
-            _href = href;
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="GeoJsonLinkedCoordinateReferenceSystem"/> class.
+    /// </summary>
+    /// <param name="href">The href.</param>
+    /// <param name="hrefType">Type of the href.</param>
+    public GeoJsonLinkedCoordinateReferenceSystem(string href, string hrefType)
+    {
+        _href = href;
+        _hrefType = hrefType;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJsonLinkedCoordinateReferenceSystem"/> class.
-        /// </summary>
-        /// <param name="href">The href.</param>
-        /// <param name="hrefType">Type of the href.</param>
-        public GeoJsonLinkedCoordinateReferenceSystem(string href, string hrefType)
-        {
-            _href = href;
-            _hrefType = hrefType;
-        }
+    /// <summary>
+    /// Gets the href.
+    /// </summary>
+    public string HRef
+    {
+        get { return _href; }
+    }
 
-        /// <summary>
-        /// Gets the href.
-        /// </summary>
-        public string HRef
-        {
-            get { return _href; }
-        }
+    /// <summary>
+    /// Gets the type of the href.
+    /// </summary>
+    public string HRefType
+    {
+        get { return _hrefType; }
+    }
 
-        /// <summary>
-        /// Gets the type of the href.
-        /// </summary>
-        public string HRefType
-        {
-            get { return _hrefType; }
-        }
-
-        /// <summary>
-        /// Gets the type of the GeoJson coordinate reference system.
-        /// </summary>
-        public override string Type
-        {
-            get { return "link"; }
-        }
+    /// <summary>
+    /// Gets the type of the GeoJson coordinate reference system.
+    /// </summary>
+    public override string Type
+    {
+        get { return "link"; }
     }
 }

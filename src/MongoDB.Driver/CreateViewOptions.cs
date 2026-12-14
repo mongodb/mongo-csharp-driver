@@ -17,63 +17,62 @@ using System;
 using MongoDB.Bson.Serialization;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Options for creating a view.
+/// </summary>
+/// <typeparam name="TDocument">The type of the documents.</typeparam>
+public class CreateViewOptions<TDocument>
 {
+    private Collation _collation;
+    private IBsonSerializer<TDocument> _documentSerializer;
+    private IBsonSerializerRegistry _serializerRegistry;
+    private TimeSpan? _timeout;
+
     /// <summary>
-    /// Options for creating a view.
+    /// Gets or sets the collation.
     /// </summary>
-    /// <typeparam name="TDocument">The type of the documents.</typeparam>
-    public class CreateViewOptions<TDocument>
+    /// <value>
+    /// The collation.
+    /// </value>
+    public Collation Collation
     {
-        private Collation _collation;
-        private IBsonSerializer<TDocument> _documentSerializer;
-        private IBsonSerializerRegistry _serializerRegistry;
-        private TimeSpan? _timeout;
+        get { return _collation; }
+        set { _collation = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets the collation.
-        /// </summary>
-        /// <value>
-        /// The collation.
-        /// </value>
-        public Collation Collation
-        {
-            get { return _collation; }
-            set { _collation = value; }
-        }
+    /// <summary>
+    /// Gets or sets the document serializer.
+    /// </summary>
+    /// <value>
+    /// The document serializer.
+    /// </value>
+    public IBsonSerializer<TDocument> DocumentSerializer
+    {
+        get { return _documentSerializer; }
+        set { _documentSerializer = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets the document serializer.
-        /// </summary>
-        /// <value>
-        /// The document serializer.
-        /// </value>
-        public IBsonSerializer<TDocument> DocumentSerializer
-        {
-            get { return _documentSerializer; }
-            set { _documentSerializer = value; }
-        }
+    /// <summary>
+    /// Gets or sets the serializer registry.
+    /// </summary>
+    /// <value>
+    /// The serializer registry.
+    /// </value>
+    public IBsonSerializerRegistry SerializerRegistry
+    {
+        get { return _serializerRegistry; }
+        set { _serializerRegistry = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets the serializer registry.
-        /// </summary>
-        /// <value>
-        /// The serializer registry.
-        /// </value>
-        public IBsonSerializerRegistry SerializerRegistry
-        {
-            get { return _serializerRegistry; }
-            set { _serializerRegistry = value; }
-        }
-
-        /// <summary>
-        /// Gets or sets the operation timeout.
-        /// </summary>
-        // TODO: CSOT: Make it public when CSOT will be ready for GA
-        internal TimeSpan? Timeout
-        {
-            get => _timeout;
-            set => _timeout = Ensure.IsNullOrValidTimeout(value, nameof(Timeout));
-        }
+    /// <summary>
+    /// Gets or sets the operation timeout.
+    /// </summary>
+    // TODO: CSOT: Make it public when CSOT will be ready for GA
+    internal TimeSpan? Timeout
+    {
+        get => _timeout;
+        set => _timeout = Ensure.IsNullOrValidTimeout(value, nameof(Timeout));
     }
 }

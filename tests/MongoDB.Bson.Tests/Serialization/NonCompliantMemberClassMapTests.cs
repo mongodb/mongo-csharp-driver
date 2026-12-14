@@ -21,64 +21,63 @@ using Xunit;
 
 // this test doesn't pass against .NET Core because the Test class doesn't have a default constructor
 
-namespace MongoDB.Bson.Tests.Serialization
+namespace MongoDB.Bson.Tests.Serialization;
+
+// Regression test for CSHARP-104.
+public class NonCompliantMemberClassMapTests
 {
-    // Regression test for CSHARP-104.
-    public class NonCompliantMemberClassMapTests
-    {
-        private static bool s_firstTime = true;
+    private static bool s_firstTime = true;
 
 #pragma warning disable 169, 414 // never used
-        private class Test
+    private class Test
+    {
+        static Test()
         {
-            static Test()
-            {
-            }
-
-            private const string Literal = "constant";
-            private readonly string _readOnly;
-            private string _getOnly;
-            private string _setOnly;
-
-            public Test(string value)
-            {
-                _getOnly = value;
-            }
-
-            public ObjectId Id { get; set; }
-            public string GetOnly { get { return _getOnly; } }
-            public string SetOnly { set { _setOnly = value; } }
         }
+
+        private const string Literal = "constant";
+        private readonly string _readOnly;
+        private string _getOnly;
+        private string _setOnly;
+
+        public Test(string value)
+        {
+            _getOnly = value;
+        }
+
+        public ObjectId Id { get; set; }
+        public string GetOnly { get { return _getOnly; } }
+        public string SetOnly { set { _setOnly = value; } }
+    }
 #pragma warning restore
 
-        [Fact]
-        public void TestClassMap()
+    [Fact]
+    public void TestClassMap()
+    {
+        // this test passes normally when the Test class is automapped
+        // uncomment all or parts of the class map initialization code to test
+        // the exceptions thrown for each non-compliant field or property
+
+        if (s_firstTime)
         {
-            // this test passes normally when the Test class is automapped
-            // uncomment all or parts of the class map initialization code to test
-            // the exceptions thrown for each non-compliant field or property
-
-            if (s_firstTime)
+            BsonClassMap.RegisterClassMap<Test>(cm =>
             {
-                BsonClassMap.RegisterClassMap<Test>(cm =>
-                {
-                    cm.AutoMap();
-                    // cm.MapField("literal");
-                    // cm.MapField("readOnly");
-                    // cm.MapField("notfound");
-                    // cm.MapProperty("GetOnly");
-                    // cm.MapProperty("SetOnly");
-                    // cm.MapProperty("notfound");
-                    // cm.MapMember(null);
-                });
-                s_firstTime = false;
-            }
-
-            var test = new Test("x") { SetOnly = "y" };
-            var bson = test.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<Test>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
+                cm.AutoMap();
+                // cm.MapField("literal");
+                // cm.MapField("readOnly");
+                // cm.MapField("notfound");
+                // cm.MapProperty("GetOnly");
+                // cm.MapProperty("SetOnly");
+                // cm.MapProperty("notfound");
+                // cm.MapMember(null);
+            });
+            s_firstTime = false;
         }
+
+        var test = new Test("x") { SetOnly = "y" };
+        var bson = test.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<Test>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
     }
 }
 #endif

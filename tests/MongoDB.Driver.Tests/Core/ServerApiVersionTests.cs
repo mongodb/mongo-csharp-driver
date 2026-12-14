@@ -17,47 +17,46 @@ using System;
 using FluentAssertions;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Tests
+namespace MongoDB.Driver.Core.Tests;
+
+public class ServerApiVersionTests
 {
-    public class ServerApiVersionTests
+    [Fact]
+    public void constructor_should_throw_when_versionString_is_null()
     {
-        [Fact]
-        public void constructor_should_throw_when_versionString_is_null()
-        {
-            var exception = Record.Exception(() => new ServerApiVersion(null));
+        var exception = Record.Exception(() => new ServerApiVersion(null));
 
-            var argumentException = exception.Should().BeOfType<ArgumentNullException>().Subject;
-            argumentException.ParamName.Should().Be("versionString");
-        }
+        var argumentException = exception.Should().BeOfType<ArgumentNullException>().Subject;
+        argumentException.ParamName.Should().Be("versionString");
+    }
 
-        [Theory]
-        [InlineData(null, null, true)]
-        [InlineData(null, "1", false)]
-        [InlineData("1", null, false)]
-        [InlineData("1", "1", true)]
-        [InlineData("1", "2", false)]
-        [InlineData("2", "1", false)]
-        [InlineData("2", "2", true)]
-        public void Equals_should_return_expected_result(string alphaVersionString, string betaVersionString, bool expectedResult)
-        {
-            var alpha = alphaVersionString == null ? null : new ServerApiVersion(alphaVersionString);
-            var beta = betaVersionString == null ? null : new ServerApiVersion(betaVersionString);
-            var alphaHashCode = alpha?.GetHashCode();
-            var betaHashCode = beta?.GetHashCode();
-            alpha?.Equals(beta).Should().Be(expectedResult);
-            (alpha == beta).Should().Be(expectedResult);
-            (alpha != beta).Should().Be(!expectedResult);
-            (alphaHashCode == betaHashCode).Should().Be(expectedResult);
-        }
+    [Theory]
+    [InlineData(null, null, true)]
+    [InlineData(null, "1", false)]
+    [InlineData("1", null, false)]
+    [InlineData("1", "1", true)]
+    [InlineData("1", "2", false)]
+    [InlineData("2", "1", false)]
+    [InlineData("2", "2", true)]
+    public void Equals_should_return_expected_result(string alphaVersionString, string betaVersionString, bool expectedResult)
+    {
+        var alpha = alphaVersionString == null ? null : new ServerApiVersion(alphaVersionString);
+        var beta = betaVersionString == null ? null : new ServerApiVersion(betaVersionString);
+        var alphaHashCode = alpha?.GetHashCode();
+        var betaHashCode = beta?.GetHashCode();
+        alpha?.Equals(beta).Should().Be(expectedResult);
+        (alpha == beta).Should().Be(expectedResult);
+        (alpha != beta).Should().Be(!expectedResult);
+        (alphaHashCode == betaHashCode).Should().Be(expectedResult);
+    }
 
-        [Fact]
-        public void ToString_should_return_expected_result()
-        {
-            var version = ServerApiVersion.V1;
+    [Fact]
+    public void ToString_should_return_expected_result()
+    {
+        var version = ServerApiVersion.V1;
 
-            var result = version.ToString();
+        var result = version.ToString();
 
-            result.Should().Be("1");
-        }
+        result.Should().Be("1");
     }
 }

@@ -16,17 +16,16 @@
 using System;
 using System.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
+namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection;
+
+internal static class NullableDateTimeMethod
 {
-    internal static class NullableDateTimeMethod
+    private static readonly MethodInfo s_toStringWithFormatAndTimezoneAndOnNull;
+
+    static NullableDateTimeMethod()
     {
-        private static readonly MethodInfo s_toStringWithFormatAndTimezoneAndOnNull;
-
-        static NullableDateTimeMethod()
-        {
-            s_toStringWithFormatAndTimezoneAndOnNull = ReflectionInfo.Method((DateTime? @this, string format, string timezone, string onNull) => @this.ToString(format, timezone, onNull));
-        }
-
-        public static MethodInfo ToStringWithFormatAndTimezoneAndOnNull => s_toStringWithFormatAndTimezoneAndOnNull;
+        s_toStringWithFormatAndTimezoneAndOnNull = ReflectionInfo.Method((DateTime? @this, string format, string timezone, string onNull) => @this.ToString(format, timezone, onNull));
     }
+
+    public static MethodInfo ToStringWithFormatAndTimezoneAndOnNull => s_toStringWithFormatAndTimezoneAndOnNull;
 }

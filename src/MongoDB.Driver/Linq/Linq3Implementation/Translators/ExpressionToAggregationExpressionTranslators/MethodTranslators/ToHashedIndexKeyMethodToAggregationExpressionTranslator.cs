@@ -18,25 +18,24 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class ToHashedIndexKeyMethodToAggregationExpressionTranslator
 {
-    internal static class ToHashedIndexKeyMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.Is(MqlMethod.ToHashedIndexKey))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var valueExpression = arguments[0];
+            var valueTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, valueExpression);
+            var ast = AstExpression.Unary(AstUnaryOperator.ToHashedIndexKey, valueTranslation.Ast);
 
-            if (method.Is(MqlMethod.ToHashedIndexKey))
-            {
-                var valueExpression = arguments[0];
-                var valueTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, valueExpression);
-                var ast = AstExpression.Unary(AstUnaryOperator.ToHashedIndexKey, valueTranslation.Ast);
-
-                return new TranslatedExpression(expression, ast, context.GetSerializer(expression));
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            return new TranslatedExpression(expression, ast, context.GetSerializer(expression));
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

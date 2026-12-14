@@ -17,108 +17,107 @@ using System;
 using System.Text;
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Bson.IO
+namespace MongoDB.Bson.IO;
+
+/// <summary>
+/// Represents settings for a BsonBinaryWriter.
+/// </summary>
+public class BsonBinaryWriterSettings : BsonWriterSettings
 {
+    private static BsonBinaryWriterSettings s_defaults = null; // delay creation to pick up the latest default values
+
+    private UTF8Encoding _encoding = Utf8Encodings.Strict;
+    private bool _fixOldBinarySubTypeOnOutput = true;
+    private int _maxDocumentSize = BsonSerializationDomain.Default.BsonDefaults.MaxDocumentSize;
+
     /// <summary>
-    /// Represents settings for a BsonBinaryWriter.
+    /// Initializes a new instance of the BsonBinaryWriterSettings class.
     /// </summary>
-    public class BsonBinaryWriterSettings : BsonWriterSettings
+    public BsonBinaryWriterSettings()
     {
-        private static BsonBinaryWriterSettings s_defaults = null; // delay creation to pick up the latest default values
+    }
 
-        private UTF8Encoding _encoding = Utf8Encodings.Strict;
-        private bool _fixOldBinarySubTypeOnOutput = true;
-        private int _maxDocumentSize = BsonSerializationDomain.Default.BsonDefaults.MaxDocumentSize;
-
-        /// <summary>
-        /// Initializes a new instance of the BsonBinaryWriterSettings class.
-        /// </summary>
-        public BsonBinaryWriterSettings()
+    /// <summary>
+    /// Gets or sets the default BsonBinaryWriter settings.
+    /// </summary>
+    public static BsonBinaryWriterSettings Defaults
+    {
+        get
         {
-        }
-
-        /// <summary>
-        /// Gets or sets the default BsonBinaryWriter settings.
-        /// </summary>
-        public static BsonBinaryWriterSettings Defaults
-        {
-            get
+            if (s_defaults == null)
             {
-                if (s_defaults == null)
-                {
-                    s_defaults = new BsonBinaryWriterSettings();
-                }
-                return s_defaults;
+                s_defaults = new BsonBinaryWriterSettings();
             }
-            set { s_defaults = value; }
+            return s_defaults;
         }
+        set { s_defaults = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets the Encoding.
-        /// </summary>
-        public UTF8Encoding Encoding
+    /// <summary>
+    /// Gets or sets the Encoding.
+    /// </summary>
+    public UTF8Encoding Encoding
+    {
+        get { return _encoding; }
+        set
         {
-            get { return _encoding; }
-            set
+            if (value == null)
             {
-                if (value == null)
-                {
-                    throw new ArgumentNullException("value");
-                }
-                if (IsFrozen) { throw new InvalidOperationException("BsonBinaryWriterSettings is frozen."); }
-                _encoding = value;
+                throw new ArgumentNullException("value");
             }
+            if (IsFrozen) { throw new InvalidOperationException("BsonBinaryWriterSettings is frozen."); }
+            _encoding = value;
         }
+    }
 
-        /// <summary>
-        /// Gets or sets whether to fix the old binary data subtype on output.
-        /// </summary>
-        public bool FixOldBinarySubTypeOnOutput
+    /// <summary>
+    /// Gets or sets whether to fix the old binary data subtype on output.
+    /// </summary>
+    public bool FixOldBinarySubTypeOnOutput
+    {
+        get { return _fixOldBinarySubTypeOnOutput; }
+        set
         {
-            get { return _fixOldBinarySubTypeOnOutput; }
-            set
-            {
-                if (IsFrozen) { throw new InvalidOperationException("BsonBinaryWriterSettings is frozen."); }
-                _fixOldBinarySubTypeOnOutput = value;
-            }
+            if (IsFrozen) { throw new InvalidOperationException("BsonBinaryWriterSettings is frozen."); }
+            _fixOldBinarySubTypeOnOutput = value;
         }
+    }
 
-        /// <summary>
-        /// Gets or sets the max document size.
-        /// </summary>
-        public int MaxDocumentSize
+    /// <summary>
+    /// Gets or sets the max document size.
+    /// </summary>
+    public int MaxDocumentSize
+    {
+        get { return _maxDocumentSize; }
+        set
         {
-            get { return _maxDocumentSize; }
-            set
-            {
-                if (IsFrozen) { throw new InvalidOperationException("BsonBinaryWriterSettings is frozen."); }
-                _maxDocumentSize = value;
-            }
+            if (IsFrozen) { throw new InvalidOperationException("BsonBinaryWriterSettings is frozen."); }
+            _maxDocumentSize = value;
         }
+    }
 
-        /// <summary>
-        /// Creates a clone of the settings.
-        /// </summary>
-        /// <returns>A clone of the settings.</returns>
-        public new BsonBinaryWriterSettings Clone()
-        {
-            return (BsonBinaryWriterSettings)CloneImplementation();
-        }
+    /// <summary>
+    /// Creates a clone of the settings.
+    /// </summary>
+    /// <returns>A clone of the settings.</returns>
+    public new BsonBinaryWriterSettings Clone()
+    {
+        return (BsonBinaryWriterSettings)CloneImplementation();
+    }
 
-        /// <summary>
-        /// Creates a clone of the settings.
-        /// </summary>
-        /// <returns>A clone of the settings.</returns>
-        protected override BsonWriterSettings CloneImplementation()
+    /// <summary>
+    /// Creates a clone of the settings.
+    /// </summary>
+    /// <returns>A clone of the settings.</returns>
+    protected override BsonWriterSettings CloneImplementation()
+    {
+        var clone = new BsonBinaryWriterSettings
         {
-            var clone = new BsonBinaryWriterSettings
-            {
-                Encoding = _encoding,
-                FixOldBinarySubTypeOnOutput = _fixOldBinarySubTypeOnOutput,
-                MaxDocumentSize = _maxDocumentSize,
-                MaxSerializationDepth = MaxSerializationDepth
-            };
-            return clone;
-        }
+            Encoding = _encoding,
+            FixOldBinarySubTypeOnOutput = _fixOldBinarySubTypeOnOutput,
+            MaxDocumentSize = _maxDocumentSize,
+            MaxSerializationDepth = MaxSerializationDepth
+        };
+        return clone;
     }
 }

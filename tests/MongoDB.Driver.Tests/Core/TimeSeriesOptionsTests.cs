@@ -17,71 +17,70 @@ using System;
 using FluentAssertions;
 using Xunit;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+public class TimeSeriesOptionsTests
 {
-    public class TimeSeriesOptionsTests
+    [Fact]
+    public void constructor_with_timeField_should_initialize_instance()
     {
-        [Fact]
-        public void constructor_with_timeField_should_initialize_instance()
-        {
-            const string timeField = "time";
-            var result = new TimeSeriesOptions(timeField);
+        const string timeField = "time";
+        var result = new TimeSeriesOptions(timeField);
 
-            result.TimeField.Should().Be(timeField);
-            result.MetaField.Should().BeNull();
-            result.Granularity.Should().BeNull();
-        }
+        result.TimeField.Should().Be(timeField);
+        result.MetaField.Should().BeNull();
+        result.Granularity.Should().BeNull();
+    }
 
-        [Fact]
-        public void constructor_with_null_timeField_should_throw()
-        {
-            const string timeField = null;
-            var exception = Record.Exception(() => new TimeSeriesOptions(timeField));
-            exception.Should().BeOfType<ArgumentNullException>();
-        }
+    [Fact]
+    public void constructor_with_null_timeField_should_throw()
+    {
+        const string timeField = null;
+        var exception = Record.Exception(() => new TimeSeriesOptions(timeField));
+        exception.Should().BeOfType<ArgumentNullException>();
+    }
 
-        [Fact]
-        public void constructor_with_empty_string_timeField_should_throw()
-        {
-            const string timeField = "";
-            var exception = Record.Exception(() => new TimeSeriesOptions(timeField));
-            exception.Should().BeOfType<ArgumentException>();
-        }
+    [Fact]
+    public void constructor_with_empty_string_timeField_should_throw()
+    {
+        const string timeField = "";
+        var exception = Record.Exception(() => new TimeSeriesOptions(timeField));
+        exception.Should().BeOfType<ArgumentException>();
+    }
 
-        [Fact]
-        public void constructor_with_all_parameters_should_initialize_instance()
-        {
-            const string timeField = "time";
-            const string metaField = "meta";
-            const TimeSeriesGranularity granularity = TimeSeriesGranularity.Hours;
-            const int bucketMaxSpanSeconds = 30;
-            const int bucketRoundingSeconds = 30;
+    [Fact]
+    public void constructor_with_all_parameters_should_initialize_instance()
+    {
+        const string timeField = "time";
+        const string metaField = "meta";
+        const TimeSeriesGranularity granularity = TimeSeriesGranularity.Hours;
+        const int bucketMaxSpanSeconds = 30;
+        const int bucketRoundingSeconds = 30;
 
-            var result = new TimeSeriesOptions(timeField, metaField, granularity, bucketMaxSpanSeconds, bucketRoundingSeconds);
+        var result = new TimeSeriesOptions(timeField, metaField, granularity, bucketMaxSpanSeconds, bucketRoundingSeconds);
 
-            result.TimeField.Should().Be(timeField);
-            result.MetaField.Should().Be(metaField);
-            result.Granularity.Should().Be(granularity);
-            result.BucketMaxSpanSeconds.Should().Be(bucketMaxSpanSeconds);
-            result.BucketRoundingSeconds.Should().Be(bucketRoundingSeconds);
-        }
+        result.TimeField.Should().Be(timeField);
+        result.MetaField.Should().Be(metaField);
+        result.Granularity.Should().Be(granularity);
+        result.BucketMaxSpanSeconds.Should().Be(bucketMaxSpanSeconds);
+        result.BucketRoundingSeconds.Should().Be(bucketRoundingSeconds);
+    }
 
-        [Theory]
-        [InlineData(true, "{ timeField: 'time' }")]
-        [InlineData(false, "{ timeField: 'time', metaField: 'meta', granularity: 'hours', bucketMaxSpanSeconds: 30, bucketRoundingSeconds: 30 }")]
-        public void ToBsonDocument_should_return_expected_result(bool withDefaults, string expected)
-        {
-            const string timeField = "time";
-            const string metaField = "meta";
-            const TimeSeriesGranularity granularity = TimeSeriesGranularity.Hours;
-            const int bucketMaxSpanSeconds = 30;
-            const int bucketRoundingSeconds = 30;
+    [Theory]
+    [InlineData(true, "{ timeField: 'time' }")]
+    [InlineData(false, "{ timeField: 'time', metaField: 'meta', granularity: 'hours', bucketMaxSpanSeconds: 30, bucketRoundingSeconds: 30 }")]
+    public void ToBsonDocument_should_return_expected_result(bool withDefaults, string expected)
+    {
+        const string timeField = "time";
+        const string metaField = "meta";
+        const TimeSeriesGranularity granularity = TimeSeriesGranularity.Hours;
+        const int bucketMaxSpanSeconds = 30;
+        const int bucketRoundingSeconds = 30;
 
-            var result = withDefaults
-                ? new TimeSeriesOptions(timeField)
-                : new TimeSeriesOptions(timeField, metaField, granularity, bucketMaxSpanSeconds, bucketRoundingSeconds);
+        var result = withDefaults
+            ? new TimeSeriesOptions(timeField)
+            : new TimeSeriesOptions(timeField, metaField, granularity, bucketMaxSpanSeconds, bucketRoundingSeconds);
 
-            result.ToBsonDocument().Should().Be(expected);
-        }
+        result.ToBsonDocument().Should().Be(expected);
     }
 }

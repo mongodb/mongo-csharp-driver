@@ -16,34 +16,33 @@
 using System;
 using System.Diagnostics;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Driver.Core.Bindings;
+
+/// <summary>
+/// Manages Activity.Current scope when executing operations within a transaction.
+/// Temporarily sets Activity.Current to the transaction activity so operation activities nest correctly,
+/// then restores to the original value to prevent AsyncLocal flow issues.
+/// </summary>
+internal sealed class TransactionActivityScope : IDisposable
 {
-    /// <summary>
-    /// Manages Activity.Current scope when executing operations within a transaction.
-    /// Temporarily sets Activity.Current to the transaction activity so operation activities nest correctly,
-    /// then restores to the original value to prevent AsyncLocal flow issues.
-    /// </summary>
-    internal sealed class TransactionActivityScope : IDisposable
+    private readonly Activity _originalActivity;
+
+    private TransactionActivityScope(Activity transactionActivity)
     {
-        private readonly Activity _originalActivity;
+        _originalActivity = Activity.Current;
+        Activity.Current = transactionActivity;
+    }
 
-        private TransactionActivityScope(Activity transactionActivity)
-        {
-            _originalActivity = Activity.Current;
-            Activity.Current = transactionActivity;
-        }
+    public static TransactionActivityScope CreateIfNeeded(CoreTransaction transaction)
+    {
+        var transactionActivity = transaction?.TransactionActivity;
+        return transactionActivity != null
+            ? new TransactionActivityScope(transactionActivity)
+            : null;
+    }
 
-        public static TransactionActivityScope CreateIfNeeded(CoreTransaction transaction)
-        {
-            var transactionActivity = transaction?.TransactionActivity;
-            return transactionActivity != null
-                ? new TransactionActivityScope(transactionActivity)
-                : null;
-        }
-
-        public void Dispose()
-        {
-            Activity.Current = _originalActivity;
-        }
+    public void Dispose()
+    {
+        Activity.Current = _originalActivity;
     }
 }

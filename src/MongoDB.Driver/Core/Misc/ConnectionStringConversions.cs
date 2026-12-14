@@ -13,18 +13,17 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Driver.Core.Misc;
+
+internal static class ConnectionStringConversions
 {
-    internal static class ConnectionStringConversions
+    /// <summary>
+    /// Gets the effective max connections.
+    /// </summary>
+    /// <param name="maxConnections">The max connections (0 means no max).</param>
+    /// <returns>The effective max connections.</returns>
+    public static int GetEffectiveMaxConnections(int maxConnections)
     {
-        /// <summary>
-        /// Gets the effective max connections.
-        /// </summary>
-        /// <param name="maxConnections">The max connections (0 means no max).</param>
-        /// <returns>The effective max connections.</returns>
-        public static int GetEffectiveMaxConnections(int maxConnections)
-        {
-            return maxConnections == 0 ? int.MaxValue : maxConnections;
-        }
+        return maxConnections == 0 ? int.MaxValue : maxConnections;
     }
 }

@@ -15,34 +15,33 @@
 
 using MongoDB.Bson;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents index option defaults.
+/// </summary>
+public class IndexOptionDefaults
 {
+    private BsonDocument _storageEngine;
+
     /// <summary>
-    /// Represents index option defaults.
+    /// Gets or sets the storage engine options.
     /// </summary>
-    public class IndexOptionDefaults
+    public BsonDocument StorageEngine
     {
-        private BsonDocument _storageEngine;
+        get { return _storageEngine; }
+        set { _storageEngine = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets the storage engine options.
-        /// </summary>
-        public BsonDocument StorageEngine
+    /// <summary>
+    /// Returns this instance represented as a BsonDocument.
+    /// </summary>
+    /// <returns>A BsonDocument.</returns>
+    internal BsonDocument ToBsonDocument()
+    {
+        return new BsonDocument
         {
-            get { return _storageEngine; }
-            set { _storageEngine = value; }
-        }
-
-        /// <summary>
-        /// Returns this instance represented as a BsonDocument.
-        /// </summary>
-        /// <returns>A BsonDocument.</returns>
-        internal BsonDocument ToBsonDocument()
-        {
-            return new BsonDocument
-            {
-                { "storageEngine", _storageEngine, _storageEngine != null }
-            };
-        }
+            { "storageEngine", _storageEngine, _storageEngine != null }
+        };
     }
 }

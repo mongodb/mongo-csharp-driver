@@ -16,43 +16,181 @@
 using System;
 using MongoDB.Bson.IO;
 
-namespace MongoDB.Bson.Serialization
+namespace MongoDB.Bson.Serialization;
+
+/// <summary>
+/// Represents all the contextual information needed by a serializer to deserialize a value.
+/// </summary>
+public class BsonDeserializationContext
 {
-    /// <summary>
-    /// Represents all the contextual information needed by a serializer to deserialize a value.
-    /// </summary>
-    public class BsonDeserializationContext
+    private readonly bool _allowDuplicateElementNames;
+    private readonly IBsonSerializer _dynamicArraySerializer;
+    private readonly IBsonSerializer _dynamicDocumentSerializer;
+    private readonly IBsonReader _reader;
+
+    private BsonDeserializationContext(
+        IBsonReader reader,
+        bool allowDuplicateElementNames,
+        IBsonSerializer dynamicArraySerializer,
+        IBsonSerializer dynamicDocumentSerializer)
     {
-        private readonly bool _allowDuplicateElementNames;
-        private readonly IBsonSerializer _dynamicArraySerializer;
-        private readonly IBsonSerializer _dynamicDocumentSerializer;
+        _reader = reader;
+        _allowDuplicateElementNames = allowDuplicateElementNames;
+        _dynamicArraySerializer = dynamicArraySerializer;
+        _dynamicDocumentSerializer = dynamicDocumentSerializer;
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether to allow duplicate element names.
+    /// </summary>
+    /// <value>
+    /// <c>true</c> if duplicate element names shoud be allowed; otherwise, <c>false</c>.
+    /// </value>
+    public bool AllowDuplicateElementNames
+    {
+        get { return _allowDuplicateElementNames; }
+    }
+
+    /// <summary>
+    /// Gets the dynamic array serializer.
+    /// </summary>
+    /// <value>
+    /// The dynamic array serializer.
+    /// </value>
+    public IBsonSerializer DynamicArraySerializer
+    {
+        get { return _dynamicArraySerializer; }
+    }
+
+    /// <summary>
+    /// Gets the dynamic document serializer.
+    /// </summary>
+    /// <value>
+    /// The dynamic document serializer.
+    /// </value>
+    public IBsonSerializer DynamicDocumentSerializer
+    {
+        get { return _dynamicDocumentSerializer; }
+    }
+
+    /// <summary>
+    /// Gets the reader.
+    /// </summary>
+    /// <value>
+    /// The reader.
+    /// </value>
+    public IBsonReader Reader
+    {
+        get { return _reader; }
+    }
+
+    /// <summary>
+    /// Creates a root context.
+    /// </summary>
+    /// <param name="reader">The reader.</param>
+    /// <param name="configurator">The configurator.</param>
+    /// <returns>
+    /// A root context.
+    /// </returns>
+    public static BsonDeserializationContext CreateRoot(
+        IBsonReader reader,
+        Action<Builder> configurator = null)
+    {
+        var builder = new Builder(reader, BsonSerializationDomain.Default);
+        if (configurator != null)
+        {
+            configurator(builder);
+        }
+        return builder.Build();
+    }
+
+    internal static BsonDeserializationContext CreateRoot(
+        IBsonReader reader,
+        IBsonSerializationDomain serializationDomain,
+        Action<Builder> configurator = null)
+    {
+        var builder = new Builder(reader, serializationDomain);
+        if (configurator != null)
+        {
+            configurator(builder);
+        }
+        return builder.Build();
+    }
+
+    /// <summary>
+    /// Creates a new context with some values changed.
+    /// </summary>
+    /// <param name="configurator">The configurator.</param>
+    /// <returns>
+    /// A new context.
+    /// </returns>
+    public BsonDeserializationContext With(
+        Action<Builder> configurator = null)
+    {
+        var builder = new Builder(this, _reader);
+        if (configurator != null)
+        {
+            configurator(builder);
+        }
+        return builder.Build();
+    }
+
+    /// <summary>
+    /// Represents a builder for a BsonDeserializationContext.
+    /// </summary>
+    public class Builder
+    {
+        private bool _allowDuplicateElementNames;
+        private IBsonSerializer _dynamicArraySerializer;
+        private IBsonSerializer _dynamicDocumentSerializer;
         private readonly IBsonReader _reader;
 
-        private BsonDeserializationContext(
-            IBsonReader reader,
-            bool allowDuplicateElementNames,
-            IBsonSerializer dynamicArraySerializer,
-            IBsonSerializer dynamicDocumentSerializer)
+        internal Builder(IBsonReader reader, IBsonSerializationDomain serializationDomain)
         {
+            if (reader == null)
+            {
+                throw new ArgumentNullException(nameof(reader));
+            }
+            if (serializationDomain == null)
+            {
+                throw new ArgumentNullException(nameof(serializationDomain));
+            }
+
             _reader = reader;
-            _allowDuplicateElementNames = allowDuplicateElementNames;
-            _dynamicArraySerializer = dynamicArraySerializer;
-            _dynamicDocumentSerializer = dynamicDocumentSerializer;
+            _dynamicArraySerializer = serializationDomain.BsonDefaults.DynamicArraySerializer;
+            _dynamicDocumentSerializer = serializationDomain.BsonDefaults.DynamicDocumentSerializer;
+        }
+
+        internal Builder(BsonDeserializationContext other, IBsonReader reader)
+        {
+            if (reader == null)
+            {
+                throw new ArgumentNullException(nameof(reader));
+            }
+
+            _reader = reader;
+            if (other != null)
+            {
+                _allowDuplicateElementNames = other.AllowDuplicateElementNames;
+                _dynamicArraySerializer = other.DynamicArraySerializer;
+                _dynamicDocumentSerializer = other.DynamicDocumentSerializer;
+            }
         }
 
         /// <summary>
-        /// Gets a value indicating whether to allow duplicate element names.
+        /// Gets or sets a value indicating whether to allow duplicate element names.
         /// </summary>
         /// <value>
-        /// <c>true</c> if duplicate element names shoud be allowed; otherwise, <c>false</c>.
+        /// <c>true</c> if duplicate element names should be allowed; otherwise, <c>false</c>.
         /// </value>
         public bool AllowDuplicateElementNames
         {
             get { return _allowDuplicateElementNames; }
+            set { _allowDuplicateElementNames = value; }
         }
 
         /// <summary>
-        /// Gets the dynamic array serializer.
+        /// Gets or sets the dynamic array serializer.
         /// </summary>
         /// <value>
         /// The dynamic array serializer.
@@ -60,10 +198,11 @@ namespace MongoDB.Bson.Serialization
         public IBsonSerializer DynamicArraySerializer
         {
             get { return _dynamicArraySerializer; }
+            set { _dynamicArraySerializer = value; }
         }
 
         /// <summary>
-        /// Gets the dynamic document serializer.
+        /// Gets or sets the dynamic document serializer.
         /// </summary>
         /// <value>
         /// The dynamic document serializer.
@@ -71,6 +210,7 @@ namespace MongoDB.Bson.Serialization
         public IBsonSerializer DynamicDocumentSerializer
         {
             get { return _dynamicDocumentSerializer; }
+            set { _dynamicDocumentSerializer = value; }
         }
 
         /// <summary>
@@ -85,153 +225,12 @@ namespace MongoDB.Bson.Serialization
         }
 
         /// <summary>
-        /// Creates a root context.
+        /// Builds the BsonDeserializationContext instance.
         /// </summary>
-        /// <param name="reader">The reader.</param>
-        /// <param name="configurator">The configurator.</param>
-        /// <returns>
-        /// A root context.
-        /// </returns>
-        public static BsonDeserializationContext CreateRoot(
-            IBsonReader reader,
-            Action<Builder> configurator = null)
+        /// <returns>A BsonDeserializationContext.</returns>
+        internal BsonDeserializationContext Build()
         {
-            var builder = new Builder(reader, BsonSerializationDomain.Default);
-            if (configurator != null)
-            {
-                configurator(builder);
-            }
-            return builder.Build();
-        }
-
-        internal static BsonDeserializationContext CreateRoot(
-            IBsonReader reader,
-            IBsonSerializationDomain serializationDomain,
-            Action<Builder> configurator = null)
-        {
-            var builder = new Builder(reader, serializationDomain);
-            if (configurator != null)
-            {
-                configurator(builder);
-            }
-            return builder.Build();
-        }
-
-        /// <summary>
-        /// Creates a new context with some values changed.
-        /// </summary>
-        /// <param name="configurator">The configurator.</param>
-        /// <returns>
-        /// A new context.
-        /// </returns>
-        public BsonDeserializationContext With(
-            Action<Builder> configurator = null)
-        {
-            var builder = new Builder(this, _reader);
-            if (configurator != null)
-            {
-                configurator(builder);
-            }
-            return builder.Build();
-        }
-
-        /// <summary>
-        /// Represents a builder for a BsonDeserializationContext.
-        /// </summary>
-        public class Builder
-        {
-            private bool _allowDuplicateElementNames;
-            private IBsonSerializer _dynamicArraySerializer;
-            private IBsonSerializer _dynamicDocumentSerializer;
-            private readonly IBsonReader _reader;
-
-            internal Builder(IBsonReader reader, IBsonSerializationDomain serializationDomain)
-            {
-                if (reader == null)
-                {
-                    throw new ArgumentNullException(nameof(reader));
-                }
-                if (serializationDomain == null)
-                {
-                    throw new ArgumentNullException(nameof(serializationDomain));
-                }
-
-                _reader = reader;
-                _dynamicArraySerializer = serializationDomain.BsonDefaults.DynamicArraySerializer;
-                _dynamicDocumentSerializer = serializationDomain.BsonDefaults.DynamicDocumentSerializer;
-            }
-
-            internal Builder(BsonDeserializationContext other, IBsonReader reader)
-            {
-                if (reader == null)
-                {
-                    throw new ArgumentNullException(nameof(reader));
-                }
-
-                _reader = reader;
-                if (other != null)
-                {
-                    _allowDuplicateElementNames = other.AllowDuplicateElementNames;
-                    _dynamicArraySerializer = other.DynamicArraySerializer;
-                    _dynamicDocumentSerializer = other.DynamicDocumentSerializer;
-                }
-            }
-
-            /// <summary>
-            /// Gets or sets a value indicating whether to allow duplicate element names.
-            /// </summary>
-            /// <value>
-            /// <c>true</c> if duplicate element names should be allowed; otherwise, <c>false</c>.
-            /// </value>
-            public bool AllowDuplicateElementNames
-            {
-                get { return _allowDuplicateElementNames; }
-                set { _allowDuplicateElementNames = value; }
-            }
-
-            /// <summary>
-            /// Gets or sets the dynamic array serializer.
-            /// </summary>
-            /// <value>
-            /// The dynamic array serializer.
-            /// </value>
-            public IBsonSerializer DynamicArraySerializer
-            {
-                get { return _dynamicArraySerializer; }
-                set { _dynamicArraySerializer = value; }
-            }
-
-            /// <summary>
-            /// Gets or sets the dynamic document serializer.
-            /// </summary>
-            /// <value>
-            /// The dynamic document serializer.
-            /// </value>
-            public IBsonSerializer DynamicDocumentSerializer
-            {
-                get { return _dynamicDocumentSerializer; }
-                set { _dynamicDocumentSerializer = value; }
-            }
-
-            /// <summary>
-            /// Gets the reader.
-            /// </summary>
-            /// <value>
-            /// The reader.
-            /// </value>
-            public IBsonReader Reader
-            {
-                get { return _reader; }
-            }
-
-            /// <summary>
-            /// Builds the BsonDeserializationContext instance.
-            /// </summary>
-            /// <returns>A BsonDeserializationContext.</returns>
-            internal BsonDeserializationContext Build()
-            {
-                return new BsonDeserializationContext(_reader, _allowDuplicateElementNames, _dynamicArraySerializer, _dynamicDocumentSerializer);
-            }
+            return new BsonDeserializationContext(_reader, _allowDuplicateElementNames, _dynamicArraySerializer, _dynamicDocumentSerializer);
         }
     }
 }

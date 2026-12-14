@@ -18,56 +18,55 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Evidence used as proof of a MongoIdentity.
+/// </summary>
+public abstract class MongoIdentityEvidence
 {
     /// <summary>
-    /// Evidence used as proof of a MongoIdentity.
+    /// Initializes a new instance of the <see cref="MongoIdentityEvidence" /> class.
     /// </summary>
-    public abstract class MongoIdentityEvidence
+    internal MongoIdentityEvidence()
+    { }
+
+    /// <summary>
+    /// Compares two MongoIdentityEvidences.
+    /// </summary>
+    /// <param name="lhs">The first MongoIdentityEvidence.</param>
+    /// <param name="rhs">The other MongoIdentityEvidence.</param>
+    /// <returns>True if the two MongoIdentityEvidences are equal (or both null).</returns>
+    public static bool operator ==(MongoIdentityEvidence lhs, MongoIdentityEvidence rhs)
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MongoIdentityEvidence" /> class.
-        /// </summary>
-        internal MongoIdentityEvidence()
-        { }
-
-        /// <summary>
-        /// Compares two MongoIdentityEvidences.
-        /// </summary>
-        /// <param name="lhs">The first MongoIdentityEvidence.</param>
-        /// <param name="rhs">The other MongoIdentityEvidence.</param>
-        /// <returns>True if the two MongoIdentityEvidences are equal (or both null).</returns>
-        public static bool operator ==(MongoIdentityEvidence lhs, MongoIdentityEvidence rhs)
-        {
-            return object.Equals(lhs, rhs);
-        }
-
-        /// <summary>
-        /// Compares two MongoIdentityEvidences.
-        /// </summary>
-        /// <param name="lhs">The first MongoIdentityEvidence.</param>
-        /// <param name="rhs">The other MongoIdentityEvidence.</param>
-        /// <returns>True if the two MongoIdentityEvidences are not equal (or one is null and the other is not).</returns>
-        public static bool operator !=(MongoIdentityEvidence lhs, MongoIdentityEvidence rhs)
-        {
-            return !(lhs == rhs);
-        }
-
-        /// <summary>
-        /// Determines whether the specified <see cref="System.Object" /> is equal to this instance.
-        /// </summary>
-        /// <param name="obj">The <see cref="System.Object" /> to compare with this instance.</param>
-        /// <returns>
-        ///   <c>true</c> if the specified <see cref="System.Object" /> is equal to this instance; otherwise, <c>false</c>.
-        /// </returns>
-        public abstract override bool Equals(object obj);
-
-        /// <summary>
-        /// Returns a hash code for this instance.
-        /// </summary>
-        /// <returns>
-        /// A hash code for this instance, suitable for use in hashing algorithms and data structures like a hash table.
-        /// </returns>
-        public abstract override int GetHashCode();
+        return object.Equals(lhs, rhs);
     }
+
+    /// <summary>
+    /// Compares two MongoIdentityEvidences.
+    /// </summary>
+    /// <param name="lhs">The first MongoIdentityEvidence.</param>
+    /// <param name="rhs">The other MongoIdentityEvidence.</param>
+    /// <returns>True if the two MongoIdentityEvidences are not equal (or one is null and the other is not).</returns>
+    public static bool operator !=(MongoIdentityEvidence lhs, MongoIdentityEvidence rhs)
+    {
+        return !(lhs == rhs);
+    }
+
+    /// <summary>
+    /// Determines whether the specified <see cref="System.Object" /> is equal to this instance.
+    /// </summary>
+    /// <param name="obj">The <see cref="System.Object" /> to compare with this instance.</param>
+    /// <returns>
+    ///   <c>true</c> if the specified <see cref="System.Object" /> is equal to this instance; otherwise, <c>false</c>.
+    /// </returns>
+    public abstract override bool Equals(object obj);
+
+    /// <summary>
+    /// Returns a hash code for this instance.
+    /// </summary>
+    /// <returns>
+    /// A hash code for this instance, suitable for use in hashing algorithms and data structures like a hash table.
+    /// </returns>
+    public abstract override int GetHashCode();
 }

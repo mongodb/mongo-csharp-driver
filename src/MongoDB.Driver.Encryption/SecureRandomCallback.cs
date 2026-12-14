@@ -16,34 +16,33 @@
 using System;
 using System.Security.Cryptography;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Driver.Encryption;
+
+internal static class SecureRandomCallback
 {
-    internal static class SecureRandomCallback
+    public static bool GenerateRandom(
+        IntPtr ctx,
+        IntPtr @out,
+        uint count,
+        IntPtr statusPtr)
     {
-        public static bool GenerateRandom(
-            IntPtr ctx,
-            IntPtr @out,
-            uint count,
-            IntPtr statusPtr)
+        using (var outBinary = new Binary(BinarySafeHandle.FromIntPtr(@out)))
+        using (var status = new Status(StatusSafeHandle.FromIntPtr(statusPtr)))
         {
-            using (var outBinary = new Binary(BinarySafeHandle.FromIntPtr(@out)))
-            using (var status = new Status(StatusSafeHandle.FromIntPtr(statusPtr)))
+            try
             {
-                try
+                using (var randomNumberGenerator = RandomNumberGenerator.Create())
                 {
-                    using (var randomNumberGenerator = RandomNumberGenerator.Create())
-                    {
-                        var bytes = new byte[count];
-                        randomNumberGenerator.GetBytes(bytes);
-                        outBinary.WriteBytes(bytes);
-                        return true;
-                    }
+                    var bytes = new byte[count];
+                    randomNumberGenerator.GetBytes(bytes);
+                    outBinary.WriteBytes(bytes);
+                    return true;
                 }
-                catch (Exception e)
-                {
-                    status.SetStatus(1, e.Message);
-                    return false;
-                }
+            }
+            catch (Exception e)
+            {
+                status.SetStatus(1, e.Message);
+                return false;
             }
         }
     }

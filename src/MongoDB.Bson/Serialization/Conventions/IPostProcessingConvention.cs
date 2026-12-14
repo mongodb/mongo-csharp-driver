@@ -13,17 +13,16 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization.Conventions
+namespace MongoDB.Bson.Serialization.Conventions;
+
+/// <summary>
+/// Represents a post processing convention that applies to a BsonClassMap.
+/// </summary>
+public interface IPostProcessingConvention : IConvention
 {
     /// <summary>
-    /// Represents a post processing convention that applies to a BsonClassMap.
+    /// Applies a post processing modification to the class map.
     /// </summary>
-    public interface IPostProcessingConvention : IConvention
-    {
-        /// <summary>
-        /// Applies a post processing modification to the class map.
-        /// </summary>
-        /// <param name="classMap">The class map.</param>
-        void PostProcess(BsonClassMap classMap);
-    }
+    /// <param name="classMap">The class map.</param>
+    void PostProcess(BsonClassMap classMap);
 }

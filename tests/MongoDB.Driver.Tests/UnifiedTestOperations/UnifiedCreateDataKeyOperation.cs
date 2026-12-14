@@ -21,91 +21,90 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Encryption;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public class UnifiedCreateDataKeyOperation : IUnifiedEntityTestOperation
 {
-    public class UnifiedCreateDataKeyOperation : IUnifiedEntityTestOperation
+    private readonly ClientEncryption _clientEncryption;
+    private readonly DataKeyOptions _dataKeyOptions;
+    private readonly string _kmsProvider;
+
+    public UnifiedCreateDataKeyOperation(ClientEncryption clientEncryption, string kmsProvider, DataKeyOptions dataKeyOptions)
     {
-        private readonly ClientEncryption _clientEncryption;
-        private readonly DataKeyOptions _dataKeyOptions;
-        private readonly string _kmsProvider;
+        _clientEncryption = Ensure.IsNotNull(clientEncryption, nameof(clientEncryption));
+        _dataKeyOptions = dataKeyOptions;
+        _kmsProvider = kmsProvider;
+    }
 
-        public UnifiedCreateDataKeyOperation(ClientEncryption clientEncryption, string kmsProvider, DataKeyOptions dataKeyOptions)
+    public OperationResult Execute(CancellationToken cancellationToken)
+    {
+        try
         {
-            _clientEncryption = Ensure.IsNotNull(clientEncryption, nameof(clientEncryption));
-            _dataKeyOptions = dataKeyOptions;
-            _kmsProvider = kmsProvider;
+            var result = _clientEncryption.CreateDataKey(_kmsProvider, _dataKeyOptions, cancellationToken);
+
+            return OperationResult.FromResult(new BsonBinaryData(result, GuidRepresentation.Standard));
         }
-
-        public OperationResult Execute(CancellationToken cancellationToken)
+        catch (Exception exception)
         {
-            try
-            {
-                var result = _clientEncryption.CreateDataKey(_kmsProvider, _dataKeyOptions, cancellationToken);
-
-                return OperationResult.FromResult(new BsonBinaryData(result, GuidRepresentation.Standard));
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
-        }
-
-        public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
-        {
-            try
-            {
-                var result = await _clientEncryption.CreateDataKeyAsync(_kmsProvider, _dataKeyOptions, cancellationToken);
-
-                return OperationResult.FromResult(new BsonBinaryData(result, GuidRepresentation.Standard));
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
+            return OperationResult.FromException(exception);
         }
     }
 
-    public class UnifiedCreateDataKeyOperationBuilder
+    public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
     {
-        private readonly UnifiedEntityMap _entityMap;
-
-        public UnifiedCreateDataKeyOperationBuilder(UnifiedEntityMap entityMap)
+        try
         {
-            _entityMap = entityMap;
+            var result = await _clientEncryption.CreateDataKeyAsync(_kmsProvider, _dataKeyOptions, cancellationToken);
+
+            return OperationResult.FromResult(new BsonBinaryData(result, GuidRepresentation.Standard));
         }
-
-        public UnifiedCreateDataKeyOperation Build(string targetSessionId, BsonDocument arguments)
+        catch (Exception exception)
         {
-            var clientEncryption = _entityMap.ClientEncryptions[targetSessionId];
+            return OperationResult.FromException(exception);
+        }
+    }
+}
 
-            string kmsProvider = null;
-            var options = new DataKeyOptions();
+public class UnifiedCreateDataKeyOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
 
-            foreach (var argument in arguments)
+    public UnifiedCreateDataKeyOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedCreateDataKeyOperation Build(string targetSessionId, BsonDocument arguments)
+    {
+        var clientEncryption = _entityMap.ClientEncryptions[targetSessionId];
+
+        string kmsProvider = null;
+        var options = new DataKeyOptions();
+
+        foreach (var argument in arguments)
+        {
+            switch (argument.Name)
             {
-                switch (argument.Name)
-                {
-                    case "kmsProvider":
-                        kmsProvider = argument.Value.AsString;
-                        break;
-                    case "opts":
-                        foreach (var option in argument.Value.AsBsonDocument)
+                case "kmsProvider":
+                    kmsProvider = argument.Value.AsString;
+                    break;
+                case "opts":
+                    foreach (var option in argument.Value.AsBsonDocument)
+                    {
+                        options = option.Name switch
                         {
-                            options = option.Name switch
-                            {
-                                "keyMaterial" => options.With(keyMaterial: option.Value.AsBsonBinaryData),
-                                "masterKey" => options = options.With(masterKey: option.Value.AsBsonDocument),
-                                "keyAltNames" => options = options.With(alternateKeyNames: option.Value.AsBsonArray.Select(i => i.AsString).ToList().AsReadOnly()),
-                                _ => throw new FormatException($"Invalid {nameof(DataKeyOptions)} option argument name: '{option.Name}'.")
-                            };
-                        }
-                        break;
-                    default:
-                        throw new FormatException($"Invalid {nameof(UnifiedCreateDataKeyOperation)} argument name: '{argument.Name}'.");
-                }
+                            "keyMaterial" => options.With(keyMaterial: option.Value.AsBsonBinaryData),
+                            "masterKey" => options = options.With(masterKey: option.Value.AsBsonDocument),
+                            "keyAltNames" => options = options.With(alternateKeyNames: option.Value.AsBsonArray.Select(i => i.AsString).ToList().AsReadOnly()),
+                            _ => throw new FormatException($"Invalid {nameof(DataKeyOptions)} option argument name: '{option.Name}'.")
+                        };
+                    }
+                    break;
+                default:
+                    throw new FormatException($"Invalid {nameof(UnifiedCreateDataKeyOperation)} argument name: '{argument.Name}'.");
             }
-
-            return new UnifiedCreateDataKeyOperation(clientEncryption, kmsProvider, options);
         }
+
+        return new UnifiedCreateDataKeyOperation(clientEncryption, kmsProvider, options);
     }
 }

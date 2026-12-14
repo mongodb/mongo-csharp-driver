@@ -17,86 +17,85 @@ using FluentAssertions;
 using MongoDB.Bson.Serialization;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators;
+
+public class EqualsMethodToFilterTranslatorTests
 {
-    public class EqualsMethodToFilterTranslatorTests
+    private static readonly RenderArgs<TestClass> s_args = new(
+        BsonSerializer.SerializerRegistry.GetSerializer<TestClass>(),
+        BsonSerializer.SerializerRegistry);
+
+    [Fact]
+    public void Equals_with_uint64_and_nullable_int_should_translate()
     {
-        private static readonly RenderArgs<TestClass> s_args = new(
-            BsonSerializer.SerializerRegistry.GetSerializer<TestClass>(),
-            BsonSerializer.SerializerRegistry);
+        ulong value = 2;
 
-        [Fact]
-        public void Equals_with_uint64_and_nullable_int_should_translate()
-        {
-            ulong value = 2;
+        var filter = Builders<TestClass>.Filter.Where(e => e.NullableIntegerProperty.Equals(value));
 
-            var filter = Builders<TestClass>.Filter.Where(e => e.NullableIntegerProperty.Equals(value));
+        filter.Render(s_args).Should().Be("{ NullableIntegerProperty : 2 }");
+    }
 
-            filter.Render(s_args).Should().Be("{ NullableIntegerProperty : 2 }");
-        }
+    [Fact]
+    public void Equals_with_int_and_nullable_int_should_translate()
+    {
+        int value = 2;
 
-        [Fact]
-        public void Equals_with_int_and_nullable_int_should_translate()
-        {
-            int value = 2;
+        var filter = Builders<TestClass>.Filter.Where(e => e.NullableIntegerProperty.Equals(value));
 
-            var filter = Builders<TestClass>.Filter.Where(e => e.NullableIntegerProperty.Equals(value));
+        filter.Render(s_args).Should().Be("{ NullableIntegerProperty : 2 }");
+    }
 
-            filter.Render(s_args).Should().Be("{ NullableIntegerProperty : 2 }");
-        }
+    [Fact]
+    public void Equals_with_null_should_translate()
+    {
+        var filter = Builders<TestClass>.Filter.Where(e => e.NullableIntegerProperty.Equals(null));
 
-        [Fact]
-        public void Equals_with_null_should_translate()
-        {
-            var filter = Builders<TestClass>.Filter.Where(e => e.NullableIntegerProperty.Equals(null));
+        filter.Render(s_args).Should().Be("{ NullableIntegerProperty : null }");
+    }
 
-            filter.Render(s_args).Should().Be("{ NullableIntegerProperty : null }");
-        }
+    [Fact]
+    public void Equals_with_uint64_and_int_should_translate()
+    {
+        ulong value = 1;
 
-        [Fact]
-        public void Equals_with_uint64_and_int_should_translate()
-        {
-            ulong value = 1;
+        var filter = Builders<TestClass>.Filter.Where(e => e.IntegerProperty.Equals(value));
 
-            var filter = Builders<TestClass>.Filter.Where(e => e.IntegerProperty.Equals(value));
+        filter.Render(s_args).Should().Be("{ IntegerProperty : 1 }");
+    }
 
-            filter.Render(s_args).Should().Be("{ IntegerProperty : 1 }");
-        }
+    [Fact]
+    public void Equals_with_constant_as_receiver_should_translate()
+    {
+        const int value = 1;
 
-        [Fact]
-        public void Equals_with_constant_as_receiver_should_translate()
-        {
-            const int value = 1;
+        var filter = Builders<TestClass>.Filter.Where(e => value.Equals(e.IntegerProperty));
 
-            var filter = Builders<TestClass>.Filter.Where(e => value.Equals(e.IntegerProperty));
+        filter.Render(s_args).Should().Be("{ IntegerProperty : 1 }");
+    }
 
-            filter.Render(s_args).Should().Be("{ IntegerProperty : 1 }");
-        }
+    [Fact]
+    public void Equals_with_string_and_nullable_int_should_compare_against_string()
+    {
+        var value = "2";
 
-        [Fact]
-        public void Equals_with_string_and_nullable_int_should_compare_against_string()
-        {
-            var value = "2";
+        var filter = Builders<TestClass>.Filter.Where(e => e.NullableIntegerProperty.Equals(value));
 
-            var filter = Builders<TestClass>.Filter.Where(e => e.NullableIntegerProperty.Equals(value));
+        filter.Render(s_args).Should().Be("{ $expr : { $eq : ['$NullableIntegerProperty', '2'] } }");
+    }
 
-            filter.Render(s_args).Should().Be("{ $expr : { $eq : ['$NullableIntegerProperty', '2'] } }");
-        }
+    [Fact]
+    public void Equals_with_overflowing_uint64_and_nullable_int_should_translate()
+    {
+        ulong value = (ulong)int.MaxValue + 1;
 
-        [Fact]
-        public void Equals_with_overflowing_uint64_and_nullable_int_should_translate()
-        {
-            ulong value = (ulong)int.MaxValue + 1;
+        var filter = Builders<TestClass>.Filter.Where(e => e.NullableIntegerProperty.Equals(value));
 
-            var filter = Builders<TestClass>.Filter.Where(e => e.NullableIntegerProperty.Equals(value));
+        filter.Render(s_args).Should().Be("{ NullableIntegerProperty : 2147483648 }");
+    }
 
-            filter.Render(s_args).Should().Be("{ NullableIntegerProperty : 2147483648 }");
-        }
-
-        public class TestClass
-        {
-            public int IntegerProperty { get; set; }
-            public int? NullableIntegerProperty { get; set; }
-        }
+    public class TestClass
+    {
+        public int IntegerProperty { get; set; }
+        public int? NullableIntegerProperty { get; set; }
     }
 }

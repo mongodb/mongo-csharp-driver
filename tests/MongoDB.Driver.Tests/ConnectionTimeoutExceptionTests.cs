@@ -24,32 +24,32 @@ using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+// Regression test for CSHARP-3188.
+[Trait("Category", "Integration")]
+public class ConnectionTimeoutExceptionTests
 {
-    // Regression test for CSHARP-3188.
-    [Trait("Category", "Integration")]
-    public class ConnectionTimeoutExceptionTests
+    [Theory]
+    [ParameterAttributeData]
+    public void Connection_timeout_should_throw_expected_exception([Values(false, true)] bool async)
     {
-        [Theory]
-        [ParameterAttributeData]
-        public void Connection_timeout_should_throw_expected_exception([Values(false, true)] bool async)
+        RequireServer
+            .Check()
+            .Supports(Feature.AggregateFunction)
+            .ClusterTypes(ClusterType.Standalone, ClusterType.ReplicaSet); // server sleep doesn't correctly work with sharded
+
+        var socketTimeout = TimeSpan.FromMilliseconds(100);
+        var clientSettings = DriverTestConfiguration.GetClientSettings().Clone();
+        clientSettings.SocketTimeout = socketTimeout;
+
+        using (var client = DriverTestConfiguration.CreateMongoClient(clientSettings))
         {
-            RequireServer
-                .Check()
-                .Supports(Feature.AggregateFunction)
-                .ClusterTypes(ClusterType.Standalone, ClusterType.ReplicaSet); // server sleep doesn't correctly work with sharded
+            var database = client.GetDatabase("db");
+            var collection = database.GetCollection<BsonDocument>("coll");
 
-            var socketTimeout = TimeSpan.FromMilliseconds(100);
-            var clientSettings = DriverTestConfiguration.GetClientSettings().Clone();
-            clientSettings.SocketTimeout = socketTimeout;
-
-            using (var client = DriverTestConfiguration.CreateMongoClient(clientSettings))
-            {
-                var database = client.GetDatabase("db");
-                var collection = database.GetCollection<BsonDocument>("coll");
-
-                var serverResponseDelay = socketTimeout + TimeSpan.FromMilliseconds(500);
-                var stringFieldDefinition = $@"
+            var serverResponseDelay = socketTimeout + TimeSpan.FromMilliseconds(500);
+            var stringFieldDefinition = $@"
                 {{
                     done : {{
                         $function : {{
@@ -59,31 +59,30 @@ namespace MongoDB.Driver.Tests
                         }}
                     }}
                 }}";
-                var projectionDefinition = Builders<BsonDocument>
-                    .Projection
-                    .Combine(BsonDocument.Parse(stringFieldDefinition));
-                var pipeline = new EmptyPipelineDefinition<BsonDocument>()
-                    .AppendStage<BsonDocument, BsonDocument, BsonDocument>("{ $collStats : { } }")
-                    .Limit(1)
-                    .Project(projectionDefinition);
+            var projectionDefinition = Builders<BsonDocument>
+                .Projection
+                .Combine(BsonDocument.Parse(stringFieldDefinition));
+            var pipeline = new EmptyPipelineDefinition<BsonDocument>()
+                .AppendStage<BsonDocument, BsonDocument, BsonDocument>("{ $collStats : { } }")
+                .Limit(1)
+                .Project(projectionDefinition);
 
-                var exception = Record.Exception(() => collection.AggregateAsync(pipeline).GetAwaiter().GetResult());
+            var exception = Record.Exception(() => collection.AggregateAsync(pipeline).GetAwaiter().GetResult());
 
-                var mongoConnectionException = exception.Should().BeOfType<MongoConnectionException>().Subject;
-                mongoConnectionException.ContainsTimeoutException.Should().BeTrue();
-                var baseException = GetBaseException(mongoConnectionException);
-                baseException.Should().BeOfType<TimeoutException>().Which.InnerException.Should().BeNull();
-            }
+            var mongoConnectionException = exception.Should().BeOfType<MongoConnectionException>().Subject;
+            mongoConnectionException.ContainsTimeoutException.Should().BeTrue();
+            var baseException = GetBaseException(mongoConnectionException);
+            baseException.Should().BeOfType<TimeoutException>().Which.InnerException.Should().BeNull();
+        }
 
-            Exception GetBaseException(MongoConnectionException mongoConnectionException)
+        Exception GetBaseException(MongoConnectionException mongoConnectionException)
+        {
+            while (mongoConnectionException.InnerException is MongoConnectionException innerException)
             {
-                while (mongoConnectionException.InnerException is MongoConnectionException innerException)
-                {
-                    // https://jira.mongodb.org/browse/CSHARP-3895
-                    mongoConnectionException = innerException;
-                }
-                return mongoConnectionException.InnerException;
+                // https://jira.mongodb.org/browse/CSHARP-3895
+                mongoConnectionException = innerException;
             }
+            return mongoConnectionException.InnerException;
         }
     }
 }

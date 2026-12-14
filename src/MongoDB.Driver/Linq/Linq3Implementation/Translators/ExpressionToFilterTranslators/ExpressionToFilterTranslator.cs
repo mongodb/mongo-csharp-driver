@@ -24,110 +24,109 @@ using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTran
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators;
+
+internal static class ExpressionToFilterTranslator
 {
-    internal static class ExpressionToFilterTranslator
+    public static AstFilter Translate(TranslationContext context, Expression expression, bool exprOk = true)
     {
-        public static AstFilter Translate(TranslationContext context, Expression expression, bool exprOk = true)
+        AstFilter filter;
+        try
         {
-            AstFilter filter;
-            try
-            {
-                if (!context.HasResultSerializer(expression))
-                {
-                    throw new ExpressionNotSupportedException(expression);
-                }
-
-                filter = TranslateUsingQueryOperators(context, expression);
-            }
-            catch (ExpressionNotSupportedException)
-            {
-                filter = TranslateUsingAggregationOperators(context, expression);
-            }
-
-            if (filter.UsesExpr && !exprOk)
+            if (!context.HasResultSerializer(expression))
             {
                 throw new ExpressionNotSupportedException(expression);
             }
 
-            return filter;
+            filter = TranslateUsingQueryOperators(context, expression);
+        }
+        catch (ExpressionNotSupportedException)
+        {
+            filter = TranslateUsingAggregationOperators(context, expression);
         }
 
-        public static AstFilter TranslateLambda(
-            TranslationContext context,
-            LambdaExpression lambdaExpression,
-            IBsonSerializer parameterSerializer,
-            bool asRoot = false)
+        if (filter.UsesExpr && !exprOk)
         {
-            var parameterExpression = lambdaExpression.Parameters.Single();
-
-            if (parameterSerializer.ValueType != parameterExpression.Type && parameterExpression.Type.IsAssignableFrom(parameterSerializer.ValueType))
-            {
-                parameterSerializer = DowncastingSerializer.Create(parameterExpression.Type, parameterSerializer.ValueType, parameterSerializer);
-            }
-
-            var parameterSymbol =
-                asRoot ?
-                    context.CreateRootSymbol(parameterExpression, parameterSerializer) :
-                    context.CreateSymbol(parameterExpression, parameterSerializer, isCurrent: true);
-
-            var lambdaContext = context.WithSymbol(parameterSymbol);
-            return Translate(lambdaContext, lambdaExpression.Body);
-        }
-
-        private static AstFilter TranslateUsingAggregationOperators(TranslationContext context, Expression expression)
-        {
-            var expressionTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, expression);
-            return AstFilter.Expr(expressionTranslation.Ast);
-        }
-
-        private static AstFilter TranslateUsingQueryOperators(TranslationContext context, Expression expression)
-        {
-            switch (expression.NodeType)
-            {
-                case ExpressionType.And:
-                case ExpressionType.AndAlso:
-                    return AndExpressionToFilterTranslator.Translate(context, (BinaryExpression)expression);
-
-                case ExpressionType.Call:
-                    return MethodCallExpressionToFilterTranslator.Translate(context, (MethodCallExpression)expression);
-
-                case ExpressionType.Equal:
-                case ExpressionType.GreaterThan:
-                case ExpressionType.GreaterThanOrEqual:
-                case ExpressionType.LessThan:
-                case ExpressionType.LessThanOrEqual:
-                case ExpressionType.NotEqual:
-                    return ComparisonExpressionToFilterTranslator.Translate(context, (BinaryExpression)expression);
-
-                case ExpressionType.MemberAccess:
-                    return MemberExpressionToFilterTranslator.Translate(context, (MemberExpression)expression);
-
-                case ExpressionType.Not:
-                    return NotExpressionToFilterTranslator.Translate(context, (UnaryExpression)expression);
-
-                case ExpressionType.Or:
-                case ExpressionType.OrElse:
-                    return OrExpressionToFilterTranslator.Translate(context, (BinaryExpression)expression);
-
-                case ExpressionType.Parameter:
-                    return ParameterExpressionToFilterTranslator.Translate(context, (ParameterExpression)expression);
-
-                case ExpressionType.TypeIs:
-                    return TypeIsExpressionToFilterTranslator.Translate(context, (TypeBinaryExpression)expression);
-
-                case ExpressionType.Constant:
-                    return ConstantExpressionToFilterTranslator.Translate(context, (ConstantExpression)expression);
-            }
-
-            if (expression.Type == typeof(bool) || expression.Type == typeof(bool?))
-            {
-                var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, expression);
-                var serializedTrue = SerializationHelper.SerializeValue(fieldTranslation.Serializer, true);
-                return AstFilter.Eq(fieldTranslation.Ast, serializedTrue);
-            }
-
             throw new ExpressionNotSupportedException(expression);
         }
+
+        return filter;
+    }
+
+    public static AstFilter TranslateLambda(
+        TranslationContext context,
+        LambdaExpression lambdaExpression,
+        IBsonSerializer parameterSerializer,
+        bool asRoot = false)
+    {
+        var parameterExpression = lambdaExpression.Parameters.Single();
+
+        if (parameterSerializer.ValueType != parameterExpression.Type && parameterExpression.Type.IsAssignableFrom(parameterSerializer.ValueType))
+        {
+            parameterSerializer = DowncastingSerializer.Create(parameterExpression.Type, parameterSerializer.ValueType, parameterSerializer);
+        }
+
+        var parameterSymbol =
+            asRoot ?
+                context.CreateRootSymbol(parameterExpression, parameterSerializer) :
+                context.CreateSymbol(parameterExpression, parameterSerializer, isCurrent: true);
+
+        var lambdaContext = context.WithSymbol(parameterSymbol);
+        return Translate(lambdaContext, lambdaExpression.Body);
+    }
+
+    private static AstFilter TranslateUsingAggregationOperators(TranslationContext context, Expression expression)
+    {
+        var expressionTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, expression);
+        return AstFilter.Expr(expressionTranslation.Ast);
+    }
+
+    private static AstFilter TranslateUsingQueryOperators(TranslationContext context, Expression expression)
+    {
+        switch (expression.NodeType)
+        {
+            case ExpressionType.And:
+            case ExpressionType.AndAlso:
+                return AndExpressionToFilterTranslator.Translate(context, (BinaryExpression)expression);
+
+            case ExpressionType.Call:
+                return MethodCallExpressionToFilterTranslator.Translate(context, (MethodCallExpression)expression);
+
+            case ExpressionType.Equal:
+            case ExpressionType.GreaterThan:
+            case ExpressionType.GreaterThanOrEqual:
+            case ExpressionType.LessThan:
+            case ExpressionType.LessThanOrEqual:
+            case ExpressionType.NotEqual:
+                return ComparisonExpressionToFilterTranslator.Translate(context, (BinaryExpression)expression);
+
+            case ExpressionType.MemberAccess:
+                return MemberExpressionToFilterTranslator.Translate(context, (MemberExpression)expression);
+
+            case ExpressionType.Not:
+                return NotExpressionToFilterTranslator.Translate(context, (UnaryExpression)expression);
+
+            case ExpressionType.Or:
+            case ExpressionType.OrElse:
+                return OrExpressionToFilterTranslator.Translate(context, (BinaryExpression)expression);
+
+            case ExpressionType.Parameter:
+                return ParameterExpressionToFilterTranslator.Translate(context, (ParameterExpression)expression);
+
+            case ExpressionType.TypeIs:
+                return TypeIsExpressionToFilterTranslator.Translate(context, (TypeBinaryExpression)expression);
+
+            case ExpressionType.Constant:
+                return ConstantExpressionToFilterTranslator.Translate(context, (ConstantExpression)expression);
+        }
+
+        if (expression.Type == typeof(bool) || expression.Type == typeof(bool?))
+        {
+            var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, expression);
+            var serializedTrue = SerializationHelper.SerializeValue(fieldTranslation.Serializer, true);
+            return AstFilter.Eq(fieldTranslation.Ast, serializedTrue);
+        }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

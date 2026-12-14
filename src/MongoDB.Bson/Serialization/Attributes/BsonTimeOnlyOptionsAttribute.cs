@@ -17,62 +17,61 @@ using System;
 using MongoDB.Bson.Serialization.Options;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Bson.Serialization.Attributes
-{
+namespace MongoDB.Bson.Serialization.Attributes;
+
 #if NET6_0_OR_GREATER
+/// <summary>
+/// Specifies the external representation and related options for this field or property.
+/// </summary>
+[AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
+public class BsonTimeOnlyOptionsAttribute : BsonSerializationOptionsAttribute
+{
+    private readonly BsonType _representation;
+    private readonly TimeOnlyUnits _units;
+
     /// <summary>
-    /// Specifies the external representation and related options for this field or property.
+    /// Initializes a new instance of the BsonTimeOnlyOptionsAttribute class.
     /// </summary>
-    [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
-    public class BsonTimeOnlyOptionsAttribute : BsonSerializationOptionsAttribute
+    /// <param name="representation">The external representation.</param>
+    public BsonTimeOnlyOptionsAttribute(BsonType representation)
     {
-        private readonly BsonType _representation;
-        private readonly TimeOnlyUnits _units;
-
-        /// <summary>
-        /// Initializes a new instance of the BsonTimeOnlyOptionsAttribute class.
-        /// </summary>
-        /// <param name="representation">The external representation.</param>
-        public BsonTimeOnlyOptionsAttribute(BsonType representation)
-        {
-            _representation = representation;
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the BsonTimeOnlyOptionsAttribute class.
-        /// </summary>
-        /// <param name="representation">The external representation.</param>
-        /// <param name="units">The TimeOnlyUnits. Ignored if representation is BsonType.Document.</param>
-        public BsonTimeOnlyOptionsAttribute(BsonType representation, TimeOnlyUnits units)
-        {
-            _representation = representation;
-            _units = units;
-        }
-
-        /// <summary>
-        /// Gets the external representation.
-        /// </summary>
-        public BsonType Representation => _representation;
-
-        /// <summary>
-        /// Gets or sets the TimeOnlyUnits.
-        /// </summary>
-        public TimeOnlyUnits Units => _units;
-
-        /// <summary>
-        /// Reconfigures the specified serializer by applying this attribute to it.
-        /// </summary>
-        /// <param name="serializer">The serializer.</param>
-        /// <returns>A reconfigured serializer.</returns>
-        protected override IBsonSerializer Apply(IBsonSerializer serializer)
-        {
-            if (serializer is TimeOnlySerializer timeOnlySerializer)
-            {
-                return timeOnlySerializer.WithRepresentation(_representation, _units);
-            }
-
-            return base.Apply(serializer);
-        }
+        _representation = representation;
     }
-#endif
+
+    /// <summary>
+    /// Initializes a new instance of the BsonTimeOnlyOptionsAttribute class.
+    /// </summary>
+    /// <param name="representation">The external representation.</param>
+    /// <param name="units">The TimeOnlyUnits. Ignored if representation is BsonType.Document.</param>
+    public BsonTimeOnlyOptionsAttribute(BsonType representation, TimeOnlyUnits units)
+    {
+        _representation = representation;
+        _units = units;
+    }
+
+    /// <summary>
+    /// Gets the external representation.
+    /// </summary>
+    public BsonType Representation => _representation;
+
+    /// <summary>
+    /// Gets or sets the TimeOnlyUnits.
+    /// </summary>
+    public TimeOnlyUnits Units => _units;
+
+    /// <summary>
+    /// Reconfigures the specified serializer by applying this attribute to it.
+    /// </summary>
+    /// <param name="serializer">The serializer.</param>
+    /// <returns>A reconfigured serializer.</returns>
+    protected override IBsonSerializer Apply(IBsonSerializer serializer)
+    {
+        if (serializer is TimeOnlySerializer timeOnlySerializer)
+        {
+            return timeOnlySerializer.WithRepresentation(_representation, _units);
+        }
+
+        return base.Apply(serializer);
+    }
 }
+#endif

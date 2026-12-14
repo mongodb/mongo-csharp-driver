@@ -22,42 +22,41 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
+
+internal sealed class AstTypeFilterOperation : AstFilterOperation
 {
-    internal sealed class AstTypeFilterOperation : AstFilterOperation
+    private readonly IReadOnlyList<BsonType> _types;
+
+    public AstTypeFilterOperation(BsonType type)
     {
-        private readonly IReadOnlyList<BsonType> _types;
+        _types = new List<BsonType> { type }.AsReadOnly();
+    }
 
-        public AstTypeFilterOperation(BsonType type)
+    public AstTypeFilterOperation(IEnumerable<BsonType> types)
+    {
+        _types = Ensure.IsNotNull(types, nameof(types)).AsReadOnlyList();
+    }
+
+    public override AstNodeType NodeType => AstNodeType.TypeFilterOperation;
+    public BsonType Type => _types.Single();
+    public IReadOnlyList<BsonType> Types => _types;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitTypeFilterOperation(this);
+    }
+
+    public override BsonValue Render()
+    {
+        if (_types.Count == 1)
         {
-            _types = new List<BsonType> { type }.AsReadOnly();
+            var type = _types[0];
+            return new BsonDocument("$type", type.ToServerString());
         }
-
-        public AstTypeFilterOperation(IEnumerable<BsonType> types)
+        else
         {
-            _types = Ensure.IsNotNull(types, nameof(types)).AsReadOnlyList();
-        }
-
-        public override AstNodeType NodeType => AstNodeType.TypeFilterOperation;
-        public BsonType Type => _types.Single();
-        public IReadOnlyList<BsonType> Types => _types;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitTypeFilterOperation(this);
-        }
-
-        public override BsonValue Render()
-        {
-            if (_types.Count == 1)
-            {
-                var type = _types[0];
-                return new BsonDocument("$type", type.ToServerString());
-            }
-            else
-            {
-                return new BsonDocument("$type", new BsonArray(_types.Select(type => type.ToServerString())));
-            }
+            return new BsonDocument("$type", new BsonArray(_types.Select(type => type.ToServerString())));
         }
     }
 }

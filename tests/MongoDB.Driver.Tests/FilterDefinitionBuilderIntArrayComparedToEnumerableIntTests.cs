@@ -18,70 +18,69 @@ using FluentAssertions;
 using MongoDB.Bson.Serialization;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+public class FilterDefinitionBuilderIntArrayComparedToEnumerableIntTests
 {
-    public class FilterDefinitionBuilderIntArrayComparedToEnumerableIntTests
+    private static readonly RenderArgs<C> s_args = new(BsonSerializer.SerializerRegistry.GetSerializer<C>(), BsonSerializer.SerializerRegistry);
+    private static readonly FilterDefinitionBuilder<C> s_subject = Builders<C>.Filter;
+
+    public class C
     {
-        private static readonly RenderArgs<C> s_args = new(BsonSerializer.SerializerRegistry.GetSerializer<C>(), BsonSerializer.SerializerRegistry);
-        private static readonly FilterDefinitionBuilder<C> s_subject = Builders<C>.Filter;
+        public int[] A { get; set; }
+    }
 
-        public class C
-        {
-            public int[] A { get; set; }
-        }
+    [Theory]
+    [InlineData(new int[] { 1, 2 }, "{ A : [1, 2] }")]
+    public void Eq_with_field_name_should_render_correctly(IEnumerable<int> values, string expectedFilter)
+    {
+        var filter = s_subject.Eq("A", values);
 
-        [Theory]
-        [InlineData(new int[] { 1, 2 }, "{ A : [1, 2] }")]
-        public void Eq_with_field_name_should_render_correctly(IEnumerable<int> values, string expectedFilter)
-        {
-            var filter = s_subject.Eq("A", values);
+        filter.Render(s_args).Should().Be(expectedFilter);
+    }
 
-            filter.Render(s_args).Should().Be(expectedFilter);
-        }
+    [Theory]
+    [InlineData(new int[] { 1, 2 }, "{ A : [1, 2] }")]
+    public void Eq_with_lambda_should_render_correctly(IEnumerable<int> values, string expectedFilter)
+    {
+        var filter = s_subject.Eq(x => x.A, values);
 
-        [Theory]
-        [InlineData(new int[] { 1, 2 }, "{ A : [1, 2] }")]
-        public void Eq_with_lambda_should_render_correctly(IEnumerable<int> values, string expectedFilter)
-        {
-            var filter = s_subject.Eq(x => x.A, values);
+        filter.Render(s_args).Should().Be(expectedFilter);
+    }
 
-            filter.Render(s_args).Should().Be(expectedFilter);
-        }
+    [Theory]
+    [InlineData(new int[] { 1, 2 }, "{ A : { $ne : [1, 2] } }")]
+    public void Ne_with_field_name_should_render_correctly(IEnumerable<int> values, string expectedFilter)
+    {
+        var filter = s_subject.Ne("A", values);
 
-        [Theory]
-        [InlineData(new int[] { 1, 2 }, "{ A : { $ne : [1, 2] } }")]
-        public void Ne_with_field_name_should_render_correctly(IEnumerable<int> values, string expectedFilter)
-        {
-            var filter = s_subject.Ne("A", values);
+        filter.Render(s_args).Should().Be(expectedFilter);
+    }
 
-            filter.Render(s_args).Should().Be(expectedFilter);
-        }
+    [Theory]
+    [InlineData(new int[] { 1, 2 }, "{ A : { $ne : [1, 2] } }")]
+    public void Ne_with_lambda_should_render_correctly(IEnumerable<int> values, string expectedFilter)
+    {
+        var filter = s_subject.Ne(x => x.A, values);
 
-        [Theory]
-        [InlineData(new int[] { 1, 2 }, "{ A : { $ne : [1, 2] } }")]
-        public void Ne_with_lambda_should_render_correctly(IEnumerable<int> values, string expectedFilter)
-        {
-            var filter = s_subject.Ne(x => x.A, values);
+        filter.Render(s_args).Should().Be(expectedFilter);
+    }
 
-            filter.Render(s_args).Should().Be(expectedFilter);
-        }
+    [Theory]
+    [InlineData(new int[] { 1, 2 }, "{ A : [1, 2] }")]
+    public void Where_operator_equals_should_render_correctly(IEnumerable<int> values, string expectedFilter)
+    {
+        var filter = s_subject.Where(x => x.A == values);
 
-        [Theory]
-        [InlineData(new int[] { 1, 2 }, "{ A : [1, 2] }")]
-        public void Where_operator_equals_should_render_correctly(IEnumerable<int> values, string expectedFilter)
-        {
-            var filter = s_subject.Where(x => x.A == values);
+        filter.Render(s_args).Should().Be(expectedFilter);
+    }
 
-            filter.Render(s_args).Should().Be(expectedFilter);
-        }
+    [Theory]
+    [InlineData(new int[] { 1, 2 }, "{ A : { $ne : [1, 2] } }")]
+    public void Where_operator_not_equals_should_render_correctly(IEnumerable<int> values, string expectedFilter)
+    {
+        var filter = s_subject.Where(x => x.A != values);
 
-        [Theory]
-        [InlineData(new int[] { 1, 2 }, "{ A : { $ne : [1, 2] } }")]
-        public void Where_operator_not_equals_should_render_correctly(IEnumerable<int> values, string expectedFilter)
-        {
-            var filter = s_subject.Where(x => x.A != values);
-
-            filter.Render(s_args).Should().Be(expectedFilter);
-        }
+        filter.Render(s_args).Should().Be(expectedFilter);
     }
 }

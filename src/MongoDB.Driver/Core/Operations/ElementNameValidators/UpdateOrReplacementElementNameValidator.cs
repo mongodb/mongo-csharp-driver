@@ -16,45 +16,44 @@
 using MongoDB.Bson.IO;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.Operations.ElementNameValidators
+namespace MongoDB.Driver.Core.Operations.ElementNameValidators;
+
+/// <summary>
+/// Represents an element name validator that will validate element names for either an update or a replacement based on whether the first element name starts with a "$".
+/// </summary>
+public class UpdateOrReplacementElementNameValidator : IElementNameValidator
 {
+    private IElementNameValidator _chosenValidator;
+
     /// <summary>
-    /// Represents an element name validator that will validate element names for either an update or a replacement based on whether the first element name starts with a "$".
+    /// Initializes a new instance of the <see cref="UpdateOrReplacementElementNameValidator"/> class.
     /// </summary>
-    public class UpdateOrReplacementElementNameValidator : IElementNameValidator
+    public UpdateOrReplacementElementNameValidator()
     {
-        private IElementNameValidator _chosenValidator;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="UpdateOrReplacementElementNameValidator"/> class.
-        /// </summary>
-        public UpdateOrReplacementElementNameValidator()
-        {
-        }
+    /// <inheritdoc/>
+    public IElementNameValidator GetValidatorForChildContent(string elementName)
+    {
+        return _chosenValidator.GetValidatorForChildContent(elementName);
+    }
 
-        /// <inheritdoc/>
-        public IElementNameValidator GetValidatorForChildContent(string elementName)
+    /// <inheritdoc/>
+    public bool IsValidElementName(string elementName)
+    {
+        Ensure.IsNotNull(elementName, nameof(elementName));
+        // the first elementName we see determines whether we are validating an update or a replacement document
+        if (_chosenValidator == null)
         {
-            return _chosenValidator.GetValidatorForChildContent(elementName);
-        }
-
-        /// <inheritdoc/>
-        public bool IsValidElementName(string elementName)
-        {
-            Ensure.IsNotNull(elementName, nameof(elementName));
-            // the first elementName we see determines whether we are validating an update or a replacement document
-            if (_chosenValidator == null)
+            if (elementName.Length > 0 && elementName[0] == '$')
             {
-                if (elementName.Length > 0 && elementName[0] == '$')
-                {
-                    _chosenValidator = UpdateElementNameValidator.Instance;
-                }
-                else
-                {
-                    _chosenValidator = ReplacementElementNameValidator.Instance;
-                }
+                _chosenValidator = UpdateElementNameValidator.Instance;
             }
-            return _chosenValidator.IsValidElementName(elementName);
+            else
+            {
+                _chosenValidator = ReplacementElementNameValidator.Instance;
+            }
         }
+        return _chosenValidator.IsValidElementName(elementName);
     }
 }

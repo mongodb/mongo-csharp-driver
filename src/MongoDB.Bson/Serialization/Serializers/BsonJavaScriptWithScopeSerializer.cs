@@ -13,56 +13,55 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for BsonJavaScriptWithScopes.
+/// </summary>
+public sealed class BsonJavaScriptWithScopeSerializer : BsonValueSerializerBase<BsonJavaScriptWithScope>
 {
+    private static readonly BsonJavaScriptWithScopeSerializer s_instance = new BsonJavaScriptWithScopeSerializer();
+
     /// <summary>
-    /// Represents a serializer for BsonJavaScriptWithScopes.
+    /// Initializes a new instance of the BsonJavaScriptWithScopeSerializer class.
     /// </summary>
-    public sealed class BsonJavaScriptWithScopeSerializer : BsonValueSerializerBase<BsonJavaScriptWithScope>
+    public BsonJavaScriptWithScopeSerializer()
+        : base(BsonType.JavaScriptWithScope)
     {
-        private static readonly BsonJavaScriptWithScopeSerializer s_instance = new BsonJavaScriptWithScopeSerializer();
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the BsonJavaScriptWithScopeSerializer class.
-        /// </summary>
-        public BsonJavaScriptWithScopeSerializer()
-            : base(BsonType.JavaScriptWithScope)
-        {
-        }
+    /// <summary>
+    /// Gets an instance of the BsonJavaScriptWithScopeSerializer class.
+    /// </summary>
+    public static BsonJavaScriptWithScopeSerializer Instance
+    {
+        get { return s_instance; }
+    }
 
-        /// <summary>
-        /// Gets an instance of the BsonJavaScriptWithScopeSerializer class.
-        /// </summary>
-        public static BsonJavaScriptWithScopeSerializer Instance
-        {
-            get { return s_instance; }
-        }
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    protected override BsonJavaScriptWithScope DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var bsonReader = context.Reader;
+        var code = bsonReader.ReadJavaScriptWithScope();
+        var scope = BsonDocumentSerializer.Instance.Deserialize(context);
+        return new BsonJavaScriptWithScope(code, scope);
+    }
 
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        protected override BsonJavaScriptWithScope DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var bsonReader = context.Reader;
-            var code = bsonReader.ReadJavaScriptWithScope();
-            var scope = BsonDocumentSerializer.Instance.Deserialize(context);
-            return new BsonJavaScriptWithScope(code, scope);
-        }
-
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The object.</param>
-        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, BsonJavaScriptWithScope value)
-        {
-            var bsonWriter = context.Writer;
-            bsonWriter.WriteJavaScriptWithScope(value.Code);
-            BsonDocumentSerializer.Instance.Serialize(context, value.Scope);
-        }
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The object.</param>
+    protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, BsonJavaScriptWithScope value)
+    {
+        var bsonWriter = context.Writer;
+        bsonWriter.WriteJavaScriptWithScope(value.Code);
+        BsonDocumentSerializer.Instance.Serialize(context, value.Scope);
     }
 }

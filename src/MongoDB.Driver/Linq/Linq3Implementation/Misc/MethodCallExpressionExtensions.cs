@@ -17,21 +17,20 @@ using System;
 using System.Linq.Expressions;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
+namespace MongoDB.Driver.Linq.Linq3Implementation.Misc;
+
+internal static class MethodCallExpressionExtensions
 {
-    internal static class MethodCallExpressionExtensions
+    public static Type GetResultType(this MethodCallExpression expression)
     {
-        public static Type GetResultType(this MethodCallExpression expression)
+        var resultType = expression.Type;
+        if (resultType.IsConstructedGenericType && resultType.GetGenericTypeDefinition() == typeof(Task<>))
         {
-            var resultType = expression.Type;
-            if (resultType.IsConstructedGenericType && resultType.GetGenericTypeDefinition() == typeof(Task<>))
-            {
-                return resultType.GetGenericArguments()[0];
-            }
-            else
-            {
-                return resultType;
-            }
+            return resultType.GetGenericArguments()[0];
+        }
+        else
+        {
+            return resultType;
         }
     }
 }

@@ -21,111 +21,110 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Encryption;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public class UnifiedRewrapManyDataKeyOperation : IUnifiedEntityTestOperation
 {
-    public class UnifiedRewrapManyDataKeyOperation : IUnifiedEntityTestOperation
+    private readonly ClientEncryption _clientEncryption;
+    private readonly FilterDefinition<BsonDocument> _filter;
+    private readonly RewrapManyDataKeyOptions _options;
+
+    public UnifiedRewrapManyDataKeyOperation(ClientEncryption clientEncryption, FilterDefinition<BsonDocument> filter, RewrapManyDataKeyOptions options)
     {
-        private readonly ClientEncryption _clientEncryption;
-        private readonly FilterDefinition<BsonDocument> _filter;
-        private readonly RewrapManyDataKeyOptions _options;
-
-        public UnifiedRewrapManyDataKeyOperation(ClientEncryption clientEncryption, FilterDefinition<BsonDocument> filter, RewrapManyDataKeyOptions options)
-        {
-            _clientEncryption = Ensure.IsNotNull(clientEncryption, nameof(clientEncryption));
-            _filter = filter;
-            _options = options;
-        }
-
-        public OperationResult Execute(CancellationToken cancellationToken)
-        {
-            try
-            {
-                var result = _clientEncryption.RewrapManyDataKey(_filter, _options, cancellationToken);
-
-                return OperationResult.FromResult(CreateResult(result.BulkWriteResult));
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
-        }
-
-        public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
-        {
-            try
-            {
-                var result = await _clientEncryption.RewrapManyDataKeyAsync(_filter, _options, cancellationToken);
-
-                return OperationResult.FromResult(CreateResult(result.BulkWriteResult));
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
-        }
-
-        private BsonDocument CreateResult(BulkWriteResult bulkWriteResult)
-            => bulkWriteResult != null
-            ? new BsonDocument
-            {
-                {
-                    "bulkWriteResult",
-                    new BsonDocument
-                    {
-                        { "insertedCount", bulkWriteResult.InsertedCount },
-                        { "matchedCount", bulkWriteResult.MatchedCount },
-                        { "modifiedCount", bulkWriteResult.ModifiedCount },
-                        { "deletedCount", bulkWriteResult.DeletedCount },
-                        { "upsertedCount", bulkWriteResult.Upserts.Count },
-                        { "upsertedIds", new BsonDocument(bulkWriteResult.Upserts.Select(i => new BsonElement(i.Index.ToString(), i.Id))) }
-                    }
-                }
-            }
-            : new BsonDocument();
+        _clientEncryption = Ensure.IsNotNull(clientEncryption, nameof(clientEncryption));
+        _filter = filter;
+        _options = options;
     }
 
-    public class UnifiedRewrapManyDataKeyOperationBuilder
+    public OperationResult Execute(CancellationToken cancellationToken)
     {
-        private readonly UnifiedEntityMap _entityMap;
-
-        public UnifiedRewrapManyDataKeyOperationBuilder(UnifiedEntityMap entityMap)
+        try
         {
-            _entityMap = entityMap;
+            var result = _clientEncryption.RewrapManyDataKey(_filter, _options, cancellationToken);
+
+            return OperationResult.FromResult(CreateResult(result.BulkWriteResult));
         }
-
-        public UnifiedRewrapManyDataKeyOperation Build(string targetSessionId, BsonDocument arguments)
+        catch (Exception exception)
         {
-            var clientEncryption = _entityMap.ClientEncryptions[targetSessionId];
+            return OperationResult.FromException(exception);
+        }
+    }
 
-            FilterDefinition<BsonDocument> filter = null;
-            string provider = null;
-            BsonDocument masterKey = null;
+    public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            var result = await _clientEncryption.RewrapManyDataKeyAsync(_filter, _options, cancellationToken);
 
-            foreach (var argument in arguments)
+            return OperationResult.FromResult(CreateResult(result.BulkWriteResult));
+        }
+        catch (Exception exception)
+        {
+            return OperationResult.FromException(exception);
+        }
+    }
+
+    private BsonDocument CreateResult(BulkWriteResult bulkWriteResult)
+        => bulkWriteResult != null
+        ? new BsonDocument
+        {
             {
-                switch (argument.Name)
+                "bulkWriteResult",
+                new BsonDocument
                 {
-                    case "filter":
-                        filter = argument.Value.AsBsonDocument;
-                        break;
-                    case "opts":
-                        foreach (var option in argument.Value.AsBsonDocument)
-                        {
-                            switch (option.Name)
-                            {
-                                case "provider": provider = option.Value.AsString; break;
-                                case "masterKey": masterKey = option.Value.AsBsonDocument; break;
-                                default: throw new FormatException($"Invalid {nameof(RewrapManyDataKeyOptions)} option argument name: '{option.Name}'.");
-                            }
-                            ;
-                        }
-                        break;
-                    default:
-                        throw new FormatException($"Invalid {nameof(UnifiedRewrapManyDataKeyOperation)} argument name: '{argument.Name}'.");
+                    { "insertedCount", bulkWriteResult.InsertedCount },
+                    { "matchedCount", bulkWriteResult.MatchedCount },
+                    { "modifiedCount", bulkWriteResult.ModifiedCount },
+                    { "deletedCount", bulkWriteResult.DeletedCount },
+                    { "upsertedCount", bulkWriteResult.Upserts.Count },
+                    { "upsertedIds", new BsonDocument(bulkWriteResult.Upserts.Select(i => new BsonElement(i.Index.ToString(), i.Id))) }
                 }
             }
-
-            return new UnifiedRewrapManyDataKeyOperation(clientEncryption, filter, provider != null || masterKey != null ? new RewrapManyDataKeyOptions(provider, masterKey) : null);
         }
+        : new BsonDocument();
+}
+
+public class UnifiedRewrapManyDataKeyOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
+
+    public UnifiedRewrapManyDataKeyOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedRewrapManyDataKeyOperation Build(string targetSessionId, BsonDocument arguments)
+    {
+        var clientEncryption = _entityMap.ClientEncryptions[targetSessionId];
+
+        FilterDefinition<BsonDocument> filter = null;
+        string provider = null;
+        BsonDocument masterKey = null;
+
+        foreach (var argument in arguments)
+        {
+            switch (argument.Name)
+            {
+                case "filter":
+                    filter = argument.Value.AsBsonDocument;
+                    break;
+                case "opts":
+                    foreach (var option in argument.Value.AsBsonDocument)
+                    {
+                        switch (option.Name)
+                        {
+                            case "provider": provider = option.Value.AsString; break;
+                            case "masterKey": masterKey = option.Value.AsBsonDocument; break;
+                            default: throw new FormatException($"Invalid {nameof(RewrapManyDataKeyOptions)} option argument name: '{option.Name}'.");
+                        }
+                        ;
+                    }
+                    break;
+                default:
+                    throw new FormatException($"Invalid {nameof(UnifiedRewrapManyDataKeyOperation)} argument name: '{argument.Name}'.");
+            }
+        }
+
+        return new UnifiedRewrapManyDataKeyOperation(clientEncryption, filter, provider != null || masterKey != null ? new RewrapManyDataKeyOptions(provider, masterKey) : null);
     }
 }

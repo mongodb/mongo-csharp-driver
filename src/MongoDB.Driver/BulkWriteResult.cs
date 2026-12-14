@@ -17,286 +17,285 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents the result of a bulk write operation.
+/// </summary>
+public abstract class BulkWriteResult
 {
+    private readonly int _requestCount;
+
     /// <summary>
-    /// Represents the result of a bulk write operation.
+    /// Initializes a new instance of the <see cref="BulkWriteResult"/> class.
     /// </summary>
-    public abstract class BulkWriteResult
+    /// <param name="requestCount">The request count.</param>
+    protected BulkWriteResult(int requestCount)
     {
-        private readonly int _requestCount;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BulkWriteResult"/> class.
-        /// </summary>
-        /// <param name="requestCount">The request count.</param>
-        protected BulkWriteResult(int requestCount)
-        {
-            _requestCount = requestCount;
-        }
-
-        /// <summary>
-        /// Gets the number of documents that were deleted.
-        /// </summary>
-        public abstract long DeletedCount { get; }
-
-        /// <summary>
-        /// Gets the number of documents that were inserted.
-        /// </summary>
-        public abstract long InsertedCount { get; }
-
-        /// <summary>
-        /// Gets a value indicating whether the bulk write operation was acknowledged.
-        /// </summary>
-        public abstract bool IsAcknowledged { get; }
-
-        /// <summary>
-        /// Gets a value indicating whether the modified count is available.
-        /// </summary>
-        /// <remarks>
-        /// The available modified count.
-        /// </remarks>
-        public abstract bool IsModifiedCountAvailable { get; }
-
-        /// <summary>
-        /// Gets the number of documents that were matched.
-        /// </summary>
-        public abstract long MatchedCount { get; }
-
-        /// <summary>
-        /// Gets the number of documents that were actually modified during an update.
-        /// </summary>
-        public abstract long ModifiedCount { get; }
-
-        /// <summary>
-        /// Gets the request count.
-        /// </summary>
-        public int RequestCount
-        {
-            get { return _requestCount; }
-        }
-
-        /// <summary>
-        /// Gets a list with information about each request that resulted in an upsert.
-        /// </summary>
-        public abstract IReadOnlyList<BulkWriteUpsert> Upserts { get; }
+        _requestCount = requestCount;
     }
 
     /// <summary>
-    /// Represents the result of a bulk write operation.
+    /// Gets the number of documents that were deleted.
     /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    public abstract class BulkWriteResult<TDocument> : BulkWriteResult
+    public abstract long DeletedCount { get; }
+
+    /// <summary>
+    /// Gets the number of documents that were inserted.
+    /// </summary>
+    public abstract long InsertedCount { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether the bulk write operation was acknowledged.
+    /// </summary>
+    public abstract bool IsAcknowledged { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether the modified count is available.
+    /// </summary>
+    /// <remarks>
+    /// The available modified count.
+    /// </remarks>
+    public abstract bool IsModifiedCountAvailable { get; }
+
+    /// <summary>
+    /// Gets the number of documents that were matched.
+    /// </summary>
+    public abstract long MatchedCount { get; }
+
+    /// <summary>
+    /// Gets the number of documents that were actually modified during an update.
+    /// </summary>
+    public abstract long ModifiedCount { get; }
+
+    /// <summary>
+    /// Gets the request count.
+    /// </summary>
+    public int RequestCount
     {
-        private readonly IReadOnlyList<WriteModel<TDocument>> _processedRequests;
+        get { return _requestCount; }
+    }
+
+    /// <summary>
+    /// Gets a list with information about each request that resulted in an upsert.
+    /// </summary>
+    public abstract IReadOnlyList<BulkWriteUpsert> Upserts { get; }
+}
+
+/// <summary>
+/// Represents the result of a bulk write operation.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+public abstract class BulkWriteResult<TDocument> : BulkWriteResult
+{
+    private readonly IReadOnlyList<WriteModel<TDocument>> _processedRequests;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="BulkWriteResult" /> class.
+    /// </summary>
+    /// <param name="requestCount">The request count.</param>
+    /// <param name="processedRequests">The processed requests.</param>
+    protected BulkWriteResult(
+        int requestCount,
+        IReadOnlyList<WriteModel<TDocument>> processedRequests)
+        : base(requestCount)
+    {
+        _processedRequests = processedRequests;
+    }
+
+    /// <summary>
+    /// Gets the processed requests.
+    /// </summary>
+    public IReadOnlyList<WriteModel<TDocument>> ProcessedRequests
+    {
+        get { return _processedRequests; }
+    }
+
+    internal static BulkWriteResult<TDocument> FromCore(Core.Operations.BulkWriteOperationResult result)
+    {
+        if (result.IsAcknowledged)
+        {
+            return new Acknowledged(
+                result.RequestCount,
+                result.MatchedCount,
+                result.DeletedCount,
+                result.InsertedCount,
+                result.IsModifiedCountAvailable ? (long?)result.ModifiedCount : null,
+                result.ProcessedRequests.Select(WriteModel<TDocument>.FromCore).ToArray(),
+                result.Upserts.Select(BulkWriteUpsert.FromCore));
+        }
+
+        return new Unacknowledged(
+            result.RequestCount,
+            result.ProcessedRequests.Select(WriteModel<TDocument>.FromCore).ToArray());
+    }
+
+    internal static BulkWriteResult<TDocument> FromCore(Core.Operations.BulkWriteOperationResult result, IReadOnlyList<WriteModel<TDocument>> requests)
+    {
+        if (result.IsAcknowledged)
+        {
+            return new Acknowledged(
+                result.RequestCount,
+                result.MatchedCount,
+                result.DeletedCount,
+                result.InsertedCount,
+                result.IsModifiedCountAvailable ? (long?)result.ModifiedCount : null,
+                requests,
+                result.Upserts.Select(BulkWriteUpsert.FromCore));
+        }
+
+        return new Unacknowledged(
+            result.RequestCount,
+            requests);
+    }
+
+    /// <summary>
+    /// Result from an acknowledged write concern.
+    /// </summary>
+    [Serializable]
+    public class Acknowledged : BulkWriteResult<TDocument>
+    {
+        private readonly long _deletedCount;
+        private readonly long _insertedCount;
+        private readonly long _matchedCount;
+        private readonly long? _modifiedCount;
+        private readonly IReadOnlyList<BulkWriteUpsert> _upserts;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="BulkWriteResult" /> class.
+        /// Initializes a new instance of the <see cref="BulkWriteResult{TDocument}.Acknowledged" /> class.
+        /// </summary>
+        /// <param name="requestCount">The request count.</param>
+        /// <param name="matchedCount">The matched count.</param>
+        /// <param name="deletedCount">The deleted count.</param>
+        /// <param name="insertedCount">The inserted count.</param>
+        /// <param name="modifiedCount">The modified count.</param>
+        /// <param name="processedRequests">The processed requests.</param>
+        /// <param name="upserts">The upserts.</param>
+        public Acknowledged(
+            int requestCount,
+            long matchedCount,
+            long deletedCount,
+            long insertedCount,
+            long? modifiedCount,
+            IReadOnlyList<WriteModel<TDocument>> processedRequests,
+            IEnumerable<BulkWriteUpsert> upserts)
+            : base(requestCount, processedRequests)
+        {
+            _matchedCount = matchedCount;
+            _deletedCount = deletedCount;
+            _insertedCount = insertedCount;
+            _modifiedCount = modifiedCount;
+            _upserts = upserts.ToList();
+        }
+
+        /// <inheritdoc/>
+        public override long DeletedCount
+        {
+            get { return _deletedCount; }
+        }
+
+        /// <inheritdoc/>
+        public override long InsertedCount
+        {
+            get { return _insertedCount; }
+        }
+
+        /// <inheritdoc/>
+        public override bool IsAcknowledged
+        {
+            get { return true; }
+        }
+
+        /// <inheritdoc/>
+        public override bool IsModifiedCountAvailable
+        {
+            get { return _modifiedCount.HasValue; }
+        }
+
+        /// <inheritdoc/>
+        public override long MatchedCount
+        {
+            get { return _matchedCount; }
+        }
+
+        /// <inheritdoc/>
+        public override long ModifiedCount
+        {
+            get
+            {
+                if (!_modifiedCount.HasValue)
+                {
+                    throw new NotSupportedException("ModifiedCount is not available.");
+                }
+                return _modifiedCount.Value;
+            }
+        }
+
+        /// <inheritdoc/>
+        public override IReadOnlyList<BulkWriteUpsert> Upserts
+        {
+            get { return _upserts; }
+        }
+    }
+
+    /// <summary>
+    /// Result from an unacknowledged write concern.
+    /// </summary>
+    [Serializable]
+    public class Unacknowledged : BulkWriteResult<TDocument>
+    {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="BulkWriteResult{TDocument}.Unacknowledged"/> class.
         /// </summary>
         /// <param name="requestCount">The request count.</param>
         /// <param name="processedRequests">The processed requests.</param>
-        protected BulkWriteResult(
+        public Unacknowledged(
             int requestCount,
             IReadOnlyList<WriteModel<TDocument>> processedRequests)
-            : base(requestCount)
+            : base(requestCount, processedRequests)
         {
-            _processedRequests = processedRequests;
         }
 
-        /// <summary>
-        /// Gets the processed requests.
-        /// </summary>
-        public IReadOnlyList<WriteModel<TDocument>> ProcessedRequests
+        /// <inheritdoc/>
+        public override long DeletedCount
         {
-            get { return _processedRequests; }
+            get { throw new NotSupportedException("Only acknowledged writes support the DeletedCount property."); }
         }
 
-        internal static BulkWriteResult<TDocument> FromCore(Core.Operations.BulkWriteOperationResult result)
+        /// <inheritdoc/>
+        public override long InsertedCount
         {
-            if (result.IsAcknowledged)
-            {
-                return new Acknowledged(
-                    result.RequestCount,
-                    result.MatchedCount,
-                    result.DeletedCount,
-                    result.InsertedCount,
-                    result.IsModifiedCountAvailable ? (long?)result.ModifiedCount : null,
-                    result.ProcessedRequests.Select(WriteModel<TDocument>.FromCore).ToArray(),
-                    result.Upserts.Select(BulkWriteUpsert.FromCore));
-            }
-
-            return new Unacknowledged(
-                result.RequestCount,
-                result.ProcessedRequests.Select(WriteModel<TDocument>.FromCore).ToArray());
+            get { throw new NotSupportedException("Only acknowledged writes support the InsertedCount property."); }
         }
 
-        internal static BulkWriteResult<TDocument> FromCore(Core.Operations.BulkWriteOperationResult result, IReadOnlyList<WriteModel<TDocument>> requests)
+        /// <inheritdoc/>
+        public override bool IsAcknowledged
         {
-            if (result.IsAcknowledged)
-            {
-                return new Acknowledged(
-                    result.RequestCount,
-                    result.MatchedCount,
-                    result.DeletedCount,
-                    result.InsertedCount,
-                    result.IsModifiedCountAvailable ? (long?)result.ModifiedCount : null,
-                    requests,
-                    result.Upserts.Select(BulkWriteUpsert.FromCore));
-            }
-
-            return new Unacknowledged(
-                result.RequestCount,
-                requests);
+            get { return false; }
         }
 
-        /// <summary>
-        /// Result from an acknowledged write concern.
-        /// </summary>
-        [Serializable]
-        public class Acknowledged : BulkWriteResult<TDocument>
+        /// <inheritdoc/>
+        public override bool IsModifiedCountAvailable
         {
-            private readonly long _deletedCount;
-            private readonly long _insertedCount;
-            private readonly long _matchedCount;
-            private readonly long? _modifiedCount;
-            private readonly IReadOnlyList<BulkWriteUpsert> _upserts;
-
-            /// <summary>
-            /// Initializes a new instance of the <see cref="BulkWriteResult{TDocument}.Acknowledged" /> class.
-            /// </summary>
-            /// <param name="requestCount">The request count.</param>
-            /// <param name="matchedCount">The matched count.</param>
-            /// <param name="deletedCount">The deleted count.</param>
-            /// <param name="insertedCount">The inserted count.</param>
-            /// <param name="modifiedCount">The modified count.</param>
-            /// <param name="processedRequests">The processed requests.</param>
-            /// <param name="upserts">The upserts.</param>
-            public Acknowledged(
-                int requestCount,
-                long matchedCount,
-                long deletedCount,
-                long insertedCount,
-                long? modifiedCount,
-                IReadOnlyList<WriteModel<TDocument>> processedRequests,
-                IEnumerable<BulkWriteUpsert> upserts)
-                : base(requestCount, processedRequests)
-            {
-                _matchedCount = matchedCount;
-                _deletedCount = deletedCount;
-                _insertedCount = insertedCount;
-                _modifiedCount = modifiedCount;
-                _upserts = upserts.ToList();
-            }
-
-            /// <inheritdoc/>
-            public override long DeletedCount
-            {
-                get { return _deletedCount; }
-            }
-
-            /// <inheritdoc/>
-            public override long InsertedCount
-            {
-                get { return _insertedCount; }
-            }
-
-            /// <inheritdoc/>
-            public override bool IsAcknowledged
-            {
-                get { return true; }
-            }
-
-            /// <inheritdoc/>
-            public override bool IsModifiedCountAvailable
-            {
-                get { return _modifiedCount.HasValue; }
-            }
-
-            /// <inheritdoc/>
-            public override long MatchedCount
-            {
-                get { return _matchedCount; }
-            }
-
-            /// <inheritdoc/>
-            public override long ModifiedCount
-            {
-                get
-                {
-                    if (!_modifiedCount.HasValue)
-                    {
-                        throw new NotSupportedException("ModifiedCount is not available.");
-                    }
-                    return _modifiedCount.Value;
-                }
-            }
-
-            /// <inheritdoc/>
-            public override IReadOnlyList<BulkWriteUpsert> Upserts
-            {
-                get { return _upserts; }
-            }
+            get { throw new NotSupportedException("Only acknowledged writes support the IsModifiedCountAvailable property."); }
         }
 
-        /// <summary>
-        /// Result from an unacknowledged write concern.
-        /// </summary>
-        [Serializable]
-        public class Unacknowledged : BulkWriteResult<TDocument>
+        /// <inheritdoc/>
+        public override long MatchedCount
         {
-            /// <summary>
-            /// Initializes a new instance of the <see cref="BulkWriteResult{TDocument}.Unacknowledged"/> class.
-            /// </summary>
-            /// <param name="requestCount">The request count.</param>
-            /// <param name="processedRequests">The processed requests.</param>
-            public Unacknowledged(
-                int requestCount,
-                IReadOnlyList<WriteModel<TDocument>> processedRequests)
-                : base(requestCount, processedRequests)
-            {
-            }
+            get { throw new NotSupportedException("Only acknowledged writes support the MatchedCount property."); }
+        }
 
-            /// <inheritdoc/>
-            public override long DeletedCount
-            {
-                get { throw new NotSupportedException("Only acknowledged writes support the DeletedCount property."); }
-            }
+        /// <inheritdoc/>
+        public override long ModifiedCount
+        {
+            get { throw new NotSupportedException("Only acknowledged writes support the ModifiedCount property."); }
+        }
 
-            /// <inheritdoc/>
-            public override long InsertedCount
-            {
-                get { throw new NotSupportedException("Only acknowledged writes support the InsertedCount property."); }
-            }
-
-            /// <inheritdoc/>
-            public override bool IsAcknowledged
-            {
-                get { return false; }
-            }
-
-            /// <inheritdoc/>
-            public override bool IsModifiedCountAvailable
-            {
-                get { throw new NotSupportedException("Only acknowledged writes support the IsModifiedCountAvailable property."); }
-            }
-
-            /// <inheritdoc/>
-            public override long MatchedCount
-            {
-                get { throw new NotSupportedException("Only acknowledged writes support the MatchedCount property."); }
-            }
-
-            /// <inheritdoc/>
-            public override long ModifiedCount
-            {
-                get { throw new NotSupportedException("Only acknowledged writes support the ModifiedCount property."); }
-            }
-
-            /// <inheritdoc/>
-            public override IReadOnlyList<BulkWriteUpsert> Upserts
-            {
-                get { throw new NotSupportedException("Only acknowledged writes support the Upserts property."); }
-            }
+        /// <inheritdoc/>
+        public override IReadOnlyList<BulkWriteUpsert> Upserts
+        {
+            get { throw new NotSupportedException("Only acknowledged writes support the Upserts property."); }
         }
     }
 }

@@ -18,96 +18,95 @@ using System.Collections.Generic;
 using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Shared;
 
-namespace MongoDB.Bson.Serialization
+namespace MongoDB.Bson.Serialization;
+
+/// <summary>
+/// Represents a serializer for TClass (a subclass of BsonDocumentBackedClass).
+/// </summary>
+/// <typeparam name="TClass">The subclass of BsonDocumentBackedClass.</typeparam>
+public abstract class BsonDocumentBackedClassSerializer<TClass> : ClassSerializerBase<TClass>, IBsonDocumentSerializer
+    where TClass : BsonDocumentBackedClass
 {
+    private readonly Dictionary<string, BsonSerializationInfo> _memberSerializationInfo;
+
     /// <summary>
-    /// Represents a serializer for TClass (a subclass of BsonDocumentBackedClass).
+    /// Initializes a new instance of the <see cref="BsonDocumentBackedClassSerializer{TClass}"/> class.
     /// </summary>
-    /// <typeparam name="TClass">The subclass of BsonDocumentBackedClass.</typeparam>
-    public abstract class BsonDocumentBackedClassSerializer<TClass> : ClassSerializerBase<TClass>, IBsonDocumentSerializer
-        where TClass : BsonDocumentBackedClass
+    protected BsonDocumentBackedClassSerializer()
     {
-        private readonly Dictionary<string, BsonSerializationInfo> _memberSerializationInfo;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BsonDocumentBackedClassSerializer{TClass}"/> class.
-        /// </summary>
-        protected BsonDocumentBackedClassSerializer()
-        {
-            _memberSerializationInfo = new Dictionary<string, BsonSerializationInfo>();
-        }
-
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
-        {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return
-                base.Equals(obj) &&
-                obj is BsonDocumentBackedClassSerializer<TClass> other &&
-                DictionaryComparer.Equals(_memberSerializationInfo, other._memberSerializationInfo);
-        }
-
-        /// <inheritdoc/>
-        public override int GetHashCode() => 0;
-
-        /// <summary>
-        /// Tries to get the serialization info for a member.
-        /// </summary>
-        /// <param name="memberName">Name of the member.</param>
-        /// <param name="serializationInfo">The serialization information.</param>
-        /// <returns>
-        ///   <c>true</c> if the serialization info exists; otherwise <c>false</c>.
-        /// </returns>
-        public virtual bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo)
-        {
-            return _memberSerializationInfo.TryGetValue(memberName, out serializationInfo);
-        }
-
-        /// <inheritdoc />
-        protected override TClass DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var backingDocument = BsonDocumentSerializer.Instance.Deserialize(context);
-            return CreateInstance(backingDocument);
-        }
-
-        /// <summary>
-        /// Registers a member.
-        /// </summary>
-        /// <param name="memberName">The member name.</param>
-        /// <param name="elementName">The element name.</param>
-        /// <param name="serializer">The serializer.</param>
-        protected void RegisterMember(string memberName, string elementName, IBsonSerializer serializer)
-        {
-            if (memberName == null)
-            {
-                throw new ArgumentNullException("memberName");
-            }
-            if (elementName == null)
-            {
-                throw new ArgumentNullException("elementName");
-            }
-            if (serializer == null)
-            {
-                throw new ArgumentNullException("serializer");
-            }
-
-            var info = new BsonSerializationInfo(elementName, serializer, serializer.ValueType);
-            _memberSerializationInfo.Add(memberName, info);
-        }
-
-        /// <inheritdoc />
-        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, TClass value)
-        {
-            var backingDocument = ((BsonDocumentBackedClass)value).BackingDocument;
-            BsonDocumentSerializer.Instance.Serialize(context, backingDocument);
-        }
-
-        /// <summary>
-        /// Creates the instance.
-        /// </summary>
-        /// <param name="backingDocument">The backing document.</param>
-        /// <returns>An instance of TClass.</returns>
-        protected abstract TClass CreateInstance(BsonDocument backingDocument);
+        _memberSerializationInfo = new Dictionary<string, BsonSerializationInfo>();
     }
+
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return
+            base.Equals(obj) &&
+            obj is BsonDocumentBackedClassSerializer<TClass> other &&
+            DictionaryComparer.Equals(_memberSerializationInfo, other._memberSerializationInfo);
+    }
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => 0;
+
+    /// <summary>
+    /// Tries to get the serialization info for a member.
+    /// </summary>
+    /// <param name="memberName">Name of the member.</param>
+    /// <param name="serializationInfo">The serialization information.</param>
+    /// <returns>
+    ///   <c>true</c> if the serialization info exists; otherwise <c>false</c>.
+    /// </returns>
+    public virtual bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo)
+    {
+        return _memberSerializationInfo.TryGetValue(memberName, out serializationInfo);
+    }
+
+    /// <inheritdoc />
+    protected override TClass DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var backingDocument = BsonDocumentSerializer.Instance.Deserialize(context);
+        return CreateInstance(backingDocument);
+    }
+
+    /// <summary>
+    /// Registers a member.
+    /// </summary>
+    /// <param name="memberName">The member name.</param>
+    /// <param name="elementName">The element name.</param>
+    /// <param name="serializer">The serializer.</param>
+    protected void RegisterMember(string memberName, string elementName, IBsonSerializer serializer)
+    {
+        if (memberName == null)
+        {
+            throw new ArgumentNullException("memberName");
+        }
+        if (elementName == null)
+        {
+            throw new ArgumentNullException("elementName");
+        }
+        if (serializer == null)
+        {
+            throw new ArgumentNullException("serializer");
+        }
+
+        var info = new BsonSerializationInfo(elementName, serializer, serializer.ValueType);
+        _memberSerializationInfo.Add(memberName, info);
+    }
+
+    /// <inheritdoc />
+    protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, TClass value)
+    {
+        var backingDocument = ((BsonDocumentBackedClass)value).BackingDocument;
+        BsonDocumentSerializer.Instance.Serialize(context, backingDocument);
+    }
+
+    /// <summary>
+    /// Creates the instance.
+    /// </summary>
+    /// <param name="backingDocument">The backing document.</param>
+    /// <returns>An instance of TClass.</returns>
+    protected abstract TClass CreateInstance(BsonDocument backingDocument);
 }

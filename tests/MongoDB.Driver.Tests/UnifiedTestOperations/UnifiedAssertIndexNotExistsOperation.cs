@@ -18,63 +18,62 @@ using System.Linq;
 using FluentAssertions;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public class UnifiedAssertIndexNotExistsOperation : IUnifiedSpecialTestOperation
 {
-    public class UnifiedAssertIndexNotExistsOperation : IUnifiedSpecialTestOperation
+    private readonly string _collectionName;
+    private readonly string _databaseName;
+    private readonly string _indexName;
+
+    public UnifiedAssertIndexNotExistsOperation(
+        string databaseName,
+        string collectionName,
+        string indexName)
     {
-        private readonly string _collectionName;
-        private readonly string _databaseName;
-        private readonly string _indexName;
-
-        public UnifiedAssertIndexNotExistsOperation(
-            string databaseName,
-            string collectionName,
-            string indexName)
-        {
-            _databaseName = databaseName;
-            _collectionName = collectionName;
-            _indexName = indexName;
-        }
-
-        public void Execute()
-        {
-            var client = DriverTestConfiguration.Client;
-            var database = client.GetDatabase(_databaseName);
-            var collection = database.GetCollection<BsonDocument>(_collectionName);
-            var indexes = collection.Indexes.List().ToList();
-            var indexNames = indexes.Select(i => i["name"].AsString);
-
-            indexNames.Should().NotContain(_indexName);
-        }
+        _databaseName = databaseName;
+        _collectionName = collectionName;
+        _indexName = indexName;
     }
 
-    public class UnifiedAssertIndexNotExistsOperationBuilder
+    public void Execute()
     {
-        public UnifiedAssertIndexNotExistsOperation Build(BsonDocument arguments)
+        var client = DriverTestConfiguration.Client;
+        var database = client.GetDatabase(_databaseName);
+        var collection = database.GetCollection<BsonDocument>(_collectionName);
+        var indexes = collection.Indexes.List().ToList();
+        var indexNames = indexes.Select(i => i["name"].AsString);
+
+        indexNames.Should().NotContain(_indexName);
+    }
+}
+
+public class UnifiedAssertIndexNotExistsOperationBuilder
+{
+    public UnifiedAssertIndexNotExistsOperation Build(BsonDocument arguments)
+    {
+        string collectionName = null;
+        string databaseName = null;
+        string indexName = null;
+
+        foreach (var argument in arguments)
         {
-            string collectionName = null;
-            string databaseName = null;
-            string indexName = null;
-
-            foreach (var argument in arguments)
+            switch (argument.Name)
             {
-                switch (argument.Name)
-                {
-                    case "collectionName":
-                        collectionName = argument.Value.AsString;
-                        break;
-                    case "databaseName":
-                        databaseName = argument.Value.AsString;
-                        break;
-                    case "indexName":
-                        indexName = argument.Value.AsString;
-                        break;
-                    default:
-                        throw new FormatException($"Invalid AssertIndexNotExistsOperation argument name: '{argument.Name}'.");
-                }
+                case "collectionName":
+                    collectionName = argument.Value.AsString;
+                    break;
+                case "databaseName":
+                    databaseName = argument.Value.AsString;
+                    break;
+                case "indexName":
+                    indexName = argument.Value.AsString;
+                    break;
+                default:
+                    throw new FormatException($"Invalid AssertIndexNotExistsOperation argument name: '{argument.Name}'.");
             }
-
-            return new UnifiedAssertIndexNotExistsOperation(databaseName, collectionName, indexName);
         }
+
+        return new UnifiedAssertIndexNotExistsOperation(databaseName, collectionName, indexName);
     }
 }

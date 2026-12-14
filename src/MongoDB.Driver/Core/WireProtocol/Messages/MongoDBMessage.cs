@@ -15,12 +15,11 @@
 
 using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages
-{
-    internal abstract class MongoDBMessage : IEncodableMessage
-    {
-        public virtual bool MayBeCompressed => false;
+namespace MongoDB.Driver.Core.WireProtocol.Messages;
 
-        public abstract IMessageEncoder GetEncoder(IMessageEncoderFactory encoderFactory);
-    }
+internal abstract class MongoDBMessage : IEncodableMessage
+{
+    public virtual bool MayBeCompressed => false;
+
+    public abstract IMessageEncoder GetEncoder(IMessageEncoderFactory encoderFactory);
 }

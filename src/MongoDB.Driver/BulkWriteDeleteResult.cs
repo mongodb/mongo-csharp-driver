@@ -13,16 +13,15 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents result <see cref="BulkWriteDeleteOneModel{TDocument}"/> or <see cref="BulkWriteDeleteManyModel{TDocument}"/> operation.
+/// </summary>
+public class BulkWriteDeleteResult
 {
     /// <summary>
-    /// Represents result <see cref="BulkWriteDeleteOneModel{TDocument}"/> or <see cref="BulkWriteDeleteManyModel{TDocument}"/> operation.
+    /// The number of documents that were deleted.
     /// </summary>
-    public class BulkWriteDeleteResult
-    {
-        /// <summary>
-        /// The number of documents that were deleted.
-        /// </summary>
-        public long DeletedCount { get; init; }
-    }
+    public long DeletedCount { get; init; }
 }

@@ -18,43 +18,42 @@ using System.Linq;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+internal class BulkDeleteOperation : BulkUnmixedWriteOperationBase<DeleteRequest>
 {
-    internal class BulkDeleteOperation : BulkUnmixedWriteOperationBase<DeleteRequest>
+    private BsonDocument _let;
+
+    public BulkDeleteOperation(
+        CollectionNamespace collectionNamespace,
+        IEnumerable<DeleteRequest> requests,
+        MessageEncoderSettings messageEncoderSettings)
+        : base(collectionNamespace, requests, messageEncoderSettings)
     {
-        private BsonDocument _let;
+    }
 
-        public BulkDeleteOperation(
-            CollectionNamespace collectionNamespace,
-            IEnumerable<DeleteRequest> requests,
-            MessageEncoderSettings messageEncoderSettings)
-            : base(collectionNamespace, requests, messageEncoderSettings)
-        {
-        }
+    public BsonDocument Let
+    {
+        get => _let;
+        set => _let = value;
+    }
 
-        public BsonDocument Let
+    protected override IRetryableWriteOperation<BsonDocument> CreateBatchOperation(Batch batch)
+    {
+        return new RetryableDeleteCommandOperation(CollectionNamespace, batch.Requests, MessageEncoderSettings)
         {
-            get => _let;
-            set => _let = value;
-        }
+            Comment = Comment,
+            IsOperationRetryable = batch.Requests.Items.All(r => r.IsRetryable()),
+            IsOrdered = IsOrdered,
+            Let = _let,
+            MaxBatchCount = MaxBatchCount,
+            RetryRequested = RetryRequested,
+            WriteConcern = WriteConcern
+        };
+    }
 
-        protected override IRetryableWriteOperation<BsonDocument> CreateBatchOperation(Batch batch)
-        {
-            return new RetryableDeleteCommandOperation(CollectionNamespace, batch.Requests, MessageEncoderSettings)
-            {
-                Comment = Comment,
-                IsOperationRetryable = batch.Requests.Items.All(r => r.IsRetryable()),
-                IsOrdered = IsOrdered,
-                Let = _let,
-                MaxBatchCount = MaxBatchCount,
-                RetryRequested = RetryRequested,
-                WriteConcern = WriteConcern
-            };
-        }
-
-        protected override bool RequestHasHint(DeleteRequest request)
-        {
-            return request.Hint != null;
-        }
+    protected override bool RequestHasHint(DeleteRequest request)
+    {
+        return request.Hint != null;
     }
 }

@@ -28,159 +28,158 @@ using MongoDB.Driver.Support;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+[Trait("Category", "Integration")]
+public class ConnectionsSurvivePrimaryStepDownTests
 {
-    [Trait("Category", "Integration")]
-    public class ConnectionsSurvivePrimaryStepDownTests
+    private readonly string _collectionName = "step-down";
+    private readonly string _databaseName = "step-down";
+
+    [Theory]
+    [ParameterAttributeData]
+    public void Connection_pool_should_be_cleared_when_Shutdown_exceptions(
+        [Values(
+            ServerErrorCode.ShutdownInProgress, // 91
+            ServerErrorCode.InterruptedAtShutdown)] // 11600
+        int errorCode)
     {
-        private readonly string _collectionName = "step-down";
-        private readonly string _databaseName = "step-down";
+        RequireServer.Check().ClusterType(ClusterType.ReplicaSet);
 
-        [Theory]
-        [ParameterAttributeData]
-        public void Connection_pool_should_be_cleared_when_Shutdown_exceptions(
-            [Values(
-                ServerErrorCode.ShutdownInProgress, // 91
-                ServerErrorCode.InterruptedAtShutdown)] // 11600
-            int errorCode)
+        var eventCapturer = new EventCapturer()
+            .Capture<ConnectionPoolClearedEvent>()
+            .Capture<ConnectionCreatedEvent>();
+        using (var client = CreateMongoClient(eventCapturer))
         {
-            RequireServer.Check().ClusterType(ClusterType.ReplicaSet);
+            var database = client.GetDatabase(_databaseName, new MongoDatabaseSettings { WriteConcern = WriteConcern.WMajority });
+            database.DropCollection(_databaseName);
+            var collection = database.GetCollection<BsonDocument>(_collectionName, new MongoCollectionSettings { WriteConcern = WriteConcern.WMajority });
+            eventCapturer.Clear();
 
-            var eventCapturer = new EventCapturer()
-                .Capture<ConnectionPoolClearedEvent>()
-                .Capture<ConnectionCreatedEvent>();
-            using (var client = CreateMongoClient(eventCapturer))
+            using (ConfigureFailPoint(errorCode))
             {
-                var database = client.GetDatabase(_databaseName, new MongoDatabaseSettings { WriteConcern = WriteConcern.WMajority });
-                database.DropCollection(_databaseName);
-                var collection = database.GetCollection<BsonDocument>(_collectionName, new MongoCollectionSettings { WriteConcern = WriteConcern.WMajority });
-                eventCapturer.Clear();
+                var exception = Record.Exception(() => { collection.InsertOne(new BsonDocument("test", 1)); });
 
-                using (ConfigureFailPoint(errorCode))
-                {
-                    var exception = Record.Exception(() => { collection.InsertOne(new BsonDocument("test", 1)); });
+                var e = exception.Should().BeOfType<MongoNodeIsRecoveringException>().Subject;
+                e.Code.Should().Be(errorCode);
 
-                    var e = exception.Should().BeOfType<MongoNodeIsRecoveringException>().Subject;
-                    e.Code.Should().Be(errorCode);
+                eventCapturer.Next().Should().BeOfType<ConnectionPoolClearedEvent>();
+                eventCapturer.Events.Should().BeEmpty();
 
-                    eventCapturer.Next().Should().BeOfType<ConnectionPoolClearedEvent>();
-                    eventCapturer.Events.Should().BeEmpty();
-
-                    collection.InsertOne(new BsonDocument("test", 1));
-                    eventCapturer.Next().Should().BeOfType<ConnectionCreatedEvent>();
-                    eventCapturer.Events.Should().BeEmpty();
-                }
+                collection.InsertOne(new BsonDocument("test", 1));
+                eventCapturer.Next().Should().BeOfType<ConnectionCreatedEvent>();
+                eventCapturer.Events.Should().BeEmpty();
             }
         }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Connection_pool_should_not_be_cleared_when_replSetStepDown_and_GetMore([Values(false, true)] bool async)
-        {
-            RequireServer.Check().ClusterType(ClusterType.ReplicaSet).ReplicaSetDataBearingMembers(2);
-
-            var eventCapturer = new EventCapturer().Capture<ConnectionPoolClearedEvent>();
-            using (var client = CreateMongoClient(eventCapturer))
-            {
-                var database = client.GetDatabase(_databaseName, new MongoDatabaseSettings { WriteConcern = WriteConcern.WMajority });
-                database.DropCollection(_databaseName);
-                var collection = database.GetCollection<BsonDocument>(_collectionName, new MongoCollectionSettings { WriteConcern = WriteConcern.WMajority });
-                var adminDatabase = client.GetDatabase("admin").WithWriteConcern(WriteConcern.W1);
-
-                collection.InsertMany(
-                    new[]
-                    {
-                        new BsonDocument("x", 1),
-                        new BsonDocument("x", 2),
-                        new BsonDocument("x", 3),
-                        new BsonDocument("x", 4),
-                        new BsonDocument("x", 5),
-                    });
-                eventCapturer.Clear();
-
-                var cursor = collection.FindSync(FilterDefinition<BsonDocument>.Empty, new FindOptions<BsonDocument> { BatchSize = 2 });
-                cursor.MoveNext();
-
-                foreach (var secondary in client.Cluster.Description.Servers.Where(c => c.Type == ServerType.ReplicaSetSecondary))
-                {
-                    RunOnSecondary(client, secondary.EndPoint, BsonDocument.Parse("{ replSetFreeze : 0 }"));
-                }
-
-                var replSetStepDownCommand = BsonDocument.Parse("{ replSetStepDown : 30, force : true }");
-                BsonDocument replSetStepDownResult;
-                if (async)
-                {
-                    replSetStepDownResult = adminDatabase.RunCommandAsync<BsonDocument>(replSetStepDownCommand).GetAwaiter().GetResult();
-                }
-                else
-                {
-                    replSetStepDownResult = adminDatabase.RunCommand<BsonDocument>(replSetStepDownCommand);
-                }
-
-                replSetStepDownResult.Should().NotBeNull();
-                replSetStepDownResult.GetValue("ok", false).ToBoolean().Should().BeTrue();
-
-                cursor.MoveNext();
-
-                eventCapturer.Events.Should().BeEmpty(); // it also means that no new PoolClearedEvent
-            }
-
-            void RunOnSecondary(IMongoClient primaryClient, EndPoint secondaryEndpoint, BsonDocument command)
-            {
-                var secondarySettings = primaryClient.Settings.Clone();
-                secondarySettings.ClusterConfigurator = null;
-                secondarySettings.DirectConnection = true;
-                secondarySettings.Server = secondaryEndpoint.ToMongoServerAddress();
-                using (var secondaryClient = DriverTestConfiguration.CreateMongoClient(secondarySettings))
-                {
-                    var adminDatabase = secondaryClient.GetDatabase(DatabaseNamespace.Admin.DatabaseName);
-                    adminDatabase.RunCommand<BsonDocument>(command);
-                }
-            }
-        }
-
-        [Fact]
-        public void Connection_pool_should_work_as_expected_when_NonPrimary_exception()
-        {
-            RequireServer.Check().ClusterType(ClusterType.ReplicaSet);
-
-            var eventCapturer = new EventCapturer()
-                .Capture<ConnectionPoolClearedEvent>()
-                .Capture<ConnectionCreatedEvent>();
-            using (var client = CreateMongoClient(eventCapturer))
-            {
-                var database = client.GetDatabase(_databaseName, new MongoDatabaseSettings { WriteConcern = WriteConcern.WMajority });
-                database.DropCollection(_databaseName);
-                var collection = database.GetCollection<BsonDocument>(_collectionName, new MongoCollectionSettings { WriteConcern = WriteConcern.WMajority });
-                eventCapturer.Clear();
-
-                using (ConfigureFailPoint(10107))
-                {
-                    var exception = Record.Exception(() => { collection.InsertOne(new BsonDocument("test", 1)); });
-
-                    var e = exception.Should().BeOfType<MongoNotPrimaryException>().Subject;
-                    e.Code.Should().Be(10107);
-                    eventCapturer.Events.Should().BeEmpty();
-
-                    collection.InsertOne(new BsonDocument("test", 1));
-                    eventCapturer.Events.Should().BeEmpty();
-                }
-            }
-        }
-
-        private FailPoint ConfigureFailPoint(int errorCode)
-        {
-            var args = BsonDocument.Parse($"{{ mode : {{ times : 1 }}, data : {{ failCommands : [\"insert\"], errorCode : {errorCode} }} }}");
-            return FailPoint.Configure("failCommand", args);
-        }
-
-        private IMongoClient CreateMongoClient(EventCapturer capturedEvents) =>
-            DriverTestConfiguration.CreateMongoClient(
-                settings =>
-                {
-                    settings.HeartbeatInterval = TimeSpan.FromMilliseconds(5); // the default value for spec tests
-                    settings.RetryWrites = false;
-                    settings.ClusterConfigurator = c => { c.Subscribe(capturedEvents); };
-                });
     }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void Connection_pool_should_not_be_cleared_when_replSetStepDown_and_GetMore([Values(false, true)] bool async)
+    {
+        RequireServer.Check().ClusterType(ClusterType.ReplicaSet).ReplicaSetDataBearingMembers(2);
+
+        var eventCapturer = new EventCapturer().Capture<ConnectionPoolClearedEvent>();
+        using (var client = CreateMongoClient(eventCapturer))
+        {
+            var database = client.GetDatabase(_databaseName, new MongoDatabaseSettings { WriteConcern = WriteConcern.WMajority });
+            database.DropCollection(_databaseName);
+            var collection = database.GetCollection<BsonDocument>(_collectionName, new MongoCollectionSettings { WriteConcern = WriteConcern.WMajority });
+            var adminDatabase = client.GetDatabase("admin").WithWriteConcern(WriteConcern.W1);
+
+            collection.InsertMany(
+                new[]
+                {
+                    new BsonDocument("x", 1),
+                    new BsonDocument("x", 2),
+                    new BsonDocument("x", 3),
+                    new BsonDocument("x", 4),
+                    new BsonDocument("x", 5),
+                });
+            eventCapturer.Clear();
+
+            var cursor = collection.FindSync(FilterDefinition<BsonDocument>.Empty, new FindOptions<BsonDocument> { BatchSize = 2 });
+            cursor.MoveNext();
+
+            foreach (var secondary in client.Cluster.Description.Servers.Where(c => c.Type == ServerType.ReplicaSetSecondary))
+            {
+                RunOnSecondary(client, secondary.EndPoint, BsonDocument.Parse("{ replSetFreeze : 0 }"));
+            }
+
+            var replSetStepDownCommand = BsonDocument.Parse("{ replSetStepDown : 30, force : true }");
+            BsonDocument replSetStepDownResult;
+            if (async)
+            {
+                replSetStepDownResult = adminDatabase.RunCommandAsync<BsonDocument>(replSetStepDownCommand).GetAwaiter().GetResult();
+            }
+            else
+            {
+                replSetStepDownResult = adminDatabase.RunCommand<BsonDocument>(replSetStepDownCommand);
+            }
+
+            replSetStepDownResult.Should().NotBeNull();
+            replSetStepDownResult.GetValue("ok", false).ToBoolean().Should().BeTrue();
+
+            cursor.MoveNext();
+
+            eventCapturer.Events.Should().BeEmpty(); // it also means that no new PoolClearedEvent
+        }
+
+        void RunOnSecondary(IMongoClient primaryClient, EndPoint secondaryEndpoint, BsonDocument command)
+        {
+            var secondarySettings = primaryClient.Settings.Clone();
+            secondarySettings.ClusterConfigurator = null;
+            secondarySettings.DirectConnection = true;
+            secondarySettings.Server = secondaryEndpoint.ToMongoServerAddress();
+            using (var secondaryClient = DriverTestConfiguration.CreateMongoClient(secondarySettings))
+            {
+                var adminDatabase = secondaryClient.GetDatabase(DatabaseNamespace.Admin.DatabaseName);
+                adminDatabase.RunCommand<BsonDocument>(command);
+            }
+        }
+    }
+
+    [Fact]
+    public void Connection_pool_should_work_as_expected_when_NonPrimary_exception()
+    {
+        RequireServer.Check().ClusterType(ClusterType.ReplicaSet);
+
+        var eventCapturer = new EventCapturer()
+            .Capture<ConnectionPoolClearedEvent>()
+            .Capture<ConnectionCreatedEvent>();
+        using (var client = CreateMongoClient(eventCapturer))
+        {
+            var database = client.GetDatabase(_databaseName, new MongoDatabaseSettings { WriteConcern = WriteConcern.WMajority });
+            database.DropCollection(_databaseName);
+            var collection = database.GetCollection<BsonDocument>(_collectionName, new MongoCollectionSettings { WriteConcern = WriteConcern.WMajority });
+            eventCapturer.Clear();
+
+            using (ConfigureFailPoint(10107))
+            {
+                var exception = Record.Exception(() => { collection.InsertOne(new BsonDocument("test", 1)); });
+
+                var e = exception.Should().BeOfType<MongoNotPrimaryException>().Subject;
+                e.Code.Should().Be(10107);
+                eventCapturer.Events.Should().BeEmpty();
+
+                collection.InsertOne(new BsonDocument("test", 1));
+                eventCapturer.Events.Should().BeEmpty();
+            }
+        }
+    }
+
+    private FailPoint ConfigureFailPoint(int errorCode)
+    {
+        var args = BsonDocument.Parse($"{{ mode : {{ times : 1 }}, data : {{ failCommands : [\"insert\"], errorCode : {errorCode} }} }}");
+        return FailPoint.Configure("failCommand", args);
+    }
+
+    private IMongoClient CreateMongoClient(EventCapturer capturedEvents) =>
+        DriverTestConfiguration.CreateMongoClient(
+            settings =>
+            {
+                settings.HeartbeatInterval = TimeSpan.FromMilliseconds(5); // the default value for spec tests
+                settings.RetryWrites = false;
+                settings.ClusterConfigurator = c => { c.Subscribe(capturedEvents); };
+            });
 }

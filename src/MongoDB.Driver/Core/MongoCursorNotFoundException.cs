@@ -17,47 +17,46 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents a MongoDB cursor not found exception.
+/// </summary>
+public class MongoCursorNotFoundException : MongoQueryException
 {
-    /// <summary>
-    /// Represents a MongoDB cursor not found exception.
-    /// </summary>
-    public class MongoCursorNotFoundException : MongoQueryException
+    #region static
+    private static string FormatMessage(ConnectionId connectionId, long cursorId)
     {
-        #region static
-        private static string FormatMessage(ConnectionId connectionId, long cursorId)
-        {
-            return string.Format(
-                "Cursor {0} not found on server {1} using connection {2}.",
-                cursorId,
-                EndPointHelper.ToString(connectionId.ServerId.EndPoint),
-                connectionId.LongServerValue);
-        }
-        #endregion
+        return string.Format(
+            "Cursor {0} not found on server {1} using connection {2}.",
+            cursorId,
+            EndPointHelper.ToString(connectionId.ServerId.EndPoint),
+            connectionId.LongServerValue);
+    }
+    #endregion
 
-        private readonly long _cursorId;
+    private readonly long _cursorId;
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MongoCursorNotFoundException"/> class.
-        /// </summary>
-        /// <param name="connectionId">The connection identifier.</param>
-        /// <param name="cursorId">The cursor identifier.</param>
-        /// <param name="query">The query.</param>
-        public MongoCursorNotFoundException(ConnectionId connectionId, long cursorId, BsonDocument query)
-            : base(connectionId, FormatMessage(connectionId, cursorId), query, null)
-        {
-            _cursorId = cursorId;
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="MongoCursorNotFoundException"/> class.
+    /// </summary>
+    /// <param name="connectionId">The connection identifier.</param>
+    /// <param name="cursorId">The cursor identifier.</param>
+    /// <param name="query">The query.</param>
+    public MongoCursorNotFoundException(ConnectionId connectionId, long cursorId, BsonDocument query)
+        : base(connectionId, FormatMessage(connectionId, cursorId), query, null)
+    {
+        _cursorId = cursorId;
+    }
 
-        /// <summary>
-        /// Gets the cursor identifier.
-        /// </summary>
-        /// <value>
-        /// The cursor identifier.
-        /// </value>
-        public long CursorId
-        {
-            get { return _cursorId; }
-        }
+    /// <summary>
+    /// Gets the cursor identifier.
+    /// </summary>
+    /// <value>
+    /// The cursor identifier.
+    /// </value>
+    public long CursorId
+    {
+        get { return _cursorId; }
     }
 }

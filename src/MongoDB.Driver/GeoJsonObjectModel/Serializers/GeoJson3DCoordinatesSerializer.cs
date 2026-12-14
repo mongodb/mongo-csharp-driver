@@ -16,49 +16,48 @@
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
+namespace MongoDB.Driver.GeoJsonObjectModel.Serializers;
+
+/// <summary>
+/// Represents a serializer for a GeoJson3DCoordinates value.
+/// </summary>
+public class GeoJson3DCoordinatesSerializer : ClassSerializerBase<GeoJson3DCoordinates>
 {
+    private static readonly IBsonSerializer<double> s_doubleSerializer = new DoubleSerializer();
+
     /// <summary>
-    /// Represents a serializer for a GeoJson3DCoordinates value.
+    /// Deserializes a value.
     /// </summary>
-    public class GeoJson3DCoordinatesSerializer : ClassSerializerBase<GeoJson3DCoordinates>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>The value.</returns>
+    protected override GeoJson3DCoordinates DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
     {
-        private static readonly IBsonSerializer<double> s_doubleSerializer = new DoubleSerializer();
+        var bsonReader = context.Reader;
 
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>The value.</returns>
-        protected override GeoJson3DCoordinates DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var bsonReader = context.Reader;
+        bsonReader.ReadStartArray();
+        var x = s_doubleSerializer.Deserialize(context);
+        var y = s_doubleSerializer.Deserialize(context);
+        var z = s_doubleSerializer.Deserialize(context);
+        bsonReader.ReadEndArray();
 
-            bsonReader.ReadStartArray();
-            var x = s_doubleSerializer.Deserialize(context);
-            var y = s_doubleSerializer.Deserialize(context);
-            var z = s_doubleSerializer.Deserialize(context);
-            bsonReader.ReadEndArray();
+        return new GeoJson3DCoordinates(x, y, z);
+    }
 
-            return new GeoJson3DCoordinates(x, y, z);
-        }
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The value.</param>
+    protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, GeoJson3DCoordinates value)
+    {
+        var bsonWriter = context.Writer;
 
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The value.</param>
-        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, GeoJson3DCoordinates value)
-        {
-            var bsonWriter = context.Writer;
-
-            bsonWriter.WriteStartArray();
-            bsonWriter.WriteDouble(value.X);
-            bsonWriter.WriteDouble(value.Y);
-            bsonWriter.WriteDouble(value.Z);
-            bsonWriter.WriteEndArray();
-        }
+        bsonWriter.WriteStartArray();
+        bsonWriter.WriteDouble(value.X);
+        bsonWriter.WriteDouble(value.Y);
+        bsonWriter.WriteDouble(value.Z);
+        bsonWriter.WriteEndArray();
     }
 }

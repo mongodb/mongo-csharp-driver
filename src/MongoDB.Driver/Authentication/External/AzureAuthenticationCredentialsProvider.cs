@@ -20,89 +20,88 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Authentication.External
+namespace MongoDB.Driver.Authentication.External;
+
+internal sealed class AzureCredentials : IExternalCredentials
 {
-    internal sealed class AzureCredentials : IExternalCredentials
+    // credentials are considered expired when: Expiration - now < 1 mins
+    private static readonly TimeSpan s_overlapWhereExpired = TimeSpan.FromMinutes(1);
+
+    private readonly DateTime? _expiration;
+    private readonly string _accessToken;
+
+    public AzureCredentials(string accessToken, DateTime? expiration)
     {
-        // credentials are considered expired when: Expiration - now < 1 mins
-        private static readonly TimeSpan s_overlapWhereExpired = TimeSpan.FromMinutes(1);
-
-        private readonly DateTime? _expiration;
-        private readonly string _accessToken;
-
-        public AzureCredentials(string accessToken, DateTime? expiration)
-        {
-            _accessToken = Ensure.IsNotNull(accessToken, nameof(accessToken));
-            _expiration = expiration; // can be null
-        }
-
-        public string AccessToken => _accessToken;
-        public DateTime? Expiration => _expiration;
-        public bool ShouldBeRefreshed => _expiration.HasValue ? (_expiration.Value - DateTime.UtcNow) < s_overlapWhereExpired : true;
+        _accessToken = Ensure.IsNotNull(accessToken, nameof(accessToken));
+        _expiration = expiration; // can be null
     }
 
-    internal sealed class AzureAuthenticationCredentialsProvider : IExternalAuthenticationCredentialsProvider<AzureCredentials>
+    public string AccessToken => _accessToken;
+    public DateTime? Expiration => _expiration;
+    public bool ShouldBeRefreshed => _expiration.HasValue ? (_expiration.Value - DateTime.UtcNow) < s_overlapWhereExpired : true;
+}
+
+internal sealed class AzureAuthenticationCredentialsProvider : IExternalAuthenticationCredentialsProvider<AzureCredentials>
+{
+    private readonly AzureHttpClientHelper _azureHttpClientHelper;
+
+    public AzureAuthenticationCredentialsProvider(IHttpClientWrapper httpClientWrapper) => _azureHttpClientHelper = new AzureHttpClientHelper(httpClientWrapper);
+
+    public AzureCredentials CreateCredentialsFromExternalSource(CancellationToken cancellationToken) =>
+        CreateCredentialsFromExternalSourceAsync(cancellationToken).GetAwaiter().GetResult();
+
+    public async Task<AzureCredentials> CreateCredentialsFromExternalSourceAsync(CancellationToken cancellationToken)
     {
-        private readonly AzureHttpClientHelper _azureHttpClientHelper;
+        var startTime = DateTime.UtcNow;
+        var response = await _azureHttpClientHelper.GetIMDSesponseAsync(cancellationToken).ConfigureAwait(false);
+        return CreateAzureCredentialsFromAzureIMDSResponse(response, startTime);
+    }
 
-        public AzureAuthenticationCredentialsProvider(IHttpClientWrapper httpClientWrapper) => _azureHttpClientHelper = new AzureHttpClientHelper(httpClientWrapper);
-
-        public AzureCredentials CreateCredentialsFromExternalSource(CancellationToken cancellationToken) =>
-            CreateCredentialsFromExternalSourceAsync(cancellationToken).GetAwaiter().GetResult();
-
-        public async Task<AzureCredentials> CreateCredentialsFromExternalSourceAsync(CancellationToken cancellationToken)
+    private AzureCredentials CreateAzureCredentialsFromAzureIMDSResponse(string azureResponse, DateTime startTime)
+    {
+        if (!BsonDocument.TryParse(azureResponse, out var parsedResponse))
         {
-            var startTime = DateTime.UtcNow;
-            var response = await _azureHttpClientHelper.GetIMDSesponseAsync(cancellationToken).ConfigureAwait(false);
-            return CreateAzureCredentialsFromAzureIMDSResponse(response, startTime);
+            throw new InvalidOperationException("Azure IMDS response must be in Json format.");
         }
-
-        private AzureCredentials CreateAzureCredentialsFromAzureIMDSResponse(string azureResponse, DateTime startTime)
+        var accessToken = parsedResponse.GetValue("access_token", null)?.AsString;
+        if (accessToken == null)
         {
-            if (!BsonDocument.TryParse(azureResponse, out var parsedResponse))
-            {
-                throw new InvalidOperationException("Azure IMDS response must be in Json format.");
-            }
-            var accessToken = parsedResponse.GetValue("access_token", null)?.AsString;
-            if (accessToken == null)
-            {
-                throw new InvalidOperationException("Azure IMDS response must contain access_token.");
-            }
-            var expiresIn = parsedResponse.GetValue("expires_in", null)?.AsString;
-            if (!int.TryParse(expiresIn, out var expiresInSeconds))
-            {
-                var messageDetails = expiresIn?.ToString() ?? "null";
-                throw new InvalidOperationException($"Azure IMDS response must contain 'expires_in' integer, but was {messageDetails}.");
-            }
-            var expirationDateTime = startTime.AddSeconds(expiresInSeconds);
-
-            return new AzureCredentials(accessToken, expirationDateTime);
+            throw new InvalidOperationException("Azure IMDS response must contain access_token.");
         }
-
-        private class AzureHttpClientHelper
+        var expiresIn = parsedResponse.GetValue("expires_in", null)?.AsString;
+        if (!int.TryParse(expiresIn, out var expiresInSeconds))
         {
-            #region static
-            private static readonly Uri s_imdsRequestUri = new Uri(
-                baseUri: new Uri("http://169.254.169.254"),
-                relativeUri: "metadata/identity/oauth2/token?api-version=2018-02-01&resource=https://vault.azure.net");
-            #endregion
+            var messageDetails = expiresIn?.ToString() ?? "null";
+            throw new InvalidOperationException($"Azure IMDS response must contain 'expires_in' integer, but was {messageDetails}.");
+        }
+        var expirationDateTime = startTime.AddSeconds(expiresInSeconds);
 
-            private readonly IHttpClientWrapper _httpClientWrapper;
+        return new AzureCredentials(accessToken, expirationDateTime);
+    }
 
-            public AzureHttpClientHelper(IHttpClientWrapper httpClientWrapper) => _httpClientWrapper = Ensure.IsNotNull(httpClientWrapper, nameof(httpClientWrapper));
+    private class AzureHttpClientHelper
+    {
+        #region static
+        private static readonly Uri s_imdsRequestUri = new Uri(
+            baseUri: new Uri("http://169.254.169.254"),
+            relativeUri: "metadata/identity/oauth2/token?api-version=2018-02-01&resource=https://vault.azure.net");
+        #endregion
 
-            public async Task<string> GetIMDSesponseAsync(CancellationToken cancellationToken)
+        private readonly IHttpClientWrapper _httpClientWrapper;
+
+        public AzureHttpClientHelper(IHttpClientWrapper httpClientWrapper) => _httpClientWrapper = Ensure.IsNotNull(httpClientWrapper, nameof(httpClientWrapper));
+
+        public async Task<string> GetIMDSesponseAsync(CancellationToken cancellationToken)
+        {
+            var credentialsRequest = new HttpRequestMessage
             {
-                var credentialsRequest = new HttpRequestMessage
-                {
-                    RequestUri = s_imdsRequestUri,
-                    Method = HttpMethod.Get
-                };
-                credentialsRequest.Headers.Add("Metadata", "true");
-                credentialsRequest.Headers.Add("Accept", "application/json");
+                RequestUri = s_imdsRequestUri,
+                Method = HttpMethod.Get
+            };
+            credentialsRequest.Headers.Add("Metadata", "true");
+            credentialsRequest.Headers.Add("Accept", "application/json");
 
-                return await _httpClientWrapper.GetHttpContentAsync(credentialsRequest, "Failed to acquire IMDS access token.", cancellationToken).ConfigureAwait(false);
-            }
+            return await _httpClientWrapper.GetHttpContentAsync(credentialsRequest, "Failed to acquire IMDS access token.", cancellationToken).ConfigureAwait(false);
         }
     }
 }

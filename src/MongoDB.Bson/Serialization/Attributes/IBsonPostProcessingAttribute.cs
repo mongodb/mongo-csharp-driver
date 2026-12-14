@@ -13,17 +13,16 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization
+namespace MongoDB.Bson.Serialization;
+
+/// <summary>
+/// Represents an attribute used to post process a class map.
+/// </summary>
+public interface IBsonPostProcessingAttribute
 {
     /// <summary>
-    /// Represents an attribute used to post process a class map.
+    /// Applies the post processing attribute to the class map.
     /// </summary>
-    public interface IBsonPostProcessingAttribute
-    {
-        /// <summary>
-        /// Applies the post processing attribute to the class map.
-        /// </summary>
-        /// <param name="classMap">The class map.</param>
-        void PostProcess(BsonClassMap classMap);
-    }
+    /// <param name="classMap">The class map.</param>
+    void PostProcess(BsonClassMap classMap);
 }

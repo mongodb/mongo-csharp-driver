@@ -16,10 +16,9 @@
 using MongoDB.Bson.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+[CollectionDefinition(RegisterObjectSerializerFixture.CollectionName)]
+public sealed class RegisterObjectSerializerCollection : ICollectionFixture<RegisterObjectSerializerFixture>
 {
-    [CollectionDefinition(RegisterObjectSerializerFixture.CollectionName)]
-    public sealed class RegisterObjectSerializerCollection : ICollectionFixture<RegisterObjectSerializerFixture>
-    {
-    }
 }

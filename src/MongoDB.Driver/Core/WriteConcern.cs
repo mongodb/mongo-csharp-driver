@@ -19,631 +19,630 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Shared;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents a write concern.
+/// </summary>
+public sealed class WriteConcern : IEquatable<WriteConcern>, IConvertibleToBsonDocument
 {
+    #region static
+    private static readonly WriteConcern s_acknowledged = new WriteConcern();
+    private static readonly WriteConcern s_unacknowledged = new WriteConcern(0);
+    private static readonly WriteConcern s_w1 = new WriteConcern(1);
+    private static readonly WriteConcern s_w2 = new WriteConcern(2);
+    private static readonly WriteConcern s_w3 = new WriteConcern(3);
+    private static readonly WriteConcern s_wMajority = new WriteConcern("majority");
+
     /// <summary>
-    /// Represents a write concern.
+    /// Gets an instance of WriteConcern that represents an acknowledged write concern.
     /// </summary>
-    public sealed class WriteConcern : IEquatable<WriteConcern>, IConvertibleToBsonDocument
+    /// <value>
+    /// An instance of WriteConcern that represents an acknowledged write concern.
+    /// </value>
+    public static WriteConcern Acknowledged
+    {
+        get { return s_acknowledged; }
+    }
+
+    /// <summary>
+    /// Gets an instance of WriteConcern that represents an unacknowledged write concern.
+    /// </summary>
+    /// <value>
+    /// An instance of WriteConcern that represents an unacknowledged write concern.
+    /// </value>
+    public static WriteConcern Unacknowledged
+    {
+        get { return s_unacknowledged; }
+    }
+
+    /// <summary>
+    /// Gets an instance of WriteConcern that represents a W1 write concern.
+    /// </summary>
+    /// <value>
+    /// An instance of WriteConcern that represents a W1 write concern.
+    /// </value>
+    public static WriteConcern W1
+    {
+        get { return s_w1; }
+    }
+
+    /// <summary>
+    /// Gets an instance of WriteConcern that represents a W2 write concern.
+    /// </summary>
+    /// <value>
+    /// An instance of WriteConcern that represents a W2 write concern.
+    /// </value>
+    public static WriteConcern W2
+    {
+        get { return s_w2; }
+    }
+
+    /// <summary>
+    /// Gets an instance of WriteConcern that represents a W3 write concern.
+    /// </summary>
+    /// <value>
+    /// An instance of WriteConcern that represents a W3 write concern.
+    /// </value>
+    public static WriteConcern W3
+    {
+        get { return s_w3; }
+    }
+
+    /// <summary>
+    /// Gets an instance of WriteConcern that represents a majority write concern.
+    /// </summary>
+    /// <value>
+    /// An instance of WriteConcern that represents a majority write concern.
+    /// </value>
+    public static WriteConcern WMajority
+    {
+        get { return s_wMajority; }
+    }
+
+    /// <summary>
+    /// Creates a write concern from a document.
+    /// </summary>
+    /// <param name="document">The document.</param>
+    /// <returns>A write concern.</returns>
+    public static WriteConcern FromBsonDocument(BsonDocument document)
+    {
+        var writeConcern = WriteConcern.Acknowledged;
+
+        BsonValue w;
+        if (document.TryGetValue("w", out w))
+        {
+            writeConcern = writeConcern.With(w: WriteConcern.WValue.Parse(w.ToString()));
+        }
+
+        BsonValue wTimeout;
+        if (document.TryGetValue("wtimeout", out wTimeout))
+        {
+            writeConcern = writeConcern.With(wTimeout: TimeSpan.FromMilliseconds(wTimeout.ToDouble()));
+        }
+
+        BsonValue fsync;
+        if (document.TryGetValue("fsync", out fsync))
+        {
+            writeConcern = writeConcern.With(fsync: fsync.ToBoolean());
+        }
+
+        BsonValue j;
+        if (document.TryGetValue("j", out j))
+        {
+            writeConcern = writeConcern.With(journal: j.ToBoolean());
+        }
+
+        return writeConcern;
+    }
+    #endregion
+
+    private readonly bool? _fsync;
+    private readonly bool? _journal;
+    private readonly WValue _w;
+    private readonly TimeSpan? _wTimeout;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="WriteConcern"/> class.
+    /// </summary>
+    /// <param name="w">The w value.</param>
+    /// <param name="wTimeout">The wtimeout value.</param>
+    /// <param name="fsync">The fsync value .</param>
+    /// <param name="journal">The journal value.</param>
+    public WriteConcern(
+        int w,
+        Optional<TimeSpan?> wTimeout = default(Optional<TimeSpan?>),
+        Optional<bool?> fsync = default(Optional<bool?>),
+        Optional<bool?> journal = default(Optional<bool?>))
+        : this(new WCount(Ensure.IsGreaterThanOrEqualToZero(w, nameof(w))), wTimeout, fsync, journal)
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="WriteConcern"/> class.
+    /// </summary>
+    /// <param name="mode">The mode.</param>
+    /// <param name="wTimeout">The wtimeout value.</param>
+    /// <param name="fsync">The fsync value .</param>
+    /// <param name="journal">The journal value.</param>
+    public WriteConcern(
+        string mode,
+        Optional<TimeSpan?> wTimeout = default(Optional<TimeSpan?>),
+        Optional<bool?> fsync = default(Optional<bool?>),
+        Optional<bool?> journal = default(Optional<bool?>))
+        : this(new WMode(Ensure.IsNotNullOrEmpty(mode, nameof(mode))), wTimeout, fsync, journal)
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="WriteConcern"/> class.
+    /// </summary>
+    /// <param name="w">The w value.</param>
+    /// <param name="wTimeout">The wtimeout value.</param>
+    /// <param name="fsync">The fsync value .</param>
+    /// <param name="journal">The journal value.</param>
+    public WriteConcern(
+        Optional<WValue> w = default(Optional<WValue>),
+        Optional<TimeSpan?> wTimeout = default(Optional<TimeSpan?>),
+        Optional<bool?> fsync = default(Optional<bool?>),
+        Optional<bool?> journal = default(Optional<bool?>))
+    {
+        _w = w.WithDefault(null);
+        _wTimeout = Ensure.IsNullOrGreaterThanZero(wTimeout.WithDefault(null), "wTimeout");
+        _fsync = fsync.WithDefault(null);
+        _journal = journal.WithDefault(null);
+
+        if (_w != null && w.Value.Equals(0) && _journal.HasValue && journal.Value.Equals(true))
+        {
+            throw new MongoConfigurationException("This write concern is not valid.");
+        }
+    }
+
+    /// <summary>
+    /// Gets the fsync value.
+    /// </summary>
+    /// <value>
+    /// The fsync value.
+    /// </value>
+    public bool? FSync
+    {
+        get { return _fsync; }
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether this instance is an acknowledged write concern.
+    /// </summary>
+    /// <value>
+    /// <c>true</c> if this instance is an acknowledged write concern; otherwise, <c>false</c>.
+    /// </value>
+    public bool IsAcknowledged
+    {
+        get
+        {
+            if (_w == null || !_w.Equals((WValue)0))
+            {
+                return true;
+            }
+
+            return _journal.GetValueOrDefault(false) || _fsync.GetValueOrDefault(false);
+        }
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether this write concern will use the default on the server.
+    /// </summary>
+    /// <value>
+    /// <c>true</c> if this instance is the default; otherwise, <c>false</c>.
+    /// </value>
+    public bool IsServerDefault
+    {
+        get
+        {
+            return _w == null &&
+                !_wTimeout.HasValue &&
+                !_fsync.HasValue &&
+                !_journal.HasValue;
+        }
+    }
+
+    /// <summary>
+    /// Gets the journal value.
+    /// </summary>
+    /// <value>
+    /// The journal value.
+    /// </value>
+    public bool? Journal
+    {
+        get { return _journal; }
+    }
+
+    /// <summary>
+    /// Gets the w value.
+    /// </summary>
+    /// <value>
+    /// The w value.
+    /// </value>
+    public WValue W
+    {
+        get { return _w; }
+    }
+
+    /// <summary>
+    /// Gets the wtimeout value.
+    /// </summary>
+    /// <value>
+    /// The wtimeout value.
+    /// </value>
+    public TimeSpan? WTimeout
+    {
+        get { return _wTimeout; }
+    }
+
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        return Equals(obj as WriteConcern);
+    }
+
+    /// <inheritdoc/>
+    public bool Equals(WriteConcern other)
+    {
+        if (other == null)
+        {
+            return false;
+        }
+
+        return _fsync == other._fsync &&
+            _journal == other._journal &&
+            object.Equals(_w, other._w) &&
+            _wTimeout == other._wTimeout;
+    }
+
+    /// <inheritdoc/>
+    public override int GetHashCode()
+    {
+        return new Hasher()
+            .Hash(_fsync)
+            .Hash(_journal)
+            .Hash(_w)
+            .Hash(_wTimeout)
+            .GetHashCode();
+    }
+
+    /// <summary>
+    /// Converts this write concern to a BsonDocument suitable to be sent to the server.
+    /// </summary>
+    /// <returns>
+    /// A BsonDocument.
+    /// </returns>
+    public BsonDocument ToBsonDocument()
+    {
+        return new BsonDocument
+        {
+            { "w", () => _w.ToBsonValue(), _w != null }, // optional
+            { "wtimeout", () => _wTimeout.Value.TotalMilliseconds, _wTimeout.HasValue }, // optional
+            { "fsync", () => _fsync.Value, _fsync.HasValue }, // optional
+            { "j", () => _journal.Value, _journal.HasValue } // optional
+        };
+    }
+
+    /// <inheritdoc/>
+    public override string ToString()
+    {
+        var parts = new List<string>();
+        if (_w != null)
+        {
+            if (_w is WMode)
+            {
+                parts.Add(string.Format("w : \"{0}\"", _w));
+            }
+            else
+            {
+                parts.Add(string.Format("w : {0}", _w));
+            }
+        }
+        if (_wTimeout != null)
+        {
+            parts.Add(string.Format("wtimeout : {0}", TimeSpanParser.ToString(_wTimeout.Value)));
+        }
+        if (_fsync != null)
+        {
+            parts.Add(string.Format("fsync : {0}", _fsync.Value ? "true" : "false"));
+        }
+        if (_journal != null)
+        {
+            parts.Add(string.Format("journal : {0}", _journal.Value ? "true" : "false"));
+        }
+
+        if (parts.Count == 0)
+        {
+            return "{ }";
+        }
+        else
+        {
+            return string.Format("{{ {0} }}", string.Join(", ", parts.ToArray()));
+        }
+    }
+
+    /// <summary>
+    /// Returns a new instance of WriteConcern with some values changed.
+    /// </summary>
+    /// <param name="w">The w value.</param>
+    /// <param name="wTimeout">The wtimeout value.</param>
+    /// <param name="fsync">The fsync value.</param>
+    /// <param name="journal">The journal value.</param>
+    /// <returns>A WriteConcern.</returns>
+    public WriteConcern With(
+        int w,
+        Optional<TimeSpan?> wTimeout = default(Optional<TimeSpan?>),
+        Optional<bool?> fsync = default(Optional<bool?>),
+        Optional<bool?> journal = default(Optional<bool?>))
+    {
+        return With(new WCount(w), wTimeout, fsync, journal);
+    }
+
+    /// <summary>
+    /// Returns a new instance of WriteConcern with some values changed.
+    /// </summary>
+    /// <param name="mode">The mode.</param>
+    /// <param name="wTimeout">The wtimeout value.</param>
+    /// <param name="fsync">The fsync value.</param>
+    /// <param name="journal">The journal value.</param>
+    /// <returns>A WriteConcern.</returns>
+    public WriteConcern With(
+        string mode,
+        Optional<TimeSpan?> wTimeout = default(Optional<TimeSpan?>),
+        Optional<bool?> fsync = default(Optional<bool?>),
+        Optional<bool?> journal = default(Optional<bool?>))
+    {
+        return With(new WMode(mode), wTimeout, fsync, journal);
+    }
+
+    /// <summary>
+    /// Returns a new instance of WriteConcern with some values changed.
+    /// </summary>
+    /// <param name="w">The w value.</param>
+    /// <param name="wTimeout">The wtimeout value.</param>
+    /// <param name="fsync">The fsync value.</param>
+    /// <param name="journal">The journal value.</param>
+    /// <returns>A WriteConcern.</returns>
+    public WriteConcern With(
+        Optional<WValue> w = default(Optional<WValue>),
+        Optional<TimeSpan?> wTimeout = default(Optional<TimeSpan?>),
+        Optional<bool?> fsync = default(Optional<bool?>),
+        Optional<bool?> journal = default(Optional<bool?>))
+    {
+        if (w.Replaces(_w) ||
+            wTimeout.Replaces(_wTimeout) ||
+            fsync.Replaces(_fsync) ||
+            journal.Replaces(_journal))
+        {
+            return new WriteConcern(
+                w: w.WithDefault(_w),
+                wTimeout: wTimeout.WithDefault(_wTimeout),
+                fsync: fsync.WithDefault(_fsync),
+                journal: journal.WithDefault(_journal));
+        }
+        else
+        {
+            return this;
+        }
+    }
+
+    /// <summary>
+    /// Represents the base class for w values.
+    /// </summary>
+    public abstract class WValue : IEquatable<WValue>
     {
         #region static
-        private static readonly WriteConcern s_acknowledged = new WriteConcern();
-        private static readonly WriteConcern s_unacknowledged = new WriteConcern(0);
-        private static readonly WriteConcern s_w1 = new WriteConcern(1);
-        private static readonly WriteConcern s_w2 = new WriteConcern(2);
-        private static readonly WriteConcern s_w3 = new WriteConcern(3);
-        private static readonly WriteConcern s_wMajority = new WriteConcern("majority");
-
         /// <summary>
-        /// Gets an instance of WriteConcern that represents an acknowledged write concern.
+        /// Parses the specified value.
         /// </summary>
-        /// <value>
-        /// An instance of WriteConcern that represents an acknowledged write concern.
-        /// </value>
-        public static WriteConcern Acknowledged
+        /// <param name="value">The value.</param>
+        /// <returns>A WValue.</returns>
+        public static WValue Parse(string value)
         {
-            get { return s_acknowledged; }
-        }
-
-        /// <summary>
-        /// Gets an instance of WriteConcern that represents an unacknowledged write concern.
-        /// </summary>
-        /// <value>
-        /// An instance of WriteConcern that represents an unacknowledged write concern.
-        /// </value>
-        public static WriteConcern Unacknowledged
-        {
-            get { return s_unacknowledged; }
-        }
-
-        /// <summary>
-        /// Gets an instance of WriteConcern that represents a W1 write concern.
-        /// </summary>
-        /// <value>
-        /// An instance of WriteConcern that represents a W1 write concern.
-        /// </value>
-        public static WriteConcern W1
-        {
-            get { return s_w1; }
-        }
-
-        /// <summary>
-        /// Gets an instance of WriteConcern that represents a W2 write concern.
-        /// </summary>
-        /// <value>
-        /// An instance of WriteConcern that represents a W2 write concern.
-        /// </value>
-        public static WriteConcern W2
-        {
-            get { return s_w2; }
-        }
-
-        /// <summary>
-        /// Gets an instance of WriteConcern that represents a W3 write concern.
-        /// </summary>
-        /// <value>
-        /// An instance of WriteConcern that represents a W3 write concern.
-        /// </value>
-        public static WriteConcern W3
-        {
-            get { return s_w3; }
-        }
-
-        /// <summary>
-        /// Gets an instance of WriteConcern that represents a majority write concern.
-        /// </summary>
-        /// <value>
-        /// An instance of WriteConcern that represents a majority write concern.
-        /// </value>
-        public static WriteConcern WMajority
-        {
-            get { return s_wMajority; }
-        }
-
-        /// <summary>
-        /// Creates a write concern from a document.
-        /// </summary>
-        /// <param name="document">The document.</param>
-        /// <returns>A write concern.</returns>
-        public static WriteConcern FromBsonDocument(BsonDocument document)
-        {
-            var writeConcern = WriteConcern.Acknowledged;
-
-            BsonValue w;
-            if (document.TryGetValue("w", out w))
+            int n;
+            if (int.TryParse(value, out n))
             {
-                writeConcern = writeConcern.With(w: WriteConcern.WValue.Parse(w.ToString()));
+                return new WCount(n);
             }
-
-            BsonValue wTimeout;
-            if (document.TryGetValue("wtimeout", out wTimeout))
+            else
             {
-                writeConcern = writeConcern.With(wTimeout: TimeSpan.FromMilliseconds(wTimeout.ToDouble()));
+                return new WMode(value);
             }
+        }
 
-            BsonValue fsync;
-            if (document.TryGetValue("fsync", out fsync))
-            {
-                writeConcern = writeConcern.With(fsync: fsync.ToBoolean());
-            }
+        /// <summary>
+        /// Performs an implicit conversion from <see cref="System.Int32"/> to <see cref="WValue"/>.
+        /// </summary>
+        /// <param name="value">The value.</param>
+        /// <returns>
+        /// The result of the conversion.
+        /// </returns>
+        public static implicit operator WValue(int value)
+        {
+            return new WCount(value);
+        }
 
-            BsonValue j;
-            if (document.TryGetValue("j", out j))
-            {
-                writeConcern = writeConcern.With(journal: j.ToBoolean());
-            }
+        /// <summary>
+        /// Performs an implicit conversion from Nullable{Int32} to <see cref="WValue"/>.
+        /// </summary>
+        /// <param name="value">The value.</param>
+        /// <returns>
+        /// The result of the conversion.
+        /// </returns>
+        public static implicit operator WValue(int? value)
+        {
+            return value.HasValue ? new WCount(value.Value) : null;
+        }
 
-            return writeConcern;
+        /// <summary>
+        /// Performs an implicit conversion from <see cref="System.String"/> to <see cref="WValue"/>.
+        /// </summary>
+        /// <param name="value">The value.</param>
+        /// <returns>
+        /// The result of the conversion.
+        /// </returns>
+        public static implicit operator WValue(string value)
+        {
+            return (value == null) ? null : new WMode(value);
         }
         #endregion
 
-        private readonly bool? _fsync;
-        private readonly bool? _journal;
-        private readonly WValue _w;
-        private readonly TimeSpan? _wTimeout;
+        internal WValue()
+        {
+        }
+
+        /// <inheritdoc/>
+        public bool Equals(WValue other)
+        {
+            return Equals((object)other);
+        }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="WriteConcern"/> class.
+        /// Converts this WValue to a BsonValue suitable to be included in a BsonDocument representing a write concern.
+        /// </summary>
+        /// <returns>A BsonValue.</returns>
+        public abstract BsonValue ToBsonValue();
+    }
+
+    /// <summary>
+    /// Represents a numeric WValue.
+    /// </summary>
+    public sealed class WCount : WValue, IEquatable<WCount>
+    {
+        private readonly int _value;
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="WCount"/> class.
         /// </summary>
         /// <param name="w">The w value.</param>
-        /// <param name="wTimeout">The wtimeout value.</param>
-        /// <param name="fsync">The fsync value .</param>
-        /// <param name="journal">The journal value.</param>
-        public WriteConcern(
-            int w,
-            Optional<TimeSpan?> wTimeout = default(Optional<TimeSpan?>),
-            Optional<bool?> fsync = default(Optional<bool?>),
-            Optional<bool?> journal = default(Optional<bool?>))
-            : this(new WCount(Ensure.IsGreaterThanOrEqualToZero(w, nameof(w))), wTimeout, fsync, journal)
+        public WCount(int w)
         {
+            _value = Ensure.IsGreaterThanOrEqualToZero(w, nameof(w));
         }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="WriteConcern"/> class.
-        /// </summary>
-        /// <param name="mode">The mode.</param>
-        /// <param name="wTimeout">The wtimeout value.</param>
-        /// <param name="fsync">The fsync value .</param>
-        /// <param name="journal">The journal value.</param>
-        public WriteConcern(
-            string mode,
-            Optional<TimeSpan?> wTimeout = default(Optional<TimeSpan?>),
-            Optional<bool?> fsync = default(Optional<bool?>),
-            Optional<bool?> journal = default(Optional<bool?>))
-            : this(new WMode(Ensure.IsNotNullOrEmpty(mode, nameof(mode))), wTimeout, fsync, journal)
-        {
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="WriteConcern"/> class.
-        /// </summary>
-        /// <param name="w">The w value.</param>
-        /// <param name="wTimeout">The wtimeout value.</param>
-        /// <param name="fsync">The fsync value .</param>
-        /// <param name="journal">The journal value.</param>
-        public WriteConcern(
-            Optional<WValue> w = default(Optional<WValue>),
-            Optional<TimeSpan?> wTimeout = default(Optional<TimeSpan?>),
-            Optional<bool?> fsync = default(Optional<bool?>),
-            Optional<bool?> journal = default(Optional<bool?>))
-        {
-            _w = w.WithDefault(null);
-            _wTimeout = Ensure.IsNullOrGreaterThanZero(wTimeout.WithDefault(null), "wTimeout");
-            _fsync = fsync.WithDefault(null);
-            _journal = journal.WithDefault(null);
-
-            if (_w != null && w.Value.Equals(0) && _journal.HasValue && journal.Value.Equals(true))
-            {
-                throw new MongoConfigurationException("This write concern is not valid.");
-            }
-        }
-
-        /// <summary>
-        /// Gets the fsync value.
+        /// Gets the value.
         /// </summary>
         /// <value>
-        /// The fsync value.
+        /// The value.
         /// </value>
-        public bool? FSync
+        public int Value
         {
-            get { return _fsync; }
-        }
-
-        /// <summary>
-        /// Gets a value indicating whether this instance is an acknowledged write concern.
-        /// </summary>
-        /// <value>
-        /// <c>true</c> if this instance is an acknowledged write concern; otherwise, <c>false</c>.
-        /// </value>
-        public bool IsAcknowledged
-        {
-            get
-            {
-                if (_w == null || !_w.Equals((WValue)0))
-                {
-                    return true;
-                }
-
-                return _journal.GetValueOrDefault(false) || _fsync.GetValueOrDefault(false);
-            }
-        }
-
-        /// <summary>
-        /// Gets a value indicating whether this write concern will use the default on the server.
-        /// </summary>
-        /// <value>
-        /// <c>true</c> if this instance is the default; otherwise, <c>false</c>.
-        /// </value>
-        public bool IsServerDefault
-        {
-            get
-            {
-                return _w == null &&
-                    !_wTimeout.HasValue &&
-                    !_fsync.HasValue &&
-                    !_journal.HasValue;
-            }
-        }
-
-        /// <summary>
-        /// Gets the journal value.
-        /// </summary>
-        /// <value>
-        /// The journal value.
-        /// </value>
-        public bool? Journal
-        {
-            get { return _journal; }
-        }
-
-        /// <summary>
-        /// Gets the w value.
-        /// </summary>
-        /// <value>
-        /// The w value.
-        /// </value>
-        public WValue W
-        {
-            get { return _w; }
-        }
-
-        /// <summary>
-        /// Gets the wtimeout value.
-        /// </summary>
-        /// <value>
-        /// The wtimeout value.
-        /// </value>
-        public TimeSpan? WTimeout
-        {
-            get { return _wTimeout; }
+            get { return _value; }
         }
 
         /// <inheritdoc/>
         public override bool Equals(object obj)
         {
-            return Equals(obj as WriteConcern);
+            return Equals(obj as WCount);
         }
 
         /// <inheritdoc/>
-        public bool Equals(WriteConcern other)
+        public bool Equals(WCount other)
         {
             if (other == null)
             {
                 return false;
             }
-
-            return _fsync == other._fsync &&
-                _journal == other._journal &&
-                object.Equals(_w, other._w) &&
-                _wTimeout == other._wTimeout;
+            return _value == other._value;
         }
 
         /// <inheritdoc/>
         public override int GetHashCode()
         {
-            return new Hasher()
-                .Hash(_fsync)
-                .Hash(_journal)
-                .Hash(_w)
-                .Hash(_wTimeout)
-                .GetHashCode();
+            return _value.GetHashCode();
         }
 
-        /// <summary>
-        /// Converts this write concern to a BsonDocument suitable to be sent to the server.
-        /// </summary>
-        /// <returns>
-        /// A BsonDocument.
-        /// </returns>
-        public BsonDocument ToBsonDocument()
+        /// <inheritdoc/>
+        public override BsonValue ToBsonValue()
         {
-            return new BsonDocument
-            {
-                { "w", () => _w.ToBsonValue(), _w != null }, // optional
-                { "wtimeout", () => _wTimeout.Value.TotalMilliseconds, _wTimeout.HasValue }, // optional
-                { "fsync", () => _fsync.Value, _fsync.HasValue }, // optional
-                { "j", () => _journal.Value, _journal.HasValue } // optional
-            };
+            return (BsonInt32)_value;
         }
 
         /// <inheritdoc/>
         public override string ToString()
         {
-            var parts = new List<string>();
-            if (_w != null)
-            {
-                if (_w is WMode)
-                {
-                    parts.Add(string.Format("w : \"{0}\"", _w));
-                }
-                else
-                {
-                    parts.Add(string.Format("w : {0}", _w));
-                }
-            }
-            if (_wTimeout != null)
-            {
-                parts.Add(string.Format("wtimeout : {0}", TimeSpanParser.ToString(_wTimeout.Value)));
-            }
-            if (_fsync != null)
-            {
-                parts.Add(string.Format("fsync : {0}", _fsync.Value ? "true" : "false"));
-            }
-            if (_journal != null)
-            {
-                parts.Add(string.Format("journal : {0}", _journal.Value ? "true" : "false"));
-            }
-
-            if (parts.Count == 0)
-            {
-                return "{ }";
-            }
-            else
-            {
-                return string.Format("{{ {0} }}", string.Join(", ", parts.ToArray()));
-            }
+            return _value.ToString();
         }
+    }
+
+    /// <summary>
+    /// Represents a mode string WValue.
+    /// </summary>
+    public sealed class WMode : WValue, IEquatable<WMode>
+    {
+        #region static
+        private static readonly WMode s_majority = new WMode("majority");
 
         /// <summary>
-        /// Returns a new instance of WriteConcern with some values changed.
+        /// Gets an instance of WValue that represents the majority mode.
         /// </summary>
-        /// <param name="w">The w value.</param>
-        /// <param name="wTimeout">The wtimeout value.</param>
-        /// <param name="fsync">The fsync value.</param>
-        /// <param name="journal">The journal value.</param>
-        /// <returns>A WriteConcern.</returns>
-        public WriteConcern With(
-            int w,
-            Optional<TimeSpan?> wTimeout = default(Optional<TimeSpan?>),
-            Optional<bool?> fsync = default(Optional<bool?>),
-            Optional<bool?> journal = default(Optional<bool?>))
+        /// <value>
+        /// An instance of WValue that represents the majority mode.
+        /// </value>
+        public static WMode Majority
         {
-            return With(new WCount(w), wTimeout, fsync, journal);
+            get { return s_majority; }
         }
+        #endregion
+
+        private readonly string _value;
 
         /// <summary>
-        /// Returns a new instance of WriteConcern with some values changed.
+        /// Initializes a new instance of the <see cref="WMode"/> class.
         /// </summary>
         /// <param name="mode">The mode.</param>
-        /// <param name="wTimeout">The wtimeout value.</param>
-        /// <param name="fsync">The fsync value.</param>
-        /// <param name="journal">The journal value.</param>
-        /// <returns>A WriteConcern.</returns>
-        public WriteConcern With(
-            string mode,
-            Optional<TimeSpan?> wTimeout = default(Optional<TimeSpan?>),
-            Optional<bool?> fsync = default(Optional<bool?>),
-            Optional<bool?> journal = default(Optional<bool?>))
+        public WMode(string mode)
         {
-            return With(new WMode(mode), wTimeout, fsync, journal);
+            _value = Ensure.IsNotNullOrEmpty(mode, nameof(mode));
         }
 
         /// <summary>
-        /// Returns a new instance of WriteConcern with some values changed.
+        /// Gets the value.
         /// </summary>
-        /// <param name="w">The w value.</param>
-        /// <param name="wTimeout">The wtimeout value.</param>
-        /// <param name="fsync">The fsync value.</param>
-        /// <param name="journal">The journal value.</param>
-        /// <returns>A WriteConcern.</returns>
-        public WriteConcern With(
-            Optional<WValue> w = default(Optional<WValue>),
-            Optional<TimeSpan?> wTimeout = default(Optional<TimeSpan?>),
-            Optional<bool?> fsync = default(Optional<bool?>),
-            Optional<bool?> journal = default(Optional<bool?>))
+        /// <value>
+        /// The value.
+        /// </value>
+        public string Value
         {
-            if (w.Replaces(_w) ||
-                wTimeout.Replaces(_wTimeout) ||
-                fsync.Replaces(_fsync) ||
-                journal.Replaces(_journal))
-            {
-                return new WriteConcern(
-                    w: w.WithDefault(_w),
-                    wTimeout: wTimeout.WithDefault(_wTimeout),
-                    fsync: fsync.WithDefault(_fsync),
-                    journal: journal.WithDefault(_journal));
-            }
-            else
-            {
-                return this;
-            }
+            get { return _value; }
         }
 
-        /// <summary>
-        /// Represents the base class for w values.
-        /// </summary>
-        public abstract class WValue : IEquatable<WValue>
+        /// <inheritdoc/>
+        public override bool Equals(object obj)
         {
-            #region static
-            /// <summary>
-            /// Parses the specified value.
-            /// </summary>
-            /// <param name="value">The value.</param>
-            /// <returns>A WValue.</returns>
-            public static WValue Parse(string value)
-            {
-                int n;
-                if (int.TryParse(value, out n))
-                {
-                    return new WCount(n);
-                }
-                else
-                {
-                    return new WMode(value);
-                }
-            }
-
-            /// <summary>
-            /// Performs an implicit conversion from <see cref="System.Int32"/> to <see cref="WValue"/>.
-            /// </summary>
-            /// <param name="value">The value.</param>
-            /// <returns>
-            /// The result of the conversion.
-            /// </returns>
-            public static implicit operator WValue(int value)
-            {
-                return new WCount(value);
-            }
-
-            /// <summary>
-            /// Performs an implicit conversion from Nullable{Int32} to <see cref="WValue"/>.
-            /// </summary>
-            /// <param name="value">The value.</param>
-            /// <returns>
-            /// The result of the conversion.
-            /// </returns>
-            public static implicit operator WValue(int? value)
-            {
-                return value.HasValue ? new WCount(value.Value) : null;
-            }
-
-            /// <summary>
-            /// Performs an implicit conversion from <see cref="System.String"/> to <see cref="WValue"/>.
-            /// </summary>
-            /// <param name="value">The value.</param>
-            /// <returns>
-            /// The result of the conversion.
-            /// </returns>
-            public static implicit operator WValue(string value)
-            {
-                return (value == null) ? null : new WMode(value);
-            }
-            #endregion
-
-            internal WValue()
-            {
-            }
-
-            /// <inheritdoc/>
-            public bool Equals(WValue other)
-            {
-                return Equals((object)other);
-            }
-
-            /// <summary>
-            /// Converts this WValue to a BsonValue suitable to be included in a BsonDocument representing a write concern.
-            /// </summary>
-            /// <returns>A BsonValue.</returns>
-            public abstract BsonValue ToBsonValue();
+            return Equals(obj as WMode);
         }
 
-        /// <summary>
-        /// Represents a numeric WValue.
-        /// </summary>
-        public sealed class WCount : WValue, IEquatable<WCount>
+        /// <inheritdoc/>
+        public bool Equals(WMode other)
         {
-            private readonly int _value;
-
-            /// <summary>
-            /// Initializes a new instance of the <see cref="WCount"/> class.
-            /// </summary>
-            /// <param name="w">The w value.</param>
-            public WCount(int w)
+            if (other == null)
             {
-                _value = Ensure.IsGreaterThanOrEqualToZero(w, nameof(w));
+                return false;
             }
-
-            /// <summary>
-            /// Gets the value.
-            /// </summary>
-            /// <value>
-            /// The value.
-            /// </value>
-            public int Value
-            {
-                get { return _value; }
-            }
-
-            /// <inheritdoc/>
-            public override bool Equals(object obj)
-            {
-                return Equals(obj as WCount);
-            }
-
-            /// <inheritdoc/>
-            public bool Equals(WCount other)
-            {
-                if (other == null)
-                {
-                    return false;
-                }
-                return _value == other._value;
-            }
-
-            /// <inheritdoc/>
-            public override int GetHashCode()
-            {
-                return _value.GetHashCode();
-            }
-
-            /// <inheritdoc/>
-            public override BsonValue ToBsonValue()
-            {
-                return (BsonInt32)_value;
-            }
-
-            /// <inheritdoc/>
-            public override string ToString()
-            {
-                return _value.ToString();
-            }
+            return _value == other._value;
         }
 
-        /// <summary>
-        /// Represents a mode string WValue.
-        /// </summary>
-        public sealed class WMode : WValue, IEquatable<WMode>
+        /// <inheritdoc/>
+        public override int GetHashCode()
         {
-            #region static
-            private static readonly WMode s_majority = new WMode("majority");
+            return _value.GetHashCode();
+        }
 
-            /// <summary>
-            /// Gets an instance of WValue that represents the majority mode.
-            /// </summary>
-            /// <value>
-            /// An instance of WValue that represents the majority mode.
-            /// </value>
-            public static WMode Majority
-            {
-                get { return s_majority; }
-            }
-            #endregion
+        /// <inheritdoc/>
+        public override BsonValue ToBsonValue()
+        {
+            return new BsonString(_value);
+        }
 
-            private readonly string _value;
-
-            /// <summary>
-            /// Initializes a new instance of the <see cref="WMode"/> class.
-            /// </summary>
-            /// <param name="mode">The mode.</param>
-            public WMode(string mode)
-            {
-                _value = Ensure.IsNotNullOrEmpty(mode, nameof(mode));
-            }
-
-            /// <summary>
-            /// Gets the value.
-            /// </summary>
-            /// <value>
-            /// The value.
-            /// </value>
-            public string Value
-            {
-                get { return _value; }
-            }
-
-            /// <inheritdoc/>
-            public override bool Equals(object obj)
-            {
-                return Equals(obj as WMode);
-            }
-
-            /// <inheritdoc/>
-            public bool Equals(WMode other)
-            {
-                if (other == null)
-                {
-                    return false;
-                }
-                return _value == other._value;
-            }
-
-            /// <inheritdoc/>
-            public override int GetHashCode()
-            {
-                return _value.GetHashCode();
-            }
-
-            /// <inheritdoc/>
-            public override BsonValue ToBsonValue()
-            {
-                return new BsonString(_value);
-            }
-
-            /// <inheritdoc/>
-            public override string ToString()
-            {
-                return _value;
-            }
+        /// <inheritdoc/>
+        public override string ToString()
+        {
+            return _value;
         }
     }
 }

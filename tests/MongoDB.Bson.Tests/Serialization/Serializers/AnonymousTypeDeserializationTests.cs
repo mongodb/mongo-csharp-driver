@@ -18,35 +18,34 @@ using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Serializers
+namespace MongoDB.Bson.Tests.Serialization.Serializers;
+
+// Regression test for CSHARP-2643.
+public class AnonymousTypeDeserializationTests
 {
-    // Regression test for CSHARP-2643.
-    public class AnonymousTypeDeserializationTests
+    [Theory]
+    [InlineData("{ }", 0, 0)]
+    [InlineData("{ X : 1 }", 1, 0)]
+    [InlineData("{ Y : 2 }", 0, 2)]
+    [InlineData("{ X : 1, Y : 2 }", 1, 2)]
+    public void Deserializer_should_return_expected_result(string json, int expectedX, int expectedY)
     {
-        [Theory]
-        [InlineData("{ }", 0, 0)]
-        [InlineData("{ X : 1 }", 1, 0)]
-        [InlineData("{ Y : 2 }", 0, 2)]
-        [InlineData("{ X : 1, Y : 2 }", 1, 2)]
-        public void Deserializer_should_return_expected_result(string json, int expectedX, int expectedY)
+        var prototype = new { CSharp2643 = true, X = 1, Y = 2 }; // use CSharp2643 as a property name to guarantee a unique anonymous type
+
+        T deserialize<T>(T dummy, string value)
         {
-            var prototype = new { CSharp2643 = true, X = 1, Y = 2 }; // use CSharp2643 as a property name to guarantee a unique anonymous type
-
-            T deserialize<T>(T dummy, string value)
+            var serializer = BsonSerializer.LookupSerializer<T>();
+            using (var reader = new JsonReader(value))
             {
-                var serializer = BsonSerializer.LookupSerializer<T>();
-                using (var reader = new JsonReader(value))
-                {
-                    var context = BsonDeserializationContext.CreateRoot(reader);
-                    return serializer.Deserialize(context);
-                }
+                var context = BsonDeserializationContext.CreateRoot(reader);
+                return serializer.Deserialize(context);
             }
-
-            var result = deserialize(prototype, json);
-
-            result.CSharp2643.Should().BeFalse();
-            result.X.Should().Be(expectedX);
-            result.Y.Should().Be(expectedY);
         }
+
+        var result = deserialize(prototype, json);
+
+        result.CSharp2643.Should().BeFalse();
+        result.X.Should().Be(expectedX);
+        result.Y.Should().Be(expectedY);
     }
 }

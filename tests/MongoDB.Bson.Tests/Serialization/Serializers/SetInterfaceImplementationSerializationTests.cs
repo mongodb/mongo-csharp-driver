@@ -23,359 +23,358 @@ using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Bson.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Serializers
+namespace MongoDB.Bson.Tests.Serialization.Serializers;
+
+// Regression test for CSHARP-783.
+[Collection(RegisterObjectSerializerFixture.CollectionName)]
+public class SetInterfaceDiscriminatedSerializationTests
 {
-    // Regression test for CSHARP-783.
-    [Collection(RegisterObjectSerializerFixture.CollectionName)]
-    public class SetInterfaceDiscriminatedSerializationTests
+    private class C
     {
-        private class C
-        {
-            [BsonSerializer(typeof(DiscriminatedInterfaceSerializer<ISet<int>>))]
-            public ISet<int> S { get; set; }
-        }
-
-        [Fact]
-        public void TestEmptyHashSet()
-        {
-            var c = new C { S = new HashSet<int>() };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'S' : { '_t' : 'System.Collections.Generic.HashSet`1[System.Int32]', '_v' : [] } }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var r = BsonSerializer.Deserialize<C>(json);
-            Assert.NotNull(r.S);
-            Assert.IsType<HashSet<int>>(r.S);
-            Assert.Equal(0, r.S.Count);
-        }
-
-        [Fact]
-        public void TestEmptySortedSet()
-        {
-            var c = new C { S = new SortedSet<int>() };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'S' : { '_t' : 'System.Collections.Generic.SortedSet`1[System.Int32]', '_v' : [] } }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var r = BsonSerializer.Deserialize<C>(json);
-            Assert.NotNull(r.S);
-            Assert.IsType<SortedSet<int>>(r.S);
-            Assert.Equal(0, r.S.Count);
-        }
-
-        [Fact]
-        public void TestNull()
-        {
-            var c = new C { S = null };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'S' : null }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var r = BsonSerializer.Deserialize<C>(json);
-            Assert.Equal(null, r.S);
-        }
-
-        [Fact]
-        public void TestHashSetOneInt()
-        {
-            var c = new C { S = new HashSet<int> { 1 } };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'S' : { '_t' : 'System.Collections.Generic.HashSet`1[System.Int32]', '_v' : [1] } }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var r = BsonSerializer.Deserialize<C>(json);
-            Assert.NotNull(r.S);
-            Assert.IsType<HashSet<int>>(r.S);
-            Assert.Equal(1, r.S.Count);
-            Assert.Equal(1, r.S.ElementAt(0));
-        }
-
-        [Theory]
-        [InlineData(1, 2)]
-        [InlineData(2, 1)]
-        public void TestHashSetTwoInts(int x, int y)
-        {
-            var c = new C { S = new HashSet<int> { x, y } };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = new[]
-            {
-                "{ 'S' : { '_t' : 'System.Collections.Generic.HashSet`1[System.Int32]', '_v' : [1, 2] } }",
-                "{ 'S' : { '_t' : 'System.Collections.Generic.HashSet`1[System.Int32]', '_v' : [2, 1] } }"
-            };
-            Assert.True(expected.Select(e => e.Replace("'", "\"")).Contains(json));
-
-            var r = BsonSerializer.Deserialize<C>(json);
-            Assert.NotNull(r.S);
-            Assert.IsType<HashSet<int>>(r.S);
-            Assert.Equal(2, r.S.Count);
-            Assert.Equal(c.S, r.S);
-        }
-
-        [Fact]
-        public void TestSortedSetOneInt()
-        {
-            var c = new C { S = new SortedSet<int> { 1 } };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'S' : { '_t' : 'System.Collections.Generic.SortedSet`1[System.Int32]', '_v' : [1] } }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var r = BsonSerializer.Deserialize<C>(json);
-            Assert.NotNull(r.S);
-            Assert.IsType<SortedSet<int>>(r.S);
-            Assert.Equal(1, r.S.Count);
-            Assert.Equal(1, r.S.ElementAt(0));
-        }
-
-        [Theory]
-        [InlineData(1, 2)]
-        [InlineData(2, 1)]
-        public void TestSortedSetTwoInts(int x, int y)
-        {
-            var c = new C { S = new SortedSet<int> { x, y } };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'S' : { '_t' : 'System.Collections.Generic.SortedSet`1[System.Int32]', '_v' : [1, 2] } }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var r = BsonSerializer.Deserialize<C>(json);
-            Assert.NotNull(r.S);
-            Assert.IsType<SortedSet<int>>(r.S);
-            Assert.Equal(2, r.S.Count);
-            Assert.Equal(c.S, r.S);
-        }
+        [BsonSerializer(typeof(DiscriminatedInterfaceSerializer<ISet<int>>))]
+        public ISet<int> S { get; set; }
     }
 
-    [Collection(RegisterObjectSerializerFixture.CollectionName)]
-    public class SetInterfaceImpliedHashSetImplementationTests
+    [Fact]
+    public void TestEmptyHashSet()
     {
-        private class C
-        {
-            public ISet<int> S { get; set; }
-        }
+        var c = new C { S = new HashSet<int>() };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'S' : { '_t' : 'System.Collections.Generic.HashSet`1[System.Int32]', '_v' : [] } }".Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-        [Fact]
-        public void TestEmptyHashSet()
-        {
-            var c = new C { S = new HashSet<int>() };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'S' : [] }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var r = BsonSerializer.Deserialize<C>(json);
-            Assert.NotNull(r.S);
-            Assert.IsType<HashSet<int>>(r.S);
-            Assert.Equal(0, r.S.Count);
-        }
-
-        [Fact]
-        public void TestEmptySortedSet()
-        {
-            var c = new C { S = new SortedSet<int>() };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'S' : [] }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var r = BsonSerializer.Deserialize<C>(json);
-            Assert.NotNull(r.S);
-            Assert.IsType<HashSet<int>>(r.S);
-            Assert.Equal(0, r.S.Count);
-        }
-
-        [Fact]
-        public void TestNull()
-        {
-            var c = new C { S = null };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'S' : null }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var r = BsonSerializer.Deserialize<C>(json);
-            Assert.Equal(null, r.S);
-        }
-
-        [Fact]
-        public void TestHashSetOneInt()
-        {
-            var c = new C { S = new HashSet<int> { 1 } };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'S' : [1] }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var r = BsonSerializer.Deserialize<C>(json);
-            Assert.NotNull(r.S);
-            Assert.IsType<HashSet<int>>(r.S);
-            Assert.Equal(1, r.S.Count);
-            Assert.Equal(1, r.S.ElementAt(0));
-        }
-
-        [Theory]
-        [InlineData(1, 2)]
-        [InlineData(2, 1)]
-        public void TestHashSetTwoInts(int x, int y)
-        {
-            var c = new C { S = new HashSet<int> { x, y } };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = new[]
-            {
-                "{ 'S' : [1, 2] }",
-                "{ 'S' : [2, 1] }"
-            };
-            Assert.True(expected.Select(e => e.Replace("'", "\"")).Contains(json));
-
-            var r = BsonSerializer.Deserialize<C>(json);
-            Assert.NotNull(r.S);
-            Assert.IsType<HashSet<int>>(r.S);
-            Assert.Equal(2, r.S.Count);
-            Assert.Equal(c.S, r.S);
-        }
-
-        [Fact]
-        public void TestSortedSetOneInt()
-        {
-            var c = new C { S = new SortedSet<int> { 1 } };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'S' : [1] }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var r = BsonSerializer.Deserialize<C>(json);
-            Assert.NotNull(r.S);
-            Assert.IsType<HashSet<int>>(r.S);
-            Assert.Equal(1, r.S.Count);
-            Assert.Equal(1, r.S.ElementAt(0));
-        }
-
-        [Theory]
-        [InlineData(1, 2)]
-        [InlineData(2, 1)]
-        public void TestSortedSetTwoInts(int x, int y)
-        {
-            var c = new C { S = new SortedSet<int> { x, y } };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = string.Format("{{ 'S' : [1, 2] }}").Replace("'", "\""); // always sorted
-            Assert.Equal(expected, json);
-
-            var r = BsonSerializer.Deserialize<C>(json);
-            Assert.NotNull(r.S);
-            Assert.IsType<HashSet<int>>(r.S);
-            Assert.Equal(2, r.S.Count);
-            r.S.Should().BeEquivalentTo(c.S);
-        }
+        var r = BsonSerializer.Deserialize<C>(json);
+        Assert.NotNull(r.S);
+        Assert.IsType<HashSet<int>>(r.S);
+        Assert.Equal(0, r.S.Count);
     }
 
-    [Collection(RegisterObjectSerializerFixture.CollectionName)]
-    public class SetInterfaceImpliedSortedSetImplementationTests
+    [Fact]
+    public void TestEmptySortedSet()
     {
-        private class C
+        var c = new C { S = new SortedSet<int>() };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'S' : { '_t' : 'System.Collections.Generic.SortedSet`1[System.Int32]', '_v' : [] } }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var r = BsonSerializer.Deserialize<C>(json);
+        Assert.NotNull(r.S);
+        Assert.IsType<SortedSet<int>>(r.S);
+        Assert.Equal(0, r.S.Count);
+    }
+
+    [Fact]
+    public void TestNull()
+    {
+        var c = new C { S = null };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'S' : null }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var r = BsonSerializer.Deserialize<C>(json);
+        Assert.Equal(null, r.S);
+    }
+
+    [Fact]
+    public void TestHashSetOneInt()
+    {
+        var c = new C { S = new HashSet<int> { 1 } };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'S' : { '_t' : 'System.Collections.Generic.HashSet`1[System.Int32]', '_v' : [1] } }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var r = BsonSerializer.Deserialize<C>(json);
+        Assert.NotNull(r.S);
+        Assert.IsType<HashSet<int>>(r.S);
+        Assert.Equal(1, r.S.Count);
+        Assert.Equal(1, r.S.ElementAt(0));
+    }
+
+    [Theory]
+    [InlineData(1, 2)]
+    [InlineData(2, 1)]
+    public void TestHashSetTwoInts(int x, int y)
+    {
+        var c = new C { S = new HashSet<int> { x, y } };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = new[]
         {
-            [BsonSerializer(typeof(ImpliedImplementationInterfaceSerializer<ISet<int>, SortedSet<int>>))]
-            public ISet<int> S { get; set; }
-        }
+            "{ 'S' : { '_t' : 'System.Collections.Generic.HashSet`1[System.Int32]', '_v' : [1, 2] } }",
+            "{ 'S' : { '_t' : 'System.Collections.Generic.HashSet`1[System.Int32]', '_v' : [2, 1] } }"
+        };
+        Assert.True(expected.Select(e => e.Replace("'", "\"")).Contains(json));
 
-        [Fact]
-        public void TestEmptyHashSet()
+        var r = BsonSerializer.Deserialize<C>(json);
+        Assert.NotNull(r.S);
+        Assert.IsType<HashSet<int>>(r.S);
+        Assert.Equal(2, r.S.Count);
+        Assert.Equal(c.S, r.S);
+    }
+
+    [Fact]
+    public void TestSortedSetOneInt()
+    {
+        var c = new C { S = new SortedSet<int> { 1 } };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'S' : { '_t' : 'System.Collections.Generic.SortedSet`1[System.Int32]', '_v' : [1] } }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var r = BsonSerializer.Deserialize<C>(json);
+        Assert.NotNull(r.S);
+        Assert.IsType<SortedSet<int>>(r.S);
+        Assert.Equal(1, r.S.Count);
+        Assert.Equal(1, r.S.ElementAt(0));
+    }
+
+    [Theory]
+    [InlineData(1, 2)]
+    [InlineData(2, 1)]
+    public void TestSortedSetTwoInts(int x, int y)
+    {
+        var c = new C { S = new SortedSet<int> { x, y } };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'S' : { '_t' : 'System.Collections.Generic.SortedSet`1[System.Int32]', '_v' : [1, 2] } }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var r = BsonSerializer.Deserialize<C>(json);
+        Assert.NotNull(r.S);
+        Assert.IsType<SortedSet<int>>(r.S);
+        Assert.Equal(2, r.S.Count);
+        Assert.Equal(c.S, r.S);
+    }
+}
+
+[Collection(RegisterObjectSerializerFixture.CollectionName)]
+public class SetInterfaceImpliedHashSetImplementationTests
+{
+    private class C
+    {
+        public ISet<int> S { get; set; }
+    }
+
+    [Fact]
+    public void TestEmptyHashSet()
+    {
+        var c = new C { S = new HashSet<int>() };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'S' : [] }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var r = BsonSerializer.Deserialize<C>(json);
+        Assert.NotNull(r.S);
+        Assert.IsType<HashSet<int>>(r.S);
+        Assert.Equal(0, r.S.Count);
+    }
+
+    [Fact]
+    public void TestEmptySortedSet()
+    {
+        var c = new C { S = new SortedSet<int>() };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'S' : [] }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var r = BsonSerializer.Deserialize<C>(json);
+        Assert.NotNull(r.S);
+        Assert.IsType<HashSet<int>>(r.S);
+        Assert.Equal(0, r.S.Count);
+    }
+
+    [Fact]
+    public void TestNull()
+    {
+        var c = new C { S = null };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'S' : null }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var r = BsonSerializer.Deserialize<C>(json);
+        Assert.Equal(null, r.S);
+    }
+
+    [Fact]
+    public void TestHashSetOneInt()
+    {
+        var c = new C { S = new HashSet<int> { 1 } };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'S' : [1] }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var r = BsonSerializer.Deserialize<C>(json);
+        Assert.NotNull(r.S);
+        Assert.IsType<HashSet<int>>(r.S);
+        Assert.Equal(1, r.S.Count);
+        Assert.Equal(1, r.S.ElementAt(0));
+    }
+
+    [Theory]
+    [InlineData(1, 2)]
+    [InlineData(2, 1)]
+    public void TestHashSetTwoInts(int x, int y)
+    {
+        var c = new C { S = new HashSet<int> { x, y } };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = new[]
         {
-            var c = new C { S = new HashSet<int>() };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'S' : [] }".Replace("'", "\"");
-            Assert.Equal(expected, json);
+            "{ 'S' : [1, 2] }",
+            "{ 'S' : [2, 1] }"
+        };
+        Assert.True(expected.Select(e => e.Replace("'", "\"")).Contains(json));
 
-            var r = BsonSerializer.Deserialize<C>(json);
-            Assert.NotNull(r.S);
-            Assert.IsType<SortedSet<int>>(r.S);
-            Assert.Equal(0, r.S.Count);
-        }
+        var r = BsonSerializer.Deserialize<C>(json);
+        Assert.NotNull(r.S);
+        Assert.IsType<HashSet<int>>(r.S);
+        Assert.Equal(2, r.S.Count);
+        Assert.Equal(c.S, r.S);
+    }
 
-        [Fact]
-        public void TestEmptySortedSet()
+    [Fact]
+    public void TestSortedSetOneInt()
+    {
+        var c = new C { S = new SortedSet<int> { 1 } };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'S' : [1] }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var r = BsonSerializer.Deserialize<C>(json);
+        Assert.NotNull(r.S);
+        Assert.IsType<HashSet<int>>(r.S);
+        Assert.Equal(1, r.S.Count);
+        Assert.Equal(1, r.S.ElementAt(0));
+    }
+
+    [Theory]
+    [InlineData(1, 2)]
+    [InlineData(2, 1)]
+    public void TestSortedSetTwoInts(int x, int y)
+    {
+        var c = new C { S = new SortedSet<int> { x, y } };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = string.Format("{{ 'S' : [1, 2] }}").Replace("'", "\""); // always sorted
+        Assert.Equal(expected, json);
+
+        var r = BsonSerializer.Deserialize<C>(json);
+        Assert.NotNull(r.S);
+        Assert.IsType<HashSet<int>>(r.S);
+        Assert.Equal(2, r.S.Count);
+        r.S.Should().BeEquivalentTo(c.S);
+    }
+}
+
+[Collection(RegisterObjectSerializerFixture.CollectionName)]
+public class SetInterfaceImpliedSortedSetImplementationTests
+{
+    private class C
+    {
+        [BsonSerializer(typeof(ImpliedImplementationInterfaceSerializer<ISet<int>, SortedSet<int>>))]
+        public ISet<int> S { get; set; }
+    }
+
+    [Fact]
+    public void TestEmptyHashSet()
+    {
+        var c = new C { S = new HashSet<int>() };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'S' : [] }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var r = BsonSerializer.Deserialize<C>(json);
+        Assert.NotNull(r.S);
+        Assert.IsType<SortedSet<int>>(r.S);
+        Assert.Equal(0, r.S.Count);
+    }
+
+    [Fact]
+    public void TestEmptySortedSet()
+    {
+        var c = new C { S = new SortedSet<int>() };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'S' : [] }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var r = BsonSerializer.Deserialize<C>(json);
+        Assert.NotNull(r.S);
+        Assert.IsType<SortedSet<int>>(r.S);
+        Assert.Equal(0, r.S.Count);
+    }
+
+    [Fact]
+    public void TestNull()
+    {
+        var c = new C { S = null };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'S' : null }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var r = BsonSerializer.Deserialize<C>(json);
+        Assert.Equal(null, r.S);
+    }
+
+    [Fact]
+    public void TestHashSetOneInt()
+    {
+        var c = new C { S = new HashSet<int> { 1 } };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'S' : [1] }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+
+        var r = BsonSerializer.Deserialize<C>(json);
+        Assert.NotNull(r.S);
+        Assert.IsType<SortedSet<int>>(r.S);
+        Assert.Equal(1, r.S.Count);
+        Assert.Equal(1, r.S.ElementAt(0));
+    }
+
+    [Theory]
+    [InlineData(1, 2)]
+    [InlineData(2, 1)]
+    public void TestHashSetTwoInts(int x, int y)
+    {
+        var c = new C { S = new HashSet<int> { x, y } };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = new[]
         {
-            var c = new C { S = new SortedSet<int>() };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'S' : [] }".Replace("'", "\"");
-            Assert.Equal(expected, json);
+            "{ 'S' : [1, 2] }",
+            "{ 'S' : [2, 1] }"
+        };
+        Assert.True(expected.Select(e => e.Replace("'", "\"")).Contains(json));
 
-            var r = BsonSerializer.Deserialize<C>(json);
-            Assert.NotNull(r.S);
-            Assert.IsType<SortedSet<int>>(r.S);
-            Assert.Equal(0, r.S.Count);
-        }
+        var r = BsonSerializer.Deserialize<C>(json);
+        Assert.NotNull(r.S);
+        Assert.IsType<SortedSet<int>>(r.S);
+        Assert.Equal(2, r.S.Count);
+        r.S.Should().BeEquivalentTo(c.S);
+    }
 
-        [Fact]
-        public void TestNull()
-        {
-            var c = new C { S = null };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'S' : null }".Replace("'", "\"");
-            Assert.Equal(expected, json);
+    [Fact]
+    public void TestSortedSetOneInt()
+    {
+        var c = new C { S = new SortedSet<int> { 1 } };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'S' : [1] }".Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-            var r = BsonSerializer.Deserialize<C>(json);
-            Assert.Equal(null, r.S);
-        }
+        var r = BsonSerializer.Deserialize<C>(json);
+        Assert.NotNull(r.S);
+        Assert.IsType<SortedSet<int>>(r.S);
+        Assert.Equal(1, r.S.Count);
+        Assert.Equal(1, r.S.ElementAt(0));
+    }
 
-        [Fact]
-        public void TestHashSetOneInt()
-        {
-            var c = new C { S = new HashSet<int> { 1 } };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'S' : [1] }".Replace("'", "\"");
-            Assert.Equal(expected, json);
+    [Theory]
+    [InlineData(1, 2)]
+    [InlineData(2, 1)]
+    public void TestSortedSetTwoInts(int x, int y)
+    {
+        var c = new C { S = new SortedSet<int> { x, y } };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = string.Format("{{ 'S' : [1, 2] }}").Replace("'", "\""); // always sorted
+        Assert.Equal(expected, json);
 
-            var r = BsonSerializer.Deserialize<C>(json);
-            Assert.NotNull(r.S);
-            Assert.IsType<SortedSet<int>>(r.S);
-            Assert.Equal(1, r.S.Count);
-            Assert.Equal(1, r.S.ElementAt(0));
-        }
-
-        [Theory]
-        [InlineData(1, 2)]
-        [InlineData(2, 1)]
-        public void TestHashSetTwoInts(int x, int y)
-        {
-            var c = new C { S = new HashSet<int> { x, y } };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = new[]
-            {
-                "{ 'S' : [1, 2] }",
-                "{ 'S' : [2, 1] }"
-            };
-            Assert.True(expected.Select(e => e.Replace("'", "\"")).Contains(json));
-
-            var r = BsonSerializer.Deserialize<C>(json);
-            Assert.NotNull(r.S);
-            Assert.IsType<SortedSet<int>>(r.S);
-            Assert.Equal(2, r.S.Count);
-            r.S.Should().BeEquivalentTo(c.S);
-        }
-
-        [Fact]
-        public void TestSortedSetOneInt()
-        {
-            var c = new C { S = new SortedSet<int> { 1 } };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'S' : [1] }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-
-            var r = BsonSerializer.Deserialize<C>(json);
-            Assert.NotNull(r.S);
-            Assert.IsType<SortedSet<int>>(r.S);
-            Assert.Equal(1, r.S.Count);
-            Assert.Equal(1, r.S.ElementAt(0));
-        }
-
-        [Theory]
-        [InlineData(1, 2)]
-        [InlineData(2, 1)]
-        public void TestSortedSetTwoInts(int x, int y)
-        {
-            var c = new C { S = new SortedSet<int> { x, y } };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = string.Format("{{ 'S' : [1, 2] }}").Replace("'", "\""); // always sorted
-            Assert.Equal(expected, json);
-
-            var r = BsonSerializer.Deserialize<C>(json);
-            Assert.NotNull(r.S);
-            Assert.IsType<SortedSet<int>>(r.S);
-            Assert.Equal(2, r.S.Count);
-            Assert.Equal(c.S, r.S);
-        }
+        var r = BsonSerializer.Deserialize<C>(json);
+        Assert.NotNull(r.S);
+        Assert.IsType<SortedSet<int>>(r.S);
+        Assert.Equal(2, r.S.Count);
+        Assert.Equal(c.S, r.S);
     }
 }

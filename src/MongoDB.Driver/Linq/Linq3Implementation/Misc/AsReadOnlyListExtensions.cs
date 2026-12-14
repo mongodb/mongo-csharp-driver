@@ -16,18 +16,17 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
-{
-    internal static class AsReadOnlyListExtensions
-    {
-        public static IReadOnlyList<T> AsReadOnlyList<T>(this IEnumerable<T> list)
-        {
-            return (list as IReadOnlyList<T>) ?? list.ToList().AsReadOnly();
-        }
+namespace MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-        public static IReadOnlyList<T> AsReadOnlyList<T>(this IReadOnlyList<T> list)
-        {
-            return list;
-        }
+internal static class AsReadOnlyListExtensions
+{
+    public static IReadOnlyList<T> AsReadOnlyList<T>(this IEnumerable<T> list)
+    {
+        return (list as IReadOnlyList<T>) ?? list.ToList().AsReadOnly();
+    }
+
+    public static IReadOnlyList<T> AsReadOnlyList<T>(this IReadOnlyList<T> list)
+    {
+        return list;
     }
 }

@@ -20,102 +20,101 @@ using MongoDB.Driver.Linq.Linq3Implementation.ExtensionMethods;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators
-{
-    internal static class BitMaskComparisonExpressionToFilterTranslator
-    {
-        public static bool CanTranslate(Expression leftExpression, Expression rightExpression)
-        {
-            return CanTranslate(leftExpression, rightExpression, out _);
-        }
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators;
 
-        public static bool CanTranslate(Expression leftExpression, Expression rightExpression, out BinaryExpression leftBinaryExpression)
+internal static class BitMaskComparisonExpressionToFilterTranslator
+{
+    public static bool CanTranslate(Expression leftExpression, Expression rightExpression)
+    {
+        return CanTranslate(leftExpression, rightExpression, out _);
+    }
+
+    public static bool CanTranslate(Expression leftExpression, Expression rightExpression, out BinaryExpression leftBinaryExpression)
+    {
+        if (rightExpression.NodeType == ExpressionType.Constant)
         {
-            if (rightExpression.NodeType == ExpressionType.Constant)
+            // a leftExpression with an & operation with an enum looks like:
+            // Convert(Convert((Convert(x.E, Int32) & mask), E), Int32)
+            if (leftExpression is UnaryExpression outerToUnderlyingTypeConvertExpression &&
+                outerToUnderlyingTypeConvertExpression.NodeType == ExpressionType.Convert &&
+                outerToUnderlyingTypeConvertExpression.Operand is UnaryExpression innerToEnumConvertExpression &&
+                innerToEnumConvertExpression.NodeType == ExpressionType.Convert &&
+                innerToEnumConvertExpression.Operand is BinaryExpression innerBinaryExpression &&
+                innerBinaryExpression.NodeType == ExpressionType.And &&
+                innerBinaryExpression.Left is UnaryExpression innerToUnderlyingTypeConvertExpression &&
+                innerToUnderlyingTypeConvertExpression.NodeType == ExpressionType.Convert)
             {
-                // a leftExpression with an & operation with an enum looks like:
-                // Convert(Convert((Convert(x.E, Int32) & mask), E), Int32)
-                if (leftExpression is UnaryExpression outerToUnderlyingTypeConvertExpression &&
-                    outerToUnderlyingTypeConvertExpression.NodeType == ExpressionType.Convert &&
-                    outerToUnderlyingTypeConvertExpression.Operand is UnaryExpression innerToEnumConvertExpression &&
-                    innerToEnumConvertExpression.NodeType == ExpressionType.Convert &&
-                    innerToEnumConvertExpression.Operand is BinaryExpression innerBinaryExpression &&
-                    innerBinaryExpression.NodeType == ExpressionType.And &&
-                    innerBinaryExpression.Left is UnaryExpression innerToUnderlyingTypeConvertExpression &&
-                    innerToUnderlyingTypeConvertExpression.NodeType == ExpressionType.Convert)
+                var enumType = innerToEnumConvertExpression.Type;
+                if (enumType.IsEnum)
                 {
-                    var enumType = innerToEnumConvertExpression.Type;
-                    if (enumType.IsEnum)
+                    var underlyingType = enumType.GetEnumUnderlyingType();
+                    if (outerToUnderlyingTypeConvertExpression.Type == underlyingType &&
+                        innerToEnumConvertExpression.Type == enumType &&
+                        innerToUnderlyingTypeConvertExpression.Type == underlyingType)
                     {
-                        var underlyingType = enumType.GetEnumUnderlyingType();
-                        if (outerToUnderlyingTypeConvertExpression.Type == underlyingType &&
-                            innerToEnumConvertExpression.Type == enumType &&
-                            innerToUnderlyingTypeConvertExpression.Type == underlyingType)
-                        {
-                            leftExpression = innerBinaryExpression; // Convert(x.E, Int32) & mask
-                        }
+                        leftExpression = innerBinaryExpression; // Convert(x.E, Int32) & mask
                     }
                 }
-
-                leftBinaryExpression = leftExpression as BinaryExpression;
-                if (leftBinaryExpression != null &&
-                    leftBinaryExpression.NodeType == ExpressionType.And)
-                {
-                    return true;
-                }
             }
 
-            leftBinaryExpression = null;
-            return false;
-        }
-
-        // caller is responsible for ensuring constant is on the right
-        public static AstFilter Translate(
-            TranslationContext context,
-            Expression expression,
-            Expression leftExpression,
-            AstComparisonFilterOperator comparisonOperator,
-            Expression rightExpression)
-        {
-            if (CanTranslate(leftExpression, rightExpression, out var leftBinaryExpression))
+            leftBinaryExpression = leftExpression as BinaryExpression;
+            if (leftBinaryExpression != null &&
+                leftBinaryExpression.NodeType == ExpressionType.And)
             {
-                var fieldExpression = ConvertHelper.RemoveConvertToEnumUnderlyingType(leftBinaryExpression.Left);
-                var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, fieldExpression);
-
-                var bitMaskExpression = leftBinaryExpression.Right;
-                var bitMask = bitMaskExpression.GetConstantValue<object>(containingExpression: expression);
-                var serializedBitMask = SerializationHelper.SerializeValue(fieldTranslation.Serializer, bitMask);
-
-                var rightValue = rightExpression.GetConstantValue<object>(containingExpression: expression);
-                var zeroValue = Activator.CreateInstance(bitMask.GetType());
-
-                switch (comparisonOperator)
-                {
-                    case AstComparisonFilterOperator.Eq:
-                        if (rightValue.Equals(zeroValue))
-                        {
-                            return AstFilter.BitsAllClear(fieldTranslation.Ast, serializedBitMask);
-                        }
-                        else if (rightValue.Equals(bitMask))
-                        {
-                            return AstFilter.BitsAllSet(fieldTranslation.Ast, serializedBitMask);
-                        }
-                        break;
-
-                    case AstComparisonFilterOperator.Ne:
-                        if (rightValue.Equals(zeroValue))
-                        {
-                            return AstFilter.BitsAnySet(fieldTranslation.Ast, serializedBitMask);
-                        }
-                        else if (rightValue.Equals(bitMask))
-                        {
-                            return AstFilter.BitsAnyClear(fieldTranslation.Ast, serializedBitMask);
-                        }
-                        break;
-                }
+                return true;
             }
-
-            throw new ExpressionNotSupportedException(expression);
         }
+
+        leftBinaryExpression = null;
+        return false;
+    }
+
+    // caller is responsible for ensuring constant is on the right
+    public static AstFilter Translate(
+        TranslationContext context,
+        Expression expression,
+        Expression leftExpression,
+        AstComparisonFilterOperator comparisonOperator,
+        Expression rightExpression)
+    {
+        if (CanTranslate(leftExpression, rightExpression, out var leftBinaryExpression))
+        {
+            var fieldExpression = ConvertHelper.RemoveConvertToEnumUnderlyingType(leftBinaryExpression.Left);
+            var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, fieldExpression);
+
+            var bitMaskExpression = leftBinaryExpression.Right;
+            var bitMask = bitMaskExpression.GetConstantValue<object>(containingExpression: expression);
+            var serializedBitMask = SerializationHelper.SerializeValue(fieldTranslation.Serializer, bitMask);
+
+            var rightValue = rightExpression.GetConstantValue<object>(containingExpression: expression);
+            var zeroValue = Activator.CreateInstance(bitMask.GetType());
+
+            switch (comparisonOperator)
+            {
+                case AstComparisonFilterOperator.Eq:
+                    if (rightValue.Equals(zeroValue))
+                    {
+                        return AstFilter.BitsAllClear(fieldTranslation.Ast, serializedBitMask);
+                    }
+                    else if (rightValue.Equals(bitMask))
+                    {
+                        return AstFilter.BitsAllSet(fieldTranslation.Ast, serializedBitMask);
+                    }
+                    break;
+
+                case AstComparisonFilterOperator.Ne:
+                    if (rightValue.Equals(zeroValue))
+                    {
+                        return AstFilter.BitsAnySet(fieldTranslation.Ast, serializedBitMask);
+                    }
+                    else if (rightValue.Equals(bitMask))
+                    {
+                        return AstFilter.BitsAnyClear(fieldTranslation.Ast, serializedBitMask);
+                    }
+                    break;
+            }
+        }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

@@ -21,80 +21,79 @@ using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+[Trait("Category", "Integration")]
+public class ListDatabasesTests
 {
-    [Trait("Category", "Integration")]
-    public class ListDatabasesTests
+    private readonly string _databaseName = $"authorizedDatabases{Guid.NewGuid()}";
+    private readonly string _password = "authorizedDatabases";
+    private readonly string _roleName = $"listDatabases{Guid.NewGuid()}";
+    private readonly string _userName = $"authorizedDatabases{Guid.NewGuid()}";
+
+    [Theory]
+    [ParameterAttributeData]
+    public void Execute_should_return_the_expected_result_when_AuthorizedDatabases_is_used(
+        [Values(null, false, true)] bool? authorizedDatabases)
     {
-        private readonly string _databaseName = $"authorizedDatabases{Guid.NewGuid()}";
-        private readonly string _password = "authorizedDatabases";
-        private readonly string _roleName = $"listDatabases{Guid.NewGuid()}";
-        private readonly string _userName = $"authorizedDatabases{Guid.NewGuid()}";
+        RequireServer.Check().Authentication(true);
 
-        [Theory]
-        [ParameterAttributeData]
-        public void Execute_should_return_the_expected_result_when_AuthorizedDatabases_is_used(
-            [Values(null, false, true)] bool? authorizedDatabases)
+        var setupClient = DriverTestConfiguration.Client;
+        CreateListDatabasesRole(setupClient, _roleName);
+        CreateListDatabasesUser(setupClient, _userName, _password, _databaseName, _roleName);
+        setupClient.GetDatabase(_databaseName).GetCollection<BsonDocument>("test").InsertOne(new BsonDocument());
+
+        var settings = DriverTestConfiguration.Client.Settings.Clone();
+        settings.Credential = MongoCredential.FromComponents(mechanism: null, source: null, username: _userName, password: _password);
+        var testClient = new MongoClient(settings);
+
+        var options = new ListDatabasesOptions
         {
-            RequireServer.Check().Authentication(true);
+            AuthorizedDatabases = authorizedDatabases,
+            NameOnly = true,
+        };
+        var result = testClient.ListDatabases(options).ToList();
 
-            var setupClient = DriverTestConfiguration.Client;
-            CreateListDatabasesRole(setupClient, _roleName);
-            CreateListDatabasesUser(setupClient, _userName, _password, _databaseName, _roleName);
-            setupClient.GetDatabase(_databaseName).GetCollection<BsonDocument>("test").InsertOne(new BsonDocument());
-
-            var settings = DriverTestConfiguration.Client.Settings.Clone();
-            settings.Credential = MongoCredential.FromComponents(mechanism: null, source: null, username: _userName, password: _password);
-            var testClient = new MongoClient(settings);
-
-            var options = new ListDatabasesOptions
-            {
-                AuthorizedDatabases = authorizedDatabases,
-                NameOnly = true,
-            };
-            var result = testClient.ListDatabases(options).ToList();
-
-            if (authorizedDatabases.HasValue && authorizedDatabases.Value)
-            {
-                result.Should().BeEquivalentTo(new BsonArray { new BsonDocument { { "name", _databaseName } } });
-            }
-            else
-            {
-                result.Count.Should().BeGreaterThan(1);
-            }
-        }
-
-        private void CreateListDatabasesRole(IMongoClient client, string roleName)
+        if (authorizedDatabases.HasValue && authorizedDatabases.Value)
         {
-            var privileges = new BsonArray
-            {
-                new BsonDocument { { "resource", new BsonDocument { { "cluster", true } } }, { "actions", new BsonArray { "listDatabases" } } },
-            };
-            var command = new BsonDocument
-            {
-                { "createRole", roleName },
-                { "privileges", privileges },
-                { "roles", new BsonArray() },
-            };
-
-            client.GetDatabase("admin").RunCommand<BsonDocument>(command);
+            result.Should().BeEquivalentTo(new BsonArray { new BsonDocument { { "name", _databaseName } } });
         }
-
-        private void CreateListDatabasesUser(IMongoClient client, string username, string password, string databaseName, string roleName)
+        else
         {
-            var roles = new BsonArray
-            {
-                new BsonDocument { { "role", "read" }, { "db", databaseName } },
-                new BsonDocument { { "role", roleName }, { "db", "admin" } },
-            };
-            var command = new BsonDocument
-            {
-                { "createUser", username },
-                { "pwd", password },
-                { "roles", roles },
-            };
-
-            client.GetDatabase("admin").RunCommand<BsonDocument>(command);
+            result.Count.Should().BeGreaterThan(1);
         }
+    }
+
+    private void CreateListDatabasesRole(IMongoClient client, string roleName)
+    {
+        var privileges = new BsonArray
+        {
+            new BsonDocument { { "resource", new BsonDocument { { "cluster", true } } }, { "actions", new BsonArray { "listDatabases" } } },
+        };
+        var command = new BsonDocument
+        {
+            { "createRole", roleName },
+            { "privileges", privileges },
+            { "roles", new BsonArray() },
+        };
+
+        client.GetDatabase("admin").RunCommand<BsonDocument>(command);
+    }
+
+    private void CreateListDatabasesUser(IMongoClient client, string username, string password, string databaseName, string roleName)
+    {
+        var roles = new BsonArray
+        {
+            new BsonDocument { { "role", "read" }, { "db", databaseName } },
+            new BsonDocument { { "role", roleName }, { "db", "admin" } },
+        };
+        var command = new BsonDocument
+        {
+            { "createUser", username },
+            { "pwd", password },
+            { "roles", roles },
+        };
+
+        client.GetDatabase("admin").RunCommand<BsonDocument>(command);
     }
 }

@@ -19,21 +19,20 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver.Core.Clusters
+namespace MongoDB.Driver.Core.Clusters;
+
+/// <summary>
+/// Represents the state of a cluster.
+/// </summary>
+public enum ClusterState
 {
     /// <summary>
-    /// Represents the state of a cluster.
+    /// The cluster is disconnected.
     /// </summary>
-    public enum ClusterState
-    {
-        /// <summary>
-        /// The cluster is disconnected.
-        /// </summary>
-        Disconnected,
+    Disconnected,
 
-        /// <summary>
-        /// The cluster is connected.
-        /// </summary>
-        Connected
-    }
+    /// <summary>
+    /// The cluster is connected.
+    /// </summary>
+    Connected
 }

@@ -19,78 +19,77 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+public sealed class JsonDrivenCreateIndexTest : JsonDrivenCollectionTest
 {
-    public sealed class JsonDrivenCreateIndexTest : JsonDrivenCollectionTest
+    private BsonDocument _keys;
+    private string _name;
+    private IClientSessionHandle _session;
+
+    public JsonDrivenCreateIndexTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
+        : base(collection, objectMap)
     {
-        private BsonDocument _keys;
-        private string _name;
-        private IClientSessionHandle _session;
+    }
 
-        public JsonDrivenCreateIndexTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
-            : base(collection, objectMap)
+    public override void Arrange(BsonDocument document)
+    {
+        JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "collectionOptions", "arguments");
+        base.Arrange(document);
+    }
+
+    protected override void AssertResult()
+    {
+    }
+
+    protected override void CallMethod(CancellationToken cancellationToken)
+    {
+        var model = CreateCreateIndexModel();
+        if (_session == null)
         {
+            _collection.Indexes.CreateOne(model, new CreateOneIndexOptions(), cancellationToken);
+        }
+        else
+        {
+            _collection.Indexes.CreateOne(_session, model, new CreateOneIndexOptions(), cancellationToken);
+        }
+    }
+
+    protected override async Task CallMethodAsync(CancellationToken cancellationToken)
+    {
+        var model = CreateCreateIndexModel();
+        if (_session == null)
+        {
+            await _collection.Indexes.CreateOneAsync(model, new CreateOneIndexOptions(), cancellationToken).ConfigureAwait(false);
+        }
+        else
+        {
+            await _collection.Indexes.CreateOneAsync(_session, model, new CreateOneIndexOptions(), cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    protected override void SetArgument(string name, BsonValue value)
+    {
+        switch (name)
+        {
+            case "keys":
+                _keys = value.AsBsonDocument;
+                return;
+            case "name":
+                _name = value.AsString;
+                return;
+            case "session":
+                _session = (IClientSessionHandle)_objectMap[value.AsString];
+                return;
         }
 
-        public override void Arrange(BsonDocument document)
-        {
-            JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "collectionOptions", "arguments");
-            base.Arrange(document);
-        }
+        base.SetArgument(name, value);
+    }
 
-        protected override void AssertResult()
-        {
-        }
-
-        protected override void CallMethod(CancellationToken cancellationToken)
-        {
-            var model = CreateCreateIndexModel();
-            if (_session == null)
-            {
-                _collection.Indexes.CreateOne(model, new CreateOneIndexOptions(), cancellationToken);
-            }
-            else
-            {
-                _collection.Indexes.CreateOne(_session, model, new CreateOneIndexOptions(), cancellationToken);
-            }
-        }
-
-        protected override async Task CallMethodAsync(CancellationToken cancellationToken)
-        {
-            var model = CreateCreateIndexModel();
-            if (_session == null)
-            {
-                await _collection.Indexes.CreateOneAsync(model, new CreateOneIndexOptions(), cancellationToken).ConfigureAwait(false);
-            }
-            else
-            {
-                await _collection.Indexes.CreateOneAsync(_session, model, new CreateOneIndexOptions(), cancellationToken).ConfigureAwait(false);
-            }
-        }
-
-        protected override void SetArgument(string name, BsonValue value)
-        {
-            switch (name)
-            {
-                case "keys":
-                    _keys = value.AsBsonDocument;
-                    return;
-                case "name":
-                    _name = value.AsString;
-                    return;
-                case "session":
-                    _session = (IClientSessionHandle)_objectMap[value.AsString];
-                    return;
-            }
-
-            base.SetArgument(name, value);
-        }
-
-        private CreateIndexModel<BsonDocument> CreateCreateIndexModel()
-        {
-            var keysDefinition = new BsonDocumentIndexKeysDefinition<BsonDocument>(_keys);
-            var options = new CreateIndexOptions { Name = _name };
-            return new CreateIndexModel<BsonDocument>(keysDefinition, options);
-        }
+    private CreateIndexModel<BsonDocument> CreateCreateIndexModel()
+    {
+        var keysDefinition = new BsonDocumentIndexKeysDefinition<BsonDocument>(_keys);
+        var options = new CreateIndexOptions { Name = _name };
+        return new CreateIndexModel<BsonDocument>(keysDefinition, options);
     }
 }

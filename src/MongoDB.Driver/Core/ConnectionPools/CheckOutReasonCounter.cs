@@ -16,63 +16,62 @@
 using System;
 using System.Threading;
 
-namespace MongoDB.Driver.Core.ConnectionPools
+namespace MongoDB.Driver.Core.ConnectionPools;
+
+internal enum CheckOutReason
 {
-    internal enum CheckOutReason
-    {
-        Cursor,
-        Transaction
-    }
+    Cursor,
+    Transaction
+}
 
-    internal interface ICheckOutReasonTracker
-    {
-        CheckOutReason? CheckOutReason { get; }
-        void SetCheckOutReasonIfNotAlreadySet(CheckOutReason reason);
-    }
+internal interface ICheckOutReasonTracker
+{
+    CheckOutReason? CheckOutReason { get; }
+    void SetCheckOutReasonIfNotAlreadySet(CheckOutReason reason);
+}
 
-    internal sealed class CheckOutReasonCounter
-    {
-        public int _cursorCheckOutsCount = 0;
-        public int _transactionCheckOutsCount = 0;
+internal sealed class CheckOutReasonCounter
+{
+    public int _cursorCheckOutsCount = 0;
+    public int _transactionCheckOutsCount = 0;
 
-        public int GetCheckOutsCount(CheckOutReason reason) =>
-            reason switch
-            {
-                CheckOutReason.Cursor => _cursorCheckOutsCount,
-                CheckOutReason.Transaction => _transactionCheckOutsCount,
-                _ => throw new InvalidOperationException($"Invalid checkout reason {reason}.")
-            };
-
-        public void Increment(CheckOutReason reason)
+    public int GetCheckOutsCount(CheckOutReason reason) =>
+        reason switch
         {
-            switch (reason)
-            {
-                case CheckOutReason.Cursor:
-                    Interlocked.Increment(ref _cursorCheckOutsCount);
-                    break;
-                case CheckOutReason.Transaction:
-                    Interlocked.Increment(ref _transactionCheckOutsCount);
-                    break;
-                default:
-                    throw new InvalidOperationException($"Invalid checkout reason {reason}.");
-            }
+            CheckOutReason.Cursor => _cursorCheckOutsCount,
+            CheckOutReason.Transaction => _transactionCheckOutsCount,
+            _ => throw new InvalidOperationException($"Invalid checkout reason {reason}.")
+        };
+
+    public void Increment(CheckOutReason reason)
+    {
+        switch (reason)
+        {
+            case CheckOutReason.Cursor:
+                Interlocked.Increment(ref _cursorCheckOutsCount);
+                break;
+            case CheckOutReason.Transaction:
+                Interlocked.Increment(ref _transactionCheckOutsCount);
+                break;
+            default:
+                throw new InvalidOperationException($"Invalid checkout reason {reason}.");
         }
+    }
 
-        public void Decrement(CheckOutReason? reason)
+    public void Decrement(CheckOutReason? reason)
+    {
+        switch (reason)
         {
-            switch (reason)
-            {
-                case null:
-                    break;
-                case CheckOutReason.Cursor:
-                    Interlocked.Decrement(ref _cursorCheckOutsCount);
-                    break;
-                case CheckOutReason.Transaction:
-                    Interlocked.Decrement(ref _transactionCheckOutsCount);
-                    break;
-                default:
-                    throw new InvalidOperationException($"Invalid checkout reason {reason}.");
-            }
+            case null:
+                break;
+            case CheckOutReason.Cursor:
+                Interlocked.Decrement(ref _cursorCheckOutsCount);
+                break;
+            case CheckOutReason.Transaction:
+                Interlocked.Decrement(ref _transactionCheckOutsCount);
+                break;
+            default:
+                throw new InvalidOperationException($"Invalid checkout reason {reason}.");
         }
     }
 }

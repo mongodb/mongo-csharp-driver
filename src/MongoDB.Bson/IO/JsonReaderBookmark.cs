@@ -13,60 +13,59 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.IO
+namespace MongoDB.Bson.IO;
+
+/// <summary>
+/// Represents a bookmark that can be used to return a reader to the current position and state.
+/// </summary>
+public class JsonReaderBookmark : BsonReaderBookmark
 {
-    /// <summary>
-    /// Represents a bookmark that can be used to return a reader to the current position and state.
-    /// </summary>
-    public class JsonReaderBookmark : BsonReaderBookmark
+    private readonly JsonReaderContext _context;
+    private readonly JsonToken _currentToken;
+    private readonly BsonValue _currentValue;
+    private readonly JsonToken _pushedToken;
+    private readonly int _position;
+
+    internal JsonReaderBookmark(
+        BsonReaderState state,
+        BsonType currentBsonType,
+        string currentName,
+        JsonReaderContext context,
+        JsonToken currentToken,
+        BsonValue currentValue,
+        JsonToken pushedToken,
+        int position)
+        : base(state, currentBsonType, currentName)
     {
-        private readonly JsonReaderContext _context;
-        private readonly JsonToken _currentToken;
-        private readonly BsonValue _currentValue;
-        private readonly JsonToken _pushedToken;
-        private readonly int _position;
+        _context = context.Clone();
+        _currentToken = currentToken;
+        _currentValue = currentValue;
+        _pushedToken = pushedToken;
+        _position = position;
+    }
 
-        internal JsonReaderBookmark(
-            BsonReaderState state,
-            BsonType currentBsonType,
-            string currentName,
-            JsonReaderContext context,
-            JsonToken currentToken,
-            BsonValue currentValue,
-            JsonToken pushedToken,
-            int position)
-            : base(state, currentBsonType, currentName)
-        {
-            _context = context.Clone();
-            _currentToken = currentToken;
-            _currentValue = currentValue;
-            _pushedToken = pushedToken;
-            _position = position;
-        }
+    internal JsonToken CurrentToken
+    {
+        get { return _currentToken; }
+    }
 
-        internal JsonToken CurrentToken
-        {
-            get { return _currentToken; }
-        }
+    internal BsonValue CurrentValue
+    {
+        get { return _currentValue; }
+    }
 
-        internal BsonValue CurrentValue
-        {
-            get { return _currentValue; }
-        }
+    internal int Position
+    {
+        get { return _position; }
+    }
 
-        internal int Position
-        {
-            get { return _position; }
-        }
+    internal JsonToken PushedToken
+    {
+        get { return _pushedToken; }
+    }
 
-        internal JsonToken PushedToken
-        {
-            get { return _pushedToken; }
-        }
-
-        internal JsonReaderContext CloneContext()
-        {
-            return _context.Clone();
-        }
+    internal JsonReaderContext CloneContext()
+    {
+        return _context.Clone();
     }
 }

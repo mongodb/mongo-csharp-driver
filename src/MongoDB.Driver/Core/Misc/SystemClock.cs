@@ -16,23 +16,22 @@
 using System;
 using System.Diagnostics;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Driver.Core.Misc;
+
+internal class SystemClock : IClock
 {
-    internal class SystemClock : IClock
+    public static readonly SystemClock Instance = new SystemClock();
+
+    private SystemClock()
     {
-        public static readonly SystemClock Instance = new SystemClock();
-
-        private SystemClock()
-        {
-        }
-
-        public long Frequency => Stopwatch.Frequency;
-
-        public DateTime UtcNow
-        {
-            get { return DateTime.UtcNow; }
-        }
-
-        public long GetTimestamp() => Stopwatch.GetTimestamp();
     }
+
+    public long Frequency => Stopwatch.Frequency;
+
+    public DateTime UtcNow
+    {
+        get { return DateTime.UtcNow; }
+    }
+
+    public long GetTimestamp() => Stopwatch.GetTimestamp();
 }

@@ -16,21 +16,20 @@
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Connections;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+/// <summary>
+/// Interface for operations that create commands dynamically based on session and connection information.
+/// </summary>
+internal interface ICommandCreator
 {
     /// <summary>
-    /// Interface for operations that create commands dynamically based on session and connection information.
+    /// Creates a command to be executed.
     /// </summary>
-    internal interface ICommandCreator
-    {
-        /// <summary>
-        /// Creates a command to be executed.
-        /// </summary>
-        /// <param name="operationContext">The operation context.</param>
-        /// <param name="connectionDescription">The connection description.</param>
-        /// <returns>The command document.</returns>
-        BsonDocument CreateCommand(
-            OperationContext operationContext,
-            ConnectionDescription connectionDescription);
-    }
+    /// <param name="operationContext">The operation context.</param>
+    /// <param name="connectionDescription">The connection description.</param>
+    /// <returns>The command document.</returns>
+    BsonDocument CreateCommand(
+        OperationContext operationContext,
+        ConnectionDescription connectionDescription);
 }

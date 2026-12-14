@@ -19,187 +19,186 @@ using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
 
-namespace MongoDB.Bson.Serialization
+namespace MongoDB.Bson.Serialization;
+
+/// <summary>
+/// Supports using type names as discriminators.
+/// </summary>
+public static class TypeNameDiscriminator
 {
-    /// <summary>
-    /// Supports using type names as discriminators.
-    /// </summary>
-    public static class TypeNameDiscriminator
+    private static readonly HashSet<Assembly> s_wellKnownAssemblies = new HashSet<Assembly>();
+
+    static TypeNameDiscriminator()
     {
-        private static readonly HashSet<Assembly> s_wellKnownAssemblies = new HashSet<Assembly>();
-
-        static TypeNameDiscriminator()
+        var representativeTypes = new Type[]
         {
-            var representativeTypes = new Type[]
-            {
-                // the actual locations of these types varies depending on the target framework
-                typeof(object),
-                typeof(Queue<>),
-                typeof(HashSet<>),
-                typeof(SortedSet<>)
-            };
+            // the actual locations of these types varies depending on the target framework
+            typeof(object),
+            typeof(Queue<>),
+            typeof(HashSet<>),
+            typeof(SortedSet<>)
+        };
 
-            foreach (var type in representativeTypes)
-            {
-                var assembly = type.GetTypeInfo().Assembly;
-                s_wellKnownAssemblies.Add(assembly);
-            }
+        foreach (var type in representativeTypes)
+        {
+            var assembly = type.GetTypeInfo().Assembly;
+            s_wellKnownAssemblies.Add(assembly);
+        }
+    }
+
+    /// <summary>
+    /// Resolves a type name discriminator.
+    /// </summary>
+    /// <param name="typeName">The type name.</param>
+    /// <returns>The type if type type name can be resolved; otherwise, null.</returns>
+    public static Type GetActualType(string typeName)
+    {
+        var type = Type.GetType(typeName);
+        if (type != null)
+        {
+            return type;
         }
 
-        /// <summary>
-        /// Resolves a type name discriminator.
-        /// </summary>
-        /// <param name="typeName">The type name.</param>
-        /// <returns>The type if type type name can be resolved; otherwise, null.</returns>
-        public static Type GetActualType(string typeName)
+        foreach (var assembly in s_wellKnownAssemblies)
         {
-            var type = Type.GetType(typeName);
+            type = assembly.GetType(typeName);
             if (type != null)
             {
                 return type;
             }
+        }
 
-            foreach (var assembly in s_wellKnownAssemblies)
+        string genericTypeDefinitionName;
+        string[] typeArgumentNames;
+        if (TryParseGenericTypeName(typeName, out genericTypeDefinitionName, out typeArgumentNames))
+        {
+            var genericTypeDefinition = GetActualType(genericTypeDefinitionName);
+            if (genericTypeDefinition != null)
             {
-                type = assembly.GetType(typeName);
-                if (type != null)
+                var typeArguments = new List<Type>();
+                foreach (var typeArgumentName in typeArgumentNames)
                 {
-                    return type;
+                    var typeArgument = GetActualType(typeArgumentName);
+                    if (typeArgument == null)
+                    {
+                        break;
+                    }
+                    typeArguments.Add(typeArgument);
+                }
+
+                if (typeArguments.Count == genericTypeDefinition.GetTypeInfo().GetGenericArguments().Length)
+                {
+                    return genericTypeDefinition.MakeGenericType(typeArguments.ToArray());
                 }
             }
+        }
 
-            string genericTypeDefinitionName;
-            string[] typeArgumentNames;
-            if (TryParseGenericTypeName(typeName, out genericTypeDefinitionName, out typeArgumentNames))
+        return null;
+    }
+
+    /// <summary>
+    /// Gets a type name to be used as a discriminator (like AssemblyQualifiedName but shortened for common DLLs).
+    /// </summary>
+    /// <param name="type">The type.</param>
+    /// <returns>The type name.</returns>
+    public static string GetDiscriminator(Type type)
+    {
+        if (type == null)
+        {
+            throw new ArgumentNullException("type");
+        }
+        var typeInfo = type.GetTypeInfo();
+
+        string typeName;
+        if (typeInfo.IsGenericType)
+        {
+            var typeArgumentNames = "";
+            foreach (var typeArgument in typeInfo.GetGenericArguments())
             {
-                var genericTypeDefinition = GetActualType(genericTypeDefinitionName);
-                if (genericTypeDefinition != null)
+                var typeArgumentName = GetDiscriminator(typeArgument);
+                if (typeArgumentName.IndexOf(',') != -1)
                 {
-                    var typeArguments = new List<Type>();
-                    foreach (var typeArgumentName in typeArgumentNames)
-                    {
-                        var typeArgument = GetActualType(typeArgumentName);
-                        if (typeArgument == null)
+                    typeArgumentName = "[" + typeArgumentName + "]";
+                }
+                if (typeArgumentNames != "")
+                {
+                    typeArgumentNames += ",";
+                }
+                typeArgumentNames += typeArgumentName;
+            }
+            typeName = type.GetGenericTypeDefinition().FullName + "[" + typeArgumentNames + "]";
+        }
+        else
+        {
+            typeName = type.FullName;
+        }
+
+        var assembly = typeInfo.Assembly;
+        string assemblyName = null;
+        if (!s_wellKnownAssemblies.Contains(assembly))
+        {
+            assemblyName = assembly.FullName;
+            Match match = Regex.Match(assemblyName, "(?<dll>[^,]+), Version=[^,]+, Culture=[^,]+, PublicKeyToken=(?<token>[^,]+)");
+            if (match.Success)
+            {
+                var publicKeyToken = match.Groups["token"].Value;
+                if (publicKeyToken == "null" ||
+                    // MongoDB's assemblies should use "type name, assembly name" discriminator format for backward compatibility
+                    (assembly.FullName.StartsWith("MongoDB") && publicKeyToken == "94992a530f44e321"))
+                {
+                    var dllName = match.Groups["dll"].Value;
+                    assemblyName = dllName;
+                }
+            }
+        }
+
+        if (assemblyName == null)
+        {
+            return typeName;
+        }
+        else
+        {
+            return typeName + ", " + assemblyName;
+        }
+    }
+
+    private static bool TryParseGenericTypeName(string typeName, out string genericTypeDefinitionName, out string[] typeArgumentNames)
+    {
+        var leftBracketIndex = typeName.IndexOf('[');
+        if (leftBracketIndex != -1)
+        {
+            genericTypeDefinitionName = typeName.Substring(0, leftBracketIndex);
+            var typeArgumentNamesString = typeName.Substring(leftBracketIndex + 1, typeName.Length - leftBracketIndex - 2);
+            var typeArgumentNamesList = new List<string>();
+            var startIndex = 0;
+            var nestingLevel = 0;
+            for (var index = 0; index < typeArgumentNamesString.Length; index++)
+            {
+                var c = typeArgumentNamesString[index];
+                switch (c)
+                {
+                    case '[':
+                        nestingLevel++;
+                        break;
+                    case ']':
+                        nestingLevel--;
+                        break;
+                    case ',':
+                        if (nestingLevel == 0)
                         {
-                            break;
+                            var typeArgumentName = typeArgumentNamesString.Substring(startIndex, index - startIndex);
+                            typeArgumentNamesList.Add(typeArgumentName);
                         }
-                        typeArguments.Add(typeArgument);
-                    }
-
-                    if (typeArguments.Count == genericTypeDefinition.GetTypeInfo().GetGenericArguments().Length)
-                    {
-                        return genericTypeDefinition.MakeGenericType(typeArguments.ToArray());
-                    }
+                        break;
                 }
             }
-
-            return null;
+            typeArgumentNamesList.Add(typeArgumentNamesString.Substring(startIndex));
+            typeArgumentNames = typeArgumentNamesList.ToArray();
+            return true;
         }
 
-        /// <summary>
-        /// Gets a type name to be used as a discriminator (like AssemblyQualifiedName but shortened for common DLLs).
-        /// </summary>
-        /// <param name="type">The type.</param>
-        /// <returns>The type name.</returns>
-        public static string GetDiscriminator(Type type)
-        {
-            if (type == null)
-            {
-                throw new ArgumentNullException("type");
-            }
-            var typeInfo = type.GetTypeInfo();
-
-            string typeName;
-            if (typeInfo.IsGenericType)
-            {
-                var typeArgumentNames = "";
-                foreach (var typeArgument in typeInfo.GetGenericArguments())
-                {
-                    var typeArgumentName = GetDiscriminator(typeArgument);
-                    if (typeArgumentName.IndexOf(',') != -1)
-                    {
-                        typeArgumentName = "[" + typeArgumentName + "]";
-                    }
-                    if (typeArgumentNames != "")
-                    {
-                        typeArgumentNames += ",";
-                    }
-                    typeArgumentNames += typeArgumentName;
-                }
-                typeName = type.GetGenericTypeDefinition().FullName + "[" + typeArgumentNames + "]";
-            }
-            else
-            {
-                typeName = type.FullName;
-            }
-
-            var assembly = typeInfo.Assembly;
-            string assemblyName = null;
-            if (!s_wellKnownAssemblies.Contains(assembly))
-            {
-                assemblyName = assembly.FullName;
-                Match match = Regex.Match(assemblyName, "(?<dll>[^,]+), Version=[^,]+, Culture=[^,]+, PublicKeyToken=(?<token>[^,]+)");
-                if (match.Success)
-                {
-                    var publicKeyToken = match.Groups["token"].Value;
-                    if (publicKeyToken == "null" ||
-                        // MongoDB's assemblies should use "type name, assembly name" discriminator format for backward compatibility
-                        (assembly.FullName.StartsWith("MongoDB") && publicKeyToken == "94992a530f44e321"))
-                    {
-                        var dllName = match.Groups["dll"].Value;
-                        assemblyName = dllName;
-                    }
-                }
-            }
-
-            if (assemblyName == null)
-            {
-                return typeName;
-            }
-            else
-            {
-                return typeName + ", " + assemblyName;
-            }
-        }
-
-        private static bool TryParseGenericTypeName(string typeName, out string genericTypeDefinitionName, out string[] typeArgumentNames)
-        {
-            var leftBracketIndex = typeName.IndexOf('[');
-            if (leftBracketIndex != -1)
-            {
-                genericTypeDefinitionName = typeName.Substring(0, leftBracketIndex);
-                var typeArgumentNamesString = typeName.Substring(leftBracketIndex + 1, typeName.Length - leftBracketIndex - 2);
-                var typeArgumentNamesList = new List<string>();
-                var startIndex = 0;
-                var nestingLevel = 0;
-                for (var index = 0; index < typeArgumentNamesString.Length; index++)
-                {
-                    var c = typeArgumentNamesString[index];
-                    switch (c)
-                    {
-                        case '[':
-                            nestingLevel++;
-                            break;
-                        case ']':
-                            nestingLevel--;
-                            break;
-                        case ',':
-                            if (nestingLevel == 0)
-                            {
-                                var typeArgumentName = typeArgumentNamesString.Substring(startIndex, index - startIndex);
-                                typeArgumentNamesList.Add(typeArgumentName);
-                            }
-                            break;
-                    }
-                }
-                typeArgumentNamesList.Add(typeArgumentNamesString.Substring(startIndex));
-                typeArgumentNames = typeArgumentNamesList.ToArray();
-                return true;
-            }
-
-            genericTypeDefinitionName = null;
-            typeArgumentNames = null;
-            return false;
-        }
+        genericTypeDefinitionName = null;
+        typeArgumentNames = null;
+        return false;
     }
 }

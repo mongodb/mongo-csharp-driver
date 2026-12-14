@@ -16,20 +16,19 @@
 using System.Reflection;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
+namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection;
+
+internal static class BsonDocumentConstructor
 {
-    internal static class BsonDocumentConstructor
+    private static readonly ConstructorInfo s_withNoParameters;
+    private static readonly ConstructorInfo s_withNameAndValue;
+
+    static BsonDocumentConstructor()
     {
-        private static readonly ConstructorInfo s_withNoParameters;
-        private static readonly ConstructorInfo s_withNameAndValue;
-
-        static BsonDocumentConstructor()
-        {
-            s_withNoParameters = ReflectionInfo.Constructor(() => new BsonDocument());
-            s_withNameAndValue = ReflectionInfo.Constructor((string name, BsonValue value) => new BsonDocument(name, value));
-        }
-
-        public static ConstructorInfo WithNoParameters => s_withNoParameters;
-        public static ConstructorInfo WithNameAndValue => s_withNameAndValue;
+        s_withNoParameters = ReflectionInfo.Constructor(() => new BsonDocument());
+        s_withNameAndValue = ReflectionInfo.Constructor((string name, BsonValue value) => new BsonDocument(name, value));
     }
+
+    public static ConstructorInfo WithNoParameters => s_withNoParameters;
+    public static ConstructorInfo WithNameAndValue => s_withNameAndValue;
 }

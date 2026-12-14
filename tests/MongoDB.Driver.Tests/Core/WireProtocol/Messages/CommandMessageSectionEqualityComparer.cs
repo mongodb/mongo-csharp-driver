@@ -18,59 +18,58 @@ using System.Collections.Generic;
 using System.Linq;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages
-{
-    internal sealed class CommandMessageSectionEqualityComparer : IEqualityComparer<CommandMessageSection>
-    {
-        public static readonly CommandMessageSectionEqualityComparer Instance = new CommandMessageSectionEqualityComparer();
+namespace MongoDB.Driver.Core.WireProtocol.Messages;
 
-        public bool Equals(CommandMessageSection x, CommandMessageSection y)
+internal sealed class CommandMessageSectionEqualityComparer : IEqualityComparer<CommandMessageSection>
+{
+    public static readonly CommandMessageSectionEqualityComparer Instance = new CommandMessageSectionEqualityComparer();
+
+    public bool Equals(CommandMessageSection x, CommandMessageSection y)
+    {
+        if (x == y)
         {
-            if (x == y)
-            {
-                return true;
-            }
-            if (x == null || y == null)
-            {
-                return false;
-            }
-            if (x.PayloadType != y.PayloadType)
-            {
-                return false;
-            }
-            if (x.PayloadType == PayloadType.Type0)
-            {
-                return Type0SectionEquals((Type0CommandMessageSection)x, (Type0CommandMessageSection)y);
-            }
-            if (x.PayloadType == PayloadType.Type1)
-            {
-                return Type1SectionEquals((Type1CommandMessageSection)x, (Type1CommandMessageSection)y);
-            }
+            return true;
+        }
+        if (x == null || y == null)
+        {
             return false;
         }
-
-        public int GetHashCode(CommandMessageSection obj)
+        if (x.PayloadType != y.PayloadType)
         {
-            throw new NotImplementedException();
+            return false;
         }
-
-        private bool Type0SectionEquals(Type0CommandMessageSection x, Type0CommandMessageSection y)
+        if (x.PayloadType == PayloadType.Type0)
         {
-            return x.Document.Equals(y.Document);
+            return Type0SectionEquals((Type0CommandMessageSection)x, (Type0CommandMessageSection)y);
         }
-
-        private bool Type1SectionEquals(Type1CommandMessageSection x, Type1CommandMessageSection y)
+        if (x.PayloadType == PayloadType.Type1)
         {
-            return
-                x.Identifier == y.Identifier &&
-                BatchEquals(x.Documents, y.Documents);
+            return Type1SectionEquals((Type1CommandMessageSection)x, (Type1CommandMessageSection)y);
         }
+        return false;
+    }
 
-        private bool BatchEquals(IBatchableSource<object> x, IBatchableSource<object> y)
-        {
-            return
-                x.Count == y.Count &&
-                x.Items.Skip(x.Offset).Take(x.Count).SequenceEqual(y.Items.Skip(y.Offset).Take(y.Count));
-        }
+    public int GetHashCode(CommandMessageSection obj)
+    {
+        throw new NotImplementedException();
+    }
+
+    private bool Type0SectionEquals(Type0CommandMessageSection x, Type0CommandMessageSection y)
+    {
+        return x.Document.Equals(y.Document);
+    }
+
+    private bool Type1SectionEquals(Type1CommandMessageSection x, Type1CommandMessageSection y)
+    {
+        return
+            x.Identifier == y.Identifier &&
+            BatchEquals(x.Documents, y.Documents);
+    }
+
+    private bool BatchEquals(IBatchableSource<object> x, IBatchableSource<object> y)
+    {
+        return
+            x.Count == y.Count &&
+            x.Items.Skip(x.Offset).Take(x.Count).SequenceEqual(y.Items.Skip(y.Offset).Take(y.Count));
     }
 }

@@ -16,38 +16,37 @@
 using System;
 using System.Reflection;
 
-namespace MongoDB.Bson.Serialization.Conventions
+namespace MongoDB.Bson.Serialization.Conventions;
+
+/// <summary>
+/// A convention that sets the element name the same as the member name with the first character lower cased.
+/// </summary>
+public class CamelCaseElementNameConvention : ConventionBase, IMemberMapConvention
 {
     /// <summary>
-    /// A convention that sets the element name the same as the member name with the first character lower cased.
+    /// Applies a modification to the member map.
     /// </summary>
-    public class CamelCaseElementNameConvention : ConventionBase, IMemberMapConvention
+    /// <param name="memberMap">The member map.</param>
+    public void Apply(BsonMemberMap memberMap)
     {
-        /// <summary>
-        /// Applies a modification to the member map.
-        /// </summary>
-        /// <param name="memberMap">The member map.</param>
-        public void Apply(BsonMemberMap memberMap)
-        {
-            string name = memberMap.MemberName;
-            name = GetElementName(name);
-            memberMap.SetElementName(name);
-        }
+        string name = memberMap.MemberName;
+        name = GetElementName(name);
+        memberMap.SetElementName(name);
+    }
 
-        private string GetElementName(string memberName)
+    private string GetElementName(string memberName)
+    {
+        if (memberName.Length == 0)
         {
-            if (memberName.Length == 0)
-            {
-                return "";
-            }
-            else if (memberName.Length == 1)
-            {
-                return Char.ToLowerInvariant(memberName[0]).ToString();
-            }
-            else
-            {
-                return Char.ToLowerInvariant(memberName[0]) + memberName.Substring(1);
-            }
+            return "";
+        }
+        else if (memberName.Length == 1)
+        {
+            return Char.ToLowerInvariant(memberName[0]).ToString();
+        }
+        else
+        {
+            return Char.ToLowerInvariant(memberName[0]) + memberName.Substring(1);
         }
     }
 }

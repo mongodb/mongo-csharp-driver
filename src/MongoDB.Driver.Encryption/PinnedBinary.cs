@@ -15,34 +15,33 @@
 
 using System;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Driver.Encryption;
+
+/// <summary>
+/// A handle to a binary that must be either in unsafe code or pinned by the GC.
+/// </summary>
+/// <seealso cref="Binary" />
+internal class PinnedBinary : Binary
 {
-    /// <summary>
-    /// A handle to a binary that must be either in unsafe code or pinned by the GC.
-    /// </summary>
-    /// <seealso cref="Binary" />
-    internal class PinnedBinary : Binary
+    #region static
+    internal static void RunAsPinnedBinary<THandle>(THandle handle, byte[] bytes, Status status, Func<THandle, BinarySafeHandle, bool> handleFunc) where THandle : CheckableSafeHandle
     {
-        #region static
-        internal static void RunAsPinnedBinary<THandle>(THandle handle, byte[] bytes, Status status, Func<THandle, BinarySafeHandle, bool> handleFunc) where THandle : CheckableSafeHandle
+        unsafe
         {
-            unsafe
+            fixed (byte* map = bytes)
             {
-                fixed (byte* map = bytes)
+                var ptr = (IntPtr)map;
+                using (var pinned = new PinnedBinary(ptr, (uint)bytes.Length))
                 {
-                    var ptr = (IntPtr)map;
-                    using (var pinned = new PinnedBinary(ptr, (uint)bytes.Length))
-                    {
-                        handle.Check(status, handleFunc(handle, pinned.Handle));
-                    }
+                    handle.Check(status, handleFunc(handle, pinned.Handle));
                 }
             }
         }
-        #endregion
+    }
+    #endregion
 
-        internal PinnedBinary(IntPtr ptr, uint len)
-            : base(Library.mongocrypt_binary_new_from_data(ptr, len))
-        {
-        }
+    internal PinnedBinary(IntPtr ptr, uint len)
+        : base(Library.mongocrypt_binary_new_from_data(ptr, len))
+    {
     }
 }

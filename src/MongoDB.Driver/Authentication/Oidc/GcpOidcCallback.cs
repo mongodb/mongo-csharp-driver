@@ -16,28 +16,27 @@
 using System;
 using System.IO;
 
-namespace MongoDB.Driver.Authentication.Oidc
+namespace MongoDB.Driver.Authentication.Oidc;
+
+internal sealed class GcpOidcCallback : HttpRequestOidcCallback
 {
-    internal sealed class GcpOidcCallback : HttpRequestOidcCallback
+    private readonly string _tokenResource;
+
+    public GcpOidcCallback(string tokenResource)
     {
-        private readonly string _tokenResource;
+        _tokenResource = tokenResource;
+    }
 
-        public GcpOidcCallback(string tokenResource)
-        {
-            _tokenResource = tokenResource;
-        }
+    protected override (Uri Uri, (string Key, string Value)[] headers) GetHttpRequestParams(OidcCallbackParameters parameters)
+    {
+        var metadataUrl = $"http://metadata/computeMetadata/v1/instance/service-accounts/default/identity?audience={Uri.EscapeDataString(_tokenResource)}";
 
-        protected override (Uri Uri, (string Key, string Value)[] headers) GetHttpRequestParams(OidcCallbackParameters parameters)
-        {
-            var metadataUrl = $"http://metadata/computeMetadata/v1/instance/service-accounts/default/identity?audience={Uri.EscapeDataString(_tokenResource)}";
+        return (new Uri(metadataUrl), new[] { ("Metadata-Flavor", "Google") });
+    }
 
-            return (new Uri(metadataUrl), new[] { ("Metadata-Flavor", "Google") });
-        }
-
-        protected override OidcAccessToken ProcessHttpResponse(Stream responseStream)
-        {
-            using var responseReader = new StreamReader(responseStream);
-            return new OidcAccessToken(responseReader.ReadToEnd(), null);
-        }
+    protected override OidcAccessToken ProcessHttpResponse(Stream responseStream)
+    {
+        using var responseReader = new StreamReader(responseStream);
+        return new OidcAccessToken(responseReader.ReadToEnd(), null);
     }
 }

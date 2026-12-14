@@ -13,18 +13,17 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+internal abstract class WriteRequest
 {
-    internal abstract class WriteRequest
+    protected WriteRequest(WriteRequestType requestType)
     {
-        protected WriteRequest(WriteRequestType requestType)
-        {
-            RequestType = requestType;
-        }
-
-        public int? CorrelationId { get; init; }
-        public WriteRequestType RequestType { get; init; }
-
-        public abstract bool IsRetryable();
+        RequestType = requestType;
     }
+
+    public int? CorrelationId { get; init; }
+    public WriteRequestType RequestType { get; init; }
+
+    public abstract bool IsRetryable();
 }

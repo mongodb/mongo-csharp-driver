@@ -15,38 +15,37 @@
 
 using System;
 
-namespace MongoDB.Bson
+namespace MongoDB.Bson;
+
+/// <summary>
+/// Represents a BSON serialization exception.
+/// </summary>
+public class BsonSerializationException : BsonException
 {
     /// <summary>
-    /// Represents a BSON serialization exception.
+    /// Initializes a new instance of the BsonSerializationException class.
     /// </summary>
-    public class BsonSerializationException : BsonException
+    public BsonSerializationException()
+        : base()
     {
-        /// <summary>
-        /// Initializes a new instance of the BsonSerializationException class.
-        /// </summary>
-        public BsonSerializationException()
-            : base()
-        {
-        }
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the BsonSerializationException class.
-        /// </summary>
-        /// <param name="message">The error message.</param>
-        public BsonSerializationException(string message)
-            : base(message)
-        {
-        }
+    /// <summary>
+    /// Initializes a new instance of the BsonSerializationException class.
+    /// </summary>
+    /// <param name="message">The error message.</param>
+    public BsonSerializationException(string message)
+        : base(message)
+    {
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the BsonSerializationException class.
-        /// </summary>
-        /// <param name="message">The error message.</param>
-        /// <param name="innerException">The inner exception.</param>
-        public BsonSerializationException(string message, Exception innerException)
-            : base(message, innerException)
-        {
-        }
+    /// <summary>
+    /// Initializes a new instance of the BsonSerializationException class.
+    /// </summary>
+    /// <param name="message">The error message.</param>
+    /// <param name="innerException">The inner exception.</param>
+    public BsonSerializationException(string message, Exception innerException)
+        : base(message, innerException)
+    {
     }
 }

@@ -20,29 +20,28 @@ using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Serializers
+namespace MongoDB.Bson.Tests.Serialization.Serializers;
+
+// Regression test for CSHARP-83.
+public class ListMemberSerializationTests
 {
-    // Regression test for CSHARP-83.
-    public class ListMemberSerializationTests
+    private class Student
     {
-        private class Student
-        {
-            public ObjectId Id { get; set; }
-            public List<int> Scores { get; set; }
-        }
+        public ObjectId Id { get; set; }
+        public List<int> Scores { get; set; }
+    }
 
-        [Fact]
-        public void TestSerialization()
-        {
-            var student = new Student { Id = ObjectId.Empty, Scores = new List<int> { 1, 2 } };
-            var json = student.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ '_id' : ObjectId('000000000000000000000000'), 'Scores' : [1, 2] }".Replace("'", "\"");
-            Assert.Equal(expected, json);
+    [Fact]
+    public void TestSerialization()
+    {
+        var student = new Student { Id = ObjectId.Empty, Scores = new List<int> { 1, 2 } };
+        var json = student.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ '_id' : ObjectId('000000000000000000000000'), 'Scores' : [1, 2] }".Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-            var bson = student.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<Student>(bson);
-            Assert.IsType<List<int>>(rehydrated.Scores);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
+        var bson = student.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<Student>(bson);
+        Assert.IsType<List<int>>(rehydrated.Scores);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
     }
 }

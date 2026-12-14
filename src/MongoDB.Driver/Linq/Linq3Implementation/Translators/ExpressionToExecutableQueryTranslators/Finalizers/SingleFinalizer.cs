@@ -18,20 +18,19 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Driver;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators.Finalizers
-{
-    internal class SingleFinalizer<TOutput> : IExecutableQueryFinalizer<TOutput, TOutput>
-    {
-        public TOutput Finalize(IAsyncCursor<TOutput> cursor, CancellationToken cancellationToken)
-        {
-            var output = cursor.ToList(cancellationToken);
-            return output.Single();
-        }
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators.Finalizers;
 
-        public async Task<TOutput> FinalizeAsync(IAsyncCursor<TOutput> cursor, CancellationToken cancellationToken)
-        {
-            var output = await cursor.ToListAsync(cancellationToken).ConfigureAwait(false);
-            return output.Single();
-        }
+internal class SingleFinalizer<TOutput> : IExecutableQueryFinalizer<TOutput, TOutput>
+{
+    public TOutput Finalize(IAsyncCursor<TOutput> cursor, CancellationToken cancellationToken)
+    {
+        var output = cursor.ToList(cancellationToken);
+        return output.Single();
+    }
+
+    public async Task<TOutput> FinalizeAsync(IAsyncCursor<TOutput> cursor, CancellationToken cancellationToken)
+    {
+        var output = await cursor.ToListAsync(cancellationToken).ConfigureAwait(false);
+        return output.Single();
     }
 }

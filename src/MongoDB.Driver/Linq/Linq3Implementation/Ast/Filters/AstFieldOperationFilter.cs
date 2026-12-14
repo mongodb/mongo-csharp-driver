@@ -19,56 +19,55 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
+
+internal sealed class AstFieldOperationFilter : AstFilter
 {
-    internal sealed class AstFieldOperationFilter : AstFilter
+    private readonly AstFilterField _field;
+    private readonly AstFilterOperation _operation;
+
+    public AstFieldOperationFilter(AstFilterField field, AstFilterOperation operation)
     {
-        private readonly AstFilterField _field;
-        private readonly AstFilterOperation _operation;
+        _field = Ensure.IsNotNull(field, nameof(field));
+        _operation = Ensure.IsNotNull(operation, nameof(operation));
 
-        public AstFieldOperationFilter(AstFilterField field, AstFilterOperation operation)
+        if (_field.Path == "@<current>")
         {
-            _field = Ensure.IsNotNull(field, nameof(field));
-            _operation = Ensure.IsNotNull(operation, nameof(operation));
+            throw new ExpressionNotSupportedException("Field path cannot be \"@<current>\" in AstFieldOperationFilter.");
+        }
+    }
 
-            if (_field.Path == "@<current>")
-            {
-                throw new ExpressionNotSupportedException("Field path cannot be \"@<current>\" in AstFieldOperationFilter.");
-            }
+    public new AstFilterField Field => _field;
+    public override AstNodeType NodeType => AstNodeType.FieldOperationFilter;
+    public AstFilterOperation Operation => _operation;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitFieldOperationFilter(this);
+    }
+
+    public override BsonValue Render()
+    {
+        var fieldPath = _field.Path;
+        if (fieldPath == "@<elem>")
+        {
+            return _operation.Render();
+        }
+        if (fieldPath.StartsWith("@<elem>."))
+        {
+            fieldPath = fieldPath.Substring(8);
         }
 
-        public new AstFilterField Field => _field;
-        public override AstNodeType NodeType => AstNodeType.FieldOperationFilter;
-        public AstFilterOperation Operation => _operation;
+        return new BsonDocument(fieldPath, _operation.Render());
+    }
 
-        public override AstNode Accept(AstNodeVisitor visitor)
+    public AstFieldOperationFilter Update(AstFilterField field, AstFilterOperation operation)
+    {
+        if (field == _field && operation == _operation)
         {
-            return visitor.VisitFieldOperationFilter(this);
+            return this;
         }
 
-        public override BsonValue Render()
-        {
-            var fieldPath = _field.Path;
-            if (fieldPath == "@<elem>")
-            {
-                return _operation.Render();
-            }
-            if (fieldPath.StartsWith("@<elem>."))
-            {
-                fieldPath = fieldPath.Substring(8);
-            }
-
-            return new BsonDocument(fieldPath, _operation.Render());
-        }
-
-        public AstFieldOperationFilter Update(AstFilterField field, AstFilterOperation operation)
-        {
-            if (field == _field && operation == _operation)
-            {
-                return this;
-            }
-
-            return new AstFieldOperationFilter(field, operation);
-        }
+        return new AstFieldOperationFilter(field, operation);
     }
 }

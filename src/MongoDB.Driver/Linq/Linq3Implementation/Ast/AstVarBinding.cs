@@ -18,51 +18,50 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast;
+
+internal sealed class AstVarBinding : AstNode
 {
-    internal sealed class AstVarBinding : AstNode
+    private readonly AstExpression _value;
+    private readonly AstVarExpression _var;
+
+    public AstVarBinding(AstVarExpression var, AstExpression value)
     {
-        private readonly AstExpression _value;
-        private readonly AstVarExpression _var;
+        _var = Ensure.IsNotNull(var, nameof(var));
+        _value = Ensure.IsNotNull(value, nameof(value));
+    }
 
-        public AstVarBinding(AstVarExpression var, AstExpression value)
+    public override AstNodeType NodeType => AstNodeType.VarBinding;
+    public AstExpression Value => _value;
+    public AstVarExpression Var => _var;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitVarBinding(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument(RenderAsElement());
+    }
+
+    public BsonElement RenderAsElement()
+    {
+        return new BsonElement(_var.Name, _value.Render());
+    }
+
+    public override string ToString()
+    {
+        return $"\"{_var.Name}\" : {_value.Render().ToJson()}";
+    }
+
+    public AstVarBinding Update(AstVarExpression var, AstExpression value)
+    {
+        if (var == _var && value == _value)
         {
-            _var = Ensure.IsNotNull(var, nameof(var));
-            _value = Ensure.IsNotNull(value, nameof(value));
+            return this;
         }
 
-        public override AstNodeType NodeType => AstNodeType.VarBinding;
-        public AstExpression Value => _value;
-        public AstVarExpression Var => _var;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitVarBinding(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument(RenderAsElement());
-        }
-
-        public BsonElement RenderAsElement()
-        {
-            return new BsonElement(_var.Name, _value.Render());
-        }
-
-        public override string ToString()
-        {
-            return $"\"{_var.Name}\" : {_value.Render().ToJson()}";
-        }
-
-        public AstVarBinding Update(AstVarExpression var, AstExpression value)
-        {
-            if (var == _var && value == _value)
-            {
-                return this;
-            }
-
-            return new AstVarBinding(_var, value);
-        }
+        return new AstVarBinding(_var, value);
     }
 }

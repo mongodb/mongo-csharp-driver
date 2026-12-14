@@ -20,89 +20,88 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+
+internal sealed class AstSwitchExpressionBranch : AstNode
 {
-    internal sealed class AstSwitchExpressionBranch : AstNode
+    private readonly AstExpression _case;
+    private readonly AstExpression _then;
+
+    public AstSwitchExpressionBranch(AstExpression @case, AstExpression then)
     {
-        private readonly AstExpression _case;
-        private readonly AstExpression _then;
-
-        public AstSwitchExpressionBranch(AstExpression @case, AstExpression then)
-        {
-            _case = Ensure.IsNotNull(@case, nameof(@case));
-            _then = Ensure.IsNotNull(then, nameof(then));
-        }
-
-        public AstExpression Case => _case;
-        public override AstNodeType NodeType => AstNodeType.SwitchExpressionBranch;
-        public AstExpression Then => _then;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitSwitchExpressionBranch(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument { { "case", _case.Render() }, { "then", _then.Render() } };
-        }
-
-        public AstSwitchExpressionBranch Update(AstExpression @case, AstExpression then)
-        {
-            if (@case == _case && then == _then)
-            {
-                return this;
-            }
-
-            return new AstSwitchExpressionBranch(@case, then);
-        }
+        _case = Ensure.IsNotNull(@case, nameof(@case));
+        _then = Ensure.IsNotNull(then, nameof(then));
     }
 
-    internal sealed class AstSwitchExpression : AstExpression
+    public AstExpression Case => _case;
+    public override AstNodeType NodeType => AstNodeType.SwitchExpressionBranch;
+    public AstExpression Then => _then;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
     {
-        private readonly IReadOnlyList<AstSwitchExpressionBranch> _branches;
-        private readonly AstExpression _default;
+        return visitor.VisitSwitchExpressionBranch(this);
+    }
 
-        public AstSwitchExpression(
-            IEnumerable<AstSwitchExpressionBranch> branches,
-            AstExpression @default = null)
+    public override BsonValue Render()
+    {
+        return new BsonDocument { { "case", _case.Render() }, { "then", _then.Render() } };
+    }
+
+    public AstSwitchExpressionBranch Update(AstExpression @case, AstExpression then)
+    {
+        if (@case == _case && then == _then)
         {
-            _branches = Ensure.IsNotNull(branches, nameof(branches)).AsReadOnlyList();
-            _default = @default;
+            return this;
         }
 
-        public IReadOnlyList<AstSwitchExpressionBranch> Branches => _branches;
-        public AstExpression Default => _default;
-        public override AstNodeType NodeType => AstNodeType.SwitchExpression;
+        return new AstSwitchExpressionBranch(@case, then);
+    }
+}
 
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitSwitchExpression(this);
-        }
+internal sealed class AstSwitchExpression : AstExpression
+{
+    private readonly IReadOnlyList<AstSwitchExpressionBranch> _branches;
+    private readonly AstExpression _default;
 
-        public override BsonValue Render()
+    public AstSwitchExpression(
+        IEnumerable<AstSwitchExpressionBranch> branches,
+        AstExpression @default = null)
+    {
+        _branches = Ensure.IsNotNull(branches, nameof(branches)).AsReadOnlyList();
+        _default = @default;
+    }
+
+    public IReadOnlyList<AstSwitchExpressionBranch> Branches => _branches;
+    public AstExpression Default => _default;
+    public override AstNodeType NodeType => AstNodeType.SwitchExpression;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitSwitchExpression(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument
         {
-            return new BsonDocument
-            {
-                { "$switch", new BsonDocument
-                    {
-                        { "branches", new BsonArray(_branches.Select(b => b.Render())) },
-                        { "default", () => _default.Render(), _default != null }
-                    }
+            { "$switch", new BsonDocument
+                {
+                    { "branches", new BsonArray(_branches.Select(b => b.Render())) },
+                    { "default", () => _default.Render(), _default != null }
                 }
-            };
-        }
-
-        public AstSwitchExpression Update(
-            IEnumerable<AstSwitchExpressionBranch> branches,
-            AstExpression @default)
-        {
-            if (branches == _branches && @default == _default)
-            {
-                return this;
             }
+        };
+    }
 
-            return new AstSwitchExpression(branches, @default);
+    public AstSwitchExpression Update(
+        IEnumerable<AstSwitchExpressionBranch> branches,
+        AstExpression @default)
+    {
+        if (branches == _branches && @default == _default)
+        {
+            return this;
         }
+
+        return new AstSwitchExpression(branches, @default);
     }
 }

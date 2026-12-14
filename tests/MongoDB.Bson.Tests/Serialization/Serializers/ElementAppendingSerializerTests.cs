@@ -27,155 +27,122 @@ using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Serializers
+namespace MongoDB.Bson.Tests.Serialization.Serializers;
+
+public class ElementAppendingSerializerTests
 {
-    public class ElementAppendingSerializerTests
+    public class C { public int X { get; set; } }
+    public class CSerializer1 : SerializerBase<C> { }
+    public class CSerializer2 : SerializerBase<C> { }
+
+    private static readonly IBsonSerializer<C> s_documentSerializer1 = new CSerializer1();
+    private static readonly IBsonSerializer<C> s_documentSerializer2 = new CSerializer2();
+    private static readonly List<BsonElement> s_elements1 = new List<BsonElement> { new BsonElement("x", 1) };
+    private static readonly List<BsonElement> s_elements2 = new List<BsonElement> { new BsonElement("x", 2) };
+    private static readonly Action<BsonWriterSettings> s_writerSettingsConfigurator1 = s => { };
+    private static readonly Action<BsonWriterSettings> s_writerSettingsConfigurator2 = s => { };
+
+    [Fact]
+    public void constructor_should_initialize_instance()
     {
-        public class C { public int X { get; set; } }
-        public class CSerializer1 : SerializerBase<C> { }
-        public class CSerializer2 : SerializerBase<C> { }
+        var documentSerializer = BsonDocumentSerializer.Instance;
+        var elements = new BsonElement[0];
 
-        private static readonly IBsonSerializer<C> s_documentSerializer1 = new CSerializer1();
-        private static readonly IBsonSerializer<C> s_documentSerializer2 = new CSerializer2();
-        private static readonly List<BsonElement> s_elements1 = new List<BsonElement> { new BsonElement("x", 1) };
-        private static readonly List<BsonElement> s_elements2 = new List<BsonElement> { new BsonElement("x", 2) };
-        private static readonly Action<BsonWriterSettings> s_writerSettingsConfigurator1 = s => { };
-        private static readonly Action<BsonWriterSettings> s_writerSettingsConfigurator2 = s => { };
+        var result = new ElementAppendingSerializer<BsonDocument>(documentSerializer, elements);
 
-        [Fact]
-        public void constructor_should_initialize_instance()
+        result._documentSerializer().Should().BeSameAs(documentSerializer);
+        result._elements().Should().Equal(elements);
+    }
+
+    [Fact]
+    public void constructor_should_enumerate_elements()
+    {
+        var documentSerializer = BsonDocumentSerializer.Instance;
+        var mockElements = new Mock<IEnumerable<BsonElement>>();
+        var mockEnumerator = new Mock<IEnumerator<BsonElement>>();
+        mockElements.Setup(m => m.GetEnumerator()).Returns(mockEnumerator.Object);
+        mockEnumerator.Setup(m => m.MoveNext()).Returns(false);
+
+        var subject = new ElementAppendingSerializer<BsonDocument>(documentSerializer, mockElements.Object);
+
+        mockElements.Verify(m => m.GetEnumerator(), Times.Once);
+    }
+
+    [Fact]
+    public void constructor_should_throw_when_documentSerializer_is_null()
+    {
+        var elements = new BsonElement[0];
+
+        var exception = Record.Exception(() => new ElementAppendingSerializer<BsonDocument>(null, elements));
+
+        var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
+        e.ParamName.Should().Be("documentSerializer");
+    }
+
+    [Fact]
+    public void constructor_should_throw_when_elements_is_null()
+    {
+        var documentSerializer = BsonDocumentSerializer.Instance;
+
+        var exception = Record.Exception(() => new ElementAppendingSerializer<BsonDocument>(documentSerializer, null));
+
+        var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
+        e.ParamName.Should().Be("elements");
+    }
+
+    [Fact]
+    public void ValueType_should_return_expected_result()
+    {
+        var subject = CreateSubject();
+
+        var result = subject.ValueType;
+
+        result.Should().Be(typeof(BsonDocument));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Deserialize_should_throw(bool useGenericInterface)
+    {
+        var subject = CreateSubject();
+        var reader = new Mock<IBsonReader>().Object;
+        var context = BsonDeserializationContext.CreateRoot(reader);
+        var args = new BsonDeserializationArgs { NominalType = typeof(BsonDocument) };
+
+        Exception exception;
+        if (useGenericInterface)
         {
-            var documentSerializer = BsonDocumentSerializer.Instance;
-            var elements = new BsonElement[0];
-
-            var result = new ElementAppendingSerializer<BsonDocument>(documentSerializer, elements);
-
-            result._documentSerializer().Should().BeSameAs(documentSerializer);
-            result._elements().Should().Equal(elements);
+            exception = Record.Exception(() => subject.Deserialize(context, args));
+        }
+        else
+        {
+            exception = Record.Exception(() => ((IBsonSerializer)subject).Deserialize(context, args));
         }
 
-        [Fact]
-        public void constructor_should_enumerate_elements()
+        exception.Should().BeOfType<NotSupportedException>();
+    }
+
+    [Theory]
+    [InlineData("{ }", "{ }", "{ }")]
+    [InlineData("{ }", "{ a : 1 }", "{ \"a\" : 1 }")]
+    [InlineData("{ a : 1 }", "{ }", "{ \"a\" : 1 }")]
+    [InlineData("{ a : 1 }", "{ b : 2 }", "{ \"a\" : 1, \"b\" : 2 }")]
+    [InlineData("{ a : 1 }", "{ b : 2, c : 3 }", "{ \"a\" : 1, \"b\" : 2, \"c\" : 3 }")]
+    [InlineData("{ a : 1 , b : 2 }", "{ }", "{ \"a\" : 1, \"b\" : 2 }")]
+    [InlineData("{ a : 1 , b : 2 }", "{ c : 3 }", "{ \"a\" : 1, \"b\" : 2, \"c\" : 3 }")]
+    [InlineData("{ a : 1 , b : 2 }", "{ c : 3, d : 4 }", "{ \"a\" : 1, \"b\" : 2, \"c\" : 3, \"d\" : 4 }")]
+    public void Serialize_should_have_expected_result(string valueString, string elementsString, string expectedResult)
+    {
+        var value = BsonDocument.Parse(valueString);
+        var elements = BsonDocument.Parse(elementsString).Elements;
+        var subject = CreateSubject(elements);
+
+        foreach (var useGenericInterface in new[] { false, true })
         {
-            var documentSerializer = BsonDocumentSerializer.Instance;
-            var mockElements = new Mock<IEnumerable<BsonElement>>();
-            var mockEnumerator = new Mock<IEnumerator<BsonElement>>();
-            mockElements.Setup(m => m.GetEnumerator()).Returns(mockEnumerator.Object);
-            mockEnumerator.Setup(m => m.MoveNext()).Returns(false);
-
-            var subject = new ElementAppendingSerializer<BsonDocument>(documentSerializer, mockElements.Object);
-
-            mockElements.Verify(m => m.GetEnumerator(), Times.Once);
-        }
-
-        [Fact]
-        public void constructor_should_throw_when_documentSerializer_is_null()
-        {
-            var elements = new BsonElement[0];
-
-            var exception = Record.Exception(() => new ElementAppendingSerializer<BsonDocument>(null, elements));
-
-            var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
-            e.ParamName.Should().Be("documentSerializer");
-        }
-
-        [Fact]
-        public void constructor_should_throw_when_elements_is_null()
-        {
-            var documentSerializer = BsonDocumentSerializer.Instance;
-
-            var exception = Record.Exception(() => new ElementAppendingSerializer<BsonDocument>(documentSerializer, null));
-
-            var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
-            e.ParamName.Should().Be("elements");
-        }
-
-        [Fact]
-        public void ValueType_should_return_expected_result()
-        {
-            var subject = CreateSubject();
-
-            var result = subject.ValueType;
-
-            result.Should().Be(typeof(BsonDocument));
-        }
-
-        [Theory]
-        [InlineData(false)]
-        [InlineData(true)]
-        public void Deserialize_should_throw(bool useGenericInterface)
-        {
-            var subject = CreateSubject();
-            var reader = new Mock<IBsonReader>().Object;
-            var context = BsonDeserializationContext.CreateRoot(reader);
-            var args = new BsonDeserializationArgs { NominalType = typeof(BsonDocument) };
-
-            Exception exception;
-            if (useGenericInterface)
-            {
-                exception = Record.Exception(() => subject.Deserialize(context, args));
-            }
-            else
-            {
-                exception = Record.Exception(() => ((IBsonSerializer)subject).Deserialize(context, args));
-            }
-
-            exception.Should().BeOfType<NotSupportedException>();
-        }
-
-        [Theory]
-        [InlineData("{ }", "{ }", "{ }")]
-        [InlineData("{ }", "{ a : 1 }", "{ \"a\" : 1 }")]
-        [InlineData("{ a : 1 }", "{ }", "{ \"a\" : 1 }")]
-        [InlineData("{ a : 1 }", "{ b : 2 }", "{ \"a\" : 1, \"b\" : 2 }")]
-        [InlineData("{ a : 1 }", "{ b : 2, c : 3 }", "{ \"a\" : 1, \"b\" : 2, \"c\" : 3 }")]
-        [InlineData("{ a : 1 , b : 2 }", "{ }", "{ \"a\" : 1, \"b\" : 2 }")]
-        [InlineData("{ a : 1 , b : 2 }", "{ c : 3 }", "{ \"a\" : 1, \"b\" : 2, \"c\" : 3 }")]
-        [InlineData("{ a : 1 , b : 2 }", "{ c : 3, d : 4 }", "{ \"a\" : 1, \"b\" : 2, \"c\" : 3, \"d\" : 4 }")]
-        public void Serialize_should_have_expected_result(string valueString, string elementsString, string expectedResult)
-        {
-            var value = BsonDocument.Parse(valueString);
-            var elements = BsonDocument.Parse(elementsString).Elements;
-            var subject = CreateSubject(elements);
-
-            foreach (var useGenericInterface in new[] { false, true })
-            {
-                string result;
-                using (var textWriter = new StringWriter())
-                using (var writer = new JsonWriter(textWriter))
-                {
-                    var context = BsonSerializationContext.CreateRoot(writer);
-                    var args = new BsonSerializationArgs { NominalType = typeof(BsonDocument) };
-
-                    if (useGenericInterface)
-                    {
-                        subject.Serialize(context, args, value);
-                    }
-                    else
-                    {
-                        ((IBsonSerializer)subject).Serialize(context, args, value);
-                    }
-
-                    result = textWriter.ToString();
-                }
-
-                result.Should().Be(expectedResult);
-            }
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Serialize_should_not_convert_Uuids_in_elements(
-            [Values(false, true)] bool useGenericInterface)
-        {
-            var guid = Guid.Parse("01020304-0506-0708-090a-0b0c0d0e0f10");
-            var value = new BsonDocument { { "_id", new BsonBinaryData(guid, GuidRepresentation.Standard) }, { "x", 1 } };
-            var elements = new BsonDocument("b", new BsonBinaryData(guid, GuidRepresentation.Standard));
-            var subject = CreateSubject(elements);
-
             string result;
             using (var textWriter = new StringWriter())
-            using (var writer = new JsonWriter(textWriter, new JsonWriterSettings { OutputMode = JsonOutputMode.Shell }))
+            using (var writer = new JsonWriter(textWriter))
             {
                 var context = BsonSerializationContext.CreateRoot(writer);
                 var args = new BsonSerializationArgs { NominalType = typeof(BsonDocument) };
@@ -192,28 +159,26 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
                 result = textWriter.ToString();
             }
 
-            // note that "_id" was converted but "b" was not
-            var expectedIdJson = "UUID(\"01020304-0506-0708-090a-0b0c0d0e0f10\")";
-            result.Should().Be($"{{ \"_id\" : {expectedIdJson}, \"x\" : 1, \"b\" : UUID(\"01020304-0506-0708-090a-0b0c0d0e0f10\") }}");
+            result.Should().Be(expectedResult);
         }
+    }
 
-        [Theory]
-        [InlineData(false, false)]
-        [InlineData(false, true)]
-        [InlineData(true, false)]
-        [InlineData(true, true)]
-        public void Serialize_should_preserve_IsDynamicType_when_creating_new_context(bool isDynamicType, bool useGenericInterface)
+    [Theory]
+    [ParameterAttributeData]
+    public void Serialize_should_not_convert_Uuids_in_elements(
+        [Values(false, true)] bool useGenericInterface)
+    {
+        var guid = Guid.Parse("01020304-0506-0708-090a-0b0c0d0e0f10");
+        var value = new BsonDocument { { "_id", new BsonBinaryData(guid, GuidRepresentation.Standard) }, { "x", 1 } };
+        var elements = new BsonDocument("b", new BsonBinaryData(guid, GuidRepresentation.Standard));
+        var subject = CreateSubject(elements);
+
+        string result;
+        using (var textWriter = new StringWriter())
+        using (var writer = new JsonWriter(textWriter, new JsonWriterSettings { OutputMode = JsonOutputMode.Shell }))
         {
-            var mockDocumentSerializer = new Mock<IBsonSerializer<BsonDocument>>();
-            var subject = new ElementAppendingSerializer<BsonDocument>(mockDocumentSerializer.Object, new BsonElement[0]);
-            var writer = new Mock<IBsonWriter>().Object;
-            var context = BsonSerializationContext.CreateRoot(writer, b => { b.IsDynamicType = t => isDynamicType; });
+            var context = BsonSerializationContext.CreateRoot(writer);
             var args = new BsonSerializationArgs { NominalType = typeof(BsonDocument) };
-            var value = new BsonDocument();
-            bool? capturedIsDynamicType = null;
-            mockDocumentSerializer
-                .Setup(m => m.Serialize(It.IsAny<BsonSerializationContext>(), args, value))
-                .Callback((BsonSerializationContext c, BsonSerializationArgs a, BsonDocument v) => capturedIsDynamicType = c.IsDynamicType(typeof(BsonDocument)));
 
             if (useGenericInterface)
             {
@@ -224,106 +189,140 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
                 ((IBsonSerializer)subject).Serialize(context, args, value);
             }
 
-            mockDocumentSerializer.Verify(
-                m => m.Serialize(It.Is<BsonSerializationContext>(c => c.IsDynamicType(typeof(BsonDocument)) == isDynamicType), args, value),
-                Times.Once);
-
-            capturedIsDynamicType.Should().Be(isDynamicType);
+            result = textWriter.ToString();
         }
 
-        [Fact]
-        public void Equals_null_should_return_false()
-        {
-            var x = new ElementAppendingSerializer<C>(s_documentSerializer1, s_elements1, s_writerSettingsConfigurator1);
-
-            var result = x.Equals(null);
-
-            result.Should().Be(false);
-        }
-
-        [Fact]
-        public void Equals_object_should_return_false()
-        {
-            var x = new ElementAppendingSerializer<C>(s_documentSerializer1, s_elements1, s_writerSettingsConfigurator1);
-            var y = new object();
-
-            var result = x.Equals(y);
-
-            result.Should().Be(false);
-        }
-
-        [Fact]
-        public void Equals_self_should_return_true()
-        {
-            var x = new ElementAppendingSerializer<C>(s_documentSerializer1, s_elements1, s_writerSettingsConfigurator1);
-
-            var result = x.Equals(x);
-
-            result.Should().Be(true);
-        }
-
-        [Fact]
-        public void Equals_with_equal_fields_should_return_true()
-        {
-            var x = new ElementAppendingSerializer<C>(s_documentSerializer1, s_elements1, s_writerSettingsConfigurator1);
-            var y = new ElementAppendingSerializer<C>(s_documentSerializer1, s_elements1, s_writerSettingsConfigurator1);
-
-            var result = x.Equals(y);
-
-            result.Should().Be(true);
-        }
-
-        [Theory]
-        [InlineData("documentSerializer")]
-        [InlineData("elements")]
-        [InlineData("writerSettingsConfigurator")]
-        public void Equals_with_not_equal_field_should_return_false(string notEqualFieldName)
-        {
-            var x = new ElementAppendingSerializer<C>(s_documentSerializer1, s_elements1, s_writerSettingsConfigurator1);
-            var y = notEqualFieldName switch
-            {
-                "documentSerializer" => new ElementAppendingSerializer<C>(s_documentSerializer2, s_elements1, s_writerSettingsConfigurator1),
-                "elements" => new ElementAppendingSerializer<C>(s_documentSerializer1, s_elements2, s_writerSettingsConfigurator1),
-                "writerSettingsConfigurator" => new ElementAppendingSerializer<C>(s_documentSerializer1, s_elements1, s_writerSettingsConfigurator2),
-                _ => throw new Exception()
-            };
-
-            var result = x.Equals(y);
-
-            result.Should().Be(false);
-        }
-
-        [Fact]
-        public void GetHashCode_should_return_zero()
-        {
-            var x = new ElementAppendingSerializer<C>(s_documentSerializer1, s_elements1, s_writerSettingsConfigurator1);
-
-            var result = x.GetHashCode();
-
-            result.Should().Be(0);
-        }
-
-        private ElementAppendingSerializer<BsonDocument> CreateSubject(
-            IEnumerable<BsonElement> elements = null)
-        {
-            var documentSerializer = BsonDocumentSerializer.Instance;
-            elements = elements ?? new BsonElement[0];
-            return new ElementAppendingSerializer<BsonDocument>(documentSerializer, elements);
-        }
+        // note that "_id" was converted but "b" was not
+        var expectedIdJson = "UUID(\"01020304-0506-0708-090a-0b0c0d0e0f10\")";
+        result.Should().Be($"{{ \"_id\" : {expectedIdJson}, \"x\" : 1, \"b\" : UUID(\"01020304-0506-0708-090a-0b0c0d0e0f10\") }}");
     }
 
-    public static class ElementAppendingSerializerReflector
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void Serialize_should_preserve_IsDynamicType_when_creating_new_context(bool isDynamicType, bool useGenericInterface)
     {
-        public static IBsonSerializer<TDocument> _documentSerializer<TDocument>(this ElementAppendingSerializer<TDocument> instance)
+        var mockDocumentSerializer = new Mock<IBsonSerializer<BsonDocument>>();
+        var subject = new ElementAppendingSerializer<BsonDocument>(mockDocumentSerializer.Object, new BsonElement[0]);
+        var writer = new Mock<IBsonWriter>().Object;
+        var context = BsonSerializationContext.CreateRoot(writer, b => { b.IsDynamicType = t => isDynamicType; });
+        var args = new BsonSerializationArgs { NominalType = typeof(BsonDocument) };
+        var value = new BsonDocument();
+        bool? capturedIsDynamicType = null;
+        mockDocumentSerializer
+            .Setup(m => m.Serialize(It.IsAny<BsonSerializationContext>(), args, value))
+            .Callback((BsonSerializationContext c, BsonSerializationArgs a, BsonDocument v) => capturedIsDynamicType = c.IsDynamicType(typeof(BsonDocument)));
+
+        if (useGenericInterface)
         {
-            var fieldInfo = typeof(ElementAppendingSerializer<TDocument>).GetField("_documentSerializer", BindingFlags.NonPublic | BindingFlags.Instance);
-            return (IBsonSerializer<TDocument>)fieldInfo.GetValue(instance);
+            subject.Serialize(context, args, value);
+        }
+        else
+        {
+            ((IBsonSerializer)subject).Serialize(context, args, value);
         }
 
-        public static List<BsonElement> _elements<TDocument>(this ElementAppendingSerializer<TDocument> instance)
+        mockDocumentSerializer.Verify(
+            m => m.Serialize(It.Is<BsonSerializationContext>(c => c.IsDynamicType(typeof(BsonDocument)) == isDynamicType), args, value),
+            Times.Once);
+
+        capturedIsDynamicType.Should().Be(isDynamicType);
+    }
+
+    [Fact]
+    public void Equals_null_should_return_false()
+    {
+        var x = new ElementAppendingSerializer<C>(s_documentSerializer1, s_elements1, s_writerSettingsConfigurator1);
+
+        var result = x.Equals(null);
+
+        result.Should().Be(false);
+    }
+
+    [Fact]
+    public void Equals_object_should_return_false()
+    {
+        var x = new ElementAppendingSerializer<C>(s_documentSerializer1, s_elements1, s_writerSettingsConfigurator1);
+        var y = new object();
+
+        var result = x.Equals(y);
+
+        result.Should().Be(false);
+    }
+
+    [Fact]
+    public void Equals_self_should_return_true()
+    {
+        var x = new ElementAppendingSerializer<C>(s_documentSerializer1, s_elements1, s_writerSettingsConfigurator1);
+
+        var result = x.Equals(x);
+
+        result.Should().Be(true);
+    }
+
+    [Fact]
+    public void Equals_with_equal_fields_should_return_true()
+    {
+        var x = new ElementAppendingSerializer<C>(s_documentSerializer1, s_elements1, s_writerSettingsConfigurator1);
+        var y = new ElementAppendingSerializer<C>(s_documentSerializer1, s_elements1, s_writerSettingsConfigurator1);
+
+        var result = x.Equals(y);
+
+        result.Should().Be(true);
+    }
+
+    [Theory]
+    [InlineData("documentSerializer")]
+    [InlineData("elements")]
+    [InlineData("writerSettingsConfigurator")]
+    public void Equals_with_not_equal_field_should_return_false(string notEqualFieldName)
+    {
+        var x = new ElementAppendingSerializer<C>(s_documentSerializer1, s_elements1, s_writerSettingsConfigurator1);
+        var y = notEqualFieldName switch
         {
-            var fieldInfo = typeof(ElementAppendingSerializer<TDocument>).GetField("_elements", BindingFlags.NonPublic | BindingFlags.Instance);
-            return (List<BsonElement>)fieldInfo.GetValue(instance);
-        }
+            "documentSerializer" => new ElementAppendingSerializer<C>(s_documentSerializer2, s_elements1, s_writerSettingsConfigurator1),
+            "elements" => new ElementAppendingSerializer<C>(s_documentSerializer1, s_elements2, s_writerSettingsConfigurator1),
+            "writerSettingsConfigurator" => new ElementAppendingSerializer<C>(s_documentSerializer1, s_elements1, s_writerSettingsConfigurator2),
+            _ => throw new Exception()
+        };
+
+        var result = x.Equals(y);
+
+        result.Should().Be(false);
+    }
+
+    [Fact]
+    public void GetHashCode_should_return_zero()
+    {
+        var x = new ElementAppendingSerializer<C>(s_documentSerializer1, s_elements1, s_writerSettingsConfigurator1);
+
+        var result = x.GetHashCode();
+
+        result.Should().Be(0);
+    }
+
+    private ElementAppendingSerializer<BsonDocument> CreateSubject(
+        IEnumerable<BsonElement> elements = null)
+    {
+        var documentSerializer = BsonDocumentSerializer.Instance;
+        elements = elements ?? new BsonElement[0];
+        return new ElementAppendingSerializer<BsonDocument>(documentSerializer, elements);
+    }
+}
+
+public static class ElementAppendingSerializerReflector
+{
+    public static IBsonSerializer<TDocument> _documentSerializer<TDocument>(this ElementAppendingSerializer<TDocument> instance)
+    {
+        var fieldInfo = typeof(ElementAppendingSerializer<TDocument>).GetField("_documentSerializer", BindingFlags.NonPublic | BindingFlags.Instance);
+        return (IBsonSerializer<TDocument>)fieldInfo.GetValue(instance);
+    }
+
+    public static List<BsonElement> _elements<TDocument>(this ElementAppendingSerializer<TDocument> instance)
+    {
+        var fieldInfo = typeof(ElementAppendingSerializer<TDocument>).GetField("_elements", BindingFlags.NonPublic | BindingFlags.Instance);
+        return (List<BsonElement>)fieldInfo.GetValue(instance);
     }
 }

@@ -18,113 +18,112 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public class UnifiedCountDocumentsOperation : IUnifiedEntityTestOperation
 {
-    public class UnifiedCountDocumentsOperation : IUnifiedEntityTestOperation
+    private readonly IMongoCollection<BsonDocument> _collection;
+    private readonly FilterDefinition<BsonDocument> _filter;
+    private readonly CountOptions _options;
+    private readonly IClientSessionHandle _session = null;
+
+    public UnifiedCountDocumentsOperation(
+        IMongoCollection<BsonDocument> collection,
+        FilterDefinition<BsonDocument> filter,
+        CountOptions options,
+        IClientSessionHandle session)
     {
-        private readonly IMongoCollection<BsonDocument> _collection;
-        private readonly FilterDefinition<BsonDocument> _filter;
-        private readonly CountOptions _options;
-        private readonly IClientSessionHandle _session = null;
+        _collection = collection;
+        _filter = filter;
+        _options = options;
+        _session = session;
+    }
 
-        public UnifiedCountDocumentsOperation(
-            IMongoCollection<BsonDocument> collection,
-            FilterDefinition<BsonDocument> filter,
-            CountOptions options,
-            IClientSessionHandle session)
+    public OperationResult Execute(CancellationToken cancellationToken)
+    {
+        try
         {
-            _collection = collection;
-            _filter = filter;
-            _options = options;
-            _session = session;
+            var result = _session == null
+                ? _collection.CountDocuments(_filter, _options, cancellationToken)
+                : _collection.CountDocuments(_session, _filter, _options, cancellationToken);
+
+            return OperationResult.FromResult(result);
         }
-
-        public OperationResult Execute(CancellationToken cancellationToken)
+        catch (Exception exception)
         {
-            try
-            {
-                var result = _session == null
-                    ? _collection.CountDocuments(_filter, _options, cancellationToken)
-                    : _collection.CountDocuments(_session, _filter, _options, cancellationToken);
-
-                return OperationResult.FromResult(result);
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
-        }
-
-        public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
-        {
-            try
-            {
-                var result = _session == null
-                    ? await _collection.CountDocumentsAsync(_filter, _options, cancellationToken)
-                    : await _collection.CountDocumentsAsync(_session, _filter, _options, cancellationToken);
-
-                return OperationResult.FromResult(result);
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
+            return OperationResult.FromException(exception);
         }
     }
 
-    public class UnifiedCountDocumentsOperationBuilder
+    public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
     {
-        private readonly UnifiedEntityMap _entityMap;
-
-        public UnifiedCountDocumentsOperationBuilder(UnifiedEntityMap entityMap)
+        try
         {
-            _entityMap = entityMap;
+            var result = _session == null
+                ? await _collection.CountDocumentsAsync(_filter, _options, cancellationToken)
+                : await _collection.CountDocumentsAsync(_session, _filter, _options, cancellationToken);
+
+            return OperationResult.FromResult(result);
         }
-
-        public UnifiedCountDocumentsOperation Build(string targetCollectionId, BsonDocument arguments)
+        catch (Exception exception)
         {
-            var collection = _entityMap.Collections[targetCollectionId];
+            return OperationResult.FromException(exception);
+        }
+    }
+}
 
-            FilterDefinition<BsonDocument> filter = null;
-            CountOptions options = null;
-            IClientSessionHandle session = null;
+public class UnifiedCountDocumentsOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
 
-            foreach (var argument in arguments)
+    public UnifiedCountDocumentsOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedCountDocumentsOperation Build(string targetCollectionId, BsonDocument arguments)
+    {
+        var collection = _entityMap.Collections[targetCollectionId];
+
+        FilterDefinition<BsonDocument> filter = null;
+        CountOptions options = null;
+        IClientSessionHandle session = null;
+
+        foreach (var argument in arguments)
+        {
+            switch (argument.Name)
             {
-                switch (argument.Name)
-                {
-                    case "collation":
-                        options ??= new CountOptions();
-                        options.Collation = Collation.FromBsonDocument(argument.Value.AsBsonDocument);
-                        break;
-                    case "comment":
-                        options ??= new CountOptions();
-                        options.Comment = argument.Value;
-                        break;
-                    case "filter":
-                        filter = new BsonDocumentFilterDefinition<BsonDocument>(argument.Value.AsBsonDocument);
-                        break;
-                    case "limit":
-                        options ??= new CountOptions();
-                        options.Limit = argument.Value.AsInt32;
-                        break;
-                    case "session":
-                        session = _entityMap.Sessions[argument.Value.AsString];
-                        break;
-                    case "skip":
-                        options ??= new CountOptions();
-                        options.Skip = argument.Value.AsInt32;
-                        break;
-                    case "timeoutMS":
-                        options ??= new CountOptions();
-                        options.Timeout = UnifiedEntityMap.ParseTimeout(argument.Value);
-                        break;
-                    default:
-                        throw new FormatException($"Invalid CountDocumentsOperation argument name: '{argument.Name}'.");
-                }
+                case "collation":
+                    options ??= new CountOptions();
+                    options.Collation = Collation.FromBsonDocument(argument.Value.AsBsonDocument);
+                    break;
+                case "comment":
+                    options ??= new CountOptions();
+                    options.Comment = argument.Value;
+                    break;
+                case "filter":
+                    filter = new BsonDocumentFilterDefinition<BsonDocument>(argument.Value.AsBsonDocument);
+                    break;
+                case "limit":
+                    options ??= new CountOptions();
+                    options.Limit = argument.Value.AsInt32;
+                    break;
+                case "session":
+                    session = _entityMap.Sessions[argument.Value.AsString];
+                    break;
+                case "skip":
+                    options ??= new CountOptions();
+                    options.Skip = argument.Value.AsInt32;
+                    break;
+                case "timeoutMS":
+                    options ??= new CountOptions();
+                    options.Timeout = UnifiedEntityMap.ParseTimeout(argument.Value);
+                    break;
+                default:
+                    throw new FormatException($"Invalid CountDocumentsOperation argument name: '{argument.Name}'.");
             }
-
-            return new UnifiedCountDocumentsOperation(collection, filter, options, session);
         }
+
+        return new UnifiedCountDocumentsOperation(collection, filter, options, session);
     }
 }

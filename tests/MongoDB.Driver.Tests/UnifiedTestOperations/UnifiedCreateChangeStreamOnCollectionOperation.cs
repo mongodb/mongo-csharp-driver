@@ -19,105 +19,104 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public class UnifiedCreateChangeStreamOnCollectionOperation : IUnifiedEntityTestOperation
 {
-    public class UnifiedCreateChangeStreamOnCollectionOperation : IUnifiedEntityTestOperation
+    private readonly IMongoCollection<BsonDocument> _collection;
+    private readonly ChangeStreamOptions _options;
+    private readonly BsonDocumentStagePipelineDefinition<ChangeStreamDocument<BsonDocument>, ChangeStreamDocument<BsonDocument>> _pipeline;
+
+    public UnifiedCreateChangeStreamOnCollectionOperation(
+        IMongoCollection<BsonDocument> collection,
+        BsonDocumentStagePipelineDefinition<ChangeStreamDocument<BsonDocument>, ChangeStreamDocument<BsonDocument>> pipeline,
+        ChangeStreamOptions options)
     {
-        private readonly IMongoCollection<BsonDocument> _collection;
-        private readonly ChangeStreamOptions _options;
-        private readonly BsonDocumentStagePipelineDefinition<ChangeStreamDocument<BsonDocument>, ChangeStreamDocument<BsonDocument>> _pipeline;
+        _collection = collection;
+        _pipeline = pipeline;
+        _options = options;
+    }
 
-        public UnifiedCreateChangeStreamOnCollectionOperation(
-            IMongoCollection<BsonDocument> collection,
-            BsonDocumentStagePipelineDefinition<ChangeStreamDocument<BsonDocument>, ChangeStreamDocument<BsonDocument>> pipeline,
-            ChangeStreamOptions options)
+    public OperationResult Execute(CancellationToken cancellationToken)
+    {
+        try
         {
-            _collection = collection;
-            _pipeline = pipeline;
-            _options = options;
+            var cursor = _collection.Watch(_pipeline, _options, cancellationToken);
+            var changeStream = cursor.ToEnumerable().GetEnumerator();
+
+            return OperationResult.FromChangeStream(changeStream);
         }
-
-        public OperationResult Execute(CancellationToken cancellationToken)
+        catch (Exception exception)
         {
-            try
-            {
-                var cursor = _collection.Watch(_pipeline, _options, cancellationToken);
-                var changeStream = cursor.ToEnumerable().GetEnumerator();
-
-                return OperationResult.FromChangeStream(changeStream);
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
-        }
-
-        public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
-        {
-            try
-            {
-                var cursor = await _collection.WatchAsync(_pipeline, _options, cancellationToken);
-                var changeStream = cursor.ToEnumerable().GetEnumerator();
-
-                return OperationResult.FromChangeStream(changeStream);
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
+            return OperationResult.FromException(exception);
         }
     }
 
-    public class UnifiedCreateChangeStreamOnCollectionOperationBuilder
+    public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
     {
-        private readonly UnifiedEntityMap _entityMap;
-
-        public UnifiedCreateChangeStreamOnCollectionOperationBuilder(UnifiedEntityMap entityMap)
+        try
         {
-            _entityMap = entityMap;
+            var cursor = await _collection.WatchAsync(_pipeline, _options, cancellationToken);
+            var changeStream = cursor.ToEnumerable().GetEnumerator();
+
+            return OperationResult.FromChangeStream(changeStream);
         }
-
-        public UnifiedCreateChangeStreamOnCollectionOperation Build(string targetCollectionId, BsonDocument arguments)
+        catch (Exception exception)
         {
-            var collection = _entityMap.Collections[targetCollectionId];
+            return OperationResult.FromException(exception);
+        }
+    }
+}
 
-            ChangeStreamOptions options = null;
-            BsonDocumentStagePipelineDefinition<ChangeStreamDocument<BsonDocument>, ChangeStreamDocument<BsonDocument>> pipeline = null;
+public class UnifiedCreateChangeStreamOnCollectionOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
 
-            foreach (var argument in arguments)
+    public UnifiedCreateChangeStreamOnCollectionOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedCreateChangeStreamOnCollectionOperation Build(string targetCollectionId, BsonDocument arguments)
+    {
+        var collection = _entityMap.Collections[targetCollectionId];
+
+        ChangeStreamOptions options = null;
+        BsonDocumentStagePipelineDefinition<ChangeStreamDocument<BsonDocument>, ChangeStreamDocument<BsonDocument>> pipeline = null;
+
+        foreach (var argument in arguments)
+        {
+            switch (argument.Name)
             {
-                switch (argument.Name)
-                {
-                    case "batchSize":
-                        options ??= new ChangeStreamOptions();
-                        options.BatchSize = argument.Value.AsInt32;
-                        break;
-                    case "comment":
-                        options ??= new ChangeStreamOptions();
-                        options.Comment = argument.Value;
-                        break;
-                    case "fullDocument":
-                        options ??= new ChangeStreamOptions();
-                        options.FullDocument = (ChangeStreamFullDocumentOption)Enum.Parse(typeof(ChangeStreamFullDocumentOption), argument.Value.AsString, true);
-                        break;
-                    case "fullDocumentBeforeChange":
-                        options ??= new ChangeStreamOptions();
-                        options.FullDocumentBeforeChange = (ChangeStreamFullDocumentBeforeChangeOption)Enum.Parse(typeof(ChangeStreamFullDocumentBeforeChangeOption), argument.Value.AsString, true);
-                        break;
-                    case "pipeline":
-                        var stages = argument.Value.AsBsonArray.Cast<BsonDocument>();
-                        pipeline = new BsonDocumentStagePipelineDefinition<ChangeStreamDocument<BsonDocument>, ChangeStreamDocument<BsonDocument>>(stages);
-                        break;
-                    case "showExpandedEvents":
-                        options ??= new ChangeStreamOptions();
-                        options.ShowExpandedEvents = argument.Value.AsNullableBoolean;
-                        break;
-                    default:
-                        throw new FormatException($"Invalid CreateChangeStreamOperation argument name: '{argument.Name}'.");
-                }
+                case "batchSize":
+                    options ??= new ChangeStreamOptions();
+                    options.BatchSize = argument.Value.AsInt32;
+                    break;
+                case "comment":
+                    options ??= new ChangeStreamOptions();
+                    options.Comment = argument.Value;
+                    break;
+                case "fullDocument":
+                    options ??= new ChangeStreamOptions();
+                    options.FullDocument = (ChangeStreamFullDocumentOption)Enum.Parse(typeof(ChangeStreamFullDocumentOption), argument.Value.AsString, true);
+                    break;
+                case "fullDocumentBeforeChange":
+                    options ??= new ChangeStreamOptions();
+                    options.FullDocumentBeforeChange = (ChangeStreamFullDocumentBeforeChangeOption)Enum.Parse(typeof(ChangeStreamFullDocumentBeforeChangeOption), argument.Value.AsString, true);
+                    break;
+                case "pipeline":
+                    var stages = argument.Value.AsBsonArray.Cast<BsonDocument>();
+                    pipeline = new BsonDocumentStagePipelineDefinition<ChangeStreamDocument<BsonDocument>, ChangeStreamDocument<BsonDocument>>(stages);
+                    break;
+                case "showExpandedEvents":
+                    options ??= new ChangeStreamOptions();
+                    options.ShowExpandedEvents = argument.Value.AsNullableBoolean;
+                    break;
+                default:
+                    throw new FormatException($"Invalid CreateChangeStreamOperation argument name: '{argument.Name}'.");
             }
-
-            return new UnifiedCreateChangeStreamOnCollectionOperation(collection, pipeline, options);
         }
+
+        return new UnifiedCreateChangeStreamOnCollectionOperation(collection, pipeline, options);
     }
 }

@@ -13,53 +13,52 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for BsonTimestamps.
+/// </summary>
+public sealed class BsonTimestampSerializer : BsonValueSerializerBase<BsonTimestamp>
 {
+    private static readonly BsonTimestampSerializer s_instance = new BsonTimestampSerializer();
+
     /// <summary>
-    /// Represents a serializer for BsonTimestamps.
+    /// Initializes a new instance of the BsonTimestampSerializer class.
     /// </summary>
-    public sealed class BsonTimestampSerializer : BsonValueSerializerBase<BsonTimestamp>
+    public BsonTimestampSerializer()
+        : base(BsonType.Timestamp)
     {
-        private static readonly BsonTimestampSerializer s_instance = new BsonTimestampSerializer();
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the BsonTimestampSerializer class.
-        /// </summary>
-        public BsonTimestampSerializer()
-            : base(BsonType.Timestamp)
-        {
-        }
+    /// <summary>
+    /// Gets an instance of the BsonTimestampSerializer class.
+    /// </summary>
+    public static BsonTimestampSerializer Instance
+    {
+        get { return s_instance; }
+    }
 
-        /// <summary>
-        /// Gets an instance of the BsonTimestampSerializer class.
-        /// </summary>
-        public static BsonTimestampSerializer Instance
-        {
-            get { return s_instance; }
-        }
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    protected override BsonTimestamp DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var bsonReader = context.Reader;
+        return new BsonTimestamp(bsonReader.ReadTimestamp());
+    }
 
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        protected override BsonTimestamp DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var bsonReader = context.Reader;
-            return new BsonTimestamp(bsonReader.ReadTimestamp());
-        }
-
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The object.</param>
-        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, BsonTimestamp value)
-        {
-            var bsonWriter = context.Writer;
-            bsonWriter.WriteTimestamp(value.Value);
-        }
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The object.</param>
+    protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, BsonTimestamp value)
+    {
+        var bsonWriter = context.Writer;
+        bsonWriter.WriteTimestamp(value.Value);
     }
 }

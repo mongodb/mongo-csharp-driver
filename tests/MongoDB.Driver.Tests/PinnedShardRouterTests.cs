@@ -29,174 +29,173 @@ using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+[Trait("Category", "Integration")]
+public class PinnedShardRouterTests : LoggableTestClass
 {
-    [Trait("Category", "Integration")]
-    public class PinnedShardRouterTests : LoggableTestClass
+    private static readonly HashSet<string> s_commandsToNotCapture = new HashSet<string>
     {
-        private static readonly HashSet<string> s_commandsToNotCapture = new HashSet<string>
+        "hello",
+        OppressiveLanguageConstants.LegacyHelloCommandName,
+        "getLastError",
+        "authenticate",
+        "saslStart",
+        "saslContinue",
+        "getnonce"
+    };
+
+    private readonly string _collectionName = "test";
+    private readonly string _databaseName = "test";
+
+    public PinnedShardRouterTests(ITestOutputHelper output) : base(output)
+    {
+    }
+
+    /// <summary>
+    /// Test that starting a new transaction on a pinned ClientSession unpins the
+    /// session and normal server selection is performed for the next operation.
+    /// </summary>
+    [Theory]
+    [ParameterAttributeData]
+    public async void Test_Unpin_For_Next_Transaction([Values(false, true)] bool async)
+    {
+        RequireServer
+            .Check()
+            .ClusterType(ClusterType.Sharded)
+            .MultipleMongoses(true);
+
+        DropCollection();
+        var eventCapturer = CreateEventCapturer();
+        var listOfFindResults = new List<List<BsonDocument>>();
+        using (var client = CreateMongoClient(eventCapturer, useMultipleShardRouters: true))
+        using (var session = client.StartSession())
         {
-            "hello",
-            OppressiveLanguageConstants.LegacyHelloCommandName,
-            "getLastError",
-            "authenticate",
-            "saslStart",
-            "saslContinue",
-            "getnonce"
-        };
+            // Session is pinned to mongos.
+            session.StartTransaction();
+            var database = client.GetDatabase(_databaseName);
+            CreateCollection();
+            var collection = database.GetCollection<BsonDocument>(_collectionName)
+                .WithWriteConcern(WriteConcern.WMajority);
 
-        private readonly string _collectionName = "test";
-        private readonly string _databaseName = "test";
-
-        public PinnedShardRouterTests(ITestOutputHelper output) : base(output)
-        {
-        }
-
-        /// <summary>
-        /// Test that starting a new transaction on a pinned ClientSession unpins the
-        /// session and normal server selection is performed for the next operation.
-        /// </summary>
-        [Theory]
-        [ParameterAttributeData]
-        public async void Test_Unpin_For_Next_Transaction([Values(false, true)] bool async)
-        {
-            RequireServer
-                .Check()
-                .ClusterType(ClusterType.Sharded)
-                .MultipleMongoses(true);
-
-            DropCollection();
-            var eventCapturer = CreateEventCapturer();
-            var listOfFindResults = new List<List<BsonDocument>>();
-            using (var client = CreateMongoClient(eventCapturer, useMultipleShardRouters: true))
-            using (var session = client.StartSession())
+            if (async)
             {
-                // Session is pinned to mongos.
-                session.StartTransaction();
-                var database = client.GetDatabase(_databaseName);
-                CreateCollection();
-                var collection = database.GetCollection<BsonDocument>(_collectionName)
-                    .WithWriteConcern(WriteConcern.WMajority);
-
-                if (async)
+                await collection.InsertOneAsync(new BsonDocument()).ConfigureAwait(false);
+                await session.CommitTransactionAsync().ConfigureAwait(false);
+                for (var i = 0; i < 50; i++)
                 {
-                    await collection.InsertOneAsync(new BsonDocument()).ConfigureAwait(false);
+                    session.StartTransaction();
+                    var cursor = await collection.FindAsync(session, filter: new BsonDocument()).ConfigureAwait(false);
+                    listOfFindResults.Add(cursor.ToList());
                     await session.CommitTransactionAsync().ConfigureAwait(false);
-                    for (var i = 0; i < 50; i++)
-                    {
-                        session.StartTransaction();
-                        var cursor = await collection.FindAsync(session, filter: new BsonDocument()).ConfigureAwait(false);
-                        listOfFindResults.Add(cursor.ToList());
-                        await session.CommitTransactionAsync().ConfigureAwait(false);
-                    }
-                }
-                else
-                {
-                    collection.InsertOne(new BsonDocument());
-                    session.CommitTransaction();
-
-                    for (var i = 0; i < 50; i++)
-                    {
-                        session.StartTransaction();
-                        var cursor = collection.Find(session, filter: new BsonDocument());
-                        listOfFindResults.Add(cursor.ToList());
-                        session.CommitTransaction();
-                    }
                 }
             }
-
-            listOfFindResults.Should().OnlyContain(findResult => findResult.Count > 0);
-            var servers = new HashSet<ServerId>(eventCapturer.Events.Select(e => ((CommandStartedEvent)e).ConnectionId.ServerId));
-            servers.Count.Should().BeGreaterThan(1);
-
-        }
-
-        /// <summary>
-        /// Test non-transaction operations using a pinned ClientSession unpins the
-        /// session and normal server selection is performed.
-        /// </summary>
-        [Theory]
-        [ParameterAttributeData]
-        public async void Test_Unpin_For_Non_Transaction_Operation([Values(false, true)] bool async)
-        {
-            RequireServer
-                .Check()
-                .ClusterType(ClusterType.Sharded)
-                .MultipleMongoses(true);
-
-            DropCollection();
-            var eventCapturer = CreateEventCapturer();
-            var listOfFindResults = new List<List<BsonDocument>>();
-            using (var client = CreateMongoClient(eventCapturer, useMultipleShardRouters: true))
-            using (var session = client.StartSession())
+            else
             {
-                CreateCollection();
-                // Session is pinned to mongos.
-                session.StartTransaction();
-                var database = client.GetDatabase(_databaseName);
-                var collection = database.GetCollection<BsonDocument>(_collectionName)
-                    .WithWriteConcern(WriteConcern.WMajority);
+                collection.InsertOne(new BsonDocument());
+                session.CommitTransaction();
 
-                if (async)
+                for (var i = 0; i < 50; i++)
                 {
-                    await collection.InsertOneAsync(new BsonDocument()).ConfigureAwait(false);
-                    await session.CommitTransactionAsync().ConfigureAwait(false);
-                    for (var i = 0; i < 50; i++)
-                    {
-                        var cursor = await collection.FindAsync(session, filter: new BsonDocument()).ConfigureAwait(false);
-                        listOfFindResults.Add(cursor.ToList());
-                    }
-                }
-                else
-                {
+                    session.StartTransaction();
+                    var cursor = collection.Find(session, filter: new BsonDocument());
+                    listOfFindResults.Add(cursor.ToList());
                     session.CommitTransaction();
-                    for (var i = 0; i < 50; i++)
-                    {
-                        listOfFindResults.Add(collection.Find(session, filter: new BsonDocument()).ToList());
-                    }
                 }
             }
-
-            listOfFindResults.Should().OnlyContain(findResult => findResult.Count > 0);
-            var servers = new HashSet<ServerId>(eventCapturer.Events.Select(e => ((CommandStartedEvent)e).ConnectionId.ServerId));
-            servers.Count.Should().BeGreaterThan(1);
         }
 
-        private EventCapturer CreateEventCapturer()
-        {
-            return new EventCapturer()
-                .Capture<CommandStartedEvent>(e => !s_commandsToNotCapture.Contains(e.CommandName));
-        }
+        listOfFindResults.Should().OnlyContain(findResult => findResult.Count > 0);
+        var servers = new HashSet<ServerId>(eventCapturer.Events.Select(e => ((CommandStartedEvent)e).ConnectionId.ServerId));
+        servers.Count.Should().BeGreaterThan(1);
 
-        private void CreateCollection()
-        {
-            var client = DriverTestConfiguration.Client;
-            var database = client.GetDatabase(_databaseName).WithWriteConcern(WriteConcern.WMajority);
-            // Collection must be created outside of a transaction
-            database.GetCollection<BsonDocument>(_collectionName).InsertOne(new BsonDocument());
-        }
+    }
 
-        private IMongoClient CreateMongoClient(EventCapturer eventCapturer, bool useMultipleShardRouters)
+    /// <summary>
+    /// Test non-transaction operations using a pinned ClientSession unpins the
+    /// session and normal server selection is performed.
+    /// </summary>
+    [Theory]
+    [ParameterAttributeData]
+    public async void Test_Unpin_For_Non_Transaction_Operation([Values(false, true)] bool async)
+    {
+        RequireServer
+            .Check()
+            .ClusterType(ClusterType.Sharded)
+            .MultipleMongoses(true);
+
+        DropCollection();
+        var eventCapturer = CreateEventCapturer();
+        var listOfFindResults = new List<List<BsonDocument>>();
+        using (var client = CreateMongoClient(eventCapturer, useMultipleShardRouters: true))
+        using (var session = client.StartSession())
         {
-            // Increase localThresholdMS and wait until all nodes are discovered to avoid false positives.
-            var client = DriverTestConfiguration.CreateMongoClient((MongoClientSettings settings) =>
+            CreateCollection();
+            // Session is pinned to mongos.
+            session.StartTransaction();
+            var database = client.GetDatabase(_databaseName);
+            var collection = database.GetCollection<BsonDocument>(_collectionName)
+                .WithWriteConcern(WriteConcern.WMajority);
+
+            if (async)
+            {
+                await collection.InsertOneAsync(new BsonDocument()).ConfigureAwait(false);
+                await session.CommitTransactionAsync().ConfigureAwait(false);
+                for (var i = 0; i < 50; i++)
                 {
-                    settings.ClusterConfigurator = c => c.Subscribe(eventCapturer);
-                    settings.LocalThreshold = TimeSpan.FromMilliseconds(1000);
-                    settings.LoggingSettings = LoggingSettings;
-                },
-                useMultipleShardRouters);
-            var timeOut = TimeSpan.FromSeconds(60);
-            bool AllServersConnected() => client.Cluster.Description.Servers.All(s => s.State == ServerState.Connected);
-            SpinWait.SpinUntil(AllServersConnected, timeOut).Should().BeTrue();
-            return client;
+                    var cursor = await collection.FindAsync(session, filter: new BsonDocument()).ConfigureAwait(false);
+                    listOfFindResults.Add(cursor.ToList());
+                }
+            }
+            else
+            {
+                session.CommitTransaction();
+                for (var i = 0; i < 50; i++)
+                {
+                    listOfFindResults.Add(collection.Find(session, filter: new BsonDocument()).ToList());
+                }
+            }
         }
 
-        private void DropCollection()
-        {
-            var client = DriverTestConfiguration.Client;
-            var database = client.GetDatabase(_databaseName).WithWriteConcern(WriteConcern.WMajority);
-            database.DropCollection(_collectionName);
-        }
+        listOfFindResults.Should().OnlyContain(findResult => findResult.Count > 0);
+        var servers = new HashSet<ServerId>(eventCapturer.Events.Select(e => ((CommandStartedEvent)e).ConnectionId.ServerId));
+        servers.Count.Should().BeGreaterThan(1);
+    }
+
+    private EventCapturer CreateEventCapturer()
+    {
+        return new EventCapturer()
+            .Capture<CommandStartedEvent>(e => !s_commandsToNotCapture.Contains(e.CommandName));
+    }
+
+    private void CreateCollection()
+    {
+        var client = DriverTestConfiguration.Client;
+        var database = client.GetDatabase(_databaseName).WithWriteConcern(WriteConcern.WMajority);
+        // Collection must be created outside of a transaction
+        database.GetCollection<BsonDocument>(_collectionName).InsertOne(new BsonDocument());
+    }
+
+    private IMongoClient CreateMongoClient(EventCapturer eventCapturer, bool useMultipleShardRouters)
+    {
+        // Increase localThresholdMS and wait until all nodes are discovered to avoid false positives.
+        var client = DriverTestConfiguration.CreateMongoClient((MongoClientSettings settings) =>
+            {
+                settings.ClusterConfigurator = c => c.Subscribe(eventCapturer);
+                settings.LocalThreshold = TimeSpan.FromMilliseconds(1000);
+                settings.LoggingSettings = LoggingSettings;
+            },
+            useMultipleShardRouters);
+        var timeOut = TimeSpan.FromSeconds(60);
+        bool AllServersConnected() => client.Cluster.Description.Servers.All(s => s.State == ServerState.Connected);
+        SpinWait.SpinUntil(AllServersConnected, timeOut).Should().BeTrue();
+        return client;
+    }
+
+    private void DropCollection()
+    {
+        var client = DriverTestConfiguration.Client;
+        var database = client.GetDatabase(_databaseName).WithWriteConcern(WriteConcern.WMajority);
+        database.DropCollection(_collectionName);
     }
 }

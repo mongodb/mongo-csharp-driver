@@ -15,43 +15,42 @@
 
 using System;
 
-namespace MongoDB.Bson
+namespace MongoDB.Bson;
+
+/// <summary>
+/// A static class containing extension methods for <see cref="BsonType"/>.
+/// </summary>
+public static class BsonTypeExtensions
 {
     /// <summary>
-    /// A static class containing extension methods for <see cref="BsonType"/>.
+    /// Maps a <see cref="BsonType"/> to its corresponding server string representation.
     /// </summary>
-    public static class BsonTypeExtensions
+    /// <param name="type">The input type to map.</param>
+    public static string ToServerString(this BsonType type)
     {
-        /// <summary>
-        /// Maps a <see cref="BsonType"/> to its corresponding server string representation.
-        /// </summary>
-        /// <param name="type">The input type to map.</param>
-        public static string ToServerString(this BsonType type)
+        return type switch
         {
-            return type switch
-            {
-                BsonType.Array => "array",
-                BsonType.Binary => "binData",
-                BsonType.Boolean => "bool",
-                BsonType.DateTime => "date",
-                BsonType.Decimal128 => "decimal",
-                BsonType.Document => "object",
-                BsonType.Double => "double",
-                BsonType.Int32 => "int",
-                BsonType.Int64 => "long",
-                BsonType.JavaScript => "javascript",
-                BsonType.JavaScriptWithScope => "javascriptWithScope",
-                BsonType.MaxKey => "maxKey",
-                BsonType.MinKey => "minKey",
-                BsonType.Null => "null",
-                BsonType.ObjectId => "objectId",
-                BsonType.RegularExpression => "regex",
-                BsonType.String => "string",
-                BsonType.Symbol => "symbol",
-                BsonType.Timestamp => "timestamp",
-                BsonType.Undefined => "undefined",
-                _ => throw new ArgumentException($"Unexpected BSON type: {type}.", nameof(type))
-            };
-        }
+            BsonType.Array => "array",
+            BsonType.Binary => "binData",
+            BsonType.Boolean => "bool",
+            BsonType.DateTime => "date",
+            BsonType.Decimal128 => "decimal",
+            BsonType.Document => "object",
+            BsonType.Double => "double",
+            BsonType.Int32 => "int",
+            BsonType.Int64 => "long",
+            BsonType.JavaScript => "javascript",
+            BsonType.JavaScriptWithScope => "javascriptWithScope",
+            BsonType.MaxKey => "maxKey",
+            BsonType.MinKey => "minKey",
+            BsonType.Null => "null",
+            BsonType.ObjectId => "objectId",
+            BsonType.RegularExpression => "regex",
+            BsonType.String => "string",
+            BsonType.Symbol => "symbol",
+            BsonType.Timestamp => "timestamp",
+            BsonType.Undefined => "undefined",
+            _ => throw new ArgumentException($"Unexpected BSON type: {type}.", nameof(type))
+        };
     }
 }

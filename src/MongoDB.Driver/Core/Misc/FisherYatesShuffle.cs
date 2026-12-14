@@ -15,21 +15,20 @@
 
 using System.Collections.Generic;
 
-namespace MongoDB.Driver.Core.Misc
-{
-    internal static class FisherYatesShuffle
-    {
-        public static void Shuffle<T>(IList<T> list)
-        {
-            Ensure.IsNotNull(list, nameof(list));
+namespace MongoDB.Driver.Core.Misc;
 
-            for (var i = list.Count - 1; i > 0; i--)
+internal static class FisherYatesShuffle
+{
+    public static void Shuffle<T>(IList<T> list)
+    {
+        Ensure.IsNotNull(list, nameof(list));
+
+        for (var i = list.Count - 1; i > 0; i--)
+        {
+            var j = ThreadStaticRandom.Next(i + 1);
+            if (i != j)
             {
-                var j = ThreadStaticRandom.Next(i + 1);
-                if (i != j)
-                {
-                    (list[j], list[i]) = (list[i], list[j]);
-                }
+                (list[j], list[i]) = (list[i], list[j]);
             }
         }
     }

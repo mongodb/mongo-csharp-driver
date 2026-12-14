@@ -17,28 +17,27 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages;
+
+internal sealed class AstLimitStage : AstStage
 {
-    internal sealed class AstLimitStage : AstStage
+    private readonly long _limit;
+
+    public AstLimitStage(long limit)
     {
-        private readonly long _limit;
+        _limit = Ensure.IsGreaterThanZero(limit, nameof(limit));
+    }
 
-        public AstLimitStage(long limit)
-        {
-            _limit = Ensure.IsGreaterThanZero(limit, nameof(limit));
-        }
+    public new long Limit => _limit;
+    public override AstNodeType NodeType => AstNodeType.LimitStage;
 
-        public new long Limit => _limit;
-        public override AstNodeType NodeType => AstNodeType.LimitStage;
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitLimitStage(this);
+    }
 
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitLimitStage(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument("$limit", _limit);
-        }
+    public override BsonValue Render()
+    {
+        return new BsonDocument("$limit", _limit);
     }
 }

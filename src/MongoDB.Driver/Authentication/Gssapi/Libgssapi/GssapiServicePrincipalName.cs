@@ -15,37 +15,36 @@
 
 using System;
 
-namespace MongoDB.Driver.Authentication.Gssapi.Libgssapi
+namespace MongoDB.Driver.Authentication.Gssapi.Libgssapi;
+
+internal sealed class GssapiServicePrincipalName : GssapiSafeHandle
 {
-    internal sealed class GssapiServicePrincipalName : GssapiSafeHandle
+    #region static
+    public static GssapiServicePrincipalName Create(string service, string host, string realm)
     {
-        #region static
-        public static GssapiServicePrincipalName Create(string service, string host, string realm)
+        var servicePrincipalName = $"{service}@{host}";
+        if (!string.IsNullOrEmpty(realm))
         {
-            var servicePrincipalName = $"{service}@{host}";
-            if (!string.IsNullOrEmpty(realm))
-            {
-                servicePrincipalName += $"@{realm}";
-            }
-
-            using (var spnBuffer = new GssInputBuffer(servicePrincipalName))
-            {
-                var majorStatus = NativeMethods.gss_import_name(out var minorStatus, spnBuffer, in Oid.GSS_C_NT_HOSTBASED_SERVICE, out var spnName);
-                Gss.ThrowIfError(majorStatus, minorStatus);
-                return new GssapiServicePrincipalName(spnName);
-            }
-        }
-        #endregion
-
-        private GssapiServicePrincipalName(IntPtr spnName)
-        {
-            SetHandle(spnName);
+            servicePrincipalName += $"@{realm}";
         }
 
-        protected override bool ReleaseHandle()
+        using (var spnBuffer = new GssInputBuffer(servicePrincipalName))
         {
-            var majorStatus = NativeMethods.gss_release_name(out var minorStatus, handle);
-            return majorStatus == 0 && minorStatus == 0;
+            var majorStatus = NativeMethods.gss_import_name(out var minorStatus, spnBuffer, in Oid.GSS_C_NT_HOSTBASED_SERVICE, out var spnName);
+            Gss.ThrowIfError(majorStatus, minorStatus);
+            return new GssapiServicePrincipalName(spnName);
         }
+    }
+    #endregion
+
+    private GssapiServicePrincipalName(IntPtr spnName)
+    {
+        SetHandle(spnName);
+    }
+
+    protected override bool ReleaseHandle()
+    {
+        var majorStatus = NativeMethods.gss_release_name(out var minorStatus, handle);
+        return majorStatus == 0 && minorStatus == 0;
     }
 }

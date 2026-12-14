@@ -21,60 +21,59 @@ using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+internal sealed class JsonDrivenAssertIndexExistsTest : JsonDrivenTestRunnerTest
 {
-    internal sealed class JsonDrivenAssertIndexExistsTest : JsonDrivenTestRunnerTest
+    private string _collectionName;
+    private string _databaseName;
+    private string _indexName;
+
+    public JsonDrivenAssertIndexExistsTest(IJsonDrivenTestRunner testRunner, Dictionary<string, object> objectMap)
+        : base(testRunner, objectMap)
     {
-        private string _collectionName;
-        private string _databaseName;
-        private string _indexName;
+    }
 
-        public JsonDrivenAssertIndexExistsTest(IJsonDrivenTestRunner testRunner, Dictionary<string, object> objectMap)
-            : base(testRunner, objectMap)
+    public override void Act(CancellationToken cancellationToken)
+    {
+        // do nothing
+    }
+
+    public override Task ActAsync(CancellationToken cancellationToken)
+    {
+        // do nothing
+        return Task.FromResult(true);
+    }
+
+    public override void Arrange(BsonDocument document)
+    {
+        JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "arguments");
+        base.Arrange(document);
+    }
+
+    public override void Assert()
+    {
+        var client = DriverTestConfiguration.Client;
+        var indexes = client.GetDatabase(_databaseName).GetCollection<BsonDocument>(_collectionName).Indexes.List().ToList();
+        var indexNames = indexes.Select(i => i["name"].AsString);
+        indexNames.Should().Contain(_indexName);
+    }
+
+    protected override void SetArgument(string name, BsonValue value)
+    {
+        switch (name)
         {
+            case "collection":
+                _collectionName = value.AsString;
+                return;
+            case "database":
+                _databaseName = value.AsString;
+                return;
+            case "index":
+                _indexName = value.AsString;
+                return;
         }
 
-        public override void Act(CancellationToken cancellationToken)
-        {
-            // do nothing
-        }
-
-        public override Task ActAsync(CancellationToken cancellationToken)
-        {
-            // do nothing
-            return Task.FromResult(true);
-        }
-
-        public override void Arrange(BsonDocument document)
-        {
-            JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "arguments");
-            base.Arrange(document);
-        }
-
-        public override void Assert()
-        {
-            var client = DriverTestConfiguration.Client;
-            var indexes = client.GetDatabase(_databaseName).GetCollection<BsonDocument>(_collectionName).Indexes.List().ToList();
-            var indexNames = indexes.Select(i => i["name"].AsString);
-            indexNames.Should().Contain(_indexName);
-        }
-
-        protected override void SetArgument(string name, BsonValue value)
-        {
-            switch (name)
-            {
-                case "collection":
-                    _collectionName = value.AsString;
-                    return;
-                case "database":
-                    _databaseName = value.AsString;
-                    return;
-                case "index":
-                    _indexName = value.AsString;
-                    return;
-            }
-
-            base.SetArgument(name, value);
-        }
+        base.SetArgument(name, value);
     }
 }

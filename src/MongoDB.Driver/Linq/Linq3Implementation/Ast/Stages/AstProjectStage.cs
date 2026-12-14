@@ -21,158 +21,157 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages;
+
+internal static class AstProject
 {
-    internal static class AstProject
+    public static AstProjectStageSpecification Exclude(string path)
     {
-        public static AstProjectStageSpecification Exclude(string path)
-        {
-            return new AstProjectStageExcludeFieldSpecification(path);
-        }
-
-        public static AstProjectStageSpecification ExcludeId()
-        {
-            return new AstProjectStageExcludeFieldSpecification("_id");
-        }
-
-        public static AstProjectStageSpecification Include(string path)
-        {
-            return new AstProjectStageIncludeFieldSpecification(path);
-        }
-
-        public static AstProjectStageSpecification Set(string path, AstExpression value)
-        {
-            return new AstProjectStageSetFieldSpecification(path, value);
-        }
+        return new AstProjectStageExcludeFieldSpecification(path);
     }
 
-    internal abstract class AstProjectStageSpecification : AstNode
+    public static AstProjectStageSpecification ExcludeId()
     {
-        public override BsonValue Render()
-        {
-            return new BsonDocument(RenderAsElement());
-        }
-
-        public abstract BsonElement RenderAsElement();
+        return new AstProjectStageExcludeFieldSpecification("_id");
     }
 
-    internal sealed class AstProjectStageExcludeFieldSpecification : AstProjectStageSpecification
+    public static AstProjectStageSpecification Include(string path)
     {
-        private readonly string _path;
-
-        public AstProjectStageExcludeFieldSpecification(string path)
-        {
-            _path = Ensure.IsNotNullOrEmpty(path, nameof(path));
-        }
-
-        public override AstNodeType NodeType => AstNodeType.ProjectStageExcludeFieldSpecification;
-        public string Path => _path;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitProjectStageExcludeFieldSpecification(this);
-        }
-
-        public override BsonElement RenderAsElement()
-        {
-            return new BsonElement(_path, 0);
-        }
+        return new AstProjectStageIncludeFieldSpecification(path);
     }
 
-    internal sealed class AstProjectStageIncludeFieldSpecification : AstProjectStageSpecification
+    public static AstProjectStageSpecification Set(string path, AstExpression value)
     {
-        private readonly string _path;
+        return new AstProjectStageSetFieldSpecification(path, value);
+    }
+}
 
-        public AstProjectStageIncludeFieldSpecification(string path)
-        {
-            _path = Ensure.IsNotNullOrEmpty(path, nameof(path));
-        }
-
-        public override AstNodeType NodeType => AstNodeType.ProjectStageIncludeFieldSpecification;
-        public string Path => _path;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitProjectStageIncludeFieldSpecification(this);
-        }
-
-        public override BsonElement RenderAsElement()
-        {
-            return new BsonElement(_path, 1);
-        }
+internal abstract class AstProjectStageSpecification : AstNode
+{
+    public override BsonValue Render()
+    {
+        return new BsonDocument(RenderAsElement());
     }
 
-    internal sealed class AstProjectStageSetFieldSpecification : AstProjectStageSpecification
+    public abstract BsonElement RenderAsElement();
+}
+
+internal sealed class AstProjectStageExcludeFieldSpecification : AstProjectStageSpecification
+{
+    private readonly string _path;
+
+    public AstProjectStageExcludeFieldSpecification(string path)
     {
-        private readonly string _path;
-        private readonly AstExpression _value;
-
-        public AstProjectStageSetFieldSpecification(string path, AstExpression value)
-        {
-            _path = Ensure.IsNotNull(path, nameof(path));
-            _value = Ensure.IsNotNull(value, nameof(value));
-        }
-
-        public override AstNodeType NodeType => AstNodeType.ProjectStageSetFieldSpecification;
-        public string Path => _path;
-        public AstExpression Value => _value;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitProjectStageSetFieldSpecification(this);
-        }
-
-        public override BsonElement RenderAsElement()
-        {
-            return new BsonElement(_path, _value.Render());
-        }
-
-        public AstProjectStageSetFieldSpecification Update(AstExpression value)
-        {
-            if (value == _value)
-            {
-                return this;
-            }
-
-            return new AstProjectStageSetFieldSpecification(_path, value);
-        }
+        _path = Ensure.IsNotNullOrEmpty(path, nameof(path));
     }
 
-    internal sealed class AstProjectStage : AstStage
+    public override AstNodeType NodeType => AstNodeType.ProjectStageExcludeFieldSpecification;
+    public string Path => _path;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
     {
-        private readonly IReadOnlyList<AstProjectStageSpecification> _specifications;
+        return visitor.VisitProjectStageExcludeFieldSpecification(this);
+    }
 
-        public AstProjectStage(IEnumerable<AstProjectStageSpecification> specifications)
+    public override BsonElement RenderAsElement()
+    {
+        return new BsonElement(_path, 0);
+    }
+}
+
+internal sealed class AstProjectStageIncludeFieldSpecification : AstProjectStageSpecification
+{
+    private readonly string _path;
+
+    public AstProjectStageIncludeFieldSpecification(string path)
+    {
+        _path = Ensure.IsNotNullOrEmpty(path, nameof(path));
+    }
+
+    public override AstNodeType NodeType => AstNodeType.ProjectStageIncludeFieldSpecification;
+    public string Path => _path;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitProjectStageIncludeFieldSpecification(this);
+    }
+
+    public override BsonElement RenderAsElement()
+    {
+        return new BsonElement(_path, 1);
+    }
+}
+
+internal sealed class AstProjectStageSetFieldSpecification : AstProjectStageSpecification
+{
+    private readonly string _path;
+    private readonly AstExpression _value;
+
+    public AstProjectStageSetFieldSpecification(string path, AstExpression value)
+    {
+        _path = Ensure.IsNotNull(path, nameof(path));
+        _value = Ensure.IsNotNull(value, nameof(value));
+    }
+
+    public override AstNodeType NodeType => AstNodeType.ProjectStageSetFieldSpecification;
+    public string Path => _path;
+    public AstExpression Value => _value;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitProjectStageSetFieldSpecification(this);
+    }
+
+    public override BsonElement RenderAsElement()
+    {
+        return new BsonElement(_path, _value.Render());
+    }
+
+    public AstProjectStageSetFieldSpecification Update(AstExpression value)
+    {
+        if (value == _value)
         {
-            _specifications = Ensure.IsNotNull(specifications, nameof(specifications)).AsReadOnlyList();
+            return this;
         }
 
-        public override AstNodeType NodeType => AstNodeType.ProjectStage;
-        public IReadOnlyList<AstProjectStageSpecification> Specifications => _specifications;
+        return new AstProjectStageSetFieldSpecification(_path, value);
+    }
+}
 
-        public override AstNode Accept(AstNodeVisitor visitor)
+internal sealed class AstProjectStage : AstStage
+{
+    private readonly IReadOnlyList<AstProjectStageSpecification> _specifications;
+
+    public AstProjectStage(IEnumerable<AstProjectStageSpecification> specifications)
+    {
+        _specifications = Ensure.IsNotNull(specifications, nameof(specifications)).AsReadOnlyList();
+    }
+
+    public override AstNodeType NodeType => AstNodeType.ProjectStage;
+    public IReadOnlyList<AstProjectStageSpecification> Specifications => _specifications;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitProjectStage(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument("$project", new BsonDocument(_specifications.Select(s => s.RenderAsElement())));
+    }
+
+    public AstProjectStage Update(IEnumerable<AstProjectStageSpecification> specifications)
+    {
+        if (specifications == _specifications)
         {
-            return visitor.VisitProjectStage(this);
+            return this;
         }
 
-        public override BsonValue Render()
+        if (specifications.SequenceEqual(_specifications, ReferenceEqualityComparer<AstProjectStageSpecification>.Instance))
         {
-            return new BsonDocument("$project", new BsonDocument(_specifications.Select(s => s.RenderAsElement())));
+            return this;
         }
 
-        public AstProjectStage Update(IEnumerable<AstProjectStageSpecification> specifications)
-        {
-            if (specifications == _specifications)
-            {
-                return this;
-            }
-
-            if (specifications.SequenceEqual(_specifications, ReferenceEqualityComparer<AstProjectStageSpecification>.Instance))
-            {
-                return this;
-            }
-
-            return new AstProjectStage(specifications);
-        }
+        return new AstProjectStage(specifications);
     }
 }

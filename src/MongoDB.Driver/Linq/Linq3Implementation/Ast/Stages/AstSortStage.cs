@@ -17,34 +17,33 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages;
+
+internal sealed class AstSortStage : AstStage
 {
-    internal sealed class AstSortStage : AstStage
+    private readonly AstSortFields _fields;
+
+    public AstSortStage(AstSortFields fields)
     {
-        private readonly AstSortFields _fields;
+        _fields = Ensure.IsNotNull(fields, nameof(fields));
+    }
 
-        public AstSortStage(AstSortFields fields)
-        {
-            _fields = Ensure.IsNotNull(fields, nameof(fields));
-        }
+    public AstSortFields Fields => _fields;
+    public override AstNodeType NodeType => AstNodeType.SortStage;
 
-        public AstSortFields Fields => _fields;
-        public override AstNodeType NodeType => AstNodeType.SortStage;
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitSortStage(this);
+    }
 
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitSortStage(this);
-        }
+    public AstSortStage AddSortField(AstSortField field)
+    {
+        Ensure.IsNotNull(field, nameof(field));
+        return new AstSortStage(_fields.AddSortField(field));
+    }
 
-        public AstSortStage AddSortField(AstSortField field)
-        {
-            Ensure.IsNotNull(field, nameof(field));
-            return new AstSortStage(_fields.AddSortField(field));
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument("$sort", _fields.Render());
-        }
+    public override BsonValue Render()
+    {
+        return new BsonDocument("$sort", _fields.Render());
     }
 }

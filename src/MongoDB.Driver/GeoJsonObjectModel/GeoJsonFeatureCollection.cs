@@ -20,62 +20,61 @@ using System.Linq;
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver.GeoJsonObjectModel.Serializers;
 
-namespace MongoDB.Driver.GeoJsonObjectModel
+namespace MongoDB.Driver.GeoJsonObjectModel;
+
+/// <summary>
+/// Represents a GeoJson FeatureCollection.
+/// </summary>
+/// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
+[BsonSerializer(typeof(GeoJsonFeatureCollectionSerializer<>))]
+public class GeoJsonFeatureCollection<TCoordinates> : GeoJsonObject<TCoordinates> where TCoordinates : GeoJsonCoordinates
 {
+    private readonly ReadOnlyCollection<GeoJsonFeature<TCoordinates>> _features;
+
     /// <summary>
-    /// Represents a GeoJson FeatureCollection.
+    /// Initializes a new instance of the <see cref="GeoJsonFeatureCollection{TCoordinates}"/> class.
     /// </summary>
-    /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
-    [BsonSerializer(typeof(GeoJsonFeatureCollectionSerializer<>))]
-    public class GeoJsonFeatureCollection<TCoordinates> : GeoJsonObject<TCoordinates> where TCoordinates : GeoJsonCoordinates
+    /// <param name="features">The features.</param>
+    public GeoJsonFeatureCollection(IEnumerable<GeoJsonFeature<TCoordinates>> features)
+        : this(null, features)
     {
-        private readonly ReadOnlyCollection<GeoJsonFeature<TCoordinates>> _features;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJsonFeatureCollection{TCoordinates}"/> class.
-        /// </summary>
-        /// <param name="features">The features.</param>
-        public GeoJsonFeatureCollection(IEnumerable<GeoJsonFeature<TCoordinates>> features)
-            : this(null, features)
+    /// <summary>
+    /// Initializes a new instance of the <see cref="GeoJsonFeatureCollection{TCoordinates}"/> class.
+    /// </summary>
+    /// <param name="args">The additional args.</param>
+    /// <param name="features">The features.</param>
+    public GeoJsonFeatureCollection(GeoJsonObjectArgs<TCoordinates> args, IEnumerable<GeoJsonFeature<TCoordinates>> features)
+        : base(args)
+    {
+        if (features == null)
         {
+            throw new ArgumentNullException("features");
         }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJsonFeatureCollection{TCoordinates}"/> class.
-        /// </summary>
-        /// <param name="args">The additional args.</param>
-        /// <param name="features">The features.</param>
-        public GeoJsonFeatureCollection(GeoJsonObjectArgs<TCoordinates> args, IEnumerable<GeoJsonFeature<TCoordinates>> features)
-            : base(args)
+        var featuresArray = features.ToArray();
+        if (featuresArray.Contains(null))
         {
-            if (features == null)
-            {
-                throw new ArgumentNullException("features");
-            }
-
-            var featuresArray = features.ToArray();
-            if (featuresArray.Contains(null))
-            {
-                throw new ArgumentException("One of the features is null.", "features");
-            }
-
-            _features = new ReadOnlyCollection<GeoJsonFeature<TCoordinates>>(featuresArray);
+            throw new ArgumentException("One of the features is null.", "features");
         }
 
-        /// <summary>
-        /// Gets the features.
-        /// </summary>
-        public ReadOnlyCollection<GeoJsonFeature<TCoordinates>> Features
-        {
-            get { return _features; }
-        }
+        _features = new ReadOnlyCollection<GeoJsonFeature<TCoordinates>>(featuresArray);
+    }
 
-        /// <summary>
-        /// Gets the type of the GeoJson object.
-        /// </summary>
-        public override GeoJsonObjectType Type
-        {
-            get { return GeoJsonObjectType.FeatureCollection; }
-        }
+    /// <summary>
+    /// Gets the features.
+    /// </summary>
+    public ReadOnlyCollection<GeoJsonFeature<TCoordinates>> Features
+    {
+        get { return _features; }
+    }
+
+    /// <summary>
+    /// Gets the type of the GeoJson object.
+    /// </summary>
+    public override GeoJsonObjectType Type
+    {
+        get { return GeoJsonObjectType.FeatureCollection; }
     }
 }

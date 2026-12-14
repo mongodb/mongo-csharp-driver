@@ -15,20 +15,19 @@
 
 using System.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
+namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection;
+
+internal static class NullableProperty
 {
-    internal static class NullableProperty
+    private static readonly PropertyInfo s_hasValue;
+    private static readonly PropertyInfo s_value;
+
+    static NullableProperty()
     {
-        private static readonly PropertyInfo s_hasValue;
-        private static readonly PropertyInfo s_value;
-
-        static NullableProperty()
-        {
-            s_hasValue = ReflectionInfo.Property((int? n) => n.HasValue);
-            s_value = ReflectionInfo.Property((int? n) => n.Value);
-        }
-
-        public static PropertyInfo HasValue => s_hasValue;
-        public static PropertyInfo Value => s_value;
+        s_hasValue = ReflectionInfo.Property((int? n) => n.HasValue);
+        s_value = ReflectionInfo.Property((int? n) => n.Value);
     }
+
+    public static PropertyInfo HasValue => s_hasValue;
+    public static PropertyInfo Value => s_value;
 }

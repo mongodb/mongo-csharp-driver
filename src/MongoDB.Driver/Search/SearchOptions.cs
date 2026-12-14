@@ -13,61 +13,60 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Search
+namespace MongoDB.Driver.Search;
+
+/// <summary>
+/// Options for search.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+public sealed class SearchOptions<TDocument>
 {
     /// <summary>
-    /// Options for search.
+    /// Gets or sets the options for counting the search results.
     /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    public sealed class SearchOptions<TDocument>
-    {
-        /// <summary>
-        /// Gets or sets the options for counting the search results.
-        /// </summary>
-        public SearchCountOptions CountOptions { get; set; }
+    public SearchCountOptions CountOptions { get; set; }
 
-        /// <summary>
-        /// Gets or sets the options for highlighting.
-        /// </summary>
-        public SearchHighlightOptions<TDocument> Highlight { get; set; }
+    /// <summary>
+    /// Gets or sets the options for highlighting.
+    /// </summary>
+    public SearchHighlightOptions<TDocument> Highlight { get; set; }
 
-        /// <summary>
-        /// Gets or sets the index name.
-        /// </summary>
-        public string IndexName { get; set; }
+    /// <summary>
+    /// Gets or sets the index name.
+    /// </summary>
+    public string IndexName { get; set; }
 
-        /// <summary>
-        /// Gets or sets a flag that specifies whether to perform a full document lookup on the backend database
-        /// or return only stored source fields directly from Atlas Search.
-        /// </summary>
-        public bool ReturnStoredSource { get; set; }
+    /// <summary>
+    /// Gets or sets a flag that specifies whether to perform a full document lookup on the backend database
+    /// or return only stored source fields directly from Atlas Search.
+    /// </summary>
+    public bool ReturnStoredSource { get; set; }
 
-        /// <summary>
-        /// Gets or sets a flag that specifies whether to return a detailed breakdown
-        /// of the score for each document in the result.
-        /// </summary>
-        public bool ScoreDetails { get; set; }
+    /// <summary>
+    /// Gets or sets a flag that specifies whether to return a detailed breakdown
+    /// of the score for each document in the result.
+    /// </summary>
+    public bool ScoreDetails { get; set; }
 
-        /// <summary>
-        /// Gets or sets the sort specification.
-        /// </summary>
-        public SortDefinition<TDocument> Sort { get; set; }
+    /// <summary>
+    /// Gets or sets the sort specification.
+    /// </summary>
+    public SortDefinition<TDocument> Sort { get; set; }
 
-        /// <summary>
-        /// Gets or sets the options for tracking search terms.
-        /// </summary>
-        public SearchTrackingOptions Tracking { get; set; }
+    /// <summary>
+    /// Gets or sets the options for tracking search terms.
+    /// </summary>
+    public SearchTrackingOptions Tracking { get; set; }
 
-        /// <summary>
-        /// Gets or sets the "after" reference point for pagination.
-        /// When set, the search retrieves documents starting immediately after the specified reference point.
-        /// </summary>
-        public string SearchAfter { get; set; }
+    /// <summary>
+    /// Gets or sets the "after" reference point for pagination.
+    /// When set, the search retrieves documents starting immediately after the specified reference point.
+    /// </summary>
+    public string SearchAfter { get; set; }
 
-        /// <summary>
-        /// Gets or sets the "before" reference point for pagination.
-        /// When set, the search retrieves documents starting immediately before the specified reference point.
-        /// </summary>
-        public string SearchBefore { get; set; }
-    }
+    /// <summary>
+    /// Gets or sets the "before" reference point for pagination.
+    /// When set, the search retrieves documents starting immediately before the specified reference point.
+    /// </summary>
+    public string SearchBefore { get; set; }
 }

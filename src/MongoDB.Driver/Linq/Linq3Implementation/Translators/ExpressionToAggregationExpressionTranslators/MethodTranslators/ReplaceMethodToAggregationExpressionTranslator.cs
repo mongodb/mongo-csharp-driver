@@ -21,95 +21,94 @@ using MongoDB.Driver.Linq.Linq3Implementation.ExtensionMethods;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class ReplaceMethodToAggregationExpressionTranslator
 {
-    internal static class ReplaceMethodToAggregationExpressionTranslator
+    private static readonly Regex s_substitutionTokenPattern = new Regex(@"(?<escaped>\$\$)|\$(?<substitutions>\d+|\{[^}]+\}|[&`'+_])", RegexOptions.Compiled);
+
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        private static readonly Regex s_substitutionTokenPattern = new Regex(@"(?<escaped>\$\$)|\$(?<substitutions>\d+|\{[^}]+\}|[&`'+_])", RegexOptions.Compiled);
+        var method = expression.Method;
+        var arguments = expression.Arguments;
 
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        AstExpression inputAst = null;
+        AstExpression findAst = null;
+        AstExpression replacementAst = null;
+        if (method.Is(StringMethod.ReplaceWithString))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
-
-            AstExpression inputAst = null;
-            AstExpression findAst = null;
-            AstExpression replacementAst = null;
-            if (method.Is(StringMethod.ReplaceWithString))
+            inputAst = ExpressionToAggregationExpressionTranslator.TranslateAndEnsureRepresentation(context, expression.Object, BsonType.String);
+            findAst = ExpressionToAggregationExpressionTranslator.TranslateAndEnsureRepresentation(context, arguments[0], BsonType.String);
+            // Special case: replacement value is allowed to be null; null is treated as an empty string.
+            if (arguments[1].TryGetConstantValue<string>(expression, out var replacement))
             {
-                inputAst = ExpressionToAggregationExpressionTranslator.TranslateAndEnsureRepresentation(context, expression.Object, BsonType.String);
-                findAst = ExpressionToAggregationExpressionTranslator.TranslateAndEnsureRepresentation(context, arguments[0], BsonType.String);
-                // Special case: replacement value is allowed to be null; null is treated as an empty string.
-                if (arguments[1].TryGetConstantValue<string>(expression, out var replacement))
-                {
-                    replacement ??= "";
-                    replacementAst = AstExpression.Constant(replacement);
-                }
-                else
-                {
-                    replacementAst = ExpressionToAggregationExpressionTranslator.TranslateAndEnsureRepresentation(context, arguments[1], BsonType.String);
-                }
+                replacement ??= "";
+                replacementAst = AstExpression.Constant(replacement);
             }
-            else if (method.Is(StringMethod.ReplaceWithChars))
+            else
             {
-                inputAst = ExpressionToAggregationExpressionTranslator.TranslateAndEnsureRepresentation(context, expression.Object, BsonType.String);
-                var findChar = arguments[0].GetConstantValue<char>(expression);
-                findAst = AstExpression.Constant(new string(findChar, 1));
-
-                var replacementChar = arguments[1].GetConstantValue<char>(expression);
-                replacementAst = AstExpression.Constant(new string(replacementChar, 1));
+                replacementAst = ExpressionToAggregationExpressionTranslator.TranslateAndEnsureRepresentation(context, arguments[1], BsonType.String);
             }
-            else if (method.IsOneOf(RegexMethod.ReplaceOverloads))
-            {
-                Expression inputExpression = null;
-                Expression replacementExpression = null;
-
-                if (method == RegexMethod.Replace)
-                {
-                    findAst = ExpressionToAggregationExpressionTranslator.TranslateAndEnsureRepresentation(context, expression.Object, BsonType.RegularExpression);
-                    inputExpression = arguments[0];
-                    replacementExpression = arguments[1];
-                }
-                else if (method == RegexMethod.StaticReplace || method == RegexMethod.StaticReplaceWithOptions)
-                {
-                    var options = arguments.Count == 4 ? arguments[3].GetConstantValue<RegexOptions>(expression) : RegexOptions.None;
-                    var pattern = arguments[1].GetConstantValue<string>(expression);
-                    findAst = new BsonRegularExpression(new Regex(pattern, options));
-                    inputExpression = arguments[0];
-                    replacementExpression = arguments[2];
-                }
-
-                inputAst = ExpressionToAggregationExpressionTranslator.TranslateAndEnsureRepresentation(context, inputExpression, BsonType.String);
-                if (replacementExpression.TryGetConstantValue<string>(expression, out var replacement))
-                {
-                    // validate if replacement string uses substitutions: $1, ${1}, ${name}, etc
-                    // more details on https://learn.microsoft.com/en-us/dotnet/standard/base-types/regular-expression-language-quick-reference#substitutions
-                    var matches = s_substitutionTokenPattern.Matches(replacement);
-                    for (var i = 0; i < matches.Count; i++)
-                    {
-                        if (matches[i].Groups["substitutions"].Success)
-                        {
-                            throw new ExpressionNotSupportedException(expression, "capturing groups are not supported in replacement string.");
-                        }
-                    }
-
-                    replacement = replacement.Replace("$$", "$"); // server does not support capturing groups, need to unescape the $ symbol.
-                    replacementAst = AstExpression.Constant(replacement);
-                }
-                else
-                {
-                    replacementAst = ExpressionToAggregationExpressionTranslator.TranslateAndEnsureRepresentation(context, replacementExpression, BsonType.String);
-                }
-            }
-
-            if (inputAst != null && findAst != null && replacementAst != null)
-            {
-                var serializer = context.GetSerializer(expression);
-                var ast = AstExpression.ReplaceAll(inputAst, findAst, replacementAst);
-                return new TranslatedExpression(expression, ast, serializer);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
         }
+        else if (method.Is(StringMethod.ReplaceWithChars))
+        {
+            inputAst = ExpressionToAggregationExpressionTranslator.TranslateAndEnsureRepresentation(context, expression.Object, BsonType.String);
+            var findChar = arguments[0].GetConstantValue<char>(expression);
+            findAst = AstExpression.Constant(new string(findChar, 1));
+
+            var replacementChar = arguments[1].GetConstantValue<char>(expression);
+            replacementAst = AstExpression.Constant(new string(replacementChar, 1));
+        }
+        else if (method.IsOneOf(RegexMethod.ReplaceOverloads))
+        {
+            Expression inputExpression = null;
+            Expression replacementExpression = null;
+
+            if (method == RegexMethod.Replace)
+            {
+                findAst = ExpressionToAggregationExpressionTranslator.TranslateAndEnsureRepresentation(context, expression.Object, BsonType.RegularExpression);
+                inputExpression = arguments[0];
+                replacementExpression = arguments[1];
+            }
+            else if (method == RegexMethod.StaticReplace || method == RegexMethod.StaticReplaceWithOptions)
+            {
+                var options = arguments.Count == 4 ? arguments[3].GetConstantValue<RegexOptions>(expression) : RegexOptions.None;
+                var pattern = arguments[1].GetConstantValue<string>(expression);
+                findAst = new BsonRegularExpression(new Regex(pattern, options));
+                inputExpression = arguments[0];
+                replacementExpression = arguments[2];
+            }
+
+            inputAst = ExpressionToAggregationExpressionTranslator.TranslateAndEnsureRepresentation(context, inputExpression, BsonType.String);
+            if (replacementExpression.TryGetConstantValue<string>(expression, out var replacement))
+            {
+                // validate if replacement string uses substitutions: $1, ${1}, ${name}, etc
+                // more details on https://learn.microsoft.com/en-us/dotnet/standard/base-types/regular-expression-language-quick-reference#substitutions
+                var matches = s_substitutionTokenPattern.Matches(replacement);
+                for (var i = 0; i < matches.Count; i++)
+                {
+                    if (matches[i].Groups["substitutions"].Success)
+                    {
+                        throw new ExpressionNotSupportedException(expression, "capturing groups are not supported in replacement string.");
+                    }
+                }
+
+                replacement = replacement.Replace("$$", "$"); // server does not support capturing groups, need to unescape the $ symbol.
+                replacementAst = AstExpression.Constant(replacement);
+            }
+            else
+            {
+                replacementAst = ExpressionToAggregationExpressionTranslator.TranslateAndEnsureRepresentation(context, replacementExpression, BsonType.String);
+            }
+        }
+
+        if (inputAst != null && findAst != null && replacementAst != null)
+        {
+            var serializer = context.GetSerializer(expression);
+            var ast = AstExpression.ReplaceAll(inputAst, findAst, replacementAst);
+            return new TranslatedExpression(expression, ast, serializer);
+        }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

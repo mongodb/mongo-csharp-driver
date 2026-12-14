@@ -16,44 +16,43 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace MongoDB.Driver.Authentication.ScramSha
+namespace MongoDB.Driver.Authentication.ScramSha;
+
+internal sealed class ScramSha1Algorithm : IScramShaAlgorithm
 {
-    internal sealed class ScramSha1Algorithm : IScramShaAlgorithm
+    public byte[] H(byte[] data)
     {
-        public byte[] H(byte[] data)
+        using (var sha1 = SHA1.Create())
         {
-            using (var sha1 = SHA1.Create())
-            {
-                return sha1.ComputeHash(data);
-            }
+            return sha1.ComputeHash(data);
         }
+    }
 
-        public byte[] Hi(UsernamePasswordCredential credential, byte[] salt, int iterations)
-        {
-            var passwordDigest = AuthenticationHelper.MongoPasswordDigest(credential.Username, credential.Password);
+    public byte[] Hi(UsernamePasswordCredential credential, byte[] salt, int iterations)
+    {
+        var passwordDigest = AuthenticationHelper.MongoPasswordDigest(credential.Username, credential.Password);
 
-            // 20 is the length of output of a sha-1 hmac
+        // 20 is the length of output of a sha-1 hmac
 #if NET6_0_OR_GREATER
-            // The Rfc2898DeriveBytes constructors are obsolete (SYSLIB0060) from .NET 10 on.
-            return Rfc2898DeriveBytes.Pbkdf2(passwordDigest, salt, iterations, HashAlgorithmName.SHA1, 20);
+        // The Rfc2898DeriveBytes constructors are obsolete (SYSLIB0060) from .NET 10 on.
+        return Rfc2898DeriveBytes.Pbkdf2(passwordDigest, salt, iterations, HashAlgorithmName.SHA1, 20);
 #else
-            using (var deriveBytes = new Rfc2898DeriveBytes(passwordDigest, salt, iterations, HashAlgorithmName.SHA1))
-            {
-                return deriveBytes.GetBytes(20);
-            }
-#endif
+        using (var deriveBytes = new Rfc2898DeriveBytes(passwordDigest, salt, iterations, HashAlgorithmName.SHA1))
+        {
+            return deriveBytes.GetBytes(20);
         }
-
-        public byte[] Hmac(UTF8Encoding encoding, byte[] data, string key)
-        {
-#if NET6_0_OR_GREATER
-            using (var hmac = new HMACSHA1(data))
-#else
-            using (var hmac = new HMACSHA1(data, useManagedSha1: true))
 #endif
-            {
-                return hmac.ComputeHash(encoding.GetBytes(key));
-            }
+    }
+
+    public byte[] Hmac(UTF8Encoding encoding, byte[] data, string key)
+    {
+#if NET6_0_OR_GREATER
+        using (var hmac = new HMACSHA1(data))
+#else
+        using (var hmac = new HMACSHA1(data, useManagedSha1: true))
+#endif
+        {
+            return hmac.ComputeHash(encoding.GetBytes(key));
         }
     }
 }

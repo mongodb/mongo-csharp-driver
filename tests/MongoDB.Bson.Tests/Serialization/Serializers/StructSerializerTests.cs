@@ -13,37 +13,36 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Tests.Serialization
-{
-    ////[TestFixture]
-    //public class StructSerializerTests {
-    //    private struct S {
-    //        public int I { get; set; }
-    //        public string P { get; set; }
-    //    }
+namespace MongoDB.Bson.Tests.Serialization;
 
-    //    [Fact]
-    //    public void TestSAsObject() {
-    //        object s = new S { I = 1, P = "x" };
-    //        var json = s.ToJson<object>();
-    //        var expected = "{ '_t' : 'S', 'I' : 1, 'P' : 'x' }".Replace("'", "\"");
-    //        Assert.Equal(expected, json);
+////[TestFixture]
+//public class StructSerializerTests {
+//    private struct S {
+//        public int I { get; set; }
+//        public string P { get; set; }
+//    }
 
-    //        var bson = s.ToBson<object>();
-    //        var rehydrated = BsonSerializer.Deserialize<object>(bson);
-    //        Assert.True(bson.SequenceEqual(rehydrated.ToBson<object>()));
-    //    }
+//    [Fact]
+//    public void TestSAsObject() {
+//        object s = new S { I = 1, P = "x" };
+//        var json = s.ToJson<object>();
+//        var expected = "{ '_t' : 'S', 'I' : 1, 'P' : 'x' }".Replace("'", "\"");
+//        Assert.Equal(expected, json);
 
-    //    [Fact]
-    //    public void TestSAsS() {
-    //        S s = new S { I = 1, P = "x" };
-    //        var json = s.ToJson<S>();
-    //        var expected = "{ 'I' : 1, 'P' : 'x' }".Replace("'", "\"");
-    //        Assert.Equal(expected, json);
+//        var bson = s.ToBson<object>();
+//        var rehydrated = BsonSerializer.Deserialize<object>(bson);
+//        Assert.True(bson.SequenceEqual(rehydrated.ToBson<object>()));
+//    }
 
-    //        var bson = s.ToBson<S>();
-    //        var rehydrated = BsonSerializer.Deserialize<S>(bson);
-    //        Assert.True(bson.SequenceEqual(rehydrated.ToBson<S>()));
-    //    }
-    //}
-}
+//    [Fact]
+//    public void TestSAsS() {
+//        S s = new S { I = 1, P = "x" };
+//        var json = s.ToJson<S>();
+//        var expected = "{ 'I' : 1, 'P' : 'x' }".Replace("'", "\"");
+//        Assert.Equal(expected, json);
+
+//        var bson = s.ToBson<S>();
+//        var rehydrated = BsonSerializer.Deserialize<S>(bson);
+//        Assert.True(bson.SequenceEqual(rehydrated.ToBson<S>()));
+//    }
+//}

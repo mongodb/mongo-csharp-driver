@@ -20,28 +20,27 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class SigmoidMethodToAggregationExpressionTranslator
 {
-    internal static class SigmoidMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.Is(MqlMethod.Sigmoid))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var valueExpression = arguments.Single();
+            var valueTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, valueExpression);
+            SerializationHelper.EnsureRepresentationIsNumeric(expression, valueExpression, valueTranslation);
 
-            if (method.Is(MqlMethod.Sigmoid))
-            {
-                var valueExpression = arguments.Single();
-                var valueTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, valueExpression);
-                SerializationHelper.EnsureRepresentationIsNumeric(expression, valueExpression, valueTranslation);
-
-                return new TranslatedExpression(
-                    expression,
-                    AstExpression.Unary(AstUnaryOperator.Sigmoid, valueTranslation.Ast),
-                    DoubleSerializer.Instance);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            return new TranslatedExpression(
+                expression,
+                AstExpression.Unary(AstUnaryOperator.Sigmoid, valueTranslation.Ast),
+                DoubleSerializer.Instance);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

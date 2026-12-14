@@ -17,28 +17,27 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages;
+
+internal sealed class AstListLocalSessionsStage : AstStage
 {
-    internal sealed class AstListLocalSessionsStage : AstStage
+    private readonly BsonDocument _options;
+
+    public AstListLocalSessionsStage(BsonDocument options)
     {
-        private readonly BsonDocument _options;
+        _options = Ensure.IsNotNull(options, nameof(options));
+    }
 
-        public AstListLocalSessionsStage(BsonDocument options)
-        {
-            _options = Ensure.IsNotNull(options, nameof(options));
-        }
+    public override AstNodeType NodeType => AstNodeType.ListLocalSessionsStage;
+    public BsonDocument Options => _options;
 
-        public override AstNodeType NodeType => AstNodeType.ListLocalSessionsStage;
-        public BsonDocument Options => _options;
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitListLocalSessionsStage(this);
+    }
 
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitListLocalSessionsStage(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument("$listLocalSessions", _options);
-        }
+    public override BsonValue Render()
+    {
+        return new BsonDocument("$listLocalSessions", _options);
     }
 }

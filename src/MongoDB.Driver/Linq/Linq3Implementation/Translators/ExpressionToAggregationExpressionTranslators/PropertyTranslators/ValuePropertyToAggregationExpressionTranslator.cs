@@ -19,23 +19,22 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.PropertyTranslators
-{
-    internal static class ValuePropertyToAggregationExpressionTranslator
-    {
-        public static TranslatedExpression Translate(TranslationContext context, MemberExpression expression)
-        {
-            if (expression.Member is PropertyInfo propertyInfo && propertyInfo.Is(NullableProperty.Value))
-            {
-                var containerExpression = expression.Expression;
-                var containerTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, containerExpression);
-                if (containerTranslation.Serializer is IChildSerializerConfigurable containerSerializer)
-                {
-                    return new TranslatedExpression(expression, containerTranslation.Ast, containerSerializer.ChildSerializer);
-                }
-            }
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.PropertyTranslators;
 
-            throw new ExpressionNotSupportedException(expression);
+internal static class ValuePropertyToAggregationExpressionTranslator
+{
+    public static TranslatedExpression Translate(TranslationContext context, MemberExpression expression)
+    {
+        if (expression.Member is PropertyInfo propertyInfo && propertyInfo.Is(NullableProperty.Value))
+        {
+            var containerExpression = expression.Expression;
+            var containerTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, containerExpression);
+            if (containerTranslation.Serializer is IChildSerializerConfigurable containerSerializer)
+            {
+                return new TranslatedExpression(expression, containerTranslation.Ast, containerSerializer.ChildSerializer);
+            }
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

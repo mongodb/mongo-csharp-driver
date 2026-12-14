@@ -16,11 +16,10 @@
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver.Authentication.External
+namespace MongoDB.Driver.Authentication.External;
+
+internal interface IExternalAuthenticationCredentialsProvider<TCredentials> where TCredentials : IExternalCredentials
 {
-    internal interface IExternalAuthenticationCredentialsProvider<TCredentials> where TCredentials : IExternalCredentials
-    {
-        TCredentials CreateCredentialsFromExternalSource(CancellationToken cancellationToken = default);
-        Task<TCredentials> CreateCredentialsFromExternalSourceAsync(CancellationToken cancellationToken = default);
-    }
+    TCredentials CreateCredentialsFromExternalSource(CancellationToken cancellationToken = default);
+    Task<TCredentials> CreateCredentialsFromExternalSourceAsync(CancellationToken cancellationToken = default);
 }

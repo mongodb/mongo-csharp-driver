@@ -15,23 +15,22 @@
 
 using System.Linq.Expressions;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class SubtractMethodToAggregationExpressionTranslator
 {
-    internal static class SubtractMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        if (DateTimeAddOrSubtractMethodToAggregationExpressionTranslator.CanTranslate(expression))
         {
-            if (DateTimeAddOrSubtractMethodToAggregationExpressionTranslator.CanTranslate(expression))
-            {
-                return DateTimeAddOrSubtractMethodToAggregationExpressionTranslator.Translate(context, expression);
-            }
-
-            if (DateTimeSubtractWithDateTimeMethodToAggregationExpressionTranslator.CanTranslate(expression))
-            {
-                return DateTimeSubtractWithDateTimeMethodToAggregationExpressionTranslator.Translate(context, expression);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            return DateTimeAddOrSubtractMethodToAggregationExpressionTranslator.Translate(context, expression);
         }
+
+        if (DateTimeSubtractWithDateTimeMethodToAggregationExpressionTranslator.CanTranslate(expression))
+        {
+            return DateTimeSubtractWithDateTimeMethodToAggregationExpressionTranslator.Translate(context, expression);
+        }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

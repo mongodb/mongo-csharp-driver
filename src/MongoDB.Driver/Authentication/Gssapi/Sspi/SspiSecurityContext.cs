@@ -19,368 +19,367 @@ using System.Runtime.InteropServices;
 using System.Runtime.CompilerServices;
 #endif
 
-namespace MongoDB.Driver.Authentication.Gssapi.Sspi
+namespace MongoDB.Driver.Authentication.Gssapi.Sspi;
+
+/// <summary>
+/// A wrapper around the SspiHandle structure specifically used as a security context handle.
+/// </summary>
+internal class SspiSecurityContext : SafeHandle, ISecurityContext
 {
-    /// <summary>
-    /// A wrapper around the SspiHandle structure specifically used as a security context handle.
-    /// </summary>
-    internal class SspiSecurityContext : SafeHandle, ISecurityContext
+    private static readonly int s_maxTokenSize;
+
+    private readonly string _servicePrincipalName;
+    private SspiSecurityCredential _credential;
+    private SspiHandle _sspiHandle;
+    private bool _isInitialized;
+    private bool _isDisposed;
+
+    static SspiSecurityContext()
     {
-        private static readonly int s_maxTokenSize;
+        s_maxTokenSize = GetMaxTokenSize();
+    }
 
-        private readonly string _servicePrincipalName;
-        private SspiSecurityCredential _credential;
-        private SspiHandle _sspiHandle;
-        private bool _isInitialized;
-        private bool _isDisposed;
+    public SspiSecurityContext(string servicePrincipalName, SspiSecurityCredential credential)
+        : base(IntPtr.Zero, true)
+    {
+        _servicePrincipalName = servicePrincipalName;
+        _credential = credential;
+        _sspiHandle = new SspiHandle();
+    }
 
-        static SspiSecurityContext()
+    public bool IsInitialized
+    {
+        get { return _isInitialized; }
+    }
+
+    public override bool IsInvalid
+    {
+        get { return base.IsClosed || _sspiHandle.IsZero; }
+    }
+
+    public byte[] DecryptMessage(int messageLength, byte[] encryptedBytes)
+    {
+        byte[] decryptedBytes;
+
+        byte[] encryptedMessage = new byte[messageLength];
+        Array.Copy(encryptedBytes, 0, encryptedMessage, 0, messageLength);
+
+        int securityTrailerLength = encryptedBytes.Length - messageLength;
+        byte[] securityTrailer = new byte[securityTrailerLength];
+        Array.Copy(encryptedBytes, messageLength, securityTrailer, 0, securityTrailerLength);
+
+        var buffers = new SecurityBuffer[]
         {
-            s_maxTokenSize = GetMaxTokenSize();
-        }
+            new SecurityBuffer(encryptedBytes, SecurityBufferType.Data),
+            new SecurityBuffer(securityTrailer, SecurityBufferType.Stream)
+        };
 
-        public SspiSecurityContext(string servicePrincipalName, SspiSecurityCredential credential)
-            : base(IntPtr.Zero, true)
-        {
-            _servicePrincipalName = servicePrincipalName;
-            _credential = credential;
-            _sspiHandle = new SspiHandle();
-        }
-
-        public bool IsInitialized
-        {
-            get { return _isInitialized; }
-        }
-
-        public override bool IsInvalid
-        {
-            get { return base.IsClosed || _sspiHandle.IsZero; }
-        }
-
-        public byte[] DecryptMessage(int messageLength, byte[] encryptedBytes)
-        {
-            byte[] decryptedBytes;
-
-            byte[] encryptedMessage = new byte[messageLength];
-            Array.Copy(encryptedBytes, 0, encryptedMessage, 0, messageLength);
-
-            int securityTrailerLength = encryptedBytes.Length - messageLength;
-            byte[] securityTrailer = new byte[securityTrailerLength];
-            Array.Copy(encryptedBytes, messageLength, securityTrailer, 0, securityTrailerLength);
-
-            var buffers = new SecurityBuffer[]
-            {
-                new SecurityBuffer(encryptedBytes, SecurityBufferType.Data),
-                new SecurityBuffer(securityTrailer, SecurityBufferType.Stream)
-            };
-
-            var descriptor = new SecurityBufferDescriptor(buffers);
-            bool contextAddRefSuccess = false;
+        var descriptor = new SecurityBufferDescriptor(buffers);
+        bool contextAddRefSuccess = false;
 #if NET472
-            RuntimeHelpers.PrepareConstrainedRegions();
+        RuntimeHelpers.PrepareConstrainedRegions();
 #endif
+        try
+        {
+            DangerousAddRef(ref contextAddRefSuccess);
+        }
+        catch (Exception ex)
+        {
+            if (contextAddRefSuccess)
+            {
+                DangerousRelease();
+                contextAddRefSuccess = false;
+            }
+
+            if (!(ex is ObjectDisposedException))
+            {
+                throw;
+            }
+        }
+        finally
+        {
             try
             {
-                DangerousAddRef(ref contextAddRefSuccess);
-            }
-            catch (Exception ex)
-            {
-                if (contextAddRefSuccess)
-                {
-                    DangerousRelease();
-                    contextAddRefSuccess = false;
-                }
-
-                if (!(ex is ObjectDisposedException))
-                {
-                    throw;
-                }
-            }
-            finally
-            {
-                try
-                {
-                    uint quality;
-                    var result = NativeMethods.DecryptMessage(
-                        ref _sspiHandle,
-                        ref descriptor,
-                        0,
-                        out quality);
-
-                    if (result != NativeMethods.SEC_E_OK)
-                    {
-                        throw NativeMethods.CreateException(result, "Unable to decrypt message.");
-                    }
-
-                    decryptedBytes = descriptor.ToByteArray();
-                }
-                finally
-                {
-                    descriptor.Free();
-                }
-            }
-
-            return decryptedBytes;
-        }
-
-        public byte[] EncryptMessage(byte[] plainTextBytes)
-        {
-            byte[] outBytes;
-
-            bool contextAddRefSuccess = false;
-            SecurityPackageContextSizes sizes;
-#if NET472
-            RuntimeHelpers.PrepareConstrainedRegions();
-#endif
-            try
-            {
-                DangerousAddRef(ref contextAddRefSuccess);
-            }
-            catch (Exception ex)
-            {
-                if (contextAddRefSuccess)
-                {
-                    DangerousRelease();
-                    contextAddRefSuccess = false;
-                }
-
-                if (!(ex is ObjectDisposedException))
-                {
-                    throw;
-                }
-            }
-            finally
-            {
-                uint result = NativeMethods.QueryContextAttributes(
+                uint quality;
+                var result = NativeMethods.DecryptMessage(
                     ref _sspiHandle,
-                    QueryContextAttributes.Sizes,
-                    out sizes);
+                    ref descriptor,
+                    0,
+                    out quality);
+
+                if (result != NativeMethods.SEC_E_OK)
+                {
+                    throw NativeMethods.CreateException(result, "Unable to decrypt message.");
+                }
+
+                decryptedBytes = descriptor.ToByteArray();
+            }
+            finally
+            {
+                descriptor.Free();
+            }
+        }
+
+        return decryptedBytes;
+    }
+
+    public byte[] EncryptMessage(byte[] plainTextBytes)
+    {
+        byte[] outBytes;
+
+        bool contextAddRefSuccess = false;
+        SecurityPackageContextSizes sizes;
+#if NET472
+        RuntimeHelpers.PrepareConstrainedRegions();
+#endif
+        try
+        {
+            DangerousAddRef(ref contextAddRefSuccess);
+        }
+        catch (Exception ex)
+        {
+            if (contextAddRefSuccess)
+            {
+                DangerousRelease();
+                contextAddRefSuccess = false;
+            }
+
+            if (!(ex is ObjectDisposedException))
+            {
+                throw;
+            }
+        }
+        finally
+        {
+            uint result = NativeMethods.QueryContextAttributes(
+                ref _sspiHandle,
+                QueryContextAttributes.Sizes,
+                out sizes);
+
+            DangerousRelease();
+
+            if (result != NativeMethods.SEC_E_OK)
+            {
+                throw NativeMethods.CreateException(result, "Unable to get the query context attribute sizes.");
+            }
+        }
+
+        var buffers = new SecurityBuffer[]
+        {
+            new SecurityBuffer(new byte[sizes.SecurityTrailer], SecurityBufferType.Token),
+            new SecurityBuffer(plainTextBytes, SecurityBufferType.Data),
+            new SecurityBuffer(new byte[sizes.BlockSize], SecurityBufferType.Padding)
+        };
+
+        var descriptor = new SecurityBufferDescriptor(buffers);
+#if NET472
+        RuntimeHelpers.PrepareConstrainedRegions();
+#endif
+        try
+        {
+            DangerousAddRef(ref contextAddRefSuccess);
+        }
+        catch (Exception ex)
+        {
+            if (contextAddRefSuccess)
+            {
+                DangerousRelease();
+                contextAddRefSuccess = false;
+            }
+
+            if (!(ex is ObjectDisposedException))
+            {
+                throw;
+            }
+        }
+        finally
+        {
+            try
+            {
+                uint result = NativeMethods.EncryptMessage(
+                    ref _sspiHandle,
+                    EncryptQualityOfProtection.WrapNoEncrypt,
+                    ref descriptor,
+                    0);
 
                 DangerousRelease();
 
                 if (result != NativeMethods.SEC_E_OK)
                 {
-                    throw NativeMethods.CreateException(result, "Unable to get the query context attribute sizes.");
-                }
-            }
-
-            var buffers = new SecurityBuffer[]
-            {
-                new SecurityBuffer(new byte[sizes.SecurityTrailer], SecurityBufferType.Token),
-                new SecurityBuffer(plainTextBytes, SecurityBufferType.Data),
-                new SecurityBuffer(new byte[sizes.BlockSize], SecurityBufferType.Padding)
-            };
-
-            var descriptor = new SecurityBufferDescriptor(buffers);
-#if NET472
-            RuntimeHelpers.PrepareConstrainedRegions();
-#endif
-            try
-            {
-                DangerousAddRef(ref contextAddRefSuccess);
-            }
-            catch (Exception ex)
-            {
-                if (contextAddRefSuccess)
-                {
-                    DangerousRelease();
-                    contextAddRefSuccess = false;
+                    throw NativeMethods.CreateException(result, "Unable to encrypt message.");
                 }
 
-                if (!(ex is ObjectDisposedException))
-                {
-                    throw;
-                }
+                outBytes = descriptor.ToByteArray();
             }
             finally
             {
-                try
-                {
-                    uint result = NativeMethods.EncryptMessage(
-                        ref _sspiHandle,
-                        EncryptQualityOfProtection.WrapNoEncrypt,
-                        ref descriptor,
-                        0);
-
-                    DangerousRelease();
-
-                    if (result != NativeMethods.SEC_E_OK)
-                    {
-                        throw NativeMethods.CreateException(result, "Unable to encrypt message.");
-                    }
-
-                    outBytes = descriptor.ToByteArray();
-                }
-                finally
-                {
-                    descriptor.Free();
-                }
+                descriptor.Free();
             }
-
-            return outBytes;
         }
 
-        public byte[] Next(byte[] challenge)
-        {
-            byte[] outBytes;
+        return outBytes;
+    }
 
-            var outputBuffer = new SecurityBufferDescriptor(s_maxTokenSize);
+    public byte[] Next(byte[] challenge)
+    {
+        byte[] outBytes;
 
-            bool credentialAddRefSuccess = false;
-            bool contextAddRefSuccess = false;
+        var outputBuffer = new SecurityBufferDescriptor(s_maxTokenSize);
+
+        bool credentialAddRefSuccess = false;
+        bool contextAddRefSuccess = false;
 
 #if NET472
-            RuntimeHelpers.PrepareConstrainedRegions();
+        RuntimeHelpers.PrepareConstrainedRegions();
 #endif
+        try
+        {
+            _credential.DangerousAddRef(ref credentialAddRefSuccess);
+            DangerousAddRef(ref contextAddRefSuccess);
+        }
+        catch (Exception ex)
+        {
+            if (credentialAddRefSuccess)
+            {
+                _credential.DangerousRelease();
+                credentialAddRefSuccess = false;
+            }
+            if (contextAddRefSuccess)
+            {
+                DangerousRelease();
+                contextAddRefSuccess = false;
+            }
+
+            if (!(ex is ObjectDisposedException))
+            {
+                throw;
+            }
+        }
+        finally
+        {
             try
             {
-                _credential.DangerousAddRef(ref credentialAddRefSuccess);
-                DangerousAddRef(ref contextAddRefSuccess);
-            }
-            catch (Exception ex)
-            {
-                if (credentialAddRefSuccess)
-                {
-                    _credential.DangerousRelease();
-                    credentialAddRefSuccess = false;
-                }
-                if (contextAddRefSuccess)
-                {
-                    DangerousRelease();
-                    contextAddRefSuccess = false;
-                }
+                var flags = SspiContextFlags.MutualAuth;
 
-                if (!(ex is ObjectDisposedException))
+                uint result;
+                long timestamp;
+                var credentialHandle = _credential._sspiHandle;
+                if (challenge == null || challenge.Length == 0)
                 {
-                    throw;
+                    result = NativeMethods.InitializeSecurityContext(
+                        ref credentialHandle,
+                        IntPtr.Zero,
+                        _servicePrincipalName,
+                        flags,
+                        0,
+                        DataRepresentation.Network,
+                        IntPtr.Zero,
+                        0,
+                        ref _sspiHandle,
+                        ref outputBuffer,
+                        out flags,
+                        out timestamp);
                 }
-            }
-            finally
-            {
-                try
+                else
                 {
-                    var flags = SspiContextFlags.MutualAuth;
-
-                    uint result;
-                    long timestamp;
-                    var credentialHandle = _credential._sspiHandle;
-                    if (challenge == null || challenge.Length == 0)
+                    var serverToken = new SecurityBufferDescriptor(challenge);
+                    try
                     {
                         result = NativeMethods.InitializeSecurityContext(
                             ref credentialHandle,
-                            IntPtr.Zero,
+                            ref _sspiHandle,
                             _servicePrincipalName,
                             flags,
                             0,
                             DataRepresentation.Network,
-                            IntPtr.Zero,
+                            ref serverToken,
                             0,
                             ref _sspiHandle,
                             ref outputBuffer,
                             out flags,
                             out timestamp);
                     }
-                    else
+                    finally
                     {
-                        var serverToken = new SecurityBufferDescriptor(challenge);
-                        try
-                        {
-                            result = NativeMethods.InitializeSecurityContext(
-                                ref credentialHandle,
-                                ref _sspiHandle,
-                                _servicePrincipalName,
-                                flags,
-                                0,
-                                DataRepresentation.Network,
-                                ref serverToken,
-                                0,
-                                ref _sspiHandle,
-                                ref outputBuffer,
-                                out flags,
-                                out timestamp);
-                        }
-                        finally
-                        {
-                            serverToken.Free();
-                        }
+                        serverToken.Free();
                     }
-
-                    _credential.DangerousRelease();
-                    DangerousRelease();
-
-                    if (result != NativeMethods.SEC_E_OK && result != NativeMethods.SEC_I_CONTINUE_NEEDED)
-                    {
-                        throw NativeMethods.CreateException(result, "Unable to initialize security context.");
-                    }
-
-                    outBytes = outputBuffer.ToByteArray();
-                    _isInitialized = result == NativeMethods.SEC_E_OK;
                 }
-                finally
+
+                _credential.DangerousRelease();
+                DangerousRelease();
+
+                if (result != NativeMethods.SEC_E_OK && result != NativeMethods.SEC_I_CONTINUE_NEEDED)
                 {
-                    outputBuffer.Free();
-                }
-            }
-
-            return outBytes;
-        }
-
-        protected override bool ReleaseHandle()
-        {
-            return NativeMethods.DeleteSecurityContext(ref _sspiHandle) == 0;
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            if (!_isDisposed && disposing)
-            {
-                _credential?.Dispose();
-                _credential = null;
-                _isDisposed = true;
-            }
-            base.Dispose(disposing);
-        }
-
-        private static int GetMaxTokenSize()
-        {
-            uint count = 0;
-            var array = IntPtr.Zero;
-
-            try
-            {
-                var result = NativeMethods.EnumerateSecurityPackages(ref count, ref array);
-                if (result != NativeMethods.SEC_E_OK)
-                {
-                    return NativeMethods.MAX_TOKEN_SIZE;
+                    throw NativeMethods.CreateException(result, "Unable to initialize security context.");
                 }
 
-                var current = new IntPtr(array.ToInt64());
-                var size = Marshal.SizeOf<SecurityPackageInfo>();
-                for (int i = 0; i < count; i++)
-                {
-                    var package = Marshal.PtrToStructure<SecurityPackageInfo>(current);
-                    if (package.Name != null && package.Name.Equals(SspiPackage.Kerberos.ToString(), StringComparison.OrdinalIgnoreCase))
-                    {
-                        return (int)package.MaxTokenSize;
-                    }
-                    current = new IntPtr(current.ToInt64() + size);
-                }
-
-                return NativeMethods.MAX_TOKEN_SIZE;
-            }
-            catch
-            {
-                return NativeMethods.MAX_TOKEN_SIZE;
+                outBytes = outputBuffer.ToByteArray();
+                _isInitialized = result == NativeMethods.SEC_E_OK;
             }
             finally
             {
-                try
-                {
-                    NativeMethods.FreeContextBuffer(array);
-                }
-                catch
-                { }
+                outputBuffer.Free();
             }
+        }
+
+        return outBytes;
+    }
+
+    protected override bool ReleaseHandle()
+    {
+        return NativeMethods.DeleteSecurityContext(ref _sspiHandle) == 0;
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (!_isDisposed && disposing)
+        {
+            _credential?.Dispose();
+            _credential = null;
+            _isDisposed = true;
+        }
+        base.Dispose(disposing);
+    }
+
+    private static int GetMaxTokenSize()
+    {
+        uint count = 0;
+        var array = IntPtr.Zero;
+
+        try
+        {
+            var result = NativeMethods.EnumerateSecurityPackages(ref count, ref array);
+            if (result != NativeMethods.SEC_E_OK)
+            {
+                return NativeMethods.MAX_TOKEN_SIZE;
+            }
+
+            var current = new IntPtr(array.ToInt64());
+            var size = Marshal.SizeOf<SecurityPackageInfo>();
+            for (int i = 0; i < count; i++)
+            {
+                var package = Marshal.PtrToStructure<SecurityPackageInfo>(current);
+                if (package.Name != null && package.Name.Equals(SspiPackage.Kerberos.ToString(), StringComparison.OrdinalIgnoreCase))
+                {
+                    return (int)package.MaxTokenSize;
+                }
+                current = new IntPtr(current.ToInt64() + size);
+            }
+
+            return NativeMethods.MAX_TOKEN_SIZE;
+        }
+        catch
+        {
+            return NativeMethods.MAX_TOKEN_SIZE;
+        }
+        finally
+        {
+            try
+            {
+                NativeMethods.FreeContextBuffer(array);
+            }
+            catch
+            { }
         }
     }
 }

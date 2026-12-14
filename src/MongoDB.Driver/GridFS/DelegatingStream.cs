@@ -18,205 +18,204 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver.GridFS
+namespace MongoDB.Driver.GridFS;
+
+/// <summary>
+/// Represents a Stream that delegates all of its operations to a wrapped Stream.
+/// </summary>
+/// <seealso cref="System.IO.Stream" />
+public class DelegatingStream : Stream
 {
+    private readonly Stream _wrappedStream;
+
     /// <summary>
-    /// Represents a Stream that delegates all of its operations to a wrapped Stream.
+    /// Initializes a new instance of the <see cref="DelegatingStream"/> class.
     /// </summary>
-    /// <seealso cref="System.IO.Stream" />
-    public class DelegatingStream : Stream
+    /// <param name="wrappedStream">The wrapped stream.</param>
+    internal DelegatingStream(Stream wrappedStream)
     {
-        private readonly Stream _wrappedStream;
+        _wrappedStream = wrappedStream;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="DelegatingStream"/> class.
-        /// </summary>
-        /// <param name="wrappedStream">The wrapped stream.</param>
-        internal DelegatingStream(Stream wrappedStream)
-        {
-            _wrappedStream = wrappedStream;
-        }
+    /// <inheritdoc/>
+    public override bool CanRead
+    {
+        get { return _wrappedStream.CanRead; }
+    }
 
-        /// <inheritdoc/>
-        public override bool CanRead
-        {
-            get { return _wrappedStream.CanRead; }
-        }
+    /// <inheritdoc/>
+    public override bool CanSeek
+    {
+        get { return _wrappedStream.CanSeek; }
+    }
 
-        /// <inheritdoc/>
-        public override bool CanSeek
-        {
-            get { return _wrappedStream.CanSeek; }
-        }
+    /// <inheritdoc/>
+    public override bool CanTimeout
+    {
+        get { return _wrappedStream.CanTimeout; }
+    }
 
-        /// <inheritdoc/>
-        public override bool CanTimeout
-        {
-            get { return _wrappedStream.CanTimeout; }
-        }
+    /// <inheritdoc/>
+    public override bool CanWrite
+    {
+        get { return _wrappedStream.CanWrite; }
+    }
 
-        /// <inheritdoc/>
-        public override bool CanWrite
-        {
-            get { return _wrappedStream.CanWrite; }
-        }
+    /// <inheritdoc/>
+    public override long Length
+    {
+        get { return _wrappedStream.Length; }
+    }
 
-        /// <inheritdoc/>
-        public override long Length
-        {
-            get { return _wrappedStream.Length; }
-        }
+    /// <inheritdoc/>
+    public override long Position
+    {
+        get { return _wrappedStream.Position; }
+        set { _wrappedStream.Position = value; }
+    }
 
-        /// <inheritdoc/>
-        public override long Position
-        {
-            get { return _wrappedStream.Position; }
-            set { _wrappedStream.Position = value; }
-        }
+    /// <inheritdoc/>
+    public override int ReadTimeout
+    {
+        get { return _wrappedStream.ReadTimeout; }
+        set { _wrappedStream.ReadTimeout = value; }
+    }
 
-        /// <inheritdoc/>
-        public override int ReadTimeout
-        {
-            get { return _wrappedStream.ReadTimeout; }
-            set { _wrappedStream.ReadTimeout = value; }
-        }
+    /// <inheritdoc/>
+    public override int WriteTimeout
+    {
+        get { return _wrappedStream.WriteTimeout; }
+        set { _wrappedStream.WriteTimeout = value; }
+    }
 
-        /// <inheritdoc/>
-        public override int WriteTimeout
-        {
-            get { return _wrappedStream.WriteTimeout; }
-            set { _wrappedStream.WriteTimeout = value; }
-        }
+    /// <inheritdoc/>
+    public override IAsyncResult BeginRead(byte[] buffer, int offset, int count, AsyncCallback callback, object state)
+    {
+        return _wrappedStream.BeginRead(buffer, offset, count, callback, state);
+    }
 
-        /// <inheritdoc/>
-        public override IAsyncResult BeginRead(byte[] buffer, int offset, int count, AsyncCallback callback, object state)
-        {
-            return _wrappedStream.BeginRead(buffer, offset, count, callback, state);
-        }
+    /// <inheritdoc/>
+    public override IAsyncResult BeginWrite(byte[] buffer, int offset, int count, AsyncCallback callback, object state)
+    {
+        return _wrappedStream.BeginWrite(buffer, offset, count, callback, state);
+    }
 
-        /// <inheritdoc/>
-        public override IAsyncResult BeginWrite(byte[] buffer, int offset, int count, AsyncCallback callback, object state)
-        {
-            return _wrappedStream.BeginWrite(buffer, offset, count, callback, state);
-        }
+    /// <inheritdoc/>
+    public override void Close()
+    {
+        _wrappedStream.Close();
+    }
 
-        /// <inheritdoc/>
-        public override void Close()
-        {
-            _wrappedStream.Close();
-        }
+    /// <inheritdoc/>
+    public override Task CopyToAsync(Stream destination, int bufferSize, CancellationToken cancellationToken)
+    {
+        return _wrappedStream.CopyToAsync(destination, bufferSize, cancellationToken);
+    }
 
-        /// <inheritdoc/>
-        public override Task CopyToAsync(Stream destination, int bufferSize, CancellationToken cancellationToken)
-        {
-            return _wrappedStream.CopyToAsync(destination, bufferSize, cancellationToken);
-        }
+    /// <inheritdoc/>
+    [Obsolete("Not supported by DelegatingStream.")]
+    protected override WaitHandle CreateWaitHandle()
+    {
+        throw new NotSupportedException();
+    }
 
-        /// <inheritdoc/>
-        [Obsolete("Not supported by DelegatingStream.")]
-        protected override WaitHandle CreateWaitHandle()
+    /// <inheritdoc/>
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
         {
-            throw new NotSupportedException();
+            _wrappedStream.Dispose();
         }
+        base.Dispose(disposing);
+    }
 
-        /// <inheritdoc/>
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing)
-            {
-                _wrappedStream.Dispose();
-            }
-            base.Dispose(disposing);
-        }
+    /// <inheritdoc/>
+    public override int EndRead(IAsyncResult asyncResult)
+    {
+        return _wrappedStream.EndRead(asyncResult);
+    }
 
-        /// <inheritdoc/>
-        public override int EndRead(IAsyncResult asyncResult)
-        {
-            return _wrappedStream.EndRead(asyncResult);
-        }
+    /// <inheritdoc/>
+    public override void EndWrite(IAsyncResult asyncResult)
+    {
+        _wrappedStream.EndWrite(asyncResult);
+    }
 
-        /// <inheritdoc/>
-        public override void EndWrite(IAsyncResult asyncResult)
-        {
-            _wrappedStream.EndWrite(asyncResult);
-        }
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        return _wrappedStream.Equals(obj);
+    }
 
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
-        {
-            return _wrappedStream.Equals(obj);
-        }
+    /// <inheritdoc/>
+    public override void Flush()
+    {
+        _wrappedStream.Flush();
+    }
 
-        /// <inheritdoc/>
-        public override void Flush()
-        {
-            _wrappedStream.Flush();
-        }
+    /// <inheritdoc/>
+    public override Task FlushAsync(CancellationToken cancellationToken)
+    {
+        return _wrappedStream.FlushAsync(cancellationToken);
+    }
 
-        /// <inheritdoc/>
-        public override Task FlushAsync(CancellationToken cancellationToken)
-        {
-            return _wrappedStream.FlushAsync(cancellationToken);
-        }
+    /// <inheritdoc/>
+    public override int GetHashCode()
+    {
+        return _wrappedStream.GetHashCode();
+    }
 
-        /// <inheritdoc/>
-        public override int GetHashCode()
-        {
-            return _wrappedStream.GetHashCode();
-        }
+    /// <inheritdoc/>
+    public override int Read(byte[] buffer, int offset, int count)
+    {
+        return _wrappedStream.Read(buffer, offset, count);
+    }
 
-        /// <inheritdoc/>
-        public override int Read(byte[] buffer, int offset, int count)
-        {
-            return _wrappedStream.Read(buffer, offset, count);
-        }
+    /// <inheritdoc/>
+    public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+    {
+        return _wrappedStream.ReadAsync(buffer, offset, count, cancellationToken);
+    }
 
-        /// <inheritdoc/>
-        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
-        {
-            return _wrappedStream.ReadAsync(buffer, offset, count, cancellationToken);
-        }
+    /// <inheritdoc/>
+    public override int ReadByte()
+    {
+        return _wrappedStream.ReadByte();
+    }
 
-        /// <inheritdoc/>
-        public override int ReadByte()
-        {
-            return _wrappedStream.ReadByte();
-        }
+    /// <inheritdoc/>
+    public override long Seek(long offset, SeekOrigin origin)
+    {
+        return _wrappedStream.Seek(offset, origin);
+    }
 
-        /// <inheritdoc/>
-        public override long Seek(long offset, SeekOrigin origin)
-        {
-            return _wrappedStream.Seek(offset, origin);
-        }
+    /// <inheritdoc/>
+    public override void SetLength(long value)
+    {
+        _wrappedStream.SetLength(value);
+    }
 
-        /// <inheritdoc/>
-        public override void SetLength(long value)
-        {
-            _wrappedStream.SetLength(value);
-        }
+    /// <inheritdoc/>
+    public override string ToString()
+    {
+        return _wrappedStream.ToString();
+    }
 
-        /// <inheritdoc/>
-        public override string ToString()
-        {
-            return _wrappedStream.ToString();
-        }
+    /// <inheritdoc/>
+    public override void Write(byte[] buffer, int offset, int count)
+    {
+        _wrappedStream.Write(buffer, offset, count);
+    }
 
-        /// <inheritdoc/>
-        public override void Write(byte[] buffer, int offset, int count)
-        {
-            _wrappedStream.Write(buffer, offset, count);
-        }
+    /// <inheritdoc/>
+    public override Task WriteAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+    {
+        return _wrappedStream.WriteAsync(buffer, offset, count, cancellationToken);
+    }
 
-        /// <inheritdoc/>
-        public override Task WriteAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
-        {
-            return _wrappedStream.WriteAsync(buffer, offset, count, cancellationToken);
-        }
-
-        /// <inheritdoc/>
-        public override void WriteByte(byte value)
-        {
-            _wrappedStream.WriteByte(value);
-        }
+    /// <inheritdoc/>
+    public override void WriteByte(byte value)
+    {
+        _wrappedStream.WriteByte(value);
     }
 }

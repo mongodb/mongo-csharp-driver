@@ -21,89 +21,88 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Driver.Authentication.AWS.CredentialsSources;
 
-namespace MongoDB.Driver.Authentication.AWS.SaslSteps
+namespace MongoDB.Driver.Authentication.AWS.SaslSteps;
+
+internal sealed class AWSLastSaslStep : ISaslStep
 {
-    internal sealed class AWSLastSaslStep : ISaslStep
+    private static readonly ISet<string> s_serverResponseExpectedNames = new HashSet<string>(new[] { "h", "s" });
+
+    private readonly IClock _clock;
+    private readonly IAWSCredentialsSource _credentialsSource;
+    private readonly byte[] _nonce;
+
+    public AWSLastSaslStep(byte[] nonce, IAWSCredentialsSource credentialsSource, IClock clock)
     {
-        private static readonly ISet<string> s_serverResponseExpectedNames = new HashSet<string>(new[] { "h", "s" });
+        _nonce = nonce;
+        _credentialsSource = credentialsSource;
+        _clock = clock;
+    }
 
-        private readonly IClock _clock;
-        private readonly IAWSCredentialsSource _credentialsSource;
-        private readonly byte[] _nonce;
+    public (byte[] BytesToSendToServer, ISaslStep NextStep) Execute(
+        SaslConversation conversation,
+        byte[] bytesReceivedFromServer,
+        CancellationToken cancellationToken)
+    {
+        ParseServerResponse(conversation, bytesReceivedFromServer, out var serverNonce, out var host);
+        var credentials = _credentialsSource.GetCredentials(cancellationToken);
+        return (PreparePayload(credentials, serverNonce, host), null);
+    }
 
-        public AWSLastSaslStep(byte[] nonce, IAWSCredentialsSource credentialsSource, IClock clock)
+    public async Task<(byte[] BytesToSendToServer, ISaslStep NextStep)> ExecuteAsync(
+        SaslConversation conversation,
+        byte[] bytesReceivedFromServer,
+        CancellationToken cancellationToken)
+    {
+        ParseServerResponse(conversation, bytesReceivedFromServer, out var serverNonce, out var host);
+        var credentials = await _credentialsSource.GetCredentialsAsync(cancellationToken).ConfigureAwait(false);
+        return (PreparePayload(credentials, serverNonce, host), null);
+    }
+
+    private byte[] PreparePayload(AWSCredentials credentials, byte[] serverNonce, string host)
+    {
+        AWSSignatureVersion4.CreateAuthorizationRequest(
+            _clock.UtcNow,
+            credentials.AccessKeyId,
+            credentials.SecretAccessKey,
+            credentials.SessionToken,
+            serverNonce,
+            host,
+            out var authorizationHeader,
+            out var timestamp);
+
+        var document = new BsonDocument
         {
-            _nonce = nonce;
-            _credentialsSource = credentialsSource;
-            _clock = clock;
+            { "a", authorizationHeader },
+            { "d", timestamp },
+            { "t", credentials.SessionToken, credentials.SessionToken != null }
+        };
+
+        return document.ToBson();
+    }
+
+    private void ParseServerResponse(SaslConversation conversation, byte[] bytesReceivedFromServer, out byte[] serverNonce, out string host)
+    {
+        var serverFirstMessageDocument = BsonSerializer.Deserialize<BsonDocument>(bytesReceivedFromServer);
+        if (serverFirstMessageDocument.Names.Any(n => !s_serverResponseExpectedNames.Contains(n)))
+        {
+            var unexpectedNames = serverFirstMessageDocument.Names.Except(s_serverResponseExpectedNames);
+
+            throw new MongoAuthenticationException(
+                conversation.ConnectionId,
+                $"Server returned unexpected fields: {string.Join(", ", unexpectedNames)}.");
         }
 
-        public (byte[] BytesToSendToServer, ISaslStep NextStep) Execute(
-            SaslConversation conversation,
-            byte[] bytesReceivedFromServer,
-            CancellationToken cancellationToken)
+        serverNonce = serverFirstMessageDocument["s"].AsByteArray;
+        host = serverFirstMessageDocument["h"].AsString;
+
+        if (serverNonce.Length != AWSSaslMechanism.ClientNonceLength * 2 || !serverNonce.Take(AWSSaslMechanism.ClientNonceLength).SequenceEqual(_nonce))
         {
-            ParseServerResponse(conversation, bytesReceivedFromServer, out var serverNonce, out var host);
-            var credentials = _credentialsSource.GetCredentials(cancellationToken);
-            return (PreparePayload(credentials, serverNonce, host), null);
+            throw new MongoAuthenticationException(conversation.ConnectionId, "Server sent an invalid nonce.");
         }
 
-        public async Task<(byte[] BytesToSendToServer, ISaslStep NextStep)> ExecuteAsync(
-            SaslConversation conversation,
-            byte[] bytesReceivedFromServer,
-            CancellationToken cancellationToken)
+        if (host.Length < 1 || host.Length > 255 || host.Contains(".."))
         {
-            ParseServerResponse(conversation, bytesReceivedFromServer, out var serverNonce, out var host);
-            var credentials = await _credentialsSource.GetCredentialsAsync(cancellationToken).ConfigureAwait(false);
-            return (PreparePayload(credentials, serverNonce, host), null);
-        }
-
-        private byte[] PreparePayload(AWSCredentials credentials, byte[] serverNonce, string host)
-        {
-            AWSSignatureVersion4.CreateAuthorizationRequest(
-                _clock.UtcNow,
-                credentials.AccessKeyId,
-                credentials.SecretAccessKey,
-                credentials.SessionToken,
-                serverNonce,
-                host,
-                out var authorizationHeader,
-                out var timestamp);
-
-            var document = new BsonDocument
-            {
-                { "a", authorizationHeader },
-                { "d", timestamp },
-                { "t", credentials.SessionToken, credentials.SessionToken != null }
-            };
-
-            return document.ToBson();
-        }
-
-        private void ParseServerResponse(SaslConversation conversation, byte[] bytesReceivedFromServer, out byte[] serverNonce, out string host)
-        {
-            var serverFirstMessageDocument = BsonSerializer.Deserialize<BsonDocument>(bytesReceivedFromServer);
-            if (serverFirstMessageDocument.Names.Any(n => !s_serverResponseExpectedNames.Contains(n)))
-            {
-                var unexpectedNames = serverFirstMessageDocument.Names.Except(s_serverResponseExpectedNames);
-
-                throw new MongoAuthenticationException(
-                    conversation.ConnectionId,
-                    $"Server returned unexpected fields: {string.Join(", ", unexpectedNames)}.");
-            }
-
-            serverNonce = serverFirstMessageDocument["s"].AsByteArray;
-            host = serverFirstMessageDocument["h"].AsString;
-
-            if (serverNonce.Length != AWSSaslMechanism.ClientNonceLength * 2 || !serverNonce.Take(AWSSaslMechanism.ClientNonceLength).SequenceEqual(_nonce))
-            {
-                throw new MongoAuthenticationException(conversation.ConnectionId, "Server sent an invalid nonce.");
-            }
-
-            if (host.Length < 1 || host.Length > 255 || host.Contains(".."))
-            {
-                throw new MongoAuthenticationException(conversation.ConnectionId, "Server returned an invalid sts host.");
-            }
+            throw new MongoAuthenticationException(conversation.ConnectionId, "Server returned an invalid sts host.");
         }
     }
 }

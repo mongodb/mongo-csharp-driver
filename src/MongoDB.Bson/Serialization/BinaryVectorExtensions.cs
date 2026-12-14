@@ -13,26 +13,25 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization
+namespace MongoDB.Bson.Serialization;
+
+/// <summary>
+/// Contains extensions methods for <see cref="BinaryVector{TItem}"/>
+/// </summary>
+public static class BinaryVectorExtensions
 {
     /// <summary>
-    /// Contains extensions methods for <see cref="BinaryVector{TItem}"/>
+    /// Converts <see cref="BinaryVector{TItem}"/> to <see cref="BsonBinaryData"/>.
     /// </summary>
-    public static class BinaryVectorExtensions
+    /// <typeparam name="TItem">The .NET data type.</typeparam>
+    /// <param name="binaryVector">The binary vector.</param>
+    /// <returns>A <see cref="BsonBinaryData"/> instance.</returns>
+    public static BsonBinaryData ToBsonBinaryData<TItem>(this BinaryVector<TItem> binaryVector)
+        where TItem : struct
     {
-        /// <summary>
-        /// Converts <see cref="BinaryVector{TItem}"/> to <see cref="BsonBinaryData"/>.
-        /// </summary>
-        /// <typeparam name="TItem">The .NET data type.</typeparam>
-        /// <param name="binaryVector">The binary vector.</param>
-        /// <returns>A <see cref="BsonBinaryData"/> instance.</returns>
-        public static BsonBinaryData ToBsonBinaryData<TItem>(this BinaryVector<TItem> binaryVector)
-            where TItem : struct
-        {
-            var bytes = BinaryVectorWriter.WriteToBytes(binaryVector);
-            var binaryData = new BsonBinaryData(bytes, BsonBinarySubType.Vector);
+        var bytes = BinaryVectorWriter.WriteToBytes(binaryVector);
+        var binaryData = new BsonBinaryData(bytes, BsonBinarySubType.Vector);
 
-            return binaryData;
-        }
+        return binaryData;
     }
 }

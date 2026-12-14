@@ -19,69 +19,68 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+public sealed class JsonDrivenCreateCollectionTest : JsonDrivenDatabaseTest
 {
-    public sealed class JsonDrivenCreateCollectionTest : JsonDrivenDatabaseTest
+    private string _collectionName;
+    private readonly CreateCollectionOptions<BsonDocument> _createCollectionOptions;
+    private IClientSessionHandle _session;
+
+    public JsonDrivenCreateCollectionTest(IMongoDatabase database, Dictionary<string, object> objectMap)
+        : base(database, objectMap)
     {
-        private string _collectionName;
-        private readonly CreateCollectionOptions<BsonDocument> _createCollectionOptions;
-        private IClientSessionHandle _session;
+        _createCollectionOptions = new CreateCollectionOptions<BsonDocument>();
+    }
 
-        public JsonDrivenCreateCollectionTest(IMongoDatabase database, Dictionary<string, object> objectMap)
-            : base(database, objectMap)
+    public override void Arrange(BsonDocument document)
+    {
+        JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "arguments", "result");
+        base.Arrange(document);
+    }
+
+    protected override void CallMethod(CancellationToken cancellationToken)
+    {
+        if (_session == null)
         {
-            _createCollectionOptions = new CreateCollectionOptions<BsonDocument>();
+            _database.CreateCollection(_collectionName, options: _createCollectionOptions, cancellationToken: cancellationToken);
+        }
+        else
+        {
+            _database.CreateCollection(_session, _collectionName, options: _createCollectionOptions, cancellationToken: cancellationToken);
+        }
+    }
+
+    protected override async Task CallMethodAsync(CancellationToken cancellationToken)
+    {
+        if (_session == null)
+        {
+            await _database.CreateCollectionAsync(_collectionName, options: _createCollectionOptions, cancellationToken: cancellationToken).ConfigureAwait(false);
+        }
+        else
+        {
+            await _database.CreateCollectionAsync(_session, _collectionName, options: _createCollectionOptions, cancellationToken: cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    protected override void SetArgument(string name, BsonValue value)
+    {
+        switch (name)
+        {
+            case "collection":
+                _collectionName = value.AsString;
+                return;
+            case "session":
+                _session = (IClientSessionHandle)_objectMap[value.AsString];
+                return;
+            case "encryptedFields":
+                _createCollectionOptions.EncryptedFields = value.AsBsonDocument;
+                return;
+            case "validator":
+                _createCollectionOptions.Validator = new BsonDocumentFilterDefinition<BsonDocument>(value.AsBsonDocument);
+                return;
         }
 
-        public override void Arrange(BsonDocument document)
-        {
-            JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "arguments", "result");
-            base.Arrange(document);
-        }
-
-        protected override void CallMethod(CancellationToken cancellationToken)
-        {
-            if (_session == null)
-            {
-                _database.CreateCollection(_collectionName, options: _createCollectionOptions, cancellationToken: cancellationToken);
-            }
-            else
-            {
-                _database.CreateCollection(_session, _collectionName, options: _createCollectionOptions, cancellationToken: cancellationToken);
-            }
-        }
-
-        protected override async Task CallMethodAsync(CancellationToken cancellationToken)
-        {
-            if (_session == null)
-            {
-                await _database.CreateCollectionAsync(_collectionName, options: _createCollectionOptions, cancellationToken: cancellationToken).ConfigureAwait(false);
-            }
-            else
-            {
-                await _database.CreateCollectionAsync(_session, _collectionName, options: _createCollectionOptions, cancellationToken: cancellationToken).ConfigureAwait(false);
-            }
-        }
-
-        protected override void SetArgument(string name, BsonValue value)
-        {
-            switch (name)
-            {
-                case "collection":
-                    _collectionName = value.AsString;
-                    return;
-                case "session":
-                    _session = (IClientSessionHandle)_objectMap[value.AsString];
-                    return;
-                case "encryptedFields":
-                    _createCollectionOptions.EncryptedFields = value.AsBsonDocument;
-                    return;
-                case "validator":
-                    _createCollectionOptions.Validator = new BsonDocumentFilterDefinition<BsonDocument>(value.AsBsonDocument);
-                    return;
-            }
-
-            base.SetArgument(name, value);
-        }
+        base.SetArgument(name, value);
     }
 }

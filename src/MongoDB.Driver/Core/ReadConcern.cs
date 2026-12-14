@@ -18,203 +18,202 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Shared;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents a read concern.
+/// </summary>
+public sealed class ReadConcern : IEquatable<ReadConcern>, IConvertibleToBsonDocument
 {
+    private static readonly ReadConcern s_available = new ReadConcern(ReadConcernLevel.Available);
+    private static readonly ReadConcern s_default = new ReadConcern();
+    private static readonly ReadConcern s_linearizable = new ReadConcern(ReadConcernLevel.Linearizable);
+    private static readonly ReadConcern s_local = new ReadConcern(ReadConcernLevel.Local);
+    private static readonly ReadConcern s_majority = new ReadConcern(ReadConcernLevel.Majority);
+    private static readonly ReadConcern s_snapshot = new ReadConcern(ReadConcernLevel.Snapshot);
+
     /// <summary>
-    /// Represents a read concern.
+    /// Gets an available read concern.
     /// </summary>
-    public sealed class ReadConcern : IEquatable<ReadConcern>, IConvertibleToBsonDocument
+    public static ReadConcern Available => s_available;
+
+    /// <summary>
+    /// Gets a default read concern.
+    /// </summary>
+    public static ReadConcern Default => s_default;
+
+    /// <summary>
+    /// Gets a linearizable read concern.
+    /// </summary>
+    public static ReadConcern Linearizable => s_linearizable;
+
+    /// <summary>
+    /// Gets a local read concern.
+    /// </summary>
+    public static ReadConcern Local => s_local;
+
+    /// <summary>
+    /// Gets a majority read concern.
+    /// </summary>
+    public static ReadConcern Majority => s_majority;
+
+    /// <summary>
+    /// Gets a snapshot read concern.
+    /// </summary>
+    public static ReadConcern Snapshot => s_snapshot;
+
+    /// <summary>
+    /// Creates a read concern from a document.
+    /// </summary>
+    /// <param name="document">The document.</param>
+    /// <returns>A read concern.</returns>
+    public static ReadConcern FromBsonDocument(BsonDocument document)
     {
-        private static readonly ReadConcern s_available = new ReadConcern(ReadConcernLevel.Available);
-        private static readonly ReadConcern s_default = new ReadConcern();
-        private static readonly ReadConcern s_linearizable = new ReadConcern(ReadConcernLevel.Linearizable);
-        private static readonly ReadConcern s_local = new ReadConcern(ReadConcernLevel.Local);
-        private static readonly ReadConcern s_majority = new ReadConcern(ReadConcernLevel.Majority);
-        private static readonly ReadConcern s_snapshot = new ReadConcern(ReadConcernLevel.Snapshot);
+        var readConcern = ReadConcern.Default;
 
-        /// <summary>
-        /// Gets an available read concern.
-        /// </summary>
-        public static ReadConcern Available => s_available;
-
-        /// <summary>
-        /// Gets a default read concern.
-        /// </summary>
-        public static ReadConcern Default => s_default;
-
-        /// <summary>
-        /// Gets a linearizable read concern.
-        /// </summary>
-        public static ReadConcern Linearizable => s_linearizable;
-
-        /// <summary>
-        /// Gets a local read concern.
-        /// </summary>
-        public static ReadConcern Local => s_local;
-
-        /// <summary>
-        /// Gets a majority read concern.
-        /// </summary>
-        public static ReadConcern Majority => s_majority;
-
-        /// <summary>
-        /// Gets a snapshot read concern.
-        /// </summary>
-        public static ReadConcern Snapshot => s_snapshot;
-
-        /// <summary>
-        /// Creates a read concern from a document.
-        /// </summary>
-        /// <param name="document">The document.</param>
-        /// <returns>A read concern.</returns>
-        public static ReadConcern FromBsonDocument(BsonDocument document)
+        BsonValue levelValue;
+        if (document.TryGetValue("level", out levelValue))
         {
-            var readConcern = ReadConcern.Default;
-
-            BsonValue levelValue;
-            if (document.TryGetValue("level", out levelValue))
+            var level = (ReadConcernLevel)Enum.Parse(typeof(ReadConcernLevel), (string)levelValue, true);
+            switch (level)
             {
-                var level = (ReadConcernLevel)Enum.Parse(typeof(ReadConcernLevel), (string)levelValue, true);
-                switch (level)
-                {
-                    case ReadConcernLevel.Available:
-                        return ReadConcern.Available;
-                    case ReadConcernLevel.Linearizable:
-                        return ReadConcern.Linearizable;
-                    case ReadConcernLevel.Local:
-                        return ReadConcern.Local;
-                    case ReadConcernLevel.Majority:
-                        return ReadConcern.Majority;
-                    case ReadConcernLevel.Snapshot:
-                        return ReadConcern.Snapshot;
-                    default:
-                        throw new NotSupportedException($"The level {level} is not supported.");
-                }
+                case ReadConcernLevel.Available:
+                    return ReadConcern.Available;
+                case ReadConcernLevel.Linearizable:
+                    return ReadConcern.Linearizable;
+                case ReadConcernLevel.Local:
+                    return ReadConcern.Local;
+                case ReadConcernLevel.Majority:
+                    return ReadConcern.Majority;
+                case ReadConcernLevel.Snapshot:
+                    return ReadConcern.Snapshot;
+                default:
+                    throw new NotSupportedException($"The level {level} is not supported.");
             }
-
-            return readConcern;
         }
 
-        private readonly ReadConcernLevel? _level;
+        return readConcern;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ReadConcern" /> class.
-        /// </summary>
-        /// <param name="level">The level.</param>
-        public ReadConcern(Optional<ReadConcernLevel?> level = default(Optional<ReadConcernLevel?>))
+    private readonly ReadConcernLevel? _level;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ReadConcern" /> class.
+    /// </summary>
+    /// <param name="level">The level.</param>
+    public ReadConcern(Optional<ReadConcernLevel?> level = default(Optional<ReadConcernLevel?>))
+    {
+        _level = level.WithDefault(null);
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether this is the server's default read concern.
+    /// </summary>
+    /// <value>
+    ///   <c>true</c> if this instance is default; otherwise, <c>false</c>.
+    /// </value>
+    public bool IsServerDefault
+    {
+        get { return !_level.HasValue; }
+    }
+
+    /// <summary>
+    /// Gets the level.
+    /// </summary>
+    public ReadConcernLevel? Level
+    {
+        get { return _level; }
+    }
+
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        return Equals(obj as ReadConcern);
+    }
+
+    /// <inheritdoc/>
+    public bool Equals(ReadConcern other)
+    {
+        if (other == null)
         {
-            _level = level.WithDefault(null);
+            return false;
         }
 
-        /// <summary>
-        /// Gets a value indicating whether this is the server's default read concern.
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if this instance is default; otherwise, <c>false</c>.
-        /// </value>
-        public bool IsServerDefault
-        {
-            get { return !_level.HasValue; }
-        }
+        return _level == other._level;
+    }
 
-        /// <summary>
-        /// Gets the level.
-        /// </summary>
-        public ReadConcernLevel? Level
-        {
-            get { return _level; }
-        }
+    /// <inheritdoc/>
+    public override int GetHashCode()
+    {
+        return new Hasher()
+            .Hash(_level)
+            .GetHashCode();
+    }
 
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
+    /// <summary>
+    /// Converts this read concern to a BsonDocument suitable to be sent to the server.
+    /// </summary>
+    /// <returns>
+    /// A BsonDocument.
+    /// </returns>
+    public BsonDocument ToBsonDocument()
+    {
+        string level = null;
+        if (_level.HasValue)
         {
-            return Equals(obj as ReadConcern);
-        }
-
-        /// <inheritdoc/>
-        public bool Equals(ReadConcern other)
-        {
-            if (other == null)
+            switch (_level.Value)
             {
-                return false;
+                case ReadConcernLevel.Available:
+                    level = "available";
+                    break;
+                case ReadConcernLevel.Linearizable:
+                    level = "linearizable";
+                    break;
+                case ReadConcernLevel.Local:
+                    level = "local";
+                    break;
+                case ReadConcernLevel.Majority:
+                    level = "majority";
+                    break;
+                case ReadConcernLevel.Snapshot:
+                    level = "snapshot";
+                    break;
             }
-
-            return _level == other._level;
         }
 
-        /// <inheritdoc/>
-        public override int GetHashCode()
+        return new BsonDocument
         {
-            return new Hasher()
-                .Hash(_level)
-                .GetHashCode();
+            { "level", () => level, level != null }
+        };
+    }
+
+    /// <summary>
+    /// Returns a <see cref="System.String" /> that represents this instance.
+    /// </summary>
+    /// <returns>
+    /// A <see cref="System.String" /> that represents this instance.
+    /// </returns>
+    public override string ToString()
+    {
+        return ToBsonDocument().ToString();
+    }
+
+    /// <summary>
+    /// Returns a new instance of ReadConcern with some values changed.
+    /// </summary>
+    /// <param name="level">The level.</param>
+    /// <returns>
+    /// A ReadConcern.
+    /// </returns>
+    public ReadConcern With(Optional<ReadConcernLevel?> level = default(Optional<ReadConcernLevel?>))
+    {
+        if (level.Replaces(_level))
+        {
+            return new ReadConcern(level.WithDefault(_level));
         }
-
-        /// <summary>
-        /// Converts this read concern to a BsonDocument suitable to be sent to the server.
-        /// </summary>
-        /// <returns>
-        /// A BsonDocument.
-        /// </returns>
-        public BsonDocument ToBsonDocument()
+        else
         {
-            string level = null;
-            if (_level.HasValue)
-            {
-                switch (_level.Value)
-                {
-                    case ReadConcernLevel.Available:
-                        level = "available";
-                        break;
-                    case ReadConcernLevel.Linearizable:
-                        level = "linearizable";
-                        break;
-                    case ReadConcernLevel.Local:
-                        level = "local";
-                        break;
-                    case ReadConcernLevel.Majority:
-                        level = "majority";
-                        break;
-                    case ReadConcernLevel.Snapshot:
-                        level = "snapshot";
-                        break;
-                }
-            }
-
-            return new BsonDocument
-            {
-                { "level", () => level, level != null }
-            };
-        }
-
-        /// <summary>
-        /// Returns a <see cref="System.String" /> that represents this instance.
-        /// </summary>
-        /// <returns>
-        /// A <see cref="System.String" /> that represents this instance.
-        /// </returns>
-        public override string ToString()
-        {
-            return ToBsonDocument().ToString();
-        }
-
-        /// <summary>
-        /// Returns a new instance of ReadConcern with some values changed.
-        /// </summary>
-        /// <param name="level">The level.</param>
-        /// <returns>
-        /// A ReadConcern.
-        /// </returns>
-        public ReadConcern With(Optional<ReadConcernLevel?> level = default(Optional<ReadConcernLevel?>))
-        {
-            if (level.Replaces(_level))
-            {
-                return new ReadConcern(level.WithDefault(_level));
-            }
-            else
-            {
-                return this;
-            }
+            return this;
         }
     }
 }

@@ -20,58 +20,57 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+
+internal sealed class AstZipExpression : AstExpression
 {
-    internal sealed class AstZipExpression : AstExpression
+    private readonly AstExpression _defaults;
+    private readonly IReadOnlyList<AstExpression> _inputs;
+    private readonly bool? _useLongestLength;
+
+    public AstZipExpression(
+        IEnumerable<AstExpression> inputs,
+        bool? useLongestLength = null,
+        AstExpression defaults = null)
     {
-        private readonly AstExpression _defaults;
-        private readonly IReadOnlyList<AstExpression> _inputs;
-        private readonly bool? _useLongestLength;
+        _inputs = Ensure.IsNotNull(inputs, nameof(inputs)).AsReadOnlyList();
+        _useLongestLength = useLongestLength;
+        _defaults = defaults;
+    }
 
-        public AstZipExpression(
-            IEnumerable<AstExpression> inputs,
-            bool? useLongestLength = null,
-            AstExpression defaults = null)
+    public AstExpression Defaults => _defaults;
+    public IReadOnlyList<AstExpression> Inputs => _inputs;
+    public override AstNodeType NodeType => AstNodeType.ZipExpression;
+    public bool? UseLongestLength => _useLongestLength;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitZipExpression(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument
         {
-            _inputs = Ensure.IsNotNull(inputs, nameof(inputs)).AsReadOnlyList();
-            _useLongestLength = useLongestLength;
-            _defaults = defaults;
-        }
-
-        public AstExpression Defaults => _defaults;
-        public IReadOnlyList<AstExpression> Inputs => _inputs;
-        public override AstNodeType NodeType => AstNodeType.ZipExpression;
-        public bool? UseLongestLength => _useLongestLength;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitZipExpression(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument
-            {
-                { "$zip", new BsonDocument
-                    {
-                        { "inputs", new BsonArray(_inputs.Select(i => i.Render())) },
-                        { "useLongestLength", () => _useLongestLength.Value, _useLongestLength.HasValue },
-                        { "defaults", () => _defaults.Render(), _defaults != null }
-                    }
+            { "$zip", new BsonDocument
+                {
+                    { "inputs", new BsonArray(_inputs.Select(i => i.Render())) },
+                    { "useLongestLength", () => _useLongestLength.Value, _useLongestLength.HasValue },
+                    { "defaults", () => _defaults.Render(), _defaults != null }
                 }
-            };
-        }
-
-        public AstZipExpression Update(
-            IEnumerable<AstExpression> inputs,
-            AstExpression defaults)
-        {
-            if (inputs == _inputs && defaults == _defaults)
-            {
-                return this;
             }
+        };
+    }
 
-            return new AstZipExpression(inputs, _useLongestLength, defaults);
+    public AstZipExpression Update(
+        IEnumerable<AstExpression> inputs,
+        AstExpression defaults)
+    {
+        if (inputs == _inputs && defaults == _defaults)
+        {
+            return this;
         }
+
+        return new AstZipExpression(inputs, _useLongestLength, defaults);
     }
 }

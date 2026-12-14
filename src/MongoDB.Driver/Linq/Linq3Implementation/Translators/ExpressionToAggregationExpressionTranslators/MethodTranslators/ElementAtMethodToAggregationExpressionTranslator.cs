@@ -19,50 +19,49 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class ElementAtMethodToAggregationExpressionTranslator
 {
-    internal static class ElementAtMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(EnumerableOrQueryableMethod.ElementAtOverloads))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var sourceExpression = arguments[0];
+            var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
+            NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
+            var itemSerializer = ArraySerializerHelper.GetItemSerializer(sourceTranslation.Serializer);
 
-            if (method.IsOneOf(EnumerableOrQueryableMethod.ElementAtOverloads))
+            var indexExpression = arguments[1];
+            var indexTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, indexExpression);
+
+            AstExpression ast;
+            if (method.IsOneOf(EnumerableOrQueryableMethod.ElementAtOrDefault))
             {
-                var sourceExpression = arguments[0];
-                var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
-                NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
-                var itemSerializer = ArraySerializerHelper.GetItemSerializer(sourceTranslation.Serializer);
+                var defaultValue = itemSerializer.ValueType.GetDefaultValue();
+                var serializedDefaultValue = SerializationHelper.SerializeValue(itemSerializer, defaultValue);
 
-                var indexExpression = arguments[1];
-                var indexTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, indexExpression);
-
-                AstExpression ast;
-                if (method.IsOneOf(EnumerableOrQueryableMethod.ElementAtOrDefault))
-                {
-                    var defaultValue = itemSerializer.ValueType.GetDefaultValue();
-                    var serializedDefaultValue = SerializationHelper.SerializeValue(itemSerializer, defaultValue);
-
-                    var (sourceVarBinding, sourceAst) = AstExpression.UseVarIfNotSimple("source", sourceTranslation.Ast);
-                    var (indexVarBinding, indexAst) = AstExpression.UseVarIfNotSimple("index", indexTranslation.Ast);
-                    ast = AstExpression.Let(
-                        var1: sourceVarBinding,
-                        var2: indexVarBinding,
-                        @in: AstExpression.Cond(
-                            @if: AstExpression.Gte(indexAst, AstExpression.Size(sourceAst)),
-                            then: serializedDefaultValue,
-                            @else: AstExpression.ArrayElemAt(sourceAst, indexAst)));
-                }
-                else
-                {
-                    ast = AstExpression.ArrayElemAt(sourceTranslation.Ast, indexTranslation.Ast);
-                }
-
-                return new TranslatedExpression(expression, ast, itemSerializer);
+                var (sourceVarBinding, sourceAst) = AstExpression.UseVarIfNotSimple("source", sourceTranslation.Ast);
+                var (indexVarBinding, indexAst) = AstExpression.UseVarIfNotSimple("index", indexTranslation.Ast);
+                ast = AstExpression.Let(
+                    var1: sourceVarBinding,
+                    var2: indexVarBinding,
+                    @in: AstExpression.Cond(
+                        @if: AstExpression.Gte(indexAst, AstExpression.Size(sourceAst)),
+                        then: serializedDefaultValue,
+                        @else: AstExpression.ArrayElemAt(sourceAst, indexAst)));
+            }
+            else
+            {
+                ast = AstExpression.ArrayElemAt(sourceTranslation.Ast, indexTranslation.Ast);
             }
 
-            throw new ExpressionNotSupportedException(expression);
+            return new TranslatedExpression(expression, ast, itemSerializer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

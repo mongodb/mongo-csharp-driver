@@ -15,46 +15,45 @@
 
 using System;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
-{
-    internal enum AstDatePart
-    {
-        DayOfMonth,
-        DayOfWeek,
-        DayOfYear,
-        Hour,
-        IsoDayOfWeek,
-        IsoWeek,
-        IsoWeekYear,
-        Millisecond,
-        Minute,
-        Month,
-        Second,
-        Week,
-        Year
-    }
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 
-    internal static class AstDatePartExtensions
+internal enum AstDatePart
+{
+    DayOfMonth,
+    DayOfWeek,
+    DayOfYear,
+    Hour,
+    IsoDayOfWeek,
+    IsoWeek,
+    IsoWeekYear,
+    Millisecond,
+    Minute,
+    Month,
+    Second,
+    Week,
+    Year
+}
+
+internal static class AstDatePartExtensions
+{
+    public static string Render(this AstDatePart part)
     {
-        public static string Render(this AstDatePart part)
+        return part switch
         {
-            return part switch
-            {
-                AstDatePart.DayOfMonth => "$dayOfMonth",
-                AstDatePart.DayOfWeek => "$dayOfWeek",
-                AstDatePart.DayOfYear => "$dayOfYear",
-                AstDatePart.Hour => "$hour",
-                AstDatePart.IsoDayOfWeek => "$isoDayOfWeek",
-                AstDatePart.IsoWeek => "$isoWeek",
-                AstDatePart.IsoWeekYear => "$isoWeekYear",
-                AstDatePart.Millisecond => "$millisecond",
-                AstDatePart.Minute => "$minute",
-                AstDatePart.Month => "$month",
-                AstDatePart.Second => "$second",
-                AstDatePart.Week => "$week",
-                AstDatePart.Year => "$year",
-                _ => throw new InvalidOperationException($"Unexpected date part: {part}.")
-            };
-        }
+            AstDatePart.DayOfMonth => "$dayOfMonth",
+            AstDatePart.DayOfWeek => "$dayOfWeek",
+            AstDatePart.DayOfYear => "$dayOfYear",
+            AstDatePart.Hour => "$hour",
+            AstDatePart.IsoDayOfWeek => "$isoDayOfWeek",
+            AstDatePart.IsoWeek => "$isoWeek",
+            AstDatePart.IsoWeekYear => "$isoWeekYear",
+            AstDatePart.Millisecond => "$millisecond",
+            AstDatePart.Minute => "$minute",
+            AstDatePart.Month => "$month",
+            AstDatePart.Second => "$second",
+            AstDatePart.Week => "$week",
+            AstDatePart.Year => "$year",
+            _ => throw new InvalidOperationException($"Unexpected date part: {part}.")
+        };
     }
 }

@@ -13,29 +13,28 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Core
+namespace MongoDB.Driver.Core;
+
+/// <summary>
+/// Describing the type of the changed object.
+/// </summary>
+public enum ChangeStreamNamespaceType
 {
     /// <summary>
-    /// Describing the type of the changed object.
+    /// Unknown namespace type.
     /// </summary>
-    public enum ChangeStreamNamespaceType
-    {
-        /// <summary>
-        /// Unknown namespace type.
-        /// </summary>
-        Unknown = 0,
-        /// <summary>
-        /// Collection.
-        /// </summary>
-        Collection,
-        /// <summary>
-        /// Timeseries.
-        /// </summary>
-        Timeseries,
-        /// <summary>
-        /// View.
-        /// </summary>
-        View
-    }
+    Unknown = 0,
+    /// <summary>
+    /// Collection.
+    /// </summary>
+    Collection,
+    /// <summary>
+    /// Timeseries.
+    /// </summary>
+    Timeseries,
+    /// <summary>
+    /// View.
+    /// </summary>
+    View
 }
 

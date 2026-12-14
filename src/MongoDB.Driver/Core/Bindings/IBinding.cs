@@ -18,60 +18,59 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Driver.Core.Bindings;
+
+internal interface IBinding : IDisposable
 {
-    internal interface IBinding : IDisposable
-    {
-    }
+}
 
-    internal interface IReadBinding : IBinding
-    {
-        ReadPreference ReadPreference { get; }
+internal interface IReadBinding : IBinding
+{
+    ReadPreference ReadPreference { get; }
 
-        IChannelSourceHandle GetReadChannelSource(OperationContext operationContext);
-        Task<IChannelSourceHandle> GetReadChannelSourceAsync(OperationContext operationContext);
+    IChannelSourceHandle GetReadChannelSource(OperationContext operationContext);
+    Task<IChannelSourceHandle> GetReadChannelSourceAsync(OperationContext operationContext);
 
-        IChannelSourceHandle GetReadChannelSource(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers);
-        Task<IChannelSourceHandle> GetReadChannelSourceAsync(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers);
-    }
+    IChannelSourceHandle GetReadChannelSource(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers);
+    Task<IChannelSourceHandle> GetReadChannelSourceAsync(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers);
+}
 
-    internal interface IWriteBinding : IBinding
-    {
-        IChannelSourceHandle GetWriteChannelSource(OperationContext operationContext);
-        IChannelSourceHandle GetWriteChannelSource(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers);
-        IChannelSourceHandle GetWriteChannelSource(OperationContext operationContext, IMayUseSecondaryCriteria mayUseSecondary);
-        IChannelSourceHandle GetWriteChannelSource(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers, IMayUseSecondaryCriteria mayUseSecondary);
+internal interface IWriteBinding : IBinding
+{
+    IChannelSourceHandle GetWriteChannelSource(OperationContext operationContext);
+    IChannelSourceHandle GetWriteChannelSource(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers);
+    IChannelSourceHandle GetWriteChannelSource(OperationContext operationContext, IMayUseSecondaryCriteria mayUseSecondary);
+    IChannelSourceHandle GetWriteChannelSource(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers, IMayUseSecondaryCriteria mayUseSecondary);
 
-        Task<IChannelSourceHandle> GetWriteChannelSourceAsync(OperationContext operationContext);
-        Task<IChannelSourceHandle> GetWriteChannelSourceAsync(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers);
-        Task<IChannelSourceHandle> GetWriteChannelSourceAsync(OperationContext operationContext, IMayUseSecondaryCriteria mayUseSecondary);
-        Task<IChannelSourceHandle> GetWriteChannelSourceAsync(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers, IMayUseSecondaryCriteria mayUseSecondary);
-    }
+    Task<IChannelSourceHandle> GetWriteChannelSourceAsync(OperationContext operationContext);
+    Task<IChannelSourceHandle> GetWriteChannelSourceAsync(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers);
+    Task<IChannelSourceHandle> GetWriteChannelSourceAsync(OperationContext operationContext, IMayUseSecondaryCriteria mayUseSecondary);
+    Task<IChannelSourceHandle> GetWriteChannelSourceAsync(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers, IMayUseSecondaryCriteria mayUseSecondary);
+}
 
-    internal interface IReadWriteBinding : IReadBinding, IWriteBinding
-    {
-    }
+internal interface IReadWriteBinding : IReadBinding, IWriteBinding
+{
+}
 
-    internal interface IReadBindingHandle : IReadBinding
-    {
-        IReadBindingHandle Fork();
-    }
+internal interface IReadBindingHandle : IReadBinding
+{
+    IReadBindingHandle Fork();
+}
 
-    internal interface IWriteBindingHandle : IWriteBinding
-    {
-        IWriteBindingHandle Fork();
-    }
+internal interface IWriteBindingHandle : IWriteBinding
+{
+    IWriteBindingHandle Fork();
+}
 
-    internal interface IReadWriteBindingHandle : IReadWriteBinding, IReadBindingHandle, IWriteBindingHandle
-    {
-        new IReadWriteBindingHandle Fork();
-    }
+internal interface IReadWriteBindingHandle : IReadWriteBinding, IReadBindingHandle, IWriteBindingHandle
+{
+    new IReadWriteBindingHandle Fork();
+}
 
-    internal interface IMayUseSecondaryCriteria
-    {
-        ReadPreference EffectiveReadPreference { get; set; }
-        ReadPreference ReadPreference { get; }
+internal interface IMayUseSecondaryCriteria
+{
+    ReadPreference EffectiveReadPreference { get; set; }
+    ReadPreference ReadPreference { get; }
 
-        bool CanUseSecondary(ServerDescription server);
-    }
+    bool CanUseSecondary(ServerDescription server);
 }

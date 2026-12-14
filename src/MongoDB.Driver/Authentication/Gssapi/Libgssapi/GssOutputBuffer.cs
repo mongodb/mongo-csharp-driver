@@ -16,51 +16,50 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace MongoDB.Driver.Authentication.Gssapi.Libgssapi
+namespace MongoDB.Driver.Authentication.Gssapi.Libgssapi;
+
+[StructLayout(LayoutKind.Sequential)]
+internal class GssOutputBuffer : IDisposable
 {
-    [StructLayout(LayoutKind.Sequential)]
-    internal class GssOutputBuffer : IDisposable
+    // These fields are only modified by unmanaged libgssapi functions.
+    private readonly nuint _length = 0;
+    private readonly IntPtr _value = IntPtr.Zero;
+
+    ~GssOutputBuffer()
     {
-        // These fields are only modified by unmanaged libgssapi functions.
-        private readonly nuint _length = 0;
-        private readonly IntPtr _value = IntPtr.Zero;
+        Dispose(false);
+    }
 
-        ~GssOutputBuffer()
+    public IntPtr Value => _value;
+
+    public byte[] ToByteArray()
+    {
+        if (_length > int.MaxValue)
         {
-            Dispose(false);
+            throw new InvalidOperationException("GssOutputBuffer too large to read into a managed array.");
         }
 
-        public IntPtr Value => _value;
-
-        public byte[] ToByteArray()
+        var result = new byte[_length];
+        if (_length > 0)
         {
-            if (_length > int.MaxValue)
-            {
-                throw new InvalidOperationException("GssOutputBuffer too large to read into a managed array.");
-            }
-
-            var result = new byte[_length];
-            if (_length > 0)
-            {
-                Marshal.Copy(_value, result, 0, (int)_length);
-            }
-            return result;
+            Marshal.Copy(_value, result, 0, (int)_length);
         }
+        return result;
+    }
 
-        public void Dispose()
-        {
-            Dispose(true);
-            GC.SuppressFinalize(this);
-        }
+    public void Dispose()
+    {
+        Dispose(true);
+        GC.SuppressFinalize(this);
+    }
 
-        private void Dispose(bool disposing)
+    private void Dispose(bool disposing)
+    {
+        // disposing is unused because we are only cleaning up
+        // unmanaged resources belonging to this class.
+        if (_value != IntPtr.Zero)
         {
-            // disposing is unused because we are only cleaning up
-            // unmanaged resources belonging to this class.
-            if (_value != IntPtr.Zero)
-            {
-                _ = NativeMethods.gss_release_buffer(out _, this);
-            }
+            _ = NativeMethods.gss_release_buffer(out _, this);
         }
     }
 }

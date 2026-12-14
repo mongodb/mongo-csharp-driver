@@ -23,22 +23,21 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Operations;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
-{
-    public class BulkWriteErrorTests
-    {
-        [Theory]
-        [InlineData(0, ServerErrorCategory.Uncategorized)]
-        [InlineData(50, ServerErrorCategory.ExecutionTimeout)]
-        [InlineData(11000, ServerErrorCategory.DuplicateKey)]
-        [InlineData(11001, ServerErrorCategory.DuplicateKey)]
-        [InlineData(12582, ServerErrorCategory.DuplicateKey)]
-        public void Should_translate_category_correctly(int code, ServerErrorCategory expectedCategory)
-        {
-            var coreError = new BulkWriteOperationError(0, code, "blah", new BsonDocument());
-            var subject = BulkWriteError.FromCore(coreError);
+namespace MongoDB.Driver.Tests;
 
-            subject.Category.Should().Be(expectedCategory);
-        }
+public class BulkWriteErrorTests
+{
+    [Theory]
+    [InlineData(0, ServerErrorCategory.Uncategorized)]
+    [InlineData(50, ServerErrorCategory.ExecutionTimeout)]
+    [InlineData(11000, ServerErrorCategory.DuplicateKey)]
+    [InlineData(11001, ServerErrorCategory.DuplicateKey)]
+    [InlineData(12582, ServerErrorCategory.DuplicateKey)]
+    public void Should_translate_category_correctly(int code, ServerErrorCategory expectedCategory)
+    {
+        var coreError = new BulkWriteOperationError(0, code, "blah", new BsonDocument());
+        var subject = BulkWriteError.FromCore(coreError);
+
+        subject.Category.Should().Be(expectedCategory);
     }
 }

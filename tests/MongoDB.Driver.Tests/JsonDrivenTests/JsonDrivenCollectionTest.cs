@@ -17,85 +17,84 @@ using System.Collections.Generic;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+public abstract class JsonDrivenCollectionTest : JsonDrivenCommandTest
 {
-    public abstract class JsonDrivenCollectionTest : JsonDrivenCommandTest
+    protected IMongoCollection<BsonDocument> _collection;
+
+    protected JsonDrivenCollectionTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
+        : base(objectMap)
     {
-        protected IMongoCollection<BsonDocument> _collection;
+        _collection = collection;
+    }
 
-        protected JsonDrivenCollectionTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
-            : base(objectMap)
+    public override void Arrange(BsonDocument document)
+    {
+        JsonDrivenHelper.EnsureFieldEquals(document, "object", "collection");
+
+        if (document.TryGetValue("databaseOptions", out var databaseOptions))
         {
-            _collection = collection;
+            ParseDatabaseOptions(databaseOptions.AsBsonDocument);
         }
 
-        public override void Arrange(BsonDocument document)
+        if (document.TryGetValue("collectionOptions", out var collectionOptions))
         {
-            JsonDrivenHelper.EnsureFieldEquals(document, "object", "collection");
-
-            if (document.TryGetValue("databaseOptions", out var databaseOptions))
-            {
-                ParseDatabaseOptions(databaseOptions.AsBsonDocument);
-            }
-
-            if (document.TryGetValue("collectionOptions", out var collectionOptions))
-            {
-                ParseCollectionOptions(collectionOptions.AsBsonDocument);
-            }
-
-            base.Arrange(document);
+            ParseCollectionOptions(collectionOptions.AsBsonDocument);
         }
 
-        private void ParseCollectionOptions(BsonDocument document)
+        base.Arrange(document);
+    }
+
+    private void ParseCollectionOptions(BsonDocument document)
+    {
+        JsonDrivenHelper.EnsureAllFieldsAreValid(document, "readConcern", "readPreference", "writeConcern");
+
+        if (document.Contains("readConcern"))
         {
-            JsonDrivenHelper.EnsureAllFieldsAreValid(document, "readConcern", "readPreference", "writeConcern");
-
-            if (document.Contains("readConcern"))
-            {
-                var readConcern = ReadConcern.FromBsonDocument(document["readConcern"].AsBsonDocument);
-                _collection = _collection.WithReadConcern(readConcern);
-            }
-
-            if (document.Contains("readPreference"))
-            {
-                var readPreference = ReadPreference.FromBsonDocument(document["readPreference"].AsBsonDocument);
-                _collection = _collection.WithReadPreference(readPreference);
-            }
-
-            if (document.Contains("writeConcern"))
-            {
-                var writeConcern = WriteConcern.FromBsonDocument(document["writeConcern"].AsBsonDocument);
-                _collection = _collection.WithWriteConcern(writeConcern);
-            }
+            var readConcern = ReadConcern.FromBsonDocument(document["readConcern"].AsBsonDocument);
+            _collection = _collection.WithReadConcern(readConcern);
         }
 
-        private void ParseDatabaseOptions(BsonDocument document)
+        if (document.Contains("readPreference"))
         {
-            JsonDrivenHelper.EnsureAllFieldsAreValid(document, "readConcern", "readPreference", "writeConcern");
-
-            var database = _collection.Database;
-            if (document.Contains("readConcern"))
-            {
-                var readConcern = ReadConcern.FromBsonDocument(document["readConcern"].AsBsonDocument);
-                database = database.WithReadConcern(readConcern);
-            }
-
-            if (document.Contains("readPreference"))
-            {
-                var readPreference = ReadPreference.FromBsonDocument(document["readPreference"].AsBsonDocument);
-                database = database.WithReadPreference(readPreference);
-            }
-
-            if (document.Contains("writeConcern"))
-            {
-                var writeConcern = WriteConcern.FromBsonDocument(document["writeConcern"].AsBsonDocument);
-                database = database.WithWriteConcern(writeConcern);
-            }
-
-            // update _collection to be associated with the reconfigured database
-            _collection = database.GetCollection<BsonDocument>(
-                _collection.CollectionNamespace.CollectionName,
-                _collection.Settings);
+            var readPreference = ReadPreference.FromBsonDocument(document["readPreference"].AsBsonDocument);
+            _collection = _collection.WithReadPreference(readPreference);
         }
+
+        if (document.Contains("writeConcern"))
+        {
+            var writeConcern = WriteConcern.FromBsonDocument(document["writeConcern"].AsBsonDocument);
+            _collection = _collection.WithWriteConcern(writeConcern);
+        }
+    }
+
+    private void ParseDatabaseOptions(BsonDocument document)
+    {
+        JsonDrivenHelper.EnsureAllFieldsAreValid(document, "readConcern", "readPreference", "writeConcern");
+
+        var database = _collection.Database;
+        if (document.Contains("readConcern"))
+        {
+            var readConcern = ReadConcern.FromBsonDocument(document["readConcern"].AsBsonDocument);
+            database = database.WithReadConcern(readConcern);
+        }
+
+        if (document.Contains("readPreference"))
+        {
+            var readPreference = ReadPreference.FromBsonDocument(document["readPreference"].AsBsonDocument);
+            database = database.WithReadPreference(readPreference);
+        }
+
+        if (document.Contains("writeConcern"))
+        {
+            var writeConcern = WriteConcern.FromBsonDocument(document["writeConcern"].AsBsonDocument);
+            database = database.WithWriteConcern(writeConcern);
+        }
+
+        // update _collection to be associated with the reconfigured database
+        _collection = database.GetCollection<BsonDocument>(
+            _collection.CollectionNamespace.CollectionName,
+            _collection.Settings);
     }
 }

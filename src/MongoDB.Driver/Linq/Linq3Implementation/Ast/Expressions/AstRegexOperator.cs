@@ -15,26 +15,25 @@
 
 using System;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
-{
-    internal enum AstRegexOperator
-    {
-        Find,
-        FindAll,
-        Match
-    }
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 
-    internal static class AstRegexOperatorExtensions
+internal enum AstRegexOperator
+{
+    Find,
+    FindAll,
+    Match
+}
+
+internal static class AstRegexOperatorExtensions
+{
+    public static string Render(this AstRegexOperator @operator)
     {
-        public static string Render(this AstRegexOperator @operator)
+        return @operator switch
         {
-            return @operator switch
-            {
-                AstRegexOperator.Find => "$regexFind",
-                AstRegexOperator.FindAll => "$regexFindAll",
-                AstRegexOperator.Match => "$regexMatch",
-                _ => throw new InvalidOperationException($"Unexpected regex operator: {@operator}.")
-            };
-        }
+            AstRegexOperator.Find => "$regexFind",
+            AstRegexOperator.FindAll => "$regexFindAll",
+            AstRegexOperator.Match => "$regexMatch",
+            _ => throw new InvalidOperationException($"Unexpected regex operator: {@operator}.")
+        };
     }
 }

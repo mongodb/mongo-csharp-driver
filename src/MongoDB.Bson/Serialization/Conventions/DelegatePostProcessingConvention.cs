@@ -15,37 +15,36 @@
 
 using System;
 
-namespace MongoDB.Bson.Serialization.Conventions
+namespace MongoDB.Bson.Serialization.Conventions;
+
+/// <summary>
+/// A post processing convention that wraps a delegate.
+/// </summary>
+public class DelegatePostProcessingConvention : ConventionBase, IPostProcessingConvention
 {
+    private readonly Action<BsonClassMap> _action;
+
     /// <summary>
-    /// A post processing convention that wraps a delegate.
+    /// Initializes a new instance of the <see cref="DelegatePostProcessingConvention" /> class.
     /// </summary>
-    public class DelegatePostProcessingConvention : ConventionBase, IPostProcessingConvention
+    /// <param name="name">The name.</param>
+    /// <param name="action">The delegate.</param>
+    public DelegatePostProcessingConvention(string name, Action<BsonClassMap> action)
+        : base(name)
     {
-        private readonly Action<BsonClassMap> _action;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="DelegatePostProcessingConvention" /> class.
-        /// </summary>
-        /// <param name="name">The name.</param>
-        /// <param name="action">The delegate.</param>
-        public DelegatePostProcessingConvention(string name, Action<BsonClassMap> action)
-            : base(name)
+        if (action == null)
         {
-            if (action == null)
-            {
-                throw new ArgumentNullException("action");
-            }
-            _action = action;
+            throw new ArgumentNullException("action");
         }
+        _action = action;
+    }
 
-        /// <summary>
-        /// Applies a post processing modification to the class map.
-        /// </summary>
-        /// <param name="classMap">The class map.</param>
-        public void PostProcess(BsonClassMap classMap)
-        {
-            _action(classMap);
-        }
+    /// <summary>
+    /// Applies a post processing modification to the class map.
+    /// </summary>
+    /// <param name="classMap">The class map.</param>
+    public void PostProcess(BsonClassMap classMap)
+    {
+        _action(classMap);
     }
 }

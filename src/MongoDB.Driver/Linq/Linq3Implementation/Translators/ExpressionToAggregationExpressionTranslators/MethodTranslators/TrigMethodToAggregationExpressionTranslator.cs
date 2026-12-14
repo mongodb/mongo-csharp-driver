@@ -22,101 +22,100 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class TrigMethodToAggregationExpressionTranslator
 {
-    internal static class TrigMethodToAggregationExpressionTranslator
+    private static readonly IReadOnlyMethodInfoSet s_binaryTrigMethods;
+    private static readonly IReadOnlyMethodInfoSet s_unaryTrigMethods;
+
+    static TrigMethodToAggregationExpressionTranslator()
     {
-        private static readonly IReadOnlyMethodInfoSet s_binaryTrigMethods;
-        private static readonly IReadOnlyMethodInfoSet s_unaryTrigMethods;
+        s_binaryTrigMethods = MethodInfoSet.Create(
+        [
+            MathMethod.Atan2
+        ]);
 
-        static TrigMethodToAggregationExpressionTranslator()
+        s_unaryTrigMethods = MethodInfoSet.Create(
+        [
+            MathMethod.Acos,
+            MathMethod.Acosh,
+            MathMethod.Asin,
+            MathMethod.Asinh,
+            MathMethod.Atan,
+            MathMethod.Atanh,
+            MathMethod.Cos,
+            MathMethod.Cosh,
+            MathMethod.Sin,
+            MathMethod.Sinh,
+            MathMethod.Tan,
+            MathMethod.Tanh,
+            MongoDBMathMethod.DegreesToRadians,
+            MongoDBMathMethod.RadiansToDegrees
+        ]);
+    }
+
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+    {
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(s_unaryTrigMethods))
         {
-            s_binaryTrigMethods = MethodInfoSet.Create(
-            [
-                MathMethod.Atan2
-            ]);
+            var argExpression = arguments.Single();
+            var argTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, argExpression);
 
-            s_unaryTrigMethods = MethodInfoSet.Create(
-            [
-                MathMethod.Acos,
-                MathMethod.Acosh,
-                MathMethod.Asin,
-                MathMethod.Asinh,
-                MathMethod.Atan,
-                MathMethod.Atanh,
-                MathMethod.Cos,
-                MathMethod.Cosh,
-                MathMethod.Sin,
-                MathMethod.Sinh,
-                MathMethod.Tan,
-                MathMethod.Tanh,
-                MongoDBMathMethod.DegreesToRadians,
-                MongoDBMathMethod.RadiansToDegrees
-            ]);
+            var unaryOperator = ToUnaryOperator(method.Name);
+            AstExpression ast = AstExpression.Unary(unaryOperator, argTranslation.Ast);
+
+            return new TranslatedExpression(expression, ast, DoubleSerializer.Instance);
         }
 
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        if (method.IsOneOf(s_binaryTrigMethods))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var arg1Expression = arguments[0];
+            var arg1Translation = ExpressionToAggregationExpressionTranslator.Translate(context, arg1Expression);
 
-            if (method.IsOneOf(s_unaryTrigMethods))
-            {
-                var argExpression = arguments.Single();
-                var argTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, argExpression);
+            var arg2Expression = arguments[1];
+            var arg2Translation = ExpressionToAggregationExpressionTranslator.Translate(context, arg2Expression);
 
-                var unaryOperator = ToUnaryOperator(method.Name);
-                AstExpression ast = AstExpression.Unary(unaryOperator, argTranslation.Ast);
+            var binaryOperator = ToBinaryOperator(method.Name);
+            AstExpression ast = AstExpression.Binary(binaryOperator, arg1Translation.Ast, arg2Translation.Ast);
 
-                return new TranslatedExpression(expression, ast, DoubleSerializer.Instance);
-            }
-
-            if (method.IsOneOf(s_binaryTrigMethods))
-            {
-                var arg1Expression = arguments[0];
-                var arg1Translation = ExpressionToAggregationExpressionTranslator.Translate(context, arg1Expression);
-
-                var arg2Expression = arguments[1];
-                var arg2Translation = ExpressionToAggregationExpressionTranslator.Translate(context, arg2Expression);
-
-                var binaryOperator = ToBinaryOperator(method.Name);
-                AstExpression ast = AstExpression.Binary(binaryOperator, arg1Translation.Ast, arg2Translation.Ast);
-
-                return new TranslatedExpression(expression, ast, DoubleSerializer.Instance);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            return new TranslatedExpression(expression, ast, DoubleSerializer.Instance);
         }
 
-        private static AstBinaryOperator ToBinaryOperator(string methodName)
-        {
-            return methodName switch
-            {
-                "Atan2" => AstBinaryOperator.Atan2,
-                _ => throw new ArgumentException($"Unexpected method name: {methodName}.", nameof(methodName))
-            };
-        }
+        throw new ExpressionNotSupportedException(expression);
+    }
 
-        private static AstUnaryOperator ToUnaryOperator(string methodName)
+    private static AstBinaryOperator ToBinaryOperator(string methodName)
+    {
+        return methodName switch
         {
-            return methodName switch
-            {
-                "Acos" => AstUnaryOperator.Acos,
-                "Acosh" => AstUnaryOperator.Acosh,
-                "Asin" => AstUnaryOperator.Asin,
-                "Asinh" => AstUnaryOperator.Asinh,
-                "Atan" => AstUnaryOperator.Atan,
-                "Atanh" => AstUnaryOperator.Atanh,
-                "Cos" => AstUnaryOperator.Cos,
-                "Cosh" => AstUnaryOperator.Cosh,
-                "DegreesToRadians" => AstUnaryOperator.DegreesToRadians,
-                "RadiansToDegrees" => AstUnaryOperator.RadiansToDegrees,
-                "Sin" => AstUnaryOperator.Sin,
-                "Sinh" => AstUnaryOperator.Sinh,
-                "Tan" => AstUnaryOperator.Tan,
-                "Tanh" => AstUnaryOperator.Tanh,
-                _ => throw new ArgumentException($"Unexpected method name: {methodName}.", nameof(methodName))
-            };
-        }
+            "Atan2" => AstBinaryOperator.Atan2,
+            _ => throw new ArgumentException($"Unexpected method name: {methodName}.", nameof(methodName))
+        };
+    }
+
+    private static AstUnaryOperator ToUnaryOperator(string methodName)
+    {
+        return methodName switch
+        {
+            "Acos" => AstUnaryOperator.Acos,
+            "Acosh" => AstUnaryOperator.Acosh,
+            "Asin" => AstUnaryOperator.Asin,
+            "Asinh" => AstUnaryOperator.Asinh,
+            "Atan" => AstUnaryOperator.Atan,
+            "Atanh" => AstUnaryOperator.Atanh,
+            "Cos" => AstUnaryOperator.Cos,
+            "Cosh" => AstUnaryOperator.Cosh,
+            "DegreesToRadians" => AstUnaryOperator.DegreesToRadians,
+            "RadiansToDegrees" => AstUnaryOperator.RadiansToDegrees,
+            "Sin" => AstUnaryOperator.Sin,
+            "Sinh" => AstUnaryOperator.Sinh,
+            "Tan" => AstUnaryOperator.Tan,
+            "Tanh" => AstUnaryOperator.Tanh,
+            _ => throw new ArgumentException($"Unexpected method name: {methodName}.", nameof(methodName))
+        };
     }
 }

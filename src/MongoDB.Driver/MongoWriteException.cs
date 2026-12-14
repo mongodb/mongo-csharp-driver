@@ -17,80 +17,79 @@ using System;
 using System.Text;
 using MongoDB.Driver.Core.Connections;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents a write exception.
+/// </summary>
+public class MongoWriteException : MongoServerException
 {
-    /// <summary>
-    /// Represents a write exception.
-    /// </summary>
-    public class MongoWriteException : MongoServerException
+    internal static MongoWriteException FromBulkWriteException(MongoBulkWriteException bulkException)
     {
-        internal static MongoWriteException FromBulkWriteException(MongoBulkWriteException bulkException)
+        var writeConcernError = bulkException.WriteConcernError;
+        var writeError = bulkException.WriteErrors.Count > 0
+            ? bulkException.WriteErrors[0]
+            : null;
+
+        return new MongoWriteException(bulkException.ConnectionId, writeError, writeConcernError, bulkException);
+    }
+
+    private readonly WriteConcernError _writeConcernError;
+    private readonly WriteError _writeError;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="MongoWriteException" /> class.
+    /// </summary>
+    /// <param name="connectionId">The connection identifier.</param>
+    /// <param name="writeError">The write error.</param>
+    /// <param name="writeConcernError">The write concern error.</param>
+    /// <param name="innerException">The inner exception.</param>
+    public MongoWriteException(
+        ConnectionId connectionId,
+        WriteError writeError,
+        WriteConcernError writeConcernError,
+        Exception innerException)
+        : base(connectionId, FormatMessage(writeError, writeConcernError), innerException)
+    {
+        _writeError = writeError;
+        _writeConcernError = writeConcernError;
+        if (_writeConcernError != null)
         {
-            var writeConcernError = bulkException.WriteConcernError;
-            var writeError = bulkException.WriteErrors.Count > 0
-                ? bulkException.WriteErrors[0]
-                : null;
-
-            return new MongoWriteException(bulkException.ConnectionId, writeError, writeConcernError, bulkException);
-        }
-
-        private readonly WriteConcernError _writeConcernError;
-        private readonly WriteError _writeError;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MongoWriteException" /> class.
-        /// </summary>
-        /// <param name="connectionId">The connection identifier.</param>
-        /// <param name="writeError">The write error.</param>
-        /// <param name="writeConcernError">The write concern error.</param>
-        /// <param name="innerException">The inner exception.</param>
-        public MongoWriteException(
-            ConnectionId connectionId,
-            WriteError writeError,
-            WriteConcernError writeConcernError,
-            Exception innerException)
-            : base(connectionId, FormatMessage(writeError, writeConcernError), innerException)
-        {
-            _writeError = writeError;
-            _writeConcernError = writeConcernError;
-            if (_writeConcernError != null)
+            foreach (var errorLabel in _writeConcernError.ErrorLabels)
             {
-                foreach (var errorLabel in _writeConcernError.ErrorLabels)
-                {
-                    AddErrorLabel(errorLabel);
-                }
+                AddErrorLabel(errorLabel);
             }
         }
+    }
 
-        /// <summary>
-        /// Gets the write concern error.
-        /// </summary>
-        public WriteConcernError WriteConcernError
+    /// <summary>
+    /// Gets the write concern error.
+    /// </summary>
+    public WriteConcernError WriteConcernError
+    {
+        get { return _writeConcernError; }
+    }
+
+    /// <summary>
+    /// Gets the write error.
+    /// </summary>
+    public WriteError WriteError
+    {
+        get { return _writeError; }
+    }
+
+    private static string FormatMessage(WriteError writeError, WriteConcernError writeConcernError)
+    {
+        var sb = new StringBuilder("A write operation resulted in an error.");
+        if (writeError != null)
         {
-            get { return _writeConcernError; }
+            sb.Append($" WriteError: {writeError}.");
+        }
+        if (writeConcernError != null)
+        {
+            sb.Append($" WriteConcernError: {writeConcernError}.");
         }
 
-        /// <summary>
-        /// Gets the write error.
-        /// </summary>
-        public WriteError WriteError
-        {
-            get { return _writeError; }
-        }
-
-        private static string FormatMessage(WriteError writeError, WriteConcernError writeConcernError)
-        {
-            var sb = new StringBuilder("A write operation resulted in an error.");
-            if (writeError != null)
-            {
-                sb.Append($" WriteError: {writeError}.");
-            }
-            if (writeConcernError != null)
-            {
-                sb.Append($" WriteConcernError: {writeConcernError}.");
-            }
-
-            return sb.ToString();
-        }
+        return sb.ToString();
     }
 }

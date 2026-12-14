@@ -13,15 +13,14 @@
  * limitations under the License.
  */
 
-namespace MongoDB.TestHelpers
+namespace MongoDB.TestHelpers;
+
+public static class FluentAssertionsHelper
 {
-    public static class FluentAssertionsHelper
-    {
-        /// <summary>
-        /// Is needed to workaround issues with inner string.Format logic inside FluentAssertions  and '{' / '}' in the original message.
-        /// </summary>
-        /// <param name="stringToEscape">The original message.</param>
-        /// <returns>The escaped message.</returns>
-        public static string EscapeBraces(string stringToEscape) => stringToEscape.Replace("{", "{{").Replace("}", "}}");
-    }
+    /// <summary>
+    /// Is needed to workaround issues with inner string.Format logic inside FluentAssertions  and '{' / '}' in the original message.
+    /// </summary>
+    /// <param name="stringToEscape">The original message.</param>
+    /// <returns>The escaped message.</returns>
+    public static string EscapeBraces(string stringToEscape) => stringToEscape.Replace("{", "{{").Replace("}", "}}");
 }

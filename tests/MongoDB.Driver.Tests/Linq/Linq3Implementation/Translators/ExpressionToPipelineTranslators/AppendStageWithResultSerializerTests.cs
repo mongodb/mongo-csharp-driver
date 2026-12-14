@@ -21,70 +21,69 @@ using MongoDB.Driver.Linq;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
+
+// Regression test for CSHARP-4466.
+public class AppendStageWithResultSerializerTests : LinqIntegrationTest<AppendStageWithResultSerializerTests.ClassFixture>
 {
-    // Regression test for CSHARP-4466.
-    public class AppendStageWithResultSerializerTests : LinqIntegrationTest<AppendStageWithResultSerializerTests.ClassFixture>
+    public AppendStageWithResultSerializerTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public AppendStageWithResultSerializerTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void AppendStage_with_null_resultSerializer_should_work()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void AppendStage_with_null_resultSerializer_should_work()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable =
-                collection.AsQueryable()
-                .AppendStage<C, D>("{ $project : { X : '$_id', _id : 0 } }", resultSerializer: null);
+        var queryable =
+            collection.AsQueryable()
+            .AppendStage<C, D>("{ $project : { X : '$_id', _id : 0 } }", resultSerializer: null);
 
-            var stages = Translate(collection, queryable, out var outputSerializer);
+        var stages = Translate(collection, queryable, out var outputSerializer);
 
-            AssertStages(stages, "{ $project : { X : '$_id', _id : 0 } }");
-            outputSerializer.ValueType.Should().Be(typeof(D));
+        AssertStages(stages, "{ $project : { X : '$_id', _id : 0 } }");
+        outputSerializer.ValueType.Should().Be(typeof(D));
 
-            var results = queryable.ToList();
-            results.Select(x => x.X).Should().Equal(1, 2);
-        }
+        var results = queryable.ToList();
+        results.Select(x => x.X).Should().Equal(1, 2);
+    }
 
-        [Fact]
-        public void AppendStage_with_resultSerializer_should_work()
-        {
-            var collection = Fixture.Collection;
-            var resultSerializer = BsonSerializer.LookupSerializer<D>();
+    [Fact]
+    public void AppendStage_with_resultSerializer_should_work()
+    {
+        var collection = Fixture.Collection;
+        var resultSerializer = BsonSerializer.LookupSerializer<D>();
 
-            var queryable =
-                collection.AsQueryable()
-                .AppendStage<C, D>("{ $project : { X : '$_id', _id : 0 } }", resultSerializer);
+        var queryable =
+            collection.AsQueryable()
+            .AppendStage<C, D>("{ $project : { X : '$_id', _id : 0 } }", resultSerializer);
 
-            var stages = Translate(collection, queryable, out var outputSerializer);
+        var stages = Translate(collection, queryable, out var outputSerializer);
 
-            AssertStages(stages, "{ $project : { X : '$_id', _id : 0 } }");
-            outputSerializer.Should().BeSameAs(resultSerializer);
+        AssertStages(stages, "{ $project : { X : '$_id', _id : 0 } }");
+        outputSerializer.Should().BeSameAs(resultSerializer);
 
-            var results = queryable.ToList();
-            results.Select(x => x.X).Should().Equal(1, 2);
-        }
+        var results = queryable.ToList();
+        results.Select(x => x.X).Should().Equal(1, 2);
+    }
 
-        public class C
-        {
-            public int Id { get; set; }
-        }
+    public class C
+    {
+        public int Id { get; set; }
+    }
 
-        private class D
-        {
-            public int X { get; set; }
-        }
+    private class D
+    {
+        public int X { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<C>
-        {
-            protected override IEnumerable<C> InitialData =>
-            [
-                new C { Id = 1 },
-                new C { Id = 2 }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<C>
+    {
+        protected override IEnumerable<C> InitialData =>
+        [
+            new C { Id = 1 },
+            new C { Id = 2 }
+        ];
     }
 }

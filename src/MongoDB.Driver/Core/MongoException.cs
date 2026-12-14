@@ -17,74 +17,73 @@ using System;
 using System.Collections.Generic;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents a MongoDB exception.
+/// </summary>
+public class MongoException : Exception
 {
+    private readonly List<string> _errorLabels = new List<string>();
+
     /// <summary>
-    /// Represents a MongoDB exception.
+    /// Initializes a new instance of the <see cref="MongoException"/> class.
     /// </summary>
-    public class MongoException : Exception
+    /// <param name="message">The error message.</param>
+    public MongoException(string message)
+        : base(message)
     {
-        private readonly List<string> _errorLabels = new List<string>();
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MongoException"/> class.
-        /// </summary>
-        /// <param name="message">The error message.</param>
-        public MongoException(string message)
-            : base(message)
+    /// <summary>
+    /// Initializes a new instance of the <see cref="MongoException"/> class.
+    /// </summary>
+    /// <param name="message">The error message.</param>
+    /// <param name="innerException">The inner exception.</param>
+    public MongoException(string message, Exception innerException)
+        : base(message, innerException)
+    {
+    }
+
+    /// <summary>
+    /// Gets the error labels.
+    /// </summary>
+    /// <value>
+    /// The error labels.
+    /// </value>
+    public IReadOnlyList<string> ErrorLabels => _errorLabels;
+
+    /// <summary>
+    /// Adds an error label.
+    /// </summary>
+    /// <param name="errorLabel">The error label.</param>
+    public void AddErrorLabel(string errorLabel)
+    {
+        Ensure.IsNotNull(errorLabel, nameof(errorLabel));
+        if (!_errorLabels.Contains(errorLabel))
         {
+            _errorLabels.Add(errorLabel);
         }
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MongoException"/> class.
-        /// </summary>
-        /// <param name="message">The error message.</param>
-        /// <param name="innerException">The inner exception.</param>
-        public MongoException(string message, Exception innerException)
-            : base(message, innerException)
-        {
-        }
+    /// <summary>
+    /// Determines whether the exception has some error label.
+    /// </summary>
+    /// <param name="errorLabel">The error label.</param>
+    /// <returns>
+    ///   <c>true</c> if the exception has some error label; otherwise, <c>false</c>.
+    /// </returns>
+    public bool HasErrorLabel(string errorLabel)
+    {
+        return _errorLabels.Contains(errorLabel);
+    }
 
-        /// <summary>
-        /// Gets the error labels.
-        /// </summary>
-        /// <value>
-        /// The error labels.
-        /// </value>
-        public IReadOnlyList<string> ErrorLabels => _errorLabels;
-
-        /// <summary>
-        /// Adds an error label.
-        /// </summary>
-        /// <param name="errorLabel">The error label.</param>
-        public void AddErrorLabel(string errorLabel)
-        {
-            Ensure.IsNotNull(errorLabel, nameof(errorLabel));
-            if (!_errorLabels.Contains(errorLabel))
-            {
-                _errorLabels.Add(errorLabel);
-            }
-        }
-
-        /// <summary>
-        /// Determines whether the exception has some error label.
-        /// </summary>
-        /// <param name="errorLabel">The error label.</param>
-        /// <returns>
-        ///   <c>true</c> if the exception has some error label; otherwise, <c>false</c>.
-        /// </returns>
-        public bool HasErrorLabel(string errorLabel)
-        {
-            return _errorLabels.Contains(errorLabel);
-        }
-
-        /// <summary>
-        /// Removes the error label.
-        /// </summary>
-        /// <param name="errorLabel">The error label.</param>
-        public void RemoveErrorLabel(string errorLabel)
-        {
-            _errorLabels.Remove(errorLabel);
-        }
+    /// <summary>
+    /// Removes the error label.
+    /// </summary>
+    /// <param name="errorLabel">The error label.</param>
+    public void RemoveErrorLabel(string errorLabel)
+    {
+        _errorLabels.Remove(errorLabel);
     }
 }

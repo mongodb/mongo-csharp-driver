@@ -13,62 +13,61 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for BsonDocumentWrappers.
+/// </summary>
+public sealed class BsonDocumentWrapperSerializer : BsonValueSerializerBase<BsonDocumentWrapper>
 {
+    private static readonly BsonDocumentWrapperSerializer s_instance = new BsonDocumentWrapperSerializer();
+
     /// <summary>
-    /// Represents a serializer for BsonDocumentWrappers.
+    /// Initializes a new instance of the BsonDocumentWrapperSerializer class.
     /// </summary>
-    public sealed class BsonDocumentWrapperSerializer : BsonValueSerializerBase<BsonDocumentWrapper>
+    public BsonDocumentWrapperSerializer()
+        : base(BsonType.Document)
     {
-        private static readonly BsonDocumentWrapperSerializer s_instance = new BsonDocumentWrapperSerializer();
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the BsonDocumentWrapperSerializer class.
-        /// </summary>
-        public BsonDocumentWrapperSerializer()
-            : base(BsonType.Document)
-        {
-        }
+    /// <summary>
+    /// Gets an instance of the BsonDocumentWrapperSerializer class.
+    /// </summary>
+    public static BsonDocumentWrapperSerializer Instance
+    {
+        get { return s_instance; }
+    }
 
-        /// <summary>
-        /// Gets an instance of the BsonDocumentWrapperSerializer class.
-        /// </summary>
-        public static BsonDocumentWrapperSerializer Instance
-        {
-            get { return s_instance; }
-        }
+    /// <summary>
+    /// Deserializes a class.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    public override BsonDocumentWrapper Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        throw CreateCannotBeDeserializedException();
+    }
 
-        /// <summary>
-        /// Deserializes a class.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        public override BsonDocumentWrapper Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            throw CreateCannotBeDeserializedException();
-        }
+    /// <summary>
+    /// Deserializes a class.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>An object.</returns>
+    protected override BsonDocumentWrapper DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        throw CreateCannotBeDeserializedException();
+    }
 
-        /// <summary>
-        /// Deserializes a class.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>An object.</returns>
-        protected override BsonDocumentWrapper DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            throw CreateCannotBeDeserializedException();
-        }
-
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The object.</param>
-        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, BsonDocumentWrapper value)
-        {
-            value.Serializer.Serialize(context, value.Wrapped);
-        }
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The object.</param>
+    protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, BsonDocumentWrapper value)
+    {
+        value.Serializer.Serialize(context, value.Wrapped);
     }
 }

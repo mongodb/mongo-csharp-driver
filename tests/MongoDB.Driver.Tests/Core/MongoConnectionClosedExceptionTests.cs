@@ -22,20 +22,19 @@ using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Servers;
 using Xunit;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+public class MongoConnectionClosedExceptionTests
 {
-    public class MongoConnectionClosedExceptionTests
+    private readonly ConnectionId _connectionId = new ConnectionId(new ServerId(new ClusterId(1), new DnsEndPoint("localhost", 27017)), 2).WithServerValue(3);
+
+    [Fact]
+    public void constructor_should_initialize_subject()
     {
-        private readonly ConnectionId _connectionId = new ConnectionId(new ServerId(new ClusterId(1), new DnsEndPoint("localhost", 27017)), 2).WithServerValue(3);
+        var subject = new MongoConnectionClosedException(_connectionId);
 
-        [Fact]
-        public void constructor_should_initialize_subject()
-        {
-            var subject = new MongoConnectionClosedException(_connectionId);
-
-            subject.ConnectionId.Should().BeSameAs(_connectionId);
-            subject.InnerException.Should().BeNull();
-            subject.Message.Should().BeSameAs("The connection was closed while we were waiting our turn to use it.");
-        }
+        subject.ConnectionId.Should().BeSameAs(_connectionId);
+        subject.InnerException.Should().BeNull();
+        subject.Message.Should().BeSameAs("The connection was closed while we were waiting our turn to use it.");
     }
 }

@@ -20,78 +20,77 @@ using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+public sealed class JsonDrivenDistinctTest : JsonDrivenCollectionTest
 {
-    public sealed class JsonDrivenDistinctTest : JsonDrivenCollectionTest
+    private FieldDefinition<BsonDocument, BsonValue> _field;
+    private FilterDefinition<BsonDocument> _filter = new BsonDocument();
+    private readonly DistinctOptions _options = new DistinctOptions();
+    private List<BsonValue> _result;
+    private IClientSessionHandle _session;
+
+    public JsonDrivenDistinctTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
+        : base(collection, objectMap)
     {
-        private FieldDefinition<BsonDocument, BsonValue> _field;
-        private FilterDefinition<BsonDocument> _filter = new BsonDocument();
-        private readonly DistinctOptions _options = new DistinctOptions();
-        private List<BsonValue> _result;
-        private IClientSessionHandle _session;
+    }
 
-        public JsonDrivenDistinctTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
-            : base(collection, objectMap)
+    public override void Arrange(BsonDocument document)
+    {
+        JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "collectionOptions", "arguments", "result", "error");
+        base.Arrange(document);
+    }
+
+    protected override void AssertResult()
+    {
+        _result.Should().Equal(_expectedResult.AsBsonArray.Values);
+    }
+
+    protected override void CallMethod(CancellationToken cancellationToken)
+    {
+        IAsyncCursor<BsonValue> cursor;
+        if (_session == null)
         {
+            cursor = _collection.Distinct(_field, _filter, _options, cancellationToken);
+        }
+        else
+        {
+            cursor = _collection.Distinct(_session, _field, _filter, _options, cancellationToken);
+        }
+        _result = cursor.ToList(cancellationToken);
+    }
+
+    protected override async Task CallMethodAsync(CancellationToken cancellationToken)
+    {
+        IAsyncCursor<BsonValue> cursor;
+        if (_session == null)
+        {
+            cursor = await _collection.DistinctAsync(_field, _filter, _options, cancellationToken).ConfigureAwait(false);
+        }
+        else
+        {
+            cursor = await _collection.DistinctAsync(_session, _field, _filter, _options, cancellationToken).ConfigureAwait(false);
+        }
+        _result = await cursor.ToListAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    protected override void SetArgument(string name, BsonValue value)
+    {
+        switch (name)
+        {
+            case "fieldName":
+                _field = new StringFieldDefinition<BsonDocument, BsonValue>(value.AsString);
+                return;
+
+            case "filter":
+                _filter = new BsonDocumentFilterDefinition<BsonDocument>(value.AsBsonDocument);
+                return;
+
+            case "session":
+                _session = (IClientSessionHandle)_objectMap[value.AsString];
+                return;
         }
 
-        public override void Arrange(BsonDocument document)
-        {
-            JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "collectionOptions", "arguments", "result", "error");
-            base.Arrange(document);
-        }
-
-        protected override void AssertResult()
-        {
-            _result.Should().Equal(_expectedResult.AsBsonArray.Values);
-        }
-
-        protected override void CallMethod(CancellationToken cancellationToken)
-        {
-            IAsyncCursor<BsonValue> cursor;
-            if (_session == null)
-            {
-                cursor = _collection.Distinct(_field, _filter, _options, cancellationToken);
-            }
-            else
-            {
-                cursor = _collection.Distinct(_session, _field, _filter, _options, cancellationToken);
-            }
-            _result = cursor.ToList(cancellationToken);
-        }
-
-        protected override async Task CallMethodAsync(CancellationToken cancellationToken)
-        {
-            IAsyncCursor<BsonValue> cursor;
-            if (_session == null)
-            {
-                cursor = await _collection.DistinctAsync(_field, _filter, _options, cancellationToken).ConfigureAwait(false);
-            }
-            else
-            {
-                cursor = await _collection.DistinctAsync(_session, _field, _filter, _options, cancellationToken).ConfigureAwait(false);
-            }
-            _result = await cursor.ToListAsync(cancellationToken).ConfigureAwait(false);
-        }
-
-        protected override void SetArgument(string name, BsonValue value)
-        {
-            switch (name)
-            {
-                case "fieldName":
-                    _field = new StringFieldDefinition<BsonDocument, BsonValue>(value.AsString);
-                    return;
-
-                case "filter":
-                    _filter = new BsonDocumentFilterDefinition<BsonDocument>(value.AsBsonDocument);
-                    return;
-
-                case "session":
-                    _session = (IClientSessionHandle)_objectMap[value.AsString];
-                    return;
-            }
-
-            base.SetArgument(name, value);
-        }
+        base.SetArgument(name, value);
     }
 }

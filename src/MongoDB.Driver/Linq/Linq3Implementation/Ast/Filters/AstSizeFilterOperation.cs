@@ -17,28 +17,27 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
+
+internal sealed class AstSizeFilterOperation : AstFilterOperation
 {
-    internal sealed class AstSizeFilterOperation : AstFilterOperation
+    private readonly BsonValue _size;
+
+    public AstSizeFilterOperation(BsonValue size)
     {
-        private readonly BsonValue _size;
+        _size = Ensure.IsNotNull(size, nameof(size));
+    }
 
-        public AstSizeFilterOperation(BsonValue size)
-        {
-            _size = Ensure.IsNotNull(size, nameof(size));
-        }
+    public override AstNodeType NodeType => AstNodeType.SizeFilterOperation;
+    public BsonValue Size => _size;
 
-        public override AstNodeType NodeType => AstNodeType.SizeFilterOperation;
-        public BsonValue Size => _size;
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitSizeFilterOperation(this);
+    }
 
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitSizeFilterOperation(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument("$size", _size);
-        }
+    public override BsonValue Render()
+    {
+        return new BsonDocument("$size", _size);
     }
 }

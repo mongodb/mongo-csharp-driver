@@ -18,132 +18,131 @@ using System.Linq.Expressions;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Search
+namespace MongoDB.Driver.Search;
+
+/// <summary>
+/// A builder for a score modifier.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+public sealed class SearchScoreDefinitionBuilder<TDocument>
 {
     /// <summary>
-    /// A builder for a score modifier.
+    /// Creates a score modifier that multiplies a result's base score by a given number.
     /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    public sealed class SearchScoreDefinitionBuilder<TDocument>
+    /// <param name="value">The number to multiply the default base score by.</param>
+    /// <returns>
+    /// A boost score modifier.
+    /// </returns>
+    public SearchScoreDefinition<TDocument> Boost(double value) =>
+        new BoostValueSearchScoreDefinition<TDocument>(value);
+
+    /// <summary>
+    /// Creates a score modifier that multiples a result's base score by the value of a numeric
+    /// field in the documents.
+    /// </summary>
+    /// <param name="path">
+    /// The path to the numeric field whose value to multiply the default base score by.
+    /// </param>
+    /// <param name="undefined">
+    /// The numeric value to substitute if the numeric field is not found in the documents.
+    /// </param>
+    /// <returns>
+    /// A boost score modifier.
+    /// </returns>
+    public SearchScoreDefinition<TDocument> Boost(SearchPathDefinition<TDocument> path, double undefined = 0) =>
+        new BoostPathSearchScoreDefinition<TDocument>(path, undefined);
+
+    /// <summary>
+    /// Creates a score modifier that multiplies a result's base score by the value of a numeric
+    /// field in the documents.
+    /// </summary>
+    /// <param name="path">
+    /// The path to the numeric field whose value to multiply the default base score by.
+    /// </param>
+    /// <param name="undefined">
+    /// The numeric value to substitute if the numeric field is not found in the documents.
+    /// </param>
+    /// <returns>
+    /// A boost score modifier.
+    /// </returns>
+    public SearchScoreDefinition<TDocument> Boost(Expression<Func<TDocument, double>> path, double undefined = 0) =>
+        Boost(new ExpressionFieldDefinition<TDocument>(path), undefined);
+
+    /// <summary>
+    /// Creates a score modifier that replaces the base score with a given number.
+    /// </summary>
+    /// <param name="value">The number to replace the base score with.</param>
+    /// <returns>
+    /// A constant score modifier.
+    /// </returns>
+    public SearchScoreDefinition<TDocument> Constant(double value) =>
+        new ConstantSearchScoreDefinition<TDocument>(value);
+
+    /// <summary>
+    /// Creates a score modifier that computes the final score through an expression.
+    /// </summary>
+    /// <param name="function">The expression used to compute the score.</param>
+    /// <returns>
+    /// A function score modifier.
+    /// </returns>
+    public SearchScoreDefinition<TDocument> Function(SearchScoreFunction<TDocument> function) =>
+        new FunctionSearchScoreDefinition<TDocument>(function);
+}
+
+internal sealed class BoostPathSearchScoreDefinition<TDocument> : SearchScoreDefinition<TDocument>
+{
+    private readonly SearchPathDefinition<TDocument> _path;
+    private readonly double _undefined;
+
+    public BoostPathSearchScoreDefinition(SearchPathDefinition<TDocument> path, double undefined)
     {
-        /// <summary>
-        /// Creates a score modifier that multiplies a result's base score by a given number.
-        /// </summary>
-        /// <param name="value">The number to multiply the default base score by.</param>
-        /// <returns>
-        /// A boost score modifier.
-        /// </returns>
-        public SearchScoreDefinition<TDocument> Boost(double value) =>
-            new BoostValueSearchScoreDefinition<TDocument>(value);
-
-        /// <summary>
-        /// Creates a score modifier that multiples a result's base score by the value of a numeric
-        /// field in the documents.
-        /// </summary>
-        /// <param name="path">
-        /// The path to the numeric field whose value to multiply the default base score by.
-        /// </param>
-        /// <param name="undefined">
-        /// The numeric value to substitute if the numeric field is not found in the documents.
-        /// </param>
-        /// <returns>
-        /// A boost score modifier.
-        /// </returns>
-        public SearchScoreDefinition<TDocument> Boost(SearchPathDefinition<TDocument> path, double undefined = 0) =>
-            new BoostPathSearchScoreDefinition<TDocument>(path, undefined);
-
-        /// <summary>
-        /// Creates a score modifier that multiplies a result's base score by the value of a numeric
-        /// field in the documents.
-        /// </summary>
-        /// <param name="path">
-        /// The path to the numeric field whose value to multiply the default base score by.
-        /// </param>
-        /// <param name="undefined">
-        /// The numeric value to substitute if the numeric field is not found in the documents.
-        /// </param>
-        /// <returns>
-        /// A boost score modifier.
-        /// </returns>
-        public SearchScoreDefinition<TDocument> Boost(Expression<Func<TDocument, double>> path, double undefined = 0) =>
-            Boost(new ExpressionFieldDefinition<TDocument>(path), undefined);
-
-        /// <summary>
-        /// Creates a score modifier that replaces the base score with a given number.
-        /// </summary>
-        /// <param name="value">The number to replace the base score with.</param>
-        /// <returns>
-        /// A constant score modifier.
-        /// </returns>
-        public SearchScoreDefinition<TDocument> Constant(double value) =>
-            new ConstantSearchScoreDefinition<TDocument>(value);
-
-        /// <summary>
-        /// Creates a score modifier that computes the final score through an expression.
-        /// </summary>
-        /// <param name="function">The expression used to compute the score.</param>
-        /// <returns>
-        /// A function score modifier.
-        /// </returns>
-        public SearchScoreDefinition<TDocument> Function(SearchScoreFunction<TDocument> function) =>
-            new FunctionSearchScoreDefinition<TDocument>(function);
+        _path = Ensure.IsNotNull(path, nameof(path));
+        _undefined = undefined;
     }
 
-    internal sealed class BoostPathSearchScoreDefinition<TDocument> : SearchScoreDefinition<TDocument>
-    {
-        private readonly SearchPathDefinition<TDocument> _path;
-        private readonly double _undefined;
-
-        public BoostPathSearchScoreDefinition(SearchPathDefinition<TDocument> path, double undefined)
+    public override BsonDocument Render(RenderArgs<TDocument> args) =>
+        new("boost", new BsonDocument
         {
-            _path = Ensure.IsNotNull(path, nameof(path));
-            _undefined = undefined;
-        }
+            { "path", _path.Render(args) },
+            { "undefined", _undefined, _undefined != 0 }
+        });
+}
 
-        public override BsonDocument Render(RenderArgs<TDocument> args) =>
-            new("boost", new BsonDocument
-            {
-                { "path", _path.Render(args) },
-                { "undefined", _undefined, _undefined != 0 }
-            });
-    }
+internal sealed class BoostValueSearchScoreDefinition<TDocument> : SearchScoreDefinition<TDocument>
+{
+    private readonly double _value;
 
-    internal sealed class BoostValueSearchScoreDefinition<TDocument> : SearchScoreDefinition<TDocument>
+    public BoostValueSearchScoreDefinition(double value)
     {
-        private readonly double _value;
-
-        public BoostValueSearchScoreDefinition(double value)
-        {
-            _value = Ensure.IsGreaterThanZero(value, nameof(value));
-        }
-
-        public override BsonDocument Render(RenderArgs<TDocument> args) =>
-            new("boost", new BsonDocument("value", _value));
+        _value = Ensure.IsGreaterThanZero(value, nameof(value));
     }
 
-    internal sealed class ConstantSearchScoreDefinition<TDocument> : SearchScoreDefinition<TDocument>
+    public override BsonDocument Render(RenderArgs<TDocument> args) =>
+        new("boost", new BsonDocument("value", _value));
+}
+
+internal sealed class ConstantSearchScoreDefinition<TDocument> : SearchScoreDefinition<TDocument>
+{
+    private readonly double _value;
+
+    public ConstantSearchScoreDefinition(double value)
     {
-        private readonly double _value;
-
-        public ConstantSearchScoreDefinition(double value)
-        {
-            _value = Ensure.IsGreaterThanZero(value, nameof(value));
-        }
-
-        public override BsonDocument Render(RenderArgs<TDocument> args) =>
-            new("constant", new BsonDocument("value", _value));
+        _value = Ensure.IsGreaterThanZero(value, nameof(value));
     }
 
-    internal sealed class FunctionSearchScoreDefinition<TDocument> : SearchScoreDefinition<TDocument>
+    public override BsonDocument Render(RenderArgs<TDocument> args) =>
+        new("constant", new BsonDocument("value", _value));
+}
+
+internal sealed class FunctionSearchScoreDefinition<TDocument> : SearchScoreDefinition<TDocument>
+{
+    private readonly SearchScoreFunction<TDocument> _function;
+
+    public FunctionSearchScoreDefinition(SearchScoreFunction<TDocument> function)
     {
-        private readonly SearchScoreFunction<TDocument> _function;
-
-        public FunctionSearchScoreDefinition(SearchScoreFunction<TDocument> function)
-        {
-            _function = Ensure.IsNotNull(function, nameof(function));
-        }
-
-        public override BsonDocument Render(RenderArgs<TDocument> args) =>
-            new("function", _function.Render(args));
+        _function = Ensure.IsNotNull(function, nameof(function));
     }
+
+    public override BsonDocument Render(RenderArgs<TDocument> args) =>
+        new("function", _function.Render(args));
 }

@@ -15,28 +15,27 @@
 
 using System;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
-{
-    internal enum AstNullaryWindowOperator
-    {
-        Count,
-        DenseRank,
-        DocumentNumber,
-        Rank
-    }
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 
-    internal static class AstNullaryWindowOperatorExtensions
+internal enum AstNullaryWindowOperator
+{
+    Count,
+    DenseRank,
+    DocumentNumber,
+    Rank
+}
+
+internal static class AstNullaryWindowOperatorExtensions
+{
+    public static string Render(this AstNullaryWindowOperator @operator)
     {
-        public static string Render(this AstNullaryWindowOperator @operator)
+        return @operator switch
         {
-            return @operator switch
-            {
-                AstNullaryWindowOperator.Count => "$count",
-                AstNullaryWindowOperator.DenseRank => "$denseRank",
-                AstNullaryWindowOperator.DocumentNumber => "$documentNumber",
-                AstNullaryWindowOperator.Rank => "$rank",
-                _ => throw new InvalidOperationException($"Unexpected nullary window operator: {@operator}.")
-            };
-        }
+            AstNullaryWindowOperator.Count => "$count",
+            AstNullaryWindowOperator.DenseRank => "$denseRank",
+            AstNullaryWindowOperator.DocumentNumber => "$documentNumber",
+            AstNullaryWindowOperator.Rank => "$rank",
+            _ => throw new InvalidOperationException($"Unexpected nullary window operator: {@operator}.")
+        };
     }
 }

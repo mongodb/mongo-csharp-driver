@@ -16,44 +16,43 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Driver.Encryption;
+
+internal enum OperatingSystemPlatform
 {
-    internal enum OperatingSystemPlatform
+    Windows,
+    Linux,
+    MacOS,
+    Unknown
+}
+
+internal static class OperatingSystemHelper
+{
+    public static OperatingSystemPlatform CurrentOperatingSystem => s_currentOperatingSystem.Value;
+
+    private static readonly Lazy<OperatingSystemPlatform> s_currentOperatingSystem = new(DetermineOperatingSystemPlatform);
+
+    private static OperatingSystemPlatform DetermineOperatingSystemPlatform()
     {
-        Windows,
-        Linux,
-        MacOS,
-        Unknown
-    }
-
-    internal static class OperatingSystemHelper
-    {
-        public static OperatingSystemPlatform CurrentOperatingSystem => s_currentOperatingSystem.Value;
-
-        private static readonly Lazy<OperatingSystemPlatform> s_currentOperatingSystem = new(DetermineOperatingSystemPlatform);
-
-        private static OperatingSystemPlatform DetermineOperatingSystemPlatform()
-        {
 #if NET472
-            return OperatingSystemPlatform.Windows;
+        return OperatingSystemPlatform.Windows;
 #else
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
-            {
-                return OperatingSystemPlatform.Linux;
-            }
-            else if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
-            {
-                return OperatingSystemPlatform.MacOS;
-            }
-            else if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-            {
-                return OperatingSystemPlatform.Windows;
-            }
-            else
-            {
-                return OperatingSystemPlatform.Unknown;
-            }
-#endif
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+        {
+            return OperatingSystemPlatform.Linux;
         }
+        else if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
+        {
+            return OperatingSystemPlatform.MacOS;
+        }
+        else if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+        {
+            return OperatingSystemPlatform.Windows;
+        }
+        else
+        {
+            return OperatingSystemPlatform.Unknown;
+        }
+#endif
     }
 }

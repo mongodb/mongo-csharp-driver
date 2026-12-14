@@ -16,39 +16,38 @@
 using System.Collections.Generic;
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents options for the GraphLookup method.
+/// </summary>
+/// <typeparam name="TFrom">The type of from documents.</typeparam>
+/// <typeparam name="TAsElement">The type of the as field elements.</typeparam>
+/// <typeparam name="TOutput">The type of the output documents.</typeparam>
+public class AggregateGraphLookupOptions<TFrom, TAsElement, TOutput>
 {
     /// <summary>
-    /// Represents options for the GraphLookup method.
+    /// Gets or sets the TAsElement serialzier.
     /// </summary>
-    /// <typeparam name="TFrom">The type of from documents.</typeparam>
-    /// <typeparam name="TAsElement">The type of the as field elements.</typeparam>
-    /// <typeparam name="TOutput">The type of the output documents.</typeparam>
-    public class AggregateGraphLookupOptions<TFrom, TAsElement, TOutput>
-    {
-        /// <summary>
-        /// Gets or sets the TAsElement serialzier.
-        /// </summary>
-        public IBsonSerializer<TAsElement> AsElementSerializer { get; set; }
+    public IBsonSerializer<TAsElement> AsElementSerializer { get; set; }
 
-        /// <summary>
-        /// Gets or sets the TFrom serializer.
-        /// </summary>
-        public IBsonSerializer<TFrom> FromSerializer { get; set; }
+    /// <summary>
+    /// Gets or sets the TFrom serializer.
+    /// </summary>
+    public IBsonSerializer<TFrom> FromSerializer { get; set; }
 
-        /// <summary>
-        /// Gets or sets the maximum depth.
-        /// </summary>
-        public int? MaxDepth { get; set; }
+    /// <summary>
+    /// Gets or sets the maximum depth.
+    /// </summary>
+    public int? MaxDepth { get; set; }
 
-        /// <summary>
-        /// Gets or sets the output serializer.
-        /// </summary>
-        public IBsonSerializer<TOutput> OutputSerializer { get; set; }
+    /// <summary>
+    /// Gets or sets the output serializer.
+    /// </summary>
+    public IBsonSerializer<TOutput> OutputSerializer { get; set; }
 
-        /// <summary>
-        /// Gets the filter to restrict the search with.
-        /// </summary>
-        public FilterDefinition<TFrom> RestrictSearchWithMatch { get; set; }
-    }
+    /// <summary>
+    /// Gets the filter to restrict the search with.
+    /// </summary>
+    public FilterDefinition<TFrom> RestrictSearchWithMatch { get; set; }
 }

@@ -18,121 +18,120 @@ using MongoDB.Driver.Core.Clusters;
 using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Driver.Core.Events;
+
+/// <summary>
+/// Occurs after a message is received.
+/// </summary>
+public struct ConnectionReceivedMessageEvent : IEvent
 {
+    private readonly ConnectionId _connectionId;
+    private readonly TimeSpan _deserializationDuration;
+    private readonly TimeSpan _networkDuration;
+    private readonly int _length;
+    private readonly long? _operationId;
+    private readonly int _responseTo;
+    private readonly DateTime _timestamp;
+
     /// <summary>
-    /// Occurs after a message is received.
+    /// Initializes a new instance of the <see cref="ConnectionReceivedMessageEvent" /> struct.
     /// </summary>
-    public struct ConnectionReceivedMessageEvent : IEvent
+    /// <param name="connectionId">The connection identifier.</param>
+    /// <param name="responseTo">The id of the message we received a response to.</param>
+    /// <param name="length">The length of the received message.</param>
+    /// <param name="networkDuration">The duration of network time it took to receive the message.</param>
+    /// <param name="deserializationDuration">The duration of deserialization time it took to receive the message.</param>
+    /// <param name="operationId">The operation identifier.</param>
+    public ConnectionReceivedMessageEvent(ConnectionId connectionId, int responseTo, int length, TimeSpan networkDuration, TimeSpan deserializationDuration, long? operationId)
     {
-        private readonly ConnectionId _connectionId;
-        private readonly TimeSpan _deserializationDuration;
-        private readonly TimeSpan _networkDuration;
-        private readonly int _length;
-        private readonly long? _operationId;
-        private readonly int _responseTo;
-        private readonly DateTime _timestamp;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ConnectionReceivedMessageEvent" /> struct.
-        /// </summary>
-        /// <param name="connectionId">The connection identifier.</param>
-        /// <param name="responseTo">The id of the message we received a response to.</param>
-        /// <param name="length">The length of the received message.</param>
-        /// <param name="networkDuration">The duration of network time it took to receive the message.</param>
-        /// <param name="deserializationDuration">The duration of deserialization time it took to receive the message.</param>
-        /// <param name="operationId">The operation identifier.</param>
-        public ConnectionReceivedMessageEvent(ConnectionId connectionId, int responseTo, int length, TimeSpan networkDuration, TimeSpan deserializationDuration, long? operationId)
-        {
-            _connectionId = connectionId;
-            _responseTo = responseTo;
-            _length = length;
-            _networkDuration = networkDuration;
-            _deserializationDuration = deserializationDuration;
-            _operationId = operationId;
-            _timestamp = DateTime.UtcNow;
-        }
-
-        /// <summary>
-        /// Gets the cluster identifier.
-        /// </summary>
-        public ClusterId ClusterId
-        {
-            get { return _connectionId.ServerId.ClusterId; }
-        }
-
-        /// <summary>
-        /// Gets the connection identifier.
-        /// </summary>
-        public ConnectionId ConnectionId
-        {
-            get { return _connectionId; }
-        }
-
-        /// <summary>
-        /// Gets the duration of time it took to receive the message.
-        /// </summary>
-        public TimeSpan Duration
-        {
-            get { return _networkDuration + _deserializationDuration; }
-        }
-
-        /// <summary>
-        /// Gets the duration of deserialization time it took to receive the message.
-        /// </summary>
-        public TimeSpan DeserializationDuration
-        {
-            get { return _deserializationDuration; }
-        }
-
-        /// <summary>
-        /// Gets the duration of network time it took to receive the message.
-        /// </summary>
-        public TimeSpan NetworkDuration
-        {
-            get { return _networkDuration; }
-        }
-
-        /// <summary>
-        /// Gets the length of the received message.
-        /// </summary>
-        public int Length
-        {
-            get { return _length; }
-        }
-
-        /// <summary>
-        /// Gets the operation identifier.
-        /// </summary>
-        public long? OperationId
-        {
-            get { return _operationId; }
-        }
-
-        /// <summary>
-        /// Gets the id of the message we received a response to.
-        /// </summary>
-        public int ResponseTo
-        {
-            get { return _responseTo; }
-        }
-
-        /// <summary>
-        /// Gets the server identifier.
-        /// </summary>
-        public ServerId ServerId
-        {
-            get { return _connectionId.ServerId; }
-        }
-
-        /// <summary>
-        /// Gets the timestamp.
-        /// </summary>
-        public DateTime Timestamp
-        {
-            get { return _timestamp; }
-        }
-
-        EventType IEvent.Type => EventType.ConnectionReceivedMessage;
+        _connectionId = connectionId;
+        _responseTo = responseTo;
+        _length = length;
+        _networkDuration = networkDuration;
+        _deserializationDuration = deserializationDuration;
+        _operationId = operationId;
+        _timestamp = DateTime.UtcNow;
     }
+
+    /// <summary>
+    /// Gets the cluster identifier.
+    /// </summary>
+    public ClusterId ClusterId
+    {
+        get { return _connectionId.ServerId.ClusterId; }
+    }
+
+    /// <summary>
+    /// Gets the connection identifier.
+    /// </summary>
+    public ConnectionId ConnectionId
+    {
+        get { return _connectionId; }
+    }
+
+    /// <summary>
+    /// Gets the duration of time it took to receive the message.
+    /// </summary>
+    public TimeSpan Duration
+    {
+        get { return _networkDuration + _deserializationDuration; }
+    }
+
+    /// <summary>
+    /// Gets the duration of deserialization time it took to receive the message.
+    /// </summary>
+    public TimeSpan DeserializationDuration
+    {
+        get { return _deserializationDuration; }
+    }
+
+    /// <summary>
+    /// Gets the duration of network time it took to receive the message.
+    /// </summary>
+    public TimeSpan NetworkDuration
+    {
+        get { return _networkDuration; }
+    }
+
+    /// <summary>
+    /// Gets the length of the received message.
+    /// </summary>
+    public int Length
+    {
+        get { return _length; }
+    }
+
+    /// <summary>
+    /// Gets the operation identifier.
+    /// </summary>
+    public long? OperationId
+    {
+        get { return _operationId; }
+    }
+
+    /// <summary>
+    /// Gets the id of the message we received a response to.
+    /// </summary>
+    public int ResponseTo
+    {
+        get { return _responseTo; }
+    }
+
+    /// <summary>
+    /// Gets the server identifier.
+    /// </summary>
+    public ServerId ServerId
+    {
+        get { return _connectionId.ServerId; }
+    }
+
+    /// <summary>
+    /// Gets the timestamp.
+    /// </summary>
+    public DateTime Timestamp
+    {
+        get { return _timestamp; }
+    }
+
+    EventType IEvent.Type => EventType.ConnectionReceivedMessage;
 }

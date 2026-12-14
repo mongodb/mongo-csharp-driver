@@ -13,19 +13,18 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson
+namespace MongoDB.Bson;
+
+/// <summary>
+/// An interface for custom mappers that map an object to a BsonValue.
+/// </summary>
+public interface ICustomBsonTypeMapper
 {
     /// <summary>
-    /// An interface for custom mappers that map an object to a BsonValue.
+    /// Tries to map an object to a BsonValue.
     /// </summary>
-    public interface ICustomBsonTypeMapper
-    {
-        /// <summary>
-        /// Tries to map an object to a BsonValue.
-        /// </summary>
-        /// <param name="value">An object.</param>
-        /// <param name="bsonValue">The BsonValue.</param>
-        /// <returns>True if the mapping was successfull.</returns>
-        bool TryMapToBsonValue(object value, out BsonValue bsonValue);
-    }
+    /// <param name="value">An object.</param>
+    /// <param name="bsonValue">The BsonValue.</param>
+    /// <returns>True if the mapping was successfull.</returns>
+    bool TryMapToBsonValue(object value, out BsonValue bsonValue);
 }

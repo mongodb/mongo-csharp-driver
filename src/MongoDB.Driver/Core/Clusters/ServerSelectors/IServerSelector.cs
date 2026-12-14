@@ -16,19 +16,18 @@
 using System.Collections.Generic;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Clusters.ServerSelectors
+namespace MongoDB.Driver.Core.Clusters.ServerSelectors;
+
+/// <summary>
+/// Represents a selector that selects servers.
+/// </summary>
+public interface IServerSelector
 {
     /// <summary>
-    /// Represents a selector that selects servers.
+    /// Selects the servers.
     /// </summary>
-    public interface IServerSelector
-    {
-        /// <summary>
-        /// Selects the servers.
-        /// </summary>
-        /// <param name="cluster">The cluster.</param>
-        /// <param name="servers">The servers.</param>
-        /// <returns>The selected servers.</returns>
-        IEnumerable<ServerDescription> SelectServers(ClusterDescription cluster, IEnumerable<ServerDescription> servers);
-    }
+    /// <param name="cluster">The cluster.</param>
+    /// <param name="servers">The servers.</param>
+    /// <returns>The selected servers.</returns>
+    IEnumerable<ServerDescription> SelectServers(ClusterDescription cluster, IEnumerable<ServerDescription> servers);
 }

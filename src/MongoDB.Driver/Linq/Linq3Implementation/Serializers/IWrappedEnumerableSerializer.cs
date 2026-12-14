@@ -15,11 +15,10 @@
 
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Serializers
+namespace MongoDB.Driver.Linq.Linq3Implementation.Serializers;
+
+internal interface IWrappedEnumerableSerializer
 {
-    internal interface IWrappedEnumerableSerializer
-    {
-        string EnumerableFieldName { get; }
-        IBsonSerializer EnumerableElementSerializer { get; }
-    }
+    string EnumerableFieldName { get; }
+    IBsonSerializer EnumerableElementSerializer { get; }
 }

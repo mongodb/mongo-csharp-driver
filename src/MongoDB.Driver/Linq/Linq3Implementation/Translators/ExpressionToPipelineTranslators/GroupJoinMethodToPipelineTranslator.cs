@@ -23,75 +23,74 @@ using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
+
+internal static class GroupJoinMethodToPipelineTranslator
 {
-    internal static class GroupJoinMethodToPipelineTranslator
+    public static TranslatedPipeline Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedPipeline Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.Is(QueryableMethod.GroupJoin))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var outerExpression = arguments[0];
+            var pipeline = ExpressionToPipelineTranslator.Translate(context, outerExpression);
+            ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method);
 
-            if (method.Is(QueryableMethod.GroupJoin))
+            AstExpression outerAst;
+            var outerSerializer = pipeline.OutputSerializer;
+            if (outerSerializer is IWrappedValueSerializer wrappedSerializer)
             {
-                var outerExpression = arguments[0];
-                var pipeline = ExpressionToPipelineTranslator.Translate(context, outerExpression);
-                ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method);
-
-                AstExpression outerAst;
-                var outerSerializer = pipeline.OutputSerializer;
-                if (outerSerializer is IWrappedValueSerializer wrappedSerializer)
-                {
-                    outerAst = AstExpression.GetField(AstExpression.RootVar, wrappedSerializer.FieldName);
-                    outerSerializer = wrappedSerializer.ValueSerializer;
-                }
-                else
-                {
-                    outerAst = AstExpression.RootVar;
-                }
-
-                var wrapOuterStage = AstStage.Project(
-                    AstProject.Set("_outer", outerAst),
-                    AstProject.ExcludeId());
-                var wrappedOuterSerializer = WrappedValueSerializer.Create("_outer", outerSerializer);
-
-                var innerExpression = arguments[1];
-                var (innerCollectionName, innerSerializer) = innerExpression.GetCollectionInfoFromQueryable(containerExpression: expression);
-
-                var outerKeySelectorLambda = ExpressionHelper.UnquoteLambda(arguments[2]);
-                var localField = outerKeySelectorLambda.TranslateToDottedFieldName(context, wrappedOuterSerializer);
-
-                var innerKeySelectorLambda = ExpressionHelper.UnquoteLambda(arguments[3]);
-                var foreignField = innerKeySelectorLambda.TranslateToDottedFieldName(context, innerSerializer);
-
-                var lookupStage = AstStage.Lookup(
-                    from: innerCollectionName,
-                    localField,
-                    foreignField,
-                    @as: "_inner");
-
-                var resultSelectorLambda = ExpressionHelper.UnquoteLambda(arguments[4]);
-                var outerParameter = resultSelectorLambda.Parameters[0];
-                var outerField = AstExpression.GetField(AstExpression.RootVar, "_outer");
-                var outerSymbol = context.CreateSymbol(outerParameter, outerField, outerSerializer);
-                var innerParameter = resultSelectorLambda.Parameters[1];
-                var innerField = AstExpression.GetField(AstExpression.RootVar, "_inner");
-                var ienumerableInnerSerializer = IEnumerableSerializer.Create(innerSerializer);
-                var innerSymbol = context.CreateSymbol(innerParameter, innerField, ienumerableInnerSerializer);
-                var resultSelectorContext = context.WithSymbols(outerSymbol, innerSymbol);
-                var resultSelectorTranslation = ExpressionToAggregationExpressionTranslator.Translate(resultSelectorContext, resultSelectorLambda.Body);
-                var (projectStage, projectSerializer) = ProjectionHelper.CreateProjectStage(resultSelectorTranslation);
-
-                pipeline = pipeline.AddStages(
-                    wrapOuterStage,
-                    lookupStage,
-                    projectStage,
-                    projectSerializer);
-
-                return pipeline;
+                outerAst = AstExpression.GetField(AstExpression.RootVar, wrappedSerializer.FieldName);
+                outerSerializer = wrappedSerializer.ValueSerializer;
+            }
+            else
+            {
+                outerAst = AstExpression.RootVar;
             }
 
-            throw new ExpressionNotSupportedException(expression);
+            var wrapOuterStage = AstStage.Project(
+                AstProject.Set("_outer", outerAst),
+                AstProject.ExcludeId());
+            var wrappedOuterSerializer = WrappedValueSerializer.Create("_outer", outerSerializer);
+
+            var innerExpression = arguments[1];
+            var (innerCollectionName, innerSerializer) = innerExpression.GetCollectionInfoFromQueryable(containerExpression: expression);
+
+            var outerKeySelectorLambda = ExpressionHelper.UnquoteLambda(arguments[2]);
+            var localField = outerKeySelectorLambda.TranslateToDottedFieldName(context, wrappedOuterSerializer);
+
+            var innerKeySelectorLambda = ExpressionHelper.UnquoteLambda(arguments[3]);
+            var foreignField = innerKeySelectorLambda.TranslateToDottedFieldName(context, innerSerializer);
+
+            var lookupStage = AstStage.Lookup(
+                from: innerCollectionName,
+                localField,
+                foreignField,
+                @as: "_inner");
+
+            var resultSelectorLambda = ExpressionHelper.UnquoteLambda(arguments[4]);
+            var outerParameter = resultSelectorLambda.Parameters[0];
+            var outerField = AstExpression.GetField(AstExpression.RootVar, "_outer");
+            var outerSymbol = context.CreateSymbol(outerParameter, outerField, outerSerializer);
+            var innerParameter = resultSelectorLambda.Parameters[1];
+            var innerField = AstExpression.GetField(AstExpression.RootVar, "_inner");
+            var ienumerableInnerSerializer = IEnumerableSerializer.Create(innerSerializer);
+            var innerSymbol = context.CreateSymbol(innerParameter, innerField, ienumerableInnerSerializer);
+            var resultSelectorContext = context.WithSymbols(outerSymbol, innerSymbol);
+            var resultSelectorTranslation = ExpressionToAggregationExpressionTranslator.Translate(resultSelectorContext, resultSelectorLambda.Body);
+            var (projectStage, projectSerializer) = ProjectionHelper.CreateProjectStage(resultSelectorTranslation);
+
+            pipeline = pipeline.AddStages(
+                wrapOuterStage,
+                lookupStage,
+                projectStage,
+                projectSerializer);
+
+            return pipeline;
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }
