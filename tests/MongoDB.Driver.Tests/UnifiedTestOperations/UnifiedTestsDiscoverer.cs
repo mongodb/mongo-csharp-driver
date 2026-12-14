@@ -141,7 +141,7 @@ namespace MongoDB.Driver.Tests.UnifiedTestOperations
     public class UnifiedTestsTheoryAttribute(string path) : FactAttribute
     {
         public string Path { get; set; } = path;
-        public string SkippedTestsProvider { get; set; } = "__ignoredTests";
-        public string SkippedFilesProvider { get; set; } = "__ignoredTestFiles";
+        public string SkippedTestsProvider { get; set; } = "s_ignoredTests";
+        public string SkippedFilesProvider { get; set; } = "s_ignoredTestFiles";
     }
 }

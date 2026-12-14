@@ -143,14 +143,14 @@ namespace MongoDB.Driver
         /// </summary>
         public class Unacknowledged : ReplaceOneResult
         {
-            private static readonly Unacknowledged __instance = new Unacknowledged();
+            private static readonly Unacknowledged s_instance = new Unacknowledged();
 
             /// <summary>
             /// Gets the instance.
             /// </summary>
             public static Unacknowledged Instance
             {
-                get { return __instance; }
+                get { return s_instance; }
             }
 
             private Unacknowledged()

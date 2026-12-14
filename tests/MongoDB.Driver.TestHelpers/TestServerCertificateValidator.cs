@@ -33,10 +33,10 @@ public static class TestServerCertificateValidator
 {
     private const string ServerAuthenticationOid = "1.3.6.1.5.5.7.3.1"; // id-kp-serverAuth
 
-    private static readonly Lazy<X509Certificate2> __trustedCaCertificate =
+    private static readonly Lazy<X509Certificate2> s_trustedCaCertificate =
         new Lazy<X509Certificate2>(LoadTrustedCaCertificate, isThreadSafe: true);
 
-    public static bool IsConfigured => __trustedCaCertificate.Value != null;
+    public static bool IsConfigured => s_trustedCaCertificate.Value != null;
 
     public static void ConfigureKmsTls(AutoEncryptionOptions options)
     {
@@ -121,12 +121,12 @@ public static class TestServerCertificateValidator
 #if !NET472
         customChain.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck; // the test CA has no revocation endpoints
         customChain.ChainPolicy.TrustMode = X509ChainTrustMode.CustomRootTrust;
-        customChain.ChainPolicy.CustomTrustStore.Add(__trustedCaCertificate.Value);
+        customChain.ChainPolicy.CustomTrustStore.Add(s_trustedCaCertificate.Value);
         var isChainTrusted = customChain.Build(cert2);
 #else
         customChain.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck; // the test CA has no revocation endpoints
         customChain.ChainPolicy.VerificationFlags = X509VerificationFlags.AllowUnknownCertificateAuthority;
-        customChain.ChainPolicy.ExtraStore.Add(__trustedCaCertificate.Value);
+        customChain.ChainPolicy.ExtraStore.Add(s_trustedCaCertificate.Value);
 
         var isChainTrusted = customChain.Build(cert2);
 
@@ -136,7 +136,7 @@ public static class TestServerCertificateValidator
         isChainTrusted = isChainTrusted &&
             customChain.ChainElements.Count > 0 &&
             customChain.ChainElements[customChain.ChainElements.Count - 1].Certificate.RawData
-                .SequenceEqual(__trustedCaCertificate.Value.RawData) &&
+                .SequenceEqual(s_trustedCaCertificate.Value.RawData) &&
             customChain.ChainStatus.All(status =>
                 status.Status is X509ChainStatusFlags.NoError or X509ChainStatusFlags.UntrustedRoot);
 #endif

@@ -26,15 +26,15 @@ namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests
     [Trait("Category", "Integration")]
     public class MongoQueryableIntComparedToDoubleWithStringRepresentationTests
     {
-        private static readonly IMongoClient __client;
-        private static readonly IMongoCollection<C> __collection;
-        private static readonly IMongoDatabase __database;
+        private static readonly IMongoClient s_client;
+        private static readonly IMongoCollection<C> s_collection;
+        private static readonly IMongoDatabase s_database;
 
         static MongoQueryableIntComparedToDoubleWithStringRepresentationTests()
         {
-            __client = DriverTestConfiguration.Client;
-            __database = __client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
-            __collection = __database.GetCollection<C>(DriverTestConfiguration.CollectionNamespace.CollectionName);
+            s_client = DriverTestConfiguration.Client;
+            s_database = s_client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
+            s_collection = s_database.GetCollection<C>(DriverTestConfiguration.CollectionNamespace.CollectionName);
         }
 
         public class C
@@ -47,7 +47,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests
         [InlineData(1.5, "{ \"I\" : \"1.5\" }")]
         public void Where_operator_equal_should_render_correctly(double value, string expectedFilter)
         {
-            var subject = __collection.AsQueryable();
+            var subject = s_collection.AsQueryable();
 
             var queryable = subject.Where(x => x.I == value);
 
@@ -58,7 +58,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests
         [InlineData(1.5, "{ \"I\" : { \"$gt\" : \"1.5\" } }")]
         public void Where_operator_greater_than_should_render_correctly(double value, string expectedFilter)
         {
-            var subject = __collection.AsQueryable();
+            var subject = s_collection.AsQueryable();
 
             var queryable = subject.Where(x => x.I > value);
 
@@ -69,7 +69,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests
         [InlineData(1.5, "{ \"I\" : { \"$gte\" : \"1.5\" } }")]
         public void Where_operator_greater_than_or_equal_should_render_correctly(double value, string expectedFilter)
         {
-            var subject = __collection.AsQueryable();
+            var subject = s_collection.AsQueryable();
 
             var queryable = subject.Where(x => x.I >= value);
 
@@ -80,7 +80,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests
         [InlineData(1.5, "{ \"I\" : { \"$lt\" : \"1.5\" } }")]
         public void Where_operator_less_than_should_render_correctly(double value, string expectedFilter)
         {
-            var subject = __collection.AsQueryable();
+            var subject = s_collection.AsQueryable();
 
             var queryable = subject.Where(x => x.I < value);
 
@@ -91,7 +91,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests
         [InlineData(1.5, "{ \"I\" : { \"$lte\" : \"1.5\" } }")]
         public void Where_operator_less_than_or_equal_should_render_correctly(double value, string expectedFilter)
         {
-            var subject = __collection.AsQueryable();
+            var subject = s_collection.AsQueryable();
 
             var queryable = subject.Where(x => x.I <= value);
 
@@ -102,7 +102,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests
         [InlineData(1.5, "{ \"I\" : { \"$ne\" : \"1.5\" } }")]
         public void Where_operator_not_equal_should_render_correctly(double value, string expectedFilter)
         {
-            var subject = __collection.AsQueryable();
+            var subject = s_collection.AsQueryable();
 
             var queryable = subject.Where(x => x.I != value);
 

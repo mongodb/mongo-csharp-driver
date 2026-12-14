@@ -637,7 +637,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests.Translator
 
         private ProjectedResult<TResult> Group<TKey, TResult>(Expression<Func<Root, TKey>> idProjector, Expression<Func<IGrouping<TKey, Root>, TResult>> groupProjector)
         {
-            var queryable = __collection.AsQueryable()
+            var queryable = s_collection.AsQueryable()
                 .GroupBy(idProjector)
                 .Select(groupProjector);
 
@@ -649,7 +649,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests.Translator
             var stages = pipeline.Ast.Stages.Select(s => s.Render()).Cast<BsonDocument>().ToList();
             stages.Insert(1, new BsonDocument("$sort", new BsonDocument("_id", 1))); // force a standard order for testing purposes
             var pipelineDefinition = new BsonDocumentStagePipelineDefinition<Root, TResult>(stages, outputSerializer: (IBsonSerializer<TResult>)pipeline.OutputSerializer);
-            var results = __collection.Aggregate(pipelineDefinition).ToList();
+            var results = s_collection.Aggregate(pipelineDefinition).ToList();
 
             stages.RemoveAt(1); // remove $sort added above for predictable testing
             return new ProjectedResult<TResult>

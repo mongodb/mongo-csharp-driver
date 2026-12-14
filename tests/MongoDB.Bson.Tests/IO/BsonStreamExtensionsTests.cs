@@ -477,7 +477,7 @@ namespace MongoDB.Bson.Tests.IO
         [Fact]
         public void static_constructor_should_initialize_validBsonTypes()
         {
-            var validBsonTypes = Reflector.GetStaticFieldValue(typeof(BsonStreamExtensions), "__validBsonTypes") as bool[];
+            var validBsonTypes = Reflector.GetStaticFieldValue(typeof(BsonStreamExtensions), "s_validBsonTypes") as bool[];
 
             validBsonTypes.Should().HaveCount(256);
             for (var n = 0; n < 256; n++)

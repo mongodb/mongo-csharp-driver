@@ -28,30 +28,30 @@ namespace MongoDB.Driver.Core.Servers
     public class ServerDescriptionTests
     {
         #region static
-        private static readonly ClusterId __clusterId;
-        private static readonly DnsEndPoint __endPoint;
-        private static readonly ServerId __serverId;
+        private static readonly ClusterId s_clusterId;
+        private static readonly DnsEndPoint s_endPoint;
+        private static readonly ServerId s_serverId;
 
         static ServerDescriptionTests()
         {
-            __clusterId = new ClusterId();
-            __endPoint = new DnsEndPoint("localhost", 27017);
-            __serverId = new ServerId(__clusterId, __endPoint);
+            s_clusterId = new ClusterId();
+            s_endPoint = new DnsEndPoint("localhost", 27017);
+            s_serverId = new ServerId(s_clusterId, s_endPoint);
         }
         #endregion
 
         [Fact]
         public void Constructor_with_serverId_and_endPoint_only_should_return_disconnected_instance()
         {
-            var subject = new ServerDescription(__serverId, __endPoint);
+            var subject = new ServerDescription(s_serverId, s_endPoint);
             subject.AverageRoundTripTime.Should().Be(TimeSpan.Zero);
             subject.CanonicalEndPoint.Should().BeNull();
             subject.ElectionId.Should().BeNull();
-            subject.EndPoint.Should().Be(__endPoint);
+            subject.EndPoint.Should().Be(s_endPoint);
             subject.HelloOk.Should().BeFalse();
             subject.LogicalSessionTimeout.Should().NotHaveValue();
             subject.ReplicaSetConfig.Should().BeNull();
-            subject.ServerId.Should().Be(__serverId);
+            subject.ServerId.Should().Be(s_serverId);
             subject.State.Should().Be(ServerState.Disconnected);
             subject.Tags.Should().BeNull();
             subject.Type.Should().Be(ServerType.Unknown);
@@ -77,8 +77,8 @@ namespace MongoDB.Driver.Core.Servers
             var wireVersionRange = new Range<int>(6, 14);
 
             var subject = new ServerDescription(
-                __serverId,
-                __endPoint,
+                s_serverId,
+                s_endPoint,
                 state: state,
                 type: type,
                 averageRoundTripTime: averageRoundTripTime,
@@ -93,11 +93,11 @@ namespace MongoDB.Driver.Core.Servers
             subject.AverageRoundTripTime.Should().Be(TimeSpan.FromSeconds(1));
             subject.CanonicalEndPoint.Should().Be(canonicalEndPoint);
             subject.ElectionId.Should().Be(electionId);
-            subject.EndPoint.Should().Be(__endPoint);
+            subject.EndPoint.Should().Be(s_endPoint);
             subject.HelloOk.Should().Be(helloOk);
             subject.LogicalSessionTimeout.Should().Be(logicalSessionTimeout);
             subject.ReplicaSetConfig.Should().Be(replicaSetConfig);
-            subject.ServerId.Should().Be(__serverId);
+            subject.ServerId.Should().Be(s_serverId);
             subject.State.Should().Be(state);
             subject.Tags.Should().Be(tags);
             subject.Type.Should().Be(type);
@@ -170,7 +170,7 @@ namespace MongoDB.Driver.Core.Servers
                 "name",
                 new DnsEndPoint("localhost", 27017),
                 1);
-            var serverId = new ServerId(__clusterId, endPoint);
+            var serverId = new ServerId(s_clusterId, endPoint);
             var state = ServerState.Connected;
             var tags = new TagSet(new[] { new Tag("x", "a") });
             var type = ServerType.ReplicaSetPrimary;
@@ -196,7 +196,7 @@ namespace MongoDB.Driver.Core.Servers
                 case "AverageRoundTripTime": averageRoundTripTime = averageRoundTripTime.Add(TimeSpan.FromSeconds(1)); break;
                 case "CanonicalEndPoint": canonicalEndPoint = new DnsEndPoint("localhost", 27018); break;
                 case "ElectionId": electionId = new ElectionId(ObjectId.Empty); break;
-                case "EndPoint": endPoint = new DnsEndPoint(endPoint.Host, endPoint.Port + 1); serverId = new ServerId(__clusterId, endPoint); break;
+                case "EndPoint": endPoint = new DnsEndPoint(endPoint.Host, endPoint.Port + 1); serverId = new ServerId(s_clusterId, endPoint); break;
                 case "HelloOk": helloOk = !helloOk; break;
                 case "LogicalSessionTimeout": logicalSessionTimeout = TimeSpan.FromMinutes(2); break;
                 case "ReplicaSetConfig": replicaSetConfig = new ReplicaSetConfig(replicaSetConfig.Members, "newname", replicaSetConfig.Primary, replicaSetConfig.Version); break;
@@ -232,13 +232,13 @@ namespace MongoDB.Driver.Core.Servers
         {
             var lastUpdateTimestamp = DateTime.UtcNow;
             ServerDescription subject = new ServerDescription(
-                __serverId,
-                __endPoint,
+                s_serverId,
+                s_endPoint,
                 type: ServerType.Standalone,
                 lastUpdateTimestamp: lastUpdateTimestamp);
             ServerDescription serverDescription2 = new ServerDescription(
-                __serverId,
-                __endPoint,
+                s_serverId,
+                s_endPoint,
                 type: ServerType.Standalone,
                 lastUpdateTimestamp: lastUpdateTimestamp);
             subject.Equals(serverDescription2).Should().BeTrue();
@@ -262,7 +262,7 @@ namespace MongoDB.Driver.Core.Servers
         public void SdamEquals_should_return_false_when_any_sdam_field_is_not_equal(string notEqualField)
         {
             var endPoint = new DnsEndPoint("localhost", 27017);
-            var serverId = new ServerId(__clusterId, endPoint);
+            var serverId = new ServerId(s_clusterId, endPoint);
             var type = ServerType.ReplicaSetPrimary;
             var wireVersionRange = new Range<int>(6, 14);
             var canonicalEndPoint = new DnsEndPoint("localhost", 27017);
@@ -305,7 +305,7 @@ namespace MongoDB.Driver.Core.Servers
             }
 
             var serverDescription2 = new ServerDescription(
-                new ServerId(__clusterId, endPoint),
+                new ServerId(s_clusterId, endPoint),
                 endPoint,
                 type: type,
                 wireVersionRange: wireVersionRange,
@@ -334,7 +334,7 @@ namespace MongoDB.Driver.Core.Servers
         public void SdamEquals_should_return_true_when_any_non_sdam_field_is_not_equal(string notEqualField)
         {
             var endPoint = new DnsEndPoint("localhost", 27017);
-            var serverId = new ServerId(__clusterId, endPoint);
+            var serverId = new ServerId(s_clusterId, endPoint);
             var averageRoundTripTime = TimeSpan.FromSeconds(1);
             var lastUpdateTimestamp = DateTime.UtcNow;
             var state = ServerState.Connected;
@@ -396,7 +396,7 @@ namespace MongoDB.Driver.Core.Servers
         public void SdamEquals_should_return_true_when_all_sdam_fields_are_equal()
         {
             var endPoint = new DnsEndPoint("localhost", 27017);
-            var serverId = new ServerId(__clusterId, endPoint);
+            var serverId = new ServerId(s_clusterId, endPoint);
             var type = ServerType.ReplicaSetPrimary;
             var wireVersionRange = new Range<int>(6, 14);
             var canonicalEndPoint = new DnsEndPoint("localhost", 27017);
@@ -451,7 +451,7 @@ namespace MongoDB.Driver.Core.Servers
         public void SdamEqualityComparer_Equals_should_return_false_when_one_argument_is_null()
         {
             var subject = new ServerDescription.SdamEqualityComparer();
-            var serverDescription = new ServerDescription(__serverId, __endPoint);
+            var serverDescription = new ServerDescription(s_serverId, s_endPoint);
 
             subject.Equals(serverDescription, null).Should().BeFalse();
             subject.Equals(null, serverDescription).Should().BeFalse();
@@ -461,7 +461,7 @@ namespace MongoDB.Driver.Core.Servers
         public void SdamEqualityComparer_Equals_should_return_true_when_arguments_are_same_reference()
         {
             var subject = new ServerDescription.SdamEqualityComparer();
-            var serverDescription = new ServerDescription(__serverId, __endPoint);
+            var serverDescription = new ServerDescription(s_serverId, s_endPoint);
 
             var result = subject.Equals(serverDescription, serverDescription);
 
@@ -472,8 +472,8 @@ namespace MongoDB.Driver.Core.Servers
         public void SdamEqualityComparer_Equals_should_return_true_when_arguments_are_sdam_equal()
         {
             var subject = new ServerDescription.SdamEqualityComparer();
-            var serverDescription1 = new ServerDescription(__serverId, __endPoint, type: ServerType.Standalone);
-            var serverDescription2 = new ServerDescription(__serverId, __endPoint, type: ServerType.Standalone);
+            var serverDescription1 = new ServerDescription(s_serverId, s_endPoint, type: ServerType.Standalone);
+            var serverDescription2 = new ServerDescription(s_serverId, s_endPoint, type: ServerType.Standalone);
 
             var result = subject.Equals(serverDescription1, serverDescription2);
 
@@ -484,8 +484,8 @@ namespace MongoDB.Driver.Core.Servers
         public void SdamEqualityComparer_Equals_should_return_false_when_arguments_are_not_sdam_equal()
         {
             var subject = new ServerDescription.SdamEqualityComparer();
-            var serverDescription1 = new ServerDescription(__serverId, __endPoint, type: ServerType.Standalone);
-            var serverDescription2 = new ServerDescription(__serverId, __endPoint, type: ServerType.ReplicaSetPrimary);
+            var serverDescription1 = new ServerDescription(s_serverId, s_endPoint, type: ServerType.Standalone);
+            var serverDescription2 = new ServerDescription(s_serverId, s_endPoint, type: ServerType.ReplicaSetPrimary);
 
             var result = subject.Equals(serverDescription1, serverDescription2);
 
@@ -496,7 +496,7 @@ namespace MongoDB.Driver.Core.Servers
         public void SdamEqualityComparer_GetHashCode_should_return_expected_result()
         {
             var subject = new ServerDescription.SdamEqualityComparer();
-            var serverDescription = new ServerDescription(__serverId, __endPoint);
+            var serverDescription = new ServerDescription(s_serverId, s_endPoint);
 
             var result = subject.GetHashCode(serverDescription);
 
@@ -586,8 +586,8 @@ namespace MongoDB.Driver.Core.Servers
             var wireVersionRange = new Range<int>(6, 14);
 
             var subject = new ServerDescription(
-                __serverId,
-                __endPoint,
+                s_serverId,
+                s_endPoint,
                 averageRoundTripTime: averageRoundTripTime,
                 canonicalEndPoint: canonicalEndPoint,
                 electionId: electionId,
@@ -672,8 +672,8 @@ namespace MongoDB.Driver.Core.Servers
             var wireVersionRange = new Range<int>(6, 14);
 
             var subject = new ServerDescription(
-                __serverId,
-                __endPoint,
+                s_serverId,
+                s_endPoint,
                 averageRoundTripTime: averageRoundTripTime,
                 helloOk: helloOk,
                 lastUpdateTimestamp: lastUpdateTimestamp,

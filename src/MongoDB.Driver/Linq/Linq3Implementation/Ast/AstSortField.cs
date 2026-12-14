@@ -50,13 +50,13 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Ast
 
     internal abstract class AstSortOrder
     {
-        private static readonly AstSortOrder __ascending = new AstAscendingSortOrder();
-        private static readonly AstSortOrder __descending = new AstDescendingSortOrder();
-        private static readonly AstSortOrder __metaTextScore = new AstMetaTextScoreSortOrder();
+        private static readonly AstSortOrder s_ascending = new AstAscendingSortOrder();
+        private static readonly AstSortOrder s_descending = new AstDescendingSortOrder();
+        private static readonly AstSortOrder s_metaTextScore = new AstMetaTextScoreSortOrder();
 
-        public static AstSortOrder Ascending => __ascending;
-        public static AstSortOrder Descending => __descending;
-        public static AstSortOrder MetaTextScore => __metaTextScore;
+        public static AstSortOrder Ascending => s_ascending;
+        public static AstSortOrder Descending => s_descending;
+        public static AstSortOrder MetaTextScore => s_metaTextScore;
 
         public abstract BsonValue Render();
 

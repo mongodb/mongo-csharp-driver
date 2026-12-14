@@ -28,7 +28,7 @@ namespace MongoDB.Bson.IO
     public class JsonReader : BsonReader
     {
         #region static
-        private static readonly string[] __variableLengthIso8601Formats = new string[]
+        private static readonly string[] s_variableLengthIso8601Formats = new string[]
         {
             "yyyy-MM-ddTHH:mm:ss.FFFFFFFK",
             "yyyy-MM-ddTHH:mm:ss.FFFFFFFzz",
@@ -36,7 +36,7 @@ namespace MongoDB.Bson.IO
             "yyyyMMddTHHmmss.FFFFFFFzz"
         };
 
-        private static readonly string[][] __fixedLengthIso8601Formats = new string[][]
+        private static readonly string[][] s_fixedLengthIso8601Formats = new string[][]
         {
             null, // length = 0
             null, // length = 1
@@ -1206,13 +1206,13 @@ namespace MongoDB.Bson.IO
             VerifyToken(")");
             var value = valueToken.StringValue;
             string[] formats = null;
-            if (!value.Contains(".") && value.Length < __fixedLengthIso8601Formats.Length)
+            if (!value.Contains(".") && value.Length < s_fixedLengthIso8601Formats.Length)
             {
-                formats = __fixedLengthIso8601Formats[value.Length];
+                formats = s_fixedLengthIso8601Formats[value.Length];
             }
             if (formats == null)
             {
-                formats = __variableLengthIso8601Formats;
+                formats = s_variableLengthIso8601Formats;
             }
             var utcDateTime = DateTime.ParseExact(value, formats, null, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal);
             return new BsonDateTime(utcDateTime);

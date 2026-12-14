@@ -24,7 +24,7 @@ namespace MongoDB.Driver
     /// </summary>
     public sealed class ListCollectionNamesOptions
     {
-        private bool? authorizedCollections;
+        private bool? _authorizedCollections;
         private BsonValue _comment;
         private FilterDefinition<BsonDocument> _filter;
         private TimeSpan? _timeout;
@@ -34,8 +34,8 @@ namespace MongoDB.Driver
         /// </summary>
         public bool? AuthorizedCollections
         {
-            get { return authorizedCollections; }
-            set { authorizedCollections = value; }
+            get { return _authorizedCollections; }
+            set { _authorizedCollections = value; }
         }
 
         /// <summary>

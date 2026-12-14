@@ -21,656 +21,656 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
 {
     internal static class WindowMethod
     {
-        private static readonly MethodInfo __addToSet;
-        private static readonly MethodInfo __averageWithDecimal;
-        private static readonly MethodInfo __averageWithDouble;
-        private static readonly MethodInfo __averageWithInt32;
-        private static readonly MethodInfo __averageWithInt64;
-        private static readonly MethodInfo __averageWithNullableDecimal;
-        private static readonly MethodInfo __averageWithNullableDouble;
-        private static readonly MethodInfo __averageWithNullableInt32;
-        private static readonly MethodInfo __averageWithNullableInt64;
-        private static readonly MethodInfo __averageWithNullableSingle;
-        private static readonly MethodInfo __averageWithSingle;
-        private static readonly MethodInfo __bottom;
-        private static readonly MethodInfo __bottomN;
-        private static readonly MethodInfo __concatArrays;
-        private static readonly MethodInfo __count;
-        private static readonly MethodInfo __covariancePopulationWithDecimals;
-        private static readonly MethodInfo __covariancePopulationWithDoubles;
-        private static readonly MethodInfo __covariancePopulationWithInt32s;
-        private static readonly MethodInfo __covariancePopulationWithInt64s;
-        private static readonly MethodInfo __covariancePopulationWithNullableDecimals;
-        private static readonly MethodInfo __covariancePopulationWithNullableDoubles;
-        private static readonly MethodInfo __covariancePopulationWithNullableInt32s;
-        private static readonly MethodInfo __covariancePopulationWithNullableInt64s;
-        private static readonly MethodInfo __covariancePopulationWithNullableSingles;
-        private static readonly MethodInfo __covariancePopulationWithSingles;
-        private static readonly MethodInfo __covarianceSampleWithDecimals;
-        private static readonly MethodInfo __covarianceSampleWithDoubles;
-        private static readonly MethodInfo __covarianceSampleWithInt32s;
-        private static readonly MethodInfo __covarianceSampleWithInt64s;
-        private static readonly MethodInfo __covarianceSampleWithNullableDecimals;
-        private static readonly MethodInfo __covarianceSampleWithNullableDoubles;
-        private static readonly MethodInfo __covarianceSampleWithNullableInt32s;
-        private static readonly MethodInfo __covarianceSampleWithNullableInt64s;
-        private static readonly MethodInfo __covarianceSampleWithNullableSingles;
-        private static readonly MethodInfo __covarianceSampleWithSingles;
-        private static readonly MethodInfo __denseRank;
-        private static readonly MethodInfo __derivativeWithDecimal;
-        private static readonly MethodInfo __derivativeWithDecimalAndUnit;
-        private static readonly MethodInfo __derivativeWithDouble;
-        private static readonly MethodInfo __derivativeWithDoubleAndUnit;
-        private static readonly MethodInfo __derivativeWithInt32;
-        private static readonly MethodInfo __derivativeWithInt32AndUnit;
-        private static readonly MethodInfo __derivativeWithInt64;
-        private static readonly MethodInfo __derivativeWithInt64AndUnit;
-        private static readonly MethodInfo __derivativeWithSingle;
-        private static readonly MethodInfo __derivativeWithSingleAndUnit;
-        private static readonly MethodInfo __documentNumber;
-        private static readonly MethodInfo __exponentialMovingAverageWithDecimal;
-        private static readonly MethodInfo __exponentialMovingAverageWithDouble;
-        private static readonly MethodInfo __exponentialMovingAverageWithInt32;
-        private static readonly MethodInfo __exponentialMovingAverageWithInt64;
-        private static readonly MethodInfo __exponentialMovingAverageWithSingle;
-        private static readonly MethodInfo __first;
-        private static readonly MethodInfo __firstN;
-        private static readonly MethodInfo __integralWithDecimal;
-        private static readonly MethodInfo __integralWithDecimalAndUnit;
-        private static readonly MethodInfo __integralWithDouble;
-        private static readonly MethodInfo __integralWithDoubleAndUnit;
-        private static readonly MethodInfo __integralWithInt32;
-        private static readonly MethodInfo __integralWithInt32AndUnit;
-        private static readonly MethodInfo __integralWithInt64;
-        private static readonly MethodInfo __integralWithInt64AndUnit;
-        private static readonly MethodInfo __integralWithSingle;
-        private static readonly MethodInfo __integralWithSingleAndUnit;
-        private static readonly MethodInfo __last;
-        private static readonly MethodInfo __lastN;
-        private static readonly MethodInfo __locf;
-        private static readonly MethodInfo __max;
-        private static readonly MethodInfo __maxN;
-        private static readonly MethodInfo __medianWithDecimal;
-        private static readonly MethodInfo __medianWithDouble;
-        private static readonly MethodInfo __medianWithInt32;
-        private static readonly MethodInfo __medianWithInt64;
-        private static readonly MethodInfo __medianWithNullableDecimal;
-        private static readonly MethodInfo __medianWithNullableDouble;
-        private static readonly MethodInfo __medianWithNullableInt32;
-        private static readonly MethodInfo __medianWithNullableInt64;
-        private static readonly MethodInfo __medianWithNullableSingle;
-        private static readonly MethodInfo __medianWithSingle;
-        private static readonly MethodInfo __min;
-        private static readonly MethodInfo __minMaxScalerWithDecimal;
-        private static readonly MethodInfo __minMaxScalerWithDouble;
-        private static readonly MethodInfo __minMaxScalerWithInt32;
-        private static readonly MethodInfo __minMaxScalerWithInt64;
-        private static readonly MethodInfo __minMaxScalerWithNullableDecimal;
-        private static readonly MethodInfo __minMaxScalerWithNullableDouble;
-        private static readonly MethodInfo __minMaxScalerWithNullableInt32;
-        private static readonly MethodInfo __minMaxScalerWithNullableInt64;
-        private static readonly MethodInfo __minMaxScalerWithNullableSingle;
-        private static readonly MethodInfo __minMaxScalerWithSingle;
-        private static readonly MethodInfo __minN;
-        private static readonly MethodInfo __percentileWithDecimal;
-        private static readonly MethodInfo __percentileWithDouble;
-        private static readonly MethodInfo __percentileWithInt32;
-        private static readonly MethodInfo __percentileWithInt64;
-        private static readonly MethodInfo __percentileWithNullableDecimal;
-        private static readonly MethodInfo __percentileWithNullableDouble;
-        private static readonly MethodInfo __percentileWithNullableInt32;
-        private static readonly MethodInfo __percentileWithNullableInt64;
-        private static readonly MethodInfo __percentileWithNullableSingle;
-        private static readonly MethodInfo __percentileWithSingle;
-        private static readonly MethodInfo __push;
-        private static readonly MethodInfo __rank;
-        private static readonly MethodInfo __setUnion;
-        private static readonly MethodInfo __shift;
-        private static readonly MethodInfo __shiftWithDefaultValue;
-        private static readonly MethodInfo __standardDeviationPopulationWithDecimal;
-        private static readonly MethodInfo __standardDeviationPopulationWithDouble;
-        private static readonly MethodInfo __standardDeviationPopulationWithInt32;
-        private static readonly MethodInfo __standardDeviationPopulationWithInt64;
-        private static readonly MethodInfo __standardDeviationPopulationWithNullableDecimal;
-        private static readonly MethodInfo __standardDeviationPopulationWithNullableDouble;
-        private static readonly MethodInfo __standardDeviationPopulationWithNullableInt32;
-        private static readonly MethodInfo __standardDeviationPopulationWithNullableInt64;
-        private static readonly MethodInfo __standardDeviationPopulationWithNullableSingle;
-        private static readonly MethodInfo __standardDeviationPopulationWithSingle;
-        private static readonly MethodInfo __standardDeviationSampleWithDecimal;
-        private static readonly MethodInfo __standardDeviationSampleWithDouble;
-        private static readonly MethodInfo __standardDeviationSampleWithInt32;
-        private static readonly MethodInfo __standardDeviationSampleWithInt64;
-        private static readonly MethodInfo __standardDeviationSampleWithNullableDecimal;
-        private static readonly MethodInfo __standardDeviationSampleWithNullableDouble;
-        private static readonly MethodInfo __standardDeviationSampleWithNullableInt32;
-        private static readonly MethodInfo __standardDeviationSampleWithNullableInt64;
-        private static readonly MethodInfo __standardDeviationSampleWithNullableSingle;
-        private static readonly MethodInfo __standardDeviationSampleWithSingle;
-        private static readonly MethodInfo __sumWithDecimal;
-        private static readonly MethodInfo __sumWithDouble;
-        private static readonly MethodInfo __sumWithInt32;
-        private static readonly MethodInfo __sumWithInt64;
-        private static readonly MethodInfo __sumWithNullableDecimal;
-        private static readonly MethodInfo __sumWithNullableDouble;
-        private static readonly MethodInfo __sumWithNullableInt32;
-        private static readonly MethodInfo __sumWithNullableInt64;
-        private static readonly MethodInfo __sumWithNullableSingle;
-        private static readonly MethodInfo __sumWithSingle;
-        private static readonly MethodInfo __top;
-        private static readonly MethodInfo __topN;
+        private static readonly MethodInfo s_addToSet;
+        private static readonly MethodInfo s_averageWithDecimal;
+        private static readonly MethodInfo s_averageWithDouble;
+        private static readonly MethodInfo s_averageWithInt32;
+        private static readonly MethodInfo s_averageWithInt64;
+        private static readonly MethodInfo s_averageWithNullableDecimal;
+        private static readonly MethodInfo s_averageWithNullableDouble;
+        private static readonly MethodInfo s_averageWithNullableInt32;
+        private static readonly MethodInfo s_averageWithNullableInt64;
+        private static readonly MethodInfo s_averageWithNullableSingle;
+        private static readonly MethodInfo s_averageWithSingle;
+        private static readonly MethodInfo s_bottom;
+        private static readonly MethodInfo s_bottomN;
+        private static readonly MethodInfo s_concatArrays;
+        private static readonly MethodInfo s_count;
+        private static readonly MethodInfo s_covariancePopulationWithDecimals;
+        private static readonly MethodInfo s_covariancePopulationWithDoubles;
+        private static readonly MethodInfo s_covariancePopulationWithInt32s;
+        private static readonly MethodInfo s_covariancePopulationWithInt64s;
+        private static readonly MethodInfo s_covariancePopulationWithNullableDecimals;
+        private static readonly MethodInfo s_covariancePopulationWithNullableDoubles;
+        private static readonly MethodInfo s_covariancePopulationWithNullableInt32s;
+        private static readonly MethodInfo s_covariancePopulationWithNullableInt64s;
+        private static readonly MethodInfo s_covariancePopulationWithNullableSingles;
+        private static readonly MethodInfo s_covariancePopulationWithSingles;
+        private static readonly MethodInfo s_covarianceSampleWithDecimals;
+        private static readonly MethodInfo s_covarianceSampleWithDoubles;
+        private static readonly MethodInfo s_covarianceSampleWithInt32s;
+        private static readonly MethodInfo s_covarianceSampleWithInt64s;
+        private static readonly MethodInfo s_covarianceSampleWithNullableDecimals;
+        private static readonly MethodInfo s_covarianceSampleWithNullableDoubles;
+        private static readonly MethodInfo s_covarianceSampleWithNullableInt32s;
+        private static readonly MethodInfo s_covarianceSampleWithNullableInt64s;
+        private static readonly MethodInfo s_covarianceSampleWithNullableSingles;
+        private static readonly MethodInfo s_covarianceSampleWithSingles;
+        private static readonly MethodInfo s_denseRank;
+        private static readonly MethodInfo s_derivativeWithDecimal;
+        private static readonly MethodInfo s_derivativeWithDecimalAndUnit;
+        private static readonly MethodInfo s_derivativeWithDouble;
+        private static readonly MethodInfo s_derivativeWithDoubleAndUnit;
+        private static readonly MethodInfo s_derivativeWithInt32;
+        private static readonly MethodInfo s_derivativeWithInt32AndUnit;
+        private static readonly MethodInfo s_derivativeWithInt64;
+        private static readonly MethodInfo s_derivativeWithInt64AndUnit;
+        private static readonly MethodInfo s_derivativeWithSingle;
+        private static readonly MethodInfo s_derivativeWithSingleAndUnit;
+        private static readonly MethodInfo s_documentNumber;
+        private static readonly MethodInfo s_exponentialMovingAverageWithDecimal;
+        private static readonly MethodInfo s_exponentialMovingAverageWithDouble;
+        private static readonly MethodInfo s_exponentialMovingAverageWithInt32;
+        private static readonly MethodInfo s_exponentialMovingAverageWithInt64;
+        private static readonly MethodInfo s_exponentialMovingAverageWithSingle;
+        private static readonly MethodInfo s_first;
+        private static readonly MethodInfo s_firstN;
+        private static readonly MethodInfo s_integralWithDecimal;
+        private static readonly MethodInfo s_integralWithDecimalAndUnit;
+        private static readonly MethodInfo s_integralWithDouble;
+        private static readonly MethodInfo s_integralWithDoubleAndUnit;
+        private static readonly MethodInfo s_integralWithInt32;
+        private static readonly MethodInfo s_integralWithInt32AndUnit;
+        private static readonly MethodInfo s_integralWithInt64;
+        private static readonly MethodInfo s_integralWithInt64AndUnit;
+        private static readonly MethodInfo s_integralWithSingle;
+        private static readonly MethodInfo s_integralWithSingleAndUnit;
+        private static readonly MethodInfo s_last;
+        private static readonly MethodInfo s_lastN;
+        private static readonly MethodInfo s_locf;
+        private static readonly MethodInfo s_max;
+        private static readonly MethodInfo s_maxN;
+        private static readonly MethodInfo s_medianWithDecimal;
+        private static readonly MethodInfo s_medianWithDouble;
+        private static readonly MethodInfo s_medianWithInt32;
+        private static readonly MethodInfo s_medianWithInt64;
+        private static readonly MethodInfo s_medianWithNullableDecimal;
+        private static readonly MethodInfo s_medianWithNullableDouble;
+        private static readonly MethodInfo s_medianWithNullableInt32;
+        private static readonly MethodInfo s_medianWithNullableInt64;
+        private static readonly MethodInfo s_medianWithNullableSingle;
+        private static readonly MethodInfo s_medianWithSingle;
+        private static readonly MethodInfo s_min;
+        private static readonly MethodInfo s_minMaxScalerWithDecimal;
+        private static readonly MethodInfo s_minMaxScalerWithDouble;
+        private static readonly MethodInfo s_minMaxScalerWithInt32;
+        private static readonly MethodInfo s_minMaxScalerWithInt64;
+        private static readonly MethodInfo s_minMaxScalerWithNullableDecimal;
+        private static readonly MethodInfo s_minMaxScalerWithNullableDouble;
+        private static readonly MethodInfo s_minMaxScalerWithNullableInt32;
+        private static readonly MethodInfo s_minMaxScalerWithNullableInt64;
+        private static readonly MethodInfo s_minMaxScalerWithNullableSingle;
+        private static readonly MethodInfo s_minMaxScalerWithSingle;
+        private static readonly MethodInfo s_minN;
+        private static readonly MethodInfo s_percentileWithDecimal;
+        private static readonly MethodInfo s_percentileWithDouble;
+        private static readonly MethodInfo s_percentileWithInt32;
+        private static readonly MethodInfo s_percentileWithInt64;
+        private static readonly MethodInfo s_percentileWithNullableDecimal;
+        private static readonly MethodInfo s_percentileWithNullableDouble;
+        private static readonly MethodInfo s_percentileWithNullableInt32;
+        private static readonly MethodInfo s_percentileWithNullableInt64;
+        private static readonly MethodInfo s_percentileWithNullableSingle;
+        private static readonly MethodInfo s_percentileWithSingle;
+        private static readonly MethodInfo s_push;
+        private static readonly MethodInfo s_rank;
+        private static readonly MethodInfo s_setUnion;
+        private static readonly MethodInfo s_shift;
+        private static readonly MethodInfo s_shiftWithDefaultValue;
+        private static readonly MethodInfo s_standardDeviationPopulationWithDecimal;
+        private static readonly MethodInfo s_standardDeviationPopulationWithDouble;
+        private static readonly MethodInfo s_standardDeviationPopulationWithInt32;
+        private static readonly MethodInfo s_standardDeviationPopulationWithInt64;
+        private static readonly MethodInfo s_standardDeviationPopulationWithNullableDecimal;
+        private static readonly MethodInfo s_standardDeviationPopulationWithNullableDouble;
+        private static readonly MethodInfo s_standardDeviationPopulationWithNullableInt32;
+        private static readonly MethodInfo s_standardDeviationPopulationWithNullableInt64;
+        private static readonly MethodInfo s_standardDeviationPopulationWithNullableSingle;
+        private static readonly MethodInfo s_standardDeviationPopulationWithSingle;
+        private static readonly MethodInfo s_standardDeviationSampleWithDecimal;
+        private static readonly MethodInfo s_standardDeviationSampleWithDouble;
+        private static readonly MethodInfo s_standardDeviationSampleWithInt32;
+        private static readonly MethodInfo s_standardDeviationSampleWithInt64;
+        private static readonly MethodInfo s_standardDeviationSampleWithNullableDecimal;
+        private static readonly MethodInfo s_standardDeviationSampleWithNullableDouble;
+        private static readonly MethodInfo s_standardDeviationSampleWithNullableInt32;
+        private static readonly MethodInfo s_standardDeviationSampleWithNullableInt64;
+        private static readonly MethodInfo s_standardDeviationSampleWithNullableSingle;
+        private static readonly MethodInfo s_standardDeviationSampleWithSingle;
+        private static readonly MethodInfo s_sumWithDecimal;
+        private static readonly MethodInfo s_sumWithDouble;
+        private static readonly MethodInfo s_sumWithInt32;
+        private static readonly MethodInfo s_sumWithInt64;
+        private static readonly MethodInfo s_sumWithNullableDecimal;
+        private static readonly MethodInfo s_sumWithNullableDouble;
+        private static readonly MethodInfo s_sumWithNullableInt32;
+        private static readonly MethodInfo s_sumWithNullableInt64;
+        private static readonly MethodInfo s_sumWithNullableSingle;
+        private static readonly MethodInfo s_sumWithSingle;
+        private static readonly MethodInfo s_top;
+        private static readonly MethodInfo s_topN;
 
-        private static readonly IReadOnlyMethodInfoSet __averageOverloads;
-        private static readonly IReadOnlyMethodInfoSet __covariancePopulationOverloads;
-        private static readonly IReadOnlyMethodInfoSet __covarianceSampleOverloads;
-        private static readonly IReadOnlyMethodInfoSet __derivativeOverloads;
-        private static readonly IReadOnlyMethodInfoSet __exponentialMovingAverageOverloads;
-        private static readonly IReadOnlyMethodInfoSet __integralOverloads;
-        private static readonly IReadOnlyMethodInfoSet __medianOverloads;
-        private static readonly IReadOnlyMethodInfoSet __minMaxScalerOverloads;
-        private static readonly IReadOnlyMethodInfoSet __percentileOverloads;
-        private static readonly IReadOnlyMethodInfoSet __pickOverloads;
-        private static readonly IReadOnlyMethodInfoSet __standardDeviationPopulationOverloads;
-        private static readonly IReadOnlyMethodInfoSet __standardDeviationSampleOverloads;
-        private static readonly IReadOnlyMethodInfoSet __sumOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_averageOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_covariancePopulationOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_covarianceSampleOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_derivativeOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_exponentialMovingAverageOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_integralOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_medianOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_minMaxScalerOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_percentileOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_pickOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_standardDeviationPopulationOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_standardDeviationSampleOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_sumOverloads;
 
-        private static readonly IReadOnlyMethodInfoSet __covarianceOverloads;
-        private static readonly IReadOnlyMethodInfoSet __derivativeOrIntegralOverloads;
-        private static readonly IReadOnlyMethodInfoSet __standardDeviationOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_covarianceOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_derivativeOrIntegralOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_standardDeviationOverloads;
 
         static WindowMethod()
         {
             // initialize methods before sets of methods
-            __addToSet = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, object> selector, SetWindowFieldsWindow window) => partition.AddToSet(selector, window));
-            __averageWithDecimal = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal> selector, SetWindowFieldsWindow window) => partition.Average(selector, window));
-            __averageWithDouble = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double> selector, SetWindowFieldsWindow window) => partition.Average(selector, window));
-            __averageWithInt32 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int> selector, SetWindowFieldsWindow window) => partition.Average(selector, window));
-            __averageWithInt64 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long> selector, SetWindowFieldsWindow window) => partition.Average(selector, window));
-            __averageWithNullableDecimal = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal?> selector, SetWindowFieldsWindow window) => partition.Average(selector, window));
-            __averageWithNullableDouble = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double?> selector, SetWindowFieldsWindow window) => partition.Average(selector, window));
-            __averageWithNullableInt32 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int?> selector, SetWindowFieldsWindow window) => partition.Average(selector, window));
-            __averageWithNullableInt64 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long?> selector, SetWindowFieldsWindow window) => partition.Average(selector, window));
-            __averageWithNullableSingle = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float?> selector, SetWindowFieldsWindow window) => partition.Average(selector, window));
-            __averageWithSingle = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float> selector, SetWindowFieldsWindow window) => partition.Average(selector, window));
-            __bottom = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, SortDefinition<object> sortBy, Func<object, object> selector, SetWindowFieldsWindow window) => partition.Bottom(sortBy, selector, window));
-            __bottomN = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, SortDefinition<object> sortBy, Func<object, object> selector, int n, SetWindowFieldsWindow window) => partition.BottomN(sortBy, selector, n, window));
-            __concatArrays = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, IEnumerable<object>> selector, SetWindowFieldsWindow window) => partition.ConcatArrays(selector, window));
-            __count = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, SetWindowFieldsWindow window) => partition.Count(window));
-            __covariancePopulationWithDecimals = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal> selector1, Func<object, decimal> selector2, SetWindowFieldsWindow window) => partition.CovariancePopulation(selector1, selector2, window));
-            __covariancePopulationWithDoubles = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double> selector1, Func<object, double> selector2, SetWindowFieldsWindow window) => partition.CovariancePopulation(selector1, selector2, window));
-            __covariancePopulationWithInt32s = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int> selector1, Func<object, int> selector2, SetWindowFieldsWindow window) => partition.CovariancePopulation(selector1, selector2, window));
-            __covariancePopulationWithInt64s = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long> selector1, Func<object, long> selector2, SetWindowFieldsWindow window) => partition.CovariancePopulation(selector1, selector2, window));
-            __covariancePopulationWithNullableDecimals = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal?> selector1, Func<object, decimal?> selector2, SetWindowFieldsWindow window) => partition.CovariancePopulation(selector1, selector2, window));
-            __covariancePopulationWithNullableDoubles = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double?> selector1, Func<object, double?> selector2, SetWindowFieldsWindow window) => partition.CovariancePopulation(selector1, selector2, window));
-            __covariancePopulationWithNullableInt32s = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int?> selector1, Func<object, int?> selector2, SetWindowFieldsWindow window) => partition.CovariancePopulation(selector1, selector2, window));
-            __covariancePopulationWithNullableInt64s = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long?> selector1, Func<object, long?> selector2, SetWindowFieldsWindow window) => partition.CovariancePopulation(selector1, selector2, window));
-            __covariancePopulationWithNullableSingles = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float?> selector1, Func<object, float?> selector2, SetWindowFieldsWindow window) => partition.CovariancePopulation(selector1, selector2, window));
-            __covariancePopulationWithSingles = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float> selector1, Func<object, float> selector2, SetWindowFieldsWindow window) => partition.CovariancePopulation(selector1, selector2, window));
-            __covarianceSampleWithDecimals = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal> selector1, Func<object, decimal> selector2, SetWindowFieldsWindow window) => partition.CovarianceSample(selector1, selector2, window));
-            __covarianceSampleWithDoubles = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double> selector1, Func<object, double> selector2, SetWindowFieldsWindow window) => partition.CovarianceSample(selector1, selector2, window));
-            __covarianceSampleWithInt32s = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int> selector1, Func<object, int> selector2, SetWindowFieldsWindow window) => partition.CovarianceSample(selector1, selector2, window));
-            __covarianceSampleWithInt64s = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long> selector1, Func<object, long> selector2, SetWindowFieldsWindow window) => partition.CovarianceSample(selector1, selector2, window));
-            __covarianceSampleWithNullableDecimals = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal?> selector1, Func<object, decimal?> selector2, SetWindowFieldsWindow window) => partition.CovarianceSample(selector1, selector2, window));
-            __covarianceSampleWithNullableDoubles = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double?> selector1, Func<object, double?> selector2, SetWindowFieldsWindow window) => partition.CovarianceSample(selector1, selector2, window));
-            __covarianceSampleWithNullableInt32s = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int?> selector1, Func<object, int?> selector2, SetWindowFieldsWindow window) => partition.CovarianceSample(selector1, selector2, window));
-            __covarianceSampleWithNullableInt64s = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long?> selector1, Func<object, long?> selector2, SetWindowFieldsWindow window) => partition.CovarianceSample(selector1, selector2, window));
-            __covarianceSampleWithNullableSingles = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float?> selector1, Func<object, float?> selector2, SetWindowFieldsWindow window) => partition.CovarianceSample(selector1, selector2, window));
-            __covarianceSampleWithSingles = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float> selector1, Func<object, float> selector2, SetWindowFieldsWindow window) => partition.CovarianceSample(selector1, selector2, window));
-            __denseRank = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition) => partition.DenseRank());
-            __derivativeWithDecimal = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal> selector, SetWindowFieldsWindow window) => partition.Derivative(selector, window));
-            __derivativeWithDecimalAndUnit = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal> selector, WindowTimeUnit unit, SetWindowFieldsWindow window) => partition.Derivative(selector, unit, window));
-            __derivativeWithDouble = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double> selector, SetWindowFieldsWindow window) => partition.Derivative(selector, window));
-            __derivativeWithDoubleAndUnit = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double> selector, WindowTimeUnit unit, SetWindowFieldsWindow window) => partition.Derivative(selector, unit, window));
-            __derivativeWithInt32 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int> selector, SetWindowFieldsWindow window) => partition.Derivative(selector, window));
-            __derivativeWithInt32AndUnit = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int> selector, WindowTimeUnit unit, SetWindowFieldsWindow window) => partition.Derivative(selector, unit, window));
-            __derivativeWithInt64 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long> selector, SetWindowFieldsWindow window) => partition.Derivative(selector, window));
-            __derivativeWithInt64AndUnit = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long> selector, WindowTimeUnit unit, SetWindowFieldsWindow window) => partition.Derivative(selector, unit, window));
-            __derivativeWithSingle = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float> selector, SetWindowFieldsWindow window) => partition.Derivative(selector, window));
-            __derivativeWithSingleAndUnit = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float> selector, WindowTimeUnit unit, SetWindowFieldsWindow window) => partition.Derivative(selector, unit, window)); ;
-            __documentNumber = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition) => partition.DocumentNumber());
-            __exponentialMovingAverageWithDecimal = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal> selector, ExponentialMovingAverageWeighting weighting, SetWindowFieldsWindow window) => partition.ExponentialMovingAverage(selector, weighting, window));
-            __exponentialMovingAverageWithDouble = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double> selector, ExponentialMovingAverageWeighting weighting, SetWindowFieldsWindow window) => partition.ExponentialMovingAverage(selector, weighting, window));
-            __exponentialMovingAverageWithInt32 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int> selector, ExponentialMovingAverageWeighting weighting, SetWindowFieldsWindow window) => partition.ExponentialMovingAverage(selector, weighting, window));
-            __exponentialMovingAverageWithInt64 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long> selector, ExponentialMovingAverageWeighting weighting, SetWindowFieldsWindow window) => partition.ExponentialMovingAverage(selector, weighting, window));
-            __exponentialMovingAverageWithSingle = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float> selector, ExponentialMovingAverageWeighting weighting, SetWindowFieldsWindow window) => partition.ExponentialMovingAverage(selector, weighting, window));
-            __first = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, object> selector, SetWindowFieldsWindow window) => partition.First(selector, window));
-            __firstN = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, object> selector, int n, SetWindowFieldsWindow window) => partition.FirstN(selector, n, window));
-            __integralWithDecimal = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal> selector, SetWindowFieldsWindow window) => partition.Integral(selector, window));
-            __integralWithDecimalAndUnit = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal> selector, WindowTimeUnit unit, SetWindowFieldsWindow window) => partition.Integral(selector, unit, window));
-            __integralWithDouble = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double> selector, SetWindowFieldsWindow window) => partition.Integral(selector, window));
-            __integralWithDoubleAndUnit = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double> selector, WindowTimeUnit unit, SetWindowFieldsWindow window) => partition.Integral(selector, unit, window));
-            __integralWithInt32 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int> selector, SetWindowFieldsWindow window) => partition.Integral(selector, window));
-            __integralWithInt32AndUnit = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int> selector, WindowTimeUnit unit, SetWindowFieldsWindow window) => partition.Integral(selector, unit, window));
-            __integralWithInt64 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long> selector, SetWindowFieldsWindow window) => partition.Integral(selector, window));
-            __integralWithInt64AndUnit = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long> selector, WindowTimeUnit unit, SetWindowFieldsWindow window) => partition.Integral(selector, unit, window));
-            __integralWithSingle = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float> selector, SetWindowFieldsWindow window) => partition.Integral(selector, window));
-            __integralWithSingleAndUnit = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float> selector, WindowTimeUnit unit, SetWindowFieldsWindow window) => partition.Integral(selector, unit, window)); ;
-            __last = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, object> selector, SetWindowFieldsWindow window) => partition.Last(selector, window));
-            __lastN = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, object> selector, int n, SetWindowFieldsWindow window) => partition.LastN(selector, n, window));
-            __locf = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, object> selector, SetWindowFieldsWindow window) => partition.Locf(selector, window));
-            __max = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, object> selector, SetWindowFieldsWindow window) => partition.Max(selector, window));
-            __maxN = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, object> selector, int n, SetWindowFieldsWindow window) => partition.MaxN(selector, n, window));
-            __medianWithDecimal = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal> selector, SetWindowFieldsWindow window) => partition.Median(selector, window));
-            __medianWithDouble = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double> selector, SetWindowFieldsWindow window) => partition.Median(selector, window));
-            __medianWithInt32 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int> selector, SetWindowFieldsWindow window) => partition.Median(selector, window));
-            __medianWithInt64 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long> selector, SetWindowFieldsWindow window) => partition.Median(selector, window));
-            __medianWithNullableDecimal = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal?> selector, SetWindowFieldsWindow window) => partition.Median(selector, window));
-            __medianWithNullableDouble = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double?> selector, SetWindowFieldsWindow window) => partition.Median(selector, window));
-            __medianWithNullableInt32 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int?> selector, SetWindowFieldsWindow window) => partition.Median(selector, window));
-            __medianWithNullableInt64 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long?> selector, SetWindowFieldsWindow window) => partition.Median(selector, window));
-            __medianWithNullableSingle = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float?> selector, SetWindowFieldsWindow window) => partition.Median(selector, window));
-            __medianWithSingle = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float> selector, SetWindowFieldsWindow window) => partition.Median(selector, window));
-            __min = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, object> selector, SetWindowFieldsWindow window) => partition.Min(selector, window));
-            __minMaxScalerWithDecimal = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal> selector, double min, double max, SetWindowFieldsWindow window) => partition.MinMaxScaler(selector, min, max, window));
-            __minMaxScalerWithDouble = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double> selector, double min, double max, SetWindowFieldsWindow window) => partition.MinMaxScaler(selector, min, max, window));
-            __minMaxScalerWithInt32 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int> selector, double min, double max, SetWindowFieldsWindow window) => partition.MinMaxScaler(selector, min, max, window));
-            __minMaxScalerWithInt64 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long> selector, double min, double max, SetWindowFieldsWindow window) => partition.MinMaxScaler(selector, min, max, window));
-            __minMaxScalerWithNullableDecimal = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal?> selector, double min, double max, SetWindowFieldsWindow window) => partition.MinMaxScaler(selector, min, max, window));
-            __minMaxScalerWithNullableDouble = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double?> selector, double min, double max, SetWindowFieldsWindow window) => partition.MinMaxScaler(selector, min, max, window));
-            __minMaxScalerWithNullableInt32 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int?> selector, double min, double max, SetWindowFieldsWindow window) => partition.MinMaxScaler(selector, min, max, window));
-            __minMaxScalerWithNullableInt64 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long?> selector, double min, double max, SetWindowFieldsWindow window) => partition.MinMaxScaler(selector, min, max, window));
-            __minMaxScalerWithNullableSingle = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float?> selector, double min, double max, SetWindowFieldsWindow window) => partition.MinMaxScaler(selector, min, max, window));
-            __minMaxScalerWithSingle = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float> selector, double min, double max, SetWindowFieldsWindow window) => partition.MinMaxScaler(selector, min, max, window));
-            __minN = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, object> selector, int n, SetWindowFieldsWindow window) => partition.MinN(selector, n, window));
-            __percentileWithDecimal = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal> selector, IEnumerable<double> percentiles, SetWindowFieldsWindow window) => partition.Percentile(selector, percentiles, window));
-            __percentileWithDouble = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double> selector, IEnumerable<double> percentiles, SetWindowFieldsWindow window) => partition.Percentile(selector, percentiles, window));
-            __percentileWithInt32 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int> selector, IEnumerable<double> percentiles, SetWindowFieldsWindow window) => partition.Percentile(selector, percentiles, window));
-            __percentileWithInt64 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long> selector, IEnumerable<double> percentiles, SetWindowFieldsWindow window) => partition.Percentile(selector, percentiles, window));
-            __percentileWithNullableDecimal = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal?> selector, IEnumerable<double> percentiles, SetWindowFieldsWindow window) => partition.Percentile(selector, percentiles, window));
-            __percentileWithNullableDouble = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double?> selector, IEnumerable<double> percentiles, SetWindowFieldsWindow window) => partition.Percentile(selector, percentiles, window));
-            __percentileWithNullableInt32 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int?> selector, IEnumerable<double> percentiles, SetWindowFieldsWindow window) => partition.Percentile(selector, percentiles, window));
-            __percentileWithNullableInt64 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long?> selector, IEnumerable<double> percentiles, SetWindowFieldsWindow window) => partition.Percentile(selector, percentiles, window));
-            __percentileWithNullableSingle = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float?> selector, IEnumerable<double> percentiles, SetWindowFieldsWindow window) => partition.Percentile(selector, percentiles, window));
-            __percentileWithSingle = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float> selector, IEnumerable<double> percentiles, SetWindowFieldsWindow window) => partition.Percentile(selector, percentiles, window));
-            __push = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, object> selector, SetWindowFieldsWindow window) => partition.Push(selector, window));
-            __rank = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition) => partition.Rank());
-            __setUnion = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, IEnumerable<object>> selector, SetWindowFieldsWindow window) => partition.SetUnion(selector, window));
-            __shift = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, object> selector, int by) => partition.Shift(selector, by));
-            __shiftWithDefaultValue = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, object> selector, int by, object defaultValue) => partition.Shift(selector, by, defaultValue));
-            __standardDeviationPopulationWithDecimal = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal> selector, SetWindowFieldsWindow window) => partition.StandardDeviationPopulation(selector, window));
-            __standardDeviationPopulationWithDouble = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double> selector, SetWindowFieldsWindow window) => partition.StandardDeviationPopulation(selector, window));
-            __standardDeviationPopulationWithInt32 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int> selector, SetWindowFieldsWindow window) => partition.StandardDeviationPopulation(selector, window));
-            __standardDeviationPopulationWithInt64 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long> selector, SetWindowFieldsWindow window) => partition.StandardDeviationPopulation(selector, window));
-            __standardDeviationPopulationWithNullableDecimal = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal?> selector, SetWindowFieldsWindow window) => partition.StandardDeviationPopulation(selector, window));
-            __standardDeviationPopulationWithNullableDouble = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double?> selector, SetWindowFieldsWindow window) => partition.StandardDeviationPopulation(selector, window));
-            __standardDeviationPopulationWithNullableInt32 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int?> selector, SetWindowFieldsWindow window) => partition.StandardDeviationPopulation(selector, window));
-            __standardDeviationPopulationWithNullableInt64 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long?> selector, SetWindowFieldsWindow window) => partition.StandardDeviationPopulation(selector, window));
-            __standardDeviationPopulationWithNullableSingle = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float?> selector, SetWindowFieldsWindow window) => partition.StandardDeviationPopulation(selector, window));
-            __standardDeviationPopulationWithSingle = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float> selector, SetWindowFieldsWindow window) => partition.StandardDeviationPopulation(selector, window));
-            __standardDeviationSampleWithDecimal = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal> selector, SetWindowFieldsWindow window) => partition.StandardDeviationSample(selector, window));
-            __standardDeviationSampleWithDouble = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double> selector, SetWindowFieldsWindow window) => partition.StandardDeviationSample(selector, window));
-            __standardDeviationSampleWithInt32 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int> selector, SetWindowFieldsWindow window) => partition.StandardDeviationSample(selector, window));
-            __standardDeviationSampleWithInt64 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long> selector, SetWindowFieldsWindow window) => partition.StandardDeviationSample(selector, window));
-            __standardDeviationSampleWithNullableDecimal = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal?> selector, SetWindowFieldsWindow window) => partition.StandardDeviationSample(selector, window));
-            __standardDeviationSampleWithNullableDouble = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double?> selector, SetWindowFieldsWindow window) => partition.StandardDeviationSample(selector, window));
-            __standardDeviationSampleWithNullableInt32 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int?> selector, SetWindowFieldsWindow window) => partition.StandardDeviationSample(selector, window));
-            __standardDeviationSampleWithNullableInt64 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long?> selector, SetWindowFieldsWindow window) => partition.StandardDeviationSample(selector, window));
-            __standardDeviationSampleWithNullableSingle = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float?> selector, SetWindowFieldsWindow window) => partition.StandardDeviationSample(selector, window));
-            __standardDeviationSampleWithSingle = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float> selector, SetWindowFieldsWindow window) => partition.StandardDeviationSample(selector, window));
-            __sumWithDecimal = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal> selector, SetWindowFieldsWindow window) => partition.Sum(selector, window));
-            __sumWithDouble = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double> selector, SetWindowFieldsWindow window) => partition.Sum(selector, window));
-            __sumWithInt32 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int> selector, SetWindowFieldsWindow window) => partition.Sum(selector, window));
-            __sumWithInt64 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long> selector, SetWindowFieldsWindow window) => partition.Sum(selector, window));
-            __sumWithNullableDecimal = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal?> selector, SetWindowFieldsWindow window) => partition.Sum(selector, window));
-            __sumWithNullableDouble = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double?> selector, SetWindowFieldsWindow window) => partition.Sum(selector, window));
-            __sumWithNullableInt32 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int?> selector, SetWindowFieldsWindow window) => partition.Sum(selector, window));
-            __sumWithNullableInt64 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long?> selector, SetWindowFieldsWindow window) => partition.Sum(selector, window));
-            __sumWithNullableSingle = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float?> selector, SetWindowFieldsWindow window) => partition.Sum(selector, window));
-            __sumWithSingle = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float> selector, SetWindowFieldsWindow window) => partition.Sum(selector, window));
-            __top = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, SortDefinition<object> sortBy, Func<object, object> selector, SetWindowFieldsWindow window) => partition.Top(sortBy, selector, window));
-            __topN = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, SortDefinition<object> sortBy, Func<object, object> selector, int n, SetWindowFieldsWindow window) => partition.TopN(sortBy, selector, n, window));
+            s_addToSet = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, object> selector, SetWindowFieldsWindow window) => partition.AddToSet(selector, window));
+            s_averageWithDecimal = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal> selector, SetWindowFieldsWindow window) => partition.Average(selector, window));
+            s_averageWithDouble = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double> selector, SetWindowFieldsWindow window) => partition.Average(selector, window));
+            s_averageWithInt32 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int> selector, SetWindowFieldsWindow window) => partition.Average(selector, window));
+            s_averageWithInt64 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long> selector, SetWindowFieldsWindow window) => partition.Average(selector, window));
+            s_averageWithNullableDecimal = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal?> selector, SetWindowFieldsWindow window) => partition.Average(selector, window));
+            s_averageWithNullableDouble = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double?> selector, SetWindowFieldsWindow window) => partition.Average(selector, window));
+            s_averageWithNullableInt32 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int?> selector, SetWindowFieldsWindow window) => partition.Average(selector, window));
+            s_averageWithNullableInt64 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long?> selector, SetWindowFieldsWindow window) => partition.Average(selector, window));
+            s_averageWithNullableSingle = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float?> selector, SetWindowFieldsWindow window) => partition.Average(selector, window));
+            s_averageWithSingle = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float> selector, SetWindowFieldsWindow window) => partition.Average(selector, window));
+            s_bottom = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, SortDefinition<object> sortBy, Func<object, object> selector, SetWindowFieldsWindow window) => partition.Bottom(sortBy, selector, window));
+            s_bottomN = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, SortDefinition<object> sortBy, Func<object, object> selector, int n, SetWindowFieldsWindow window) => partition.BottomN(sortBy, selector, n, window));
+            s_concatArrays = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, IEnumerable<object>> selector, SetWindowFieldsWindow window) => partition.ConcatArrays(selector, window));
+            s_count = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, SetWindowFieldsWindow window) => partition.Count(window));
+            s_covariancePopulationWithDecimals = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal> selector1, Func<object, decimal> selector2, SetWindowFieldsWindow window) => partition.CovariancePopulation(selector1, selector2, window));
+            s_covariancePopulationWithDoubles = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double> selector1, Func<object, double> selector2, SetWindowFieldsWindow window) => partition.CovariancePopulation(selector1, selector2, window));
+            s_covariancePopulationWithInt32s = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int> selector1, Func<object, int> selector2, SetWindowFieldsWindow window) => partition.CovariancePopulation(selector1, selector2, window));
+            s_covariancePopulationWithInt64s = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long> selector1, Func<object, long> selector2, SetWindowFieldsWindow window) => partition.CovariancePopulation(selector1, selector2, window));
+            s_covariancePopulationWithNullableDecimals = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal?> selector1, Func<object, decimal?> selector2, SetWindowFieldsWindow window) => partition.CovariancePopulation(selector1, selector2, window));
+            s_covariancePopulationWithNullableDoubles = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double?> selector1, Func<object, double?> selector2, SetWindowFieldsWindow window) => partition.CovariancePopulation(selector1, selector2, window));
+            s_covariancePopulationWithNullableInt32s = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int?> selector1, Func<object, int?> selector2, SetWindowFieldsWindow window) => partition.CovariancePopulation(selector1, selector2, window));
+            s_covariancePopulationWithNullableInt64s = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long?> selector1, Func<object, long?> selector2, SetWindowFieldsWindow window) => partition.CovariancePopulation(selector1, selector2, window));
+            s_covariancePopulationWithNullableSingles = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float?> selector1, Func<object, float?> selector2, SetWindowFieldsWindow window) => partition.CovariancePopulation(selector1, selector2, window));
+            s_covariancePopulationWithSingles = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float> selector1, Func<object, float> selector2, SetWindowFieldsWindow window) => partition.CovariancePopulation(selector1, selector2, window));
+            s_covarianceSampleWithDecimals = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal> selector1, Func<object, decimal> selector2, SetWindowFieldsWindow window) => partition.CovarianceSample(selector1, selector2, window));
+            s_covarianceSampleWithDoubles = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double> selector1, Func<object, double> selector2, SetWindowFieldsWindow window) => partition.CovarianceSample(selector1, selector2, window));
+            s_covarianceSampleWithInt32s = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int> selector1, Func<object, int> selector2, SetWindowFieldsWindow window) => partition.CovarianceSample(selector1, selector2, window));
+            s_covarianceSampleWithInt64s = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long> selector1, Func<object, long> selector2, SetWindowFieldsWindow window) => partition.CovarianceSample(selector1, selector2, window));
+            s_covarianceSampleWithNullableDecimals = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal?> selector1, Func<object, decimal?> selector2, SetWindowFieldsWindow window) => partition.CovarianceSample(selector1, selector2, window));
+            s_covarianceSampleWithNullableDoubles = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double?> selector1, Func<object, double?> selector2, SetWindowFieldsWindow window) => partition.CovarianceSample(selector1, selector2, window));
+            s_covarianceSampleWithNullableInt32s = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int?> selector1, Func<object, int?> selector2, SetWindowFieldsWindow window) => partition.CovarianceSample(selector1, selector2, window));
+            s_covarianceSampleWithNullableInt64s = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long?> selector1, Func<object, long?> selector2, SetWindowFieldsWindow window) => partition.CovarianceSample(selector1, selector2, window));
+            s_covarianceSampleWithNullableSingles = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float?> selector1, Func<object, float?> selector2, SetWindowFieldsWindow window) => partition.CovarianceSample(selector1, selector2, window));
+            s_covarianceSampleWithSingles = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float> selector1, Func<object, float> selector2, SetWindowFieldsWindow window) => partition.CovarianceSample(selector1, selector2, window));
+            s_denseRank = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition) => partition.DenseRank());
+            s_derivativeWithDecimal = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal> selector, SetWindowFieldsWindow window) => partition.Derivative(selector, window));
+            s_derivativeWithDecimalAndUnit = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal> selector, WindowTimeUnit unit, SetWindowFieldsWindow window) => partition.Derivative(selector, unit, window));
+            s_derivativeWithDouble = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double> selector, SetWindowFieldsWindow window) => partition.Derivative(selector, window));
+            s_derivativeWithDoubleAndUnit = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double> selector, WindowTimeUnit unit, SetWindowFieldsWindow window) => partition.Derivative(selector, unit, window));
+            s_derivativeWithInt32 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int> selector, SetWindowFieldsWindow window) => partition.Derivative(selector, window));
+            s_derivativeWithInt32AndUnit = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int> selector, WindowTimeUnit unit, SetWindowFieldsWindow window) => partition.Derivative(selector, unit, window));
+            s_derivativeWithInt64 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long> selector, SetWindowFieldsWindow window) => partition.Derivative(selector, window));
+            s_derivativeWithInt64AndUnit = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long> selector, WindowTimeUnit unit, SetWindowFieldsWindow window) => partition.Derivative(selector, unit, window));
+            s_derivativeWithSingle = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float> selector, SetWindowFieldsWindow window) => partition.Derivative(selector, window));
+            s_derivativeWithSingleAndUnit = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float> selector, WindowTimeUnit unit, SetWindowFieldsWindow window) => partition.Derivative(selector, unit, window)); ;
+            s_documentNumber = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition) => partition.DocumentNumber());
+            s_exponentialMovingAverageWithDecimal = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal> selector, ExponentialMovingAverageWeighting weighting, SetWindowFieldsWindow window) => partition.ExponentialMovingAverage(selector, weighting, window));
+            s_exponentialMovingAverageWithDouble = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double> selector, ExponentialMovingAverageWeighting weighting, SetWindowFieldsWindow window) => partition.ExponentialMovingAverage(selector, weighting, window));
+            s_exponentialMovingAverageWithInt32 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int> selector, ExponentialMovingAverageWeighting weighting, SetWindowFieldsWindow window) => partition.ExponentialMovingAverage(selector, weighting, window));
+            s_exponentialMovingAverageWithInt64 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long> selector, ExponentialMovingAverageWeighting weighting, SetWindowFieldsWindow window) => partition.ExponentialMovingAverage(selector, weighting, window));
+            s_exponentialMovingAverageWithSingle = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float> selector, ExponentialMovingAverageWeighting weighting, SetWindowFieldsWindow window) => partition.ExponentialMovingAverage(selector, weighting, window));
+            s_first = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, object> selector, SetWindowFieldsWindow window) => partition.First(selector, window));
+            s_firstN = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, object> selector, int n, SetWindowFieldsWindow window) => partition.FirstN(selector, n, window));
+            s_integralWithDecimal = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal> selector, SetWindowFieldsWindow window) => partition.Integral(selector, window));
+            s_integralWithDecimalAndUnit = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal> selector, WindowTimeUnit unit, SetWindowFieldsWindow window) => partition.Integral(selector, unit, window));
+            s_integralWithDouble = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double> selector, SetWindowFieldsWindow window) => partition.Integral(selector, window));
+            s_integralWithDoubleAndUnit = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double> selector, WindowTimeUnit unit, SetWindowFieldsWindow window) => partition.Integral(selector, unit, window));
+            s_integralWithInt32 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int> selector, SetWindowFieldsWindow window) => partition.Integral(selector, window));
+            s_integralWithInt32AndUnit = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int> selector, WindowTimeUnit unit, SetWindowFieldsWindow window) => partition.Integral(selector, unit, window));
+            s_integralWithInt64 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long> selector, SetWindowFieldsWindow window) => partition.Integral(selector, window));
+            s_integralWithInt64AndUnit = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long> selector, WindowTimeUnit unit, SetWindowFieldsWindow window) => partition.Integral(selector, unit, window));
+            s_integralWithSingle = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float> selector, SetWindowFieldsWindow window) => partition.Integral(selector, window));
+            s_integralWithSingleAndUnit = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float> selector, WindowTimeUnit unit, SetWindowFieldsWindow window) => partition.Integral(selector, unit, window)); ;
+            s_last = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, object> selector, SetWindowFieldsWindow window) => partition.Last(selector, window));
+            s_lastN = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, object> selector, int n, SetWindowFieldsWindow window) => partition.LastN(selector, n, window));
+            s_locf = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, object> selector, SetWindowFieldsWindow window) => partition.Locf(selector, window));
+            s_max = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, object> selector, SetWindowFieldsWindow window) => partition.Max(selector, window));
+            s_maxN = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, object> selector, int n, SetWindowFieldsWindow window) => partition.MaxN(selector, n, window));
+            s_medianWithDecimal = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal> selector, SetWindowFieldsWindow window) => partition.Median(selector, window));
+            s_medianWithDouble = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double> selector, SetWindowFieldsWindow window) => partition.Median(selector, window));
+            s_medianWithInt32 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int> selector, SetWindowFieldsWindow window) => partition.Median(selector, window));
+            s_medianWithInt64 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long> selector, SetWindowFieldsWindow window) => partition.Median(selector, window));
+            s_medianWithNullableDecimal = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal?> selector, SetWindowFieldsWindow window) => partition.Median(selector, window));
+            s_medianWithNullableDouble = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double?> selector, SetWindowFieldsWindow window) => partition.Median(selector, window));
+            s_medianWithNullableInt32 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int?> selector, SetWindowFieldsWindow window) => partition.Median(selector, window));
+            s_medianWithNullableInt64 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long?> selector, SetWindowFieldsWindow window) => partition.Median(selector, window));
+            s_medianWithNullableSingle = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float?> selector, SetWindowFieldsWindow window) => partition.Median(selector, window));
+            s_medianWithSingle = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float> selector, SetWindowFieldsWindow window) => partition.Median(selector, window));
+            s_min = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, object> selector, SetWindowFieldsWindow window) => partition.Min(selector, window));
+            s_minMaxScalerWithDecimal = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal> selector, double min, double max, SetWindowFieldsWindow window) => partition.MinMaxScaler(selector, min, max, window));
+            s_minMaxScalerWithDouble = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double> selector, double min, double max, SetWindowFieldsWindow window) => partition.MinMaxScaler(selector, min, max, window));
+            s_minMaxScalerWithInt32 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int> selector, double min, double max, SetWindowFieldsWindow window) => partition.MinMaxScaler(selector, min, max, window));
+            s_minMaxScalerWithInt64 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long> selector, double min, double max, SetWindowFieldsWindow window) => partition.MinMaxScaler(selector, min, max, window));
+            s_minMaxScalerWithNullableDecimal = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal?> selector, double min, double max, SetWindowFieldsWindow window) => partition.MinMaxScaler(selector, min, max, window));
+            s_minMaxScalerWithNullableDouble = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double?> selector, double min, double max, SetWindowFieldsWindow window) => partition.MinMaxScaler(selector, min, max, window));
+            s_minMaxScalerWithNullableInt32 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int?> selector, double min, double max, SetWindowFieldsWindow window) => partition.MinMaxScaler(selector, min, max, window));
+            s_minMaxScalerWithNullableInt64 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long?> selector, double min, double max, SetWindowFieldsWindow window) => partition.MinMaxScaler(selector, min, max, window));
+            s_minMaxScalerWithNullableSingle = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float?> selector, double min, double max, SetWindowFieldsWindow window) => partition.MinMaxScaler(selector, min, max, window));
+            s_minMaxScalerWithSingle = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float> selector, double min, double max, SetWindowFieldsWindow window) => partition.MinMaxScaler(selector, min, max, window));
+            s_minN = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, object> selector, int n, SetWindowFieldsWindow window) => partition.MinN(selector, n, window));
+            s_percentileWithDecimal = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal> selector, IEnumerable<double> percentiles, SetWindowFieldsWindow window) => partition.Percentile(selector, percentiles, window));
+            s_percentileWithDouble = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double> selector, IEnumerable<double> percentiles, SetWindowFieldsWindow window) => partition.Percentile(selector, percentiles, window));
+            s_percentileWithInt32 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int> selector, IEnumerable<double> percentiles, SetWindowFieldsWindow window) => partition.Percentile(selector, percentiles, window));
+            s_percentileWithInt64 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long> selector, IEnumerable<double> percentiles, SetWindowFieldsWindow window) => partition.Percentile(selector, percentiles, window));
+            s_percentileWithNullableDecimal = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal?> selector, IEnumerable<double> percentiles, SetWindowFieldsWindow window) => partition.Percentile(selector, percentiles, window));
+            s_percentileWithNullableDouble = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double?> selector, IEnumerable<double> percentiles, SetWindowFieldsWindow window) => partition.Percentile(selector, percentiles, window));
+            s_percentileWithNullableInt32 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int?> selector, IEnumerable<double> percentiles, SetWindowFieldsWindow window) => partition.Percentile(selector, percentiles, window));
+            s_percentileWithNullableInt64 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long?> selector, IEnumerable<double> percentiles, SetWindowFieldsWindow window) => partition.Percentile(selector, percentiles, window));
+            s_percentileWithNullableSingle = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float?> selector, IEnumerable<double> percentiles, SetWindowFieldsWindow window) => partition.Percentile(selector, percentiles, window));
+            s_percentileWithSingle = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float> selector, IEnumerable<double> percentiles, SetWindowFieldsWindow window) => partition.Percentile(selector, percentiles, window));
+            s_push = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, object> selector, SetWindowFieldsWindow window) => partition.Push(selector, window));
+            s_rank = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition) => partition.Rank());
+            s_setUnion = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, IEnumerable<object>> selector, SetWindowFieldsWindow window) => partition.SetUnion(selector, window));
+            s_shift = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, object> selector, int by) => partition.Shift(selector, by));
+            s_shiftWithDefaultValue = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, object> selector, int by, object defaultValue) => partition.Shift(selector, by, defaultValue));
+            s_standardDeviationPopulationWithDecimal = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal> selector, SetWindowFieldsWindow window) => partition.StandardDeviationPopulation(selector, window));
+            s_standardDeviationPopulationWithDouble = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double> selector, SetWindowFieldsWindow window) => partition.StandardDeviationPopulation(selector, window));
+            s_standardDeviationPopulationWithInt32 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int> selector, SetWindowFieldsWindow window) => partition.StandardDeviationPopulation(selector, window));
+            s_standardDeviationPopulationWithInt64 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long> selector, SetWindowFieldsWindow window) => partition.StandardDeviationPopulation(selector, window));
+            s_standardDeviationPopulationWithNullableDecimal = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal?> selector, SetWindowFieldsWindow window) => partition.StandardDeviationPopulation(selector, window));
+            s_standardDeviationPopulationWithNullableDouble = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double?> selector, SetWindowFieldsWindow window) => partition.StandardDeviationPopulation(selector, window));
+            s_standardDeviationPopulationWithNullableInt32 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int?> selector, SetWindowFieldsWindow window) => partition.StandardDeviationPopulation(selector, window));
+            s_standardDeviationPopulationWithNullableInt64 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long?> selector, SetWindowFieldsWindow window) => partition.StandardDeviationPopulation(selector, window));
+            s_standardDeviationPopulationWithNullableSingle = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float?> selector, SetWindowFieldsWindow window) => partition.StandardDeviationPopulation(selector, window));
+            s_standardDeviationPopulationWithSingle = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float> selector, SetWindowFieldsWindow window) => partition.StandardDeviationPopulation(selector, window));
+            s_standardDeviationSampleWithDecimal = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal> selector, SetWindowFieldsWindow window) => partition.StandardDeviationSample(selector, window));
+            s_standardDeviationSampleWithDouble = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double> selector, SetWindowFieldsWindow window) => partition.StandardDeviationSample(selector, window));
+            s_standardDeviationSampleWithInt32 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int> selector, SetWindowFieldsWindow window) => partition.StandardDeviationSample(selector, window));
+            s_standardDeviationSampleWithInt64 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long> selector, SetWindowFieldsWindow window) => partition.StandardDeviationSample(selector, window));
+            s_standardDeviationSampleWithNullableDecimal = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal?> selector, SetWindowFieldsWindow window) => partition.StandardDeviationSample(selector, window));
+            s_standardDeviationSampleWithNullableDouble = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double?> selector, SetWindowFieldsWindow window) => partition.StandardDeviationSample(selector, window));
+            s_standardDeviationSampleWithNullableInt32 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int?> selector, SetWindowFieldsWindow window) => partition.StandardDeviationSample(selector, window));
+            s_standardDeviationSampleWithNullableInt64 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long?> selector, SetWindowFieldsWindow window) => partition.StandardDeviationSample(selector, window));
+            s_standardDeviationSampleWithNullableSingle = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float?> selector, SetWindowFieldsWindow window) => partition.StandardDeviationSample(selector, window));
+            s_standardDeviationSampleWithSingle = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float> selector, SetWindowFieldsWindow window) => partition.StandardDeviationSample(selector, window));
+            s_sumWithDecimal = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal> selector, SetWindowFieldsWindow window) => partition.Sum(selector, window));
+            s_sumWithDouble = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double> selector, SetWindowFieldsWindow window) => partition.Sum(selector, window));
+            s_sumWithInt32 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int> selector, SetWindowFieldsWindow window) => partition.Sum(selector, window));
+            s_sumWithInt64 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long> selector, SetWindowFieldsWindow window) => partition.Sum(selector, window));
+            s_sumWithNullableDecimal = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, decimal?> selector, SetWindowFieldsWindow window) => partition.Sum(selector, window));
+            s_sumWithNullableDouble = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, double?> selector, SetWindowFieldsWindow window) => partition.Sum(selector, window));
+            s_sumWithNullableInt32 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, int?> selector, SetWindowFieldsWindow window) => partition.Sum(selector, window));
+            s_sumWithNullableInt64 = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, long?> selector, SetWindowFieldsWindow window) => partition.Sum(selector, window));
+            s_sumWithNullableSingle = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float?> selector, SetWindowFieldsWindow window) => partition.Sum(selector, window));
+            s_sumWithSingle = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, Func<object, float> selector, SetWindowFieldsWindow window) => partition.Sum(selector, window));
+            s_top = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, SortDefinition<object> sortBy, Func<object, object> selector, SetWindowFieldsWindow window) => partition.Top(sortBy, selector, window));
+            s_topN = ReflectionInfo.Method((ISetWindowFieldsPartition<object> partition, SortDefinition<object> sortBy, Func<object, object> selector, int n, SetWindowFieldsWindow window) => partition.TopN(sortBy, selector, n, window));
 
             // initialize sets of methods after methods
-            __averageOverloads = MethodInfoSet.Create(
+            s_averageOverloads = MethodInfoSet.Create(
             [
-                __averageWithDecimal,
-                __averageWithDouble,
-                __averageWithInt32,
-                __averageWithInt64,
-                __averageWithNullableDecimal,
-                __averageWithNullableDouble,
-                __averageWithNullableInt32,
-                __averageWithNullableInt64,
-                __averageWithNullableSingle,
-                __averageWithSingle
+                s_averageWithDecimal,
+                s_averageWithDouble,
+                s_averageWithInt32,
+                s_averageWithInt64,
+                s_averageWithNullableDecimal,
+                s_averageWithNullableDouble,
+                s_averageWithNullableInt32,
+                s_averageWithNullableInt64,
+                s_averageWithNullableSingle,
+                s_averageWithSingle
             ]);
 
-            __covariancePopulationOverloads = MethodInfoSet.Create(
+            s_covariancePopulationOverloads = MethodInfoSet.Create(
             [
-                __covariancePopulationWithDecimals,
-                __covariancePopulationWithDoubles,
-                __covariancePopulationWithInt32s,
-                __covariancePopulationWithInt64s,
-                __covariancePopulationWithNullableDecimals,
-                __covariancePopulationWithNullableDoubles,
-                __covariancePopulationWithNullableInt32s,
-                __covariancePopulationWithNullableInt64s,
-                __covariancePopulationWithNullableSingles,
-                __covariancePopulationWithSingles
+                s_covariancePopulationWithDecimals,
+                s_covariancePopulationWithDoubles,
+                s_covariancePopulationWithInt32s,
+                s_covariancePopulationWithInt64s,
+                s_covariancePopulationWithNullableDecimals,
+                s_covariancePopulationWithNullableDoubles,
+                s_covariancePopulationWithNullableInt32s,
+                s_covariancePopulationWithNullableInt64s,
+                s_covariancePopulationWithNullableSingles,
+                s_covariancePopulationWithSingles
             ]);
 
-            __covarianceSampleOverloads = MethodInfoSet.Create(
+            s_covarianceSampleOverloads = MethodInfoSet.Create(
             [
-                __covarianceSampleWithDecimals,
-                __covarianceSampleWithDoubles,
-                __covarianceSampleWithInt32s,
-                __covarianceSampleWithInt64s,
-                __covarianceSampleWithNullableDecimals,
-                __covarianceSampleWithNullableDoubles,
-                __covarianceSampleWithNullableInt32s,
-                __covarianceSampleWithNullableInt64s,
-                __covarianceSampleWithNullableSingles,
-                __covarianceSampleWithSingles
+                s_covarianceSampleWithDecimals,
+                s_covarianceSampleWithDoubles,
+                s_covarianceSampleWithInt32s,
+                s_covarianceSampleWithInt64s,
+                s_covarianceSampleWithNullableDecimals,
+                s_covarianceSampleWithNullableDoubles,
+                s_covarianceSampleWithNullableInt32s,
+                s_covarianceSampleWithNullableInt64s,
+                s_covarianceSampleWithNullableSingles,
+                s_covarianceSampleWithSingles
             ]);
 
-            __derivativeOverloads = MethodInfoSet.Create(
+            s_derivativeOverloads = MethodInfoSet.Create(
             [
-                __derivativeWithDecimal,
-                __derivativeWithDecimalAndUnit,
-                __derivativeWithDouble,
-                __derivativeWithDoubleAndUnit,
-                __derivativeWithInt32,
-                __derivativeWithInt32AndUnit,
-                __derivativeWithInt64,
-                __derivativeWithInt64AndUnit,
-                __derivativeWithSingle,
-                __derivativeWithSingleAndUnit
+                s_derivativeWithDecimal,
+                s_derivativeWithDecimalAndUnit,
+                s_derivativeWithDouble,
+                s_derivativeWithDoubleAndUnit,
+                s_derivativeWithInt32,
+                s_derivativeWithInt32AndUnit,
+                s_derivativeWithInt64,
+                s_derivativeWithInt64AndUnit,
+                s_derivativeWithSingle,
+                s_derivativeWithSingleAndUnit
             ]);
 
-            __exponentialMovingAverageOverloads = MethodInfoSet.Create(
+            s_exponentialMovingAverageOverloads = MethodInfoSet.Create(
             [
-                __exponentialMovingAverageWithDecimal,
-                __exponentialMovingAverageWithDouble,
-                __exponentialMovingAverageWithInt32,
-                __exponentialMovingAverageWithInt64,
-                __exponentialMovingAverageWithSingle
+                s_exponentialMovingAverageWithDecimal,
+                s_exponentialMovingAverageWithDouble,
+                s_exponentialMovingAverageWithInt32,
+                s_exponentialMovingAverageWithInt64,
+                s_exponentialMovingAverageWithSingle
             ]);
 
-            __integralOverloads = MethodInfoSet.Create(
+            s_integralOverloads = MethodInfoSet.Create(
             [
-                __integralWithDecimal,
-                __integralWithDecimalAndUnit,
-                __integralWithDouble,
-                __integralWithDoubleAndUnit,
-                __integralWithInt32,
-                __integralWithInt32AndUnit,
-                __integralWithInt64,
-                __integralWithInt64AndUnit,
-                __integralWithSingle,
-                __integralWithSingleAndUnit
+                s_integralWithDecimal,
+                s_integralWithDecimalAndUnit,
+                s_integralWithDouble,
+                s_integralWithDoubleAndUnit,
+                s_integralWithInt32,
+                s_integralWithInt32AndUnit,
+                s_integralWithInt64,
+                s_integralWithInt64AndUnit,
+                s_integralWithSingle,
+                s_integralWithSingleAndUnit
             ]);
 
-            __medianOverloads = MethodInfoSet.Create(
+            s_medianOverloads = MethodInfoSet.Create(
             [
-                __medianWithDecimal,
-                __medianWithDouble,
-                __medianWithInt32,
-                __medianWithInt64,
-                __medianWithNullableDecimal,
-                __medianWithNullableDouble,
-                __medianWithNullableInt32,
-                __medianWithNullableInt64,
-                __medianWithNullableSingle,
-                __medianWithSingle
+                s_medianWithDecimal,
+                s_medianWithDouble,
+                s_medianWithInt32,
+                s_medianWithInt64,
+                s_medianWithNullableDecimal,
+                s_medianWithNullableDouble,
+                s_medianWithNullableInt32,
+                s_medianWithNullableInt64,
+                s_medianWithNullableSingle,
+                s_medianWithSingle
             ]);
 
-            __minMaxScalerOverloads = MethodInfoSet.Create(
+            s_minMaxScalerOverloads = MethodInfoSet.Create(
             [
-                __minMaxScalerWithDecimal,
-                __minMaxScalerWithDouble,
-                __minMaxScalerWithInt32,
-                __minMaxScalerWithInt64,
-                __minMaxScalerWithNullableDecimal,
-                __minMaxScalerWithNullableDouble,
-                __minMaxScalerWithNullableInt32,
-                __minMaxScalerWithNullableInt64,
-                __minMaxScalerWithNullableSingle,
-                __minMaxScalerWithSingle
+                s_minMaxScalerWithDecimal,
+                s_minMaxScalerWithDouble,
+                s_minMaxScalerWithInt32,
+                s_minMaxScalerWithInt64,
+                s_minMaxScalerWithNullableDecimal,
+                s_minMaxScalerWithNullableDouble,
+                s_minMaxScalerWithNullableInt32,
+                s_minMaxScalerWithNullableInt64,
+                s_minMaxScalerWithNullableSingle,
+                s_minMaxScalerWithSingle
             ]);
 
-            __percentileOverloads = MethodInfoSet.Create(
+            s_percentileOverloads = MethodInfoSet.Create(
             [
-                __percentileWithDecimal,
-                __percentileWithDouble,
-                __percentileWithInt32,
-                __percentileWithInt64,
-                __percentileWithNullableDecimal,
-                __percentileWithNullableDouble,
-                __percentileWithNullableInt32,
-                __percentileWithNullableInt64,
-                __percentileWithNullableSingle,
-                __percentileWithSingle
+                s_percentileWithDecimal,
+                s_percentileWithDouble,
+                s_percentileWithInt32,
+                s_percentileWithInt64,
+                s_percentileWithNullableDecimal,
+                s_percentileWithNullableDouble,
+                s_percentileWithNullableInt32,
+                s_percentileWithNullableInt64,
+                s_percentileWithNullableSingle,
+                s_percentileWithSingle
             ]);
 
-            __pickOverloads = MethodInfoSet.Create(
+            s_pickOverloads = MethodInfoSet.Create(
             [
-                __bottom,
-                __bottomN,
-                __firstN,
-                __lastN,
-                __maxN,
-                __minN,
-                __top,
-                __topN
+                s_bottom,
+                s_bottomN,
+                s_firstN,
+                s_lastN,
+                s_maxN,
+                s_minN,
+                s_top,
+                s_topN
             ]);
 
-            __standardDeviationPopulationOverloads = MethodInfoSet.Create(
+            s_standardDeviationPopulationOverloads = MethodInfoSet.Create(
             [
-                __standardDeviationPopulationWithDecimal,
-                __standardDeviationPopulationWithDouble,
-                __standardDeviationPopulationWithInt32,
-                __standardDeviationPopulationWithInt64,
-                __standardDeviationPopulationWithNullableDecimal,
-                __standardDeviationPopulationWithNullableDouble,
-                __standardDeviationPopulationWithNullableInt32,
-                __standardDeviationPopulationWithNullableInt64,
-                __standardDeviationPopulationWithNullableSingle,
-                __standardDeviationPopulationWithSingle
+                s_standardDeviationPopulationWithDecimal,
+                s_standardDeviationPopulationWithDouble,
+                s_standardDeviationPopulationWithInt32,
+                s_standardDeviationPopulationWithInt64,
+                s_standardDeviationPopulationWithNullableDecimal,
+                s_standardDeviationPopulationWithNullableDouble,
+                s_standardDeviationPopulationWithNullableInt32,
+                s_standardDeviationPopulationWithNullableInt64,
+                s_standardDeviationPopulationWithNullableSingle,
+                s_standardDeviationPopulationWithSingle
             ]);
 
-            __standardDeviationSampleOverloads = MethodInfoSet.Create(
+            s_standardDeviationSampleOverloads = MethodInfoSet.Create(
             [
-                __standardDeviationSampleWithDecimal,
-                __standardDeviationSampleWithDouble,
-                __standardDeviationSampleWithInt32,
-                __standardDeviationSampleWithInt64,
-                __standardDeviationSampleWithNullableDecimal,
-                __standardDeviationSampleWithNullableDouble,
-                __standardDeviationSampleWithNullableInt32,
-                __standardDeviationSampleWithNullableInt64,
-                __standardDeviationSampleWithNullableSingle,
-                __standardDeviationSampleWithSingle
+                s_standardDeviationSampleWithDecimal,
+                s_standardDeviationSampleWithDouble,
+                s_standardDeviationSampleWithInt32,
+                s_standardDeviationSampleWithInt64,
+                s_standardDeviationSampleWithNullableDecimal,
+                s_standardDeviationSampleWithNullableDouble,
+                s_standardDeviationSampleWithNullableInt32,
+                s_standardDeviationSampleWithNullableInt64,
+                s_standardDeviationSampleWithNullableSingle,
+                s_standardDeviationSampleWithSingle
             ]);
 
-            __sumOverloads = MethodInfoSet.Create(
+            s_sumOverloads = MethodInfoSet.Create(
             [
-                __sumWithDecimal,
-                __sumWithDouble,
-                __sumWithInt32,
-                __sumWithInt64,
-                __sumWithNullableDecimal,
-                __sumWithNullableDouble,
-                __sumWithNullableInt32,
-                __sumWithNullableInt64,
-                __sumWithNullableSingle,
-                __sumWithSingle
+                s_sumWithDecimal,
+                s_sumWithDouble,
+                s_sumWithInt32,
+                s_sumWithInt64,
+                s_sumWithNullableDecimal,
+                s_sumWithNullableDouble,
+                s_sumWithNullableInt32,
+                s_sumWithNullableInt64,
+                s_sumWithNullableSingle,
+                s_sumWithSingle
             ]);
 
             // initialize sets of sets of methods after sets of methods
-            __covarianceOverloads = MethodInfoSet.Create(
+            s_covarianceOverloads = MethodInfoSet.Create(
             [
-                __covariancePopulationOverloads,
-                __covarianceSampleOverloads
+                s_covariancePopulationOverloads,
+                s_covarianceSampleOverloads
             ]);
 
-            __derivativeOrIntegralOverloads = MethodInfoSet.Create(
+            s_derivativeOrIntegralOverloads = MethodInfoSet.Create(
             [
-                __derivativeOverloads,
-                __integralOverloads
+                s_derivativeOverloads,
+                s_integralOverloads
             ]);
 
-            __standardDeviationOverloads = MethodInfoSet.Create(
+            s_standardDeviationOverloads = MethodInfoSet.Create(
             [
-                __standardDeviationPopulationOverloads,
-                __standardDeviationSampleOverloads
+                s_standardDeviationPopulationOverloads,
+                s_standardDeviationSampleOverloads
             ]);
         }
 
-        public static MethodInfo AddToSet => __addToSet;
-        public static MethodInfo AverageWithDecimal => __averageWithDecimal;
-        public static MethodInfo AverageWithDouble => __averageWithDouble;
-        public static MethodInfo AverageWithInt32 => __averageWithInt32;
-        public static MethodInfo AverageWithInt64 => __averageWithInt64;
-        public static MethodInfo AverageWithNullableDecimal => __averageWithNullableDecimal;
-        public static MethodInfo AverageWithNullableDouble => __averageWithNullableDouble;
-        public static MethodInfo AverageWithNullableInt32 => __averageWithNullableInt32;
-        public static MethodInfo AverageWithNullableInt64 => __averageWithNullableInt64;
-        public static MethodInfo AverageWithNullableSingle => __averageWithNullableSingle;
-        public static MethodInfo AverageWithSingle => __averageWithSingle;
-        public static MethodInfo Bottom => __bottom;
-        public static MethodInfo BottomN => __bottomN;
-        public static MethodInfo ConcatArrays => __concatArrays;
-        public static MethodInfo Count => __count;
-        public static MethodInfo CovariancePopulationWithDecimals => __covariancePopulationWithDecimals;
-        public static MethodInfo CovariancePopulationWithDoubles => __covariancePopulationWithDoubles;
-        public static MethodInfo CovariancePopulationWithInt32s => __covariancePopulationWithInt32s;
-        public static MethodInfo CovariancePopulationWithInt64s => __covariancePopulationWithInt64s;
-        public static MethodInfo CovariancePopulationWithNullableDecimals => __covariancePopulationWithNullableDecimals;
-        public static MethodInfo CovariancePopulationWithNullableDoubles => __covariancePopulationWithNullableDoubles;
-        public static MethodInfo CovariancePopulationWithNullableInt32s => __covariancePopulationWithNullableInt32s;
-        public static MethodInfo CovariancePopulationWithNullableInt64s => __covariancePopulationWithNullableInt64s;
-        public static MethodInfo CovariancePopulationWithNullableSingles => __covariancePopulationWithNullableSingles;
-        public static MethodInfo CovariancePopulationWithSingles => __covariancePopulationWithSingles;
-        public static MethodInfo CovarianceSampleWithDecimals => __covarianceSampleWithDecimals;
-        public static MethodInfo CovarianceSampleWithDoubles => __covarianceSampleWithDoubles;
-        public static MethodInfo CovarianceSampleWithInt32s => __covarianceSampleWithInt32s;
-        public static MethodInfo CovarianceSampleWithInt64s => __covarianceSampleWithInt64s;
-        public static MethodInfo CovarianceSampleWithNullableDecimals => __covarianceSampleWithNullableDecimals;
-        public static MethodInfo CovarianceSampleWithNullableDoubles => __covarianceSampleWithNullableDoubles;
-        public static MethodInfo CovarianceSampleWithNullableInt32s => __covarianceSampleWithNullableInt32s;
-        public static MethodInfo CovarianceSampleWithNullableInt64s => __covarianceSampleWithNullableInt64s;
-        public static MethodInfo CovarianceSampleWithNullableSingles => __covarianceSampleWithNullableSingles;
-        public static MethodInfo CovarianceSampleWithSingles => __covarianceSampleWithSingles;
-        public static MethodInfo DenseRank => __denseRank;
-        public static MethodInfo DerivativeWithDecimal => __derivativeWithDecimal;
-        public static MethodInfo DerivativeWithDecimalAndUnit => __derivativeWithDecimalAndUnit;
-        public static MethodInfo DerivativeWithDouble => __derivativeWithDouble;
-        public static MethodInfo DerivativeWithDoubleAndUnit => __derivativeWithDoubleAndUnit;
-        public static MethodInfo DerivativeWithInt32 => __derivativeWithInt32;
-        public static MethodInfo DerivativeWithInt32AndUnit => __derivativeWithInt32AndUnit;
-        public static MethodInfo DerivativeWithInt64 => __derivativeWithInt64;
-        public static MethodInfo DerivativeWithInt64AndUnit => __derivativeWithInt64AndUnit;
-        public static MethodInfo DerivativeWithSingle => __derivativeWithSingle;
-        public static MethodInfo DerivativeWithSingleAndUnit => __derivativeWithSingleAndUnit;
-        public static MethodInfo DocumentNumber => __documentNumber;
-        public static MethodInfo ExponentialMovingAverageWithDecimal => __exponentialMovingAverageWithDecimal;
-        public static MethodInfo ExponentialMovingAverageWithDouble => __exponentialMovingAverageWithDouble;
-        public static MethodInfo ExponentialMovingAverageWithInt32 => __exponentialMovingAverageWithInt32;
-        public static MethodInfo ExponentialMovingAverageWithInt64 => __exponentialMovingAverageWithInt64;
-        public static MethodInfo ExponentialMovingAverageWithSingle => __exponentialMovingAverageWithSingle;
-        public static MethodInfo First => __first;
-        public static MethodInfo FirstN => __firstN;
-        public static MethodInfo IntegralWithDecimal => __integralWithDecimal;
-        public static MethodInfo IntegralWithDecimalAndUnit => __integralWithDecimalAndUnit;
-        public static MethodInfo IntegralWithDouble => __integralWithDouble;
-        public static MethodInfo IntegralWithDoubleAndUnit => __integralWithDoubleAndUnit;
-        public static MethodInfo IntegralWithInt32 => __integralWithInt32;
-        public static MethodInfo IntegralWithInt32AndUnit => __integralWithInt32AndUnit;
-        public static MethodInfo IntegralWithInt64 => __integralWithInt64;
-        public static MethodInfo IntegralWithInt64AndUnit => __integralWithInt64AndUnit;
-        public static MethodInfo IntegralWithSingle => __integralWithSingle;
-        public static MethodInfo IntegralWithSingleAndUnit => __integralWithSingleAndUnit;
-        public static MethodInfo Last => __last;
-        public static MethodInfo LastN => __lastN;
-        public static MethodInfo Locf => __locf;
-        public static MethodInfo Max => __max;
-        public static MethodInfo MaxN => __maxN;
-        public static MethodInfo MedianWithDecimal => __medianWithDecimal;
-        public static MethodInfo MedianWithDouble => __medianWithDouble;
-        public static MethodInfo MedianWithInt32 => __medianWithInt32;
-        public static MethodInfo MedianWithInt64 => __medianWithInt64;
-        public static MethodInfo MedianWithNullableDecimal => __medianWithNullableDecimal;
-        public static MethodInfo MedianWithNullableDouble => __medianWithNullableDouble;
-        public static MethodInfo MedianWithNullableInt32 => __medianWithNullableInt32;
-        public static MethodInfo MedianWithNullableInt64 => __medianWithNullableInt64;
-        public static MethodInfo MedianWithNullableSingle => __medianWithNullableSingle;
-        public static MethodInfo MedianWithSingle => __medianWithSingle;
-        public static MethodInfo Min => __min;
-        public static MethodInfo MinMaxScalerWithDecimal => __minMaxScalerWithDecimal;
-        public static MethodInfo MinMaxScalerWithDouble => __minMaxScalerWithDouble;
-        public static MethodInfo MinMaxScalerWithInt32 => __minMaxScalerWithInt32;
-        public static MethodInfo MinMaxScalerWithInt64 => __minMaxScalerWithInt64;
-        public static MethodInfo MinMaxScalerWithNullableDecimal => __minMaxScalerWithNullableDecimal;
-        public static MethodInfo MinMaxScalerWithNullableDouble => __minMaxScalerWithNullableDouble;
-        public static MethodInfo MinMaxScalerWithNullableInt32 => __minMaxScalerWithNullableInt32;
-        public static MethodInfo MinMaxScalerWithNullableInt64 => __minMaxScalerWithNullableInt64;
-        public static MethodInfo MinMaxScalerWithNullableSingle => __minMaxScalerWithNullableSingle;
-        public static MethodInfo MinMaxScalerWithSingle => __minMaxScalerWithSingle;
-        public static MethodInfo MinN => __minN;
-        public static MethodInfo PercentileWithDecimal => __percentileWithDecimal;
-        public static MethodInfo PercentileWithDouble => __percentileWithDouble;
-        public static MethodInfo PercentileWithInt32 => __percentileWithInt32;
-        public static MethodInfo PercentileWithInt64 => __percentileWithInt64;
-        public static MethodInfo PercentileWithNullableDecimal => __percentileWithNullableDecimal;
-        public static MethodInfo PercentileWithNullableDouble => __percentileWithNullableDouble;
-        public static MethodInfo PercentileWithNullableInt32 => __percentileWithNullableInt32;
-        public static MethodInfo PercentileWithNullableInt64 => __percentileWithNullableInt64;
-        public static MethodInfo PercentileWithNullableSingle => __percentileWithNullableSingle;
-        public static MethodInfo PercentileWithSingle => __percentileWithSingle;
-        public static MethodInfo Push => __push;
-        public static MethodInfo Rank => __rank;
-        public static MethodInfo SetUnion => __setUnion;
-        public static MethodInfo Shift => __shift;
-        public static MethodInfo ShiftWithDefaultValue => __shiftWithDefaultValue;
-        public static MethodInfo StandardDeviationPopulationWithDecimal => __standardDeviationPopulationWithDecimal;
-        public static MethodInfo StandardDeviationPopulationWithDouble => __standardDeviationPopulationWithDouble;
-        public static MethodInfo StandardDeviationPopulationWithInt32 => __standardDeviationPopulationWithInt32;
-        public static MethodInfo StandardDeviationPopulationWithInt64 => __standardDeviationPopulationWithInt64;
-        public static MethodInfo StandardDeviationPopulationWithNullableDecimal => __standardDeviationPopulationWithNullableDecimal;
-        public static MethodInfo StandardDeviationPopulationWithNullableDouble => __standardDeviationPopulationWithNullableDouble;
-        public static MethodInfo StandardDeviationPopulationWithNullableInt32 => __standardDeviationPopulationWithNullableInt32;
-        public static MethodInfo StandardDeviationPopulationWithNullableInt64 => __standardDeviationPopulationWithNullableInt64;
-        public static MethodInfo StandardDeviationPopulationWithNullableSingle => __standardDeviationPopulationWithNullableSingle;
-        public static MethodInfo StandardDeviationPopulationWithSingle => __standardDeviationPopulationWithSingle;
-        public static MethodInfo StandardDeviationSampleWithDecimal => __standardDeviationSampleWithDecimal;
-        public static MethodInfo StandardDeviationSampleWithDouble => __standardDeviationSampleWithDouble;
-        public static MethodInfo StandardDeviationSampleWithInt32 => __standardDeviationSampleWithInt32;
-        public static MethodInfo StandardDeviationSampleWithInt64 => __standardDeviationSampleWithInt64;
-        public static MethodInfo StandardDeviationSampleWithNullableDecimal => __standardDeviationSampleWithNullableDecimal;
-        public static MethodInfo StandardDeviationSampleWithNullableDouble => __standardDeviationSampleWithNullableDouble;
-        public static MethodInfo StandardDeviationSampleWithNullableInt32 => __standardDeviationSampleWithNullableInt32;
-        public static MethodInfo StandardDeviationSampleWithNullableInt64 => __standardDeviationSampleWithNullableInt64;
-        public static MethodInfo StandardDeviationSampleWithNullableSingle => __standardDeviationSampleWithNullableSingle;
-        public static MethodInfo StandardDeviationSampleWithSingle => __standardDeviationSampleWithSingle;
-        public static MethodInfo SumWithDecimal => __sumWithDecimal;
-        public static MethodInfo SumWithDouble => __sumWithDouble;
-        public static MethodInfo SumWithInt32 => __sumWithInt32;
-        public static MethodInfo SumWithInt64 => __sumWithInt64;
-        public static MethodInfo SumWithNullableDecimal => __sumWithNullableDecimal;
-        public static MethodInfo SumWithNullableDouble => __sumWithNullableDouble;
-        public static MethodInfo SumWithNullableInt32 => __sumWithNullableInt32;
-        public static MethodInfo SumWithNullableInt64 => __sumWithNullableInt64;
-        public static MethodInfo SumWithNullableSingle => __sumWithNullableSingle;
-        public static MethodInfo SumWithSingle => __sumWithSingle;
-        public static MethodInfo Top => __top;
-        public static MethodInfo TopN => __topN;
+        public static MethodInfo AddToSet => s_addToSet;
+        public static MethodInfo AverageWithDecimal => s_averageWithDecimal;
+        public static MethodInfo AverageWithDouble => s_averageWithDouble;
+        public static MethodInfo AverageWithInt32 => s_averageWithInt32;
+        public static MethodInfo AverageWithInt64 => s_averageWithInt64;
+        public static MethodInfo AverageWithNullableDecimal => s_averageWithNullableDecimal;
+        public static MethodInfo AverageWithNullableDouble => s_averageWithNullableDouble;
+        public static MethodInfo AverageWithNullableInt32 => s_averageWithNullableInt32;
+        public static MethodInfo AverageWithNullableInt64 => s_averageWithNullableInt64;
+        public static MethodInfo AverageWithNullableSingle => s_averageWithNullableSingle;
+        public static MethodInfo AverageWithSingle => s_averageWithSingle;
+        public static MethodInfo Bottom => s_bottom;
+        public static MethodInfo BottomN => s_bottomN;
+        public static MethodInfo ConcatArrays => s_concatArrays;
+        public static MethodInfo Count => s_count;
+        public static MethodInfo CovariancePopulationWithDecimals => s_covariancePopulationWithDecimals;
+        public static MethodInfo CovariancePopulationWithDoubles => s_covariancePopulationWithDoubles;
+        public static MethodInfo CovariancePopulationWithInt32s => s_covariancePopulationWithInt32s;
+        public static MethodInfo CovariancePopulationWithInt64s => s_covariancePopulationWithInt64s;
+        public static MethodInfo CovariancePopulationWithNullableDecimals => s_covariancePopulationWithNullableDecimals;
+        public static MethodInfo CovariancePopulationWithNullableDoubles => s_covariancePopulationWithNullableDoubles;
+        public static MethodInfo CovariancePopulationWithNullableInt32s => s_covariancePopulationWithNullableInt32s;
+        public static MethodInfo CovariancePopulationWithNullableInt64s => s_covariancePopulationWithNullableInt64s;
+        public static MethodInfo CovariancePopulationWithNullableSingles => s_covariancePopulationWithNullableSingles;
+        public static MethodInfo CovariancePopulationWithSingles => s_covariancePopulationWithSingles;
+        public static MethodInfo CovarianceSampleWithDecimals => s_covarianceSampleWithDecimals;
+        public static MethodInfo CovarianceSampleWithDoubles => s_covarianceSampleWithDoubles;
+        public static MethodInfo CovarianceSampleWithInt32s => s_covarianceSampleWithInt32s;
+        public static MethodInfo CovarianceSampleWithInt64s => s_covarianceSampleWithInt64s;
+        public static MethodInfo CovarianceSampleWithNullableDecimals => s_covarianceSampleWithNullableDecimals;
+        public static MethodInfo CovarianceSampleWithNullableDoubles => s_covarianceSampleWithNullableDoubles;
+        public static MethodInfo CovarianceSampleWithNullableInt32s => s_covarianceSampleWithNullableInt32s;
+        public static MethodInfo CovarianceSampleWithNullableInt64s => s_covarianceSampleWithNullableInt64s;
+        public static MethodInfo CovarianceSampleWithNullableSingles => s_covarianceSampleWithNullableSingles;
+        public static MethodInfo CovarianceSampleWithSingles => s_covarianceSampleWithSingles;
+        public static MethodInfo DenseRank => s_denseRank;
+        public static MethodInfo DerivativeWithDecimal => s_derivativeWithDecimal;
+        public static MethodInfo DerivativeWithDecimalAndUnit => s_derivativeWithDecimalAndUnit;
+        public static MethodInfo DerivativeWithDouble => s_derivativeWithDouble;
+        public static MethodInfo DerivativeWithDoubleAndUnit => s_derivativeWithDoubleAndUnit;
+        public static MethodInfo DerivativeWithInt32 => s_derivativeWithInt32;
+        public static MethodInfo DerivativeWithInt32AndUnit => s_derivativeWithInt32AndUnit;
+        public static MethodInfo DerivativeWithInt64 => s_derivativeWithInt64;
+        public static MethodInfo DerivativeWithInt64AndUnit => s_derivativeWithInt64AndUnit;
+        public static MethodInfo DerivativeWithSingle => s_derivativeWithSingle;
+        public static MethodInfo DerivativeWithSingleAndUnit => s_derivativeWithSingleAndUnit;
+        public static MethodInfo DocumentNumber => s_documentNumber;
+        public static MethodInfo ExponentialMovingAverageWithDecimal => s_exponentialMovingAverageWithDecimal;
+        public static MethodInfo ExponentialMovingAverageWithDouble => s_exponentialMovingAverageWithDouble;
+        public static MethodInfo ExponentialMovingAverageWithInt32 => s_exponentialMovingAverageWithInt32;
+        public static MethodInfo ExponentialMovingAverageWithInt64 => s_exponentialMovingAverageWithInt64;
+        public static MethodInfo ExponentialMovingAverageWithSingle => s_exponentialMovingAverageWithSingle;
+        public static MethodInfo First => s_first;
+        public static MethodInfo FirstN => s_firstN;
+        public static MethodInfo IntegralWithDecimal => s_integralWithDecimal;
+        public static MethodInfo IntegralWithDecimalAndUnit => s_integralWithDecimalAndUnit;
+        public static MethodInfo IntegralWithDouble => s_integralWithDouble;
+        public static MethodInfo IntegralWithDoubleAndUnit => s_integralWithDoubleAndUnit;
+        public static MethodInfo IntegralWithInt32 => s_integralWithInt32;
+        public static MethodInfo IntegralWithInt32AndUnit => s_integralWithInt32AndUnit;
+        public static MethodInfo IntegralWithInt64 => s_integralWithInt64;
+        public static MethodInfo IntegralWithInt64AndUnit => s_integralWithInt64AndUnit;
+        public static MethodInfo IntegralWithSingle => s_integralWithSingle;
+        public static MethodInfo IntegralWithSingleAndUnit => s_integralWithSingleAndUnit;
+        public static MethodInfo Last => s_last;
+        public static MethodInfo LastN => s_lastN;
+        public static MethodInfo Locf => s_locf;
+        public static MethodInfo Max => s_max;
+        public static MethodInfo MaxN => s_maxN;
+        public static MethodInfo MedianWithDecimal => s_medianWithDecimal;
+        public static MethodInfo MedianWithDouble => s_medianWithDouble;
+        public static MethodInfo MedianWithInt32 => s_medianWithInt32;
+        public static MethodInfo MedianWithInt64 => s_medianWithInt64;
+        public static MethodInfo MedianWithNullableDecimal => s_medianWithNullableDecimal;
+        public static MethodInfo MedianWithNullableDouble => s_medianWithNullableDouble;
+        public static MethodInfo MedianWithNullableInt32 => s_medianWithNullableInt32;
+        public static MethodInfo MedianWithNullableInt64 => s_medianWithNullableInt64;
+        public static MethodInfo MedianWithNullableSingle => s_medianWithNullableSingle;
+        public static MethodInfo MedianWithSingle => s_medianWithSingle;
+        public static MethodInfo Min => s_min;
+        public static MethodInfo MinMaxScalerWithDecimal => s_minMaxScalerWithDecimal;
+        public static MethodInfo MinMaxScalerWithDouble => s_minMaxScalerWithDouble;
+        public static MethodInfo MinMaxScalerWithInt32 => s_minMaxScalerWithInt32;
+        public static MethodInfo MinMaxScalerWithInt64 => s_minMaxScalerWithInt64;
+        public static MethodInfo MinMaxScalerWithNullableDecimal => s_minMaxScalerWithNullableDecimal;
+        public static MethodInfo MinMaxScalerWithNullableDouble => s_minMaxScalerWithNullableDouble;
+        public static MethodInfo MinMaxScalerWithNullableInt32 => s_minMaxScalerWithNullableInt32;
+        public static MethodInfo MinMaxScalerWithNullableInt64 => s_minMaxScalerWithNullableInt64;
+        public static MethodInfo MinMaxScalerWithNullableSingle => s_minMaxScalerWithNullableSingle;
+        public static MethodInfo MinMaxScalerWithSingle => s_minMaxScalerWithSingle;
+        public static MethodInfo MinN => s_minN;
+        public static MethodInfo PercentileWithDecimal => s_percentileWithDecimal;
+        public static MethodInfo PercentileWithDouble => s_percentileWithDouble;
+        public static MethodInfo PercentileWithInt32 => s_percentileWithInt32;
+        public static MethodInfo PercentileWithInt64 => s_percentileWithInt64;
+        public static MethodInfo PercentileWithNullableDecimal => s_percentileWithNullableDecimal;
+        public static MethodInfo PercentileWithNullableDouble => s_percentileWithNullableDouble;
+        public static MethodInfo PercentileWithNullableInt32 => s_percentileWithNullableInt32;
+        public static MethodInfo PercentileWithNullableInt64 => s_percentileWithNullableInt64;
+        public static MethodInfo PercentileWithNullableSingle => s_percentileWithNullableSingle;
+        public static MethodInfo PercentileWithSingle => s_percentileWithSingle;
+        public static MethodInfo Push => s_push;
+        public static MethodInfo Rank => s_rank;
+        public static MethodInfo SetUnion => s_setUnion;
+        public static MethodInfo Shift => s_shift;
+        public static MethodInfo ShiftWithDefaultValue => s_shiftWithDefaultValue;
+        public static MethodInfo StandardDeviationPopulationWithDecimal => s_standardDeviationPopulationWithDecimal;
+        public static MethodInfo StandardDeviationPopulationWithDouble => s_standardDeviationPopulationWithDouble;
+        public static MethodInfo StandardDeviationPopulationWithInt32 => s_standardDeviationPopulationWithInt32;
+        public static MethodInfo StandardDeviationPopulationWithInt64 => s_standardDeviationPopulationWithInt64;
+        public static MethodInfo StandardDeviationPopulationWithNullableDecimal => s_standardDeviationPopulationWithNullableDecimal;
+        public static MethodInfo StandardDeviationPopulationWithNullableDouble => s_standardDeviationPopulationWithNullableDouble;
+        public static MethodInfo StandardDeviationPopulationWithNullableInt32 => s_standardDeviationPopulationWithNullableInt32;
+        public static MethodInfo StandardDeviationPopulationWithNullableInt64 => s_standardDeviationPopulationWithNullableInt64;
+        public static MethodInfo StandardDeviationPopulationWithNullableSingle => s_standardDeviationPopulationWithNullableSingle;
+        public static MethodInfo StandardDeviationPopulationWithSingle => s_standardDeviationPopulationWithSingle;
+        public static MethodInfo StandardDeviationSampleWithDecimal => s_standardDeviationSampleWithDecimal;
+        public static MethodInfo StandardDeviationSampleWithDouble => s_standardDeviationSampleWithDouble;
+        public static MethodInfo StandardDeviationSampleWithInt32 => s_standardDeviationSampleWithInt32;
+        public static MethodInfo StandardDeviationSampleWithInt64 => s_standardDeviationSampleWithInt64;
+        public static MethodInfo StandardDeviationSampleWithNullableDecimal => s_standardDeviationSampleWithNullableDecimal;
+        public static MethodInfo StandardDeviationSampleWithNullableDouble => s_standardDeviationSampleWithNullableDouble;
+        public static MethodInfo StandardDeviationSampleWithNullableInt32 => s_standardDeviationSampleWithNullableInt32;
+        public static MethodInfo StandardDeviationSampleWithNullableInt64 => s_standardDeviationSampleWithNullableInt64;
+        public static MethodInfo StandardDeviationSampleWithNullableSingle => s_standardDeviationSampleWithNullableSingle;
+        public static MethodInfo StandardDeviationSampleWithSingle => s_standardDeviationSampleWithSingle;
+        public static MethodInfo SumWithDecimal => s_sumWithDecimal;
+        public static MethodInfo SumWithDouble => s_sumWithDouble;
+        public static MethodInfo SumWithInt32 => s_sumWithInt32;
+        public static MethodInfo SumWithInt64 => s_sumWithInt64;
+        public static MethodInfo SumWithNullableDecimal => s_sumWithNullableDecimal;
+        public static MethodInfo SumWithNullableDouble => s_sumWithNullableDouble;
+        public static MethodInfo SumWithNullableInt32 => s_sumWithNullableInt32;
+        public static MethodInfo SumWithNullableInt64 => s_sumWithNullableInt64;
+        public static MethodInfo SumWithNullableSingle => s_sumWithNullableSingle;
+        public static MethodInfo SumWithSingle => s_sumWithSingle;
+        public static MethodInfo Top => s_top;
+        public static MethodInfo TopN => s_topN;
 
-        public static IReadOnlyMethodInfoSet AverageOverloads => __averageOverloads;
-        public static IReadOnlyMethodInfoSet CovariancePopulationOverloads => __covariancePopulationOverloads;
-        public static IReadOnlyMethodInfoSet CovarianceSampleOverloads => __covarianceSampleOverloads;
-        public static IReadOnlyMethodInfoSet DerivativeOverloads => __derivativeOverloads;
-        public static IReadOnlyMethodInfoSet ExponentialMovingAverageOverloads => __exponentialMovingAverageOverloads;
-        public static IReadOnlyMethodInfoSet IntegralOverloads => __integralOverloads;
-        public static IReadOnlyMethodInfoSet MedianOverloads => __medianOverloads;
-        public static IReadOnlyMethodInfoSet MinMaxScalerOverloads => __minMaxScalerOverloads;
-        public static IReadOnlyMethodInfoSet PercentileOverloads => __percentileOverloads;
-        public static IReadOnlyMethodInfoSet PickOverloads => __pickOverloads;
-        public static IReadOnlyMethodInfoSet StandardDeviationPopulationOverloads => __standardDeviationPopulationOverloads;
-        public static IReadOnlyMethodInfoSet StandardDeviationSampleOverloads => __standardDeviationSampleOverloads;
-        public static IReadOnlyMethodInfoSet SumOverloads => __sumOverloads;
+        public static IReadOnlyMethodInfoSet AverageOverloads => s_averageOverloads;
+        public static IReadOnlyMethodInfoSet CovariancePopulationOverloads => s_covariancePopulationOverloads;
+        public static IReadOnlyMethodInfoSet CovarianceSampleOverloads => s_covarianceSampleOverloads;
+        public static IReadOnlyMethodInfoSet DerivativeOverloads => s_derivativeOverloads;
+        public static IReadOnlyMethodInfoSet ExponentialMovingAverageOverloads => s_exponentialMovingAverageOverloads;
+        public static IReadOnlyMethodInfoSet IntegralOverloads => s_integralOverloads;
+        public static IReadOnlyMethodInfoSet MedianOverloads => s_medianOverloads;
+        public static IReadOnlyMethodInfoSet MinMaxScalerOverloads => s_minMaxScalerOverloads;
+        public static IReadOnlyMethodInfoSet PercentileOverloads => s_percentileOverloads;
+        public static IReadOnlyMethodInfoSet PickOverloads => s_pickOverloads;
+        public static IReadOnlyMethodInfoSet StandardDeviationPopulationOverloads => s_standardDeviationPopulationOverloads;
+        public static IReadOnlyMethodInfoSet StandardDeviationSampleOverloads => s_standardDeviationSampleOverloads;
+        public static IReadOnlyMethodInfoSet SumOverloads => s_sumOverloads;
 
-        public static IReadOnlyMethodInfoSet CovarianceOverloads => __covarianceOverloads;
-        public static IReadOnlyMethodInfoSet DerivativeOrIntegralOverloads => __derivativeOrIntegralOverloads;
-        public static IReadOnlyMethodInfoSet StandardDeviationOverloads => __standardDeviationOverloads;
+        public static IReadOnlyMethodInfoSet CovarianceOverloads => s_covarianceOverloads;
+        public static IReadOnlyMethodInfoSet DerivativeOrIntegralOverloads => s_derivativeOrIntegralOverloads;
+        public static IReadOnlyMethodInfoSet StandardDeviationOverloads => s_standardDeviationOverloads;
     }
 }

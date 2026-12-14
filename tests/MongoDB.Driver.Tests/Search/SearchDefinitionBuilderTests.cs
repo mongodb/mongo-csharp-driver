@@ -29,20 +29,20 @@ namespace MongoDB.Driver.Tests.Search
 {
     public class SearchDefinitionBuilderTests
     {
-        private static readonly GeoWithinBox<GeoJson2DGeographicCoordinates> __testBox =
+        private static readonly GeoWithinBox<GeoJson2DGeographicCoordinates> s_testBox =
             new GeoWithinBox<GeoJson2DGeographicCoordinates>(
                 new GeoJsonPoint<GeoJson2DGeographicCoordinates>(
                     new GeoJson2DGeographicCoordinates(-161.323242, 22.065278)),
                 new GeoJsonPoint<GeoJson2DGeographicCoordinates>(
                     new GeoJson2DGeographicCoordinates(-152.446289, 22.512557)));
 
-        private static readonly GeoWithinCircle<GeoJson2DGeographicCoordinates> __testCircle =
+        private static readonly GeoWithinCircle<GeoJson2DGeographicCoordinates> s_testCircle =
             new GeoWithinCircle<GeoJson2DGeographicCoordinates>(
                 new GeoJsonPoint<GeoJson2DGeographicCoordinates>(
                     new GeoJson2DGeographicCoordinates(-161.323242, 22.512557)),
                 7.5);
 
-        private static readonly GeoJsonPolygon<GeoJson2DGeographicCoordinates> __testPolygon =
+        private static readonly GeoJsonPolygon<GeoJson2DGeographicCoordinates> s_testPolygon =
             new GeoJsonPolygon<GeoJson2DGeographicCoordinates>(
                 new GeoJsonPolygonCoordinates<GeoJson2DGeographicCoordinates>(
                     new GeoJsonLinearRingCoordinates<GeoJson2DGeographicCoordinates>(
@@ -606,7 +606,7 @@ namespace MongoDB.Driver.Tests.Search
                 subject.GeoShape(
                     "location",
                     GeoShapeRelation.Disjoint,
-                    __testPolygon),
+                    s_testPolygon),
                 "{ geoShape: { geometry: { type: 'Polygon', coordinates: [[[-161.323242, 22.512557], [-152.446289, 22.065278], [-156.09375, 17.811456], [-161.323242, 22.512557]]] }, path: 'location', relation: 'disjoint' } }");
         }
 
@@ -619,13 +619,13 @@ namespace MongoDB.Driver.Tests.Search
                 subject.GeoShape(
                     x => x.Location,
                     GeoShapeRelation.Disjoint,
-                    __testPolygon),
+                    s_testPolygon),
                 "{ geoShape: { geometry: { type: 'Polygon', coordinates: [[[-161.323242, 22.512557], [-152.446289, 22.065278], [-156.09375, 17.811456], [-161.323242, 22.512557]]] }, path: 'location', relation: 'disjoint' } }");
             AssertRendered(
                 subject.GeoShape(
                     "Location",
                     GeoShapeRelation.Disjoint,
-                    __testPolygon),
+                    s_testPolygon),
                 "{ geoShape: { geometry: { type: 'Polygon', coordinates: [[[-161.323242, 22.512557], [-152.446289, 22.065278], [-156.09375, 17.811456], [-161.323242, 22.512557]]] }, path: 'location', relation: 'disjoint' } }");
         }
 
@@ -635,13 +635,13 @@ namespace MongoDB.Driver.Tests.Search
             var subject = CreateSubject<BsonDocument>();
 
             AssertRendered(
-                subject.GeoWithin("location", __testPolygon),
+                subject.GeoWithin("location", s_testPolygon),
                 "{ geoWithin: { geometry: { type: 'Polygon', coordinates: [[[-161.323242, 22.512557], [-152.446289, 22.065278], [-156.09375, 17.811456], [-161.323242, 22.512557]]] }, path: 'location' } }");
             AssertRendered(
-                subject.GeoWithin("location", __testBox),
+                subject.GeoWithin("location", s_testBox),
                 "{ geoWithin: { box: { bottomLeft: { type: 'Point', coordinates: [-161.323242, 22.065278] }, topRight: { type: 'Point', coordinates: [-152.446289, 22.512557] } }, path: 'location' } }");
             AssertRendered(
-                subject.GeoWithin("location", __testCircle),
+                subject.GeoWithin("location", s_testCircle),
                 "{ geoWithin: { circle: { center: { type: 'Point', coordinates: [-161.323242, 22.512557] }, radius: 7.5 }, path: 'location' } }");
         }
 
@@ -651,24 +651,24 @@ namespace MongoDB.Driver.Tests.Search
             var subject = CreateSubject<Person>();
 
             AssertRendered(
-                subject.GeoWithin(x => x.Location, __testPolygon),
+                subject.GeoWithin(x => x.Location, s_testPolygon),
                 "{ geoWithin: { geometry: { type: 'Polygon', coordinates: [[[-161.323242, 22.512557], [-152.446289, 22.065278], [-156.09375, 17.811456], [-161.323242, 22.512557]]] }, path: 'location' } }");
             AssertRendered(
-                subject.GeoWithin("Location", __testPolygon),
+                subject.GeoWithin("Location", s_testPolygon),
                 "{ geoWithin: { geometry: { type: 'Polygon', coordinates: [[[-161.323242, 22.512557], [-152.446289, 22.065278], [-156.09375, 17.811456], [-161.323242, 22.512557]]] }, path: 'location' } }");
 
             AssertRendered(
-                subject.GeoWithin(x => x.Location, __testBox),
+                subject.GeoWithin(x => x.Location, s_testBox),
                 "{ geoWithin: { box: { bottomLeft: { type: 'Point', coordinates: [-161.323242, 22.065278] }, topRight: { type: 'Point', coordinates: [-152.446289, 22.512557] } }, path: 'location' } }");
             AssertRendered(
-                subject.GeoWithin("Location", __testBox),
+                subject.GeoWithin("Location", s_testBox),
                 "{ geoWithin: { box: { bottomLeft: { type: 'Point', coordinates: [-161.323242, 22.065278] }, topRight: { type: 'Point', coordinates: [-152.446289, 22.512557] } }, path: 'location' } }");
 
             AssertRendered(
-                subject.GeoWithin(x => x.Location, __testCircle),
+                subject.GeoWithin(x => x.Location, s_testCircle),
                 "{ geoWithin: { circle: { center: { type: 'Point', coordinates: [-161.323242, 22.512557] }, radius: 7.5 }, path: 'location' } }");
             AssertRendered(
-                subject.GeoWithin("Location", __testCircle),
+                subject.GeoWithin("Location", s_testCircle),
                 "{ geoWithin: { circle: { center: { type: 'Point', coordinates: [-161.323242, 22.512557] }, radius: 7.5 }, path: 'location' } }");
         }
 

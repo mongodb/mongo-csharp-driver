@@ -27,7 +27,7 @@ namespace MongoDB.Driver.Encryption
     internal class LibraryLoader
     {
         private readonly ISharedLibraryLoader _loader;
-        private static readonly string __libmongocryptLibPath = Environment.GetEnvironmentVariable("LIBMONGOCRYPT_PATH");
+        private static readonly string s_libmongocryptLibPath = Environment.GetEnvironmentVariable("LIBMONGOCRYPT_PATH");
 
         public LibraryLoader()
         {
@@ -125,7 +125,7 @@ namespace MongoDB.Driver.Encryption
             public const int RTLD_GLOBAL = 0x8;
             public const int RTLD_NOW = 0x2;
 
-            private static readonly string[] __suffixPaths =
+            private static readonly string[] s_suffixPaths =
             {
                 "../../runtimes/osx/native/",
                 "runtimes/osx/native/",
@@ -135,7 +135,7 @@ namespace MongoDB.Driver.Encryption
             private readonly IntPtr _handle;
             public DarwinLibraryLoader(List<string> candidatePaths)
             {
-                var path = __libmongocryptLibPath ?? FindLibrary(candidatePaths, __suffixPaths, "libmongocrypt.dylib");
+                var path = s_libmongocryptLibPath ?? FindLibrary(candidatePaths, s_suffixPaths, "libmongocrypt.dylib");
                 _handle = dlopen(path, RTLD_GLOBAL | RTLD_NOW);
                 if (_handle == IntPtr.Zero)
                 {
@@ -169,8 +169,8 @@ namespace MongoDB.Driver.Encryption
             // #define RTLD_GLOBAL     0x100
             public const int RTLD_GLOBAL = 0x100;
             public const int RTLD_NOW = 0x2;
-            private static readonly bool _use_libdl1;
-            private static readonly string[] __suffixPaths;
+            private static readonly bool s_useLibdl1;
+            private static readonly string[] s_suffixPaths;
 
 #pragma warning disable CA1810
             static LinuxLibrary()
@@ -182,7 +182,7 @@ namespace MongoDB.Driver.Encryption
 
                 var runtimeSuffix = IsAlpine() ? $"musl-{osArchitecture}" : $"{osArchitecture}";
 
-                __suffixPaths = new[]{
+                s_suffixPaths = new[]{
                     $"../../runtimes/linux-{runtimeSuffix}/native/",
                     $"runtimes/linux-{runtimeSuffix}/native/",
                     string.Empty
@@ -191,20 +191,20 @@ namespace MongoDB.Driver.Encryption
                 try
                 {
                     Libdl1.dlerror();
-                    _use_libdl1 = true;
+                    s_useLibdl1 = true;
                 }
                 catch
                 {
-                    _use_libdl1 = false;
+                    s_useLibdl1 = false;
                 }
             }
 
             private readonly IntPtr _handle;
             public LinuxLibrary(List<string> candidatePaths)
             {
-                var path = __libmongocryptLibPath ?? FindLibrary(candidatePaths, __suffixPaths, "libmongocrypt.so");
+                var path = s_libmongocryptLibPath ?? FindLibrary(candidatePaths, s_suffixPaths, "libmongocrypt.so");
 
-                _handle = _use_libdl1
+                _handle = s_useLibdl1
                     ? Libdl1.dlopen(path, RTLD_GLOBAL | RTLD_NOW)
                     : Libdl2.dlopen(path, RTLD_GLOBAL | RTLD_NOW);
 
@@ -216,7 +216,7 @@ namespace MongoDB.Driver.Encryption
 
             public IntPtr GetFunction(string name)
             {
-                return _use_libdl1 ? Libdl1.dlsym(_handle, name) : Libdl2.dlsym(_handle, name);
+                return s_useLibdl1 ? Libdl1.dlsym(_handle, name) : Libdl2.dlsym(_handle, name);
             }
 
             private static bool IsAlpine()
@@ -243,7 +243,7 @@ namespace MongoDB.Driver.Encryption
         /// </summary>
         private class WindowsLibrary : ISharedLibraryLoader
         {
-            private static readonly string[] __suffixPaths =
+            private static readonly string[] s_suffixPaths =
             {
                 @"..\..\runtimes\win-x64\native\",
                 @".\runtimes\win-x64\native\",
@@ -253,7 +253,7 @@ namespace MongoDB.Driver.Encryption
             private readonly IntPtr _handle;
             public WindowsLibrary(List<string> candidatePaths)
             {
-                var path = __libmongocryptLibPath ?? FindLibrary(candidatePaths, __suffixPaths, "mongocrypt.dll");
+                var path = s_libmongocryptLibPath ?? FindLibrary(candidatePaths, s_suffixPaths, "mongocrypt.dll");
                 _handle = LoadLibrary(path);
                 if (_handle == IntPtr.Zero)
                 {

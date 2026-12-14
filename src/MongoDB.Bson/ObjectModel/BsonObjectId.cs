@@ -23,7 +23,7 @@ namespace MongoDB.Bson
     /// </summary>
     public class BsonObjectId : BsonValue, IComparable<BsonObjectId>, IEquatable<BsonObjectId>
     {
-        private static readonly BsonObjectId __emptyInstance = new BsonObjectId(ObjectId.Empty);
+        private static readonly BsonObjectId s_emptyInstance = new BsonObjectId(ObjectId.Empty);
 
         private readonly ObjectId _value;
 
@@ -41,7 +41,7 @@ namespace MongoDB.Bson
         /// </summary>
         public static BsonObjectId Empty
         {
-            get { return __emptyInstance; }
+            get { return s_emptyInstance; }
         }
 
         /// <summary>

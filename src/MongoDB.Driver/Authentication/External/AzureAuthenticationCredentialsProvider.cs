@@ -25,7 +25,7 @@ namespace MongoDB.Driver.Authentication.External
     internal sealed class AzureCredentials : IExternalCredentials
     {
         // credentials are considered expired when: Expiration - now < 1 mins
-        private static readonly TimeSpan __overlapWhereExpired = TimeSpan.FromMinutes(1);
+        private static readonly TimeSpan s_overlapWhereExpired = TimeSpan.FromMinutes(1);
 
         private readonly DateTime? _expiration;
         private readonly string _accessToken;
@@ -38,7 +38,7 @@ namespace MongoDB.Driver.Authentication.External
 
         public string AccessToken => _accessToken;
         public DateTime? Expiration => _expiration;
-        public bool ShouldBeRefreshed => _expiration.HasValue ? (_expiration.Value - DateTime.UtcNow) < __overlapWhereExpired : true;
+        public bool ShouldBeRefreshed => _expiration.HasValue ? (_expiration.Value - DateTime.UtcNow) < s_overlapWhereExpired : true;
     }
 
     internal sealed class AzureAuthenticationCredentialsProvider : IExternalAuthenticationCredentialsProvider<AzureCredentials>
@@ -82,7 +82,7 @@ namespace MongoDB.Driver.Authentication.External
         private class AzureHttpClientHelper
         {
             #region static
-            private static readonly Uri __IMDSRequestUri = new Uri(
+            private static readonly Uri s_imdsRequestUri = new Uri(
                 baseUri: new Uri("http://169.254.169.254"),
                 relativeUri: "metadata/identity/oauth2/token?api-version=2018-02-01&resource=https://vault.azure.net");
             #endregion
@@ -95,7 +95,7 @@ namespace MongoDB.Driver.Authentication.External
             {
                 var credentialsRequest = new HttpRequestMessage
                 {
-                    RequestUri = __IMDSRequestUri,
+                    RequestUri = s_imdsRequestUri,
                     Method = HttpMethod.Get
                 };
                 credentialsRequest.Headers.Add("Metadata", "true");

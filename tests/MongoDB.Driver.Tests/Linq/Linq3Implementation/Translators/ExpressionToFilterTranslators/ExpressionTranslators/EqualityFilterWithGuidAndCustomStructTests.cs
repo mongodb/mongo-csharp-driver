@@ -31,7 +31,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionTo
     // Regression test for CSHARP-4332.
     public class EqualityFilterWithGuidAndCustomStructTests : Linq3IntegrationTest
     {
-        private static readonly (Expression<Func<Document, bool>> Predicate, string ExpectedFilter)[] __testCases;
+        private static readonly (Expression<Func<Document, bool>> Predicate, string ExpectedFilter)[] s_testCases;
 
         static EqualityFilterWithGuidAndCustomStructTests()
         {
@@ -40,7 +40,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionTo
             var guidNullable = (Guid?)guid;
             var invoiceIdNullable = (InvoiceId?)invoiceId;
 
-            __testCases = new (Expression<Func<Document, bool>> Predicate, string ExpectedFilter)[]
+            s_testCases = new (Expression<Func<Document, bool>> Predicate, string ExpectedFilter)[]
             {
                 (c => c.Guid == guid, "{ Guid : '01020304-0506-0708-090a-0b0c0d0e0f10' }"),
                 (c => c.GuidNullable == guid, "{ GuidNullable : '01020304-0506-0708-090a-0b0c0d0e0f10' }"),
@@ -68,7 +68,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionTo
         public void Where_expression_should_work(string predicateAsString, string expectedFilter, int i)
         {
             var collection = CreateCollection();
-            var predicate = __testCases[i].Predicate;
+            var predicate = s_testCases[i].Predicate;
 
             var queryable = collection.AsQueryable().Where(predicate);
 
@@ -82,10 +82,10 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionTo
 
         public static IEnumerable<object[]> GetTestCases()
         {
-            for (var i = 0; i < __testCases.Length; i++)
+            for (var i = 0; i < s_testCases.Length; i++)
             {
-                var predicateAsString = __testCases[0].Predicate.ToString();
-                var expectedFilter = __testCases[i].ExpectedFilter;
+                var predicateAsString = s_testCases[0].Predicate.ToString();
+                var expectedFilter = s_testCases[i].ExpectedFilter;
                 yield return new object[] { predicateAsString, expectedFilter, i };
             }
         }

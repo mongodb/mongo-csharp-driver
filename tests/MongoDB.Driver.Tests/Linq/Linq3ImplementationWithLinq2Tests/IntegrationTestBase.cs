@@ -25,16 +25,16 @@ namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests
     [Trait("Category", "Integration")]
     public abstract class IntegrationTestBase
     {
-        protected static IMongoCollection<Root> __collection;
-        protected static IMongoCollection<Other> __otherCollection;
-        protected static IMongoCollection<Root> __customCollection;
-        protected static List<Root> __customDocuments;
+        protected static IMongoCollection<Root> s_collection;
+        protected static IMongoCollection<Other> s_otherCollection;
+        protected static IMongoCollection<Root> s_customCollection;
+        protected static List<Root> s_customDocuments;
 
-        private static readonly ConcurrentDictionary<Type, bool> __oneTimeSetupTracker = new ConcurrentDictionary<Type, bool>();
+        private static readonly ConcurrentDictionary<Type, bool> s_oneTimeSetupTracker = new ConcurrentDictionary<Type, bool>();
 
         protected IntegrationTestBase()
         {
-            __oneTimeSetupTracker.GetOrAdd(GetType(), OneTimeSetup); // run OneTimeSetup once per subclass
+            s_oneTimeSetupTracker.GetOrAdd(GetType(), OneTimeSetup); // run OneTimeSetup once per subclass
         }
 
         protected virtual void FillCustomDocuments(List<Root> customDocuments)
@@ -45,11 +45,11 @@ namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests
         {
             var client = DriverTestConfiguration.Client;
             var db = client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
-            __collection = db.GetCollection<Root>(DriverTestConfiguration.CollectionNamespace.CollectionName);
-            __otherCollection = db.GetCollection<Other>(DriverTestConfiguration.CollectionNamespace.CollectionName + "_other");
-            __customCollection = db.GetCollection<Root>(DriverTestConfiguration.CollectionNamespace.CollectionName + "_custom");
-            db.DropCollection(__collection.CollectionNamespace.CollectionName);
-            db.DropCollection(__collection.CollectionNamespace.CollectionName + "_other");
+            s_collection = db.GetCollection<Root>(DriverTestConfiguration.CollectionNamespace.CollectionName);
+            s_otherCollection = db.GetCollection<Other>(DriverTestConfiguration.CollectionNamespace.CollectionName + "_other");
+            s_customCollection = db.GetCollection<Root>(DriverTestConfiguration.CollectionNamespace.CollectionName + "_custom");
+            db.DropCollection(s_collection.CollectionNamespace.CollectionName);
+            db.DropCollection(s_collection.CollectionNamespace.CollectionName + "_other");
 
             InsertFirst();
             InsertSecond();
@@ -61,12 +61,12 @@ namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests
 
         private void ConfigureCustomCollection(IMongoDatabase db)
         {
-            __customDocuments = new List<Root>();
-            FillCustomDocuments(__customDocuments);
-            db.DropCollection(__customCollection.CollectionNamespace.CollectionName);
-            if (__customDocuments.Count > 0)
+            s_customDocuments = new List<Root>();
+            FillCustomDocuments(s_customDocuments);
+            db.DropCollection(s_customCollection.CollectionNamespace.CollectionName);
+            if (s_customDocuments.Count > 0)
             {
-                __customCollection.InsertMany(__customDocuments);
+                s_customCollection.InsertMany(s_customDocuments);
             }
         }
 
@@ -191,7 +191,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests
                 Y = 10,
                 Z = 11
             };
-            __collection.InsertOne(root);
+            s_collection.InsertOne(root);
         }
 
         private void InsertSecond()
@@ -259,13 +259,13 @@ namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests
                 NullableY = 10,
                 NullableZ = 11
             };
-            __collection.InsertOne(root);
+            s_collection.InsertOne(root);
         }
 
 
         private void InsertJoin()
         {
-            __otherCollection.InsertOne(new Other
+            s_otherCollection.InsertOne(new Other
             {
                 Id = 10, // will join with first
                 CEF = 111 // will join with second

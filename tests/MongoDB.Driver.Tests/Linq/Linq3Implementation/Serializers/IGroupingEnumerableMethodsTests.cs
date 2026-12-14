@@ -26,7 +26,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Serializers
     // Regression test for CSHARP-4048.
     public class IGroupingEnumerableMethodsTests : LinqIntegrationTest<IGroupingEnumerableMethodsTests.ClassFixture>
     {
-        private static readonly bool FilterLimitIsSupported = Feature.FilterLimit.IsSupported(CoreTestConfiguration.MaxWireVersion);
+        private static readonly bool s_filterLimitIsSupported = Feature.FilterLimit.IsSupported(CoreTestConfiguration.MaxWireVersion);
 
         public IGroupingEnumerableMethodsTests(ClassFixture fixture)
             : base(fixture)
@@ -1045,7 +1045,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Serializers
 
             var stages = Translate(collection, queryable);
 
-            var expectedStages = FilterLimitIsSupported
+            var expectedStages = s_filterLimitIsSupported
                 ? new[]
                 {
                     "{ $group : { _id : '$_id', _elements : { $push : '$$ROOT' } } }",
@@ -1079,7 +1079,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Serializers
 
             var stages = Translate(collection, queryable);
 
-            var expectedStages = FilterLimitIsSupported
+            var expectedStages = s_filterLimitIsSupported
                 ? new[]
                 {
                     "{ $group : { _id : '$_id', _elements : { $push : '$X' } } }",
@@ -1163,7 +1163,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Serializers
 
             var stages = Translate(collection, queryable);
 
-            var expectedStages = FilterLimitIsSupported
+            var expectedStages = s_filterLimitIsSupported
                 ? new[]
                 {
                     "{ $group : { _id : '$_id', _elements : { $push : '$$ROOT' } } }",
@@ -1198,7 +1198,7 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Serializers
 
             var stages = Translate(collection, queryable);
 
-            var expectedStages = FilterLimitIsSupported
+            var expectedStages = s_filterLimitIsSupported
                 ? new[]
                 {
                     "{ $group : { _id : '$_id', _elements : { $push : '$X' } } }",

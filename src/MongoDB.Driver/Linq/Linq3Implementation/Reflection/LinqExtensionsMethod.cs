@@ -19,13 +19,13 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
 {
     internal static class LinqExtensionsMethod
     {
-        private static readonly MethodInfo __inject;
+        private static readonly MethodInfo s_inject;
 
         static LinqExtensionsMethod()
         {
-            __inject = ReflectionInfo.Method((FilterDefinition<object> filter) => filter.Inject());
+            s_inject = ReflectionInfo.Method((FilterDefinition<object> filter) => filter.Inject());
         }
 
-        public static MethodInfo Inject => __inject;
+        public static MethodInfo Inject => s_inject;
     }
 }

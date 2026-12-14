@@ -27,7 +27,7 @@ namespace MongoDB.Driver.Core.Misc
     /// </summary>
     public static class EndPointHelper
     {
-        private static readonly IEqualityComparer<EndPoint> __endPointEqualityComparer = new EndPointEqualityComparerImpl();
+        private static readonly IEqualityComparer<EndPoint> s_endPointEqualityComparer = new EndPointEqualityComparerImpl();
 
         /// <summary>
         /// Gets an end point equality comparer.
@@ -37,7 +37,7 @@ namespace MongoDB.Driver.Core.Misc
         /// </value>
         public static IEqualityComparer<EndPoint> EndPointEqualityComparer
         {
-            get { return __endPointEqualityComparer; }
+            get { return s_endPointEqualityComparer; }
         }
 
         /// <summary>
@@ -48,7 +48,7 @@ namespace MongoDB.Driver.Core.Misc
         /// <returns>True if the list of end points contains the specific end point.</returns>
         public static bool Contains(IEnumerable<EndPoint> endPoints, EndPoint endPoint)
         {
-            return endPoints.Contains(endPoint, __endPointEqualityComparer);
+            return endPoints.Contains(endPoint, s_endPointEqualityComparer);
         }
 
         /// <summary>
@@ -59,7 +59,7 @@ namespace MongoDB.Driver.Core.Misc
         /// <returns>True if both end points are equal, or if both are null.</returns>
         public static bool Equals(EndPoint a, EndPoint b)
         {
-            return __endPointEqualityComparer.Equals(a, b);
+            return s_endPointEqualityComparer.Equals(a, b);
         }
 
         /// <summary>
@@ -132,7 +132,7 @@ namespace MongoDB.Driver.Core.Misc
             {
                 return false;
             }
-            return a.SequenceEqual(b, __endPointEqualityComparer);
+            return a.SequenceEqual(b, s_endPointEqualityComparer);
         }
 
         /// <summary>

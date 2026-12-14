@@ -19,11 +19,11 @@ namespace MongoDB.Driver.Core.Misc
 {
     internal abstract class IndexMap
     {
-        private static readonly IndexMap __identityMap = new RangeBased(0, 0, int.MaxValue);
+        private static readonly IndexMap s_identityMap = new RangeBased(0, 0, int.MaxValue);
 
         public static IndexMap IdentityMap
         {
-            get { return __identityMap; }
+            get { return s_identityMap; }
         }
 
         public abstract bool IsIdentityMap { get; }

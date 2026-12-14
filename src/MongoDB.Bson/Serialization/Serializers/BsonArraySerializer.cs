@@ -20,7 +20,7 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// </summary>
     public sealed class BsonArraySerializer : BsonValueSerializerBase<BsonArray>, IBsonArraySerializer
     {
-        private static readonly BsonArraySerializer __instance = new BsonArraySerializer();
+        private static readonly BsonArraySerializer s_instance = new BsonArraySerializer();
 
         /// <summary>
         /// Initializes a new instance of the BsonArraySerializer class.
@@ -35,7 +35,7 @@ namespace MongoDB.Bson.Serialization.Serializers
         /// </summary>
         public static BsonArraySerializer Instance
         {
-            get { return __instance; }
+            get { return s_instance; }
         }
 
         /// <summary>

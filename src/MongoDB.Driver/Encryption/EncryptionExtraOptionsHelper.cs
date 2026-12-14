@@ -24,7 +24,7 @@ namespace MongoDB.Driver.Encryption
 {
     internal static class EncryptionExtraOptionsHelper
     {
-        private static readonly Dictionary<string, Type[]> __supportedExtraOptions = new()
+        private static readonly Dictionary<string, Type[]> s_supportedExtraOptions = new()
         {
             { "cryptSharedLibPath", new [] { typeof(string) } },
             { "cryptSharedLibRequired", new [] { typeof(bool) } },
@@ -43,7 +43,7 @@ namespace MongoDB.Driver.Encryption
 
             foreach (var extraOption in extraOptions)
             {
-                if (__supportedExtraOptions.TryGetValue(extraOption.Key, out var validTypes))
+                if (s_supportedExtraOptions.TryGetValue(extraOption.Key, out var validTypes))
                 {
                     var extraOptionValue = Ensure.IsNotNull(extraOption.Value, nameof(extraOptions));
                     var extraOptionValueType = extraOptionValue.GetType();

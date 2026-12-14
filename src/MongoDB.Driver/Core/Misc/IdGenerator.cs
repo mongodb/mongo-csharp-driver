@@ -19,21 +19,21 @@ namespace MongoDB.Driver.Core.Misc
 {
     internal static class IdGenerator<T>
     {
-        private static int __lastId;
+        private static int s_lastId;
 
         public static int GetNextId()
         {
-            return Interlocked.Increment(ref __lastId);
+            return Interlocked.Increment(ref s_lastId);
         }
     }
 
     internal static class LongIdGenerator<T>
     {
-        private static long __lastId;
+        private static long s_lastId;
 
         public static long GetNextId()
         {
-            return Interlocked.Increment(ref __lastId);
+            return Interlocked.Increment(ref s_lastId);
         }
     }
 }

@@ -26,7 +26,7 @@ namespace MongoDB.Driver.Core.Clusters.ServerSelectors
     internal sealed class WritableServerSelector : IServerSelector
     {
         #region static
-        private static readonly WritableServerSelector __instance = new WritableServerSelector();
+        private static readonly WritableServerSelector s_instance = new WritableServerSelector();
 
         /// <summary>
         /// Gets a WritableServerSelector.
@@ -36,7 +36,7 @@ namespace MongoDB.Driver.Core.Clusters.ServerSelectors
         /// </value>
         public static WritableServerSelector Instance
         {
-            get { return __instance; }
+            get { return s_instance; }
         }
         #endregion
 

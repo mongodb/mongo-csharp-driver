@@ -26,7 +26,7 @@ namespace MongoDB.Bson.Tests.Serialization
     // Regression test for CSHARP-104.
     public class NonCompliantMemberClassMapTests
     {
-        private static bool __firstTime = true;
+        private static bool s_firstTime = true;
 
 #pragma warning disable 169, 414 // never used
         private class Test
@@ -58,7 +58,7 @@ namespace MongoDB.Bson.Tests.Serialization
             // uncomment all or parts of the class map initialization code to test
             // the exceptions thrown for each non-compliant field or property
 
-            if (__firstTime)
+            if (s_firstTime)
             {
                 BsonClassMap.RegisterClassMap<Test>(cm =>
                 {
@@ -71,7 +71,7 @@ namespace MongoDB.Bson.Tests.Serialization
                     // cm.MapProperty("notfound");
                     // cm.MapMember(null);
                 });
-                __firstTime = false;
+                s_firstTime = false;
             }
 
             var test = new Test("x") { SetOnly = "y" };

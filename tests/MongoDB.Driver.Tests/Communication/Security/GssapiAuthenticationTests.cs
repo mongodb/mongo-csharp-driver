@@ -25,7 +25,7 @@ namespace MongoDB.Driver.Tests.Communication.Security
     [Trait("Category", "GssapiMechanism")]
     public class GssapiAuthenticationTests
     {
-        private static readonly string __collectionName = "test";
+        private static readonly string s_collectionName = "test";
 
         public GssapiAuthenticationTests()
         {
@@ -94,7 +94,7 @@ namespace MongoDB.Driver.Tests.Communication.Security
         {
             return client
                 .GetDatabase(GetEnvironmentVariable("AUTH_DATABASE"))
-                .GetCollection<BsonDocument>(__collectionName);
+                .GetCollection<BsonDocument>(s_collectionName);
         }
     }
 }

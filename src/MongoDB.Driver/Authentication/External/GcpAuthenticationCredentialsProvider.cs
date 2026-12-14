@@ -52,14 +52,14 @@ namespace MongoDB.Driver.Authentication.External
 
         private class GcpHttpClientHelper
         {
-            private static readonly string __defaultGceMetadataHost = "metadata.google.internal";
+            private static readonly string s_defaultGceMetadataHost = "metadata.google.internal";
             private readonly IHttpClientWrapper _httpClientWrapper;
 
             public GcpHttpClientHelper(IHttpClientWrapper httpClientWrapper) => _httpClientWrapper = Ensure.IsNotNull(httpClientWrapper, nameof(httpClientWrapper));
 
             public async Task<string> GetAccessTokenAsync(CancellationToken cancellationToken)
             {
-                var host = Environment.GetEnvironmentVariable("GCE_METADATA_HOST") ?? __defaultGceMetadataHost;
+                var host = Environment.GetEnvironmentVariable("GCE_METADATA_HOST") ?? s_defaultGceMetadataHost;
 
                 var tokenRequest = new HttpRequestMessage
                 {

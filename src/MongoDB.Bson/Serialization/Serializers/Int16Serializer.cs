@@ -25,12 +25,12 @@ namespace MongoDB.Bson.Serialization.Serializers
     public sealed class Int16Serializer : StructSerializerBase<short>, IRepresentationConfigurable<Int16Serializer>, IRepresentationConverterConfigurable<Int16Serializer>
     {
         #region static
-        private static readonly Int16Serializer __instance = new();
+        private static readonly Int16Serializer s_instance = new();
 
         /// <summary>
         /// Gets a cached instance of an Int16Serializer;
         /// </summary>
-        public static Int16Serializer Instance => __instance;
+        public static Int16Serializer Instance => s_instance;
         #endregion
 
         private readonly BsonType _representation;

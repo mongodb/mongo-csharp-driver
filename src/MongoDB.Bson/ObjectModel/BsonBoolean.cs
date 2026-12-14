@@ -24,8 +24,8 @@ namespace MongoDB.Bson
     /// </summary>
     public class BsonBoolean : BsonValue, IComparable<BsonBoolean>, IEquatable<BsonBoolean>
     {
-        private static readonly BsonBoolean __falseInstance = new BsonBoolean(false);
-        private static readonly BsonBoolean __trueInstance = new BsonBoolean(true);
+        private static readonly BsonBoolean s_falseInstance = new BsonBoolean(false);
+        private static readonly BsonBoolean s_trueInstance = new BsonBoolean(true);
 
         private readonly bool _value;
 
@@ -43,7 +43,7 @@ namespace MongoDB.Bson
         /// </summary>
         public static BsonBoolean False
         {
-            get { return __falseInstance; }
+            get { return s_falseInstance; }
         }
 
         /// <summary>
@@ -51,7 +51,7 @@ namespace MongoDB.Bson
         /// </summary>
         public static BsonBoolean True
         {
-            get { return __trueInstance; }
+            get { return s_trueInstance; }
         }
 
         /// <summary>
@@ -77,7 +77,7 @@ namespace MongoDB.Bson
         /// <returns>A BsonBoolean.</returns>
         public static implicit operator BsonBoolean(bool value)
         {
-            return value ? __trueInstance : __falseInstance;
+            return value ? s_trueInstance : s_falseInstance;
         }
 
         /// <summary>

@@ -33,14 +33,14 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
 {
     internal static class AnyMethodToExecutableQueryTranslator
     {
-        private static readonly IReadOnlyMethodInfoSet __anyOverloads;
-        private static readonly IReadOnlyMethodInfoSet __anyWithPredicateOverloads;
-        private static readonly IExecutableQueryFinalizer<BsonNull, bool> __finalizer = new AnyFinalizer();
-        private static readonly IBsonSerializer<BsonNull> __outputSerializer = new WrappedValueSerializer<BsonNull>("_v", BsonNullSerializer.Instance);
+        private static readonly IReadOnlyMethodInfoSet s_anyOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_anyWithPredicateOverloads;
+        private static readonly IExecutableQueryFinalizer<BsonNull, bool> s_finalizer = new AnyFinalizer();
+        private static readonly IBsonSerializer<BsonNull> s_outputSerializer = new WrappedValueSerializer<BsonNull>("_v", BsonNullSerializer.Instance);
 
         static AnyMethodToExecutableQueryTranslator()
         {
-            __anyOverloads = MethodInfoSet.Create(
+            s_anyOverloads = MethodInfoSet.Create(
             [
                 QueryableMethod.Any,
                 QueryableMethod.AnyWithPredicate,
@@ -48,7 +48,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
                 MongoQueryableMethod.AnyWithPredicateAsync
             ]);
 
-            __anyWithPredicateOverloads = MethodInfoSet.Create(
+            s_anyWithPredicateOverloads = MethodInfoSet.Create(
             [
                 QueryableMethod.AnyWithPredicate,
                 MongoQueryableMethod.AnyWithPredicateAsync
@@ -60,12 +60,12 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
             var method = expression.Method;
             var arguments = expression.Arguments;
 
-            if (method.IsOneOf(__anyOverloads))
+            if (method.IsOneOf(s_anyOverloads))
             {
                 var sourceExpression = arguments[0];
                 var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
 
-                if (method.IsOneOf(__anyWithPredicateOverloads))
+                if (method.IsOneOf(s_anyWithPredicateOverloads))
                 {
                     ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method, "with a predicate");
 
@@ -82,12 +82,12 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
                     AstStage.Project(
                         AstProject.ExcludeId(),
                         AstProject.Set("_v", BsonNull.Value)),
-                    __outputSerializer);
+                    s_outputSerializer);
 
                 return ExecutableQuery.Create(
                     provider,
                     pipeline,
-                    __finalizer);
+                    s_finalizer);
             }
 
             throw new ExpressionNotSupportedException(expression);

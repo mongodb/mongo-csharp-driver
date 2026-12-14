@@ -37,7 +37,7 @@ namespace MongoDB.Driver.Core.Operations
     public class ChangeStreamCursorTests : OperationTestBase
     {
         #region static
-        private static readonly int __dummyMaxWireVersion = 0;
+        private static readonly int s_dummyMaxWireVersion = 0;
         #endregion
 
         [Theory]
@@ -107,7 +107,7 @@ namespace MongoDB.Driver.Core.Operations
                 startAfter,
                 resumeAfter,
                 startAtOperationTime,
-                __dummyMaxWireVersion);
+                s_dummyMaxWireVersion);
 
             subject._binding().Should().BeSameAs(binding);
             subject._changeStreamOperation().Should().BeSameAs(changeStreamOperation);
@@ -120,7 +120,7 @@ namespace MongoDB.Driver.Core.Operations
             subject._initialStartAfter().Should().Be(startAfter);
             subject._initialResumeAfter().Should().Be(resumeAfter);
             subject._initialStartAtOperationTime().Should().Be(startAtOperationTime);
-            subject._maxWireVersion().Should().Be(__dummyMaxWireVersion);
+            subject._maxWireVersion().Should().Be(s_dummyMaxWireVersion);
             subject._session().Should().Be(session);
         }
 
@@ -134,7 +134,7 @@ namespace MongoDB.Driver.Core.Operations
             var postBatchResumeToken = Mock.Of<BsonDocument>();
             var changeStreamOperation = CreateChangeStreamOperation();
 
-            var exception = Record.Exception(() => new ChangeStreamCursor<BsonDocument>(null, documentSerializer, binding, session, changeStreamOperation, postBatchResumeToken, initialOperationTime, null, null, null, __dummyMaxWireVersion));
+            var exception = Record.Exception(() => new ChangeStreamCursor<BsonDocument>(null, documentSerializer, binding, session, changeStreamOperation, postBatchResumeToken, initialOperationTime, null, null, null, s_dummyMaxWireVersion));
 
             var argumnetNullException = exception.Should().BeOfType<ArgumentNullException>().Subject;
             argumnetNullException.ParamName.Should().Be("cursor");
@@ -150,7 +150,7 @@ namespace MongoDB.Driver.Core.Operations
             var postBatchResumeToken = Mock.Of<BsonDocument>();
             var changeStreamOperation = CreateChangeStreamOperation();
 
-            var exception = Record.Exception(() => new ChangeStreamCursor<BsonDocument>(cursor, null, binding, session, changeStreamOperation, postBatchResumeToken, initialOperationTime, null, null, null, __dummyMaxWireVersion));
+            var exception = Record.Exception(() => new ChangeStreamCursor<BsonDocument>(cursor, null, binding, session, changeStreamOperation, postBatchResumeToken, initialOperationTime, null, null, null, s_dummyMaxWireVersion));
 
             var argumnetNullException = exception.Should().BeOfType<ArgumentNullException>().Subject;
             argumnetNullException.ParamName.Should().Be("documentSerializer");
@@ -166,7 +166,7 @@ namespace MongoDB.Driver.Core.Operations
             var postBatchResumeToken = Mock.Of<BsonDocument>();
             var changeStreamOperation = CreateChangeStreamOperation();
 
-            var exception = Record.Exception(() => new ChangeStreamCursor<BsonDocument>(cursor, documentSerializer, null, session, changeStreamOperation, postBatchResumeToken, initialOperationTime, null, null, null, __dummyMaxWireVersion));
+            var exception = Record.Exception(() => new ChangeStreamCursor<BsonDocument>(cursor, documentSerializer, null, session, changeStreamOperation, postBatchResumeToken, initialOperationTime, null, null, null, s_dummyMaxWireVersion));
 
             var argumnetNullException = exception.Should().BeOfType<ArgumentNullException>().Subject;
             argumnetNullException.ParamName.Should().Be("binding");
@@ -182,7 +182,7 @@ namespace MongoDB.Driver.Core.Operations
             var binding = new Mock<IReadBinding>().Object;
             var session = new Mock<ICoreSessionHandle>().Object;
 
-            var exception = Record.Exception(() => new ChangeStreamCursor<BsonDocument>(cursor, documentSerializer, binding, session, null, postBatchResumeToken, initialOperationTime, null, null, null, __dummyMaxWireVersion));
+            var exception = Record.Exception(() => new ChangeStreamCursor<BsonDocument>(cursor, documentSerializer, binding, session, null, postBatchResumeToken, initialOperationTime, null, null, null, s_dummyMaxWireVersion));
 
             var argumnetNullException = exception.Should().BeOfType<ArgumentNullException>().Subject;
             argumnetNullException.ParamName.Should().Be("changeStreamOperation");
@@ -675,7 +675,7 @@ namespace MongoDB.Driver.Core.Operations
             binding ??= new Mock<IReadBinding>().Object;
             session ??= new Mock<ICoreSessionHandle>().Object;
             changeStreamOperation ??= Mock.Of<IChangeStreamOperation<BsonDocument>>();
-            return new ChangeStreamCursor<BsonDocument>(cursor, documentSerializer, binding, session, changeStreamOperation, postBatchResumeToken, initialOperationTime, startAfter, resumeAfter, startAtOperationTime, __dummyMaxWireVersion);
+            return new ChangeStreamCursor<BsonDocument>(cursor, documentSerializer, binding, session, changeStreamOperation, postBatchResumeToken, initialOperationTime, startAfter, resumeAfter, startAtOperationTime, s_dummyMaxWireVersion);
         }
 
         private BsonDocument GenerateResumeAfterToken(bool async, bool shouldBeEmpty = false)

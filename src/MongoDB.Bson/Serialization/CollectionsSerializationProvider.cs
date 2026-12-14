@@ -32,11 +32,11 @@ namespace MongoDB.Bson.Serialization
     /// </summary>
     public class CollectionsSerializationProvider : BsonSerializationProviderBase
     {
-        private static readonly Dictionary<Type, Type> __serializerTypes;
+        private static readonly Dictionary<Type, Type> s_serializerTypes;
 
         static CollectionsSerializationProvider()
         {
-            __serializerTypes = new Dictionary<Type, Type>
+            s_serializerTypes = new Dictionary<Type, Type>
             {
                 { typeof(BitArray), typeof(BitArraySerializer) },
                 { typeof(ExpandoObject), typeof(ExpandoObjectSerializer) },
@@ -80,7 +80,7 @@ namespace MongoDB.Bson.Serialization
             }
 
             Type serializerType;
-            if (__serializerTypes.TryGetValue(type, out serializerType))
+            if (s_serializerTypes.TryGetValue(type, out serializerType))
             {
                 return CreateSerializer(serializerType, serializerRegistry);
             }
@@ -90,7 +90,7 @@ namespace MongoDB.Bson.Serialization
                 var genericTypeDefinition = type.GetGenericTypeDefinition();
 
                 Type serializerTypeDefinition;
-                if (__serializerTypes.TryGetValue(genericTypeDefinition, out serializerTypeDefinition))
+                if (s_serializerTypes.TryGetValue(genericTypeDefinition, out serializerTypeDefinition))
                 {
                     return CreateGenericSerializer(serializerTypeDefinition, typeInfo.GetGenericArguments(), serializerRegistry);
                 }

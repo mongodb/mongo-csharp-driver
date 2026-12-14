@@ -24,12 +24,12 @@ namespace MongoDB.Bson.Serialization.Serializers
     public sealed class GuidSerializer : StructSerializerBase<Guid>, IRepresentationConfigurable<GuidSerializer>
     {
         #region static
-        private static readonly GuidSerializer __standardInstance = new GuidSerializer(GuidRepresentation.Standard);
+        private static readonly GuidSerializer s_standardInstance = new GuidSerializer(GuidRepresentation.Standard);
 
         /// <summary>
         /// Gets a cached instance of a GuidSerializer with Standard representation.
         /// </summary>
-        public static GuidSerializer StandardInstance => __standardInstance;
+        public static GuidSerializer StandardInstance => s_standardInstance;
         #endregion
 
         private readonly GuidRepresentation _guidRepresentation; // only relevant if _representation is Binary

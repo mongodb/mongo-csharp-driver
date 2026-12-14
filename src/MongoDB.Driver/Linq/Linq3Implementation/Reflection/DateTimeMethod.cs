@@ -20,255 +20,255 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
 {
     internal static class DateTimeMethod
     {
-        private static readonly MethodInfo __add;
-        private static readonly MethodInfo __addDays;
-        private static readonly MethodInfo __addDaysWithTimezone;
-        private static readonly MethodInfo __addHours;
-        private static readonly MethodInfo __addHoursWithTimezone;
-        private static readonly MethodInfo __addMilliseconds;
-        private static readonly MethodInfo __addMillisecondsWithTimezone;
-        private static readonly MethodInfo __addMinutes;
-        private static readonly MethodInfo __addMinutesWithTimezone;
-        private static readonly MethodInfo __addMonths;
-        private static readonly MethodInfo __addMonthsWithTimezone;
-        private static readonly MethodInfo __addQuarters;
-        private static readonly MethodInfo __addQuartersWithTimezone;
-        private static readonly MethodInfo __addSeconds;
-        private static readonly MethodInfo __addSecondsWithTimezone;
-        private static readonly MethodInfo __addTicks;
-        private static readonly MethodInfo __addWeeks;
-        private static readonly MethodInfo __addWeeksWithTimezone;
-        private static readonly MethodInfo __addWithTimezone;
-        private static readonly MethodInfo __addWithUnit;
-        private static readonly MethodInfo __addWithUnitAndTimezone;
-        private static readonly MethodInfo __addYears;
-        private static readonly MethodInfo __addYearsWithTimezone;
-        private static readonly MethodInfo __parse;
-        private static readonly MethodInfo __subtractWithDateTime;
-        private static readonly MethodInfo __subtractWithDateTimeAndTimezone;
-        private static readonly MethodInfo __subtractWithDateTimeAndUnit;
-        private static readonly MethodInfo __subtractWithDateTimeAndUnitAndTimezone;
-        private static readonly MethodInfo __subtractWithTimeSpan;
-        private static readonly MethodInfo __subtractWithTimeSpanAndTimezone;
-        private static readonly MethodInfo __subtractWithUnit;
-        private static readonly MethodInfo __subtractWithUnitAndTimezone;
-        private static readonly MethodInfo __toStringWithFormat;
-        private static readonly MethodInfo __toStringWithFormatAndTimezone;
-        private static readonly MethodInfo __truncate;
-        private static readonly MethodInfo __truncateWithBinSize;
-        private static readonly MethodInfo __truncateWithBinSizeAndTimezone;
-        private static readonly MethodInfo __week;
-        private static readonly MethodInfo __weekWithTimezone;
+        private static readonly MethodInfo s_add;
+        private static readonly MethodInfo s_addDays;
+        private static readonly MethodInfo s_addDaysWithTimezone;
+        private static readonly MethodInfo s_addHours;
+        private static readonly MethodInfo s_addHoursWithTimezone;
+        private static readonly MethodInfo s_addMilliseconds;
+        private static readonly MethodInfo s_addMillisecondsWithTimezone;
+        private static readonly MethodInfo s_addMinutes;
+        private static readonly MethodInfo s_addMinutesWithTimezone;
+        private static readonly MethodInfo s_addMonths;
+        private static readonly MethodInfo s_addMonthsWithTimezone;
+        private static readonly MethodInfo s_addQuarters;
+        private static readonly MethodInfo s_addQuartersWithTimezone;
+        private static readonly MethodInfo s_addSeconds;
+        private static readonly MethodInfo s_addSecondsWithTimezone;
+        private static readonly MethodInfo s_addTicks;
+        private static readonly MethodInfo s_addWeeks;
+        private static readonly MethodInfo s_addWeeksWithTimezone;
+        private static readonly MethodInfo s_addWithTimezone;
+        private static readonly MethodInfo s_addWithUnit;
+        private static readonly MethodInfo s_addWithUnitAndTimezone;
+        private static readonly MethodInfo s_addYears;
+        private static readonly MethodInfo s_addYearsWithTimezone;
+        private static readonly MethodInfo s_parse;
+        private static readonly MethodInfo s_subtractWithDateTime;
+        private static readonly MethodInfo s_subtractWithDateTimeAndTimezone;
+        private static readonly MethodInfo s_subtractWithDateTimeAndUnit;
+        private static readonly MethodInfo s_subtractWithDateTimeAndUnitAndTimezone;
+        private static readonly MethodInfo s_subtractWithTimeSpan;
+        private static readonly MethodInfo s_subtractWithTimeSpanAndTimezone;
+        private static readonly MethodInfo s_subtractWithUnit;
+        private static readonly MethodInfo s_subtractWithUnitAndTimezone;
+        private static readonly MethodInfo s_toStringWithFormat;
+        private static readonly MethodInfo s_toStringWithFormatAndTimezone;
+        private static readonly MethodInfo s_truncate;
+        private static readonly MethodInfo s_truncateWithBinSize;
+        private static readonly MethodInfo s_truncateWithBinSizeAndTimezone;
+        private static readonly MethodInfo s_week;
+        private static readonly MethodInfo s_weekWithTimezone;
 
-        private static readonly IReadOnlyMethodInfoSet __addOrSubtractOverloads;
-        private static readonly IReadOnlyMethodInfoSet __addOrSubtractWithTimeSpanOverloads;
-        private static readonly IReadOnlyMethodInfoSet __addOrSubtractWithTimezoneOverloads;
-        private static readonly IReadOnlyMethodInfoSet __addOrSubtractWithUnitOverloads;
-        private static readonly IReadOnlyMethodInfoSet __subtractReturningDateTimeOverloads;
-        private static readonly IReadOnlyMethodInfoSet __subtractReturningInt64Overloads;
-        private static readonly IReadOnlyMethodInfoSet __subtractReturningTimeSpanWithMillisecondsUnitsOverloads;
-        private static readonly IReadOnlyMethodInfoSet __subtractWithDateTimeOverloads;
-        private static readonly IReadOnlyMethodInfoSet __subtractWithTimezoneOverloads;
-        private static readonly IReadOnlyMethodInfoSet __subtractWithUnitOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_addOrSubtractOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_addOrSubtractWithTimeSpanOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_addOrSubtractWithTimezoneOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_addOrSubtractWithUnitOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_subtractReturningDateTimeOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_subtractReturningInt64Overloads;
+        private static readonly IReadOnlyMethodInfoSet s_subtractReturningTimeSpanWithMillisecondsUnitsOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_subtractWithDateTimeOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_subtractWithTimezoneOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_subtractWithUnitOverloads;
 
         static DateTimeMethod()
         {
             // initialize methods before sets of methods
-            __add = ReflectionInfo.Method((DateTime @this, TimeSpan value) => @this.Add(value));
-            __addDays = ReflectionInfo.Method((DateTime @this, double value) => @this.AddDays(value));
-            __addDaysWithTimezone = ReflectionInfo.Method((DateTime @this, double value, string timezone) => @this.AddDays(value, timezone));
-            __addHours = ReflectionInfo.Method((DateTime @this, double value) => @this.AddHours(value));
-            __addHoursWithTimezone = ReflectionInfo.Method((DateTime @this, double value, string timezone) => @this.AddHours(value, timezone));
-            __addMilliseconds = ReflectionInfo.Method((DateTime @this, double value) => @this.AddMilliseconds(value));
-            __addMillisecondsWithTimezone = ReflectionInfo.Method((DateTime @this, double value, string timezone) => @this.AddMilliseconds(value, timezone));
-            __addMinutes = ReflectionInfo.Method((DateTime @this, double value) => @this.AddMinutes(value));
-            __addMinutesWithTimezone = ReflectionInfo.Method((DateTime @this, double value, string timezone) => @this.AddMinutes(value, timezone));
-            __addMonths = ReflectionInfo.Method((DateTime @this, int value) => @this.AddMonths(value));
-            __addMonthsWithTimezone = ReflectionInfo.Method((DateTime @this, int value, string timezone) => @this.AddMonths(value, timezone));
-            __addQuarters = ReflectionInfo.Method((DateTime @this, int value) => @this.AddQuarters(value));
-            __addQuartersWithTimezone = ReflectionInfo.Method((DateTime @this, int value, string timezone) => @this.AddQuarters(value, timezone));
-            __addSeconds = ReflectionInfo.Method((DateTime @this, double value) => @this.AddSeconds(value));
-            __addSecondsWithTimezone = ReflectionInfo.Method((DateTime @this, double value, string timezone) => @this.AddSeconds(value, timezone));
-            __addTicks = ReflectionInfo.Method((DateTime @this, long value) => @this.AddTicks(value));
-            __addWeeks = ReflectionInfo.Method((DateTime @this, int value) => @this.AddWeeks(value));
-            __addWeeksWithTimezone = ReflectionInfo.Method((DateTime @this, int value, string timezone) => @this.AddWeeks(value, timezone));
-            __addWithTimezone = ReflectionInfo.Method((DateTime @this, TimeSpan value, string timezone) => @this.Add(value, timezone));
-            __addWithUnit = ReflectionInfo.Method((DateTime @this, long value, DateTimeUnit unit) => @this.Add(value, unit));
-            __addWithUnitAndTimezone = ReflectionInfo.Method((DateTime @this, long value, DateTimeUnit unit, string timezone) => @this.Add(value, unit, timezone));
-            __addYears = ReflectionInfo.Method((DateTime @this, int value) => @this.AddYears(value));
-            __addYearsWithTimezone = ReflectionInfo.Method((DateTime @this, int value, string timezone) => @this.AddYears(value, timezone));
-            __parse = ReflectionInfo.Method((string s) => DateTime.Parse(s));
-            __subtractWithDateTime = ReflectionInfo.Method((DateTime @this, DateTime value) => @this.Subtract(value));
-            __subtractWithDateTimeAndTimezone = ReflectionInfo.Method((DateTime @this, DateTime value, string timezone) => @this.Subtract(value, timezone));
-            __subtractWithDateTimeAndUnit = ReflectionInfo.Method((DateTime @this, DateTime value, DateTimeUnit unit) => @this.Subtract(value, unit));
-            __subtractWithDateTimeAndUnitAndTimezone = ReflectionInfo.Method((DateTime @this, DateTime value, DateTimeUnit unit, string timezone) => @this.Subtract(value, unit, timezone));
-            __subtractWithTimeSpan = ReflectionInfo.Method((DateTime @this, TimeSpan value) => @this.Subtract(value));
-            __subtractWithTimeSpanAndTimezone = ReflectionInfo.Method((DateTime @this, TimeSpan value, string timezone) => @this.Subtract(value, timezone));
-            __subtractWithUnit = ReflectionInfo.Method((DateTime @this, long value, DateTimeUnit unit) => @this.Subtract(value, unit));
-            __subtractWithUnitAndTimezone = ReflectionInfo.Method((DateTime @this, long value, DateTimeUnit unit, string timezone) => @this.Subtract(value, unit, timezone));
-            __toStringWithFormat = ReflectionInfo.Method((DateTime @this, string format) => @this.ToString(format));
-            __toStringWithFormatAndTimezone = ReflectionInfo.Method((DateTime @this, string format, string timezone) => @this.ToString(format, timezone));
-            __truncate = ReflectionInfo.Method((DateTime @this, DateTimeUnit unit) => @this.Truncate(unit));
-            __truncateWithBinSize = ReflectionInfo.Method((DateTime @this, DateTimeUnit unit, long binSize) => @this.Truncate(unit, binSize));
-            __truncateWithBinSizeAndTimezone = ReflectionInfo.Method((DateTime @this, DateTimeUnit unit, long binSize, string timezone) => @this.Truncate(unit, binSize, timezone));
-            __week = ReflectionInfo.Method((DateTime @this) => @this.Week());
-            __weekWithTimezone = ReflectionInfo.Method((DateTime @this, string timezone) => @this.Week(timezone));
+            s_add = ReflectionInfo.Method((DateTime @this, TimeSpan value) => @this.Add(value));
+            s_addDays = ReflectionInfo.Method((DateTime @this, double value) => @this.AddDays(value));
+            s_addDaysWithTimezone = ReflectionInfo.Method((DateTime @this, double value, string timezone) => @this.AddDays(value, timezone));
+            s_addHours = ReflectionInfo.Method((DateTime @this, double value) => @this.AddHours(value));
+            s_addHoursWithTimezone = ReflectionInfo.Method((DateTime @this, double value, string timezone) => @this.AddHours(value, timezone));
+            s_addMilliseconds = ReflectionInfo.Method((DateTime @this, double value) => @this.AddMilliseconds(value));
+            s_addMillisecondsWithTimezone = ReflectionInfo.Method((DateTime @this, double value, string timezone) => @this.AddMilliseconds(value, timezone));
+            s_addMinutes = ReflectionInfo.Method((DateTime @this, double value) => @this.AddMinutes(value));
+            s_addMinutesWithTimezone = ReflectionInfo.Method((DateTime @this, double value, string timezone) => @this.AddMinutes(value, timezone));
+            s_addMonths = ReflectionInfo.Method((DateTime @this, int value) => @this.AddMonths(value));
+            s_addMonthsWithTimezone = ReflectionInfo.Method((DateTime @this, int value, string timezone) => @this.AddMonths(value, timezone));
+            s_addQuarters = ReflectionInfo.Method((DateTime @this, int value) => @this.AddQuarters(value));
+            s_addQuartersWithTimezone = ReflectionInfo.Method((DateTime @this, int value, string timezone) => @this.AddQuarters(value, timezone));
+            s_addSeconds = ReflectionInfo.Method((DateTime @this, double value) => @this.AddSeconds(value));
+            s_addSecondsWithTimezone = ReflectionInfo.Method((DateTime @this, double value, string timezone) => @this.AddSeconds(value, timezone));
+            s_addTicks = ReflectionInfo.Method((DateTime @this, long value) => @this.AddTicks(value));
+            s_addWeeks = ReflectionInfo.Method((DateTime @this, int value) => @this.AddWeeks(value));
+            s_addWeeksWithTimezone = ReflectionInfo.Method((DateTime @this, int value, string timezone) => @this.AddWeeks(value, timezone));
+            s_addWithTimezone = ReflectionInfo.Method((DateTime @this, TimeSpan value, string timezone) => @this.Add(value, timezone));
+            s_addWithUnit = ReflectionInfo.Method((DateTime @this, long value, DateTimeUnit unit) => @this.Add(value, unit));
+            s_addWithUnitAndTimezone = ReflectionInfo.Method((DateTime @this, long value, DateTimeUnit unit, string timezone) => @this.Add(value, unit, timezone));
+            s_addYears = ReflectionInfo.Method((DateTime @this, int value) => @this.AddYears(value));
+            s_addYearsWithTimezone = ReflectionInfo.Method((DateTime @this, int value, string timezone) => @this.AddYears(value, timezone));
+            s_parse = ReflectionInfo.Method((string s) => DateTime.Parse(s));
+            s_subtractWithDateTime = ReflectionInfo.Method((DateTime @this, DateTime value) => @this.Subtract(value));
+            s_subtractWithDateTimeAndTimezone = ReflectionInfo.Method((DateTime @this, DateTime value, string timezone) => @this.Subtract(value, timezone));
+            s_subtractWithDateTimeAndUnit = ReflectionInfo.Method((DateTime @this, DateTime value, DateTimeUnit unit) => @this.Subtract(value, unit));
+            s_subtractWithDateTimeAndUnitAndTimezone = ReflectionInfo.Method((DateTime @this, DateTime value, DateTimeUnit unit, string timezone) => @this.Subtract(value, unit, timezone));
+            s_subtractWithTimeSpan = ReflectionInfo.Method((DateTime @this, TimeSpan value) => @this.Subtract(value));
+            s_subtractWithTimeSpanAndTimezone = ReflectionInfo.Method((DateTime @this, TimeSpan value, string timezone) => @this.Subtract(value, timezone));
+            s_subtractWithUnit = ReflectionInfo.Method((DateTime @this, long value, DateTimeUnit unit) => @this.Subtract(value, unit));
+            s_subtractWithUnitAndTimezone = ReflectionInfo.Method((DateTime @this, long value, DateTimeUnit unit, string timezone) => @this.Subtract(value, unit, timezone));
+            s_toStringWithFormat = ReflectionInfo.Method((DateTime @this, string format) => @this.ToString(format));
+            s_toStringWithFormatAndTimezone = ReflectionInfo.Method((DateTime @this, string format, string timezone) => @this.ToString(format, timezone));
+            s_truncate = ReflectionInfo.Method((DateTime @this, DateTimeUnit unit) => @this.Truncate(unit));
+            s_truncateWithBinSize = ReflectionInfo.Method((DateTime @this, DateTimeUnit unit, long binSize) => @this.Truncate(unit, binSize));
+            s_truncateWithBinSizeAndTimezone = ReflectionInfo.Method((DateTime @this, DateTimeUnit unit, long binSize, string timezone) => @this.Truncate(unit, binSize, timezone));
+            s_week = ReflectionInfo.Method((DateTime @this) => @this.Week());
+            s_weekWithTimezone = ReflectionInfo.Method((DateTime @this, string timezone) => @this.Week(timezone));
 
             // initialize sets of methods after methods
-            __addOrSubtractOverloads = MethodInfoSet.Create(
+            s_addOrSubtractOverloads = MethodInfoSet.Create(
             [
-                __add,
-                __addDays,
-                __addDaysWithTimezone,
-                __addHours,
-                __addHoursWithTimezone,
-                __addMilliseconds,
-                __addMillisecondsWithTimezone,
-                __addMinutes,
-                __addMinutesWithTimezone,
-                __addMonths,
-                __addMonthsWithTimezone,
-                __addQuarters,
-                __addQuartersWithTimezone,
-                __addSeconds,
-                __addSecondsWithTimezone,
-                __addTicks,
-                __addWeeks,
-                __addWeeksWithTimezone,
-                __addWithTimezone,
-                __addWithUnit,
-                __addWithUnitAndTimezone,
-                __addYears,
-                __addYearsWithTimezone,
-                __subtractWithTimeSpan,
-                __subtractWithTimeSpanAndTimezone,
-                __subtractWithUnit,
-                __subtractWithUnitAndTimezone
+                s_add,
+                s_addDays,
+                s_addDaysWithTimezone,
+                s_addHours,
+                s_addHoursWithTimezone,
+                s_addMilliseconds,
+                s_addMillisecondsWithTimezone,
+                s_addMinutes,
+                s_addMinutesWithTimezone,
+                s_addMonths,
+                s_addMonthsWithTimezone,
+                s_addQuarters,
+                s_addQuartersWithTimezone,
+                s_addSeconds,
+                s_addSecondsWithTimezone,
+                s_addTicks,
+                s_addWeeks,
+                s_addWeeksWithTimezone,
+                s_addWithTimezone,
+                s_addWithUnit,
+                s_addWithUnitAndTimezone,
+                s_addYears,
+                s_addYearsWithTimezone,
+                s_subtractWithTimeSpan,
+                s_subtractWithTimeSpanAndTimezone,
+                s_subtractWithUnit,
+                s_subtractWithUnitAndTimezone
             ]);
 
-            __addOrSubtractWithTimeSpanOverloads = MethodInfoSet.Create(
+            s_addOrSubtractWithTimeSpanOverloads = MethodInfoSet.Create(
             [
-                __add,
-                __addWithTimezone,
-                __subtractWithTimeSpan,
-                __subtractWithTimeSpanAndTimezone
+                s_add,
+                s_addWithTimezone,
+                s_subtractWithTimeSpan,
+                s_subtractWithTimeSpanAndTimezone
             ]);
 
-            __addOrSubtractWithTimezoneOverloads = MethodInfoSet.Create(
+            s_addOrSubtractWithTimezoneOverloads = MethodInfoSet.Create(
             [
-                __addDaysWithTimezone,
-                __addHoursWithTimezone,
-                __addMillisecondsWithTimezone,
-                __addMinutesWithTimezone,
-                __addMonthsWithTimezone,
-                __addQuartersWithTimezone,
-                __addSecondsWithTimezone,
-                __addWeeksWithTimezone,
-                __addWithTimezone,
-                __addWithUnitAndTimezone,
-                __addYearsWithTimezone,
-                __subtractWithTimeSpanAndTimezone,
-                __subtractWithUnitAndTimezone
+                s_addDaysWithTimezone,
+                s_addHoursWithTimezone,
+                s_addMillisecondsWithTimezone,
+                s_addMinutesWithTimezone,
+                s_addMonthsWithTimezone,
+                s_addQuartersWithTimezone,
+                s_addSecondsWithTimezone,
+                s_addWeeksWithTimezone,
+                s_addWithTimezone,
+                s_addWithUnitAndTimezone,
+                s_addYearsWithTimezone,
+                s_subtractWithTimeSpanAndTimezone,
+                s_subtractWithUnitAndTimezone
             ]);
 
-            __addOrSubtractWithUnitOverloads = MethodInfoSet.Create(
+            s_addOrSubtractWithUnitOverloads = MethodInfoSet.Create(
             [
-                __addWithUnit,
-                __addWithUnitAndTimezone,
-                __subtractWithUnit,
-                __subtractWithUnitAndTimezone
+                s_addWithUnit,
+                s_addWithUnitAndTimezone,
+                s_subtractWithUnit,
+                s_subtractWithUnitAndTimezone
             ]);
 
-            __subtractReturningDateTimeOverloads = MethodInfoSet.Create(
+            s_subtractReturningDateTimeOverloads = MethodInfoSet.Create(
             [
-                __subtractWithTimeSpan,
-                __subtractWithTimeSpanAndTimezone,
-                __subtractWithUnit,
-                __subtractWithUnitAndTimezone
+                s_subtractWithTimeSpan,
+                s_subtractWithTimeSpanAndTimezone,
+                s_subtractWithUnit,
+                s_subtractWithUnitAndTimezone
             ]);
 
-            __subtractReturningInt64Overloads = MethodInfoSet.Create(
+            s_subtractReturningInt64Overloads = MethodInfoSet.Create(
             [
-                __subtractWithDateTimeAndUnit,
-                __subtractWithDateTimeAndUnitAndTimezone
+                s_subtractWithDateTimeAndUnit,
+                s_subtractWithDateTimeAndUnitAndTimezone
             ]);
 
-            __subtractReturningTimeSpanWithMillisecondsUnitsOverloads = MethodInfoSet.Create(
+            s_subtractReturningTimeSpanWithMillisecondsUnitsOverloads = MethodInfoSet.Create(
             [
-                __subtractWithDateTime,
-                __subtractWithDateTimeAndTimezone
+                s_subtractWithDateTime,
+                s_subtractWithDateTimeAndTimezone
             ]);
 
-            __subtractWithDateTimeOverloads = MethodInfoSet.Create(
+            s_subtractWithDateTimeOverloads = MethodInfoSet.Create(
             [
-                __subtractWithDateTime,
-                __subtractWithDateTimeAndTimezone,
-                __subtractWithDateTimeAndUnit,
-                __subtractWithDateTimeAndUnitAndTimezone
+                s_subtractWithDateTime,
+                s_subtractWithDateTimeAndTimezone,
+                s_subtractWithDateTimeAndUnit,
+                s_subtractWithDateTimeAndUnitAndTimezone
             ]);
 
-            __subtractWithTimezoneOverloads = MethodInfoSet.Create(
+            s_subtractWithTimezoneOverloads = MethodInfoSet.Create(
             [
-                __subtractWithDateTimeAndTimezone,
-                __subtractWithDateTimeAndUnitAndTimezone
+                s_subtractWithDateTimeAndTimezone,
+                s_subtractWithDateTimeAndUnitAndTimezone
             ]);
 
-            __subtractWithUnitOverloads = MethodInfoSet.Create(
+            s_subtractWithUnitOverloads = MethodInfoSet.Create(
             [
-                __subtractWithDateTimeAndUnit,
-                __subtractWithDateTimeAndUnitAndTimezone
+                s_subtractWithDateTimeAndUnit,
+                s_subtractWithDateTimeAndUnitAndTimezone
             ]);
         }
 
-        public static MethodInfo Add => __add;
-        public static MethodInfo AddDays => __addDays;
-        public static MethodInfo AddDaysWithTimezone => __addDaysWithTimezone;
-        public static MethodInfo AddHours => __addHours;
-        public static MethodInfo AddHoursWithTimezone => __addHoursWithTimezone;
-        public static MethodInfo AddMilliseconds => __addMilliseconds;
-        public static MethodInfo AddMillisecondsWithTimezone => __addMillisecondsWithTimezone;
-        public static MethodInfo AddMinutes => __addMinutes;
-        public static MethodInfo AddMinutesWithTimezone => __addMinutesWithTimezone;
-        public static MethodInfo AddMonths => __addMonths;
-        public static MethodInfo AddMonthsWithTimezone => __addMonthsWithTimezone;
-        public static MethodInfo AddQuarters => __addQuarters;
-        public static MethodInfo AddQuartersWithTimezone => __addQuartersWithTimezone;
-        public static MethodInfo AddSeconds => __addSeconds;
-        public static MethodInfo AddSecondsWithTimezone => __addSecondsWithTimezone;
-        public static MethodInfo AddTicks => __addTicks;
-        public static MethodInfo AddWeeks => __addWeeks;
-        public static MethodInfo AddWeeksWithTimezone => __addWeeksWithTimezone;
-        public static MethodInfo AddWithTimezone => __addWithTimezone;
-        public static MethodInfo AddWithUnit => __addWithUnit;
-        public static MethodInfo AddWithUnitAndTimezone => __addWithUnitAndTimezone;
-        public static MethodInfo AddYears => __addYears;
-        public static MethodInfo AddYearsWithTimezone => __addYearsWithTimezone;
-        public static MethodInfo Parse => __parse;
-        public static MethodInfo SubtractWithDateTime => __subtractWithDateTime;
-        public static MethodInfo SubtractWithDateTimeAndTimezone => __subtractWithDateTimeAndTimezone;
-        public static MethodInfo SubtractWithDateTimeAndUnit => __subtractWithDateTimeAndUnit;
-        public static MethodInfo SubtractWithDateTimeAndUnitAndTimezone => __subtractWithDateTimeAndUnitAndTimezone;
-        public static MethodInfo SubtractWithTimeSpan => __subtractWithTimeSpan;
-        public static MethodInfo SubtractWithTimeSpanAndTimezone => __subtractWithTimeSpanAndTimezone;
-        public static MethodInfo SubtractWithUnit => __subtractWithUnit;
-        public static MethodInfo SubtractWithUnitAndTimezone => __subtractWithUnitAndTimezone;
-        public static MethodInfo ToStringWithFormat => __toStringWithFormat;
-        public static MethodInfo ToStringWithFormatAndTimezone => __toStringWithFormatAndTimezone;
-        public static MethodInfo Truncate => __truncate;
-        public static MethodInfo TruncateWithBinSize => __truncateWithBinSize;
-        public static MethodInfo TruncateWithBinSizeAndTimezone => __truncateWithBinSizeAndTimezone;
-        public static MethodInfo Week => __week;
-        public static MethodInfo WeekWithTimezone => __weekWithTimezone;
+        public static MethodInfo Add => s_add;
+        public static MethodInfo AddDays => s_addDays;
+        public static MethodInfo AddDaysWithTimezone => s_addDaysWithTimezone;
+        public static MethodInfo AddHours => s_addHours;
+        public static MethodInfo AddHoursWithTimezone => s_addHoursWithTimezone;
+        public static MethodInfo AddMilliseconds => s_addMilliseconds;
+        public static MethodInfo AddMillisecondsWithTimezone => s_addMillisecondsWithTimezone;
+        public static MethodInfo AddMinutes => s_addMinutes;
+        public static MethodInfo AddMinutesWithTimezone => s_addMinutesWithTimezone;
+        public static MethodInfo AddMonths => s_addMonths;
+        public static MethodInfo AddMonthsWithTimezone => s_addMonthsWithTimezone;
+        public static MethodInfo AddQuarters => s_addQuarters;
+        public static MethodInfo AddQuartersWithTimezone => s_addQuartersWithTimezone;
+        public static MethodInfo AddSeconds => s_addSeconds;
+        public static MethodInfo AddSecondsWithTimezone => s_addSecondsWithTimezone;
+        public static MethodInfo AddTicks => s_addTicks;
+        public static MethodInfo AddWeeks => s_addWeeks;
+        public static MethodInfo AddWeeksWithTimezone => s_addWeeksWithTimezone;
+        public static MethodInfo AddWithTimezone => s_addWithTimezone;
+        public static MethodInfo AddWithUnit => s_addWithUnit;
+        public static MethodInfo AddWithUnitAndTimezone => s_addWithUnitAndTimezone;
+        public static MethodInfo AddYears => s_addYears;
+        public static MethodInfo AddYearsWithTimezone => s_addYearsWithTimezone;
+        public static MethodInfo Parse => s_parse;
+        public static MethodInfo SubtractWithDateTime => s_subtractWithDateTime;
+        public static MethodInfo SubtractWithDateTimeAndTimezone => s_subtractWithDateTimeAndTimezone;
+        public static MethodInfo SubtractWithDateTimeAndUnit => s_subtractWithDateTimeAndUnit;
+        public static MethodInfo SubtractWithDateTimeAndUnitAndTimezone => s_subtractWithDateTimeAndUnitAndTimezone;
+        public static MethodInfo SubtractWithTimeSpan => s_subtractWithTimeSpan;
+        public static MethodInfo SubtractWithTimeSpanAndTimezone => s_subtractWithTimeSpanAndTimezone;
+        public static MethodInfo SubtractWithUnit => s_subtractWithUnit;
+        public static MethodInfo SubtractWithUnitAndTimezone => s_subtractWithUnitAndTimezone;
+        public static MethodInfo ToStringWithFormat => s_toStringWithFormat;
+        public static MethodInfo ToStringWithFormatAndTimezone => s_toStringWithFormatAndTimezone;
+        public static MethodInfo Truncate => s_truncate;
+        public static MethodInfo TruncateWithBinSize => s_truncateWithBinSize;
+        public static MethodInfo TruncateWithBinSizeAndTimezone => s_truncateWithBinSizeAndTimezone;
+        public static MethodInfo Week => s_week;
+        public static MethodInfo WeekWithTimezone => s_weekWithTimezone;
 
-        public static IReadOnlyMethodInfoSet AddOrSubtractOverloads => __addOrSubtractOverloads;
-        public static IReadOnlyMethodInfoSet AddOrSubtractWithTimeSpanOverloads => __addOrSubtractWithTimeSpanOverloads;
-        public static IReadOnlyMethodInfoSet AddOrSubtractWithTimezoneOverloads => __addOrSubtractWithTimezoneOverloads;
-        public static IReadOnlyMethodInfoSet AddOrSubtractWithUnitOverloads => __addOrSubtractWithUnitOverloads;
-        public static IReadOnlyMethodInfoSet SubtractReturningDateTimeOverloads => __subtractReturningDateTimeOverloads;
-        public static IReadOnlyMethodInfoSet SubtractReturningInt64Overloads => __subtractReturningInt64Overloads;
-        public static IReadOnlyMethodInfoSet SubtractReturningTimeSpanWithMillisecondsUnitsOverloads => __subtractReturningTimeSpanWithMillisecondsUnitsOverloads;
-        public static IReadOnlyMethodInfoSet SubtractWithDateTimeOverloads => __subtractWithDateTimeOverloads;
-        public static IReadOnlyMethodInfoSet SubtractWithTimezoneOverloads => __subtractWithTimezoneOverloads;
-        public static IReadOnlyMethodInfoSet SubtractWithUnitOverloads => __subtractWithUnitOverloads;
+        public static IReadOnlyMethodInfoSet AddOrSubtractOverloads => s_addOrSubtractOverloads;
+        public static IReadOnlyMethodInfoSet AddOrSubtractWithTimeSpanOverloads => s_addOrSubtractWithTimeSpanOverloads;
+        public static IReadOnlyMethodInfoSet AddOrSubtractWithTimezoneOverloads => s_addOrSubtractWithTimezoneOverloads;
+        public static IReadOnlyMethodInfoSet AddOrSubtractWithUnitOverloads => s_addOrSubtractWithUnitOverloads;
+        public static IReadOnlyMethodInfoSet SubtractReturningDateTimeOverloads => s_subtractReturningDateTimeOverloads;
+        public static IReadOnlyMethodInfoSet SubtractReturningInt64Overloads => s_subtractReturningInt64Overloads;
+        public static IReadOnlyMethodInfoSet SubtractReturningTimeSpanWithMillisecondsUnitsOverloads => s_subtractReturningTimeSpanWithMillisecondsUnitsOverloads;
+        public static IReadOnlyMethodInfoSet SubtractWithDateTimeOverloads => s_subtractWithDateTimeOverloads;
+        public static IReadOnlyMethodInfoSet SubtractWithTimezoneOverloads => s_subtractWithTimezoneOverloads;
+        public static IReadOnlyMethodInfoSet SubtractWithUnitOverloads => s_subtractWithUnitOverloads;
     }
 }

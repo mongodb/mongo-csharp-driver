@@ -26,12 +26,12 @@ namespace MongoDB.Bson.Serialization.Serializers
     public sealed class HalfSerializer : StructSerializerBase<Half>, IRepresentationConfigurable<HalfSerializer>, IRepresentationConverterConfigurable<HalfSerializer>
     {
         #region static
-        private static readonly HalfSerializer __instance = new HalfSerializer();
+        private static readonly HalfSerializer s_instance = new HalfSerializer();
 
         /// <summary>
         /// Gets the default HalfSerializer.
         /// </summary>
-        public static HalfSerializer Instance => __instance;
+        public static HalfSerializer Instance => s_instance;
         #endregion
 
         private readonly BsonType _representation;

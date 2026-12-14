@@ -382,7 +382,7 @@ namespace MongoDB.Driver.Tests.Specifications
         /// <summary>
         /// Used by SkippedTestsProvider property in UnifiedTests attribute.
         /// </summary>
-        private static readonly HashSet<string> __ignoredTests = new(
+        private static readonly HashSet<string> s_ignoredTests = new(
         [
             // commandLogging
             // .NET driver has a fallback logic to get a server connectionId based on an additional getLastError call which is not expected by the spec.
@@ -432,7 +432,7 @@ namespace MongoDB.Driver.Tests.Specifications
             "client bulkWrite with writeConcern in a transaction causes a transaction error",
         ]);
 
-        private static readonly HashSet<string> __ignoredTestFiles = new(
+        private static readonly HashSet<string> s_ignoredTestFiles = new(
         [
             // retryableReads
             // .NET/C# driver does not implement FindOne, ListCollectionObjects, ListDatabaseObjects, ListIndexNames helpers
@@ -454,7 +454,7 @@ namespace MongoDB.Driver.Tests.Specifications
 
         #region CMAP helpers
 
-        private static readonly HashSet<string> __ignoredCmapLogsMessages = new HashSet<string>(
+        private static readonly HashSet<string> s_ignoredCmapLogsMessages = new HashSet<string>(
             new[]
             {
                "Connection pool opening",
@@ -478,11 +478,11 @@ namespace MongoDB.Driver.Tests.Specifications
                "Received"
             });
 
-        private static readonly string __connectionCategoryName = LogCategoryHelper.GetCategoryName<LogCategories.Connection>();
+        private static readonly string s_connectionCategoryName = LogCategoryHelper.GetCategoryName<LogCategories.Connection>();
 
         private static bool IsCmapLogValid(LogEntry logEntry) =>
-            logEntry.Category != __connectionCategoryName ||
-            !__ignoredCmapLogsMessages.Contains(logEntry.GetParameter<string>(StructuredLogTemplateProviders.Message));
+            logEntry.Category != s_connectionCategoryName ||
+            !s_ignoredCmapLogsMessages.Contains(logEntry.GetParameter<string>(StructuredLogTemplateProviders.Message));
 
         #endregion
 
@@ -526,7 +526,7 @@ namespace MongoDB.Driver.Tests.Specifications
             }
         }
 
-        private static readonly HashSet<string> __ignoredSdamLogsMessages = new HashSet<string>(
+        private static readonly HashSet<string> s_ignoredSdamLogsMessages = new HashSet<string>(
           new[]
           {
                "Added server",
@@ -539,11 +539,11 @@ namespace MongoDB.Driver.Tests.Specifications
                "Stopping topology monitoring"
           });
 
-        private static readonly string __sdamCategoryName = LogCategoryHelper.GetCategoryName<LogCategories.SDAM>();
+        private static readonly string s_sdamCategoryName = LogCategoryHelper.GetCategoryName<LogCategories.SDAM>();
 
         private static bool IsSdamLogValid(LogEntry logEntry) =>
-            logEntry.Category != __sdamCategoryName ||
-            !__ignoredSdamLogsMessages.Contains(logEntry.GetParameter<string>(StructuredLogTemplateProviders.Message));
+            logEntry.Category != s_sdamCategoryName ||
+            !s_ignoredSdamLogsMessages.Contains(logEntry.GetParameter<string>(StructuredLogTemplateProviders.Message));
 
         #endregion
     }

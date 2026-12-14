@@ -157,14 +157,14 @@ namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionTo
 
         public sealed class ClassFixture : MongoDatabaseFixture
         {
-            private readonly string CollectionName = nameof(MqlFieldTests);
+            private readonly string _collectionName = nameof(MqlFieldTests);
 
             public IMongoCollection<TDocument> GetCollection<TDocument>()
-                => Database.GetCollection<TDocument>(CollectionName);
+                => Database.GetCollection<TDocument>(_collectionName);
 
             protected override void InitializeFixture()
             {
-                var collection = CreateCollection<BsonDocument>(CollectionName);
+                var collection = CreateCollection<BsonDocument>(_collectionName);
                 collection.InsertMany([
                     new BsonDocument { { "_id", 1 }, { "X", 1 } },
                     new BsonDocument { { "_id", 2 }, { "X", 2 } }

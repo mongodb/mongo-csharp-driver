@@ -1790,7 +1790,7 @@ namespace MongoDB.Driver
     internal sealed class AndFilterDefinition<TDocument> : FilterDefinition<TDocument>
     {
         #region static
-        private static readonly string[] __operatorsThatCannotBeCombined = new[]
+        private static readonly string[] s_operatorsThatCannotBeCombined = new[]
         {
             "$geoWithin",
             "$near",
@@ -1866,7 +1866,7 @@ namespace MongoDB.Driver
                     if (!IsOperatorDocument(existingClauseValue) ||
                         !IsOperatorDocument(clauseValue) ||
                         clauseValue.Names.Any(op => existingClauseValue.Contains(op)) ||
-                        __operatorsThatCannotBeCombined.Contains(clauseOperator))
+                        s_operatorsThatCannotBeCombined.Contains(clauseOperator))
                     {
                         PromoteFilterToDollarForm(document, clause);
                     }

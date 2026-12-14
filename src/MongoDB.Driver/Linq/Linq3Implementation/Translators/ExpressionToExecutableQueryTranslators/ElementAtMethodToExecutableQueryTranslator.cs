@@ -25,7 +25,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
 {
     internal static class ElementAtMethodToExecutableQueryTranslator<TOutput>
     {
-        private static readonly IExecutableQueryFinalizer<TOutput, TOutput> __finalizer = new SingleFinalizer<TOutput>();
+        private static readonly IExecutableQueryFinalizer<TOutput, TOutput> s_finalizer = new SingleFinalizer<TOutput>();
 
         public static ExecutableQuery<TDocument, TOutput> Translate<TDocument>(MongoQueryProvider<TDocument> provider, TranslationContext context, MethodCallExpression expression)
         {
@@ -48,7 +48,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecut
                 return ExecutableQuery.Create(
                     provider,
                     pipeline,
-                    __finalizer);
+                    s_finalizer);
             }
 
             throw new ExpressionNotSupportedException(expression);

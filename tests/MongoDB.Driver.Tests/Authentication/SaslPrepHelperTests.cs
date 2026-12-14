@@ -30,7 +30,7 @@ namespace MongoDB.Driver.Tests.Authentication
         [Fact]
         public void SaslPrepQuery_accepts_undefined_codepoint()
         {
-            var strWithUnassignedCodepoint = $"abc{char.ConvertFromUtf32(_unassignedCodePoint.Value)}";
+            var strWithUnassignedCodepoint = $"abc{char.ConvertFromUtf32(s_unassignedCodePoint.Value)}";
 
             SaslPrepHelper.SaslPrepQuery(strWithUnassignedCodepoint).Should().Be(strWithUnassignedCodepoint);
         }
@@ -108,7 +108,7 @@ namespace MongoDB.Driver.Tests.Authentication
         [Fact]
         public void SaslPrepStored_throws_exception_when_passed_an_undefined_codepoint()
         {
-            var strWithUnassignedCodepoint = $"abc{char.ConvertFromUtf32(_unassignedCodePoint.Value)}";
+            var strWithUnassignedCodepoint = $"abc{char.ConvertFromUtf32(s_unassignedCodePoint.Value)}";
 
             var exception = Record.Exception(() => SaslPrepHelper.SaslPrepStored(strWithUnassignedCodepoint));
 
@@ -116,7 +116,7 @@ namespace MongoDB.Driver.Tests.Authentication
             exception.Message.Should().Be("Character at position 3 is unassigned");
         }
 
-        private static readonly Lazy<int> _unassignedCodePoint = new Lazy<int>(FindUnassignedCodePoint);
+        private static readonly Lazy<int> s_unassignedCodePoint = new Lazy<int>(FindUnassignedCodePoint);
 
         private static int FindUnassignedCodePoint()
         {

@@ -27,7 +27,7 @@ namespace MongoDB.Driver.Tests.Encryption
     {
         private readonly CollectionNamespace _collectionNamespace = CollectionNamespace.FromFullName("medicalRecords.patients");
         private const string KeyIdString = "6f4af470-00d1-401f-ac39-f45902a0c0c8";
-        private static readonly Guid _keyId = Guid.Parse(KeyIdString);
+        private static readonly Guid s_keyId = Guid.Parse(KeyIdString);
 
         [Fact]
         public void CsfleSchemaBuilder_works_as_expected()
@@ -37,7 +37,7 @@ namespace MongoDB.Driver.Tests.Encryption
                 schemaBuilder.Encrypt<Patient>(_collectionNamespace, builder =>
                 {
                     builder
-                        .EncryptMetadata(keyId: _keyId)
+                        .EncryptMetadata(keyId: s_keyId)
                         .Property(p => p.MedicalRecords, BsonType.Array,
                             EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random)
                         .Property("bloodType", BsonType.String,
@@ -151,7 +151,7 @@ namespace MongoDB.Driver.Tests.Encryption
                 schemaBuilder.Encrypt<Patient>(_collectionNamespace, builder =>
                 {
                     builder
-                        .EncryptMetadata(keyId: _keyId)
+                        .EncryptMetadata(keyId: s_keyId)
                         .Property(p => p.MedicalRecords, BsonType.Array,
                             EncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA_512_Random);
                 });

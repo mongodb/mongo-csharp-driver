@@ -28,13 +28,13 @@ namespace MongoDB.Driver.Encryption.Tests
 {
     public class BasicTests
     {
-        private static ITestOutputHelper _output;
+        private static ITestOutputHelper s_output;
         private const string AEAD_AES_256_CBC_HMAC_SHA_512_Deterministic = "AEAD_AES_256_CBC_HMAC_SHA_512-Deterministic";
         private const string AEAD_AES_256_CBC_HMAC_SHA_512_Random = "AEAD_AES_256_CBC_HMAC_SHA_512-Random";
 
         public BasicTests(ITestOutputHelper output)
         {
-            _output = output;
+            s_output = output;
         }
 
         [Fact]
@@ -621,16 +621,16 @@ namespace MongoDB.Driver.Encryption.Tests
         /// <exception cref="NotImplementedException"></exception>
         private static (CryptContext.StateCode stateProcessed, Binary binaryProduced, BsonDocument bsonOperationProduced) ProcessState(CryptContext context, bool isKmsDecrypt = true)
         {
-            _output.WriteLine("\n----------------------------------\nState:" + context.State);
+            s_output.WriteLine("\n----------------------------------\nState:" + context.State);
             switch (context.State)
             {
                 case CryptContext.StateCode.MONGOCRYPT_CTX_NEED_MONGO_COLLINFO:
                     {
                         var binary = context.GetOperation();
                         var doc = BsonUtil.ToDocument(binary);
-                        _output.WriteLine("ListCollections: " + doc);
+                        s_output.WriteLine("ListCollections: " + doc);
                         var reply = ReadJsonTestFile("collection-info.json");
-                        _output.WriteLine("Reply:" + reply);
+                        s_output.WriteLine("Reply:" + reply);
                         context.Feed(BsonUtil.ToBytes(reply));
                         context.MarkDone();
                         return (CryptContext.StateCode.MONGOCRYPT_CTX_NEED_MONGO_COLLINFO, binary, doc);
@@ -640,9 +640,9 @@ namespace MongoDB.Driver.Encryption.Tests
                     {
                         var binary = context.GetOperation();
                         var doc = BsonUtil.ToDocument(binary);
-                        _output.WriteLine("Markings: " + doc);
+                        s_output.WriteLine("Markings: " + doc);
                         var reply = ReadJsonTestFile("mongocryptd-reply.json");
-                        _output.WriteLine("Reply:" + reply);
+                        s_output.WriteLine("Reply:" + reply);
                         context.Feed(BsonUtil.ToBytes(reply));
                         context.MarkDone();
                         return (CryptContext.StateCode.MONGOCRYPT_CTX_NEED_MONGO_MARKINGS, binary, doc);
@@ -652,9 +652,9 @@ namespace MongoDB.Driver.Encryption.Tests
                     {
                         var binary = context.GetOperation();
                         var doc = BsonUtil.ToDocument(binary);
-                        _output.WriteLine("Key Document: " + doc);
+                        s_output.WriteLine("Key Document: " + doc);
                         var reply = ReadJsonTestFile("key-document.json");
-                        _output.WriteLine("Reply:" + reply);
+                        s_output.WriteLine("Reply:" + reply);
                         context.Feed(BsonUtil.ToBytes(reply));
                         context.MarkDone();
                         return (CryptContext.StateCode.MONGOCRYPT_CTX_NEED_MONGO_KEYS, binary, doc);
@@ -665,13 +665,13 @@ namespace MongoDB.Driver.Encryption.Tests
                         while (context.GetNextKmsMessageRequest() is { } request)
                         {
                             using var binary = request.GetMessage();
-                            _output.WriteLine("Key Document: " + binary);
+                            s_output.WriteLine("Key Document: " + binary);
                             var postRequest = binary.ToString();
                             // TODO: add different hosts handling
                             postRequest.Should().Contain("Host:kms.us-east-1.amazonaws.com"); // only AWS
 
                             var reply = ReadHttpTestFile(isKmsDecrypt ? "kms-decrypt-reply.txt" : "kms-encrypt-reply.txt");
-                            _output.WriteLine("Reply: " + reply);
+                            s_output.WriteLine("Reply: " + reply);
                             request.Feed(Encoding.UTF8.GetBytes(reply));
                             request.BytesNeeded.Should().Be(0);
                         }
@@ -683,15 +683,15 @@ namespace MongoDB.Driver.Encryption.Tests
                 case CryptContext.StateCode.MONGOCRYPT_CTX_READY:
                     {
                         Binary binary = context.FinalizeForEncryption();
-                        _output.WriteLine("Buffer:" + binary.ToArray());
+                        s_output.WriteLine("Buffer:" + binary.ToArray());
                         var document = BsonUtil.ToDocument(binary);
-                        _output.WriteLine("Document:" + document);
+                        s_output.WriteLine("Document:" + document);
                         return (CryptContext.StateCode.MONGOCRYPT_CTX_READY, binary, document);
                     }
 
                 case CryptContext.StateCode.MONGOCRYPT_CTX_DONE:
                     {
-                        _output.WriteLine("DONE!!");
+                        s_output.WriteLine("DONE!!");
                         return (CryptContext.StateCode.MONGOCRYPT_CTX_DONE, null, null);
                     }
 

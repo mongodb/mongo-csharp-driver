@@ -21,7 +21,7 @@ namespace MongoDB.Bson.Serialization.Serializers
     /// <typeparam name="TValue">Type type of the value.</typeparam>
     public sealed class UndiscriminatedActualTypeSerializer<TValue> : SerializerBase<TValue>, IHasSerializationDomain
     {
-        private static readonly UndiscriminatedActualTypeSerializer<TValue> __instance = new UndiscriminatedActualTypeSerializer<TValue>();
+        private static readonly UndiscriminatedActualTypeSerializer<TValue> s_instance = new UndiscriminatedActualTypeSerializer<TValue>();
 
         private readonly IBsonSerializationDomain _serializationDomain;
 
@@ -46,7 +46,7 @@ namespace MongoDB.Bson.Serialization.Serializers
         /// </value>
         public static UndiscriminatedActualTypeSerializer<TValue> Instance
         {
-            get { return __instance; }
+            get { return s_instance; }
         }
 
         IBsonSerializationDomain IHasSerializationDomain.SerializationDomain => _serializationDomain;

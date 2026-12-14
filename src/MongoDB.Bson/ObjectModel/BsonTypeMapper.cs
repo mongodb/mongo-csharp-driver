@@ -29,7 +29,7 @@ namespace MongoDB.Bson
     public static class BsonTypeMapper
     {
         // table of from mappings used by MapToBsonValue
-        private static readonly Dictionary<Type, Conversion> __fromMappings = new Dictionary<Type, Conversion>
+        private static readonly Dictionary<Type, Conversion> s_fromMappings = new Dictionary<Type, Conversion>
         {
             { typeof(bool), Conversion.BoolToBsonBoolean },
             { typeof(byte), Conversion.ByteToBsonInt32 },
@@ -53,7 +53,7 @@ namespace MongoDB.Bson
         };
 
         // table of from/to mappings used by MapToBsonValue
-        private static readonly Dictionary<Mapping, Conversion> __fromToMappings = new Dictionary<Mapping, Conversion>()
+        private static readonly Dictionary<Mapping, Conversion> s_fromToMappings = new Dictionary<Mapping, Conversion>()
         {
             { Mapping.FromTo(typeof(bool), BsonType.Boolean), Conversion.BoolToBsonBoolean },
             { Mapping.FromTo(typeof(BsonArray), BsonType.Array), Conversion.None },
@@ -157,7 +157,7 @@ namespace MongoDB.Bson
             { Mapping.FromTo(typeof(ulong), BsonType.Timestamp), Conversion.UInt64ToBsonTimestamp }
         };
 
-        private static readonly Dictionary<Type, ICustomBsonTypeMapper> __customTypeMappers = new Dictionary<Type, ICustomBsonTypeMapper>();
+        private static readonly Dictionary<Type, ICustomBsonTypeMapper> s_customTypeMappers = new Dictionary<Type, ICustomBsonTypeMapper>();
 
         /// <summary>
         /// Maps an object to an instance of the closest BsonValue class.
@@ -228,7 +228,7 @@ namespace MongoDB.Bson
             }
 
             Conversion conversion; // the conversion (if it exists) that will convert value to bsonType
-            if (__fromToMappings.TryGetValue(Mapping.FromTo(valueType, bsonType), out conversion))
+            if (s_fromToMappings.TryGetValue(Mapping.FromTo(valueType, bsonType), out conversion))
             {
                 return Convert(value, conversion);
             }
@@ -439,7 +439,7 @@ namespace MongoDB.Bson
         /// <param name="customTypeMapper">A custom type mapper.</param>
         public static void RegisterCustomTypeMapper(Type type, ICustomBsonTypeMapper customTypeMapper)
         {
-            __customTypeMappers.Add(type, customTypeMapper);
+            s_customTypeMappers.Add(type, customTypeMapper);
         }
 
         /// <summary>
@@ -483,7 +483,7 @@ namespace MongoDB.Bson
             }
 
             Conversion conversion;
-            if (__fromMappings.TryGetValue(valueType, out conversion))
+            if (s_fromMappings.TryGetValue(valueType, out conversion))
             {
                 bsonValue = Convert(value, conversion);
                 return true;
@@ -510,7 +510,7 @@ namespace MongoDB.Bson
             }
 
             ICustomBsonTypeMapper customTypeMapper;
-            if (__customTypeMappers.TryGetValue(valueType, out customTypeMapper))
+            if (s_customTypeMappers.TryGetValue(valueType, out customTypeMapper))
             {
                 return customTypeMapper.TryMapToBsonValue(value, out bsonValue);
             }

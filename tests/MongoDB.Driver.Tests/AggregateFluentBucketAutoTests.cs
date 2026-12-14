@@ -31,23 +31,23 @@ namespace MongoDB.Driver.Tests
     public class AggregateFluentBucketAutoTests : Linq3IntegrationTest
     {
         #region static
-        private static readonly string __collectionName;
-        private static readonly IMongoDatabase __database;
-        private static readonly Lazy<bool> __ensureTestData;
+        private static readonly string s_collectionName;
+        private static readonly IMongoDatabase s_database;
+        private static readonly Lazy<bool> s_ensureTestData;
 
         static AggregateFluentBucketAutoTests()
         {
             var databaseNamespace = DriverTestConfiguration.DatabaseNamespace;
-            __database = DriverTestConfiguration.Client.GetDatabase(databaseNamespace.DatabaseName);
-            __collectionName = "bucketAuto";
-            __ensureTestData = new Lazy<bool>(CreateTestData);
+            s_database = DriverTestConfiguration.Client.GetDatabase(databaseNamespace.DatabaseName);
+            s_collectionName = "bucketAuto";
+            s_ensureTestData = new Lazy<bool>(CreateTestData);
         }
 
         private static bool CreateTestData()
         {
-            __database.DropCollection(__collectionName);
+            s_database.DropCollection(s_collectionName);
 
-            var collection = __database.GetCollection<BsonDocument>(__collectionName);
+            var collection = s_database.GetCollection<BsonDocument>(s_collectionName);
             collection.InsertMany(new[]
                 {
                     BsonDocument.Parse("{ _id: 1, title: \"The Pillars of Society\", artist : \"Grosz\", year: 1926, tags: [ \"painting\", \"satire\", \"Expressionism\", \"caricature\" ] }"),
@@ -61,7 +61,7 @@ namespace MongoDB.Driver.Tests
 
         private static void EnsureTestData()
         {
-            var _ = __ensureTestData.Value;
+            var _ = s_ensureTestData.Value;
         }
 
         #endregion
@@ -69,7 +69,7 @@ namespace MongoDB.Driver.Tests
         [Fact]
         public void BucketAuto_should_add_expected_stage()
         {
-            var collection = __database.GetCollection<BsonDocument>(__collectionName);
+            var collection = s_database.GetCollection<BsonDocument>(s_collectionName);
             var subject = collection.Aggregate();
             var groupBy = (AggregateExpressionDefinition<BsonDocument, BsonValue>)"$year";
             var buckets = 4;
@@ -86,7 +86,7 @@ namespace MongoDB.Driver.Tests
         {
             RequireServer.Check();
             EnsureTestData();
-            var collection = __database.GetCollection<BsonDocument>(__collectionName);
+            var collection = s_database.GetCollection<BsonDocument>(s_collectionName);
             var subject = collection.Aggregate();
             var groupBy = (AggregateExpressionDefinition<BsonDocument, BsonValue>)"$year";
             var buckets = 4;
@@ -104,7 +104,7 @@ namespace MongoDB.Driver.Tests
         [Fact]
         public void BucketAuto_with_granularity_should_add_expected_stage()
         {
-            var collection = __database.GetCollection<BsonDocument>(__collectionName);
+            var collection = s_database.GetCollection<BsonDocument>(s_collectionName);
             var subject = collection.Aggregate();
             var groupBy = (AggregateExpressionDefinition<BsonDocument, BsonValue>)"$_id";
             var buckets = 4;
@@ -122,7 +122,7 @@ namespace MongoDB.Driver.Tests
         {
             RequireServer.Check();
             EnsureTestData();
-            var collection = __database.GetCollection<BsonDocument>(__collectionName);
+            var collection = s_database.GetCollection<BsonDocument>(s_collectionName);
             var subject = collection.Aggregate();
             var groupBy = (AggregateExpressionDefinition<BsonDocument, double>)"$_id";
             var buckets = 4;
@@ -140,7 +140,7 @@ namespace MongoDB.Driver.Tests
         [Fact]
         public void BucketAuto_with_output_should_add_expected_stage()
         {
-            var collection = __database.GetCollection<BsonDocument>(__collectionName);
+            var collection = s_database.GetCollection<BsonDocument>(s_collectionName);
             var subject = collection.Aggregate();
             var groupBy = (AggregateExpressionDefinition<BsonDocument, BsonValue>)"$year";
             var buckets = 4;
@@ -158,7 +158,7 @@ namespace MongoDB.Driver.Tests
         {
             RequireServer.Check();
             EnsureTestData();
-            var collection = __database.GetCollection<BsonDocument>(__collectionName);
+            var collection = s_database.GetCollection<BsonDocument>(s_collectionName);
             var subject = collection.Aggregate();
             var groupBy = (AggregateExpressionDefinition<BsonDocument, BsonValue>)"$year";
             var buckets = 4;
@@ -176,7 +176,7 @@ namespace MongoDB.Driver.Tests
         [Fact]
         public void BucketAuto_typed_should_add_expected_stage()
         {
-            var collection = __database.GetCollection<Exhibit>(__collectionName);
+            var collection = s_database.GetCollection<Exhibit>(s_collectionName);
             var subject = collection.Aggregate();
             var buckets = 4;
 
@@ -194,7 +194,7 @@ namespace MongoDB.Driver.Tests
         {
             RequireServer.Check();
             EnsureTestData();
-            var collection = __database.GetCollection<Exhibit>(__collectionName);
+            var collection = s_database.GetCollection<Exhibit>(s_collectionName);
             var subject = collection.Aggregate();
             var buckets = 4;
 
@@ -211,7 +211,7 @@ namespace MongoDB.Driver.Tests
         [Fact]
         public void BucketAuto_typed_with_output_should_add_expected_stage()
         {
-            var collection = GetCollection<Exhibit>(__collectionName);
+            var collection = GetCollection<Exhibit>(s_collectionName);
             var subject = collection.Aggregate();
             var buckets = 4;
 
@@ -234,7 +234,7 @@ namespace MongoDB.Driver.Tests
         {
             RequireServer.Check();
             EnsureTestData();
-            var collection = GetCollection<Exhibit>(__collectionName);
+            var collection = GetCollection<Exhibit>(s_collectionName);
             var buckets = 4;
 
             var aggregate = collection.Aggregate()

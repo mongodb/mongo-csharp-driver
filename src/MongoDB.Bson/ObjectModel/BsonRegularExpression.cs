@@ -24,7 +24,7 @@ namespace MongoDB.Bson
     /// </summary>
     public class BsonRegularExpression : BsonValue, IComparable<BsonRegularExpression>, IEquatable<BsonRegularExpression>
     {
-        private static readonly string[] RegexOptionStrings = new[]
+        private static readonly string[] s_regexOptionStrings = new[]
         {
             "",    // 0000
             "i",   // 0001
@@ -110,7 +110,7 @@ namespace MongoDB.Bson
                         ((regexOptions & RegexOptions.Singleline) != 0 ? 1 : 0) << 2 |
                         ((regexOptions & RegexOptions.IgnorePatternWhitespace) != 0 ? 1 : 0) << 3;
 
-            return RegexOptionStrings[index];
+            return s_regexOptionStrings[index];
         }
 
         /// <summary>

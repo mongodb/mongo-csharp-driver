@@ -25,7 +25,7 @@ namespace MongoDB.Driver.Tests.Authentication.Oidc
 {
     public class OidcConfigurationTests
     {
-        private static readonly IOidcCallback __callbackMock = new Mock<IOidcCallback>().Object;
+        private static readonly IOidcCallback s_callbackMock = new Mock<IOidcCallback>().Object;
 
         [Theory]
         [MemberData(nameof(ValidConfigurationTestCases))]
@@ -52,7 +52,7 @@ namespace MongoDB.Driver.Tests.Authentication.Oidc
             new object[] { new[] { new DnsEndPoint("localhost", 27017) }, null, new Dictionary<string, object> { ["ENVIRONMENT"] = "test" }, "test", null },
             new object[] { new[] { new DnsEndPoint("localhost", 27017) }, "name", new Dictionary<string, object> { ["ENVIRONMENT"] = "azure", ["TOKEN_RESOURCE"] = "tr" }, "azure", null },
             new object[] { new[] { new DnsEndPoint("localhost", 27017) }, "name", new Dictionary<string, object> { ["ENVIRONMENT"] = "gcp", ["TOKEN_RESOURCE"] = "tr" }, "gcp", null },
-            new object[] { new[] { new DnsEndPoint("localhost", 27017) }, "name", new Dictionary<string, object> { ["OIDC_CALLBACK"] = __callbackMock }, null, __callbackMock },
+            new object[] { new[] { new DnsEndPoint("localhost", 27017) }, "name", new Dictionary<string, object> { ["OIDC_CALLBACK"] = s_callbackMock }, null, s_callbackMock },
         };
 
         [Theory]
@@ -84,7 +84,7 @@ namespace MongoDB.Driver.Tests.Authentication.Oidc
             new object[] { new[] { new DnsEndPoint("localhost", 27017) }, "name", new Dictionary<string, object> { ["ENVIRONMENT"] = "unknown provider" }, typeof(MongoConfigurationException) },
             new object[] { new[] { new DnsEndPoint("localhost", 27017) }, "name", new Dictionary<string, object> { ["OIDC_CALLBACK"] = null }, typeof(MongoConfigurationException) },
             new object[] { new[] { new DnsEndPoint("localhost", 27017) }, "name", new Dictionary<string, object> { ["OIDC_CALLBACK"] = "invalid type" }, typeof(MongoConfigurationException) },
-            new object[] { new[] { new DnsEndPoint("localhost", 27017) }, "name", new Dictionary<string, object> { ["OIDC_CALLBACK"] = __callbackMock, ["ENVIRONMENT"] = "test" }, typeof(MongoConfigurationException) },
+            new object[] { new[] { new DnsEndPoint("localhost", 27017) }, "name", new Dictionary<string, object> { ["OIDC_CALLBACK"] = s_callbackMock, ["ENVIRONMENT"] = "test" }, typeof(MongoConfigurationException) },
             new object[] { new[] { new DnsEndPoint("localhost", 27017) }, "name", new Dictionary<string, object> { ["ENVIRONMENT"] = "test", ["TOKEN_RESOURCE"] = "tr" }, typeof(MongoConfigurationException) },
             new object[] { new[] { new DnsEndPoint("localhost", 27017) }, "name", new Dictionary<string, object> { ["ENVIRONMENT"] = "azure" }, typeof(MongoConfigurationException) },
             new object[] { new[] { new DnsEndPoint("localhost", 27017) }, "name", new Dictionary<string, object> { ["ENVIRONMENT"] = "azure", ["TOKEN_RESOURCE"] = null }, typeof(MongoConfigurationException) },
@@ -124,8 +124,8 @@ namespace MongoDB.Driver.Tests.Authentication.Oidc
             new object[]
             {
                 true,
-                new[] { new IPEndPoint(IPAddress.Parse("127.0.0.1"), 27017) }, "name", new Dictionary<string, object> { ["OIDC_CALLBACK"] = __callbackMock },
-                new[] { new IPEndPoint(IPAddress.Parse("127.0.0.1"), 27017) }, "name", new Dictionary<string, object> { ["OIDC_CALLBACK"] = __callbackMock }
+                new[] { new IPEndPoint(IPAddress.Parse("127.0.0.1"), 27017) }, "name", new Dictionary<string, object> { ["OIDC_CALLBACK"] = s_callbackMock },
+                new[] { new IPEndPoint(IPAddress.Parse("127.0.0.1"), 27017) }, "name", new Dictionary<string, object> { ["OIDC_CALLBACK"] = s_callbackMock }
             },
             new object[]
             {
@@ -148,8 +148,8 @@ namespace MongoDB.Driver.Tests.Authentication.Oidc
             new object[]
             {
                 true,
-                new[] { new DnsEndPoint("localhost", 27017) }, "name", new Dictionary<string, object> { ["OIDC_CALLBACK"] = __callbackMock },
-                new[] { new DnsEndPoint("localhost", 27017) }, "name", new Dictionary<string, object> { ["OIDC_CALLBACK"] = __callbackMock }
+                new[] { new DnsEndPoint("localhost", 27017) }, "name", new Dictionary<string, object> { ["OIDC_CALLBACK"] = s_callbackMock },
+                new[] { new DnsEndPoint("localhost", 27017) }, "name", new Dictionary<string, object> { ["OIDC_CALLBACK"] = s_callbackMock }
             },
             new object[]
             {
@@ -178,43 +178,43 @@ namespace MongoDB.Driver.Tests.Authentication.Oidc
             new object[]
             {
                 false,
-                new[] { new DnsEndPoint("otherhost", 27017) }, "name", new Dictionary<string, object> { ["OIDC_CALLBACK"] = __callbackMock },
-                new[] { new DnsEndPoint("localhost", 27017) }, "name", new Dictionary<string, object> { ["OIDC_CALLBACK"] = __callbackMock }
+                new[] { new DnsEndPoint("otherhost", 27017) }, "name", new Dictionary<string, object> { ["OIDC_CALLBACK"] = s_callbackMock },
+                new[] { new DnsEndPoint("localhost", 27017) }, "name", new Dictionary<string, object> { ["OIDC_CALLBACK"] = s_callbackMock }
             },
             new object[]
             {
                 false,
-                new[] { new DnsEndPoint("localhost", 27017) }, "name", new Dictionary<string, object> { ["OIDC_CALLBACK"] = __callbackMock },
-                new[] { new DnsEndPoint("localhost", 27018) }, "name", new Dictionary<string, object> { ["OIDC_CALLBACK"] = __callbackMock }
+                new[] { new DnsEndPoint("localhost", 27017) }, "name", new Dictionary<string, object> { ["OIDC_CALLBACK"] = s_callbackMock },
+                new[] { new DnsEndPoint("localhost", 27018) }, "name", new Dictionary<string, object> { ["OIDC_CALLBACK"] = s_callbackMock }
             },
             new object[]
             {
                 false,
-                new[] { new DnsEndPoint("localhost", 27017) }, "name", new Dictionary<string, object> { ["OIDC_CALLBACK"] = __callbackMock },
-                new[] { new DnsEndPoint("localhost", 27017), new DnsEndPoint("otherhost", 27017) }, "name", new Dictionary<string, object> { ["OIDC_CALLBACK"] = __callbackMock }
+                new[] { new DnsEndPoint("localhost", 27017) }, "name", new Dictionary<string, object> { ["OIDC_CALLBACK"] = s_callbackMock },
+                new[] { new DnsEndPoint("localhost", 27017), new DnsEndPoint("otherhost", 27017) }, "name", new Dictionary<string, object> { ["OIDC_CALLBACK"] = s_callbackMock }
             },
             new object[]
             {
                 false,
-                new[] { new DnsEndPoint("localhost", 27017), new DnsEndPoint("otherhost", 27017) }, "name", new Dictionary<string, object> { ["OIDC_CALLBACK"] = __callbackMock },
-                new[] { new DnsEndPoint("localhost", 27017) }, "name", new Dictionary<string, object> { ["OIDC_CALLBACK"] = __callbackMock }
+                new[] { new DnsEndPoint("localhost", 27017), new DnsEndPoint("otherhost", 27017) }, "name", new Dictionary<string, object> { ["OIDC_CALLBACK"] = s_callbackMock },
+                new[] { new DnsEndPoint("localhost", 27017) }, "name", new Dictionary<string, object> { ["OIDC_CALLBACK"] = s_callbackMock }
             },
             new object[]
             {
                 false,
-                new[] { new DnsEndPoint("localhost", 27017) }, "name", new Dictionary<string, object> { ["OIDC_CALLBACK"] = __callbackMock },
-                new[] { new IPEndPoint(IPAddress.Parse("127.0.0.1"), 27017) }, "name", new Dictionary<string, object> { ["OIDC_CALLBACK"] = __callbackMock }
+                new[] { new DnsEndPoint("localhost", 27017) }, "name", new Dictionary<string, object> { ["OIDC_CALLBACK"] = s_callbackMock },
+                new[] { new IPEndPoint(IPAddress.Parse("127.0.0.1"), 27017) }, "name", new Dictionary<string, object> { ["OIDC_CALLBACK"] = s_callbackMock }
             },
             new object[]
             {
                 false,
                 new[] { new DnsEndPoint("localhost", 27017) }, null, new Dictionary<string, object> { ["ENVIRONMENT"] = "test" },
-                new[] { new DnsEndPoint("localhost", 27017) }, null, new Dictionary<string, object> { ["OIDC_CALLBACK"] = __callbackMock }
+                new[] { new DnsEndPoint("localhost", 27017) }, null, new Dictionary<string, object> { ["OIDC_CALLBACK"] = s_callbackMock }
             },
             new object[]
             {
                 false,
-                new[] { new DnsEndPoint("localhost", 27017) }, null, new Dictionary<string, object> { ["OIDC_CALLBACK"] = __callbackMock },
+                new[] { new DnsEndPoint("localhost", 27017) }, null, new Dictionary<string, object> { ["OIDC_CALLBACK"] = s_callbackMock },
                 new[] { new DnsEndPoint("localhost", 27017) }, null, new Dictionary<string, object> { ["OIDC_CALLBACK"] = new Mock<IOidcCallback>().Object }
             },
         };

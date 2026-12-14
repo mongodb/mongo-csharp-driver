@@ -37,8 +37,8 @@ namespace MongoDB.Driver.Tests.Encryption
     public class AutoEncryptionTests : LoggableTestClass
     {
         #region static
-        private static readonly CollectionNamespace __keyVaultCollectionNamespace = CollectionNamespace.FromFullName("db.keyvault");
-        private static readonly CollectionNamespace __collectionNamespace = CollectionNamespace.FromFullName("db.coll");
+        private static readonly CollectionNamespace s_keyVaultCollectionNamespace = CollectionNamespace.FromFullName("db.keyvault");
+        private static readonly CollectionNamespace s_collectionNamespace = CollectionNamespace.FromFullName("db.coll");
         #endregion
 
         public AutoEncryptionTests(ITestOutputHelper testOutputHelper)
@@ -81,7 +81,7 @@ namespace MongoDB.Driver.Tests.Encryption
                     mongocryptdClient.Should().NotBeNull();
                     mongocryptdClient.IsValueCreated.Should().BeFalse(); // initialization should be deferred to the first usage
 
-                    var coll = client.GetDatabase(__collectionNamespace.DatabaseNamespace.DatabaseName).GetCollection<BsonDocument>(__collectionNamespace.CollectionName);
+                    var coll = client.GetDatabase(s_collectionNamespace.DatabaseNamespace.DatabaseName).GetCollection<BsonDocument>(s_collectionNamespace.CollectionName);
 
                     try
                     {
@@ -144,10 +144,10 @@ namespace MongoDB.Driver.Tests.Encryption
 
                 var kmsProviders = GetKmsProviders();
                 var autoEncryptionOptions = new AutoEncryptionOptions(
-                    keyVaultNamespace: __keyVaultCollectionNamespace,
+                    keyVaultNamespace: s_keyVaultCollectionNamespace,
                     kmsProviders: kmsProviders,
                     extraOptions: extraOptions,
-                    schemaMap: new Dictionary<string, BsonDocument> { { __collectionNamespace.ToString(), new BsonDocument() } });
+                    schemaMap: new Dictionary<string, BsonDocument> { { s_collectionNamespace.ToString(), new BsonDocument() } });
                 mongoClientSettings.AutoEncryptionOptions = autoEncryptionOptions;
             }
 

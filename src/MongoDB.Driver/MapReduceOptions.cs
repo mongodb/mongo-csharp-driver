@@ -147,7 +147,7 @@ namespace MongoDB.Driver
     [Obsolete("Use Aggregation pipeline instead.")]
     public abstract class MapReduceOutputOptions
     {
-        private static readonly MapReduceOutputOptions __inline = new InlineOutput();
+        private static readonly MapReduceOutputOptions s_inline = new InlineOutput();
 
         private MapReduceOutputOptions()
         { }
@@ -157,7 +157,7 @@ namespace MongoDB.Driver
         /// </summary>
         public static MapReduceOutputOptions Inline
         {
-            get { return __inline; }
+            get { return s_inline; }
         }
 
         /// <summary>

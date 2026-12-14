@@ -22,8 +22,8 @@ namespace MongoDB.Driver.Tests
 {
     public class FilterDefinitionBuilderIntArrayComparedToEnumerableIntTests
     {
-        private static readonly RenderArgs<C> __args = new(BsonSerializer.SerializerRegistry.GetSerializer<C>(), BsonSerializer.SerializerRegistry);
-        private static readonly FilterDefinitionBuilder<C> __subject = Builders<C>.Filter;
+        private static readonly RenderArgs<C> s_args = new(BsonSerializer.SerializerRegistry.GetSerializer<C>(), BsonSerializer.SerializerRegistry);
+        private static readonly FilterDefinitionBuilder<C> s_subject = Builders<C>.Filter;
 
         public class C
         {
@@ -34,54 +34,54 @@ namespace MongoDB.Driver.Tests
         [InlineData(new int[] { 1, 2 }, "{ A : [1, 2] }")]
         public void Eq_with_field_name_should_render_correctly(IEnumerable<int> values, string expectedFilter)
         {
-            var filter = __subject.Eq("A", values);
+            var filter = s_subject.Eq("A", values);
 
-            filter.Render(__args).Should().Be(expectedFilter);
+            filter.Render(s_args).Should().Be(expectedFilter);
         }
 
         [Theory]
         [InlineData(new int[] { 1, 2 }, "{ A : [1, 2] }")]
         public void Eq_with_lambda_should_render_correctly(IEnumerable<int> values, string expectedFilter)
         {
-            var filter = __subject.Eq(x => x.A, values);
+            var filter = s_subject.Eq(x => x.A, values);
 
-            filter.Render(__args).Should().Be(expectedFilter);
+            filter.Render(s_args).Should().Be(expectedFilter);
         }
 
         [Theory]
         [InlineData(new int[] { 1, 2 }, "{ A : { $ne : [1, 2] } }")]
         public void Ne_with_field_name_should_render_correctly(IEnumerable<int> values, string expectedFilter)
         {
-            var filter = __subject.Ne("A", values);
+            var filter = s_subject.Ne("A", values);
 
-            filter.Render(__args).Should().Be(expectedFilter);
+            filter.Render(s_args).Should().Be(expectedFilter);
         }
 
         [Theory]
         [InlineData(new int[] { 1, 2 }, "{ A : { $ne : [1, 2] } }")]
         public void Ne_with_lambda_should_render_correctly(IEnumerable<int> values, string expectedFilter)
         {
-            var filter = __subject.Ne(x => x.A, values);
+            var filter = s_subject.Ne(x => x.A, values);
 
-            filter.Render(__args).Should().Be(expectedFilter);
+            filter.Render(s_args).Should().Be(expectedFilter);
         }
 
         [Theory]
         [InlineData(new int[] { 1, 2 }, "{ A : [1, 2] }")]
         public void Where_operator_equals_should_render_correctly(IEnumerable<int> values, string expectedFilter)
         {
-            var filter = __subject.Where(x => x.A == values);
+            var filter = s_subject.Where(x => x.A == values);
 
-            filter.Render(__args).Should().Be(expectedFilter);
+            filter.Render(s_args).Should().Be(expectedFilter);
         }
 
         [Theory]
         [InlineData(new int[] { 1, 2 }, "{ A : { $ne : [1, 2] } }")]
         public void Where_operator_not_equals_should_render_correctly(IEnumerable<int> values, string expectedFilter)
         {
-            var filter = __subject.Where(x => x.A != values);
+            var filter = s_subject.Where(x => x.A != values);
 
-            filter.Render(__args).Should().Be(expectedFilter);
+            filter.Render(s_args).Should().Be(expectedFilter);
         }
     }
 }

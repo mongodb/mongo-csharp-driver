@@ -367,7 +367,7 @@ namespace MongoDB.Driver.Tests.Specifications.connection_string
 
         private class TestCaseFactory : JsonDrivenTestCaseFactory
         {
-            private static readonly string[] __ignoredTestNames =
+            private static readonly string[] s_ignoredTestNames =
             {
                 // Not supported readConcernLevel options are not allowed for parsing
                 "concern-options.json:Arbitrary string readConcernLevel does not cause a warning",
@@ -438,7 +438,7 @@ namespace MongoDB.Driver.Tests.Specifications.connection_string
             protected override IEnumerable<JsonDrivenTestCase> CreateTestCases(BsonDocument document)
             {
                 return base.CreateTestCases(document)
-                    .Where(test => !__ignoredTestNames.Any(ignoredName => test.Name.EndsWith(ignoredName)));
+                    .Where(test => !s_ignoredTestNames.Any(ignoredName => test.Name.EndsWith(ignoredName)));
             }
         }
     }

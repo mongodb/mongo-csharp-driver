@@ -23,7 +23,7 @@ namespace MongoDB.Driver.Core.Operations.ElementNameValidators
     /// </summary>
     public class ReplacementElementNameValidator : IElementNameValidator
     {
-        private static readonly ReplacementElementNameValidator __instance = new ReplacementElementNameValidator();
+        private static readonly ReplacementElementNameValidator s_instance = new ReplacementElementNameValidator();
 
         /// <summary>
         /// Gets a pre-created instance of an ReplacementElementNameValidator.
@@ -33,7 +33,7 @@ namespace MongoDB.Driver.Core.Operations.ElementNameValidators
         /// </value>
         public static ReplacementElementNameValidator Instance
         {
-            get { return __instance; }
+            get { return s_instance; }
         }
 
         /// <inheritdoc/>

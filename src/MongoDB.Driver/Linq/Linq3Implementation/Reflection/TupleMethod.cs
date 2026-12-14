@@ -20,52 +20,52 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
 {
     internal static class TupleMethod
     {
-        private static readonly MethodInfo __create1;
-        private static readonly MethodInfo __create2;
-        private static readonly MethodInfo __create3;
-        private static readonly MethodInfo __create4;
-        private static readonly MethodInfo __create5;
-        private static readonly MethodInfo __create6;
-        private static readonly MethodInfo __create7;
-        private static readonly MethodInfo __create8;
+        private static readonly MethodInfo s_create1;
+        private static readonly MethodInfo s_create2;
+        private static readonly MethodInfo s_create3;
+        private static readonly MethodInfo s_create4;
+        private static readonly MethodInfo s_create5;
+        private static readonly MethodInfo s_create6;
+        private static readonly MethodInfo s_create7;
+        private static readonly MethodInfo s_create8;
 
-        private static readonly IReadOnlyMethodInfoSet __createOverloads;
+        private static readonly IReadOnlyMethodInfoSet s_createOverloads;
 
         static TupleMethod()
         {
             // initialize methods before sets of methods
-            __create1 = ReflectionInfo.Method((object item1) => Tuple.Create(item1));
-            __create2 = ReflectionInfo.Method((object item1, object item2) => Tuple.Create(item1, item2));
-            __create3 = ReflectionInfo.Method((object item1, object item2, object item3) => Tuple.Create(item1, item2, item3));
-            __create4 = ReflectionInfo.Method((object item1, object item2, object item3, object item4) => Tuple.Create(item1, item2, item3, item4));
-            __create5 = ReflectionInfo.Method((object item1, object item2, object item3, object item4, object item5) => Tuple.Create(item1, item2, item3, item4, item5));
-            __create6 = ReflectionInfo.Method((object item1, object item2, object item3, object item4, object item5, object item6) => Tuple.Create(item1, item2, item3, item4, item5, item6));
-            __create7 = ReflectionInfo.Method((object item1, object item2, object item3, object item4, object item5, object item6, object item7) => Tuple.Create(item1, item2, item3, item4, item5, item6, item7));
-            __create8 = ReflectionInfo.Method((object item1, object item2, object item3, object item4, object item5, object item6, object item7, object item8) => Tuple.Create(item1, item2, item3, item4, item5, item6, item7, item8));
+            s_create1 = ReflectionInfo.Method((object item1) => Tuple.Create(item1));
+            s_create2 = ReflectionInfo.Method((object item1, object item2) => Tuple.Create(item1, item2));
+            s_create3 = ReflectionInfo.Method((object item1, object item2, object item3) => Tuple.Create(item1, item2, item3));
+            s_create4 = ReflectionInfo.Method((object item1, object item2, object item3, object item4) => Tuple.Create(item1, item2, item3, item4));
+            s_create5 = ReflectionInfo.Method((object item1, object item2, object item3, object item4, object item5) => Tuple.Create(item1, item2, item3, item4, item5));
+            s_create6 = ReflectionInfo.Method((object item1, object item2, object item3, object item4, object item5, object item6) => Tuple.Create(item1, item2, item3, item4, item5, item6));
+            s_create7 = ReflectionInfo.Method((object item1, object item2, object item3, object item4, object item5, object item6, object item7) => Tuple.Create(item1, item2, item3, item4, item5, item6, item7));
+            s_create8 = ReflectionInfo.Method((object item1, object item2, object item3, object item4, object item5, object item6, object item7, object item8) => Tuple.Create(item1, item2, item3, item4, item5, item6, item7, item8));
 
             // initialize sets of methods after methods
-            __createOverloads = MethodInfoSet.Create(
+            s_createOverloads = MethodInfoSet.Create(
             [
-                __create1,
-                __create2,
-                __create3,
-                __create4,
-                __create5,
-                __create6,
-                __create7,
-                __create8
+                s_create1,
+                s_create2,
+                s_create3,
+                s_create4,
+                s_create5,
+                s_create6,
+                s_create7,
+                s_create8
             ]);
         }
 
-        public static MethodInfo Create1 => __create1;
-        public static MethodInfo Create2 => __create2;
-        public static MethodInfo Create3 => __create3;
-        public static MethodInfo Create4 => __create4;
-        public static MethodInfo Create5 => __create5;
-        public static MethodInfo Create6 => __create6;
-        public static MethodInfo Create7 => __create7;
-        public static MethodInfo Create8 => __create8;
+        public static MethodInfo Create1 => s_create1;
+        public static MethodInfo Create2 => s_create2;
+        public static MethodInfo Create3 => s_create3;
+        public static MethodInfo Create4 => s_create4;
+        public static MethodInfo Create5 => s_create5;
+        public static MethodInfo Create6 => s_create6;
+        public static MethodInfo Create7 => s_create7;
+        public static MethodInfo Create8 => s_create8;
 
-        public static IReadOnlyMethodInfoSet CreateOverloads => __createOverloads;
+        public static IReadOnlyMethodInfoSet CreateOverloads => s_createOverloads;
     }
 }

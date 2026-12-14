@@ -114,7 +114,7 @@ namespace MongoDB.Bson.Tests.Serialization
 
     public class TimeSpanSerializerDoubleMicrosecondsTests
     {
-        private static readonly long __ticksPerMicrosecond = TimeSpan.TicksPerMillisecond / 1000;
+        private static readonly long s_ticksPerMicrosecond = TimeSpan.TicksPerMillisecond / 1000;
 
         public class C : IC
         {
@@ -134,7 +134,7 @@ namespace MongoDB.Bson.Tests.Serialization
         [InlineData(-92233720368547200.0)] // largest number of microseconds (approximately) that can be represented in a TimeSpan (and round tripped)
         public void TestMicroseconds(double microseconds)
         {
-            var ticks = (long)(microseconds * __ticksPerMicrosecond);
+            var ticks = (long)(microseconds * s_ticksPerMicrosecond);
             TimeSpanSerializerTestsHelper<C>.TestValue(ticks, microseconds);
         }
     }
@@ -327,7 +327,7 @@ namespace MongoDB.Bson.Tests.Serialization
 
     public class TimeSpanSerializerInt32MicrosecondsTests
     {
-        private static readonly long __ticksPerMicrosecond = TimeSpan.TicksPerMillisecond / 1000;
+        private static readonly long s_ticksPerMicrosecond = TimeSpan.TicksPerMillisecond / 1000;
 
         public class C : IC
         {
@@ -346,14 +346,14 @@ namespace MongoDB.Bson.Tests.Serialization
         [InlineData(-2147483648)] // Int32.MinValue
         public void TestMicroseconds(int microseconds)
         {
-            var ticks = microseconds * __ticksPerMicrosecond;
+            var ticks = microseconds * s_ticksPerMicrosecond;
             TimeSpanSerializerTestsHelper<C>.TestValue(ticks, microseconds.ToString());
         }
 
         [Fact]
         public void TestMicrosecondsUnderflow()
         {
-            var ticks = __ticksPerMicrosecond - 1;
+            var ticks = s_ticksPerMicrosecond - 1;
             TimeSpanSerializerTestsHelper<C>.TestUnderflow(ticks, "0");
         }
     }
@@ -564,7 +564,7 @@ namespace MongoDB.Bson.Tests.Serialization
 
     public class TimeSpanSerializerInt64MicrosecondsTests
     {
-        private static readonly long __ticksPerMicrosecond = TimeSpan.TicksPerMillisecond / 1000;
+        private static readonly long s_ticksPerMicrosecond = TimeSpan.TicksPerMillisecond / 1000;
 
         public class C : IC
         {
@@ -583,14 +583,14 @@ namespace MongoDB.Bson.Tests.Serialization
         [InlineData(-922337203685477580, "NumberLong(\"-922337203685477580\")")] // largest number of microseconds that can be represented in a TimeSpan
         public void TestMicroseconds(long microseconds, string jsonValue)
         {
-            var ticks = microseconds * __ticksPerMicrosecond;
+            var ticks = microseconds * s_ticksPerMicrosecond;
             TimeSpanSerializerTestsHelper<C>.TestValue(ticks, jsonValue);
         }
 
         [Fact]
         public void TestMicrosecondsUnderflow()
         {
-            var ticks = __ticksPerMicrosecond - 1;
+            var ticks = s_ticksPerMicrosecond - 1;
             TimeSpanSerializerTestsHelper<C>.TestUnderflow(ticks, "NumberLong(0)");
         }
     }

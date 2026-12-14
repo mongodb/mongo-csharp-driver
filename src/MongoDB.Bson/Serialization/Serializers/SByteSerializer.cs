@@ -25,12 +25,12 @@ namespace MongoDB.Bson.Serialization.Serializers
     public sealed class SByteSerializer : StructSerializerBase<sbyte>, IRepresentationConfigurable<SByteSerializer>
     {
         #region static
-        private static readonly SByteSerializer __instance = new();
+        private static readonly SByteSerializer s_instance = new();
 
         /// <summary>
         /// Gets a cached instance of an SByteSerializer;
         /// </summary>
-        public static SByteSerializer Instance => __instance;
+        public static SByteSerializer Instance => s_instance;
         #endregion
 
         private readonly BsonType _representation;

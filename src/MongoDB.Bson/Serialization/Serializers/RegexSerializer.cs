@@ -24,12 +24,12 @@ namespace MongoDB.Bson.Serialization.Serializers
     public sealed class RegexSerializer : SealedClassSerializerBase<Regex>, IRepresentationConfigurable<RegexSerializer>
     {
         #region static
-        private static readonly RegexSerializer __regularExpressionInstance = new RegexSerializer(BsonType.RegularExpression);
+        private static readonly RegexSerializer s_regularExpressionInstance = new RegexSerializer(BsonType.RegularExpression);
 
         /// <summary>
         /// Gets a cached instance of a RegexSerializer with RegularExpression representation.
         /// </summary>
-        public static RegexSerializer RegularExpressionInstance => __regularExpressionInstance;
+        public static RegexSerializer RegularExpressionInstance => s_regularExpressionInstance;
         #endregion
 
         private readonly BsonType _representation;

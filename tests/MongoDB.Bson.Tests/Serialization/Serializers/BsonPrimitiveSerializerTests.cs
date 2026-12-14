@@ -145,7 +145,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
             public DateTime GetPrivateD() => _d;
         }
 
-        private static readonly string __expectedTemplate =
+        private static readonly string s_expectedTemplate =
             "{ 'Default' : #Default, 'Local' : #Local, 'Unspecified' : #Unspecified, 'Utc' : #Utc, 'Ticks' : #Ticks, 'String' : '#String', 'DateOnlyString' : '#DateOnlyString', 'Document' : #Document }";
 
         [Fact]
@@ -164,7 +164,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
                 Document = minLocal
             };
             var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = __expectedTemplate;
+            var expected = s_expectedTemplate;
             expected = expected.Replace("#Default", "ISODate('0001-01-01T00:00:00Z')");
             expected = expected.Replace("#Local", "ISODate('0001-01-01T00:00:00Z')");
             expected = expected.Replace("#Unspecified", "ISODate('0001-01-01T00:00:00Z')");
@@ -212,7 +212,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
                 Document = minUnspecified
             };
             var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = __expectedTemplate;
+            var expected = s_expectedTemplate;
             expected = expected.Replace("#Default", "ISODate('0001-01-01T00:00:00Z')");
             expected = expected.Replace("#Local", "ISODate('0001-01-01T00:00:00Z')");
             expected = expected.Replace("#Unspecified", "ISODate('0001-01-01T00:00:00Z')");
@@ -260,7 +260,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
                 Document = minUtc
             };
             var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = __expectedTemplate;
+            var expected = s_expectedTemplate;
             expected = expected.Replace("#Default", "ISODate('0001-01-01T00:00:00Z')");
             expected = expected.Replace("#Local", "ISODate('0001-01-01T00:00:00Z')");
             expected = expected.Replace("#Unspecified", "ISODate('0001-01-01T00:00:00Z')");
@@ -308,7 +308,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
                 Document = maxLocal
             };
             var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = __expectedTemplate;
+            var expected = s_expectedTemplate;
             expected = expected.Replace("#Default", "ISODate('9999-12-31T23:59:59.999Z')");
             expected = expected.Replace("#Local", "ISODate('9999-12-31T23:59:59.999Z')");
             expected = expected.Replace("#Unspecified", "ISODate('9999-12-31T23:59:59.999Z')");
@@ -356,7 +356,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
                 Document = maxUnspecified
             };
             var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = __expectedTemplate;
+            var expected = s_expectedTemplate;
             expected = expected.Replace("#Default", "ISODate('9999-12-31T23:59:59.999Z')");
             expected = expected.Replace("#Local", "ISODate('9999-12-31T23:59:59.999Z')");
             expected = expected.Replace("#Unspecified", "ISODate('9999-12-31T23:59:59.999Z')");
@@ -404,7 +404,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
                 Document = maxUtc
             };
             var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = __expectedTemplate;
+            var expected = s_expectedTemplate;
             expected = expected.Replace("#Default", "ISODate('9999-12-31T23:59:59.999Z')");
             expected = expected.Replace("#Local", "ISODate('9999-12-31T23:59:59.999Z')");
             expected = expected.Replace("#Unspecified", "ISODate('9999-12-31T23:59:59.999Z')");
@@ -453,7 +453,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
                 Document = local
             };
             var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = __expectedTemplate;
+            var expected = s_expectedTemplate;
             var milliseconds = (utc.Ticks - BsonConstants.UnixEpoch.Ticks) / 10000;
             var utcJson = string.Format("ISODate(\"{0}\")", utc.ToString("yyyy-MM-ddTHH:mm:ss.FFFZ", CultureInfo.InvariantCulture));
             expected = expected.Replace("#Default", utcJson);
@@ -506,7 +506,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
                 Document = unspecified
             };
             var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = __expectedTemplate;
+            var expected = s_expectedTemplate;
             var milliseconds = (utc.Ticks - BsonConstants.UnixEpoch.Ticks) / 10000;
             var utcJson = string.Format("ISODate(\"{0}\")", utc.ToString("yyyy-MM-ddTHH:mm:ss.FFFZ", CultureInfo.InvariantCulture));
             expected = expected.Replace("#Default", utcJson);
@@ -558,7 +558,7 @@ namespace MongoDB.Bson.Tests.Serialization.Serializers
                 Document = utc
             };
             var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = __expectedTemplate;
+            var expected = s_expectedTemplate;
             var milliseconds = (utc.Ticks - BsonConstants.UnixEpoch.Ticks) / 10000;
             var utcJson = string.Format("ISODate(\"{0}\")", utc.ToString("yyyy-MM-ddTHH:mm:ss.FFFZ", CultureInfo.InvariantCulture));
             expected = expected.Replace("#Default", utcJson);

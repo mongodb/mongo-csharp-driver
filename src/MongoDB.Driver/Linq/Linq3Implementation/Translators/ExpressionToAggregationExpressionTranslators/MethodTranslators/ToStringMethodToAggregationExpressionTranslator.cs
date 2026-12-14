@@ -25,20 +25,20 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggreg
 {
     internal static class ToStringMethodToAggregationExpressionTranslator
     {
-        private static readonly IReadOnlyMethodInfoSet __dateTimeToStringOverloads = MethodInfoSet.Create(
+        private static readonly IReadOnlyMethodInfoSet s_dateTimeToStringOverloads = MethodInfoSet.Create(
         [
             DateTimeMethod.ToStringWithFormat,
             DateTimeMethod.ToStringWithFormatAndTimezone,
             NullableDateTimeMethod.ToStringWithFormatAndTimezoneAndOnNull,
         ]);
 
-        private static readonly IReadOnlyMethodInfoSet __dateTimeToStringWithTimezoneOverloads = MethodInfoSet.Create(
+        private static readonly IReadOnlyMethodInfoSet s_dateTimeToStringWithTimezoneOverloads = MethodInfoSet.Create(
         [
             DateTimeMethod.ToStringWithFormatAndTimezone,
             NullableDateTimeMethod.ToStringWithFormatAndTimezoneAndOnNull,
         ]);
 
-        private static readonly IReadOnlyMethodInfoSet __dateTimeToStringWithOnNullOverloads = MethodInfoSet.Create(
+        private static readonly IReadOnlyMethodInfoSet s_dateTimeToStringWithOnNullOverloads = MethodInfoSet.Create(
         [
             NullableDateTimeMethod.ToStringWithFormatAndTimezoneAndOnNull,
         ]);
@@ -53,7 +53,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggreg
                 return TranslateInstanceToStringMethodWithNoArguments(context, expression);
             }
 
-            if (method.IsOneOf(__dateTimeToStringOverloads))
+            if (method.IsOneOf(s_dateTimeToStringOverloads))
             {
                 return TranslateDateTimeToStringMethod(context, expression, method, arguments);
             }
@@ -86,7 +86,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggreg
             }
 
             AstExpression timezoneAst = null;
-            if (method.IsOneOf(__dateTimeToStringWithTimezoneOverloads))
+            if (method.IsOneOf(s_dateTimeToStringWithTimezoneOverloads))
             {
                 var timezoneExpression = arguments[2];
                 if (!(timezoneExpression is ConstantExpression constantExpression) || constantExpression.Value != null)
@@ -97,7 +97,7 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggreg
             }
 
             AstExpression onNullAst = null;
-            if (method.IsOneOf(__dateTimeToStringWithOnNullOverloads))
+            if (method.IsOneOf(s_dateTimeToStringWithOnNullOverloads))
             {
                 var onNullExpression = arguments[3];
                 var onNullTranslataion = ExpressionToAggregationExpressionTranslator.Translate(context, onNullExpression);
