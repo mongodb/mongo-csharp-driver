@@ -853,9 +853,9 @@ internal sealed class BsonSerializationDomain : IBsonSerializationDomain, IDispo
                     LookupSerializer(nominalType);
                 }
 
-                // NOTE: The nominalType MUST be added to __typesWithRegisteredKnownTypes after all registration
+                // NOTE: The nominalType MUST be added to _typesWithRegisteredKnownTypes after all registration
                 //       work is done to ensure that other threads don't access a partially registered nominalType
-                //       when performing the initial check above outside the __config lock.
+                //       when performing the initial check above outside the _configLock.
                 _typesWithRegisteredKnownTypes[nominalType] = null;
             }
         }
