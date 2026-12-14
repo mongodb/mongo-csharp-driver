@@ -1,0 +1,40 @@
+description: "countDocuments-querySettings"
+
+schemaVersion: "1.0"
+
+runOnRequirements:
+  - minServerVersion: "9.0"
+
+createEntities:
+  - client:
+      id: &client0 client0
+      observeEvents: [ commandStartedEvent ]
+  - database:
+      id: &database0 database0
+      client: *client0
+      databaseName: &database0Name crud-tests
+  - collection:
+      id: &collection0 collection0
+      database: *database0
+      collectionName: &collection0Name coll0
+
+tests:
+  - description: "countDocuments with querySettings"
+    operations:
+      - name: countDocuments
+        object: *collection0
+        arguments:
+          filter: {}
+          querySettings: &querySettings { queryFramework: "classic" }
+    expectEvents:
+      - client: *client0
+        events:
+          - commandStartedEvent:
+              command:
+                aggregate: *collection0Name
+                pipeline: &pipeline
+                  - $match: {}
+                  - $group: { _id: 1, n: { $sum: 1 } }
+                querySettings: *querySettings
+              commandName: aggregate
+              databaseName: *database0Name

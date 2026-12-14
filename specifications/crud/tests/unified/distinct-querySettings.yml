@@ -1,0 +1,40 @@
+description: "distinct-querySettings"
+
+schemaVersion: "1.0"
+
+runOnRequirements:
+  - minServerVersion: "9.0"
+
+createEntities:
+  - client:
+      id: &client0 client0
+      observeEvents: [ commandStartedEvent ]
+  - database:
+      id: &database0 database0
+      client: *client0
+      databaseName: &database0Name crud-tests
+  - collection:
+      id: &collection0 collection0
+      database: *database0
+      collectionName: &collection0Name coll0
+
+tests:
+  - description: "distinct with querySettings"
+    operations:
+      - name: distinct
+        object: *collection0
+        arguments:
+          fieldName: &fieldName x
+          filter: &filter {}
+          querySettings: &querySettings { queryFramework: "classic" }
+    expectEvents:
+      - client: *client0
+        events:
+          - commandStartedEvent:
+              command:
+                distinct: *collection0Name
+                key: *fieldName
+                query: *filter
+                querySettings: *querySettings
+              commandName: distinct
+              databaseName: *database0Name

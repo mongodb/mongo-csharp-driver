@@ -119,6 +119,10 @@ namespace MongoDB.Driver.Tests.UnifiedTestOperations
                         options ??= new DistinctOptions();
                         options.MaxTime = TimeSpan.FromMilliseconds(argument.Value.AsInt32);
                         break;
+                    case "querySettings":
+                        options ??= new DistinctOptions();
+                        options.QuerySettings = argument.Value.AsBsonDocument;
+                        break;
                     case "session":
                         session = _entityMap.Sessions[argument.Value.AsString];
                         break;

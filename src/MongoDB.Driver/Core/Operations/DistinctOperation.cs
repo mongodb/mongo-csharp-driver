@@ -36,6 +36,7 @@ namespace MongoDB.Driver.Core.Operations
         private BsonDocument _filter;
         private readonly string _fieldName;
         private int _maxAdaptiveRetries;
+        private BsonDocument _querySettings;
         private TimeSpan? _maxTime;
         private readonly MessageEncoderSettings _messageEncoderSettings;
         private ReadConcern _readConcern = ReadConcern.Default;
@@ -54,6 +55,12 @@ namespace MongoDB.Driver.Core.Operations
         {
             get { return _collation; }
             set { _collation = value; }
+        }
+
+        public BsonDocument QuerySettings
+        {
+            get { return _querySettings; }
+            set { _querySettings = value; }
         }
 
         public BsonValue Comment
@@ -165,6 +172,7 @@ namespace MongoDB.Driver.Core.Operations
                 { "maxTimeMS", () => MaxTimeHelper.ToMaxTimeMS(_maxTime.Value), _maxTime.HasValue && !operationContext.IsRootContextTimeoutConfigured() },
                 { "collation", () => _collation.ToBsonDocument(), _collation != null },
                 { "comment", _comment, _comment != null },
+                { "querySettings", _querySettings, _querySettings != null },
                 { "readConcern", readConcern, readConcern != null }
             };
         }

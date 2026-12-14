@@ -33,6 +33,7 @@ namespace MongoDB.Driver
         private BsonDocument _let;
         private TimeSpan? _maxAwaitTime;
         private TimeSpan? _maxTime;
+        private BsonDocument _querySettings;
         private TimeSpan? _timeout;
         private ExpressionTranslationOptions _translationOptions;
 
@@ -122,6 +123,15 @@ namespace MongoDB.Driver
         {
             get { return _maxTime; }
             set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value, nameof(value)); }
+        }
+
+        /// <summary>
+        /// Gets or sets the query settings document.
+        /// </summary>
+        public BsonDocument QuerySettings
+        {
+            get { return _querySettings; }
+            set { _querySettings = value; }
         }
 
         /// <summary>

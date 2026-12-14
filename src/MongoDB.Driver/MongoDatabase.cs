@@ -544,6 +544,7 @@ namespace MongoDB.Driver
                 MaxAdaptiveRetries = _client.Settings.MaxAdaptiveRetries,
                 MaxAwaitTime = options.MaxAwaitTime,
                 MaxTime = options.MaxTime,
+                QuerySettings = options.QuerySettings,
                 ReadConcern = _settings.ReadConcern,
                 RetryRequested = _client.Settings.RetryReads
             };
@@ -596,6 +597,7 @@ namespace MongoDB.Driver
                 Let = options.Let,
                 MaxAdaptiveRetries = _client.Settings.MaxAdaptiveRetries,
                 MaxTime = options.MaxTime,
+                QuerySettings = options.QuerySettings,
                 ReadConcern = _settings.ReadConcern,
                 ReadPreference = _settings.ReadPreference,
                 RetryRequested = _client.Settings.RetryWrites,

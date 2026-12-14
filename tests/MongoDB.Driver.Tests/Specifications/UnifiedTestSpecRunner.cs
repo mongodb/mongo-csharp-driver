@@ -156,6 +156,11 @@ namespace MongoDB.Driver.Tests.Specifications
                 throw new SkipException("CSharpDriver does not support modifyCollection.");
             }
 
+            if (testCase.Name.Contains("findOne with querySettings"))
+            {
+                throw new SkipException("CSharpDriver does not support findOne.");
+            }
+
             Run(testCase);
         }
 

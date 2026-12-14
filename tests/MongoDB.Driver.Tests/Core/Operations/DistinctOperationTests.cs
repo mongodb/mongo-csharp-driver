@@ -178,6 +178,33 @@ namespace MongoDB.Driver.Core.Operations
             result.Should().Be(value);
         }
 
+        [Theory]
+        [ParameterAttributeData]
+        public void CreateCommand_should_return_expected_result_when_QuerySettings_is_set(
+            [Values(null, "{ queryKnobs : { noTableScan : true } }")]
+            string querySettingsJson)
+        {
+            var querySettings = querySettingsJson == null ? null : BsonDocument.Parse(querySettingsJson);
+            var subject = new DistinctOperation<int>(_collectionNamespace, _valueSerializer, _fieldName, _messageEncoderSettings)
+            {
+                QuerySettings = querySettings
+            };
+
+            var connectionDescription = OperationTestHelper.CreateConnectionDescription();
+            using var session = OperationTestHelper.CreateSession();
+            using var operationContext = new OperationContext(session);
+
+            var result = subject.CreateCommand(operationContext, connectionDescription);
+
+            var expectedResult = new BsonDocument
+            {
+                { "distinct", _collectionNamespace.CollectionName },
+                { "key", _fieldName },
+                { "querySettings", () => querySettings, querySettings != null }
+            };
+            result.Should().Be(expectedResult);
+        }
+
         [Fact]
         public void CreateCommand_should_return_expected_result()
         {

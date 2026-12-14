@@ -211,6 +211,10 @@ namespace MongoDB.Driver.Tests.UnifiedTestOperations
                     case "pipeline":
                         pipeline = argument.Value.AsBsonArray.Cast<BsonDocument>().ToList();
                         break;
+                    case "querySettings":
+                        options ??= new AggregateOptions();
+                        options.QuerySettings = argument.Value.AsBsonDocument;
+                        break;
                     case "session":
                         session = _entityMap.Sessions[argument.Value.AsString];
                         break;

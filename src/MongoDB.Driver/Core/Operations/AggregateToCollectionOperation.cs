@@ -41,6 +41,7 @@ namespace MongoDB.Driver.Core.Operations
         private readonly DatabaseNamespace _databaseNamespace;
         private BsonValue _hint;
         private BsonDocument _let;
+        private BsonDocument _querySettings;
         private TimeSpan? _maxTime;
         private readonly MessageEncoderSettings _messageEncoderSettings;
         private readonly IReadOnlyList<BsonDocument> _pipeline;
@@ -122,6 +123,12 @@ namespace MongoDB.Driver.Core.Operations
         {
             get { return _hint; }
             set { _hint = value; }
+        }
+
+        public BsonDocument QuerySettings
+        {
+            get { return _querySettings; }
+            set { _querySettings = value; }
         }
 
         public BsonDocument Let
@@ -247,6 +254,7 @@ namespace MongoDB.Driver.Core.Operations
                 { "cursor", new BsonDocument() },
                 { "hint", _hint, _hint != null },
                 { "let", _let, _let != null },
+                { "querySettings", _querySettings, _querySettings != null },
                 { "comment", _comment, _comment != null }
             };
         }

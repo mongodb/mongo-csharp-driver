@@ -40,6 +40,7 @@ namespace MongoDB.Driver.Core.Operations
         private BsonDocument _filter;
         private BsonValue _hint;
         private BsonDocument _let;
+        private BsonDocument _querySettings;
         private int? _limit;
         private BsonDocument _max;
         private int _maxAdaptiveRetries;
@@ -120,6 +121,12 @@ namespace MongoDB.Driver.Core.Operations
         {
             get { return _hint; }
             set { _hint = value; }
+        }
+
+        public BsonDocument QuerySettings
+        {
+            get { return _querySettings; }
+            set { _querySettings = value; }
         }
 
         public BsonDocument Let
@@ -273,7 +280,8 @@ namespace MongoDB.Driver.Core.Operations
                 { "allowPartialResults", () => _allowPartialResults.Value, _allowPartialResults.HasValue && isShardRouter },
                 { "collation", () => _collation.ToBsonDocument(), _collation != null },
                 { "readConcern", readConcern, readConcern != null },
-                { "let", _let, _let != null }
+                { "let", _let, _let != null },
+                { "querySettings", _querySettings, _querySettings != null }
             };
         }
 
