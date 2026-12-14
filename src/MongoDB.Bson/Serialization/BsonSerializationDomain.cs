@@ -316,8 +316,7 @@ internal sealed class BsonSerializationDomain : IBsonSerializationDomain, IDispo
                 var discriminator = entry.Key;
                 var actualTypes = entry.Value;
 
-                var matchingType = actualTypes.SingleOrDefault(t => t == type || t.IsSubclassOf(type));
-                if (matchingType != null)
+                if (actualTypes.Any(t => t == type || type.IsAssignableFrom(t)))
                 {
                     discriminators.Add(discriminator);
                 }
