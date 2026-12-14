@@ -445,7 +445,7 @@ namespace MongoDB.Driver
             set
             {
                 if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
-                _maxConnectionLifeTime = value;
+                _maxConnectionLifeTime = Ensure.IsInfiniteOrGreaterThanZero(value, nameof(MaxConnectionLifeTime));
             }
         }
 
