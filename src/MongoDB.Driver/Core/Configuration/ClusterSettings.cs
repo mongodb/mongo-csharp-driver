@@ -62,7 +62,7 @@ public class ClusterSettings
     /// <param name="postServerSelector">The post server selector.</param>
     /// <param name="scheme">The connection string scheme.</param>
     /// <param name="srvMaxHosts">Limits the number of SRV records used to populate the seedlist during initial discovery, as well as the number of additional hosts that may be added during SRV polling.</param>
-    /// <param name="srvServiceName"> The SRV service name which modifies the srv URI to look like: <code>_{srvServiceName}._tcp.{hostname}.{domainname}</code> Defaults to "mongodb".</param>
+    /// <param name="srvServiceName"> The SRV service name which modifies the srv URI to look like: <c>_{srvServiceName}._tcp.{hostname}.{domainname}</c> Defaults to "mongodb".</param>
     /// <param name="srvAllowedHostsSuffix">The hostname suffix that hosts returned by an SRV lookup are validated against, replacing the domain name that would otherwise be inferred from the SRV hostname. WARNING: Modifying the default SRV domain name validation can create vulnerabilities.</param>
     public ClusterSettings(
         Optional<CryptClientSettings> cryptClientSettings = default,
@@ -210,7 +210,7 @@ public class ClusterSettings
 
     /// <summary>
     /// Gets the SRV service name which modifies the srv URI to look like:
-    /// <code>_{srvServiceName}._tcp.{hostname}.{domainname}</code>
+    /// <c>_{srvServiceName}._tcp.{hostname}.{domainname}</c>
     /// The default value is "mongodb".
     /// </summary>
     public string SrvServiceName => _srvServiceName;
@@ -252,7 +252,7 @@ public class ClusterSettings
     /// <param name="postServerSelector">The post server selector.</param>
     /// <param name="scheme">The connection string scheme.</param>
     /// <param name="srvMaxHosts">Limits the number of SRV records used to populate the seedlist during initial discovery, as well as the number of additional hosts that may be added during SRV polling.</param>
-    /// <param name="srvServiceName"> The SRV service name which modifies the srv URI to look like: <code>_{srvServiceName}._tcp.{hostname}.{domainname}</code> Defaults to "mongodb".</param>
+    /// <param name="srvServiceName"> The SRV service name which modifies the srv URI to look like: <c>_{srvServiceName}._tcp.{hostname}.{domainname}</c> Defaults to "mongodb".</param>
     /// <param name="srvAllowedHostsSuffix">The hostname suffix that hosts returned by an SRV lookup are validated against, replacing the domain name that would otherwise be inferred from the SRV hostname. WARNING: Modifying the default SRV domain name validation can create vulnerabilities.</param>
     /// <returns>A new ClusterSettings instance.</returns>
     public ClusterSettings With(

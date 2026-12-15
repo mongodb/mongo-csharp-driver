@@ -15,3 +15,5 @@ f4cc6b199565c35e484cf44701de3aad99dfe2be
 8c644c7bf0ae37936037738eed522d8376817184
 # CSHARP-6331: Rename static fields to the s_ prefix and enforce the naming rules in the build
 5f84696ffae843461d53c02b7972e2be397352fa
+# CSHARP-6351: Use file-scoped namespaces
+eb5e94de4813fe929b8ffc08bdc2485736b9abd6

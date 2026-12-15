@@ -54,18 +54,11 @@ public interface IFindFluent<TDocument, TProjection> : IAsyncCursorSource<TProje
     /// </summary>
     /// <remarks>
     /// Note: when migrating from Count to CountDocuments the following query operations must be replaced:
-    /// 
-    /// <code>
-    /// +-------------+--------------------------------+
-    /// | Operator    | Replacement                    |
-    /// +=============+================================+
-    /// | $where      |  $expr                         |
-    /// +-------------+--------------------------------+
-    /// | $near       |  $geoWithin with $center       |
-    /// +-------------+--------------------------------+
-    /// | $nearSphere |  $geoWithin with $centerSphere |
-    /// +-------------+--------------------------------+
-    /// </code>
+    /// <list type="bullet">
+    /// <item><description><c>$where</c> is replaced by <c>$expr</c></description></item>
+    /// <item><description><c>$near</c> is replaced by <c>$geoWithin</c> with <c>$center</c></description></item>
+    /// <item><description><c>$nearSphere</c> is replaced by <c>$geoWithin</c> with <c>$centerSphere</c></description></item>
+    /// </list>
     /// </remarks>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The count.</returns>
@@ -76,18 +69,11 @@ public interface IFindFluent<TDocument, TProjection> : IAsyncCursorSource<TProje
     /// </summary>
     /// <remarks>
     /// Note: when migrating from CountAsync to CountDocumentsAsync the following query operations must be replaced:
-    /// 
-    /// <code>
-    /// +-------------+--------------------------------+
-    /// | Operator    | Replacement                    |
-    /// +=============+================================+
-    /// | $where      |  $expr                         |
-    /// +-------------+--------------------------------+
-    /// | $near       |  $geoWithin with $center       |
-    /// +-------------+--------------------------------+
-    /// | $nearSphere |  $geoWithin with $centerSphere |
-    /// +-------------+--------------------------------+
-    /// </code>
+    /// <list type="bullet">
+    /// <item><description><c>$where</c> is replaced by <c>$expr</c></description></item>
+    /// <item><description><c>$near</c> is replaced by <c>$geoWithin</c> with <c>$center</c></description></item>
+    /// <item><description><c>$nearSphere</c> is replaced by <c>$geoWithin</c> with <c>$centerSphere</c></description></item>
+    /// </list>
     /// </remarks>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A Task whose result is the count.</returns>

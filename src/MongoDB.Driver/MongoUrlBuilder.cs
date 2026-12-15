@@ -662,7 +662,7 @@ public class MongoUrlBuilder
 
     /// <summary>
     /// Gets or sets the SRV service name which modifies the srv URI to look like:
-    /// <code>_{srvServiceName}._tcp.{hostname}.{domainname}</code>
+    /// <c>_{srvServiceName}._tcp.{hostname}.{domainname}</c>
     /// </summary>
     public string SrvServiceName
     {
