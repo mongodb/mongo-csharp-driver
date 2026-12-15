@@ -16,6 +16,8 @@
 using System;
 using System.Linq;
 using FluentAssertions;
+using MongoDB.Driver.Core.Misc;
+using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
 using MongoDB.Driver.Linq;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
@@ -207,13 +209,10 @@ public class QueryableLeftJoinTests : LinqIntegrationTest<QueryableLeftJoinTests
         noMatch.CustomerName.Should().BeNull();
     }
 
-    // A non-collection inner sequence (filtered, ordered, or limited) is not supported: translating it
-    // into a correlated $lookup pipeline would apply the operation per outer document rather than once
-    // globally, producing wrong results (CSHARP-6125). Such subqueries must be rejected until proper
-    // support is added (CSHARP-6118).
     [Fact]
-    public void LeftJoin_with_filtered_inner_queryable_should_throw()
+    public void LeftJoin_with_filtered_inner_queryable_should_work()
     {
+        RequireServer.Check().Supports(Feature.LookupConciseSyntax);
         var orders = Fixture.OrdersCollection;
 
         var queryable = orders.AsQueryable()
@@ -223,8 +222,19 @@ public class QueryableLeftJoinTests : LinqIntegrationTest<QueryableLeftJoinTests
                 c => c.Id,
                 (o, c) => new { OrderId = o.Id, CustomerName = c.Name });
 
-        var exception = Record.Exception(() => Translate(orders, queryable));
-        exception.Should().BeOfType<ExpressionNotSupportedException>();
+        var stages = Translate(orders, queryable);
+        AssertStages(
+            stages,
+            "{ $project : { _outer : '$$ROOT', _id : 0 } }",
+            "{ $lookup : { from : 'customers', localField : '_outer.CustomerId', foreignField : '_id', pipeline : [{ $match : { Name : 'Alice' } }], as : '_inner' } }",
+            "{ $unwind : { path : '$_inner', preserveNullAndEmptyArrays : true } }",
+            "{ $project : { OrderId : '$_outer._id', CustomerName : '$_inner.Name', _id : 0 } }");
+
+        var results = queryable.ToList();
+        results.Should().HaveCount(3);
+        results.Single(r => r.OrderId == 1).CustomerName.Should().Be("Alice");
+        results.Single(r => r.OrderId == 2).CustomerName.Should().BeNull();
+        results.Single(r => r.OrderId == 3).CustomerName.Should().BeNull();
     }
 
     [Fact]
@@ -243,12 +253,10 @@ public class QueryableLeftJoinTests : LinqIntegrationTest<QueryableLeftJoinTests
         exception.Should().BeOfType<ExpressionNotSupportedException>();
     }
 
-    // The same restriction applies to an inner join (Queryable.Join). The MongoDB LINQ Join overload
-    // only accepts an IMongoCollection, so a non-collection inner can only arrive via the BCL
-    // Queryable.Join; it must be rejected for the same reason (CSHARP-6125).
     [Fact]
-    public void Join_with_filtered_inner_queryable_should_throw()
+    public void Join_with_filtered_inner_queryable_should_work()
     {
+        RequireServer.Check().Supports(Feature.LookupConciseSyntax);
         var orders = Fixture.OrdersCollection;
 
         var queryable = orders.AsQueryable()
@@ -258,8 +266,16 @@ public class QueryableLeftJoinTests : LinqIntegrationTest<QueryableLeftJoinTests
                 c => c.Id,
                 (o, c) => new { OrderId = o.Id, CustomerName = c.Name });
 
-        var exception = Record.Exception(() => Translate(orders, queryable));
-        exception.Should().BeOfType<ExpressionNotSupportedException>();
+        var stages = Translate(orders, queryable);
+        AssertStages(
+            stages,
+            "{ $project : { _outer : '$$ROOT', _id : 0 } }",
+            "{ $lookup : { from : 'customers', localField : '_outer.CustomerId', foreignField : '_id', pipeline : [{ $match : { Name : 'Alice' } }], as : '_inner' } }",
+            "{ $unwind : '$_inner' }",
+            "{ $project : { OrderId : '$_outer._id', CustomerName : '$_inner.Name', _id : 0 } }");
+
+        var results = queryable.ToList();
+        results.Should().ContainSingle().Which.CustomerName.Should().Be("Alice");
     }
 
     [Fact]
