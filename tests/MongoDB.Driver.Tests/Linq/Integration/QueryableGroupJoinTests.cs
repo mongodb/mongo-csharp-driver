@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
 using MongoDB.Driver.Core.Misc;
@@ -90,6 +91,14 @@ public class QueryableGroupJoinTests : LinqIntegrationTest<QueryableLeftJoinTest
                 c => c.Id,
                 (o, cs) => new { OrderId = o.Id, CustomerNames = cs.Select(c => c.Name) });
 
+        var stages = Translate(orders, queryable);
+        AssertStages(
+            stages,
+            "{ $match : { _id : { $lt : 3 } } }",
+            "{ $project : { _outer : '$$ROOT', _id : 0 } }",
+            "{ $lookup : { from : 'customers', localField : '_outer.CustomerId', foreignField : '_id', pipeline : [{ $match : { Name : { $ne : 'Alice' } } }], as : '_inner' } }",
+            "{ $project : { OrderId : '$_outer._id', CustomerNames : '$_inner.Name', _id : 0 } }");
+
         var results = queryable.ToList();
         results.Should().HaveCount(2);
         results.Single(r => r.OrderId == 1).CustomerNames.Should().BeEmpty();
@@ -109,9 +118,75 @@ public class QueryableGroupJoinTests : LinqIntegrationTest<QueryableLeftJoinTest
                 c => c.Id,
                 (o, cs) => new { OrderId = o.Id, CustomerNames = cs.Select(c => c.Name) });
 
+        var stages = Translate(orders, queryable);
+        AssertStages(
+            stages,
+            "{ $project : { _outer : '$$ROOT', _id : 0 } }",
+            "{ $lookup : { from : 'customers', localField : '_outer.CustomerId', foreignField : '_id', pipeline : [{ $match : { _id : { $gt : 10 } } }, { $match : { Name : 'Bob' } }], as : '_inner' } }",
+            "{ $project : { OrderId : '$_outer._id', CustomerNames : '$_inner.Name', _id : 0 } }");
+
         var results = queryable.ToList();
         results.Single(r => r.OrderId == 2).CustomerNames.Should().Equal("Bob");
         results.Where(r => r.OrderId != 2).Should().OnlyContain(r => !r.CustomerNames.Any());
+    }
+
+    [Fact]
+    public void GroupJoin_with_filtered_inner_queryable_using_captured_variable_should_work()
+    {
+        RequireServer.Check().Supports(Feature.LookupConciseSyntax);
+        var orders = Fixture.OrdersCollection;
+        var name = "Bob";
+
+        var queryable = orders.AsQueryable()
+            .GroupJoin(
+                Fixture.CustomersCollection.AsQueryable().Where(c => c.Name == name),
+                o => o.CustomerId,
+                c => c.Id,
+                (o, cs) => new { OrderId = o.Id, CustomerNames = cs.Select(c => c.Name) });
+
+        var stages = Translate(orders, queryable);
+        AssertStages(
+            stages,
+            "{ $project : { _outer : '$$ROOT', _id : 0 } }",
+            "{ $lookup : { from : 'customers', localField : '_outer.CustomerId', foreignField : '_id', pipeline : [{ $match : { Name : 'Bob' } }], as : '_inner' } }",
+            "{ $project : { OrderId : '$_outer._id', CustomerNames : '$_inner.Name', _id : 0 } }");
+
+        var results = queryable.ToList();
+        results.Single(r => r.OrderId == 2).CustomerNames.Should().Equal("Bob");
+    }
+
+    [Fact]
+    public void GroupJoin_with_OfType_on_inner_queryable_should_work()
+    {
+        RequireServer.Check().Supports(Feature.LookupConciseSyntax);
+        var orders = Fixture.OrdersCollection;
+
+        var queryable = orders.AsQueryable()
+            .GroupJoin(
+                Fixture.AccountsCollection.AsQueryable().OfType<QueryableLeftJoinTests.PremiumAccount>(),
+                o => o.CustomerId,
+                a => a.Id,
+                (o, accounts) => new { OrderId = o.Id, AccountNames = accounts.Select(a => a.Name) });
+
+        var results = queryable.ToList();
+        results.Single(r => r.OrderId == 2).AccountNames.Should().Equal("Bob");
+        results.Where(r => r.OrderId != 2).Should().OnlyContain(r => !r.AccountNames.Any());
+    }
+
+    [Fact]
+    public void GroupJoin_with_inner_queryable_not_rooted_on_a_collection_should_throw()
+    {
+        var orders = Fixture.OrdersCollection;
+
+        var queryable = orders.AsQueryable()
+            .GroupJoin(
+                new List<QueryableLeftJoinTests.Customer>().AsQueryable().Where(c => c.Id > 0),
+                o => o.CustomerId,
+                c => c.Id,
+                (o, cs) => new { OrderId = o.Id, Customers = cs });
+
+        var exception = Record.Exception(() => Translate(orders, queryable));
+        exception.Should().BeOfType<ExpressionNotSupportedException>();
     }
 
     [Fact]

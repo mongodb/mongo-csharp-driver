@@ -26,6 +26,8 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
 internal static class JoinInnerSequenceHelper
 {
+    private const string UnsupportedInnerMessage = "inner expression must be a MongoDB IQueryable against a collection optionally followed by Where or OfType";
+
     public static AstStage CreateLookupStage(
         string innerCollectionName,
         string localField,
@@ -50,7 +52,11 @@ internal static class JoinInnerSequenceHelper
             return (collectionName, serializer, null);
         }
 
-        var rootExpression = TranslationContext.GetUltimateSource(innerExpression);
+        if (!TranslationContext.TryGetUltimateSource(innerExpression, out var rootExpression))
+        {
+            throw new ExpressionNotSupportedException(innerExpression, containerExpression, because: UnsupportedInnerMessage);
+        }
+
         var (rootCollectionName, _) = rootExpression.GetCollectionInfoFromQueryable(containerExpression);
         var innerTranslation = ExpressionToPipelineTranslator.Translate(context, innerExpression);
 
@@ -58,8 +64,7 @@ internal static class JoinInnerSequenceHelper
         // would apply per outer document instead of once globally. See CSHARP-6118.
         if (!innerTranslation.Ast.Stages.All(stage => stage is AstMatchStage))
         {
-            var message = "inner expression must be a MongoDB IQueryable against a collection optionally followed by Where";
-            throw new ExpressionNotSupportedException(innerExpression, containerExpression, because: message);
+            throw new ExpressionNotSupportedException(innerExpression, containerExpression, because: UnsupportedInnerMessage);
         }
 
         var filterPipeline = innerTranslation.Ast.Stages.Count > 0 ? innerTranslation.Ast : null;
