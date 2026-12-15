@@ -22,81 +22,80 @@ using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+public sealed class JsonDrivenAggregateTest : JsonDrivenCollectionTest
 {
-    public sealed class JsonDrivenAggregateTest : JsonDrivenCollectionTest
+    private readonly AggregateOptions _options = new AggregateOptions();
+    private PipelineDefinition<BsonDocument, BsonDocument> _pipeline;
+    private List<BsonDocument> _result;
+    private IClientSessionHandle _session;
+
+    public JsonDrivenAggregateTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
+        : base(collection, objectMap)
     {
-        private readonly AggregateOptions _options = new AggregateOptions();
-        private PipelineDefinition<BsonDocument, BsonDocument> _pipeline;
-        private List<BsonDocument> _result;
-        private IClientSessionHandle _session;
+    }
 
-        public JsonDrivenAggregateTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
-            : base(collection, objectMap)
+    public override void Arrange(BsonDocument document)
+    {
+        JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "collectionOptions", "databaseOptions", "arguments", "result", "error");
+        base.Arrange(document);
+    }
+
+    protected override void AssertResult()
+    {
+        _result.Should().Equal(_expectedResult.AsBsonArray.Cast<BsonDocument>());
+    }
+
+    protected override void CallMethod(CancellationToken cancellationToken)
+    {
+        IAsyncCursor<BsonDocument> cursor;
+        if (_session == null)
         {
+            cursor = _collection.Aggregate(_pipeline, _options, cancellationToken);
+        }
+        else
+        {
+            cursor = _collection.Aggregate(_session, _pipeline, _options, cancellationToken);
+        }
+        _result = cursor.ToList();
+    }
+
+    protected override async Task CallMethodAsync(CancellationToken cancellationToken)
+    {
+        IAsyncCursor<BsonDocument> cursor;
+        if (_session == null)
+        {
+            cursor = await _collection.AggregateAsync(_pipeline, _options, cancellationToken).ConfigureAwait(false);
+        }
+        else
+        {
+            cursor = await _collection.AggregateAsync(_session, _pipeline, _options, cancellationToken).ConfigureAwait(false);
+        }
+        _result = await cursor.ToListAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    protected override void SetArgument(string name, BsonValue value)
+    {
+        switch (name)
+        {
+            case "batchSize":
+                _options.BatchSize = value.ToInt32();
+                return;
+
+            case "pipeline":
+                _pipeline = new BsonDocumentStagePipelineDefinition<BsonDocument, BsonDocument>(value.AsBsonArray.Cast<BsonDocument>());
+                return;
+
+            case "session":
+                _session = (IClientSessionHandle)_objectMap[value.AsString];
+                return;
+
+            case "maxTimeMS":
+                _options.MaxTime = TimeSpan.FromMilliseconds(value.ToInt32());
+                return;
         }
 
-        public override void Arrange(BsonDocument document)
-        {
-            JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "collectionOptions", "databaseOptions", "arguments", "result", "error");
-            base.Arrange(document);
-        }
-
-        protected override void AssertResult()
-        {
-            _result.Should().Equal(_expectedResult.AsBsonArray.Cast<BsonDocument>());
-        }
-
-        protected override void CallMethod(CancellationToken cancellationToken)
-        {
-            IAsyncCursor<BsonDocument> cursor;
-            if (_session == null)
-            {
-                cursor = _collection.Aggregate(_pipeline, _options, cancellationToken);
-            }
-            else
-            {
-                cursor = _collection.Aggregate(_session, _pipeline, _options, cancellationToken);
-            }
-            _result = cursor.ToList();
-        }
-
-        protected override async Task CallMethodAsync(CancellationToken cancellationToken)
-        {
-            IAsyncCursor<BsonDocument> cursor;
-            if (_session == null)
-            {
-                cursor = await _collection.AggregateAsync(_pipeline, _options, cancellationToken).ConfigureAwait(false);
-            }
-            else
-            {
-                cursor = await _collection.AggregateAsync(_session, _pipeline, _options, cancellationToken).ConfigureAwait(false);
-            }
-            _result = await cursor.ToListAsync(cancellationToken).ConfigureAwait(false);
-        }
-
-        protected override void SetArgument(string name, BsonValue value)
-        {
-            switch (name)
-            {
-                case "batchSize":
-                    _options.BatchSize = value.ToInt32();
-                    return;
-
-                case "pipeline":
-                    _pipeline = new BsonDocumentStagePipelineDefinition<BsonDocument, BsonDocument>(value.AsBsonArray.Cast<BsonDocument>());
-                    return;
-
-                case "session":
-                    _session = (IClientSessionHandle)_objectMap[value.AsString];
-                    return;
-
-                case "maxTimeMS":
-                    _options.MaxTime = TimeSpan.FromMilliseconds(value.ToInt32());
-                    return;
-            }
-
-            base.SetArgument(name, value);
-        }
+        base.SetArgument(name, value);
     }
 }

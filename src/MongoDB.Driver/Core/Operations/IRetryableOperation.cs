@@ -15,34 +15,33 @@
 
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+internal interface IExecutableInRetryableReadContext<TResult>
 {
-    internal interface IExecutableInRetryableReadContext<TResult>
-    {
-        TResult Execute(OperationContext operationContext, RetryableReadContext context);
-        Task<TResult> ExecuteAsync(OperationContext operationContext, RetryableReadContext context);
-    }
+    TResult Execute(OperationContext operationContext, RetryableReadContext context);
+    Task<TResult> ExecuteAsync(OperationContext operationContext, RetryableReadContext context);
+}
 
-    internal interface IExecutableInRetryableWriteContext<TResult>
-    {
-        TResult Execute(OperationContext operationContext, RetryableWriteContext context);
-        Task<TResult> ExecuteAsync(OperationContext operationContext, RetryableWriteContext context);
-    }
+internal interface IExecutableInRetryableWriteContext<TResult>
+{
+    TResult Execute(OperationContext operationContext, RetryableWriteContext context);
+    Task<TResult> ExecuteAsync(OperationContext operationContext, RetryableWriteContext context);
+}
 
-    internal interface IRetryableReadOperation<TResult> : IExecutableInRetryableReadContext<TResult>
-    {
-        bool IsOperationRetryable { get; }
+internal interface IRetryableReadOperation<TResult> : IExecutableInRetryableReadContext<TResult>
+{
+    bool IsOperationRetryable { get; }
 
-        TResult ExecuteAttempt(OperationContext operationContext, RetryableReadContext context, int attempt, long? transactionNumber);
-        Task<TResult> ExecuteAttemptAsync(OperationContext operationContext, RetryableReadContext context, int attempt, long? transactionNumber);
-    }
+    TResult ExecuteAttempt(OperationContext operationContext, RetryableReadContext context, int attempt, long? transactionNumber);
+    Task<TResult> ExecuteAttemptAsync(OperationContext operationContext, RetryableReadContext context, int attempt, long? transactionNumber);
+}
 
-    internal interface IRetryableWriteOperation<TResult> : IExecutableInRetryableWriteContext<TResult>
-    {
-        bool IsOperationRetryable { get; }
-        WriteConcern WriteConcern { get; }
+internal interface IRetryableWriteOperation<TResult> : IExecutableInRetryableWriteContext<TResult>
+{
+    bool IsOperationRetryable { get; }
+    WriteConcern WriteConcern { get; }
 
-        TResult ExecuteAttempt(OperationContext operationContext, RetryableWriteContext context, int attempt, long? transactionNumber);
-        Task<TResult> ExecuteAttemptAsync(OperationContext operationContext, RetryableWriteContext context, int attempt, long? transactionNumber);
-    }
+    TResult ExecuteAttempt(OperationContext operationContext, RetryableWriteContext context, int attempt, long? transactionNumber);
+    Task<TResult> ExecuteAttemptAsync(OperationContext operationContext, RetryableWriteContext context, int attempt, long? transactionNumber);
 }

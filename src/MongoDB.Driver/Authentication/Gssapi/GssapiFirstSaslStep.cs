@@ -18,53 +18,52 @@ using System.Security;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver.Authentication.Gssapi
+namespace MongoDB.Driver.Authentication.Gssapi;
+
+internal sealed class GssapiFirstSaslStep : ISaslStep
 {
-    internal sealed class GssapiFirstSaslStep : ISaslStep
+    private readonly string _serviceName;
+    private readonly string _hostname;
+    private readonly string _realm;
+    private readonly string _username;
+    private readonly SecureString _password;
+
+    public GssapiFirstSaslStep(string serviceName, string hostname, string realm, string username, SecureString password)
     {
-        private readonly string _serviceName;
-        private readonly string _hostname;
-        private readonly string _realm;
-        private readonly string _username;
-        private readonly SecureString _password;
-
-        public GssapiFirstSaslStep(string serviceName, string hostname, string realm, string username, SecureString password)
-        {
-            _serviceName = serviceName;
-            _hostname = hostname;
-            _realm = realm;
-            _username = username;
-            _password = password;
-        }
-
-        public (byte[] BytesToSendToServer, ISaslStep NextStep) Execute(
-            SaslConversation conversation,
-            byte[] bytesReceivedFromServer,
-            CancellationToken cancellationToken)
-        {
-            try
-            {
-                var context = SecurityContextFactory.InitializeSecurityContext(_serviceName, _hostname, _realm, _username, _password);
-                conversation.RegisterItemForDisposal(context);
-                var bytesToSendToServer = context.Next(null) ?? Array.Empty<byte>();
-
-                return (bytesToSendToServer, new GssapiInitializeSaslStep(context, _username));
-            }
-            catch (GssapiException ex)
-            {
-                if (_password != null)
-                {
-                    throw new MongoAuthenticationException(conversation.ConnectionId, "Unable to initialize security context. Ensure the username and password are correct.", ex);
-                }
-
-                throw new MongoAuthenticationException(conversation.ConnectionId, "Unable to initialize security context.", ex);
-            }
-        }
-
-        public Task<(byte[] BytesToSendToServer, ISaslStep NextStep)> ExecuteAsync(
-            SaslConversation conversation,
-            byte[] bytesReceivedFromServer,
-            CancellationToken cancellationToken)
-            => Task.FromResult(Execute(conversation, bytesReceivedFromServer, cancellationToken));
+        _serviceName = serviceName;
+        _hostname = hostname;
+        _realm = realm;
+        _username = username;
+        _password = password;
     }
+
+    public (byte[] BytesToSendToServer, ISaslStep NextStep) Execute(
+        SaslConversation conversation,
+        byte[] bytesReceivedFromServer,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var context = SecurityContextFactory.InitializeSecurityContext(_serviceName, _hostname, _realm, _username, _password);
+            conversation.RegisterItemForDisposal(context);
+            var bytesToSendToServer = context.Next(null) ?? Array.Empty<byte>();
+
+            return (bytesToSendToServer, new GssapiInitializeSaslStep(context, _username));
+        }
+        catch (GssapiException ex)
+        {
+            if (_password != null)
+            {
+                throw new MongoAuthenticationException(conversation.ConnectionId, "Unable to initialize security context. Ensure the username and password are correct.", ex);
+            }
+
+            throw new MongoAuthenticationException(conversation.ConnectionId, "Unable to initialize security context.", ex);
+        }
+    }
+
+    public Task<(byte[] BytesToSendToServer, ISaslStep NextStep)> ExecuteAsync(
+        SaslConversation conversation,
+        byte[] bytesReceivedFromServer,
+        CancellationToken cancellationToken)
+        => Task.FromResult(Execute(conversation, bytesReceivedFromServer, cancellationToken));
 }

@@ -17,33 +17,32 @@ using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Options for dropping a collection.
+/// </summary>
+public class DropCollectionOptions
 {
+    private BsonDocument _encryptedFields;
+    private TimeSpan? _timeout;
+
     /// <summary>
-    /// Options for dropping a collection.
+    /// Gets or sets encrypted fields.
     /// </summary>
-    public class DropCollectionOptions
+    public BsonDocument EncryptedFields
     {
-        private BsonDocument _encryptedFields;
-        private TimeSpan? _timeout;
+        get { return _encryptedFields; }
+        set { _encryptedFields = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets encrypted fields.
-        /// </summary>
-        public BsonDocument EncryptedFields
-        {
-            get { return _encryptedFields; }
-            set { _encryptedFields = value; }
-        }
-
-        /// <summary>
-        /// Gets or sets the operation timeout.
-        /// </summary>
-        // TODO: CSOT: Make it public when CSOT will be ready for GA
-        internal TimeSpan? Timeout
-        {
-            get => _timeout;
-            set => _timeout = Ensure.IsNullOrValidTimeout(value, nameof(Timeout));
-        }
+    /// <summary>
+    /// Gets or sets the operation timeout.
+    /// </summary>
+    // TODO: CSOT: Make it public when CSOT will be ready for GA
+    internal TimeSpan? Timeout
+    {
+        get => _timeout;
+        set => _timeout = Ensure.IsNullOrValidTimeout(value, nameof(Timeout));
     }
 }

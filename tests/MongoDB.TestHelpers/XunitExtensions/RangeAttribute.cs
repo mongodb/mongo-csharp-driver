@@ -16,41 +16,40 @@
 using System;
 using System.Collections.Generic;
 
-namespace MongoDB.TestHelpers.XunitExtensions
+namespace MongoDB.TestHelpers.XunitExtensions;
+
+[AttributeUsage(AttributeTargets.Parameter, AllowMultiple = false)]
+public sealed class RangeAttribute : Attribute, IValueGeneratorAttribute
 {
-    [AttributeUsage(AttributeTargets.Parameter, AllowMultiple = false)]
-    public sealed class RangeAttribute : Attribute, IValueGeneratorAttribute
+    private readonly object[] _values;
+
+    public RangeAttribute(int from, int to)
+        : this(from, to, 1)
     {
-        private readonly object[] _values;
+    }
 
-        public RangeAttribute(int from, int to)
-            : this(from, to, 1)
+    public RangeAttribute(int from, int to, int step)
+    {
+        var values = new List<object>();
+        for (var value = from; value <= to; value += step)
         {
+            values.Add(value);
         }
+        _values = values.ToArray();
+    }
 
-        public RangeAttribute(int from, int to, int step)
+    public RangeAttribute(double from, double to, double step)
+    {
+        var values = new List<object>();
+        for (var value = from; value <= to; value += step)
         {
-            var values = new List<object>();
-            for (var value = from; value <= to; value += step)
-            {
-                values.Add(value);
-            }
-            _values = values.ToArray();
+            values.Add(value);
         }
+        _values = values.ToArray();
+    }
 
-        public RangeAttribute(double from, double to, double step)
-        {
-            var values = new List<object>();
-            for (var value = from; value <= to; value += step)
-            {
-                values.Add(value);
-            }
-            _values = values.ToArray();
-        }
-
-        public object[] GenerateValues()
-        {
-            return _values;
-        }
+    public object[] GenerateValues()
+    {
+        return _values;
     }
 }

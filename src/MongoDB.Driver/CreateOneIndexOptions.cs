@@ -16,45 +16,44 @@
 using System;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Options for creating a single index.
+/// </summary>
+public class CreateOneIndexOptions
 {
+    private CreateIndexCommitQuorum _commitQuorum;
+    private TimeSpan? _maxTime;
+    private TimeSpan? _timeout;
+
     /// <summary>
-    /// Options for creating a single index.
+    /// Gets or sets the commit quorum.
     /// </summary>
-    public class CreateOneIndexOptions
+    /// <value>The commit quorum.</value>
+    public CreateIndexCommitQuorum CommitQuorum
     {
-        private CreateIndexCommitQuorum _commitQuorum;
-        private TimeSpan? _maxTime;
-        private TimeSpan? _timeout;
+        get { return _commitQuorum; }
+        set { _commitQuorum = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets the commit quorum.
-        /// </summary>
-        /// <value>The commit quorum.</value>
-        public CreateIndexCommitQuorum CommitQuorum
-        {
-            get { return _commitQuorum; }
-            set { _commitQuorum = value; }
-        }
+    /// <summary>
+    /// Gets or sets the maximum time.
+    /// </summary>
+    /// <value>The maximum time.</value>
+    public TimeSpan? MaxTime
+    {
+        get { return _maxTime; }
+        set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value, nameof(value)); }
+    }
 
-        /// <summary>
-        /// Gets or sets the maximum time.
-        /// </summary>
-        /// <value>The maximum time.</value>
-        public TimeSpan? MaxTime
-        {
-            get { return _maxTime; }
-            set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value, nameof(value)); }
-        }
-
-        /// <summary>
-        /// Gets or sets the operation timeout.
-        /// </summary>
-        // TODO: CSOT: Make it public when CSOT will be ready for GA
-        internal TimeSpan? Timeout
-        {
-            get => _timeout;
-            set => _timeout = Ensure.IsNullOrValidTimeout(value, nameof(Timeout));
-        }
+    /// <summary>
+    /// Gets or sets the operation timeout.
+    /// </summary>
+    // TODO: CSOT: Make it public when CSOT will be ready for GA
+    internal TimeSpan? Timeout
+    {
+        get => _timeout;
+        set => _timeout = Ensure.IsNullOrValidTimeout(value, nameof(Timeout));
     }
 }

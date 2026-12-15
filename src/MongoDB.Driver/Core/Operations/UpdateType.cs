@@ -13,12 +13,11 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+internal enum UpdateType
 {
-    internal enum UpdateType
-    {
-        Unknown,
-        Update,
-        Replacement
-    }
+    Unknown,
+    Update,
+    Replacement
 }

@@ -16,153 +16,152 @@
 using System;
 using System.Collections.Generic;
 
-namespace MongoDB.Driver.Core.Operations
-{
-    internal abstract class BulkWriteOperationResult
-    {
-        private readonly IReadOnlyList<WriteRequest> _processedRequests;
-        private readonly int _requestCount;
+namespace MongoDB.Driver.Core.Operations;
 
-        protected BulkWriteOperationResult(
+internal abstract class BulkWriteOperationResult
+{
+    private readonly IReadOnlyList<WriteRequest> _processedRequests;
+    private readonly int _requestCount;
+
+    protected BulkWriteOperationResult(
+        int requestCount,
+        IReadOnlyList<WriteRequest> processedRequests)
+    {
+        _requestCount = requestCount;
+        _processedRequests = processedRequests;
+    }
+
+    public abstract long DeletedCount { get; }
+    public abstract long InsertedCount { get; }
+    public abstract bool IsAcknowledged { get; }
+    public abstract bool IsModifiedCountAvailable { get; }
+    public abstract long MatchedCount { get; }
+    public abstract long ModifiedCount { get; }
+
+    public IReadOnlyList<WriteRequest> ProcessedRequests
+    {
+        get { return _processedRequests; }
+    }
+
+    public int RequestCount
+    {
+        get { return _requestCount; }
+    }
+
+    public abstract IReadOnlyList<BulkWriteOperationUpsert> Upserts { get; }
+
+    [Serializable]
+    public class Acknowledged : BulkWriteOperationResult
+    {
+        private readonly long _deletedCount;
+        private readonly long _insertedCount;
+        private readonly long _matchedCount;
+        private readonly long? _modifiedCount;
+        private readonly IReadOnlyList<BulkWriteOperationUpsert> _upserts;
+
+        public Acknowledged(
+            int requestCount,
+            long matchedCount,
+            long deletedCount,
+            long insertedCount,
+            long? modifiedCount,
+            IReadOnlyList<WriteRequest> processedRequests,
+            IReadOnlyList<BulkWriteOperationUpsert> upserts)
+            : base(requestCount, processedRequests)
+        {
+            _matchedCount = matchedCount;
+            _deletedCount = deletedCount;
+            _insertedCount = insertedCount;
+            _modifiedCount = modifiedCount;
+            _upserts = upserts;
+        }
+
+        public override long DeletedCount
+        {
+            get { return _deletedCount; }
+        }
+
+        public override long InsertedCount
+        {
+            get { return _insertedCount; }
+        }
+
+        public override bool IsModifiedCountAvailable
+        {
+            get { return _modifiedCount.HasValue; }
+        }
+
+        public override long MatchedCount
+        {
+            get { return _matchedCount; }
+        }
+
+        public override long ModifiedCount
+        {
+            get
+            {
+                if (!_modifiedCount.HasValue)
+                {
+                    throw new NotSupportedException("ModifiedCount is not available.");
+                }
+                return _modifiedCount.Value;
+            }
+        }
+
+        public override bool IsAcknowledged
+        {
+            get { return true; }
+        }
+
+        public override IReadOnlyList<BulkWriteOperationUpsert> Upserts
+        {
+            get { return _upserts; }
+        }
+    }
+
+    [Serializable]
+    public class Unacknowledged : BulkWriteOperationResult
+    {
+        public Unacknowledged(
             int requestCount,
             IReadOnlyList<WriteRequest> processedRequests)
+            : base(requestCount, processedRequests)
         {
-            _requestCount = requestCount;
-            _processedRequests = processedRequests;
         }
 
-        public abstract long DeletedCount { get; }
-        public abstract long InsertedCount { get; }
-        public abstract bool IsAcknowledged { get; }
-        public abstract bool IsModifiedCountAvailable { get; }
-        public abstract long MatchedCount { get; }
-        public abstract long ModifiedCount { get; }
-
-        public IReadOnlyList<WriteRequest> ProcessedRequests
+        public override long DeletedCount
         {
-            get { return _processedRequests; }
+            get { throw new NotSupportedException("Only acknowledged writes support the DeletedCount property."); }
         }
 
-        public int RequestCount
+        public override long InsertedCount
         {
-            get { return _requestCount; }
+            get { throw new NotSupportedException("Only acknowledged writes support the InsertedCount property."); }
         }
 
-        public abstract IReadOnlyList<BulkWriteOperationUpsert> Upserts { get; }
-
-        [Serializable]
-        public class Acknowledged : BulkWriteOperationResult
+        public override bool IsModifiedCountAvailable
         {
-            private readonly long _deletedCount;
-            private readonly long _insertedCount;
-            private readonly long _matchedCount;
-            private readonly long? _modifiedCount;
-            private readonly IReadOnlyList<BulkWriteOperationUpsert> _upserts;
-
-            public Acknowledged(
-                int requestCount,
-                long matchedCount,
-                long deletedCount,
-                long insertedCount,
-                long? modifiedCount,
-                IReadOnlyList<WriteRequest> processedRequests,
-                IReadOnlyList<BulkWriteOperationUpsert> upserts)
-                : base(requestCount, processedRequests)
-            {
-                _matchedCount = matchedCount;
-                _deletedCount = deletedCount;
-                _insertedCount = insertedCount;
-                _modifiedCount = modifiedCount;
-                _upserts = upserts;
-            }
-
-            public override long DeletedCount
-            {
-                get { return _deletedCount; }
-            }
-
-            public override long InsertedCount
-            {
-                get { return _insertedCount; }
-            }
-
-            public override bool IsModifiedCountAvailable
-            {
-                get { return _modifiedCount.HasValue; }
-            }
-
-            public override long MatchedCount
-            {
-                get { return _matchedCount; }
-            }
-
-            public override long ModifiedCount
-            {
-                get
-                {
-                    if (!_modifiedCount.HasValue)
-                    {
-                        throw new NotSupportedException("ModifiedCount is not available.");
-                    }
-                    return _modifiedCount.Value;
-                }
-            }
-
-            public override bool IsAcknowledged
-            {
-                get { return true; }
-            }
-
-            public override IReadOnlyList<BulkWriteOperationUpsert> Upserts
-            {
-                get { return _upserts; }
-            }
+            get { throw new NotSupportedException("Only acknowledged writes support the IsModifiedCountAvailable property."); }
         }
 
-        [Serializable]
-        public class Unacknowledged : BulkWriteOperationResult
+        public override long MatchedCount
         {
-            public Unacknowledged(
-                int requestCount,
-                IReadOnlyList<WriteRequest> processedRequests)
-                : base(requestCount, processedRequests)
-            {
-            }
+            get { throw new NotSupportedException("Only acknowledged writes support the MatchedCount property."); }
+        }
 
-            public override long DeletedCount
-            {
-                get { throw new NotSupportedException("Only acknowledged writes support the DeletedCount property."); }
-            }
+        public override long ModifiedCount
+        {
+            get { throw new NotSupportedException("Only acknowledged writes support the ModifiedCount property."); }
+        }
 
-            public override long InsertedCount
-            {
-                get { throw new NotSupportedException("Only acknowledged writes support the InsertedCount property."); }
-            }
+        public override bool IsAcknowledged
+        {
+            get { return false; }
+        }
 
-            public override bool IsModifiedCountAvailable
-            {
-                get { throw new NotSupportedException("Only acknowledged writes support the IsModifiedCountAvailable property."); }
-            }
-
-            public override long MatchedCount
-            {
-                get { throw new NotSupportedException("Only acknowledged writes support the MatchedCount property."); }
-            }
-
-            public override long ModifiedCount
-            {
-                get { throw new NotSupportedException("Only acknowledged writes support the ModifiedCount property."); }
-            }
-
-            public override bool IsAcknowledged
-            {
-                get { return false; }
-            }
-
-            public override IReadOnlyList<BulkWriteOperationUpsert> Upserts
-            {
-                get { throw new NotSupportedException("Only acknowledged writes support the Upserts property."); }
-            }
+        public override IReadOnlyList<BulkWriteOperationUpsert> Upserts
+        {
+            get { throw new NotSupportedException("Only acknowledged writes support the Upserts property."); }
         }
     }
 }

@@ -16,84 +16,83 @@
 using System.Linq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
+
+// Regression test for CSHARP-3922.
+public class ChainedSelectProjectionStagesTests : Linq3IntegrationTest
 {
-    // Regression test for CSHARP-3922.
-    public class ChainedSelectProjectionStagesTests : Linq3IntegrationTest
+    [Fact]
+    public void Select_with_anonymous_class_should_work()
     {
-        [Fact]
-        public void Select_with_anonymous_class_should_work()
+        var collection = GetCollection<C>();
+
+        var queryable = collection.AsQueryable()
+            .Select(c => new { R = c.X })
+            .Select(a => new { S = a.R });
+
+        var stages = Translate(collection, queryable);
+        AssertStages(
+            stages,
+            "{ $project : { R : '$X', _id : 0 } }",
+            "{ $project : { S : '$R', _id : 0 } }");
+    }
+
+    [Fact]
+    public void Select_with_constructor_call_should_work()
+    {
+        var collection = GetCollection<C>();
+
+        var queryable = collection.AsQueryable()
+            .Select(c => new D(c.X))
+            .Select(d => new { R = d.X, S = d.Y })
+            .Select(a => new { T = a.R, U = a.S });
+
+        var stages = Translate(collection, queryable);
+        AssertStages(
+            stages,
+            "{ $project : { X : '$X', _id : 0 } }",
+            "{ $project : { R : '$X', S : '$Y', _id : 0 } }",
+            "{ $project : { T : '$R', U : '$S', _id : 0 } }");
+    }
+
+    [Fact]
+    public void Select_with_constructor_call_and_property_set_should_work()
+    {
+        var collection = GetCollection<C>();
+
+        var queryable = collection.AsQueryable()
+            .Select(c => new D(c.X) { Y = 123 })
+            .Select(d => new { R = d.X, S = d.Y })
+            .Select(a => new { T = a.R, U = a.S });
+
+        var stages = Translate(collection, queryable);
+        AssertStages(
+            stages,
+            "{ $project : { X : '$X', Y : { $literal : 123 }, _id : 0 } }",
+            "{ $project : { R : '$X', S : '$Y', _id : 0 } }",
+            "{ $project : { T : '$R', U : '$S', _id : 0 } }");
+    }
+
+    private class C
+    {
+        public int Id { get; set; }
+        public int X { get; set; }
+    }
+
+    private class D
+    {
+        public D(int x)
         {
-            var collection = GetCollection<C>();
-
-            var queryable = collection.AsQueryable()
-                .Select(c => new { R = c.X })
-                .Select(a => new { S = a.R });
-
-            var stages = Translate(collection, queryable);
-            AssertStages(
-                stages,
-                "{ $project : { R : '$X', _id : 0 } }",
-                "{ $project : { S : '$R', _id : 0 } }");
+            X = x;
         }
 
-        [Fact]
-        public void Select_with_constructor_call_should_work()
+        public D(int x, int y)
         {
-            var collection = GetCollection<C>();
-
-            var queryable = collection.AsQueryable()
-                .Select(c => new D(c.X))
-                .Select(d => new { R = d.X, S = d.Y })
-                .Select(a => new { T = a.R, U = a.S });
-
-            var stages = Translate(collection, queryable);
-            AssertStages(
-                stages,
-                "{ $project : { X : '$X', _id : 0 } }",
-                "{ $project : { R : '$X', S : '$Y', _id : 0 } }",
-                "{ $project : { T : '$R', U : '$S', _id : 0 } }");
+            X = x;
+            Y = y;
         }
 
-        [Fact]
-        public void Select_with_constructor_call_and_property_set_should_work()
-        {
-            var collection = GetCollection<C>();
-
-            var queryable = collection.AsQueryable()
-                .Select(c => new D(c.X) { Y = 123 })
-                .Select(d => new { R = d.X, S = d.Y })
-                .Select(a => new { T = a.R, U = a.S });
-
-            var stages = Translate(collection, queryable);
-            AssertStages(
-                stages,
-                "{ $project : { X : '$X', Y : { $literal : 123 }, _id : 0 } }",
-                "{ $project : { R : '$X', S : '$Y', _id : 0 } }",
-                "{ $project : { T : '$R', U : '$S', _id : 0 } }");
-        }
-
-        private class C
-        {
-            public int Id { get; set; }
-            public int X { get; set; }
-        }
-
-        private class D
-        {
-            public D(int x)
-            {
-                X = x;
-            }
-
-            public D(int x, int y)
-            {
-                X = x;
-                Y = y;
-            }
-
-            public int X { get; set; }
-            public int Y { get; set; }
-        }
+        public int X { get; set; }
+        public int Y { get; set; }
     }
 }

@@ -22,464 +22,463 @@ using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.IO
+namespace MongoDB.Bson.Tests.IO;
+
+public class ByteBufferSliceTests
 {
-    public class ByteBufferSliceTests
+    [Fact]
+    public void AccessBackingBytes_should_adjust_count()
     {
-        [Fact]
-        public void AccessBackingBytes_should_adjust_count()
-        {
-            var bytes = new byte[4];
-            var buffer = new ByteArrayBuffer(bytes, isReadOnly: true);
-            var subject = new ByteBufferSlice(buffer, 1, 2);
-
-            var result = subject.AccessBackingBytes(0);
+        var bytes = new byte[4];
+        var buffer = new ByteArrayBuffer(bytes, isReadOnly: true);
+        var subject = new ByteBufferSlice(buffer, 1, 2);
 
-            result.Count.Should().Be(2); // not 3
-        }
-
-        [Fact]
-        public void AccessBackingBytes_should_adjust_count_when_multiple_chunks_are_present()
-        {
-            var arrays = new[] { new byte[] { 1, 2 }, new byte[] { 3, 4 } };
-            var chunks = arrays.Select(a => new ByteArrayChunk(a));
-            var buffer = new MultiChunkBuffer(chunks, isReadOnly: true);
-            var subject = new ByteBufferSlice(buffer, 1, 2);
-
-            var result = subject.AccessBackingBytes(0);
-
-            result.Array.Should().BeSameAs(arrays[0]);
-            result.Offset.Should().Be(1);
-            result.Count.Should().Be(1); // not 2 or 3
-        }
-
-        [Fact]
-        public void AccessBackingBytes_should_adjust_position()
-        {
-            var subject = CreateSubjectWithFakeBuffer();
-            var mockBuffer = Mock.Get(subject.Buffer);
-            mockBuffer.Setup(b => b.AccessBackingBytes(1)).Returns(new ArraySegment<byte>(new byte[3], 1, 2));
-
-            subject.AccessBackingBytes(0);
-
-            mockBuffer.Verify(b => b.AccessBackingBytes(1), Times.Once);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void AccessBackingBytes_should_throw_when_position_is_out_of_range(
-            [Values(-1, 3)]
-            int position)
-        {
-            var subject = CreateSubject();
-
-            Action action = () => subject.AccessBackingBytes(position);
-
-            action.ShouldThrow<ArgumentOutOfRangeException>().And.ParamName.Should().Be("position");
-        }
-
-        [Fact]
-        public void AccessBackingBytes_should_throw_when_subject_is_disposed()
-        {
-            var subject = CreateSubject();
-            subject.Dispose();
-
-            Action action = () => subject.AccessBackingBytes(0);
-
-            action.ShouldThrow<ObjectDisposedException>().And.ObjectName.Should().Be("ByteBufferSlice");
-        }
-
-        [Fact]
-        public void Capacity_get_should_return_expected_result()
-        {
-            var subject = CreateSubject();
-
-            var result = subject.Capacity;
-
-            result.Should().Be(2);
-        }
-
-        [Fact]
-        public void Capacity_get_should_throw_when_subject_is_disposed()
-        {
-            var subject = CreateSubject();
-            subject.Dispose();
-
-            Action action = () => { var _ = subject.Capacity; };
-
-            action.ShouldThrow<ObjectDisposedException>().And.ObjectName.Should().Be("ByteBufferSlice");
-        }
-
-        [Fact]
-        public void Clear_should_adjust_position()
-        {
-            var subject = CreateSubjectWithFakeBuffer();
-            var mockBuffer = Mock.Get(subject.Buffer);
-
-            subject.Clear(0, 2);
-
-            mockBuffer.Verify(b => b.Clear(1, 2), Times.Once);
-        }
-
-        [Theory]
-        [InlineData(0, 3)]
-        [InlineData(1, 2)]
-        [InlineData(2, 1)]
-        public void Clear_should_throw_when_count_is_out_of_range(int position, int count)
-        {
-            var subject = CreateSubject();
-
-            Action action = () => subject.Clear(position, count);
-
-            action.ShouldThrow<ArgumentOutOfRangeException>().And.ParamName.Should().Be("count");
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Clear_should_throw_when_position_is_out_of_range(
-            [Values(-1, 3)]
-            int position)
-        {
-            var subject = CreateSubject();
-
-            Action action = () => subject.Clear(position, 2);
-
-            action.ShouldThrow<ArgumentOutOfRangeException>().And.ParamName.Should().Be("position");
-        }
+        var result = subject.AccessBackingBytes(0);
 
-        [Fact]
-        public void Clear_should_throw_when_subject_is_disposed()
-        {
-            var subject = CreateSubject();
-            subject.Dispose();
-
-            Action action = () => subject.Clear(0, 0);
+        result.Count.Should().Be(2); // not 3
+    }
 
-            action.ShouldThrow<ObjectDisposedException>().And.ObjectName.Should().Be("ByteBufferSlice");
-        }
+    [Fact]
+    public void AccessBackingBytes_should_adjust_count_when_multiple_chunks_are_present()
+    {
+        var arrays = new[] { new byte[] { 1, 2 }, new byte[] { 3, 4 } };
+        var chunks = arrays.Select(a => new ByteArrayChunk(a));
+        var buffer = new MultiChunkBuffer(chunks, isReadOnly: true);
+        var subject = new ByteBufferSlice(buffer, 1, 2);
 
-        [Fact]
-        public void constructor_should_initialize_subject()
-        {
-            var buffer = new ByteArrayBuffer(new byte[3], isReadOnly: true);
+        var result = subject.AccessBackingBytes(0);
 
-            var subject = new ByteBufferSlice(buffer, 1, 2);
+        result.Array.Should().BeSameAs(arrays[0]);
+        result.Offset.Should().Be(1);
+        result.Count.Should().Be(1); // not 2 or 3
+    }
+
+    [Fact]
+    public void AccessBackingBytes_should_adjust_position()
+    {
+        var subject = CreateSubjectWithFakeBuffer();
+        var mockBuffer = Mock.Get(subject.Buffer);
+        mockBuffer.Setup(b => b.AccessBackingBytes(1)).Returns(new ArraySegment<byte>(new byte[3], 1, 2));
 
-            subject.Buffer.Should().BeSameAs(buffer);
-            Reflector.GetFieldValue(subject, "_disposed").Should().Be(false);
-            Reflector.GetFieldValue(subject, "_offset").Should().Be(1);
-            Reflector.GetFieldValue(subject, "_length").Should().Be(2);
-        }
+        subject.AccessBackingBytes(0);
 
-        [Fact]
-        public void constructor_should_throw_when_buffer_is_null()
-        {
-            Action action = () => new ByteBufferSlice(null, 0, 0);
-
-            action.ShouldThrow<ArgumentNullException>().And.ParamName.Should().Be("buffer");
-        }
+        mockBuffer.Verify(b => b.AccessBackingBytes(1), Times.Once);
+    }
 
-        [Fact]
-        public void constructor_should_throw_when_buffer_is_not_readonly()
-        {
-            var buffer = new ByteArrayBuffer(new byte[1], isReadOnly: false);
+    [Theory]
+    [ParameterAttributeData]
+    public void AccessBackingBytes_should_throw_when_position_is_out_of_range(
+        [Values(-1, 3)]
+        int position)
+    {
+        var subject = CreateSubject();
 
-            Action action = () => new ByteBufferSlice(buffer, 0, 0);
+        Action action = () => subject.AccessBackingBytes(position);
+
+        action.ShouldThrow<ArgumentOutOfRangeException>().And.ParamName.Should().Be("position");
+    }
 
-            action.ShouldThrow<ArgumentException>().And.ParamName.Should().Be("buffer");
-        }
+    [Fact]
+    public void AccessBackingBytes_should_throw_when_subject_is_disposed()
+    {
+        var subject = CreateSubject();
+        subject.Dispose();
+
+        Action action = () => subject.AccessBackingBytes(0);
 
-        [Theory]
-        [InlineData(0, 0, 1)]
-        [InlineData(1, 0, 2)]
-        [InlineData(1, 1, 1)]
-        [InlineData(2, 0, 3)]
-        [InlineData(2, 1, 2)]
-        [InlineData(2, 2, 1)]
-        public void constructor_should_throw_when_length_is_out_of_range(int size, int offset, int length)
-        {
-            var buffer = new ByteArrayBuffer(new byte[size], isReadOnly: true);
-
-            Action action = () => new ByteBufferSlice(buffer, offset, length);
+        action.ShouldThrow<ObjectDisposedException>().And.ObjectName.Should().Be("ByteBufferSlice");
+    }
 
-            action.ShouldThrow<ArgumentOutOfRangeException>().And.ParamName.Should().Be("length");
-        }
+    [Fact]
+    public void Capacity_get_should_return_expected_result()
+    {
+        var subject = CreateSubject();
 
-        [Theory]
-        [ParameterAttributeData]
-        public void constructor_should_throw_when_offset_is_out_of_range(
-            [Values(-1, 2)]
-            int offset)
-        {
-            var buffer = new ByteArrayBuffer(new byte[1], isReadOnly: true);
-
-            Action action = () => new ByteBufferSlice(buffer, offset, 0);
+        var result = subject.Capacity;
+
+        result.Should().Be(2);
+    }
+
+    [Fact]
+    public void Capacity_get_should_throw_when_subject_is_disposed()
+    {
+        var subject = CreateSubject();
+        subject.Dispose();
+
+        Action action = () => { var _ = subject.Capacity; };
+
+        action.ShouldThrow<ObjectDisposedException>().And.ObjectName.Should().Be("ByteBufferSlice");
+    }
+
+    [Fact]
+    public void Clear_should_adjust_position()
+    {
+        var subject = CreateSubjectWithFakeBuffer();
+        var mockBuffer = Mock.Get(subject.Buffer);
+
+        subject.Clear(0, 2);
+
+        mockBuffer.Verify(b => b.Clear(1, 2), Times.Once);
+    }
+
+    [Theory]
+    [InlineData(0, 3)]
+    [InlineData(1, 2)]
+    [InlineData(2, 1)]
+    public void Clear_should_throw_when_count_is_out_of_range(int position, int count)
+    {
+        var subject = CreateSubject();
+
+        Action action = () => subject.Clear(position, count);
+
+        action.ShouldThrow<ArgumentOutOfRangeException>().And.ParamName.Should().Be("count");
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void Clear_should_throw_when_position_is_out_of_range(
+        [Values(-1, 3)]
+        int position)
+    {
+        var subject = CreateSubject();
+
+        Action action = () => subject.Clear(position, 2);
+
+        action.ShouldThrow<ArgumentOutOfRangeException>().And.ParamName.Should().Be("position");
+    }
+
+    [Fact]
+    public void Clear_should_throw_when_subject_is_disposed()
+    {
+        var subject = CreateSubject();
+        subject.Dispose();
+
+        Action action = () => subject.Clear(0, 0);
+
+        action.ShouldThrow<ObjectDisposedException>().And.ObjectName.Should().Be("ByteBufferSlice");
+    }
 
-            action.ShouldThrow<ArgumentOutOfRangeException>().And.ParamName.Should().Be("offset");
-        }
+    [Fact]
+    public void constructor_should_initialize_subject()
+    {
+        var buffer = new ByteArrayBuffer(new byte[3], isReadOnly: true);
+
+        var subject = new ByteBufferSlice(buffer, 1, 2);
 
-        [Fact]
-        public void Dispose_can_be_called_more_than_once()
-        {
-            var subject = CreateSubject();
+        subject.Buffer.Should().BeSameAs(buffer);
+        Reflector.GetFieldValue(subject, "_disposed").Should().Be(false);
+        Reflector.GetFieldValue(subject, "_offset").Should().Be(1);
+        Reflector.GetFieldValue(subject, "_length").Should().Be(2);
+    }
 
-            subject.Dispose();
-            subject.Dispose();
-        }
-
-        [Fact]
-        public void Dispose_should_dispose_buffer()
-        {
-            var subject = CreateSubjectWithFakeBuffer();
-            var mockBuffer = Mock.Get(subject.Buffer);
-
-            subject.Dispose();
+    [Fact]
+    public void constructor_should_throw_when_buffer_is_null()
+    {
+        Action action = () => new ByteBufferSlice(null, 0, 0);
+
+        action.ShouldThrow<ArgumentNullException>().And.ParamName.Should().Be("buffer");
+    }
+
+    [Fact]
+    public void constructor_should_throw_when_buffer_is_not_readonly()
+    {
+        var buffer = new ByteArrayBuffer(new byte[1], isReadOnly: false);
 
-            mockBuffer.Verify(b => b.Dispose(), Times.Once);
-        }
-
-        [Fact]
-        public void Dispose_should_dispose_subject()
-        {
-            var subject = CreateSubject();
+        Action action = () => new ByteBufferSlice(buffer, 0, 0);
 
-            subject.Dispose();
-
-            Reflector.GetFieldValue(subject, "_disposed").Should().Be(true);
-        }
-
-        [Fact]
-        public void EnsureCapacity_should_throw()
-        {
-            var subject = CreateSubject();
-
-            Action action = () => subject.EnsureCapacity(0);
+        action.ShouldThrow<ArgumentException>().And.ParamName.Should().Be("buffer");
+    }
 
-            action.ShouldThrow<NotSupportedException>();
-        }
+    [Theory]
+    [InlineData(0, 0, 1)]
+    [InlineData(1, 0, 2)]
+    [InlineData(1, 1, 1)]
+    [InlineData(2, 0, 3)]
+    [InlineData(2, 1, 2)]
+    [InlineData(2, 2, 1)]
+    public void constructor_should_throw_when_length_is_out_of_range(int size, int offset, int length)
+    {
+        var buffer = new ByteArrayBuffer(new byte[size], isReadOnly: true);
+
+        Action action = () => new ByteBufferSlice(buffer, offset, length);
 
-        [Fact]
-        public void GetByte_should_adjust_position()
-        {
-            var subject = CreateSubjectWithFakeBuffer();
-            var mockBuffer = Mock.Get(subject.Buffer);
-
-            subject.GetByte(0);
-
-            mockBuffer.Verify(b => b.GetByte(1), Times.Once);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void GetByte_should_throw_when_position_is_out_of_range(
-            [Values(-1, 3)]
-            int position)
-        {
-            var subject = CreateSubject();
-
-            Action action = () => subject.GetByte(position);
-
-            action.ShouldThrow<ArgumentOutOfRangeException>().And.ParamName.Should().Be("position");
-        }
-
-        [Fact]
-        public void GetByte_should_throw_when_subject_is_disposed()
-        {
-            var subject = CreateSubject();
-            subject.Dispose();
-
-            Action action = () => subject.GetByte(0);
-
-            action.ShouldThrow<ObjectDisposedException>().And.ObjectName.Should().Be("ByteBufferSlice");
-        }
-
-        [Fact]
-        public void GetBytes_should_adjust_position()
-        {
-            var subject = CreateSubjectWithFakeBuffer();
-            var mockBuffer = Mock.Get(subject.Buffer);
-            var destination = new byte[1];
-
-            subject.GetBytes(1, destination, 0, 1);
+        action.ShouldThrow<ArgumentOutOfRangeException>().And.ParamName.Should().Be("length");
+    }
 
-            mockBuffer.Verify(b => b.GetBytes(2, destination, 0, 1), Times.Once);
-        }
+    [Theory]
+    [ParameterAttributeData]
+    public void constructor_should_throw_when_offset_is_out_of_range(
+        [Values(-1, 2)]
+        int offset)
+    {
+        var buffer = new ByteArrayBuffer(new byte[1], isReadOnly: true);
+
+        Action action = () => new ByteBufferSlice(buffer, offset, 0);
+
+        action.ShouldThrow<ArgumentOutOfRangeException>().And.ParamName.Should().Be("offset");
+    }
 
-        [Theory]
-        [InlineData(0, 3)]
-        [InlineData(1, 2)]
-        [InlineData(2, 1)]
-        public void GetBytes_should_throw_when_count_is_out_of_range(int position, int count)
-        {
-            var subject = CreateSubject();
-            var destination = new byte[1];
+    [Fact]
+    public void Dispose_can_be_called_more_than_once()
+    {
+        var subject = CreateSubject();
+
+        subject.Dispose();
+        subject.Dispose();
+    }
+
+    [Fact]
+    public void Dispose_should_dispose_buffer()
+    {
+        var subject = CreateSubjectWithFakeBuffer();
+        var mockBuffer = Mock.Get(subject.Buffer);
+
+        subject.Dispose();
+
+        mockBuffer.Verify(b => b.Dispose(), Times.Once);
+    }
+
+    [Fact]
+    public void Dispose_should_dispose_subject()
+    {
+        var subject = CreateSubject();
+
+        subject.Dispose();
+
+        Reflector.GetFieldValue(subject, "_disposed").Should().Be(true);
+    }
+
+    [Fact]
+    public void EnsureCapacity_should_throw()
+    {
+        var subject = CreateSubject();
+
+        Action action = () => subject.EnsureCapacity(0);
+
+        action.ShouldThrow<NotSupportedException>();
+    }
 
-            Action action = () => subject.GetBytes(position, destination, 0, count);
+    [Fact]
+    public void GetByte_should_adjust_position()
+    {
+        var subject = CreateSubjectWithFakeBuffer();
+        var mockBuffer = Mock.Get(subject.Buffer);
+
+        subject.GetByte(0);
+
+        mockBuffer.Verify(b => b.GetByte(1), Times.Once);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void GetByte_should_throw_when_position_is_out_of_range(
+        [Values(-1, 3)]
+        int position)
+    {
+        var subject = CreateSubject();
+
+        Action action = () => subject.GetByte(position);
+
+        action.ShouldThrow<ArgumentOutOfRangeException>().And.ParamName.Should().Be("position");
+    }
+
+    [Fact]
+    public void GetByte_should_throw_when_subject_is_disposed()
+    {
+        var subject = CreateSubject();
+        subject.Dispose();
+
+        Action action = () => subject.GetByte(0);
+
+        action.ShouldThrow<ObjectDisposedException>().And.ObjectName.Should().Be("ByteBufferSlice");
+    }
+
+    [Fact]
+    public void GetBytes_should_adjust_position()
+    {
+        var subject = CreateSubjectWithFakeBuffer();
+        var mockBuffer = Mock.Get(subject.Buffer);
+        var destination = new byte[1];
+
+        subject.GetBytes(1, destination, 0, 1);
 
-            action.ShouldThrow<ArgumentOutOfRangeException>().And.ParamName.Should().Be("count");
-        }
+        mockBuffer.Verify(b => b.GetBytes(2, destination, 0, 1), Times.Once);
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void GetBytes_should_throw_when_position_is_out_of_range(
-            [Values(-1, 3)]
-            int position)
-        {
-            var subject = CreateSubject();
-            var destination = new byte[1];
+    [Theory]
+    [InlineData(0, 3)]
+    [InlineData(1, 2)]
+    [InlineData(2, 1)]
+    public void GetBytes_should_throw_when_count_is_out_of_range(int position, int count)
+    {
+        var subject = CreateSubject();
+        var destination = new byte[1];
 
-            Action action = () => subject.GetBytes(position, destination, 0, 0);
+        Action action = () => subject.GetBytes(position, destination, 0, count);
 
-            action.ShouldThrow<ArgumentOutOfRangeException>().And.ParamName.Should().Be("position");
-        }
+        action.ShouldThrow<ArgumentOutOfRangeException>().And.ParamName.Should().Be("count");
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void GetBytes_should_throw_when_position_is_out_of_range(
+        [Values(-1, 3)]
+        int position)
+    {
+        var subject = CreateSubject();
+        var destination = new byte[1];
 
-        [Fact]
-        public void GetBytes_should_throw_when_subject_is_disposed()
-        {
-            var subject = CreateSubject();
-            var destination = new byte[1];
-            subject.Dispose();
+        Action action = () => subject.GetBytes(position, destination, 0, 0);
 
-            Action action = () => subject.GetBytes(0, destination, 0, 0);
+        action.ShouldThrow<ArgumentOutOfRangeException>().And.ParamName.Should().Be("position");
+    }
 
-            action.ShouldThrow<ObjectDisposedException>().And.ObjectName.Should().Be("ByteBufferSlice");
-        }
+    [Fact]
+    public void GetBytes_should_throw_when_subject_is_disposed()
+    {
+        var subject = CreateSubject();
+        var destination = new byte[1];
+        subject.Dispose();
 
-        [Fact]
-        public void GetSlice_should_adjust_position()
-        {
-            var subject = CreateSubjectWithFakeBuffer();
-            var mockBuffer = Mock.Get(subject.Buffer);
+        Action action = () => subject.GetBytes(0, destination, 0, 0);
 
-            subject.GetSlice(1, 1);
+        action.ShouldThrow<ObjectDisposedException>().And.ObjectName.Should().Be("ByteBufferSlice");
+    }
 
-            mockBuffer.Verify(b => b.GetSlice(2, 1), Times.Once);
-        }
+    [Fact]
+    public void GetSlice_should_adjust_position()
+    {
+        var subject = CreateSubjectWithFakeBuffer();
+        var mockBuffer = Mock.Get(subject.Buffer);
 
-        [Theory]
-        [InlineData(0, 3)]
-        [InlineData(1, 2)]
-        [InlineData(2, 1)]
-        public void GetSlice_should_throw_when_length_is_out_of_range(int position, int length)
-        {
-            var subject = CreateSubject();
+        subject.GetSlice(1, 1);
 
-            Action action = () => subject.GetSlice(position, length);
+        mockBuffer.Verify(b => b.GetSlice(2, 1), Times.Once);
+    }
 
-            action.ShouldThrow<ArgumentOutOfRangeException>().And.ParamName.Should().Be("length");
-        }
+    [Theory]
+    [InlineData(0, 3)]
+    [InlineData(1, 2)]
+    [InlineData(2, 1)]
+    public void GetSlice_should_throw_when_length_is_out_of_range(int position, int length)
+    {
+        var subject = CreateSubject();
 
-        [Theory]
-        [ParameterAttributeData]
-        public void GetSlice_should_throw_when_position_is_out_of_range(
-            [Values(-1, 3)]
-            int position)
-        {
-            var subject = CreateSubject();
+        Action action = () => subject.GetSlice(position, length);
 
-            Action action = () => subject.GetSlice(position, 2);
+        action.ShouldThrow<ArgumentOutOfRangeException>().And.ParamName.Should().Be("length");
+    }
 
-            action.ShouldThrow<ArgumentOutOfRangeException>().And.ParamName.Should().Be("position");
-        }
+    [Theory]
+    [ParameterAttributeData]
+    public void GetSlice_should_throw_when_position_is_out_of_range(
+        [Values(-1, 3)]
+        int position)
+    {
+        var subject = CreateSubject();
 
-        [Fact]
-        public void GetSlice_should_throw_when_subject_is_disposed()
-        {
-            var subject = CreateSubject();
-            subject.Dispose();
+        Action action = () => subject.GetSlice(position, 2);
 
-            Action action = () => subject.GetSlice(0, 0);
+        action.ShouldThrow<ArgumentOutOfRangeException>().And.ParamName.Should().Be("position");
+    }
 
-            action.ShouldThrow<ObjectDisposedException>().And.ObjectName.Should().Be("ByteBufferSlice");
-        }
+    [Fact]
+    public void GetSlice_should_throw_when_subject_is_disposed()
+    {
+        var subject = CreateSubject();
+        subject.Dispose();
 
-        [Fact]
-        public void IsReadOnly_get_should_return_expected_result()
-        {
-            var subject = CreateSubject();
+        Action action = () => subject.GetSlice(0, 0);
 
-            var result = subject.IsReadOnly;
+        action.ShouldThrow<ObjectDisposedException>().And.ObjectName.Should().Be("ByteBufferSlice");
+    }
 
-            result.Should().BeTrue();
-        }
+    [Fact]
+    public void IsReadOnly_get_should_return_expected_result()
+    {
+        var subject = CreateSubject();
 
-        [Fact]
-        public void IsReadOnly_get_should_throw_when_subject_is_disposed()
-        {
-            var subject = CreateSubject();
-            subject.Dispose();
+        var result = subject.IsReadOnly;
 
-            Action action = () => { var _ = subject.IsReadOnly; };
+        result.Should().BeTrue();
+    }
 
-            action.ShouldThrow<ObjectDisposedException>().And.ObjectName.Should().Be("ByteBufferSlice");
-        }
+    [Fact]
+    public void IsReadOnly_get_should_throw_when_subject_is_disposed()
+    {
+        var subject = CreateSubject();
+        subject.Dispose();
 
-        [Fact]
-        public void Length_get_should_return_expected_result()
-        {
-            var subject = CreateSubject();
+        Action action = () => { var _ = subject.IsReadOnly; };
 
-            var result = subject.Length;
+        action.ShouldThrow<ObjectDisposedException>().And.ObjectName.Should().Be("ByteBufferSlice");
+    }
 
-            result.Should().Be(2);
-        }
+    [Fact]
+    public void Length_get_should_return_expected_result()
+    {
+        var subject = CreateSubject();
 
-        [Fact]
-        public void Length_get_should_throw_when_subject_is_disposed()
-        {
-            var subject = CreateSubject();
-            subject.Dispose();
+        var result = subject.Length;
 
-            Action action = () => { var _ = subject.Length; };
+        result.Should().Be(2);
+    }
 
-            action.ShouldThrow<ObjectDisposedException>().And.ObjectName.Should().Be("ByteBufferSlice");
-        }
+    [Fact]
+    public void Length_get_should_throw_when_subject_is_disposed()
+    {
+        var subject = CreateSubject();
+        subject.Dispose();
 
-        [Fact]
-        public void MakeReadOnly_should_throw_when_subject_is_disposed()
-        {
-            var subject = CreateSubject();
-            subject.Dispose();
+        Action action = () => { var _ = subject.Length; };
 
-            Action action = () => subject.MakeReadOnly();
+        action.ShouldThrow<ObjectDisposedException>().And.ObjectName.Should().Be("ByteBufferSlice");
+    }
 
-            action.ShouldThrow<ObjectDisposedException>().And.ObjectName.Should().Be("ByteBufferSlice");
-        }
+    [Fact]
+    public void MakeReadOnly_should_throw_when_subject_is_disposed()
+    {
+        var subject = CreateSubject();
+        subject.Dispose();
 
-        [Fact]
-        public void SetByte_should_throw()
-        {
-            var subject = CreateSubject();
+        Action action = () => subject.MakeReadOnly();
 
-            Action action = () => subject.SetByte(0, 0);
+        action.ShouldThrow<ObjectDisposedException>().And.ObjectName.Should().Be("ByteBufferSlice");
+    }
 
-            action.ShouldThrow<NotSupportedException>();
-        }
+    [Fact]
+    public void SetByte_should_throw()
+    {
+        var subject = CreateSubject();
 
-        [Fact]
-        public void SetBytes_should_throw()
-        {
-            var subject = CreateSubject();
-            var source = new byte[1];
-            subject.Dispose();
+        Action action = () => subject.SetByte(0, 0);
 
-            Action action = () => subject.SetBytes(0, source, 0, 0);
+        action.ShouldThrow<NotSupportedException>();
+    }
 
-            action.ShouldThrow<NotSupportedException>();
-        }
+    [Fact]
+    public void SetBytes_should_throw()
+    {
+        var subject = CreateSubject();
+        var source = new byte[1];
+        subject.Dispose();
 
-        public ByteBufferSlice CreateSubject(int size = 3, int offset = 1, int length = 2)
-        {
-            var buffer = new ByteArrayBuffer(new byte[size], isReadOnly: true);
-            return new ByteBufferSlice(buffer, offset, length);
-        }
+        Action action = () => subject.SetBytes(0, source, 0, 0);
 
-        public ByteBufferSlice CreateSubjectWithFakeBuffer(int size = 3, int offset = 1, int length = 2)
-        {
-            var mockBuffer = new Mock<IByteBuffer>();
-            mockBuffer.SetupGet(s => s.Length).Returns(size);
-            mockBuffer.SetupGet(s => s.IsReadOnly).Returns(true);
-            return new ByteBufferSlice(mockBuffer.Object, offset, length);
-        }
+        action.ShouldThrow<NotSupportedException>();
+    }
+
+    public ByteBufferSlice CreateSubject(int size = 3, int offset = 1, int length = 2)
+    {
+        var buffer = new ByteArrayBuffer(new byte[size], isReadOnly: true);
+        return new ByteBufferSlice(buffer, offset, length);
+    }
+
+    public ByteBufferSlice CreateSubjectWithFakeBuffer(int size = 3, int offset = 1, int length = 2)
+    {
+        var mockBuffer = new Mock<IByteBuffer>();
+        mockBuffer.SetupGet(s => s.Length).Returns(size);
+        mockBuffer.SetupGet(s => s.IsReadOnly).Returns(true);
+        return new ByteBufferSlice(mockBuffer.Object, offset, length);
     }
 }

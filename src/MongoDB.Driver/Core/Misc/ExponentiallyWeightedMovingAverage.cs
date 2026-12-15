@@ -16,41 +16,40 @@
 using System;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Driver.Core.Misc;
+
+internal class ExponentiallyWeightedMovingAverage
 {
-    internal class ExponentiallyWeightedMovingAverage
+    private readonly double _alpha;
+    private TimeSpan? _average;
+
+    public ExponentiallyWeightedMovingAverage(double alpha)
     {
-        private readonly double _alpha;
-        private TimeSpan? _average;
+        _alpha = Ensure.IsBetween(alpha, 0.0, 1.0, "alpha");
+    }
 
-        public ExponentiallyWeightedMovingAverage(double alpha)
+    public TimeSpan Average
+    {
+        get { return _average.GetValueOrDefault(TimeSpan.Zero); }
+    }
+
+    public TimeSpan AddSample(TimeSpan value)
+    {
+        if (!_average.HasValue)
         {
-            _alpha = Ensure.IsBetween(alpha, 0.0, 1.0, "alpha");
+            _average = value;
+        }
+        else
+        {
+            var ticks = (long)(_alpha * value.Ticks + (1 - _alpha) * _average.Value.Ticks);
+            _average = TimeSpan.FromTicks(ticks);
         }
 
-        public TimeSpan Average
-        {
-            get { return _average.GetValueOrDefault(TimeSpan.Zero); }
-        }
+        return _average.Value;
+    }
 
-        public TimeSpan AddSample(TimeSpan value)
-        {
-            if (!_average.HasValue)
-            {
-                _average = value;
-            }
-            else
-            {
-                var ticks = (long)(_alpha * value.Ticks + (1 - _alpha) * _average.Value.Ticks);
-                _average = TimeSpan.FromTicks(ticks);
-            }
-
-            return _average.Value;
-        }
-
-        public void Reset()
-        {
-            _average = null;
-        }
+    public void Reset()
+    {
+        _average = null;
     }
 }

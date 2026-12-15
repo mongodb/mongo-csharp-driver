@@ -16,25 +16,24 @@
 using System.Linq.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators
-{
-    internal static class MethodCallExpressionToFilterFieldTranslator
-    {
-        public static TranslatedFilterField Translate(TranslationContext context, MethodCallExpression expression)
-        {
-            switch (expression.Method.Name)
-            {
-                case "AllElements": return AllElementsMethodToFilterFieldTranslator.Translate(context, expression);
-                case "AllMatchingElements": return AllMatchingElementsMethodToFilterFieldTranslator.Translate(context, expression);
-                case "ElementAt": return ElementAtMethodToFilterFieldTranslator.Translate(context, expression);
-                case "Field": return FieldMethodToFilterFieldTranslator.Translate(context, expression);
-                case "First": return FirstMethodToFilterFieldTranslator.Translate(context, expression);
-                case "FirstMatchingElement": return FirstMatchingElementMethodToFilterFieldTranslator.Translate(context, expression);
-                case "get_Item": return GetItemMethodToFilterFieldTranslator.Translate(context, expression);
-                case "Select": return SelectMethodToFilterFieldTranslator.Translate(context, expression);
-            }
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators;
 
-            throw new ExpressionNotSupportedException(expression);
+internal static class MethodCallExpressionToFilterFieldTranslator
+{
+    public static TranslatedFilterField Translate(TranslationContext context, MethodCallExpression expression)
+    {
+        switch (expression.Method.Name)
+        {
+            case "AllElements": return AllElementsMethodToFilterFieldTranslator.Translate(context, expression);
+            case "AllMatchingElements": return AllMatchingElementsMethodToFilterFieldTranslator.Translate(context, expression);
+            case "ElementAt": return ElementAtMethodToFilterFieldTranslator.Translate(context, expression);
+            case "Field": return FieldMethodToFilterFieldTranslator.Translate(context, expression);
+            case "First": return FirstMethodToFilterFieldTranslator.Translate(context, expression);
+            case "FirstMatchingElement": return FirstMatchingElementMethodToFilterFieldTranslator.Translate(context, expression);
+            case "get_Item": return GetItemMethodToFilterFieldTranslator.Translate(context, expression);
+            case "Select": return SelectMethodToFilterFieldTranslator.Translate(context, expression);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

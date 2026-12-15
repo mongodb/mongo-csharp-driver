@@ -16,45 +16,44 @@
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 
-namespace MongoDB.Driver.Search
+namespace MongoDB.Driver.Search;
+
+/// <summary>
+/// Represents the scoreDetails object for a document from a $search result.
+/// </summary>
+public sealed class SearchScoreDetails
 {
     /// <summary>
-    /// Represents the scoreDetails object for a document from a $search result.
+    /// Initializes a new instance of the <see cref="SearchScoreDetails"/> class.
     /// </summary>
-    public sealed class SearchScoreDetails
+    /// <param name="value">Contribution towards the score by a subset of the scoring formula.</param>
+    /// <param name="description">Subset of the scoring formula.</param>
+    /// <param name="details">Breakdown of the score for each match in the document.</param>
+    public SearchScoreDetails(double value, string description, SearchScoreDetails[] details)
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="SearchScoreDetails"/> class.
-        /// </summary>
-        /// <param name="value">Contribution towards the score by a subset of the scoring formula.</param>
-        /// <param name="description">Subset of the scoring formula.</param>
-        /// <param name="details">Breakdown of the score for each match in the document.</param>
-        public SearchScoreDetails(double value, string description, SearchScoreDetails[] details)
-        {
-            Value = value;
-            Description = description;
-            Details = details;
-        }
-
-        /// <summary>
-        /// Gets the contribution towards the score by a subset of the scoring formula.
-        /// </summary>
-        [BsonElement("value")]
-        public double Value { get; }
-
-        /// <summary>
-        /// Gets the subset of the scoring formula including details about how the document
-        /// was scored and factors considered in calculating the score.
-        /// </summary>
-        [BsonElement("description")]
-        public string Description { get; }
-
-        /// <summary>
-        /// Breakdown of the score for each match in the document based on the subset of the scoring formula.
-        /// (if any).
-        /// </summary>
-        [BsonDefaultValue(null)]
-        [BsonElement("details")]
-        public SearchScoreDetails[] Details { get; }
+        Value = value;
+        Description = description;
+        Details = details;
     }
+
+    /// <summary>
+    /// Gets the contribution towards the score by a subset of the scoring formula.
+    /// </summary>
+    [BsonElement("value")]
+    public double Value { get; }
+
+    /// <summary>
+    /// Gets the subset of the scoring formula including details about how the document
+    /// was scored and factors considered in calculating the score.
+    /// </summary>
+    [BsonElement("description")]
+    public string Description { get; }
+
+    /// <summary>
+    /// Breakdown of the score for each match in the document based on the subset of the scoring formula.
+    /// (if any).
+    /// </summary>
+    [BsonDefaultValue(null)]
+    [BsonElement("details")]
+    public SearchScoreDetails[] Details { get; }
 }

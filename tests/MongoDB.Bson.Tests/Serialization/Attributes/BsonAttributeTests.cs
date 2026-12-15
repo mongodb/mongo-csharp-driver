@@ -20,166 +20,165 @@ using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Bson.Serialization.IdGenerators;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Attributes
+namespace MongoDB.Bson.Tests.Serialization.Attributes;
+
+public class BsonAttributeTests
 {
-    public class BsonAttributeTests
+    [BsonDiscriminator("discriminator", Required = true)]
+    [BsonIgnoreExtraElements(false)]
+    public class Test
     {
-        [BsonDiscriminator("discriminator", Required = true)]
-        [BsonIgnoreExtraElements(false)]
-        public class Test
-        {
-            [BsonDefaultValue("default1")]
-            public string SerializedDefaultValue1 { get; set; }
-            [BsonDefaultValue("default2")]
-            public string SerializedDefaultValue2 { get; set; }
-            [BsonIgnoreIfDefault]
-            [BsonDefaultValue("default3")]
-            public string NotSerializedDefaultValue { get; set; }
-            public string NoDefaultValue { get; set; }
+        [BsonDefaultValue("default1")]
+        public string SerializedDefaultValue1 { get; set; }
+        [BsonDefaultValue("default2")]
+        public string SerializedDefaultValue2 { get; set; }
+        [BsonIgnoreIfDefault]
+        [BsonDefaultValue("default3")]
+        public string NotSerializedDefaultValue { get; set; }
+        public string NoDefaultValue { get; set; }
 
-            [BsonId(IdGenerator = typeof(ObjectIdGenerator))]
-            public ObjectId IsId { get; set; }
-            public ObjectId IsNotId { get; set; }
+        [BsonId(IdGenerator = typeof(ObjectIdGenerator))]
+        public ObjectId IsId { get; set; }
+        public ObjectId IsNotId { get; set; }
 
-            [BsonIgnore]
-            public string Ignored { get; set; }
-            public string NotIgnored { get; set; }
+        [BsonIgnore]
+        public string Ignored { get; set; }
+        public string NotIgnored { get; set; }
 
-            [BsonIgnoreIfDefault]
-            public string IgnoredIfDefault { get; set; }
-            public string NotIgnoredIfDefault { get; set; }
+        [BsonIgnoreIfDefault]
+        public string IgnoredIfDefault { get; set; }
+        public string NotIgnoredIfDefault { get; set; }
 
-            [BsonIgnoreIfNull]
-            public string IgnoredIfNull { get; set; }
-            public string NotIgnoredIfNull { get; set; }
+        [BsonIgnoreIfNull]
+        public string IgnoredIfNull { get; set; }
+        public string NotIgnoredIfNull { get; set; }
 
-            [BsonRequired]
-            public string Required { get; set; }
-            public string NotRequired { get; set; }
+        [BsonRequired]
+        public string Required { get; set; }
+        public string NotRequired { get; set; }
 
-            [BsonElement("notordered")]
-            public string NotOrdered { get; set; }
-            [BsonElement("ordered", Order = 1)]
-            public string Ordered { get; set; }
-            public string NoElement { get; set; }
-        }
+        [BsonElement("notordered")]
+        public string NotOrdered { get; set; }
+        [BsonElement("ordered", Order = 1)]
+        public string Ordered { get; set; }
+        public string NoElement { get; set; }
+    }
 
-        [Fact]
-        public void TestDiscriminator()
-        {
-            var classMap = BsonClassMap.LookupClassMap(typeof(Test));
-            Assert.Equal("discriminator", classMap.Discriminator);
-            Assert.Equal(true, classMap.DiscriminatorIsRequired);
-        }
+    [Fact]
+    public void TestDiscriminator()
+    {
+        var classMap = BsonClassMap.LookupClassMap(typeof(Test));
+        Assert.Equal("discriminator", classMap.Discriminator);
+        Assert.Equal(true, classMap.DiscriminatorIsRequired);
+    }
 
-        [Fact]
-        public void TestIgnoreExtraElements()
-        {
-            var classMap = BsonClassMap.LookupClassMap(typeof(Test));
-            Assert.Equal(false, classMap.IgnoreExtraElements);
-        }
+    [Fact]
+    public void TestIgnoreExtraElements()
+    {
+        var classMap = BsonClassMap.LookupClassMap(typeof(Test));
+        Assert.Equal(false, classMap.IgnoreExtraElements);
+    }
 
-        [Fact]
-        public void TestDefaultValue()
-        {
-            var classMap = BsonClassMap.LookupClassMap(typeof(Test));
+    [Fact]
+    public void TestDefaultValue()
+    {
+        var classMap = BsonClassMap.LookupClassMap(typeof(Test));
 
-            var serializedDefaultValue1 = classMap.GetMemberMap("SerializedDefaultValue1");
-            Assert.Equal(false, serializedDefaultValue1.IgnoreIfDefault);
-            Assert.Equal("default1", serializedDefaultValue1.DefaultValue);
+        var serializedDefaultValue1 = classMap.GetMemberMap("SerializedDefaultValue1");
+        Assert.Equal(false, serializedDefaultValue1.IgnoreIfDefault);
+        Assert.Equal("default1", serializedDefaultValue1.DefaultValue);
 
-            var serializedDefaultValue2 = classMap.GetMemberMap("SerializedDefaultValue2");
-            Assert.Equal(false, serializedDefaultValue2.IgnoreIfDefault);
-            Assert.Equal("default2", serializedDefaultValue2.DefaultValue);
+        var serializedDefaultValue2 = classMap.GetMemberMap("SerializedDefaultValue2");
+        Assert.Equal(false, serializedDefaultValue2.IgnoreIfDefault);
+        Assert.Equal("default2", serializedDefaultValue2.DefaultValue);
 
-            var notSerializedDefaultValue = classMap.GetMemberMap("NotSerializedDefaultValue");
-            Assert.Equal(true, notSerializedDefaultValue.IgnoreIfDefault);
-            Assert.Equal("default3", notSerializedDefaultValue.DefaultValue);
+        var notSerializedDefaultValue = classMap.GetMemberMap("NotSerializedDefaultValue");
+        Assert.Equal(true, notSerializedDefaultValue.IgnoreIfDefault);
+        Assert.Equal("default3", notSerializedDefaultValue.DefaultValue);
 
-            var noDefaultValue = classMap.GetMemberMap("NoDefaultValue");
-            Assert.Equal(false, noDefaultValue.IgnoreIfDefault);
-            Assert.Null(noDefaultValue.DefaultValue);
-        }
+        var noDefaultValue = classMap.GetMemberMap("NoDefaultValue");
+        Assert.Equal(false, noDefaultValue.IgnoreIfDefault);
+        Assert.Null(noDefaultValue.DefaultValue);
+    }
 
-        [Fact]
-        public void TestId()
-        {
-            var classMap = BsonClassMap.LookupClassMap(typeof(Test));
+    [Fact]
+    public void TestId()
+    {
+        var classMap = BsonClassMap.LookupClassMap(typeof(Test));
 
-            var isId = classMap.GetMemberMap("IsId");
-            Assert.Equal("_id", isId.ElementName);
-            Assert.Same(classMap.IdMemberMap, isId);
+        var isId = classMap.GetMemberMap("IsId");
+        Assert.Equal("_id", isId.ElementName);
+        Assert.Same(classMap.IdMemberMap, isId);
 
-            var isNotId = classMap.GetMemberMap("IsNotId");
-            Assert.Equal("IsNotId", isNotId.ElementName);
-            Assert.NotSame(classMap.IdMemberMap, isNotId);
-        }
+        var isNotId = classMap.GetMemberMap("IsNotId");
+        Assert.Equal("IsNotId", isNotId.ElementName);
+        Assert.NotSame(classMap.IdMemberMap, isNotId);
+    }
 
-        [Fact]
-        public void TestIgnored()
-        {
-            var classMap = BsonClassMap.LookupClassMap(typeof(Test));
+    [Fact]
+    public void TestIgnored()
+    {
+        var classMap = BsonClassMap.LookupClassMap(typeof(Test));
 
-            var ignored = classMap.GetMemberMap("Ignored");
-            Assert.Null(ignored);
+        var ignored = classMap.GetMemberMap("Ignored");
+        Assert.Null(ignored);
 
-            var notIgnored = classMap.GetMemberMap("NotIgnored");
-            Assert.NotNull(notIgnored);
-        }
+        var notIgnored = classMap.GetMemberMap("NotIgnored");
+        Assert.NotNull(notIgnored);
+    }
 
-        [Fact]
-        public void TestIgnoredIfNull()
-        {
-            var classMap = BsonClassMap.LookupClassMap(typeof(Test));
+    [Fact]
+    public void TestIgnoredIfNull()
+    {
+        var classMap = BsonClassMap.LookupClassMap(typeof(Test));
 
-            var ignoredIfNull = classMap.GetMemberMap("IgnoredIfNull");
-            Assert.Equal(true, ignoredIfNull.IgnoreIfNull);
+        var ignoredIfNull = classMap.GetMemberMap("IgnoredIfNull");
+        Assert.Equal(true, ignoredIfNull.IgnoreIfNull);
 
-            var notIgnoredIfNull = classMap.GetMemberMap("NotIgnoredIfNull");
-            Assert.Equal(false, notIgnoredIfNull.IgnoreIfNull);
-        }
+        var notIgnoredIfNull = classMap.GetMemberMap("NotIgnoredIfNull");
+        Assert.Equal(false, notIgnoredIfNull.IgnoreIfNull);
+    }
 
-        [Fact]
-        public void TestIgnoredIfDefault()
-        {
-            var classMap = BsonClassMap.LookupClassMap(typeof(Test));
+    [Fact]
+    public void TestIgnoredIfDefault()
+    {
+        var classMap = BsonClassMap.LookupClassMap(typeof(Test));
 
-            var ignoredIfDefault = classMap.GetMemberMap("IgnoredIfDefault");
-            Assert.Equal(true, ignoredIfDefault.IgnoreIfDefault);
+        var ignoredIfDefault = classMap.GetMemberMap("IgnoredIfDefault");
+        Assert.Equal(true, ignoredIfDefault.IgnoreIfDefault);
 
-            var notIgnoredIfDefault = classMap.GetMemberMap("NotIgnoredIfDefault");
-            Assert.Equal(false, notIgnoredIfDefault.IgnoreIfDefault);
-        }
+        var notIgnoredIfDefault = classMap.GetMemberMap("NotIgnoredIfDefault");
+        Assert.Equal(false, notIgnoredIfDefault.IgnoreIfDefault);
+    }
 
-        [Fact]
-        public void TestRequired()
-        {
-            var classMap = BsonClassMap.LookupClassMap(typeof(Test));
+    [Fact]
+    public void TestRequired()
+    {
+        var classMap = BsonClassMap.LookupClassMap(typeof(Test));
 
-            var required = classMap.GetMemberMap("Required");
-            Assert.Equal(true, required.IsRequired);
+        var required = classMap.GetMemberMap("Required");
+        Assert.Equal(true, required.IsRequired);
 
-            var notRequired = classMap.GetMemberMap("NotRequired");
-            Assert.Equal(false, notRequired.IsRequired);
-        }
+        var notRequired = classMap.GetMemberMap("NotRequired");
+        Assert.Equal(false, notRequired.IsRequired);
+    }
 
-        [Fact]
-        public void TestElement()
-        {
-            var classMap = BsonClassMap.LookupClassMap(typeof(Test));
+    [Fact]
+    public void TestElement()
+    {
+        var classMap = BsonClassMap.LookupClassMap(typeof(Test));
 
-            var notOrdered = classMap.GetMemberMap("NotOrdered");
-            Assert.Equal("notordered", notOrdered.ElementName);
-            Assert.Equal(int.MaxValue, notOrdered.Order);
+        var notOrdered = classMap.GetMemberMap("NotOrdered");
+        Assert.Equal("notordered", notOrdered.ElementName);
+        Assert.Equal(int.MaxValue, notOrdered.Order);
 
-            var ordered = classMap.GetMemberMap("Ordered");
-            Assert.Equal("ordered", ordered.ElementName);
-            Assert.Equal(1, ordered.Order);
-            Assert.Same(classMap.AllMemberMaps.First(), ordered);
+        var ordered = classMap.GetMemberMap("Ordered");
+        Assert.Equal("ordered", ordered.ElementName);
+        Assert.Equal(1, ordered.Order);
+        Assert.Same(classMap.AllMemberMaps.First(), ordered);
 
-            var noElement = classMap.GetMemberMap("NoElement");
-            Assert.Equal("NoElement", noElement.ElementName);
-            Assert.Equal(int.MaxValue, noElement.Order);
-        }
+        var noElement = classMap.GetMemberMap("NoElement");
+        Assert.Equal("NoElement", noElement.ElementName);
+        Assert.Equal(int.MaxValue, noElement.Order);
     }
 }

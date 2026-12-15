@@ -18,39 +18,38 @@ using System.Linq;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Clusters.ServerSelectors
+namespace MongoDB.Driver.Core.Clusters.ServerSelectors;
+
+/// <summary>
+/// Represents a selector that selects a random server.
+/// </summary>
+public class RandomServerSelector : IServerSelector
 {
     /// <summary>
-    /// Represents a selector that selects a random server.
+    /// Initializes a new instance of the <see cref="RandomServerSelector"/> class.
     /// </summary>
-    public class RandomServerSelector : IServerSelector
+    public RandomServerSelector()
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="RandomServerSelector"/> class.
-        /// </summary>
-        public RandomServerSelector()
-        {
-        }
+    }
 
-        /// <inheritdoc/>
-        public IEnumerable<ServerDescription> SelectServers(ClusterDescription cluster, IEnumerable<ServerDescription> servers)
+    /// <inheritdoc/>
+    public IEnumerable<ServerDescription> SelectServers(ClusterDescription cluster, IEnumerable<ServerDescription> servers)
+    {
+        var list = servers.ToList();
+        switch (list.Count)
         {
-            var list = servers.ToList();
-            switch (list.Count)
-            {
-                case 0:
-                case 1:
-                    return list;
-                default:
-                    var index = ThreadStaticRandom.Next(list.Count);
-                    return new[] { list[index] };
-            }
+            case 0:
+            case 1:
+                return list;
+            default:
+                var index = ThreadStaticRandom.Next(list.Count);
+                return new[] { list[index] };
         }
+    }
 
-        /// <inheritdoc/>
-        public override string ToString()
-        {
-            return "RandomServerSelector";
-        }
+    /// <inheritdoc/>
+    public override string ToString()
+    {
+        return "RandomServerSelector";
     }
 }

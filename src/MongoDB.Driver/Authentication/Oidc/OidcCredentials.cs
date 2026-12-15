@@ -16,21 +16,20 @@
 using System;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Authentication.Oidc
+namespace MongoDB.Driver.Authentication.Oidc;
+
+internal sealed class OidcCredentials
 {
-    internal sealed class OidcCredentials
+    private readonly IClock _clock;
+
+    public OidcCredentials(string accessToken, TimeSpan? expiration, IClock clock)
     {
-        private readonly IClock _clock;
-
-        public OidcCredentials(string accessToken, TimeSpan? expiration, IClock clock)
-        {
-            AccessToken = Ensure.IsNotNullOrEmpty(accessToken, nameof(accessToken));
-            Expiration = expiration.HasValue ? clock.UtcNow.Add(expiration.Value) : DateTime.MaxValue;
-            _clock = clock;
-        }
-
-        public string AccessToken { get; }
-        public DateTime Expiration { get; }
-        public bool IsExpired => Expiration <= _clock.UtcNow;
+        AccessToken = Ensure.IsNotNullOrEmpty(accessToken, nameof(accessToken));
+        Expiration = expiration.HasValue ? clock.UtcNow.Add(expiration.Value) : DateTime.MaxValue;
+        _clock = clock;
     }
+
+    public string AccessToken { get; }
+    public DateTime Expiration { get; }
+    public bool IsExpired => Expiration <= _clock.UtcNow;
 }

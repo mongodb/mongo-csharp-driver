@@ -15,56 +15,55 @@
 
 using System;
 
-namespace MongoDB.Bson.Serialization.Attributes
+namespace MongoDB.Bson.Serialization.Attributes;
+
+/// <summary>
+/// Specifies that this is the Id field or property.
+/// </summary>
+[AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
+[BsonMemberMapAttributeUsage(AllowMultipleMembers = false)]
+public class BsonIdAttribute : Attribute, IBsonMemberMapAttribute
 {
+    private Type _idGenerator;
+    private int _order = int.MaxValue;
+
     /// <summary>
-    /// Specifies that this is the Id field or property.
+    /// Initializes a new instance of the BsonIdAttribute class.
     /// </summary>
-    [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
-    [BsonMemberMapAttributeUsage(AllowMultipleMembers = false)]
-    public class BsonIdAttribute : Attribute, IBsonMemberMapAttribute
+    public BsonIdAttribute()
     {
-        private Type _idGenerator;
-        private int _order = int.MaxValue;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the BsonIdAttribute class.
-        /// </summary>
-        public BsonIdAttribute()
-        {
-        }
+    /// <summary>
+    /// Gets or sets the Id generator for the Id.
+    /// </summary>
+    public Type IdGenerator
+    {
+        get { return _idGenerator; }
+        set { _idGenerator = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets the Id generator for the Id.
-        /// </summary>
-        public Type IdGenerator
-        {
-            get { return _idGenerator; }
-            set { _idGenerator = value; }
-        }
+    /// <summary>
+    /// Gets or sets the Id element serialization order.
+    /// </summary>
+    public int Order
+    {
+        get { return _order; }
+        set { _order = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets the Id element serialization order.
-        /// </summary>
-        public int Order
+    /// <summary>
+    /// Applies a modification to the member map.
+    /// </summary>
+    /// <param name="memberMap">The member map.</param>
+    public void Apply(BsonMemberMap memberMap)
+    {
+        memberMap.SetOrder(_order);
+        if (_idGenerator != null)
         {
-            get { return _order; }
-            set { _order = value; }
+            var idGenerator = (IIdGenerator)Activator.CreateInstance(_idGenerator); // public default constructor required
+            memberMap.SetIdGenerator(idGenerator);
         }
-
-        /// <summary>
-        /// Applies a modification to the member map.
-        /// </summary>
-        /// <param name="memberMap">The member map.</param>
-        public void Apply(BsonMemberMap memberMap)
-        {
-            memberMap.SetOrder(_order);
-            if (_idGenerator != null)
-            {
-                var idGenerator = (IIdGenerator)Activator.CreateInstance(_idGenerator); // public default constructor required
-                memberMap.SetIdGenerator(idGenerator);
-            }
-            memberMap.ClassMap.SetIdMember(memberMap);
-        }
+        memberMap.ClassMap.SetIdMember(memberMap);
     }
 }

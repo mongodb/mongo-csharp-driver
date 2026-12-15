@@ -15,37 +15,36 @@
 
 using System;
 
-namespace MongoDB.Bson.Serialization.Conventions
+namespace MongoDB.Bson.Serialization.Conventions;
+
+/// <summary>
+/// A member map convention that wraps a delegate.
+/// </summary>
+public class DelegateMemberMapConvention : ConventionBase, IMemberMapConvention
 {
+    private readonly Action<BsonMemberMap> _action;
+
     /// <summary>
-    /// A member map convention that wraps a delegate.
+    /// Initializes a new instance of the <see cref="DelegateMemberMapConvention" /> class.
     /// </summary>
-    public class DelegateMemberMapConvention : ConventionBase, IMemberMapConvention
+    /// <param name="name">The name.</param>
+    /// <param name="action">The delegate.</param>
+    public DelegateMemberMapConvention(string name, Action<BsonMemberMap> action)
+        : base(name)
     {
-        private readonly Action<BsonMemberMap> _action;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="DelegateMemberMapConvention" /> class.
-        /// </summary>
-        /// <param name="name">The name.</param>
-        /// <param name="action">The delegate.</param>
-        public DelegateMemberMapConvention(string name, Action<BsonMemberMap> action)
-            : base(name)
+        if (action == null)
         {
-            if (action == null)
-            {
-                throw new ArgumentNullException("action");
-            }
-            _action = action;
+            throw new ArgumentNullException("action");
         }
+        _action = action;
+    }
 
-        /// <summary>
-        /// Applies a modification to the member map.
-        /// </summary>
-        /// <param name="memberMap">The member map.</param>
-        public void Apply(BsonMemberMap memberMap)
-        {
-            _action(memberMap);
-        }
+    /// <summary>
+    /// Applies a modification to the member map.
+    /// </summary>
+    /// <param name="memberMap">The member map.</param>
+    public void Apply(BsonMemberMap memberMap)
+    {
+        _action(memberMap);
     }
 }

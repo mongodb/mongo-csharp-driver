@@ -17,65 +17,64 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+
+internal sealed class AstReduceExpression : AstExpression
 {
-    internal sealed class AstReduceExpression : AstExpression
+    private readonly AstVarExpression _arrayIndexAs;
+    private readonly AstExpression _in;
+    private readonly AstExpression _initialValue;
+    private readonly AstExpression _input;
+
+    public AstReduceExpression(
+        AstExpression input,
+        AstExpression initialValue,
+        AstExpression @in,
+        AstVarExpression arrayIndexAs = null)
     {
-        private readonly AstVarExpression _arrayIndexAs;
-        private readonly AstExpression _in;
-        private readonly AstExpression _initialValue;
-        private readonly AstExpression _input;
+        _input = Ensure.IsNotNull(input, nameof(input));
+        _initialValue = Ensure.IsNotNull(initialValue, nameof(initialValue));
+        _in = Ensure.IsNotNull(@in, nameof(@in));
+        _arrayIndexAs = arrayIndexAs;
+    }
 
-        public AstReduceExpression(
-            AstExpression input,
-            AstExpression initialValue,
-            AstExpression @in,
-            AstVarExpression arrayIndexAs = null)
+    public AstVarExpression ArrayIndexAs => _arrayIndexAs;
+    public new AstExpression In => _in;
+    public AstExpression InitialValue => _initialValue;
+    public AstExpression Input => _input;
+    public override AstNodeType NodeType => AstNodeType.ReduceExpression;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitReduceExpression(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument
         {
-            _input = Ensure.IsNotNull(input, nameof(input));
-            _initialValue = Ensure.IsNotNull(initialValue, nameof(initialValue));
-            _in = Ensure.IsNotNull(@in, nameof(@in));
-            _arrayIndexAs = arrayIndexAs;
-        }
-
-        public AstVarExpression ArrayIndexAs => _arrayIndexAs;
-        public new AstExpression In => _in;
-        public AstExpression InitialValue => _initialValue;
-        public AstExpression Input => _input;
-        public override AstNodeType NodeType => AstNodeType.ReduceExpression;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitReduceExpression(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument
-            {
-                { "$reduce", new BsonDocument
-                    {
-                        { "input", _input.Render() },
-                        { "initialValue", _initialValue.Render() },
-                        { "in", _in.Render() },
-                        { "arrayIndexAs", _arrayIndexAs?.Name, _arrayIndexAs != null }
-                    }
+            { "$reduce", new BsonDocument
+                {
+                    { "input", _input.Render() },
+                    { "initialValue", _initialValue.Render() },
+                    { "in", _in.Render() },
+                    { "arrayIndexAs", _arrayIndexAs?.Name, _arrayIndexAs != null }
                 }
-            };
-        }
-
-        public AstReduceExpression Update(
-            AstExpression input,
-            AstExpression initialValue,
-            AstExpression @in,
-            AstVarExpression arrayIndexAs = null)
-        {
-            if (input == _input && initialValue == _initialValue && @in == _in && arrayIndexAs == _arrayIndexAs)
-            {
-                return this;
             }
+        };
+    }
 
-            return new AstReduceExpression(input, initialValue, @in, arrayIndexAs);
+    public AstReduceExpression Update(
+        AstExpression input,
+        AstExpression initialValue,
+        AstExpression @in,
+        AstVarExpression arrayIndexAs = null)
+    {
+        if (input == _input && initialValue == _initialValue && @in == _in && arrayIndexAs == _arrayIndexAs)
+        {
+            return this;
         }
+
+        return new AstReduceExpression(input, initialValue, @in, arrayIndexAs);
     }
 }

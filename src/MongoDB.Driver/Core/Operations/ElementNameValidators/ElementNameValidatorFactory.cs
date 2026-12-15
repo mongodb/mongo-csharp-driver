@@ -15,21 +15,20 @@
 
 using MongoDB.Bson.IO;
 
-namespace MongoDB.Driver.Core.Operations.ElementNameValidators
+namespace MongoDB.Driver.Core.Operations.ElementNameValidators;
+
+internal static class ElementNameValidatorFactory
 {
-    internal static class ElementNameValidatorFactory
+    public static IElementNameValidator ForUpdateType(UpdateType updateType)
     {
-        public static IElementNameValidator ForUpdateType(UpdateType updateType)
+        switch (updateType)
         {
-            switch (updateType)
-            {
-                case UpdateType.Replacement:
-                    return ReplacementElementNameValidator.Instance;
-                case UpdateType.Update:
-                    return UpdateElementNameValidator.Instance;
-                default:
-                    return new UpdateOrReplacementElementNameValidator();
-            }
+            case UpdateType.Replacement:
+                return ReplacementElementNameValidator.Instance;
+            case UpdateType.Update:
+                return UpdateElementNameValidator.Instance;
+            default:
+                return new UpdateOrReplacementElementNameValidator();
         }
     }
 }

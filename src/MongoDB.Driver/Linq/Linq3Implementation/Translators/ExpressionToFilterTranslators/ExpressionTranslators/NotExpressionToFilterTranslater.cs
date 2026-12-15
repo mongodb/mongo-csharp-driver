@@ -16,21 +16,20 @@
 using System.Linq.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators;
+
+internal static class NotExpressionToFilterTranslator
 {
-    internal static class NotExpressionToFilterTranslator
+    public static AstFilter Translate(TranslationContext context, UnaryExpression expression)
     {
-        public static AstFilter Translate(TranslationContext context, UnaryExpression expression)
+        var operandExpression = expression.Operand;
+
+        if (operandExpression.Type == typeof(bool))
         {
-            var operandExpression = expression.Operand;
-
-            if (operandExpression.Type == typeof(bool))
-            {
-                var operandTranslation = ExpressionToFilterTranslator.Translate(context, operandExpression);
-                return AstFilter.Not(operandTranslation);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            var operandTranslation = ExpressionToFilterTranslator.Translate(context, operandExpression);
+            return AstFilter.Not(operandTranslation);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

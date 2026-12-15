@@ -19,101 +19,100 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents static methods for creating facets.
+/// </summary>
+public static class AggregateFacet
 {
     /// <summary>
-    /// Represents static methods for creating facets.
-    /// </summary>
-    public static class AggregateFacet
-    {
-        /// <summary>
-        /// Creates a new instance of the <see cref="AggregateFacet{TInput, TOutput}" /> class.
-        /// </summary>
-        /// <typeparam name="TInput">The type of the input documents.</typeparam>
-        /// <typeparam name="TOutput">The type of the output documents.</typeparam>
-        /// <param name="name">The facet name.</param>
-        /// <param name="pipeline">The facet pipeline.</param>
-        /// <returns>
-        /// A new instance of the <see cref="AggregateFacet{TInput, TOutput}" /> class
-        /// </returns>
-        public static AggregateFacet<TInput, TOutput> Create<TInput, TOutput>(string name, PipelineDefinition<TInput, TOutput> pipeline)
-        {
-            return new AggregateFacet<TInput, TOutput>(name, pipeline);
-        }
-    }
-
-    /// <summary>
-    /// Represents a facet to be passed to the Facet method.
-    /// </summary>
-    /// <typeparam name="TInput">The type of the input documents.</typeparam>
-    public abstract class AggregateFacet<TInput>
-    {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="AggregateFacet{TInput}"/> class.
-        /// </summary>
-        /// <param name="name">The facet name.</param>
-        protected AggregateFacet(string name)
-        {
-            Name = Ensure.IsNotNull(name, nameof(name));
-        }
-
-        /// <summary>
-        /// Gets the facet name.
-        /// </summary>
-        public string Name { get; private set; }
-
-        /// <summary>
-        /// Gets the output serializer.
-        /// </summary>
-        public abstract IBsonSerializer OutputSerializer { get; }
-
-        /// <summary>
-        /// Gets the type of the output documents.
-        /// </summary>
-        public abstract Type OutputType { get; }
-
-        /// <summary>
-        /// Renders the facet pipeline.
-        /// </summary>
-        /// <param name="args">The render arguments.</param>
-        /// <returns>A <see cref="BsonValue"/>.</returns>
-        public abstract BsonArray RenderPipeline(RenderArgs<TInput> args);
-    }
-
-    /// <summary>
-    /// Represents a facet to be passed to the Facet method.
+    /// Creates a new instance of the <see cref="AggregateFacet{TInput, TOutput}" /> class.
     /// </summary>
     /// <typeparam name="TInput">The type of the input documents.</typeparam>
     /// <typeparam name="TOutput">The type of the output documents.</typeparam>
-    public class AggregateFacet<TInput, TOutput> : AggregateFacet<TInput>
+    /// <param name="name">The facet name.</param>
+    /// <param name="pipeline">The facet pipeline.</param>
+    /// <returns>
+    /// A new instance of the <see cref="AggregateFacet{TInput, TOutput}" /> class
+    /// </returns>
+    public static AggregateFacet<TInput, TOutput> Create<TInput, TOutput>(string name, PipelineDefinition<TInput, TOutput> pipeline)
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="AggregateFacet{TInput, TOutput}"/> class.
-        /// </summary>
-        /// <param name="name">The facet name.</param>
-        /// <param name="pipeline">The facet pipeline.</param>
-        public AggregateFacet(string name, PipelineDefinition<TInput, TOutput> pipeline)
-            : base(name)
-        {
-            Pipeline = Ensure.IsNotNull(pipeline, nameof(pipeline));
-        }
+        return new AggregateFacet<TInput, TOutput>(name, pipeline);
+    }
+}
 
-        /// <inheritdoc/>
-        public override IBsonSerializer OutputSerializer => Pipeline.OutputSerializer;
+/// <summary>
+/// Represents a facet to be passed to the Facet method.
+/// </summary>
+/// <typeparam name="TInput">The type of the input documents.</typeparam>
+public abstract class AggregateFacet<TInput>
+{
+    /// <summary>
+    /// Initializes a new instance of the <see cref="AggregateFacet{TInput}"/> class.
+    /// </summary>
+    /// <param name="name">The facet name.</param>
+    protected AggregateFacet(string name)
+    {
+        Name = Ensure.IsNotNull(name, nameof(name));
+    }
 
-        /// <inheritdoc/>
-        public override Type OutputType => typeof(TOutput);
+    /// <summary>
+    /// Gets the facet name.
+    /// </summary>
+    public string Name { get; private set; }
 
-        /// <summary>
-        /// Gets the facet pipeline.
-        /// </summary>
-        public PipelineDefinition<TInput, TOutput> Pipeline { get; private set; }
+    /// <summary>
+    /// Gets the output serializer.
+    /// </summary>
+    public abstract IBsonSerializer OutputSerializer { get; }
 
-        /// <inheritdoc/>
-        public override BsonArray RenderPipeline(RenderArgs<TInput> args)
-        {
-            var renderedPipeline = Pipeline.Render(args);
-            return new BsonArray(renderedPipeline.Documents);
-        }
+    /// <summary>
+    /// Gets the type of the output documents.
+    /// </summary>
+    public abstract Type OutputType { get; }
+
+    /// <summary>
+    /// Renders the facet pipeline.
+    /// </summary>
+    /// <param name="args">The render arguments.</param>
+    /// <returns>A <see cref="BsonValue"/>.</returns>
+    public abstract BsonArray RenderPipeline(RenderArgs<TInput> args);
+}
+
+/// <summary>
+/// Represents a facet to be passed to the Facet method.
+/// </summary>
+/// <typeparam name="TInput">The type of the input documents.</typeparam>
+/// <typeparam name="TOutput">The type of the output documents.</typeparam>
+public class AggregateFacet<TInput, TOutput> : AggregateFacet<TInput>
+{
+    /// <summary>
+    /// Initializes a new instance of the <see cref="AggregateFacet{TInput, TOutput}"/> class.
+    /// </summary>
+    /// <param name="name">The facet name.</param>
+    /// <param name="pipeline">The facet pipeline.</param>
+    public AggregateFacet(string name, PipelineDefinition<TInput, TOutput> pipeline)
+        : base(name)
+    {
+        Pipeline = Ensure.IsNotNull(pipeline, nameof(pipeline));
+    }
+
+    /// <inheritdoc/>
+    public override IBsonSerializer OutputSerializer => Pipeline.OutputSerializer;
+
+    /// <inheritdoc/>
+    public override Type OutputType => typeof(TOutput);
+
+    /// <summary>
+    /// Gets the facet pipeline.
+    /// </summary>
+    public PipelineDefinition<TInput, TOutput> Pipeline { get; private set; }
+
+    /// <inheritdoc/>
+    public override BsonArray RenderPipeline(RenderArgs<TInput> args)
+    {
+        var renderedPipeline = Pipeline.Render(args);
+        return new BsonArray(renderedPipeline.Documents);
     }
 }

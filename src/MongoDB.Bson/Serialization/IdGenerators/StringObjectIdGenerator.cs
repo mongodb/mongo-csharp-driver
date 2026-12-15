@@ -13,49 +13,48 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization.IdGenerators
+namespace MongoDB.Bson.Serialization.IdGenerators;
+
+/// <summary>
+/// Represents an Id generator for ObjectIds represented internally as strings.
+/// </summary>
+public class StringObjectIdGenerator : IIdGenerator
 {
+    private static readonly StringObjectIdGenerator s_instance = new StringObjectIdGenerator();
+
     /// <summary>
-    /// Represents an Id generator for ObjectIds represented internally as strings.
+    /// Initializes a new instance of the StringObjectIdGenerator class.
     /// </summary>
-    public class StringObjectIdGenerator : IIdGenerator
+    public StringObjectIdGenerator()
     {
-        private static readonly StringObjectIdGenerator s_instance = new StringObjectIdGenerator();
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the StringObjectIdGenerator class.
-        /// </summary>
-        public StringObjectIdGenerator()
-        {
-        }
+    /// <summary>
+    /// Gets an instance of StringObjectIdGenerator.
+    /// </summary>
+    public static StringObjectIdGenerator Instance
+    {
+        get { return s_instance; }
+    }
 
-        /// <summary>
-        /// Gets an instance of StringObjectIdGenerator.
-        /// </summary>
-        public static StringObjectIdGenerator Instance
-        {
-            get { return s_instance; }
-        }
+    /// <summary>
+    /// Generates an Id for a document.
+    /// </summary>
+    /// <param name="container">The container of the document (will be a MongoCollection when called from the C# driver). </param>
+    /// <param name="document">The document.</param>
+    /// <returns>An Id.</returns>
+    public object GenerateId(object container, object document)
+    {
+        return ObjectId.GenerateNewId().ToString();
+    }
 
-        /// <summary>
-        /// Generates an Id for a document.
-        /// </summary>
-        /// <param name="container">The container of the document (will be a MongoCollection when called from the C# driver). </param>
-        /// <param name="document">The document.</param>
-        /// <returns>An Id.</returns>
-        public object GenerateId(object container, object document)
-        {
-            return ObjectId.GenerateNewId().ToString();
-        }
-
-        /// <summary>
-        /// Tests whether an Id is empty.
-        /// </summary>
-        /// <param name="id">The Id.</param>
-        /// <returns>True if the Id is empty.</returns>
-        public bool IsEmpty(object id)
-        {
-            return string.IsNullOrEmpty((string)id);
-        }
+    /// <summary>
+    /// Tests whether an Id is empty.
+    /// </summary>
+    /// <param name="id">The Id.</param>
+    /// <returns>True if the Id is empty.</returns>
+    public bool IsEmpty(object id)
+    {
+        return string.IsNullOrEmpty((string)id);
     }
 }

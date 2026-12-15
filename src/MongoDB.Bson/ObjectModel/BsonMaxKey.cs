@@ -16,116 +16,115 @@
 using System;
 using MongoDB.Shared;
 
-namespace MongoDB.Bson
+namespace MongoDB.Bson;
+
+/// <summary>
+/// Represents the BSON MaxKey value.
+/// </summary>
+public class BsonMaxKey : BsonValue, IComparable<BsonMaxKey>, IEquatable<BsonMaxKey>
 {
-    /// <summary>
-    /// Represents the BSON MaxKey value.
-    /// </summary>
-    public class BsonMaxKey : BsonValue, IComparable<BsonMaxKey>, IEquatable<BsonMaxKey>
+    private static readonly BsonMaxKey s_value = new BsonMaxKey();
+
+    // private so only the singleton instance can be created
+    private BsonMaxKey()
     {
-        private static readonly BsonMaxKey s_value = new BsonMaxKey();
+    }
 
-        // private so only the singleton instance can be created
-        private BsonMaxKey()
-        {
-        }
+    /// <summary>
+    /// Compares two BsonMaxKey values.
+    /// </summary>
+    /// <param name="lhs">The first BsonMaxKey.</param>
+    /// <param name="rhs">The other BsonMaxKey.</param>
+    /// <returns>True if the two BsonMaxKey values are not equal according to ==.</returns>
+    public static bool operator !=(BsonMaxKey lhs, BsonMaxKey rhs)
+    {
+        return !(lhs == rhs);
+    }
 
-        /// <summary>
-        /// Compares two BsonMaxKey values.
-        /// </summary>
-        /// <param name="lhs">The first BsonMaxKey.</param>
-        /// <param name="rhs">The other BsonMaxKey.</param>
-        /// <returns>True if the two BsonMaxKey values are not equal according to ==.</returns>
-        public static bool operator !=(BsonMaxKey lhs, BsonMaxKey rhs)
-        {
-            return !(lhs == rhs);
-        }
+    /// <summary>
+    /// Compares two BsonMaxKey values.
+    /// </summary>
+    /// <param name="lhs">The first BsonMaxKey.</param>
+    /// <param name="rhs">The other BsonMaxKey.</param>
+    /// <returns>True if the two BsonMaxKey values are equal according to ==.</returns>
+    public static bool operator ==(BsonMaxKey lhs, BsonMaxKey rhs)
+    {
+        if (object.ReferenceEquals(lhs, null)) { return object.ReferenceEquals(rhs, null); }
+        return lhs.Equals(rhs);
+    }
 
-        /// <summary>
-        /// Compares two BsonMaxKey values.
-        /// </summary>
-        /// <param name="lhs">The first BsonMaxKey.</param>
-        /// <param name="rhs">The other BsonMaxKey.</param>
-        /// <returns>True if the two BsonMaxKey values are equal according to ==.</returns>
-        public static bool operator ==(BsonMaxKey lhs, BsonMaxKey rhs)
-        {
-            if (object.ReferenceEquals(lhs, null)) { return object.ReferenceEquals(rhs, null); }
-            return lhs.Equals(rhs);
-        }
+    /// <summary>
+    /// Gets the singleton instance of BsonMaxKey.
+    /// </summary>
+    public static BsonMaxKey Value { get { return s_value; } }
 
-        /// <summary>
-        /// Gets the singleton instance of BsonMaxKey.
-        /// </summary>
-        public static BsonMaxKey Value { get { return s_value; } }
+    /// <summary>
+    /// Gets the BsonType of this BsonValue.
+    /// </summary>
+    public override BsonType BsonType
+    {
+        get { return BsonType.MaxKey; }
+    }
 
-        /// <summary>
-        /// Gets the BsonType of this BsonValue.
-        /// </summary>
-        public override BsonType BsonType
-        {
-            get { return BsonType.MaxKey; }
-        }
+    /// <summary>
+    /// Compares this BsonMaxKey to another BsonMaxKey.
+    /// </summary>
+    /// <param name="other">The other BsonMaxKey.</param>
+    /// <returns>A 32-bit signed integer that indicates whether this BsonMaxKey is less than, equal to, or greather than the other.</returns>
+    public int CompareTo(BsonMaxKey other)
+    {
+        if (other == null) { return 1; }
+        return 0; // it's a singleton
+    }
 
-        /// <summary>
-        /// Compares this BsonMaxKey to another BsonMaxKey.
-        /// </summary>
-        /// <param name="other">The other BsonMaxKey.</param>
-        /// <returns>A 32-bit signed integer that indicates whether this BsonMaxKey is less than, equal to, or greather than the other.</returns>
-        public int CompareTo(BsonMaxKey other)
-        {
-            if (other == null) { return 1; }
-            return 0; // it's a singleton
-        }
+    /// <summary>
+    /// Compares the BsonMaxKey to another BsonValue.
+    /// </summary>
+    /// <param name="other">The other BsonValue.</param>
+    /// <returns>A 32-bit signed integer that indicates whether this BsonMaxKey is less than, equal to, or greather than the other BsonValue.</returns>
+    public override int CompareTo(BsonValue other)
+    {
+        if (other == null) { return 1; }
+        if (other is BsonMaxKey) { return 0; }
+        return 1;
+    }
 
-        /// <summary>
-        /// Compares the BsonMaxKey to another BsonValue.
-        /// </summary>
-        /// <param name="other">The other BsonValue.</param>
-        /// <returns>A 32-bit signed integer that indicates whether this BsonMaxKey is less than, equal to, or greather than the other BsonValue.</returns>
-        public override int CompareTo(BsonValue other)
-        {
-            if (other == null) { return 1; }
-            if (other is BsonMaxKey) { return 0; }
-            return 1;
-        }
+    /// <summary>
+    /// Compares this BsonMaxKey to another BsonMaxKey.
+    /// </summary>
+    /// <param name="rhs">The other BsonMaxKey.</param>
+    /// <returns>True if the two BsonMaxKey values are equal.</returns>
+    public bool Equals(BsonMaxKey rhs)
+    {
+        if (object.ReferenceEquals(rhs, null) || GetType() != rhs.GetType()) { return false; }
+        return true; // it's a singleton
+    }
 
-        /// <summary>
-        /// Compares this BsonMaxKey to another BsonMaxKey.
-        /// </summary>
-        /// <param name="rhs">The other BsonMaxKey.</param>
-        /// <returns>True if the two BsonMaxKey values are equal.</returns>
-        public bool Equals(BsonMaxKey rhs)
-        {
-            if (object.ReferenceEquals(rhs, null) || GetType() != rhs.GetType()) { return false; }
-            return true; // it's a singleton
-        }
+    /// <summary>
+    /// Compares this BsonMaxKey to another object.
+    /// </summary>
+    /// <param name="obj">The other object.</param>
+    /// <returns>True if the other object is a BsonMaxKey and equal to this one.</returns>
+    public override bool Equals(object obj)
+    {
+        return Equals(obj as BsonMaxKey); // works even if obj is null or of a different type
+    }
 
-        /// <summary>
-        /// Compares this BsonMaxKey to another object.
-        /// </summary>
-        /// <param name="obj">The other object.</param>
-        /// <returns>True if the other object is a BsonMaxKey and equal to this one.</returns>
-        public override bool Equals(object obj)
-        {
-            return Equals(obj as BsonMaxKey); // works even if obj is null or of a different type
-        }
+    /// <summary>
+    /// Gets the hash code.
+    /// </summary>
+    /// <returns>The hash code.</returns>
+    public override int GetHashCode()
+    {
+        return Hasher.GetHashCode(BsonType);
+    }
 
-        /// <summary>
-        /// Gets the hash code.
-        /// </summary>
-        /// <returns>The hash code.</returns>
-        public override int GetHashCode()
-        {
-            return Hasher.GetHashCode(BsonType);
-        }
-
-        /// <summary>
-        /// Returns a string representation of the value.
-        /// </summary>
-        /// <returns>A string representation of the value.</returns>
-        public override string ToString()
-        {
-            return "BsonMaxKey";
-        }
+    /// <summary>
+    /// Returns a string representation of the value.
+    /// </summary>
+    /// <returns>A string representation of the value.</returns>
+    public override string ToString()
+    {
+        return "BsonMaxKey";
     }
 }

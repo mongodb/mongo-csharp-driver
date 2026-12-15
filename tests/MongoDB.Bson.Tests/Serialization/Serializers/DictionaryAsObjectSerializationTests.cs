@@ -20,84 +20,83 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Serializers
+namespace MongoDB.Bson.Tests.Serialization.Serializers;
+
+// Regression test for CSHARP-301.
+[Collection(RegisterObjectSerializerFixture.CollectionName)]
+public class DictionaryAsObjectSerializationTests
 {
-    // Regression test for CSHARP-301.
-    [Collection(RegisterObjectSerializerFixture.CollectionName)]
-    public class DictionaryAsObjectSerializationTests
+    public class C
     {
-        public class C
-        {
-            public int Id;
-            public object Obj;
-        }
+        public int Id;
+        public object Obj;
+    }
 
-        [Fact]
-        public void TestDictionaryEmpty()
-        {
-            var c = new C { Id = 1, Obj = new Dictionary<string, int> { } };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ '_id' : 1, 'Obj' : { '_t' : 'System.Collections.Generic.Dictionary`2[System.String,System.Int32]', '_v' : { } } }".Replace("'", "\"");
-            Assert.Equal(expected, json);
+    [Fact]
+    public void TestDictionaryEmpty()
+    {
+        var c = new C { Id = 1, Obj = new Dictionary<string, int> { } };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ '_id' : 1, 'Obj' : { '_t' : 'System.Collections.Generic.Dictionary`2[System.String,System.Int32]', '_v' : { } } }".Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-            var r = BsonSerializer.Deserialize<C>(json);
-            Assert.Equal(c.Id, r.Id);
-            Assert.Equal(c.Obj, r.Obj);
-        }
+        var r = BsonSerializer.Deserialize<C>(json);
+        Assert.Equal(c.Id, r.Id);
+        Assert.Equal(c.Obj, r.Obj);
+    }
 
-        [Fact]
-        public void TestDictionaryOneElement()
-        {
-            var c = new C { Id = 1, Obj = new Dictionary<string, int> { { "x", 1 } } };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ '_id' : 1, 'Obj' : { '_t' : 'System.Collections.Generic.Dictionary`2[System.String,System.Int32]', '_v' : { 'x' : 1 } } }".Replace("'", "\"");
-            Assert.Equal(expected, json);
+    [Fact]
+    public void TestDictionaryOneElement()
+    {
+        var c = new C { Id = 1, Obj = new Dictionary<string, int> { { "x", 1 } } };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ '_id' : 1, 'Obj' : { '_t' : 'System.Collections.Generic.Dictionary`2[System.String,System.Int32]', '_v' : { 'x' : 1 } } }".Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-            var r = BsonSerializer.Deserialize<C>(json);
-            Assert.Equal(c.Id, r.Id);
-            Assert.Equal(c.Obj, r.Obj);
-        }
+        var r = BsonSerializer.Deserialize<C>(json);
+        Assert.Equal(c.Id, r.Id);
+        Assert.Equal(c.Obj, r.Obj);
+    }
 
-        [Fact]
-        public void TestHashtableEmpty()
-        {
-            var c = new C { Id = 1, Obj = new Hashtable { } };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+    [Fact]
+    public void TestHashtableEmpty()
+    {
+        var c = new C { Id = 1, Obj = new Hashtable { } };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
 #if NET472 || NET6_0_OR_GREATER
-            // Hashtable is situated in well-known libraries for:
-            // - NET472: mscorlib
-            // - NET6_0_OR_GREATER: System.Private.CoreLib
-            var discriminator = "System.Collections.Hashtable";
+        // Hashtable is situated in well-known libraries for:
+        // - NET472: mscorlib
+        // - NET6_0_OR_GREATER: System.Private.CoreLib
+        var discriminator = "System.Collections.Hashtable";
 #else
-            var discriminator = typeof(Hashtable).AssemblyQualifiedName;
+        var discriminator = typeof(Hashtable).AssemblyQualifiedName;
 #endif
-            var expected = ("{ '_id' : 1, 'Obj' : { '_t' : '" + discriminator + "', '_v' : { } } }").Replace("'", "\"");
-            Assert.Equal(expected, json);
+        var expected = ("{ '_id' : 1, 'Obj' : { '_t' : '" + discriminator + "', '_v' : { } } }").Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-            var r = BsonSerializer.Deserialize<C>(json);
-            Assert.Equal(c.Id, r.Id);
-            Assert.Equal(c.Obj, r.Obj);
-        }
+        var r = BsonSerializer.Deserialize<C>(json);
+        Assert.Equal(c.Id, r.Id);
+        Assert.Equal(c.Obj, r.Obj);
+    }
 
-        [Fact]
-        public void TestHashtableOneElement()
-        {
-            var c = new C { Id = 1, Obj = new Hashtable { { "x", 1 } } };
-            var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+    [Fact]
+    public void TestHashtableOneElement()
+    {
+        var c = new C { Id = 1, Obj = new Hashtable { { "x", 1 } } };
+        var json = c.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
 #if NET472 || NET6_0_OR_GREATER
-            // Hashtable is situated in well-known libraries for:
-            // - NET472: mscorlib
-            // - NET6_0_OR_GREATER: System.Private.CoreLib
-            var discriminator = "System.Collections.Hashtable";
+        // Hashtable is situated in well-known libraries for:
+        // - NET472: mscorlib
+        // - NET6_0_OR_GREATER: System.Private.CoreLib
+        var discriminator = "System.Collections.Hashtable";
 #else
-            var discriminator = typeof(Hashtable).AssemblyQualifiedName;
+        var discriminator = typeof(Hashtable).AssemblyQualifiedName;
 #endif
-            var expected = ("{ '_id' : 1, 'Obj' : { '_t' : '" + discriminator + "', '_v' : { 'x' : 1 } } }").Replace("'", "\"");
-            Assert.Equal(expected, json);
+        var expected = ("{ '_id' : 1, 'Obj' : { '_t' : '" + discriminator + "', '_v' : { 'x' : 1 } } }").Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-            var r = BsonSerializer.Deserialize<C>(json);
-            Assert.Equal(c.Id, r.Id);
-            Assert.Equal(c.Obj, r.Obj);
-        }
+        var r = BsonSerializer.Deserialize<C>(json);
+        Assert.Equal(c.Id, r.Id);
+        Assert.Equal(c.Obj, r.Obj);
     }
 }

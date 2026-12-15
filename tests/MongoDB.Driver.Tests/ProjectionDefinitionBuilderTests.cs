@@ -21,263 +21,262 @@ using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver.Linq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+public class ProjectionDefinitionBuilderTests
 {
-    public class ProjectionDefinitionBuilderTests
+    [Fact]
+    public void Combine()
     {
-        [Fact]
-        public void Combine()
+        var subject = CreateSubject<Person>();
+
+        var projection = subject.Combine(
+            subject.Include(x => x.FirstName),
+            subject.Exclude("LastName"));
+
+        Assert(projection, "{fn: 1, LastName: 0}");
+    }
+
+    [Fact]
+    public void Combine_with_redundant_fields()
+    {
+        var subject = CreateSubject<Person>();
+
+        var projection = subject.Combine(
+            subject.Include(x => x.FirstName),
+            subject.Exclude("LastName"),
+            subject.Include("fn"));
+
+        Assert(projection, "{LastName: 0, fn: 1}");
+    }
+
+    [Fact]
+    public void Combine_with_redundant_fields_using_extension_method()
+    {
+        var subject = CreateSubject<Person>();
+
+        var projection = subject.Include(x => x.FirstName).Exclude("LastName").Include("fn");
+
+        Assert(projection, "{LastName: 0, fn: 1}");
+    }
+
+    [Fact]
+    public void Combine_many_fields_should_not_overflow_stack_on_Render()
+    {
+        var subject = CreateSubject<Person>();
+
+        var projection = subject.Include(x => x.FirstName);
+        var expectedProjection = new StringBuilder("{fn: 1");
+        for (int i = 0; i < 10000; i++)
         {
-            var subject = CreateSubject<Person>();
-
-            var projection = subject.Combine(
-                subject.Include(x => x.FirstName),
-                subject.Exclude("LastName"));
-
-            Assert(projection, "{fn: 1, LastName: 0}");
+            var field = $"Field{i}";
+            projection = projection.Include(field);
+            expectedProjection.Append($", {field}: 1");
         }
+        expectedProjection.Append("}");
 
-        [Fact]
-        public void Combine_with_redundant_fields()
-        {
-            var subject = CreateSubject<Person>();
+        Assert(projection, expectedProjection.ToString());
+    }
 
-            var projection = subject.Combine(
-                subject.Include(x => x.FirstName),
-                subject.Exclude("LastName"),
-                subject.Include("fn"));
+    [Fact]
+    public void ElemMatch()
+    {
+        var subject = CreateSubject<BsonDocument>();
 
-            Assert(projection, "{LastName: 0, fn: 1}");
-        }
+        Assert(subject.ElemMatch<BsonDocument>("a", "{b: 1}"), "{a: {$elemMatch: {b: 1}}}");
+    }
 
-        [Fact]
-        public void Combine_with_redundant_fields_using_extension_method()
-        {
-            var subject = CreateSubject<Person>();
+    [Fact]
+    public void ElemMatch_Typed()
+    {
+        var subject = CreateSubject<Person>();
 
-            var projection = subject.Include(x => x.FirstName).Exclude("LastName").Include("fn");
+        Assert(subject.ElemMatch<Pet>("Pets", "{Name: 'Fluffy'}"), "{pets: {$elemMatch: {Name: 'Fluffy'}}}");
+        Assert(subject.ElemMatch(x => x.Pets, "{Name: 'Fluffy'}"), "{pets: {$elemMatch: {Name: 'Fluffy'}}}");
+        Assert(subject.ElemMatch(x => x.Pets, x => x.Name == "Fluffy"), "{pets: {$elemMatch: {name: 'Fluffy'}}}");
+    }
 
-            Assert(projection, "{LastName: 0, fn: 1}");
-        }
+    [Fact]
+    public void ElemMatch_from_filter()
+    {
+        var subject = CreateSubject<BsonDocument>();
 
-        [Fact]
-        public void Combine_many_fields_should_not_overflow_stack_on_Render()
-        {
-            var subject = CreateSubject<Person>();
+        Assert(subject.Include("a.$"), "{'a.$': 1}");
+    }
 
-            var projection = subject.Include(x => x.FirstName);
-            var expectedProjection = new StringBuilder("{fn: 1");
-            for (int i = 0; i < 10000; i++)
-            {
-                var field = $"Field{i}";
-                projection = projection.Include(field);
-                expectedProjection.Append($", {field}: 1");
-            }
-            expectedProjection.Append("}");
+    [Fact]
+    public void ElemMatch_from_filter_Typed()
+    {
+        var subject = CreateSubject<Person>();
 
-            Assert(projection, expectedProjection.ToString());
-        }
+        var projection = subject.Include(x => x.Pets.FirstMatchingElement());
+        Assert(projection, "{ 'pets.$' : 1 }");
 
-        [Fact]
-        public void ElemMatch()
-        {
-            var subject = CreateSubject<BsonDocument>();
+        projection = subject.Include("Pets.$");
+        Assert(projection, "{ 'pets.$' : 1 }");
+    }
 
-            Assert(subject.ElemMatch<BsonDocument>("a", "{b: 1}"), "{a: {$elemMatch: {b: 1}}}");
-        }
+    [Fact]
+    public void Exclude()
+    {
+        var subject = CreateSubject<BsonDocument>();
 
-        [Fact]
-        public void ElemMatch_Typed()
-        {
-            var subject = CreateSubject<Person>();
+        Assert(subject.Exclude("a"), "{a: 0}");
+    }
 
-            Assert(subject.ElemMatch<Pet>("Pets", "{Name: 'Fluffy'}"), "{pets: {$elemMatch: {Name: 'Fluffy'}}}");
-            Assert(subject.ElemMatch(x => x.Pets, "{Name: 'Fluffy'}"), "{pets: {$elemMatch: {Name: 'Fluffy'}}}");
-            Assert(subject.ElemMatch(x => x.Pets, x => x.Name == "Fluffy"), "{pets: {$elemMatch: {name: 'Fluffy'}}}");
-        }
+    [Fact]
+    public void Exclude_Typed()
+    {
+        var subject = CreateSubject<Person>();
 
-        [Fact]
-        public void ElemMatch_from_filter()
-        {
-            var subject = CreateSubject<BsonDocument>();
+        Assert(subject.Exclude(x => x.FirstName), "{fn: 0}");
+        Assert(subject.Exclude("FirstName"), "{fn: 0}");
+    }
 
-            Assert(subject.Include("a.$"), "{'a.$': 1}");
-        }
+    [Fact]
+    public void Include()
+    {
+        var subject = CreateSubject<BsonDocument>();
 
-        [Fact]
-        public void ElemMatch_from_filter_Typed()
-        {
-            var subject = CreateSubject<Person>();
+        Assert(subject.Include("a"), "{a: 1}");
+    }
 
-            var projection = subject.Include(x => x.Pets.FirstMatchingElement());
-            Assert(projection, "{ 'pets.$' : 1 }");
+    [Fact]
+    public void Include_Typed()
+    {
+        var subject = CreateSubject<Person>();
 
-            projection = subject.Include("Pets.$");
-            Assert(projection, "{ 'pets.$' : 1 }");
-        }
+        Assert(subject.Include(x => x.FirstName), "{fn: 1}");
+        Assert(subject.Include("FirstName"), "{fn: 1}");
+    }
 
-        [Fact]
-        public void Exclude()
-        {
-            var subject = CreateSubject<BsonDocument>();
+    [Theory]
+    [InlineData("textScore")]
+    [InlineData("randVal")]
+    [InlineData("searchScore")]
+    [InlineData("searchHighlights")]
+    [InlineData("geoNearDistance")]
+    [InlineData("geoNearPoint")]
+    [InlineData("recordId")]
+    [InlineData("indexKey")]
+    [InlineData("sortKey")]
+    public void Meta(string metaFieldName)
+    {
+        var subject = CreateSubject<BsonDocument>();
 
-            Assert(subject.Exclude("a"), "{a: 0}");
-        }
+        Assert(subject.Meta("a", metaFieldName), $"{{ a : {{ $meta : '{metaFieldName}' }} }}");
+    }
 
-        [Fact]
-        public void Exclude_Typed()
-        {
-            var subject = CreateSubject<Person>();
+    [Fact]
+    public void MetaScore()
+    {
+        var subject = CreateSubject<BsonDocument>();
 
-            Assert(subject.Exclude(x => x.FirstName), "{fn: 0}");
-            Assert(subject.Exclude("FirstName"), "{fn: 0}");
-        }
+        Assert(subject.MetaScore("a"), "{a: {$meta: 'score'}}");
+    }
 
-        [Fact]
-        public void Include()
-        {
-            var subject = CreateSubject<BsonDocument>();
+    [Fact]
+    public void MetaScore_typed()
+    {
+        var subject = CreateSubject<Person>();
 
-            Assert(subject.Include("a"), "{a: 1}");
-        }
+        Assert(subject.MetaScore(p => p.MetaField), "{mf: {$meta: 'score'}}");
+    }
 
-        [Fact]
-        public void Include_Typed()
-        {
-            var subject = CreateSubject<Person>();
+    [Fact]
+    public void MetaScoreDetails()
+    {
+        var subject = CreateSubject<BsonDocument>();
 
-            Assert(subject.Include(x => x.FirstName), "{fn: 1}");
-            Assert(subject.Include("FirstName"), "{fn: 1}");
-        }
+        Assert(subject.MetaScoreDetails("a"), "{a: {$meta: 'scoreDetails'}}");
+    }
 
-        [Theory]
-        [InlineData("textScore")]
-        [InlineData("randVal")]
-        [InlineData("searchScore")]
-        [InlineData("searchHighlights")]
-        [InlineData("geoNearDistance")]
-        [InlineData("geoNearPoint")]
-        [InlineData("recordId")]
-        [InlineData("indexKey")]
-        [InlineData("sortKey")]
-        public void Meta(string metaFieldName)
-        {
-            var subject = CreateSubject<BsonDocument>();
+    [Fact]
+    public void MetaScoreDetails_typed()
+    {
+        var subject = CreateSubject<Person>();
 
-            Assert(subject.Meta("a", metaFieldName), $"{{ a : {{ $meta : '{metaFieldName}' }} }}");
-        }
+        Assert(subject.MetaScoreDetails(p => p.MetaField), "{mf: {$meta: 'scoreDetails'}}");
+    }
 
-        [Fact]
-        public void MetaScore()
-        {
-            var subject = CreateSubject<BsonDocument>();
+    [Fact]
+    public void MetaTextScore()
+    {
+        var subject = CreateSubject<BsonDocument>();
 
-            Assert(subject.MetaScore("a"), "{a: {$meta: 'score'}}");
-        }
+        Assert(subject.MetaTextScore("a"), "{a: {$meta: 'textScore'}}");
+    }
 
-        [Fact]
-        public void MetaScore_typed()
-        {
-            var subject = CreateSubject<Person>();
+    [Fact]
+    public void MetaTextScore_typed()
+    {
+        var subject = CreateSubject<Person>();
 
-            Assert(subject.MetaScore(p => p.MetaField), "{mf: {$meta: 'score'}}");
-        }
+        Assert(subject.MetaTextScore(p => p.FirstName), "{fn: {$meta: 'textScore'}}");
+    }
 
-        [Fact]
-        public void MetaScoreDetails()
-        {
-            var subject = CreateSubject<BsonDocument>();
+    [Fact]
+    public void Slice()
+    {
+        var subject = CreateSubject<BsonDocument>();
 
-            Assert(subject.MetaScoreDetails("a"), "{a: {$meta: 'scoreDetails'}}");
-        }
+        Assert(subject.Slice("a", 10), "{a: {$slice: ['$a', 10]}}");
+    }
 
-        [Fact]
-        public void MetaScoreDetails_typed()
-        {
-            var subject = CreateSubject<Person>();
+    [Fact]
+    public void Slice_Typed()
+    {
+        var subject = CreateSubject<Person>();
 
-            Assert(subject.MetaScoreDetails(p => p.MetaField), "{mf: {$meta: 'scoreDetails'}}");
-        }
+        Assert(subject.Slice(x => x.Pets, 10), "{pets: {$slice: ['$pets', 10]}}");
+        Assert(subject.Slice("Pets", 10), "{pets: {$slice: ['$pets', 10]}}");
+    }
 
-        [Fact]
-        public void MetaTextScore()
-        {
-            var subject = CreateSubject<BsonDocument>();
+    [Fact]
+    public void Slice_with_limit()
+    {
+        var subject = CreateSubject<BsonDocument>();
 
-            Assert(subject.MetaTextScore("a"), "{a: {$meta: 'textScore'}}");
-        }
+        Assert(subject.Slice("a", 10, 20), "{a: {$slice: ['$a', 10, 20]}}");
+    }
 
-        [Fact]
-        public void MetaTextScore_typed()
-        {
-            var subject = CreateSubject<Person>();
+    [Fact]
+    public void Slice_Typed_with_limit()
+    {
+        var subject = CreateSubject<Person>();
 
-            Assert(subject.MetaTextScore(p => p.FirstName), "{fn: {$meta: 'textScore'}}");
-        }
+        Assert(subject.Slice(x => x.Pets, 10, 20), "{pets: {$slice: ['$pets', 10, 20]}}");
+        Assert(subject.Slice("Pets", 10, 20), "{pets: {$slice: ['$pets', 10, 20]}}");
+    }
 
-        [Fact]
-        public void Slice()
-        {
-            var subject = CreateSubject<BsonDocument>();
+    private void Assert<TDocument>(ProjectionDefinition<TDocument> projection, string expectedJson)
+    {
+        var documentSerializer = BsonSerializer.SerializerRegistry.GetSerializer<TDocument>();
+        var renderedProjection = projection.Render(new(documentSerializer, BsonSerializer.SerializerRegistry));
 
-            Assert(subject.Slice("a", 10), "{a: {$slice: ['$a', 10]}}");
-        }
+        renderedProjection.Should().Be(expectedJson);
+    }
 
-        [Fact]
-        public void Slice_Typed()
-        {
-            var subject = CreateSubject<Person>();
+    private ProjectionDefinitionBuilder<TDocument> CreateSubject<TDocument>()
+    {
+        return new ProjectionDefinitionBuilder<TDocument>();
+    }
 
-            Assert(subject.Slice(x => x.Pets, 10), "{pets: {$slice: ['$pets', 10]}}");
-            Assert(subject.Slice("Pets", 10), "{pets: {$slice: ['$pets', 10]}}");
-        }
+    private class Person
+    {
+        [BsonElement("fn")]
+        public string FirstName { get; set; }
 
-        [Fact]
-        public void Slice_with_limit()
-        {
-            var subject = CreateSubject<BsonDocument>();
+        [BsonElement("mf")]
+        public string MetaField { get; set; }
 
-            Assert(subject.Slice("a", 10, 20), "{a: {$slice: ['$a', 10, 20]}}");
-        }
+        [BsonElement("pets")]
+        public Pet[] Pets { get; set; }
+    }
 
-        [Fact]
-        public void Slice_Typed_with_limit()
-        {
-            var subject = CreateSubject<Person>();
-
-            Assert(subject.Slice(x => x.Pets, 10, 20), "{pets: {$slice: ['$pets', 10, 20]}}");
-            Assert(subject.Slice("Pets", 10, 20), "{pets: {$slice: ['$pets', 10, 20]}}");
-        }
-
-        private void Assert<TDocument>(ProjectionDefinition<TDocument> projection, string expectedJson)
-        {
-            var documentSerializer = BsonSerializer.SerializerRegistry.GetSerializer<TDocument>();
-            var renderedProjection = projection.Render(new(documentSerializer, BsonSerializer.SerializerRegistry));
-
-            renderedProjection.Should().Be(expectedJson);
-        }
-
-        private ProjectionDefinitionBuilder<TDocument> CreateSubject<TDocument>()
-        {
-            return new ProjectionDefinitionBuilder<TDocument>();
-        }
-
-        private class Person
-        {
-            [BsonElement("fn")]
-            public string FirstName { get; set; }
-
-            [BsonElement("mf")]
-            public string MetaField { get; set; }
-
-            [BsonElement("pets")]
-            public Pet[] Pets { get; set; }
-        }
-
-        private class Pet
-        {
-            [BsonElement("name")]
-            public string Name { get; set; }
-        }
+    private class Pet
+    {
+        [BsonElement("name")]
+        public string Name { get; set; }
     }
 }

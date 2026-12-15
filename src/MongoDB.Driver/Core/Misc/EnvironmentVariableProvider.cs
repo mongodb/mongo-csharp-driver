@@ -15,18 +15,17 @@
 
 using System;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Driver.Core.Misc;
+
+internal interface IEnvironmentVariableProvider
 {
-    internal interface IEnvironmentVariableProvider
-    {
-        string GetEnvironmentVariable(string name);
-    }
+    string GetEnvironmentVariable(string name);
+}
 
-    internal class EnvironmentVariableProvider : IEnvironmentVariableProvider
-    {
-        private static readonly IEnvironmentVariableProvider s_instance = new EnvironmentVariableProvider();
-        public static IEnvironmentVariableProvider Instance => s_instance;
+internal class EnvironmentVariableProvider : IEnvironmentVariableProvider
+{
+    private static readonly IEnvironmentVariableProvider s_instance = new EnvironmentVariableProvider();
+    public static IEnvironmentVariableProvider Instance => s_instance;
 
-        public string GetEnvironmentVariable(string name) => Environment.GetEnvironmentVariable(name);
-    }
+    public string GetEnvironmentVariable(string name) => Environment.GetEnvironmentVariable(name);
 }

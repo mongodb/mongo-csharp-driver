@@ -28,273 +28,272 @@ using MongoDB.Driver.Core.Servers;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+public class CoreServerSessionPoolTests
 {
-    public class CoreServerSessionPoolTests
+    [Fact]
+    public void constructor_should_intialize_instance()
     {
-        [Fact]
-        public void constructor_should_intialize_instance()
+        var cluster = new Mock<IClusterInternal>().Object;
+        var logger = Mock.Of<ILogger<LogCategories.Client>>();
+
+        var result = new CoreServerSessionPool(cluster, logger);
+
+        result._cluster().Should().BeSameAs(cluster);
+        result._pool().Count.Should().Be(0);
+    }
+
+    [Fact]
+    public void constructor_should_throw_when_cluster_is_null()
+    {
+        var logger = Mock.Of<ILogger<LogCategories.Client>>();
+        var exception = Record.Exception(() => new CoreServerSessionPool(null, logger));
+
+        var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
+        e.ParamName.Should().Be("cluster");
+    }
+
+    [Theory]
+    [InlineData(new int[0], -1, 0)]
+    [InlineData(new[] { 0 }, -1, 0)]
+    [InlineData(new[] { 1 }, 0, 0)]
+    [InlineData(new[] { 0, 0 }, -1, 0)]
+    [InlineData(new[] { 0, 1 }, 1, 1)]
+    [InlineData(new[] { 1, 0 }, 0, 0)]
+    [InlineData(new[] { 1, 1 }, 1, 1)]
+    [InlineData(new[] { 0, 0, 0 }, -1, 0)]
+    [InlineData(new[] { 0, 0, 1 }, 2, 2)]
+    [InlineData(new[] { 0, 1, 0 }, 1, 1)]
+    [InlineData(new[] { 0, 1, 1 }, 2, 2)]
+    [InlineData(new[] { 1, 0, 0 }, 0, 0)]
+    public void AcquireSession_should_have_expected_behavior(int[] pooledSessionsBeforeAcquire, int acquiredIndex, int pooledSessionsCountAfterAcquire)
+    {
+        var subject = CreateSubject();
+        var mockPooledSessions = new List<Mock<ICoreServerSession>>();
+        foreach (var r in pooledSessionsBeforeAcquire)
         {
-            var cluster = new Mock<IClusterInternal>().Object;
-            var logger = Mock.Of<ILogger<LogCategories.Client>>();
-
-            var result = new CoreServerSessionPool(cluster, logger);
-
-            result._cluster().Should().BeSameAs(cluster);
-            result._pool().Count.Should().Be(0);
+            var sessionMock = CreateMockSession(r == 1);
+            mockPooledSessions.Add(sessionMock);
+            subject._pool().Push(sessionMock.Object);
         }
 
-        [Fact]
-        public void constructor_should_throw_when_cluster_is_null()
-        {
-            var logger = Mock.Of<ILogger<LogCategories.Client>>();
-            var exception = Record.Exception(() => new CoreServerSessionPool(null, logger));
+        var result = subject.AcquireSession();
 
-            var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
-            e.ParamName.Should().Be("cluster");
+        var wrapper = result.Should().BeOfType<CoreServerSessionPool.ReleaseOnDisposeCoreServerSession>().Subject;
+        wrapper._disposed().Should().BeFalse();
+        wrapper._pool().Should().BeSameAs(subject);
+
+        subject._pool().Count.Should().Be(pooledSessionsCountAfterAcquire);
+        if (acquiredIndex == -1)
+        {
+            mockPooledSessions.Select(m => m.Object).Should().NotContain(wrapper.Wrapped);
+        }
+        else
+        {
+            wrapper.Wrapped.Should().BeSameAs(mockPooledSessions[acquiredIndex].Object);
         }
 
-        [Theory]
-        [InlineData(new int[0], -1, 0)]
-        [InlineData(new[] { 0 }, -1, 0)]
-        [InlineData(new[] { 1 }, 0, 0)]
-        [InlineData(new[] { 0, 0 }, -1, 0)]
-        [InlineData(new[] { 0, 1 }, 1, 1)]
-        [InlineData(new[] { 1, 0 }, 0, 0)]
-        [InlineData(new[] { 1, 1 }, 1, 1)]
-        [InlineData(new[] { 0, 0, 0 }, -1, 0)]
-        [InlineData(new[] { 0, 0, 1 }, 2, 2)]
-        [InlineData(new[] { 0, 1, 0 }, 1, 1)]
-        [InlineData(new[] { 0, 1, 1 }, 2, 2)]
-        [InlineData(new[] { 1, 0, 0 }, 0, 0)]
-        public void AcquireSession_should_have_expected_behavior(int[] pooledSessionsBeforeAcquire, int acquiredIndex, int pooledSessionsCountAfterAcquire)
+        for (var i = 0; i < mockPooledSessions.Count; i++)
         {
-            var subject = CreateSubject();
-            var mockPooledSessions = new List<Mock<ICoreServerSession>>();
-            foreach (var r in pooledSessionsBeforeAcquire)
+            var mockPooledSession = mockPooledSessions[i];
+            if (i < acquiredIndex)
             {
-                var sessionMock = CreateMockSession(r == 1);
-                mockPooledSessions.Add(sessionMock);
-                subject._pool().Push(sessionMock.Object);
+                mockPooledSession.Verify(m => m.Dispose(), Times.Never);
             }
-
-            var result = subject.AcquireSession();
-
-            var wrapper = result.Should().BeOfType<CoreServerSessionPool.ReleaseOnDisposeCoreServerSession>().Subject;
-            wrapper._disposed().Should().BeFalse();
-            wrapper._pool().Should().BeSameAs(subject);
-
-            subject._pool().Count.Should().Be(pooledSessionsCountAfterAcquire);
-            if (acquiredIndex == -1)
+            else if (i == acquiredIndex)
             {
-                mockPooledSessions.Select(m => m.Object).Should().NotContain(wrapper.Wrapped);
+                mockPooledSession.Verify(m => m.Dispose(), Times.Never);
             }
             else
             {
-                wrapper.Wrapped.Should().BeSameAs(mockPooledSessions[acquiredIndex].Object);
+                mockPooledSession.Verify(m => m.Dispose(), Times.Once);
             }
-
-            for (var i = 0; i < mockPooledSessions.Count; i++)
-            {
-                var mockPooledSession = mockPooledSessions[i];
-                if (i < acquiredIndex)
-                {
-                    mockPooledSession.Verify(m => m.Dispose(), Times.Never);
-                }
-                else if (i == acquiredIndex)
-                {
-                    mockPooledSession.Verify(m => m.Dispose(), Times.Never);
-                }
-                else
-                {
-                    mockPooledSession.Verify(m => m.Dispose(), Times.Once);
-                }
-            }
-        }
-
-        [Theory]
-        [InlineData(false, false, true)]
-        [InlineData(false, true, false)]
-        [InlineData(true, false, false)]
-        [InlineData(true, true, false)]
-        public void ReleaseSession_should_have_expected_behavior(bool isExpired, bool isDirty, bool shouldReturnToPool)
-        {
-            var subject = CreateSubject();
-            var mockSession = new Mock<ICoreServerSession>();
-            mockSession.Setup(s => s.LastUsedAt).Returns(isExpired ? DateTime.UtcNow.AddHours(-1) : DateTime.UtcNow);
-            if (isDirty)
-            {
-                mockSession.Setup(m => m.IsDirty).Returns(true);
-            }
-
-            subject.ReleaseSession(mockSession.Object);
-
-            if (shouldReturnToPool)
-            {
-                subject._pool().Count().Should().Be(1);
-                mockSession.Verify(m => m.Dispose(), Times.Never);
-            }
-            else
-            {
-                subject._pool().Count().Should().Be(0);
-                mockSession.Verify(m => m.Dispose(), Times.Once);
-            }
-        }
-
-        [Theory]
-        [InlineData(ClusterType.Sharded, null, true)]
-        [InlineData(ClusterType.Sharded, 1741, true)]
-        [InlineData(ClusterType.Sharded, 1739, false)]
-        [InlineData(ClusterType.LoadBalanced, null, false)]
-        [InlineData(ClusterType.LoadBalanced, 1741, false)]
-        [InlineData(ClusterType.LoadBalanced, 1739, false)]
-        public void IsAboutToExpire_should_return_expected_result(ClusterType clusterType, int? lastUsedSecondsAgo, bool isAboutToExpire)
-        {
-            var subject = CreateSubject(clusterType);
-            var mockSession = new Mock<ICoreServerSession>();
-            var lastUsedAt = lastUsedSecondsAgo == null ? (DateTime?)null : DateTime.UtcNow.AddSeconds(-lastUsedSecondsAgo.Value);
-            mockSession.SetupGet(m => m.LastUsedAt).Returns(lastUsedAt);
-
-            var result = subject.IsAboutToExpire(mockSession.Object);
-
-            result.Should().Be(isAboutToExpire);
-        }
-
-        private Mock<ICoreServerSession> CreateMockExpiredSession()
-        {
-            var mockSession = new Mock<ICoreServerSession>();
-            mockSession.SetupGet(m => m.LastUsedAt).Returns(DateTime.UtcNow.AddHours(-1));
-            return mockSession;
-        }
-
-        private Mock<ICoreServerSession> CreateMockRecentlyUsedSession()
-        {
-            var mockSession = new Mock<ICoreServerSession>();
-            mockSession.SetupGet(m => m.LastUsedAt).Returns(DateTime.UtcNow);
-            return mockSession;
-        }
-
-        private Mock<ICoreServerSession> CreateMockSession(bool recentlyUsed)
-        {
-            return recentlyUsed ? CreateMockRecentlyUsedSession() : CreateMockExpiredSession();
-        }
-
-        private CoreServerSessionPool CreateSubject(ClusterType clusterType = ClusterType.Sharded)
-        {
-            var clusterId = new ClusterId();
-            var endPoint = new DnsEndPoint("localhost", 27017);
-            var serverId = new ServerId(clusterId, endPoint);
-            var serverDescription = new ServerDescription(
-                serverId,
-                endPoint,
-                logicalSessionTimeout: TimeSpan.FromMinutes(30),
-                state: ServerState.Connected,
-                type: ServerType.ShardRouter,
-                wireVersionRange: new Range<int>(6, 14));
-
-            var clusterDescription = new ClusterDescription(clusterId, false, null, clusterType, [serverDescription]);
-
-            var mockCluster = new Mock<IClusterInternal>();
-            mockCluster.SetupGet(m => m.Description).Returns(clusterDescription);
-            var logger = Mock.Of<ILogger<LogCategories.Client>>();
-
-            return new CoreServerSessionPool(mockCluster.Object, logger);
         }
     }
 
-    internal static class CoreServerSessionPoolReflector
+    [Theory]
+    [InlineData(false, false, true)]
+    [InlineData(false, true, false)]
+    [InlineData(true, false, false)]
+    [InlineData(true, true, false)]
+    public void ReleaseSession_should_have_expected_behavior(bool isExpired, bool isDirty, bool shouldReturnToPool)
     {
-        public static IClusterInternal _cluster(this CoreServerSessionPool obj)
-            => (IClusterInternal)Reflector.GetFieldValue(obj, "_cluster");
+        var subject = CreateSubject();
+        var mockSession = new Mock<ICoreServerSession>();
+        mockSession.Setup(s => s.LastUsedAt).Returns(isExpired ? DateTime.UtcNow.AddHours(-1) : DateTime.UtcNow);
+        if (isDirty)
+        {
+            mockSession.Setup(m => m.IsDirty).Returns(true);
+        }
 
-        public static ConcurrentStack<ICoreServerSession> _pool(this CoreServerSessionPool obj)
-            => (ConcurrentStack<ICoreServerSession>)Reflector.GetFieldValue(obj, "_pool");
+        subject.ReleaseSession(mockSession.Object);
 
-        public static bool IsAboutToExpire(this CoreServerSessionPool obj, ICoreServerSession session)
-            => (bool)Reflector.Invoke(obj, "IsAboutToExpire", session);
+        if (shouldReturnToPool)
+        {
+            subject._pool().Count().Should().Be(1);
+            mockSession.Verify(m => m.Dispose(), Times.Never);
+        }
+        else
+        {
+            subject._pool().Count().Should().Be(0);
+            mockSession.Verify(m => m.Dispose(), Times.Once);
+        }
     }
 
-    public class ReleaseOnDisposeCoreServerSessionTests
+    [Theory]
+    [InlineData(ClusterType.Sharded, null, true)]
+    [InlineData(ClusterType.Sharded, 1741, true)]
+    [InlineData(ClusterType.Sharded, 1739, false)]
+    [InlineData(ClusterType.LoadBalanced, null, false)]
+    [InlineData(ClusterType.LoadBalanced, 1741, false)]
+    [InlineData(ClusterType.LoadBalanced, 1739, false)]
+    public void IsAboutToExpire_should_return_expected_result(ClusterType clusterType, int? lastUsedSecondsAgo, bool isAboutToExpire)
     {
-        [Fact]
-        public void constructor_should_initialize_instance()
-        {
-            var pool = new Mock<ICoreServerSessionPool>().Object;
-            var wrapped = new Mock<ICoreServerSession>().Object;
+        var subject = CreateSubject(clusterType);
+        var mockSession = new Mock<ICoreServerSession>();
+        var lastUsedAt = lastUsedSecondsAgo == null ? (DateTime?)null : DateTime.UtcNow.AddSeconds(-lastUsedSecondsAgo.Value);
+        mockSession.SetupGet(m => m.LastUsedAt).Returns(lastUsedAt);
 
-            var result = new CoreServerSessionPool.ReleaseOnDisposeCoreServerSession(wrapped, pool);
+        var result = subject.IsAboutToExpire(mockSession.Object);
 
-            result.Wrapped.Should().BeSameAs(wrapped);
-            result._pool().Should().BeSameAs(pool);
-            result._disposed().Should().BeFalse();
-            result._ownsWrapped().Should().BeFalse();
-        }
-
-        [Fact]
-        public void constructor_should_throw_when_wrapped_is_null()
-        {
-            var pool = new Mock<ICoreServerSessionPool>().Object;
-
-            var exception = Record.Exception(() => new CoreServerSessionPool.ReleaseOnDisposeCoreServerSession(null, pool));
-
-            var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
-            e.ParamName.Should().Be("wrapped");
-        }
-
-        [Fact]
-        public void constructor_should_throw_when_pool_is_null()
-        {
-            var wrapped = new Mock<ICoreServerSession>().Object;
-
-            var exception = Record.Exception(() => new CoreServerSessionPool.ReleaseOnDisposeCoreServerSession(wrapped, null));
-
-            var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
-            e.ParamName.Should().Be("pool");
-        }
-
-        [Fact]
-        public void Dispose_should_set_disposed_flag()
-        {
-            var pool = new Mock<ICoreServerSessionPool>().Object;
-            var mockWrapped = new Mock<ICoreServerSession>();
-            var subject = new CoreServerSessionPool.ReleaseOnDisposeCoreServerSession(mockWrapped.Object, pool);
-
-            subject.Dispose();
-
-            subject._disposed().Should().BeTrue();
-        }
-
-        [Fact]
-        public void Dispose_should_call_ReleaseSession()
-        {
-            var mockPool = new Mock<ICoreServerSessionPool>();
-            var mockWrapped = new Mock<ICoreServerSession>();
-            var subject = new CoreServerSessionPool.ReleaseOnDisposeCoreServerSession(mockWrapped.Object, mockPool.Object);
-
-            subject.Dispose();
-
-            mockPool.Verify(m => m.ReleaseSession(mockWrapped.Object), Times.Once);
-            mockWrapped.Verify(m => m.Dispose(), Times.Never);
-        }
-
-        [Fact]
-        public void Dispose_can_be_called_more_than_once()
-        {
-            var mockPool = new Mock<ICoreServerSessionPool>();
-            var mockWrapped = new Mock<ICoreServerSession>();
-            var subject = new CoreServerSessionPool.ReleaseOnDisposeCoreServerSession(mockWrapped.Object, mockPool.Object);
-
-            subject.Dispose();
-            subject.Dispose();
-
-            mockPool.Verify(m => m.ReleaseSession(mockWrapped.Object), Times.Once);
-            mockWrapped.Verify(m => m.Dispose(), Times.Never);
-        }
+        result.Should().Be(isAboutToExpire);
     }
 
-    internal static class ReleaseOnDisposeCoreServerSessionReflector
+    private Mock<ICoreServerSession> CreateMockExpiredSession()
     {
-        public static ICoreServerSessionPool _pool(this CoreServerSessionPool.ReleaseOnDisposeCoreServerSession obj)
-            => (ICoreServerSessionPool)Reflector.GetFieldValue(obj, "_pool");
+        var mockSession = new Mock<ICoreServerSession>();
+        mockSession.SetupGet(m => m.LastUsedAt).Returns(DateTime.UtcNow.AddHours(-1));
+        return mockSession;
     }
+
+    private Mock<ICoreServerSession> CreateMockRecentlyUsedSession()
+    {
+        var mockSession = new Mock<ICoreServerSession>();
+        mockSession.SetupGet(m => m.LastUsedAt).Returns(DateTime.UtcNow);
+        return mockSession;
+    }
+
+    private Mock<ICoreServerSession> CreateMockSession(bool recentlyUsed)
+    {
+        return recentlyUsed ? CreateMockRecentlyUsedSession() : CreateMockExpiredSession();
+    }
+
+    private CoreServerSessionPool CreateSubject(ClusterType clusterType = ClusterType.Sharded)
+    {
+        var clusterId = new ClusterId();
+        var endPoint = new DnsEndPoint("localhost", 27017);
+        var serverId = new ServerId(clusterId, endPoint);
+        var serverDescription = new ServerDescription(
+            serverId,
+            endPoint,
+            logicalSessionTimeout: TimeSpan.FromMinutes(30),
+            state: ServerState.Connected,
+            type: ServerType.ShardRouter,
+            wireVersionRange: new Range<int>(6, 14));
+
+        var clusterDescription = new ClusterDescription(clusterId, false, null, clusterType, [serverDescription]);
+
+        var mockCluster = new Mock<IClusterInternal>();
+        mockCluster.SetupGet(m => m.Description).Returns(clusterDescription);
+        var logger = Mock.Of<ILogger<LogCategories.Client>>();
+
+        return new CoreServerSessionPool(mockCluster.Object, logger);
+    }
+}
+
+internal static class CoreServerSessionPoolReflector
+{
+    public static IClusterInternal _cluster(this CoreServerSessionPool obj)
+        => (IClusterInternal)Reflector.GetFieldValue(obj, "_cluster");
+
+    public static ConcurrentStack<ICoreServerSession> _pool(this CoreServerSessionPool obj)
+        => (ConcurrentStack<ICoreServerSession>)Reflector.GetFieldValue(obj, "_pool");
+
+    public static bool IsAboutToExpire(this CoreServerSessionPool obj, ICoreServerSession session)
+        => (bool)Reflector.Invoke(obj, "IsAboutToExpire", session);
+}
+
+public class ReleaseOnDisposeCoreServerSessionTests
+{
+    [Fact]
+    public void constructor_should_initialize_instance()
+    {
+        var pool = new Mock<ICoreServerSessionPool>().Object;
+        var wrapped = new Mock<ICoreServerSession>().Object;
+
+        var result = new CoreServerSessionPool.ReleaseOnDisposeCoreServerSession(wrapped, pool);
+
+        result.Wrapped.Should().BeSameAs(wrapped);
+        result._pool().Should().BeSameAs(pool);
+        result._disposed().Should().BeFalse();
+        result._ownsWrapped().Should().BeFalse();
+    }
+
+    [Fact]
+    public void constructor_should_throw_when_wrapped_is_null()
+    {
+        var pool = new Mock<ICoreServerSessionPool>().Object;
+
+        var exception = Record.Exception(() => new CoreServerSessionPool.ReleaseOnDisposeCoreServerSession(null, pool));
+
+        var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
+        e.ParamName.Should().Be("wrapped");
+    }
+
+    [Fact]
+    public void constructor_should_throw_when_pool_is_null()
+    {
+        var wrapped = new Mock<ICoreServerSession>().Object;
+
+        var exception = Record.Exception(() => new CoreServerSessionPool.ReleaseOnDisposeCoreServerSession(wrapped, null));
+
+        var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
+        e.ParamName.Should().Be("pool");
+    }
+
+    [Fact]
+    public void Dispose_should_set_disposed_flag()
+    {
+        var pool = new Mock<ICoreServerSessionPool>().Object;
+        var mockWrapped = new Mock<ICoreServerSession>();
+        var subject = new CoreServerSessionPool.ReleaseOnDisposeCoreServerSession(mockWrapped.Object, pool);
+
+        subject.Dispose();
+
+        subject._disposed().Should().BeTrue();
+    }
+
+    [Fact]
+    public void Dispose_should_call_ReleaseSession()
+    {
+        var mockPool = new Mock<ICoreServerSessionPool>();
+        var mockWrapped = new Mock<ICoreServerSession>();
+        var subject = new CoreServerSessionPool.ReleaseOnDisposeCoreServerSession(mockWrapped.Object, mockPool.Object);
+
+        subject.Dispose();
+
+        mockPool.Verify(m => m.ReleaseSession(mockWrapped.Object), Times.Once);
+        mockWrapped.Verify(m => m.Dispose(), Times.Never);
+    }
+
+    [Fact]
+    public void Dispose_can_be_called_more_than_once()
+    {
+        var mockPool = new Mock<ICoreServerSessionPool>();
+        var mockWrapped = new Mock<ICoreServerSession>();
+        var subject = new CoreServerSessionPool.ReleaseOnDisposeCoreServerSession(mockWrapped.Object, mockPool.Object);
+
+        subject.Dispose();
+        subject.Dispose();
+
+        mockPool.Verify(m => m.ReleaseSession(mockWrapped.Object), Times.Once);
+        mockWrapped.Verify(m => m.Dispose(), Times.Never);
+    }
+}
+
+internal static class ReleaseOnDisposeCoreServerSessionReflector
+{
+    public static ICoreServerSessionPool _pool(this CoreServerSessionPool.ReleaseOnDisposeCoreServerSession obj)
+        => (ICoreServerSessionPool)Reflector.GetFieldValue(obj, "_pool");
 }

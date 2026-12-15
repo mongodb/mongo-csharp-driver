@@ -27,72 +27,71 @@ using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregatio
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators.Finalizers;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators;
+
+internal static class SumMethodToExecutableQueryTranslator<TOutput>
 {
-    internal static class SumMethodToExecutableQueryTranslator<TOutput>
+    private static readonly IExecutableQueryFinalizer<TOutput, TOutput> s_finalizer = new SingleOrDefaultFinalizer<TOutput>();
+    private static readonly IReadOnlyMethodInfoSet s_sumOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_sumWithSelectorOverloads;
+
+    static SumMethodToExecutableQueryTranslator()
     {
-        private static readonly IExecutableQueryFinalizer<TOutput, TOutput> s_finalizer = new SingleOrDefaultFinalizer<TOutput>();
-        private static readonly IReadOnlyMethodInfoSet s_sumOverloads;
-        private static readonly IReadOnlyMethodInfoSet s_sumWithSelectorOverloads;
+        s_sumOverloads = MethodInfoSet.Create(
+        [
+            QueryableMethod.SumOverloads,
+            MongoQueryableMethod.SumOverloads
+        ]);
 
-        static SumMethodToExecutableQueryTranslator()
+        s_sumWithSelectorOverloads = MethodInfoSet.Create(
+        [
+            QueryableMethod.SumWithSelectorOverloads,
+            MongoQueryableMethod.SumWithSelectorOverloads
+        ]);
+    }
+
+    public static ExecutableQuery<TDocument, TOutput> Translate<TDocument>(MongoQueryProvider<TDocument> provider, TranslationContext context, MethodCallExpression expression)
+    {
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(s_sumOverloads))
         {
-            s_sumOverloads = MethodInfoSet.Create(
-            [
-                QueryableMethod.SumOverloads,
-                MongoQueryableMethod.SumOverloads
-            ]);
+            var sourceExpression = arguments[0];
+            var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
+            ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method);
 
-            s_sumWithSelectorOverloads = MethodInfoSet.Create(
-            [
-                QueryableMethod.SumWithSelectorOverloads,
-                MongoQueryableMethod.SumWithSelectorOverloads
-            ]);
-        }
-
-        public static ExecutableQuery<TDocument, TOutput> Translate<TDocument>(MongoQueryProvider<TDocument> provider, TranslationContext context, MethodCallExpression expression)
-        {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
-
-            if (method.IsOneOf(s_sumOverloads))
+            var sourceSerializer = pipeline.OutputSerializer;
+            AstExpression valueAst;
+            if (method.IsOneOf(s_sumWithSelectorOverloads))
             {
-                var sourceExpression = arguments[0];
-                var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
-                ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method);
-
-                var sourceSerializer = pipeline.OutputSerializer;
-                AstExpression valueAst;
-                if (method.IsOneOf(s_sumWithSelectorOverloads))
-                {
-                    var selectorLambda = ExpressionHelper.UnquoteLambda(arguments[1]);
-                    var selectorTranslation = ExpressionToAggregationExpressionTranslator.TranslateLambdaBody(context, selectorLambda, sourceSerializer, asRoot: true);
-                    valueAst = selectorTranslation.Ast;
-                }
-                else
-                {
-                    Ensure.That(sourceSerializer is IWrappedValueSerializer, "Expected sourceSerializer to be an IWrappedValueSerializer.", nameof(sourceSerializer));
-                    valueAst = AstExpression.GetField(AstExpression.RootVar, "_v");
-                }
-
-                var outputValueType = expression.GetResultType();
-                var outputValueSerializer = context.SerializationDomain.LookupSerializer(outputValueType);
-                var outputWrappedValueSerializer = WrappedValueSerializer.Create("_v", outputValueSerializer);
-
-                pipeline = pipeline.AddStages(
-                    AstStage.Group(
-                        id: BsonNull.Value,
-                        fields: AstExpression.AccumulatorField("_v", AstUnaryAccumulatorOperator.Sum, valueAst)),
-                    AstStage.Project(AstProject.ExcludeId()),
-                    outputWrappedValueSerializer);
-
-                return ExecutableQuery.Create(
-                    provider,
-                    pipeline,
-                    s_finalizer);
+                var selectorLambda = ExpressionHelper.UnquoteLambda(arguments[1]);
+                var selectorTranslation = ExpressionToAggregationExpressionTranslator.TranslateLambdaBody(context, selectorLambda, sourceSerializer, asRoot: true);
+                valueAst = selectorTranslation.Ast;
+            }
+            else
+            {
+                Ensure.That(sourceSerializer is IWrappedValueSerializer, "Expected sourceSerializer to be an IWrappedValueSerializer.", nameof(sourceSerializer));
+                valueAst = AstExpression.GetField(AstExpression.RootVar, "_v");
             }
 
-            throw new ExpressionNotSupportedException(expression);
+            var outputValueType = expression.GetResultType();
+            var outputValueSerializer = context.SerializationDomain.LookupSerializer(outputValueType);
+            var outputWrappedValueSerializer = WrappedValueSerializer.Create("_v", outputValueSerializer);
+
+            pipeline = pipeline.AddStages(
+                AstStage.Group(
+                    id: BsonNull.Value,
+                    fields: AstExpression.AccumulatorField("_v", AstUnaryAccumulatorOperator.Sum, valueAst)),
+                AstStage.Project(AstProject.ExcludeId()),
+                outputWrappedValueSerializer);
+
+            return ExecutableQuery.Create(
+                provider,
+                pipeline,
+                s_finalizer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

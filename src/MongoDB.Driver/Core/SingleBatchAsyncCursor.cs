@@ -19,66 +19,65 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+internal sealed class SingleBatchAsyncCursor<T> : IAsyncCursor<T>
 {
-    internal sealed class SingleBatchAsyncCursor<T> : IAsyncCursor<T>
+    private bool _disposed;
+    private bool _moved;
+    private readonly IReadOnlyList<T> _current;
+
+    public SingleBatchAsyncCursor(IReadOnlyList<T> current)
     {
-        private bool _disposed;
-        private bool _moved;
-        private readonly IReadOnlyList<T> _current;
+        _current = Ensure.IsNotNull(current, nameof(current));
+    }
 
-        public SingleBatchAsyncCursor(IReadOnlyList<T> current)
-        {
-            _current = Ensure.IsNotNull(current, nameof(current));
-        }
-
-        public IEnumerable<T> Current
-        {
-            get
-            {
-                ThrowIfDisposed();
-                if (!_moved)
-                {
-                    throw new InvalidOperationException("Must call MoveNextAsync first");
-                }
-                return _current;
-            }
-        }
-
-        public bool MoveNext(CancellationToken cancellationToken)
+    public IEnumerable<T> Current
+    {
+        get
         {
             ThrowIfDisposed();
-            if (_moved)
+            if (!_moved)
             {
-                return false;
+                throw new InvalidOperationException("Must call MoveNextAsync first");
             }
-            _moved = true;
-            return true;
+            return _current;
         }
+    }
 
-        public Task<bool> MoveNextAsync(CancellationToken cancellationToken)
+    public bool MoveNext(CancellationToken cancellationToken)
+    {
+        ThrowIfDisposed();
+        if (_moved)
         {
-            ThrowIfDisposed();
-            return Task.FromResult(MoveNext(cancellationToken));
+            return false;
         }
+        _moved = true;
+        return true;
+    }
 
-        public void Dispose()
-        {
-            _disposed = true;
-        }
+    public Task<bool> MoveNextAsync(CancellationToken cancellationToken)
+    {
+        ThrowIfDisposed();
+        return Task.FromResult(MoveNext(cancellationToken));
+    }
 
-        public ValueTask DisposeAsync()
-        {
-            _disposed = true;
-            return default;
-        }
+    public void Dispose()
+    {
+        _disposed = true;
+    }
 
-        private void ThrowIfDisposed()
+    public ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        return default;
+    }
+
+    private void ThrowIfDisposed()
+    {
+        if (_disposed)
         {
-            if (_disposed)
-            {
-                throw new ObjectDisposedException(GetType().Name);
-            }
+            throw new ObjectDisposedException(GetType().Name);
         }
     }
 }

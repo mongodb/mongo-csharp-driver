@@ -21,29 +21,28 @@ using MongoDB.Bson.TestHelpers;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Serializers
+namespace MongoDB.Bson.Tests.Serialization.Serializers;
+
+// Regression test for CSHARP-147.
+public class UnsupportedGuidSerializationExceptionTests
 {
-    // Regression test for CSHARP-147.
-    public class UnsupportedGuidSerializationExceptionTests
+    public class Parent
     {
-        public class Parent
-        {
-            public Child Child { get; set; }
-        }
+        public Child Child { get; set; }
+    }
 
-        public class Child
-        {
-            public Guid Id { get; set; }
-            public int A { get; set; }
-        }
+    public class Child
+    {
+        public Guid Id { get; set; }
+        public int A { get; set; }
+    }
 
-        [Fact]
-        public void Test()
-        {
-            var p = new Parent { Child = new Child() };
-            p.Child.A = 1;
-            var exception = Record.Exception(() => p.ToJson(new JsonWriterSettings()));
-            exception.Should().BeOfType<BsonSerializationException>();
-        }
+    [Fact]
+    public void Test()
+    {
+        var p = new Parent { Child = new Child() };
+        p.Child.A = 1;
+        var exception = Record.Exception(() => p.ToJson(new JsonWriterSettings()));
+        exception.Should().BeOfType<BsonSerializationException>();
     }
 }

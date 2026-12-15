@@ -17,51 +17,50 @@ using System.Linq;
 using MongoDB.Driver.Linq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators;
+
+// Regression test for CSHARP-3979.
+public class FilterDefinitionInjectInWhereTests : Linq3IntegrationTest
 {
-    // Regression test for CSHARP-3979.
-    public class FilterDefinitionInjectInWhereTests : Linq3IntegrationTest
+    [Fact]
+    public void Inject_should_work()
     {
-        [Fact]
-        public void Inject_should_work()
+        var client = DriverTestConfiguration.Client;
+        var database = client.GetDatabase("test");
+        var collection = database.GetCollection<C>("test");
+
+        var filter = Builders<C>.Filter.Eq(c => c.X, 1);
+        var queryable = collection.AsQueryable().Where(x => filter.Inject());
+
+        var stages = Translate(collection, queryable);
+        var expectedStages = new[]
         {
-            var client = DriverTestConfiguration.Client;
-            var database = client.GetDatabase("test");
-            var collection = database.GetCollection<C>("test");
+            "{ $match : { X : 1 } }"
+        };
+        AssertStages(stages, expectedStages);
+    }
 
-            var filter = Builders<C>.Filter.Eq(c => c.X, 1);
-            var queryable = collection.AsQueryable().Where(x => filter.Inject());
+    [Fact]
+    public void Inject_embedded_in_an_expression_should_work()
+    {
+        var client = DriverTestConfiguration.Client;
+        var database = client.GetDatabase("test");
+        var collection = database.GetCollection<C>("test");
 
-            var stages = Translate(collection, queryable);
-            var expectedStages = new[]
-            {
-                "{ $match : { X : 1 } }"
-            };
-            AssertStages(stages, expectedStages);
-        }
+        var filter = Builders<C>.Filter.Lte(c => c.X, 10);
+        var queryable = collection.AsQueryable().Where(x => x.X >= 1 && filter.Inject());
 
-        [Fact]
-        public void Inject_embedded_in_an_expression_should_work()
+        var stages = Translate(collection, queryable);
+        var expectedStages = new[]
         {
-            var client = DriverTestConfiguration.Client;
-            var database = client.GetDatabase("test");
-            var collection = database.GetCollection<C>("test");
+            "{ $match : { $and : [{ X : { $gte : 1 } }, { X : { $lte : 10 } }] } }"
+        };
+        AssertStages(stages, expectedStages);
+    }
 
-            var filter = Builders<C>.Filter.Lte(c => c.X, 10);
-            var queryable = collection.AsQueryable().Where(x => x.X >= 1 && filter.Inject());
-
-            var stages = Translate(collection, queryable);
-            var expectedStages = new[]
-            {
-                "{ $match : { $and : [{ X : { $gte : 1 } }, { X : { $lte : 10 } }] } }"
-            };
-            AssertStages(stages, expectedStages);
-        }
-
-        private class C
-        {
-            public int Id { get; set; }
-            public int X { get; set; }
-        }
+    private class C
+    {
+        public int Id { get; set; }
+        public int X { get; set; }
     }
 }

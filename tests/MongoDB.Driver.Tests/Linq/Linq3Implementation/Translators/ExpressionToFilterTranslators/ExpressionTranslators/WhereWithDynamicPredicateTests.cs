@@ -19,69 +19,68 @@ using System.Linq.Expressions;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators;
+
+[Trait("Category", "Integration")]
+// Regression test for CSHARP-2422.
+public class WhereWithDynamicPredicateTests
 {
-    [Trait("Category", "Integration")]
-    // Regression test for CSHARP-2422.
-    public class WhereWithDynamicPredicateTests
+    [Fact]
+    public void Where_with_lambda_should_work()
     {
-        [Fact]
-        public void Where_with_lambda_should_work()
+        var collection = GetCollection();
+
+        var queryable = collection.AsQueryable()
+            .Where(x => x.X > 0);
+
+        var stages = Linq3TestHelpers.Translate(collection, queryable);
+        var expectedStages = new[]
         {
-            var collection = GetCollection();
+            "{ $match : {  X : { $gt : 0 } } }"
+        };
+        Linq3TestHelpers.AssertStages(stages, expectedStages);
+    }
 
-            var queryable = collection.AsQueryable()
-                .Where(x => x.X > 0);
+    [Theory]
+    [ParameterAttributeData]
+    public void Where_with_dynamically_created_predicate_should_work(
+        [Values("x", null)] string parameterName)
+    {
+        var collection = GetCollection();
+        var predicate = MakePredicate(parameterName);
 
-            var stages = Linq3TestHelpers.Translate(collection, queryable);
-            var expectedStages = new[]
-            {
-                "{ $match : {  X : { $gt : 0 } } }"
-            };
-            Linq3TestHelpers.AssertStages(stages, expectedStages);
-        }
+        var queryable = collection.AsQueryable()
+            .Where(predicate);
 
-        [Theory]
-        [ParameterAttributeData]
-        public void Where_with_dynamically_created_predicate_should_work(
-            [Values("x", null)] string parameterName)
+        var stages = Linq3TestHelpers.Translate(collection, queryable);
+        var expectedStages = new[]
         {
-            var collection = GetCollection();
-            var predicate = MakePredicate(parameterName);
+            "{ $match : {  X : { $gt : 0 } } }"
+        };
+        Linq3TestHelpers.AssertStages(stages, expectedStages);
+    }
 
-            var queryable = collection.AsQueryable()
-                .Where(predicate);
+    private IMongoCollection<C> GetCollection()
+    {
+        var client = DriverTestConfiguration.Client;
+        var database = client.GetDatabase("test");
+        return database.GetCollection<C>("test");
+    }
 
-            var stages = Linq3TestHelpers.Translate(collection, queryable);
-            var expectedStages = new[]
-            {
-                "{ $match : {  X : { $gt : 0 } } }"
-            };
-            Linq3TestHelpers.AssertStages(stages, expectedStages);
-        }
+    private Expression<Func<C, bool>> MakePredicate(string parameterName)
+    {
+        var parameter = Expression.Parameter(typeof(C), parameterName);
+        var memberInfo = typeof(C).GetProperty("X");
+        var body = Expression.MakeBinary(
+            ExpressionType.GreaterThan,
+            Expression.MakeMemberAccess(parameter, memberInfo),
+            Expression.Constant(0));
+        return Expression.Lambda<Func<C, bool>>(body, parameter);
+    }
 
-        private IMongoCollection<C> GetCollection()
-        {
-            var client = DriverTestConfiguration.Client;
-            var database = client.GetDatabase("test");
-            return database.GetCollection<C>("test");
-        }
-
-        private Expression<Func<C, bool>> MakePredicate(string parameterName)
-        {
-            var parameter = Expression.Parameter(typeof(C), parameterName);
-            var memberInfo = typeof(C).GetProperty("X");
-            var body = Expression.MakeBinary(
-                ExpressionType.GreaterThan,
-                Expression.MakeMemberAccess(parameter, memberInfo),
-                Expression.Constant(0));
-            return Expression.Lambda<Func<C, bool>>(body, parameter);
-        }
-
-        private class C
-        {
-            public int Id { get; set; }
-            public int X { get; set; }
-        }
+    private class C
+    {
+        public int Id { get; set; }
+        public int X { get; set; }
     }
 }

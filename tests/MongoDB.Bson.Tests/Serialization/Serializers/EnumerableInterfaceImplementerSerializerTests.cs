@@ -26,279 +26,278 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Serializers
+namespace MongoDB.Bson.Tests.Serialization.Serializers;
+
+public class EnumerableInterfaceImplementerSerializerTests
 {
-    public class EnumerableInterfaceImplementerSerializerTests
+    private static readonly IBsonSerializer s_itemSerializer1;
+    private static readonly IBsonSerializer s_itemSerializer2;
+
+    static EnumerableInterfaceImplementerSerializerTests()
     {
-        private static readonly IBsonSerializer s_itemSerializer1;
-        private static readonly IBsonSerializer s_itemSerializer2;
+        s_itemSerializer1 = new Int32Serializer(BsonType.Int32);
+        s_itemSerializer2 = new Int32Serializer(BsonType.String);
+    }
 
-        static EnumerableInterfaceImplementerSerializerTests()
+    [Fact]
+    public void Equals_null_should_return_false()
+    {
+        var x = new EnumerableInterfaceImplementerSerializer<List<int>>(s_itemSerializer1);
+
+        var result = x.Equals(null);
+
+        result.Should().Be(false);
+    }
+
+    [Fact]
+    public void Equals_object_should_return_false()
+    {
+        var x = new EnumerableInterfaceImplementerSerializer<List<int>>(s_itemSerializer1);
+        var y = new object();
+
+        var result = x.Equals(y);
+
+        result.Should().Be(false);
+    }
+
+    [Fact]
+    public void Equals_self_should_return_true()
+    {
+        var x = new EnumerableInterfaceImplementerSerializer<List<int>>(s_itemSerializer1);
+
+        var result = x.Equals(x);
+
+        result.Should().Be(true);
+    }
+
+    [Fact]
+    public void Equals_with_equal_fields_should_return_true()
+    {
+        var x = new EnumerableInterfaceImplementerSerializer<List<int>>(s_itemSerializer1);
+        var y = new EnumerableInterfaceImplementerSerializer<List<int>>(s_itemSerializer1);
+
+        var result = x.Equals(y);
+
+        result.Should().Be(true);
+    }
+
+    [Fact]
+    public void Equals_with_not_equal_field_should_return_false()
+    {
+        var x = new EnumerableInterfaceImplementerSerializer<List<int>>(s_itemSerializer1);
+        var y = new EnumerableInterfaceImplementerSerializer<List<int>>(s_itemSerializer2);
+
+        var result = x.Equals(y);
+
+        result.Should().Be(false);
+    }
+
+    [Fact]
+    public void GetHashCode_should_return_zero()
+    {
+        var x = new EnumerableInterfaceImplementerSerializer<List<int>>(s_itemSerializer1);
+
+        var result = x.GetHashCode();
+
+        result.Should().Be(0);
+    }
+}
+
+public class EnumerableInterfaceImplementerSerializerGenericTests
+{
+    private static readonly IBsonSerializer<int> s_itemSerializer1;
+    private static readonly IBsonSerializer<int> s_itemSerializer2;
+
+    static EnumerableInterfaceImplementerSerializerGenericTests()
+    {
+        s_itemSerializer1 = new Int32Serializer(BsonType.Int32);
+        s_itemSerializer2 = new Int32Serializer(BsonType.String);
+    }
+
+    public class C : IEnumerable<C>
+    {
+        public int Id;
+        public List<C> Children;
+
+        public IEnumerator<C> GetEnumerator()
         {
-            s_itemSerializer1 = new Int32Serializer(BsonType.Int32);
-            s_itemSerializer2 = new Int32Serializer(BsonType.String);
+            return Children.GetEnumerator();
         }
 
-        [Fact]
-        public void Equals_null_should_return_false()
+        IEnumerator IEnumerable.GetEnumerator()
         {
-            var x = new EnumerableInterfaceImplementerSerializer<List<int>>(s_itemSerializer1);
-
-            var result = x.Equals(null);
-
-            result.Should().Be(false);
-        }
-
-        [Fact]
-        public void Equals_object_should_return_false()
-        {
-            var x = new EnumerableInterfaceImplementerSerializer<List<int>>(s_itemSerializer1);
-            var y = new object();
-
-            var result = x.Equals(y);
-
-            result.Should().Be(false);
-        }
-
-        [Fact]
-        public void Equals_self_should_return_true()
-        {
-            var x = new EnumerableInterfaceImplementerSerializer<List<int>>(s_itemSerializer1);
-
-            var result = x.Equals(x);
-
-            result.Should().Be(true);
-        }
-
-        [Fact]
-        public void Equals_with_equal_fields_should_return_true()
-        {
-            var x = new EnumerableInterfaceImplementerSerializer<List<int>>(s_itemSerializer1);
-            var y = new EnumerableInterfaceImplementerSerializer<List<int>>(s_itemSerializer1);
-
-            var result = x.Equals(y);
-
-            result.Should().Be(true);
-        }
-
-        [Fact]
-        public void Equals_with_not_equal_field_should_return_false()
-        {
-            var x = new EnumerableInterfaceImplementerSerializer<List<int>>(s_itemSerializer1);
-            var y = new EnumerableInterfaceImplementerSerializer<List<int>>(s_itemSerializer2);
-
-            var result = x.Equals(y);
-
-            result.Should().Be(false);
-        }
-
-        [Fact]
-        public void GetHashCode_should_return_zero()
-        {
-            var x = new EnumerableInterfaceImplementerSerializer<List<int>>(s_itemSerializer1);
-
-            var result = x.GetHashCode();
-
-            result.Should().Be(0);
+            return GetEnumerator();
         }
     }
 
-    public class EnumerableInterfaceImplementerSerializerGenericTests
+    [Fact]
+    public void LookupSerializer_should_not_throw_StackOverflowException()
     {
-        private static readonly IBsonSerializer<int> s_itemSerializer1;
-        private static readonly IBsonSerializer<int> s_itemSerializer2;
+        var serializer = BsonSerializer.LookupSerializer<C>();
 
-        static EnumerableInterfaceImplementerSerializerGenericTests()
+        serializer.Should().BeOfType<EnumerableInterfaceImplementerSerializer<C, C>>();
+        var itemSerializer = ((EnumerableInterfaceImplementerSerializer<C, C>)serializer).ItemSerializer;
+        itemSerializer.Should().BeSameAs(serializer);
+    }
+
+    [Fact]
+    public void Serialize_should_return_expected_result()
+    {
+        var subject = CreateSubject();
+
+        using (var stringWriter = new StringWriter())
+        using (var jsonWriter = new JsonWriter(stringWriter))
         {
-            s_itemSerializer1 = new Int32Serializer(BsonType.Int32);
-            s_itemSerializer2 = new Int32Serializer(BsonType.String);
+            var context = BsonSerializationContext.CreateRoot(jsonWriter);
+            var value = new C { Id = 1, Children = new List<C> { new C { Id = 2, Children = new List<C>() } } };
+
+            subject.Serialize(context, value);
+
+            var json = stringWriter.ToString();
+            json.Should().Be("[[]]");
         }
+    }
 
-        public class C : IEnumerable<C>
-        {
-            public int Id;
-            public List<C> Children;
+    [Fact]
+    public void Equals_null_should_return_false()
+    {
+        var x = new EnumerableInterfaceImplementerSerializer<List<int>, int>(s_itemSerializer1);
 
-            public IEnumerator<C> GetEnumerator()
-            {
-                return Children.GetEnumerator();
-            }
+        var result = x.Equals(null);
 
-            IEnumerator IEnumerable.GetEnumerator()
-            {
-                return GetEnumerator();
-            }
-        }
+        result.Should().Be(false);
+    }
 
-        [Fact]
-        public void LookupSerializer_should_not_throw_StackOverflowException()
-        {
-            var serializer = BsonSerializer.LookupSerializer<C>();
+    [Fact]
+    public void Equals_object_should_return_false()
+    {
+        var x = new EnumerableInterfaceImplementerSerializer<List<int>, int>(s_itemSerializer1);
+        var y = new object();
 
-            serializer.Should().BeOfType<EnumerableInterfaceImplementerSerializer<C, C>>();
-            var itemSerializer = ((EnumerableInterfaceImplementerSerializer<C, C>)serializer).ItemSerializer;
-            itemSerializer.Should().BeSameAs(serializer);
-        }
+        var result = x.Equals(y);
 
-        [Fact]
-        public void Serialize_should_return_expected_result()
-        {
-            var subject = CreateSubject();
+        result.Should().Be(false);
+    }
 
-            using (var stringWriter = new StringWriter())
-            using (var jsonWriter = new JsonWriter(stringWriter))
-            {
-                var context = BsonSerializationContext.CreateRoot(jsonWriter);
-                var value = new C { Id = 1, Children = new List<C> { new C { Id = 2, Children = new List<C>() } } };
+    [Fact]
+    public void Equals_self_should_return_true()
+    {
+        var x = new EnumerableInterfaceImplementerSerializer<List<int>, int>(s_itemSerializer1);
 
-                subject.Serialize(context, value);
+        var result = x.Equals(x);
 
-                var json = stringWriter.ToString();
-                json.Should().Be("[[]]");
-            }
-        }
+        result.Should().Be(true);
+    }
 
-        [Fact]
-        public void Equals_null_should_return_false()
-        {
-            var x = new EnumerableInterfaceImplementerSerializer<List<int>, int>(s_itemSerializer1);
+    [Fact]
+    public void Equals_with_equal_fields_should_return_true()
+    {
+        var x = new EnumerableInterfaceImplementerSerializer<List<int>, int>(s_itemSerializer1);
+        var y = new EnumerableInterfaceImplementerSerializer<List<int>, int>(s_itemSerializer1);
 
-            var result = x.Equals(null);
+        var result = x.Equals(y);
 
-            result.Should().Be(false);
-        }
+        result.Should().Be(true);
+    }
 
-        [Fact]
-        public void Equals_object_should_return_false()
-        {
-            var x = new EnumerableInterfaceImplementerSerializer<List<int>, int>(s_itemSerializer1);
-            var y = new object();
+    [Fact]
+    public void Equals_with_not_equal_field_should_return_false()
+    {
+        var x = new EnumerableInterfaceImplementerSerializer<List<int>, int>(s_itemSerializer1);
+        var y = new EnumerableInterfaceImplementerSerializer<List<int>, int>(s_itemSerializer2);
 
-            var result = x.Equals(y);
+        var result = x.Equals(y);
 
-            result.Should().Be(false);
-        }
+        result.Should().Be(false);
+    }
 
-        [Fact]
-        public void Equals_self_should_return_true()
-        {
-            var x = new EnumerableInterfaceImplementerSerializer<List<int>, int>(s_itemSerializer1);
+    [Fact]
+    public void GetHashCode_should_return_zero()
+    {
+        var x = new EnumerableInterfaceImplementerSerializer<List<int>, int>(s_itemSerializer1);
 
-            var result = x.Equals(x);
+        var result = x.GetHashCode();
 
-            result.Should().Be(true);
-        }
+        result.Should().Be(0);
+    }
 
-        [Fact]
-        public void Equals_with_equal_fields_should_return_true()
-        {
-            var x = new EnumerableInterfaceImplementerSerializer<List<int>, int>(s_itemSerializer1);
-            var y = new EnumerableInterfaceImplementerSerializer<List<int>, int>(s_itemSerializer1);
+    private IBsonSerializer<C> CreateSubject()
+    {
+        // create subject without using the global serializer registry
+        var serializerRegistry = new BsonSerializerRegistry();
+        var subject = new EnumerableInterfaceImplementerSerializer<C, C>(serializerRegistry);
+        serializerRegistry.RegisterSerializer(typeof(C), subject);
+        return subject;
+    }
 
-            var result = x.Equals(y);
+    // target type with both an IEnumerable<T> ctor and an ISet<T> ctor — verifies the
+    // existing IEnumerable<T> path still wins (otherwise duplicates would silently collapse)
+    public class BothCtorsEnumerable<T> : IEnumerable<T>
+    {
+        private readonly List<T> _items;
+        public BothCtorsEnumerable(IEnumerable<T> items) { _items = new List<T>(items); }
+        public BothCtorsEnumerable(ISet<T> items) { _items = new List<T>(items); }
+        public IEnumerator<T> GetEnumerator() => _items.GetEnumerator();
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+    }
 
-            result.Should().Be(true);
-        }
+    [Fact]
+    public void Deserialize_should_prefer_enumerable_ctor_over_set_ctor()
+    {
+        const string json = "[1, 2, 2, 3]";
+        var subject = new EnumerableInterfaceImplementerSerializer<BothCtorsEnumerable<int>, int>(s_itemSerializer1);
 
-        [Fact]
-        public void Equals_with_not_equal_field_should_return_false()
-        {
-            var x = new EnumerableInterfaceImplementerSerializer<List<int>, int>(s_itemSerializer1);
-            var y = new EnumerableInterfaceImplementerSerializer<List<int>, int>(s_itemSerializer2);
+        using var reader = new JsonReader(json);
+        var context = BsonDeserializationContext.CreateRoot(reader);
+        var result = subject.Deserialize(context);
 
-            var result = x.Equals(y);
-
-            result.Should().Be(false);
-        }
-
-        [Fact]
-        public void GetHashCode_should_return_zero()
-        {
-            var x = new EnumerableInterfaceImplementerSerializer<List<int>, int>(s_itemSerializer1);
-
-            var result = x.GetHashCode();
-
-            result.Should().Be(0);
-        }
-
-        private IBsonSerializer<C> CreateSubject()
-        {
-            // create subject without using the global serializer registry
-            var serializerRegistry = new BsonSerializerRegistry();
-            var subject = new EnumerableInterfaceImplementerSerializer<C, C>(serializerRegistry);
-            serializerRegistry.RegisterSerializer(typeof(C), subject);
-            return subject;
-        }
-
-        // target type with both an IEnumerable<T> ctor and an ISet<T> ctor — verifies the
-        // existing IEnumerable<T> path still wins (otherwise duplicates would silently collapse)
-        public class BothCtorsEnumerable<T> : IEnumerable<T>
-        {
-            private readonly List<T> _items;
-            public BothCtorsEnumerable(IEnumerable<T> items) { _items = new List<T>(items); }
-            public BothCtorsEnumerable(ISet<T> items) { _items = new List<T>(items); }
-            public IEnumerator<T> GetEnumerator() => _items.GetEnumerator();
-            IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
-        }
-
-        [Fact]
-        public void Deserialize_should_prefer_enumerable_ctor_over_set_ctor()
-        {
-            const string json = "[1, 2, 2, 3]";
-            var subject = new EnumerableInterfaceImplementerSerializer<BothCtorsEnumerable<int>, int>(s_itemSerializer1);
-
-            using var reader = new JsonReader(json);
-            var context = BsonDeserializationContext.CreateRoot(reader);
-            var result = subject.Deserialize(context);
-
-            result.Should().Equal(1, 2, 2, 3);
-        }
+        result.Should().Equal(1, 2, 2, 3);
+    }
 
 #if NET9_0_OR_GREATER
-        [Fact]
-        public void Deserialize_should_use_set_ctor_when_no_other_ctor_matches()
-        {
-            const string json = "[1, 2, 3, 4]";
-            var subject = new EnumerableInterfaceImplementerSerializer<ReadOnlySet<int>, int>(s_itemSerializer1);
+    [Fact]
+    public void Deserialize_should_use_set_ctor_when_no_other_ctor_matches()
+    {
+        const string json = "[1, 2, 3, 4]";
+        var subject = new EnumerableInterfaceImplementerSerializer<ReadOnlySet<int>, int>(s_itemSerializer1);
 
-            using var reader = new JsonReader(json);
-            var context = BsonDeserializationContext.CreateRoot(reader);
-            var result = subject.Deserialize(context);
+        using var reader = new JsonReader(json);
+        var context = BsonDeserializationContext.CreateRoot(reader);
+        var result = subject.Deserialize(context);
 
-            result.Should().BeEquivalentTo(new[] { 1, 2, 3, 4 });
-        }
-
-        [Fact]
-        public void Deserialize_via_set_ctor_should_collapse_duplicates()
-        {
-            const string json = "[1, 2, 2, 3]";
-            var subject = new EnumerableInterfaceImplementerSerializer<ReadOnlySet<int>, int>(s_itemSerializer1);
-
-            using var reader = new JsonReader(json);
-            var context = BsonDeserializationContext.CreateRoot(reader);
-            var result = subject.Deserialize(context);
-
-            result.Should().BeEquivalentTo(new[] { 1, 2, 3 });
-        }
-
-        public class ReadOnlySetHolder
-        {
-            public ReadOnlySet<int> X { get; set; }
-        }
-
-        [Fact]
-        public void ReadOnlySet_should_roundtrip_via_BsonSerializer()
-        {
-            var original = new ReadOnlySetHolder
-            {
-                X = new ReadOnlySet<int>(new HashSet<int> { 1, 2, 3, 4 })
-            };
-
-            var bson = original.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<ReadOnlySetHolder>(bson);
-
-            rehydrated.X.Should().BeEquivalentTo(original.X);
-        }
-#endif
+        result.Should().BeEquivalentTo(new[] { 1, 2, 3, 4 });
     }
+
+    [Fact]
+    public void Deserialize_via_set_ctor_should_collapse_duplicates()
+    {
+        const string json = "[1, 2, 2, 3]";
+        var subject = new EnumerableInterfaceImplementerSerializer<ReadOnlySet<int>, int>(s_itemSerializer1);
+
+        using var reader = new JsonReader(json);
+        var context = BsonDeserializationContext.CreateRoot(reader);
+        var result = subject.Deserialize(context);
+
+        result.Should().BeEquivalentTo(new[] { 1, 2, 3 });
+    }
+
+    public class ReadOnlySetHolder
+    {
+        public ReadOnlySet<int> X { get; set; }
+    }
+
+    [Fact]
+    public void ReadOnlySet_should_roundtrip_via_BsonSerializer()
+    {
+        var original = new ReadOnlySetHolder
+        {
+            X = new ReadOnlySet<int>(new HashSet<int> { 1, 2, 3, 4 })
+        };
+
+        var bson = original.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<ReadOnlySetHolder>(bson);
+
+        rehydrated.X.Should().BeEquivalentTo(original.X);
+    }
+#endif
 }

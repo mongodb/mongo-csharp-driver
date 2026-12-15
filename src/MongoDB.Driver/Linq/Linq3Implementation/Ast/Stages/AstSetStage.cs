@@ -19,38 +19,37 @@ using MongoDB.Bson;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages;
+
+internal sealed class AstSetStage : AstStage
 {
-    internal sealed class AstSetStage : AstStage
+    private readonly IReadOnlyList<AstComputedField> _fields;
+
+    public AstSetStage(IEnumerable<AstComputedField> fields)
     {
-        private readonly IReadOnlyList<AstComputedField> _fields;
+        _fields = fields.AsReadOnlyList();
+    }
 
-        public AstSetStage(IEnumerable<AstComputedField> fields)
+    public IReadOnlyList<AstComputedField> Fields => _fields;
+    public override AstNodeType NodeType => AstNodeType.SetStage;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitSetStage(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument("$set", new BsonDocument(_fields.Select(f => f.RenderAsElement())));
+    }
+
+    public AstSetStage Update(IEnumerable<AstComputedField> fields)
+    {
+        if (fields == _fields)
         {
-            _fields = fields.AsReadOnlyList();
+            return this;
         }
 
-        public IReadOnlyList<AstComputedField> Fields => _fields;
-        public override AstNodeType NodeType => AstNodeType.SetStage;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitSetStage(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument("$set", new BsonDocument(_fields.Select(f => f.RenderAsElement())));
-        }
-
-        public AstSetStage Update(IEnumerable<AstComputedField> fields)
-        {
-            if (fields == _fields)
-            {
-                return this;
-            }
-
-            return new AstSetStage(fields);
-        }
+        return new AstSetStage(fields);
     }
 }

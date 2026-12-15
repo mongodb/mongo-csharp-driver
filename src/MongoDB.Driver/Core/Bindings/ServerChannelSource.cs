@@ -18,48 +18,47 @@ using System.Threading.Tasks;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Driver.Core.Bindings;
+
+internal sealed class ServerChannelSource : IChannelSource
 {
-    internal sealed class ServerChannelSource : IChannelSource
+    private bool _disposed;
+    private readonly IServer _server;
+
+    public ServerChannelSource(IServer server)
     {
-        private bool _disposed;
-        private readonly IServer _server;
+        _server = Ensure.IsNotNull(server, nameof(server));
+    }
 
-        public ServerChannelSource(IServer server)
+    public IServer Server => _server;
+
+    public ServerDescription ServerDescription => _server.Description;
+
+    public void Dispose()
+    {
+        if (!_disposed)
         {
-            _server = Ensure.IsNotNull(server, nameof(server));
+            _disposed = true;
         }
+    }
 
-        public IServer Server => _server;
+    public IChannelHandle GetChannel(OperationContext operationContext)
+    {
+        ThrowIfDisposed();
+        return _server.GetChannel(operationContext);
+    }
 
-        public ServerDescription ServerDescription => _server.Description;
+    public Task<IChannelHandle> GetChannelAsync(OperationContext operationContext)
+    {
+        ThrowIfDisposed();
+        return _server.GetChannelAsync(operationContext);
+    }
 
-        public void Dispose()
+    private void ThrowIfDisposed()
+    {
+        if (_disposed)
         {
-            if (!_disposed)
-            {
-                _disposed = true;
-            }
-        }
-
-        public IChannelHandle GetChannel(OperationContext operationContext)
-        {
-            ThrowIfDisposed();
-            return _server.GetChannel(operationContext);
-        }
-
-        public Task<IChannelHandle> GetChannelAsync(OperationContext operationContext)
-        {
-            ThrowIfDisposed();
-            return _server.GetChannelAsync(operationContext);
-        }
-
-        private void ThrowIfDisposed()
-        {
-            if (_disposed)
-            {
-                throw new ObjectDisposedException(GetType().FullName);
-            }
+            throw new ObjectDisposedException(GetType().FullName);
         }
     }
 }

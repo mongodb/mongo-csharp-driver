@@ -15,32 +15,31 @@
 
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Change stream splitEvent data.
+/// </summary>
+public sealed class ChangeStreamSplitEvent
 {
     /// <summary>
-    /// Change stream splitEvent data.
+    /// Initializes a new instance of the <see cref="ChangeStreamSplitEvent" /> class.
     /// </summary>
-    public sealed class ChangeStreamSplitEvent
+    /// <param name="fragment">Fragment index.</param>
+    /// <param name="of">Total number of fragments.</param>
+    public ChangeStreamSplitEvent(int fragment, int of)
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ChangeStreamSplitEvent" /> class.
-        /// </summary>
-        /// <param name="fragment">Fragment index.</param>
-        /// <param name="of">Total number of fragments.</param>
-        public ChangeStreamSplitEvent(int fragment, int of)
-        {
-            Fragment = Ensure.IsGreaterThanZero(fragment, nameof(of));
-            Of = Ensure.IsGreaterThanZero(of, nameof(of));
-        }
-
-        /// <summary>
-        /// Gets the fragment index, starting at 1.
-        /// </summary>
-        public int Fragment { get; }
-
-        /// <summary>
-        /// Total number of fragments for the event.
-        /// </summary>
-        public int Of { get; }
+        Fragment = Ensure.IsGreaterThanZero(fragment, nameof(of));
+        Of = Ensure.IsGreaterThanZero(of, nameof(of));
     }
+
+    /// <summary>
+    /// Gets the fragment index, starting at 1.
+    /// </summary>
+    public int Fragment { get; }
+
+    /// <summary>
+    /// Total number of fragments for the event.
+    /// </summary>
+    public int Of { get; }
 }

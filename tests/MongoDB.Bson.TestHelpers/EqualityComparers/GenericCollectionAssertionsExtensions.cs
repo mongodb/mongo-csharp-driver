@@ -18,25 +18,24 @@ using System.Collections.Generic;
 using FluentAssertions;
 using FluentAssertions.Collections;
 
-namespace MongoDB.Bson.TestHelpers.EqualityComparers
+namespace MongoDB.Bson.TestHelpers.EqualityComparers;
+
+public static class GenericCollectionAssertionsExtensions
 {
-    public static class GenericCollectionAssertionsExtensions
+    public static AndConstraint<GenericCollectionAssertions<T>> EqualUsing<T>(
+        this GenericCollectionAssertions<T> assertions, IEnumerable<T> expectation, IEqualityComparer<T> comparer, string because = "", params object[] reasonArgs)
     {
-        public static AndConstraint<GenericCollectionAssertions<T>> EqualUsing<T>(
-            this GenericCollectionAssertions<T> assertions, IEnumerable<T> expectation, IEqualityComparer<T> comparer, string because = "", params object[] reasonArgs)
+        Func<T, T, bool> predicate = (x, y) =>
         {
-            Func<T, T, bool> predicate = (x, y) =>
-            {
-                return comparer.Equals(x, y);
-            };
+            return comparer.Equals(x, y);
+        };
 
-            return assertions.Equal(expectation, predicate, because, reasonArgs);
-        }
+        return assertions.Equal(expectation, predicate, because, reasonArgs);
+    }
 
-        public static AndConstraint<GenericCollectionAssertions<T>> EqualUsing<T>(
-            this GenericCollectionAssertions<T> assertions, IEnumerable<T> expectation, IEqualityComparerSource source, string because = "", params object[] reasonArgs)
-        {
-            return assertions.EqualUsing(expectation, source.GetComparer<T>(), because, reasonArgs);
-        }
+    public static AndConstraint<GenericCollectionAssertions<T>> EqualUsing<T>(
+        this GenericCollectionAssertions<T> assertions, IEnumerable<T> expectation, IEqualityComparerSource source, string because = "", params object[] reasonArgs)
+    {
+        return assertions.EqualUsing(expectation, source.GetComparer<T>(), because, reasonArgs);
     }
 }

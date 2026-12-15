@@ -19,119 +19,118 @@ using System.Net;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Shared;
 
-namespace MongoDB.Driver.Authentication.Oidc
+namespace MongoDB.Driver.Authentication.Oidc;
+
+internal sealed class OidcConfiguration
 {
-    internal sealed class OidcConfiguration
+    public const string CallbackMechanismPropertyName = "OIDC_CALLBACK";
+    public const string EnvironmentMechanismPropertyName = "ENVIRONMENT";
+    public const string TokenResourceMechanismPropertyName = "TOKEN_RESOURCE";
+
+    private static readonly ISet<string> s_supportedEnvironments = new HashSet<string> { "test", "azure", "gcp", "k8s" };
+    private readonly int _hashCode;
+
+    public OidcConfiguration(
+        IEnumerable<EndPoint> endPoints,
+        string principalName,
+        IEnumerable<KeyValuePair<string, object>> authMechanismProperties)
     {
-        public const string CallbackMechanismPropertyName = "OIDC_CALLBACK";
-        public const string EnvironmentMechanismPropertyName = "ENVIRONMENT";
-        public const string TokenResourceMechanismPropertyName = "TOKEN_RESOURCE";
+        EndPoints = Ensure.IsNotNullOrEmpty(endPoints, nameof(endPoints));
+        Ensure.IsNotNull(authMechanismProperties, nameof(authMechanismProperties));
+        PrincipalName = principalName;
 
-        private static readonly ISet<string> s_supportedEnvironments = new HashSet<string> { "test", "azure", "gcp", "k8s" };
-        private readonly int _hashCode;
-
-        public OidcConfiguration(
-            IEnumerable<EndPoint> endPoints,
-            string principalName,
-            IEnumerable<KeyValuePair<string, object>> authMechanismProperties)
+        foreach (var authorizationProperty in authMechanismProperties)
         {
-            EndPoints = Ensure.IsNotNullOrEmpty(endPoints, nameof(endPoints));
-            Ensure.IsNotNull(authMechanismProperties, nameof(authMechanismProperties));
-            PrincipalName = principalName;
-
-            foreach (var authorizationProperty in authMechanismProperties)
+            switch (authorizationProperty.Key)
             {
-                switch (authorizationProperty.Key)
-                {
-                    case CallbackMechanismPropertyName:
-                        Callback = GetProperty<IOidcCallback>(authorizationProperty);
-                        break;
-                    case EnvironmentMechanismPropertyName:
-                        Environment = GetProperty<string>(authorizationProperty);
-                        break;
-                    case TokenResourceMechanismPropertyName:
-                        TokenResource = GetProperty<string>(authorizationProperty);
-                        break;
-                    default:
-                        throw new MongoConfigurationException($"Unknown OIDC property '{authorizationProperty.Key}'.");
-                }
-            }
-
-            ValidateOptions();
-            _hashCode = CalculateHashCode();
-
-            static T GetProperty<T>(KeyValuePair<string, object> property)
-            {
-                if (property.Value is T result)
-                {
-                    return result;
-                }
-
-                throw new MongoConfigurationException($"Cannot read {property.Key} property as {typeof(T).Name}");
+                case CallbackMechanismPropertyName:
+                    Callback = GetProperty<IOidcCallback>(authorizationProperty);
+                    break;
+                case EnvironmentMechanismPropertyName:
+                    Environment = GetProperty<string>(authorizationProperty);
+                    break;
+                case TokenResourceMechanismPropertyName:
+                    TokenResource = GetProperty<string>(authorizationProperty);
+                    break;
+                default:
+                    throw new MongoConfigurationException($"Unknown OIDC property '{authorizationProperty.Key}'.");
             }
         }
 
-        public IOidcCallback Callback { get; }
-        public IEnumerable<EndPoint> EndPoints { get; }
-        public string Environment { get; }
-        public string PrincipalName { get; }
-        public string TokenResource { get; }
+        ValidateOptions();
+        _hashCode = CalculateHashCode();
 
-        public override int GetHashCode() => _hashCode;
-
-        public override bool Equals(object obj)
+        static T GetProperty<T>(KeyValuePair<string, object> property)
         {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return
-                obj is OidcConfiguration other &&
-                Environment == other.Environment &&
-                PrincipalName == other.PrincipalName &&
-                object.Equals(Callback, other.Callback) &&
-                TokenResource == other.TokenResource &&
-                EndPoints.SequenceEqual(other.EndPoints, EndPointHelper.EndPointEqualityComparer);
+            if (property.Value is T result)
+            {
+                return result;
+            }
+
+            throw new MongoConfigurationException($"Cannot read {property.Key} property as {typeof(T).Name}");
+        }
+    }
+
+    public IOidcCallback Callback { get; }
+    public IEnumerable<EndPoint> EndPoints { get; }
+    public string Environment { get; }
+    public string PrincipalName { get; }
+    public string TokenResource { get; }
+
+    public override int GetHashCode() => _hashCode;
+
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return
+            obj is OidcConfiguration other &&
+            Environment == other.Environment &&
+            PrincipalName == other.PrincipalName &&
+            object.Equals(Callback, other.Callback) &&
+            TokenResource == other.TokenResource &&
+            EndPoints.SequenceEqual(other.EndPoints, EndPointHelper.EndPointEqualityComparer);
+    }
+
+    private int CalculateHashCode()
+        => new Hasher()
+            .Hash(Environment)
+            .Hash(PrincipalName)
+            .HashElements(EndPoints)
+            .Hash(TokenResource)
+            .GetHashCode();
+
+    private void ValidateOptions()
+    {
+        if (Environment == null && Callback == null)
+        {
+            throw new MongoConfigurationException($"{EnvironmentMechanismPropertyName} or {CallbackMechanismPropertyName} must be configured.");
         }
 
-        private int CalculateHashCode()
-            => new Hasher()
-                .Hash(Environment)
-                .Hash(PrincipalName)
-                .HashElements(EndPoints)
-                .Hash(TokenResource)
-                .GetHashCode();
-
-        private void ValidateOptions()
+        if (Environment != null && Callback != null)
         {
-            if (Environment == null && Callback == null)
-            {
-                throw new MongoConfigurationException($"{EnvironmentMechanismPropertyName} or {CallbackMechanismPropertyName} must be configured.");
-            }
+            throw new MongoConfigurationException($"{CallbackMechanismPropertyName} is mutually exclusive with {EnvironmentMechanismPropertyName}.");
+        }
 
-            if (Environment != null && Callback != null)
-            {
-                throw new MongoConfigurationException($"{CallbackMechanismPropertyName} is mutually exclusive with {EnvironmentMechanismPropertyName}.");
-            }
+        if (Environment != null && !s_supportedEnvironments.Contains(Environment))
+        {
+            throw new MongoConfigurationException($"Not supported value of {EnvironmentMechanismPropertyName} mechanism property: {Environment}.");
+        }
 
-            if (Environment != null && !s_supportedEnvironments.Contains(Environment))
-            {
-                throw new MongoConfigurationException($"Not supported value of {EnvironmentMechanismPropertyName} mechanism property: {Environment}.");
-            }
+        var tokenResourceRequired = Environment == "azure" || Environment == "gcp";
+        if (!tokenResourceRequired && !string.IsNullOrEmpty(TokenResource))
+        {
+            throw new MongoConfigurationException($"{TokenResourceMechanismPropertyName} mechanism property is not supported by {Environment} environment.");
+        }
 
-            var tokenResourceRequired = Environment == "azure" || Environment == "gcp";
-            if (!tokenResourceRequired && !string.IsNullOrEmpty(TokenResource))
-            {
-                throw new MongoConfigurationException($"{TokenResourceMechanismPropertyName} mechanism property is not supported by {Environment} environment.");
-            }
+        if (tokenResourceRequired && string.IsNullOrEmpty(TokenResource))
+        {
+            throw new MongoConfigurationException($"{TokenResourceMechanismPropertyName} mechanism property is required by {Environment} environment.");
+        }
 
-            if (tokenResourceRequired && string.IsNullOrEmpty(TokenResource))
-            {
-                throw new MongoConfigurationException($"{TokenResourceMechanismPropertyName} mechanism property is required by {Environment} environment.");
-            }
-
-            if (Environment == "test" && !string.IsNullOrEmpty(PrincipalName))
-            {
-                throw new MongoConfigurationException($"{nameof(PrincipalName)} is not supported by {Environment} environment.");
-            }
+        if (Environment == "test" && !string.IsNullOrEmpty(PrincipalName))
+        {
+            throw new MongoConfigurationException($"{nameof(PrincipalName)} is not supported by {Environment} environment.");
         }
     }
 }

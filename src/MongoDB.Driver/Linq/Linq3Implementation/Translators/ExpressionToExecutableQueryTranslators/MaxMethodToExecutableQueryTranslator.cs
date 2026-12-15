@@ -25,78 +25,77 @@ using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregatio
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators.Finalizers;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators;
+
+internal static class MaxMethodToExecutableQueryTranslator<TOutput>
 {
-    internal static class MaxMethodToExecutableQueryTranslator<TOutput>
+    private static readonly IExecutableQueryFinalizer<TOutput, TOutput> s_finalizer = new SingleFinalizer<TOutput>();
+    private static readonly IReadOnlyMethodInfoSet s_maxOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_maxWithSelectorOverloads;
+
+    static MaxMethodToExecutableQueryTranslator()
     {
-        private static readonly IExecutableQueryFinalizer<TOutput, TOutput> s_finalizer = new SingleFinalizer<TOutput>();
-        private static readonly IReadOnlyMethodInfoSet s_maxOverloads;
-        private static readonly IReadOnlyMethodInfoSet s_maxWithSelectorOverloads;
+        s_maxOverloads = MethodInfoSet.Create(
+        [
+            QueryableMethod.MaxOverloads,
+            MongoQueryableMethod.MaxOverloads,
+        ]);
 
-        static MaxMethodToExecutableQueryTranslator()
+        s_maxWithSelectorOverloads = MethodInfoSet.Create(
+        [
+            QueryableMethod.MaxWithSelector,
+            MongoQueryableMethod.MaxWithSelectorAsync,
+        ]);
+    }
+
+    public static ExecutableQuery<TDocument, TOutput> Translate<TDocument>(MongoQueryProvider<TDocument> provider, TranslationContext context, MethodCallExpression expression)
+    {
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(s_maxOverloads))
         {
-            s_maxOverloads = MethodInfoSet.Create(
-            [
-                QueryableMethod.MaxOverloads,
-                MongoQueryableMethod.MaxOverloads,
-            ]);
+            var sourceExpression = arguments[0];
+            var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
+            ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method);
 
-            s_maxWithSelectorOverloads = MethodInfoSet.Create(
-            [
-                QueryableMethod.MaxWithSelector,
-                MongoQueryableMethod.MaxWithSelectorAsync,
-            ]);
-        }
-
-        public static ExecutableQuery<TDocument, TOutput> Translate<TDocument>(MongoQueryProvider<TDocument> provider, TranslationContext context, MethodCallExpression expression)
-        {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
-
-            if (method.IsOneOf(s_maxOverloads))
+            var sourceSerializer = pipeline.OutputSerializer;
+            AstExpression valueAst;
+            IBsonSerializer valueSerializer;
+            if (method.IsOneOf(s_maxWithSelectorOverloads))
             {
-                var sourceExpression = arguments[0];
-                var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
-                ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method);
-
-                var sourceSerializer = pipeline.OutputSerializer;
-                AstExpression valueAst;
-                IBsonSerializer valueSerializer;
-                if (method.IsOneOf(s_maxWithSelectorOverloads))
+                var selectorLambda = ExpressionHelper.UnquoteLambda(arguments[1]);
+                var selectorTranslation = ExpressionToAggregationExpressionTranslator.TranslateLambdaBody(context, selectorLambda, sourceSerializer, asRoot: true);
+                if (SerializationHelper.IsRepresentedAsDocument(selectorTranslation.Serializer))
                 {
-                    var selectorLambda = ExpressionHelper.UnquoteLambda(arguments[1]);
-                    var selectorTranslation = ExpressionToAggregationExpressionTranslator.TranslateLambdaBody(context, selectorLambda, sourceSerializer, asRoot: true);
-                    if (SerializationHelper.IsRepresentedAsDocument(selectorTranslation.Serializer))
-                    {
-                        valueAst = selectorTranslation.Ast;
-                        valueSerializer = selectorTranslation.Serializer;
-                    }
-                    else
-                    {
-                        valueAst = AstExpression.ComputedDocument(new[] { AstExpression.ComputedField("_v", selectorTranslation.Ast) });
-                        valueSerializer = WrappedValueSerializer.Create("_v", selectorTranslation.Serializer);
-                    }
+                    valueAst = selectorTranslation.Ast;
+                    valueSerializer = selectorTranslation.Serializer;
                 }
                 else
                 {
-                    valueAst = AstExpression.RootVar;
-                    valueSerializer = pipeline.OutputSerializer;
+                    valueAst = AstExpression.ComputedDocument(new[] { AstExpression.ComputedField("_v", selectorTranslation.Ast) });
+                    valueSerializer = WrappedValueSerializer.Create("_v", selectorTranslation.Serializer);
                 }
-
-                pipeline = pipeline.AddStages(
-                    AstStage.Group(
-                        id: BsonNull.Value,
-                        fields: AstExpression.AccumulatorField("_max", AstUnaryAccumulatorOperator.Max, valueAst)),
-                    AstStage.ReplaceRoot(AstExpression.GetField(AstExpression.RootVar, "_max")),
-                    valueSerializer);
-
-                return ExecutableQuery.Create(
-                    provider,
-                    pipeline,
-                    s_finalizer);
+            }
+            else
+            {
+                valueAst = AstExpression.RootVar;
+                valueSerializer = pipeline.OutputSerializer;
             }
 
-            throw new ExpressionNotSupportedException(expression);
+            pipeline = pipeline.AddStages(
+                AstStage.Group(
+                    id: BsonNull.Value,
+                    fields: AstExpression.AccumulatorField("_max", AstUnaryAccumulatorOperator.Max, valueAst)),
+                AstStage.ReplaceRoot(AstExpression.GetField(AstExpression.RootVar, "_max")),
+                valueSerializer);
+
+            return ExecutableQuery.Create(
+                provider,
+                pipeline,
+                s_finalizer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

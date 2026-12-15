@@ -18,38 +18,37 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages;
+
+internal sealed class AstRedactStage : AstStage
 {
-    internal sealed class AstRedactStage : AstStage
+    private readonly AstExpression _expression;
+
+    public AstRedactStage(AstExpression expression)
     {
-        private readonly AstExpression _expression;
+        _expression = Ensure.IsNotNull(expression, nameof(expression));
+    }
 
-        public AstRedactStage(AstExpression expression)
+    public AstExpression Expression => _expression;
+    public override AstNodeType NodeType => AstNodeType.RedactStage;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitRedactStage(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument("$redact", _expression.Render());
+    }
+
+    public AstRedactStage Update(AstExpression expression)
+    {
+        if (expression == _expression)
         {
-            _expression = Ensure.IsNotNull(expression, nameof(expression));
+            return this;
         }
 
-        public AstExpression Expression => _expression;
-        public override AstNodeType NodeType => AstNodeType.RedactStage;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitRedactStage(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument("$redact", _expression.Render());
-        }
-
-        public AstRedactStage Update(AstExpression expression)
-        {
-            if (expression == _expression)
-            {
-                return this;
-            }
-
-            return new AstRedactStage(expression);
-        }
+        return new AstRedactStage(expression);
     }
 }

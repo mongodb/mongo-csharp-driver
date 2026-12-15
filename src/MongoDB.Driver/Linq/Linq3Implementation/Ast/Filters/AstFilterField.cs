@@ -17,39 +17,38 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
+
+internal sealed class AstFilterField : AstNode
 {
-    internal sealed class AstFilterField : AstNode
+    private readonly string _path;
+
+    public AstFilterField(string path)
     {
-        private readonly string _path;
-
-        public AstFilterField(string path)
-        {
-            _path = Ensure.IsNotNull(path, nameof(path));
-        }
-
-        public string Path => _path;
-        public override AstNodeType NodeType => AstNodeType.FilterField;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitFilterField(this);
-        }
-
-        public AstFilterField SubField(string subFieldName)
-        {
-            Ensure.IsNotNull(subFieldName, nameof(subFieldName));
-
-            if (_path == "@<current>")
-            {
-                return new AstFilterField(subFieldName);
-            }
-            else
-            {
-                return new AstFilterField(_path + "." + subFieldName);
-            }
-        }
-
-        public override BsonValue Render() => _path;
+        _path = Ensure.IsNotNull(path, nameof(path));
     }
+
+    public string Path => _path;
+    public override AstNodeType NodeType => AstNodeType.FilterField;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitFilterField(this);
+    }
+
+    public AstFilterField SubField(string subFieldName)
+    {
+        Ensure.IsNotNull(subFieldName, nameof(subFieldName));
+
+        if (_path == "@<current>")
+        {
+            return new AstFilterField(subFieldName);
+        }
+        else
+        {
+            return new AstFilterField(_path + "." + subFieldName);
+        }
+    }
+
+    public override BsonValue Render() => _path;
 }

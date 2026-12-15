@@ -23,145 +23,144 @@ using MongoDB.Driver.Core.Events;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Clusters
+namespace MongoDB.Driver.Core.Clusters;
+
+internal sealed class SingleServerCluster : Cluster
 {
-    internal sealed class SingleServerCluster : Cluster
+    private IClusterableServer _server;
+    private readonly InterlockedInt32 _state;
+    private readonly string _replicaSetName;
+
+    public SingleServerCluster(ClusterSettings settings, IClusterableServerFactory serverFactory, IEventSubscriber eventSubscriber, ILoggerFactory loggerFactory, ClientMetadata clientMetadata)
+        : base(settings, serverFactory, eventSubscriber, loggerFactory, clientMetadata)
     {
-        private IClusterableServer _server;
-        private readonly InterlockedInt32 _state;
-        private readonly string _replicaSetName;
+        Ensure.That(settings.DirectConnection, $"DirectConnection mode is not supported for {nameof(SingleServerCluster)}.");
+        Ensure.That(settings.SrvMaxHosts == 0, "srvMaxHosts cannot be used with a single server cluster.");
+        Ensure.IsEqualTo(settings.EndPoints.Count, 1, nameof(settings.EndPoints.Count));
 
-        public SingleServerCluster(ClusterSettings settings, IClusterableServerFactory serverFactory, IEventSubscriber eventSubscriber, ILoggerFactory loggerFactory, ClientMetadata clientMetadata)
-            : base(settings, serverFactory, eventSubscriber, loggerFactory, clientMetadata)
+        _replicaSetName = settings.ReplicaSetName;
+        _state = new InterlockedInt32(State.Initial);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        Stopwatch stopwatch = null;
+        if (_state.TryChange(State.Disposed))
         {
-            Ensure.That(settings.DirectConnection, $"DirectConnection mode is not supported for {nameof(SingleServerCluster)}.");
-            Ensure.That(settings.SrvMaxHosts == 0, "srvMaxHosts cannot be used with a single server cluster.");
-            Ensure.IsEqualTo(settings.EndPoints.Count, 1, nameof(settings.EndPoints.Count));
-
-            _replicaSetName = settings.ReplicaSetName;
-            _state = new InterlockedInt32(State.Initial);
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            Stopwatch stopwatch = null;
-            if (_state.TryChange(State.Disposed))
+            if (disposing)
             {
-                if (disposing)
+                _clusterEventLogger.LogAndPublish(new ClusterClosingEvent(ClusterId));
+
+                stopwatch = Stopwatch.StartNew();
+
+                if (_server != null)
                 {
-                    _clusterEventLogger.LogAndPublish(new ClusterClosingEvent(ClusterId));
+                    ReleaseServerSessionPool();
 
-                    stopwatch = Stopwatch.StartNew();
+                    _clusterEventLogger.LogAndPublish(new ClusterRemovingServerEvent(_server.ServerId, "Removing server."));
 
-                    if (_server != null)
-                    {
-                        ReleaseServerSessionPool();
+                    _server.DescriptionChanged -= ServerDescriptionChanged;
+                    _server.Dispose();
 
-                        _clusterEventLogger.LogAndPublish(new ClusterRemovingServerEvent(_server.ServerId, "Removing server."));
-
-                        _server.DescriptionChanged -= ServerDescriptionChanged;
-                        _server.Dispose();
-
-                        _clusterEventLogger.LogAndPublish(new ClusterRemovedServerEvent(_server.ServerId, "Server removed.", stopwatch.Elapsed));
-                    }
-                    stopwatch.Stop();
+                    _clusterEventLogger.LogAndPublish(new ClusterRemovedServerEvent(_server.ServerId, "Server removed.", stopwatch.Elapsed));
                 }
-            }
-
-            base.Dispose(disposing);
-
-            if (stopwatch != null)
-            {
-                _clusterEventLogger.LogAndPublish(new ClusterClosedEvent(ClusterId, stopwatch.Elapsed));
-            }
-        }
-
-        public override IEnumerable<IClusterableServer> Servers
-        {
-            get
-            {
-                if (_server == null)
-                {
-                    return [];
-                }
-
-                return [_server];
-            }
-        }
-
-        public override void Initialize()
-        {
-            base.Initialize();
-            if (_state.TryChange(State.Initial, State.Open))
-            {
-                _clusterEventLogger.LogAndPublish(new ClusterOpeningEvent(ClusterId, Settings));
-
-                var stopwatch = Stopwatch.StartNew();
-                _server = CreateServer(Settings.EndPoints[0]);
-                var newClusterDescription = Description
-                    .WithType(Settings.GetInitialClusterType())
-                    .WithServerDescription(_server.Description);
-
-                _clusterEventLogger.LogAndPublish(new ClusterAddingServerEvent(ClusterId, _server.EndPoint));
-
-                _server.DescriptionChanged += ServerDescriptionChanged;
                 stopwatch.Stop();
-
-                _clusterEventLogger.LogAndPublish(new ClusterAddedServerEvent(_server.ServerId, stopwatch.Elapsed));
-
-                UpdateClusterDescription(newClusterDescription);
-
-                _server.Initialize();
-
-                _clusterEventLogger.LogAndPublish(new ClusterOpenedEvent(ClusterId, Settings, stopwatch.Elapsed));
             }
         }
 
-        protected override void RequestHeartbeat()
+        base.Dispose(disposing);
+
+        if (stopwatch != null)
         {
-            _server.RequestHeartbeat();
+            _clusterEventLogger.LogAndPublish(new ClusterClosedEvent(ClusterId, stopwatch.Elapsed));
         }
+    }
 
-        private void ServerDescriptionChanged(object sender, ServerDescriptionChangedEventArgs args)
+    public override IEnumerable<IClusterableServer> Servers
+    {
+        get
         {
-            var newServerDescription = args.NewServerDescription;
-            var newClusterDescription = Description;
-
-            if (_replicaSetName != null)
+            if (_server == null)
             {
-                var replicaSetConfig = newServerDescription.ReplicaSetConfig;
-                if (replicaSetConfig == null || replicaSetConfig.Name != _replicaSetName)
-                {
-                    // if the replica set name does not match then the ServerType in the ServerDescription MUST be replaced with Unknown
-                    newServerDescription = newServerDescription.With(type: ServerType.Unknown);
-                }
+                return [];
             }
 
-            newClusterDescription = newClusterDescription.WithServerDescription(newServerDescription);
-
-            var shouldClusterDescriptionChangedEventBePublished = !args.OldServerDescription.SdamEquals(args.NewServerDescription);
-            UpdateClusterDescription(newClusterDescription, shouldClusterDescriptionChangedEventBePublished);
+            return [_server];
         }
+    }
 
-        protected override bool TryGetServer(EndPoint endPoint, out IClusterableServer server)
+    public override void Initialize()
+    {
+        base.Initialize();
+        if (_state.TryChange(State.Initial, State.Open))
         {
-            if (EndPointHelper.Equals(_server.EndPoint, endPoint))
+            _clusterEventLogger.LogAndPublish(new ClusterOpeningEvent(ClusterId, Settings));
+
+            var stopwatch = Stopwatch.StartNew();
+            _server = CreateServer(Settings.EndPoints[0]);
+            var newClusterDescription = Description
+                .WithType(Settings.GetInitialClusterType())
+                .WithServerDescription(_server.Description);
+
+            _clusterEventLogger.LogAndPublish(new ClusterAddingServerEvent(ClusterId, _server.EndPoint));
+
+            _server.DescriptionChanged += ServerDescriptionChanged;
+            stopwatch.Stop();
+
+            _clusterEventLogger.LogAndPublish(new ClusterAddedServerEvent(_server.ServerId, stopwatch.Elapsed));
+
+            UpdateClusterDescription(newClusterDescription);
+
+            _server.Initialize();
+
+            _clusterEventLogger.LogAndPublish(new ClusterOpenedEvent(ClusterId, Settings, stopwatch.Elapsed));
+        }
+    }
+
+    protected override void RequestHeartbeat()
+    {
+        _server.RequestHeartbeat();
+    }
+
+    private void ServerDescriptionChanged(object sender, ServerDescriptionChangedEventArgs args)
+    {
+        var newServerDescription = args.NewServerDescription;
+        var newClusterDescription = Description;
+
+        if (_replicaSetName != null)
+        {
+            var replicaSetConfig = newServerDescription.ReplicaSetConfig;
+            if (replicaSetConfig == null || replicaSetConfig.Name != _replicaSetName)
             {
-                server = _server;
-                return true;
-            }
-            else
-            {
-                server = null;
-                return false;
+                // if the replica set name does not match then the ServerType in the ServerDescription MUST be replaced with Unknown
+                newServerDescription = newServerDescription.With(type: ServerType.Unknown);
             }
         }
 
-        private static class State
+        newClusterDescription = newClusterDescription.WithServerDescription(newServerDescription);
+
+        var shouldClusterDescriptionChangedEventBePublished = !args.OldServerDescription.SdamEquals(args.NewServerDescription);
+        UpdateClusterDescription(newClusterDescription, shouldClusterDescriptionChangedEventBePublished);
+    }
+
+    protected override bool TryGetServer(EndPoint endPoint, out IClusterableServer server)
+    {
+        if (EndPointHelper.Equals(_server.EndPoint, endPoint))
         {
-            public const int Initial = 0;
-            public const int Open = 1;
-            public const int Disposed = 2;
+            server = _server;
+            return true;
         }
+        else
+        {
+            server = null;
+            return false;
+        }
+    }
+
+    private static class State
+    {
+        public const int Initial = 0;
+        public const int Open = 1;
+        public const int Disposed = 2;
     }
 }

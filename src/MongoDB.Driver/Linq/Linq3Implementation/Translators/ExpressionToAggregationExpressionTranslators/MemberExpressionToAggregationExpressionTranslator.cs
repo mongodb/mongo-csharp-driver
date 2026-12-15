@@ -28,238 +28,237 @@ using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.PropertyTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators;
+
+internal static class MemberExpressionToAggregationExpressionTranslator
 {
-    internal static class MemberExpressionToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MemberExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MemberExpression expression)
+        var containerExpression = expression.Expression;
+        var member = expression.Member;
+
+        if (member is PropertyInfo property && property.DeclaringType.IsNullable())
         {
-            var containerExpression = expression.Expression;
-            var member = expression.Member;
-
-            if (member is PropertyInfo property && property.DeclaringType.IsNullable())
+            switch (property.Name)
             {
-                switch (property.Name)
-                {
-                    case "HasValue": return HasValuePropertyToAggregationExpressionTranslator.Translate(context, expression);
-                    case "Value": return ValuePropertyToAggregationExpressionTranslator.Translate(context, expression);
-                    default: break;
-                }
+                case "HasValue": return HasValuePropertyToAggregationExpressionTranslator.Translate(context, expression);
+                case "Value": return ValuePropertyToAggregationExpressionTranslator.Translate(context, expression);
+                default: break;
+            }
+        }
+
+        if (TryTranslateDictionaryProperty(context, expression, containerExpression, member, out var translatedDictionaryProperty))
+        {
+            return translatedDictionaryProperty;
+        }
+
+        if (typeof(BsonValue).IsAssignableFrom(containerExpression.Type))
+        {
+            throw new ExpressionNotSupportedException(expression); // TODO: support BsonValue properties
+        }
+
+        var containerTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, containerExpression);
+        if (containerTranslation.Serializer is IWrappedValueSerializer wrappedValueSerializer)
+        {
+            var unwrappedValueAst = AstExpression.GetField(containerTranslation.Ast, wrappedValueSerializer.FieldName);
+            containerTranslation = new TranslatedExpression(containerExpression, unwrappedValueAst, wrappedValueSerializer.ValueSerializer);
+        }
+
+        if (containerExpression.Type.IsTupleOrValueTuple())
+        {
+            return TranslateTupleItemProperty(expression, containerTranslation);
+        }
+
+        if (!DocumentSerializerHelper.AreMembersRepresentedAsFields(containerTranslation.Serializer, out _))
+        {
+            if (member is PropertyInfo propertyInfo && propertyInfo.Name == "Length")
+            {
+                return LengthPropertyToAggregationExpressionTranslator.Translate(context, expression);
             }
 
-            if (TryTranslateDictionaryProperty(context, expression, containerExpression, member, out var translatedDictionaryProperty))
+            if (TryTranslateCollectionCountProperty(expression, containerTranslation, member, out var translatedCount))
             {
-                return translatedDictionaryProperty;
+                return translatedCount;
             }
 
-            if (typeof(BsonValue).IsAssignableFrom(containerExpression.Type))
+            if (TryTranslateDateTimeProperty(expression, containerTranslation, member, out var translatedDateTimeProperty))
             {
-                throw new ExpressionNotSupportedException(expression); // TODO: support BsonValue properties
+                return translatedDateTimeProperty;
+            }
+        }
+
+        var serializationInfo = DocumentSerializerHelper.GetMemberSerializationInfo(expression, containerTranslation.Serializer, member.Name);
+        AstExpression ast;
+        if (serializationInfo.ElementPath == null)
+        {
+            ast = AstExpression.GetField(containerTranslation.Ast, serializationInfo.ElementName);
+        }
+        else
+        {
+            ast = containerTranslation.Ast;
+            foreach (var subFieldName in serializationInfo.ElementPath)
+            {
+                ast = AstExpression.GetField(ast, subFieldName);
+            }
+        }
+        return new TranslatedExpression(expression, ast, serializationInfo.Serializer);
+    }
+
+    private static TranslatedExpression TranslateTupleItemProperty(MemberExpression expression, TranslatedExpression containerTranslation)
+    {
+        if (containerTranslation.Serializer is IBsonTupleSerializer tupleSerializer)
+        {
+            var itemName = expression.Member.Name;
+            if (TupleSerializer.TryParseItemName(itemName, out var itemNumber))
+            {
+                var ast = AstExpression.ArrayElemAt(containerTranslation.Ast, index: itemNumber - 1);
+                var itemSerializer = tupleSerializer.GetItemSerializer(itemNumber);
+                return new TranslatedExpression(expression, ast, itemSerializer);
             }
 
-            var containerTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, containerExpression);
-            if (containerTranslation.Serializer is IWrappedValueSerializer wrappedValueSerializer)
-            {
-                var unwrappedValueAst = AstExpression.GetField(containerTranslation.Ast, wrappedValueSerializer.FieldName);
-                containerTranslation = new TranslatedExpression(containerExpression, unwrappedValueAst, wrappedValueSerializer.ValueSerializer);
-            }
+            throw new ExpressionNotSupportedException(expression, because: $"Item name is not valid: {itemName}");
+        }
 
-            if (containerExpression.Type.IsTupleOrValueTuple())
-            {
-                return TranslateTupleItemProperty(expression, containerTranslation);
-            }
+        throw new ExpressionNotSupportedException(expression, because: $"serializer {containerTranslation.Serializer.GetType().FullName} does not implement IBsonTupleSerializer");
+    }
 
-            if (!DocumentSerializerHelper.AreMembersRepresentedAsFields(containerTranslation.Serializer, out _))
-            {
-                if (member is PropertyInfo propertyInfo && propertyInfo.Name == "Length")
-                {
-                    return LengthPropertyToAggregationExpressionTranslator.Translate(context, expression);
-                }
+    private static bool TryTranslateCollectionCountProperty(MemberExpression expression, TranslatedExpression container, MemberInfo memberInfo, out TranslatedExpression result)
+    {
+        if (EnumerableProperty.IsCountProperty(expression))
+        {
+            SerializationHelper.EnsureRepresentationIsArray(expression, container.Serializer);
 
-                if (TryTranslateCollectionCountProperty(expression, containerTranslation, member, out var translatedCount))
-                {
-                    return translatedCount;
-                }
+            var ast = AstExpression.Size(container.Ast);
+            var serializer = Int32Serializer.Instance;
 
-                if (TryTranslateDateTimeProperty(expression, containerTranslation, member, out var translatedDateTimeProperty))
-                {
-                    return translatedDateTimeProperty;
-                }
-            }
+            result = new TranslatedExpression(expression, ast, serializer);
+            return true;
+        }
 
-            var serializationInfo = DocumentSerializerHelper.GetMemberSerializationInfo(expression, containerTranslation.Serializer, member.Name);
+        result = null;
+        return false;
+    }
+
+    private static bool TryTranslateDateTimeProperty(MemberExpression expression, TranslatedExpression container, MemberInfo memberInfo, out TranslatedExpression result)
+    {
+        result = null;
+
+        if (container.Expression.Type == typeof(DateTime) && memberInfo is PropertyInfo propertyInfo)
+        {
             AstExpression ast;
-            if (serializationInfo.ElementPath == null)
+            IBsonSerializer serializer;
+
+            switch (propertyInfo.Name)
             {
-                ast = AstExpression.GetField(containerTranslation.Ast, serializationInfo.ElementName);
-            }
-            else
-            {
-                ast = containerTranslation.Ast;
-                foreach (var subFieldName in serializationInfo.ElementPath)
-                {
-                    ast = AstExpression.GetField(ast, subFieldName);
-                }
-            }
-            return new TranslatedExpression(expression, ast, serializationInfo.Serializer);
-        }
+                case "Date":
+                    ast = AstExpression.DateTrunc(container.Ast, "day");
+                    serializer = container.Serializer;
+                    break;
 
-        private static TranslatedExpression TranslateTupleItemProperty(MemberExpression expression, TranslatedExpression containerTranslation)
-        {
-            if (containerTranslation.Serializer is IBsonTupleSerializer tupleSerializer)
-            {
-                var itemName = expression.Member.Name;
-                if (TupleSerializer.TryParseItemName(itemName, out var itemNumber))
-                {
-                    var ast = AstExpression.ArrayElemAt(containerTranslation.Ast, index: itemNumber - 1);
-                    var itemSerializer = tupleSerializer.GetItemSerializer(itemNumber);
-                    return new TranslatedExpression(expression, ast, itemSerializer);
-                }
+                case "DayOfWeek":
+                    ast = AstExpression.Subtract(AstExpression.DatePart(AstDatePart.DayOfWeek, container.Ast), 1);
+                    serializer = new EnumSerializer<DayOfWeek>(BsonType.Int32);
+                    break;
 
-                throw new ExpressionNotSupportedException(expression, because: $"Item name is not valid: {itemName}");
-            }
+                case "TimeOfDay":
+                    var endDate = container.Ast;
+                    var startDate = AstExpression.DateTrunc(container.Ast, "day");
+                    ast = AstExpression.DateDiff(startDate, endDate, "millisecond");
+                    serializer = new TimeSpanSerializer(BsonType.Int64, TimeSpanUnits.Milliseconds);
+                    break;
 
-            throw new ExpressionNotSupportedException(expression, because: $"serializer {containerTranslation.Serializer.GetType().FullName} does not implement IBsonTupleSerializer");
-        }
-
-        private static bool TryTranslateCollectionCountProperty(MemberExpression expression, TranslatedExpression container, MemberInfo memberInfo, out TranslatedExpression result)
-        {
-            if (EnumerableProperty.IsCountProperty(expression))
-            {
-                SerializationHelper.EnsureRepresentationIsArray(expression, container.Serializer);
-
-                var ast = AstExpression.Size(container.Ast);
-                var serializer = Int32Serializer.Instance;
-
-                result = new TranslatedExpression(expression, ast, serializer);
-                return true;
-            }
-
-            result = null;
-            return false;
-        }
-
-        private static bool TryTranslateDateTimeProperty(MemberExpression expression, TranslatedExpression container, MemberInfo memberInfo, out TranslatedExpression result)
-        {
-            result = null;
-
-            if (container.Expression.Type == typeof(DateTime) && memberInfo is PropertyInfo propertyInfo)
-            {
-                AstExpression ast;
-                IBsonSerializer serializer;
-
-                switch (propertyInfo.Name)
-                {
-                    case "Date":
-                        ast = AstExpression.DateTrunc(container.Ast, "day");
-                        serializer = container.Serializer;
-                        break;
-
-                    case "DayOfWeek":
-                        ast = AstExpression.Subtract(AstExpression.DatePart(AstDatePart.DayOfWeek, container.Ast), 1);
-                        serializer = new EnumSerializer<DayOfWeek>(BsonType.Int32);
-                        break;
-
-                    case "TimeOfDay":
-                        var endDate = container.Ast;
-                        var startDate = AstExpression.DateTrunc(container.Ast, "day");
-                        ast = AstExpression.DateDiff(startDate, endDate, "millisecond");
-                        serializer = new TimeSpanSerializer(BsonType.Int64, TimeSpanUnits.Milliseconds);
-                        break;
-
-                    default:
-                        var datePart = propertyInfo.Name switch
-                        {
-                            "Day" => AstDatePart.DayOfMonth,
-                            "DayOfWeek" => AstDatePart.DayOfWeek,
-                            "DayOfYear" => AstDatePart.DayOfYear,
-                            "Hour" => AstDatePart.Hour,
-                            "Millisecond" => AstDatePart.Millisecond,
-                            "Minute" => AstDatePart.Minute,
-                            "Month" => AstDatePart.Month,
-                            "Second" => AstDatePart.Second,
-                            "Year" => AstDatePart.Year,
-                            _ => throw new ExpressionNotSupportedException(expression)
-                        };
-                        ast = AstExpression.DatePart(datePart, container.Ast);
-                        serializer = new Int32Serializer();
-                        break;
-                }
-
-                result = new TranslatedExpression(expression, ast, serializer);
-                return true;
-            }
-
-            return false;
-        }
-
-        private static bool TryTranslateDictionaryProperty(TranslationContext context, MemberExpression expression, Expression containerExpression, MemberInfo memberInfo, out TranslatedExpression translatedDictionaryProperty)
-        {
-            if (memberInfo is PropertyInfo propertyInfo)
-            {
-                var declaringType = propertyInfo.DeclaringType;
-                var declaringTypeDefinition = declaringType.IsConstructedGenericType ? declaringType.GetGenericTypeDefinition() : null;
-                if (declaringTypeDefinition == typeof(Dictionary<,>) || declaringTypeDefinition == typeof(IDictionary<,>))
-                {
-                    var containerTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, containerExpression);
-                    var containerAst = containerTranslation.Ast;
-
-                    if (containerTranslation.Serializer is IBsonDictionarySerializer dictionarySerializer)
+                default:
+                    var datePart = propertyInfo.Name switch
                     {
-                        var dictionaryRepresentation = dictionarySerializer.DictionaryRepresentation;
-                        var keySerializer = dictionarySerializer.KeySerializer;
-                        var valueSerializer = dictionarySerializer.ValueSerializer;
-                        var kvpVar = AstExpression.Var("kvp");
+                        "Day" => AstDatePart.DayOfMonth,
+                        "DayOfWeek" => AstDatePart.DayOfWeek,
+                        "DayOfYear" => AstDatePart.DayOfYear,
+                        "Hour" => AstDatePart.Hour,
+                        "Millisecond" => AstDatePart.Millisecond,
+                        "Minute" => AstDatePart.Minute,
+                        "Month" => AstDatePart.Month,
+                        "Second" => AstDatePart.Second,
+                        "Year" => AstDatePart.Year,
+                        _ => throw new ExpressionNotSupportedException(expression)
+                    };
+                    ast = AstExpression.DatePart(datePart, container.Ast);
+                    serializer = new Int32Serializer();
+                    break;
+            }
 
-                        switch (propertyInfo.Name)
-                        {
-                            case "Keys":
-                                var keysAst = dictionaryRepresentation switch
+            result = new TranslatedExpression(expression, ast, serializer);
+            return true;
+        }
+
+        return false;
+    }
+
+    private static bool TryTranslateDictionaryProperty(TranslationContext context, MemberExpression expression, Expression containerExpression, MemberInfo memberInfo, out TranslatedExpression translatedDictionaryProperty)
+    {
+        if (memberInfo is PropertyInfo propertyInfo)
+        {
+            var declaringType = propertyInfo.DeclaringType;
+            var declaringTypeDefinition = declaringType.IsConstructedGenericType ? declaringType.GetGenericTypeDefinition() : null;
+            if (declaringTypeDefinition == typeof(Dictionary<,>) || declaringTypeDefinition == typeof(IDictionary<,>))
+            {
+                var containerTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, containerExpression);
+                var containerAst = containerTranslation.Ast;
+
+                if (containerTranslation.Serializer is IBsonDictionarySerializer dictionarySerializer)
+                {
+                    var dictionaryRepresentation = dictionarySerializer.DictionaryRepresentation;
+                    var keySerializer = dictionarySerializer.KeySerializer;
+                    var valueSerializer = dictionarySerializer.ValueSerializer;
+                    var kvpVar = AstExpression.Var("kvp");
+
+                    switch (propertyInfo.Name)
+                    {
+                        case "Keys":
+                            var keysAst = dictionaryRepresentation switch
+                            {
+                                DictionaryRepresentation.ArrayOfDocuments => AstExpression.Map(containerAst, kvpVar, AstExpression.GetField(kvpVar, "k")),
+                                DictionaryRepresentation.ArrayOfArrays => AstExpression.Map(containerAst, kvpVar, AstExpression.ArrayElemAt(kvpVar, 0)),
+                                _ => throw new ExpressionNotSupportedException(expression, $"Unexpected dictionary representation: {dictionaryRepresentation}")
+                            };
+                            var keysSerializer = declaringTypeDefinition == typeof(Dictionary<,>)
+                                ? DictionaryKeyCollectionSerializer.Create(keySerializer, valueSerializer)
+                                : ICollectionSerializer.Create(keySerializer);
+                            translatedDictionaryProperty = new TranslatedExpression(expression, keysAst, keysSerializer);
+                            return true;
+
+                        case "Values":
+                            if (declaringTypeDefinition == typeof(Dictionary<,>))
+                            {
+                                var kvpPairsAst = dictionaryRepresentation switch
                                 {
-                                    DictionaryRepresentation.ArrayOfDocuments => AstExpression.Map(containerAst, kvpVar, AstExpression.GetField(kvpVar, "k")),
-                                    DictionaryRepresentation.ArrayOfArrays => AstExpression.Map(containerAst, kvpVar, AstExpression.ArrayElemAt(kvpVar, 0)),
+                                    DictionaryRepresentation.ArrayOfDocuments => containerAst,
+                                    DictionaryRepresentation.ArrayOfArrays => AstExpression.Map(containerAst, kvpVar, AstExpression.ComputedDocument([("k", AstExpression.ArrayElemAt(kvpVar, 0)), ("v", AstExpression.ArrayElemAt(kvpVar, 1))])),
                                     _ => throw new ExpressionNotSupportedException(expression, $"Unexpected dictionary representation: {dictionaryRepresentation}")
                                 };
-                                var keysSerializer = declaringTypeDefinition == typeof(Dictionary<,>)
-                                    ? DictionaryKeyCollectionSerializer.Create(keySerializer, valueSerializer)
-                                    : ICollectionSerializer.Create(keySerializer);
-                                translatedDictionaryProperty = new TranslatedExpression(expression, keysAst, keysSerializer);
+                                var valuesSerializer = DictionaryValueCollectionSerializer.Create(keySerializer, valueSerializer);
+                                translatedDictionaryProperty = new TranslatedExpression(expression, kvpPairsAst, valuesSerializer);
                                 return true;
-
-                            case "Values":
-                                if (declaringTypeDefinition == typeof(Dictionary<,>))
+                            }
+                            else if (declaringTypeDefinition == typeof(IDictionary<,>))
+                            {
+                                var valuesAst = dictionaryRepresentation switch
                                 {
-                                    var kvpPairsAst = dictionaryRepresentation switch
-                                    {
-                                        DictionaryRepresentation.ArrayOfDocuments => containerAst,
-                                        DictionaryRepresentation.ArrayOfArrays => AstExpression.Map(containerAst, kvpVar, AstExpression.ComputedDocument([("k", AstExpression.ArrayElemAt(kvpVar, 0)), ("v", AstExpression.ArrayElemAt(kvpVar, 1))])),
-                                        _ => throw new ExpressionNotSupportedException(expression, $"Unexpected dictionary representation: {dictionaryRepresentation}")
-                                    };
-                                    var valuesSerializer = DictionaryValueCollectionSerializer.Create(keySerializer, valueSerializer);
-                                    translatedDictionaryProperty = new TranslatedExpression(expression, kvpPairsAst, valuesSerializer);
-                                    return true;
-                                }
-                                else if (declaringTypeDefinition == typeof(IDictionary<,>))
-                                {
-                                    var valuesAst = dictionaryRepresentation switch
-                                    {
-                                        DictionaryRepresentation.ArrayOfArrays => AstExpression.Map(containerAst, kvpVar, AstExpression.ArrayElemAt(kvpVar, 1)),
-                                        DictionaryRepresentation.ArrayOfDocuments => AstExpression.Map(containerAst, kvpVar, AstExpression.GetField(kvpVar, "v")),
-                                        _ => throw new ExpressionNotSupportedException(expression, $"Unexpected dictionary representation: {dictionaryRepresentation}")
-                                    };
-                                    var valuesSerializer = ICollectionSerializer.Create(valueSerializer);
-                                    translatedDictionaryProperty = new TranslatedExpression(expression, valuesAst, valuesSerializer);
-                                    return true;
-                                }
-                                break;
-                        }
-
+                                    DictionaryRepresentation.ArrayOfArrays => AstExpression.Map(containerAst, kvpVar, AstExpression.ArrayElemAt(kvpVar, 1)),
+                                    DictionaryRepresentation.ArrayOfDocuments => AstExpression.Map(containerAst, kvpVar, AstExpression.GetField(kvpVar, "v")),
+                                    _ => throw new ExpressionNotSupportedException(expression, $"Unexpected dictionary representation: {dictionaryRepresentation}")
+                                };
+                                var valuesSerializer = ICollectionSerializer.Create(valueSerializer);
+                                translatedDictionaryProperty = new TranslatedExpression(expression, valuesAst, valuesSerializer);
+                                return true;
+                            }
+                            break;
                     }
+
                 }
             }
-
-            translatedDictionaryProperty = null;
-            return false;
         }
+
+        translatedDictionaryProperty = null;
+        return false;
     }
 }

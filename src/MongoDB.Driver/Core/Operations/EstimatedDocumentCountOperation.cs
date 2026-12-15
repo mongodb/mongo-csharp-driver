@@ -21,109 +21,108 @@ using MongoDB.Driver.Core.Events;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+internal sealed class EstimatedDocumentCountOperation : IReadOperation<long>
 {
-    internal sealed class EstimatedDocumentCountOperation : IReadOperation<long>
+    private readonly CollectionNamespace _collectionNamespace;
+    private BsonValue _comment;
+    private bool _enableOverloadRetargeting;
+    private int _maxAdaptiveRetries;
+    private TimeSpan? _maxTime;
+    private readonly MessageEncoderSettings _messageEncoderSettings;
+    private ReadConcern _readConcern = ReadConcern.Default;
+    private bool _retryRequested;
+
+    public EstimatedDocumentCountOperation(CollectionNamespace collectionNamespace, MessageEncoderSettings messageEncoderSettings)
     {
-        private readonly CollectionNamespace _collectionNamespace;
-        private BsonValue _comment;
-        private bool _enableOverloadRetargeting;
-        private int _maxAdaptiveRetries;
-        private TimeSpan? _maxTime;
-        private readonly MessageEncoderSettings _messageEncoderSettings;
-        private ReadConcern _readConcern = ReadConcern.Default;
-        private bool _retryRequested;
+        _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
+        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings, nameof(messageEncoderSettings));
+    }
 
-        public EstimatedDocumentCountOperation(CollectionNamespace collectionNamespace, MessageEncoderSettings messageEncoderSettings)
+    public CollectionNamespace CollectionNamespace => _collectionNamespace;
+
+    public BsonValue Comment
+    {
+        get => _comment;
+        set => _comment = value;
+    }
+
+    public TimeSpan? MaxTime
+    {
+        get => _maxTime;
+        set => _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value, nameof(value));
+    }
+
+    public MessageEncoderSettings MessageEncoderSettings => _messageEncoderSettings;
+
+    public string OperationName => "count";
+
+    public ReadConcern ReadConcern
+    {
+        get => _readConcern;
+        set => _readConcern = Ensure.IsNotNull(value, nameof(value));
+    }
+
+    public bool EnableOverloadRetargeting
+    {
+        get => _enableOverloadRetargeting;
+        set => _enableOverloadRetargeting = value;
+    }
+
+    public int MaxAdaptiveRetries
+    {
+        get => _maxAdaptiveRetries;
+        set => _maxAdaptiveRetries = value;
+    }
+
+    public bool RetryRequested
+    {
+        get => _retryRequested;
+        set => _retryRequested = value;
+    }
+
+    public bool IsOperationRetryable => true;
+
+    public long Execute(OperationContext operationContext, IReadBinding binding)
+    {
+        Ensure.IsNotNull(binding, nameof(binding));
+
+        using (BeginOperation())
+        using (var context = new RetryableReadContext(binding, _retryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting))
         {
-            _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
-            _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings, nameof(messageEncoderSettings));
+            var operation = CreateCountOperation();
+
+            return operation.Execute(operationContext, context);
         }
+    }
 
-        public CollectionNamespace CollectionNamespace => _collectionNamespace;
+    public async Task<long> ExecuteAsync(OperationContext operationContext, IReadBinding binding)
+    {
+        Ensure.IsNotNull(binding, nameof(binding));
 
-        public BsonValue Comment
+        using (BeginOperation())
+        using (var context = new RetryableReadContext(binding, _retryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting))
         {
-            get => _comment;
-            set => _comment = value;
-        }
+            var operation = CreateCountOperation();
 
-        public TimeSpan? MaxTime
+            return await operation.ExecuteAsync(operationContext, context).ConfigureAwait(false);
+        }
+    }
+
+    private EventContext.OperationIdDisposer BeginOperation() => EventContext.BeginOperation(null, OperationName);
+
+    private IExecutableInRetryableReadContext<long> CreateCountOperation()
+    {
+        var countOperation = new CountOperation(_collectionNamespace, _messageEncoderSettings)
         {
-            get => _maxTime;
-            set => _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value, nameof(value));
-        }
-
-        public MessageEncoderSettings MessageEncoderSettings => _messageEncoderSettings;
-
-        public string OperationName => "count";
-
-        public ReadConcern ReadConcern
-        {
-            get => _readConcern;
-            set => _readConcern = Ensure.IsNotNull(value, nameof(value));
-        }
-
-        public bool EnableOverloadRetargeting
-        {
-            get => _enableOverloadRetargeting;
-            set => _enableOverloadRetargeting = value;
-        }
-
-        public int MaxAdaptiveRetries
-        {
-            get => _maxAdaptiveRetries;
-            set => _maxAdaptiveRetries = value;
-        }
-
-        public bool RetryRequested
-        {
-            get => _retryRequested;
-            set => _retryRequested = value;
-        }
-
-        public bool IsOperationRetryable => true;
-
-        public long Execute(OperationContext operationContext, IReadBinding binding)
-        {
-            Ensure.IsNotNull(binding, nameof(binding));
-
-            using (BeginOperation())
-            using (var context = new RetryableReadContext(binding, _retryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting))
-            {
-                var operation = CreateCountOperation();
-
-                return operation.Execute(operationContext, context);
-            }
-        }
-
-        public async Task<long> ExecuteAsync(OperationContext operationContext, IReadBinding binding)
-        {
-            Ensure.IsNotNull(binding, nameof(binding));
-
-            using (BeginOperation())
-            using (var context = new RetryableReadContext(binding, _retryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting))
-            {
-                var operation = CreateCountOperation();
-
-                return await operation.ExecuteAsync(operationContext, context).ConfigureAwait(false);
-            }
-        }
-
-        private EventContext.OperationIdDisposer BeginOperation() => EventContext.BeginOperation(null, OperationName);
-
-        private IExecutableInRetryableReadContext<long> CreateCountOperation()
-        {
-            var countOperation = new CountOperation(_collectionNamespace, _messageEncoderSettings)
-            {
-                Comment = _comment,
-                EnableOverloadRetargeting = _enableOverloadRetargeting,
-                MaxAdaptiveRetries = _maxAdaptiveRetries,
-                MaxTime = _maxTime,
-                ReadConcern = _readConcern,
-                RetryRequested = _retryRequested
-            };
-            return countOperation;
-        }
+            Comment = _comment,
+            EnableOverloadRetargeting = _enableOverloadRetargeting,
+            MaxAdaptiveRetries = _maxAdaptiveRetries,
+            MaxTime = _maxTime,
+            ReadConcern = _readConcern,
+            RetryRequested = _retryRequested
+        };
+        return countOperation;
     }
 }

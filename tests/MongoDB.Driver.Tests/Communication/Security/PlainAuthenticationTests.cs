@@ -20,69 +20,68 @@ using MongoDB.Driver;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Communication.Security
+namespace MongoDB.Driver.Tests.Communication.Security;
+
+[Trait("Category", "Authentication")]
+[Trait("Category", "PlainMechanism")]
+public class PlainAuthenticationTests
 {
-    [Trait("Category", "Authentication")]
-    [Trait("Category", "PlainMechanism")]
-    public class PlainAuthenticationTests
+    private static readonly string s_collectionName = "test";
+
+    private readonly MongoClientSettings _settings;
+
+    public PlainAuthenticationTests()
     {
-        private static readonly string s_collectionName = "test";
+        _settings = MongoClientSettings.FromUrl(new MongoUrl(CoreTestConfiguration.UnredactedConnectionString));
+    }
 
-        private readonly MongoClientSettings _settings;
+    [Fact]
+    public void TestNoCredentials()
+    {
+        RequireEnvironment.Check().EnvironmentVariable("PLAIN_AUTH_TESTS_ENABLED");
+        _settings.Credential = null;
+        var client = new MongoClient(_settings);
 
-        public PlainAuthenticationTests()
+        Assert.Throws<MongoCommandException>(() =>
         {
-            _settings = MongoClientSettings.FromUrl(new MongoUrl(CoreTestConfiguration.UnredactedConnectionString));
-        }
+            client
+                .GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
+                .GetCollection<BsonDocument>(s_collectionName)
+                .CountDocuments(new BsonDocument());
+        });
+    }
 
-        [Fact]
-        public void TestNoCredentials()
+    [Fact]
+    public void TestSuccessfulAuthentication()
+    {
+        RequireEnvironment.Check().EnvironmentVariable("PLAIN_AUTH_TESTS_ENABLED");
+        var client = new MongoClient(_settings);
+
+        var result = client
+            .GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
+            .GetCollection<BsonDocument>(s_collectionName)
+            .FindSync(new BsonDocument())
+            .ToList();
+
+        Assert.NotNull(result);
+    }
+
+    [Fact]
+    public void TestBadPassword()
+    {
+        RequireEnvironment.Check().EnvironmentVariable("PLAIN_AUTH_TESTS_ENABLED");
+        var currentCredential = _settings.Credential;
+        _settings.Credential = MongoCredential.CreatePlainCredential(currentCredential.Source, currentCredential.Username, "wrongPassword");
+
+        var client = new MongoClient(_settings);
+
+        Assert.Throws<MongoAuthenticationException>(() =>
         {
-            RequireEnvironment.Check().EnvironmentVariable("PLAIN_AUTH_TESTS_ENABLED");
-            _settings.Credential = null;
-            var client = new MongoClient(_settings);
-
-            Assert.Throws<MongoCommandException>(() =>
-            {
-                client
-                    .GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
-                    .GetCollection<BsonDocument>(s_collectionName)
-                    .CountDocuments(new BsonDocument());
-            });
-        }
-
-        [Fact]
-        public void TestSuccessfulAuthentication()
-        {
-            RequireEnvironment.Check().EnvironmentVariable("PLAIN_AUTH_TESTS_ENABLED");
-            var client = new MongoClient(_settings);
-
-            var result = client
+            client
                 .GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
                 .GetCollection<BsonDocument>(s_collectionName)
                 .FindSync(new BsonDocument())
                 .ToList();
-
-            Assert.NotNull(result);
-        }
-
-        [Fact]
-        public void TestBadPassword()
-        {
-            RequireEnvironment.Check().EnvironmentVariable("PLAIN_AUTH_TESTS_ENABLED");
-            var currentCredential = _settings.Credential;
-            _settings.Credential = MongoCredential.CreatePlainCredential(currentCredential.Source, currentCredential.Username, "wrongPassword");
-
-            var client = new MongoClient(_settings);
-
-            Assert.Throws<MongoAuthenticationException>(() =>
-            {
-                client
-                    .GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
-                    .GetCollection<BsonDocument>(s_collectionName)
-                    .FindSync(new BsonDocument())
-                    .ToList();
-            });
-        }
+        });
     }
 }

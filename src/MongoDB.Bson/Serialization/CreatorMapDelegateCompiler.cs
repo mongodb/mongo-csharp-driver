@@ -19,108 +19,107 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
 
-namespace MongoDB.Bson.Serialization
+namespace MongoDB.Bson.Serialization;
+
+/// <summary>
+/// A helper class used to create and compile delegates for creator maps.
+/// </summary>
+public class CreatorMapDelegateCompiler : ExpressionVisitor
 {
+    private ParameterExpression _prototypeParameter;
+    private Dictionary<MemberInfo, ParameterExpression> _parameters;
+
     /// <summary>
-    /// A helper class used to create and compile delegates for creator maps.
+    /// Creates and compiles a delegate that calls a constructor.
     /// </summary>
-    public class CreatorMapDelegateCompiler : ExpressionVisitor
+    /// <param name="constructorInfo">The constructor.</param>
+    /// <returns>A delegate that calls the constructor.</returns>
+    public Delegate CompileConstructorDelegate(ConstructorInfo constructorInfo)
     {
-        private ParameterExpression _prototypeParameter;
-        private Dictionary<MemberInfo, ParameterExpression> _parameters;
+        // build and compile the following delegate:
+        // (p1, p2, ...) => new TClass(p1, p2, ...)
 
-        /// <summary>
-        /// Creates and compiles a delegate that calls a constructor.
-        /// </summary>
-        /// <param name="constructorInfo">The constructor.</param>
-        /// <returns>A delegate that calls the constructor.</returns>
-        public Delegate CompileConstructorDelegate(ConstructorInfo constructorInfo)
+        var parameters = constructorInfo.GetParameters().Select(p => Expression.Parameter(p.ParameterType, p.Name)).ToArray();
+        var body = Expression.New(constructorInfo, parameters);
+        var lambda = Expression.Lambda(body, parameters);
+        return lambda.Compile();
+    }
+
+    /// <summary>
+    /// Creates and compiles a delegate from a lambda expression.
+    /// </summary>
+    /// <typeparam name="TClass">The type of the class.</typeparam>
+    /// <param name="creatorLambda">The lambda expression.</param>
+    /// <param name="arguments">The arguments for the delegate's parameters.</param>
+    /// <returns>A delegate.</returns>
+    public Delegate CompileCreatorDelegate<TClass>(Expression<Func<TClass, TClass>> creatorLambda, out IEnumerable<MemberInfo> arguments)
+    {
+        // transform c => expression (where c is the prototype parameter)
+        // to (p1, p2, ...) => expression' where expression' is expression with every c.X replaced by p#
+
+        _prototypeParameter = creatorLambda.Parameters[0];
+        _parameters = new Dictionary<MemberInfo, ParameterExpression>();
+        var body = Visit(creatorLambda.Body);
+        var lambda = Expression.Lambda(body, _parameters.Values.ToArray());
+        var @delegate = lambda.Compile();
+
+        arguments = _parameters.Keys.ToArray();
+        return @delegate;
+    }
+
+    /// <summary>
+    /// Creates and compiles a delegate that calls a factory method.
+    /// </summary>
+    /// <param name="methodInfo">the method.</param>
+    /// <returns>A delegate that calls the factory method.</returns>
+    public Delegate CompileFactoryMethodDelegate(MethodInfo methodInfo)
+    {
+        // build and compile the following delegate:
+        // (p1, p2, ...) => factoryMethod(p1, p2, ...)
+
+        var parameters = methodInfo.GetParameters().Select(p => Expression.Parameter(p.ParameterType, p.Name)).ToArray();
+        var body = Expression.Call(methodInfo, parameters);
+        var lambda = Expression.Lambda(body, parameters);
+        return lambda.Compile();
+    }
+
+    /// <summary>
+    /// Visits a MemberExpression.
+    /// </summary>
+    /// <param name="node">The MemberExpression.</param>
+    /// <returns>The MemberExpression (possibly modified).</returns>
+    protected override Expression VisitMember(MemberExpression node)
+    {
+        if (node.Expression == _prototypeParameter)
         {
-            // build and compile the following delegate:
-            // (p1, p2, ...) => new TClass(p1, p2, ...)
+            var memberInfo = node.Member;
 
-            var parameters = constructorInfo.GetParameters().Select(p => Expression.Parameter(p.ParameterType, p.Name)).ToArray();
-            var body = Expression.New(constructorInfo, parameters);
-            var lambda = Expression.Lambda(body, parameters);
-            return lambda.Compile();
-        }
-
-        /// <summary>
-        /// Creates and compiles a delegate from a lambda expression.
-        /// </summary>
-        /// <typeparam name="TClass">The type of the class.</typeparam>
-        /// <param name="creatorLambda">The lambda expression.</param>
-        /// <param name="arguments">The arguments for the delegate's parameters.</param>
-        /// <returns>A delegate.</returns>
-        public Delegate CompileCreatorDelegate<TClass>(Expression<Func<TClass, TClass>> creatorLambda, out IEnumerable<MemberInfo> arguments)
-        {
-            // transform c => expression (where c is the prototype parameter)
-            // to (p1, p2, ...) => expression' where expression' is expression with every c.X replaced by p#
-
-            _prototypeParameter = creatorLambda.Parameters[0];
-            _parameters = new Dictionary<MemberInfo, ParameterExpression>();
-            var body = Visit(creatorLambda.Body);
-            var lambda = Expression.Lambda(body, _parameters.Values.ToArray());
-            var @delegate = lambda.Compile();
-
-            arguments = _parameters.Keys.ToArray();
-            return @delegate;
-        }
-
-        /// <summary>
-        /// Creates and compiles a delegate that calls a factory method.
-        /// </summary>
-        /// <param name="methodInfo">the method.</param>
-        /// <returns>A delegate that calls the factory method.</returns>
-        public Delegate CompileFactoryMethodDelegate(MethodInfo methodInfo)
-        {
-            // build and compile the following delegate:
-            // (p1, p2, ...) => factoryMethod(p1, p2, ...)
-
-            var parameters = methodInfo.GetParameters().Select(p => Expression.Parameter(p.ParameterType, p.Name)).ToArray();
-            var body = Expression.Call(methodInfo, parameters);
-            var lambda = Expression.Lambda(body, parameters);
-            return lambda.Compile();
-        }
-
-        /// <summary>
-        /// Visits a MemberExpression.
-        /// </summary>
-        /// <param name="node">The MemberExpression.</param>
-        /// <returns>The MemberExpression (possibly modified).</returns>
-        protected override Expression VisitMember(MemberExpression node)
-        {
-            if (node.Expression == _prototypeParameter)
+            ParameterExpression parameter;
+            if (!_parameters.TryGetValue(memberInfo, out parameter))
             {
-                var memberInfo = node.Member;
-
-                ParameterExpression parameter;
-                if (!_parameters.TryGetValue(memberInfo, out parameter))
-                {
-                    var parameterName = string.Format("_p{0}_", _parameters.Count + 1); // avoid naming conflicts with body
-                    parameter = Expression.Parameter(node.Type, parameterName);
-                    _parameters.Add(memberInfo, parameter);
-                }
-
-                return parameter;
+                var parameterName = string.Format("_p{0}_", _parameters.Count + 1); // avoid naming conflicts with body
+                parameter = Expression.Parameter(node.Type, parameterName);
+                _parameters.Add(memberInfo, parameter);
             }
 
-            return base.VisitMember(node);
+            return parameter;
         }
 
-        /// <summary>
-        /// Visits a ParameterExpression.
-        /// </summary>
-        /// <param name="node">The ParameterExpression.</param>
-        /// <returns>The ParameterExpression (possibly modified).</returns>
-        protected override Expression VisitParameter(ParameterExpression node)
+        return base.VisitMember(node);
+    }
+
+    /// <summary>
+    /// Visits a ParameterExpression.
+    /// </summary>
+    /// <param name="node">The ParameterExpression.</param>
+    /// <returns>The ParameterExpression (possibly modified).</returns>
+    protected override Expression VisitParameter(ParameterExpression node)
+    {
+        if (node == _prototypeParameter)
         {
-            if (node == _prototypeParameter)
-            {
-                throw new BsonSerializationException("The only operations allowed on the prototype parameter are accessing a field or property.");
-            }
-
-            return base.VisitParameter(node);
+            throw new BsonSerializationException("The only operations allowed on the prototype parameter are accessing a field or property.");
         }
+
+        return base.VisitParameter(node);
     }
 }

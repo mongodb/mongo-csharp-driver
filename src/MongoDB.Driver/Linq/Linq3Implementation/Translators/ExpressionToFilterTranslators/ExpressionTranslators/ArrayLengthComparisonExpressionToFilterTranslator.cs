@@ -19,59 +19,58 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
 using MongoDB.Driver.Linq.Linq3Implementation.ExtensionMethods;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators;
+
+internal static class ArrayLengthComparisonExpressionToFilterTranslator
 {
-    internal static class ArrayLengthComparisonExpressionToFilterTranslator
+    // caller is responsible for ensuring constant is on the right
+    public static bool CanTranslate(Expression leftExpression, Expression rightExpression, out UnaryExpression arrayLengthExpression, out Expression sizeExpression)
     {
-        // caller is responsible for ensuring constant is on the right
-        public static bool CanTranslate(Expression leftExpression, Expression rightExpression, out UnaryExpression arrayLengthExpression, out Expression sizeExpression)
+        if (leftExpression.NodeType == ExpressionType.ArrayLength)
         {
-            if (leftExpression.NodeType == ExpressionType.ArrayLength)
-            {
-                arrayLengthExpression = (UnaryExpression)leftExpression;
-                sizeExpression = rightExpression;
-                return true;
-            }
-
-            arrayLengthExpression = null;
-            sizeExpression = null;
-            return false;
+            arrayLengthExpression = (UnaryExpression)leftExpression;
+            sizeExpression = rightExpression;
+            return true;
         }
 
-        public static AstFilter Translate(TranslationContext context, BinaryExpression expression, AstComparisonFilterOperator comparisonOperator, UnaryExpression arrayLengthExpression, Expression sizeExpression)
+        arrayLengthExpression = null;
+        sizeExpression = null;
+        return false;
+    }
+
+    public static AstFilter Translate(TranslationContext context, BinaryExpression expression, AstComparisonFilterOperator comparisonOperator, UnaryExpression arrayLengthExpression, Expression sizeExpression)
+    {
+        if (arrayLengthExpression.NodeType == ExpressionType.ArrayLength)
         {
-            if (arrayLengthExpression.NodeType == ExpressionType.ArrayLength)
+            var fieldExpression = arrayLengthExpression.Operand;
+            var fieldTranslation = ExpressionToFilterFieldTranslator.TranslateEnumerable(context, fieldExpression);
+            var size = sizeExpression.GetConstantValue<int>(containingExpression: expression);
+
+            switch (comparisonOperator)
             {
-                var fieldExpression = arrayLengthExpression.Operand;
-                var fieldTranslation = ExpressionToFilterFieldTranslator.TranslateEnumerable(context, fieldExpression);
-                var size = sizeExpression.GetConstantValue<int>(containingExpression: expression);
+                case AstComparisonFilterOperator.Eq:
+                    return AstFilter.Size(fieldTranslation.Ast, size);
 
-                switch (comparisonOperator)
-                {
-                    case AstComparisonFilterOperator.Eq:
-                        return AstFilter.Size(fieldTranslation.Ast, size);
+                case AstComparisonFilterOperator.Gt:
+                    return AstFilter.Exists(ItemField(fieldTranslation.Ast, size));
 
-                    case AstComparisonFilterOperator.Gt:
-                        return AstFilter.Exists(ItemField(fieldTranslation.Ast, size));
+                case AstComparisonFilterOperator.Gte:
+                    return AstFilter.Exists(ItemField(fieldTranslation.Ast, size - 1));
 
-                    case AstComparisonFilterOperator.Gte:
-                        return AstFilter.Exists(ItemField(fieldTranslation.Ast, size - 1));
+                case AstComparisonFilterOperator.Lt:
+                    return AstFilter.NotExists(ItemField(fieldTranslation.Ast, size - 1));
 
-                    case AstComparisonFilterOperator.Lt:
-                        return AstFilter.NotExists(ItemField(fieldTranslation.Ast, size - 1));
+                case AstComparisonFilterOperator.Lte:
+                    return AstFilter.NotExists(ItemField(fieldTranslation.Ast, size));
 
-                    case AstComparisonFilterOperator.Lte:
-                        return AstFilter.NotExists(ItemField(fieldTranslation.Ast, size));
-
-                    case AstComparisonFilterOperator.Ne:
-                        return AstFilter.Not(AstFilter.Size(fieldTranslation.Ast, size));
-                }
-
+                case AstComparisonFilterOperator.Ne:
+                    return AstFilter.Not(AstFilter.Size(fieldTranslation.Ast, size));
             }
 
-            throw new ExpressionNotSupportedException(expression);
-
-            static AstFilterField ItemField(AstFilterField field, int index) => field.SubField(index.ToString());
         }
+
+        throw new ExpressionNotSupportedException(expression);
+
+        static AstFilterField ItemField(AstFilterField field, int index) => field.SubField(index.ToString());
     }
 }

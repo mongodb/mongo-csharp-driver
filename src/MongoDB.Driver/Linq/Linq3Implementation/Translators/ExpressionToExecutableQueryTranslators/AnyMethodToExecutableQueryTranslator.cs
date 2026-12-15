@@ -29,83 +29,82 @@ using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators;
+
+internal static class AnyMethodToExecutableQueryTranslator
 {
-    internal static class AnyMethodToExecutableQueryTranslator
+    private static readonly IReadOnlyMethodInfoSet s_anyOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_anyWithPredicateOverloads;
+    private static readonly IExecutableQueryFinalizer<BsonNull, bool> s_finalizer = new AnyFinalizer();
+    private static readonly IBsonSerializer<BsonNull> s_outputSerializer = new WrappedValueSerializer<BsonNull>("_v", BsonNullSerializer.Instance);
+
+    static AnyMethodToExecutableQueryTranslator()
     {
-        private static readonly IReadOnlyMethodInfoSet s_anyOverloads;
-        private static readonly IReadOnlyMethodInfoSet s_anyWithPredicateOverloads;
-        private static readonly IExecutableQueryFinalizer<BsonNull, bool> s_finalizer = new AnyFinalizer();
-        private static readonly IBsonSerializer<BsonNull> s_outputSerializer = new WrappedValueSerializer<BsonNull>("_v", BsonNullSerializer.Instance);
+        s_anyOverloads = MethodInfoSet.Create(
+        [
+            QueryableMethod.Any,
+            QueryableMethod.AnyWithPredicate,
+            MongoQueryableMethod.AnyAsync,
+            MongoQueryableMethod.AnyWithPredicateAsync
+        ]);
 
-        static AnyMethodToExecutableQueryTranslator()
+        s_anyWithPredicateOverloads = MethodInfoSet.Create(
+        [
+            QueryableMethod.AnyWithPredicate,
+            MongoQueryableMethod.AnyWithPredicateAsync
+        ]);
+    }
+
+    public static ExecutableQuery<TDocument, bool> Translate<TDocument>(MongoQueryProvider<TDocument> provider, TranslationContext context, MethodCallExpression expression)
+    {
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(s_anyOverloads))
         {
-            s_anyOverloads = MethodInfoSet.Create(
-            [
-                QueryableMethod.Any,
-                QueryableMethod.AnyWithPredicate,
-                MongoQueryableMethod.AnyAsync,
-                MongoQueryableMethod.AnyWithPredicateAsync
-            ]);
+            var sourceExpression = arguments[0];
+            var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
 
-            s_anyWithPredicateOverloads = MethodInfoSet.Create(
-            [
-                QueryableMethod.AnyWithPredicate,
-                MongoQueryableMethod.AnyWithPredicateAsync
-            ]);
+            if (method.IsOneOf(s_anyWithPredicateOverloads))
+            {
+                ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method, "with a predicate");
+
+                var predicateLambda = ExpressionHelper.UnquoteLambda(arguments[1]);
+                var predicateFilter = ExpressionToFilterTranslator.TranslateLambda(context, predicateLambda, parameterSerializer: pipeline.OutputSerializer, asRoot: true);
+
+                pipeline = pipeline.AddStage(
+                    AstStage.Match(predicateFilter),
+                    pipeline.OutputSerializer);
+            }
+
+            pipeline = pipeline.AddStages(
+                AstStage.Limit(1),
+                AstStage.Project(
+                    AstProject.ExcludeId(),
+                    AstProject.Set("_v", BsonNull.Value)),
+                s_outputSerializer);
+
+            return ExecutableQuery.Create(
+                provider,
+                pipeline,
+                s_finalizer);
         }
 
-        public static ExecutableQuery<TDocument, bool> Translate<TDocument>(MongoQueryProvider<TDocument> provider, TranslationContext context, MethodCallExpression expression)
+        throw new ExpressionNotSupportedException(expression);
+    }
+
+    private class AnyFinalizer : IExecutableQueryFinalizer<BsonNull, bool>
+    {
+        public bool Finalize(IAsyncCursor<BsonNull> cursor, CancellationToken cancellationToken)
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
-
-            if (method.IsOneOf(s_anyOverloads))
-            {
-                var sourceExpression = arguments[0];
-                var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
-
-                if (method.IsOneOf(s_anyWithPredicateOverloads))
-                {
-                    ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method, "with a predicate");
-
-                    var predicateLambda = ExpressionHelper.UnquoteLambda(arguments[1]);
-                    var predicateFilter = ExpressionToFilterTranslator.TranslateLambda(context, predicateLambda, parameterSerializer: pipeline.OutputSerializer, asRoot: true);
-
-                    pipeline = pipeline.AddStage(
-                        AstStage.Match(predicateFilter),
-                        pipeline.OutputSerializer);
-                }
-
-                pipeline = pipeline.AddStages(
-                    AstStage.Limit(1),
-                    AstStage.Project(
-                        AstProject.ExcludeId(),
-                        AstProject.Set("_v", BsonNull.Value)),
-                    s_outputSerializer);
-
-                return ExecutableQuery.Create(
-                    provider,
-                    pipeline,
-                    s_finalizer);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            var output = cursor.ToList(cancellationToken);
+            return output.Any();
         }
 
-        private class AnyFinalizer : IExecutableQueryFinalizer<BsonNull, bool>
+        public async Task<bool> FinalizeAsync(IAsyncCursor<BsonNull> cursor, CancellationToken cancellationToken)
         {
-            public bool Finalize(IAsyncCursor<BsonNull> cursor, CancellationToken cancellationToken)
-            {
-                var output = cursor.ToList(cancellationToken);
-                return output.Any();
-            }
-
-            public async Task<bool> FinalizeAsync(IAsyncCursor<BsonNull> cursor, CancellationToken cancellationToken)
-            {
-                var output = await cursor.ToListAsync(cancellationToken).ConfigureAwait(false);
-                return output.Any();
-            }
+            var output = await cursor.ToListAsync(cancellationToken).ConfigureAwait(false);
+            return output.Any();
         }
     }
 }

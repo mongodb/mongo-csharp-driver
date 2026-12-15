@@ -20,82 +20,81 @@ using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver.Linq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Search
+namespace MongoDB.Driver.Tests.Search;
+
+[Trait("Category", "Integration")]
+public class MongoQueryableTests
 {
-    [Trait("Category", "Integration")]
-    public class MongoQueryableTests
+    [Fact]
+    public void Search()
     {
-        [Fact]
-        public void Search()
-        {
-            var subject = CreateSubject();
+        var subject = CreateSubject();
 
-            var query = subject
-                .Search(Builders<Person>.Search.Text(x => x.FirstName, "Alex"));
+        var query = subject
+            .Search(Builders<Person>.Search.Text(x => x.FirstName, "Alex"));
 
-            query.ToString().Should().EndWith("Aggregate([{ \"$search\" : { \"text\" : { \"query\" : \"Alex\", \"path\" : \"fn\" } } }])");
-        }
+        query.ToString().Should().EndWith("Aggregate([{ \"$search\" : { \"text\" : { \"query\" : \"Alex\", \"path\" : \"fn\" } } }])");
+    }
 
-        [Fact]
-        public void SearchMeta()
-        {
-            var subject = CreateSubject();
+    [Fact]
+    public void SearchMeta()
+    {
+        var subject = CreateSubject();
 
-            var query = subject
-                .SearchMeta(Builders<Person>.Search.Text(x => x.FirstName, "Alex"));
+        var query = subject
+            .SearchMeta(Builders<Person>.Search.Text(x => x.FirstName, "Alex"));
 
-            query.ToString().Should().EndWith("Aggregate([{ \"$searchMeta\" : { \"text\" : { \"query\" : \"Alex\", \"path\" : \"fn\" } } }])");
-        }
+        query.ToString().Should().EndWith("Aggregate([{ \"$searchMeta\" : { \"text\" : { \"query\" : \"Alex\", \"path\" : \"fn\" } } }])");
+    }
 
-        [Fact]
-        public void VectorSearch()
-        {
-            var subject = CreateSubject();
+    [Fact]
+    public void VectorSearch()
+    {
+        var subject = CreateSubject();
 
-            var query = subject
-                .VectorSearch(p => p.FirstName, new[] { 123, 456 }, 10, new() { IndexName = "my_index", NumberOfCandidates = 33 });
+        var query = subject
+            .VectorSearch(p => p.FirstName, new[] { 123, 456 }, 10, new() { IndexName = "my_index", NumberOfCandidates = 33 });
 
-            query.ToString().Should().EndWith("Aggregate([{ \"$vectorSearch\" : { \"path\" : \"fn\", \"limit\" : 10, \"numCandidates\" : 33, \"index\" : \"my_index\", \"queryVector\" : [123.0, 456.0] } }])");
-        }
+        query.ToString().Should().EndWith("Aggregate([{ \"$vectorSearch\" : { \"path\" : \"fn\", \"limit\" : 10, \"numCandidates\" : 33, \"index\" : \"my_index\", \"queryVector\" : [123.0, 456.0] } }])");
+    }
 
-        [Fact]
-        public void VectorSearchWithExact()
-        {
-            var subject = CreateSubject();
+    [Fact]
+    public void VectorSearchWithExact()
+    {
+        var subject = CreateSubject();
 
-            var query = subject
-                .VectorSearch(p => p.FirstName, new[] { 123, 456 }, 10, new() { IndexName = "my_index", Exact = true });
+        var query = subject
+            .VectorSearch(p => p.FirstName, new[] { 123, 456 }, 10, new() { IndexName = "my_index", Exact = true });
 
-            query.ToString().Should().EndWith("Aggregate([{ \"$vectorSearch\" : { \"path\" : \"fn\", \"limit\" : 10, \"index\" : \"my_index\", \"exact\" : true, \"queryVector\" : [123.0, 456.0] } }])");
-        }
+        query.ToString().Should().EndWith("Aggregate([{ \"$vectorSearch\" : { \"path\" : \"fn\", \"limit\" : 10, \"index\" : \"my_index\", \"exact\" : true, \"queryVector\" : [123.0, 456.0] } }])");
+    }
 
-        [Fact]
-        public void VectorSearchWithExactAndNumberOfCandidatesShouldThrow()
-        {
-            var subject = CreateSubject();
+    [Fact]
+    public void VectorSearchWithExactAndNumberOfCandidatesShouldThrow()
+    {
+        var subject = CreateSubject();
 
-            var exception = Record.Exception(() => subject
-                .VectorSearch(p => p.FirstName, new[] { 123, 456 }, 10, new() { IndexName = "my_index", Exact = true, NumberOfCandidates = 22 }));
+        var exception = Record.Exception(() => subject
+            .VectorSearch(p => p.FirstName, new[] { 123, 456 }, 10, new() { IndexName = "my_index", Exact = true, NumberOfCandidates = 22 }));
 
-            exception.Should().BeOfType<ArgumentException>();
-            exception.Message.Should().Be("Number of candidates must be omitted for exact nearest neighbor search (ENN).");
-        }
+        exception.Should().BeOfType<ArgumentException>();
+        exception.Message.Should().Be("Number of candidates must be omitted for exact nearest neighbor search (ENN).");
+    }
 
-        private IQueryable<Person> CreateSubject()
-        {
-            var client = DriverTestConfiguration.Client;
-            var database = client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
-            var collection = database.GetCollection<Person>(DriverTestConfiguration.CollectionNamespace.CollectionName);
-            return collection.AsQueryable();
-        }
+    private IQueryable<Person> CreateSubject()
+    {
+        var client = DriverTestConfiguration.Client;
+        var database = client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
+        var collection = database.GetCollection<Person>(DriverTestConfiguration.CollectionNamespace.CollectionName);
+        return collection.AsQueryable();
+    }
 
-        private class Person
-        {
-            [BsonElement("fn")]
-            public string FirstName { get; set; }
+    private class Person
+    {
+        [BsonElement("fn")]
+        public string FirstName { get; set; }
 
-            [BsonElement("ln")]
-            public string LastName { get; set; }
-        }
+        [BsonElement("ln")]
+        public string LastName { get; set; }
     }
 }

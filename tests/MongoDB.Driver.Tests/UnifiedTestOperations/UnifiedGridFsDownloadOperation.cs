@@ -19,80 +19,79 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Driver.GridFS;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public class UnifiedGridFsDownloadOperation : IUnifiedEntityTestOperation
 {
-    public class UnifiedGridFsDownloadOperation : IUnifiedEntityTestOperation
+    private readonly GridFSBucket _bucket;
+    private readonly BsonValue _id;
+
+    public UnifiedGridFsDownloadOperation(
+        GridFSBucket bucket,
+        BsonValue id)
     {
-        private readonly GridFSBucket _bucket;
-        private readonly BsonValue _id;
+        _bucket = bucket;
+        _id = id;
+    }
 
-        public UnifiedGridFsDownloadOperation(
-            GridFSBucket bucket,
-            BsonValue id)
+    public OperationResult Execute(CancellationToken cancellationToken)
+    {
+        try
         {
-            _bucket = bucket;
-            _id = id;
+            var result = _bucket.DownloadAsBytes(_id, cancellationToken: cancellationToken);
+
+            return OperationResult.FromResult(BsonUtils.ToHexString(result));
         }
-
-        public OperationResult Execute(CancellationToken cancellationToken)
+        catch (Exception exception)
         {
-            try
-            {
-                var result = _bucket.DownloadAsBytes(_id, cancellationToken: cancellationToken);
-
-                return OperationResult.FromResult(BsonUtils.ToHexString(result));
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
-        }
-
-        public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
-        {
-            try
-            {
-                var result = await _bucket.DownloadAsBytesAsync(_id, cancellationToken: cancellationToken);
-
-                return OperationResult.FromResult(BsonUtils.ToHexString(result));
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
+            return OperationResult.FromException(exception);
         }
     }
 
-    public class UnifiedGridFsDownloadOperationBuilder
+    public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
     {
-        private readonly UnifiedEntityMap _entityMap;
-
-        public UnifiedGridFsDownloadOperationBuilder(UnifiedEntityMap entityMap)
+        try
         {
-            _entityMap = entityMap;
+            var result = await _bucket.DownloadAsBytesAsync(_id, cancellationToken: cancellationToken);
+
+            return OperationResult.FromResult(BsonUtils.ToHexString(result));
         }
-
-        public UnifiedGridFsDownloadOperation Build(string targetBucketId, BsonDocument arguments)
+        catch (Exception exception)
         {
-            var bucket = _entityMap.Buckets[targetBucketId];
+            return OperationResult.FromException(exception);
+        }
+    }
+}
 
-            BsonValue id = null;
+public class UnifiedGridFsDownloadOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
 
-            foreach (var argument in arguments)
+    public UnifiedGridFsDownloadOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedGridFsDownloadOperation Build(string targetBucketId, BsonDocument arguments)
+    {
+        var bucket = _entityMap.Buckets[targetBucketId];
+
+        BsonValue id = null;
+
+        foreach (var argument in arguments)
+        {
+            switch (argument.Name)
             {
-                switch (argument.Name)
-                {
-                    case "id":
-                        id = argument.Value;
-                        break;
-                    default:
-                        throw new FormatException($"Invalid GridFsDownloadOperation argument name: '{argument.Name}'.");
-                }
+                case "id":
+                    id = argument.Value;
+                    break;
+                default:
+                    throw new FormatException($"Invalid GridFsDownloadOperation argument name: '{argument.Name}'.");
             }
-
-            return new UnifiedGridFsDownloadOperation(
-                bucket,
-                id ?? throw new FormatException("GridFsDownloadOperation argument 'id' is required."));
         }
+
+        return new UnifiedGridFsDownloadOperation(
+            bucket,
+            id ?? throw new FormatException("GridFsDownloadOperation argument 'id' is required."));
     }
 }

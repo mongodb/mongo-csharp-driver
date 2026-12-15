@@ -16,64 +16,63 @@
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Connections;
 
-namespace MongoDB.Driver.Authentication
+namespace MongoDB.Driver.Authentication;
+
+/// <summary>
+/// Represents a SASL mechanism.
+/// </summary>
+public interface ISaslMechanism
 {
     /// <summary>
-    /// Represents a SASL mechanism.
+    /// Gets the name of the mechanism.
     /// </summary>
-    public interface ISaslMechanism
-    {
-        /// <summary>
-        /// Gets the name of the mechanism.
-        /// </summary>
-        string Name { get; }
+    string Name { get; }
 
-        /// <summary>
-        /// Gets the name of the database.
-        /// </summary>
-        string DatabaseName { get; }
+    /// <summary>
+    /// Gets the name of the database.
+    /// </summary>
+    string DatabaseName { get; }
 
-        /// <summary>
-        /// Creates speculative authentication step if supported.
-        /// </summary>
-        /// <returns>Speculative authenticate step if supported by mechanism, otherwise <value>null</value>.</returns>
-        ISaslStep CreateSpeculativeAuthenticationStep();
+    /// <summary>
+    /// Creates speculative authentication step if supported.
+    /// </summary>
+    /// <returns>Speculative authenticate step if supported by mechanism, otherwise <value>null</value>.</returns>
+    ISaslStep CreateSpeculativeAuthenticationStep();
 
-        /// <summary>
-        /// Optionally customizes SASL start command.
-        /// </summary>
-        /// <param name="startCommand">Sasl Start Command</param>
-        /// <returns>Mutated command</returns>
-        BsonDocument CustomizeSaslStartCommand(BsonDocument startCommand);
+    /// <summary>
+    /// Optionally customizes SASL start command.
+    /// </summary>
+    /// <param name="startCommand">Sasl Start Command</param>
+    /// <returns>Mutated command</returns>
+    BsonDocument CustomizeSaslStartCommand(BsonDocument startCommand);
 
-        /// <summary>
-        /// Method called when server returns 391 error (ReauthenticationRequired), so auth mechanism can clear cache or perform another activity to reset mechanism internal state.
-        /// </summary>
-        void OnReAuthenticationRequired();
+    /// <summary>
+    /// Method called when server returns 391 error (ReauthenticationRequired), so auth mechanism can clear cache or perform another activity to reset mechanism internal state.
+    /// </summary>
+    void OnReAuthenticationRequired();
 
-        /// <summary>
-        /// Initializes the SASL conversation for the connection.
-        /// </summary>
-        /// <param name="conversation">The SASL conversation.</param>
-        /// <param name="description">The connection description.</param>
-        /// <returns>The initial SASL step.</returns>
-        ISaslStep Initialize(SaslConversation conversation, ConnectionDescription description);
+    /// <summary>
+    /// Initializes the SASL conversation for the connection.
+    /// </summary>
+    /// <param name="conversation">The SASL conversation.</param>
+    /// <param name="description">The connection description.</param>
+    /// <returns>The initial SASL step.</returns>
+    ISaslStep Initialize(SaslConversation conversation, ConnectionDescription description);
 
-        /// <summary>
-        /// Tries to handle the authentication exception.
-        /// </summary>
-        /// <param name="exception">The exception.</param>
-        /// <param name="step">The step caused the exception.</param>
-        /// <param name="conversation">The SASL conversation.</param>
-        /// <param name="description">The connection description.</param>
-        /// <param name="nextStep">Next step to continue authentication with.</param>
-        /// <returns><value>true</value> if the exception was handled and authentication can be continued with <paramref name="nextStep"/>; otherwise <value>false</value></returns>
-        bool TryHandleAuthenticationException(
-            MongoException exception,
-            ISaslStep step,
-            SaslConversation conversation,
-            ConnectionDescription description,
-            out ISaslStep nextStep);
-    }
+    /// <summary>
+    /// Tries to handle the authentication exception.
+    /// </summary>
+    /// <param name="exception">The exception.</param>
+    /// <param name="step">The step caused the exception.</param>
+    /// <param name="conversation">The SASL conversation.</param>
+    /// <param name="description">The connection description.</param>
+    /// <param name="nextStep">Next step to continue authentication with.</param>
+    /// <returns><value>true</value> if the exception was handled and authentication can be continued with <paramref name="nextStep"/>; otherwise <value>false</value></returns>
+    bool TryHandleAuthenticationException(
+        MongoException exception,
+        ISaslStep step,
+        SaslConversation conversation,
+        ConnectionDescription description,
+        out ISaslStep nextStep);
 }
 

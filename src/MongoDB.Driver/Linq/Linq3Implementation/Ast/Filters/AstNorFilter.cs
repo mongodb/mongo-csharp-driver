@@ -20,41 +20,40 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
+
+internal sealed class AstNorFilter : AstFilter
 {
-    internal sealed class AstNorFilter : AstFilter
+    private readonly IReadOnlyList<AstFilter> _filters;
+
+    public AstNorFilter(IEnumerable<AstFilter> filters)
     {
-        private readonly IReadOnlyList<AstFilter> _filters;
+        _filters = Ensure.IsNotNull(filters, nameof(filters)).AsReadOnlyList();
+        Ensure.That(_filters.Count > 0, "filter cannot be empty.", nameof(filters));
+        Ensure.That(!_filters.Contains(null), "filters cannot contain null.", nameof(filters));
+    }
 
-        public AstNorFilter(IEnumerable<AstFilter> filters)
+    public IReadOnlyList<AstFilter> Filters => _filters;
+    public override AstNodeType NodeType => AstNodeType.NorFilter;
+    public override bool UsesExpr => _filters.Any(f => f.UsesExpr);
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitNorFilter(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument("$nor", new BsonArray(_filters.Select(a => a.Render())));
+    }
+
+    public AstNorFilter Update(IEnumerable<AstFilter> filters)
+    {
+        if (filters == _filters)
         {
-            _filters = Ensure.IsNotNull(filters, nameof(filters)).AsReadOnlyList();
-            Ensure.That(_filters.Count > 0, "filter cannot be empty.", nameof(filters));
-            Ensure.That(!_filters.Contains(null), "filters cannot contain null.", nameof(filters));
+            return this;
         }
 
-        public IReadOnlyList<AstFilter> Filters => _filters;
-        public override AstNodeType NodeType => AstNodeType.NorFilter;
-        public override bool UsesExpr => _filters.Any(f => f.UsesExpr);
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitNorFilter(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument("$nor", new BsonArray(_filters.Select(a => a.Render())));
-        }
-
-        public AstNorFilter Update(IEnumerable<AstFilter> filters)
-        {
-            if (filters == _filters)
-            {
-                return this;
-            }
-
-            return new AstNorFilter(filters);
-        }
+        return new AstNorFilter(filters);
     }
 }

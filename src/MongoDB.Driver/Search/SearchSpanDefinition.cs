@@ -16,42 +16,41 @@
 using System;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Search
+namespace MongoDB.Driver.Search;
+
+/// <summary>
+/// Base class for span clauses.
+/// </summary>
+/// <typeparam name="TDocument"></typeparam>
+public abstract class SearchSpanDefinition<TDocument>
 {
     /// <summary>
-    /// Base class for span clauses.
+    /// Span clause type.
     /// </summary>
-    /// <typeparam name="TDocument"></typeparam>
-    public abstract class SearchSpanDefinition<TDocument>
+    private protected enum ClauseType
     {
-        /// <summary>
-        /// Span clause type.
-        /// </summary>
-        private protected enum ClauseType
-        {
-            First,
-            Near,
-            Or,
-            Subtract,
-            Term
-        }
-
-        private readonly ClauseType _clauseType;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="SearchSpanDefinition{TDocument}"/> class.
-        /// </summary>
-        /// <param name="clauseType">The clause type.</param>
-        private protected SearchSpanDefinition(ClauseType clauseType) => _clauseType = clauseType;
-
-        /// <summary>
-        /// Renders the span clause to a <see cref="BsonDocument"/>.
-        /// </summary>
-        /// <param name="args">The render arguments.</param>
-        /// <returns>A <see cref="BsonDocument"/>.</returns>
-        public virtual BsonDocument Render(RenderArgs<TDocument> args) =>
-               new(_clauseType.ToCamelCase(), RenderClause(args));
-
-        private protected virtual BsonDocument RenderClause(RenderArgs<TDocument> args) => new();
+        First,
+        Near,
+        Or,
+        Subtract,
+        Term
     }
+
+    private readonly ClauseType _clauseType;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="SearchSpanDefinition{TDocument}"/> class.
+    /// </summary>
+    /// <param name="clauseType">The clause type.</param>
+    private protected SearchSpanDefinition(ClauseType clauseType) => _clauseType = clauseType;
+
+    /// <summary>
+    /// Renders the span clause to a <see cref="BsonDocument"/>.
+    /// </summary>
+    /// <param name="args">The render arguments.</param>
+    /// <returns>A <see cref="BsonDocument"/>.</returns>
+    public virtual BsonDocument Render(RenderArgs<TDocument> args) =>
+           new(_clauseType.ToCamelCase(), RenderClause(args));
+
+    private protected virtual BsonDocument RenderClause(RenderArgs<TDocument> args) => new();
 }

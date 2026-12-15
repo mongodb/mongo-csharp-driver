@@ -25,51 +25,50 @@ using MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Tests.Core.WireProtocol.Messages
+namespace MongoDB.Driver.Core.Tests.Core.WireProtocol.Messages;
+
+public class CompressedMessageTests
 {
-    public class CompressedMessageTests
+    [Fact]
+    public void Constructor_should_initialize_instance()
     {
-        [Fact]
-        public void Constructor_should_initialize_instance()
-        {
-            var compressorType = CompressorType.Zlib;
-            var commandMessage = GetCommandMessage();
+        var compressorType = CompressorType.Zlib;
+        var commandMessage = GetCommandMessage();
 
-            var result = new CompressedMessage(commandMessage, Mock.Of<BsonStream>(), compressorType);
+        var result = new CompressedMessage(commandMessage, Mock.Of<BsonStream>(), compressorType);
 
-            result.CompressorType.Should().Be(compressorType);
-            result.OriginalMessage.ShouldBeEquivalentTo(commandMessage);
-        }
-
-        [Fact]
-        public void GetEncoder_should_return_a_CompressedMessageEncoder()
-        {
-            var subject = CreateSubject();
-
-            var stream = new MemoryStream();
-            var encoderSettings = new MessageEncoderSettings();
-            var encoderFactory = new BinaryMessageEncoderFactory(stream, encoderSettings, Mock.Of<ICompressorSource>());
-
-            var result = subject.GetEncoder(encoderFactory);
-
-            result.Should().BeOfType<CompressedMessageBinaryEncoder>();
-        }
-
-        private CompressedMessage CreateSubject()
-        {
-            var message = GetCommandMessage();
-            var compressorType = CompressorType.Zlib;
-
-            return new CompressedMessage(message, Mock.Of<BsonStream>(), compressorType);
-        }
-
-        private RequestCommandMessage GetCommandMessage() =>
-            new(
-                1,
-                new CommandMessageSection[]
-                {
-                    new Type0CommandMessageSection<BsonDocument>(new BsonDocument(), BsonDocumentSerializer.Instance )
-                },
-                false);
+        result.CompressorType.Should().Be(compressorType);
+        result.OriginalMessage.ShouldBeEquivalentTo(commandMessage);
     }
+
+    [Fact]
+    public void GetEncoder_should_return_a_CompressedMessageEncoder()
+    {
+        var subject = CreateSubject();
+
+        var stream = new MemoryStream();
+        var encoderSettings = new MessageEncoderSettings();
+        var encoderFactory = new BinaryMessageEncoderFactory(stream, encoderSettings, Mock.Of<ICompressorSource>());
+
+        var result = subject.GetEncoder(encoderFactory);
+
+        result.Should().BeOfType<CompressedMessageBinaryEncoder>();
+    }
+
+    private CompressedMessage CreateSubject()
+    {
+        var message = GetCommandMessage();
+        var compressorType = CompressorType.Zlib;
+
+        return new CompressedMessage(message, Mock.Of<BsonStream>(), compressorType);
+    }
+
+    private RequestCommandMessage GetCommandMessage() =>
+        new(
+            1,
+            new CommandMessageSection[]
+            {
+                new Type0CommandMessageSection<BsonDocument>(new BsonDocument(), BsonDocumentSerializer.Instance )
+            },
+            false);
 }

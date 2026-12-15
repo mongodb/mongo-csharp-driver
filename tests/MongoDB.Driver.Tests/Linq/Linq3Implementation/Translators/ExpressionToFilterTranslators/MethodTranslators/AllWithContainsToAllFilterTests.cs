@@ -19,50 +19,49 @@ using FluentAssertions;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators;
+
+// Regression test for CSHARP-4607.
+public class AllWithContainsToAllFilterTests : LinqIntegrationTest<AllWithContainsToAllFilterTests.ClassFixture>
 {
-    // Regression test for CSHARP-4607.
-    public class AllWithContainsToAllFilterTests : LinqIntegrationTest<AllWithContainsToAllFilterTests.ClassFixture>
+    public AllWithContainsToAllFilterTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public AllWithContainsToAllFilterTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void Constant_All_Enumerable_Contains_should_work()
-        {
-            var collection = Fixture.Collection;
-            IList<int> values = new int[] { 1, 2, 3 };
+    [Fact]
+    public void Constant_All_Enumerable_Contains_should_work()
+    {
+        var collection = Fixture.Collection;
+        IList<int> values = new int[] { 1, 2, 3 };
 
-            var filter = Builders<C>.Filter.Where(c => values.All(e => c.A.Contains(e)));
+        var filter = Builders<C>.Filter.Where(c => values.All(e => c.A.Contains(e)));
 
-            var translatedFilter = TranslateFilter(collection, filter);
-            translatedFilter.Should().Be("{ A : { $all : [1, 2, 3] } }");
-        }
+        var translatedFilter = TranslateFilter(collection, filter);
+        translatedFilter.Should().Be("{ A : { $all : [1, 2, 3] } }");
+    }
 
-        [Fact]
-        public void Constant_All_IList_Contains_should_work()
-        {
-            var collection = Fixture.Collection;
-            IList<int> values = new int[] { 1, 2, 3 };
+    [Fact]
+    public void Constant_All_IList_Contains_should_work()
+    {
+        var collection = Fixture.Collection;
+        IList<int> values = new int[] { 1, 2, 3 };
 
-            var filter = Builders<C>.Filter.Where(c => values.All(e => c.L.Contains(e)));
+        var filter = Builders<C>.Filter.Where(c => values.All(e => c.L.Contains(e)));
 
-            var translatedFilter = TranslateFilter(collection, filter);
-            translatedFilter.Should().Be("{ L : { $all : [1, 2, 3] } }");
-        }
+        var translatedFilter = TranslateFilter(collection, filter);
+        translatedFilter.Should().Be("{ L : { $all : [1, 2, 3] } }");
+    }
 
-        public class C
-        {
-            public int Id { get; set; }
-            public int[] A { get; set; }
-            public IList<int> L { get; set; }
-        }
+    public class C
+    {
+        public int Id { get; set; }
+        public int[] A { get; set; }
+        public IList<int> L { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<C>
-        {
-            protected override IEnumerable<C> InitialData => null;
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<C>
+    {
+        protected override IEnumerable<C> InitialData => null;
     }
 }

@@ -16,42 +16,41 @@
 using System;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public class UnifiedEndSessionOperation : IUnifiedSpecialTestOperation
 {
-    public class UnifiedEndSessionOperation : IUnifiedSpecialTestOperation
+    private readonly IClientSessionHandle _session;
+
+    public UnifiedEndSessionOperation(IClientSessionHandle session)
     {
-        private readonly IClientSessionHandle _session;
-
-        public UnifiedEndSessionOperation(IClientSessionHandle session)
-        {
-            _session = session;
-        }
-
-        public void Execute()
-        {
-            _session.Dispose();
-        }
+        _session = session;
     }
 
-    public class UnifiedEndSessionOperationBuilder
+    public void Execute()
     {
-        private readonly UnifiedEntityMap _entityMap;
+        _session.Dispose();
+    }
+}
 
-        public UnifiedEndSessionOperationBuilder(UnifiedEntityMap entityMap)
+public class UnifiedEndSessionOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
+
+    public UnifiedEndSessionOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedEndSessionOperation Build(string targetSessionId, BsonDocument arguments)
+    {
+        var session = _entityMap.Sessions[targetSessionId];
+
+        if (arguments != null)
         {
-            _entityMap = entityMap;
+            throw new FormatException("EndSessionOperation is not expected to contain arguments.");
         }
 
-        public UnifiedEndSessionOperation Build(string targetSessionId, BsonDocument arguments)
-        {
-            var session = _entityMap.Sessions[targetSessionId];
-
-            if (arguments != null)
-            {
-                throw new FormatException("EndSessionOperation is not expected to contain arguments.");
-            }
-
-            return new UnifiedEndSessionOperation(session);
-        }
+        return new UnifiedEndSessionOperation(session);
     }
 }

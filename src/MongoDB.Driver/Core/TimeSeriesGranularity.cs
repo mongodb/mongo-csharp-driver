@@ -13,24 +13,23 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Specifies the granularity of time series collection bucketing.
+/// </summary>
+public enum TimeSeriesGranularity
 {
     /// <summary>
-    /// Specifies the granularity of time series collection bucketing.
+    /// Seconds.
     /// </summary>
-    public enum TimeSeriesGranularity
-    {
-        /// <summary>
-        /// Seconds.
-        /// </summary>
-        Seconds,
-        /// <summary>
-        /// Minutes.
-        /// </summary>
-        Minutes,
-        /// <summary>
-        /// Hours.
-        /// </summary>
-        Hours
-    }
+    Seconds,
+    /// <summary>
+    /// Minutes.
+    /// </summary>
+    Minutes,
+    /// <summary>
+    /// Hours.
+    /// </summary>
+    Hours
 }

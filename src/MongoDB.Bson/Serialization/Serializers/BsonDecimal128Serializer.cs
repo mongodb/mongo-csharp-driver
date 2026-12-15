@@ -13,53 +13,52 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for BsonDecimal128s.
+/// </summary>
+public sealed class BsonDecimal128Serializer : BsonValueSerializerBase<BsonDecimal128>
 {
+    private static readonly BsonDecimal128Serializer s_instance = new BsonDecimal128Serializer();
+
     /// <summary>
-    /// Represents a serializer for BsonDecimal128s.
+    /// Initializes a new instance of the BsonBooleanSerializer class.
     /// </summary>
-    public sealed class BsonDecimal128Serializer : BsonValueSerializerBase<BsonDecimal128>
+    public BsonDecimal128Serializer()
+        : base(BsonType.Decimal128)
     {
-        private static readonly BsonDecimal128Serializer s_instance = new BsonDecimal128Serializer();
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the BsonBooleanSerializer class.
-        /// </summary>
-        public BsonDecimal128Serializer()
-            : base(BsonType.Decimal128)
-        {
-        }
+    /// <summary>
+    /// Gets an instance of the BsonBooleanSerializer class.
+    /// </summary>
+    public static BsonDecimal128Serializer Instance
+    {
+        get { return s_instance; }
+    }
 
-        /// <summary>
-        /// Gets an instance of the BsonBooleanSerializer class.
-        /// </summary>
-        public static BsonDecimal128Serializer Instance
-        {
-            get { return s_instance; }
-        }
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    protected override BsonDecimal128 DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var bsonReader = context.Reader;
+        return (BsonDecimal128)bsonReader.ReadDecimal128();
+    }
 
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        protected override BsonDecimal128 DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var bsonReader = context.Reader;
-            return (BsonDecimal128)bsonReader.ReadDecimal128();
-        }
-
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The object.</param>
-        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, BsonDecimal128 value)
-        {
-            var bsonWriter = context.Writer;
-            bsonWriter.WriteDecimal128(value.Value);
-        }
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The object.</param>
+    protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, BsonDecimal128 value)
+    {
+        var bsonWriter = context.Writer;
+        bsonWriter.WriteDecimal128(value.Value);
     }
 }

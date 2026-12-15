@@ -18,24 +18,23 @@ using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 using MongoDB.Driver.GridFS;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+public abstract class JsonDrivenGridFSTest : JsonDrivenCommandTest
 {
-    public abstract class JsonDrivenGridFSTest : JsonDrivenCommandTest
+    protected GridFSBucketOptions _bucketOptions;
+    protected IMongoDatabase _database;
+
+    protected JsonDrivenGridFSTest(IMongoDatabase database, string bucketName, Dictionary<string, object> objectMap)
+        : base(objectMap)
     {
-        protected GridFSBucketOptions _bucketOptions;
-        protected IMongoDatabase _database;
+        _database = database;
+        _bucketOptions = new GridFSBucketOptions { BucketName = bucketName };
+    }
 
-        protected JsonDrivenGridFSTest(IMongoDatabase database, string bucketName, Dictionary<string, object> objectMap)
-            : base(objectMap)
-        {
-            _database = database;
-            _bucketOptions = new GridFSBucketOptions { BucketName = bucketName };
-        }
-
-        public override void Arrange(BsonDocument document)
-        {
-            JsonDrivenHelper.EnsureFieldEquals(document, "object", "gridfsbucket");
-            base.Arrange(document);
-        }
+    public override void Arrange(BsonDocument document)
+    {
+        JsonDrivenHelper.EnsureFieldEquals(document, "object", "gridfsbucket");
+        base.Arrange(document);
     }
 }

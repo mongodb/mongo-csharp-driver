@@ -15,11 +15,10 @@
 
 using MongoDB.Driver.Core.Configuration;
 
-namespace MongoDB.Driver.Core.TestHelpers.Logging
+namespace MongoDB.Driver.Core.TestHelpers.Logging;
+
+public interface ILoggingService
 {
-    public interface ILoggingService
-    {
-        LoggingSettings LoggingSettings { get; }
-        LogEntry[] Logs { get; }
-    }
+    LoggingSettings LoggingSettings { get; }
+    LogEntry[] Logs { get; }
 }

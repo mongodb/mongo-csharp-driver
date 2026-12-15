@@ -15,26 +15,25 @@
 
 using MongoDB.Bson;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents update operation result in the scope of BulkWrite.
+/// </summary>
+public class BulkWriteUpdateResult
 {
     /// <summary>
-    /// Represents update operation result in the scope of BulkWrite.
+    /// The number of documents that matched the filter.
     /// </summary>
-    public class BulkWriteUpdateResult
-    {
-        /// <summary>
-        /// The number of documents that matched the filter.
-        /// </summary>
-        public long MatchedCount { get; init; }
+    public long MatchedCount { get; init; }
 
-        /// <summary>
-        /// The number of documents that were modified.
-        /// </summary>
-        public long ModifiedCount { get; init; }
+    /// <summary>
+    /// The number of documents that were modified.
+    /// </summary>
+    public long ModifiedCount { get; init; }
 
-        /// <summary>
-        /// The _id field of the upserted document if an upsert occurred.
-        /// </summary>
-        public BsonValue UpsertedId { get; init; }
-    }
+    /// <summary>
+    /// The _id field of the upserted document if an upsert occurred.
+    /// </summary>
+    public BsonValue UpsertedId { get; init; }
 }

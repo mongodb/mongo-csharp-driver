@@ -20,53 +20,52 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+
+internal sealed class AstLetExpression : AstExpression
 {
-    internal sealed class AstLetExpression : AstExpression
+    private readonly AstExpression _in;
+    private readonly IReadOnlyList<AstVarBinding> _vars;
+
+    public AstLetExpression(
+        IEnumerable<AstVarBinding> vars,
+        AstExpression @in)
     {
-        private readonly AstExpression _in;
-        private readonly IReadOnlyList<AstVarBinding> _vars;
+        _vars = Ensure.IsNotNullAndDoesNotContainAnyNulls(vars, nameof(vars)).AsReadOnlyList();
+        _in = Ensure.IsNotNull(@in, nameof(@in));
+    }
 
-        public AstLetExpression(
-            IEnumerable<AstVarBinding> vars,
-            AstExpression @in)
+    public new AstExpression In => _in;
+    public override AstNodeType NodeType => AstNodeType.LetExpression;
+    public IReadOnlyList<AstVarBinding> Vars => _vars;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitLetExpression(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument
         {
-            _vars = Ensure.IsNotNullAndDoesNotContainAnyNulls(vars, nameof(vars)).AsReadOnlyList();
-            _in = Ensure.IsNotNull(@in, nameof(@in));
-        }
-
-        public new AstExpression In => _in;
-        public override AstNodeType NodeType => AstNodeType.LetExpression;
-        public IReadOnlyList<AstVarBinding> Vars => _vars;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitLetExpression(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument
-            {
-                { "$let", new BsonDocument
-                    {
-                        { "vars", new BsonDocument(_vars.Select(v => v.RenderAsElement())) },
-                        { "in", _in.Render() }
-                    }
+            { "$let", new BsonDocument
+                {
+                    { "vars", new BsonDocument(_vars.Select(v => v.RenderAsElement())) },
+                    { "in", _in.Render() }
                 }
-            };
-        }
-
-        public AstLetExpression Update(
-            IEnumerable<AstVarBinding> vars,
-            AstExpression @in)
-        {
-            if (vars == _vars && @in == _in)
-            {
-                return this;
             }
+        };
+    }
 
-            return new AstLetExpression(vars, @in);
+    public AstLetExpression Update(
+        IEnumerable<AstVarBinding> vars,
+        AstExpression @in)
+    {
+        if (vars == _vars && @in == _in)
+        {
+            return this;
         }
+
+        return new AstLetExpression(vars, @in);
     }
 }

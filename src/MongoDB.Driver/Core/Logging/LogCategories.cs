@@ -13,22 +13,21 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Core.Logging
+namespace MongoDB.Driver.Core.Logging;
+
+internal static class LogCategories
 {
-    internal static class LogCategories
-    {
-        public abstract class BaseCategory { }
+    public abstract class BaseCategory { }
 
-        public abstract class EventCategory : BaseCategory { }
+    public abstract class EventCategory : BaseCategory { }
 
-        public sealed class Client : BaseCategory { }
+    public sealed class Client : BaseCategory { }
 
-        public sealed class Command : EventCategory { }
+    public sealed class Command : EventCategory { }
 
-        public sealed class Connection : EventCategory { }
+    public sealed class Connection : EventCategory { }
 
-        public sealed class SDAM : EventCategory { }
+    public sealed class SDAM : EventCategory { }
 
-        public sealed class ServerSelection : EventCategory { }
-    }
+    public sealed class ServerSelection : EventCategory { }
 }

@@ -17,20 +17,19 @@ using MongoDB.Bson;
 using MongoDB.Bson.IO;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast;
+
+internal abstract class AstNode
 {
-    internal abstract class AstNode
+    public abstract AstNodeType NodeType { get; }
+
+    public abstract AstNode Accept(AstNodeVisitor visitor);
+
+    public abstract BsonValue Render();
+
+    public override string ToString()
     {
-        public abstract AstNodeType NodeType { get; }
-
-        public abstract AstNode Accept(AstNodeVisitor visitor);
-
-        public abstract BsonValue Render();
-
-        public override string ToString()
-        {
-            var jsonWriterSettings = new JsonWriterSettings();
-            return Render().ToJson(jsonWriterSettings);
-        }
+        var jsonWriterSettings = new JsonWriterSettings();
+        return Render().ToJson(jsonWriterSettings);
     }
 }

@@ -20,44 +20,43 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class AnyMethodToAggregationExpressionTranslator
 {
-    internal static class AnyMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        var sourceExpression = method.IsStatic ? arguments[0] : expression.Object;
+        var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
+        NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
+
+        if (method.IsOneOf(EnumerableOrQueryableMethod.Any))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
-
-            var sourceExpression = method.IsStatic ? arguments[0] : expression.Object;
-            var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
-            NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
-
-            if (method.IsOneOf(EnumerableOrQueryableMethod.Any))
-            {
-                var ast = AstExpression.Gt(AstExpression.Size(sourceTranslation.Ast), 0);
-                return new TranslatedExpression(expression, ast, new BooleanSerializer());
-            }
-
-            if (method.IsOneOf(EnumerableOrQueryableMethod.AnyWithPredicate) || method.Is(ArrayMethod.Exists) || ListMethod.IsExistsMethod(method))
-            {
-                var predicateLambda = ExpressionHelper.UnquoteLambdaIfQueryableMethod(method, method.IsStatic ? arguments[1] : arguments[0]);
-                var predicateParameter = predicateLambda.Parameters[0];
-                var predicateParameterSerializer = ArraySerializerHelper.GetItemSerializer(sourceTranslation.Serializer);
-                var predicateSymbol = context.CreateSymbol(predicateParameter, predicateParameterSerializer);
-                var predicateContext = context.WithSymbol(predicateSymbol);
-                var predicateTranslation = ExpressionToAggregationExpressionTranslator.Translate(predicateContext, predicateLambda.Body);
-
-                var ast = AstExpression.AnyElementTrue(
-                    AstExpression.Map(
-                        input: sourceTranslation.Ast,
-                        @as: predicateSymbol.Var,
-                        @in: predicateTranslation.Ast));
-
-                return new TranslatedExpression(expression, ast, BooleanSerializer.Instance);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            var ast = AstExpression.Gt(AstExpression.Size(sourceTranslation.Ast), 0);
+            return new TranslatedExpression(expression, ast, new BooleanSerializer());
         }
+
+        if (method.IsOneOf(EnumerableOrQueryableMethod.AnyWithPredicate) || method.Is(ArrayMethod.Exists) || ListMethod.IsExistsMethod(method))
+        {
+            var predicateLambda = ExpressionHelper.UnquoteLambdaIfQueryableMethod(method, method.IsStatic ? arguments[1] : arguments[0]);
+            var predicateParameter = predicateLambda.Parameters[0];
+            var predicateParameterSerializer = ArraySerializerHelper.GetItemSerializer(sourceTranslation.Serializer);
+            var predicateSymbol = context.CreateSymbol(predicateParameter, predicateParameterSerializer);
+            var predicateContext = context.WithSymbol(predicateSymbol);
+            var predicateTranslation = ExpressionToAggregationExpressionTranslator.Translate(predicateContext, predicateLambda.Body);
+
+            var ast = AstExpression.AnyElementTrue(
+                AstExpression.Map(
+                    input: sourceTranslation.Ast,
+                    @as: predicateSymbol.Var,
+                    @in: predicateTranslation.Ast));
+
+            return new TranslatedExpression(expression, ast, BooleanSerializer.Instance);
+        }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

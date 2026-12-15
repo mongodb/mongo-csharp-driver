@@ -20,28 +20,27 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
+
+internal sealed class AstNinFilterOperation : AstFilterOperation
 {
-    internal sealed class AstNinFilterOperation : AstFilterOperation
+    private readonly IReadOnlyList<BsonValue> _values;
+
+    public AstNinFilterOperation(IEnumerable<BsonValue> values)
     {
-        private readonly IReadOnlyList<BsonValue> _values;
+        _values = Ensure.IsNotNull(values, nameof(values)).AsReadOnlyList();
+    }
 
-        public AstNinFilterOperation(IEnumerable<BsonValue> values)
-        {
-            _values = Ensure.IsNotNull(values, nameof(values)).AsReadOnlyList();
-        }
+    public override AstNodeType NodeType => AstNodeType.NinFilterOperation;
+    public IReadOnlyList<BsonValue> Values => _values;
 
-        public override AstNodeType NodeType => AstNodeType.NinFilterOperation;
-        public IReadOnlyList<BsonValue> Values => _values;
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitNinFilterOperation(this);
+    }
 
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitNinFilterOperation(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument("$nin", new BsonArray(_values));
-        }
+    public override BsonValue Render()
+    {
+        return new BsonDocument("$nin", new BsonArray(_values));
     }
 }

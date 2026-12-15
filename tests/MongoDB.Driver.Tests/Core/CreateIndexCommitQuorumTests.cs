@@ -19,129 +19,128 @@ using MongoDB.Bson;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Tests
+namespace MongoDB.Driver.Core.Tests;
+
+public class CreateIndexCommitQuorumTests
 {
-    public class CreateIndexCommitQuorumTests
+    [Fact]
+    public void Majority_returns_expected_result()
     {
-        [Fact]
-        public void Majority_returns_expected_result()
-        {
-            var subject = CreateIndexCommitQuorum.Majority;
+        var subject = CreateIndexCommitQuorum.Majority;
 
-            var s = subject.Should().BeOfType<CreateIndexCommitQuorumWithMode>().Subject;
-            s.Mode.Should().Be("majority");
-        }
-
-        [Fact]
-        public void VotingMembers_returns_expected_result()
-        {
-            var subject = CreateIndexCommitQuorum.VotingMembers;
-
-            var s = subject.Should().BeOfType<CreateIndexCommitQuorumWithMode>().Subject;
-            s.Mode.Should().Be("votingMembers");
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Create_with_mode_should_return_expected_result(
-            [Values("abc", "def")] string mode)
-        {
-            var subject = CreateIndexCommitQuorum.Create(mode);
-
-            var s = subject.Should().BeOfType<CreateIndexCommitQuorumWithMode>().Subject;
-            s.Mode.Should().Be(mode);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Create_with_w_should_return_expected_result(
-            [Values(1, 2, 3)] int w)
-        {
-            var subject = CreateIndexCommitQuorum.Create(w);
-
-            var s = subject.Should().BeOfType<CreateIndexCommitQuorumWithW>().Subject;
-            s.W.Should().Be(w);
-        }
+        var s = subject.Should().BeOfType<CreateIndexCommitQuorumWithMode>().Subject;
+        s.Mode.Should().Be("majority");
     }
 
-    public class CreateIndexCommitQuorumWithModeTests
+    [Fact]
+    public void VotingMembers_returns_expected_result()
     {
-        [Theory]
-        [ParameterAttributeData]
-        public void constructor_should_initialize_instance(
-            [Values("abc", "def")] string mode)
-        {
-            var subject = new CreateIndexCommitQuorumWithMode(mode);
+        var subject = CreateIndexCommitQuorum.VotingMembers;
 
-            subject.Mode.Should().Be(mode);
-        }
-
-        [Fact]
-        public void constructor_should_throw_when_mode_is_null()
-        {
-            var exception = Record.Exception(() => new CreateIndexCommitQuorumWithMode(null));
-
-            var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
-            e.ParamName.Should().Be("mode");
-        }
-
-        [Fact]
-        public void constructor_should_throw_when_mode_is_empty_string()
-        {
-            var exception = Record.Exception(() => new CreateIndexCommitQuorumWithMode(""));
-
-            var e = exception.Should().BeOfType<ArgumentException>().Subject;
-            e.ParamName.Should().Be("mode");
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void ToBsonValue_should_return_expected_result(
-            [Values("abc", "def")] string mode)
-        {
-            var subject = new CreateIndexCommitQuorumWithMode(mode);
-
-            var result = subject.ToBsonValue();
-
-            var r = result.Should().BeOfType<BsonString>().Subject;
-            r.Value.Should().Be(mode);
-        }
+        var s = subject.Should().BeOfType<CreateIndexCommitQuorumWithMode>().Subject;
+        s.Mode.Should().Be("votingMembers");
     }
 
-    public class CreateIndexCommitQuorumWithWTests
+    [Theory]
+    [ParameterAttributeData]
+    public void Create_with_mode_should_return_expected_result(
+        [Values("abc", "def")] string mode)
     {
-        [Theory]
-        [ParameterAttributeData]
-        public void constructor_should_initialize_instance(
-            [Values(0, 1, 2, int.MaxValue)] int w)
-        {
-            var subject = new CreateIndexCommitQuorumWithW(w);
+        var subject = CreateIndexCommitQuorum.Create(mode);
 
-            subject.W.Should().Be(w);
-        }
+        var s = subject.Should().BeOfType<CreateIndexCommitQuorumWithMode>().Subject;
+        s.Mode.Should().Be(mode);
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void constructor_should_throw_when_mode_is_null(
-            [Values(int.MinValue, -1)] int w)
-        {
-            var exception = Record.Exception(() => new CreateIndexCommitQuorumWithW(w));
+    [Theory]
+    [ParameterAttributeData]
+    public void Create_with_w_should_return_expected_result(
+        [Values(1, 2, 3)] int w)
+    {
+        var subject = CreateIndexCommitQuorum.Create(w);
 
-            var e = exception.Should().BeOfType<ArgumentOutOfRangeException>().Subject;
-            e.ParamName.Should().Be("w");
-        }
+        var s = subject.Should().BeOfType<CreateIndexCommitQuorumWithW>().Subject;
+        s.W.Should().Be(w);
+    }
+}
 
-        [Theory]
-        [ParameterAttributeData]
-        public void ToBsonValue_should_return_expected_result(
-            [Values(1, 2, 3)] int w)
-        {
-            var subject = new CreateIndexCommitQuorumWithW(w);
+public class CreateIndexCommitQuorumWithModeTests
+{
+    [Theory]
+    [ParameterAttributeData]
+    public void constructor_should_initialize_instance(
+        [Values("abc", "def")] string mode)
+    {
+        var subject = new CreateIndexCommitQuorumWithMode(mode);
 
-            var result = subject.ToBsonValue();
+        subject.Mode.Should().Be(mode);
+    }
 
-            var r = result.Should().BeOfType<BsonInt32>().Subject;
-            r.Value.Should().Be(w);
-        }
+    [Fact]
+    public void constructor_should_throw_when_mode_is_null()
+    {
+        var exception = Record.Exception(() => new CreateIndexCommitQuorumWithMode(null));
+
+        var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
+        e.ParamName.Should().Be("mode");
+    }
+
+    [Fact]
+    public void constructor_should_throw_when_mode_is_empty_string()
+    {
+        var exception = Record.Exception(() => new CreateIndexCommitQuorumWithMode(""));
+
+        var e = exception.Should().BeOfType<ArgumentException>().Subject;
+        e.ParamName.Should().Be("mode");
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void ToBsonValue_should_return_expected_result(
+        [Values("abc", "def")] string mode)
+    {
+        var subject = new CreateIndexCommitQuorumWithMode(mode);
+
+        var result = subject.ToBsonValue();
+
+        var r = result.Should().BeOfType<BsonString>().Subject;
+        r.Value.Should().Be(mode);
+    }
+}
+
+public class CreateIndexCommitQuorumWithWTests
+{
+    [Theory]
+    [ParameterAttributeData]
+    public void constructor_should_initialize_instance(
+        [Values(0, 1, 2, int.MaxValue)] int w)
+    {
+        var subject = new CreateIndexCommitQuorumWithW(w);
+
+        subject.W.Should().Be(w);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void constructor_should_throw_when_mode_is_null(
+        [Values(int.MinValue, -1)] int w)
+    {
+        var exception = Record.Exception(() => new CreateIndexCommitQuorumWithW(w));
+
+        var e = exception.Should().BeOfType<ArgumentOutOfRangeException>().Subject;
+        e.ParamName.Should().Be("w");
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void ToBsonValue_should_return_expected_result(
+        [Values(1, 2, 3)] int w)
+    {
+        var subject = new CreateIndexCommitQuorumWithW(w);
+
+        var result = subject.ToBsonValue();
+
+        var r = result.Should().BeOfType<BsonInt32>().Subject;
+        r.Value.Should().Be(w);
     }
 }

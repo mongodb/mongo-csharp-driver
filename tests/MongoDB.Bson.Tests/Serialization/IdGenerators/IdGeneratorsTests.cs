@@ -19,59 +19,58 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.IdGenerators;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization
+namespace MongoDB.Bson.Tests.Serialization;
+
+public class TestIdGenerators
 {
-    public class TestIdGenerators
+    private struct S : IEquatable<S>
     {
-        private struct S : IEquatable<S>
+        public int I;
+        public bool Equals(S other)
         {
-            public int I;
-            public bool Equals(S other)
-            {
-                return I == other.I;
-            }
-        };
-
-        [Fact]
-        public void TestGuidIdChecker()
-        {
-            var idChecker = BsonSerializer.LookupIdGenerator(typeof(Guid));
-            Assert.True(idChecker.IsEmpty(Guid.Empty));
-            Assert.False(idChecker.IsEmpty(Guid.NewGuid()));
+            return I == other.I;
         }
+    };
 
-        [Fact]
-        public void TestIntZeroIdChecker()
-        {
-            var idChecker = new ZeroIdChecker<int>();
-            Assert.True(idChecker.IsEmpty(0));
-            Assert.False(idChecker.IsEmpty(1));
-        }
+    [Fact]
+    public void TestGuidIdChecker()
+    {
+        var idChecker = BsonSerializer.LookupIdGenerator(typeof(Guid));
+        Assert.True(idChecker.IsEmpty(Guid.Empty));
+        Assert.False(idChecker.IsEmpty(Guid.NewGuid()));
+    }
 
-        [Fact]
-        public void TestNullIdChecker()
-        {
-            var idChecker = new NullIdChecker();
-            Assert.True(idChecker.IsEmpty(null));
-            Assert.False(idChecker.IsEmpty(new object()));
-        }
+    [Fact]
+    public void TestIntZeroIdChecker()
+    {
+        var idChecker = new ZeroIdChecker<int>();
+        Assert.True(idChecker.IsEmpty(0));
+        Assert.False(idChecker.IsEmpty(1));
+    }
 
-        [Fact]
-        public void TestObjectIdChecker()
-        {
-            var idChecker = BsonSerializer.LookupIdGenerator(typeof(ObjectId));
-            Assert.True(idChecker.IsEmpty(ObjectId.Empty));
-            Assert.False(idChecker.IsEmpty(ObjectId.GenerateNewId()));
-        }
+    [Fact]
+    public void TestNullIdChecker()
+    {
+        var idChecker = new NullIdChecker();
+        Assert.True(idChecker.IsEmpty(null));
+        Assert.False(idChecker.IsEmpty(new object()));
+    }
 
-        [Fact]
-        public void TestStructZeroIdChecker()
-        {
-            var idChecker = new ZeroIdChecker<S>();
-            Assert.True(idChecker.IsEmpty(default(S)));
-            Assert.True(idChecker.IsEmpty(new S()));
-            Assert.True(idChecker.IsEmpty(new S { I = 0 }));
-            Assert.False(idChecker.IsEmpty(new S { I = 1 }));
-        }
+    [Fact]
+    public void TestObjectIdChecker()
+    {
+        var idChecker = BsonSerializer.LookupIdGenerator(typeof(ObjectId));
+        Assert.True(idChecker.IsEmpty(ObjectId.Empty));
+        Assert.False(idChecker.IsEmpty(ObjectId.GenerateNewId()));
+    }
+
+    [Fact]
+    public void TestStructZeroIdChecker()
+    {
+        var idChecker = new ZeroIdChecker<S>();
+        Assert.True(idChecker.IsEmpty(default(S)));
+        Assert.True(idChecker.IsEmpty(new S()));
+        Assert.True(idChecker.IsEmpty(new S { I = 0 }));
+        Assert.False(idChecker.IsEmpty(new S { I = 1 }));
     }
 }

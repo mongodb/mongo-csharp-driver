@@ -13,10 +13,9 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Authentication.AWS
+namespace MongoDB.Driver.Authentication.AWS;
+
+internal interface IRandomByteGenerator
 {
-    internal interface IRandomByteGenerator
-    {
-        byte[] Generate(int length);
-    }
+    byte[] Generate(int length);
 }

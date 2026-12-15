@@ -23,43 +23,42 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class IsMissingMethodToAggregationExpressionTranslator
 {
-    internal static class IsMissingMethodToAggregationExpressionTranslator
+    private static readonly IReadOnlyMethodInfoSet s_translatableOverloads = MethodInfoSet.Create(
+    [
+        MqlMethod.Exists,
+        MqlMethod.IsMissing,
+        MqlMethod.IsNullOrMissing,
+    ]);
+
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        private static readonly IReadOnlyMethodInfoSet s_translatableOverloads = MethodInfoSet.Create(
-        [
-            MqlMethod.Exists,
-            MqlMethod.IsMissing,
-            MqlMethod.IsNullOrMissing,
-        ]);
+        var method = expression.Method;
+        var arguments = expression.Arguments;
 
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        if (method.IsOneOf(s_translatableOverloads))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
-
-            if (method.IsOneOf(s_translatableOverloads))
+            var fieldExpression = arguments[0];
+            var fieldTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, fieldExpression);
+            if (!(fieldTranslation.Ast is AstGetFieldExpression fieldAst))
             {
-                var fieldExpression = arguments[0];
-                var fieldTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, fieldExpression);
-                if (!(fieldTranslation.Ast is AstGetFieldExpression fieldAst))
-                {
-                    throw new ExpressionNotSupportedException(expression, because: $"argument to {method.Name} must be a reference to a field");
-                }
-
-                var ast = method.Name switch
-                {
-                    nameof(Mql.Exists) => AstExpression.IsNotMissing(fieldAst),
-                    nameof(Mql.IsMissing) => AstExpression.IsMissing(fieldAst),
-                    nameof(Mql.IsNullOrMissing) => AstExpression.IsNullOrMissing(fieldAst),
-                    _ => throw new InvalidOperationException("Unexpected method."),
-                };
-
-                return new TranslatedExpression(expression, ast, BooleanSerializer.Instance);
+                throw new ExpressionNotSupportedException(expression, because: $"argument to {method.Name} must be a reference to a field");
             }
 
-            throw new ExpressionNotSupportedException(expression);
+            var ast = method.Name switch
+            {
+                nameof(Mql.Exists) => AstExpression.IsNotMissing(fieldAst),
+                nameof(Mql.IsMissing) => AstExpression.IsMissing(fieldAst),
+                nameof(Mql.IsNullOrMissing) => AstExpression.IsNullOrMissing(fieldAst),
+                _ => throw new InvalidOperationException("Unexpected method."),
+            };
+
+            return new TranslatedExpression(expression, ast, BooleanSerializer.Instance);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

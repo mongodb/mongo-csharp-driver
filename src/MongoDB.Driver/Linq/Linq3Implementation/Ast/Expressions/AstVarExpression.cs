@@ -17,46 +17,45 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+
+internal sealed class AstVarExpression : AstExpression
 {
-    internal sealed class AstVarExpression : AstExpression
+    private readonly bool _isCurrent;
+    private readonly string _name;
+
+    public AstVarExpression(string name, bool isCurrent = false)
     {
-        private readonly bool _isCurrent;
-        private readonly string _name;
+        _name = Ensure.IsNotNullOrEmpty(name, nameof(name));
+        _isCurrent = isCurrent;
+    }
 
-        public AstVarExpression(string name, bool isCurrent = false)
-        {
-            _name = Ensure.IsNotNullOrEmpty(name, nameof(name));
-            _isCurrent = isCurrent;
-        }
+    public bool IsCurrent => _isCurrent;
+    public string Name => _name;
+    public override AstNodeType NodeType => AstNodeType.VarExpression;
 
-        public bool IsCurrent => _isCurrent;
-        public string Name => _name;
-        public override AstNodeType NodeType => AstNodeType.VarExpression;
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitVarExpression(this);
+    }
 
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitVarExpression(this);
-        }
+    public AstVarExpression AsNotCurrent()
+    {
+        return _isCurrent ? new AstVarExpression(_name, isCurrent: false) : this;
+    }
 
-        public AstVarExpression AsNotCurrent()
-        {
-            return _isCurrent ? new AstVarExpression(_name, isCurrent: false) : this;
-        }
+    public override bool CanBeConvertedToFieldPath()
+    {
+        return true;
+    }
 
-        public override bool CanBeConvertedToFieldPath()
-        {
-            return true;
-        }
+    public override string ConvertToFieldPath()
+    {
+        return "$$" + _name;
+    }
 
-        public override string ConvertToFieldPath()
-        {
-            return "$$" + _name;
-        }
-
-        public override BsonValue Render()
-        {
-            return "$$" + _name;
-        }
+    public override BsonValue Render()
+    {
+        return "$$" + _name;
     }
 }

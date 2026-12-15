@@ -17,63 +17,62 @@ using System;
 using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders
+namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders;
+
+internal sealed class Type1SectionFormatter : ICommandMessageSectionFormatter<Type1CommandMessageSection>
 {
-    internal sealed class Type1SectionFormatter : ICommandMessageSectionFormatter<Type1CommandMessageSection>
+    private readonly long? _maxSize;
+
+    public Type1SectionFormatter(long? maxSize)
     {
-        private readonly long? _maxSize;
+        _maxSize = maxSize;
+    }
 
-        public Type1SectionFormatter(long? maxSize)
+    public void FormatSection(Type1CommandMessageSection section, IBsonWriter writer)
+    {
+        if (writer is not BsonBinaryWriter binaryWriter)
         {
-            _maxSize = maxSize;
+            throw new ArgumentException("Writer must be an instance of BsonBinaryWriter");
         }
 
-        public void FormatSection(Type1CommandMessageSection section, IBsonWriter writer)
+        var stream = binaryWriter.BsonStream;
+        var serializer = section.DocumentSerializer;
+        var context = BsonSerializationContext.CreateRoot(binaryWriter);
+        var startPosition = stream.Position;
+
+        stream.WriteInt32(0); // size
+        stream.WriteCString(section.Identifier);
+
+        var batch = section.Documents;
+        var maxDocumentSize = section.MaxDocumentSize ?? binaryWriter.Settings.MaxDocumentSize;
+        binaryWriter.PushSettings(s => ((BsonBinaryWriterSettings)s).MaxDocumentSize = maxDocumentSize);
+        binaryWriter.PushElementNameValidator(section.ElementNameValidator);
+        try
         {
-            if (writer is not BsonBinaryWriter binaryWriter)
+            var maxBatchCount = Math.Min(batch.Count, section.MaxBatchCount ?? int.MaxValue);
+            var processedCount = maxBatchCount;
+            for (var i = 0; i < maxBatchCount; i++)
             {
-                throw new ArgumentException("Writer must be an instance of BsonBinaryWriter");
-            }
+                var documentStartPosition = stream.Position;
+                var document = batch.Items[batch.Offset + i];
+                serializer.Serialize(context, document);
 
-            var stream = binaryWriter.BsonStream;
-            var serializer = section.DocumentSerializer;
-            var context = BsonSerializationContext.CreateRoot(binaryWriter);
-            var startPosition = stream.Position;
-
-            stream.WriteInt32(0); // size
-            stream.WriteCString(section.Identifier);
-
-            var batch = section.Documents;
-            var maxDocumentSize = section.MaxDocumentSize ?? binaryWriter.Settings.MaxDocumentSize;
-            binaryWriter.PushSettings(s => ((BsonBinaryWriterSettings)s).MaxDocumentSize = maxDocumentSize);
-            binaryWriter.PushElementNameValidator(section.ElementNameValidator);
-            try
-            {
-                var maxBatchCount = Math.Min(batch.Count, section.MaxBatchCount ?? int.MaxValue);
-                var processedCount = maxBatchCount;
-                for (var i = 0; i < maxBatchCount; i++)
+                var writtenSize = stream.Position - startPosition;
+                if (writtenSize > _maxSize && batch.CanBeSplit && i > 0)
                 {
-                    var documentStartPosition = stream.Position;
-                    var document = batch.Items[batch.Offset + i];
-                    serializer.Serialize(context, document);
-
-                    var writtenSize = stream.Position - startPosition;
-                    if (writtenSize > _maxSize && batch.CanBeSplit && i > 0)
-                    {
-                        stream.Position = documentStartPosition;
-                        stream.SetLength(documentStartPosition);
-                        processedCount = i;
-                        break;
-                    }
+                    stream.Position = documentStartPosition;
+                    stream.SetLength(documentStartPosition);
+                    processedCount = i;
+                    break;
                 }
-                batch.SetProcessedCount(processedCount);
             }
-            finally
-            {
-                writer.PopElementNameValidator();
-                writer.PopSettings();
-            }
-            stream.BackpatchSize(startPosition);
+            batch.SetProcessedCount(processedCount);
         }
+        finally
+        {
+            writer.PopElementNameValidator();
+            writer.PopSettings();
+        }
+        stream.BackpatchSize(startPosition);
     }
 }

@@ -19,80 +19,79 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Driver.GridFS;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public class UnifiedGridFsDeleteOperation : IUnifiedEntityTestOperation
 {
-    public class UnifiedGridFsDeleteOperation : IUnifiedEntityTestOperation
+    private readonly GridFSBucket _bucket;
+    private readonly BsonValue _id;
+
+    public UnifiedGridFsDeleteOperation(
+        GridFSBucket bucket,
+        BsonValue id)
     {
-        private readonly GridFSBucket _bucket;
-        private readonly BsonValue _id;
+        _bucket = bucket;
+        _id = id;
+    }
 
-        public UnifiedGridFsDeleteOperation(
-            GridFSBucket bucket,
-            BsonValue id)
+    public OperationResult Execute(CancellationToken cancellationToken)
+    {
+        try
         {
-            _bucket = bucket;
-            _id = id;
+            _bucket.Delete(_id, cancellationToken);
+
+            return OperationResult.FromResult(null);
         }
-
-        public OperationResult Execute(CancellationToken cancellationToken)
+        catch (Exception exception)
         {
-            try
-            {
-                _bucket.Delete(_id, cancellationToken);
-
-                return OperationResult.FromResult(null);
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
-        }
-
-        public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
-        {
-            try
-            {
-                await _bucket.DeleteAsync(_id, cancellationToken);
-
-                return OperationResult.FromResult(null);
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
+            return OperationResult.FromException(exception);
         }
     }
 
-    public class UnifiedGridFsDeleteOperationBuilder
+    public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
     {
-        private readonly UnifiedEntityMap _entityMap;
-
-        public UnifiedGridFsDeleteOperationBuilder(UnifiedEntityMap entityMap)
+        try
         {
-            _entityMap = entityMap;
+            await _bucket.DeleteAsync(_id, cancellationToken);
+
+            return OperationResult.FromResult(null);
         }
-
-        public UnifiedGridFsDeleteOperation Build(string targetBucketId, BsonDocument arguments)
+        catch (Exception exception)
         {
-            var bucket = _entityMap.Buckets[targetBucketId];
+            return OperationResult.FromException(exception);
+        }
+    }
+}
 
-            BsonValue id = null;
+public class UnifiedGridFsDeleteOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
 
-            foreach (var argument in arguments)
+    public UnifiedGridFsDeleteOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedGridFsDeleteOperation Build(string targetBucketId, BsonDocument arguments)
+    {
+        var bucket = _entityMap.Buckets[targetBucketId];
+
+        BsonValue id = null;
+
+        foreach (var argument in arguments)
+        {
+            switch (argument.Name)
             {
-                switch (argument.Name)
-                {
-                    case "id":
-                        id = argument.Value;
-                        break;
-                    default:
-                        throw new FormatException($"Invalid GridFsDeleteOperation argument name: '{argument.Name}'.");
-                }
+                case "id":
+                    id = argument.Value;
+                    break;
+                default:
+                    throw new FormatException($"Invalid GridFsDeleteOperation argument name: '{argument.Name}'.");
             }
-
-            return new UnifiedGridFsDeleteOperation(
-                bucket,
-                id ?? throw new FormatException("GridFsDeleteOperation argument 'id' is required."));
         }
+
+        return new UnifiedGridFsDeleteOperation(
+            bucket,
+            id ?? throw new FormatException("GridFsDeleteOperation argument 'id' is required."));
     }
 }

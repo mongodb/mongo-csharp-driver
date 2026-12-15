@@ -17,129 +17,128 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 
-namespace MongoDB.Driver.TestHelpers.Core
-{
-    public class CapturedSpan
-    {
-        public string Name { get; set; }
-        public Dictionary<string, object> Attributes { get; set; }
-        public ActivityStatusCode StatusCode { get; set; }
-        public string StatusDescription { get; set; }
-        public List<CapturedSpan> NestedSpans { get; set; }
-        public string ParentId { get; set; }
-        public string SpanId { get; set; }
+namespace MongoDB.Driver.TestHelpers.Core;
 
-        public CapturedSpan()
+public class CapturedSpan
+{
+    public string Name { get; set; }
+    public Dictionary<string, object> Attributes { get; set; }
+    public ActivityStatusCode StatusCode { get; set; }
+    public string StatusDescription { get; set; }
+    public List<CapturedSpan> NestedSpans { get; set; }
+    public string ParentId { get; set; }
+    public string SpanId { get; set; }
+
+    public CapturedSpan()
+    {
+        Attributes = new Dictionary<string, object>();
+        NestedSpans = new List<CapturedSpan>();
+    }
+}
+
+public class SpanCapturer : IDisposable
+{
+    private readonly object _lock = new object();
+    private readonly List<Activity> _completedActivities;
+    private readonly ActivityListener _listener;
+
+    static SpanCapturer()
+    {
+        Activity.DefaultIdFormat = ActivityIdFormat.W3C;
+    }
+
+    public SpanCapturer()
+    {
+        _completedActivities = new List<Activity>();
+
+        _listener = new ActivityListener
         {
-            Attributes = new Dictionary<string, object>();
-            NestedSpans = new List<CapturedSpan>();
+            ShouldListenTo = source => source.Name == MongoTelemetry.s_activitySource.Name,
+            Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
+            ActivityStopped = OnActivityStopped
+        };
+
+        ActivitySource.AddActivityListener(_listener);
+    }
+
+    public List<CapturedSpan> Spans
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return BuildSpanTree(_completedActivities);
+            }
         }
     }
 
-    public class SpanCapturer : IDisposable
+    public void Clear()
     {
-        private readonly object _lock = new object();
-        private readonly List<Activity> _completedActivities;
-        private readonly ActivityListener _listener;
-
-        static SpanCapturer()
+        lock (_lock)
         {
-            Activity.DefaultIdFormat = ActivityIdFormat.W3C;
+            _completedActivities.Clear();
+        }
+    }
+
+    public void Dispose()
+    {
+        _listener?.Dispose();
+    }
+
+    private void OnActivityStopped(Activity activity)
+    {
+        if (activity == null)
+        {
+            return;
         }
 
-        public SpanCapturer()
+        lock (_lock)
         {
-            _completedActivities = new List<Activity>();
+            _completedActivities.Add(activity);
+        }
+    }
 
-            _listener = new ActivityListener
+    private List<CapturedSpan> BuildSpanTree(List<Activity> activities)
+    {
+        var spanMap = new Dictionary<string, CapturedSpan>();
+
+        // Convert all activities to CapturedSpan
+        foreach (var activity in activities)
+        {
+            var capturedSpan = new CapturedSpan
             {
-                ShouldListenTo = source => source.Name == MongoTelemetry.s_activitySource.Name,
-                Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
-                ActivityStopped = OnActivityStopped
+                Name = activity.DisplayName ?? activity.OperationName,
+                SpanId = activity.SpanId.ToString(),
+                ParentId = activity.ParentSpanId.ToString(),
+                StatusCode = activity.Status,
+                StatusDescription = activity.StatusDescription
             };
 
-            ActivitySource.AddActivityListener(_listener);
+            // Capture all tags as attributes, preserving original types
+            foreach (var tag in activity.TagObjects)
+            {
+                capturedSpan.Attributes[tag.Key] = tag.Value;
+            }
+
+            spanMap[capturedSpan.SpanId] = capturedSpan;
         }
 
-        public List<CapturedSpan> Spans
+        // Build parent-child relationships
+        var rootSpans = new List<CapturedSpan>();
+        foreach (var span in spanMap.Values)
         {
-            get
+            if (span.ParentId == "00000000000000000000000000000000" || !spanMap.ContainsKey(span.ParentId))
             {
-                lock (_lock)
-                {
-                    return BuildSpanTree(_completedActivities);
-                }
+                // No parent or parent not in our captured set = root span
+                rootSpans.Add(span);
+            }
+            else
+            {
+                // Add as child to parent
+                spanMap[span.ParentId].NestedSpans.Add(span);
             }
         }
 
-        public void Clear()
-        {
-            lock (_lock)
-            {
-                _completedActivities.Clear();
-            }
-        }
-
-        public void Dispose()
-        {
-            _listener?.Dispose();
-        }
-
-        private void OnActivityStopped(Activity activity)
-        {
-            if (activity == null)
-            {
-                return;
-            }
-
-            lock (_lock)
-            {
-                _completedActivities.Add(activity);
-            }
-        }
-
-        private List<CapturedSpan> BuildSpanTree(List<Activity> activities)
-        {
-            var spanMap = new Dictionary<string, CapturedSpan>();
-
-            // Convert all activities to CapturedSpan
-            foreach (var activity in activities)
-            {
-                var capturedSpan = new CapturedSpan
-                {
-                    Name = activity.DisplayName ?? activity.OperationName,
-                    SpanId = activity.SpanId.ToString(),
-                    ParentId = activity.ParentSpanId.ToString(),
-                    StatusCode = activity.Status,
-                    StatusDescription = activity.StatusDescription
-                };
-
-                // Capture all tags as attributes, preserving original types
-                foreach (var tag in activity.TagObjects)
-                {
-                    capturedSpan.Attributes[tag.Key] = tag.Value;
-                }
-
-                spanMap[capturedSpan.SpanId] = capturedSpan;
-            }
-
-            // Build parent-child relationships
-            var rootSpans = new List<CapturedSpan>();
-            foreach (var span in spanMap.Values)
-            {
-                if (span.ParentId == "00000000000000000000000000000000" || !spanMap.ContainsKey(span.ParentId))
-                {
-                    // No parent or parent not in our captured set = root span
-                    rootSpans.Add(span);
-                }
-                else
-                {
-                    // Add as child to parent
-                    spanMap[span.ParentId].NestedSpans.Add(span);
-                }
-            }
-
-            return rootSpans;
-        }
+        return rootSpans;
     }
 }

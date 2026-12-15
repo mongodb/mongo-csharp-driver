@@ -13,23 +13,22 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.TestHelpers
+namespace MongoDB.Bson.TestHelpers;
+
+public static class UnicodeHelper
 {
-    public static class UnicodeHelper
+    public static string Unescape(string value)
     {
-        public static string Unescape(string value)
+        var index = 0;
+        while ((index = value.IndexOf("\\u", index)) != -1)
         {
-            var index = 0;
-            while ((index = value.IndexOf("\\u", index)) != -1)
-            {
-                var hex = value.Substring(index + 2, 4);
-                var bytes = BsonUtils.ParseHexString(hex);
-                var c = (char)((bytes[0] << 8) | bytes[1]);
-                var s = new string(c, 1);
-                value = value.Substring(0, index) + s + value.Substring(index + 6);
-                index = index + 1;
-            }
-            return value;
+            var hex = value.Substring(index + 2, 4);
+            var bytes = BsonUtils.ParseHexString(hex);
+            var c = (char)((bytes[0] << 8) | bytes[1]);
+            var s = new string(c, 1);
+            value = value.Substring(0, index) + s + value.Substring(index + 6);
+            index = index + 1;
         }
+        return value;
     }
 }

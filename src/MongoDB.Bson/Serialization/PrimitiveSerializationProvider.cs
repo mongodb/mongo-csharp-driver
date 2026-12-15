@@ -21,112 +21,111 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Bson.Serialization
+namespace MongoDB.Bson.Serialization;
+
+/// <summary>
+/// Provides serializers for primitive types.
+/// </summary>
+public class PrimitiveSerializationProvider : BsonSerializationProviderBase
 {
-    /// <summary>
-    /// Provides serializers for primitive types.
-    /// </summary>
-    public class PrimitiveSerializationProvider : BsonSerializationProviderBase
+    private static readonly Dictionary<Type, Type> s_serializersTypes;
+
+    static PrimitiveSerializationProvider()
     {
-        private static readonly Dictionary<Type, Type> s_serializersTypes;
-
-        static PrimitiveSerializationProvider()
+        s_serializersTypes = new Dictionary<Type, Type>
         {
-            s_serializersTypes = new Dictionary<Type, Type>
-            {
-                { typeof(Boolean), typeof(BooleanSerializer) },
-                { typeof(Byte), typeof(ByteSerializer) },
-                { typeof(Byte[]), typeof(ByteArraySerializer) },
-                { typeof(Char), typeof(CharSerializer) },
-                { typeof(CultureInfo), typeof(CultureInfoSerializer) },
-                { typeof(DateTime), typeof(DateTimeSerializer) },
+            { typeof(Boolean), typeof(BooleanSerializer) },
+            { typeof(Byte), typeof(ByteSerializer) },
+            { typeof(Byte[]), typeof(ByteArraySerializer) },
+            { typeof(Char), typeof(CharSerializer) },
+            { typeof(CultureInfo), typeof(CultureInfoSerializer) },
+            { typeof(DateTime), typeof(DateTimeSerializer) },
 #if NET6_0_OR_GREATER
-                { typeof(DateOnly), typeof(DateOnlySerializer) },
+            { typeof(DateOnly), typeof(DateOnlySerializer) },
 #endif
-                { typeof(DateTimeOffset), typeof(DateTimeOffsetSerializer) },
-                { typeof(Decimal), typeof(DecimalSerializer) },
-                { typeof(Decimal128), typeof(Decimal128Serializer) },
-                { typeof(Double), typeof(DoubleSerializer) },
-                { typeof(Guid), typeof(GuidSerializer) },
+            { typeof(DateTimeOffset), typeof(DateTimeOffsetSerializer) },
+            { typeof(Decimal), typeof(DecimalSerializer) },
+            { typeof(Decimal128), typeof(Decimal128Serializer) },
+            { typeof(Double), typeof(DoubleSerializer) },
+            { typeof(Guid), typeof(GuidSerializer) },
 #if NET6_0_OR_GREATER
-                { typeof(Half), typeof(HalfSerializer) },
+            { typeof(Half), typeof(HalfSerializer) },
 #endif
-                { typeof(Int16), typeof(Int16Serializer) },
-                { typeof(Int32), typeof(Int32Serializer) },
-                { typeof(Int64), typeof(Int64Serializer) },
-                { typeof(IPAddress), typeof(IPAddressSerializer) },
-                { typeof(IPEndPoint), typeof(IPEndPointSerializer) },
-                { typeof(KeyValuePair<,>), typeof(KeyValuePairSerializer<,>) },
-                { typeof(Nullable<>), typeof(NullableSerializer<>) },
-                { typeof(Object), typeof(ObjectSerializer) },
-                { typeof(ObjectId), typeof(ObjectIdSerializer) },
-                { typeof(Regex), typeof(RegexSerializer) },
-                { typeof(SByte), typeof(SByteSerializer) },
-                { typeof(Single), typeof(SingleSerializer) },
-                { typeof(String), typeof(StringSerializer) },
+            { typeof(Int16), typeof(Int16Serializer) },
+            { typeof(Int32), typeof(Int32Serializer) },
+            { typeof(Int64), typeof(Int64Serializer) },
+            { typeof(IPAddress), typeof(IPAddressSerializer) },
+            { typeof(IPEndPoint), typeof(IPEndPointSerializer) },
+            { typeof(KeyValuePair<,>), typeof(KeyValuePairSerializer<,>) },
+            { typeof(Nullable<>), typeof(NullableSerializer<>) },
+            { typeof(Object), typeof(ObjectSerializer) },
+            { typeof(ObjectId), typeof(ObjectIdSerializer) },
+            { typeof(Regex), typeof(RegexSerializer) },
+            { typeof(SByte), typeof(SByteSerializer) },
+            { typeof(Single), typeof(SingleSerializer) },
+            { typeof(String), typeof(StringSerializer) },
 #if NET6_0_OR_GREATER
-                { typeof(TimeOnly), typeof(TimeOnlySerializer) },
+            { typeof(TimeOnly), typeof(TimeOnlySerializer) },
 #endif
-                { typeof(TimeSpan), typeof(TimeSpanSerializer) },
-                { typeof(Tuple<>), typeof(TupleSerializer<>) },
-                { typeof(Tuple<,>), typeof(TupleSerializer<,>) },
-                { typeof(Tuple<,,>), typeof(TupleSerializer<,,>) },
-                { typeof(Tuple<,,,>), typeof(TupleSerializer<,,,>) },
-                { typeof(Tuple<,,,,>), typeof(TupleSerializer<,,,,>) },
-                { typeof(Tuple<,,,,,>), typeof(TupleSerializer<,,,,,>) },
-                { typeof(Tuple<,,,,,,>), typeof(TupleSerializer<,,,,,,>) },
-                { typeof(Tuple<,,,,,,,>), typeof(TupleSerializer<,,,,,,,>) },
-                { typeof(UInt16), typeof(UInt16Serializer) },
-                { typeof(UInt32), typeof(UInt32Serializer) },
-                { typeof(UInt64), typeof(UInt64Serializer) },
-                { typeof(Uri), typeof(UriSerializer) },
-                { typeof(ValueTuple<>), typeof(ValueTupleSerializer<>) },
-                { typeof(ValueTuple<,>), typeof(ValueTupleSerializer<,>) },
-                { typeof(ValueTuple<,,>), typeof(ValueTupleSerializer<,,>) },
-                { typeof(ValueTuple<,,,>), typeof(ValueTupleSerializer<,,,>) },
-                { typeof(ValueTuple<,,,,>), typeof(ValueTupleSerializer<,,,,>) },
-                { typeof(ValueTuple<,,,,,>), typeof(ValueTupleSerializer<,,,,,>) },
-                { typeof(ValueTuple<,,,,,,>), typeof(ValueTupleSerializer<,,,,,,>) },
-                { typeof(ValueTuple<,,,,,,,>), typeof(ValueTupleSerializer<,,,,,,,>) },
-                { typeof(Version), typeof(VersionSerializer) }
-            };
+            { typeof(TimeSpan), typeof(TimeSpanSerializer) },
+            { typeof(Tuple<>), typeof(TupleSerializer<>) },
+            { typeof(Tuple<,>), typeof(TupleSerializer<,>) },
+            { typeof(Tuple<,,>), typeof(TupleSerializer<,,>) },
+            { typeof(Tuple<,,,>), typeof(TupleSerializer<,,,>) },
+            { typeof(Tuple<,,,,>), typeof(TupleSerializer<,,,,>) },
+            { typeof(Tuple<,,,,,>), typeof(TupleSerializer<,,,,,>) },
+            { typeof(Tuple<,,,,,,>), typeof(TupleSerializer<,,,,,,>) },
+            { typeof(Tuple<,,,,,,,>), typeof(TupleSerializer<,,,,,,,>) },
+            { typeof(UInt16), typeof(UInt16Serializer) },
+            { typeof(UInt32), typeof(UInt32Serializer) },
+            { typeof(UInt64), typeof(UInt64Serializer) },
+            { typeof(Uri), typeof(UriSerializer) },
+            { typeof(ValueTuple<>), typeof(ValueTupleSerializer<>) },
+            { typeof(ValueTuple<,>), typeof(ValueTupleSerializer<,>) },
+            { typeof(ValueTuple<,,>), typeof(ValueTupleSerializer<,,>) },
+            { typeof(ValueTuple<,,,>), typeof(ValueTupleSerializer<,,,>) },
+            { typeof(ValueTuple<,,,,>), typeof(ValueTupleSerializer<,,,,>) },
+            { typeof(ValueTuple<,,,,,>), typeof(ValueTupleSerializer<,,,,,>) },
+            { typeof(ValueTuple<,,,,,,>), typeof(ValueTupleSerializer<,,,,,,>) },
+            { typeof(ValueTuple<,,,,,,,>), typeof(ValueTupleSerializer<,,,,,,,>) },
+            { typeof(Version), typeof(VersionSerializer) }
+        };
+    }
+
+    /// <inheritdoc/>
+    public override IBsonSerializer GetSerializer(Type type, IBsonSerializerRegistry serializerRegistry)
+    {
+        if (type == null)
+        {
+            throw new ArgumentNullException("type");
+        }
+        var typeInfo = type.GetTypeInfo();
+        if (typeInfo.IsGenericType && typeInfo.ContainsGenericParameters)
+        {
+            var message = string.Format("Generic type {0} has unassigned type parameters.", BsonUtils.GetFriendlyTypeName(type));
+            throw new ArgumentException(message, "type");
         }
 
-        /// <inheritdoc/>
-        public override IBsonSerializer GetSerializer(Type type, IBsonSerializerRegistry serializerRegistry)
+        Type serializerType;
+        if (s_serializersTypes.TryGetValue(type, out serializerType))
         {
-            if (type == null)
-            {
-                throw new ArgumentNullException("type");
-            }
-            var typeInfo = type.GetTypeInfo();
-            if (typeInfo.IsGenericType && typeInfo.ContainsGenericParameters)
-            {
-                var message = string.Format("Generic type {0} has unassigned type parameters.", BsonUtils.GetFriendlyTypeName(type));
-                throw new ArgumentException(message, "type");
-            }
-
-            Type serializerType;
-            if (s_serializersTypes.TryGetValue(type, out serializerType))
-            {
-                return CreateSerializer(serializerType, serializerRegistry);
-            }
-
-            if (typeInfo.IsGenericType && !typeInfo.ContainsGenericParameters)
-            {
-                Type serializerTypeDefinition;
-                if (s_serializersTypes.TryGetValue(type.GetGenericTypeDefinition(), out serializerTypeDefinition))
-                {
-                    return CreateGenericSerializer(serializerTypeDefinition, typeInfo.GetGenericArguments(), serializerRegistry);
-                }
-            }
-
-            if (typeInfo.IsEnum)
-            {
-                return CreateGenericSerializer(typeof(EnumSerializer<>), new[] { type }, serializerRegistry);
-            }
-
-            return null;
+            return CreateSerializer(serializerType, serializerRegistry);
         }
+
+        if (typeInfo.IsGenericType && !typeInfo.ContainsGenericParameters)
+        {
+            Type serializerTypeDefinition;
+            if (s_serializersTypes.TryGetValue(type.GetGenericTypeDefinition(), out serializerTypeDefinition))
+            {
+                return CreateGenericSerializer(serializerTypeDefinition, typeInfo.GetGenericArguments(), serializerRegistry);
+            }
+        }
+
+        if (typeInfo.IsEnum)
+        {
+            return CreateGenericSerializer(typeof(EnumSerializer<>), new[] { type }, serializerRegistry);
+        }
+
+        return null;
     }
 }

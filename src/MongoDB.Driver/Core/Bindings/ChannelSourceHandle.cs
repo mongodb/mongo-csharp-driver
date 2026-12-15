@@ -18,68 +18,67 @@ using System.Threading.Tasks;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Driver.Core.Bindings;
+
+internal sealed class ChannelSourceHandle : IChannelSourceHandle
 {
-    internal sealed class ChannelSourceHandle : IChannelSourceHandle
+    private bool _disposed;
+    private readonly ReferenceCounted<IChannelSource> _reference;
+
+    public ChannelSourceHandle(IChannelSource channelSource)
+        : this(new ReferenceCounted<IChannelSource>(channelSource))
     {
-        private bool _disposed;
-        private readonly ReferenceCounted<IChannelSource> _reference;
+    }
 
-        public ChannelSourceHandle(IChannelSource channelSource)
-            : this(new ReferenceCounted<IChannelSource>(channelSource))
+    private ChannelSourceHandle(ReferenceCounted<IChannelSource> reference)
+    {
+        _reference = reference;
+    }
+
+    public IServer Server
+    {
+        get { return _reference.Instance.Server; }
+    }
+
+    public ServerDescription ServerDescription
+    {
+        get { return _reference.Instance.ServerDescription; }
+    }
+
+    public IChannelHandle GetChannel(OperationContext operationContext)
+    {
+        ThrowIfDisposed();
+        return _reference.Instance.GetChannel(operationContext);
+    }
+
+    public Task<IChannelHandle> GetChannelAsync(OperationContext operationContext)
+    {
+        ThrowIfDisposed();
+        return _reference.Instance.GetChannelAsync(operationContext);
+    }
+
+    public void Dispose()
+    {
+        if (!_disposed)
         {
+            _reference.DecrementReferenceCount();
+            _disposed = true;
+            GC.SuppressFinalize(this);
         }
+    }
 
-        private ChannelSourceHandle(ReferenceCounted<IChannelSource> reference)
-        {
-            _reference = reference;
-        }
+    public IChannelSourceHandle Fork()
+    {
+        ThrowIfDisposed();
+        _reference.IncrementReferenceCount();
+        return new ChannelSourceHandle(_reference);
+    }
 
-        public IServer Server
+    private void ThrowIfDisposed()
+    {
+        if (_disposed)
         {
-            get { return _reference.Instance.Server; }
-        }
-
-        public ServerDescription ServerDescription
-        {
-            get { return _reference.Instance.ServerDescription; }
-        }
-
-        public IChannelHandle GetChannel(OperationContext operationContext)
-        {
-            ThrowIfDisposed();
-            return _reference.Instance.GetChannel(operationContext);
-        }
-
-        public Task<IChannelHandle> GetChannelAsync(OperationContext operationContext)
-        {
-            ThrowIfDisposed();
-            return _reference.Instance.GetChannelAsync(operationContext);
-        }
-
-        public void Dispose()
-        {
-            if (!_disposed)
-            {
-                _reference.DecrementReferenceCount();
-                _disposed = true;
-                GC.SuppressFinalize(this);
-            }
-        }
-
-        public IChannelSourceHandle Fork()
-        {
-            ThrowIfDisposed();
-            _reference.IncrementReferenceCount();
-            return new ChannelSourceHandle(_reference);
-        }
-
-        private void ThrowIfDisposed()
-        {
-            if (_disposed)
-            {
-                throw new ObjectDisposedException(GetType().Name);
-            }
+            throw new ObjectDisposedException(GetType().Name);
         }
     }
 }

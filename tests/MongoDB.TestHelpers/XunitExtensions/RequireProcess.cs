@@ -16,25 +16,24 @@
 using System;
 using Xunit.Sdk;
 
-namespace MongoDB.TestHelpers.XunitExtensions
-{
-    public class RequireProcess
-    {
-        #region static
-        public static RequireProcess Check()
-        {
-            return new RequireProcess();
-        }
-        #endregion
+namespace MongoDB.TestHelpers.XunitExtensions;
 
-        public RequireProcess Bits(int bits)
+public class RequireProcess
+{
+    #region static
+    public static RequireProcess Check()
+    {
+        return new RequireProcess();
+    }
+    #endregion
+
+    public RequireProcess Bits(int bits)
+    {
+        var actualBits = IntPtr.Size < 8 ? 32 : 64;
+        if (actualBits == bits)
         {
-            var actualBits = IntPtr.Size < 8 ? 32 : 64;
-            if (actualBits == bits)
-            {
-                return this;
-            }
-            throw new SkipException($"Test skipped because process is a {actualBits}-bit process and not a {bits}-bit process.");
+            return this;
         }
+        throw new SkipException($"Test skipped because process is a {actualBits}-bit process and not a {bits}-bit process.");
     }
 }

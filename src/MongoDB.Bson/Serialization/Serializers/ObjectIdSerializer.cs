@@ -15,147 +15,146 @@
 
 using System;
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for ObjectIds.
+/// </summary>
+public sealed class ObjectIdSerializer : StructSerializerBase<ObjectId>, IRepresentationConfigurable<ObjectIdSerializer>
 {
+    #region static
+    private static readonly ObjectIdSerializer s_instance = new ObjectIdSerializer();
+
     /// <summary>
-    /// Represents a serializer for ObjectIds.
+    /// Gets a cached instance of an ObjectId serializer.
     /// </summary>
-    public sealed class ObjectIdSerializer : StructSerializerBase<ObjectId>, IRepresentationConfigurable<ObjectIdSerializer>
+    public static ObjectIdSerializer Instance => s_instance;
+    #endregion
+
+    private readonly BsonType _representation;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ObjectIdSerializer"/> class.
+    /// </summary>
+    public ObjectIdSerializer()
+        : this(BsonType.ObjectId)
     {
-        #region static
-        private static readonly ObjectIdSerializer s_instance = new ObjectIdSerializer();
+    }
 
-        /// <summary>
-        /// Gets a cached instance of an ObjectId serializer.
-        /// </summary>
-        public static ObjectIdSerializer Instance => s_instance;
-        #endregion
-
-        private readonly BsonType _representation;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ObjectIdSerializer"/> class.
-        /// </summary>
-        public ObjectIdSerializer()
-            : this(BsonType.ObjectId)
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ObjectIdSerializer"/> class.
+    /// </summary>
+    /// <param name="representation">The representation.</param>
+    public ObjectIdSerializer(BsonType representation)
+    {
+        switch (representation)
         {
+            case BsonType.ObjectId:
+            case BsonType.String:
+                break;
+
+            default:
+                var message = string.Format("{0} is not a valid representation for an ObjectIdSerializer.", representation);
+                throw new ArgumentException(message);
         }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ObjectIdSerializer"/> class.
-        /// </summary>
-        /// <param name="representation">The representation.</param>
-        public ObjectIdSerializer(BsonType representation)
+        _representation = representation;
+    }
+
+    /// <summary>
+    /// Gets the representation.
+    /// </summary>
+    /// <value>
+    /// The representation.
+    /// </value>
+    public BsonType Representation
+    {
+        get { return _representation; }
+    }
+
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    public override ObjectId Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var bsonReader = context.Reader;
+
+        BsonType bsonType = bsonReader.GetCurrentBsonType();
+        switch (bsonType)
         {
-            switch (representation)
-            {
-                case BsonType.ObjectId:
-                case BsonType.String:
-                    break;
+            case BsonType.ObjectId:
+                return bsonReader.ReadObjectId();
 
-                default:
-                    var message = string.Format("{0} is not a valid representation for an ObjectIdSerializer.", representation);
-                    throw new ArgumentException(message);
-            }
+            case BsonType.String:
+                return ObjectId.Parse(bsonReader.ReadString());
 
-            _representation = representation;
+            default:
+                throw CreateCannotDeserializeFromBsonTypeException(bsonType);
         }
+    }
 
-        /// <summary>
-        /// Gets the representation.
-        /// </summary>
-        /// <value>
-        /// The representation.
-        /// </value>
-        public BsonType Representation
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return
+            base.Equals(obj) &&
+             obj is ObjectIdSerializer other &&
+            _representation.Equals(other._representation);
+    }
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => 0;
+
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The object.</param>
+    public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, ObjectId value)
+    {
+        var bsonWriter = context.Writer;
+
+        switch (_representation)
         {
-            get { return _representation; }
-        }
+            case BsonType.ObjectId:
+                bsonWriter.WriteObjectId(value);
+                break;
 
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        public override ObjectId Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+            case BsonType.String:
+                bsonWriter.WriteString(value.ToString());
+                break;
+
+            default:
+                var message = string.Format("'{0}' is not a valid ObjectId representation.", _representation);
+                throw new BsonSerializationException(message);
+        }
+    }
+
+    /// <summary>
+    /// Returns a serializer that has been reconfigured with the specified representation.
+    /// </summary>
+    /// <param name="representation">The representation.</param>
+    /// <returns>The reconfigured serializer.</returns>
+    public ObjectIdSerializer WithRepresentation(BsonType representation)
+    {
+        if (representation == _representation)
         {
-            var bsonReader = context.Reader;
-
-            BsonType bsonType = bsonReader.GetCurrentBsonType();
-            switch (bsonType)
-            {
-                case BsonType.ObjectId:
-                    return bsonReader.ReadObjectId();
-
-                case BsonType.String:
-                    return ObjectId.Parse(bsonReader.ReadString());
-
-                default:
-                    throw CreateCannotDeserializeFromBsonTypeException(bsonType);
-            }
+            return this;
         }
-
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
+        else
         {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return
-                base.Equals(obj) &&
-                 obj is ObjectIdSerializer other &&
-                _representation.Equals(other._representation);
+            return new ObjectIdSerializer(representation);
         }
+    }
 
-        /// <inheritdoc/>
-        public override int GetHashCode() => 0;
-
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The object.</param>
-        public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, ObjectId value)
-        {
-            var bsonWriter = context.Writer;
-
-            switch (_representation)
-            {
-                case BsonType.ObjectId:
-                    bsonWriter.WriteObjectId(value);
-                    break;
-
-                case BsonType.String:
-                    bsonWriter.WriteString(value.ToString());
-                    break;
-
-                default:
-                    var message = string.Format("'{0}' is not a valid ObjectId representation.", _representation);
-                    throw new BsonSerializationException(message);
-            }
-        }
-
-        /// <summary>
-        /// Returns a serializer that has been reconfigured with the specified representation.
-        /// </summary>
-        /// <param name="representation">The representation.</param>
-        /// <returns>The reconfigured serializer.</returns>
-        public ObjectIdSerializer WithRepresentation(BsonType representation)
-        {
-            if (representation == _representation)
-            {
-                return this;
-            }
-            else
-            {
-                return new ObjectIdSerializer(representation);
-            }
-        }
-
-        IBsonSerializer IRepresentationConfigurable.WithRepresentation(BsonType representation)
-        {
-            return WithRepresentation(representation);
-        }
+    IBsonSerializer IRepresentationConfigurable.WithRepresentation(BsonType representation)
+    {
+        return WithRepresentation(representation);
     }
 }

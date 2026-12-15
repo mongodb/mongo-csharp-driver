@@ -13,65 +13,64 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for interfaces and base classes that delegates to the actual type interface without writing a discriminator.
+/// </summary>
+/// <typeparam name="TValue">Type type of the value.</typeparam>
+public sealed class UndiscriminatedActualTypeSerializer<TValue> : SerializerBase<TValue>, IHasSerializationDomain
 {
+    private static readonly UndiscriminatedActualTypeSerializer<TValue> s_instance = new UndiscriminatedActualTypeSerializer<TValue>();
+
+    private readonly IBsonSerializationDomain _serializationDomain;
+
     /// <summary>
-    /// Represents a serializer for interfaces and base classes that delegates to the actual type interface without writing a discriminator.
+    /// Initializes a new instance of the <see cref="UndiscriminatedActualTypeSerializer{TValue}"/> class.
     /// </summary>
-    /// <typeparam name="TValue">Type type of the value.</typeparam>
-    public sealed class UndiscriminatedActualTypeSerializer<TValue> : SerializerBase<TValue>, IHasSerializationDomain
+    public UndiscriminatedActualTypeSerializer()
+        : this(BsonSerializationDomain.Default)
     {
-        private static readonly UndiscriminatedActualTypeSerializer<TValue> s_instance = new UndiscriminatedActualTypeSerializer<TValue>();
+    }
 
-        private readonly IBsonSerializationDomain _serializationDomain;
+    internal UndiscriminatedActualTypeSerializer(IBsonSerializationDomain serializationDomain)
+    {
+        _serializationDomain = serializationDomain;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="UndiscriminatedActualTypeSerializer{TValue}"/> class.
-        /// </summary>
-        public UndiscriminatedActualTypeSerializer()
-            : this(BsonSerializationDomain.Default)
+    /// <summary>
+    /// Gets the instance.
+    /// </summary>
+    /// <value>
+    /// The instance.
+    /// </value>
+    public static UndiscriminatedActualTypeSerializer<TValue> Instance
+    {
+        get { return s_instance; }
+    }
+
+    IBsonSerializationDomain IHasSerializationDomain.SerializationDomain => _serializationDomain;
+
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The document.</param>
+    public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, TValue value)
+    {
+        var bsonWriter = context.Writer;
+
+        if (value == null)
         {
+            bsonWriter.WriteNull();
         }
-
-        internal UndiscriminatedActualTypeSerializer(IBsonSerializationDomain serializationDomain)
+        else
         {
-            _serializationDomain = serializationDomain;
-        }
-
-        /// <summary>
-        /// Gets the instance.
-        /// </summary>
-        /// <value>
-        /// The instance.
-        /// </value>
-        public static UndiscriminatedActualTypeSerializer<TValue> Instance
-        {
-            get { return s_instance; }
-        }
-
-        IBsonSerializationDomain IHasSerializationDomain.SerializationDomain => _serializationDomain;
-
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The document.</param>
-        public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, TValue value)
-        {
-            var bsonWriter = context.Writer;
-
-            if (value == null)
-            {
-                bsonWriter.WriteNull();
-            }
-            else
-            {
-                var actualType = value.GetType();
-                var serializer = _serializationDomain.LookupSerializer(actualType);
-                args.NominalType = actualType;
-                serializer.Serialize(context, args, value);
-            }
+            var actualType = value.GetType();
+            var serializer = _serializationDomain.LookupSerializer(actualType);
+            args.NominalType = actualType;
+            serializer.Serialize(context, args, value);
         }
     }
 }

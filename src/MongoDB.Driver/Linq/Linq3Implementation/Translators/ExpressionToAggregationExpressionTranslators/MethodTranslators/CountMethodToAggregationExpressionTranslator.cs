@@ -23,76 +23,75 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class CountMethodToAggregationExpressionTranslator
 {
-    internal static class CountMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(EnumerableOrQueryableMethod.CountOverloads))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var sourceExpression = arguments[0];
+            var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
+            NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
 
-            if (method.IsOneOf(EnumerableOrQueryableMethod.CountOverloads))
+            AstExpression ast;
+            if (method.IsOneOf(EnumerableOrQueryableMethod.CountWithPredicateOverloads))
             {
-                var sourceExpression = arguments[0];
-                var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
-                NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
-
-                AstExpression ast;
-                if (method.IsOneOf(EnumerableOrQueryableMethod.CountWithPredicateOverloads))
+                if (sourceExpression.Type == typeof(string))
                 {
-                    if (sourceExpression.Type == typeof(string))
-                    {
-                        throw new ExpressionNotSupportedException(expression);
-                    }
-
-                    var predicateLambda = ExpressionHelper.UnquoteLambdaIfQueryableMethod(method, arguments[1]);
-                    var predicateParameter = predicateLambda.Parameters[0];
-                    var predicateParameterSerializer = ArraySerializerHelper.GetItemSerializer(sourceTranslation.Serializer);
-                    var predicateSymbol = context.CreateSymbol(predicateParameter, predicateParameterSerializer);
-                    var predicateContext = context.WithSymbol(predicateSymbol);
-                    var predicateTranslation = ExpressionToAggregationExpressionTranslator.Translate(predicateContext, predicateLambda.Body);
-
-                    ast = AstExpression.Sum(
-                        AstExpression.Map(
-                            input: sourceTranslation.Ast,
-                            @as: predicateSymbol.Var,
-                            @in: AstExpression.Cond(predicateTranslation.Ast, 1, 0)));
+                    throw new ExpressionNotSupportedException(expression);
                 }
-                else
-                {
-                    if (sourceExpression.Type == typeof(string))
-                    {
-                        ast = AstExpression.StrLenCP(sourceTranslation.Ast);
-                    }
-                    else
-                    {
-                        ast = AstExpression.Size(sourceTranslation.Ast);
-                    }
-                }
-                var serializer = GetSerializer(expression.Type);
 
-                return new TranslatedExpression(expression, ast, serializer);
-            }
+                var predicateLambda = ExpressionHelper.UnquoteLambdaIfQueryableMethod(method, arguments[1]);
+                var predicateParameter = predicateLambda.Parameters[0];
+                var predicateParameterSerializer = ArraySerializerHelper.GetItemSerializer(sourceTranslation.Serializer);
+                var predicateSymbol = context.CreateSymbol(predicateParameter, predicateParameterSerializer);
+                var predicateContext = context.WithSymbol(predicateSymbol);
+                var predicateTranslation = ExpressionToAggregationExpressionTranslator.Translate(predicateContext, predicateLambda.Body);
 
-            if (WindowMethodToAggregationExpressionTranslator.CanTranslate(expression))
-            {
-                return WindowMethodToAggregationExpressionTranslator.Translate(context, expression);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
-        }
-
-        private static IBsonSerializer GetSerializer(Type type)
-        {
-            if (type == typeof(int))
-            {
-                return new Int32Serializer();
+                ast = AstExpression.Sum(
+                    AstExpression.Map(
+                        input: sourceTranslation.Ast,
+                        @as: predicateSymbol.Var,
+                        @in: AstExpression.Cond(predicateTranslation.Ast, 1, 0)));
             }
             else
             {
-                return new Int64Serializer();
+                if (sourceExpression.Type == typeof(string))
+                {
+                    ast = AstExpression.StrLenCP(sourceTranslation.Ast);
+                }
+                else
+                {
+                    ast = AstExpression.Size(sourceTranslation.Ast);
+                }
             }
+            var serializer = GetSerializer(expression.Type);
+
+            return new TranslatedExpression(expression, ast, serializer);
+        }
+
+        if (WindowMethodToAggregationExpressionTranslator.CanTranslate(expression))
+        {
+            return WindowMethodToAggregationExpressionTranslator.Translate(context, expression);
+        }
+
+        throw new ExpressionNotSupportedException(expression);
+    }
+
+    private static IBsonSerializer GetSerializer(Type type)
+    {
+        if (type == typeof(int))
+        {
+            return new Int32Serializer();
+        }
+        else
+        {
+            return new Int64Serializer();
         }
     }
 }

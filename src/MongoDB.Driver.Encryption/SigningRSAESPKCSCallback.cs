@@ -16,58 +16,57 @@
 using System;
 using System.Security.Cryptography;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Driver.Encryption;
+
+internal static class SigningRSAESPKCSCallback
 {
-    internal static class SigningRSAESPKCSCallback
+    public static bool RsaSign(
+        IntPtr ctx,
+        IntPtr key,
+        IntPtr inData,
+        IntPtr outData,
+        IntPtr statusPtr)
     {
-        public static bool RsaSign(
-            IntPtr ctx,
-            IntPtr key,
-            IntPtr inData,
-            IntPtr outData,
-            IntPtr statusPtr)
+        using (var status = new Status(StatusSafeHandle.FromIntPtr(statusPtr)))
         {
-            using (var status = new Status(StatusSafeHandle.FromIntPtr(statusPtr)))
+            try
             {
-                try
-                {
-                    var keyBinary = new Binary(BinarySafeHandle.FromIntPtr(key));
-                    var inputBinary = new Binary(BinarySafeHandle.FromIntPtr(inData));
-                    var outBinary = new Binary(BinarySafeHandle.FromIntPtr(outData));
+                var keyBinary = new Binary(BinarySafeHandle.FromIntPtr(key));
+                var inputBinary = new Binary(BinarySafeHandle.FromIntPtr(inData));
+                var outBinary = new Binary(BinarySafeHandle.FromIntPtr(outData));
 
-                    byte[] inputBytes = inputBinary.ToArray();
-                    byte[] keyBytes = keyBinary.ToArray();
+                byte[] inputBytes = inputBinary.ToArray();
+                byte[] keyBytes = keyBinary.ToArray();
 
-                    // Hash and sign the data.
-                    var signedData = HashAndSignBytes(inputBytes, keyBytes);
+                // Hash and sign the data.
+                var signedData = HashAndSignBytes(inputBytes, keyBytes);
 
-                    outBinary.WriteBytes(signedData);
+                outBinary.WriteBytes(signedData);
 
-                    return true;
-                }
-                catch (Exception e)
-                {
-                    // let mongocrypt level to handle the error
-                    status.SetStatus(1, e.Message);
-                    return false;
-                }
+                return true;
+            }
+            catch (Exception e)
+            {
+                // let mongocrypt level to handle the error
+                status.SetStatus(1, e.Message);
+                return false;
             }
         }
+    }
 
 #pragma warning disable CA1801
-        public static byte[] HashAndSignBytes(byte[] dataToSign, byte[] key)
-        {
+    public static byte[] HashAndSignBytes(byte[] dataToSign, byte[] key)
+    {
 #if !NET472
-            using (var rsaProvider = new RSACryptoServiceProvider())
-            {
-                rsaProvider.ImportPkcs8PrivateKey(key, out _);
+        using (var rsaProvider = new RSACryptoServiceProvider())
+        {
+            rsaProvider.ImportPkcs8PrivateKey(key, out _);
 
-                return rsaProvider.SignData(dataToSign, SHA256.Create());
-            }
-#else
-            throw new System.PlatformNotSupportedException("RSACryptoServiceProvider.ImportPkcs8PrivateKey is not supported on .NET framework.");
-#endif
+            return rsaProvider.SignData(dataToSign, SHA256.Create());
         }
-#pragma warning restore CA1801
+#else
+        throw new System.PlatformNotSupportedException("RSACryptoServiceProvider.ImportPkcs8PrivateKey is not supported on .NET framework.");
+#endif
     }
+#pragma warning restore CA1801
 }

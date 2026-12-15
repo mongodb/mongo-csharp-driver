@@ -18,159 +18,158 @@ using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Driver.Core.Misc;
+
+internal static class TaskExtensions
 {
-    internal static class TaskExtensions
+    public static void WaitTask(this Task task, TimeSpan timeout, CancellationToken cancellationToken)
     {
-        public static void WaitTask(this Task task, TimeSpan timeout, CancellationToken cancellationToken)
+        Ensure.IsInfiniteOrGreaterThanOrEqualToZero(timeout, nameof(timeout));
+        cancellationToken.ThrowIfCancellationRequested();
+
+        try
         {
-            Ensure.IsInfiniteOrGreaterThanOrEqualToZero(timeout, nameof(timeout));
-            cancellationToken.ThrowIfCancellationRequested();
-
-            try
+            if (task.IsCompleted)
             {
-                if (task.IsCompleted)
-                {
-                    task.GetAwaiter().GetResult(); // re-throws exception if any
-                    return;
-                }
-
-                if (task.Wait((int)timeout.TotalMilliseconds, cancellationToken))
-                {
-                    task.GetAwaiter().GetResult(); // re-throws exception if any
-                }
-                else
-                {
-                    cancellationToken.ThrowIfCancellationRequested();
-                    throw new TimeoutException();
-                }
-            }
-            catch (AggregateException e)
-            {
-                if (e.InnerExceptions.Count == 1)
-                {
-                    throw e.InnerExceptions[0];
-                }
-
-                throw;
-            }
-        }
-
-#if !NET6_0_OR_GREATER
-        public static Task WaitAsync(this Task task, TimeSpan timeout, CancellationToken cancellationToken)
-        {
-            EnsureTimeoutIsValid(timeout);
-            return WaitAsyncCore(task, timeout, cancellationToken);
-
-            static async Task WaitAsyncCore(Task task, TimeSpan timeout, CancellationToken cancellationToken)
-            {
-                if (!task.IsCompleted)
-                {
-                    using (var timeoutCancellationTokenSource = cancellationToken.CanBeCanceled ?
-                        CancellationTokenSource.CreateLinkedTokenSource(cancellationToken) : null)
-                    {
-                        var timeoutTask = Task.Delay(timeout, timeoutCancellationTokenSource?.Token ?? cancellationToken);
-                        await Task.WhenAny(task, timeoutTask).ConfigureAwait(false);
-                        timeoutCancellationTokenSource?.Cancel();
-                    }
-                }
-
-                if (task.IsCompleted)
-                {
-                    // will re-throw the exception if any
-                    await task.ConfigureAwait(false);
-                    return;
-                }
-
-                if (cancellationToken.IsCancellationRequested)
-                {
-                    throw new TaskCanceledException();
-                }
-                throw new TimeoutException();
-            }
-        }
-
-        public static Task<TResult> WaitAsync<TResult>(this Task<TResult> task, TimeSpan timeout, CancellationToken cancellationToken)
-        {
-            EnsureTimeoutIsValid(timeout);
-            return WaitAsyncCore(task, timeout, cancellationToken);
-
-            static async Task<TResult> WaitAsyncCore(Task<TResult> task, TimeSpan timeout, CancellationToken cancellationToken)
-            {
-                if (!task.IsCompleted)
-                {
-                    using (var timeoutCancellationTokenSource = cancellationToken.CanBeCanceled ?
-                        CancellationTokenSource.CreateLinkedTokenSource(cancellationToken) : null)
-                    {
-                        var timeoutTask = Task.Delay(timeout, timeoutCancellationTokenSource?.Token ?? cancellationToken);
-                        await Task.WhenAny(task, timeoutTask).ConfigureAwait(false);
-                        timeoutCancellationTokenSource?.Cancel();
-                    }
-                }
-
-                if (task.IsCompleted)
-                {
-                    // will return the result or re-throw the exception if any
-                    return await task.ConfigureAwait(false);
-                }
-
-                if (cancellationToken.IsCancellationRequested)
-                {
-                    throw new TaskCanceledException();
-                }
-
-                throw new TimeoutException();
-            }
-        }
-
-        private static void EnsureTimeoutIsValid(TimeSpan timeout)
-        {
-            if (timeout == Timeout.InfiniteTimeSpan)
-            {
+                task.GetAwaiter().GetResult(); // re-throws exception if any
                 return;
             }
 
-            if (timeout < TimeSpan.Zero)
+            if (task.Wait((int)timeout.TotalMilliseconds, cancellationToken))
             {
-                throw new ArgumentOutOfRangeException(nameof(timeout));
+                task.GetAwaiter().GetResult(); // re-throws exception if any
+            }
+            else
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                throw new TimeoutException();
             }
         }
+        catch (AggregateException e)
+        {
+            if (e.InnerExceptions.Count == 1)
+            {
+                throw e.InnerExceptions[0];
+            }
+
+            throw;
+        }
+    }
+
+#if !NET6_0_OR_GREATER
+    public static Task WaitAsync(this Task task, TimeSpan timeout, CancellationToken cancellationToken)
+    {
+        EnsureTimeoutIsValid(timeout);
+        return WaitAsyncCore(task, timeout, cancellationToken);
+
+        static async Task WaitAsyncCore(Task task, TimeSpan timeout, CancellationToken cancellationToken)
+        {
+            if (!task.IsCompleted)
+            {
+                using (var timeoutCancellationTokenSource = cancellationToken.CanBeCanceled ?
+                    CancellationTokenSource.CreateLinkedTokenSource(cancellationToken) : null)
+                {
+                    var timeoutTask = Task.Delay(timeout, timeoutCancellationTokenSource?.Token ?? cancellationToken);
+                    await Task.WhenAny(task, timeoutTask).ConfigureAwait(false);
+                    timeoutCancellationTokenSource?.Cancel();
+                }
+            }
+
+            if (task.IsCompleted)
+            {
+                // will re-throw the exception if any
+                await task.ConfigureAwait(false);
+                return;
+            }
+
+            if (cancellationToken.IsCancellationRequested)
+            {
+                throw new TaskCanceledException();
+            }
+            throw new TimeoutException();
+        }
+    }
+
+    public static Task<TResult> WaitAsync<TResult>(this Task<TResult> task, TimeSpan timeout, CancellationToken cancellationToken)
+    {
+        EnsureTimeoutIsValid(timeout);
+        return WaitAsyncCore(task, timeout, cancellationToken);
+
+        static async Task<TResult> WaitAsyncCore(Task<TResult> task, TimeSpan timeout, CancellationToken cancellationToken)
+        {
+            if (!task.IsCompleted)
+            {
+                using (var timeoutCancellationTokenSource = cancellationToken.CanBeCanceled ?
+                    CancellationTokenSource.CreateLinkedTokenSource(cancellationToken) : null)
+                {
+                    var timeoutTask = Task.Delay(timeout, timeoutCancellationTokenSource?.Token ?? cancellationToken);
+                    await Task.WhenAny(task, timeoutTask).ConfigureAwait(false);
+                    timeoutCancellationTokenSource?.Cancel();
+                }
+            }
+
+            if (task.IsCompleted)
+            {
+                // will return the result or re-throw the exception if any
+                return await task.ConfigureAwait(false);
+            }
+
+            if (cancellationToken.IsCancellationRequested)
+            {
+                throw new TaskCanceledException();
+            }
+
+            throw new TimeoutException();
+        }
+    }
+
+    private static void EnsureTimeoutIsValid(TimeSpan timeout)
+    {
+        if (timeout == Timeout.InfiniteTimeSpan)
+        {
+            return;
+        }
+
+        if (timeout < TimeSpan.Zero)
+        {
+            throw new ArgumentOutOfRangeException(nameof(timeout));
+        }
+    }
 #endif
 
-        internal struct YieldNoContextAwaitable
+    internal struct YieldNoContextAwaitable
+    {
+        public YieldNoContextAwaiter GetAwaiter() { return new YieldNoContextAwaiter(); }
+
+        public struct YieldNoContextAwaiter : ICriticalNotifyCompletion
         {
-            public YieldNoContextAwaiter GetAwaiter() { return new YieldNoContextAwaiter(); }
+            /// <summary>Gets whether a yield is not required.</summary>
+            /// <remarks>This property is intended for compiler user rather than use directly in code.</remarks>
+            public bool IsCompleted { get { return false; } } // yielding is always required for YieldNoContextAwaiter, hence false
 
-            public struct YieldNoContextAwaiter : ICriticalNotifyCompletion
+            public void OnCompleted(Action continuation)
             {
-                /// <summary>Gets whether a yield is not required.</summary>
-                /// <remarks>This property is intended for compiler user rather than use directly in code.</remarks>
-                public bool IsCompleted { get { return false; } } // yielding is always required for YieldNoContextAwaiter, hence false
+                Task.Factory.StartNew(continuation, default, TaskCreationOptions.PreferFairness, TaskScheduler.Default);
+            }
 
-                public void OnCompleted(Action continuation)
-                {
-                    Task.Factory.StartNew(continuation, default, TaskCreationOptions.PreferFairness, TaskScheduler.Default);
-                }
+            public void UnsafeOnCompleted(Action continuation)
+            {
+                Task.Factory.StartNew(continuation, default, TaskCreationOptions.PreferFairness, TaskScheduler.Default);
+            }
 
-                public void UnsafeOnCompleted(Action continuation)
-                {
-                    Task.Factory.StartNew(continuation, default, TaskCreationOptions.PreferFairness, TaskScheduler.Default);
-                }
-
-                public void GetResult()
-                {
-                    // no op
-                }
+            public void GetResult()
+            {
+                // no op
             }
         }
-
-        public static void IgnoreExceptions(this Task task)
-        {
-            task.ContinueWith(t => { var ignored = t.Exception; },
-                TaskContinuationOptions.OnlyOnFaulted |
-                TaskContinuationOptions.ExecuteSynchronously);
-        }
-
-        public static YieldNoContextAwaitable YieldNoContext() => new YieldNoContextAwaitable();
     }
+
+    public static void IgnoreExceptions(this Task task)
+    {
+        task.ContinueWith(t => { var ignored = t.Exception; },
+            TaskContinuationOptions.OnlyOnFaulted |
+            TaskContinuationOptions.ExecuteSynchronously);
+    }
+
+    public static YieldNoContextAwaitable YieldNoContext() => new YieldNoContextAwaitable();
 }

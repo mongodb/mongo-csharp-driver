@@ -20,249 +20,248 @@ using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver.Linq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators;
+
+public class MemberInitExpressionToAggregationExpressionTranslatorTests : Linq3IntegrationTest
 {
-    public class MemberInitExpressionToAggregationExpressionTranslatorTests : Linq3IntegrationTest
+    [Fact]
+    public void Should_project_class_via_parameterless_constructor()
     {
-        [Fact]
-        public void Should_project_class_via_parameterless_constructor()
-        {
-            var collection = CreateCollection();
+        var collection = CreateCollection();
 
-            var queryable = collection.AsQueryable()
-                .Select(x => new SpawnDataClassParameterless
-                {
-                    Identifier = x.Id,
-                    SpawnDate = x.Date,
-                    SpawnText = x.Text
-                });
-
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { Identifier : '$_id', SpawnDate : '$Date', SpawnText : '$Text', _id : 0 } }");
-
-            var results = queryable.Single();
-
-            results.SpawnDate.Should().Be(new DateTime(2023, 1, 2, 3, 4, 5, DateTimeKind.Utc));
-            results.SpawnText.Should().Be("data text");
-            results.Identifier.Should().Be(1);
-        }
-
-        [Fact]
-        public void Should_project_struct_via_parameterless_constructor()
-        {
-            var collection = CreateCollection();
-
-            var queryable = collection.AsQueryable()
-                .Select(x => new SpawnDataStructParameterless
-                {
-                    Identifier = x.Id,
-                    SpawnDate = x.Date,
-                    SpawnText = x.Text
-                });
-
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { Identifier : '$_id', SpawnDate : '$Date', SpawnText : '$Text', _id : 0 } }");
-
-            var results = queryable.Single();
-
-            results.SpawnDate.Should().Be(new DateTime(2023, 1, 2, 3, 4, 5, DateTimeKind.Utc));
-            results.SpawnText.Should().Be("data text");
-            results.Identifier.Should().Be(1);
-        }
-
-        [Fact]
-        public void Should_project_class_via_constructor()
-        {
-            var collection = CreateCollection();
-
-            var queryable = collection.AsQueryable()
-                .Select(x => new SpawnDataClass(x.Id, x.Date)
-                {
-                    SpawnText = x.Text
-                });
-
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { Identifier : '$_id', SpawnDate : '$Date', SpawnText : '$Text', _id : 0 } }");
-
-            var results = queryable.Single();
-
-            results.SpawnDate.Should().Be(new DateTime(2023, 1, 2, 3, 4, 5, DateTimeKind.Utc));
-            results.SpawnText.Should().Be("data text");
-            results.Identifier.Should().Be(1);
-        }
-
-        [Fact]
-        public void Should_project_struct_via_constructor()
-        {
-            var collection = CreateCollection();
-
-            var queryable = collection.AsQueryable()
-                .Select(x => new SpawnDataStruct(x.Id, x.Date)
-                {
-                    SpawnText = x.Text
-                });
-
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { Identifier : '$_id', SpawnDate : '$Date', SpawnText : '$Text', _id : 0 } }");
-
-            var results = queryable.Single();
-
-            results.SpawnDate.Should().Be(new DateTime(2023, 1, 2, 3, 4, 5, DateTimeKind.Utc));
-            results.SpawnText.Should().Be("data text");
-            results.Identifier.Should().Be(1);
-        }
-
-        [Fact]
-        public void Should_project_via_constructor_with_inheritance()
-        {
-            var collection = CreateCollection();
-
-            var queryable = collection.AsQueryable()
-                .Select(x => new InheritedSpawnData(x.Id, x.Date)
-                {
-                    SpawnText = x.Text
-                });
-
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { Identifier : '$_id', SpawnDate : '$Date', SpawnText : '$Text', _id : 0 } }");
-
-            var results = queryable.Single();
-
-            results.SpawnDate.Should().Be(new DateTime(2023, 1, 2, 3, 4, 5, DateTimeKind.Utc));
-            results.SpawnText.Should().Be("data text");
-            results.Identifier.Should().Be(1);
-        }
-
-        [Fact]
-        public void Should_project_to_class_with_additional_parameters()
-        {
-            CreateCollection();
-            var collection = GetCollection<MyDataWithExtraField>("data");
-
-            var queryable = collection.AsQueryable()
-                .Select(d => new SpawnDataClassWithAdditionalParameter(d.Id, d.Date, d.AdditionalField));
-
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { Identifier : '$_id', SpawnDate : '$Date', AdditionalField: '$AdditionalField', _id : 0 } }");
-
-            var results = queryable.Single();
-
-            results.SpawnDate.Should().Be(new DateTime(2023, 1, 2, 3, 4, 5, DateTimeKind.Utc));
-            results.Identifier.Should().Be(1);
-            results.AdditionalField.Should().Be(0);
-        }
-
-        private IMongoCollection<MyData> CreateCollection()
-        {
-            var collection = GetCollection<MyData>("data");
-
-            CreateCollection(
-                collection,
-                new MyData { Id = 1, Date = new DateTime(2023, 1, 2, 3, 4, 5, DateTimeKind.Utc), Text = "data text" });
-
-            return collection;
-        }
-
-        public class MyData
-        {
-            public int Id { get; set; }
-            public DateTime Date;
-            public string Text;
-        }
-
-        public class MyDataWithExtraField
-        {
-            public int Id { get; set; }
-            public DateTime Date;
-            public string Text;
-
-            public int AdditionalField;
-        }
-
-        public class SpawnDataClassParameterless
-        {
-            public int Identifier;
-            public DateTime SpawnDate;
-            public string SpawnText;
-        }
-
-        public struct SpawnDataStructParameterless
-        {
-            public int Identifier;
-            public DateTime SpawnDate;
-            public string SpawnText;
-        }
-
-        public class SpawnDataClass
-        {
-            public readonly int Identifier;
-            public DateTime SpawnDate;
-            private string _spawnText;
-
-            public SpawnDataClass(int identifier, DateTime spawnDate)
+        var queryable = collection.AsQueryable()
+            .Select(x => new SpawnDataClassParameterless
             {
-                Identifier = identifier;
-                SpawnDate = spawnDate;
-            }
+                Identifier = x.Id,
+                SpawnDate = x.Date,
+                SpawnText = x.Text
+            });
 
-            public string SpawnText
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { Identifier : '$_id', SpawnDate : '$Date', SpawnText : '$Text', _id : 0 } }");
+
+        var results = queryable.Single();
+
+        results.SpawnDate.Should().Be(new DateTime(2023, 1, 2, 3, 4, 5, DateTimeKind.Utc));
+        results.SpawnText.Should().Be("data text");
+        results.Identifier.Should().Be(1);
+    }
+
+    [Fact]
+    public void Should_project_struct_via_parameterless_constructor()
+    {
+        var collection = CreateCollection();
+
+        var queryable = collection.AsQueryable()
+            .Select(x => new SpawnDataStructParameterless
             {
-                get => _spawnText;
-                set => _spawnText = value;
-            }
+                Identifier = x.Id,
+                SpawnDate = x.Date,
+                SpawnText = x.Text
+            });
+
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { Identifier : '$_id', SpawnDate : '$Date', SpawnText : '$Text', _id : 0 } }");
+
+        var results = queryable.Single();
+
+        results.SpawnDate.Should().Be(new DateTime(2023, 1, 2, 3, 4, 5, DateTimeKind.Utc));
+        results.SpawnText.Should().Be("data text");
+        results.Identifier.Should().Be(1);
+    }
+
+    [Fact]
+    public void Should_project_class_via_constructor()
+    {
+        var collection = CreateCollection();
+
+        var queryable = collection.AsQueryable()
+            .Select(x => new SpawnDataClass(x.Id, x.Date)
+            {
+                SpawnText = x.Text
+            });
+
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { Identifier : '$_id', SpawnDate : '$Date', SpawnText : '$Text', _id : 0 } }");
+
+        var results = queryable.Single();
+
+        results.SpawnDate.Should().Be(new DateTime(2023, 1, 2, 3, 4, 5, DateTimeKind.Utc));
+        results.SpawnText.Should().Be("data text");
+        results.Identifier.Should().Be(1);
+    }
+
+    [Fact]
+    public void Should_project_struct_via_constructor()
+    {
+        var collection = CreateCollection();
+
+        var queryable = collection.AsQueryable()
+            .Select(x => new SpawnDataStruct(x.Id, x.Date)
+            {
+                SpawnText = x.Text
+            });
+
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { Identifier : '$_id', SpawnDate : '$Date', SpawnText : '$Text', _id : 0 } }");
+
+        var results = queryable.Single();
+
+        results.SpawnDate.Should().Be(new DateTime(2023, 1, 2, 3, 4, 5, DateTimeKind.Utc));
+        results.SpawnText.Should().Be("data text");
+        results.Identifier.Should().Be(1);
+    }
+
+    [Fact]
+    public void Should_project_via_constructor_with_inheritance()
+    {
+        var collection = CreateCollection();
+
+        var queryable = collection.AsQueryable()
+            .Select(x => new InheritedSpawnData(x.Id, x.Date)
+            {
+                SpawnText = x.Text
+            });
+
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { Identifier : '$_id', SpawnDate : '$Date', SpawnText : '$Text', _id : 0 } }");
+
+        var results = queryable.Single();
+
+        results.SpawnDate.Should().Be(new DateTime(2023, 1, 2, 3, 4, 5, DateTimeKind.Utc));
+        results.SpawnText.Should().Be("data text");
+        results.Identifier.Should().Be(1);
+    }
+
+    [Fact]
+    public void Should_project_to_class_with_additional_parameters()
+    {
+        CreateCollection();
+        var collection = GetCollection<MyDataWithExtraField>("data");
+
+        var queryable = collection.AsQueryable()
+            .Select(d => new SpawnDataClassWithAdditionalParameter(d.Id, d.Date, d.AdditionalField));
+
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { Identifier : '$_id', SpawnDate : '$Date', AdditionalField: '$AdditionalField', _id : 0 } }");
+
+        var results = queryable.Single();
+
+        results.SpawnDate.Should().Be(new DateTime(2023, 1, 2, 3, 4, 5, DateTimeKind.Utc));
+        results.Identifier.Should().Be(1);
+        results.AdditionalField.Should().Be(0);
+    }
+
+    private IMongoCollection<MyData> CreateCollection()
+    {
+        var collection = GetCollection<MyData>("data");
+
+        CreateCollection(
+            collection,
+            new MyData { Id = 1, Date = new DateTime(2023, 1, 2, 3, 4, 5, DateTimeKind.Utc), Text = "data text" });
+
+        return collection;
+    }
+
+    public class MyData
+    {
+        public int Id { get; set; }
+        public DateTime Date;
+        public string Text;
+    }
+
+    public class MyDataWithExtraField
+    {
+        public int Id { get; set; }
+        public DateTime Date;
+        public string Text;
+
+        public int AdditionalField;
+    }
+
+    public class SpawnDataClassParameterless
+    {
+        public int Identifier;
+        public DateTime SpawnDate;
+        public string SpawnText;
+    }
+
+    public struct SpawnDataStructParameterless
+    {
+        public int Identifier;
+        public DateTime SpawnDate;
+        public string SpawnText;
+    }
+
+    public class SpawnDataClass
+    {
+        public readonly int Identifier;
+        public DateTime SpawnDate;
+        private string _spawnText;
+
+        public SpawnDataClass(int identifier, DateTime spawnDate)
+        {
+            Identifier = identifier;
+            SpawnDate = spawnDate;
         }
 
-        public class SpawnDataClassWithAdditionalParameter
+        public string SpawnText
         {
-            public readonly int Identifier;
-            public DateTime SpawnDate;
-            public int AdditionalField;
+            get => _spawnText;
+            set => _spawnText = value;
+        }
+    }
 
-            public SpawnDataClassWithAdditionalParameter(int identifier, DateTime spawnDate, int additionalField)
-            {
-                Identifier = identifier;
-                SpawnDate = spawnDate;
-                AdditionalField = additionalField;
-            }
+    public class SpawnDataClassWithAdditionalParameter
+    {
+        public readonly int Identifier;
+        public DateTime SpawnDate;
+        public int AdditionalField;
+
+        public SpawnDataClassWithAdditionalParameter(int identifier, DateTime spawnDate, int additionalField)
+        {
+            Identifier = identifier;
+            SpawnDate = spawnDate;
+            AdditionalField = additionalField;
+        }
+    }
+
+    public struct SpawnDataStruct
+    {
+        [BsonElement]
+        public readonly int Identifier;
+        public DateTime SpawnDate;
+        private string _spawnText;
+
+        // this constructor is required for the test to compile
+        public SpawnDataStruct(int identifier, DateTime spawnDate)
+        {
+            Identifier = identifier;
+            SpawnDate = spawnDate;
+            _spawnText = default;
         }
 
-        public struct SpawnDataStruct
+        // this constructor is required to be able to deserialize instances of this struct
+        [BsonConstructor]
+        public SpawnDataStruct(int identifier, DateTime spawnDate, string spawnText)
         {
-            [BsonElement]
-            public readonly int Identifier;
-            public DateTime SpawnDate;
-            private string _spawnText;
-
-            // this constructor is required for the test to compile
-            public SpawnDataStruct(int identifier, DateTime spawnDate)
-            {
-                Identifier = identifier;
-                SpawnDate = spawnDate;
-                _spawnText = default;
-            }
-
-            // this constructor is required to be able to deserialize instances of this struct
-            [BsonConstructor]
-            public SpawnDataStruct(int identifier, DateTime spawnDate, string spawnText)
-            {
-                Identifier = identifier;
-                SpawnDate = spawnDate;
-                _spawnText = spawnText;
-            }
-
-            public string SpawnText
-            {
-                get => _spawnText;
-                set => _spawnText = value;
-            }
+            Identifier = identifier;
+            SpawnDate = spawnDate;
+            _spawnText = spawnText;
         }
 
-        public class InheritedSpawnData : SpawnDataClass
+        public string SpawnText
         {
-            public InheritedSpawnData(int identifier, DateTime spawnDate)
-                : base(identifier, spawnDate)
-            {
-            }
+            get => _spawnText;
+            set => _spawnText = value;
+        }
+    }
+
+    public class InheritedSpawnData : SpawnDataClass
+    {
+        public InheritedSpawnData(int identifier, DateTime spawnDate)
+            : base(identifier, spawnDate)
+        {
         }
     }
 }

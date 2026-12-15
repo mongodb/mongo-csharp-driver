@@ -22,73 +22,72 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators;
+
+internal static class ContainsKeyMethodToFilterTranslator
 {
-    internal static class ContainsKeyMethodToFilterTranslator
+    public static AstFilter Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static AstFilter Translate(TranslationContext context, MethodCallExpression expression)
-        {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+        var method = expression.Method;
+        var arguments = expression.Arguments;
 
-            if (IsContainsKeyMethod(method))
+        if (IsContainsKeyMethod(method))
+        {
+            var fieldExpression = expression.Object;
+            var keyExpression = arguments[0];
+
+            var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, fieldExpression);
+            var dictionarySerializer = GetDictionarySerializer(expression, fieldTranslation);
+            var dictionaryRepresentation = dictionarySerializer.DictionaryRepresentation;
+
+            switch (dictionaryRepresentation)
             {
-                var fieldExpression = expression.Object;
-                var keyExpression = arguments[0];
+                case DictionaryRepresentation.Document:
+                    var key = GetKeyStringConstant(expression, keyExpression, dictionarySerializer.KeySerializer);
+                    var keyField = fieldTranslation.Ast.SubField(key);
+                    return AstFilter.Exists(keyField);
 
-                var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, fieldExpression);
-                var dictionarySerializer = GetDictionarySerializer(expression, fieldTranslation);
-                var dictionaryRepresentation = dictionarySerializer.DictionaryRepresentation;
-
-                switch (dictionaryRepresentation)
-                {
-                    case DictionaryRepresentation.Document:
-                        var key = GetKeyStringConstant(expression, keyExpression, dictionarySerializer.KeySerializer);
-                        var keyField = fieldTranslation.Ast.SubField(key);
-                        return AstFilter.Exists(keyField);
-
-                    default:
-                        throw new ExpressionNotSupportedException(expression, because: $"ContainsKey is not supported when DictionaryRepresentation is: {dictionaryRepresentation}");
-                }
+                default:
+                    throw new ExpressionNotSupportedException(expression, because: $"ContainsKey is not supported when DictionaryRepresentation is: {dictionaryRepresentation}");
             }
-
-            throw new ExpressionNotSupportedException(expression);
         }
 
-        private static IBsonDictionarySerializer GetDictionarySerializer(Expression expression, TranslatedFilterField field)
+        throw new ExpressionNotSupportedException(expression);
+    }
+
+    private static IBsonDictionarySerializer GetDictionarySerializer(Expression expression, TranslatedFilterField field)
+    {
+        if (field.Serializer is IBsonDictionarySerializer dictionarySerializer)
         {
-            if (field.Serializer is IBsonDictionarySerializer dictionarySerializer)
+            return dictionarySerializer;
+        }
+
+        throw new ExpressionNotSupportedException(expression, because: $"class {field.Serializer.GetType().FullName} does not implement the IBsonDictionarySerializer interface");
+    }
+
+    private static string GetKeyStringConstant(Expression expression, Expression keyExpression, IBsonSerializer keySerializer)
+    {
+        if (keyExpression is ConstantExpression keyConstantExpression)
+        {
+            var keyValue = keyConstantExpression.Value;
+            var serializedKeyValue = SerializationHelper.SerializeValue(keySerializer, keyValue);
+            if (serializedKeyValue.BsonType == BsonType.String)
             {
-                return dictionarySerializer;
+                return serializedKeyValue.AsString;
             }
-
-            throw new ExpressionNotSupportedException(expression, because: $"class {field.Serializer.GetType().FullName} does not implement the IBsonDictionarySerializer interface");
         }
 
-        private static string GetKeyStringConstant(Expression expression, Expression keyExpression, IBsonSerializer keySerializer)
-        {
-            if (keyExpression is ConstantExpression keyConstantExpression)
-            {
-                var keyValue = keyConstantExpression.Value;
-                var serializedKeyValue = SerializationHelper.SerializeValue(keySerializer, keyValue);
-                if (serializedKeyValue.BsonType == BsonType.String)
-                {
-                    return serializedKeyValue.AsString;
-                }
-            }
+        throw new ExpressionNotSupportedException(expression, because: "key must be a constant represented as a string");
+    }
 
-            throw new ExpressionNotSupportedException(expression, because: "key must be a constant represented as a string");
-        }
-
-        private static bool IsContainsKeyMethod(MethodInfo method)
-        {
-            return
-                !method.IsStatic &&
-                method.IsPublic &&
-                method.ReturnType == typeof(bool) &&
-                method.Name == "ContainsKey" &&
-                method.GetParameters() is var parameters &&
-                parameters.Length == 1;
-        }
+    private static bool IsContainsKeyMethod(MethodInfo method)
+    {
+        return
+            !method.IsStatic &&
+            method.IsPublic &&
+            method.ReturnType == typeof(bool) &&
+            method.Name == "ContainsKey" &&
+            method.GetParameters() is var parameters &&
+            parameters.Length == 1;
     }
 }

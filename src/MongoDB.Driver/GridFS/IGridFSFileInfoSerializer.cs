@@ -15,13 +15,12 @@
 
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver.GridFS
+namespace MongoDB.Driver.GridFS;
+
+/// <summary>
+/// Represents a serializer for a GridFSFileInfo.
+/// </summary>
+/// <typeparam name="TFileId">The type of the file identifier.</typeparam>
+public interface IGridFSFileInfoSerializer<TFileId> : IBsonSerializer<GridFSFileInfo<TFileId>>, IBsonDocumentSerializer
 {
-    /// <summary>
-    /// Represents a serializer for a GridFSFileInfo.
-    /// </summary>
-    /// <typeparam name="TFileId">The type of the file identifier.</typeparam>
-    public interface IGridFSFileInfoSerializer<TFileId> : IBsonSerializer<GridFSFileInfo<TFileId>>, IBsonDocumentSerializer
-    {
-    }
 }

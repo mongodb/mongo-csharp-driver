@@ -23,116 +23,115 @@ using MongoDB.Bson.IO;
 using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Authentication
+namespace MongoDB.Driver.Authentication;
+
+internal static class AuthenticationHelper
 {
-    internal static class AuthenticationHelper
+    public static void Authenticate(OperationContext operationContext, IConnection connection, ConnectionDescription description, IAuthenticator authenticator)
     {
-        public static void Authenticate(OperationContext operationContext, IConnection connection, ConnectionDescription description, IAuthenticator authenticator)
+        Ensure.IsNotNull(operationContext, nameof(operationContext));
+        Ensure.IsNotNull(connection, nameof(connection));
+        Ensure.IsNotNull(description, nameof(description));
+
+        if (authenticator == null)
         {
-            Ensure.IsNotNull(operationContext, nameof(operationContext));
-            Ensure.IsNotNull(connection, nameof(connection));
-            Ensure.IsNotNull(description, nameof(description));
-
-            if (authenticator == null)
-            {
-                return;
-            }
-
-            // authentication is currently broken on arbiters
-            if (!description.HelloResult.IsArbiter)
-            {
-                authenticator.Authenticate(operationContext, connection, description);
-            }
+            return;
         }
 
-        public static async Task AuthenticateAsync(OperationContext operationContext, IConnection connection, ConnectionDescription description, IAuthenticator authenticator)
+        // authentication is currently broken on arbiters
+        if (!description.HelloResult.IsArbiter)
         {
-            Ensure.IsNotNull(operationContext, nameof(operationContext));
-            Ensure.IsNotNull(connection, nameof(connection));
-            Ensure.IsNotNull(description, nameof(description));
+            authenticator.Authenticate(operationContext, connection, description);
+        }
+    }
 
-            if (authenticator == null)
-            {
-                return;
-            }
+    public static async Task AuthenticateAsync(OperationContext operationContext, IConnection connection, ConnectionDescription description, IAuthenticator authenticator)
+    {
+        Ensure.IsNotNull(operationContext, nameof(operationContext));
+        Ensure.IsNotNull(connection, nameof(connection));
+        Ensure.IsNotNull(description, nameof(description));
 
-            // authentication is currently broken on arbiters
-            if (!description.HelloResult.IsArbiter)
-            {
-                await authenticator.AuthenticateAsync(operationContext, connection, description).ConfigureAwait(false);
-            }
+        if (authenticator == null)
+        {
+            return;
         }
 
-        public static string MongoPasswordDigest(string username, SecureString password)
+        // authentication is currently broken on arbiters
+        if (!description.HelloResult.IsArbiter)
         {
-            if (password.Length == 0)
-            {
-                return MongoPasswordDigest(username, new byte[0]);
-            }
+            await authenticator.AuthenticateAsync(operationContext, connection, description).ConfigureAwait(false);
+        }
+    }
 
-            var passwordIntPtr = Marshal.SecureStringToGlobalAllocUnicode(password);
+    public static string MongoPasswordDigest(string username, SecureString password)
+    {
+        if (password.Length == 0)
+        {
+            return MongoPasswordDigest(username, new byte[0]);
+        }
+
+        var passwordIntPtr = Marshal.SecureStringToGlobalAllocUnicode(password);
+        try
+        {
+            var passwordChars = new char[password.Length];
+            var passwordCharsHandle = GCHandle.Alloc(passwordChars, GCHandleType.Pinned);
             try
             {
-                var passwordChars = new char[password.Length];
-                var passwordCharsHandle = GCHandle.Alloc(passwordChars, GCHandleType.Pinned);
-                try
-                {
-                    Marshal.Copy(passwordIntPtr, passwordChars, 0, password.Length);
+                Marshal.Copy(passwordIntPtr, passwordChars, 0, password.Length);
 
-                    return MongoPasswordDigest(username, passwordChars);
-                }
-                finally
-                {
-                    Array.Clear(passwordChars, 0, passwordChars.Length);
-                    passwordCharsHandle.Free();
-                }
+                return MongoPasswordDigest(username, passwordChars);
             }
             finally
             {
-                Marshal.ZeroFreeGlobalAllocUnicode(passwordIntPtr);
+                Array.Clear(passwordChars, 0, passwordChars.Length);
+                passwordCharsHandle.Free();
             }
         }
-
-        private static string MongoPasswordDigest(string username, char[] passwordChars)
+        finally
         {
-            var passwordBytes = new byte[Utf8Encodings.Strict.GetByteCount(passwordChars)];
-            var passwordBytesHandle = GCHandle.Alloc(passwordBytes, GCHandleType.Pinned);
-            try
-            {
-                Utf8Encodings.Strict.GetBytes(passwordChars, 0, passwordChars.Length, passwordBytes, 0);
+            Marshal.ZeroFreeGlobalAllocUnicode(passwordIntPtr);
+        }
+    }
 
-                return MongoPasswordDigest(username, passwordBytes);
-            }
-            finally
+    private static string MongoPasswordDigest(string username, char[] passwordChars)
+    {
+        var passwordBytes = new byte[Utf8Encodings.Strict.GetByteCount(passwordChars)];
+        var passwordBytesHandle = GCHandle.Alloc(passwordBytes, GCHandleType.Pinned);
+        try
+        {
+            Utf8Encodings.Strict.GetBytes(passwordChars, 0, passwordChars.Length, passwordBytes, 0);
+
+            return MongoPasswordDigest(username, passwordBytes);
+        }
+        finally
+        {
+            Array.Clear(passwordBytes, 0, passwordBytes.Length);
+            passwordBytesHandle.Free();
+        }
+    }
+
+    private static string MongoPasswordDigest(string username, byte[] passwordBytes)
+    {
+        var prefixString = username + ":mongo:";
+        var prefixBytes = Utf8Encodings.Strict.GetBytes(prefixString);
+
+        var buffer = new byte[prefixBytes.Length + passwordBytes.Length];
+        var bufferHandle = GCHandle.Alloc(buffer, GCHandleType.Pinned);
+        try
+        {
+            Buffer.BlockCopy(prefixBytes, 0, buffer, 0, prefixBytes.Length);
+            Buffer.BlockCopy(passwordBytes, 0, buffer, prefixBytes.Length, passwordBytes.Length);
+
+            using (var md5 = MD5.Create())
             {
-                Array.Clear(passwordBytes, 0, passwordBytes.Length);
-                passwordBytesHandle.Free();
+                var hash = md5.ComputeHash(buffer);
+                return BsonUtils.ToHexString(hash);
             }
         }
-
-        private static string MongoPasswordDigest(string username, byte[] passwordBytes)
+        finally
         {
-            var prefixString = username + ":mongo:";
-            var prefixBytes = Utf8Encodings.Strict.GetBytes(prefixString);
-
-            var buffer = new byte[prefixBytes.Length + passwordBytes.Length];
-            var bufferHandle = GCHandle.Alloc(buffer, GCHandleType.Pinned);
-            try
-            {
-                Buffer.BlockCopy(prefixBytes, 0, buffer, 0, prefixBytes.Length);
-                Buffer.BlockCopy(passwordBytes, 0, buffer, prefixBytes.Length, passwordBytes.Length);
-
-                using (var md5 = MD5.Create())
-                {
-                    var hash = md5.ComputeHash(buffer);
-                    return BsonUtils.ToHexString(hash);
-                }
-            }
-            finally
-            {
-                Array.Clear(buffer, 0, buffer.Length);
-                bufferHandle.Free();
-            }
+            Array.Clear(buffer, 0, buffer.Length);
+            bufferHandle.Free();
         }
     }
 }

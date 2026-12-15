@@ -17,139 +17,138 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
+namespace MongoDB.Driver.GeoJsonObjectModel.Serializers;
+
+/// <summary>
+/// Represents a serializer for a GeoJsonFeature value.
+/// </summary>
+/// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
+public class GeoJsonFeatureSerializer<TCoordinates> : ClassSerializerBase<GeoJsonFeature<TCoordinates>> where TCoordinates : GeoJsonCoordinates
 {
-    /// <summary>
-    /// Represents a serializer for a GeoJsonFeature value.
-    /// </summary>
-    /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
-    public class GeoJsonFeatureSerializer<TCoordinates> : ClassSerializerBase<GeoJsonFeature<TCoordinates>> where TCoordinates : GeoJsonCoordinates
+    private static class Flags
     {
-        private static class Flags
+        public const long Geometry = 16;
+        public const long Id = 32;
+        public const long Properties = 64;
+    }
+
+    private readonly IBsonSerializer<GeoJsonGeometry<TCoordinates>> _geometrySerializer;
+    private readonly GeoJsonObjectSerializerHelper<TCoordinates> _helper;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="GeoJsonFeatureSerializer{TCoordinates}"/> class.
+    /// </summary>
+    public GeoJsonFeatureSerializer()
+        : this(BsonSerializer.DefaultSerializationDomain)
+    {
+    }
+
+    internal GeoJsonFeatureSerializer(IBsonSerializationDomain serializationDomain)
+    {
+        _geometrySerializer = serializationDomain.SerializerRegistry.GetSerializer<GeoJsonGeometry<TCoordinates>>();
+        _helper = new GeoJsonObjectSerializerHelper<TCoordinates>
+        (
+            serializationDomain,
+            "Feature",
+            new SerializerHelper.Member("geometry", Flags.Geometry),
+            new SerializerHelper.Member("id", Flags.Id, isOptional: true),
+            new SerializerHelper.Member("properties", Flags.Properties, isOptional: true)
+        );
+    }
+
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return
+            base.Equals(obj) &&
+            obj is GeoJsonFeatureSerializer<TCoordinates> other &&
+            object.Equals(_geometrySerializer, other._geometrySerializer);
+    }
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => 0;
+
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>The value.</returns>
+    protected override GeoJsonFeature<TCoordinates> DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var geoJsonFeatureArgs = new GeoJsonFeatureArgs<TCoordinates>();
+        GeoJsonGeometry<TCoordinates> geometry = null;
+
+        _helper.DeserializeMembers(context, (elementName, flag) =>
         {
-            public const long Geometry = 16;
-            public const long Id = 32;
-            public const long Properties = 64;
-        }
-
-        private readonly IBsonSerializer<GeoJsonGeometry<TCoordinates>> _geometrySerializer;
-        private readonly GeoJsonObjectSerializerHelper<TCoordinates> _helper;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJsonFeatureSerializer{TCoordinates}"/> class.
-        /// </summary>
-        public GeoJsonFeatureSerializer()
-            : this(BsonSerializer.DefaultSerializationDomain)
-        {
-        }
-
-        internal GeoJsonFeatureSerializer(IBsonSerializationDomain serializationDomain)
-        {
-            _geometrySerializer = serializationDomain.SerializerRegistry.GetSerializer<GeoJsonGeometry<TCoordinates>>();
-            _helper = new GeoJsonObjectSerializerHelper<TCoordinates>
-            (
-                serializationDomain,
-                "Feature",
-                new SerializerHelper.Member("geometry", Flags.Geometry),
-                new SerializerHelper.Member("id", Flags.Id, isOptional: true),
-                new SerializerHelper.Member("properties", Flags.Properties, isOptional: true)
-            );
-        }
-
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
-        {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return
-                base.Equals(obj) &&
-                obj is GeoJsonFeatureSerializer<TCoordinates> other &&
-                object.Equals(_geometrySerializer, other._geometrySerializer);
-        }
-
-        /// <inheritdoc/>
-        public override int GetHashCode() => 0;
-
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>The value.</returns>
-        protected override GeoJsonFeature<TCoordinates> DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var geoJsonFeatureArgs = new GeoJsonFeatureArgs<TCoordinates>();
-            GeoJsonGeometry<TCoordinates> geometry = null;
-
-            _helper.DeserializeMembers(context, (elementName, flag) =>
+            switch (flag)
             {
-                switch (flag)
-                {
-                    case Flags.Geometry: geometry = DeserializeGeometry(context); break;
-                    case Flags.Id: geoJsonFeatureArgs.Id = DeserializeId(context); break;
-                    case Flags.Properties: geoJsonFeatureArgs.Properties = DeserializeProperties(context); break;
-                    default: _helper.DeserializeBaseMember(context, elementName, flag, geoJsonFeatureArgs); break;
-                }
-            });
-
-            return new GeoJsonFeature<TCoordinates>(geoJsonFeatureArgs, geometry);
-        }
-
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The value.</param>
-        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, GeoJsonFeature<TCoordinates> value)
-        {
-            _helper.SerializeMembers(context, value, SerializeDerivedMembers);
-        }
-
-        private GeoJsonGeometry<TCoordinates> DeserializeGeometry(BsonDeserializationContext context)
-        {
-            return _geometrySerializer.Deserialize(context);
-        }
-
-        private BsonValue DeserializeId(BsonDeserializationContext context)
-        {
-            return BsonValueSerializer.Instance.Deserialize(context);
-        }
-
-        private BsonDocument DeserializeProperties(BsonDeserializationContext context)
-        {
-            return BsonDocumentSerializer.Instance.Deserialize(context);
-        }
-
-        private void SerializeDerivedMembers(BsonSerializationContext context, GeoJsonFeature<TCoordinates> value)
-        {
-            SerializeGeometry(context, value.Geometry);
-            SerializeId(context, value.Id);
-            SerializeProperties(context, value.Properties);
-        }
-
-        private void SerializeGeometry(BsonSerializationContext context, GeoJsonGeometry<TCoordinates> geometry)
-        {
-            context.Writer.WriteName("geometry");
-            _geometrySerializer.Serialize(context, geometry);
-        }
-
-        private void SerializeId(BsonSerializationContext context, BsonValue id)
-        {
-            if (id != null)
-            {
-                context.Writer.WriteName("id");
-                BsonValueSerializer.Instance.Serialize(context, id);
+                case Flags.Geometry: geometry = DeserializeGeometry(context); break;
+                case Flags.Id: geoJsonFeatureArgs.Id = DeserializeId(context); break;
+                case Flags.Properties: geoJsonFeatureArgs.Properties = DeserializeProperties(context); break;
+                default: _helper.DeserializeBaseMember(context, elementName, flag, geoJsonFeatureArgs); break;
             }
-        }
+        });
 
-        private void SerializeProperties(BsonSerializationContext context, BsonDocument properties)
+        return new GeoJsonFeature<TCoordinates>(geoJsonFeatureArgs, geometry);
+    }
+
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The value.</param>
+    protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, GeoJsonFeature<TCoordinates> value)
+    {
+        _helper.SerializeMembers(context, value, SerializeDerivedMembers);
+    }
+
+    private GeoJsonGeometry<TCoordinates> DeserializeGeometry(BsonDeserializationContext context)
+    {
+        return _geometrySerializer.Deserialize(context);
+    }
+
+    private BsonValue DeserializeId(BsonDeserializationContext context)
+    {
+        return BsonValueSerializer.Instance.Deserialize(context);
+    }
+
+    private BsonDocument DeserializeProperties(BsonDeserializationContext context)
+    {
+        return BsonDocumentSerializer.Instance.Deserialize(context);
+    }
+
+    private void SerializeDerivedMembers(BsonSerializationContext context, GeoJsonFeature<TCoordinates> value)
+    {
+        SerializeGeometry(context, value.Geometry);
+        SerializeId(context, value.Id);
+        SerializeProperties(context, value.Properties);
+    }
+
+    private void SerializeGeometry(BsonSerializationContext context, GeoJsonGeometry<TCoordinates> geometry)
+    {
+        context.Writer.WriteName("geometry");
+        _geometrySerializer.Serialize(context, geometry);
+    }
+
+    private void SerializeId(BsonSerializationContext context, BsonValue id)
+    {
+        if (id != null)
         {
-            if (properties != null)
-            {
-                context.Writer.WriteName("properties");
-                BsonDocumentSerializer.Instance.Serialize(context, properties);
-            }
+            context.Writer.WriteName("id");
+            BsonValueSerializer.Instance.Serialize(context, id);
+        }
+    }
+
+    private void SerializeProperties(BsonSerializationContext context, BsonDocument properties)
+    {
+        if (properties != null)
+        {
+            context.Writer.WriteName("properties");
+            BsonDocumentSerializer.Instance.Serialize(context, properties);
         }
     }
 }

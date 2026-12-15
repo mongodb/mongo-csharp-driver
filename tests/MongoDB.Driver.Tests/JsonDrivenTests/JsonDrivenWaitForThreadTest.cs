@@ -18,38 +18,37 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+internal sealed class JsonDrivenWaitForThreadTest : JsonDrivenWithThreadTest
 {
-    internal sealed class JsonDrivenWaitForThreadTest : JsonDrivenWithThreadTest
+    public JsonDrivenWaitForThreadTest(
+        JsonDrivenTestsStateHolder stateHolder,
+        IJsonDrivenTestRunner testRunner,
+        Dictionary<string, object> objectMap)
+        : base(stateHolder, testRunner, objectMap)
     {
-        public JsonDrivenWaitForThreadTest(
-            JsonDrivenTestsStateHolder stateHolder,
-            IJsonDrivenTestRunner testRunner,
-            Dictionary<string, object> objectMap)
-            : base(stateHolder, testRunner, objectMap)
-        {
-        }
+    }
 
-        protected override void CallMethod(CancellationToken cancellationToken)
-        {
-            GetTask().GetAwaiter().GetResult();
-        }
+    protected override void CallMethod(CancellationToken cancellationToken)
+    {
+        GetTask().GetAwaiter().GetResult();
+    }
 
-        protected override Task CallMethodAsync(CancellationToken cancellationToken)
-        {
-            return GetTask();
-        }
+    protected override Task CallMethodAsync(CancellationToken cancellationToken)
+    {
+        return GetTask();
+    }
 
-        private Task GetTask()
+    private Task GetTask()
+    {
+        if (_testState.Tasks.TryGetValue(_name, out var task) && task != null)
         {
-            if (_testState.Tasks.TryGetValue(_name, out var task) && task != null)
-            {
-                return task;
-            }
-            else
-            {
-                throw new Exception($"The task {_name} must be configured before waiting.");
-            }
+            return task;
+        }
+        else
+        {
+            throw new Exception($"The task {_name} must be configured before waiting.");
         }
     }
 }

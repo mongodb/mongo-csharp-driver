@@ -18,78 +18,77 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
+namespace MongoDB.Driver.Linq.Linq3Implementation.Misc;
+
+internal static class DocumentSerializerHelper
 {
-    internal static class DocumentSerializerHelper
+    public static bool AreMembersRepresentedAsFields(IBsonSerializer serializer, out IBsonDocumentSerializer documentSerializer)
     {
-        public static bool AreMembersRepresentedAsFields(IBsonSerializer serializer, out IBsonDocumentSerializer documentSerializer)
+        if (serializer is IDiscriminatedInterfaceSerializer discriminatedInterfaceSerializer)
         {
-            if (serializer is IDiscriminatedInterfaceSerializer discriminatedInterfaceSerializer)
-            {
-                return AreMembersRepresentedAsFields(discriminatedInterfaceSerializer.InterfaceSerializer, out documentSerializer);
-            }
+            return AreMembersRepresentedAsFields(discriminatedInterfaceSerializer.InterfaceSerializer, out documentSerializer);
+        }
 
-            if (serializer is IDowncastingSerializer downcastingSerializer)
-            {
-                return AreMembersRepresentedAsFields(downcastingSerializer.DerivedSerializer, out documentSerializer);
-            }
+        if (serializer is IDowncastingSerializer downcastingSerializer)
+        {
+            return AreMembersRepresentedAsFields(downcastingSerializer.DerivedSerializer, out documentSerializer);
+        }
 
-            if (serializer is IImpliedImplementationInterfaceSerializer impliedImplementationSerializer)
-            {
-                return AreMembersRepresentedAsFields(impliedImplementationSerializer.ImplementationSerializer, out documentSerializer);
-            }
+        if (serializer is IImpliedImplementationInterfaceSerializer impliedImplementationSerializer)
+        {
+            return AreMembersRepresentedAsFields(impliedImplementationSerializer.ImplementationSerializer, out documentSerializer);
+        }
 
-            if (serializer is IBsonDictionarySerializer)
-            {
-                documentSerializer = null;
-                return false;
-            }
-
-            if (serializer is IKeyValuePairSerializer keyValuePairSerializer)
-            {
-                if (keyValuePairSerializer.Representation == BsonType.Document)
-                {
-                    documentSerializer = (IBsonDocumentSerializer)keyValuePairSerializer;
-                    return true;
-                }
-                else
-                {
-                    documentSerializer = null;
-                    return false;
-                }
-            }
-
-            // for backward compatibility assume that any remaining implementers of IBsonDocumentSerializer represent members as fields
-            if (serializer is IBsonDocumentSerializer tempDocumentSerializer)
-            {
-                documentSerializer = tempDocumentSerializer;
-                return true;
-            }
-
+        if (serializer is IBsonDictionarySerializer)
+        {
             documentSerializer = null;
             return false;
         }
 
-        public static MemberSerializationInfo GetMemberSerializationInfo(Expression expression, IBsonSerializer serializer, string memberName)
+        if (serializer is IKeyValuePairSerializer keyValuePairSerializer)
         {
-            if (!AreMembersRepresentedAsFields(serializer, out var documentSerializer))
+            if (keyValuePairSerializer.Representation == BsonType.Document)
             {
-                throw new ExpressionNotSupportedException(expression, because: $"serializer for {serializer.ValueType} does not represent members as fields.");
-            }
-
-            if (!(documentSerializer.TryGetMemberSerializationInfo(memberName, out BsonSerializationInfo serializationInfo)))
-            {
-                throw new ExpressionNotSupportedException(expression, because: $"serializer for {serializer.ValueType} does not have a member named {memberName}.");
-            }
-
-            if (serializationInfo.ElementPath == null)
-            {
-                return new MemberSerializationInfo(serializationInfo.ElementName, serializationInfo.Serializer);
+                documentSerializer = (IBsonDocumentSerializer)keyValuePairSerializer;
+                return true;
             }
             else
             {
-                return new MemberSerializationInfo(serializationInfo.ElementPath, serializationInfo.Serializer);
+                documentSerializer = null;
+                return false;
             }
+        }
+
+        // for backward compatibility assume that any remaining implementers of IBsonDocumentSerializer represent members as fields
+        if (serializer is IBsonDocumentSerializer tempDocumentSerializer)
+        {
+            documentSerializer = tempDocumentSerializer;
+            return true;
+        }
+
+        documentSerializer = null;
+        return false;
+    }
+
+    public static MemberSerializationInfo GetMemberSerializationInfo(Expression expression, IBsonSerializer serializer, string memberName)
+    {
+        if (!AreMembersRepresentedAsFields(serializer, out var documentSerializer))
+        {
+            throw new ExpressionNotSupportedException(expression, because: $"serializer for {serializer.ValueType} does not represent members as fields.");
+        }
+
+        if (!(documentSerializer.TryGetMemberSerializationInfo(memberName, out BsonSerializationInfo serializationInfo)))
+        {
+            throw new ExpressionNotSupportedException(expression, because: $"serializer for {serializer.ValueType} does not have a member named {memberName}.");
+        }
+
+        if (serializationInfo.ElementPath == null)
+        {
+            return new MemberSerializationInfo(serializationInfo.ElementName, serializationInfo.Serializer);
+        }
+        else
+        {
+            return new MemberSerializationInfo(serializationInfo.ElementPath, serializationInfo.Serializer);
         }
     }
 }

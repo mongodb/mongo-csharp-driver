@@ -17,51 +17,50 @@ using MongoDB.Driver.Core.Clusters;
 using MongoDB.Driver.Core.Configuration;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Driver.Core.Events;
+
+/// <summary>
+/// Occurs after the pool is opened.
+/// </summary>
+public struct ConnectionPoolReadyEvent : IEvent
 {
+    private readonly ServerId _serverId;
+    private readonly ConnectionPoolSettings _connectionPoolSettings;
+
     /// <summary>
-    /// Occurs after the pool is opened.
+    /// Initializes a new instance of the <see cref="ConnectionPoolReadyEvent"/> struct.
     /// </summary>
-    public struct ConnectionPoolReadyEvent : IEvent
+    /// <param name="serverId">The server identifier.</param>
+    /// <param name="connectionPoolSettings">The connection pool settings.</param>
+    public ConnectionPoolReadyEvent(ServerId serverId, ConnectionPoolSettings connectionPoolSettings)
     {
-        private readonly ServerId _serverId;
-        private readonly ConnectionPoolSettings _connectionPoolSettings;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ConnectionPoolReadyEvent"/> struct.
-        /// </summary>
-        /// <param name="serverId">The server identifier.</param>
-        /// <param name="connectionPoolSettings">The connection pool settings.</param>
-        public ConnectionPoolReadyEvent(ServerId serverId, ConnectionPoolSettings connectionPoolSettings)
-        {
-            _serverId = serverId;
-            _connectionPoolSettings = connectionPoolSettings;
-        }
-
-        /// <summary>
-        /// Gets the cluster identifier.
-        /// </summary>
-        public ClusterId ClusterId
-        {
-            get { return _serverId.ClusterId; }
-        }
-
-        /// <summary>
-        /// Gets the connection pool settings.
-        /// </summary>
-        public ConnectionPoolSettings ConnectionPoolSettings
-        {
-            get { return _connectionPoolSettings; }
-        }
-
-        /// <summary>
-        /// Gets the server identifier.
-        /// </summary>
-        public ServerId ServerId
-        {
-            get { return _serverId; }
-        }
-
-        EventType IEvent.Type => EventType.ConnectionPoolReady;
+        _serverId = serverId;
+        _connectionPoolSettings = connectionPoolSettings;
     }
+
+    /// <summary>
+    /// Gets the cluster identifier.
+    /// </summary>
+    public ClusterId ClusterId
+    {
+        get { return _serverId.ClusterId; }
+    }
+
+    /// <summary>
+    /// Gets the connection pool settings.
+    /// </summary>
+    public ConnectionPoolSettings ConnectionPoolSettings
+    {
+        get { return _connectionPoolSettings; }
+    }
+
+    /// <summary>
+    /// Gets the server identifier.
+    /// </summary>
+    public ServerId ServerId
+    {
+        get { return _serverId; }
+    }
+
+    EventType IEvent.Type => EventType.ConnectionPoolReady;
 }

@@ -15,106 +15,105 @@
 
 using System;
 
-namespace MongoDB.Bson.IO
+namespace MongoDB.Bson.IO;
+
+/// <summary>
+/// Represents a fast converter from integer indexes to UTF8 BSON array element names.
+/// </summary>
+internal interface IArrayElementNameAccelerator
 {
     /// <summary>
-    /// Represents a fast converter from integer indexes to UTF8 BSON array element names.
+    /// Gets the element name bytes.
     /// </summary>
-    internal interface IArrayElementNameAccelerator
+    /// <param name="index">The index.</param>
+    /// <returns>The element name bytes.</returns>
+    byte[] GetElementNameBytes(int index);
+}
+
+/// <summary>
+/// Represents a fast converter from integer indexes to UTF8 BSON array element names.
+/// </summary>
+internal class ArrayElementNameAccelerator : IArrayElementNameAccelerator
+{
+    #region static
+    private static IArrayElementNameAccelerator s_default = new ArrayElementNameAccelerator(1000);
+
+    /// <summary>
+    /// Gets or sets the default array element name accelerator.
+    /// </summary>
+    public static IArrayElementNameAccelerator Default
     {
-        /// <summary>
-        /// Gets the element name bytes.
-        /// </summary>
-        /// <param name="index">The index.</param>
-        /// <returns>The element name bytes.</returns>
-        byte[] GetElementNameBytes(int index);
+        get { return s_default; }
+        set { s_default = value; }
+    }
+    #endregion
+
+    private readonly byte[][] _cachedElementNames;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ArrayElementNameAccelerator"/> class.
+    /// </summary>
+    /// <param name="numberOfCachedElementNames">The number of cached element names.</param>
+    public ArrayElementNameAccelerator(int numberOfCachedElementNames)
+    {
+        _cachedElementNames = new byte[numberOfCachedElementNames][];
+        for (int index = 0; index < numberOfCachedElementNames; index++)
+        {
+            _cachedElementNames[index] = CreateElementNameBytes(index);
+        }
+    }
+
+    private byte[] CreateElementNameBytes(int index)
+    {
+        // unrolled loop optimized for index values >= 1000 and < 10,000
+
+        const int asciiZero = 48;
+
+        var n = index;
+        var a = (byte)(asciiZero + n % 10);
+        n = n / 10;
+        var b = (byte)(asciiZero + n % 10);
+        n = n / 10;
+        var c = (byte)(asciiZero + n % 10);
+        n = n / 10;
+        var d = (byte)(asciiZero + n % 10);
+        n = n / 10;
+
+        if (n == 0)
+        {
+            if (d != (byte)asciiZero) { return new[] { d, c, b, a }; }
+            if (c != (byte)asciiZero) { return new[] { c, b, a }; }
+            if (b != (byte)asciiZero) { return new[] { b, a }; }
+            return new[] { a };
+        }
+
+        var e = (byte)(asciiZero + n % 10);
+        n = n / 10;
+        if (n == 0) { return new[] { e, d, c, b, a }; }
+
+        // really large indexes should be extremely rare and not worth optimizing further
+        return Utf8Encodings.Strict.GetBytes(index.ToString());
     }
 
     /// <summary>
-    /// Represents a fast converter from integer indexes to UTF8 BSON array element names.
+    /// Gets the element name bytes.
     /// </summary>
-    internal class ArrayElementNameAccelerator : IArrayElementNameAccelerator
+    /// <param name="index">The index.</param>
+    /// <returns>
+    /// The element name bytes.
+    /// </returns>
+    public byte[] GetElementNameBytes(int index)
     {
-        #region static
-        private static IArrayElementNameAccelerator s_default = new ArrayElementNameAccelerator(1000);
-
-        /// <summary>
-        /// Gets or sets the default array element name accelerator.
-        /// </summary>
-        public static IArrayElementNameAccelerator Default
+        if (index < 0)
         {
-            get { return s_default; }
-            set { s_default = value; }
-        }
-        #endregion
-
-        private readonly byte[][] _cachedElementNames;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ArrayElementNameAccelerator"/> class.
-        /// </summary>
-        /// <param name="numberOfCachedElementNames">The number of cached element names.</param>
-        public ArrayElementNameAccelerator(int numberOfCachedElementNames)
-        {
-            _cachedElementNames = new byte[numberOfCachedElementNames][];
-            for (int index = 0; index < numberOfCachedElementNames; index++)
-            {
-                _cachedElementNames[index] = CreateElementNameBytes(index);
-            }
+            throw new ArgumentOutOfRangeException("index", "index is negative.");
         }
 
-        private byte[] CreateElementNameBytes(int index)
+        if (index < _cachedElementNames.Length)
         {
-            // unrolled loop optimized for index values >= 1000 and < 10,000
-
-            const int asciiZero = 48;
-
-            var n = index;
-            var a = (byte)(asciiZero + n % 10);
-            n = n / 10;
-            var b = (byte)(asciiZero + n % 10);
-            n = n / 10;
-            var c = (byte)(asciiZero + n % 10);
-            n = n / 10;
-            var d = (byte)(asciiZero + n % 10);
-            n = n / 10;
-
-            if (n == 0)
-            {
-                if (d != (byte)asciiZero) { return new[] { d, c, b, a }; }
-                if (c != (byte)asciiZero) { return new[] { c, b, a }; }
-                if (b != (byte)asciiZero) { return new[] { b, a }; }
-                return new[] { a };
-            }
-
-            var e = (byte)(asciiZero + n % 10);
-            n = n / 10;
-            if (n == 0) { return new[] { e, d, c, b, a }; }
-
-            // really large indexes should be extremely rare and not worth optimizing further
-            return Utf8Encodings.Strict.GetBytes(index.ToString());
+            return _cachedElementNames[index];
         }
 
-        /// <summary>
-        /// Gets the element name bytes.
-        /// </summary>
-        /// <param name="index">The index.</param>
-        /// <returns>
-        /// The element name bytes.
-        /// </returns>
-        public byte[] GetElementNameBytes(int index)
-        {
-            if (index < 0)
-            {
-                throw new ArgumentOutOfRangeException("index", "index is negative.");
-            }
-
-            if (index < _cachedElementNames.Length)
-            {
-                return _cachedElementNames[index];
-            }
-
-            return CreateElementNameBytes(index);
-        }
+        return CreateElementNameBytes(index);
     }
 }

@@ -16,97 +16,96 @@
 using MongoDB.Bson;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.IO
+namespace MongoDB.Bson.Tests.IO;
+
+// Regression test for CSHARP-260.
+public class JsonRegularExpressionParsingTests
 {
-    // Regression test for CSHARP-260.
-    public class JsonRegularExpressionParsingTests
+    [Fact]
+    public void TestConstantPattern()
     {
-        [Fact]
-        public void TestConstantPattern()
-        {
-            var json = "{ rx : /abc/ }";
-            var document = BsonDocument.Parse(json);
-            Assert.Equal(BsonType.RegularExpression, document["rx"].BsonType);
-            var rx = document["rx"].AsBsonRegularExpression;
-            Assert.Equal("abc", rx.Pattern);
-            Assert.Equal("", rx.Options);
-        }
+        var json = "{ rx : /abc/ }";
+        var document = BsonDocument.Parse(json);
+        Assert.Equal(BsonType.RegularExpression, document["rx"].BsonType);
+        var rx = document["rx"].AsBsonRegularExpression;
+        Assert.Equal("abc", rx.Pattern);
+        Assert.Equal("", rx.Options);
+    }
 
-        [Fact]
-        public void TestConstantPatternWithOptions()
-        {
-            var json = "{ rx : /abc/imxs }";
-            var document = BsonDocument.Parse(json);
-            Assert.Equal(BsonType.RegularExpression, document["rx"].BsonType);
-            var rx = document["rx"].AsBsonRegularExpression;
-            Assert.Equal("abc", rx.Pattern);
-            Assert.Equal("imsx", rx.Options);
-        }
+    [Fact]
+    public void TestConstantPatternWithOptions()
+    {
+        var json = "{ rx : /abc/imxs }";
+        var document = BsonDocument.Parse(json);
+        Assert.Equal(BsonType.RegularExpression, document["rx"].BsonType);
+        var rx = document["rx"].AsBsonRegularExpression;
+        Assert.Equal("abc", rx.Pattern);
+        Assert.Equal("imsx", rx.Options);
+    }
 
-        [Fact]
-        public void TestNewRegExpPattern()
-        {
-            var json = "{ rx : new RegExp('abc') }";
-            var document = BsonDocument.Parse(json);
-            Assert.Equal(BsonType.RegularExpression, document["rx"].BsonType);
-            var rx = document["rx"].AsBsonRegularExpression;
-            Assert.Equal("abc", rx.Pattern);
-            Assert.Equal("", rx.Options);
-        }
+    [Fact]
+    public void TestNewRegExpPattern()
+    {
+        var json = "{ rx : new RegExp('abc') }";
+        var document = BsonDocument.Parse(json);
+        Assert.Equal(BsonType.RegularExpression, document["rx"].BsonType);
+        var rx = document["rx"].AsBsonRegularExpression;
+        Assert.Equal("abc", rx.Pattern);
+        Assert.Equal("", rx.Options);
+    }
 
-        [Fact]
-        public void TestNewRegExpPatternWithOptions()
-        {
-            var json = "{ rx : new RegExp('abc', 'imxs') }";
-            var document = BsonDocument.Parse(json);
-            Assert.Equal(BsonType.RegularExpression, document["rx"].BsonType);
-            var rx = document["rx"].AsBsonRegularExpression;
-            Assert.Equal("abc", rx.Pattern);
-            Assert.Equal("imsx", rx.Options);
-        }
+    [Fact]
+    public void TestNewRegExpPatternWithOptions()
+    {
+        var json = "{ rx : new RegExp('abc', 'imxs') }";
+        var document = BsonDocument.Parse(json);
+        Assert.Equal(BsonType.RegularExpression, document["rx"].BsonType);
+        var rx = document["rx"].AsBsonRegularExpression;
+        Assert.Equal("abc", rx.Pattern);
+        Assert.Equal("imsx", rx.Options);
+    }
 
-        [Fact]
-        public void TestRegExpPattern()
-        {
-            var json = "{ rx : RegExp('abc') }";
-            var document = BsonDocument.Parse(json);
-            Assert.Equal(BsonType.RegularExpression, document["rx"].BsonType);
-            var rx = document["rx"].AsBsonRegularExpression;
-            Assert.Equal("abc", rx.Pattern);
-            Assert.Equal("", rx.Options);
-        }
+    [Fact]
+    public void TestRegExpPattern()
+    {
+        var json = "{ rx : RegExp('abc') }";
+        var document = BsonDocument.Parse(json);
+        Assert.Equal(BsonType.RegularExpression, document["rx"].BsonType);
+        var rx = document["rx"].AsBsonRegularExpression;
+        Assert.Equal("abc", rx.Pattern);
+        Assert.Equal("", rx.Options);
+    }
 
-        [Fact]
-        public void TestRegExpPatternWithOptions()
-        {
-            var json = "{ rx : RegExp('abc', 'imxs') }";
-            var document = BsonDocument.Parse(json);
-            Assert.Equal(BsonType.RegularExpression, document["rx"].BsonType);
-            var rx = document["rx"].AsBsonRegularExpression;
-            Assert.Equal("abc", rx.Pattern);
-            Assert.Equal("imsx", rx.Options);
-        }
+    [Fact]
+    public void TestRegExpPatternWithOptions()
+    {
+        var json = "{ rx : RegExp('abc', 'imxs') }";
+        var document = BsonDocument.Parse(json);
+        Assert.Equal(BsonType.RegularExpression, document["rx"].BsonType);
+        var rx = document["rx"].AsBsonRegularExpression;
+        Assert.Equal("abc", rx.Pattern);
+        Assert.Equal("imsx", rx.Options);
+    }
 
-        [Fact]
-        public void TestStrictPattern()
-        {
-            var json = "{ rx : { $regex : 'abc' } }";
-            var document = BsonDocument.Parse(json);
-            Assert.Equal(BsonType.RegularExpression, document["rx"].BsonType);
-            var rx = document["rx"].AsBsonRegularExpression;
-            Assert.Equal("abc", rx.Pattern);
-            Assert.Equal("", rx.Options);
-        }
+    [Fact]
+    public void TestStrictPattern()
+    {
+        var json = "{ rx : { $regex : 'abc' } }";
+        var document = BsonDocument.Parse(json);
+        Assert.Equal(BsonType.RegularExpression, document["rx"].BsonType);
+        var rx = document["rx"].AsBsonRegularExpression;
+        Assert.Equal("abc", rx.Pattern);
+        Assert.Equal("", rx.Options);
+    }
 
-        [Fact]
-        public void TestStrictPatternWithOptions()
-        {
-            var json = "{ rx : { $regex : 'abc', $options : 'imxs' } }";
-            var document = BsonDocument.Parse(json);
-            Assert.Equal(BsonType.RegularExpression, document["rx"].BsonType);
-            var rx = document["rx"].AsBsonRegularExpression;
-            Assert.Equal("abc", rx.Pattern);
-            Assert.Equal("imsx", rx.Options);
-        }
+    [Fact]
+    public void TestStrictPatternWithOptions()
+    {
+        var json = "{ rx : { $regex : 'abc', $options : 'imxs' } }";
+        var document = BsonDocument.Parse(json);
+        Assert.Equal(BsonType.RegularExpression, document["rx"].BsonType);
+        var rx = document["rx"].AsBsonRegularExpression;
+        Assert.Equal("abc", rx.Pattern);
+        Assert.Equal("imsx", rx.Options);
     }
 }

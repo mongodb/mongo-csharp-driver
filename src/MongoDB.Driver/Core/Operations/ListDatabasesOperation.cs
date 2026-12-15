@@ -22,128 +22,127 @@ using MongoDB.Driver.Core.Events;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+internal sealed class ListDatabasesOperation : IReadOperation<IAsyncCursor<BsonDocument>>
 {
-    internal sealed class ListDatabasesOperation : IReadOperation<IAsyncCursor<BsonDocument>>
+    private bool? _authorizedDatabases;
+    private BsonValue _comment;
+    private bool _enableOverloadRetargeting;
+    private BsonDocument _filter;
+    private int _maxAdaptiveRetries;
+    private readonly MessageEncoderSettings _messageEncoderSettings;
+    private bool? _nameOnly;
+    private bool _retryRequested;
+
+    public ListDatabasesOperation(MessageEncoderSettings messageEncoderSettings)
     {
-        private bool? _authorizedDatabases;
-        private BsonValue _comment;
-        private bool _enableOverloadRetargeting;
-        private BsonDocument _filter;
-        private int _maxAdaptiveRetries;
-        private readonly MessageEncoderSettings _messageEncoderSettings;
-        private bool? _nameOnly;
-        private bool _retryRequested;
+        _messageEncoderSettings = messageEncoderSettings;
+    }
 
-        public ListDatabasesOperation(MessageEncoderSettings messageEncoderSettings)
+    public bool? AuthorizedDatabases
+    {
+        get { return _authorizedDatabases; }
+        set { _authorizedDatabases = value; }
+    }
+
+    public BsonValue Comment
+    {
+        get { return _comment; }
+        set { _comment = value; }
+    }
+
+    public BsonDocument Filter
+    {
+        get { return _filter; }
+        set { _filter = value; }
+    }
+
+    public MessageEncoderSettings MessageEncoderSettings
+    {
+        get { return _messageEncoderSettings; }
+    }
+
+    public string OperationName => "listDatabases";
+
+    public bool? NameOnly
+    {
+        get { return _nameOnly; }
+        set { _nameOnly = value; }
+    }
+
+    public bool EnableOverloadRetargeting
+    {
+        get { return _enableOverloadRetargeting; }
+        set { _enableOverloadRetargeting = value; }
+    }
+
+    public int MaxAdaptiveRetries
+    {
+        get { return _maxAdaptiveRetries; }
+        set { _maxAdaptiveRetries = value; }
+    }
+
+    public bool RetryRequested
+    {
+        get { return _retryRequested; }
+        set { _retryRequested = value; }
+    }
+
+    public bool IsOperationRetryable => true;
+
+    public BsonDocument CreateCommand()
+    {
+        return new BsonDocument
         {
-            _messageEncoderSettings = messageEncoderSettings;
-        }
+            { "listDatabases", 1 },
+            { "filter", _filter, _filter != null },
+            { "nameOnly", _nameOnly, _nameOnly != null },
+            { "authorizedDatabases", _authorizedDatabases, _authorizedDatabases != null },
+            { "comment", _comment, _comment != null }
+        };
+    }
 
-        public bool? AuthorizedDatabases
+    public IAsyncCursor<BsonDocument> Execute(OperationContext operationContext, IReadBinding binding)
+    {
+        Ensure.IsNotNull(binding, nameof(binding));
+
+        using (BeginOperation())
         {
-            get { return _authorizedDatabases; }
-            set { _authorizedDatabases = value; }
+            var operation = CreateOperation();
+            var reply = operation.Execute(operationContext, binding);
+            return CreateCursor(reply);
         }
+    }
 
-        public BsonValue Comment
+    public async Task<IAsyncCursor<BsonDocument>> ExecuteAsync(OperationContext operationContext, IReadBinding binding)
+    {
+        Ensure.IsNotNull(binding, nameof(binding));
+
+        using (BeginOperation())
         {
-            get { return _comment; }
-            set { _comment = value; }
+            var operation = CreateOperation();
+            var reply = await operation.ExecuteAsync(operationContext, binding).ConfigureAwait(false);
+            return CreateCursor(reply);
         }
+    }
 
-        public BsonDocument Filter
+    private EventContext.OperationIdDisposer BeginOperation() => EventContext.BeginOperation(null, "listDatabases");
+
+    private IAsyncCursor<BsonDocument> CreateCursor(BsonDocument reply)
+    {
+        var databases = reply["databases"].AsBsonArray.OfType<BsonDocument>();
+        return new SingleBatchAsyncCursor<BsonDocument>(databases.ToList());
+    }
+
+    private ReadCommandOperation<BsonDocument> CreateOperation()
+    {
+        var command = CreateCommand();
+        return new ReadCommandOperation<BsonDocument>(DatabaseNamespace.Admin, command, BsonDocumentSerializer.Instance, _messageEncoderSettings, OperationName)
         {
-            get { return _filter; }
-            set { _filter = value; }
-        }
-
-        public MessageEncoderSettings MessageEncoderSettings
-        {
-            get { return _messageEncoderSettings; }
-        }
-
-        public string OperationName => "listDatabases";
-
-        public bool? NameOnly
-        {
-            get { return _nameOnly; }
-            set { _nameOnly = value; }
-        }
-
-        public bool EnableOverloadRetargeting
-        {
-            get { return _enableOverloadRetargeting; }
-            set { _enableOverloadRetargeting = value; }
-        }
-
-        public int MaxAdaptiveRetries
-        {
-            get { return _maxAdaptiveRetries; }
-            set { _maxAdaptiveRetries = value; }
-        }
-
-        public bool RetryRequested
-        {
-            get { return _retryRequested; }
-            set { _retryRequested = value; }
-        }
-
-        public bool IsOperationRetryable => true;
-
-        public BsonDocument CreateCommand()
-        {
-            return new BsonDocument
-            {
-                { "listDatabases", 1 },
-                { "filter", _filter, _filter != null },
-                { "nameOnly", _nameOnly, _nameOnly != null },
-                { "authorizedDatabases", _authorizedDatabases, _authorizedDatabases != null },
-                { "comment", _comment, _comment != null }
-            };
-        }
-
-        public IAsyncCursor<BsonDocument> Execute(OperationContext operationContext, IReadBinding binding)
-        {
-            Ensure.IsNotNull(binding, nameof(binding));
-
-            using (BeginOperation())
-            {
-                var operation = CreateOperation();
-                var reply = operation.Execute(operationContext, binding);
-                return CreateCursor(reply);
-            }
-        }
-
-        public async Task<IAsyncCursor<BsonDocument>> ExecuteAsync(OperationContext operationContext, IReadBinding binding)
-        {
-            Ensure.IsNotNull(binding, nameof(binding));
-
-            using (BeginOperation())
-            {
-                var operation = CreateOperation();
-                var reply = await operation.ExecuteAsync(operationContext, binding).ConfigureAwait(false);
-                return CreateCursor(reply);
-            }
-        }
-
-        private EventContext.OperationIdDisposer BeginOperation() => EventContext.BeginOperation(null, "listDatabases");
-
-        private IAsyncCursor<BsonDocument> CreateCursor(BsonDocument reply)
-        {
-            var databases = reply["databases"].AsBsonArray.OfType<BsonDocument>();
-            return new SingleBatchAsyncCursor<BsonDocument>(databases.ToList());
-        }
-
-        private ReadCommandOperation<BsonDocument> CreateOperation()
-        {
-            var command = CreateCommand();
-            return new ReadCommandOperation<BsonDocument>(DatabaseNamespace.Admin, command, BsonDocumentSerializer.Instance, _messageEncoderSettings, OperationName)
-            {
-                EnableOverloadRetargeting = _enableOverloadRetargeting,
-                MaxAdaptiveRetries = _maxAdaptiveRetries,
-                RetryRequested = _retryRequested,
-            };
-        }
+            EnableOverloadRetargeting = _enableOverloadRetargeting,
+            MaxAdaptiveRetries = _maxAdaptiveRetries,
+            RetryRequested = _retryRequested,
+        };
     }
 }

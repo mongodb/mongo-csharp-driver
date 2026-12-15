@@ -19,72 +19,71 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+public class JsonDrivenDoesNotExistTest : JsonDrivenCollectionTest
 {
-    public class JsonDrivenDoesNotExistTest : JsonDrivenCollectionTest
+    private readonly BsonDocument _command;
+    private IClientSessionHandle _session;
+
+    public JsonDrivenDoesNotExistTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
+        : base(collection, objectMap)
     {
-        private readonly BsonDocument _command;
-        private IClientSessionHandle _session;
+        _command = new BsonDocument("doesNotExist", 1);
+    }
 
-        public JsonDrivenDoesNotExistTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
-            : base(collection, objectMap)
+    protected override void AssertResult()
+    {
+    }
+
+    public override void Arrange(BsonDocument document)
+    {
+        JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "arguments");
+        base.Arrange(document);
+    }
+
+    protected override void CallMethod(CancellationToken cancellationToken)
+    {
+        if (_session == null)
         {
-            _command = new BsonDocument("doesNotExist", 1);
+            _collection
+                .Database
+                .RunCommand<BsonDocument>(_command, readPreference: null, cancellationToken);
         }
-
-        protected override void AssertResult()
+        else
         {
+            _collection
+                .Database
+                .RunCommand<BsonDocument>(_session, _command, readPreference: null, cancellationToken);
         }
+    }
 
-        public override void Arrange(BsonDocument document)
+    protected override async Task CallMethodAsync(CancellationToken cancellationToken)
+    {
+        if (_session == null)
         {
-            JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "arguments");
-            base.Arrange(document);
+            await _collection
+                .Database
+                .RunCommandAsync<BsonDocument>(_command, readPreference: null, cancellationToken).ConfigureAwait(false);
         }
-
-        protected override void CallMethod(CancellationToken cancellationToken)
+        else
         {
-            if (_session == null)
-            {
-                _collection
-                    .Database
-                    .RunCommand<BsonDocument>(_command, readPreference: null, cancellationToken);
-            }
-            else
-            {
-                _collection
-                    .Database
-                    .RunCommand<BsonDocument>(_session, _command, readPreference: null, cancellationToken);
-            }
+            await _collection
+                .Database
+                .RunCommandAsync<BsonDocument>(_session, _command, readPreference: null, cancellationToken).ConfigureAwait(false);
         }
+    }
 
-        protected override async Task CallMethodAsync(CancellationToken cancellationToken)
+    protected override void SetArgument(string name, BsonValue value)
+    {
+        switch (name)
         {
-            if (_session == null)
-            {
-                await _collection
-                    .Database
-                    .RunCommandAsync<BsonDocument>(_command, readPreference: null, cancellationToken).ConfigureAwait(false);
-            }
-            else
-            {
-                await _collection
-                    .Database
-                    .RunCommandAsync<BsonDocument>(_session, _command, readPreference: null, cancellationToken).ConfigureAwait(false);
-            }
-        }
-
-        protected override void SetArgument(string name, BsonValue value)
-        {
-            switch (name)
-            {
-                case "session":
-                    _session = (IClientSessionHandle)_objectMap[value.AsString];
-                    return;
-                default:
-                    _command.Merge(new BsonDocument(name, value));
-                    return;
-            }
+            case "session":
+                _session = (IClientSessionHandle)_objectMap[value.AsString];
+                return;
+            default:
+                _command.Merge(new BsonDocument(name, value));
+                return;
         }
     }
 }

@@ -19,151 +19,150 @@ using System.Linq;
 using System.Text;
 using MongoDB.Driver.Core.Connections;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+internal class BulkWriteBatchResultCombiner
 {
-    internal class BulkWriteBatchResultCombiner
+    private readonly IReadOnlyList<BulkWriteBatchResult> _batchResults;
+    private readonly bool _isAcknowledged;
+
+    public BulkWriteBatchResultCombiner(IReadOnlyList<BulkWriteBatchResult> batchResults, bool isAcknowledged)
     {
-        private readonly IReadOnlyList<BulkWriteBatchResult> _batchResults;
-        private readonly bool _isAcknowledged;
+        _batchResults = batchResults;
+        _isAcknowledged = isAcknowledged;
+    }
 
-        public BulkWriteBatchResultCombiner(IReadOnlyList<BulkWriteBatchResult> batchResults, bool isAcknowledged)
+    private int CombineBatchCount()
+    {
+        return _batchResults.Sum(r => r.BatchCount);
+    }
+
+    private long CombineDeletedCount()
+    {
+        return _batchResults.Sum(r => r.DeletedCount);
+    }
+
+    private long CombineInsertedCount()
+    {
+        return _batchResults.Sum(r => r.InsertedCount);
+    }
+
+    private long CombineMatchedCount()
+    {
+        return _batchResults.Sum(r => r.MatchedCount);
+    }
+
+    private long? CombineModifiedCount()
+    {
+        if (_batchResults.All(r => r.ModifiedCount.HasValue))
         {
-            _batchResults = batchResults;
-            _isAcknowledged = isAcknowledged;
+            return _batchResults.Sum(r => r.ModifiedCount.Value);
         }
-
-        private int CombineBatchCount()
+        else
         {
-            return _batchResults.Sum(r => r.BatchCount);
+            return null;
         }
+    }
 
-        private long CombineDeletedCount()
+    private IReadOnlyList<WriteRequest> CombineProcessedRequests()
+    {
+        if (_batchResults.Count == 1)
         {
-            return _batchResults.Sum(r => r.DeletedCount);
+            return _batchResults[0].ProcessedRequests;
         }
-
-        private long CombineInsertedCount()
+        else
         {
-            return _batchResults.Sum(r => r.InsertedCount);
+            return _batchResults.SelectMany(r => r.ProcessedRequests).ToList();
         }
+    }
 
-        private long CombineMatchedCount()
+    private IReadOnlyList<WriteRequest> CombineUnprocessedRequests(IReadOnlyList<WriteRequest> remainingRequests)
+    {
+        if (_batchResults.Count == 1 && remainingRequests.Count == 0)
         {
-            return _batchResults.Sum(r => r.MatchedCount);
+            return _batchResults[0].UnprocessedRequests;
         }
-
-        private long? CombineModifiedCount()
+        else
         {
-            if (_batchResults.All(r => r.ModifiedCount.HasValue))
-            {
-                return _batchResults.Sum(r => r.ModifiedCount.Value);
-            }
-            else
-            {
-                return null;
-            }
+            return _batchResults.SelectMany(r => r.UnprocessedRequests).Concat(remainingRequests).ToList();
         }
+    }
 
-        private IReadOnlyList<WriteRequest> CombineProcessedRequests()
+    private IReadOnlyList<BulkWriteOperationUpsert> CombineUpserts()
+    {
+        if (_batchResults.Count == 1 && _batchResults[0].IndexMap.IsIdentityMap)
         {
-            if (_batchResults.Count == 1)
-            {
-                return _batchResults[0].ProcessedRequests;
-            }
-            else
-            {
-                return _batchResults.SelectMany(r => r.ProcessedRequests).ToList();
-            }
+            return _batchResults[0].Upserts;
         }
-
-        private IReadOnlyList<WriteRequest> CombineUnprocessedRequests(IReadOnlyList<WriteRequest> remainingRequests)
+        else
         {
-            if (_batchResults.Count == 1 && remainingRequests.Count == 0)
-            {
-                return _batchResults[0].UnprocessedRequests;
-            }
-            else
-            {
-                return _batchResults.SelectMany(r => r.UnprocessedRequests).Concat(remainingRequests).ToList();
-            }
+            return _batchResults.SelectMany(r => r.Upserts.Select(u => u.WithMappedIndex(r.IndexMap))).OrderBy(u => u.Index).ToList();
         }
+    }
 
-        private IReadOnlyList<BulkWriteOperationUpsert> CombineUpserts()
+    private BulkWriteConcernError CombineWriteConcernErrors()
+    {
+        return _batchResults.Select(r => r.WriteConcernError).LastOrDefault(e => e != null);
+    }
+
+    private IReadOnlyList<BulkWriteOperationError> CombineWriteErrors()
+    {
+        if (_batchResults.Count == 1 && _batchResults[0].IndexMap.IsIdentityMap)
         {
-            if (_batchResults.Count == 1 && _batchResults[0].IndexMap.IsIdentityMap)
-            {
-                return _batchResults[0].Upserts;
-            }
-            else
-            {
-                return _batchResults.SelectMany(r => r.Upserts.Select(u => u.WithMappedIndex(r.IndexMap))).OrderBy(u => u.Index).ToList();
-            }
+            return _batchResults[0].WriteErrors;
         }
-
-        private BulkWriteConcernError CombineWriteConcernErrors()
+        else
         {
-            return _batchResults.Select(r => r.WriteConcernError).LastOrDefault(e => e != null);
+            return _batchResults.SelectMany(r => r.WriteErrors.Select(e => e.WithMappedIndex(r.IndexMap))).OrderBy(e => e.Index).ToList();
         }
+    }
 
-        private IReadOnlyList<BulkWriteOperationError> CombineWriteErrors()
+    private MongoBulkWriteOperationException CreateBulkWriteException(ConnectionId connectionId, IEnumerable<WriteRequest> remainingRequests)
+    {
+        var remainingRequestsList = remainingRequests.ToList();
+        var result = CreateBulkWriteResult(remainingRequestsList.Count);
+        var writeErrors = CombineWriteErrors();
+        var writeConcernError = CombineWriteConcernErrors();
+        var unprocessedRequests = CombineUnprocessedRequests(remainingRequestsList);
+
+        return new MongoBulkWriteOperationException(connectionId, result, writeErrors, writeConcernError, unprocessedRequests);
+    }
+
+    private BulkWriteOperationResult CreateBulkWriteResult(int remainingRequestsCount)
+    {
+        var requestCount = CombineBatchCount() + remainingRequestsCount;
+        var processedRequests = CombineProcessedRequests();
+
+        if (!_isAcknowledged)
         {
-            if (_batchResults.Count == 1 && _batchResults[0].IndexMap.IsIdentityMap)
-            {
-                return _batchResults[0].WriteErrors;
-            }
-            else
-            {
-                return _batchResults.SelectMany(r => r.WriteErrors.Select(e => e.WithMappedIndex(r.IndexMap))).OrderBy(e => e.Index).ToList();
-            }
-        }
-
-        private MongoBulkWriteOperationException CreateBulkWriteException(ConnectionId connectionId, IEnumerable<WriteRequest> remainingRequests)
-        {
-            var remainingRequestsList = remainingRequests.ToList();
-            var result = CreateBulkWriteResult(remainingRequestsList.Count);
-            var writeErrors = CombineWriteErrors();
-            var writeConcernError = CombineWriteConcernErrors();
-            var unprocessedRequests = CombineUnprocessedRequests(remainingRequestsList);
-
-            return new MongoBulkWriteOperationException(connectionId, result, writeErrors, writeConcernError, unprocessedRequests);
-        }
-
-        private BulkWriteOperationResult CreateBulkWriteResult(int remainingRequestsCount)
-        {
-            var requestCount = CombineBatchCount() + remainingRequestsCount;
-            var processedRequests = CombineProcessedRequests();
-
-            if (!_isAcknowledged)
-            {
-                return new BulkWriteOperationResult.Unacknowledged(
-                    requestCount,
-                    processedRequests);
-            }
-
-            var matchedCount = CombineMatchedCount();
-            var deletedCount = CombineDeletedCount();
-            var insertedCount = CombineInsertedCount();
-            var modifiedCount = CombineModifiedCount();
-            var upserts = CombineUpserts();
-
-            return new BulkWriteOperationResult.Acknowledged(
+            return new BulkWriteOperationResult.Unacknowledged(
                 requestCount,
-                matchedCount,
-                deletedCount,
-                insertedCount,
-                modifiedCount,
-                processedRequests,
-                upserts);
+                processedRequests);
         }
 
-        public BulkWriteOperationResult CreateResultOrThrowIfHasErrors(ConnectionId connectionId, IReadOnlyList<WriteRequest> remainingRequests)
+        var matchedCount = CombineMatchedCount();
+        var deletedCount = CombineDeletedCount();
+        var insertedCount = CombineInsertedCount();
+        var modifiedCount = CombineModifiedCount();
+        var upserts = CombineUpserts();
+
+        return new BulkWriteOperationResult.Acknowledged(
+            requestCount,
+            matchedCount,
+            deletedCount,
+            insertedCount,
+            modifiedCount,
+            processedRequests,
+            upserts);
+    }
+
+    public BulkWriteOperationResult CreateResultOrThrowIfHasErrors(ConnectionId connectionId, IReadOnlyList<WriteRequest> remainingRequests)
+    {
+        if (_batchResults.Any(r => r.HasWriteErrors || r.HasWriteConcernError) && _isAcknowledged)
         {
-            if (_batchResults.Any(r => r.HasWriteErrors || r.HasWriteConcernError) && _isAcknowledged)
-            {
-                throw CreateBulkWriteException(connectionId, remainingRequests);
-            }
-
-            return CreateBulkWriteResult(remainingRequests.Count);
+            throw CreateBulkWriteException(connectionId, remainingRequests);
         }
+
+        return CreateBulkWriteResult(remainingRequests.Count);
     }
 }

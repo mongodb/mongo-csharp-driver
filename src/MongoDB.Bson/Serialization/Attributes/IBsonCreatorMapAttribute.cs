@@ -13,17 +13,16 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization
+namespace MongoDB.Bson.Serialization;
+
+/// <summary>
+/// Represents an attribute used to modify a creator map.
+/// </summary>
+public interface IBsonCreatorMapAttribute
 {
     /// <summary>
-    /// Represents an attribute used to modify a creator map.
+    /// Applies the attribute to the creator map.
     /// </summary>
-    public interface IBsonCreatorMapAttribute
-    {
-        /// <summary>
-        /// Applies the attribute to the creator map.
-        /// </summary>
-        /// <param name="creatorMap">The creator map.</param>
-        void Apply(BsonCreatorMap creatorMap);
-    }
+    /// <param name="creatorMap">The creator map.</param>
+    void Apply(BsonCreatorMap creatorMap);
 }

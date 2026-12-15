@@ -23,82 +23,81 @@ using MongoDB.Driver.Core;
 using MongoDB.Driver.Core.Events;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+internal sealed class JsonDrivenWaitForEventTest : JsonDrivenTestRunnerTest
 {
-    internal sealed class JsonDrivenWaitForEventTest : JsonDrivenTestRunnerTest
+    private int _count;
+    private string _event;
+    private readonly EventCapturer _eventCapturer;
+
+    public JsonDrivenWaitForEventTest(
+        IJsonDrivenTestRunner testRunner,
+        Dictionary<string, object> objectMap,
+        EventCapturer eventCapturer) : base(testRunner, objectMap)
     {
-        private int _count;
-        private string _event;
-        private readonly EventCapturer _eventCapturer;
+        _eventCapturer = eventCapturer;
+    }
 
-        public JsonDrivenWaitForEventTest(
-            IJsonDrivenTestRunner testRunner,
-            Dictionary<string, object> objectMap,
-            EventCapturer eventCapturer) : base(testRunner, objectMap)
+    protected override void CallMethod(CancellationToken cancellationToken)
+    {
+        Wait();
+    }
+
+    protected override Task CallMethodAsync(CancellationToken cancellationToken)
+    {
+        return Task.Run(() => Wait());
+    }
+
+    protected override void SetArgument(string name, BsonValue value)
+    {
+        switch (name)
         {
-            _eventCapturer = eventCapturer;
+            case "count":
+                _count = value.ToInt32();
+                return;
+
+            case "event":
+                _event = value.ToString();
+                return;
         }
 
-        protected override void CallMethod(CancellationToken cancellationToken)
-        {
-            Wait();
-        }
+        base.SetArgument(name, value);
+    }
 
-        protected override Task CallMethodAsync(CancellationToken cancellationToken)
+    private Func<object, bool> MapEventNameToCondition(string eventName)
+    {
+        switch (eventName)
         {
-            return Task.Run(() => Wait());
-        }
+            case "ServerMarkedUnknownEvent":
+                return @event =>
+                    @event is ServerDescriptionChangedEvent serverDescriptionChangedEvent &&
+                    serverDescriptionChangedEvent.NewDescription.Type == ServerType.Unknown;
 
-        protected override void SetArgument(string name, BsonValue value)
-        {
-            switch (name)
+            case "PoolClearedEvent":
+                return @event => @event is ConnectionPoolClearedEvent;
+
+            case "PoolReadyEvent":
+                return @event => @event is ConnectionPoolReadyEvent;
+
+            default:
+                throw new Exception($"Unexpected event type {eventName}.");
+        }
+    }
+
+    private void Wait()
+    {
+        var eventCondition = MapEventNameToCondition(_event);
+        Func<IEnumerable<object>, bool> eventsConditionWithFilterByCount = (events) =>
+            events.Where(eventCondition).Take(_count).Count() == _count;
+
+        _eventCapturer.WaitForOrThrowIfTimeout(
+            eventsConditionWithFilterByCount,
+            TimeSpan.FromSeconds(10),
+            (timeout) =>
             {
-                case "count":
-                    _count = value.ToInt32();
-                    return;
-
-                case "event":
-                    _event = value.ToString();
-                    return;
-            }
-
-            base.SetArgument(name, value);
-        }
-
-        private Func<object, bool> MapEventNameToCondition(string eventName)
-        {
-            switch (eventName)
-            {
-                case "ServerMarkedUnknownEvent":
-                    return @event =>
-                        @event is ServerDescriptionChangedEvent serverDescriptionChangedEvent &&
-                        serverDescriptionChangedEvent.NewDescription.Type == ServerType.Unknown;
-
-                case "PoolClearedEvent":
-                    return @event => @event is ConnectionPoolClearedEvent;
-
-                case "PoolReadyEvent":
-                    return @event => @event is ConnectionPoolReadyEvent;
-
-                default:
-                    throw new Exception($"Unexpected event type {eventName}.");
-            }
-        }
-
-        private void Wait()
-        {
-            var eventCondition = MapEventNameToCondition(_event);
-            Func<IEnumerable<object>, bool> eventsConditionWithFilterByCount = (events) =>
-                events.Where(eventCondition).Take(_count).Count() == _count;
-
-            _eventCapturer.WaitForOrThrowIfTimeout(
-                eventsConditionWithFilterByCount,
-                TimeSpan.FromSeconds(10),
-                (timeout) =>
-                {
-                    var triggeredEventsCount = _eventCapturer.Events.Count(eventCondition);
-                    return $"Waiting for {_count} {_event} exceeded the timeout {timeout}. The number of triggered events is {triggeredEventsCount}.";
-                });
-        }
+                var triggeredEventsCount = _eventCapturer.Events.Count(eventCondition);
+                return $"Waiting for {_count} {_event} exceeded the timeout {timeout}. The number of triggered events is {triggeredEventsCount}.";
+            });
     }
 }

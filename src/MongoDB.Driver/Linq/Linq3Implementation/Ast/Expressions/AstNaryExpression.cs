@@ -20,60 +20,59 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+
+internal sealed class AstNaryExpression : AstExpression
 {
-    internal sealed class AstNaryExpression : AstExpression
+    private readonly IReadOnlyList<AstExpression> _args;
+    private readonly AstNaryOperator _operator;
+
+    public AstNaryExpression(AstNaryOperator @operator, IEnumerable<AstExpression> args)
     {
-        private readonly IReadOnlyList<AstExpression> _args;
-        private readonly AstNaryOperator _operator;
+        _operator = @operator;
+        _args = Ensure.IsNotNull(args, nameof(args)).AsReadOnlyList();
+        Ensure.That(!args.Contains(null), "args cannot contain null.", nameof(args));
+    }
 
-        public AstNaryExpression(AstNaryOperator @operator, IEnumerable<AstExpression> args)
+    public AstNaryExpression(AstNaryOperator @operator, params AstExpression[] args)
+        : this(@operator, (IEnumerable<AstExpression>)args)
+    {
+    }
+
+    public IReadOnlyList<AstExpression> Args => _args;
+    public override AstNodeType NodeType => AstNodeType.NaryExpression;
+    public AstNaryOperator Operator => _operator;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitNaryExpression(this);
+    }
+
+    public override BsonValue Render()
+    {
+        BsonValue renderedArgs;
+        if (_args.Count == 1)
         {
-            _operator = @operator;
-            _args = Ensure.IsNotNull(args, nameof(args)).AsReadOnlyList();
-            Ensure.That(!args.Contains(null), "args cannot contain null.", nameof(args));
-        }
-
-        public AstNaryExpression(AstNaryOperator @operator, params AstExpression[] args)
-            : this(@operator, (IEnumerable<AstExpression>)args)
-        {
-        }
-
-        public IReadOnlyList<AstExpression> Args => _args;
-        public override AstNodeType NodeType => AstNodeType.NaryExpression;
-        public AstNaryOperator Operator => _operator;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitNaryExpression(this);
-        }
-
-        public override BsonValue Render()
-        {
-            BsonValue renderedArgs;
-            if (_args.Count == 1)
+            renderedArgs = _args[0].Render();
+            if (renderedArgs.BsonType == BsonType.Array)
             {
-                renderedArgs = _args[0].Render();
-                if (renderedArgs.BsonType == BsonType.Array)
-                {
-                    renderedArgs = new BsonArray { renderedArgs };
-                }
+                renderedArgs = new BsonArray { renderedArgs };
             }
-            else
-            {
-                renderedArgs = new BsonArray(_args.Select(e => e.Render()));
-            }
-            return new BsonDocument(_operator.Render(), renderedArgs);
         }
-
-        public AstNaryExpression Update(IEnumerable<AstExpression> args)
+        else
         {
-            if (args == _args)
-            {
-                return this;
-            }
-
-            return new AstNaryExpression(_operator, args);
+            renderedArgs = new BsonArray(_args.Select(e => e.Render()));
         }
+        return new BsonDocument(_operator.Render(), renderedArgs);
+    }
+
+    public AstNaryExpression Update(IEnumerable<AstExpression> args)
+    {
+        if (args == _args)
+        {
+            return this;
+        }
+
+        return new AstNaryExpression(_operator, args);
     }
 }

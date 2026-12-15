@@ -13,22 +13,21 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Search
+namespace MongoDB.Driver.Search;
+
+/// <summary>
+/// The order in which to search for tokens in an autocomplete search definition.
+/// </summary>
+public enum SearchAutocompleteTokenOrder
 {
     /// <summary>
-    /// The order in which to search for tokens in an autocomplete search definition.
+    /// Indicates that tokens in the query can appear in any order in the documents.
     /// </summary>
-    public enum SearchAutocompleteTokenOrder
-    {
-        /// <summary>
-        /// Indicates that tokens in the query can appear in any order in the documents.
-        /// </summary>
-        Any,
+    Any,
 
-        /// <summary>
-        /// Indicates that tokens in the query must appear adjacent to each other or in the order
-        /// specified in the query in the documents.
-        /// </summary>
-        Sequential
-    }
+    /// <summary>
+    /// Indicates that tokens in the query must appear adjacent to each other or in the order
+    /// specified in the query in the documents.
+    /// </summary>
+    Sequential
 }

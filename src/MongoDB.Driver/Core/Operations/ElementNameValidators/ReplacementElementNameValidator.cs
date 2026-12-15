@@ -16,37 +16,36 @@
 using MongoDB.Bson.IO;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.Operations.ElementNameValidators
+namespace MongoDB.Driver.Core.Operations.ElementNameValidators;
+
+/// <summary>
+/// Represents an element name validator for replace operations.
+/// </summary>
+public class ReplacementElementNameValidator : IElementNameValidator
 {
+    private static readonly ReplacementElementNameValidator s_instance = new ReplacementElementNameValidator();
+
     /// <summary>
-    /// Represents an element name validator for replace operations.
+    /// Gets a pre-created instance of an ReplacementElementNameValidator.
     /// </summary>
-    public class ReplacementElementNameValidator : IElementNameValidator
+    /// <value>
+    /// The pre-created instance.
+    /// </value>
+    public static ReplacementElementNameValidator Instance
     {
-        private static readonly ReplacementElementNameValidator s_instance = new ReplacementElementNameValidator();
+        get { return s_instance; }
+    }
 
-        /// <summary>
-        /// Gets a pre-created instance of an ReplacementElementNameValidator.
-        /// </summary>
-        /// <value>
-        /// The pre-created instance.
-        /// </value>
-        public static ReplacementElementNameValidator Instance
-        {
-            get { return s_instance; }
-        }
+    /// <inheritdoc/>
+    public IElementNameValidator GetValidatorForChildContent(string elementName)
+    {
+        return NoOpElementNameValidator.Instance;
+    }
 
-        /// <inheritdoc/>
-        public IElementNameValidator GetValidatorForChildContent(string elementName)
-        {
-            return NoOpElementNameValidator.Instance;
-        }
-
-        /// <inheritdoc/>
-        public bool IsValidElementName(string elementName)
-        {
-            Ensure.IsNotNull(elementName, nameof(elementName));
-            return elementName.Length > 0 && elementName[0] != '$';
-        }
+    /// <inheritdoc/>
+    public bool IsValidElementName(string elementName)
+    {
+        Ensure.IsNotNull(elementName, nameof(elementName));
+        return elementName.Length > 0 && elementName[0] != '$';
     }
 }

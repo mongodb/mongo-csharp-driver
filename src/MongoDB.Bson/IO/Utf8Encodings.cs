@@ -15,30 +15,29 @@
 
 using System.Text;
 
-namespace MongoDB.Bson.IO
+namespace MongoDB.Bson.IO;
+
+/// <summary>
+/// Represents a singleton instance of a strict UTF8Encoding.
+/// </summary>
+public static class Utf8Encodings
 {
+    private static readonly UTF8Encoding s_lenient = new UTF8Encoding(false, false);
+    private static readonly UTF8Encoding s_strict = new UTF8Encoding(false, true);
+
     /// <summary>
-    /// Represents a singleton instance of a strict UTF8Encoding.
+    /// Gets the lenient instance.
     /// </summary>
-    public static class Utf8Encodings
+    public static UTF8Encoding Lenient
     {
-        private static readonly UTF8Encoding s_lenient = new UTF8Encoding(false, false);
-        private static readonly UTF8Encoding s_strict = new UTF8Encoding(false, true);
+        get { return s_lenient; }
+    }
 
-        /// <summary>
-        /// Gets the lenient instance.
-        /// </summary>
-        public static UTF8Encoding Lenient
-        {
-            get { return s_lenient; }
-        }
-
-        /// <summary>
-        /// Gets the strict instance.
-        /// </summary>
-        public static UTF8Encoding Strict
-        {
-            get { return s_strict; }
-        }
+    /// <summary>
+    /// Gets the strict instance.
+    /// </summary>
+    public static UTF8Encoding Strict
+    {
+        get { return s_strict; }
     }
 }

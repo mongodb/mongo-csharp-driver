@@ -19,29 +19,28 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators;
+
+internal static class FirstMatchingElementMethodToFilterFieldTranslator
 {
-    internal static class FirstMatchingElementMethodToFilterFieldTranslator
+    public static TranslatedFilterField Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedFilterField Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.Is(MongoEnumerableMethod.FirstMatchingElement))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var fieldExpression = arguments[0];
+            var fieldTranslation = ExpressionToFilterFieldTranslator.TranslateEnumerable(context, fieldExpression);
 
-            if (method.Is(MongoEnumerableMethod.FirstMatchingElement))
+            if (fieldTranslation.Serializer is IBsonArraySerializer arraySerializer &&
+                arraySerializer.TryGetItemSerializationInfo(out var itemSerializationInfo))
             {
-                var fieldExpression = arguments[0];
-                var fieldTranslation = ExpressionToFilterFieldTranslator.TranslateEnumerable(context, fieldExpression);
-
-                if (fieldTranslation.Serializer is IBsonArraySerializer arraySerializer &&
-                    arraySerializer.TryGetItemSerializationInfo(out var itemSerializationInfo))
-                {
-                    var itemSerializer = itemSerializationInfo.Serializer;
-                    return fieldTranslation.SubField($"$", itemSerializer);
-                }
+                var itemSerializer = itemSerializationInfo.Serializer;
+                return fieldTranslation.SubField($"$", itemSerializer);
             }
-
-            throw new ExpressionNotSupportedException(expression);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

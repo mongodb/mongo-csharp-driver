@@ -13,25 +13,24 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.GridFS
-{
-    /// <summary>
-    /// Represents options to a GridFS download by name operation.
-    /// </summary>
-    public class GridFSDownloadByNameOptions : GridFSDownloadOptions
-    {
-        private int _revision = -1;
+namespace MongoDB.Driver.GridFS;
 
-        /// <summary>
-        /// Gets or sets which revision of the file to download.
-        /// </summary>
-        /// <value>
-        /// Which revision of the file to download.
-        /// </value>
-        public int Revision
-        {
-            get { return _revision; }
-            set { _revision = value; }
-        }
+/// <summary>
+/// Represents options to a GridFS download by name operation.
+/// </summary>
+public class GridFSDownloadByNameOptions : GridFSDownloadOptions
+{
+    private int _revision = -1;
+
+    /// <summary>
+    /// Gets or sets which revision of the file to download.
+    /// </summary>
+    /// <value>
+    /// Which revision of the file to download.
+    /// </value>
+    public int Revision
+    {
+        get { return _revision; }
+        set { _revision = value; }
     }
 }

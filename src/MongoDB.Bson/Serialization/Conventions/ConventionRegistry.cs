@@ -15,38 +15,37 @@
 
 using System;
 
-namespace MongoDB.Bson.Serialization.Conventions
+namespace MongoDB.Bson.Serialization.Conventions;
+
+/// <summary>
+/// Represents a registry of conventions.
+/// </summary>
+public static class ConventionRegistry
 {
     /// <summary>
-    /// Represents a registry of conventions.
+    /// Looks up the effective set of conventions that apply to a type.
     /// </summary>
-    public static class ConventionRegistry
-    {
-        /// <summary>
-        /// Looks up the effective set of conventions that apply to a type.
-        /// </summary>
-        /// <param name="type">The type.</param>
-        /// <returns>The conventions for that type.</returns>
-        public static IConventionPack Lookup(Type type) =>
-            BsonSerializationDomain.Default.ConventionRegistry.Lookup(type);
+    /// <param name="type">The type.</param>
+    /// <returns>The conventions for that type.</returns>
+    public static IConventionPack Lookup(Type type) =>
+        BsonSerializationDomain.Default.ConventionRegistry.Lookup(type);
 
-        /// <summary>
-        /// Registers the conventions.
-        /// </summary>
-        /// <param name="name">The name.</param>
-        /// <param name="conventions">The conventions.</param>
-        /// <param name="filter">The filter.</param>
-        public static void Register(string name, IConventionPack conventions, Func<Type, bool> filter) =>
-            BsonSerializationDomain.Default.ConventionRegistry.Register(name, conventions, filter);
+    /// <summary>
+    /// Registers the conventions.
+    /// </summary>
+    /// <param name="name">The name.</param>
+    /// <param name="conventions">The conventions.</param>
+    /// <param name="filter">The filter.</param>
+    public static void Register(string name, IConventionPack conventions, Func<Type, bool> filter) =>
+        BsonSerializationDomain.Default.ConventionRegistry.Register(name, conventions, filter);
 
-        /// <summary>
-        /// Removes the conventions specified by the given name.
-        /// </summary>
-        /// <param name="name">The name.</param>
-        /// <remarks>Removing a convention allows the removal of the special __defaults__ conventions
-        /// and the __attributes__ conventions for those who want to completely customize the
-        /// experience.</remarks>
-        public static void Remove(string name) =>
-            BsonSerializationDomain.Default.ConventionRegistry.Remove(name);
-    }
+    /// <summary>
+    /// Removes the conventions specified by the given name.
+    /// </summary>
+    /// <param name="name">The name.</param>
+    /// <remarks>Removing a convention allows the removal of the special __defaults__ conventions
+    /// and the __attributes__ conventions for those who want to completely customize the
+    /// experience.</remarks>
+    public static void Remove(string name) =>
+        BsonSerializationDomain.Default.ConventionRegistry.Remove(name);
 }

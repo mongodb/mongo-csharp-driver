@@ -22,72 +22,71 @@ using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutable
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators;
+
+internal static class SingleMethodToExecutableQueryTranslator<TOutput>
 {
-    internal static class SingleMethodToExecutableQueryTranslator<TOutput>
+    private static readonly IExecutableQueryFinalizer<TOutput, TOutput> s_singleFinalizer = new SingleFinalizer<TOutput>();
+    private static readonly IReadOnlyMethodInfoSet s_singleOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_singleOrDefaultOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_singleWithPredicateOverloads;
+    private static readonly IExecutableQueryFinalizer<TOutput, TOutput> s_singleOrDefaultFinalizer = new SingleOrDefaultFinalizer<TOutput>();
+
+    static SingleMethodToExecutableQueryTranslator()
     {
-        private static readonly IExecutableQueryFinalizer<TOutput, TOutput> s_singleFinalizer = new SingleFinalizer<TOutput>();
-        private static readonly IReadOnlyMethodInfoSet s_singleOverloads;
-        private static readonly IReadOnlyMethodInfoSet s_singleOrDefaultOverloads;
-        private static readonly IReadOnlyMethodInfoSet s_singleWithPredicateOverloads;
-        private static readonly IExecutableQueryFinalizer<TOutput, TOutput> s_singleOrDefaultFinalizer = new SingleOrDefaultFinalizer<TOutput>();
+        s_singleOverloads = MethodInfoSet.Create(
+        [
+            QueryableMethod.SingleOverloads,
+            MongoQueryableMethod.SingleOverloads
+        ]);
 
-        static SingleMethodToExecutableQueryTranslator()
+        s_singleWithPredicateOverloads = MethodInfoSet.Create(
+        [
+            QueryableMethod.SingleWithPredicateOverloads,
+            MongoQueryableMethod.SingleWithPredicateOverloads
+        ]);
+
+        s_singleOrDefaultOverloads = MethodInfoSet.Create(
+        [
+            QueryableMethod.SingleOrDefaultOverloads,
+            MongoQueryableMethod.SingleOrDefaultOverloads
+        ]);
+    }
+
+    public static ExecutableQuery<TDocument, TOutput> Translate<TDocument>(MongoQueryProvider<TDocument> provider, TranslationContext context, MethodCallExpression expression)
+    {
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(s_singleOverloads))
         {
-            s_singleOverloads = MethodInfoSet.Create(
-            [
-                QueryableMethod.SingleOverloads,
-                MongoQueryableMethod.SingleOverloads
-            ]);
+            var sourceExpression = arguments[0];
+            var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
 
-            s_singleWithPredicateOverloads = MethodInfoSet.Create(
-            [
-                QueryableMethod.SingleWithPredicateOverloads,
-                MongoQueryableMethod.SingleWithPredicateOverloads
-            ]);
-
-            s_singleOrDefaultOverloads = MethodInfoSet.Create(
-            [
-                QueryableMethod.SingleOrDefaultOverloads,
-                MongoQueryableMethod.SingleOrDefaultOverloads
-            ]);
-        }
-
-        public static ExecutableQuery<TDocument, TOutput> Translate<TDocument>(MongoQueryProvider<TDocument> provider, TranslationContext context, MethodCallExpression expression)
-        {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
-
-            if (method.IsOneOf(s_singleOverloads))
+            if (method.IsOneOf(s_singleWithPredicateOverloads))
             {
-                var sourceExpression = arguments[0];
-                var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
+                ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method, "with a predicate");
 
-                if (method.IsOneOf(s_singleWithPredicateOverloads))
-                {
-                    ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method, "with a predicate");
-
-                    var predicateLambda = ExpressionHelper.UnquoteLambda(arguments[1]);
-                    var predicateFilter = ExpressionToFilterTranslator.TranslateLambda(context, predicateLambda, parameterSerializer: pipeline.OutputSerializer, asRoot: true);
-
-                    pipeline = pipeline.AddStage(
-                        AstStage.Match(predicateFilter),
-                        pipeline.OutputSerializer);
-                }
+                var predicateLambda = ExpressionHelper.UnquoteLambda(arguments[1]);
+                var predicateFilter = ExpressionToFilterTranslator.TranslateLambda(context, predicateLambda, parameterSerializer: pipeline.OutputSerializer, asRoot: true);
 
                 pipeline = pipeline.AddStage(
-                    AstStage.Limit(2),
+                    AstStage.Match(predicateFilter),
                     pipeline.OutputSerializer);
-
-                var finalizer = method.IsOneOf(s_singleOrDefaultOverloads) ? s_singleOrDefaultFinalizer : s_singleFinalizer;
-
-                return ExecutableQuery.Create(
-                    provider,
-                    pipeline,
-                    finalizer);
             }
 
-            throw new ExpressionNotSupportedException(expression);
+            pipeline = pipeline.AddStage(
+                AstStage.Limit(2),
+                pipeline.OutputSerializer);
+
+            var finalizer = method.IsOneOf(s_singleOrDefaultOverloads) ? s_singleOrDefaultFinalizer : s_singleFinalizer;
+
+            return ExecutableQuery.Create(
+                provider,
+                pipeline,
+                finalizer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

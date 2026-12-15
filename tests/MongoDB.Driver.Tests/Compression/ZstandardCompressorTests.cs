@@ -20,40 +20,39 @@ using FluentAssertions;
 using MongoDB.Driver.Compression;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Compression
+namespace MongoDB.Driver.Tests.Compression;
+
+public class ZstandardCompressorTests : CompressorTestsBase
 {
-    public class ZstandardCompressorTests : CompressorTestsBase
+    private static readonly int[] s_compressionLevels = { 1, 6, 22 };
+
+    private protected override CompressorType ExpectedCompressorType => CompressorType.ZStandard;
+
+    private protected override ICompressor CreateCompressor() => new ZstandardCompressor();
+
+    private protected override IEnumerable<ICompressor> CreateRoundTripCompressors() =>
+        s_compressionLevels.Select(level => new ZstandardCompressor(level));
+
+    private protected override IEnumerable<ICompressor> CreateShrinkingCompressors() =>
+        s_compressionLevels.Select(level => new ZstandardCompressor(level));
+
+    [Fact]
+    public void Compress_should_produce_non_empty_output_for_empty_input()
     {
-        private static readonly int[] s_compressionLevels = { 1, 6, 22 };
+        var compressor = new ZstandardCompressor();
 
-        private protected override CompressorType ExpectedCompressorType => CompressorType.ZStandard;
+        using var input = new MemoryStream();
+        using var compressed = new MemoryStream();
 
-        private protected override ICompressor CreateCompressor() => new ZstandardCompressor();
+        compressor.Compress(input, compressed);
 
-        private protected override IEnumerable<ICompressor> CreateRoundTripCompressors() =>
-            s_compressionLevels.Select(level => new ZstandardCompressor(level));
+        // zstd always writes a frame header
+        compressed.Length.Should().BeGreaterThan(0);
+    }
 
-        private protected override IEnumerable<ICompressor> CreateShrinkingCompressors() =>
-            s_compressionLevels.Select(level => new ZstandardCompressor(level));
-
-        [Fact]
-        public void Compress_should_produce_non_empty_output_for_empty_input()
-        {
-            var compressor = new ZstandardCompressor();
-
-            using var input = new MemoryStream();
-            using var compressed = new MemoryStream();
-
-            compressor.Compress(input, compressed);
-
-            // zstd always writes a frame header
-            compressed.Length.Should().BeGreaterThan(0);
-        }
-
-        [Fact]
-        public void Compress_with_higher_compression_should_produce_smaller_output()
-        {
-            AssertHigherCompressionLevelsProduceSmallerOutput(level => new ZstandardCompressor(level), s_compressionLevels);
-        }
+    [Fact]
+    public void Compress_with_higher_compression_should_produce_smaller_output()
+    {
+        AssertHigherCompressionLevelsProduceSmallerOutput(level => new ZstandardCompressor(level), s_compressionLevels);
     }
 }

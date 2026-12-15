@@ -18,68 +18,67 @@ using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+internal class ChangeStreamDocumentDatabaseNamespaceSerializer : SealedClassSerializerBase<DatabaseNamespace>, IBsonDocumentSerializer
 {
-    internal class ChangeStreamDocumentDatabaseNamespaceSerializer : SealedClassSerializerBase<DatabaseNamespace>, IBsonDocumentSerializer
+    #region static
+    private static readonly ChangeStreamDocumentDatabaseNamespaceSerializer s_instance = new ChangeStreamDocumentDatabaseNamespaceSerializer();
+
+    public static ChangeStreamDocumentDatabaseNamespaceSerializer Instance => s_instance;
+    #endregion
+
+    public override DatabaseNamespace Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
     {
-        #region static
-        private static readonly ChangeStreamDocumentDatabaseNamespaceSerializer s_instance = new ChangeStreamDocumentDatabaseNamespaceSerializer();
+        var reader = context.Reader;
+        string databaseName = null;
 
-        public static ChangeStreamDocumentDatabaseNamespaceSerializer Instance => s_instance;
-        #endregion
+        reader.ReadStartDocument();
 
-        public override DatabaseNamespace Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+        while (reader.ReadBsonType() != 0)
         {
-            var reader = context.Reader;
-            string databaseName = null;
+            var fieldName = reader.ReadName();
 
-            reader.ReadStartDocument();
-
-            while (reader.ReadBsonType() != 0)
+            switch (fieldName)
             {
-                var fieldName = reader.ReadName();
+                case "db" when reader.CurrentBsonType == BsonType.String:
+                    databaseName = reader.ReadString();
+                    break;
 
-                switch (fieldName)
-                {
-                    case "db" when reader.CurrentBsonType == BsonType.String:
-                        databaseName = reader.ReadString();
-                        break;
-
-                    default:
-                        reader.SkipValue();
-                        break;
-                }
+                default:
+                    reader.SkipValue();
+                    break;
             }
-            reader.ReadEndDocument();
+        }
+        reader.ReadEndDocument();
 
-            if (!string.IsNullOrWhiteSpace(databaseName))
-            {
-                return new DatabaseNamespace(databaseName);
-            }
-
-            return null;
+        if (!string.IsNullOrWhiteSpace(databaseName))
+        {
+            return new DatabaseNamespace(databaseName);
         }
 
-        public bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo)
-        {
-            if (memberName == "DatabaseName")
-            {
-                serializationInfo = new BsonSerializationInfo("db", StringSerializer.Instance, typeof(string));
-                return true;
-            }
+        return null;
+    }
 
-            serializationInfo = null;
-            return false;
+    public bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo)
+    {
+        if (memberName == "DatabaseName")
+        {
+            serializationInfo = new BsonSerializationInfo("db", StringSerializer.Instance, typeof(string));
+            return true;
         }
 
-        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, DatabaseNamespace value)
-        {
-            var writer = context.Writer;
+        serializationInfo = null;
+        return false;
+    }
 
-            writer.WriteStartDocument();
-            writer.WriteName("db");
-            writer.WriteString(value.DatabaseName);
-            writer.WriteEndDocument();
-        }
+    protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, DatabaseNamespace value)
+    {
+        var writer = context.Writer;
+
+        writer.WriteStartDocument();
+        writer.WriteName("db");
+        writer.WriteString(value.DatabaseName);
+        writer.WriteEndDocument();
     }
 }

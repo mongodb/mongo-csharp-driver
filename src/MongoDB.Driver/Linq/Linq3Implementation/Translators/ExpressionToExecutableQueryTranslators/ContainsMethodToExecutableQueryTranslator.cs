@@ -30,75 +30,74 @@ using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators;
+
+internal static class ContainsMethodToExecutableQueryTranslator
 {
-    internal static class ContainsMethodToExecutableQueryTranslator
+    private static readonly IExecutableQueryFinalizer<BsonNull, bool> s_finalizer = new ContainsFinalizer();
+    private static readonly IBsonSerializer<BsonNull> s_outputSerializer = new WrappedValueSerializer<BsonNull>("_v", BsonNullSerializer.Instance);
+
+    public static ExecutableQuery<TDocument, bool> Translate<TDocument>(MongoQueryProvider<TDocument> provider, TranslationContext context, MethodCallExpression expression)
     {
-        private static readonly IExecutableQueryFinalizer<BsonNull, bool> s_finalizer = new ContainsFinalizer();
-        private static readonly IBsonSerializer<BsonNull> s_outputSerializer = new WrappedValueSerializer<BsonNull>("_v", BsonNullSerializer.Instance);
+        var method = expression.Method;
+        var arguments = expression.Arguments;
 
-        public static ExecutableQuery<TDocument, bool> Translate<TDocument>(MongoQueryProvider<TDocument> provider, TranslationContext context, MethodCallExpression expression)
+        if (method.Is(QueryableMethod.Contains))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var sourceExpression = arguments[0];
+            var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
+            ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method);
 
-            if (method.Is(QueryableMethod.Contains))
+            IBsonSerializer valueSerializer;
+            if (pipeline.OutputSerializer is IWrappedValueSerializer wrappedValueSerializer)
             {
-                var sourceExpression = arguments[0];
-                var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
-                ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method);
-
-                IBsonSerializer valueSerializer;
-                if (pipeline.OutputSerializer is IWrappedValueSerializer wrappedValueSerializer)
-                {
-                    valueSerializer = wrappedValueSerializer.ValueSerializer;
-                }
-                else
-                {
-                    valueSerializer = pipeline.OutputSerializer;
-                    wrappedValueSerializer = WrappedValueSerializer.Create("_v", valueSerializer);
-                    pipeline = pipeline.AddStage(
-                        AstStage.Project(
-                            AstProject.ExcludeId(),
-                            AstProject.Set("_v", AstExpression.RootVar)),
-                        wrappedValueSerializer);
-                }
-
-                var itemExpression = arguments[1];
-                var itemValue = itemExpression.GetConstantValue<object>(containingExpression: expression);
-                var serializedValue = SerializationHelper.SerializeValue(pipeline.OutputSerializer, itemValue);
-
-                AstFilter filter = AstFilter.Eq(AstFilter.Field("_v"), serializedValue);
-                pipeline = pipeline.AddStages(
-                    AstStage.Match(filter),
-                    AstStage.Limit(1),
+                valueSerializer = wrappedValueSerializer.ValueSerializer;
+            }
+            else
+            {
+                valueSerializer = pipeline.OutputSerializer;
+                wrappedValueSerializer = WrappedValueSerializer.Create("_v", valueSerializer);
+                pipeline = pipeline.AddStage(
                     AstStage.Project(
                         AstProject.ExcludeId(),
-                        AstProject.Set("_v", BsonNull.Value)),
-                    s_outputSerializer);
-
-                return ExecutableQuery.Create(
-                    provider,
-                    pipeline,
-                    s_finalizer);
+                        AstProject.Set("_v", AstExpression.RootVar)),
+                    wrappedValueSerializer);
             }
 
-            throw new ExpressionNotSupportedException(expression);
+            var itemExpression = arguments[1];
+            var itemValue = itemExpression.GetConstantValue<object>(containingExpression: expression);
+            var serializedValue = SerializationHelper.SerializeValue(pipeline.OutputSerializer, itemValue);
+
+            AstFilter filter = AstFilter.Eq(AstFilter.Field("_v"), serializedValue);
+            pipeline = pipeline.AddStages(
+                AstStage.Match(filter),
+                AstStage.Limit(1),
+                AstStage.Project(
+                    AstProject.ExcludeId(),
+                    AstProject.Set("_v", BsonNull.Value)),
+                s_outputSerializer);
+
+            return ExecutableQuery.Create(
+                provider,
+                pipeline,
+                s_finalizer);
         }
 
-        private class ContainsFinalizer : IExecutableQueryFinalizer<BsonNull, bool>
-        {
-            public bool Finalize(IAsyncCursor<BsonNull> cursor, CancellationToken cancellationToken)
-            {
-                var output = cursor.ToList(cancellationToken);
-                return output.Any();
-            }
+        throw new ExpressionNotSupportedException(expression);
+    }
 
-            public async Task<bool> FinalizeAsync(IAsyncCursor<BsonNull> cursor, CancellationToken cancellationToken)
-            {
-                var output = await cursor.ToListAsync(cancellationToken).ConfigureAwait(false);
-                return output.Any();
-            }
+    private class ContainsFinalizer : IExecutableQueryFinalizer<BsonNull, bool>
+    {
+        public bool Finalize(IAsyncCursor<BsonNull> cursor, CancellationToken cancellationToken)
+        {
+            var output = cursor.ToList(cancellationToken);
+            return output.Any();
+        }
+
+        public async Task<bool> FinalizeAsync(IAsyncCursor<BsonNull> cursor, CancellationToken cancellationToken)
+        {
+            var output = await cursor.ToListAsync(cancellationToken).ConfigureAwait(false);
+            return output.Any();
         }
     }
 }

@@ -20,129 +20,128 @@ using MongoDB.Driver.Core.Clusters;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Driver.Core.Bindings;
+
+// LB-only end-transaction binding; rebuilt by EndTransactionOperation.OnRetry between attempts
+// so the next SelectServer reflects the session's current pin state.
+internal sealed class EndTransactionReadWriteBinding : IReadWriteBinding
 {
-    // LB-only end-transaction binding; rebuilt by EndTransactionOperation.OnRetry between attempts
-    // so the next SelectServer reflects the session's current pin state.
-    internal sealed class EndTransactionReadWriteBinding : IReadWriteBinding
-    {
 #pragma warning disable CA2213 // Disposable fields should be disposed
-        private readonly IClusterInternal _cluster;
+    private readonly IClusterInternal _cluster;
 #pragma warning restore CA2213 // Disposable fields should be disposed
-        private bool _disposed;
-        private IReadWriteBindingHandle _innerBinding;
+    private bool _disposed;
+    private IReadWriteBindingHandle _innerBinding;
 
-        public EndTransactionReadWriteBinding(IClusterInternal cluster)
+    public EndTransactionReadWriteBinding(IClusterInternal cluster)
+    {
+        _cluster = Ensure.IsNotNull(cluster, nameof(cluster));
+    }
+
+    public ReadPreference ReadPreference => ReadPreference.Primary;
+
+    // Called by EndTransactionOperation.OnRetry between attempts.
+    public void RebuildInnerBinding()
+    {
+        ThrowIfDisposed();
+        _innerBinding?.Dispose();
+        _innerBinding = null;
+    }
+
+    public void Dispose()
+    {
+        if (!_disposed)
         {
-            _cluster = Ensure.IsNotNull(cluster, nameof(cluster));
-        }
-
-        public ReadPreference ReadPreference => ReadPreference.Primary;
-
-        // Called by EndTransactionOperation.OnRetry between attempts.
-        public void RebuildInnerBinding()
-        {
-            ThrowIfDisposed();
             _innerBinding?.Dispose();
-            _innerBinding = null;
+            _disposed = true;
         }
+    }
 
-        public void Dispose()
+    public IChannelSourceHandle GetReadChannelSource(OperationContext operationContext)
+    {
+        EnsureInnerBinding(operationContext);
+        return _innerBinding.GetReadChannelSource(operationContext);
+    }
+
+    public Task<IChannelSourceHandle> GetReadChannelSourceAsync(OperationContext operationContext)
+    {
+        EnsureInnerBinding(operationContext);
+        return _innerBinding.GetReadChannelSourceAsync(operationContext);
+    }
+
+    public IChannelSourceHandle GetReadChannelSource(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers)
+    {
+        EnsureInnerBinding(operationContext);
+        return _innerBinding.GetReadChannelSource(operationContext, deprioritizedServers);
+    }
+
+    public Task<IChannelSourceHandle> GetReadChannelSourceAsync(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers)
+    {
+        EnsureInnerBinding(operationContext);
+        return _innerBinding.GetReadChannelSourceAsync(operationContext, deprioritizedServers);
+    }
+
+    public IChannelSourceHandle GetWriteChannelSource(OperationContext operationContext)
+    {
+        EnsureInnerBinding(operationContext);
+        return _innerBinding.GetWriteChannelSource(operationContext);
+    }
+
+    public IChannelSourceHandle GetWriteChannelSource(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers)
+    {
+        EnsureInnerBinding(operationContext);
+        return _innerBinding.GetWriteChannelSource(operationContext, deprioritizedServers);
+    }
+
+    public IChannelSourceHandle GetWriteChannelSource(OperationContext operationContext, IMayUseSecondaryCriteria mayUseSecondary)
+    {
+        EnsureInnerBinding(operationContext);
+        return _innerBinding.GetWriteChannelSource(operationContext, mayUseSecondary);
+    }
+
+    public IChannelSourceHandle GetWriteChannelSource(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers, IMayUseSecondaryCriteria mayUseSecondary)
+    {
+        EnsureInnerBinding(operationContext);
+        return _innerBinding.GetWriteChannelSource(operationContext, deprioritizedServers, mayUseSecondary);
+    }
+
+    public Task<IChannelSourceHandle> GetWriteChannelSourceAsync(OperationContext operationContext)
+    {
+        EnsureInnerBinding(operationContext);
+        return _innerBinding.GetWriteChannelSourceAsync(operationContext);
+    }
+
+    public Task<IChannelSourceHandle> GetWriteChannelSourceAsync(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers)
+    {
+        EnsureInnerBinding(operationContext);
+        return _innerBinding.GetWriteChannelSourceAsync(operationContext, deprioritizedServers);
+    }
+
+    public Task<IChannelSourceHandle> GetWriteChannelSourceAsync(OperationContext operationContext, IMayUseSecondaryCriteria mayUseSecondary)
+    {
+        EnsureInnerBinding(operationContext);
+        return _innerBinding.GetWriteChannelSourceAsync(operationContext, mayUseSecondary);
+    }
+
+    public Task<IChannelSourceHandle> GetWriteChannelSourceAsync(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers, IMayUseSecondaryCriteria mayUseSecondary)
+    {
+        EnsureInnerBinding(operationContext);
+        return _innerBinding.GetWriteChannelSourceAsync(operationContext, deprioritizedServers, mayUseSecondary);
+    }
+
+    private void EnsureInnerBinding(OperationContext operationContext)
+    {
+        ThrowIfDisposed();
+        if (_innerBinding == null)
         {
-            if (!_disposed)
-            {
-                _innerBinding?.Dispose();
-                _disposed = true;
-            }
+            _innerBinding = ChannelPinningHelper.CreateReadWriteBinding(_cluster, operationContext.Session);
         }
+    }
 
-        public IChannelSourceHandle GetReadChannelSource(OperationContext operationContext)
+    private void ThrowIfDisposed()
+    {
+        if (_disposed)
         {
-            EnsureInnerBinding(operationContext);
-            return _innerBinding.GetReadChannelSource(operationContext);
-        }
-
-        public Task<IChannelSourceHandle> GetReadChannelSourceAsync(OperationContext operationContext)
-        {
-            EnsureInnerBinding(operationContext);
-            return _innerBinding.GetReadChannelSourceAsync(operationContext);
-        }
-
-        public IChannelSourceHandle GetReadChannelSource(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers)
-        {
-            EnsureInnerBinding(operationContext);
-            return _innerBinding.GetReadChannelSource(operationContext, deprioritizedServers);
-        }
-
-        public Task<IChannelSourceHandle> GetReadChannelSourceAsync(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers)
-        {
-            EnsureInnerBinding(operationContext);
-            return _innerBinding.GetReadChannelSourceAsync(operationContext, deprioritizedServers);
-        }
-
-        public IChannelSourceHandle GetWriteChannelSource(OperationContext operationContext)
-        {
-            EnsureInnerBinding(operationContext);
-            return _innerBinding.GetWriteChannelSource(operationContext);
-        }
-
-        public IChannelSourceHandle GetWriteChannelSource(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers)
-        {
-            EnsureInnerBinding(operationContext);
-            return _innerBinding.GetWriteChannelSource(operationContext, deprioritizedServers);
-        }
-
-        public IChannelSourceHandle GetWriteChannelSource(OperationContext operationContext, IMayUseSecondaryCriteria mayUseSecondary)
-        {
-            EnsureInnerBinding(operationContext);
-            return _innerBinding.GetWriteChannelSource(operationContext, mayUseSecondary);
-        }
-
-        public IChannelSourceHandle GetWriteChannelSource(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers, IMayUseSecondaryCriteria mayUseSecondary)
-        {
-            EnsureInnerBinding(operationContext);
-            return _innerBinding.GetWriteChannelSource(operationContext, deprioritizedServers, mayUseSecondary);
-        }
-
-        public Task<IChannelSourceHandle> GetWriteChannelSourceAsync(OperationContext operationContext)
-        {
-            EnsureInnerBinding(operationContext);
-            return _innerBinding.GetWriteChannelSourceAsync(operationContext);
-        }
-
-        public Task<IChannelSourceHandle> GetWriteChannelSourceAsync(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers)
-        {
-            EnsureInnerBinding(operationContext);
-            return _innerBinding.GetWriteChannelSourceAsync(operationContext, deprioritizedServers);
-        }
-
-        public Task<IChannelSourceHandle> GetWriteChannelSourceAsync(OperationContext operationContext, IMayUseSecondaryCriteria mayUseSecondary)
-        {
-            EnsureInnerBinding(operationContext);
-            return _innerBinding.GetWriteChannelSourceAsync(operationContext, mayUseSecondary);
-        }
-
-        public Task<IChannelSourceHandle> GetWriteChannelSourceAsync(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers, IMayUseSecondaryCriteria mayUseSecondary)
-        {
-            EnsureInnerBinding(operationContext);
-            return _innerBinding.GetWriteChannelSourceAsync(operationContext, deprioritizedServers, mayUseSecondary);
-        }
-
-        private void EnsureInnerBinding(OperationContext operationContext)
-        {
-            ThrowIfDisposed();
-            if (_innerBinding == null)
-            {
-                _innerBinding = ChannelPinningHelper.CreateReadWriteBinding(_cluster, operationContext.Session);
-            }
-        }
-
-        private void ThrowIfDisposed()
-        {
-            if (_disposed)
-            {
-                throw new ObjectDisposedException(GetType().Name);
-            }
+            throw new ObjectDisposedException(GetType().Name);
         }
     }
 }

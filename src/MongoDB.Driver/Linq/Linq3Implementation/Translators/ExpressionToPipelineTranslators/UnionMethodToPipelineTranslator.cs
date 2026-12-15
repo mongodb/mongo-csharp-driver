@@ -23,56 +23,55 @@ using MongoDB.Driver.Linq.Linq3Implementation.ExtensionMethods;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
+
+internal static class UnionMethodToPipelineTranslator
 {
-    internal static class UnionMethodToPipelineTranslator
+    public static TranslatedPipeline Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedPipeline Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.Is(QueryableMethod.Union))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var firstExpression = arguments[0];
+            var pipeline = ExpressionToPipelineTranslator.Translate(context, firstExpression);
+            ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method);
 
-            if (method.Is(QueryableMethod.Union))
+            var secondExpression = arguments[1];
+            var secondValue = secondExpression.Evaluate();
+            if (secondValue is IQueryable secondQueryable &&
+                secondQueryable.Provider is IMongoQueryProviderInternal secondProvider &&
+                secondProvider.CollectionNamespace is var secondCollectionNamespace &&
+                secondCollectionNamespace != null)
             {
-                var firstExpression = arguments[0];
-                var pipeline = ExpressionToPipelineTranslator.Translate(context, firstExpression);
-                ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method);
-
-                var secondExpression = arguments[1];
-                var secondValue = secondExpression.Evaluate();
-                if (secondValue is IQueryable secondQueryable &&
-                    secondQueryable.Provider is IMongoQueryProviderInternal secondProvider &&
-                    secondProvider.CollectionNamespace is var secondCollectionNamespace &&
-                    secondCollectionNamespace != null)
+                if (secondProvider.SerializationDomain != context.SerializationDomain)
                 {
-                    if (secondProvider.SerializationDomain != context.SerializationDomain)
-                    {
-                        throw new ExpressionNotSupportedException(
-                            expression,
-                            because: $"Union is not supported on queryables from different MongoClients (current domain '{context.SerializationDomain.Name}', other queryable's domain '{secondProvider.SerializationDomain.Name}')");
-                    }
-
-                    var secondCollectionName = secondCollectionNamespace.CollectionName;
-                    var secondContext = TranslationContext.Create(secondQueryable, context.TranslationOptions);
-                    var secondPipeline = ExpressionToPipelineTranslator.Translate(secondContext, secondQueryable.Expression);
-                    if (secondPipeline.Ast.Stages.Count == 0)
-                    {
-                        secondPipeline = null;
-                    }
-
-                    pipeline = pipeline.AddStages(
-                        AstStage.UnionWith(secondCollectionName, secondPipeline?.Ast),
-                        AstStage.Group(AstExpression.RootVar, fields: Array.Empty<AstAccumulatorField>()),
-                        AstStage.ReplaceRoot(AstExpression.GetField(AstExpression.RootVar, "_id")),
-                        pipeline.OutputSerializer);
-
-                    return pipeline;
+                    throw new ExpressionNotSupportedException(
+                        expression,
+                        because: $"Union is not supported on queryables from different MongoClients (current domain '{context.SerializationDomain.Name}', other queryable's domain '{secondProvider.SerializationDomain.Name}')");
                 }
 
-                throw new ExpressionNotSupportedException(expression, because: "second argument must be a MongoDB IQueryable against a collection");
+                var secondCollectionName = secondCollectionNamespace.CollectionName;
+                var secondContext = TranslationContext.Create(secondQueryable, context.TranslationOptions);
+                var secondPipeline = ExpressionToPipelineTranslator.Translate(secondContext, secondQueryable.Expression);
+                if (secondPipeline.Ast.Stages.Count == 0)
+                {
+                    secondPipeline = null;
+                }
+
+                pipeline = pipeline.AddStages(
+                    AstStage.UnionWith(secondCollectionName, secondPipeline?.Ast),
+                    AstStage.Group(AstExpression.RootVar, fields: Array.Empty<AstAccumulatorField>()),
+                    AstStage.ReplaceRoot(AstExpression.GetField(AstExpression.RootVar, "_id")),
+                    pipeline.OutputSerializer);
+
+                return pipeline;
             }
 
-            throw new ExpressionNotSupportedException(expression);
+            throw new ExpressionNotSupportedException(expression, because: "second argument must be a MongoDB IQueryable against a collection");
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

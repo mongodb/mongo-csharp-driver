@@ -16,20 +16,19 @@
 using System.Linq.Expressions;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators
-{
-    internal static class ListInitExpressionToAggregationExpressionTranslator
-    {
-        public static TranslatedExpression Translate(
-            TranslationContext context,
-            ListInitExpression expression)
-        {
-            if (expression.Type == typeof(BsonDocument))
-            {
-                return NewBsonDocumentExpressionToAggregationExpressionTranslator.Translate(context, expression);
-            }
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators;
 
-            throw new ExpressionNotSupportedException(expression);
+internal static class ListInitExpressionToAggregationExpressionTranslator
+{
+    public static TranslatedExpression Translate(
+        TranslationContext context,
+        ListInitExpression expression)
+    {
+        if (expression.Type == typeof(BsonDocument))
+        {
+            return NewBsonDocumentExpressionToAggregationExpressionTranslator.Translate(context, expression);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

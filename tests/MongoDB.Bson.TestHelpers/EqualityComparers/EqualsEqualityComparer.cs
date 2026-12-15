@@ -17,34 +17,33 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 
-namespace MongoDB.Bson.TestHelpers.EqualityComparers
-{
-    public class EqualsEqualityComparer : IEqualityComparer
-    {
-        public new bool Equals(object x, object y)
-        {
-            if (x == null) { return y == null; }
-            return x.Equals(y);
-        }
+namespace MongoDB.Bson.TestHelpers.EqualityComparers;
 
-        public int GetHashCode(object x)
-        {
-            return x.GetHashCode();
-        }
+public class EqualsEqualityComparer : IEqualityComparer
+{
+    public new bool Equals(object x, object y)
+    {
+        if (x == null) { return y == null; }
+        return x.Equals(y);
     }
 
-    public class EqualsEqualityComparer<T> : IEqualityComparer<T>
-        where T : IEquatable<T>
+    public int GetHashCode(object x)
     {
-        public bool Equals(T x, T y)
-        {
-            if ((object)x == null) { return (object)y == null; }
-            return x.Equals(y);
-        }
+        return x.GetHashCode();
+    }
+}
 
-        public int GetHashCode(T x)
-        {
-            return x.GetHashCode();
-        }
+public class EqualsEqualityComparer<T> : IEqualityComparer<T>
+    where T : IEquatable<T>
+{
+    public bool Equals(T x, T y)
+    {
+        if ((object)x == null) { return (object)y == null; }
+        return x.Equals(y);
+    }
+
+    public int GetHashCode(T x)
+    {
+        return x.GetHashCode();
     }
 }

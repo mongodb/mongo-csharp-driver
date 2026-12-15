@@ -15,39 +15,38 @@
 
 using System;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Model for inserting a single document.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+public sealed class InsertOneModel<TDocument> : WriteModel<TDocument>
 {
+    private readonly TDocument _document;
+
     /// <summary>
-    /// Model for inserting a single document.
+    /// Initializes a new instance of the <see cref="InsertOneModel{TDocument}"/> class.
     /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    public sealed class InsertOneModel<TDocument> : WriteModel<TDocument>
+    /// <param name="document">The document.</param>
+    public InsertOneModel(TDocument document)
     {
-        private readonly TDocument _document;
+        _document = document;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="InsertOneModel{TDocument}"/> class.
-        /// </summary>
-        /// <param name="document">The document.</param>
-        public InsertOneModel(TDocument document)
-        {
-            _document = document;
-        }
+    /// <summary>
+    /// Gets the document.
+    /// </summary>
+    public TDocument Document
+    {
+        get { return _document; }
+    }
 
-        /// <summary>
-        /// Gets the document.
-        /// </summary>
-        public TDocument Document
-        {
-            get { return _document; }
-        }
-
-        /// <summary>
-        /// Gets the type of the model.
-        /// </summary>
-        public override WriteModelType ModelType
-        {
-            get { return WriteModelType.InsertOne; }
-        }
+    /// <summary>
+    /// Gets the type of the model.
+    /// </summary>
+    public override WriteModelType ModelType
+    {
+        get { return WriteModelType.InsertOne; }
     }
 }

@@ -17,13 +17,12 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Driver.Core.Misc;
+
+internal static class ThreadHelper
 {
-    internal static class ThreadHelper
+    public static void Sleep(TimeSpan timeout, CancellationToken cancellationToken)
     {
-        public static void Sleep(TimeSpan timeout, CancellationToken cancellationToken)
-        {
-            Task.Delay(timeout, cancellationToken).Wait(cancellationToken);
-        }
+        Task.Delay(timeout, cancellationToken).Wait(cancellationToken);
     }
 }

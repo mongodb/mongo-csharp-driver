@@ -13,43 +13,42 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization
+namespace MongoDB.Bson.Serialization;
+
+/// <summary>
+/// Represents a serializer that has a Representation property.
+/// </summary>
+public interface IHasRepresentationSerializer
 {
     /// <summary>
-    /// Represents a serializer that has a Representation property.
+    /// Gets the representation.
     /// </summary>
-    public interface IHasRepresentationSerializer
-    {
-        /// <summary>
-        /// Gets the representation.
-        /// </summary>
-        BsonType Representation { get; }
-    }
+    BsonType Representation { get; }
+}
 
+/// <summary>
+/// Represents a serializer whose representation can be configured.
+/// </summary>
+public interface IRepresentationConfigurable : IHasRepresentationSerializer
+{
     /// <summary>
-    /// Represents a serializer whose representation can be configured.
+    /// Returns a serializer that has been reconfigured with the specified representation.
     /// </summary>
-    public interface IRepresentationConfigurable : IHasRepresentationSerializer
-    {
-        /// <summary>
-        /// Returns a serializer that has been reconfigured with the specified representation.
-        /// </summary>
-        /// <param name="representation">The representation.</param>
-        /// <returns>The reconfigured serializer.</returns>
-        IBsonSerializer WithRepresentation(BsonType representation);
-    }
+    /// <param name="representation">The representation.</param>
+    /// <returns>The reconfigured serializer.</returns>
+    IBsonSerializer WithRepresentation(BsonType representation);
+}
 
+/// <summary>
+/// Represents a serializer that has a Representation property.
+/// </summary>
+/// <typeparam name="TSerializer">The type of the serializer.</typeparam>
+public interface IRepresentationConfigurable<TSerializer> : IRepresentationConfigurable where TSerializer : IBsonSerializer
+{
     /// <summary>
-    /// Represents a serializer that has a Representation property.
+    /// Returns a serializer that has been reconfigured with the specified representation.
     /// </summary>
-    /// <typeparam name="TSerializer">The type of the serializer.</typeparam>
-    public interface IRepresentationConfigurable<TSerializer> : IRepresentationConfigurable where TSerializer : IBsonSerializer
-    {
-        /// <summary>
-        /// Returns a serializer that has been reconfigured with the specified representation.
-        /// </summary>
-        /// <param name="representation">The representation.</param>
-        /// <returns>The reconfigured serializer.</returns>
-        new TSerializer WithRepresentation(BsonType representation);
-    }
+    /// <param name="representation">The representation.</param>
+    /// <returns>The reconfigured serializer.</returns>
+    new TSerializer WithRepresentation(BsonType representation);
 }

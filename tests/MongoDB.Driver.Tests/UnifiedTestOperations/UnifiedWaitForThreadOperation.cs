@@ -18,48 +18,47 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public sealed class UnifiedWaitForThreadOperation : IUnifiedSpecialTestOperation
 {
-    public sealed class UnifiedWaitForThreadOperation : IUnifiedSpecialTestOperation
+    private readonly Task _thread;
+
+    public UnifiedWaitForThreadOperation(Task thread)
     {
-        private readonly Task _thread;
-
-        public UnifiedWaitForThreadOperation(Task thread)
-        {
-            _thread = Ensure.IsNotNull(thread, nameof(thread));
-        }
-
-        public void Execute()
-        {
-            _thread.GetAwaiter().GetResult();
-        }
+        _thread = Ensure.IsNotNull(thread, nameof(thread));
     }
 
-    public sealed class UnifiedWaitForThreadOperationBuilder
+    public void Execute()
     {
-        private readonly UnifiedEntityMap _entityMap;
+        _thread.GetAwaiter().GetResult();
+    }
+}
 
-        public UnifiedWaitForThreadOperationBuilder(UnifiedEntityMap entityMap)
-        {
-            _entityMap = entityMap;
-        }
+public sealed class UnifiedWaitForThreadOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
 
-        public UnifiedWaitForThreadOperation Build(BsonDocument arguments)
+    public UnifiedWaitForThreadOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedWaitForThreadOperation Build(BsonDocument arguments)
+    {
+        Task thread = null;
+        foreach (var argument in arguments)
         {
-            Task thread = null;
-            foreach (var argument in arguments)
+            switch (argument.Name)
             {
-                switch (argument.Name)
-                {
-                    case "thread":
-                        thread = _entityMap.Threads[argument.Value.AsString];
-                        break;
-                    default:
-                        throw new FormatException($"Invalid {nameof(UnifiedWaitForThreadOperation)} argument name: '{argument.Name}'.");
-                }
+                case "thread":
+                    thread = _entityMap.Threads[argument.Value.AsString];
+                    break;
+                default:
+                    throw new FormatException($"Invalid {nameof(UnifiedWaitForThreadOperation)} argument name: '{argument.Name}'.");
             }
-
-            return new UnifiedWaitForThreadOperation(thread);
         }
+
+        return new UnifiedWaitForThreadOperation(thread);
     }
 }

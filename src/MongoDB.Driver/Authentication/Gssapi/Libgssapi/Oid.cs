@@ -16,26 +16,25 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace MongoDB.Driver.Authentication.Gssapi.Libgssapi
+namespace MongoDB.Driver.Authentication.Gssapi.Libgssapi;
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct Oid
 {
-    [StructLayout(LayoutKind.Sequential)]
-    internal struct Oid
+    #region static
+    public static readonly IntPtr GSS_C_NO_OID = IntPtr.Zero;
+    public static readonly Oid GSS_C_NT_USER_NAME = Create(0x2a, 0x86, 0x48, 0x86, 0xf7, 0x12, 0x01, 0x02, 0x01, 0x01);
+    public static readonly Oid GSS_C_NT_HOSTBASED_SERVICE = Create(0x2a, 0x86, 0x48, 0x86, 0xf7, 0x12, 0x01, 0x02, 0x01, 0x04);
+
+    private static Oid Create(params byte[] oidBytes)
     {
-        #region static
-        public static readonly IntPtr GSS_C_NO_OID = IntPtr.Zero;
-        public static readonly Oid GSS_C_NT_USER_NAME = Create(0x2a, 0x86, 0x48, 0x86, 0xf7, 0x12, 0x01, 0x02, 0x01, 0x01);
-        public static readonly Oid GSS_C_NT_HOSTBASED_SERVICE = Create(0x2a, 0x86, 0x48, 0x86, 0xf7, 0x12, 0x01, 0x02, 0x01, 0x04);
-
-        private static Oid Create(params byte[] oidBytes)
-        {
-            int numBytes = oidBytes.Length;
-            var unmanagedArray = Marshal.AllocHGlobal(numBytes);
-            Marshal.Copy(oidBytes, 0, unmanagedArray, numBytes);
-            return new Oid { _elements = unmanagedArray, _length = (uint)numBytes };
-        }
-        #endregion
-
-        private uint _length;
-        private IntPtr _elements;
+        int numBytes = oidBytes.Length;
+        var unmanagedArray = Marshal.AllocHGlobal(numBytes);
+        Marshal.Copy(oidBytes, 0, unmanagedArray, numBytes);
+        return new Oid { _elements = unmanagedArray, _length = (uint)numBytes };
     }
+    #endregion
+
+    private uint _length;
+    private IntPtr _elements;
 }

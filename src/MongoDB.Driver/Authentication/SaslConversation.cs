@@ -19,61 +19,60 @@ using System.Net;
 using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Authentication
+namespace MongoDB.Driver.Authentication;
+
+/// <summary>
+/// Represents a SASL conversation.
+/// </summary>
+public sealed class SaslConversation : IDisposable
 {
+    private readonly List<IDisposable> _itemsNeedingDisposal;
+    private bool _isDisposed;
+
     /// <summary>
-    /// Represents a SASL conversation.
+    /// Initializes a new instance of the <see cref="SaslConversation"/> class.
     /// </summary>
-    public sealed class SaslConversation : IDisposable
+    /// <param name="connectionId">The connection identifier.</param>
+    /// <param name="endPoint">The connection remote EndPoint</param>
+    public SaslConversation(ConnectionId connectionId, EndPoint endPoint)
     {
-        private readonly List<IDisposable> _itemsNeedingDisposal;
-        private bool _isDisposed;
+        ConnectionId = connectionId;
+        EndPoint = endPoint;
+        _itemsNeedingDisposal = new List<IDisposable>();
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="SaslConversation"/> class.
-        /// </summary>
-        /// <param name="connectionId">The connection identifier.</param>
-        /// <param name="endPoint">The connection remote EndPoint</param>
-        public SaslConversation(ConnectionId connectionId, EndPoint endPoint)
+    /// <summary>
+    /// Gets the connection identifier.
+    /// </summary>
+    public ConnectionId ConnectionId { get; }
+
+    /// <summary>
+    /// Gets the connection remote EndPoint.
+    /// </summary>
+    public EndPoint EndPoint { get; }
+
+    /// <summary>
+    /// Registers the item for disposal.
+    /// </summary>
+    /// <param name="item">The disposable item.</param>
+    public void RegisterItemForDisposal(IDisposable item)
+    {
+        Ensure.IsNotNull(item, nameof(item));
+        _itemsNeedingDisposal.Add(item);
+    }
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        if (!_isDisposed)
         {
-            ConnectionId = connectionId;
-            EndPoint = endPoint;
-            _itemsNeedingDisposal = new List<IDisposable>();
-        }
-
-        /// <summary>
-        /// Gets the connection identifier.
-        /// </summary>
-        public ConnectionId ConnectionId { get; }
-
-        /// <summary>
-        /// Gets the connection remote EndPoint.
-        /// </summary>
-        public EndPoint EndPoint { get; }
-
-        /// <summary>
-        /// Registers the item for disposal.
-        /// </summary>
-        /// <param name="item">The disposable item.</param>
-        public void RegisterItemForDisposal(IDisposable item)
-        {
-            Ensure.IsNotNull(item, nameof(item));
-            _itemsNeedingDisposal.Add(item);
-        }
-
-        /// <inheritdoc/>
-        public void Dispose()
-        {
-            if (!_isDisposed)
+            for (int i = _itemsNeedingDisposal.Count - 1; i >= 0; i--)
             {
-                for (int i = _itemsNeedingDisposal.Count - 1; i >= 0; i--)
-                {
-                    _itemsNeedingDisposal[i].Dispose();
-                }
-
-                _itemsNeedingDisposal.Clear();
-                _isDisposed = true;
+                _itemsNeedingDisposal[i].Dispose();
             }
+
+            _itemsNeedingDisposal.Clear();
+            _isDisposed = true;
         }
     }
 }

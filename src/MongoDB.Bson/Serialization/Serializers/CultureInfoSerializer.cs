@@ -16,91 +16,90 @@
 using System.Globalization;
 using MongoDB.Bson.IO;
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for CultureInfos.
+/// </summary>
+public sealed class CultureInfoSerializer : ClassSerializerBase<CultureInfo>
 {
-    /// <summary>
-    /// Represents a serializer for CultureInfos.
-    /// </summary>
-    public sealed class CultureInfoSerializer : ClassSerializerBase<CultureInfo>
+    private static class Flags
     {
-        private static class Flags
+        public const long Name = 1;
+        public const long UseUserOverride = 2;
+    }
+
+    private readonly SerializerHelper _helper;
+
+    /// <summary>
+    /// Initializes a new instance of the CultureInfoSerializer class.
+    /// </summary>
+    public CultureInfoSerializer()
+    {
+        _helper = new SerializerHelper
+        (
+            new SerializerHelper.Member("Name", Flags.Name),
+            new SerializerHelper.Member("UseUserOverride", Flags.UseUserOverride)
+        );
+    }
+
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    protected override CultureInfo DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var bsonReader = context.Reader;
+
+        var bsonType = bsonReader.GetCurrentBsonType();
+        switch (bsonType)
         {
-            public const long Name = 1;
-            public const long UseUserOverride = 2;
-        }
-
-        private readonly SerializerHelper _helper;
-
-        /// <summary>
-        /// Initializes a new instance of the CultureInfoSerializer class.
-        /// </summary>
-        public CultureInfoSerializer()
-        {
-            _helper = new SerializerHelper
-            (
-                new SerializerHelper.Member("Name", Flags.Name),
-                new SerializerHelper.Member("UseUserOverride", Flags.UseUserOverride)
-            );
-        }
-
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        protected override CultureInfo DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var bsonReader = context.Reader;
-
-            var bsonType = bsonReader.GetCurrentBsonType();
-            switch (bsonType)
-            {
-                case BsonType.Document:
-                    string name = null;
-                    bool useUserOverride = true;
-                    _helper.DeserializeMembers(context, (elementName, flag) =>
+            case BsonType.Document:
+                string name = null;
+                bool useUserOverride = true;
+                _helper.DeserializeMembers(context, (elementName, flag) =>
+                {
+                    switch (flag)
                     {
-                        switch (flag)
-                        {
-                            case Flags.Name: name = bsonReader.ReadString(); break;
-                            case Flags.UseUserOverride: useUserOverride = BooleanSerializer.Instance.Deserialize(context); break;
-                        }
-                    });
-                    return new CultureInfo(name, useUserOverride);
+                        case Flags.Name: name = bsonReader.ReadString(); break;
+                        case Flags.UseUserOverride: useUserOverride = BooleanSerializer.Instance.Deserialize(context); break;
+                    }
+                });
+                return new CultureInfo(name, useUserOverride);
 
-                case BsonType.String:
-                    return new CultureInfo(bsonReader.ReadString());
+            case BsonType.String:
+                return new CultureInfo(bsonReader.ReadString());
 
-                default:
-                    throw CreateCannotDeserializeFromBsonTypeException(bsonType);
-            }
+            default:
+                throw CreateCannotDeserializeFromBsonTypeException(bsonType);
         }
+    }
 
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The object.</param>
-        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, CultureInfo value)
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The object.</param>
+    protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, CultureInfo value)
+    {
+        var bsonWriter = context.Writer;
+
+        var useUserOverride = value.UseUserOverride;
+
+        if (useUserOverride)
         {
-            var bsonWriter = context.Writer;
-
-            var useUserOverride = value.UseUserOverride;
-
-            if (useUserOverride)
-            {
-                // the default for UseUserOverride is true so we don't need to serialize it
-                bsonWriter.WriteString(value.Name);
-            }
-            else
-            {
-                bsonWriter.WriteStartDocument();
-                bsonWriter.WriteString("Name", value.Name);
-                bsonWriter.WriteBoolean("UseUserOverride", useUserOverride);
-                bsonWriter.WriteEndDocument();
-            }
+            // the default for UseUserOverride is true so we don't need to serialize it
+            bsonWriter.WriteString(value.Name);
+        }
+        else
+        {
+            bsonWriter.WriteStartDocument();
+            bsonWriter.WriteString("Name", value.Name);
+            bsonWriter.WriteBoolean("UseUserOverride", useUserOverride);
+            bsonWriter.WriteEndDocument();
         }
     }
 }

@@ -19,263 +19,262 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Base class for filters.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+public abstract class FilterDefinition<TDocument>
 {
+    private static readonly FilterDefinition<TDocument> s_empty = new EmptyFilterDefinition<TDocument>();
+
     /// <summary>
-    /// Base class for filters.
+    /// Gets an empty filter. An empty filter matches everything.
     /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    public abstract class FilterDefinition<TDocument>
+    public static FilterDefinition<TDocument> Empty
     {
-        private static readonly FilterDefinition<TDocument> s_empty = new EmptyFilterDefinition<TDocument>();
-
-        /// <summary>
-        /// Gets an empty filter. An empty filter matches everything.
-        /// </summary>
-        public static FilterDefinition<TDocument> Empty
-        {
-            get { return s_empty; }
-        }
-
-        /// <summary>
-        /// Renders the filter to a <see cref="BsonDocument"/>.
-        /// </summary>
-        /// <param name="args">The render arguments.</param>
-        /// <returns>A <see cref="BsonDocument"/>.</returns>
-        public abstract BsonDocument Render(RenderArgs<TDocument> args);
-
-        /// <summary>
-        /// Performs an implicit conversion from <see cref="BsonDocument"/> to <see cref="FilterDefinition{TDocument}"/>.
-        /// </summary>
-        /// <param name="document">The document.</param>
-        /// <returns>
-        /// The result of the conversion.
-        /// </returns>
-        public static implicit operator FilterDefinition<TDocument>(BsonDocument document)
-        {
-            if (document == null)
-            {
-                return null;
-            }
-
-            return new BsonDocumentFilterDefinition<TDocument>(document);
-        }
-
-        /// <summary>
-        /// Performs an implicit conversion from a predicate expression to <see cref="FilterDefinition{TDocument}"/>.
-        /// </summary>
-        /// <param name="predicate">The predicate.</param>
-        /// <returns>
-        /// The result of the conversion.
-        /// </returns>
-        public static implicit operator FilterDefinition<TDocument>(Expression<Func<TDocument, bool>> predicate)
-        {
-            if (predicate == null)
-            {
-                return null;
-            }
-
-            return new ExpressionFilterDefinition<TDocument>(predicate);
-        }
-
-        /// <summary>
-        /// Performs an implicit conversion from <see cref="System.String"/> to <see cref="FilterDefinition{TDocument}"/>.
-        /// </summary>
-        /// <param name="json">The JSON string.</param>
-        /// <returns>
-        /// The result of the conversion.
-        /// </returns>
-        public static implicit operator FilterDefinition<TDocument>(string json)
-        {
-            if (json == null)
-            {
-                return null;
-            }
-
-            return new JsonFilterDefinition<TDocument>(json);
-        }
-
-        /// <summary>
-        /// Implements the operator &amp;.
-        /// </summary>
-        /// <param name="lhs">The LHS.</param>
-        /// <param name="rhs">The RHS.</param>
-        /// <returns>
-        /// The result of the operator.
-        /// </returns>
-        public static FilterDefinition<TDocument> operator &(FilterDefinition<TDocument> lhs, FilterDefinition<TDocument> rhs)
-        {
-            return new AndFilterDefinition<TDocument>(new[] { lhs, rhs });
-        }
-
-        /// <summary>
-        /// Implements the operator |.
-        /// </summary>
-        /// <param name="lhs">The LHS.</param>
-        /// <param name="rhs">The RHS.</param>
-        /// <returns>
-        /// The result of the operator.
-        /// </returns>
-        public static FilterDefinition<TDocument> operator |(FilterDefinition<TDocument> lhs, FilterDefinition<TDocument> rhs)
-        {
-            return new OrFilterDefinition<TDocument>(new[] { lhs, rhs });
-        }
-
-        /// <summary>
-        /// Implements the operator !.
-        /// </summary>
-        /// <param name="op">The op.</param>
-        /// <returns>
-        /// The result of the operator.
-        /// </returns>
-        public static FilterDefinition<TDocument> operator !(FilterDefinition<TDocument> op)
-        {
-            return new NotFilterDefinition<TDocument>(op);
-        }
+        get { return s_empty; }
     }
 
     /// <summary>
-    /// A <see cref="BsonDocument"/> based filter.
+    /// Renders the filter to a <see cref="BsonDocument"/>.
     /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    public sealed class BsonDocumentFilterDefinition<TDocument> : FilterDefinition<TDocument>
+    /// <param name="args">The render arguments.</param>
+    /// <returns>A <see cref="BsonDocument"/>.</returns>
+    public abstract BsonDocument Render(RenderArgs<TDocument> args);
+
+    /// <summary>
+    /// Performs an implicit conversion from <see cref="BsonDocument"/> to <see cref="FilterDefinition{TDocument}"/>.
+    /// </summary>
+    /// <param name="document">The document.</param>
+    /// <returns>
+    /// The result of the conversion.
+    /// </returns>
+    public static implicit operator FilterDefinition<TDocument>(BsonDocument document)
     {
-        private readonly BsonDocument _document;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BsonDocumentFilterDefinition{TDocument}"/> class.
-        /// </summary>
-        /// <param name="document">The document.</param>
-        public BsonDocumentFilterDefinition(BsonDocument document)
+        if (document == null)
         {
-            _document = Ensure.IsNotNull(document, nameof(document));
+            return null;
         }
 
-        /// <summary>
-        /// Gets the document.
-        /// </summary>
-        public BsonDocument Document
-        {
-            get { return _document; }
-        }
-
-        /// <inheritdoc />
-        public override BsonDocument Render(RenderArgs<TDocument> args)
-        {
-            return _document;
-        }
-    }
-
-    internal sealed class EmptyFilterDefinition<TDocument> : FilterDefinition<TDocument>
-    {
-        /// <inheritdoc />
-        public override BsonDocument Render(RenderArgs<TDocument> args)
-        {
-            return new BsonDocument();
-        }
+        return new BsonDocumentFilterDefinition<TDocument>(document);
     }
 
     /// <summary>
-    /// An <see cref="Expression"/> based filter.
+    /// Performs an implicit conversion from a predicate expression to <see cref="FilterDefinition{TDocument}"/>.
     /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    public sealed class ExpressionFilterDefinition<TDocument> : FilterDefinition<TDocument>
+    /// <param name="predicate">The predicate.</param>
+    /// <returns>
+    /// The result of the conversion.
+    /// </returns>
+    public static implicit operator FilterDefinition<TDocument>(Expression<Func<TDocument, bool>> predicate)
     {
-        private readonly Expression<Func<TDocument, bool>> _expression;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ExpressionFilterDefinition{TDocument}"/> class.
-        /// </summary>
-        /// <param name="expression">The expression.</param>
-        public ExpressionFilterDefinition(Expression<Func<TDocument, bool>> expression)
+        if (predicate == null)
         {
-            _expression = Ensure.IsNotNull(expression, nameof(expression));
+            return null;
         }
 
-        /// <summary>
-        /// Gets the expression.
-        /// </summary>
-        public Expression<Func<TDocument, bool>> Expression
-        {
-            get { return _expression; }
-        }
-
-        /// <inheritdoc />
-        public override BsonDocument Render(RenderArgs<TDocument> args)
-        {
-            if (args.RenderForElemMatch)
-            {
-                return LinqProviderAdapter.TranslateExpressionToElemMatchFilter(_expression, elementSerializer: args.DocumentSerializer, args.SerializationDomain, args.TranslationOptions);
-            }
-            else
-            {
-                return LinqProviderAdapter.TranslateExpressionToFilter(_expression, args.DocumentSerializer, args.SerializationDomain, args.TranslationOptions);
-            }
-        }
+        return new ExpressionFilterDefinition<TDocument>(predicate);
     }
 
     /// <summary>
-    /// A JSON <see cref="String" /> based filter.
+    /// Performs an implicit conversion from <see cref="System.String"/> to <see cref="FilterDefinition{TDocument}"/>.
     /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    public sealed class JsonFilterDefinition<TDocument> : FilterDefinition<TDocument>
+    /// <param name="json">The JSON string.</param>
+    /// <returns>
+    /// The result of the conversion.
+    /// </returns>
+    public static implicit operator FilterDefinition<TDocument>(string json)
     {
-        private readonly string _json;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="JsonFilterDefinition{TDocument}" /> class.
-        /// </summary>
-        /// <param name="json">The json.</param>
-        public JsonFilterDefinition(string json)
+        if (json == null)
         {
-            _json = Ensure.IsNotNullOrEmpty(json, nameof(json));
+            return null;
         }
 
-        /// <summary>
-        /// Gets the json.
-        /// </summary>
-        public string Json
-        {
-            get { return _json; }
-        }
-
-        /// <inheritdoc />
-        public override BsonDocument Render(RenderArgs<TDocument> args)
-        {
-            return BsonDocument.Parse(_json);
-        }
+        return new JsonFilterDefinition<TDocument>(json);
     }
 
     /// <summary>
-    /// An <see cref="Object" /> based filter.
+    /// Implements the operator &amp;.
     /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    public sealed class ObjectFilterDefinition<TDocument> : FilterDefinition<TDocument>
+    /// <param name="lhs">The LHS.</param>
+    /// <param name="rhs">The RHS.</param>
+    /// <returns>
+    /// The result of the operator.
+    /// </returns>
+    public static FilterDefinition<TDocument> operator &(FilterDefinition<TDocument> lhs, FilterDefinition<TDocument> rhs)
     {
-        private readonly object _obj;
+        return new AndFilterDefinition<TDocument>(new[] { lhs, rhs });
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ObjectFilterDefinition{TDocument}"/> class.
-        /// </summary>
-        /// <param name="obj">The object.</param>
-        public ObjectFilterDefinition(object obj)
-        {
-            _obj = Ensure.IsNotNull(obj, nameof(obj));
-        }
+    /// <summary>
+    /// Implements the operator |.
+    /// </summary>
+    /// <param name="lhs">The LHS.</param>
+    /// <param name="rhs">The RHS.</param>
+    /// <returns>
+    /// The result of the operator.
+    /// </returns>
+    public static FilterDefinition<TDocument> operator |(FilterDefinition<TDocument> lhs, FilterDefinition<TDocument> rhs)
+    {
+        return new OrFilterDefinition<TDocument>(new[] { lhs, rhs });
+    }
 
-        /// <summary>
-        /// Gets the object.
-        /// </summary>
-        public object Object
-        {
-            get { return _obj; }
-        }
+    /// <summary>
+    /// Implements the operator !.
+    /// </summary>
+    /// <param name="op">The op.</param>
+    /// <returns>
+    /// The result of the operator.
+    /// </returns>
+    public static FilterDefinition<TDocument> operator !(FilterDefinition<TDocument> op)
+    {
+        return new NotFilterDefinition<TDocument>(op);
+    }
+}
 
-        /// <inheritdoc />
-        public override BsonDocument Render(RenderArgs<TDocument> args)
+/// <summary>
+/// A <see cref="BsonDocument"/> based filter.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+public sealed class BsonDocumentFilterDefinition<TDocument> : FilterDefinition<TDocument>
+{
+    private readonly BsonDocument _document;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="BsonDocumentFilterDefinition{TDocument}"/> class.
+    /// </summary>
+    /// <param name="document">The document.</param>
+    public BsonDocumentFilterDefinition(BsonDocument document)
+    {
+        _document = Ensure.IsNotNull(document, nameof(document));
+    }
+
+    /// <summary>
+    /// Gets the document.
+    /// </summary>
+    public BsonDocument Document
+    {
+        get { return _document; }
+    }
+
+    /// <inheritdoc />
+    public override BsonDocument Render(RenderArgs<TDocument> args)
+    {
+        return _document;
+    }
+}
+
+internal sealed class EmptyFilterDefinition<TDocument> : FilterDefinition<TDocument>
+{
+    /// <inheritdoc />
+    public override BsonDocument Render(RenderArgs<TDocument> args)
+    {
+        return new BsonDocument();
+    }
+}
+
+/// <summary>
+/// An <see cref="Expression"/> based filter.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+public sealed class ExpressionFilterDefinition<TDocument> : FilterDefinition<TDocument>
+{
+    private readonly Expression<Func<TDocument, bool>> _expression;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ExpressionFilterDefinition{TDocument}"/> class.
+    /// </summary>
+    /// <param name="expression">The expression.</param>
+    public ExpressionFilterDefinition(Expression<Func<TDocument, bool>> expression)
+    {
+        _expression = Ensure.IsNotNull(expression, nameof(expression));
+    }
+
+    /// <summary>
+    /// Gets the expression.
+    /// </summary>
+    public Expression<Func<TDocument, bool>> Expression
+    {
+        get { return _expression; }
+    }
+
+    /// <inheritdoc />
+    public override BsonDocument Render(RenderArgs<TDocument> args)
+    {
+        if (args.RenderForElemMatch)
         {
-            var serializer = args.SerializerRegistry.GetSerializer(_obj.GetType());
-            return new BsonDocumentWrapper(_obj, serializer);
+            return LinqProviderAdapter.TranslateExpressionToElemMatchFilter(_expression, elementSerializer: args.DocumentSerializer, args.SerializationDomain, args.TranslationOptions);
         }
+        else
+        {
+            return LinqProviderAdapter.TranslateExpressionToFilter(_expression, args.DocumentSerializer, args.SerializationDomain, args.TranslationOptions);
+        }
+    }
+}
+
+/// <summary>
+/// A JSON <see cref="String" /> based filter.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+public sealed class JsonFilterDefinition<TDocument> : FilterDefinition<TDocument>
+{
+    private readonly string _json;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="JsonFilterDefinition{TDocument}" /> class.
+    /// </summary>
+    /// <param name="json">The json.</param>
+    public JsonFilterDefinition(string json)
+    {
+        _json = Ensure.IsNotNullOrEmpty(json, nameof(json));
+    }
+
+    /// <summary>
+    /// Gets the json.
+    /// </summary>
+    public string Json
+    {
+        get { return _json; }
+    }
+
+    /// <inheritdoc />
+    public override BsonDocument Render(RenderArgs<TDocument> args)
+    {
+        return BsonDocument.Parse(_json);
+    }
+}
+
+/// <summary>
+/// An <see cref="Object" /> based filter.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+public sealed class ObjectFilterDefinition<TDocument> : FilterDefinition<TDocument>
+{
+    private readonly object _obj;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ObjectFilterDefinition{TDocument}"/> class.
+    /// </summary>
+    /// <param name="obj">The object.</param>
+    public ObjectFilterDefinition(object obj)
+    {
+        _obj = Ensure.IsNotNull(obj, nameof(obj));
+    }
+
+    /// <summary>
+    /// Gets the object.
+    /// </summary>
+    public object Object
+    {
+        get { return _obj; }
+    }
+
+    /// <inheritdoc />
+    public override BsonDocument Render(RenderArgs<TDocument> args)
+    {
+        var serializer = args.SerializerRegistry.GetSerializer(_obj.GetType());
+        return new BsonDocumentWrapper(_obj, serializer);
     }
 }

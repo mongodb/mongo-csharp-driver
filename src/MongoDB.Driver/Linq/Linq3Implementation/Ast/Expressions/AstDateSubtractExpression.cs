@@ -17,65 +17,64 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+
+internal sealed class AstDateSubtractExpression : AstExpression
 {
-    internal sealed class AstDateSubtractExpression : AstExpression
+    private readonly AstExpression _amount;
+    private readonly AstExpression _startDate;
+    private readonly AstExpression _timezone;
+    private readonly AstExpression _unit;
+
+    public AstDateSubtractExpression(
+        AstExpression startDate,
+        AstExpression unit,
+        AstExpression amount,
+        AstExpression timezone = null)
     {
-        private readonly AstExpression _amount;
-        private readonly AstExpression _startDate;
-        private readonly AstExpression _timezone;
-        private readonly AstExpression _unit;
+        _startDate = Ensure.IsNotNull(startDate, nameof(startDate));
+        _unit = Ensure.IsNotNull(unit, nameof(unit));
+        _amount = Ensure.IsNotNull(amount, nameof(amount));
+        _timezone = timezone;
+    }
 
-        public AstDateSubtractExpression(
-            AstExpression startDate,
-            AstExpression unit,
-            AstExpression amount,
-            AstExpression timezone = null)
+    public AstExpression Amount => _amount;
+    public override AstNodeType NodeType => AstNodeType.DateSubtractExpression;
+    public AstExpression StartDate => _startDate;
+    public AstExpression Timezone => _timezone;
+    public AstExpression Unit => _unit;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitDateSubtractExpression(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument
         {
-            _startDate = Ensure.IsNotNull(startDate, nameof(startDate));
-            _unit = Ensure.IsNotNull(unit, nameof(unit));
-            _amount = Ensure.IsNotNull(amount, nameof(amount));
-            _timezone = timezone;
-        }
-
-        public AstExpression Amount => _amount;
-        public override AstNodeType NodeType => AstNodeType.DateSubtractExpression;
-        public AstExpression StartDate => _startDate;
-        public AstExpression Timezone => _timezone;
-        public AstExpression Unit => _unit;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitDateSubtractExpression(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument
-            {
-                { "$dateSubtract", new BsonDocument
-                    {
-                        { "startDate", _startDate.Render() },
-                        { "unit", _unit.Render() },
-                        { "amount", _amount.Render() },
-                        { "timezone", () => _timezone.Render(), _timezone != null }
-                    }
+            { "$dateSubtract", new BsonDocument
+                {
+                    { "startDate", _startDate.Render() },
+                    { "unit", _unit.Render() },
+                    { "amount", _amount.Render() },
+                    { "timezone", () => _timezone.Render(), _timezone != null }
                 }
-            };
-        }
-
-        public AstDateSubtractExpression Update(
-            AstExpression startDate,
-            AstExpression unit,
-            AstExpression amount,
-            AstExpression timezone)
-        {
-            if (startDate == _startDate && unit == _unit && amount == _amount && timezone == _timezone)
-            {
-                return this;
             }
+        };
+    }
 
-            return new AstDateSubtractExpression(startDate, unit, amount, timezone);
+    public AstDateSubtractExpression Update(
+        AstExpression startDate,
+        AstExpression unit,
+        AstExpression amount,
+        AstExpression timezone)
+    {
+        if (startDate == _startDate && unit == _unit && amount == _amount && timezone == _timezone)
+        {
+            return this;
         }
+
+        return new AstDateSubtractExpression(startDate, unit, amount, timezone);
     }
 }

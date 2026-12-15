@@ -15,20 +15,19 @@
 
 using System.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
+namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection;
+
+internal static class MongoDBMathMethod
 {
-    internal static class MongoDBMathMethod
+    private static readonly MethodInfo s_degreesToRadians;
+    private static readonly MethodInfo s_radiansToDegrees;
+
+    static MongoDBMathMethod()
     {
-        private static readonly MethodInfo s_degreesToRadians;
-        private static readonly MethodInfo s_radiansToDegrees;
-
-        static MongoDBMathMethod()
-        {
-            s_degreesToRadians = ReflectionInfo.Method((double degrees) => MongoDBMath.DegreesToRadians(degrees));
-            s_radiansToDegrees = ReflectionInfo.Method((double radians) => MongoDBMath.RadiansToDegrees(radians));
-        }
-
-        public static MethodInfo DegreesToRadians => s_degreesToRadians;
-        public static MethodInfo RadiansToDegrees => s_radiansToDegrees;
+        s_degreesToRadians = ReflectionInfo.Method((double degrees) => MongoDBMath.DegreesToRadians(degrees));
+        s_radiansToDegrees = ReflectionInfo.Method((double radians) => MongoDBMath.RadiansToDegrees(radians));
     }
+
+    public static MethodInfo DegreesToRadians => s_degreesToRadians;
+    public static MethodInfo RadiansToDegrees => s_radiansToDegrees;
 }

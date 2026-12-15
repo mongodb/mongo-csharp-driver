@@ -22,195 +22,194 @@ using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents a boundary for a range window in SetWindowFields.
+/// </summary>
+public abstract class RangeWindowBoundary
 {
-    /// <summary>
-    /// Represents a boundary for a range window in SetWindowFields.
-    /// </summary>
-    public abstract class RangeWindowBoundary
+    internal RangeWindowBoundary() { } // disallow user defined subclasses
+    internal abstract BsonValue Render(IBsonSerializer valueSerializer);
+}
+
+/// <summary>
+/// Represents a keyword boundary for a range window in SetWindowFields (i.e. "unbounded" or "current").
+/// </summary>
+public sealed class KeywordRangeWindowBoundary : RangeWindowBoundary
+{
+    private readonly string _keyword;
+
+    internal KeywordRangeWindowBoundary(string keyword)
     {
-        internal RangeWindowBoundary() { } // disallow user defined subclasses
-        internal abstract BsonValue Render(IBsonSerializer valueSerializer);
+        _keyword = Ensure.IsNotNullOrEmpty(keyword, nameof(keyword));
     }
 
     /// <summary>
-    /// Represents a keyword boundary for a range window in SetWindowFields (i.e. "unbounded" or "current").
+    /// The keyword.
     /// </summary>
-    public sealed class KeywordRangeWindowBoundary : RangeWindowBoundary
+    public string Keyword => _keyword;
+
+    /// <inheritdoc/>
+    public override string ToString() => $"\"{_keyword}\"";
+
+    internal override BsonValue Render(IBsonSerializer valueSerializer) => _keyword;
+}
+
+/// <summary>
+/// Represents a value boundary for a document window in SetWindowFields.
+/// </summary>
+public abstract class ValueRangeWindowBoundary : RangeWindowBoundary
+{
+    internal ValueRangeWindowBoundary() { } // disallow user defined subclasses
+    internal abstract Type ValueType { get; }
+}
+
+/// <summary>
+/// Represents a value boundary for a range window in SetWindowFields.
+/// </summary>
+/// <typeparam name="TValue">The type of the range window boundary.</typeparam>
+public sealed class ValueRangeWindowBoundary<TValue> : ValueRangeWindowBoundary
+{
+    private readonly TValue _value;
+
+    /// <summary>
+    /// Initializes a new instance of ValueRangeWindowBoundary.
+    /// </summary>
+    /// <param name="value">The value.</param>
+    internal ValueRangeWindowBoundary(TValue value)
     {
-        private readonly string _keyword;
-
-        internal KeywordRangeWindowBoundary(string keyword)
-        {
-            _keyword = Ensure.IsNotNullOrEmpty(keyword, nameof(keyword));
-        }
-
-        /// <summary>
-        /// The keyword.
-        /// </summary>
-        public string Keyword => _keyword;
-
-        /// <inheritdoc/>
-        public override string ToString() => $"\"{_keyword}\"";
-
-        internal override BsonValue Render(IBsonSerializer valueSerializer) => _keyword;
+        _value = value;
     }
 
     /// <summary>
-    /// Represents a value boundary for a document window in SetWindowFields.
+    /// The value.
     /// </summary>
-    public abstract class ValueRangeWindowBoundary : RangeWindowBoundary
+    public TValue Value => _value;
+
+    internal override Type ValueType => typeof(TValue);
+
+    /// <inheritdoc/>
+    public override string ToString() => _value.ToString();
+
+    internal override BsonValue Render(IBsonSerializer valueSerializer)
     {
-        internal ValueRangeWindowBoundary() { } // disallow user defined subclasses
-        internal abstract Type ValueType { get; }
+        if (valueSerializer == null)
+        {
+            throw new ArgumentNullException("A value serializer is required to serialize range values.", nameof(valueSerializer));
+        }
+        return SerializationHelper.SerializeValue(valueSerializer, _value);
+    }
+}
+
+/// <summary>
+/// Represents a time boundary for a range window in SetWindowFields.
+/// </summary>
+public sealed class TimeRangeWindowBoundary : RangeWindowBoundary
+{
+    private readonly string _unit;
+    private readonly int _value;
+
+    internal TimeRangeWindowBoundary(int value, string unit)
+    {
+        _value = value;
+        _unit = Ensure.IsNotNullOrEmpty(unit, nameof(unit));
     }
 
     /// <summary>
-    /// Represents a value boundary for a range window in SetWindowFields.
+    /// The unit.
     /// </summary>
-    /// <typeparam name="TValue">The type of the range window boundary.</typeparam>
-    public sealed class ValueRangeWindowBoundary<TValue> : ValueRangeWindowBoundary
-    {
-        private readonly TValue _value;
-
-        /// <summary>
-        /// Initializes a new instance of ValueRangeWindowBoundary.
-        /// </summary>
-        /// <param name="value">The value.</param>
-        internal ValueRangeWindowBoundary(TValue value)
-        {
-            _value = value;
-        }
-
-        /// <summary>
-        /// The value.
-        /// </summary>
-        public TValue Value => _value;
-
-        internal override Type ValueType => typeof(TValue);
-
-        /// <inheritdoc/>
-        public override string ToString() => _value.ToString();
-
-        internal override BsonValue Render(IBsonSerializer valueSerializer)
-        {
-            if (valueSerializer == null)
-            {
-                throw new ArgumentNullException("A value serializer is required to serialize range values.", nameof(valueSerializer));
-            }
-            return SerializationHelper.SerializeValue(valueSerializer, _value);
-        }
-    }
+    public string Unit => _unit;
 
     /// <summary>
-    /// Represents a time boundary for a range window in SetWindowFields.
+    /// The value.
     /// </summary>
-    public sealed class TimeRangeWindowBoundary : RangeWindowBoundary
-    {
-        private readonly string _unit;
-        private readonly int _value;
+    public int Value => _value;
 
-        internal TimeRangeWindowBoundary(int value, string unit)
+    /// <inheritdoc/>
+    public override string ToString() => $"{_value} ({_unit})";
+
+    internal override BsonValue Render(IBsonSerializer valueSerializer) => _value;
+}
+
+internal static class ValueRangeWindowBoundaryConvertingValueSerializerFactory
+{
+    private static readonly IReadOnlyDictionary<Type, Type[]> s_allowedConversions = new Dictionary<Type, Type[]>
+    {
+        // sortByType => list of allowed valueTypes
+        { typeof(byte), new[] { typeof(sbyte)} },
+        { typeof(sbyte), new[] { typeof(byte)} },
+        { typeof(short), new[] { typeof(byte), typeof(sbyte), typeof(ushort) } },
+        { typeof(ushort), new[] { typeof(byte), typeof(sbyte), typeof(short) } },
+        { typeof(int), new[] { typeof(byte), typeof(sbyte), typeof(short), typeof(ushort), typeof(uint) } },
+        { typeof(uint), new[] { typeof(byte), typeof(sbyte), typeof(short), typeof(ushort), typeof(int) } },
+        { typeof(long), new[] { typeof(byte), typeof(sbyte), typeof(short), typeof(ushort), typeof(int), typeof(uint), typeof(ulong) } },
+        { typeof(ulong), new[] { typeof(byte), typeof(sbyte), typeof(short), typeof(ushort), typeof(int), typeof(uint), typeof(long) } },
+        { typeof(float), new[] { typeof(byte), typeof(sbyte), typeof(short), typeof(ushort), typeof(uint) } },
+        { typeof(double), new[] { typeof(byte), typeof(sbyte), typeof(short), typeof(ushort), typeof(int), typeof(uint), typeof(long), typeof(ulong), typeof(float) } },
+        { typeof(decimal), new[] { typeof(byte), typeof(sbyte), typeof(short), typeof(ushort), typeof(int), typeof(uint), typeof(long), typeof(ulong), typeof(float), typeof(double) } }
+    };
+
+    public static IBsonSerializer Create(ValueRangeWindowBoundary boundary, IBsonSerializer sortBySerializer)
+    {
+        var valueType = boundary.ValueType;
+        var sortByType = sortBySerializer.ValueType;
+
+        if (valueType == sortByType)
         {
-            _value = value;
-            _unit = Ensure.IsNotNullOrEmpty(unit, nameof(unit));
+            return sortBySerializer;
         }
 
-        /// <summary>
-        /// The unit.
-        /// </summary>
-        public string Unit => _unit;
+        if (IsAllowedConversion(valueType, sortByType))
+        {
+            var serializerTypeDescription = typeof(ValueRangeWindowBoundaryConvertingValueSerializer<,>);
+            var serializerType = serializerTypeDescription.MakeGenericType(valueType, sortByType);
+            var constructorInfo = serializerType.GetConstructors().Single();
+            return (IBsonSerializer)constructorInfo.Invoke(new object[] { sortBySerializer });
+        }
 
-        /// <summary>
-        /// The value.
-        /// </summary>
-        public int Value => _value;
-
-        /// <inheritdoc/>
-        public override string ToString() => $"{_value} ({_unit})";
-
-        internal override BsonValue Render(IBsonSerializer valueSerializer) => _value;
+        throw new InvalidOperationException("SetWindowFields range window value must be of the same type as the sortBy field (or convertible to that type).");
     }
 
-    internal static class ValueRangeWindowBoundaryConvertingValueSerializerFactory
+    private static bool IsAllowedConversion(Type valueType, Type sortByType)
     {
-        private static readonly IReadOnlyDictionary<Type, Type[]> s_allowedConversions = new Dictionary<Type, Type[]>
+        if (s_allowedConversions.TryGetValue(sortByType, out var allowedValueTypes))
         {
-            // sortByType => list of allowed valueTypes
-            { typeof(byte), new[] { typeof(sbyte)} },
-            { typeof(sbyte), new[] { typeof(byte)} },
-            { typeof(short), new[] { typeof(byte), typeof(sbyte), typeof(ushort) } },
-            { typeof(ushort), new[] { typeof(byte), typeof(sbyte), typeof(short) } },
-            { typeof(int), new[] { typeof(byte), typeof(sbyte), typeof(short), typeof(ushort), typeof(uint) } },
-            { typeof(uint), new[] { typeof(byte), typeof(sbyte), typeof(short), typeof(ushort), typeof(int) } },
-            { typeof(long), new[] { typeof(byte), typeof(sbyte), typeof(short), typeof(ushort), typeof(int), typeof(uint), typeof(ulong) } },
-            { typeof(ulong), new[] { typeof(byte), typeof(sbyte), typeof(short), typeof(ushort), typeof(int), typeof(uint), typeof(long) } },
-            { typeof(float), new[] { typeof(byte), typeof(sbyte), typeof(short), typeof(ushort), typeof(uint) } },
-            { typeof(double), new[] { typeof(byte), typeof(sbyte), typeof(short), typeof(ushort), typeof(int), typeof(uint), typeof(long), typeof(ulong), typeof(float) } },
-            { typeof(decimal), new[] { typeof(byte), typeof(sbyte), typeof(short), typeof(ushort), typeof(int), typeof(uint), typeof(long), typeof(ulong), typeof(float), typeof(double) } }
-        };
-
-        public static IBsonSerializer Create(ValueRangeWindowBoundary boundary, IBsonSerializer sortBySerializer)
-        {
-            var valueType = boundary.ValueType;
-            var sortByType = sortBySerializer.ValueType;
-
-            if (valueType == sortByType)
-            {
-                return sortBySerializer;
-            }
-
-            if (IsAllowedConversion(valueType, sortByType))
-            {
-                var serializerTypeDescription = typeof(ValueRangeWindowBoundaryConvertingValueSerializer<,>);
-                var serializerType = serializerTypeDescription.MakeGenericType(valueType, sortByType);
-                var constructorInfo = serializerType.GetConstructors().Single();
-                return (IBsonSerializer)constructorInfo.Invoke(new object[] { sortBySerializer });
-            }
-
-            throw new InvalidOperationException("SetWindowFields range window value must be of the same type as the sortBy field (or convertible to that type).");
+            return allowedValueTypes.Contains(valueType);
         }
 
-        private static bool IsAllowedConversion(Type valueType, Type sortByType)
-        {
-            if (s_allowedConversions.TryGetValue(sortByType, out var allowedValueTypes))
-            {
-                return allowedValueTypes.Contains(valueType);
-            }
+        return false;
+    }
+}
 
-            return false;
-        }
+internal class ValueRangeWindowBoundaryConvertingValueSerializer<TValue, TSortBy> : SerializerBase<TValue>
+{
+    private readonly IBsonSerializer<TSortBy> _sortBySerializer;
+
+    public ValueRangeWindowBoundaryConvertingValueSerializer(IBsonSerializer<TSortBy> sortBySerializer)
+    {
+        _sortBySerializer = sortBySerializer;
     }
 
-    internal class ValueRangeWindowBoundaryConvertingValueSerializer<TValue, TSortBy> : SerializerBase<TValue>
+    public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, TValue value)
     {
-        private readonly IBsonSerializer<TSortBy> _sortBySerializer;
-
-        public ValueRangeWindowBoundaryConvertingValueSerializer(IBsonSerializer<TSortBy> sortBySerializer)
-        {
-            _sortBySerializer = sortBySerializer;
-        }
-
-        public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, TValue value)
-        {
-            _sortBySerializer.Serialize(context, args, Coerce(value));
-        }
-
-        private static TSortBy Coerce(TValue value)
-        {
-            return (TSortBy)Convert.ChangeType(value, typeof(TSortBy));
-        }
-
-        public override bool Equals(object obj)
-        {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return
-                base.Equals(obj) &&
-                obj is ValueRangeWindowBoundaryConvertingValueSerializer<TValue, TSortBy> other &&
-                object.Equals(_sortBySerializer, other._sortBySerializer);
-        }
-
-        public override int GetHashCode() => 0;
+        _sortBySerializer.Serialize(context, args, Coerce(value));
     }
+
+    private static TSortBy Coerce(TValue value)
+    {
+        return (TSortBy)Convert.ChangeType(value, typeof(TSortBy));
+    }
+
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return
+            base.Equals(obj) &&
+            obj is ValueRangeWindowBoundaryConvertingValueSerializer<TValue, TSortBy> other &&
+            object.Equals(_sortBySerializer, other._sortBySerializer);
+    }
+
+    public override int GetHashCode() => 0;
 }

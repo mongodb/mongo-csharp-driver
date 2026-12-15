@@ -35,159 +35,158 @@ using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+[Trait("Category", "Integration")]
+public class ClusterTests : LoggableTestClass
 {
-    [Trait("Category", "Integration")]
-    public class ClusterTests : LoggableTestClass
+    private static readonly HashSet<string> s_commandsToNotCapture = new HashSet<string>
     {
-        private static readonly HashSet<string> s_commandsToNotCapture = new HashSet<string>
+        "hello",
+        OppressiveLanguageConstants.LegacyHelloCommandName,
+        "getLastError",
+        "authenticate",
+        "saslStart",
+        "saslContinue",
+        "getnonce"
+    };
+
+    private const string CollectionName = "test";
+    private const string DatabaseName = "test";
+
+    public ClusterTests(ITestOutputHelper output) : base(output)
+    {
+    }
+
+    /// <summary>
+    /// Test that starting a new transaction on a pinned ClientSession unpins the
+    /// session and normal server selection is performed for the next operation.
+    /// </summary>
+    [Theory]
+    [ParameterAttributeData]
+    public void SelectServer_loadbalancing_prose_test([Values(false, true)] bool async)
+    {
+        RequireServer.Check()
+            .ClusterType(ClusterType.Sharded)
+            .MultipleMongoses(true);
+
+        // temporary disable the test on Auth envs due to operations timings irregularities
+        RequireServer.Check().Authentication(false);
+
+        var applicationName = FailPoint.DecorateApplicationName("loadBalancingTest", async);
+        const int threadsCount = 10;
+        const int commandsFailPointPerThreadCount = 10;
+        const int commandsPerThreadCount = 100;
+        const double maxCommandsOnSlowServerRatio = 0.3; // temporary set slow server load to 30% from 25% until find timings are investigated
+        const double operationsCountTolerance = 0.10;
+
+        var failCommand = BsonDocument.Parse($"{{ configureFailPoint: 'failCommand', mode : {{ times : 10000 }}, data : {{ failCommands : [\"find\"], blockConnection: true, blockTimeMS: 500, appName: '{applicationName}' }} }}");
+
+        DropCollection();
+        var eventCapturer = CreateEventCapturer();
+        using (var client = CreateMongoClient(eventCapturer, applicationName))
         {
-            "hello",
-            OppressiveLanguageConstants.LegacyHelloCommandName,
-            "getLastError",
-            "authenticate",
-            "saslStart",
-            "saslContinue",
-            "getnonce"
-        };
+            using var failPoint = FailPoint.Configure(WritableServerSelector.Instance, failCommand, async, client.GetClusterInternal());
+            var slowServer = failPoint.Server;
+            var fastServer = client.GetClusterInternal().Servers.First(s => s.ServerId != slowServer.ServerId);
 
-        private const string CollectionName = "test";
-        private const string DatabaseName = "test";
-
-        public ClusterTests(ITestOutputHelper output) : base(output)
-        {
-        }
-
-        /// <summary>
-        /// Test that starting a new transaction on a pinned ClientSession unpins the
-        /// session and normal server selection is performed for the next operation.
-        /// </summary>
-        [Theory]
-        [ParameterAttributeData]
-        public void SelectServer_loadbalancing_prose_test([Values(false, true)] bool async)
-        {
-            RequireServer.Check()
-                .ClusterType(ClusterType.Sharded)
-                .MultipleMongoses(true);
-
-            // temporary disable the test on Auth envs due to operations timings irregularities
-            RequireServer.Check().Authentication(false);
-
-            var applicationName = FailPoint.DecorateApplicationName("loadBalancingTest", async);
-            const int threadsCount = 10;
-            const int commandsFailPointPerThreadCount = 10;
-            const int commandsPerThreadCount = 100;
-            const double maxCommandsOnSlowServerRatio = 0.3; // temporary set slow server load to 30% from 25% until find timings are investigated
-            const double operationsCountTolerance = 0.10;
-
-            var failCommand = BsonDocument.Parse($"{{ configureFailPoint: 'failCommand', mode : {{ times : 10000 }}, data : {{ failCommands : [\"find\"], blockConnection: true, blockTimeMS: 500, appName: '{applicationName}' }} }}");
-
-            DropCollection();
-            var eventCapturer = CreateEventCapturer();
-            using (var client = CreateMongoClient(eventCapturer, applicationName))
-            {
-                using var failPoint = FailPoint.Configure(WritableServerSelector.Instance, failCommand, async, client.GetClusterInternal());
-                var slowServer = failPoint.Server;
-                var fastServer = client.GetClusterInternal().Servers.First(s => s.ServerId != slowServer.ServerId);
-
-                var database = client.GetDatabase(DatabaseName);
-                CreateCollection();
-                var collection = database.GetCollection<BsonDocument>(CollectionName);
-
-                // warm up connections
-                var channels = new ConcurrentBag<IChannelHandle>();
-                ThreadingUtilities.ExecuteOnNewThreads(threadsCount, i =>
-                {
-                    using var operationContext = new OperationContext(NoCoreSession.NewHandle());
-                    channels.Add(slowServer.GetChannel(operationContext));
-                    channels.Add(fastServer.GetChannel(operationContext));
-                });
-
-                foreach (var channel in channels)
-                {
-                    channel.Dispose();
-                }
-
-                var (allCount, eventsOnSlowServerCount) = ExecuteFindOperations(collection, slowServer.ServerId, commandsFailPointPerThreadCount);
-                eventsOnSlowServerCount.Should().BeLessThan((int)(allCount * maxCommandsOnSlowServerRatio));
-
-                failPoint.Dispose();
-
-                (allCount, eventsOnSlowServerCount) = ExecuteFindOperations(collection, slowServer.ServerId, commandsPerThreadCount);
-
-                var singleServerOperationsPortion = allCount / 2;
-                var singleServerOperationsRange = (int)Math.Ceiling(allCount * operationsCountTolerance);
-
-                eventsOnSlowServerCount.Should().BeInRange(singleServerOperationsPortion - singleServerOperationsRange, singleServerOperationsPortion + singleServerOperationsRange);
-            }
-
-            (int allCount, int slowServerCount) ExecuteFindOperations(IMongoCollection<BsonDocument> collection, ServerId serverId, int operationsCount)
-            {
-                eventCapturer.Clear();
-
-                ThreadingUtilities.ExecuteOnNewThreads(threadsCount, __ =>
-                {
-                    for (int i = 0; i < operationsCount; i++)
-                    {
-                        if (async)
-                        {
-                            var cursor = collection.FindAsync(new BsonDocument()).GetAwaiter().GetResult();
-                            _ = cursor.FirstOrDefaultAsync().GetAwaiter().GetResult();
-                        }
-                        else
-                        {
-                            _ = collection.Find(new BsonDocument()).FirstOrDefault();
-                        }
-                    }
-                });
-
-                var events = eventCapturer.Events
-                    .Where(e => e is CommandStartedEvent)
-                    .Cast<CommandStartedEvent>()
-                    .ToArray();
-
-                var eventsOnSlowServerCountActual = events.Where(e => e.ConnectionId.ServerId == serverId).Count();
-
-                return (events.Length, eventsOnSlowServerCountActual);
-            }
-        }
-
-        private EventCapturer CreateEventCapturer() =>
-            new EventCapturer()
-                .Capture<CommandStartedEvent>(e => !s_commandsToNotCapture.Contains(e.CommandName));
-
-        private void CreateCollection()
-        {
-            var client = DriverTestConfiguration.Client;
-            var database = client.GetDatabase(DatabaseName).WithWriteConcern(WriteConcern.WMajority);
-
+            var database = client.GetDatabase(DatabaseName);
+            CreateCollection();
             var collection = database.GetCollection<BsonDocument>(CollectionName);
-            collection.InsertOne(new BsonDocument());
+
+            // warm up connections
+            var channels = new ConcurrentBag<IChannelHandle>();
+            ThreadingUtilities.ExecuteOnNewThreads(threadsCount, i =>
+            {
+                using var operationContext = new OperationContext(NoCoreSession.NewHandle());
+                channels.Add(slowServer.GetChannel(operationContext));
+                channels.Add(fastServer.GetChannel(operationContext));
+            });
+
+            foreach (var channel in channels)
+            {
+                channel.Dispose();
+            }
+
+            var (allCount, eventsOnSlowServerCount) = ExecuteFindOperations(collection, slowServer.ServerId, commandsFailPointPerThreadCount);
+            eventsOnSlowServerCount.Should().BeLessThan((int)(allCount * maxCommandsOnSlowServerRatio));
+
+            failPoint.Dispose();
+
+            (allCount, eventsOnSlowServerCount) = ExecuteFindOperations(collection, slowServer.ServerId, commandsPerThreadCount);
+
+            var singleServerOperationsPortion = allCount / 2;
+            var singleServerOperationsRange = (int)Math.Ceiling(allCount * operationsCountTolerance);
+
+            eventsOnSlowServerCount.Should().BeInRange(singleServerOperationsPortion - singleServerOperationsRange, singleServerOperationsPortion + singleServerOperationsRange);
         }
 
-        private IMongoClient CreateMongoClient(EventCapturer eventCapturer, string applicationName)
+        (int allCount, int slowServerCount) ExecuteFindOperations(IMongoCollection<BsonDocument> collection, ServerId serverId, int operationsCount)
         {
-            // Increase localThresholdMS and wait until all nodes are discovered to avoid false positives.
-            var client = DriverTestConfiguration.CreateMongoClient((MongoClientSettings settings) =>
+            eventCapturer.Clear();
+
+            ThreadingUtilities.ExecuteOnNewThreads(threadsCount, __ =>
+            {
+                for (int i = 0; i < operationsCount; i++)
                 {
-                    settings.Servers = settings.Servers.Take(2).ToArray();
-                    settings.ApplicationName = applicationName;
-                    settings.ClusterConfigurator = c => c.Subscribe(eventCapturer);
-                    settings.LocalThreshold = TimeSpan.FromMilliseconds(1000);
-                    settings.LoggingSettings = LoggingSettings;
-                },
-                true);
-            var timeOut = TimeSpan.FromSeconds(60);
-            bool AllServersConnected() => client.Cluster.Description.Servers.All(s => s.State == ServerState.Connected);
-            SpinWait.SpinUntil(AllServersConnected, timeOut).Should().BeTrue();
-            return client;
-        }
+                    if (async)
+                    {
+                        var cursor = collection.FindAsync(new BsonDocument()).GetAwaiter().GetResult();
+                        _ = cursor.FirstOrDefaultAsync().GetAwaiter().GetResult();
+                    }
+                    else
+                    {
+                        _ = collection.Find(new BsonDocument()).FirstOrDefault();
+                    }
+                }
+            });
 
-        private void DropCollection()
-        {
-            var client = DriverTestConfiguration.Client;
-            var database = client.GetDatabase(DatabaseName).WithWriteConcern(WriteConcern.WMajority);
-            database.DropCollection(CollectionName);
+            var events = eventCapturer.Events
+                .Where(e => e is CommandStartedEvent)
+                .Cast<CommandStartedEvent>()
+                .ToArray();
+
+            var eventsOnSlowServerCountActual = events.Where(e => e.ConnectionId.ServerId == serverId).Count();
+
+            return (events.Length, eventsOnSlowServerCountActual);
         }
+    }
+
+    private EventCapturer CreateEventCapturer() =>
+        new EventCapturer()
+            .Capture<CommandStartedEvent>(e => !s_commandsToNotCapture.Contains(e.CommandName));
+
+    private void CreateCollection()
+    {
+        var client = DriverTestConfiguration.Client;
+        var database = client.GetDatabase(DatabaseName).WithWriteConcern(WriteConcern.WMajority);
+
+        var collection = database.GetCollection<BsonDocument>(CollectionName);
+        collection.InsertOne(new BsonDocument());
+    }
+
+    private IMongoClient CreateMongoClient(EventCapturer eventCapturer, string applicationName)
+    {
+        // Increase localThresholdMS and wait until all nodes are discovered to avoid false positives.
+        var client = DriverTestConfiguration.CreateMongoClient((MongoClientSettings settings) =>
+            {
+                settings.Servers = settings.Servers.Take(2).ToArray();
+                settings.ApplicationName = applicationName;
+                settings.ClusterConfigurator = c => c.Subscribe(eventCapturer);
+                settings.LocalThreshold = TimeSpan.FromMilliseconds(1000);
+                settings.LoggingSettings = LoggingSettings;
+            },
+            true);
+        var timeOut = TimeSpan.FromSeconds(60);
+        bool AllServersConnected() => client.Cluster.Description.Servers.All(s => s.State == ServerState.Connected);
+        SpinWait.SpinUntil(AllServersConnected, timeOut).Should().BeTrue();
+        return client;
+    }
+
+    private void DropCollection()
+    {
+        var client = DriverTestConfiguration.Client;
+        var database = client.GetDatabase(DatabaseName).WithWriteConcern(WriteConcern.WMajority);
+        database.DropCollection(CollectionName);
     }
 }

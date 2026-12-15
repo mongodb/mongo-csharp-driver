@@ -17,47 +17,46 @@ using FluentAssertions;
 using MongoDB.Bson;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+public class WriteErrorTests
 {
-    public class WriteErrorTests
+    [Fact]
+    public void constructor_should_initialize_subject()
     {
-        [Fact]
-        public void constructor_should_initialize_subject()
+        var category = ServerErrorCategory.Uncategorized;
+        var code = 1;
+        var message = "Document failed validation";
+        var details = new BsonDocument
         {
-            var category = ServerErrorCategory.Uncategorized;
-            var code = 1;
-            var message = "Document failed validation";
-            var details = new BsonDocument
-            {
-                { "failingDocumentId", new ObjectId() },
-                { "details", new BsonDocument() },
-                { "reason", "reason" }
-            };
+            { "failingDocumentId", new ObjectId() },
+            { "details", new BsonDocument() },
+            { "reason", "reason" }
+        };
 
-            var subject = new WriteError(category, code, message, details);
+        var subject = new WriteError(category, code, message, details);
 
-            subject.Category.Should().Be(category);
-            subject.Message.Should().Be(message);
-            subject.Details.Should().Be(details);
-        }
+        subject.Category.Should().Be(category);
+        subject.Message.Should().Be(message);
+        subject.Details.Should().Be(details);
+    }
 
-        [Theory]
-        [InlineData(ServerErrorCategory.DuplicateKey, 1, "1", null, "{ Category : \"DuplicateKey\", Code : 1, Message : \"1\" }")]
-        [InlineData(ServerErrorCategory.ExecutionTimeout, 101, null, "{ consideredValue : 1 }", "{ Category : \"ExecutionTimeout\", Code : 101, Details : \"{ \"consideredValue\" : 1 }\" }")]
-        [InlineData(ServerErrorCategory.Uncategorized, 303, "0", "{ specifiedAs : { x : { $type : \"string\" } } }", "{ Category : \"Uncategorized\", Code : 303, Message : \"0\", Details : \"{ \"specifiedAs\" : { \"x\" : { \"$type\" : \"string\" } } }\" }")]
-        public void ToString_should_return_expected_result(
-            ServerErrorCategory category,
-            int code,
-            string message,
-            string detailsJson,
-            string expectedResult)
-        {
-            var details = detailsJson == null ? null : BsonDocument.Parse(detailsJson);
-            var writeError = new WriteError(category, code, message, details);
+    [Theory]
+    [InlineData(ServerErrorCategory.DuplicateKey, 1, "1", null, "{ Category : \"DuplicateKey\", Code : 1, Message : \"1\" }")]
+    [InlineData(ServerErrorCategory.ExecutionTimeout, 101, null, "{ consideredValue : 1 }", "{ Category : \"ExecutionTimeout\", Code : 101, Details : \"{ \"consideredValue\" : 1 }\" }")]
+    [InlineData(ServerErrorCategory.Uncategorized, 303, "0", "{ specifiedAs : { x : { $type : \"string\" } } }", "{ Category : \"Uncategorized\", Code : 303, Message : \"0\", Details : \"{ \"specifiedAs\" : { \"x\" : { \"$type\" : \"string\" } } }\" }")]
+    public void ToString_should_return_expected_result(
+        ServerErrorCategory category,
+        int code,
+        string message,
+        string detailsJson,
+        string expectedResult)
+    {
+        var details = detailsJson == null ? null : BsonDocument.Parse(detailsJson);
+        var writeError = new WriteError(category, code, message, details);
 
-            var result = writeError.ToString();
+        var result = writeError.ToString();
 
-            result.Should().Be(expectedResult);
-        }
+        result.Should().Be(expectedResult);
     }
 }

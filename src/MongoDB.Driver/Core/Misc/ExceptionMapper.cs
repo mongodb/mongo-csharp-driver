@@ -18,167 +18,166 @@ using System.Linq;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Connections;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Driver.Core.Misc;
+
+/// <summary>
+/// A mapper from error responses to custom exceptions.
+/// </summary>
+internal static class ExceptionMapper
 {
     /// <summary>
-    /// A mapper from error responses to custom exceptions.
+    /// Maps the specified response to a custom exception (if possible).
     /// </summary>
-    internal static class ExceptionMapper
+    /// <param name="connectionId">The connection identifier.</param>
+    /// <param name="response">The response.</param>
+    /// <returns>
+    /// The custom exception (or null if the response could not be mapped to a custom exception).
+    /// </returns>
+    public static Exception Map(ConnectionId connectionId, BsonDocument response)
     {
-        /// <summary>
-        /// Maps the specified response to a custom exception (if possible).
-        /// </summary>
-        /// <param name="connectionId">The connection identifier.</param>
-        /// <param name="response">The response.</param>
-        /// <returns>
-        /// The custom exception (or null if the response could not be mapped to a custom exception).
-        /// </returns>
-        public static Exception Map(ConnectionId connectionId, BsonDocument response)
+        if (response != null)
         {
-            if (response != null)
+            if (response.TryGetValue("code", out var code) && code.IsNumeric)
             {
-                if (response.TryGetValue("code", out var code) && code.IsNumeric)
+                switch (code.ToInt32())
                 {
-                    switch (code.ToInt32())
-                    {
-                        case 50:
-                        case 13475:
-                        case 16986:
-                        case 16712:
-                            return new MongoExecutionTimeoutException(connectionId, message: "Operation exceeded time limit.", response);
-                    }
-                }
-
-                // the server sometimes sends a response that is missing the "code" field but does have an "errmsg" field
-                if (response.TryGetValue("errmsg", out var errmsg) && errmsg.IsString)
-                {
-                    if (errmsg.AsString.Contains("exceeded time limit") ||
-                        errmsg.AsString.Contains("execution terminated"))
-                    {
-                        return new MongoExecutionTimeoutException(connectionId, message: "Operation exceeded time limit.");
-                    }
+                    case 50:
+                    case 13475:
+                    case 16986:
+                    case 16712:
+                        return new MongoExecutionTimeoutException(connectionId, message: "Operation exceeded time limit.", response);
                 }
             }
 
-            return null;
+            // the server sometimes sends a response that is missing the "code" field but does have an "errmsg" field
+            if (response.TryGetValue("errmsg", out var errmsg) && errmsg.IsString)
+            {
+                if (errmsg.AsString.Contains("exceeded time limit") ||
+                    errmsg.AsString.Contains("execution terminated"))
+                {
+                    return new MongoExecutionTimeoutException(connectionId, message: "Operation exceeded time limit.");
+                }
+            }
         }
 
-        /// <summary>
-        /// Maps the specified writeConcernResult to a custom exception (if necessary).
-        /// </summary>
-        /// <param name="connectionId">The connection identifier.</param>
-        /// <param name="writeConcernResult">The write concern result.</param>
-        /// <returns>
-        /// The custom exception (or null if the writeConcernResult was not mapped to an exception).
-        /// </returns>
-        public static Exception Map(ConnectionId connectionId, WriteConcernResult writeConcernResult)
+        return null;
+    }
+
+    /// <summary>
+    /// Maps the specified writeConcernResult to a custom exception (if necessary).
+    /// </summary>
+    /// <param name="connectionId">The connection identifier.</param>
+    /// <param name="writeConcernResult">The write concern result.</param>
+    /// <returns>
+    /// The custom exception (or null if the writeConcernResult was not mapped to an exception).
+    /// </returns>
+    public static Exception Map(ConnectionId connectionId, WriteConcernResult writeConcernResult)
+    {
+        if (writeConcernResult != null)
         {
-            if (writeConcernResult != null)
+            var code = GetCode(writeConcernResult.Response);
+            if (code.HasValue)
             {
-                var code = GetCode(writeConcernResult.Response);
-                if (code.HasValue)
+                switch (code.Value)
                 {
-                    switch (code.Value)
-                    {
-                        case 11000:
-                        case 11001:
-                        case 12582:
-                            var errorMessage = string.Format(
-                                "WriteConcern detected an error '{0}'. (Response was {1}).",
-                                writeConcernResult.LastErrorMessage, writeConcernResult.Response.ToJson());
-                            return new MongoDuplicateKeyException(connectionId, errorMessage, writeConcernResult);
-                    }
-                }
-
-                var ok = writeConcernResult.Response.GetValue("ok", false).ToBoolean();
-                if (!ok)
-                {
-                    var errorMessage = string.Format(
-                        "WriteConcern detected an error '{0}'. (Response was {1}).",
-                        writeConcernResult.LastErrorMessage, writeConcernResult.Response.ToJson());
-                    return new MongoWriteConcernException(connectionId, errorMessage, writeConcernResult);
-                }
-
-                if (writeConcernResult.HasLastErrorMessage)
-                {
-                    var errorMessage = string.Format(
-                        "WriteConcern detected an error '{0}'. (Response was {1}).",
-                        writeConcernResult.LastErrorMessage,
-                        writeConcernResult.Response.ToJson());
-                    return new MongoWriteConcernException(connectionId, errorMessage, writeConcernResult);
+                    case 11000:
+                    case 11001:
+                    case 12582:
+                        var errorMessage = string.Format(
+                            "WriteConcern detected an error '{0}'. (Response was {1}).",
+                            writeConcernResult.LastErrorMessage, writeConcernResult.Response.ToJson());
+                        return new MongoDuplicateKeyException(connectionId, errorMessage, writeConcernResult);
                 }
             }
 
-            return null;
+            var ok = writeConcernResult.Response.GetValue("ok", false).ToBoolean();
+            if (!ok)
+            {
+                var errorMessage = string.Format(
+                    "WriteConcern detected an error '{0}'. (Response was {1}).",
+                    writeConcernResult.LastErrorMessage, writeConcernResult.Response.ToJson());
+                return new MongoWriteConcernException(connectionId, errorMessage, writeConcernResult);
+            }
+
+            if (writeConcernResult.HasLastErrorMessage)
+            {
+                var errorMessage = string.Format(
+                    "WriteConcern detected an error '{0}'. (Response was {1}).",
+                    writeConcernResult.LastErrorMessage,
+                    writeConcernResult.Response.ToJson());
+                return new MongoWriteConcernException(connectionId, errorMessage, writeConcernResult);
+            }
         }
 
-        /// <summary>
-        /// Maps the server response to a MongoNotPrimaryException or MongoNodeIsRecoveringException (if appropriate).
-        /// </summary>
-        /// <param name="connectionId">The connection identifier.</param>
-        /// <param name="command">The command.</param>
-        /// <param name="response">The server response.</param>
-        /// <param name="errorMessageFieldName">Name of the error message field.</param>
-        /// <returns>The exception, or null if no exception necessary.</returns>
-        public static Exception MapNotPrimaryOrNodeIsRecovering(ConnectionId connectionId, BsonDocument command, BsonDocument response, string errorMessageFieldName)
-        {
-            if (response.TryGetValue("code", out var codeBsonValue) && codeBsonValue.IsNumeric)
-            {
-                var code = (ServerErrorCode)codeBsonValue.ToInt32();
-                switch (code)
-                {
-                    case ServerErrorCode.LegacyNotPrimary:
-                    case ServerErrorCode.NotWritablePrimary:
-                    case ServerErrorCode.NotPrimaryNoSecondaryOk:
-                        return new MongoNotPrimaryException(connectionId, command, response);
+        return null;
+    }
 
-                    case ServerErrorCode.InterruptedAtShutdown:
-                    case ServerErrorCode.InterruptedDueToReplStateChange:
-                    case ServerErrorCode.NotPrimaryOrSecondary:
-                    case ServerErrorCode.PrimarySteppedDown:
-                    case ServerErrorCode.ShutdownInProgress:
-                        return new MongoNodeIsRecoveringException(connectionId, command, response);
-                }
-            }
-            else if (response.TryGetValue(errorMessageFieldName, out var errorMessageBsonValue) && errorMessageBsonValue.IsString)
+    /// <summary>
+    /// Maps the server response to a MongoNotPrimaryException or MongoNodeIsRecoveringException (if appropriate).
+    /// </summary>
+    /// <param name="connectionId">The connection identifier.</param>
+    /// <param name="command">The command.</param>
+    /// <param name="response">The server response.</param>
+    /// <param name="errorMessageFieldName">Name of the error message field.</param>
+    /// <returns>The exception, or null if no exception necessary.</returns>
+    public static Exception MapNotPrimaryOrNodeIsRecovering(ConnectionId connectionId, BsonDocument command, BsonDocument response, string errorMessageFieldName)
+    {
+        if (response.TryGetValue("code", out var codeBsonValue) && codeBsonValue.IsNumeric)
+        {
+            var code = (ServerErrorCode)codeBsonValue.ToInt32();
+            switch (code)
             {
-                var errorMessage = errorMessageBsonValue.ToString();
-                if (errorMessage.IndexOf("node is recovering", StringComparison.OrdinalIgnoreCase) != -1 ||
-                    errorMessage.IndexOf(OppressiveLanguageConstants.LegacyNotPrimaryOrSecondaryErrorMessage, StringComparison.OrdinalIgnoreCase) != -1)
-                {
-                    return new MongoNodeIsRecoveringException(connectionId, command, response);
-                }
-                else if (errorMessage.IndexOf(OppressiveLanguageConstants.LegacyNotPrimaryErrorMessage, StringComparison.OrdinalIgnoreCase) != -1)
-                {
+                case ServerErrorCode.LegacyNotPrimary:
+                case ServerErrorCode.NotWritablePrimary:
+                case ServerErrorCode.NotPrimaryNoSecondaryOk:
                     return new MongoNotPrimaryException(connectionId, command, response);
-                }
-            }
 
-            return null;
+                case ServerErrorCode.InterruptedAtShutdown:
+                case ServerErrorCode.InterruptedDueToReplStateChange:
+                case ServerErrorCode.NotPrimaryOrSecondary:
+                case ServerErrorCode.PrimarySteppedDown:
+                case ServerErrorCode.ShutdownInProgress:
+                    return new MongoNodeIsRecoveringException(connectionId, command, response);
+            }
+        }
+        else if (response.TryGetValue(errorMessageFieldName, out var errorMessageBsonValue) && errorMessageBsonValue.IsString)
+        {
+            var errorMessage = errorMessageBsonValue.ToString();
+            if (errorMessage.IndexOf("node is recovering", StringComparison.OrdinalIgnoreCase) != -1 ||
+                errorMessage.IndexOf(OppressiveLanguageConstants.LegacyNotPrimaryOrSecondaryErrorMessage, StringComparison.OrdinalIgnoreCase) != -1)
+            {
+                return new MongoNodeIsRecoveringException(connectionId, command, response);
+            }
+            else if (errorMessage.IndexOf(OppressiveLanguageConstants.LegacyNotPrimaryErrorMessage, StringComparison.OrdinalIgnoreCase) != -1)
+            {
+                return new MongoNotPrimaryException(connectionId, command, response);
+            }
         }
 
-        private static int? GetCode(BsonDocument response)
+        return null;
+    }
+
+    private static int? GetCode(BsonDocument response)
+    {
+        BsonValue code;
+        if (!response.TryGetValue("code", out code))
         {
-            BsonValue code;
-            if (!response.TryGetValue("code", out code))
+            BsonValue err;
+            BsonValue errObjects;
+            if (response.TryGetValue("err", out err) && response.TryGetValue("errObjects", out errObjects) && errObjects.IsBsonArray)
             {
-                BsonValue err;
-                BsonValue errObjects;
-                if (response.TryGetValue("err", out err) && response.TryGetValue("errObjects", out errObjects) && errObjects.IsBsonArray)
+                foreach (var errObject in errObjects.AsBsonArray.OfType<BsonDocument>())
                 {
-                    foreach (var errObject in errObjects.AsBsonArray.OfType<BsonDocument>())
+                    BsonValue currentErr = errObject.GetValue("err", null);
+                    if (err.Equals(currentErr))
                     {
-                        BsonValue currentErr = errObject.GetValue("err", null);
-                        if (err.Equals(currentErr))
-                        {
-                            code = errObject.GetValue("code", null);
-                            break;
-                        }
+                        code = errObject.GetValue("code", null);
+                        break;
                     }
                 }
             }
-
-            return (code != null) ? code.ToInt32() : (int?)null;
         }
+
+        return (code != null) ? code.ToInt32() : (int?)null;
     }
 }

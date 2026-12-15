@@ -18,217 +18,216 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents the options for a map-reduce operation.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+/// <typeparam name="TResult">The type of the result.</typeparam>
+[Obsolete("Use Aggregation pipeline instead.")]
+public sealed class MapReduceOptions<TDocument, TResult>
 {
+    private bool? _bypassDocumentValidation;
+    private Collation _collation;
+    private FilterDefinition<TDocument> _filter;
+    private BsonJavaScript _finalize;
+    private long? _limit;
+    private TimeSpan? _maxTime;
+    private MapReduceOutputOptions _outputOptions;
+    private IBsonSerializer<TResult> _resultSerializer;
+    private BsonDocument _scope;
+    private SortDefinition<TDocument> _sort;
+    private TimeSpan? _timeout;
+
     /// <summary>
-    /// Represents the options for a map-reduce operation.
+    /// Gets or sets a value indicating whether to bypass document validation.
     /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    /// <typeparam name="TResult">The type of the result.</typeparam>
-    [Obsolete("Use Aggregation pipeline instead.")]
-    public sealed class MapReduceOptions<TDocument, TResult>
+    public bool? BypassDocumentValidation
     {
-        private bool? _bypassDocumentValidation;
-        private Collation _collation;
-        private FilterDefinition<TDocument> _filter;
-        private BsonJavaScript _finalize;
-        private long? _limit;
-        private TimeSpan? _maxTime;
-        private MapReduceOutputOptions _outputOptions;
-        private IBsonSerializer<TResult> _resultSerializer;
-        private BsonDocument _scope;
-        private SortDefinition<TDocument> _sort;
-        private TimeSpan? _timeout;
-
-        /// <summary>
-        /// Gets or sets a value indicating whether to bypass document validation.
-        /// </summary>
-        public bool? BypassDocumentValidation
-        {
-            get { return _bypassDocumentValidation; }
-            set { _bypassDocumentValidation = value; }
-        }
-
-        /// <summary>
-        /// Gets or sets the collation.
-        /// </summary>
-        public Collation Collation
-        {
-            get { return _collation; }
-            set { _collation = value; }
-        }
-
-        /// <summary>
-        /// Gets or sets the filter.
-        /// </summary>
-        public FilterDefinition<TDocument> Filter
-        {
-            get { return _filter; }
-            set { _filter = value; }
-        }
-
-        /// <summary>
-        /// Gets or sets the finalize function.
-        /// </summary>
-        public BsonJavaScript Finalize
-        {
-            get { return _finalize; }
-            set { _finalize = value; }
-        }
-
-        /// <summary>
-        /// Gets or sets the limit.
-        /// </summary>
-        public long? Limit
-        {
-            get { return _limit; }
-            set { _limit = value; }
-        }
-
-        /// <summary>
-        /// Gets or sets the maximum time.
-        /// </summary>
-        public TimeSpan? MaxTime
-        {
-            get { return _maxTime; }
-            set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value, nameof(value)); }
-        }
-
-        /// <summary>
-        /// Gets or sets the output options.
-        /// </summary>
-        public MapReduceOutputOptions OutputOptions
-        {
-            get { return _outputOptions; }
-            set { _outputOptions = value; }
-        }
-
-        /// <summary>
-        /// Gets or sets the result serializer.
-        /// </summary>
-        public IBsonSerializer<TResult> ResultSerializer
-        {
-            get { return _resultSerializer; }
-            set { _resultSerializer = value; }
-        }
-
-        /// <summary>
-        /// Gets or sets the scope.
-        /// </summary>
-        public BsonDocument Scope
-        {
-            get { return _scope; }
-            set { _scope = value; }
-        }
-
-        /// <summary>
-        /// Gets or sets the sort.
-        /// </summary>
-        public SortDefinition<TDocument> Sort
-        {
-            get { return _sort; }
-            set { _sort = value; }
-        }
-
-        /// <summary>
-        /// Gets or sets the operation timeout.
-        /// </summary>
-        // TODO: CSOT: Make it public when CSOT will be ready for GA
-        internal TimeSpan? Timeout
-        {
-            get => _timeout;
-            set => _timeout = Ensure.IsNullOrValidTimeout(value, nameof(Timeout));
-        }
+        get { return _bypassDocumentValidation; }
+        set { _bypassDocumentValidation = value; }
     }
 
     /// <summary>
-    /// Represents the output options for a map-reduce operation.
+    /// Gets or sets the collation.
     /// </summary>
-    [Obsolete("Use Aggregation pipeline instead.")]
-    public abstract class MapReduceOutputOptions
+    public Collation Collation
     {
-        private static readonly MapReduceOutputOptions s_inline = new InlineOutput();
+        get { return _collation; }
+        set { _collation = value; }
+    }
 
-        private MapReduceOutputOptions()
+    /// <summary>
+    /// Gets or sets the filter.
+    /// </summary>
+    public FilterDefinition<TDocument> Filter
+    {
+        get { return _filter; }
+        set { _filter = value; }
+    }
+
+    /// <summary>
+    /// Gets or sets the finalize function.
+    /// </summary>
+    public BsonJavaScript Finalize
+    {
+        get { return _finalize; }
+        set { _finalize = value; }
+    }
+
+    /// <summary>
+    /// Gets or sets the limit.
+    /// </summary>
+    public long? Limit
+    {
+        get { return _limit; }
+        set { _limit = value; }
+    }
+
+    /// <summary>
+    /// Gets or sets the maximum time.
+    /// </summary>
+    public TimeSpan? MaxTime
+    {
+        get { return _maxTime; }
+        set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value, nameof(value)); }
+    }
+
+    /// <summary>
+    /// Gets or sets the output options.
+    /// </summary>
+    public MapReduceOutputOptions OutputOptions
+    {
+        get { return _outputOptions; }
+        set { _outputOptions = value; }
+    }
+
+    /// <summary>
+    /// Gets or sets the result serializer.
+    /// </summary>
+    public IBsonSerializer<TResult> ResultSerializer
+    {
+        get { return _resultSerializer; }
+        set { _resultSerializer = value; }
+    }
+
+    /// <summary>
+    /// Gets or sets the scope.
+    /// </summary>
+    public BsonDocument Scope
+    {
+        get { return _scope; }
+        set { _scope = value; }
+    }
+
+    /// <summary>
+    /// Gets or sets the sort.
+    /// </summary>
+    public SortDefinition<TDocument> Sort
+    {
+        get { return _sort; }
+        set { _sort = value; }
+    }
+
+    /// <summary>
+    /// Gets or sets the operation timeout.
+    /// </summary>
+    // TODO: CSOT: Make it public when CSOT will be ready for GA
+    internal TimeSpan? Timeout
+    {
+        get => _timeout;
+        set => _timeout = Ensure.IsNullOrValidTimeout(value, nameof(Timeout));
+    }
+}
+
+/// <summary>
+/// Represents the output options for a map-reduce operation.
+/// </summary>
+[Obsolete("Use Aggregation pipeline instead.")]
+public abstract class MapReduceOutputOptions
+{
+    private static readonly MapReduceOutputOptions s_inline = new InlineOutput();
+
+    private MapReduceOutputOptions()
+    { }
+
+    /// <summary>
+    /// An inline map-reduce output options.
+    /// </summary>
+    public static MapReduceOutputOptions Inline
+    {
+        get { return s_inline; }
+    }
+
+    /// <summary>
+    /// A merge map-reduce output options.
+    /// </summary>
+    /// <param name="collectionName">The name of the collection.</param>
+    /// <param name="databaseName">The name of the database.</param>
+    /// <returns>A merge map-reduce output options.</returns>
+    public static MapReduceOutputOptions Merge(string collectionName, string databaseName = null)
+    {
+        Ensure.IsNotNull(collectionName, nameof(collectionName));
+        return new CollectionOutput(collectionName, Core.Operations.MapReduceOutputMode.Merge, databaseName);
+    }
+
+    /// <summary>
+    /// A reduce map-reduce output options.
+    /// </summary>
+    /// <param name="collectionName">The name of the collection.</param>
+    /// <param name="databaseName">The name of the database.</param>
+    /// <returns>A reduce map-reduce output options.</returns>
+    public static MapReduceOutputOptions Reduce(string collectionName, string databaseName = null)
+    {
+        Ensure.IsNotNull(collectionName, nameof(collectionName));
+        return new CollectionOutput(collectionName, Core.Operations.MapReduceOutputMode.Reduce, databaseName);
+    }
+
+    /// <summary>
+    /// A replace map-reduce output options.
+    /// </summary>
+    /// <param name="collectionName">The name of the collection.</param>
+    /// <param name="databaseName">Name of the database.</param>
+    /// <returns>A replace map-reduce output options.</returns>
+    public static MapReduceOutputOptions Replace(string collectionName, string databaseName = null)
+    {
+        Ensure.IsNotNull(collectionName, nameof(collectionName));
+        return new CollectionOutput(collectionName, Core.Operations.MapReduceOutputMode.Replace, databaseName);
+    }
+
+    internal sealed class InlineOutput : MapReduceOutputOptions
+    {
+        internal InlineOutput()
         { }
+    }
 
-        /// <summary>
-        /// An inline map-reduce output options.
-        /// </summary>
-        public static MapReduceOutputOptions Inline
+    internal sealed class CollectionOutput : MapReduceOutputOptions
+    {
+        private readonly string _collectionName;
+        private readonly string _databaseName;
+        private readonly Core.Operations.MapReduceOutputMode _outputMode;
+
+        internal CollectionOutput(string collectionName, Core.Operations.MapReduceOutputMode outputMode, string databaseName = null)
         {
-            get { return s_inline; }
+            _collectionName = collectionName;
+            _outputMode = outputMode;
+            _databaseName = databaseName;
         }
 
-        /// <summary>
-        /// A merge map-reduce output options.
-        /// </summary>
-        /// <param name="collectionName">The name of the collection.</param>
-        /// <param name="databaseName">The name of the database.</param>
-        /// <returns>A merge map-reduce output options.</returns>
-        public static MapReduceOutputOptions Merge(string collectionName, string databaseName = null)
+        public string CollectionName
         {
-            Ensure.IsNotNull(collectionName, nameof(collectionName));
-            return new CollectionOutput(collectionName, Core.Operations.MapReduceOutputMode.Merge, databaseName);
+            get { return _collectionName; }
         }
 
-        /// <summary>
-        /// A reduce map-reduce output options.
-        /// </summary>
-        /// <param name="collectionName">The name of the collection.</param>
-        /// <param name="databaseName">The name of the database.</param>
-        /// <returns>A reduce map-reduce output options.</returns>
-        public static MapReduceOutputOptions Reduce(string collectionName, string databaseName = null)
+        public string DatabaseName
         {
-            Ensure.IsNotNull(collectionName, nameof(collectionName));
-            return new CollectionOutput(collectionName, Core.Operations.MapReduceOutputMode.Reduce, databaseName);
+            get { return _databaseName; }
         }
 
-        /// <summary>
-        /// A replace map-reduce output options.
-        /// </summary>
-        /// <param name="collectionName">The name of the collection.</param>
-        /// <param name="databaseName">Name of the database.</param>
-        /// <returns>A replace map-reduce output options.</returns>
-        public static MapReduceOutputOptions Replace(string collectionName, string databaseName = null)
+        public Core.Operations.MapReduceOutputMode OutputMode
         {
-            Ensure.IsNotNull(collectionName, nameof(collectionName));
-            return new CollectionOutput(collectionName, Core.Operations.MapReduceOutputMode.Replace, databaseName);
-        }
-
-        internal sealed class InlineOutput : MapReduceOutputOptions
-        {
-            internal InlineOutput()
-            { }
-        }
-
-        internal sealed class CollectionOutput : MapReduceOutputOptions
-        {
-            private readonly string _collectionName;
-            private readonly string _databaseName;
-            private readonly Core.Operations.MapReduceOutputMode _outputMode;
-
-            internal CollectionOutput(string collectionName, Core.Operations.MapReduceOutputMode outputMode, string databaseName = null)
-            {
-                _collectionName = collectionName;
-                _outputMode = outputMode;
-                _databaseName = databaseName;
-            }
-
-            public string CollectionName
-            {
-                get { return _collectionName; }
-            }
-
-            public string DatabaseName
-            {
-                get { return _databaseName; }
-            }
-
-            public Core.Operations.MapReduceOutputMode OutputMode
-            {
-                get { return _outputMode; }
-            }
+            get { return _outputMode; }
         }
     }
 }

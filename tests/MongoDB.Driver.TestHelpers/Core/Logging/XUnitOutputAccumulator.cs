@@ -18,51 +18,50 @@ using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Extensions.Logging;
 
-namespace MongoDB.Driver.Core.TestHelpers.Logging
+namespace MongoDB.Driver.Core.TestHelpers.Logging;
+
+internal sealed class XUnitOutputAccumulator
 {
-    internal sealed class XUnitOutputAccumulator
+    private readonly HashSet<string> _categoriesToExclude;
+    private readonly List<LogEntry> _logs;
+
+    public XUnitOutputAccumulator(string[] logCategoriesToExclude)
     {
-        private readonly HashSet<string> _categoriesToExclude;
-        private readonly List<LogEntry> _logs;
+        _categoriesToExclude = logCategoriesToExclude?.Any() == true ? new HashSet<string>(logCategoriesToExclude) : null;
+        _logs = new List<LogEntry>();
+    }
 
-        public XUnitOutputAccumulator(string[] logCategoriesToExclude)
+    public string[] CatergoriesToExclude => _categoriesToExclude?.ToArray();
+
+    public LogEntry[] Logs
+    {
+        get
         {
-            _categoriesToExclude = logCategoriesToExclude?.Any() == true ? new HashSet<string>(logCategoriesToExclude) : null;
-            _logs = new List<LogEntry>();
-        }
-
-        public string[] CatergoriesToExclude => _categoriesToExclude?.ToArray();
-
-        public LogEntry[] Logs
-        {
-            get
-            {
-                LogEntry[] logsCloned = null;
-
-                lock (_logs)
-                {
-                    logsCloned = _logs.ToArray();
-                }
-
-                return logsCloned;
-            }
-        }
-
-        public void Log(LogLevel logLevel,
-            string category,
-            IEnumerable<KeyValuePair<string, object>> state,
-            Exception exception,
-            Func<object, Exception, string> formatter)
-        {
-            if (logLevel <= LogLevel.Warning && _categoriesToExclude?.Contains(category) == true)
-            {
-                return;
-            }
+            LogEntry[] logsCloned = null;
 
             lock (_logs)
             {
-                _logs.Add(new LogEntry(logLevel, category, state, exception, formatter));
+                logsCloned = _logs.ToArray();
             }
+
+            return logsCloned;
+        }
+    }
+
+    public void Log(LogLevel logLevel,
+        string category,
+        IEnumerable<KeyValuePair<string, object>> state,
+        Exception exception,
+        Func<object, Exception, string> formatter)
+    {
+        if (logLevel <= LogLevel.Warning && _categoriesToExclude?.Contains(category) == true)
+        {
+            return;
+        }
+
+        lock (_logs)
+        {
+            _logs.Add(new LogEntry(logLevel, category, state, exception, formatter));
         }
     }
 }

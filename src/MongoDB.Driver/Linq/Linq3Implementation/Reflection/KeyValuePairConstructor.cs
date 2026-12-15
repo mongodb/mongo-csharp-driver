@@ -17,28 +17,27 @@ using System.Collections.Generic;
 using System.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
-{
-    internal static class KeyValuePairConstructor
-    {
-        public static bool IsWithKeyAndValueConstructor(ConstructorInfo constructor)
-        {
-            if (constructor != null)
-            {
-                var declaringType = constructor.DeclaringType;
-                var parameters = constructor.GetParameters();
-                return
-                    declaringType.IsConstructedGenericType &&
-                    declaringType.GetGenericTypeDefinition() == typeof(KeyValuePair<,>) &&
-                    declaringType.GetGenericArguments() is var typeParameters &&
-                    typeParameters[0] is var keyType &&
-                    typeParameters[1] is var valueType &&
-                    parameters.Length == 2 &&
-                    parameters[0].ParameterType == keyType &&
-                    parameters[1].ParameterType == valueType;
-            }
+namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-            return false;
+internal static class KeyValuePairConstructor
+{
+    public static bool IsWithKeyAndValueConstructor(ConstructorInfo constructor)
+    {
+        if (constructor != null)
+        {
+            var declaringType = constructor.DeclaringType;
+            var parameters = constructor.GetParameters();
+            return
+                declaringType.IsConstructedGenericType &&
+                declaringType.GetGenericTypeDefinition() == typeof(KeyValuePair<,>) &&
+                declaringType.GetGenericArguments() is var typeParameters &&
+                typeParameters[0] is var keyType &&
+                typeParameters[1] is var valueType &&
+                parameters.Length == 2 &&
+                parameters[0].ParameterType == keyType &&
+                parameters[1].ParameterType == valueType;
         }
+
+        return false;
     }
 }

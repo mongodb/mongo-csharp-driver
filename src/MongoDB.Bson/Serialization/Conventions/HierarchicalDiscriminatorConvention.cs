@@ -17,56 +17,55 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace MongoDB.Bson.Serialization.Conventions
+namespace MongoDB.Bson.Serialization.Conventions;
+
+/// <summary>
+/// Represents a discriminator convention where the discriminator is an array of all the discriminators provided by the class maps of the root class down to the actual type.
+/// </summary>
+public class HierarchicalDiscriminatorConvention : StandardDiscriminatorConvention, IHierarchicalDiscriminatorConvention
 {
     /// <summary>
-    /// Represents a discriminator convention where the discriminator is an array of all the discriminators provided by the class maps of the root class down to the actual type.
+    /// Initializes a new instance of the HierarchicalDiscriminatorConvention class.
     /// </summary>
-    public class HierarchicalDiscriminatorConvention : StandardDiscriminatorConvention, IHierarchicalDiscriminatorConvention
+    /// <param name="elementName">The element name.</param>
+    public HierarchicalDiscriminatorConvention(string elementName)
+        : this(BsonSerializationDomain.Default, elementName)
     {
-        /// <summary>
-        /// Initializes a new instance of the HierarchicalDiscriminatorConvention class.
-        /// </summary>
-        /// <param name="elementName">The element name.</param>
-        public HierarchicalDiscriminatorConvention(string elementName)
-            : this(BsonSerializationDomain.Default, elementName)
-        {
-        }
+    }
 
-        internal HierarchicalDiscriminatorConvention(IBsonSerializationDomain serializationDomain, string elementName)
-            : base(serializationDomain, elementName)
-        {
-        }
+    internal HierarchicalDiscriminatorConvention(IBsonSerializationDomain serializationDomain, string elementName)
+        : base(serializationDomain, elementName)
+    {
+    }
 
-        /// <summary>
-        /// Gets the discriminator value for an actual type.
-        /// </summary>
-        /// <param name="nominalType">The nominal type.</param>
-        /// <param name="actualType">The actual type.</param>
-        /// <returns>The discriminator value.</returns>
-        public override BsonValue GetDiscriminator(Type nominalType, Type actualType)
+    /// <summary>
+    /// Gets the discriminator value for an actual type.
+    /// </summary>
+    /// <param name="nominalType">The nominal type.</param>
+    /// <param name="actualType">The actual type.</param>
+    /// <returns>The discriminator value.</returns>
+    public override BsonValue GetDiscriminator(Type nominalType, Type actualType)
+    {
+        // TODO: this isn't quite right, not all classes are serialized using  a class map serializer
+        var classMap = _serializationDomain.ClassMapRegistry.LookupClassMap(actualType);
+        if (actualType != nominalType || classMap.DiscriminatorIsRequired || classMap.HasRootClass)
         {
-            // TODO: this isn't quite right, not all classes are serialized using  a class map serializer
-            var classMap = _serializationDomain.ClassMapRegistry.LookupClassMap(actualType);
-            if (actualType != nominalType || classMap.DiscriminatorIsRequired || classMap.HasRootClass)
+            if (classMap.HasRootClass && !classMap.IsRootClass)
             {
-                if (classMap.HasRootClass && !classMap.IsRootClass)
+                var values = new List<BsonValue>();
+                for (; !classMap.IsRootClass; classMap = classMap.BaseClassMap)
                 {
-                    var values = new List<BsonValue>();
-                    for (; !classMap.IsRootClass; classMap = classMap.BaseClassMap)
-                    {
-                        values.Add(classMap.Discriminator);
-                    }
-                    values.Add(classMap.Discriminator); // add the root class's discriminator
-                    return new BsonArray(values.Reverse<BsonValue>()); // reverse to put leaf class last
+                    values.Add(classMap.Discriminator);
                 }
-                else
-                {
-                    return classMap.Discriminator;
-                }
+                values.Add(classMap.Discriminator); // add the root class's discriminator
+                return new BsonArray(values.Reverse<BsonValue>()); // reverse to put leaf class last
             }
-
-            return null;
+            else
+            {
+                return classMap.Discriminator;
+            }
         }
+
+        return null;
     }
 }

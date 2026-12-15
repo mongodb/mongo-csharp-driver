@@ -18,292 +18,291 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.IO
+namespace MongoDB.Bson.Tests.IO;
+
+public class BsonBufferValueStraddlesChunksTests
 {
-    public class BsonBufferValueStraddlesChunksTests
+    private static readonly int s_chunkSize = 16 * 1024; // 16KiB
+    private static readonly int s_used = 16;
+    private static readonly int s_filler = s_chunkSize - s_used;
+
+    [Fact]
+    public void TestNameStraddles()
     {
-        private static readonly int s_chunkSize = 16 * 1024; // 16KiB
-        private static readonly int s_used = 16;
-        private static readonly int s_filler = s_chunkSize - s_used;
-
-        [Fact]
-        public void TestNameStraddles()
+        var document = new BsonDocument
         {
-            var document = new BsonDocument
-            {
-                { "x", new string('x', s_filler) },
-                { "yyyyyyyy", 1 }
-            };
+            { "x", new string('x', s_filler) },
+            { "yyyyyyyy", 1 }
+        };
 
-            var bson = document.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
-            Assert.Equal(bson, rehydrated.ToBson());
-        }
+        var bson = document.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
+        Assert.Equal(bson, rehydrated.ToBson());
+    }
 
-        [Fact]
-        public void TestArrayLengthStraddles()
+    [Fact]
+    public void TestArrayLengthStraddles()
+    {
+        var document = new BsonDocument
         {
-            var document = new BsonDocument
-            {
-                { "x", new string('x', s_filler) },
-                { "y", new BsonArray { 1, 2, 3, 4 } }
-            };
+            { "x", new string('x', s_filler) },
+            { "y", new BsonArray { 1, 2, 3, 4 } }
+        };
 
-            var bson = document.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
-            Assert.Equal(bson, rehydrated.ToBson());
-        }
+        var bson = document.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
+        Assert.Equal(bson, rehydrated.ToBson());
+    }
 
-        [Fact]
-        public void TestBinaryLengthStraddles()
+    [Fact]
+    public void TestBinaryLengthStraddles()
+    {
+        var document = new BsonDocument
         {
-            var document = new BsonDocument
-            {
-                { "x", new string('x', s_filler) },
-                { "y", new BsonBinaryData(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8 }) }
-            };
+            { "x", new string('x', s_filler) },
+            { "y", new BsonBinaryData(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8 }) }
+        };
 
-            var bson = document.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
-            Assert.Equal(bson, rehydrated.ToBson());
-        }
+        var bson = document.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
+        Assert.Equal(bson, rehydrated.ToBson());
+    }
 
-        [Fact]
-        public void TestBinaryDataStraddles()
+    [Fact]
+    public void TestBinaryDataStraddles()
+    {
+        var document = new BsonDocument
         {
-            var document = new BsonDocument
-            {
-                { "x", new string('x', s_filler - 4) },
-                { "y", new BsonBinaryData(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8 }) }
-            };
+            { "x", new string('x', s_filler - 4) },
+            { "y", new BsonBinaryData(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8 }) }
+        };
 
-            var bson = document.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
-            Assert.Equal(bson, rehydrated.ToBson());
-        }
+        var bson = document.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
+        Assert.Equal(bson, rehydrated.ToBson());
+    }
 
-        [Fact]
-        public void TestDateTimeStraddles()
+    [Fact]
+    public void TestDateTimeStraddles()
+    {
+        var document = new BsonDocument
         {
-            var document = new BsonDocument
-            {
-                { "x", new string('x', s_filler) },
-                { "y", DateTime.UtcNow }
-            };
+            { "x", new string('x', s_filler) },
+            { "y", DateTime.UtcNow }
+        };
 
-            var bson = document.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
-            Assert.Equal(bson, rehydrated.ToBson());
-        }
+        var bson = document.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
+        Assert.Equal(bson, rehydrated.ToBson());
+    }
 
-        [Fact]
-        public void TestDocumentLengthStraddles()
+    [Fact]
+    public void TestDocumentLengthStraddles()
+    {
+        var document = new BsonDocument
         {
-            var document = new BsonDocument
-            {
-                { "x", new string('x', s_filler) },
-                { "y", new BsonDocument { { "a", 1 }, { "b", 2 } } }
-            };
+            { "x", new string('x', s_filler) },
+            { "y", new BsonDocument { { "a", 1 }, { "b", 2 } } }
+        };
 
-            var bson = document.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
-            Assert.Equal(bson, rehydrated.ToBson());
-        }
+        var bson = document.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
+        Assert.Equal(bson, rehydrated.ToBson());
+    }
 
-        [Fact]
-        public void TestDoubleStraddles()
+    [Fact]
+    public void TestDoubleStraddles()
+    {
+        var document = new BsonDocument
         {
-            var document = new BsonDocument
-            {
-                { "x", new string('x', s_filler) },
-                { "y", 1.0 }
-            };
+            { "x", new string('x', s_filler) },
+            { "y", 1.0 }
+        };
 
-            var bson = document.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
-            Assert.Equal(bson, rehydrated.ToBson());
-        }
+        var bson = document.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
+        Assert.Equal(bson, rehydrated.ToBson());
+    }
 
-        [Fact]
-        public void TestInt32Straddles()
+    [Fact]
+    public void TestInt32Straddles()
+    {
+        var document = new BsonDocument
         {
-            var document = new BsonDocument
-            {
-                { "x", new string('x', s_filler) },
-                { "y", 1 }
-            };
+            { "x", new string('x', s_filler) },
+            { "y", 1 }
+        };
 
-            var bson = document.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
-            Assert.Equal(bson, rehydrated.ToBson());
-        }
+        var bson = document.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
+        Assert.Equal(bson, rehydrated.ToBson());
+    }
 
-        [Fact]
-        public void TestInt64Straddles()
+    [Fact]
+    public void TestInt64Straddles()
+    {
+        var document = new BsonDocument
         {
-            var document = new BsonDocument
-            {
-                { "x", new string('x', s_filler) },
-                { "y", 1L }
-            };
+            { "x", new string('x', s_filler) },
+            { "y", 1L }
+        };
 
-            var bson = document.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
-            Assert.Equal(bson, rehydrated.ToBson());
-        }
+        var bson = document.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
+        Assert.Equal(bson, rehydrated.ToBson());
+    }
 
-        [Fact]
-        public void TestJavaScriptCodeLengthStraddles()
+    [Fact]
+    public void TestJavaScriptCodeLengthStraddles()
+    {
+        var document = new BsonDocument
         {
-            var document = new BsonDocument
-            {
-                { "x", new string('x', s_filler) },
-                { "y", new BsonJavaScript("adsfasdf") }
-            };
+            { "x", new string('x', s_filler) },
+            { "y", new BsonJavaScript("adsfasdf") }
+        };
 
-            var bson = document.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
-            Assert.Equal(bson, rehydrated.ToBson());
-        }
+        var bson = document.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
+        Assert.Equal(bson, rehydrated.ToBson());
+    }
 
-        [Fact]
-        public void TestJavaScriptCodeValueStraddles()
+    [Fact]
+    public void TestJavaScriptCodeValueStraddles()
+    {
+        var document = new BsonDocument
         {
-            var document = new BsonDocument
-            {
-                { "x", new string('x', s_filler - 4) },
-                { "y", new BsonJavaScript("adsfasdf") }
-            };
+            { "x", new string('x', s_filler - 4) },
+            { "y", new BsonJavaScript("adsfasdf") }
+        };
 
-            var bson = document.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
-            Assert.Equal(bson, rehydrated.ToBson());
-        }
+        var bson = document.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
+        Assert.Equal(bson, rehydrated.ToBson());
+    }
 
-        [Fact]
-        public void TestJavaScriptWithScopeLengthStraddles()
+    [Fact]
+    public void TestJavaScriptWithScopeLengthStraddles()
+    {
+        var document = new BsonDocument
         {
-            var document = new BsonDocument
-            {
-                { "x", new string('x', s_filler) },
-                { "y", new BsonJavaScriptWithScope("adsfasdf", new BsonDocument("a", 1)) }
-            };
+            { "x", new string('x', s_filler) },
+            { "y", new BsonJavaScriptWithScope("adsfasdf", new BsonDocument("a", 1)) }
+        };
 
-            var bson = document.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
-            Assert.Equal(bson, rehydrated.ToBson());
-        }
+        var bson = document.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
+        Assert.Equal(bson, rehydrated.ToBson());
+    }
 
-        [Fact]
-        public void TestJavaScriptWithScopeCodeLengthStraddles()
+    [Fact]
+    public void TestJavaScriptWithScopeCodeLengthStraddles()
+    {
+        var document = new BsonDocument
         {
-            var document = new BsonDocument
-            {
-                { "x", new string('x', s_filler - 4) },
-                { "y", new BsonJavaScriptWithScope("adsfasdf", new BsonDocument("a", 1)) }
-            };
+            { "x", new string('x', s_filler - 4) },
+            { "y", new BsonJavaScriptWithScope("adsfasdf", new BsonDocument("a", 1)) }
+        };
 
-            var bson = document.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
-            Assert.Equal(bson, rehydrated.ToBson());
-        }
+        var bson = document.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
+        Assert.Equal(bson, rehydrated.ToBson());
+    }
 
-        [Fact]
-        public void TestJavaScriptWithScopeCodeValueStraddles()
+    [Fact]
+    public void TestJavaScriptWithScopeCodeValueStraddles()
+    {
+        var document = new BsonDocument
         {
-            var document = new BsonDocument
-            {
-                { "x", new string('x', s_filler - 8) },
-                { "y", new BsonJavaScriptWithScope("adsfasdf", new BsonDocument("a", 1)) }
-            };
+            { "x", new string('x', s_filler - 8) },
+            { "y", new BsonJavaScriptWithScope("adsfasdf", new BsonDocument("a", 1)) }
+        };
 
-            var bson = document.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
-            Assert.Equal(bson, rehydrated.ToBson());
-        }
+        var bson = document.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
+        Assert.Equal(bson, rehydrated.ToBson());
+    }
 
-        [Fact]
-        public void TestObjectIdStraddles()
+    [Fact]
+    public void TestObjectIdStraddles()
+    {
+        var document = new BsonDocument
         {
-            var document = new BsonDocument
-            {
-                { "x", new string('x', s_filler) },
-                { "y", new ObjectId(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 }) }
-            };
+            { "x", new string('x', s_filler) },
+            { "y", new ObjectId(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 }) }
+        };
 
-            var bson = document.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
-            Assert.Equal(bson, rehydrated.ToBson());
-        }
+        var bson = document.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
+        Assert.Equal(bson, rehydrated.ToBson());
+    }
 
-        [Fact]
-        public void TestStringLengthStraddles()
+    [Fact]
+    public void TestStringLengthStraddles()
+    {
+        var document = new BsonDocument
         {
-            var document = new BsonDocument
-            {
-                { "x", new string('x', s_filler) },
-                { "y", "yyyyyyyy" }
-            };
+            { "x", new string('x', s_filler) },
+            { "y", "yyyyyyyy" }
+        };
 
-            var bson = document.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
-            Assert.Equal(bson, rehydrated.ToBson());
-        }
+        var bson = document.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
+        Assert.Equal(bson, rehydrated.ToBson());
+    }
 
-        [Fact]
-        public void TestStringValueStraddles()
+    [Fact]
+    public void TestStringValueStraddles()
+    {
+        var document = new BsonDocument
         {
-            var document = new BsonDocument
-            {
-                { "x", new string('x', s_filler - 4) },
-                { "y", "yyyyyyyy" }
-            };
+            { "x", new string('x', s_filler - 4) },
+            { "y", "yyyyyyyy" }
+        };
 
-            var bson = document.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
-            Assert.Equal(bson, rehydrated.ToBson());
-        }
+        var bson = document.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
+        Assert.Equal(bson, rehydrated.ToBson());
+    }
 
-        [Fact]
-        public void TestSymbolLengthStraddles()
+    [Fact]
+    public void TestSymbolLengthStraddles()
+    {
+        var document = new BsonDocument
         {
-            var document = new BsonDocument
-            {
-                { "x", new string('x', s_filler) },
-                { "y", "yyyyyyyy" }
-            };
+            { "x", new string('x', s_filler) },
+            { "y", "yyyyyyyy" }
+        };
 
-            var bson = document.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
-            Assert.Equal(bson, rehydrated.ToBson());
-        }
+        var bson = document.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
+        Assert.Equal(bson, rehydrated.ToBson());
+    }
 
-        [Fact]
-        public void TestSymbolValueStraddles()
+    [Fact]
+    public void TestSymbolValueStraddles()
+    {
+        var document = new BsonDocument
         {
-            var document = new BsonDocument
-            {
-                { "x", new string('x', s_filler - 4) },
-                { "y", "yyyyyyyy" }
-            };
+            { "x", new string('x', s_filler - 4) },
+            { "y", "yyyyyyyy" }
+        };
 
-            var bson = document.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
-            Assert.Equal(bson, rehydrated.ToBson());
-        }
+        var bson = document.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
+        Assert.Equal(bson, rehydrated.ToBson());
+    }
 
-        [Fact]
-        public void TestTimestampStraddles()
+    [Fact]
+    public void TestTimestampStraddles()
+    {
+        var document = new BsonDocument
         {
-            var document = new BsonDocument
-            {
-                { "x", new string('x', s_filler) },
-                { "y", new BsonTimestamp(123456789012345678L) }
-            };
+            { "x", new string('x', s_filler) },
+            { "y", new BsonTimestamp(123456789012345678L) }
+        };
 
-            var bson = document.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
-            Assert.Equal(bson, rehydrated.ToBson());
-        }
+        var bson = document.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<BsonDocument>(bson);
+        Assert.Equal(bson, rehydrated.ToBson());
     }
 }

@@ -16,17 +16,16 @@
 using Microsoft.Extensions.Logging;
 using MongoDB.Driver.Core.Events;
 
-namespace MongoDB.Driver.Core.Logging
-{
-    internal static class LoggerFactoryExtensions
-    {
-        public static EventLogger<T> CreateEventLogger<T>(this ILoggerFactory loggerFactory, IEventSubscriber eventSubscriber)
-            where T : LogCategories.EventCategory
-        {
-            var loggingSettings = (loggerFactory as LoggerFactoryCategoryDecorator)?.LoggingSettings;
-            var eventLogFormattingOptions = loggingSettings != null ? new EventLogFormattingOptions(loggingSettings.MaxDocumentSize) : null;
+namespace MongoDB.Driver.Core.Logging;
 
-            return new EventLogger<T>(eventSubscriber, loggerFactory?.CreateLogger<T>(), eventLogFormattingOptions);
-        }
+internal static class LoggerFactoryExtensions
+{
+    public static EventLogger<T> CreateEventLogger<T>(this ILoggerFactory loggerFactory, IEventSubscriber eventSubscriber)
+        where T : LogCategories.EventCategory
+    {
+        var loggingSettings = (loggerFactory as LoggerFactoryCategoryDecorator)?.LoggingSettings;
+        var eventLogFormattingOptions = loggingSettings != null ? new EventLogFormattingOptions(loggingSettings.MaxDocumentSize) : null;
+
+        return new EventLogger<T>(eventSubscriber, loggerFactory?.CreateLogger<T>(), eventLogFormattingOptions);
     }
 }

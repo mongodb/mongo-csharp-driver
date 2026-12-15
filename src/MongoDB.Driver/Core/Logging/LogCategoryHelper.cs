@@ -19,68 +19,67 @@ using System.Collections.Generic;
 using System.Linq;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.Logging
+namespace MongoDB.Driver.Core.Logging;
+
+internal static class LogCategoryHelper
 {
-    internal static class LogCategoryHelper
+    private static readonly IDictionary<Type, string> s_catergories = new ConcurrentDictionary<Type, string>();
+
+    private static readonly string[] s_driverNamespaces = new[]
     {
-        private static readonly IDictionary<Type, string> s_catergories = new ConcurrentDictionary<Type, string>();
+        "MongoDB.Bson",
+        "MongoDB.Driver",
+        "MongoDB.Driver.Core"
+    };
 
-        private static readonly string[] s_driverNamespaces = new[]
+    private static readonly string[] s_driverTestsNamespaces = new[]
+    {
+        "MongoDB.Bson.Tests",
+        "MongoDB.Bson.TestHelpers",
+        "MongoDB.Driver.Tests",
+        "MongoDB.Driver.TestHelpers",
+        "MongoDB.Driver.Core.Tests",
+        "MongoDB.Driver.Core.TestHelpers"
+    };
+
+    private static readonly string s_specCategoryPrefix = typeof(LogCategories).FullName;
+
+    private const string PrefixSpec = "MongoDB";
+    private const string PrefixInternal = "MongoDB.Internal";
+    private const string PrefixTests = "MongoDB.Tests";
+
+    public static string DecorateCategoryName(string categoryName)
+    {
+        Ensure.IsNotNullOrEmpty(categoryName, nameof(categoryName));
+
+        var prefixOverride = categoryName switch
         {
-            "MongoDB.Bson",
-            "MongoDB.Driver",
-            "MongoDB.Driver.Core"
+            _ when categoryName.StartsWith(s_specCategoryPrefix) => PrefixSpec,
+            _ when s_driverTestsNamespaces.Any(n => categoryName.StartsWith(n)) => PrefixTests,
+            _ when s_driverNamespaces.Any(n => categoryName.StartsWith(n)) => PrefixInternal,
+            _ => null,
         };
 
-        private static readonly string[] s_driverTestsNamespaces = new[]
+        var result = categoryName;
+
+        if (prefixOverride != null)
         {
-            "MongoDB.Bson.Tests",
-            "MongoDB.Bson.TestHelpers",
-            "MongoDB.Driver.Tests",
-            "MongoDB.Driver.TestHelpers",
-            "MongoDB.Driver.Core.Tests",
-            "MongoDB.Driver.Core.TestHelpers"
-        };
-
-        private static readonly string s_specCategoryPrefix = typeof(LogCategories).FullName;
-
-        private const string PrefixSpec = "MongoDB";
-        private const string PrefixInternal = "MongoDB.Internal";
-        private const string PrefixTests = "MongoDB.Tests";
-
-        public static string DecorateCategoryName(string categoryName)
-        {
-            Ensure.IsNotNullOrEmpty(categoryName, nameof(categoryName));
-
-            var prefixOverride = categoryName switch
-            {
-                _ when categoryName.StartsWith(s_specCategoryPrefix) => PrefixSpec,
-                _ when s_driverTestsNamespaces.Any(n => categoryName.StartsWith(n)) => PrefixTests,
-                _ when s_driverNamespaces.Any(n => categoryName.StartsWith(n)) => PrefixInternal,
-                _ => null,
-            };
-
-            var result = categoryName;
-
-            if (prefixOverride != null)
-            {
-                var pathComponents = categoryName.Split('.');
-                result = $"{prefixOverride}.{pathComponents.Last()}";
-            }
-
-            return result;
+            var pathComponents = categoryName.Split('.');
+            result = $"{prefixOverride}.{pathComponents.Last()}";
         }
 
-        public static string GetCategoryName<T>() where T : LogCategories.BaseCategory
-        {
-            var type = typeof(T);
-            if (!s_catergories.TryGetValue(type, out var result))
-            {
-                result = DecorateCategoryName(type.FullName.Replace('+', '.'));
-                s_catergories.Add(type, result);
-            }
+        return result;
+    }
 
-            return result;
+    public static string GetCategoryName<T>() where T : LogCategories.BaseCategory
+    {
+        var type = typeof(T);
+        if (!s_catergories.TryGetValue(type, out var result))
+        {
+            result = DecorateCategoryName(type.FullName.Replace('+', '.'));
+            s_catergories.Add(type, result);
         }
+
+        return result;
     }
 }

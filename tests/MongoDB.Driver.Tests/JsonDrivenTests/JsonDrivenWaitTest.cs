@@ -19,37 +19,36 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+internal sealed class JsonDrivenWaitTest : JsonDrivenTestRunnerTest
 {
-    internal sealed class JsonDrivenWaitTest : JsonDrivenTestRunnerTest
+    private TimeSpan _delay;
+
+    public JsonDrivenWaitTest(IJsonDrivenTestRunner testRunner, Dictionary<string, object> objectMap)
+        : base(testRunner, objectMap)
     {
-        private TimeSpan _delay;
+    }
 
-        public JsonDrivenWaitTest(IJsonDrivenTestRunner testRunner, Dictionary<string, object> objectMap)
-            : base(testRunner, objectMap)
+    protected override void CallMethod(CancellationToken cancellationToken)
+    {
+        Thread.Sleep(_delay);
+    }
+
+    protected override Task CallMethodAsync(CancellationToken cancellationToken)
+    {
+        return Task.Delay(_delay);
+    }
+
+    protected override void SetArgument(string name, BsonValue value)
+    {
+        switch (name)
         {
+            case "ms":
+                _delay = TimeSpan.FromMilliseconds(value.ToInt32());
+                return;
         }
 
-        protected override void CallMethod(CancellationToken cancellationToken)
-        {
-            Thread.Sleep(_delay);
-        }
-
-        protected override Task CallMethodAsync(CancellationToken cancellationToken)
-        {
-            return Task.Delay(_delay);
-        }
-
-        protected override void SetArgument(string name, BsonValue value)
-        {
-            switch (name)
-            {
-                case "ms":
-                    _delay = TimeSpan.FromMilliseconds(value.ToInt32());
-                    return;
-            }
-
-            base.SetArgument(name, value);
-        }
+        base.SetArgument(name, value);
     }
 }

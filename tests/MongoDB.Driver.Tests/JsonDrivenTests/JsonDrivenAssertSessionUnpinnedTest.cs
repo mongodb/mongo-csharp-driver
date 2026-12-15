@@ -18,29 +18,28 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+internal sealed class JsonDrivenAssertSessionUnpinnedTest : JsonDrivenTestRunnerTest
 {
-    internal sealed class JsonDrivenAssertSessionUnpinnedTest : JsonDrivenTestRunnerTest
+    public JsonDrivenAssertSessionUnpinnedTest(IJsonDrivenTestRunner testRunner, Dictionary<string, object> objectMap)
+        : base(testRunner, objectMap)
     {
-        public JsonDrivenAssertSessionUnpinnedTest(IJsonDrivenTestRunner testRunner, Dictionary<string, object> objectMap)
-            : base(testRunner, objectMap)
-        {
-        }
+    }
 
-        public override void Act(CancellationToken cancellationToken)
-        {
-            // do nothing
-        }
+    public override void Act(CancellationToken cancellationToken)
+    {
+        // do nothing
+    }
 
-        public override Task ActAsync(CancellationToken cancellationToken)
-        {
-            // do nothing
-            return Task.FromResult(true);
-        }
+    public override Task ActAsync(CancellationToken cancellationToken)
+    {
+        // do nothing
+        return Task.FromResult(true);
+    }
 
-        public override void Assert()
-        {
-            GetPinnedServerEndpoint().Should().BeNull();
-        }
+    public override void Assert()
+    {
+        GetPinnedServerEndpoint().Should().BeNull();
     }
 }

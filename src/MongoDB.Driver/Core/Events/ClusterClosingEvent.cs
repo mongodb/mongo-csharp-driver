@@ -16,42 +16,41 @@
 using System;
 using MongoDB.Driver.Core.Clusters;
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Driver.Core.Events;
+
+/// <summary>
+/// Occurs before a cluster is closed.
+/// </summary>
+public struct ClusterClosingEvent : IEvent
 {
+    private readonly ClusterId _clusterId;
+    private readonly DateTime _timestamp;
+
     /// <summary>
-    /// Occurs before a cluster is closed.
+    /// Initializes a new instance of the <see cref="ClusterClosingEvent"/> struct.
     /// </summary>
-    public struct ClusterClosingEvent : IEvent
+    /// <param name="clusterId">The cluster identifier.</param>
+    public ClusterClosingEvent(ClusterId clusterId)
     {
-        private readonly ClusterId _clusterId;
-        private readonly DateTime _timestamp;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ClusterClosingEvent"/> struct.
-        /// </summary>
-        /// <param name="clusterId">The cluster identifier.</param>
-        public ClusterClosingEvent(ClusterId clusterId)
-        {
-            _clusterId = clusterId;
-            _timestamp = DateTime.UtcNow;
-        }
-
-        /// <summary>
-        /// Gets the cluster identifier.
-        /// </summary>
-        public ClusterId ClusterId
-        {
-            get { return _clusterId; }
-        }
-
-        /// <summary>
-        /// Gets the timestamp.
-        /// </summary>
-        public DateTime Timestamp
-        {
-            get { return _timestamp; }
-        }
-
-        EventType IEvent.Type => EventType.ClusterClosing;
+        _clusterId = clusterId;
+        _timestamp = DateTime.UtcNow;
     }
+
+    /// <summary>
+    /// Gets the cluster identifier.
+    /// </summary>
+    public ClusterId ClusterId
+    {
+        get { return _clusterId; }
+    }
+
+    /// <summary>
+    /// Gets the timestamp.
+    /// </summary>
+    public DateTime Timestamp
+    {
+        get { return _timestamp; }
+    }
+
+    EventType IEvent.Type => EventType.ClusterClosing;
 }

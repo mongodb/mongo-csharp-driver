@@ -18,94 +18,93 @@ using System.Runtime.InteropServices;
 using System.Security;
 using MongoDB.Bson.IO;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Driver.Core.Misc;
+
+internal sealed class DecryptedSecureString : IDisposable
 {
-    internal sealed class DecryptedSecureString : IDisposable
-    {
-        private char[] _chars;
-        private GCHandle _charsHandle;
-        private IntPtr _charsIntPtr;
-        private bool _disposed;
+    private char[] _chars;
+    private GCHandle _charsHandle;
+    private IntPtr _charsIntPtr;
+    private bool _disposed;
 #pragma warning disable CA2213 // Disposable fields should be disposed
-        private readonly SecureString _secureString;
+    private readonly SecureString _secureString;
 #pragma warning restore CA2213 // Disposable fields should be disposed
-        private byte[] _utf8Bytes;
-        private GCHandle _utf8BytesHandle;
+    private byte[] _utf8Bytes;
+    private GCHandle _utf8BytesHandle;
 
-        public DecryptedSecureString(SecureString secureString)
+    public DecryptedSecureString(SecureString secureString)
+    {
+        _secureString = Ensure.IsNotNull(secureString, nameof(secureString));
+    }
+
+    // finalizer
+    ~DecryptedSecureString()
+    {
+        Dispose(false);
+    }
+
+    public void Dispose()
+    {
+        Dispose(true);
+        GC.SuppressFinalize(this);
+    }
+
+    public char[] GetChars()
+    {
+        if (_chars == null)
         {
-            _secureString = Ensure.IsNotNull(secureString, nameof(secureString));
+            _charsIntPtr = Marshal.SecureStringToGlobalAllocUnicode(_secureString);
+            _chars = new char[_secureString.Length];
+            _charsHandle = GCHandle.Alloc(_chars, GCHandleType.Pinned);
+            Marshal.Copy(_charsIntPtr, _chars, 0, _secureString.Length);
         }
 
-        // finalizer
-        ~DecryptedSecureString()
+        return _chars;
+    }
+
+    public byte[] GetUtf8Bytes()
+    {
+        if (_utf8Bytes == null)
         {
-            Dispose(false);
+            var chars = GetChars();
+            var encoding = Utf8Encodings.Strict;
+            _utf8Bytes = new byte[encoding.GetByteCount(chars)];
+            _utf8BytesHandle = GCHandle.Alloc(_utf8Bytes, GCHandleType.Pinned);
+            encoding.GetBytes(chars, 0, chars.Length, _utf8Bytes, 0);
         }
 
-        public void Dispose()
-        {
-            Dispose(true);
-            GC.SuppressFinalize(this);
-        }
+        return _utf8Bytes;
+    }
 
-        public char[] GetChars()
+    private void Dispose(bool disposing)
+    {
+        if (!_disposed)
         {
-            if (_chars == null)
+            if (disposing)
             {
-                _charsIntPtr = Marshal.SecureStringToGlobalAllocUnicode(_secureString);
-                _chars = new char[_secureString.Length];
-                _charsHandle = GCHandle.Alloc(_chars, GCHandleType.Pinned);
-                Marshal.Copy(_charsIntPtr, _chars, 0, _secureString.Length);
+                if (_utf8Bytes != null)
+                {
+                    Array.Clear(_utf8Bytes, 0, _utf8Bytes.Length);
+                }
+                if (_chars != null)
+                {
+                    Array.Clear(_chars, 0, _chars.Length);
+                }
             }
-
-            return _chars;
-        }
-
-        public byte[] GetUtf8Bytes()
-        {
-            if (_utf8Bytes == null)
+            if (_utf8BytesHandle.IsAllocated)
             {
-                var chars = GetChars();
-                var encoding = Utf8Encodings.Strict;
-                _utf8Bytes = new byte[encoding.GetByteCount(chars)];
-                _utf8BytesHandle = GCHandle.Alloc(_utf8Bytes, GCHandleType.Pinned);
-                encoding.GetBytes(chars, 0, chars.Length, _utf8Bytes, 0);
+                _utf8BytesHandle.Free();
             }
-
-            return _utf8Bytes;
-        }
-
-        private void Dispose(bool disposing)
-        {
-            if (!_disposed)
+            if (_charsHandle.IsAllocated)
             {
-                if (disposing)
-                {
-                    if (_utf8Bytes != null)
-                    {
-                        Array.Clear(_utf8Bytes, 0, _utf8Bytes.Length);
-                    }
-                    if (_chars != null)
-                    {
-                        Array.Clear(_chars, 0, _chars.Length);
-                    }
-                }
-                if (_utf8BytesHandle.IsAllocated)
-                {
-                    _utf8BytesHandle.Free();
-                }
-                if (_charsHandle.IsAllocated)
-                {
-                    _charsHandle.Free();
-                }
-                if (_charsIntPtr != IntPtr.Zero)
-                {
-                    Marshal.ZeroFreeGlobalAllocUnicode(_charsIntPtr);
-                    _charsIntPtr = IntPtr.Zero; // to facilitate testing
-                }
-                _disposed = true;
+                _charsHandle.Free();
             }
+            if (_charsIntPtr != IntPtr.Zero)
+            {
+                Marshal.ZeroFreeGlobalAllocUnicode(_charsIntPtr);
+                _charsIntPtr = IntPtr.Zero; // to facilitate testing
+            }
+            _disposed = true;
         }
     }
 }

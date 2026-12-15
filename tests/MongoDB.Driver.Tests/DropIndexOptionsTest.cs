@@ -18,45 +18,44 @@ using FluentAssertions;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+public class DropIndexOptionsTest
 {
-    public class DropIndexOptionsTest
+    [Fact]
+    public void MaxTime_get_should_return_expected_result()
     {
-        [Fact]
-        public void MaxTime_get_should_return_expected_result()
-        {
-            var subject = new DropIndexOptions { MaxTime = TimeSpan.FromSeconds(123) };
+        var subject = new DropIndexOptions { MaxTime = TimeSpan.FromSeconds(123) };
 
-            var result = subject.MaxTime;
+        var result = subject.MaxTime;
 
-            result.Should().Be(TimeSpan.FromSeconds(123));
-        }
+        result.Should().Be(TimeSpan.FromSeconds(123));
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void MaxTime_set_should_have_expected_result(
-            [Values(null, -10000, 0, 1, 9999, 10000, 10001)] int? maxTimeTicks)
-        {
-            var subject = new DropIndexOptions();
-            var maxTime = maxTimeTicks == null ? (TimeSpan?)null : TimeSpan.FromTicks(maxTimeTicks.Value);
-            subject.MaxTime = maxTime;
+    [Theory]
+    [ParameterAttributeData]
+    public void MaxTime_set_should_have_expected_result(
+        [Values(null, -10000, 0, 1, 9999, 10000, 10001)] int? maxTimeTicks)
+    {
+        var subject = new DropIndexOptions();
+        var maxTime = maxTimeTicks == null ? (TimeSpan?)null : TimeSpan.FromTicks(maxTimeTicks.Value);
+        subject.MaxTime = maxTime;
 
-            subject.MaxTime.Should().Be(maxTime);
-        }
+        subject.MaxTime.Should().Be(maxTime);
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void MaxTime_set_should_throw_when_value_is_invalid(
-            [Values(-10001, -9999, -1)] long maxTimeTicks)
-        {
-            var subject = new DropIndexOptions();
-            var value = TimeSpan.FromTicks(maxTimeTicks);
+    [Theory]
+    [ParameterAttributeData]
+    public void MaxTime_set_should_throw_when_value_is_invalid(
+        [Values(-10001, -9999, -1)] long maxTimeTicks)
+    {
+        var subject = new DropIndexOptions();
+        var value = TimeSpan.FromTicks(maxTimeTicks);
 
-            var exception = Record.Exception(() => subject.MaxTime = value);
+        var exception = Record.Exception(() => subject.MaxTime = value);
 
-            var e = exception.Should().BeOfType<ArgumentOutOfRangeException>().Subject;
-            e.ParamName.Should().Be("value");
-        }
+        var e = exception.Should().BeOfType<ArgumentOutOfRangeException>().Subject;
+        e.ParamName.Should().Be("value");
     }
 }
 

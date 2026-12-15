@@ -19,93 +19,92 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Attributes
+namespace MongoDB.Bson.Tests.Serialization.Attributes;
+
+public class BsonRepresentationAttributeTests
 {
-    public class BsonRepresentationAttributeTests
-    {
 #pragma warning disable 649 // never assigned to
-        private class C
-        {
-            public int I;
-            [BsonRepresentation(BsonType.Int64)]
-            public int IL;
-            [BsonRepresentation(BsonType.Int32)]
-            public long LI;
-            [BsonRepresentation(BsonType.Int32, AllowOverflow = true)]
-            public long LIO;
-            [BsonRepresentation(BsonType.Int32, AllowTruncation = true)]
-            public double DIT;
-            [BsonRepresentation(BsonType.Int32, AllowOverflow = true, AllowTruncation = true)]
-            public double DIOT;
-        }
+    private class C
+    {
+        public int I;
+        [BsonRepresentation(BsonType.Int64)]
+        public int IL;
+        [BsonRepresentation(BsonType.Int32)]
+        public long LI;
+        [BsonRepresentation(BsonType.Int32, AllowOverflow = true)]
+        public long LIO;
+        [BsonRepresentation(BsonType.Int32, AllowTruncation = true)]
+        public double DIT;
+        [BsonRepresentation(BsonType.Int32, AllowOverflow = true, AllowTruncation = true)]
+        public double DIOT;
+    }
 #pragma warning restore
 
-        [Fact]
-        public void TestRepresentationAttributeForI()
-        {
-            var fieldInfo = typeof(C).GetField("I");
-            var attributes = fieldInfo.GetCustomAttributes<BsonRepresentationAttribute>(false).ToArray();
-            Assert.Equal(0, attributes.Length);
-        }
+    [Fact]
+    public void TestRepresentationAttributeForI()
+    {
+        var fieldInfo = typeof(C).GetField("I");
+        var attributes = fieldInfo.GetCustomAttributes<BsonRepresentationAttribute>(false).ToArray();
+        Assert.Equal(0, attributes.Length);
+    }
 
-        [Fact]
-        public void TestRepresentationAttributeForIL()
-        {
-            var fieldInfo = typeof(C).GetField("IL");
-            var attributes = fieldInfo.GetCustomAttributes<BsonRepresentationAttribute>(false).ToArray();
-            Assert.Equal(1, attributes.Length);
-            var attribute = (BsonRepresentationAttribute)attributes[0];
-            Assert.Equal(BsonType.Int64, attribute.Representation);
-            Assert.Equal(false, attribute.AllowOverflow);
-            Assert.Equal(false, attribute.AllowTruncation);
-        }
+    [Fact]
+    public void TestRepresentationAttributeForIL()
+    {
+        var fieldInfo = typeof(C).GetField("IL");
+        var attributes = fieldInfo.GetCustomAttributes<BsonRepresentationAttribute>(false).ToArray();
+        Assert.Equal(1, attributes.Length);
+        var attribute = (BsonRepresentationAttribute)attributes[0];
+        Assert.Equal(BsonType.Int64, attribute.Representation);
+        Assert.Equal(false, attribute.AllowOverflow);
+        Assert.Equal(false, attribute.AllowTruncation);
+    }
 
-        [Fact]
-        public void TestRepresentationAttributeForLI()
-        {
-            var fieldInfo = typeof(C).GetField("LI");
-            var attributes = fieldInfo.GetCustomAttributes<BsonRepresentationAttribute>(false).ToArray();
-            Assert.Equal(1, attributes.Length);
-            var attribute = (BsonRepresentationAttribute)attributes[0];
-            Assert.Equal(BsonType.Int32, attribute.Representation);
-            Assert.Equal(false, attribute.AllowOverflow);
-            Assert.Equal(false, attribute.AllowTruncation);
-        }
+    [Fact]
+    public void TestRepresentationAttributeForLI()
+    {
+        var fieldInfo = typeof(C).GetField("LI");
+        var attributes = fieldInfo.GetCustomAttributes<BsonRepresentationAttribute>(false).ToArray();
+        Assert.Equal(1, attributes.Length);
+        var attribute = (BsonRepresentationAttribute)attributes[0];
+        Assert.Equal(BsonType.Int32, attribute.Representation);
+        Assert.Equal(false, attribute.AllowOverflow);
+        Assert.Equal(false, attribute.AllowTruncation);
+    }
 
-        [Fact]
-        public void TestRepresentationAttributeForLIO()
-        {
-            var fieldInfo = typeof(C).GetField("LIO");
-            var attributes = fieldInfo.GetCustomAttributes<BsonRepresentationAttribute>(false).ToArray();
-            Assert.Equal(1, attributes.Length);
-            var attribute = (BsonRepresentationAttribute)attributes[0];
-            Assert.Equal(BsonType.Int32, attribute.Representation);
-            Assert.Equal(true, attribute.AllowOverflow);
-            Assert.Equal(false, attribute.AllowTruncation);
-        }
+    [Fact]
+    public void TestRepresentationAttributeForLIO()
+    {
+        var fieldInfo = typeof(C).GetField("LIO");
+        var attributes = fieldInfo.GetCustomAttributes<BsonRepresentationAttribute>(false).ToArray();
+        Assert.Equal(1, attributes.Length);
+        var attribute = (BsonRepresentationAttribute)attributes[0];
+        Assert.Equal(BsonType.Int32, attribute.Representation);
+        Assert.Equal(true, attribute.AllowOverflow);
+        Assert.Equal(false, attribute.AllowTruncation);
+    }
 
-        [Fact]
-        public void TestRepresentationAttributeForDIT()
-        {
-            var fieldInfo = typeof(C).GetField("DIT");
-            var attributes = fieldInfo.GetCustomAttributes<BsonRepresentationAttribute>(false).ToArray();
-            Assert.Equal(1, attributes.Length);
-            var attribute = (BsonRepresentationAttribute)attributes[0];
-            Assert.Equal(BsonType.Int32, attribute.Representation);
-            Assert.Equal(false, attribute.AllowOverflow);
-            Assert.Equal(true, attribute.AllowTruncation);
-        }
+    [Fact]
+    public void TestRepresentationAttributeForDIT()
+    {
+        var fieldInfo = typeof(C).GetField("DIT");
+        var attributes = fieldInfo.GetCustomAttributes<BsonRepresentationAttribute>(false).ToArray();
+        Assert.Equal(1, attributes.Length);
+        var attribute = (BsonRepresentationAttribute)attributes[0];
+        Assert.Equal(BsonType.Int32, attribute.Representation);
+        Assert.Equal(false, attribute.AllowOverflow);
+        Assert.Equal(true, attribute.AllowTruncation);
+    }
 
-        [Fact]
-        public void TestRepresentationAttributeForDIOT()
-        {
-            var fieldInfo = typeof(C).GetField("DIOT");
-            var attributes = fieldInfo.GetCustomAttributes<BsonRepresentationAttribute>(false).ToArray();
-            Assert.Equal(1, attributes.Length);
-            var attribute = (BsonRepresentationAttribute)attributes[0];
-            Assert.Equal(BsonType.Int32, attribute.Representation);
-            Assert.Equal(true, attribute.AllowOverflow);
-            Assert.Equal(true, attribute.AllowTruncation);
-        }
+    [Fact]
+    public void TestRepresentationAttributeForDIOT()
+    {
+        var fieldInfo = typeof(C).GetField("DIOT");
+        var attributes = fieldInfo.GetCustomAttributes<BsonRepresentationAttribute>(false).ToArray();
+        Assert.Equal(1, attributes.Length);
+        var attribute = (BsonRepresentationAttribute)attributes[0];
+        Assert.Equal(BsonType.Int32, attribute.Representation);
+        Assert.Equal(true, attribute.AllowOverflow);
+        Assert.Equal(true, attribute.AllowTruncation);
     }
 }

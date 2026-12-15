@@ -22,31 +22,30 @@ using FluentAssertions;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.ObjectModel
+namespace MongoDB.Bson.Tests.ObjectModel;
+
+public class BsonBooleanTests
 {
-    public class BsonBooleanTests
+    [Theory]
+    [ParameterAttributeData]
+    public void implicit_conversion_from_bool_should_return_precreated_instance(
+        [Values(false, true)]
+        bool value)
     {
-        [Theory]
-        [ParameterAttributeData]
-        public void implicit_conversion_from_bool_should_return_precreated_instance(
-            [Values(false, true)]
-            bool value)
-        {
-            var result1 = (BsonBoolean)value;
-            var result2 = (BsonBoolean)value;
+        var result1 = (BsonBoolean)value;
+        var result2 = (BsonBoolean)value;
 
-            result2.Should().BeSameAs(result1);
-        }
+        result2.Should().BeSameAs(result1);
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void precreated_instances_should_have_the_expected_value(
-            [Values(false, true)]
-            bool value)
-        {
-            var result = (BsonBoolean)value;
+    [Theory]
+    [ParameterAttributeData]
+    public void precreated_instances_should_have_the_expected_value(
+        [Values(false, true)]
+        bool value)
+    {
+        var result = (BsonBoolean)value;
 
-            result.Value.Should().Be(value);
-        }
+        result.Value.Should().Be(value);
     }
 }

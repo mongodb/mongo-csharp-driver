@@ -24,51 +24,50 @@ using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutable
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators;
+
+internal static class LastMethodToExecutableQueryTranslator<TOutput>
 {
-    internal static class LastMethodToExecutableQueryTranslator<TOutput>
+    private static readonly IExecutableQueryFinalizer<TOutput, TOutput> s_singleFinalizer = new SingleFinalizer<TOutput>();
+    private static readonly IExecutableQueryFinalizer<TOutput, TOutput> s_singleOrDefaultFinalizer = new SingleOrDefaultFinalizer<TOutput>();
+
+    public static ExecutableQuery<TDocument, TOutput> Translate<TDocument>(MongoQueryProvider<TDocument> provider, TranslationContext context, MethodCallExpression expression)
     {
-        private static readonly IExecutableQueryFinalizer<TOutput, TOutput> s_singleFinalizer = new SingleFinalizer<TOutput>();
-        private static readonly IExecutableQueryFinalizer<TOutput, TOutput> s_singleOrDefaultFinalizer = new SingleOrDefaultFinalizer<TOutput>();
+        var method = expression.Method;
+        var arguments = expression.Arguments;
 
-        public static ExecutableQuery<TDocument, TOutput> Translate<TDocument>(MongoQueryProvider<TDocument> provider, TranslationContext context, MethodCallExpression expression)
+        if (method.IsOneOf(QueryableMethod.LastOverloads))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var sourceExpression = arguments[0];
+            var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
 
-            if (method.IsOneOf(QueryableMethod.LastOverloads))
+            if (method.IsOneOf(QueryableMethod.LastWithPredicateOverloads))
             {
-                var sourceExpression = arguments[0];
-                var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
+                ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method, "with a predicate");
 
-                if (method.IsOneOf(QueryableMethod.LastWithPredicateOverloads))
-                {
-                    ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method, "with a predicate");
+                var predicateLambda = ExpressionHelper.UnquoteLambda(arguments[1]);
+                var predicateFilter = ExpressionToFilterTranslator.TranslateLambda(context, predicateLambda, parameterSerializer: pipeline.OutputSerializer, asRoot: true);
 
-                    var predicateLambda = ExpressionHelper.UnquoteLambda(arguments[1]);
-                    var predicateFilter = ExpressionToFilterTranslator.TranslateLambda(context, predicateLambda, parameterSerializer: pipeline.OutputSerializer, asRoot: true);
-
-                    pipeline = pipeline.AddStage(
-                        AstStage.Match(predicateFilter),
-                        pipeline.OutputSerializer);
-                }
-
-                pipeline = pipeline.AddStages(
-                    AstStage.Group(
-                        id: BsonNull.Value,
-                        fields: AstExpression.AccumulatorField("_last", AstUnaryAccumulatorOperator.Last, AstExpression.RootVar)),
-                    AstStage.ReplaceRoot(AstExpression.GetField(AstExpression.RootVar, "_last")),
+                pipeline = pipeline.AddStage(
+                    AstStage.Match(predicateFilter),
                     pipeline.OutputSerializer);
-
-                var finalizer = method.Name == "LastOrDefault" ? s_singleOrDefaultFinalizer : s_singleFinalizer;
-
-                return ExecutableQuery.Create(
-                    provider,
-                    pipeline,
-                    finalizer);
             }
 
-            throw new ExpressionNotSupportedException(expression);
+            pipeline = pipeline.AddStages(
+                AstStage.Group(
+                    id: BsonNull.Value,
+                    fields: AstExpression.AccumulatorField("_last", AstUnaryAccumulatorOperator.Last, AstExpression.RootVar)),
+                AstStage.ReplaceRoot(AstExpression.GetField(AstExpression.RootVar, "_last")),
+                pipeline.OutputSerializer);
+
+            var finalizer = method.Name == "LastOrDefault" ? s_singleOrDefaultFinalizer : s_singleFinalizer;
+
+            return ExecutableQuery.Create(
+                provider,
+                pipeline,
+                finalizer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

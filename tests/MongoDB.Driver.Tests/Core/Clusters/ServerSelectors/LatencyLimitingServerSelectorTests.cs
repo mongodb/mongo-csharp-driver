@@ -21,46 +21,45 @@ using MongoDB.Driver.Core.Helpers;
 using MongoDB.Driver.Core.Servers;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Clusters.ServerSelectors
+namespace MongoDB.Driver.Core.Clusters.ServerSelectors;
+
+public class LatencyLimitingServerSelectorTests
 {
-    public class LatencyLimitingServerSelectorTests
+    private readonly ClusterDescription _description;
+
+    public LatencyLimitingServerSelectorTests()
     {
-        private readonly ClusterDescription _description;
+        var clusterId = new ClusterId();
+        _description = new ClusterDescription(
+            clusterId,
+            false,
+            null,
+            ClusterType.Unknown,
+            [
+                ServerDescriptionHelper.Connected(clusterId, new DnsEndPoint("localhost", 27017), averageRoundTripTime: TimeSpan.FromMilliseconds(10)),
+                ServerDescriptionHelper.Connected(clusterId, new DnsEndPoint("localhost", 27018), averageRoundTripTime: TimeSpan.FromMilliseconds(30)),
+                ServerDescriptionHelper.Connected(clusterId, new DnsEndPoint("localhost", 27019), averageRoundTripTime: TimeSpan.FromMilliseconds(20))
+            ]);
+    }
 
-        public LatencyLimitingServerSelectorTests()
-        {
-            var clusterId = new ClusterId();
-            _description = new ClusterDescription(
-                clusterId,
-                false,
-                null,
-                ClusterType.Unknown,
-                [
-                    ServerDescriptionHelper.Connected(clusterId, new DnsEndPoint("localhost", 27017), averageRoundTripTime: TimeSpan.FromMilliseconds(10)),
-                    ServerDescriptionHelper.Connected(clusterId, new DnsEndPoint("localhost", 27018), averageRoundTripTime: TimeSpan.FromMilliseconds(30)),
-                    ServerDescriptionHelper.Connected(clusterId, new DnsEndPoint("localhost", 27019), averageRoundTripTime: TimeSpan.FromMilliseconds(20))
-                ]);
-        }
+    [Fact]
+    public void Should_select_all_the_servers_within_the_latency()
+    {
+        var subject = new LatencyLimitingServerSelector(TimeSpan.FromMilliseconds(15));
 
-        [Fact]
-        public void Should_select_all_the_servers_within_the_latency()
-        {
-            var subject = new LatencyLimitingServerSelector(TimeSpan.FromMilliseconds(15));
+        var result = subject.SelectServers(_description, _description.Servers).ToList();
 
-            var result = subject.SelectServers(_description, _description.Servers).ToList();
+        result.Count.Should().Be(2);
+        result.Should().BeEquivalentTo(new[] { _description.Servers[0], _description.Servers[2] });
+    }
 
-            result.Count.Should().Be(2);
-            result.Should().BeEquivalentTo(new[] { _description.Servers[0], _description.Servers[2] });
-        }
+    [Fact]
+    public void Should_select_no_servers_when_none_exist()
+    {
+        var subject = new LatencyLimitingServerSelector(TimeSpan.FromMilliseconds(15));
 
-        [Fact]
-        public void Should_select_no_servers_when_none_exist()
-        {
-            var subject = new LatencyLimitingServerSelector(TimeSpan.FromMilliseconds(15));
+        var result = subject.SelectServers(_description, Enumerable.Empty<ServerDescription>()).ToList();
 
-            var result = subject.SelectServers(_description, Enumerable.Empty<ServerDescription>()).ToList();
-
-            result.Should().BeEmpty();
-        }
+        result.Should().BeEmpty();
     }
 }

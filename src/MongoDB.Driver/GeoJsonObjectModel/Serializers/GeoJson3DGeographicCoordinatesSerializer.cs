@@ -16,49 +16,48 @@
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
+namespace MongoDB.Driver.GeoJsonObjectModel.Serializers;
+
+/// <summary>
+/// Represents a serializer for a GeoJson3DGeographicCoordinates value.
+/// </summary>
+public class GeoJson3DGeographicCoordinatesSerializer : ClassSerializerBase<GeoJson3DGeographicCoordinates>
 {
+    private static readonly IBsonSerializer<double> s_doubleSerializer = new DoubleSerializer();
+
     /// <summary>
-    /// Represents a serializer for a GeoJson3DGeographicCoordinates value.
+    /// Deserializes a value.
     /// </summary>
-    public class GeoJson3DGeographicCoordinatesSerializer : ClassSerializerBase<GeoJson3DGeographicCoordinates>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>The value.</returns>
+    protected override GeoJson3DGeographicCoordinates DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
     {
-        private static readonly IBsonSerializer<double> s_doubleSerializer = new DoubleSerializer();
+        var bsonReader = context.Reader;
 
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>The value.</returns>
-        protected override GeoJson3DGeographicCoordinates DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var bsonReader = context.Reader;
+        bsonReader.ReadStartArray();
+        var longitude = s_doubleSerializer.Deserialize(context);
+        var latitude = s_doubleSerializer.Deserialize(context);
+        var altitude = s_doubleSerializer.Deserialize(context);
+        bsonReader.ReadEndArray();
 
-            bsonReader.ReadStartArray();
-            var longitude = s_doubleSerializer.Deserialize(context);
-            var latitude = s_doubleSerializer.Deserialize(context);
-            var altitude = s_doubleSerializer.Deserialize(context);
-            bsonReader.ReadEndArray();
+        return new GeoJson3DGeographicCoordinates(longitude, latitude, altitude);
+    }
 
-            return new GeoJson3DGeographicCoordinates(longitude, latitude, altitude);
-        }
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The value.</param>
+    protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, GeoJson3DGeographicCoordinates value)
+    {
+        var bsonWriter = context.Writer;
 
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The value.</param>
-        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, GeoJson3DGeographicCoordinates value)
-        {
-            var bsonWriter = context.Writer;
-
-            bsonWriter.WriteStartArray();
-            bsonWriter.WriteDouble(value.Longitude);
-            bsonWriter.WriteDouble(value.Latitude);
-            bsonWriter.WriteDouble(value.Altitude);
-            bsonWriter.WriteEndArray();
-        }
+        bsonWriter.WriteStartArray();
+        bsonWriter.WriteDouble(value.Longitude);
+        bsonWriter.WriteDouble(value.Latitude);
+        bsonWriter.WriteDouble(value.Altitude);
+        bsonWriter.WriteEndArray();
     }
 }

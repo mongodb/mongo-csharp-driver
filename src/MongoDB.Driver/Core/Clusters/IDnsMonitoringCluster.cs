@@ -17,12 +17,11 @@ using System;
 using System.Collections.Generic;
 using System.Net;
 
-namespace MongoDB.Driver.Core.Clusters
+namespace MongoDB.Driver.Core.Clusters;
+
+internal interface IDnsMonitoringCluster
 {
-    internal interface IDnsMonitoringCluster
-    {
-        void ProcessDnsException(Exception exception);
-        void ProcessDnsResults(List<DnsEndPoint> endPoints);
-        bool ShouldDnsMonitorStop();
-    }
+    void ProcessDnsException(Exception exception);
+    void ProcessDnsResults(List<DnsEndPoint> endPoints);
+    bool ShouldDnsMonitorStop();
 }

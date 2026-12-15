@@ -13,43 +13,42 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents the options parameter for <see cref="Mql.DeserializeEJson{TInput, TOutput}(TInput, DeserializeEJsonOptions{TOutput})"/>.
+/// </summary>
+public abstract class DeserializeEJsonOptions
 {
+    internal abstract bool OnErrorWasSet(out object onError);
+}
+
+/// <summary>
+/// Represents the options parameter for <see cref="Mql.DeserializeEJson{TInput, TOutput}(TInput, DeserializeEJsonOptions{TOutput})"/>.
+/// This class allows setting 'onError'.
+/// </summary>
+/// <typeparam name="TOutput">The type of 'onError'.</typeparam>
+public class DeserializeEJsonOptions<TOutput> : DeserializeEJsonOptions
+{
+    private TOutput _onError;
+    private bool _onErrorWasSet;
+
     /// <summary>
-    /// Represents the options parameter for <see cref="Mql.DeserializeEJson{TInput, TOutput}(TInput, DeserializeEJsonOptions{TOutput})"/>.
+    /// The onError parameter.
     /// </summary>
-    public abstract class DeserializeEJsonOptions
+    public TOutput OnError
     {
-        internal abstract bool OnErrorWasSet(out object onError);
+        get => _onError;
+        set
+        {
+            _onError = value;
+            _onErrorWasSet = true;
+        }
     }
 
-    /// <summary>
-    /// Represents the options parameter for <see cref="Mql.DeserializeEJson{TInput, TOutput}(TInput, DeserializeEJsonOptions{TOutput})"/>.
-    /// This class allows setting 'onError'.
-    /// </summary>
-    /// <typeparam name="TOutput">The type of 'onError'.</typeparam>
-    public class DeserializeEJsonOptions<TOutput> : DeserializeEJsonOptions
+    internal override bool OnErrorWasSet(out object onError)
     {
-        private TOutput _onError;
-        private bool _onErrorWasSet;
-
-        /// <summary>
-        /// The onError parameter.
-        /// </summary>
-        public TOutput OnError
-        {
-            get => _onError;
-            set
-            {
-                _onError = value;
-                _onErrorWasSet = true;
-            }
-        }
-
-        internal override bool OnErrorWasSet(out object onError)
-        {
-            onError = _onError;
-            return _onErrorWasSet;
-        }
+        onError = _onError;
+        return _onErrorWasSet;
     }
 }

@@ -20,268 +20,267 @@ using System.Threading;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Clusters.ServerSelectors
+namespace MongoDB.Driver.Core.Clusters.ServerSelectors;
+
+/// <summary>
+/// Represents a selector that selects servers based on a read preference.
+/// </summary>
+public class ReadPreferenceServerSelector : IServerSelector
 {
+    #region static
+    private static readonly ServerDescription[] s_noServers = new ServerDescription[0];
+    private static readonly ReadPreferenceServerSelector s_primary = new ReadPreferenceServerSelector(ReadPreference.Primary);
+
     /// <summary>
-    /// Represents a selector that selects servers based on a read preference.
+    /// Gets a ReadPreferenceServerSelector that selects the Primary.
     /// </summary>
-    public class ReadPreferenceServerSelector : IServerSelector
+    /// <value>
+    /// A server selector.
+    /// </value>
+    public static ReadPreferenceServerSelector Primary
     {
-        #region static
-        private static readonly ServerDescription[] s_noServers = new ServerDescription[0];
-        private static readonly ReadPreferenceServerSelector s_primary = new ReadPreferenceServerSelector(ReadPreference.Primary);
+        get { return s_primary; }
+    }
+    #endregion
 
-        /// <summary>
-        /// Gets a ReadPreferenceServerSelector that selects the Primary.
-        /// </summary>
-        /// <value>
-        /// A server selector.
-        /// </value>
-        public static ReadPreferenceServerSelector Primary
+    private readonly TimeSpan? _maxStaleness; // with InfiniteTimespan converted to null
+    private readonly ReadPreference _readPreference;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ReadPreferenceServerSelector"/> class.
+    /// </summary>
+    /// <param name="readPreference">The read preference.</param>
+    public ReadPreferenceServerSelector(ReadPreference readPreference)
+    {
+        _readPreference = Ensure.IsNotNull(readPreference, nameof(readPreference));
+        if (readPreference.MaxStaleness == Timeout.InfiniteTimeSpan)
         {
-            get { return s_primary; }
+            _maxStaleness = null;
         }
-        #endregion
-
-        private readonly TimeSpan? _maxStaleness; // with InfiniteTimespan converted to null
-        private readonly ReadPreference _readPreference;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ReadPreferenceServerSelector"/> class.
-        /// </summary>
-        /// <param name="readPreference">The read preference.</param>
-        public ReadPreferenceServerSelector(ReadPreference readPreference)
+        else
         {
-            _readPreference = Ensure.IsNotNull(readPreference, nameof(readPreference));
-            if (readPreference.MaxStaleness == Timeout.InfiniteTimeSpan)
-            {
-                _maxStaleness = null;
-            }
-            else
-            {
-                _maxStaleness = readPreference.MaxStaleness;
-            }
+            _maxStaleness = readPreference.MaxStaleness;
+        }
+    }
+
+    /// <inheritdoc/>
+    public IEnumerable<ServerDescription> SelectServers(ClusterDescription cluster, IEnumerable<ServerDescription> servers)
+    {
+        if (cluster.DirectConnection)
+        {
+            return servers;
         }
 
-        /// <inheritdoc/>
-        public IEnumerable<ServerDescription> SelectServers(ClusterDescription cluster, IEnumerable<ServerDescription> servers)
+        switch (cluster.Type)
         {
-            if (cluster.DirectConnection)
-            {
-                return servers;
-            }
+            case ClusterType.ReplicaSet: return SelectForReplicaSet(cluster, servers);
+            case ClusterType.Sharded: return SelectForShardedCluster(servers);
+            case ClusterType.Standalone: return SelectForStandaloneCluster(servers);
+            case ClusterType.Unknown: return s_noServers;
+            case ClusterType.LoadBalanced: return SelectForLoadBalancedCluster(servers);
+            default:
+                var message = string.Format("ReadPreferenceServerSelector is not implemented for cluster of type: {0}.", cluster.Type);
+                throw new NotImplementedException(message);
+        }
+    }
 
-            switch (cluster.Type)
-            {
-                case ClusterType.ReplicaSet: return SelectForReplicaSet(cluster, servers);
-                case ClusterType.Sharded: return SelectForShardedCluster(servers);
-                case ClusterType.Standalone: return SelectForStandaloneCluster(servers);
-                case ClusterType.Unknown: return s_noServers;
-                case ClusterType.LoadBalanced: return SelectForLoadBalancedCluster(servers);
-                default:
-                    var message = string.Format("ReadPreferenceServerSelector is not implemented for cluster of type: {0}.", cluster.Type);
-                    throw new NotImplementedException(message);
-            }
+    /// <inheritdoc/>
+    public override string ToString()
+    {
+        return string.Format("ReadPreferenceServerSelector{{ ReadPreference = {0} }}", _readPreference);
+    }
+
+    private IEnumerable<ServerDescription> SelectByTagSets(IEnumerable<ServerDescription> servers)
+    {
+        var tagSets = _readPreference.TagSets;
+        if (tagSets == null || !tagSets.Any())
+        {
+            return servers;
         }
 
-        /// <inheritdoc/>
-        public override string ToString()
+        foreach (var tagSet in _readPreference.TagSets)
         {
-            return string.Format("ReadPreferenceServerSelector{{ ReadPreference = {0} }}", _readPreference);
-        }
-
-        private IEnumerable<ServerDescription> SelectByTagSets(IEnumerable<ServerDescription> servers)
-        {
-            var tagSets = _readPreference.TagSets;
-            if (tagSets == null || !tagSets.Any())
+            var matchingServers = new List<ServerDescription>();
+            foreach (var server in servers)
             {
-                return servers;
-            }
-
-            foreach (var tagSet in _readPreference.TagSets)
-            {
-                var matchingServers = new List<ServerDescription>();
-                foreach (var server in servers)
+                // A server with no tags should match an empty tag set
+                if (server.Tags == null)
                 {
-                    // A server with no tags should match an empty tag set
-                    if (server.Tags == null)
-                    {
-                        if (tagSet.IsEmpty)
-                        {
-                            matchingServers.Add(server);
-                        }
-                    }
-                    else if (server.Tags.ContainsAll(tagSet))
+                    if (tagSet.IsEmpty)
                     {
                         matchingServers.Add(server);
                     }
                 }
-
-                if (matchingServers.Count > 0)
+                else if (server.Tags.ContainsAll(tagSet))
                 {
-                    return matchingServers;
+                    matchingServers.Add(server);
                 }
             }
 
-            return s_noServers;
-        }
-
-        private IEnumerable<ServerDescription> SelectForReplicaSet(ClusterDescription cluster, IEnumerable<ServerDescription> servers)
-        {
-            EnsureMaxStalenessIsValid(cluster);
-
-            servers = new CachedEnumerable<ServerDescription>(servers); // prevent multiple enumeration
-
-            switch (_readPreference.ReadPreferenceMode)
+            if (matchingServers.Count > 0)
             {
-                case ReadPreferenceMode.Primary:
-                    return SelectPrimary(servers);
-
-                case ReadPreferenceMode.PrimaryPreferred:
-                    var primary = SelectPrimary(servers);
-                    if (primary.Count != 0)
-                    {
-                        return primary;
-                    }
-                    else
-                    {
-                        return SelectByTagSets(SelectFreshSecondaries(cluster, servers));
-                    }
-
-                case ReadPreferenceMode.Secondary:
-                    return SelectByTagSets(SelectFreshSecondaries(cluster, servers));
-
-                case ReadPreferenceMode.SecondaryPreferred:
-                    var selectedSecondaries = SelectByTagSets(SelectFreshSecondaries(cluster, servers)).ToList();
-                    if (selectedSecondaries.Count != 0)
-                    {
-                        return selectedSecondaries;
-                    }
-                    else
-                    {
-                        return SelectPrimary(servers);
-                    }
-
-                case ReadPreferenceMode.Nearest:
-                    return SelectByTagSets(SelectPrimary(servers).Concat(SelectFreshSecondaries(cluster, servers)));
-
-                default:
-                    throw new ArgumentException("Invalid ReadPreferenceMode.");
+                return matchingServers;
             }
         }
 
-        private IEnumerable<ServerDescription> SelectForShardedCluster(IEnumerable<ServerDescription> servers)
-        {
-            return servers.Where(n => n.Type == ServerType.ShardRouter); // ReadPreference will be sent to mongos
-        }
+        return s_noServers;
+    }
 
-        private IEnumerable<ServerDescription> SelectForStandaloneCluster(IEnumerable<ServerDescription> servers)
-        {
-            return servers.Where(n => n.Type == ServerType.Standalone); // standalone servers match any ReadPreference (to facilitate testing)
-        }
+    private IEnumerable<ServerDescription> SelectForReplicaSet(ClusterDescription cluster, IEnumerable<ServerDescription> servers)
+    {
+        EnsureMaxStalenessIsValid(cluster);
 
-        private IEnumerable<ServerDescription> SelectForLoadBalancedCluster(IEnumerable<ServerDescription> servers)
-        {
-            return servers.Where(n => n.Type == ServerType.LoadBalanced);
-        }
+        servers = new CachedEnumerable<ServerDescription>(servers); // prevent multiple enumeration
 
-        private List<ServerDescription> SelectPrimary(IEnumerable<ServerDescription> servers)
+        switch (_readPreference.ReadPreferenceMode)
         {
-            var primary = servers.Where(s => s.Type == ServerType.ReplicaSetPrimary).ToList();
-            if (primary.Count > 1)
-            {
-                throw new MongoClientException($"More than one primary found: [{string.Join(", ", servers.Select(s => s.ToString()))}].");
-            }
-            return primary; // returned as a list because otherwise some callers would have to create a new list
-        }
+            case ReadPreferenceMode.Primary:
+                return SelectPrimary(servers);
 
-        private IEnumerable<ServerDescription> SelectSecondaries(IEnumerable<ServerDescription> servers)
-        {
-            return servers.Where(s => s.Type == ServerType.ReplicaSetSecondary);
-        }
-
-        private IEnumerable<ServerDescription> SelectFreshSecondaries(ClusterDescription cluster, IEnumerable<ServerDescription> servers)
-        {
-            var secondaries = SelectSecondaries(servers);
-
-            if (_maxStaleness.HasValue)
-            {
-                var primary = SelectPrimary(cluster.Servers).SingleOrDefault();
-                if (primary == null)
+            case ReadPreferenceMode.PrimaryPreferred:
+                var primary = SelectPrimary(servers);
+                if (primary.Count != 0)
                 {
-                    return SelectFreshSecondariesWithNoPrimary(secondaries);
+                    return primary;
                 }
                 else
                 {
-
-                    return SelectFreshSecondariesWithPrimary(primary, secondaries);
+                    return SelectByTagSets(SelectFreshSecondaries(cluster, servers));
                 }
+
+            case ReadPreferenceMode.Secondary:
+                return SelectByTagSets(SelectFreshSecondaries(cluster, servers));
+
+            case ReadPreferenceMode.SecondaryPreferred:
+                var selectedSecondaries = SelectByTagSets(SelectFreshSecondaries(cluster, servers)).ToList();
+                if (selectedSecondaries.Count != 0)
+                {
+                    return selectedSecondaries;
+                }
+                else
+                {
+                    return SelectPrimary(servers);
+                }
+
+            case ReadPreferenceMode.Nearest:
+                return SelectByTagSets(SelectPrimary(servers).Concat(SelectFreshSecondaries(cluster, servers)));
+
+            default:
+                throw new ArgumentException("Invalid ReadPreferenceMode.");
+        }
+    }
+
+    private IEnumerable<ServerDescription> SelectForShardedCluster(IEnumerable<ServerDescription> servers)
+    {
+        return servers.Where(n => n.Type == ServerType.ShardRouter); // ReadPreference will be sent to mongos
+    }
+
+    private IEnumerable<ServerDescription> SelectForStandaloneCluster(IEnumerable<ServerDescription> servers)
+    {
+        return servers.Where(n => n.Type == ServerType.Standalone); // standalone servers match any ReadPreference (to facilitate testing)
+    }
+
+    private IEnumerable<ServerDescription> SelectForLoadBalancedCluster(IEnumerable<ServerDescription> servers)
+    {
+        return servers.Where(n => n.Type == ServerType.LoadBalanced);
+    }
+
+    private List<ServerDescription> SelectPrimary(IEnumerable<ServerDescription> servers)
+    {
+        var primary = servers.Where(s => s.Type == ServerType.ReplicaSetPrimary).ToList();
+        if (primary.Count > 1)
+        {
+            throw new MongoClientException($"More than one primary found: [{string.Join(", ", servers.Select(s => s.ToString()))}].");
+        }
+        return primary; // returned as a list because otherwise some callers would have to create a new list
+    }
+
+    private IEnumerable<ServerDescription> SelectSecondaries(IEnumerable<ServerDescription> servers)
+    {
+        return servers.Where(s => s.Type == ServerType.ReplicaSetSecondary);
+    }
+
+    private IEnumerable<ServerDescription> SelectFreshSecondaries(ClusterDescription cluster, IEnumerable<ServerDescription> servers)
+    {
+        var secondaries = SelectSecondaries(servers);
+
+        if (_maxStaleness.HasValue)
+        {
+            var primary = SelectPrimary(cluster.Servers).SingleOrDefault();
+            if (primary == null)
+            {
+                return SelectFreshSecondariesWithNoPrimary(secondaries);
             }
             else
             {
-                return secondaries;
+
+                return SelectFreshSecondariesWithPrimary(primary, secondaries);
             }
         }
-
-        private IEnumerable<ServerDescription> SelectFreshSecondariesWithNoPrimary(IEnumerable<ServerDescription> secondaries)
+        else
         {
-            var smax = secondaries
-                .OrderByDescending(s => s.LastWriteTimestamp)
-                .FirstOrDefault();
-            if (smax == null)
+            return secondaries;
+        }
+    }
+
+    private IEnumerable<ServerDescription> SelectFreshSecondariesWithNoPrimary(IEnumerable<ServerDescription> secondaries)
+    {
+        var smax = secondaries
+            .OrderByDescending(s => s.LastWriteTimestamp)
+            .FirstOrDefault();
+        if (smax == null)
+        {
+            return Enumerable.Empty<ServerDescription>();
+        }
+
+        return secondaries
+            .Where(s =>
             {
-                return Enumerable.Empty<ServerDescription>();
+                var estimatedStaleness = smax.LastWriteTimestamp.Value - s.LastWriteTimestamp.Value + s.HeartbeatInterval;
+                return estimatedStaleness <= _maxStaleness;
+            });
+    }
+
+    private IEnumerable<ServerDescription> SelectFreshSecondariesWithPrimary(ServerDescription primary, IEnumerable<ServerDescription> secondaries)
+    {
+        var p = primary;
+        return secondaries
+            .Where(s =>
+            {
+                var estimatedStaleness = (s.LastUpdateTimestamp - s.LastWriteTimestamp.Value) - (p.LastUpdateTimestamp - p.LastWriteTimestamp.Value) + s.HeartbeatInterval;
+                return estimatedStaleness <= _maxStaleness;
+            });
+    }
+
+    private void EnsureMaxStalenessIsValid(ClusterDescription cluster)
+    {
+        if (_maxStaleness.HasValue)
+        {
+            if (_maxStaleness.Value < TimeSpan.FromSeconds(90))
+            {
+                var message = string.Format(
+                    "Max staleness ({0} seconds) must greater than or equal to 90 seconds.",
+                    (int)_maxStaleness.Value.TotalSeconds);
+                throw new Exception(message);
             }
 
-            return secondaries
-                .Where(s =>
-                {
-                    var estimatedStaleness = smax.LastWriteTimestamp.Value - s.LastWriteTimestamp.Value + s.HeartbeatInterval;
-                    return estimatedStaleness <= _maxStaleness;
-                });
-        }
-
-        private IEnumerable<ServerDescription> SelectFreshSecondariesWithPrimary(ServerDescription primary, IEnumerable<ServerDescription> secondaries)
-        {
-            var p = primary;
-            return secondaries
-                .Where(s =>
-                {
-                    var estimatedStaleness = (s.LastUpdateTimestamp - s.LastWriteTimestamp.Value) - (p.LastUpdateTimestamp - p.LastWriteTimestamp.Value) + s.HeartbeatInterval;
-                    return estimatedStaleness <= _maxStaleness;
-                });
-        }
-
-        private void EnsureMaxStalenessIsValid(ClusterDescription cluster)
-        {
-            if (_maxStaleness.HasValue)
+            var anyServer = cluster.Servers.FirstOrDefault();
+            if (anyServer == null)
             {
-                if (_maxStaleness.Value < TimeSpan.FromSeconds(90))
-                {
-                    var message = string.Format(
-                        "Max staleness ({0} seconds) must greater than or equal to 90 seconds.",
-                        (int)_maxStaleness.Value.TotalSeconds);
-                    throw new Exception(message);
-                }
+                return;
+            }
 
-                var anyServer = cluster.Servers.FirstOrDefault();
-                if (anyServer == null)
-                {
-                    return;
-                }
+            var heartbeatInterval = anyServer.HeartbeatInterval; // all servers have the same HeartbeatInterval
+            var idleWritePeriod = TimeSpan.FromSeconds(10);
 
-                var heartbeatInterval = anyServer.HeartbeatInterval; // all servers have the same HeartbeatInterval
-                var idleWritePeriod = TimeSpan.FromSeconds(10);
-
-                if (_maxStaleness.Value < heartbeatInterval + idleWritePeriod)
-                {
-                    var message = string.Format(
-                        "Max staleness ({0} seconds) must greater than or equal to heartbeat interval ({1} seconds) plus idle write period ({2} seconds).",
-                        (int)_maxStaleness.Value.TotalSeconds,
-                        (int)heartbeatInterval.TotalSeconds,
-                        (int)idleWritePeriod.TotalSeconds);
-                    throw new Exception(message);
-                }
+            if (_maxStaleness.Value < heartbeatInterval + idleWritePeriod)
+            {
+                var message = string.Format(
+                    "Max staleness ({0} seconds) must greater than or equal to heartbeat interval ({1} seconds) plus idle write period ({2} seconds).",
+                    (int)_maxStaleness.Value.TotalSeconds,
+                    (int)heartbeatInterval.TotalSeconds,
+                    (int)idleWritePeriod.TotalSeconds);
+                throw new Exception(message);
             }
         }
     }

@@ -26,544 +26,543 @@ using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class WindowMethodToAggregationExpressionTranslator
 {
-    internal static class WindowMethodToAggregationExpressionTranslator
+    private static readonly IReadOnlyMethodInfoSet s_nullaryOverloads = MethodInfoSet.Create(
+    [
+        WindowMethod.Count,
+        WindowMethod.DenseRank,
+        WindowMethod.DocumentNumber,
+        WindowMethod.Rank
+    ]);
+
+    private static readonly IReadOnlyMethodInfoSet s_unaryOverloads = MethodInfoSet.Create(
+    [
+        WindowMethod.AddToSet,
+        WindowMethod.AverageWithDecimal,
+        WindowMethod.AverageWithDouble,
+        WindowMethod.AverageWithInt32,
+        WindowMethod.AverageWithInt64,
+        WindowMethod.AverageWithNullableDecimal,
+        WindowMethod.AverageWithNullableDouble,
+        WindowMethod.AverageWithNullableInt32,
+        WindowMethod.AverageWithNullableInt64,
+        WindowMethod.AverageWithNullableSingle,
+        WindowMethod.AverageWithSingle,
+        WindowMethod.ConcatArrays,
+        WindowMethod.First,
+        WindowMethod.Last,
+        WindowMethod.Locf,
+        WindowMethod.Max,
+        WindowMethod.Min,
+        WindowMethod.Push,
+        WindowMethod.SetUnion,
+        WindowMethod.StandardDeviationPopulationWithDecimal,
+        WindowMethod.StandardDeviationPopulationWithDouble,
+        WindowMethod.StandardDeviationPopulationWithInt32,
+        WindowMethod.StandardDeviationPopulationWithInt64,
+        WindowMethod.StandardDeviationPopulationWithNullableDecimal,
+        WindowMethod.StandardDeviationPopulationWithNullableDouble,
+        WindowMethod.StandardDeviationPopulationWithNullableInt32,
+        WindowMethod.StandardDeviationPopulationWithNullableInt64,
+        WindowMethod.StandardDeviationPopulationWithNullableSingle,
+        WindowMethod.StandardDeviationPopulationWithSingle,
+        WindowMethod.StandardDeviationSampleWithDecimal,
+        WindowMethod.StandardDeviationSampleWithDouble,
+        WindowMethod.StandardDeviationSampleWithInt32,
+        WindowMethod.StandardDeviationSampleWithInt64,
+        WindowMethod.StandardDeviationSampleWithNullableDecimal,
+        WindowMethod.StandardDeviationSampleWithNullableDouble,
+        WindowMethod.StandardDeviationSampleWithNullableInt32,
+        WindowMethod.StandardDeviationSampleWithNullableInt64,
+        WindowMethod.StandardDeviationSampleWithNullableSingle,
+        WindowMethod.StandardDeviationSampleWithSingle,
+        WindowMethod.SumWithDecimal,
+        WindowMethod.SumWithDouble,
+        WindowMethod.SumWithInt32,
+        WindowMethod.SumWithInt64,
+        WindowMethod.SumWithNullableDecimal,
+        WindowMethod.SumWithNullableDouble,
+        WindowMethod.SumWithNullableInt32,
+        WindowMethod.SumWithNullableInt64,
+        WindowMethod.SumWithNullableSingle,
+        WindowMethod.SumWithSingle
+    ]);
+
+    private static readonly IReadOnlyMethodInfoSet s_binaryOverloads = MethodInfoSet.Create(
+    [
+        WindowMethod.CovariancePopulationWithDecimals,
+        WindowMethod.CovariancePopulationWithDoubles,
+        WindowMethod.CovariancePopulationWithInt32s,
+        WindowMethod.CovariancePopulationWithInt64s,
+        WindowMethod.CovariancePopulationWithNullableDecimals,
+        WindowMethod.CovariancePopulationWithNullableDoubles,
+        WindowMethod.CovariancePopulationWithNullableInt32s,
+        WindowMethod.CovariancePopulationWithNullableInt64s,
+        WindowMethod.CovariancePopulationWithNullableSingles,
+        WindowMethod.CovariancePopulationWithSingles,
+        WindowMethod.CovarianceSampleWithDecimals,
+        WindowMethod.CovarianceSampleWithDoubles,
+        WindowMethod.CovarianceSampleWithInt32s,
+        WindowMethod.CovarianceSampleWithInt64s,
+        WindowMethod.CovarianceSampleWithNullableDecimals,
+        WindowMethod.CovarianceSampleWithNullableDoubles,
+        WindowMethod.CovarianceSampleWithNullableInt32s,
+        WindowMethod.CovarianceSampleWithNullableInt64s,
+        WindowMethod.CovarianceSampleWithNullableSingles,
+        WindowMethod.CovarianceSampleWithSingles
+    ]);
+
+    private static readonly IReadOnlyMethodInfoSet s_derivativeOrIntegralOverloads = MethodInfoSet.Create(
+    [
+        WindowMethod.DerivativeWithDecimal,
+        WindowMethod.DerivativeWithDecimalAndUnit,
+        WindowMethod.DerivativeWithDouble,
+        WindowMethod.DerivativeWithDoubleAndUnit,
+        WindowMethod.DerivativeWithInt32,
+        WindowMethod.DerivativeWithInt32AndUnit,
+        WindowMethod.DerivativeWithInt64,
+        WindowMethod.DerivativeWithInt64AndUnit,
+        WindowMethod.DerivativeWithSingle,
+        WindowMethod.DerivativeWithSingleAndUnit,
+        WindowMethod.IntegralWithDecimal,
+        WindowMethod.IntegralWithDecimalAndUnit,
+        WindowMethod.IntegralWithDouble,
+        WindowMethod.IntegralWithDoubleAndUnit,
+        WindowMethod.IntegralWithInt32,
+        WindowMethod.IntegralWithInt32AndUnit,
+        WindowMethod.IntegralWithInt64,
+        WindowMethod.IntegralWithInt64AndUnit,
+        WindowMethod.IntegralWithSingle,
+        WindowMethod.IntegralWithSingleAndUnit
+    ]);
+
+    private static readonly IReadOnlyMethodInfoSet s_exponentialMovingAverageOverloads = MethodInfoSet.Create(
+    [
+        WindowMethod.ExponentialMovingAverageWithDecimal,
+        WindowMethod.ExponentialMovingAverageWithDouble,
+        WindowMethod.ExponentialMovingAverageWithInt32,
+        WindowMethod.ExponentialMovingAverageWithInt64,
+        WindowMethod.ExponentialMovingAverageWithSingle
+    ]);
+
+    private static readonly IReadOnlyMethodInfoSet s_shiftOverloads = MethodInfoSet.Create(
+    [
+        WindowMethod.Shift,
+        WindowMethod.ShiftWithDefaultValue
+    ]);
+
+    private static readonly IReadOnlyMethodInfoSet s_quantileOverloads = MethodInfoSet.Create(
+    [
+        WindowMethod.MedianWithDecimal,
+        WindowMethod.MedianWithDouble,
+        WindowMethod.MedianWithInt32,
+        WindowMethod.MedianWithInt64,
+        WindowMethod.MedianWithNullableDecimal,
+        WindowMethod.MedianWithNullableDouble,
+        WindowMethod.MedianWithNullableInt32,
+        WindowMethod.MedianWithNullableInt64,
+        WindowMethod.MedianWithNullableSingle,
+        WindowMethod.MedianWithSingle,
+        WindowMethod.PercentileWithDecimal,
+        WindowMethod.PercentileWithDouble,
+        WindowMethod.PercentileWithInt32,
+        WindowMethod.PercentileWithInt64,
+        WindowMethod.PercentileWithNullableDecimal,
+        WindowMethod.PercentileWithNullableDouble,
+        WindowMethod.PercentileWithNullableInt32,
+        WindowMethod.PercentileWithNullableInt64,
+        WindowMethod.PercentileWithNullableSingle,
+        WindowMethod.PercentileWithSingle
+    ]);
+
+    public static bool CanTranslate(MethodCallExpression expression)
     {
-        private static readonly IReadOnlyMethodInfoSet s_nullaryOverloads = MethodInfoSet.Create(
-        [
-            WindowMethod.Count,
-            WindowMethod.DenseRank,
-            WindowMethod.DocumentNumber,
-            WindowMethod.Rank
-        ]);
+        return IsWindowMethod(expression.Method);
+    }
 
-        private static readonly IReadOnlyMethodInfoSet s_unaryOverloads = MethodInfoSet.Create(
-        [
-            WindowMethod.AddToSet,
-            WindowMethod.AverageWithDecimal,
-            WindowMethod.AverageWithDouble,
-            WindowMethod.AverageWithInt32,
-            WindowMethod.AverageWithInt64,
-            WindowMethod.AverageWithNullableDecimal,
-            WindowMethod.AverageWithNullableDouble,
-            WindowMethod.AverageWithNullableInt32,
-            WindowMethod.AverageWithNullableInt64,
-            WindowMethod.AverageWithNullableSingle,
-            WindowMethod.AverageWithSingle,
-            WindowMethod.ConcatArrays,
-            WindowMethod.First,
-            WindowMethod.Last,
-            WindowMethod.Locf,
-            WindowMethod.Max,
-            WindowMethod.Min,
-            WindowMethod.Push,
-            WindowMethod.SetUnion,
-            WindowMethod.StandardDeviationPopulationWithDecimal,
-            WindowMethod.StandardDeviationPopulationWithDouble,
-            WindowMethod.StandardDeviationPopulationWithInt32,
-            WindowMethod.StandardDeviationPopulationWithInt64,
-            WindowMethod.StandardDeviationPopulationWithNullableDecimal,
-            WindowMethod.StandardDeviationPopulationWithNullableDouble,
-            WindowMethod.StandardDeviationPopulationWithNullableInt32,
-            WindowMethod.StandardDeviationPopulationWithNullableInt64,
-            WindowMethod.StandardDeviationPopulationWithNullableSingle,
-            WindowMethod.StandardDeviationPopulationWithSingle,
-            WindowMethod.StandardDeviationSampleWithDecimal,
-            WindowMethod.StandardDeviationSampleWithDouble,
-            WindowMethod.StandardDeviationSampleWithInt32,
-            WindowMethod.StandardDeviationSampleWithInt64,
-            WindowMethod.StandardDeviationSampleWithNullableDecimal,
-            WindowMethod.StandardDeviationSampleWithNullableDouble,
-            WindowMethod.StandardDeviationSampleWithNullableInt32,
-            WindowMethod.StandardDeviationSampleWithNullableInt64,
-            WindowMethod.StandardDeviationSampleWithNullableSingle,
-            WindowMethod.StandardDeviationSampleWithSingle,
-            WindowMethod.SumWithDecimal,
-            WindowMethod.SumWithDouble,
-            WindowMethod.SumWithInt32,
-            WindowMethod.SumWithInt64,
-            WindowMethod.SumWithNullableDecimal,
-            WindowMethod.SumWithNullableDouble,
-            WindowMethod.SumWithNullableInt32,
-            WindowMethod.SumWithNullableInt64,
-            WindowMethod.SumWithNullableSingle,
-            WindowMethod.SumWithSingle
-        ]);
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+    {
+        var method = expression.Method;
+        var parameters = method.GetParameters();
+        var arguments = expression.Arguments.ToArray();
 
-        private static readonly IReadOnlyMethodInfoSet s_binaryOverloads = MethodInfoSet.Create(
-        [
-            WindowMethod.CovariancePopulationWithDecimals,
-            WindowMethod.CovariancePopulationWithDoubles,
-            WindowMethod.CovariancePopulationWithInt32s,
-            WindowMethod.CovariancePopulationWithInt64s,
-            WindowMethod.CovariancePopulationWithNullableDecimals,
-            WindowMethod.CovariancePopulationWithNullableDoubles,
-            WindowMethod.CovariancePopulationWithNullableInt32s,
-            WindowMethod.CovariancePopulationWithNullableInt64s,
-            WindowMethod.CovariancePopulationWithNullableSingles,
-            WindowMethod.CovariancePopulationWithSingles,
-            WindowMethod.CovarianceSampleWithDecimals,
-            WindowMethod.CovarianceSampleWithDoubles,
-            WindowMethod.CovarianceSampleWithInt32s,
-            WindowMethod.CovarianceSampleWithInt64s,
-            WindowMethod.CovarianceSampleWithNullableDecimals,
-            WindowMethod.CovarianceSampleWithNullableDoubles,
-            WindowMethod.CovarianceSampleWithNullableInt32s,
-            WindowMethod.CovarianceSampleWithNullableInt64s,
-            WindowMethod.CovarianceSampleWithNullableSingles,
-            WindowMethod.CovarianceSampleWithSingles
-        ]);
-
-        private static readonly IReadOnlyMethodInfoSet s_derivativeOrIntegralOverloads = MethodInfoSet.Create(
-        [
-            WindowMethod.DerivativeWithDecimal,
-            WindowMethod.DerivativeWithDecimalAndUnit,
-            WindowMethod.DerivativeWithDouble,
-            WindowMethod.DerivativeWithDoubleAndUnit,
-            WindowMethod.DerivativeWithInt32,
-            WindowMethod.DerivativeWithInt32AndUnit,
-            WindowMethod.DerivativeWithInt64,
-            WindowMethod.DerivativeWithInt64AndUnit,
-            WindowMethod.DerivativeWithSingle,
-            WindowMethod.DerivativeWithSingleAndUnit,
-            WindowMethod.IntegralWithDecimal,
-            WindowMethod.IntegralWithDecimalAndUnit,
-            WindowMethod.IntegralWithDouble,
-            WindowMethod.IntegralWithDoubleAndUnit,
-            WindowMethod.IntegralWithInt32,
-            WindowMethod.IntegralWithInt32AndUnit,
-            WindowMethod.IntegralWithInt64,
-            WindowMethod.IntegralWithInt64AndUnit,
-            WindowMethod.IntegralWithSingle,
-            WindowMethod.IntegralWithSingleAndUnit
-        ]);
-
-        private static readonly IReadOnlyMethodInfoSet s_exponentialMovingAverageOverloads = MethodInfoSet.Create(
-        [
-            WindowMethod.ExponentialMovingAverageWithDecimal,
-            WindowMethod.ExponentialMovingAverageWithDouble,
-            WindowMethod.ExponentialMovingAverageWithInt32,
-            WindowMethod.ExponentialMovingAverageWithInt64,
-            WindowMethod.ExponentialMovingAverageWithSingle
-        ]);
-
-        private static readonly IReadOnlyMethodInfoSet s_shiftOverloads = MethodInfoSet.Create(
-        [
-            WindowMethod.Shift,
-            WindowMethod.ShiftWithDefaultValue
-        ]);
-
-        private static readonly IReadOnlyMethodInfoSet s_quantileOverloads = MethodInfoSet.Create(
-        [
-            WindowMethod.MedianWithDecimal,
-            WindowMethod.MedianWithDouble,
-            WindowMethod.MedianWithInt32,
-            WindowMethod.MedianWithInt64,
-            WindowMethod.MedianWithNullableDecimal,
-            WindowMethod.MedianWithNullableDouble,
-            WindowMethod.MedianWithNullableInt32,
-            WindowMethod.MedianWithNullableInt64,
-            WindowMethod.MedianWithNullableSingle,
-            WindowMethod.MedianWithSingle,
-            WindowMethod.PercentileWithDecimal,
-            WindowMethod.PercentileWithDouble,
-            WindowMethod.PercentileWithInt32,
-            WindowMethod.PercentileWithInt64,
-            WindowMethod.PercentileWithNullableDecimal,
-            WindowMethod.PercentileWithNullableDouble,
-            WindowMethod.PercentileWithNullableInt32,
-            WindowMethod.PercentileWithNullableInt64,
-            WindowMethod.PercentileWithNullableSingle,
-            WindowMethod.PercentileWithSingle
-        ]);
-
-        public static bool CanTranslate(MethodCallExpression expression)
+        if (IsWindowMethod(method))
         {
-            return IsWindowMethod(expression.Method);
+            var partitionExpression = arguments[0];
+            var partitionTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, partitionExpression);
+            var partitionSerializer = (ISetWindowFieldsPartitionSerializer)partitionTranslation.Serializer;
+            var inputSerializer = partitionSerializer.InputSerializer;
+
+            AstWindow window = null;
+            if (HasArgument<Expression>(parameters, "window", arguments, out var windowExpression))
+            {
+                window = TranslateWindow(context, expression, windowExpression, inputSerializer);
+            }
+
+            if (method.IsOneOf(s_nullaryOverloads))
+            {
+                var @operator = GetNullaryWindowOperator(method);
+                var ast = AstExpression.NullaryWindowExpression(@operator, window);
+                var serializer = context.SerializationDomain.LookupSerializer(method.ReturnType); // TODO: use correct serializer
+                return new TranslatedExpression(expression, ast, serializer);
+            }
+
+            TranslatedExpression selectorTranslation = null;
+            if (HasArgument<LambdaExpression>(parameters, "selector", arguments, out var selectorLambda))
+            {
+                selectorTranslation = TranslateSelector(context, selectorLambda, inputSerializer);
+            }
+
+            if (method.IsOneOf(s_unaryOverloads))
+            {
+                ThrowIfSelectorTranslationIsNull(selectorTranslation);
+                var @operator = GetUnaryWindowOperator(method);
+                var ast = AstExpression.UnaryWindowExpression(@operator, selectorTranslation.Ast, window);
+                var serializer = context.SerializationDomain.LookupSerializer(method.ReturnType); // TODO: use correct serializer
+                return new TranslatedExpression(expression, ast, serializer);
+            }
+
+            if (method.IsOneOf(s_binaryOverloads))
+            {
+                var selector1Lambda = GetArgument<LambdaExpression>(parameters, "selector1", arguments);
+                var selector2Lambda = GetArgument<LambdaExpression>(parameters, "selector2", arguments);
+                var selector1Translation = TranslateSelector(context, selector1Lambda, inputSerializer);
+                var selector2Translation = TranslateSelector(context, selector2Lambda, inputSerializer);
+
+                var @operator = GetBinaryWindowOperator(method);
+                var ast = AstExpression.BinaryWindowExpression(@operator, selector1Translation.Ast, selector2Translation.Ast, window);
+                var serializer = context.SerializationDomain.LookupSerializer(method.ReturnType); // TODO: use correct serializer
+                return new TranslatedExpression(expression, ast, serializer);
+            }
+
+            if (method.IsOneOf(s_derivativeOrIntegralOverloads))
+            {
+                ThrowIfSelectorTranslationIsNull(selectorTranslation);
+                WindowTimeUnit? unit = default;
+                if (HasArgument<Expression>(parameters, "unit", arguments, out var unitExpression))
+                {
+                    unit = unitExpression.GetConstantValue<WindowTimeUnit>(expression);
+                }
+
+                var @operator = GetDerivativeOrIntegralWindowOperator(method);
+                var ast = AstExpression.DerivativeOrIntegralWindowExpression(@operator, selectorTranslation.Ast, unit, window);
+                var serializer = context.SerializationDomain.LookupSerializer(method.ReturnType); // TODO: use correct serializer
+                return new TranslatedExpression(expression, ast, serializer);
+            }
+
+            if (method.IsOneOf(s_exponentialMovingAverageOverloads))
+            {
+                ThrowIfSelectorTranslationIsNull(selectorTranslation);
+                var weightingExpression = arguments[2];
+                var weighting = weightingExpression.GetConstantValue<ExponentialMovingAverageWeighting>(expression);
+
+                var ast = AstExpression.ExponentialMovingAverageWindowExpression(selectorTranslation.Ast, weighting, window);
+                var serializer = context.SerializationDomain.LookupSerializer(method.ReturnType); // TODO: use correct serializer
+                return new TranslatedExpression(expression, ast, serializer);
+            }
+
+            if (method.IsOneOf(s_quantileOverloads))
+            {
+                ThrowIfSelectorTranslationIsNull(selectorTranslation);
+                AstExpression ast;
+
+                if (method.Name == "Percentile")
+                {
+                    // Get the percentiles parameter
+                    var percentilesExpression = GetArgument<Expression>(parameters, "percentiles", arguments);
+                    var percentilesTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, percentilesExpression);
+                    ast = AstExpression.PercentileWindowExpression(selectorTranslation.Ast, percentilesTranslation.Ast, window);
+                }
+                else
+                {
+                    ast = AstExpression.MedianWindowExpression(selectorTranslation.Ast, window);
+                }
+
+                var serializer = StandardSerializers.GetSerializer(method.ReturnType);
+                return new TranslatedExpression(expression, ast, serializer);
+            }
+
+            if (method.IsOneOf(WindowMethod.PickOverloads))
+            {
+                ThrowIfSelectorTranslationIsNull(selectorTranslation);
+                var @operator = GetPickAccumulatorOperator(method);
+
+                AstSortFields sortBy = null;
+                if (HasArgument<Expression>(parameters, "sortBy", arguments, out var sortByExpression))
+                {
+                    var sortByDefinition = PickMethodToAggregationExpressionTranslator.GetSortByDefinition(sortByExpression, expression);
+                    sortBy = PickMethodToAggregationExpressionTranslator.TranslateSortByDefinition(expression, sortByExpression, sortByDefinition, inputSerializer, context.SerializationDomain, context.TranslationOptions);
+                }
+
+                AstExpression n = null;
+                if (HasArgument<Expression>(parameters, "n", arguments, out var nExpression))
+                {
+                    n = ExpressionToAggregationExpressionTranslator.Translate(context, nExpression).Ast;
+                }
+
+                var ast = AstExpression.PickWindowExpression(@operator, sortBy, selectorTranslation.Ast, n, window);
+                var serializer = context.GetSerializer(expression);
+                return new TranslatedExpression(expression, ast, serializer);
+            }
+
+            if (method.IsOneOf(WindowMethod.MinMaxScalerOverloads))
+            {
+                ThrowIfSelectorTranslationIsNull(selectorTranslation);
+                var min = GetArgument<Expression>(parameters, "min", arguments).GetConstantValue<double>(expression);
+                var max = GetArgument<Expression>(parameters, "max", arguments).GetConstantValue<double>(expression);
+
+                var ast = AstExpression.MinMaxScalerWindowExpression(
+                    selectorTranslation.Ast,
+                    AstExpression.Constant(min),
+                    AstExpression.Constant(max),
+                    window);
+                var serializer = context.GetSerializer(expression);
+                return new TranslatedExpression(expression, ast, serializer);
+            }
+
+            if (method.IsOneOf(s_shiftOverloads))
+            {
+                ThrowIfSelectorTranslationIsNull(selectorTranslation);
+                var byExpression = arguments[2];
+                var by = byExpression.GetConstantValue<int>(expression);
+
+                AstExpression defaultValue = null;
+                if (method.Is(WindowMethod.ShiftWithDefaultValue))
+                {
+                    var defaultValueExpression = arguments[3];
+                    var defaultValueTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, defaultValueExpression);
+                    defaultValue = defaultValueTranslation.Ast;
+                }
+
+                var ast = AstExpression.ShiftWindowExpression(selectorTranslation.Ast, by, defaultValue);
+                var serializer = context.SerializationDomain.LookupSerializer(method.ReturnType); // TODO: use correct serializer
+                return new TranslatedExpression(expression, ast, serializer);
+            }
         }
 
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        throw new ExpressionNotSupportedException(expression);
+    }
+
+    private static TExpression GetArgument<TExpression>(ParameterInfo[] parameters, string parameterName, Expression[] arguments)
+        where TExpression : Expression
+    {
+        if (HasArgument<TExpression>(parameters, parameterName, arguments, out TExpression argument))
         {
-            var method = expression.Method;
-            var parameters = method.GetParameters();
-            var arguments = expression.Arguments.ToArray();
+            return argument;
+        }
 
-            if (IsWindowMethod(method))
+        throw new InvalidOperationException($"There is no parameter named {parameterName}.");
+    }
+
+    public static AstBinaryWindowOperator GetBinaryWindowOperator(MethodInfo method)
+    {
+        return method.Name switch
+        {
+            "CovariancePopulation" => AstBinaryWindowOperator.CovariancePopulation,
+            "CovarianceSample" => AstBinaryWindowOperator.CovarianceSample,
+            _ => throw new InvalidOperationException($"Invalid method name: {method.Name}.")
+        };
+    }
+
+    public static AstDerivativeOrIntegralWindowOperator GetDerivativeOrIntegralWindowOperator(MethodInfo method)
+    {
+        return method.Name switch
+        {
+            "Derivative" => AstDerivativeOrIntegralWindowOperator.Derivative,
+            "Integral" => AstDerivativeOrIntegralWindowOperator.Integral,
+            _ => throw new InvalidOperationException($"Invalid method name: {method.Name}.")
+        };
+    }
+
+    public static AstPickAccumulatorOperator GetPickAccumulatorOperator(MethodInfo method)
+    {
+        return method.Name switch
+        {
+            "Bottom" => AstPickAccumulatorOperator.Bottom,
+            "BottomN" => AstPickAccumulatorOperator.BottomN,
+            "FirstN" => AstPickAccumulatorOperator.FirstN,
+            "LastN" => AstPickAccumulatorOperator.LastN,
+            "MaxN" => AstPickAccumulatorOperator.MaxN,
+            "MinN" => AstPickAccumulatorOperator.MinN,
+            "Top" => AstPickAccumulatorOperator.Top,
+            "TopN" => AstPickAccumulatorOperator.TopN,
+            _ => throw new InvalidOperationException($"Invalid method name: {method.Name}.")
+        };
+    }
+
+    public static AstNullaryWindowOperator GetNullaryWindowOperator(MethodInfo method)
+    {
+        return method.Name switch
+        {
+            "Count" => AstNullaryWindowOperator.Count,
+            "DenseRank" => AstNullaryWindowOperator.DenseRank,
+            "DocumentNumber" => AstNullaryWindowOperator.DocumentNumber,
+            "Rank" => AstNullaryWindowOperator.Rank,
+            _ => throw new InvalidOperationException($"Invalid method name: {method.Name}.")
+        };
+    }
+
+    public static AstUnaryWindowOperator GetUnaryWindowOperator(MethodInfo method)
+    {
+        return method.Name switch
+        {
+            "AddToSet" => AstUnaryWindowOperator.AddToSet,
+            "Average" => AstUnaryWindowOperator.Average,
+            "ConcatArrays" => AstUnaryWindowOperator.ConcatArrays,
+            "First" => AstUnaryWindowOperator.First,
+            "Last" => AstUnaryWindowOperator.Last,
+            "Locf" => AstUnaryWindowOperator.Locf,
+            "Max" => AstUnaryWindowOperator.Max,
+            "Min" => AstUnaryWindowOperator.Min,
+            "Push" => AstUnaryWindowOperator.Push,
+            "SetUnion" => AstUnaryWindowOperator.SetUnion,
+            "StandardDeviationPopulation" => AstUnaryWindowOperator.StandardDeviationPopulation,
+            "StandardDeviationSample" => AstUnaryWindowOperator.StandardDeviationSample,
+            "Sum" => AstUnaryWindowOperator.Sum,
+            _ => throw new InvalidOperationException($"Invalid method name: {method.Name}.")
+        };
+    }
+
+    private static bool HasArgument<TExpression>(ParameterInfo[] parameters, string parameterName, Expression[] arguments, out TExpression argument)
+        where TExpression : Expression
+    {
+        for (var i = 0; i < parameters.Length; i++)
+        {
+            if (parameters[i].Name == parameterName)
             {
-                var partitionExpression = arguments[0];
-                var partitionTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, partitionExpression);
-                var partitionSerializer = (ISetWindowFieldsPartitionSerializer)partitionTranslation.Serializer;
-                var inputSerializer = partitionSerializer.InputSerializer;
+                argument = (TExpression)arguments[i];
+                return true;
+            }
+        }
 
-                AstWindow window = null;
-                if (HasArgument<Expression>(parameters, "window", arguments, out var windowExpression))
+        argument = null;
+        return false;
+    }
+
+    private static void ThrowIfSelectorTranslationIsNull(TranslatedExpression selectTranslation)
+    {
+        if (selectTranslation == null)
+        {
+            throw new Exception("selectorTranslation is unexpectedly null.");
+        }
+    }
+
+    private static TranslatedExpression TranslateSelector(TranslationContext context, LambdaExpression selectorLambda, IBsonSerializer inputSerializer)
+    {
+        var selectorParameter = selectorLambda.Parameters[0];
+        var selectorSymbol = context.CreateSymbol(selectorParameter, inputSerializer, isCurrent: true);
+        var selectorContext = context.WithSymbol(selectorSymbol);
+        return ExpressionToAggregationExpressionTranslator.Translate(selectorContext, selectorLambda.Body);
+    }
+
+    private static AstWindow TranslateWindow(TranslationContext context, Expression expression, Expression windowExpression, IBsonSerializer inputSerializer)
+    {
+        var windowConstant = windowExpression.GetConstantValue<SetWindowFieldsWindow>(expression);
+        var sortBy = context.Data?.GetValueOrDefault<object>("SortBy", null);
+        var serializerRegistry = context.Data?.GetValueOrDefault<BsonSerializerRegistry>("SerializerRegistry", null);
+        return ToAstWindow(windowConstant, sortBy, inputSerializer, serializerRegistry, context.TranslationOptions);
+    }
+
+    private static AstWindow ToAstWindow(
+        SetWindowFieldsWindow window,
+        object sortBy,
+        IBsonSerializer inputSerializer,
+        BsonSerializerRegistry serializerRegistry,
+        ExpressionTranslationOptions translationOptions)
+    {
+        if (window == null)
+        {
+            return null;
+        }
+
+        if (window is DocumentsWindow documentsWindow)
+        {
+            var lowerBoundary = documentsWindow.LowerBoundary;
+            var upperBoundary = documentsWindow.UpperBoundary;
+            return new AstWindow("documents", lowerBoundary.Render(), upperBoundary.Render(), unit: null);
+        }
+
+        if (window is RangeWindow rangeWindow)
+        {
+            var lowerBoundary = rangeWindow.LowerBoundary;
+            var upperBoundary = rangeWindow.UpperBoundary;
+            var unit = (lowerBoundary as TimeRangeWindowBoundary)?.Unit ?? (upperBoundary as TimeRangeWindowBoundary)?.Unit;
+
+            var lowerValueBoundary = lowerBoundary as ValueRangeWindowBoundary;
+            var upperValueBoundary = upperBoundary as ValueRangeWindowBoundary;
+            IBsonSerializer lowerBoundaryValueSerializer = null;
+            IBsonSerializer upperBoundaryValueSerializer = null;
+            if (lowerValueBoundary != null || upperValueBoundary != null)
+            {
+                var sortBySerializer = GetSortBySerializer(sortBy, inputSerializer, serializerRegistry, translationOptions);
+                if (lowerValueBoundary != null)
                 {
-                    window = TranslateWindow(context, expression, windowExpression, inputSerializer);
+                    lowerBoundaryValueSerializer = ValueRangeWindowBoundaryConvertingValueSerializerFactory.Create(lowerValueBoundary, sortBySerializer);
                 }
-
-                if (method.IsOneOf(s_nullaryOverloads))
+                if (upperValueBoundary != null)
                 {
-                    var @operator = GetNullaryWindowOperator(method);
-                    var ast = AstExpression.NullaryWindowExpression(@operator, window);
-                    var serializer = context.SerializationDomain.LookupSerializer(method.ReturnType); // TODO: use correct serializer
-                    return new TranslatedExpression(expression, ast, serializer);
-                }
-
-                TranslatedExpression selectorTranslation = null;
-                if (HasArgument<LambdaExpression>(parameters, "selector", arguments, out var selectorLambda))
-                {
-                    selectorTranslation = TranslateSelector(context, selectorLambda, inputSerializer);
-                }
-
-                if (method.IsOneOf(s_unaryOverloads))
-                {
-                    ThrowIfSelectorTranslationIsNull(selectorTranslation);
-                    var @operator = GetUnaryWindowOperator(method);
-                    var ast = AstExpression.UnaryWindowExpression(@operator, selectorTranslation.Ast, window);
-                    var serializer = context.SerializationDomain.LookupSerializer(method.ReturnType); // TODO: use correct serializer
-                    return new TranslatedExpression(expression, ast, serializer);
-                }
-
-                if (method.IsOneOf(s_binaryOverloads))
-                {
-                    var selector1Lambda = GetArgument<LambdaExpression>(parameters, "selector1", arguments);
-                    var selector2Lambda = GetArgument<LambdaExpression>(parameters, "selector2", arguments);
-                    var selector1Translation = TranslateSelector(context, selector1Lambda, inputSerializer);
-                    var selector2Translation = TranslateSelector(context, selector2Lambda, inputSerializer);
-
-                    var @operator = GetBinaryWindowOperator(method);
-                    var ast = AstExpression.BinaryWindowExpression(@operator, selector1Translation.Ast, selector2Translation.Ast, window);
-                    var serializer = context.SerializationDomain.LookupSerializer(method.ReturnType); // TODO: use correct serializer
-                    return new TranslatedExpression(expression, ast, serializer);
-                }
-
-                if (method.IsOneOf(s_derivativeOrIntegralOverloads))
-                {
-                    ThrowIfSelectorTranslationIsNull(selectorTranslation);
-                    WindowTimeUnit? unit = default;
-                    if (HasArgument<Expression>(parameters, "unit", arguments, out var unitExpression))
+                    if (lowerBoundaryValueSerializer != null && lowerBoundaryValueSerializer.ValueType == upperValueBoundary.ValueType)
                     {
-                        unit = unitExpression.GetConstantValue<WindowTimeUnit>(expression);
-                    }
-
-                    var @operator = GetDerivativeOrIntegralWindowOperator(method);
-                    var ast = AstExpression.DerivativeOrIntegralWindowExpression(@operator, selectorTranslation.Ast, unit, window);
-                    var serializer = context.SerializationDomain.LookupSerializer(method.ReturnType); // TODO: use correct serializer
-                    return new TranslatedExpression(expression, ast, serializer);
-                }
-
-                if (method.IsOneOf(s_exponentialMovingAverageOverloads))
-                {
-                    ThrowIfSelectorTranslationIsNull(selectorTranslation);
-                    var weightingExpression = arguments[2];
-                    var weighting = weightingExpression.GetConstantValue<ExponentialMovingAverageWeighting>(expression);
-
-                    var ast = AstExpression.ExponentialMovingAverageWindowExpression(selectorTranslation.Ast, weighting, window);
-                    var serializer = context.SerializationDomain.LookupSerializer(method.ReturnType); // TODO: use correct serializer
-                    return new TranslatedExpression(expression, ast, serializer);
-                }
-
-                if (method.IsOneOf(s_quantileOverloads))
-                {
-                    ThrowIfSelectorTranslationIsNull(selectorTranslation);
-                    AstExpression ast;
-
-                    if (method.Name == "Percentile")
-                    {
-                        // Get the percentiles parameter
-                        var percentilesExpression = GetArgument<Expression>(parameters, "percentiles", arguments);
-                        var percentilesTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, percentilesExpression);
-                        ast = AstExpression.PercentileWindowExpression(selectorTranslation.Ast, percentilesTranslation.Ast, window);
+                        upperBoundaryValueSerializer = lowerBoundaryValueSerializer;
                     }
                     else
                     {
-                        ast = AstExpression.MedianWindowExpression(selectorTranslation.Ast, window);
-                    }
-
-                    var serializer = StandardSerializers.GetSerializer(method.ReturnType);
-                    return new TranslatedExpression(expression, ast, serializer);
-                }
-
-                if (method.IsOneOf(WindowMethod.PickOverloads))
-                {
-                    ThrowIfSelectorTranslationIsNull(selectorTranslation);
-                    var @operator = GetPickAccumulatorOperator(method);
-
-                    AstSortFields sortBy = null;
-                    if (HasArgument<Expression>(parameters, "sortBy", arguments, out var sortByExpression))
-                    {
-                        var sortByDefinition = PickMethodToAggregationExpressionTranslator.GetSortByDefinition(sortByExpression, expression);
-                        sortBy = PickMethodToAggregationExpressionTranslator.TranslateSortByDefinition(expression, sortByExpression, sortByDefinition, inputSerializer, context.SerializationDomain, context.TranslationOptions);
-                    }
-
-                    AstExpression n = null;
-                    if (HasArgument<Expression>(parameters, "n", arguments, out var nExpression))
-                    {
-                        n = ExpressionToAggregationExpressionTranslator.Translate(context, nExpression).Ast;
-                    }
-
-                    var ast = AstExpression.PickWindowExpression(@operator, sortBy, selectorTranslation.Ast, n, window);
-                    var serializer = context.GetSerializer(expression);
-                    return new TranslatedExpression(expression, ast, serializer);
-                }
-
-                if (method.IsOneOf(WindowMethod.MinMaxScalerOverloads))
-                {
-                    ThrowIfSelectorTranslationIsNull(selectorTranslation);
-                    var min = GetArgument<Expression>(parameters, "min", arguments).GetConstantValue<double>(expression);
-                    var max = GetArgument<Expression>(parameters, "max", arguments).GetConstantValue<double>(expression);
-
-                    var ast = AstExpression.MinMaxScalerWindowExpression(
-                        selectorTranslation.Ast,
-                        AstExpression.Constant(min),
-                        AstExpression.Constant(max),
-                        window);
-                    var serializer = context.GetSerializer(expression);
-                    return new TranslatedExpression(expression, ast, serializer);
-                }
-
-                if (method.IsOneOf(s_shiftOverloads))
-                {
-                    ThrowIfSelectorTranslationIsNull(selectorTranslation);
-                    var byExpression = arguments[2];
-                    var by = byExpression.GetConstantValue<int>(expression);
-
-                    AstExpression defaultValue = null;
-                    if (method.Is(WindowMethod.ShiftWithDefaultValue))
-                    {
-                        var defaultValueExpression = arguments[3];
-                        var defaultValueTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, defaultValueExpression);
-                        defaultValue = defaultValueTranslation.Ast;
-                    }
-
-                    var ast = AstExpression.ShiftWindowExpression(selectorTranslation.Ast, by, defaultValue);
-                    var serializer = context.SerializationDomain.LookupSerializer(method.ReturnType); // TODO: use correct serializer
-                    return new TranslatedExpression(expression, ast, serializer);
-                }
-            }
-
-            throw new ExpressionNotSupportedException(expression);
-        }
-
-        private static TExpression GetArgument<TExpression>(ParameterInfo[] parameters, string parameterName, Expression[] arguments)
-            where TExpression : Expression
-        {
-            if (HasArgument<TExpression>(parameters, parameterName, arguments, out TExpression argument))
-            {
-                return argument;
-            }
-
-            throw new InvalidOperationException($"There is no parameter named {parameterName}.");
-        }
-
-        public static AstBinaryWindowOperator GetBinaryWindowOperator(MethodInfo method)
-        {
-            return method.Name switch
-            {
-                "CovariancePopulation" => AstBinaryWindowOperator.CovariancePopulation,
-                "CovarianceSample" => AstBinaryWindowOperator.CovarianceSample,
-                _ => throw new InvalidOperationException($"Invalid method name: {method.Name}.")
-            };
-        }
-
-        public static AstDerivativeOrIntegralWindowOperator GetDerivativeOrIntegralWindowOperator(MethodInfo method)
-        {
-            return method.Name switch
-            {
-                "Derivative" => AstDerivativeOrIntegralWindowOperator.Derivative,
-                "Integral" => AstDerivativeOrIntegralWindowOperator.Integral,
-                _ => throw new InvalidOperationException($"Invalid method name: {method.Name}.")
-            };
-        }
-
-        public static AstPickAccumulatorOperator GetPickAccumulatorOperator(MethodInfo method)
-        {
-            return method.Name switch
-            {
-                "Bottom" => AstPickAccumulatorOperator.Bottom,
-                "BottomN" => AstPickAccumulatorOperator.BottomN,
-                "FirstN" => AstPickAccumulatorOperator.FirstN,
-                "LastN" => AstPickAccumulatorOperator.LastN,
-                "MaxN" => AstPickAccumulatorOperator.MaxN,
-                "MinN" => AstPickAccumulatorOperator.MinN,
-                "Top" => AstPickAccumulatorOperator.Top,
-                "TopN" => AstPickAccumulatorOperator.TopN,
-                _ => throw new InvalidOperationException($"Invalid method name: {method.Name}.")
-            };
-        }
-
-        public static AstNullaryWindowOperator GetNullaryWindowOperator(MethodInfo method)
-        {
-            return method.Name switch
-            {
-                "Count" => AstNullaryWindowOperator.Count,
-                "DenseRank" => AstNullaryWindowOperator.DenseRank,
-                "DocumentNumber" => AstNullaryWindowOperator.DocumentNumber,
-                "Rank" => AstNullaryWindowOperator.Rank,
-                _ => throw new InvalidOperationException($"Invalid method name: {method.Name}.")
-            };
-        }
-
-        public static AstUnaryWindowOperator GetUnaryWindowOperator(MethodInfo method)
-        {
-            return method.Name switch
-            {
-                "AddToSet" => AstUnaryWindowOperator.AddToSet,
-                "Average" => AstUnaryWindowOperator.Average,
-                "ConcatArrays" => AstUnaryWindowOperator.ConcatArrays,
-                "First" => AstUnaryWindowOperator.First,
-                "Last" => AstUnaryWindowOperator.Last,
-                "Locf" => AstUnaryWindowOperator.Locf,
-                "Max" => AstUnaryWindowOperator.Max,
-                "Min" => AstUnaryWindowOperator.Min,
-                "Push" => AstUnaryWindowOperator.Push,
-                "SetUnion" => AstUnaryWindowOperator.SetUnion,
-                "StandardDeviationPopulation" => AstUnaryWindowOperator.StandardDeviationPopulation,
-                "StandardDeviationSample" => AstUnaryWindowOperator.StandardDeviationSample,
-                "Sum" => AstUnaryWindowOperator.Sum,
-                _ => throw new InvalidOperationException($"Invalid method name: {method.Name}.")
-            };
-        }
-
-        private static bool HasArgument<TExpression>(ParameterInfo[] parameters, string parameterName, Expression[] arguments, out TExpression argument)
-            where TExpression : Expression
-        {
-            for (var i = 0; i < parameters.Length; i++)
-            {
-                if (parameters[i].Name == parameterName)
-                {
-                    argument = (TExpression)arguments[i];
-                    return true;
-                }
-            }
-
-            argument = null;
-            return false;
-        }
-
-        private static void ThrowIfSelectorTranslationIsNull(TranslatedExpression selectTranslation)
-        {
-            if (selectTranslation == null)
-            {
-                throw new Exception("selectorTranslation is unexpectedly null.");
-            }
-        }
-
-        private static TranslatedExpression TranslateSelector(TranslationContext context, LambdaExpression selectorLambda, IBsonSerializer inputSerializer)
-        {
-            var selectorParameter = selectorLambda.Parameters[0];
-            var selectorSymbol = context.CreateSymbol(selectorParameter, inputSerializer, isCurrent: true);
-            var selectorContext = context.WithSymbol(selectorSymbol);
-            return ExpressionToAggregationExpressionTranslator.Translate(selectorContext, selectorLambda.Body);
-        }
-
-        private static AstWindow TranslateWindow(TranslationContext context, Expression expression, Expression windowExpression, IBsonSerializer inputSerializer)
-        {
-            var windowConstant = windowExpression.GetConstantValue<SetWindowFieldsWindow>(expression);
-            var sortBy = context.Data?.GetValueOrDefault<object>("SortBy", null);
-            var serializerRegistry = context.Data?.GetValueOrDefault<BsonSerializerRegistry>("SerializerRegistry", null);
-            return ToAstWindow(windowConstant, sortBy, inputSerializer, serializerRegistry, context.TranslationOptions);
-        }
-
-        private static AstWindow ToAstWindow(
-            SetWindowFieldsWindow window,
-            object sortBy,
-            IBsonSerializer inputSerializer,
-            BsonSerializerRegistry serializerRegistry,
-            ExpressionTranslationOptions translationOptions)
-        {
-            if (window == null)
-            {
-                return null;
-            }
-
-            if (window is DocumentsWindow documentsWindow)
-            {
-                var lowerBoundary = documentsWindow.LowerBoundary;
-                var upperBoundary = documentsWindow.UpperBoundary;
-                return new AstWindow("documents", lowerBoundary.Render(), upperBoundary.Render(), unit: null);
-            }
-
-            if (window is RangeWindow rangeWindow)
-            {
-                var lowerBoundary = rangeWindow.LowerBoundary;
-                var upperBoundary = rangeWindow.UpperBoundary;
-                var unit = (lowerBoundary as TimeRangeWindowBoundary)?.Unit ?? (upperBoundary as TimeRangeWindowBoundary)?.Unit;
-
-                var lowerValueBoundary = lowerBoundary as ValueRangeWindowBoundary;
-                var upperValueBoundary = upperBoundary as ValueRangeWindowBoundary;
-                IBsonSerializer lowerBoundaryValueSerializer = null;
-                IBsonSerializer upperBoundaryValueSerializer = null;
-                if (lowerValueBoundary != null || upperValueBoundary != null)
-                {
-                    var sortBySerializer = GetSortBySerializer(sortBy, inputSerializer, serializerRegistry, translationOptions);
-                    if (lowerValueBoundary != null)
-                    {
-                        lowerBoundaryValueSerializer = ValueRangeWindowBoundaryConvertingValueSerializerFactory.Create(lowerValueBoundary, sortBySerializer);
-                    }
-                    if (upperValueBoundary != null)
-                    {
-                        if (lowerBoundaryValueSerializer != null && lowerBoundaryValueSerializer.ValueType == upperValueBoundary.ValueType)
-                        {
-                            upperBoundaryValueSerializer = lowerBoundaryValueSerializer;
-                        }
-                        else
-                        {
-                            upperBoundaryValueSerializer = ValueRangeWindowBoundaryConvertingValueSerializerFactory.Create(upperValueBoundary, sortBySerializer);
-                        }
+                        upperBoundaryValueSerializer = ValueRangeWindowBoundaryConvertingValueSerializerFactory.Create(upperValueBoundary, sortBySerializer);
                     }
                 }
-
-                return new AstWindow("range", lowerBoundary.Render(lowerBoundaryValueSerializer), upperBoundary.Render(upperBoundaryValueSerializer), unit);
             }
 
-            throw new ArgumentException($"Invalid window type: {window.GetType().FullName}.");
+            return new AstWindow("range", lowerBoundary.Render(lowerBoundaryValueSerializer), upperBoundary.Render(upperBoundaryValueSerializer), unit);
         }
 
-        private static IBsonSerializer GetSortBySerializer(
-            object sortBy,
-            IBsonSerializer inputSerializer,
-            BsonSerializerRegistry serializerRegistry,
-            ExpressionTranslationOptions translationOptions)
+        throw new ArgumentException($"Invalid window type: {window.GetType().FullName}.");
+    }
+
+    private static IBsonSerializer GetSortBySerializer(
+        object sortBy,
+        IBsonSerializer inputSerializer,
+        BsonSerializerRegistry serializerRegistry,
+        ExpressionTranslationOptions translationOptions)
+    {
+        Ensure.IsNotNull(sortBy, nameof(sortBy));
+
+        // use reflection to call GetSortBySerializerGeneric because we don't know TDocument until runtime
+        var sortByType = sortBy.GetType();
+        var documentType = sortByType.GetGenericArguments().Single();
+        var methodInfoDefinition = typeof(WindowMethodToAggregationExpressionTranslator).GetMethod(
+            nameof(GetSortBySerializerGeneric),
+            BindingFlags.NonPublic | BindingFlags.Static);
+        var methodInfo = methodInfoDefinition.MakeGenericMethod(documentType);
+        return (IBsonSerializer)methodInfo.Invoke(null, new object[] { sortBy, inputSerializer, serializerRegistry, translationOptions });
+    }
+
+    private static IBsonSerializer GetSortBySerializerGeneric<TDocument>(
+        SortDefinition<TDocument> sortBy,
+        IBsonSerializer<TDocument> documentSerializer,
+        BsonSerializerRegistry serializerRegistry,
+        ExpressionTranslationOptions translationOptions)
+    {
+        var directionalSortBy = sortBy as DirectionalSortDefinition<TDocument>;
+        if (directionalSortBy == null)
         {
-            Ensure.IsNotNull(sortBy, nameof(sortBy));
-
-            // use reflection to call GetSortBySerializerGeneric because we don't know TDocument until runtime
-            var sortByType = sortBy.GetType();
-            var documentType = sortByType.GetGenericArguments().Single();
-            var methodInfoDefinition = typeof(WindowMethodToAggregationExpressionTranslator).GetMethod(
-                nameof(GetSortBySerializerGeneric),
-                BindingFlags.NonPublic | BindingFlags.Static);
-            var methodInfo = methodInfoDefinition.MakeGenericMethod(documentType);
-            return (IBsonSerializer)methodInfo.Invoke(null, new object[] { sortBy, inputSerializer, serializerRegistry, translationOptions });
+            throw new InvalidOperationException("SetWindowFields SortBy with range window must be on a single field.");
         }
-
-        private static IBsonSerializer GetSortBySerializerGeneric<TDocument>(
-            SortDefinition<TDocument> sortBy,
-            IBsonSerializer<TDocument> documentSerializer,
-            BsonSerializerRegistry serializerRegistry,
-            ExpressionTranslationOptions translationOptions)
+        if (directionalSortBy.Direction != SortDirection.Ascending)
         {
-            var directionalSortBy = sortBy as DirectionalSortDefinition<TDocument>;
-            if (directionalSortBy == null)
-            {
-                throw new InvalidOperationException("SetWindowFields SortBy with range window must be on a single field.");
-            }
-            if (directionalSortBy.Direction != SortDirection.Ascending)
-            {
-                throw new InvalidOperationException("SetWindowFields SortBy with range window must be ascending.");
-            }
-
-            var field = directionalSortBy.Field;
-            var renderedField = field.Render(new(documentSerializer, serializerRegistry, translationOptions: translationOptions));
-
-            return renderedField.FieldSerializer;
+            throw new InvalidOperationException("SetWindowFields SortBy with range window must be ascending.");
         }
 
-        private static bool IsWindowMethod(MethodInfo method)
-        {
-            return method.DeclaringType == typeof(ISetWindowFieldsPartitionExtensions);
-        }
+        var field = directionalSortBy.Field;
+        var renderedField = field.Render(new(documentSerializer, serializerRegistry, translationOptions: translationOptions));
+
+        return renderedField.FieldSerializer;
+    }
+
+    private static bool IsWindowMethod(MethodInfo method)
+    {
+        return method.DeclaringType == typeof(ISetWindowFieldsPartitionExtensions);
     }
 }

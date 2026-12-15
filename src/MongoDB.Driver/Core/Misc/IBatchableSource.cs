@@ -17,95 +17,94 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Driver.Core.Misc;
+
+/// <summary>
+/// Represents a batch of items that can be split if not all items can be processed at once.
+/// </summary>
+/// <typeparam name="T">The type of the items.</typeparam>
+public interface IBatchableSource<out T>
 {
     /// <summary>
-    /// Represents a batch of items that can be split if not all items can be processed at once.
+    /// Gets a value indicating whether all items were processed.
     /// </summary>
-    /// <typeparam name="T">The type of the items.</typeparam>
-    public interface IBatchableSource<out T>
-    {
-        /// <summary>
-        /// Gets a value indicating whether all items were processed.
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if all items were processed; otherwise, <c>false</c>.
-        /// </value>
-        bool AllItemsWereProcessed { get; }
+    /// <value>
+    ///   <c>true</c> if all items were processed; otherwise, <c>false</c>.
+    /// </value>
+    bool AllItemsWereProcessed { get; }
 
-        /// <summary>
-        /// Gets a value indicating whether the batch can be split.
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if the batch can be split; otherwise, <c>false</c>.
-        /// </value>
-        bool CanBeSplit { get; }
+    /// <summary>
+    /// Gets a value indicating whether the batch can be split.
+    /// </summary>
+    /// <value>
+    ///   <c>true</c> if the batch can be split; otherwise, <c>false</c>.
+    /// </value>
+    bool CanBeSplit { get; }
 
-        /// <summary>
-        /// Gets the count.
-        /// </summary>
-        /// <value>
-        /// The count.
-        /// </value>
-        int Count { get; }
+    /// <summary>
+    /// Gets the count.
+    /// </summary>
+    /// <value>
+    /// The count.
+    /// </value>
+    int Count { get; }
 
-        /// <summary>
-        /// Gets the items.
-        /// </summary>
-        /// <value>
-        /// The items.
-        /// </value>
-        IReadOnlyList<T> Items { get; }
+    /// <summary>
+    /// Gets the items.
+    /// </summary>
+    /// <value>
+    /// The items.
+    /// </value>
+    IReadOnlyList<T> Items { get; }
 
-        /// <summary>
-        /// Gets the offset.
-        /// </summary>
-        /// <value>
-        /// The offset.
-        /// </value>
-        int Offset { get; }
+    /// <summary>
+    /// Gets the offset.
+    /// </summary>
+    /// <value>
+    /// The offset.
+    /// </value>
+    int Offset { get; }
 
-        /// <summary>
-        /// Gets the count of processed items. Equal to zero until SetProcessedCount has been called.
-        /// </summary>
-        /// <value>
-        /// The count of processed items.
-        /// </value>
-        int ProcessedCount { get; }
+    /// <summary>
+    /// Gets the count of processed items. Equal to zero until SetProcessedCount has been called.
+    /// </summary>
+    /// <value>
+    /// The count of processed items.
+    /// </value>
+    int ProcessedCount { get; }
 
-        /// <summary>
-        /// Advances past the processed items.
-        /// </summary>
-        void AdvancePastProcessedItems();
+    /// <summary>
+    /// Advances past the processed items.
+    /// </summary>
+    void AdvancePastProcessedItems();
 
-        /// <summary>
-        /// Gets the items in the batch.
-        /// </summary>
-        /// <returns>
-        /// The items in the batch.
-        /// </returns>
-        IReadOnlyList<T> GetBatchItems();
+    /// <summary>
+    /// Gets the items in the batch.
+    /// </summary>
+    /// <returns>
+    /// The items in the batch.
+    /// </returns>
+    IReadOnlyList<T> GetBatchItems();
 
-        /// <summary>
-        /// Gets the items that were processed.
-        /// </summary>
-        /// <returns>
-        /// The items that were processed.
-        /// </returns>
-        IReadOnlyList<T> GetProcessedItems();
+    /// <summary>
+    /// Gets the items that were processed.
+    /// </summary>
+    /// <returns>
+    /// The items that were processed.
+    /// </returns>
+    IReadOnlyList<T> GetProcessedItems();
 
-        /// <summary>
-        /// Gets the items that were not processed.
-        /// </summary>
-        /// <returns>
-        /// The items that were not processed.
-        /// </returns>
-        IReadOnlyList<T> GetUnprocessedItems();
+    /// <summary>
+    /// Gets the items that were not processed.
+    /// </summary>
+    /// <returns>
+    /// The items that were not processed.
+    /// </returns>
+    IReadOnlyList<T> GetUnprocessedItems();
 
-        /// <summary>
-        /// Sets the processed count.
-        /// </summary>
-        /// <param name="value">The value.</param>
-        void SetProcessedCount(int value);
-    }
+    /// <summary>
+    /// Sets the processed count.
+    /// </summary>
+    /// <param name="value">The value.</param>
+    void SetProcessedCount(int value);
 }

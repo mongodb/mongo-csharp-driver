@@ -18,72 +18,71 @@ using MongoDB.Driver.Core.Clusters;
 using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Driver.Core.Events;
+
+/// <summary>
+/// Occurs when a connection fails.
+/// </summary>
+public struct ConnectionFailedEvent : IEvent
 {
+    private readonly ConnectionId _connectionId;
+    private readonly Exception _exception;
+    private readonly DateTime _timestamp;
+
     /// <summary>
-    /// Occurs when a connection fails.
+    /// Initializes a new instance of the <see cref="ConnectionFailedEvent"/> struct.
     /// </summary>
-    public struct ConnectionFailedEvent : IEvent
+    /// <param name="connectionId">The connection identifier.</param>
+    /// <param name="exception">The exception.</param>
+    public ConnectionFailedEvent(ConnectionId connectionId, Exception exception)
     {
-        private readonly ConnectionId _connectionId;
-        private readonly Exception _exception;
-        private readonly DateTime _timestamp;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ConnectionFailedEvent"/> struct.
-        /// </summary>
-        /// <param name="connectionId">The connection identifier.</param>
-        /// <param name="exception">The exception.</param>
-        public ConnectionFailedEvent(ConnectionId connectionId, Exception exception)
-        {
-            _connectionId = connectionId;
-            _exception = exception;
-            _timestamp = DateTime.UtcNow;
-        }
-
-        /// <summary>
-        /// Gets the cluster identifier.
-        /// </summary>
-        public ClusterId ClusterId
-        {
-            get { return _connectionId.ServerId.ClusterId; }
-        }
-
-        /// <summary>
-        /// Gets the connection identifier.
-        /// </summary>
-        public ConnectionId ConnectionId
-        {
-            get { return _connectionId; }
-        }
-
-        /// <summary>
-        /// Gets the exception.
-        /// </summary>
-        /// <value>
-        /// The exception.
-        /// </value>
-        public Exception Exception
-        {
-            get { return _exception; }
-        }
-
-        /// <summary>
-        /// Gets the server identifier.
-        /// </summary>
-        public ServerId ServerId
-        {
-            get { return _connectionId.ServerId; }
-        }
-
-        /// <summary>
-        /// Gets the timestamp.
-        /// </summary>
-        public DateTime Timestamp
-        {
-            get { return _timestamp; }
-        }
-
-        EventType IEvent.Type => EventType.ConnectionFailed;
+        _connectionId = connectionId;
+        _exception = exception;
+        _timestamp = DateTime.UtcNow;
     }
+
+    /// <summary>
+    /// Gets the cluster identifier.
+    /// </summary>
+    public ClusterId ClusterId
+    {
+        get { return _connectionId.ServerId.ClusterId; }
+    }
+
+    /// <summary>
+    /// Gets the connection identifier.
+    /// </summary>
+    public ConnectionId ConnectionId
+    {
+        get { return _connectionId; }
+    }
+
+    /// <summary>
+    /// Gets the exception.
+    /// </summary>
+    /// <value>
+    /// The exception.
+    /// </value>
+    public Exception Exception
+    {
+        get { return _exception; }
+    }
+
+    /// <summary>
+    /// Gets the server identifier.
+    /// </summary>
+    public ServerId ServerId
+    {
+        get { return _connectionId.ServerId; }
+    }
+
+    /// <summary>
+    /// Gets the timestamp.
+    /// </summary>
+    public DateTime Timestamp
+    {
+        get { return _timestamp; }
+    }
+
+    EventType IEvent.Type => EventType.ConnectionFailed;
 }

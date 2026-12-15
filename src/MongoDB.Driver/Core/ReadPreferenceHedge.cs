@@ -16,76 +16,75 @@
 using System;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents a read preference hedge.
+/// </summary>
+[Obsolete("Hedged reads are deprecated starting in server version 8.0.")]
+public sealed class ReadPreferenceHedge : IEquatable<ReadPreferenceHedge>
 {
+    #region static
+    private static readonly ReadPreferenceHedge s_disabled = new ReadPreferenceHedge(isEnabled: false);
+    private static readonly ReadPreferenceHedge s_enabled = new ReadPreferenceHedge(isEnabled: true);
+
     /// <summary>
-    /// Represents a read preference hedge.
+    /// Gets a disabled read preference hedge.
     /// </summary>
-    [Obsolete("Hedged reads are deprecated starting in server version 8.0.")]
-    public sealed class ReadPreferenceHedge : IEquatable<ReadPreferenceHedge>
+    public static ReadPreferenceHedge Disabled => s_disabled;
+
+    /// <summary>
+    /// Gets an enabled read preference hedge.
+    /// </summary>
+    public static ReadPreferenceHedge Enabled => s_enabled;
+    #endregion
+
+    private readonly bool _isEnabled;
+
+    /// <summary>
+    /// Initializes an instance of ReadPreferenceHedge.
+    /// </summary>
+    /// <param name="isEnabled">Whether hedged reads are enabled.</param>
+    public ReadPreferenceHedge(bool isEnabled)
     {
-        #region static
-        private static readonly ReadPreferenceHedge s_disabled = new ReadPreferenceHedge(isEnabled: false);
-        private static readonly ReadPreferenceHedge s_enabled = new ReadPreferenceHedge(isEnabled: true);
+        _isEnabled = isEnabled;
+    }
 
-        /// <summary>
-        /// Gets a disabled read preference hedge.
-        /// </summary>
-        public static ReadPreferenceHedge Disabled => s_disabled;
+    /// <summary>
+    /// Gets whether hedged reads are enabled.
+    /// </summary>
+    public bool IsEnabled => _isEnabled;
 
-        /// <summary>
-        /// Gets an enabled read preference hedge.
-        /// </summary>
-        public static ReadPreferenceHedge Enabled => s_enabled;
-        #endregion
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        return Equals(obj as ReadPreferenceHedge);
+    }
 
-        private readonly bool _isEnabled;
+    /// <inheritdoc/>
+    public bool Equals(ReadPreferenceHedge other)
+    {
+        return other != null && _isEnabled == other._isEnabled;
+    }
 
-        /// <summary>
-        /// Initializes an instance of ReadPreferenceHedge.
-        /// </summary>
-        /// <param name="isEnabled">Whether hedged reads are enabled.</param>
-        public ReadPreferenceHedge(bool isEnabled)
-        {
-            _isEnabled = isEnabled;
-        }
+    /// <inheritdoc/>
+    public override int GetHashCode()
+    {
+        return _isEnabled.GetHashCode();
+    }
 
-        /// <summary>
-        /// Gets whether hedged reads are enabled.
-        /// </summary>
-        public bool IsEnabled => _isEnabled;
+    /// <summary>
+    /// Converts the read preference hedge to a BsonDocument.
+    /// </summary>
+    /// <returns>A BsonDocument.</returns>
+    public BsonDocument ToBsonDocument()
+    {
+        return new BsonDocument("enabled", _isEnabled);
+    }
 
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
-        {
-            return Equals(obj as ReadPreferenceHedge);
-        }
-
-        /// <inheritdoc/>
-        public bool Equals(ReadPreferenceHedge other)
-        {
-            return other != null && _isEnabled == other._isEnabled;
-        }
-
-        /// <inheritdoc/>
-        public override int GetHashCode()
-        {
-            return _isEnabled.GetHashCode();
-        }
-
-        /// <summary>
-        /// Converts the read preference hedge to a BsonDocument.
-        /// </summary>
-        /// <returns>A BsonDocument.</returns>
-        public BsonDocument ToBsonDocument()
-        {
-            return new BsonDocument("enabled", _isEnabled);
-        }
-
-        /// <inheritdoc/>
-        public override string ToString()
-        {
-            return ToBsonDocument().ToJson();
-        }
+    /// <inheritdoc/>
+    public override string ToString()
+    {
+        return ToBsonDocument().ToJson();
     }
 }

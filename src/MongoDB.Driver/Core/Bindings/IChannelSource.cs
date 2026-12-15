@@ -17,19 +17,18 @@ using System;
 using System.Threading.Tasks;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Driver.Core.Bindings;
+
+internal interface IChannelSource : IDisposable
 {
-    internal interface IChannelSource : IDisposable
-    {
-        IServer Server { get; }
-        ServerDescription ServerDescription { get; }
+    IServer Server { get; }
+    ServerDescription ServerDescription { get; }
 
-        IChannelHandle GetChannel(OperationContext operationContext);
-        Task<IChannelHandle> GetChannelAsync(OperationContext operationContext);
-    }
+    IChannelHandle GetChannel(OperationContext operationContext);
+    Task<IChannelHandle> GetChannelAsync(OperationContext operationContext);
+}
 
-    internal interface IChannelSourceHandle : IChannelSource
-    {
-        IChannelSourceHandle Fork();
-    }
+internal interface IChannelSourceHandle : IChannelSource
+{
+    IChannelSourceHandle Fork();
 }

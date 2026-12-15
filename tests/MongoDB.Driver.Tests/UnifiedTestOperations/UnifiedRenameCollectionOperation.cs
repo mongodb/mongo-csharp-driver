@@ -18,86 +18,85 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public sealed class UnifiedRenameCollectionOperation : IUnifiedEntityTestOperation
 {
-    public sealed class UnifiedRenameCollectionOperation : IUnifiedEntityTestOperation
+    private readonly IMongoDatabase _database;
+    private readonly string _newName;
+    private readonly string _oldName;
+    private readonly RenameCollectionOptions _options;
+
+    public UnifiedRenameCollectionOperation(IMongoDatabase database, string oldName, string newName, RenameCollectionOptions options)
     {
-        private readonly IMongoDatabase _database;
-        private readonly string _newName;
-        private readonly string _oldName;
-        private readonly RenameCollectionOptions _options;
+        _database = database;
+        _newName = newName;
+        _oldName = oldName;
+        _options = options;
+    }
 
-        public UnifiedRenameCollectionOperation(IMongoDatabase database, string oldName, string newName, RenameCollectionOptions options)
+    public OperationResult Execute(CancellationToken cancellationToken)
+    {
+        try
         {
-            _database = database;
-            _newName = newName;
-            _oldName = oldName;
-            _options = options;
+            _database.RenameCollection(_oldName, _newName, _options, cancellationToken);
+
+            return OperationResult.Empty();
         }
-
-        public OperationResult Execute(CancellationToken cancellationToken)
+        catch (Exception exception)
         {
-            try
-            {
-                _database.RenameCollection(_oldName, _newName, _options, cancellationToken);
-
-                return OperationResult.Empty();
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
-        }
-
-        public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
-        {
-            try
-            {
-                await _database.RenameCollectionAsync(_oldName, _newName, _options, cancellationToken);
-
-                return OperationResult.Empty();
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
+            return OperationResult.FromException(exception);
         }
     }
 
-    public class UnifiedRenameCollectionOperationBuilder
+    public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
     {
-        private readonly UnifiedEntityMap _entityMap;
-
-        public UnifiedRenameCollectionOperationBuilder(UnifiedEntityMap entityMap)
+        try
         {
-            _entityMap = entityMap;
+            await _database.RenameCollectionAsync(_oldName, _newName, _options, cancellationToken);
+
+            return OperationResult.Empty();
         }
-
-        public UnifiedRenameCollectionOperation Build(string targetCollectionId, BsonDocument arguments)
+        catch (Exception exception)
         {
-            var collection = _entityMap.Collections[targetCollectionId];
-            var database = collection.Database;
-            var oldName = collection.CollectionNamespace.CollectionName;
-            string newName = null;
-            RenameCollectionOptions options = null;
+            return OperationResult.FromException(exception);
+        }
+    }
+}
 
-            foreach (var argument in arguments)
+public class UnifiedRenameCollectionOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
+
+    public UnifiedRenameCollectionOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedRenameCollectionOperation Build(string targetCollectionId, BsonDocument arguments)
+    {
+        var collection = _entityMap.Collections[targetCollectionId];
+        var database = collection.Database;
+        var oldName = collection.CollectionNamespace.CollectionName;
+        string newName = null;
+        RenameCollectionOptions options = null;
+
+        foreach (var argument in arguments)
+        {
+            switch (argument.Name)
             {
-                switch (argument.Name)
-                {
-                    case "dropTarget":
-                        options ??= new RenameCollectionOptions();
-                        options.DropTarget = argument.Value.AsNullableBoolean;
-                        break;
-                    case "to":
-                        newName = argument.Value.AsString;
-                        break;
-                    default:
-                        throw new FormatException($"Invalid RenameCollectionOperation argument name: '{argument.Name}'.");
-                }
+                case "dropTarget":
+                    options ??= new RenameCollectionOptions();
+                    options.DropTarget = argument.Value.AsNullableBoolean;
+                    break;
+                case "to":
+                    newName = argument.Value.AsString;
+                    break;
+                default:
+                    throw new FormatException($"Invalid RenameCollectionOperation argument name: '{argument.Name}'.");
             }
-
-            return new UnifiedRenameCollectionOperation(database, oldName, newName, options);
         }
+
+        return new UnifiedRenameCollectionOperation(database, oldName, newName, options);
     }
 }

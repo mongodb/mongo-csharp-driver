@@ -21,58 +21,57 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class DateFromStringMethodToAggregationExpressionTranslator
 {
-    internal static class DateFromStringMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(MqlMethod.DateFromStringOverloads))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var dateStringExpression = arguments[0];
+            var dateStringTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, dateStringExpression);
+            var dateStringAst = dateStringTranslation.Ast;
+            IBsonSerializer resultSerializer = DateTimeSerializer.Instance;
 
-            if (method.IsOneOf(MqlMethod.DateFromStringOverloads))
+            AstExpression format = null;
+            if (method.IsOneOf(MqlMethod.DateFromStringWithFormatOverloads))
             {
-                var dateStringExpression = arguments[0];
-                var dateStringTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, dateStringExpression);
-                var dateStringAst = dateStringTranslation.Ast;
-                IBsonSerializer resultSerializer = DateTimeSerializer.Instance;
-
-                AstExpression format = null;
-                if (method.IsOneOf(MqlMethod.DateFromStringWithFormatOverloads))
-                {
-                    var formatExpression = arguments[1];
-                    var formatTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, formatExpression);
-                    format = formatTranslation.Ast;
-                }
-
-                AstExpression timezoneAst = null;
-                if (method.IsOneOf(MqlMethod.DateFromStringWithTimezoneOverloads))
-                {
-                    var timezoneExpression = arguments[2];
-                    var timezoneTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, timezoneExpression);
-                    timezoneAst = timezoneTranslation.Ast;
-                }
-
-                AstExpression onErrorAst = null;
-                AstExpression onNullAst = null;
-                if (method.Is(MqlMethod.DateFromStringWithFormatAndTimezoneAndOnErrorAndOnNull))
-                {
-                    var onErrorExpression = arguments[3];
-                    var onErrorTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, onErrorExpression);
-                    onErrorAst = onErrorTranslation.Ast;
-
-                    var onNullExpression = arguments[4];
-                    var onNullTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, onNullExpression);
-                    onNullAst = onNullTranslation.Ast;
-
-                    resultSerializer = NullableSerializer.Create(resultSerializer);
-                }
-
-                var ast = AstExpression.DateFromString(dateStringAst, format, timezoneAst, onErrorAst, onNullAst);
-                return new TranslatedExpression(expression, ast, resultSerializer);
+                var formatExpression = arguments[1];
+                var formatTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, formatExpression);
+                format = formatTranslation.Ast;
             }
 
-            throw new ExpressionNotSupportedException(expression);
+            AstExpression timezoneAst = null;
+            if (method.IsOneOf(MqlMethod.DateFromStringWithTimezoneOverloads))
+            {
+                var timezoneExpression = arguments[2];
+                var timezoneTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, timezoneExpression);
+                timezoneAst = timezoneTranslation.Ast;
+            }
+
+            AstExpression onErrorAst = null;
+            AstExpression onNullAst = null;
+            if (method.Is(MqlMethod.DateFromStringWithFormatAndTimezoneAndOnErrorAndOnNull))
+            {
+                var onErrorExpression = arguments[3];
+                var onErrorTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, onErrorExpression);
+                onErrorAst = onErrorTranslation.Ast;
+
+                var onNullExpression = arguments[4];
+                var onNullTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, onNullExpression);
+                onNullAst = onNullTranslation.Ast;
+
+                resultSerializer = NullableSerializer.Create(resultSerializer);
+            }
+
+            var ast = AstExpression.DateFromString(dateStringAst, format, timezoneAst, onErrorAst, onNullAst);
+            return new TranslatedExpression(expression, ast, resultSerializer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

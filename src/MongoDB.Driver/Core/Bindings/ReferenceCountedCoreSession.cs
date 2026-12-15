@@ -13,52 +13,51 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Driver.Core.Bindings;
+
+/// <summary>
+/// A reference counted core session.
+/// </summary>
+/// <seealso cref="MongoDB.Driver.Core.Bindings.WrappingCoreSession" />
+internal sealed class ReferenceCountedCoreSession : WrappingCoreSession
 {
+    private readonly object _lock = new object();
+    private int _referenceCount;
+
     /// <summary>
-    /// A reference counted core session.
+    /// Initializes a new instance of the <see cref="ReferenceCountedCoreSession"/> class.
     /// </summary>
-    /// <seealso cref="MongoDB.Driver.Core.Bindings.WrappingCoreSession" />
-    internal sealed class ReferenceCountedCoreSession : WrappingCoreSession
+    /// <param name="wrapped">The wrapped.</param>
+    public ReferenceCountedCoreSession(ICoreSession wrapped)
+        : base(wrapped, ownsWrapped: true)
     {
-        private readonly object _lock = new object();
-        private int _referenceCount;
+        _referenceCount = 1;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ReferenceCountedCoreSession"/> class.
-        /// </summary>
-        /// <param name="wrapped">The wrapped.</param>
-        public ReferenceCountedCoreSession(ICoreSession wrapped)
-            : base(wrapped, ownsWrapped: true)
+    /// <summary>
+    /// Decrements the reference count.
+    /// </summary>
+    public void DecrementReferenceCount()
+    {
+        lock (_lock)
         {
-            _referenceCount = 1;
-        }
-
-        /// <summary>
-        /// Decrements the reference count.
-        /// </summary>
-        public void DecrementReferenceCount()
-        {
-            lock (_lock)
+            ThrowIfDisposed();
+            if (--_referenceCount == 0)
             {
-                ThrowIfDisposed();
-                if (--_referenceCount == 0)
-                {
-                    Dispose();
-                }
+                Dispose();
             }
         }
+    }
 
-        /// <summary>
-        /// Increments the reference count.
-        /// </summary>
-        public void IncrementReferenceCount()
+    /// <summary>
+    /// Increments the reference count.
+    /// </summary>
+    public void IncrementReferenceCount()
+    {
+        lock (_lock)
         {
-            lock (_lock)
-            {
-                ThrowIfDisposed();
-                _referenceCount++;
-            }
+            ThrowIfDisposed();
+            _referenceCount++;
         }
     }
 }

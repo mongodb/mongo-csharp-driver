@@ -16,75 +16,74 @@
 using System;
 using System.Text;
 
-namespace MongoDB.Bson.IO
+namespace MongoDB.Bson.IO;
+
+/// <summary>
+/// Represents a class that has some helper methods for <see cref="Encoding"/>.
+/// </summary>
+internal static class EncodingHelper
 {
-    /// <summary>
-    /// Represents a class that has some helper methods for <see cref="Encoding"/>.
-    /// </summary>
-    internal static class EncodingHelper
+    public readonly struct DisposableSegment : IDisposable
     {
-        public readonly struct DisposableSegment : IDisposable
+        private bool DisposeRentedBuffer { get; }
+        private ThreadStaticBuffer.RentedBuffer RentedBuffer { get; }
+        public ArraySegment<byte> Segment { get; }
+
+        public DisposableSegment(ThreadStaticBuffer.RentedBuffer rentedBuffer, ArraySegment<byte> segment)
         {
-            private bool DisposeRentedBuffer { get; }
-            private ThreadStaticBuffer.RentedBuffer RentedBuffer { get; }
-            public ArraySegment<byte> Segment { get; }
-
-            public DisposableSegment(ThreadStaticBuffer.RentedBuffer rentedBuffer, ArraySegment<byte> segment)
-            {
-                DisposeRentedBuffer = true;
-                RentedBuffer = rentedBuffer;
-                Segment = segment;
-            }
-
-            public DisposableSegment(ArraySegment<byte> segment)
-            {
-                DisposeRentedBuffer = false;
-                Segment = segment;
-            }
-
-            public void Dispose()
-            {
-                if (DisposeRentedBuffer)
-                {
-                    RentedBuffer.Dispose();
-                }
-            }
+            DisposeRentedBuffer = true;
+            RentedBuffer = rentedBuffer;
+            Segment = segment;
         }
 
-        private static readonly ArraySegment<byte> s_emptySegment = new(new byte[0]);
-
-        public static DisposableSegment GetBytesUsingThreadStaticBuffer(this Encoding encoding, string value)
+        public DisposableSegment(ArraySegment<byte> segment)
         {
-            if (encoding == null)
-            {
-                throw new ArgumentNullException(nameof(encoding));
-            }
+            DisposeRentedBuffer = false;
+            Segment = segment;
+        }
 
-            if (value == null)
+        public void Dispose()
+        {
+            if (DisposeRentedBuffer)
             {
-                throw new ArgumentNullException(nameof(value));
+                RentedBuffer.Dispose();
             }
+        }
+    }
 
-            var length = value.Length;
-            if (length == 0)
-            {
-                return new DisposableSegment(s_emptySegment);
-            }
+    private static readonly ArraySegment<byte> s_emptySegment = new(new byte[0]);
 
-            var maxSize = encoding.GetMaxByteCount(length);
-            var rentedBuffer = ThreadStaticBuffer.RentBuffer(maxSize);
+    public static DisposableSegment GetBytesUsingThreadStaticBuffer(this Encoding encoding, string value)
+    {
+        if (encoding == null)
+        {
+            throw new ArgumentNullException(nameof(encoding));
+        }
 
-            try
-            {
-                var size = encoding.GetBytes(value, 0, length, rentedBuffer.Bytes, 0);
-                var segment = new ArraySegment<byte>(rentedBuffer.Bytes, 0, size);
-                return new DisposableSegment(rentedBuffer, segment);
-            }
-            catch
-            {
-                rentedBuffer.Dispose();
-                throw;
-            }
+        if (value == null)
+        {
+            throw new ArgumentNullException(nameof(value));
+        }
+
+        var length = value.Length;
+        if (length == 0)
+        {
+            return new DisposableSegment(s_emptySegment);
+        }
+
+        var maxSize = encoding.GetMaxByteCount(length);
+        var rentedBuffer = ThreadStaticBuffer.RentBuffer(maxSize);
+
+        try
+        {
+            var size = encoding.GetBytes(value, 0, length, rentedBuffer.Bytes, 0);
+            var segment = new ArraySegment<byte>(rentedBuffer.Bytes, 0, size);
+            return new DisposableSegment(rentedBuffer, segment);
+        }
+        catch
+        {
+            rentedBuffer.Dispose();
+            throw;
         }
     }
 }

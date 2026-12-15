@@ -23,148 +23,147 @@ using MongoDB.Driver.Linq;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// An aggregation expression.
+/// </summary>
+/// <typeparam name="TSource">The type of the source.</typeparam>
+/// <typeparam name="TResult">The type of the result.</typeparam>
+public abstract class AggregateExpressionDefinition<TSource, TResult>
 {
+    #region static
     /// <summary>
-    /// An aggregation expression.
+    /// Performs an implicit conversion from <see cref="BsonValue"/> to <see cref="AggregateExpressionDefinition{TSource, TResult}"/>.
     /// </summary>
-    /// <typeparam name="TSource">The type of the source.</typeparam>
-    /// <typeparam name="TResult">The type of the result.</typeparam>
-    public abstract class AggregateExpressionDefinition<TSource, TResult>
+    /// <param name="expression">The expression.</param>
+    /// <returns>
+    /// The result of the conversion.
+    /// </returns>
+    public static implicit operator AggregateExpressionDefinition<TSource, TResult>(BsonValue expression)
     {
-        #region static
-        /// <summary>
-        /// Performs an implicit conversion from <see cref="BsonValue"/> to <see cref="AggregateExpressionDefinition{TSource, TResult}"/>.
-        /// </summary>
-        /// <param name="expression">The expression.</param>
-        /// <returns>
-        /// The result of the conversion.
-        /// </returns>
-        public static implicit operator AggregateExpressionDefinition<TSource, TResult>(BsonValue expression)
-        {
-            Ensure.IsNotNull(expression, nameof(expression));
-            return new BsonValueAggregateExpressionDefinition<TSource, TResult>(expression);
-        }
-
-        /// <summary>
-        /// Performs an implicit conversion from <see cref="System.String"/> to <see cref="AggregateExpressionDefinition{TSource, TResult}"/>.
-        /// </summary>
-        /// <param name="expression">The expression.</param>
-        /// <returns>
-        /// The result of the conversion.
-        /// </returns>
-        public static implicit operator AggregateExpressionDefinition<TSource, TResult>(string expression)
-        {
-            Ensure.IsNotNullOrEmpty(expression, nameof(expression));
-            if (expression[0] == '{')
-            {
-                return new BsonValueAggregateExpressionDefinition<TSource, TResult>(BsonDocument.Parse(expression));
-            }
-            else
-            {
-                return new BsonValueAggregateExpressionDefinition<TSource, TResult>(new BsonString(expression));
-            }
-        }
-        #endregion
-
-        /// <summary>
-        /// Renders the aggregation expression to a <see cref="BsonValue"/>.
-        /// </summary>
-        /// <param name="args">The render arguments.</param>
-        /// <returns>A <see cref="BsonValue"/>.</returns>
-        public abstract BsonValue Render(RenderArgs<TSource> args);
+        Ensure.IsNotNull(expression, nameof(expression));
+        return new BsonValueAggregateExpressionDefinition<TSource, TResult>(expression);
     }
 
     /// <summary>
-    /// A <see cref="BsonValue"/> based aggregate expression.
+    /// Performs an implicit conversion from <see cref="System.String"/> to <see cref="AggregateExpressionDefinition{TSource, TResult}"/>.
     /// </summary>
-    /// <typeparam name="TSource">The type of the source.</typeparam>
-    /// <typeparam name="TResult">The type of the result.</typeparam>
-    /// <seealso cref="MongoDB.Driver.AggregateExpressionDefinition{TSource, TResult}" />
-    public sealed class BsonValueAggregateExpressionDefinition<TSource, TResult> : AggregateExpressionDefinition<TSource, TResult>
+    /// <param name="expression">The expression.</param>
+    /// <returns>
+    /// The result of the conversion.
+    /// </returns>
+    public static implicit operator AggregateExpressionDefinition<TSource, TResult>(string expression)
     {
-        private readonly BsonValue _expression;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BsonValueAggregateExpressionDefinition{TSource, TResult}"/> class.
-        /// </summary>
-        /// <param name="expression">The expression.</param>
-        public BsonValueAggregateExpressionDefinition(BsonValue expression)
+        Ensure.IsNotNullOrEmpty(expression, nameof(expression));
+        if (expression[0] == '{')
         {
-            _expression = Ensure.IsNotNull(expression, nameof(expression));
+            return new BsonValueAggregateExpressionDefinition<TSource, TResult>(BsonDocument.Parse(expression));
         }
-
-        /// <inheritdoc/>
-        public override BsonValue Render(RenderArgs<TSource> args)
+        else
         {
-            return _expression;
+            return new BsonValueAggregateExpressionDefinition<TSource, TResult>(new BsonString(expression));
         }
     }
+    #endregion
 
     /// <summary>
-    /// A <see cref="BsonValue"/> based aggregate expression.
+    /// Renders the aggregation expression to a <see cref="BsonValue"/>.
     /// </summary>
-    /// <typeparam name="TSource">The type of the source.</typeparam>
-    /// <typeparam name="TResult">The type of the result.</typeparam>
-    /// <seealso cref="MongoDB.Driver.AggregateExpressionDefinition{TSource, TResult}" />
-    public sealed class ExpressionAggregateExpressionDefinition<TSource, TResult> : AggregateExpressionDefinition<TSource, TResult>
+    /// <param name="args">The render arguments.</param>
+    /// <returns>A <see cref="BsonValue"/>.</returns>
+    public abstract BsonValue Render(RenderArgs<TSource> args);
+}
+
+/// <summary>
+/// A <see cref="BsonValue"/> based aggregate expression.
+/// </summary>
+/// <typeparam name="TSource">The type of the source.</typeparam>
+/// <typeparam name="TResult">The type of the result.</typeparam>
+/// <seealso cref="MongoDB.Driver.AggregateExpressionDefinition{TSource, TResult}" />
+public sealed class BsonValueAggregateExpressionDefinition<TSource, TResult> : AggregateExpressionDefinition<TSource, TResult>
+{
+    private readonly BsonValue _expression;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="BsonValueAggregateExpressionDefinition{TSource, TResult}"/> class.
+    /// </summary>
+    /// <param name="expression">The expression.</param>
+    public BsonValueAggregateExpressionDefinition(BsonValue expression)
     {
-        private readonly TranslationContextData _contextData;
-        private readonly Expression<Func<TSource, TResult>> _expression;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ExpressionAggregateExpressionDefinition{TSource, TResult}" /> class.
-        /// </summary>
-        /// <param name="expression">The expression.</param>
-        public ExpressionAggregateExpressionDefinition(Expression<Func<TSource, TResult>> expression)
-            : this(expression, null)
-        {
-        }
-
-        internal ExpressionAggregateExpressionDefinition(
-            Expression<Func<TSource, TResult>> expression,
-            TranslationContextData contextData)
-        {
-            _expression = Ensure.IsNotNull(expression, nameof(expression));
-            _contextData = contextData; // can be null
-        }
-
-        /// <inheritdoc/>
-        public override BsonValue Render(RenderArgs<TSource> args)
-        {
-            var contextData = _contextData?.With("SerializerRegistry", args.SerializerRegistry);
-            return LinqProviderAdapter.TranslateExpressionToAggregateExpression(_expression, args.DocumentSerializer, args.SerializationDomain, args.TranslationOptions, contextData);
-        }
+        _expression = Ensure.IsNotNull(expression, nameof(expression));
     }
 
-    /// <summary>
-    /// An aggregate expression for the $documents stage.
-    /// </summary>
-    /// <typeparam name="TDocument">The type of the documents.</typeparam>
-    /// <seealso cref="MongoDB.Driver.AggregateExpressionDefinition{TSource, TResult}" />
-    public sealed class DocumentsAggregateExpressionDefinition<TDocument> : AggregateExpressionDefinition<NoPipelineInput, IEnumerable<TDocument>>
+    /// <inheritdoc/>
+    public override BsonValue Render(RenderArgs<TSource> args)
     {
-        private readonly IReadOnlyList<TDocument> _documents;
-        private readonly IBsonSerializer<TDocument> _documentSerializer;
+        return _expression;
+    }
+}
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ExpressionAggregateExpressionDefinition{TSource, TResult}" /> class.
-        /// </summary>
-        /// <param name="documents">The documents.</param>
-        /// <param name="documentSerializer">The document serializer.</param>
-        public DocumentsAggregateExpressionDefinition(
-            IEnumerable<TDocument> documents,
-            IBsonSerializer<TDocument> documentSerializer = null)
-        {
-            _documents = Ensure.IsNotNull(documents, nameof(documents)).AsReadOnlyList();
-            _documentSerializer = documentSerializer; // can be null
-        }
+/// <summary>
+/// A <see cref="BsonValue"/> based aggregate expression.
+/// </summary>
+/// <typeparam name="TSource">The type of the source.</typeparam>
+/// <typeparam name="TResult">The type of the result.</typeparam>
+/// <seealso cref="MongoDB.Driver.AggregateExpressionDefinition{TSource, TResult}" />
+public sealed class ExpressionAggregateExpressionDefinition<TSource, TResult> : AggregateExpressionDefinition<TSource, TResult>
+{
+    private readonly TranslationContextData _contextData;
+    private readonly Expression<Func<TSource, TResult>> _expression;
 
-        /// <inheritdoc/>
-        public override BsonValue Render(RenderArgs<NoPipelineInput> args)
-        {
-            var documentSerializer = _documentSerializer ?? args.SerializerRegistry.GetSerializer<TDocument>();
-            return SerializationHelper.SerializeValues(documentSerializer, _documents);
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ExpressionAggregateExpressionDefinition{TSource, TResult}" /> class.
+    /// </summary>
+    /// <param name="expression">The expression.</param>
+    public ExpressionAggregateExpressionDefinition(Expression<Func<TSource, TResult>> expression)
+        : this(expression, null)
+    {
+    }
+
+    internal ExpressionAggregateExpressionDefinition(
+        Expression<Func<TSource, TResult>> expression,
+        TranslationContextData contextData)
+    {
+        _expression = Ensure.IsNotNull(expression, nameof(expression));
+        _contextData = contextData; // can be null
+    }
+
+    /// <inheritdoc/>
+    public override BsonValue Render(RenderArgs<TSource> args)
+    {
+        var contextData = _contextData?.With("SerializerRegistry", args.SerializerRegistry);
+        return LinqProviderAdapter.TranslateExpressionToAggregateExpression(_expression, args.DocumentSerializer, args.SerializationDomain, args.TranslationOptions, contextData);
+    }
+}
+
+/// <summary>
+/// An aggregate expression for the $documents stage.
+/// </summary>
+/// <typeparam name="TDocument">The type of the documents.</typeparam>
+/// <seealso cref="MongoDB.Driver.AggregateExpressionDefinition{TSource, TResult}" />
+public sealed class DocumentsAggregateExpressionDefinition<TDocument> : AggregateExpressionDefinition<NoPipelineInput, IEnumerable<TDocument>>
+{
+    private readonly IReadOnlyList<TDocument> _documents;
+    private readonly IBsonSerializer<TDocument> _documentSerializer;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ExpressionAggregateExpressionDefinition{TSource, TResult}" /> class.
+    /// </summary>
+    /// <param name="documents">The documents.</param>
+    /// <param name="documentSerializer">The document serializer.</param>
+    public DocumentsAggregateExpressionDefinition(
+        IEnumerable<TDocument> documents,
+        IBsonSerializer<TDocument> documentSerializer = null)
+    {
+        _documents = Ensure.IsNotNull(documents, nameof(documents)).AsReadOnlyList();
+        _documentSerializer = documentSerializer; // can be null
+    }
+
+    /// <inheritdoc/>
+    public override BsonValue Render(RenderArgs<NoPipelineInput> args)
+    {
+        var documentSerializer = _documentSerializer ?? args.SerializerRegistry.GetSerializer<TDocument>();
+        return SerializationHelper.SerializeValues(documentSerializer, _documents);
     }
 }

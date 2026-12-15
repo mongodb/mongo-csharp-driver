@@ -17,28 +17,27 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Driver.GeoJsonObjectModel;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.GeoJsonObjectModel
-{
-    public class GeoJson3DCoordinatesTests
-    {
-        [Fact]
-        public void TestDeserializeDoubles()
-        {
-            var json = "[1.0, 2.0, 3.0]";
-            var coordinates = BsonSerializer.Deserialize<GeoJson3DCoordinates>(json);
-            Assert.Equal(1.0, coordinates.X);
-            Assert.Equal(2.0, coordinates.Y);
-            Assert.Equal(3.0, coordinates.Z);
-        }
+namespace MongoDB.Driver.Tests.GeoJsonObjectModel;
 
-        [Fact]
-        public void TestDeserializeInts()
-        {
-            var json = "[1, 2, 3]";
-            var coordinates = BsonSerializer.Deserialize<GeoJson3DCoordinates>(json);
-            Assert.Equal(1.0, coordinates.X);
-            Assert.Equal(2.0, coordinates.Y);
-            Assert.Equal(3.0, coordinates.Z);
-        }
+public class GeoJson3DCoordinatesTests
+{
+    [Fact]
+    public void TestDeserializeDoubles()
+    {
+        var json = "[1.0, 2.0, 3.0]";
+        var coordinates = BsonSerializer.Deserialize<GeoJson3DCoordinates>(json);
+        Assert.Equal(1.0, coordinates.X);
+        Assert.Equal(2.0, coordinates.Y);
+        Assert.Equal(3.0, coordinates.Z);
+    }
+
+    [Fact]
+    public void TestDeserializeInts()
+    {
+        var json = "[1, 2, 3]";
+        var coordinates = BsonSerializer.Deserialize<GeoJson3DCoordinates>(json);
+        Assert.Equal(1.0, coordinates.X);
+        Assert.Equal(2.0, coordinates.Y);
+        Assert.Equal(3.0, coordinates.Z);
     }
 }

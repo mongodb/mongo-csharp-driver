@@ -16,240 +16,239 @@
 using MongoDB.Bson.Serialization;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.GridFS
+namespace MongoDB.Driver.GridFS;
+
+/// <summary>
+/// Represents mutable options for a GridFS instance.
+/// </summary>
+public class GridFSBucketOptions
 {
+    private string _bucketName;
+    private int _chunkSizeBytes;
+    private ReadConcern _readConcern;
+    private ReadPreference _readPreference;
+    private WriteConcern _writeConcern;
+
     /// <summary>
-    /// Represents mutable options for a GridFS instance.
+    /// Initializes a new instance of the <see cref="GridFSBucketOptions"/> class.
     /// </summary>
-    public class GridFSBucketOptions
+    public GridFSBucketOptions()
+        : this(ImmutableGridFSBucketOptions.Defaults)
     {
-        private string _bucketName;
-        private int _chunkSizeBytes;
-        private ReadConcern _readConcern;
-        private ReadPreference _readPreference;
-        private WriteConcern _writeConcern;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GridFSBucketOptions"/> class.
-        /// </summary>
-        public GridFSBucketOptions()
-            : this(ImmutableGridFSBucketOptions.Defaults)
-        {
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="GridFSBucketOptions"/> class.
+    /// </summary>
+    /// <param name="other">The other <see cref="GridFSBucketOptions"/> from which to copy the values.</param>
+    public GridFSBucketOptions(GridFSBucketOptions other)
+    {
+        Ensure.IsNotNull(other, nameof(other));
+        _bucketName = other.BucketName;
+        _chunkSizeBytes = other.ChunkSizeBytes;
+        _readConcern = other.ReadConcern;
+        _readPreference = other.ReadPreference;
+        _writeConcern = other.WriteConcern;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GridFSBucketOptions"/> class.
-        /// </summary>
-        /// <param name="other">The other <see cref="GridFSBucketOptions"/> from which to copy the values.</param>
-        public GridFSBucketOptions(GridFSBucketOptions other)
-        {
-            Ensure.IsNotNull(other, nameof(other));
-            _bucketName = other.BucketName;
-            _chunkSizeBytes = other.ChunkSizeBytes;
-            _readConcern = other.ReadConcern;
-            _readPreference = other.ReadPreference;
-            _writeConcern = other.WriteConcern;
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="GridFSBucketOptions"/> class.
+    /// </summary>
+    /// <param name="other">The other <see cref="ImmutableGridFSBucketOptions"/> from which to copy the values.</param>
+    public GridFSBucketOptions(ImmutableGridFSBucketOptions other)
+    {
+        Ensure.IsNotNull(other, nameof(other));
+        _bucketName = other.BucketName;
+        _chunkSizeBytes = other.ChunkSizeBytes;
+        _readConcern = other.ReadConcern;
+        _readPreference = other.ReadPreference;
+        _writeConcern = other.WriteConcern;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GridFSBucketOptions"/> class.
-        /// </summary>
-        /// <param name="other">The other <see cref="ImmutableGridFSBucketOptions"/> from which to copy the values.</param>
-        public GridFSBucketOptions(ImmutableGridFSBucketOptions other)
+    /// <summary>
+    /// Gets or sets the bucket name.
+    /// </summary>
+    /// <value>
+    /// The bucket name.
+    /// </value>
+    public string BucketName
+    {
+        get { return _bucketName; }
+        set
         {
-            Ensure.IsNotNull(other, nameof(other));
-            _bucketName = other.BucketName;
-            _chunkSizeBytes = other.ChunkSizeBytes;
-            _readConcern = other.ReadConcern;
-            _readPreference = other.ReadPreference;
-            _writeConcern = other.WriteConcern;
-        }
-
-        /// <summary>
-        /// Gets or sets the bucket name.
-        /// </summary>
-        /// <value>
-        /// The bucket name.
-        /// </value>
-        public string BucketName
-        {
-            get { return _bucketName; }
-            set
-            {
-                Ensure.IsNotNullOrEmpty(value, nameof(value));
-                _bucketName = value;
-            }
-        }
-
-        /// <summary>
-        /// Gets or sets the chunk size in bytes.
-        /// </summary>
-        /// <value>
-        /// The chunk size in bytes.
-        /// </value>
-        public int ChunkSizeBytes
-        {
-            get { return _chunkSizeBytes; }
-            set
-            {
-                Ensure.IsGreaterThanZero(value, nameof(value));
-                _chunkSizeBytes = value;
-            }
-        }
-
-        /// <summary>
-        /// Gets or sets the read concern.
-        /// </summary>
-        /// <value>
-        /// The read concern.
-        /// </value>
-        public ReadConcern ReadConcern
-        {
-            get { return _readConcern; }
-            set { _readConcern = value; }
-        }
-
-        /// <summary>
-        /// Gets or sets the read preference.
-        /// </summary>
-        /// <value>
-        /// The read preference.
-        /// </value>
-        public ReadPreference ReadPreference
-        {
-            get { return _readPreference; }
-            set { _readPreference = value; }
-        }
-
-        /// <summary>
-        /// Gets or sets the write concern.
-        /// </summary>
-        /// <value>
-        /// The write concern.
-        /// </value>
-        public WriteConcern WriteConcern
-        {
-            get { return _writeConcern; }
-            set { _writeConcern = value; }
+            Ensure.IsNotNullOrEmpty(value, nameof(value));
+            _bucketName = value;
         }
     }
 
     /// <summary>
-    /// Represents immutable options for a GridFS instance.
+    /// Gets or sets the chunk size in bytes.
     /// </summary>
-    public class ImmutableGridFSBucketOptions
+    /// <value>
+    /// The chunk size in bytes.
+    /// </value>
+    public int ChunkSizeBytes
     {
-        #region static
-        private static readonly ImmutableGridFSBucketOptions s_defaults = new ImmutableGridFSBucketOptions();
-
-        /// <summary>
-        /// Gets the default GridFSBucketOptions.
-        /// </summary>
-        /// <value>
-        /// The default GridFSBucketOptions.
-        /// </value>
-        public static ImmutableGridFSBucketOptions Defaults
+        get { return _chunkSizeBytes; }
+        set
         {
-            get { return s_defaults; }
+            Ensure.IsGreaterThanZero(value, nameof(value));
+            _chunkSizeBytes = value;
         }
-        #endregion
+    }
 
-        private readonly string _bucketName;
-        private readonly int _chunkSizeBytes;
-        private readonly ReadConcern _readConcern;
-        private readonly ReadPreference _readPreference;
-        private readonly WriteConcern _writeConcern;
+    /// <summary>
+    /// Gets or sets the read concern.
+    /// </summary>
+    /// <value>
+    /// The read concern.
+    /// </value>
+    public ReadConcern ReadConcern
+    {
+        get { return _readConcern; }
+        set { _readConcern = value; }
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ImmutableGridFSBucketOptions"/> class.
-        /// </summary>
-        public ImmutableGridFSBucketOptions()
-        {
-            _bucketName = "fs";
-            _chunkSizeBytes = 255 * 1024;
-        }
+    /// <summary>
+    /// Gets or sets the read preference.
+    /// </summary>
+    /// <value>
+    /// The read preference.
+    /// </value>
+    public ReadPreference ReadPreference
+    {
+        get { return _readPreference; }
+        set { _readPreference = value; }
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ImmutableGridFSBucketOptions" /> class.
-        /// </summary>
-        /// <param name="other">The other <see cref="GridFSBucketOptions"/> from which to copy the values.</param>
-        public ImmutableGridFSBucketOptions(GridFSBucketOptions other)
-        {
-            Ensure.IsNotNull(other, nameof(other));
-            _bucketName = other.BucketName;
-            _chunkSizeBytes = other.ChunkSizeBytes;
-            _readConcern = other.ReadConcern;
-            _readPreference = other.ReadPreference;
-            _writeConcern = other.WriteConcern;
-        }
+    /// <summary>
+    /// Gets or sets the write concern.
+    /// </summary>
+    /// <value>
+    /// The write concern.
+    /// </value>
+    public WriteConcern WriteConcern
+    {
+        get { return _writeConcern; }
+        set { _writeConcern = value; }
+    }
+}
 
-        /// <summary>
-        /// Gets the bucket name.
-        /// </summary>
-        /// <value>
-        /// The bucket name.
-        /// </value>
-        public string BucketName
-        {
-            get { return _bucketName; }
-        }
+/// <summary>
+/// Represents immutable options for a GridFS instance.
+/// </summary>
+public class ImmutableGridFSBucketOptions
+{
+    #region static
+    private static readonly ImmutableGridFSBucketOptions s_defaults = new ImmutableGridFSBucketOptions();
 
-        /// <summary>
-        /// Gets the chunk size in bytes.
-        /// </summary>
-        /// <value>
-        /// The chunk size in bytes.
-        /// </value>
-        public int ChunkSizeBytes
-        {
-            get { return _chunkSizeBytes; }
-        }
+    /// <summary>
+    /// Gets the default GridFSBucketOptions.
+    /// </summary>
+    /// <value>
+    /// The default GridFSBucketOptions.
+    /// </value>
+    public static ImmutableGridFSBucketOptions Defaults
+    {
+        get { return s_defaults; }
+    }
+    #endregion
 
-        /// <summary>
-        /// Gets the read concern.
-        /// </summary>
-        /// <value>
-        /// The read concern.
-        /// </value>
-        public ReadConcern ReadConcern
-        {
-            get { return _readConcern; }
-        }
+    private readonly string _bucketName;
+    private readonly int _chunkSizeBytes;
+    private readonly ReadConcern _readConcern;
+    private readonly ReadPreference _readPreference;
+    private readonly WriteConcern _writeConcern;
 
-        /// <summary>
-        /// Gets the read preference.
-        /// </summary>
-        /// <value>
-        /// The read preference.
-        /// </value>
-        public ReadPreference ReadPreference
-        {
-            get { return _readPreference; }
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ImmutableGridFSBucketOptions"/> class.
+    /// </summary>
+    public ImmutableGridFSBucketOptions()
+    {
+        _bucketName = "fs";
+        _chunkSizeBytes = 255 * 1024;
+    }
 
-        //DOMAIN-API Remove in 4.0: this getter hard-codes the global registry. The bucket now
-        //resolves its registry through the owning client's serialization domain; this property
-        //is retained only for binary back-compat with external readers.
-        /// <summary>
-        /// Gets the serializer registry.
-        /// </summary>
-        /// <value>
-        /// The serializer registry.
-        /// </value>
-        public IBsonSerializerRegistry SerializerRegistry
-        {
-            get { return BsonSerializer.SerializerRegistry; }
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ImmutableGridFSBucketOptions" /> class.
+    /// </summary>
+    /// <param name="other">The other <see cref="GridFSBucketOptions"/> from which to copy the values.</param>
+    public ImmutableGridFSBucketOptions(GridFSBucketOptions other)
+    {
+        Ensure.IsNotNull(other, nameof(other));
+        _bucketName = other.BucketName;
+        _chunkSizeBytes = other.ChunkSizeBytes;
+        _readConcern = other.ReadConcern;
+        _readPreference = other.ReadPreference;
+        _writeConcern = other.WriteConcern;
+    }
 
-        /// <summary>
-        /// Gets the write concern.
-        /// </summary>
-        /// <value>
-        /// The write concern.
-        /// </value>
-        public WriteConcern WriteConcern
-        {
-            get { return _writeConcern; }
-        }
+    /// <summary>
+    /// Gets the bucket name.
+    /// </summary>
+    /// <value>
+    /// The bucket name.
+    /// </value>
+    public string BucketName
+    {
+        get { return _bucketName; }
+    }
+
+    /// <summary>
+    /// Gets the chunk size in bytes.
+    /// </summary>
+    /// <value>
+    /// The chunk size in bytes.
+    /// </value>
+    public int ChunkSizeBytes
+    {
+        get { return _chunkSizeBytes; }
+    }
+
+    /// <summary>
+    /// Gets the read concern.
+    /// </summary>
+    /// <value>
+    /// The read concern.
+    /// </value>
+    public ReadConcern ReadConcern
+    {
+        get { return _readConcern; }
+    }
+
+    /// <summary>
+    /// Gets the read preference.
+    /// </summary>
+    /// <value>
+    /// The read preference.
+    /// </value>
+    public ReadPreference ReadPreference
+    {
+        get { return _readPreference; }
+    }
+
+    //DOMAIN-API Remove in 4.0: this getter hard-codes the global registry. The bucket now
+    //resolves its registry through the owning client's serialization domain; this property
+    //is retained only for binary back-compat with external readers.
+    /// <summary>
+    /// Gets the serializer registry.
+    /// </summary>
+    /// <value>
+    /// The serializer registry.
+    /// </value>
+    public IBsonSerializerRegistry SerializerRegistry
+    {
+        get { return BsonSerializer.SerializerRegistry; }
+    }
+
+    /// <summary>
+    /// Gets the write concern.
+    /// </summary>
+    /// <value>
+    /// The write concern.
+    /// </value>
+    public WriteConcern WriteConcern
+    {
+        get { return _writeConcern; }
     }
 }

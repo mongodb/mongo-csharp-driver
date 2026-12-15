@@ -16,15 +16,14 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using MongoDB.Driver.Core.Configuration;
 
-namespace MongoDB.Driver.Core.TestHelpers.Logging
+namespace MongoDB.Driver.Core.TestHelpers.Logging;
+
+public sealed class NullLoggingService : ILoggingService
 {
-    public sealed class NullLoggingService : ILoggingService
-    {
-        public static ILoggingService Instance = new NullLoggingService();
+    public static ILoggingService Instance = new NullLoggingService();
 
-        private NullLoggingService() { }
+    private NullLoggingService() { }
 
-        public LoggingSettings LoggingSettings { get; } = new LoggingSettings(NullLoggerFactory.Instance);
-        public LogEntry[] Logs { get; } = new LogEntry[0];
-    }
+    public LoggingSettings LoggingSettings { get; } = new LoggingSettings(NullLoggerFactory.Instance);
+    public LogEntry[] Logs { get; } = new LogEntry[0];
 }

@@ -15,31 +15,30 @@
 
 using System;
 
-namespace MongoDB.Driver.Authentication.Gssapi.Libgssapi
+namespace MongoDB.Driver.Authentication.Gssapi.Libgssapi;
+
+internal enum GssCode
 {
-    internal enum GssCode
-    {
-        GSS_C_GSS_CODE = 1,
-        GSS_C_MECH_CODE = 2
-    }
+    GSS_C_GSS_CODE = 1,
+    GSS_C_MECH_CODE = 2
+}
 
-    internal enum GssCredentialUsage
-    {
-        GSS_C_BOTH = 0,
-        GSS_C_INITIATE = 1,
-        GSS_C_ACCEPT = 2
-    }
+internal enum GssCredentialUsage
+{
+    GSS_C_BOTH = 0,
+    GSS_C_INITIATE = 1,
+    GSS_C_ACCEPT = 2
+}
 
-    [Flags]
-    internal enum GssFlags
-    {
-        GSS_C_MUTUAL_FLAG = 2,
-        GSS_C_SEQUENCE_FLAG = 8
-    }
+[Flags]
+internal enum GssFlags
+{
+    GSS_C_MUTUAL_FLAG = 2,
+    GSS_C_SEQUENCE_FLAG = 8
+}
 
-    internal enum GssStatus : uint
-    {
-        GSS_S_COMPLETE = 0,
-        GSS_S_CONTINUE_NEEDED = 1
-    }
+internal enum GssStatus : uint
+{
+    GSS_S_COMPLETE = 0,
+    GSS_S_CONTINUE_NEEDED = 1
 }

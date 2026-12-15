@@ -17,56 +17,55 @@ using System;
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver.GeoJsonObjectModel.Serializers;
 
-namespace MongoDB.Driver.GeoJsonObjectModel
+namespace MongoDB.Driver.GeoJsonObjectModel;
+
+/// <summary>
+/// Represents a GeoJson Polygon object.
+/// </summary>
+/// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
+[BsonSerializer(typeof(GeoJsonPolygonSerializer<>))]
+public class GeoJsonPolygon<TCoordinates> : GeoJsonGeometry<TCoordinates> where TCoordinates : GeoJsonCoordinates
 {
+    private readonly GeoJsonPolygonCoordinates<TCoordinates> _coordinates;
+
     /// <summary>
-    /// Represents a GeoJson Polygon object.
+    /// Initializes a new instance of the <see cref="GeoJsonPolygon{TCoordinates}"/> class.
     /// </summary>
-    /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
-    [BsonSerializer(typeof(GeoJsonPolygonSerializer<>))]
-    public class GeoJsonPolygon<TCoordinates> : GeoJsonGeometry<TCoordinates> where TCoordinates : GeoJsonCoordinates
+    /// <param name="coordinates">The coordinates.</param>
+    public GeoJsonPolygon(GeoJsonPolygonCoordinates<TCoordinates> coordinates)
+        : this(null, coordinates)
     {
-        private readonly GeoJsonPolygonCoordinates<TCoordinates> _coordinates;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJsonPolygon{TCoordinates}"/> class.
-        /// </summary>
-        /// <param name="coordinates">The coordinates.</param>
-        public GeoJsonPolygon(GeoJsonPolygonCoordinates<TCoordinates> coordinates)
-            : this(null, coordinates)
+    /// <summary>
+    /// Initializes a new instance of the <see cref="GeoJsonPolygon{TCoordinates}"/> class.
+    /// </summary>
+    /// <param name="args">The additional args.</param>
+    /// <param name="coordinates">The coordinates.</param>
+    public GeoJsonPolygon(GeoJsonObjectArgs<TCoordinates> args, GeoJsonPolygonCoordinates<TCoordinates> coordinates)
+        : base(args)
+    {
+        if (coordinates == null)
         {
+            throw new ArgumentNullException("coordinates");
         }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJsonPolygon{TCoordinates}"/> class.
-        /// </summary>
-        /// <param name="args">The additional args.</param>
-        /// <param name="coordinates">The coordinates.</param>
-        public GeoJsonPolygon(GeoJsonObjectArgs<TCoordinates> args, GeoJsonPolygonCoordinates<TCoordinates> coordinates)
-            : base(args)
-        {
-            if (coordinates == null)
-            {
-                throw new ArgumentNullException("coordinates");
-            }
+        _coordinates = coordinates;
+    }
 
-            _coordinates = coordinates;
-        }
+    /// <summary>
+    /// Gets the coordinates.
+    /// </summary>
+    public GeoJsonPolygonCoordinates<TCoordinates> Coordinates
+    {
+        get { return _coordinates; }
+    }
 
-        /// <summary>
-        /// Gets the coordinates.
-        /// </summary>
-        public GeoJsonPolygonCoordinates<TCoordinates> Coordinates
-        {
-            get { return _coordinates; }
-        }
-
-        /// <summary>
-        /// Gets the type of the GeoJson object.
-        /// </summary>
-        public override GeoJsonObjectType Type
-        {
-            get { return GeoJsonObjectType.Polygon; }
-        }
+    /// <summary>
+    /// Gets the type of the GeoJson object.
+    /// </summary>
+    public override GeoJsonObjectType Type
+    {
+        get { return GeoJsonObjectType.Polygon; }
     }
 }

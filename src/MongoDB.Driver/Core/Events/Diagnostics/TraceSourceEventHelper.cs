@@ -23,57 +23,56 @@ using MongoDB.Driver.Core.Clusters;
 using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Events.Diagnostics
+namespace MongoDB.Driver.Core.Events.Diagnostics;
+
+internal static class TraceSourceEventHelper
 {
-    internal static class TraceSourceEventHelper
+    public const int CommandIdBase = 100;
+    public const int ConnectionIdBase = 200;
+    public const int ConnectionPoolIdBase = 300;
+    public const int ServerIdBase = 400;
+    public const int ClusterIdBase = 500;
+
+    public static string Label(ConnectionId id)
     {
-        public const int CommandIdBase = 100;
-        public const int ConnectionIdBase = 200;
-        public const int ConnectionPoolIdBase = 300;
-        public const int ServerIdBase = 400;
-        public const int ClusterIdBase = 500;
+        return string.Format("connection[{0}:{1}:{2}]", id.ServerId.ClusterId.Value.ToString(), Format(id.ServerId.EndPoint), Format(id));
+    }
 
-        public static string Label(ConnectionId id)
+    public static string Label(ServerId serverId)
+    {
+        return string.Format("server[{0}:{1}]", serverId.ClusterId.Value.ToString(), Format(serverId.EndPoint));
+    }
+
+    public static string Label(ClusterId clusterId)
+    {
+        return string.Format("cluster[{0}]", clusterId.Value.ToString());
+    }
+
+    public static string Format(ConnectionId id)
+    {
+        if (id.LongServerValue.HasValue)
         {
-            return string.Format("connection[{0}:{1}:{2}]", id.ServerId.ClusterId.Value.ToString(), Format(id.ServerId.EndPoint), Format(id));
+            return id.LongLocalValue.ToString() + "-" + id.LongServerValue.Value.ToString();
+        }
+        return id.LongLocalValue.ToString();
+    }
+
+    public static string Format(ServerId serverId)
+    {
+        return Format(serverId.EndPoint);
+    }
+
+    public static string Format(EndPoint endPoint)
+    {
+        var dnsEndPoint = endPoint as DnsEndPoint;
+        if (dnsEndPoint != null)
+        {
+            return string.Concat(
+                dnsEndPoint.Host,
+                ":",
+                dnsEndPoint.Port.ToString());
         }
 
-        public static string Label(ServerId serverId)
-        {
-            return string.Format("server[{0}:{1}]", serverId.ClusterId.Value.ToString(), Format(serverId.EndPoint));
-        }
-
-        public static string Label(ClusterId clusterId)
-        {
-            return string.Format("cluster[{0}]", clusterId.Value.ToString());
-        }
-
-        public static string Format(ConnectionId id)
-        {
-            if (id.LongServerValue.HasValue)
-            {
-                return id.LongLocalValue.ToString() + "-" + id.LongServerValue.Value.ToString();
-            }
-            return id.LongLocalValue.ToString();
-        }
-
-        public static string Format(ServerId serverId)
-        {
-            return Format(serverId.EndPoint);
-        }
-
-        public static string Format(EndPoint endPoint)
-        {
-            var dnsEndPoint = endPoint as DnsEndPoint;
-            if (dnsEndPoint != null)
-            {
-                return string.Concat(
-                    dnsEndPoint.Host,
-                    ":",
-                    dnsEndPoint.Port.ToString());
-            }
-
-            return endPoint.ToString();
-        }
+        return endPoint.ToString();
     }
 }

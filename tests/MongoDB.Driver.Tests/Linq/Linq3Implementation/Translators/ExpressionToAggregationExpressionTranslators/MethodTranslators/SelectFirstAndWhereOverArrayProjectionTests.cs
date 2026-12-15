@@ -20,69 +20,68 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+// Regression test for CSHARP-5258.
+public class SelectFirstAndWhereOverArrayProjectionTests : LinqIntegrationTest<SelectFirstAndWhereOverArrayProjectionTests.ClassFixture>
 {
-    // Regression test for CSHARP-5258.
-    public class SelectFirstAndWhereOverArrayProjectionTests : LinqIntegrationTest<SelectFirstAndWhereOverArrayProjectionTests.ClassFixture>
+    public SelectFirstAndWhereOverArrayProjectionTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public SelectFirstAndWhereOverArrayProjectionTests(ClassFixture fixture)
-            : base(fixture)
+    }
+
+    [Fact]
+    public void Select_First_with_predicate_should_work()
+    {
+        var collection = Fixture.Collection;
+
+        var queryable = collection.AsQueryable()
+            .Select(_x => _x.List.First(_y => _y > 2));
+
+        var stages = Translate(collection, queryable);
+
+        if (Feature.FilterLimit.IsSupported(CoreTestConfiguration.MaxWireVersion))
         {
+            AssertStages(stages, "{ $project : { _v : { $arrayElemAt : [{ $filter : { input : '$List', as : 'v__0', cond : { $gt : ['$$v__0', 2] }, limit : 1 } }, 0] }, _id : 0 } }");
+        }
+        else
+        {
+            AssertStages(stages, "{ $project : { _v : { $arrayElemAt : [{ $filter : { input : '$List', as : 'v__0', cond : { $gt : ['$$v__0', 2] } } }, 0] }, _id : 0 } }");
         }
 
-        [Fact]
-        public void Select_First_with_predicate_should_work()
-        {
-            var collection = Fixture.Collection;
+        var results = queryable.ToList();
+        results.Should().Equal(3, 4);
+    }
 
-            var queryable = collection.AsQueryable()
-                .Select(_x => _x.List.First(_y => _y > 2));
+    [Fact]
+    public void Select_Where_should_work()
+    {
+        var collection = Fixture.Collection;
 
-            var stages = Translate(collection, queryable);
+        var queryable = collection.AsQueryable()
+            .Select(_x => _x.List.Where(_y => _y % 2 == 0));
 
-            if (Feature.FilterLimit.IsSupported(CoreTestConfiguration.MaxWireVersion))
-            {
-                AssertStages(stages, "{ $project : { _v : { $arrayElemAt : [{ $filter : { input : '$List', as : 'v__0', cond : { $gt : ['$$v__0', 2] }, limit : 1 } }, 0] }, _id : 0 } }");
-            }
-            else
-            {
-                AssertStages(stages, "{ $project : { _v : { $arrayElemAt : [{ $filter : { input : '$List', as : 'v__0', cond : { $gt : ['$$v__0', 2] } } }, 0] }, _id : 0 } }");
-            }
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _v : { $filter : { input : '$List', as : 'v__0', cond : { $eq : [{ $mod : ['$$v__0', 2] }, 0] } } }, _id : 0 } }");
 
-            var results = queryable.ToList();
-            results.Should().Equal(3, 4);
-        }
+        var results = queryable.ToList();
+        results.Count.Should().Be(2);
+        results[0].Should().Equal();
+        results[1].Should().Equal(2, 4, 6);
+    }
 
-        [Fact]
-        public void Select_Where_should_work()
-        {
-            var collection = Fixture.Collection;
+    public class C
+    {
+        public int Id { get; set; }
+        public int[] List { get; set; }
+    }
 
-            var queryable = collection.AsQueryable()
-                .Select(_x => _x.List.Where(_y => _y % 2 == 0));
-
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _v : { $filter : { input : '$List', as : 'v__0', cond : { $eq : [{ $mod : ['$$v__0', 2] }, 0] } } }, _id : 0 } }");
-
-            var results = queryable.ToList();
-            results.Count.Should().Be(2);
-            results[0].Should().Equal();
-            results[1].Should().Equal(2, 4, 6);
-        }
-
-        public class C
-        {
-            public int Id { get; set; }
-            public int[] List { get; set; }
-        }
-
-        public sealed class ClassFixture : MongoCollectionFixture<C>
-        {
-            protected override IEnumerable<C> InitialData =>
-            [
-                new C { Id = 1, List = [1, 3, 5] },
-                new C { Id = 2, List = [2, 4, 6] }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<C>
+    {
+        protected override IEnumerable<C> InitialData =>
+        [
+            new C { Id = 1, List = [1, 3, 5] },
+            new C { Id = 2, List = [2, 4, 6] }
+        ];
     }
 }

@@ -13,19 +13,18 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents an OIDC identity.
+/// </summary>
+public sealed class MongoOidcIdentity : MongoIdentity
 {
     /// <summary>
-    /// Represents an OIDC identity.
+    /// Initializes a new instance of the <see cref="MongoOidcIdentity" /> class.
     /// </summary>
-    public sealed class MongoOidcIdentity : MongoIdentity
-    {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MongoOidcIdentity" /> class.
-        /// </summary>
-        /// <param name="username">The username.</param>
-        public MongoOidcIdentity(string username = null)
-            : base("$external", username, allowNullUsername: true)
-        { }
-    }
+    /// <param name="username">The username.</param>
+    public MongoOidcIdentity(string username = null)
+        : base("$external", username, allowNullUsername: true)
+    { }
 }

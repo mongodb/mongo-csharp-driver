@@ -16,16 +16,15 @@
 using System;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+internal static class SortDirectionExtensions
 {
-    internal static class SortDirectionExtensions
-    {
-        internal static BsonValue Render(this SortDirection direction) =>
-            direction switch
-            {
-                SortDirection.Ascending => 1,
-                SortDirection.Descending => -1,
-                _ => throw new InvalidOperationException($"Invalid sort direction: {direction}.")
-            };
-    }
+    internal static BsonValue Render(this SortDirection direction) =>
+        direction switch
+        {
+            SortDirection.Ascending => 1,
+            SortDirection.Descending => -1,
+            _ => throw new InvalidOperationException($"Invalid sort direction: {direction}.")
+        };
 }

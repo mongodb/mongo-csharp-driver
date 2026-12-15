@@ -16,47 +16,46 @@
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
+namespace MongoDB.Driver.GeoJsonObjectModel.Serializers;
+
+/// <summary>
+/// Represents a serializer for a GeoJson2DProjectedCoordinates value.
+/// </summary>
+public class GeoJson2DProjectedCoordinatesSerializer : ClassSerializerBase<GeoJson2DProjectedCoordinates>
 {
+    private static readonly IBsonSerializer<double> s_doubleSerializer = new DoubleSerializer();
+
     /// <summary>
-    /// Represents a serializer for a GeoJson2DProjectedCoordinates value.
+    /// Deserializes a value.
     /// </summary>
-    public class GeoJson2DProjectedCoordinatesSerializer : ClassSerializerBase<GeoJson2DProjectedCoordinates>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>The value.</returns>
+    protected override GeoJson2DProjectedCoordinates DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
     {
-        private static readonly IBsonSerializer<double> s_doubleSerializer = new DoubleSerializer();
+        var bsonReader = context.Reader;
 
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>The value.</returns>
-        protected override GeoJson2DProjectedCoordinates DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var bsonReader = context.Reader;
+        bsonReader.ReadStartArray();
+        var easting = s_doubleSerializer.Deserialize(context);
+        var northing = s_doubleSerializer.Deserialize(context);
+        bsonReader.ReadEndArray();
 
-            bsonReader.ReadStartArray();
-            var easting = s_doubleSerializer.Deserialize(context);
-            var northing = s_doubleSerializer.Deserialize(context);
-            bsonReader.ReadEndArray();
+        return new GeoJson2DProjectedCoordinates(easting, northing);
+    }
 
-            return new GeoJson2DProjectedCoordinates(easting, northing);
-        }
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The value.</param>
+    protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, GeoJson2DProjectedCoordinates value)
+    {
+        var bsonWriter = context.Writer;
 
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The value.</param>
-        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, GeoJson2DProjectedCoordinates value)
-        {
-            var bsonWriter = context.Writer;
-
-            bsonWriter.WriteStartArray();
-            bsonWriter.WriteDouble(value.Easting);
-            bsonWriter.WriteDouble(value.Northing);
-            bsonWriter.WriteEndArray();
-        }
+        bsonWriter.WriteStartArray();
+        bsonWriter.WriteDouble(value.Easting);
+        bsonWriter.WriteDouble(value.Northing);
+        bsonWriter.WriteEndArray();
     }
 }

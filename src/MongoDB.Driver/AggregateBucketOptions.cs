@@ -13,17 +13,16 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents options for the Bucket method.
+/// </summary>
+/// <typeparam name="TValue">The type of the value.</typeparam>
+public class AggregateBucketOptions<TValue>
 {
     /// <summary>
-    /// Represents options for the Bucket method.
+    /// Gets or sets the default bucket.
     /// </summary>
-    /// <typeparam name="TValue">The type of the value.</typeparam>
-    public class AggregateBucketOptions<TValue>
-    {
-        /// <summary>
-        /// Gets or sets the default bucket.
-        /// </summary>
-        public Optional<TValue> DefaultBucket { get; set; }
-    }
+    public Optional<TValue> DefaultBucket { get; set; }
 }

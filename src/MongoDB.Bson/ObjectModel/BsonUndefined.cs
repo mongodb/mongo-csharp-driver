@@ -16,126 +16,125 @@
 using System;
 using MongoDB.Shared;
 
-namespace MongoDB.Bson
+namespace MongoDB.Bson;
+
+/// <summary>
+/// Represents the BSON undefined value.
+/// </summary>
+public class BsonUndefined : BsonValue, IComparable<BsonUndefined>, IEquatable<BsonUndefined>
 {
-    /// <summary>
-    /// Represents the BSON undefined value.
-    /// </summary>
-    public class BsonUndefined : BsonValue, IComparable<BsonUndefined>, IEquatable<BsonUndefined>
+    private static readonly BsonUndefined s_value = new BsonUndefined();
+
+    // private so only the singleton instance can be created
+    private BsonUndefined()
     {
-        private static readonly BsonUndefined s_value = new BsonUndefined();
+    }
 
-        // private so only the singleton instance can be created
-        private BsonUndefined()
-        {
-        }
+    /// <summary>
+    /// Compares two BsonUndefined values.
+    /// </summary>
+    /// <param name="lhs">The first BsonUndefined.</param>
+    /// <param name="rhs">The other BsonUndefined.</param>
+    /// <returns>True if the two BsonUndefined values are not equal according to ==.</returns>
+    public static bool operator !=(BsonUndefined lhs, BsonUndefined rhs)
+    {
+        return !(lhs == rhs);
+    }
 
-        /// <summary>
-        /// Compares two BsonUndefined values.
-        /// </summary>
-        /// <param name="lhs">The first BsonUndefined.</param>
-        /// <param name="rhs">The other BsonUndefined.</param>
-        /// <returns>True if the two BsonUndefined values are not equal according to ==.</returns>
-        public static bool operator !=(BsonUndefined lhs, BsonUndefined rhs)
-        {
-            return !(lhs == rhs);
-        }
+    /// <summary>
+    /// Compares two BsonUndefined values.
+    /// </summary>
+    /// <param name="lhs">The first BsonUndefined.</param>
+    /// <param name="rhs">The other BsonUndefined.</param>
+    /// <returns>True if the two BsonUndefined values are equal according to ==.</returns>
+    public static bool operator ==(BsonUndefined lhs, BsonUndefined rhs)
+    {
+        if (object.ReferenceEquals(lhs, null)) { return object.ReferenceEquals(rhs, null); }
+        return lhs.Equals(rhs);
+    }
 
-        /// <summary>
-        /// Compares two BsonUndefined values.
-        /// </summary>
-        /// <param name="lhs">The first BsonUndefined.</param>
-        /// <param name="rhs">The other BsonUndefined.</param>
-        /// <returns>True if the two BsonUndefined values are equal according to ==.</returns>
-        public static bool operator ==(BsonUndefined lhs, BsonUndefined rhs)
-        {
-            if (object.ReferenceEquals(lhs, null)) { return object.ReferenceEquals(rhs, null); }
-            return lhs.Equals(rhs);
-        }
+    /// <summary>
+    /// Gets the singleton instance of BsonUndefined.
+    /// </summary>
+    public static BsonUndefined Value { get { return s_value; } }
 
-        /// <summary>
-        /// Gets the singleton instance of BsonUndefined.
-        /// </summary>
-        public static BsonUndefined Value { get { return s_value; } }
+    /// <summary>
+    /// Gets the BsonType of this BsonValue.
+    /// </summary>
+    public override BsonType BsonType
+    {
+        get { return BsonType.Undefined; }
+    }
 
-        /// <summary>
-        /// Gets the BsonType of this BsonValue.
-        /// </summary>
-        public override BsonType BsonType
-        {
-            get { return BsonType.Undefined; }
-        }
+    /// <summary>
+    /// Compares this BsonUndefined to another BsonUndefined.
+    /// </summary>
+    /// <param name="other">The other BsonUndefined.</param>
+    /// <returns>A 32-bit signed integer that indicates whether this BsonUndefined is less than, equal to, or greather than the other.</returns>
+    public int CompareTo(BsonUndefined other)
+    {
+        if (other == null) { return 1; }
+        return 0; // it's a singleton
+    }
 
-        /// <summary>
-        /// Compares this BsonUndefined to another BsonUndefined.
-        /// </summary>
-        /// <param name="other">The other BsonUndefined.</param>
-        /// <returns>A 32-bit signed integer that indicates whether this BsonUndefined is less than, equal to, or greather than the other.</returns>
-        public int CompareTo(BsonUndefined other)
-        {
-            if (other == null) { return 1; }
-            return 0; // it's a singleton
-        }
+    /// <summary>
+    /// Compares the BsonUndefined to another BsonValue.
+    /// </summary>
+    /// <param name="other">The other BsonValue.</param>
+    /// <returns>A 32-bit signed integer that indicates whether this BsonUndefined is less than, equal to, or greather than the other BsonValue.</returns>
+    public override int CompareTo(BsonValue other)
+    {
+        if (other == null) { return 1; }
+        if (other is BsonMinKey) { return 1; }
+        if (other is BsonUndefined) { return 0; }
+        return -1;
+    }
 
-        /// <summary>
-        /// Compares the BsonUndefined to another BsonValue.
-        /// </summary>
-        /// <param name="other">The other BsonValue.</param>
-        /// <returns>A 32-bit signed integer that indicates whether this BsonUndefined is less than, equal to, or greather than the other BsonValue.</returns>
-        public override int CompareTo(BsonValue other)
-        {
-            if (other == null) { return 1; }
-            if (other is BsonMinKey) { return 1; }
-            if (other is BsonUndefined) { return 0; }
-            return -1;
-        }
+    /// <summary>
+    /// Compares this BsonUndefined to another BsonUndefined.
+    /// </summary>
+    /// <param name="rhs">The other BsonUndefined.</param>
+    /// <returns>True if the two BsonUndefined values are equal.</returns>
+    public bool Equals(BsonUndefined rhs)
+    {
+        if (object.ReferenceEquals(rhs, null) || GetType() != rhs.GetType()) { return false; }
+        return true; // it's a singleton
+    }
 
-        /// <summary>
-        /// Compares this BsonUndefined to another BsonUndefined.
-        /// </summary>
-        /// <param name="rhs">The other BsonUndefined.</param>
-        /// <returns>True if the two BsonUndefined values are equal.</returns>
-        public bool Equals(BsonUndefined rhs)
-        {
-            if (object.ReferenceEquals(rhs, null) || GetType() != rhs.GetType()) { return false; }
-            return true; // it's a singleton
-        }
+    /// <summary>
+    /// Compares this BsonUndefined to another object.
+    /// </summary>
+    /// <param name="obj">The other object.</param>
+    /// <returns>True if the other object is a BsonUndefined and equal to this one.</returns>
+    public override bool Equals(object obj)
+    {
+        return Equals(obj as BsonUndefined); // works even if obj is null or of a different type
+    }
 
-        /// <summary>
-        /// Compares this BsonUndefined to another object.
-        /// </summary>
-        /// <param name="obj">The other object.</param>
-        /// <returns>True if the other object is a BsonUndefined and equal to this one.</returns>
-        public override bool Equals(object obj)
-        {
-            return Equals(obj as BsonUndefined); // works even if obj is null or of a different type
-        }
+    /// <summary>
+    /// Gets the hash code.
+    /// </summary>
+    /// <returns>The hash code.</returns>
+    public override int GetHashCode()
+    {
+        return Hasher.GetHashCode(BsonType);
+    }
 
-        /// <summary>
-        /// Gets the hash code.
-        /// </summary>
-        /// <returns>The hash code.</returns>
-        public override int GetHashCode()
-        {
-            return Hasher.GetHashCode(BsonType);
-        }
+    /// <summary>
+    /// Converts this BsonValue to a Boolean (using the JavaScript definition of truthiness).
+    /// </summary>
+    /// <returns>A Boolean.</returns>
+    public override bool ToBoolean()
+    {
+        return false;
+    }
 
-        /// <summary>
-        /// Converts this BsonValue to a Boolean (using the JavaScript definition of truthiness).
-        /// </summary>
-        /// <returns>A Boolean.</returns>
-        public override bool ToBoolean()
-        {
-            return false;
-        }
-
-        /// <summary>
-        /// Returns a string representation of the value.
-        /// </summary>
-        /// <returns>A string representation of the value.</returns>
-        public override string ToString()
-        {
-            return "BsonUndefined";
-        }
+    /// <summary>
+    /// Returns a string representation of the value.
+    /// </summary>
+    /// <returns>A string representation of the value.</returns>
+    public override string ToString()
+    {
+        return "BsonUndefined";
     }
 }

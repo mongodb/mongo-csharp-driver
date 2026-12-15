@@ -21,86 +21,85 @@ using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+internal sealed class JsonDrivenRunOnThreadTest : JsonDrivenWithThreadTest
 {
-    internal sealed class JsonDrivenRunOnThreadTest : JsonDrivenWithThreadTest
+    private readonly JsonDrivenTestFactory _jsonDrivenTestFactory;
+    private BsonDocument _operation;
+
+    public JsonDrivenRunOnThreadTest(
+        JsonDrivenTestsStateHolder stateHolder,
+        IJsonDrivenTestRunner testRunner,
+        Dictionary<string, object> objectMap,
+        JsonDrivenTestFactory jsonDrivenTestFactory)
+        : base(stateHolder, testRunner, objectMap)
     {
-        private readonly JsonDrivenTestFactory _jsonDrivenTestFactory;
-        private BsonDocument _operation;
+        _jsonDrivenTestFactory = jsonDrivenTestFactory;
+    }
 
-        public JsonDrivenRunOnThreadTest(
-            JsonDrivenTestsStateHolder stateHolder,
-            IJsonDrivenTestRunner testRunner,
-            Dictionary<string, object> objectMap,
-            JsonDrivenTestFactory jsonDrivenTestFactory)
-            : base(stateHolder, testRunner, objectMap)
+    protected override void CallMethod(CancellationToken cancellationToken)
+    {
+        AssignTask(() => SubTest(false));
+    }
+
+    protected override Task CallMethodAsync(CancellationToken cancellationToken)
+    {
+        AssignTask(() => SubTest(true));
+        return Task.FromResult(true);
+    }
+
+    protected override void SetArgument(string name, BsonValue value)
+    {
+        switch (name)
         {
-            _jsonDrivenTestFactory = jsonDrivenTestFactory;
+            case "operation":
+                _operation = value.ToBsonDocument();
+                return;
         }
 
-        protected override void CallMethod(CancellationToken cancellationToken)
-        {
-            AssignTask(() => SubTest(false));
-        }
+        base.SetArgument(name, value);
+    }
 
-        protected override Task CallMethodAsync(CancellationToken cancellationToken)
+    private void AssignTask(Action action)
+    {
+        if (_testState.Tasks.ContainsKey(_name))
         {
-            AssignTask(() => SubTest(true));
-            return Task.FromResult(true);
-        }
-
-        protected override void SetArgument(string name, BsonValue value)
-        {
-            switch (name)
+            var taskAction = _testState.Tasks[_name];
+            if (taskAction != null)
             {
-                case "operation":
-                    _operation = value.ToBsonDocument();
-                    return;
-            }
-
-            base.SetArgument(name, value);
-        }
-
-        private void AssignTask(Action action)
-        {
-            if (_testState.Tasks.ContainsKey(_name))
-            {
-                var taskAction = _testState.Tasks[_name];
-                if (taskAction != null)
-                {
-                    throw new Exception($"Task {_name} must not be processed.");
-                }
-                else
-                {
-                    // We don't think this custom scheduler is necessary but we think it may have solved some test failures for reasons we don't understand
-                    // so we are leaving it in for now with a TODO to either remove this custom scheduler or actually understand what is going on
-                    _testState.Tasks[_name] = TasksUtils.CreateTaskOnOwnThread(action);
-                }
+                throw new Exception($"Task {_name} must not be processed.");
             }
             else
             {
-                throw new ArgumentException($"Task {_name} must be started before usage.");
+                // We don't think this custom scheduler is necessary but we think it may have solved some test failures for reasons we don't understand
+                // so we are leaving it in for now with a TODO to either remove this custom scheduler or actually understand what is going on
+                _testState.Tasks[_name] = TasksUtils.CreateTaskOnOwnThread(action);
             }
         }
-
-        private void SubTest(bool async)
+        else
         {
-            JsonDrivenHelper.EnsureAllFieldsAreValid(_operation, "name", "object", "arguments", "error");
-
-            var receiver = _operation["object"].ToString();
-            var name = _operation["name"].ToString();
-
-            var test = _jsonDrivenTestFactory.CreateTest(receiver, name);
-            test.Arrange(_operation);
-            if (async)
-            {
-                test.ActAsync(CancellationToken.None).GetAwaiter().GetResult();
-            }
-            else
-            {
-                test.Act(CancellationToken.None);
-            }
-            test.Assert();
+            throw new ArgumentException($"Task {_name} must be started before usage.");
         }
+    }
+
+    private void SubTest(bool async)
+    {
+        JsonDrivenHelper.EnsureAllFieldsAreValid(_operation, "name", "object", "arguments", "error");
+
+        var receiver = _operation["object"].ToString();
+        var name = _operation["name"].ToString();
+
+        var test = _jsonDrivenTestFactory.CreateTest(receiver, name);
+        test.Arrange(_operation);
+        if (async)
+        {
+            test.ActAsync(CancellationToken.None).GetAwaiter().GetResult();
+        }
+        else
+        {
+            test.Act(CancellationToken.None);
+        }
+        test.Assert();
     }
 }

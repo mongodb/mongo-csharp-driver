@@ -15,37 +15,36 @@
 
 using System;
 
-namespace MongoDB.Bson.Serialization.Conventions
+namespace MongoDB.Bson.Serialization.Conventions;
+
+/// <summary>
+/// A convention that sets the default value for members of a given type.
+/// </summary>
+public class MemberDefaultValueConvention : ConventionBase, IMemberMapConvention
 {
+    private readonly Type _type;
+    private readonly object _defaultValue;
+
     /// <summary>
-    /// A convention that sets the default value for members of a given type.
+    /// Initializes a new instance of the <see cref="MemberDefaultValueConvention"/> class.
     /// </summary>
-    public class MemberDefaultValueConvention : ConventionBase, IMemberMapConvention
+    /// <param name="type">The type of the member.</param>
+    /// <param name="defaultValue">The default value for members of this type.</param>
+    public MemberDefaultValueConvention(Type type, object defaultValue)
     {
-        private readonly Type _type;
-        private readonly object _defaultValue;
+        _type = type;
+        _defaultValue = defaultValue;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MemberDefaultValueConvention"/> class.
-        /// </summary>
-        /// <param name="type">The type of the member.</param>
-        /// <param name="defaultValue">The default value for members of this type.</param>
-        public MemberDefaultValueConvention(Type type, object defaultValue)
+    /// <summary>
+    /// Applies a modification to the member map.
+    /// </summary>
+    /// <param name="memberMap">The member map.</param>
+    public void Apply(BsonMemberMap memberMap)
+    {
+        if (memberMap.MemberType == _type)
         {
-            _type = type;
-            _defaultValue = defaultValue;
-        }
-
-        /// <summary>
-        /// Applies a modification to the member map.
-        /// </summary>
-        /// <param name="memberMap">The member map.</param>
-        public void Apply(BsonMemberMap memberMap)
-        {
-            if (memberMap.MemberType == _type)
-            {
-                memberMap.SetDefaultValue(_defaultValue);
-            }
+            memberMap.SetDefaultValue(_defaultValue);
         }
     }
 }

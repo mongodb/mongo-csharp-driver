@@ -17,116 +17,115 @@ using System;
 using System.Linq.Expressions;
 using System.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
+namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection;
+
+internal static class ReflectionInfo
 {
-    internal static class ReflectionInfo
+    public static ConstructorInfo Constructor<TObject>(Expression<Func<TObject>> lambda) =>
+        ExtractConstructorInfoFromLambda(lambda);
+
+    public static ConstructorInfo Constructor<T1, TObject>(Expression<Func<T1, TObject>> lambda) =>
+        ExtractConstructorInfoFromLambda(lambda);
+
+    public static ConstructorInfo Constructor<T1, T2, TObject>(Expression<Func<T1, T2, TObject>> lambda) =>
+        ExtractConstructorInfoFromLambda(lambda);
+
+    public static ConstructorInfo Constructor<T1, T2, T3, TObject>(Expression<Func<T1, T2, T3, TObject>> lambda) =>
+        ExtractConstructorInfoFromLambda(lambda);
+
+    public static ConstructorInfo Constructor<T1, T2, T3, T4, TObject>(Expression<Func<T1, T2, T3, T4, TObject>> lambda) =>
+        ExtractConstructorInfoFromLambda(lambda);
+
+    public static ConstructorInfo Constructor<T1, T2, T3, T4, T5, TObject>(Expression<Func<T1, T2, T3, T4, T5, TObject>> lambda) =>
+        ExtractConstructorInfoFromLambda(lambda);
+
+    public static ConstructorInfo Constructor<T1, T2, T3, T4, T5, T6, TObject>(Expression<Func<T1, T2, T3, T4, T5, T6, TObject>> lambda) =>
+        ExtractConstructorInfoFromLambda(lambda);
+
+    public static ConstructorInfo Constructor<T1, T2, T3, T4, T5, T6, T7, TObject>(Expression<Func<T1, T2, T3, T4, T5, T6, T7, TObject>> lambda) =>
+        ExtractConstructorInfoFromLambda(lambda);
+
+    public static MethodInfo Method<TResult>(Expression<Func<TResult>> lambda) =>
+        ExtractMethodInfoFromLambda(lambda);
+
+    public static MethodInfo Method<T1, TResult>(Expression<Func<T1, TResult>> lambda) =>
+        ExtractMethodInfoFromLambda(lambda);
+
+    public static MethodInfo Method<T1, T2, TResult>(Expression<Func<T1, T2, TResult>> lambda) =>
+        ExtractMethodInfoFromLambda(lambda);
+
+    public static MethodInfo Method<T1, T2, T3, TResult>(Expression<Func<T1, T2, T3, TResult>> lambda) =>
+        ExtractMethodInfoFromLambda(lambda);
+
+    public static MethodInfo Method<T1, T2, T3, T4, TResult>(Expression<Func<T1, T2, T3, T4, TResult>> lambda) =>
+        ExtractMethodInfoFromLambda(lambda);
+
+    public static MethodInfo Method<T1, T2, T3, T4, T5, TResult>(Expression<Func<T1, T2, T3, T4, T5, TResult>> lambda) => ExtractMethodInfoFromLambda(lambda);
+
+    public static MethodInfo Method<T1, T2, T3, T4, T5, T6, TResult>(Expression<Func<T1, T2, T3, T4, T5, T6, TResult>> lambda) =>
+        ExtractMethodInfoFromLambda(lambda);
+
+    public static MethodInfo Method<T1, T2, T3, T4, T5, T6, T7, TResult>(Expression<Func<T1, T2, T3, T4, T5, T6, T7, TResult>> lambda) =>
+        ExtractMethodInfoFromLambda(lambda);
+
+    public static MethodInfo Method<T1, T2, T3, T4, T5, T6, T7, T8, TResult>(Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, TResult>> lambda) =>
+        ExtractMethodInfoFromLambda(lambda);
+
+    public static PropertyInfo Property<TObject, TProperty>(Expression<Func<TObject, TProperty>> lambda) =>
+        ExtractPropertyInfoFromLambda(lambda);
+
+    public static MethodInfo IndexerGet<TObject, TIndex, TValue>(Expression<Func<TObject, TIndex, TValue>> lambda) =>
+        ExtractMethodInfoFromLambda(lambda);
+
+    public static MethodInfo IndexerSet<TObject, TIndex, TValue>(Expression<Func<TObject, TIndex, TValue>> lambda) =>
+        ExtractIndexerSetMethodInfoFromLambda(lambda);
+
+    private static ConstructorInfo ExtractConstructorInfoFromLambda(LambdaExpression lambda)
     {
-        public static ConstructorInfo Constructor<TObject>(Expression<Func<TObject>> lambda) =>
-            ExtractConstructorInfoFromLambda(lambda);
+        var newExpression = (NewExpression)lambda.Body;
+        return newExpression.Constructor;
+    }
 
-        public static ConstructorInfo Constructor<T1, TObject>(Expression<Func<T1, TObject>> lambda) =>
-            ExtractConstructorInfoFromLambda(lambda);
-
-        public static ConstructorInfo Constructor<T1, T2, TObject>(Expression<Func<T1, T2, TObject>> lambda) =>
-            ExtractConstructorInfoFromLambda(lambda);
-
-        public static ConstructorInfo Constructor<T1, T2, T3, TObject>(Expression<Func<T1, T2, T3, TObject>> lambda) =>
-            ExtractConstructorInfoFromLambda(lambda);
-
-        public static ConstructorInfo Constructor<T1, T2, T3, T4, TObject>(Expression<Func<T1, T2, T3, T4, TObject>> lambda) =>
-            ExtractConstructorInfoFromLambda(lambda);
-
-        public static ConstructorInfo Constructor<T1, T2, T3, T4, T5, TObject>(Expression<Func<T1, T2, T3, T4, T5, TObject>> lambda) =>
-            ExtractConstructorInfoFromLambda(lambda);
-
-        public static ConstructorInfo Constructor<T1, T2, T3, T4, T5, T6, TObject>(Expression<Func<T1, T2, T3, T4, T5, T6, TObject>> lambda) =>
-            ExtractConstructorInfoFromLambda(lambda);
-
-        public static ConstructorInfo Constructor<T1, T2, T3, T4, T5, T6, T7, TObject>(Expression<Func<T1, T2, T3, T4, T5, T6, T7, TObject>> lambda) =>
-            ExtractConstructorInfoFromLambda(lambda);
-
-        public static MethodInfo Method<TResult>(Expression<Func<TResult>> lambda) =>
-            ExtractMethodInfoFromLambda(lambda);
-
-        public static MethodInfo Method<T1, TResult>(Expression<Func<T1, TResult>> lambda) =>
-            ExtractMethodInfoFromLambda(lambda);
-
-        public static MethodInfo Method<T1, T2, TResult>(Expression<Func<T1, T2, TResult>> lambda) =>
-            ExtractMethodInfoFromLambda(lambda);
-
-        public static MethodInfo Method<T1, T2, T3, TResult>(Expression<Func<T1, T2, T3, TResult>> lambda) =>
-            ExtractMethodInfoFromLambda(lambda);
-
-        public static MethodInfo Method<T1, T2, T3, T4, TResult>(Expression<Func<T1, T2, T3, T4, TResult>> lambda) =>
-            ExtractMethodInfoFromLambda(lambda);
-
-        public static MethodInfo Method<T1, T2, T3, T4, T5, TResult>(Expression<Func<T1, T2, T3, T4, T5, TResult>> lambda) => ExtractMethodInfoFromLambda(lambda);
-
-        public static MethodInfo Method<T1, T2, T3, T4, T5, T6, TResult>(Expression<Func<T1, T2, T3, T4, T5, T6, TResult>> lambda) =>
-            ExtractMethodInfoFromLambda(lambda);
-
-        public static MethodInfo Method<T1, T2, T3, T4, T5, T6, T7, TResult>(Expression<Func<T1, T2, T3, T4, T5, T6, T7, TResult>> lambda) =>
-            ExtractMethodInfoFromLambda(lambda);
-
-        public static MethodInfo Method<T1, T2, T3, T4, T5, T6, T7, T8, TResult>(Expression<Func<T1, T2, T3, T4, T5, T6, T7, T8, TResult>> lambda) =>
-            ExtractMethodInfoFromLambda(lambda);
-
-        public static PropertyInfo Property<TObject, TProperty>(Expression<Func<TObject, TProperty>> lambda) =>
-            ExtractPropertyInfoFromLambda(lambda);
-
-        public static MethodInfo IndexerGet<TObject, TIndex, TValue>(Expression<Func<TObject, TIndex, TValue>> lambda) =>
-            ExtractMethodInfoFromLambda(lambda);
-
-        public static MethodInfo IndexerSet<TObject, TIndex, TValue>(Expression<Func<TObject, TIndex, TValue>> lambda) =>
-            ExtractIndexerSetMethodInfoFromLambda(lambda);
-
-        private static ConstructorInfo ExtractConstructorInfoFromLambda(LambdaExpression lambda)
+    private static MethodInfo ExtractIndexerSetMethodInfoFromLambda(LambdaExpression lambda)
+    {
+        var getMethod = ExtractMethodInfoFromLambda(lambda);
+        var declaringType = getMethod.DeclaringType;
+        foreach (var propertyInfo in declaringType.GetProperties())
         {
-            var newExpression = (NewExpression)lambda.Body;
-            return newExpression.Constructor;
-        }
-
-        private static MethodInfo ExtractIndexerSetMethodInfoFromLambda(LambdaExpression lambda)
-        {
-            var getMethod = ExtractMethodInfoFromLambda(lambda);
-            var declaringType = getMethod.DeclaringType;
-            foreach (var propertyInfo in declaringType.GetProperties())
+            if (propertyInfo.GetGetMethod() == getMethod)
             {
-                if (propertyInfo.GetGetMethod() == getMethod)
-                {
-                    return propertyInfo.GetSetMethod();
-                }
+                return propertyInfo.GetSetMethod();
             }
-
-            throw new ArgumentException($"No set method found for: {lambda.Body}.", nameof(lambda));
         }
 
-        private static MethodInfo ExtractMethodInfoFromLambda(LambdaExpression lambda)
+        throw new ArgumentException($"No set method found for: {lambda.Body}.", nameof(lambda));
+    }
+
+    private static MethodInfo ExtractMethodInfoFromLambda(LambdaExpression lambda)
+    {
+        var methodCallExpression = (MethodCallExpression)lambda.Body;
+        var method = methodCallExpression.Method;
+
+        if (method.IsGenericMethod)
         {
-            var methodCallExpression = (MethodCallExpression)lambda.Body;
-            var method = methodCallExpression.Method;
-
-            if (method.IsGenericMethod)
-            {
-                method = method.GetGenericMethodDefinition();
-            }
-
-            return method;
+            method = method.GetGenericMethodDefinition();
         }
 
-        public static PropertyInfo ExtractPropertyInfoFromLambda(LambdaExpression lambda)
+        return method;
+    }
+
+    public static PropertyInfo ExtractPropertyInfoFromLambda(LambdaExpression lambda)
+    {
+        var propertyExpression = (MemberExpression)lambda.Body;
+        var propertyInfo = (PropertyInfo)propertyExpression.Member;
+
+        var declaringType = propertyInfo.DeclaringType;
+        if (declaringType.IsConstructedGenericType)
         {
-            var propertyExpression = (MemberExpression)lambda.Body;
-            var propertyInfo = (PropertyInfo)propertyExpression.Member;
-
-            var declaringType = propertyInfo.DeclaringType;
-            if (declaringType.IsConstructedGenericType)
-            {
-                var declaringTypeDefinition = declaringType.GetGenericTypeDefinition();
-                propertyInfo = declaringTypeDefinition.GetProperty(propertyInfo.Name);
-            }
-
-            return propertyInfo;
+            var declaringTypeDefinition = declaringType.GetGenericTypeDefinition();
+            propertyInfo = declaringTypeDefinition.GetProperty(propertyInfo.Name);
         }
+
+        return propertyInfo;
     }
 }

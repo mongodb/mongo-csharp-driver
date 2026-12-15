@@ -17,56 +17,55 @@ using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Options for creating multiple indexes.
+/// </summary>
+public class CreateManyIndexesOptions
 {
+    private BsonValue _comment;
+    private CreateIndexCommitQuorum _commitQuorum;
+    private TimeSpan? _maxTime;
+    private TimeSpan? _timeout;
+
     /// <summary>
-    /// Options for creating multiple indexes.
+    /// Gets or sets the comment.
     /// </summary>
-    public class CreateManyIndexesOptions
+    /// <value> The comment.</value>
+    public BsonValue Comment
     {
-        private BsonValue _comment;
-        private CreateIndexCommitQuorum _commitQuorum;
-        private TimeSpan? _maxTime;
-        private TimeSpan? _timeout;
+        get { return _comment; }
+        set { _comment = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets the comment.
-        /// </summary>
-        /// <value> The comment.</value>
-        public BsonValue Comment
-        {
-            get { return _comment; }
-            set { _comment = value; }
-        }
+    /// <summary>
+    /// Gets or sets the commit quorum.
+    /// </summary>
+    /// <value>The commit quorum.</value>
+    public CreateIndexCommitQuorum CommitQuorum
+    {
+        get { return _commitQuorum; }
+        set { _commitQuorum = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets the commit quorum.
-        /// </summary>
-        /// <value>The commit quorum.</value>
-        public CreateIndexCommitQuorum CommitQuorum
-        {
-            get { return _commitQuorum; }
-            set { _commitQuorum = value; }
-        }
+    /// <summary>
+    /// Gets or sets the maximum time.
+    /// </summary>
+    /// <value>The maximum time.</value>
+    public TimeSpan? MaxTime
+    {
+        get { return _maxTime; }
+        set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value, nameof(value)); }
+    }
 
-        /// <summary>
-        /// Gets or sets the maximum time.
-        /// </summary>
-        /// <value>The maximum time.</value>
-        public TimeSpan? MaxTime
-        {
-            get { return _maxTime; }
-            set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value, nameof(value)); }
-        }
-
-        /// <summary>
-        /// Gets or sets the operation timeout.
-        /// </summary>
-        // TODO: CSOT: Make it public when CSOT will be ready for GA
-        internal TimeSpan? Timeout
-        {
-            get => _timeout;
-            set => _timeout = Ensure.IsNullOrValidTimeout(value, nameof(Timeout));
-        }
+    /// <summary>
+    /// Gets or sets the operation timeout.
+    /// </summary>
+    // TODO: CSOT: Make it public when CSOT will be ready for GA
+    internal TimeSpan? Timeout
+    {
+        get => _timeout;
+        set => _timeout = Ensure.IsNullOrValidTimeout(value, nameof(Timeout));
     }
 }

@@ -24,25 +24,24 @@ using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Servers;
 using Xunit;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+public class MongoDuplicateKeyExceptionTests
 {
-    public class MongoDuplicateKeyExceptionTests
+    private readonly ConnectionId _connectionId = new ConnectionId(new ServerId(new ClusterId(1), new DnsEndPoint("localhost", 27017)), 2).WithServerValue(3);
+    private readonly string _message = "message";
+    private readonly WriteConcernResult _writeConcernResult = new WriteConcernResult(new BsonDocument("result", 1));
+
+    [Fact]
+    public void constructor_should_initialize_subject()
     {
-        private readonly ConnectionId _connectionId = new ConnectionId(new ServerId(new ClusterId(1), new DnsEndPoint("localhost", 27017)), 2).WithServerValue(3);
-        private readonly string _message = "message";
-        private readonly WriteConcernResult _writeConcernResult = new WriteConcernResult(new BsonDocument("result", 1));
+        var subject = new MongoDuplicateKeyException(_connectionId, _message, _writeConcernResult);
 
-        [Fact]
-        public void constructor_should_initialize_subject()
-        {
-            var subject = new MongoDuplicateKeyException(_connectionId, _message, _writeConcernResult);
-
-            subject.Command.Should().BeNull();
-            subject.ConnectionId.Should().BeSameAs(_connectionId);
-            subject.InnerException.Should().BeNull();
-            subject.Message.Should().BeSameAs(_message);
-            subject.Result.Should().Be(_writeConcernResult.Response);
-            subject.WriteConcernResult.Should().Be(_writeConcernResult);
-        }
+        subject.Command.Should().BeNull();
+        subject.ConnectionId.Should().BeSameAs(_connectionId);
+        subject.InnerException.Should().BeNull();
+        subject.Message.Should().BeSameAs(_message);
+        subject.Result.Should().Be(_writeConcernResult.Response);
+        subject.WriteConcernResult.Should().Be(_writeConcernResult);
     }
 }

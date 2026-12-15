@@ -20,77 +20,76 @@ using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+public sealed class JsonDrivenCountDocumentsTest : JsonDrivenCollectionTest
 {
-    public sealed class JsonDrivenCountDocumentsTest : JsonDrivenCollectionTest
+    private FilterDefinition<BsonDocument> _filter = new BsonDocument();
+    private readonly CountOptions _options = new CountOptions();
+    private long _result;
+    private IClientSessionHandle _session;
+
+    public JsonDrivenCountDocumentsTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
+        : base(collection, objectMap)
     {
-        private FilterDefinition<BsonDocument> _filter = new BsonDocument();
-        private readonly CountOptions _options = new CountOptions();
-        private long _result;
-        private IClientSessionHandle _session;
+    }
 
-        public JsonDrivenCountDocumentsTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
-            : base(collection, objectMap)
-        {
-        }
+    public override void Arrange(BsonDocument document)
+    {
+        JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "collectionOptions", "arguments", "result", "error");
+        base.Arrange(document);
+    }
 
-        public override void Arrange(BsonDocument document)
-        {
-            JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "collectionOptions", "arguments", "result", "error");
-            base.Arrange(document);
-        }
+    protected override void AssertResult()
+    {
+        _result.Should().Be(_expectedResult.ToInt64());
+    }
 
-        protected override void AssertResult()
+    protected override void CallMethod(CancellationToken cancellationToken)
+    {
+        if (_session == null)
         {
-            _result.Should().Be(_expectedResult.ToInt64());
-        }
-
-        protected override void CallMethod(CancellationToken cancellationToken)
-        {
-            if (_session == null)
-            {
 #pragma warning disable 618
-                _result = _collection.CountDocuments(_filter, _options, cancellationToken);
+            _result = _collection.CountDocuments(_filter, _options, cancellationToken);
 #pragma warning restore
-            }
-            else
-            {
-#pragma warning disable 618
-                _result = _collection.CountDocuments(_session, _filter, _options, cancellationToken);
-#pragma warning restore
-            }
         }
-
-        protected override async Task CallMethodAsync(CancellationToken cancellationToken)
+        else
         {
-            if (_session == null)
-            {
 #pragma warning disable 618
-                _result = await _collection.CountDocumentsAsync(_filter, _options, cancellationToken).ConfigureAwait(false);
+            _result = _collection.CountDocuments(_session, _filter, _options, cancellationToken);
 #pragma warning restore
-            }
-            else
-            {
-#pragma warning disable 618
-                _result = await _collection.CountDocumentsAsync(_session, _filter, _options, cancellationToken).ConfigureAwait(false);
-#pragma warning restore
-            }
         }
+    }
 
-        protected override void SetArgument(string name, BsonValue value)
+    protected override async Task CallMethodAsync(CancellationToken cancellationToken)
+    {
+        if (_session == null)
         {
-            switch (name)
-            {
-                case "filter":
-                    _filter = new BsonDocumentFilterDefinition<BsonDocument>(value.AsBsonDocument);
-                    return;
-
-                case "session":
-                    _session = (IClientSessionHandle)_objectMap[value.AsString];
-                    return;
-            }
-
-            base.SetArgument(name, value);
+#pragma warning disable 618
+            _result = await _collection.CountDocumentsAsync(_filter, _options, cancellationToken).ConfigureAwait(false);
+#pragma warning restore
         }
+        else
+        {
+#pragma warning disable 618
+            _result = await _collection.CountDocumentsAsync(_session, _filter, _options, cancellationToken).ConfigureAwait(false);
+#pragma warning restore
+        }
+    }
+
+    protected override void SetArgument(string name, BsonValue value)
+    {
+        switch (name)
+        {
+            case "filter":
+                _filter = new BsonDocumentFilterDefinition<BsonDocument>(value.AsBsonDocument);
+                return;
+
+            case "session":
+                _session = (IClientSessionHandle)_objectMap[value.AsString];
+                return;
+        }
+
+        base.SetArgument(name, value);
     }
 }

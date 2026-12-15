@@ -20,59 +20,58 @@ using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators;
+
+internal static class AllWithContainsInPredicateMethodToFilterTranslator
 {
-    internal static class AllWithContainsInPredicateMethodToFilterTranslator
+    public static bool CanTranslate(MethodCallExpression expression, out Expression arrayFieldExpression, out ConstantExpression arrayConstantExpression)
     {
-        public static bool CanTranslate(MethodCallExpression expression, out Expression arrayFieldExpression, out ConstantExpression arrayConstantExpression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.Is(EnumerableMethod.All))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var outerSourceExpression = arguments[0];
+            var predicateLambda = (LambdaExpression)arguments[1];
+            var predicateParameter = predicateLambda.Parameters[0];
 
-            if (method.Is(EnumerableMethod.All))
+            if (IsContainsParameterExpression(predicateLambda.Body, predicateParameter, out var innerSourceExpression))
             {
-                var outerSourceExpression = arguments[0];
-                var predicateLambda = (LambdaExpression)arguments[1];
-                var predicateParameter = predicateLambda.Parameters[0];
-
-                if (IsContainsParameterExpression(predicateLambda.Body, predicateParameter, out var innerSourceExpression))
+                // a.All(i => f.Contains(i)) where f is an array field and a is an array constant
+                if (outerSourceExpression is ConstantExpression outerArrayConstantExpression)
                 {
-                    // a.All(i => f.Contains(i)) where f is an array field and a is an array constant
-                    if (outerSourceExpression is ConstantExpression outerArrayConstantExpression)
-                    {
-                        arrayFieldExpression = innerSourceExpression;
-                        arrayConstantExpression = outerArrayConstantExpression;
-                        return true;
-                    }
+                    arrayFieldExpression = innerSourceExpression;
+                    arrayConstantExpression = outerArrayConstantExpression;
+                    return true;
                 }
             }
-
-            arrayFieldExpression = null;
-            arrayConstantExpression = null;
-            return false;
         }
 
-        public static AstFilter Translate(TranslationContext context, Expression arrayFieldExpression, ConstantExpression arrayConstantExpression)
+        arrayFieldExpression = null;
+        arrayConstantExpression = null;
+        return false;
+    }
+
+    public static AstFilter Translate(TranslationContext context, Expression arrayFieldExpression, ConstantExpression arrayConstantExpression)
+    {
+        var arrayFieldTranslation = ExpressionToFilterFieldTranslator.TranslateEnumerable(context, arrayFieldExpression);
+        var itemSerializer = ArraySerializerHelper.GetItemSerializer(arrayFieldTranslation.Serializer);
+        var values = (IEnumerable)arrayConstantExpression.Value;
+        var serializedValues = SerializationHelper.SerializeValues(itemSerializer, values);
+        return AstFilter.All(arrayFieldTranslation.Ast, serializedValues);
+    }
+
+    private static bool IsContainsParameterExpression(Expression predicateBody, ParameterExpression predicateParameter, out Expression innerSourceExpression)
+    {
+        if (predicateBody is MethodCallExpression methodCallExpression &&
+            EnumerableMethod.IsContainsMethod(methodCallExpression, out var sourceExpression, out var valueExpression) &&
+            valueExpression == predicateParameter)
         {
-            var arrayFieldTranslation = ExpressionToFilterFieldTranslator.TranslateEnumerable(context, arrayFieldExpression);
-            var itemSerializer = ArraySerializerHelper.GetItemSerializer(arrayFieldTranslation.Serializer);
-            var values = (IEnumerable)arrayConstantExpression.Value;
-            var serializedValues = SerializationHelper.SerializeValues(itemSerializer, values);
-            return AstFilter.All(arrayFieldTranslation.Ast, serializedValues);
+            innerSourceExpression = sourceExpression;
+            return true;
         }
 
-        private static bool IsContainsParameterExpression(Expression predicateBody, ParameterExpression predicateParameter, out Expression innerSourceExpression)
-        {
-            if (predicateBody is MethodCallExpression methodCallExpression &&
-                EnumerableMethod.IsContainsMethod(methodCallExpression, out var sourceExpression, out var valueExpression) &&
-                valueExpression == predicateParameter)
-            {
-                innerSourceExpression = sourceExpression;
-                return true;
-            }
-
-            innerSourceExpression = null;
-            return false;
-        }
+        innerSourceExpression = null;
+        return false;
     }
 }

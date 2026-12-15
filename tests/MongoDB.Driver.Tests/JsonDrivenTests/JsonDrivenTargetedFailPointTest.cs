@@ -18,35 +18,34 @@ using System.Net;
 using FluentAssertions;
 using MongoDB.Driver.Core.Clusters.ServerSelectors;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+internal sealed class JsonDrivenTargetedFailPointTest : JsonDrivenConfigureFailPointTest
 {
-    internal sealed class JsonDrivenTargetedFailPointTest : JsonDrivenConfigureFailPointTest
+    public JsonDrivenTargetedFailPointTest(IJsonDrivenTestRunner testRunner, Dictionary<string, object> objectMap)
+        : base(testRunner, objectMap)
     {
-        public JsonDrivenTargetedFailPointTest(IJsonDrivenTestRunner testRunner, Dictionary<string, object> objectMap)
-            : base(testRunner, objectMap)
-        {
-        }
+    }
 
-        protected override IServerSelector GetFailPointServerSelector()
-        {
-            var pinnedServerEndpoint = GetPinnedServerEndpointAndAssertNotNull();
-            return CreateServerSelector(pinnedServerEndpoint);
-        }
+    protected override IServerSelector GetFailPointServerSelector()
+    {
+        var pinnedServerEndpoint = GetPinnedServerEndpointAndAssertNotNull();
+        return CreateServerSelector(pinnedServerEndpoint);
+    }
 
-        private IServerSelector CreateServerSelector(EndPoint endpoint)
+    private IServerSelector CreateServerSelector(EndPoint endpoint)
+    {
+        return new CompositeServerSelector(new IServerSelector[]
         {
-            return new CompositeServerSelector(new IServerSelector[]
-            {
-                WritableServerSelector.Instance,
-                new EndPointServerSelector(endpoint)
-            });
-        }
+            WritableServerSelector.Instance,
+            new EndPointServerSelector(endpoint)
+        });
+    }
 
-        private EndPoint GetPinnedServerEndpointAndAssertNotNull()
-        {
-            var pinnedServerEndpoint = GetPinnedServerEndpoint();
-            pinnedServerEndpoint.Should().NotBeNull();
-            return pinnedServerEndpoint;
-        }
+    private EndPoint GetPinnedServerEndpointAndAssertNotNull()
+    {
+        var pinnedServerEndpoint = GetPinnedServerEndpoint();
+        pinnedServerEndpoint.Should().NotBeNull();
+        return pinnedServerEndpoint;
     }
 }

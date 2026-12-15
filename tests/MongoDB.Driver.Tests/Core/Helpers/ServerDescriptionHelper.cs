@@ -19,25 +19,24 @@ using MongoDB.Driver.Core.Clusters;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Helpers
-{
-    public class ServerDescriptionHelper
-    {
-        public static ServerDescription Disconnected(ClusterId clusterId, EndPoint endPoint = null)
-        {
-            endPoint = endPoint ?? new DnsEndPoint("localhost", 27017);
-            return new ServerDescription(new ServerId(clusterId, endPoint), endPoint);
-        }
+namespace MongoDB.Driver.Core.Helpers;
 
-        public static ServerDescription Connected(ClusterId clusterId, EndPoint endPoint = null, ServerType serverType = ServerType.Standalone, TagSet tags = null, TimeSpan? averageRoundTripTime = null, Range<int> wireVersionRange = null)
-        {
-            return Disconnected(clusterId, endPoint).With(
-                averageRoundTripTime: averageRoundTripTime ?? TimeSpan.FromMilliseconds(1),
-                replicaSetConfig: null,
-                state: ServerState.Connected,
-                tags: tags,
-                type: serverType,
-                wireVersionRange: wireVersionRange ?? Cluster.SupportedWireVersionRange);
-        }
+public class ServerDescriptionHelper
+{
+    public static ServerDescription Disconnected(ClusterId clusterId, EndPoint endPoint = null)
+    {
+        endPoint = endPoint ?? new DnsEndPoint("localhost", 27017);
+        return new ServerDescription(new ServerId(clusterId, endPoint), endPoint);
+    }
+
+    public static ServerDescription Connected(ClusterId clusterId, EndPoint endPoint = null, ServerType serverType = ServerType.Standalone, TagSet tags = null, TimeSpan? averageRoundTripTime = null, Range<int> wireVersionRange = null)
+    {
+        return Disconnected(clusterId, endPoint).With(
+            averageRoundTripTime: averageRoundTripTime ?? TimeSpan.FromMilliseconds(1),
+            replicaSetConfig: null,
+            state: ServerState.Connected,
+            tags: tags,
+            type: serverType,
+            wireVersionRange: wireVersionRange ?? Cluster.SupportedWireVersionRange);
     }
 }

@@ -22,98 +22,97 @@ using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.GridFS
+namespace MongoDB.Driver.GridFS;
+
+/// <summary>
+/// Represents information about a stored GridFS file (backed by a files collection document).
+/// </summary>
+[BsonSerializer(typeof(GridFSFileInfoSerializer))]
+public sealed class GridFSFileInfo : BsonDocumentBackedClass
 {
     /// <summary>
-    /// Represents information about a stored GridFS file (backed by a files collection document).
+    /// Initializes a new instance of the <see cref="GridFSFileInfo"/> class.
     /// </summary>
-    [BsonSerializer(typeof(GridFSFileInfoSerializer))]
-    public sealed class GridFSFileInfo : BsonDocumentBackedClass
+    /// <param name="backingDocument">The backing document.</param>
+    public GridFSFileInfo(BsonDocument backingDocument)
+        : base(backingDocument, GridFSFileInfoSerializer.Instance)
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GridFSFileInfo"/> class.
-        /// </summary>
-        /// <param name="backingDocument">The backing document.</param>
-        public GridFSFileInfo(BsonDocument backingDocument)
-            : base(backingDocument, GridFSFileInfoSerializer.Instance)
-        {
-        }
+    }
 
-        /// <summary>
-        /// Gets the backing document.
-        /// </summary>
-        /// <value>
-        /// The backing document.
-        /// </value>
-        public new BsonDocument BackingDocument
-        {
-            get { return base.BackingDocument; }
-        }
+    /// <summary>
+    /// Gets the backing document.
+    /// </summary>
+    /// <value>
+    /// The backing document.
+    /// </value>
+    public new BsonDocument BackingDocument
+    {
+        get { return base.BackingDocument; }
+    }
 
-        /// <summary>
-        /// Gets the size of a chunk.
-        /// </summary>
-        /// <value>
-        /// The size of a chunk.
-        /// </value>
-        public int ChunkSizeBytes
-        {
-            get { return GetValue<int>("ChunkSizeBytes"); }
-        }
+    /// <summary>
+    /// Gets the size of a chunk.
+    /// </summary>
+    /// <value>
+    /// The size of a chunk.
+    /// </value>
+    public int ChunkSizeBytes
+    {
+        get { return GetValue<int>("ChunkSizeBytes"); }
+    }
 
-        /// <summary>
-        /// Gets the filename.
-        /// </summary>
-        /// <value>
-        /// The filename.
-        /// </value>
-        public string Filename
-        {
-            get { return GetValue<string>("Filename"); }
-        }
+    /// <summary>
+    /// Gets the filename.
+    /// </summary>
+    /// <value>
+    /// The filename.
+    /// </value>
+    public string Filename
+    {
+        get { return GetValue<string>("Filename"); }
+    }
 
-        /// <summary>
-        /// Gets the identifier.
-        /// </summary>
-        /// <value>
-        /// The identifier.
-        /// </value>
-        public ObjectId Id
-        {
-            get { return GetValue<BsonValue>("IdAsBsonValue").AsObjectId; }
-        }
+    /// <summary>
+    /// Gets the identifier.
+    /// </summary>
+    /// <value>
+    /// The identifier.
+    /// </value>
+    public ObjectId Id
+    {
+        get { return GetValue<BsonValue>("IdAsBsonValue").AsObjectId; }
+    }
 
-        /// <summary>
-        /// Gets the length.
-        /// </summary>
-        /// <value>
-        /// The length.
-        /// </value>
-        public long Length
-        {
-            get { return GetValue<long>("Length"); }
-        }
+    /// <summary>
+    /// Gets the length.
+    /// </summary>
+    /// <value>
+    /// The length.
+    /// </value>
+    public long Length
+    {
+        get { return GetValue<long>("Length"); }
+    }
 
-        /// <summary>
-        /// Gets the metadata.
-        /// </summary>
-        /// <value>
-        /// The metadata.
-        /// </value>
-        public BsonDocument Metadata
-        {
-            get { return GetValue<BsonDocument>("Metadata", null); }
-        }
+    /// <summary>
+    /// Gets the metadata.
+    /// </summary>
+    /// <value>
+    /// The metadata.
+    /// </value>
+    public BsonDocument Metadata
+    {
+        get { return GetValue<BsonDocument>("Metadata", null); }
+    }
 
-        /// <summary>
-        /// Gets the upload date time.
-        /// </summary>
-        /// <value>
-        /// The upload date time.
-        /// </value>
-        public DateTime UploadDateTime
-        {
-            get { return GetValue<DateTime>("UploadDateTime"); }
-        }
+    /// <summary>
+    /// Gets the upload date time.
+    /// </summary>
+    /// <value>
+    /// The upload date time.
+    /// </value>
+    public DateTime UploadDateTime
+    {
+        get { return GetValue<DateTime>("UploadDateTime"); }
     }
 }

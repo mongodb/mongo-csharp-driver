@@ -17,52 +17,51 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+
+internal sealed class AstPercentileAccumulatorExpression : AstAccumulatorExpression
 {
-    internal sealed class AstPercentileAccumulatorExpression : AstAccumulatorExpression
+    private readonly AstExpression _input;
+    private readonly AstExpression _percentiles;
+
+    public AstPercentileAccumulatorExpression(AstExpression input, AstExpression percentiles)
     {
-        private readonly AstExpression _input;
-        private readonly AstExpression _percentiles;
+        _input = Ensure.IsNotNull(input, nameof(input));
+        _percentiles = Ensure.IsNotNull(percentiles, nameof(percentiles));
+    }
 
-        public AstPercentileAccumulatorExpression(AstExpression input, AstExpression percentiles)
+    public AstExpression Input => _input;
+
+    public AstExpression Percentiles => _percentiles;
+
+    public override AstNodeType NodeType => AstNodeType.PercentileAccumulatorExpression;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitPercentileAccumulatorExpression(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument
         {
-            _input = Ensure.IsNotNull(input, nameof(input));
-            _percentiles = Ensure.IsNotNull(percentiles, nameof(percentiles));
-        }
-
-        public AstExpression Input => _input;
-
-        public AstExpression Percentiles => _percentiles;
-
-        public override AstNodeType NodeType => AstNodeType.PercentileAccumulatorExpression;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitPercentileAccumulatorExpression(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument
             {
+                "$percentile", new BsonDocument
                 {
-                    "$percentile", new BsonDocument
-                    {
-                        { "input", _input.Render() },
-                        { "p", _percentiles.Render() },
-                        { "method", "approximate" } // server requires this parameter but currently only allows this value
-                    }
+                    { "input", _input.Render() },
+                    { "p", _percentiles.Render() },
+                    { "method", "approximate" } // server requires this parameter but currently only allows this value
                 }
-            };
-        }
-
-        public AstPercentileAccumulatorExpression Update(AstExpression input, AstExpression percentiles)
-        {
-            if (input == _input && percentiles == _percentiles)
-            {
-                return this;
             }
-            return new AstPercentileAccumulatorExpression(input, percentiles);
+        };
+    }
+
+    public AstPercentileAccumulatorExpression Update(AstExpression input, AstExpression percentiles)
+    {
+        if (input == _input && percentiles == _percentiles)
+        {
+            return this;
         }
+        return new AstPercentileAccumulatorExpression(input, percentiles);
     }
 }

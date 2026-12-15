@@ -19,35 +19,34 @@ using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class AsQueryableMethodToAggregationExpressionTranslator
 {
-    internal static class AsQueryableMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.Is(QueryableMethod.AsQueryable))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var sourceExpression = arguments[0];
+            var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
 
-            if (method.Is(QueryableMethod.AsQueryable))
+            IBsonSerializer serializer;
+            if (sourceTranslation.Serializer is INestedAsQueryableSerializer)
             {
-                var sourceExpression = arguments[0];
-                var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
-
-                IBsonSerializer serializer;
-                if (sourceTranslation.Serializer is INestedAsQueryableSerializer)
-                {
-                    serializer = sourceTranslation.Serializer;
-                }
-                else
-                {
-                    var itemSerializer = ArraySerializerHelper.GetItemSerializer(sourceTranslation.Serializer);
-                    serializer = NestedAsQueryableSerializer.Create(itemSerializer);
-                }
-
-                return new TranslatedExpression(expression, sourceTranslation.Ast, serializer);
+                serializer = sourceTranslation.Serializer;
+            }
+            else
+            {
+                var itemSerializer = ArraySerializerHelper.GetItemSerializer(sourceTranslation.Serializer);
+                serializer = NestedAsQueryableSerializer.Create(itemSerializer);
             }
 
-            throw new ExpressionNotSupportedException(expression);
+            return new TranslatedExpression(expression, sourceTranslation.Ast, serializer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

@@ -15,10 +15,9 @@
 
 using MongoDB.Bson.IO;
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders
+namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
+
+internal interface ICommandMessageSectionFormatter<in TSection>
 {
-    internal interface ICommandMessageSectionFormatter<in TSection>
-    {
-        void FormatSection(TSection section, IBsonWriter writer);
-    }
+    void FormatSection(TSection section, IBsonWriter writer);
 }

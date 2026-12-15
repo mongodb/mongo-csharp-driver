@@ -16,56 +16,55 @@
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Driver.Encryption;
+
+/// <summary>
+/// Rewrap many data keys options.
+/// </summary>
+public sealed class RewrapManyDataKeyOptions
 {
+    private readonly string _provider;
+    private readonly BsonDocument _masterKey;
+
     /// <summary>
-    /// Rewrap many data keys options.
+    /// Initializes a new instance of the <see cref="RewrapManyDataKeyOptions"/> class.
     /// </summary>
-    public sealed class RewrapManyDataKeyOptions
+    /// <param name="masterKey">The master key.</param>
+    /// <param name="provider">The provider name.</param>
+    public RewrapManyDataKeyOptions(
+        string provider,
+        Optional<BsonDocument> masterKey = default)
     {
-        private readonly string _provider;
-        private readonly BsonDocument _masterKey;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="RewrapManyDataKeyOptions"/> class.
-        /// </summary>
-        /// <param name="masterKey">The master key.</param>
-        /// <param name="provider">The provider name.</param>
-        public RewrapManyDataKeyOptions(
-            string provider,
-            Optional<BsonDocument> masterKey = default)
-        {
-            _provider = Ensure.IsNotNullOrEmpty(provider, nameof(provider));
-            _masterKey = masterKey.WithDefault(null);
-        }
-
-        /// <summary>
-        /// Gets the provider name.
-        /// </summary>
-        /// <value>
-        /// The provider name.
-        /// </value>
-        public string Provider => _provider;
-
-        /// <summary>
-        /// Gets the master key.
-        /// </summary>
-        /// <value>
-        /// The master key.
-        /// </value>
-        public BsonDocument MasterKey => _masterKey;
-
-        /// <summary>
-        /// Returns a new DataKeyOptions instance with some settings changed.
-        /// </summary>
-        /// <param name="masterKey">The master key.</param>
-        /// <param name="provider">The provider name.</param>
-        /// <returns>A new DataKeyOptions instance.</returns>
-        public RewrapManyDataKeyOptions With(
-            Optional<BsonDocument> masterKey = default,
-            Optional<string> provider = default) =>
-            new RewrapManyDataKeyOptions(
-                masterKey: Optional.Create(masterKey.WithDefault(_masterKey)),
-                provider: provider.WithDefault(_provider));
+        _provider = Ensure.IsNotNullOrEmpty(provider, nameof(provider));
+        _masterKey = masterKey.WithDefault(null);
     }
+
+    /// <summary>
+    /// Gets the provider name.
+    /// </summary>
+    /// <value>
+    /// The provider name.
+    /// </value>
+    public string Provider => _provider;
+
+    /// <summary>
+    /// Gets the master key.
+    /// </summary>
+    /// <value>
+    /// The master key.
+    /// </value>
+    public BsonDocument MasterKey => _masterKey;
+
+    /// <summary>
+    /// Returns a new DataKeyOptions instance with some settings changed.
+    /// </summary>
+    /// <param name="masterKey">The master key.</param>
+    /// <param name="provider">The provider name.</param>
+    /// <returns>A new DataKeyOptions instance.</returns>
+    public RewrapManyDataKeyOptions With(
+        Optional<BsonDocument> masterKey = default,
+        Optional<string> provider = default) =>
+        new RewrapManyDataKeyOptions(
+            masterKey: Optional.Create(masterKey.WithDefault(_masterKey)),
+            provider: provider.WithDefault(_provider));
 }

@@ -17,61 +17,60 @@ using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Options for inserting many documents.
+/// </summary>
+public sealed class InsertManyOptions
 {
+    private bool? _bypassDocumentValidation;
+    private BsonValue _comment;
+    private bool _isOrdered;
+    private TimeSpan? _timeout;
+
     /// <summary>
-    /// Options for inserting many documents.
+    /// Initializes a new instance of the <see cref="InsertManyOptions"/> class.
     /// </summary>
-    public sealed class InsertManyOptions
+    public InsertManyOptions()
     {
-        private bool? _bypassDocumentValidation;
-        private BsonValue _comment;
-        private bool _isOrdered;
-        private TimeSpan? _timeout;
+        _isOrdered = true;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="InsertManyOptions"/> class.
-        /// </summary>
-        public InsertManyOptions()
-        {
-            _isOrdered = true;
-        }
+    /// <summary>
+    /// Gets or sets a value indicating whether to bypass document validation.
+    /// </summary>
+    public bool? BypassDocumentValidation
+    {
+        get { return _bypassDocumentValidation; }
+        set { _bypassDocumentValidation = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets a value indicating whether to bypass document validation.
-        /// </summary>
-        public bool? BypassDocumentValidation
-        {
-            get { return _bypassDocumentValidation; }
-            set { _bypassDocumentValidation = value; }
-        }
+    /// <summary>
+    /// Gets or sets the comment.
+    /// </summary>
+    public BsonValue Comment
+    {
+        get { return _comment; }
+        set { _comment = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets the comment.
-        /// </summary>
-        public BsonValue Comment
-        {
-            get { return _comment; }
-            set { _comment = value; }
-        }
+    /// <summary>
+    /// Gets or sets a value indicating whether the requests are fulfilled in order.
+    /// </summary>
+    public bool IsOrdered
+    {
+        get { return _isOrdered; }
+        set { _isOrdered = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets a value indicating whether the requests are fulfilled in order.
-        /// </summary>
-        public bool IsOrdered
-        {
-            get { return _isOrdered; }
-            set { _isOrdered = value; }
-        }
-
-        /// <summary>
-        /// Gets or sets the operation timeout.
-        /// </summary>
-        // TODO: CSOT: Make it public when CSOT will be ready for GA
-        internal TimeSpan? Timeout
-        {
-            get => _timeout;
-            set => _timeout = Ensure.IsNullOrValidTimeout(value, nameof(Timeout));
-        }
+    /// <summary>
+    /// Gets or sets the operation timeout.
+    /// </summary>
+    // TODO: CSOT: Make it public when CSOT will be ready for GA
+    internal TimeSpan? Timeout
+    {
+        get => _timeout;
+        set => _timeout = Ensure.IsNullOrValidTimeout(value, nameof(Timeout));
     }
 }

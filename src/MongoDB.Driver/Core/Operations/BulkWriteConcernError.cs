@@ -18,58 +18,57 @@ using System.Collections.Generic;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+internal sealed class BulkWriteConcernError
 {
-    internal sealed class BulkWriteConcernError
+    private readonly int _code;
+    private readonly string _codeName;
+    private readonly BsonDocument _details;
+    private readonly IEnumerable<string> _errorLabels;
+    private readonly string _message;
+
+    public BulkWriteConcernError(int code, string message, BsonDocument details)
+        : this(code, null, message, details)
     {
-        private readonly int _code;
-        private readonly string _codeName;
-        private readonly BsonDocument _details;
-        private readonly IEnumerable<string> _errorLabels;
-        private readonly string _message;
+    }
 
-        public BulkWriteConcernError(int code, string message, BsonDocument details)
-            : this(code, null, message, details)
-        {
-        }
+    public BulkWriteConcernError(int code, string codeName, string message, BsonDocument details)
+        : this(code, codeName, message, details, new string[0])
+    {
+    }
 
-        public BulkWriteConcernError(int code, string codeName, string message, BsonDocument details)
-            : this(code, codeName, message, details, new string[0])
-        {
-        }
+    public BulkWriteConcernError(int code, string codeName, string message, BsonDocument details, IEnumerable<string> errorLabels)
+    {
+        _code = code;
+        _codeName = codeName;
+        _details = details;
+        _message = message;
+        _errorLabels = Ensure.IsNotNull(errorLabels, nameof(errorLabels));
+    }
 
-        public BulkWriteConcernError(int code, string codeName, string message, BsonDocument details, IEnumerable<string> errorLabels)
-        {
-            _code = code;
-            _codeName = codeName;
-            _details = details;
-            _message = message;
-            _errorLabels = Ensure.IsNotNull(errorLabels, nameof(errorLabels));
-        }
+    public int Code
+    {
+        get { return _code; }
+    }
 
-        public int Code
-        {
-            get { return _code; }
-        }
+    public string CodeName
+    {
+        get { return _codeName; }
+    }
 
-        public string CodeName
-        {
-            get { return _codeName; }
-        }
+    public BsonDocument Details
+    {
+        get { return _details; }
+    }
 
-        public BsonDocument Details
-        {
-            get { return _details; }
-        }
+    public IEnumerable<string> ErrorLabels
+    {
+        get { return _errorLabels; }
+    }
 
-        public IEnumerable<string> ErrorLabels
-        {
-            get { return _errorLabels; }
-        }
-
-        public string Message
-        {
-            get { return _message; }
-        }
+    public string Message
+    {
+        get { return _message; }
     }
 }

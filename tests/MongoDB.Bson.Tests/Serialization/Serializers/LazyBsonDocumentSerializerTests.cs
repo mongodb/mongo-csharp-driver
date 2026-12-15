@@ -20,86 +20,85 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization
+namespace MongoDB.Bson.Tests.Serialization;
+
+public class LazyBsonDocumentSerializerTests
 {
-    public class LazyBsonDocumentSerializerTests
+    public class C : IDisposable
     {
-        public class C : IDisposable
-        {
-            public LazyBsonDocument D;
+        public LazyBsonDocument D;
 
-            public void Dispose()
+        public void Dispose()
+        {
+            if (D != null)
             {
-                if (D != null)
-                {
-                    D.Dispose();
-                    D = null;
-                }
+                D.Dispose();
+                D = null;
             }
         }
+    }
 
-        [Fact]
-        public void TestRoundTrip()
+    [Fact]
+    public void TestRoundTrip()
+    {
+        var bsonDocument = new BsonDocument { { "D", new BsonDocument { { "x", 1 }, { "y", 2 } } } };
+        var bson = bsonDocument.ToBson();
+
+        using (var c = BsonSerializer.Deserialize<C>(bson))
         {
-            var bsonDocument = new BsonDocument { { "D", new BsonDocument { { "x", 1 }, { "y", 2 } } } };
-            var bson = bsonDocument.ToBson();
-
-            using (var c = BsonSerializer.Deserialize<C>(bson))
-            {
-                Assert.True(bson.SequenceEqual(c.ToBson()));
-            }
+            Assert.True(bson.SequenceEqual(c.ToBson()));
         }
+    }
 
-        [Fact]
-        public void Equals_null_should_return_false()
-        {
-            var x = new LazyBsonDocumentSerializer();
+    [Fact]
+    public void Equals_null_should_return_false()
+    {
+        var x = new LazyBsonDocumentSerializer();
 
-            var result = x.Equals(null);
+        var result = x.Equals(null);
 
-            result.Should().Be(false);
-        }
+        result.Should().Be(false);
+    }
 
-        [Fact]
-        public void Equals_object_should_return_false()
-        {
-            var x = new LazyBsonDocumentSerializer();
-            var y = new object();
+    [Fact]
+    public void Equals_object_should_return_false()
+    {
+        var x = new LazyBsonDocumentSerializer();
+        var y = new object();
 
-            var result = x.Equals(y);
+        var result = x.Equals(y);
 
-            result.Should().Be(false);
-        }
+        result.Should().Be(false);
+    }
 
-        [Fact]
-        public void Equals_self_should_return_true()
-        {
-            var x = new LazyBsonDocumentSerializer();
+    [Fact]
+    public void Equals_self_should_return_true()
+    {
+        var x = new LazyBsonDocumentSerializer();
 
-            var result = x.Equals(x);
+        var result = x.Equals(x);
 
-            result.Should().Be(true);
-        }
+        result.Should().Be(true);
+    }
 
-        [Fact]
-        public void Equals_with_equal_fields_should_return_true()
-        {
-            var x = new LazyBsonDocumentSerializer();
-            var y = new LazyBsonDocumentSerializer();
+    [Fact]
+    public void Equals_with_equal_fields_should_return_true()
+    {
+        var x = new LazyBsonDocumentSerializer();
+        var y = new LazyBsonDocumentSerializer();
 
-            var result = x.Equals(y);
+        var result = x.Equals(y);
 
-            result.Should().Be(true);
-        }
+        result.Should().Be(true);
+    }
 
-        [Fact]
-        public void GetHashCode_should_return_zero()
-        {
-            var x = new LazyBsonDocumentSerializer();
+    [Fact]
+    public void GetHashCode_should_return_zero()
+    {
+        var x = new LazyBsonDocumentSerializer();
 
-            var result = x.GetHashCode();
+        var result = x.GetHashCode();
 
-            result.Should().Be(0);
-        }
+        result.Should().Be(0);
     }
 }

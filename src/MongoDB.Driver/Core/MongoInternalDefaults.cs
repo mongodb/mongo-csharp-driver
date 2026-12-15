@@ -13,23 +13,22 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+internal static class MongoInternalDefaults
 {
-    internal static class MongoInternalDefaults
+    public static class Logging
     {
-        public static class Logging
-        {
-            public const int MaxDocumentSize = 1000;
-        }
+        public const int MaxDocumentSize = 1000;
+    }
 
-        public static class ConnectionPool
-        {
-            public const int MaxConnecting = 2;
-        }
+    public static class ConnectionPool
+    {
+        public const int MaxConnecting = 2;
+    }
 
-        public static class MongoClientSettings
-        {
-            public const string SrvServiceName = "mongodb";
-        }
+    public static class MongoClientSettings
+    {
+        public const string SrvServiceName = "mongodb";
     }
 }

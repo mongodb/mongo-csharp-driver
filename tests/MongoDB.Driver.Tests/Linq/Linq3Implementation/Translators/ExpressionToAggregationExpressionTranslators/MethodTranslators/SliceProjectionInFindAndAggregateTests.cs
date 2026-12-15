@@ -19,152 +19,151 @@ using FluentAssertions;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+// Regression test for CSHARP-4804.
+public class SliceProjectionInFindAndAggregateTests : LinqIntegrationTest<SliceProjectionInFindAndAggregateTests.ClassFixture>
 {
-    // Regression test for CSHARP-4804.
-    public class SliceProjectionInFindAndAggregateTests : LinqIntegrationTest<SliceProjectionInFindAndAggregateTests.ClassFixture>
+    public SliceProjectionInFindAndAggregateTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public SliceProjectionInFindAndAggregateTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void Find_Slice_with_field_name_and_limit_should_work()
-        {
-            var collection = Fixture.Collection;
-            var projection = Builders<C>.Projection.Slice("A", 3);
+    [Fact]
+    public void Find_Slice_with_field_name_and_limit_should_work()
+    {
+        var collection = Fixture.Collection;
+        var projection = Builders<C>.Projection.Slice("A", 3);
 
-            var find = collection.Find("{}").Project(projection);
+        var find = collection.Find("{}").Project(projection);
 
-            var translatedProjection = TranslateFindProjection(collection, find);
-            translatedProjection.Should().Be("{ A : { $slice : 3 } }");
+        var translatedProjection = TranslateFindProjection(collection, find);
+        translatedProjection.Should().Be("{ A : { $slice : 3 } }");
 
-            var result = find.Single();
-            result["A"].AsBsonArray.Select(i => i.AsInt32).Should().Equal(1, 2, 3);
-        }
+        var result = find.Single();
+        result["A"].AsBsonArray.Select(i => i.AsInt32).Should().Equal(1, 2, 3);
+    }
 
-        [Fact]
-        public void Find_Slice_with_field_expression_and_limit_should_work()
-        {
-            var collection = Fixture.Collection;
-            var projection = Builders<C>.Projection.Slice(x => x.A, 3);
+    [Fact]
+    public void Find_Slice_with_field_expression_and_limit_should_work()
+    {
+        var collection = Fixture.Collection;
+        var projection = Builders<C>.Projection.Slice(x => x.A, 3);
 
-            var find = collection.Find("{}").Project(projection);
+        var find = collection.Find("{}").Project(projection);
 
-            var translatedProjection = TranslateFindProjection(collection, find);
-            translatedProjection.Should().Be("{ A : { $slice : 3 } }");
+        var translatedProjection = TranslateFindProjection(collection, find);
+        translatedProjection.Should().Be("{ A : { $slice : 3 } }");
 
-            var result = find.Single();
-            result["A"].AsBsonArray.Select(i => i.AsInt32).Should().Equal(1, 2, 3);
-        }
+        var result = find.Single();
+        result["A"].AsBsonArray.Select(i => i.AsInt32).Should().Equal(1, 2, 3);
+    }
 
-        [Fact]
-        public void Find_Slice_with_field_name_and_skip_and_limit_should_work()
-        {
-            var collection = Fixture.Collection;
-            var projection = Builders<C>.Projection.Slice("A", 1, 3);
+    [Fact]
+    public void Find_Slice_with_field_name_and_skip_and_limit_should_work()
+    {
+        var collection = Fixture.Collection;
+        var projection = Builders<C>.Projection.Slice("A", 1, 3);
 
-            var find = collection.Find("{}").Project(projection);
+        var find = collection.Find("{}").Project(projection);
 
-            var translatedProjection = TranslateFindProjection(collection, find);
-            translatedProjection.Should().Be("{ A : { $slice : [1, 3] } }");
+        var translatedProjection = TranslateFindProjection(collection, find);
+        translatedProjection.Should().Be("{ A : { $slice : [1, 3] } }");
 
-            var result = find.Single();
-            result["A"].AsBsonArray.Select(i => i.AsInt32).Should().Equal(2, 3, 4);
-        }
+        var result = find.Single();
+        result["A"].AsBsonArray.Select(i => i.AsInt32).Should().Equal(2, 3, 4);
+    }
 
-        [Fact]
-        public void Find_Slice_with_field_expression_and_skip_and_limit_should_work()
-        {
-            var collection = Fixture.Collection;
-            var projection = Builders<C>.Projection.Slice(x => x.A, 1, 3);
+    [Fact]
+    public void Find_Slice_with_field_expression_and_skip_and_limit_should_work()
+    {
+        var collection = Fixture.Collection;
+        var projection = Builders<C>.Projection.Slice(x => x.A, 1, 3);
 
-            var find = collection.Find("{}").Project(projection);
+        var find = collection.Find("{}").Project(projection);
 
-            var translatedProjection = TranslateFindProjection(collection, find);
-            translatedProjection.Should().Be("{ A : { $slice : [1, 3] } }");
+        var translatedProjection = TranslateFindProjection(collection, find);
+        translatedProjection.Should().Be("{ A : { $slice : [1, 3] } }");
 
-            var result = find.Single();
-            result["A"].AsBsonArray.Select(i => i.AsInt32).Should().Equal(2, 3, 4);
-        }
+        var result = find.Single();
+        result["A"].AsBsonArray.Select(i => i.AsInt32).Should().Equal(2, 3, 4);
+    }
 
-        [Fact]
-        public void Aggregate_Slice_with_field_name_and_limit_should_work()
-        {
-            var collection = Fixture.Collection;
-            var projection = Builders<C>.Projection.Slice("A", 3);
+    [Fact]
+    public void Aggregate_Slice_with_field_name_and_limit_should_work()
+    {
+        var collection = Fixture.Collection;
+        var projection = Builders<C>.Projection.Slice("A", 3);
 
-            var aggregate = collection.Aggregate()
-                .Project(projection);
+        var aggregate = collection.Aggregate()
+            .Project(projection);
 
-            var stages = Translate(collection, aggregate);
-            AssertStages(stages, "{ $project : { A : { $slice : ['$A', 3] } } }");
+        var stages = Translate(collection, aggregate);
+        AssertStages(stages, "{ $project : { A : { $slice : ['$A', 3] } } }");
 
-            var result = aggregate.Single();
-            result["A"].AsBsonArray.Select(i => i.AsInt32).Should().Equal(1, 2, 3);
-        }
+        var result = aggregate.Single();
+        result["A"].AsBsonArray.Select(i => i.AsInt32).Should().Equal(1, 2, 3);
+    }
 
-        [Fact]
-        public void Aggregate_Slice_with_field_expression_and_limit_should_work()
-        {
-            var collection = Fixture.Collection;
-            var projection = Builders<C>.Projection.Slice(x => x.A, 3);
+    [Fact]
+    public void Aggregate_Slice_with_field_expression_and_limit_should_work()
+    {
+        var collection = Fixture.Collection;
+        var projection = Builders<C>.Projection.Slice(x => x.A, 3);
 
-            var aggregate = collection.Aggregate()
-                .Project(projection);
+        var aggregate = collection.Aggregate()
+            .Project(projection);
 
-            var stages = Translate(collection, aggregate);
-            AssertStages(stages, "{ $project : { A : { $slice : ['$A', 3] } } }");
+        var stages = Translate(collection, aggregate);
+        AssertStages(stages, "{ $project : { A : { $slice : ['$A', 3] } } }");
 
-            var result = aggregate.Single();
-            result["A"].AsBsonArray.Select(i => i.AsInt32).Should().Equal(1, 2, 3);
-        }
+        var result = aggregate.Single();
+        result["A"].AsBsonArray.Select(i => i.AsInt32).Should().Equal(1, 2, 3);
+    }
 
-        [Fact]
-        public void AggregateSlice_with_field_name_and_skip_and_limit_should_work()
-        {
-            var collection = Fixture.Collection;
-            var projection = Builders<C>.Projection.Slice("A", 1, 3);
+    [Fact]
+    public void AggregateSlice_with_field_name_and_skip_and_limit_should_work()
+    {
+        var collection = Fixture.Collection;
+        var projection = Builders<C>.Projection.Slice("A", 1, 3);
 
-            var aggregate = collection.Aggregate()
-                .Project(projection);
+        var aggregate = collection.Aggregate()
+            .Project(projection);
 
-            var stages = Translate(collection, aggregate);
-            AssertStages(stages, "{ $project : { A : { $slice : ['$A', 1, 3] } } }");
+        var stages = Translate(collection, aggregate);
+        AssertStages(stages, "{ $project : { A : { $slice : ['$A', 1, 3] } } }");
 
-            var result = aggregate.Single();
-            result["A"].AsBsonArray.Select(i => i.AsInt32).Should().Equal(2, 3, 4);
-        }
+        var result = aggregate.Single();
+        result["A"].AsBsonArray.Select(i => i.AsInt32).Should().Equal(2, 3, 4);
+    }
 
-        [Fact]
-        public void Aggregate_Slice_with_field_expression_and_skip_and_limit_should_work()
-        {
-            var collection = Fixture.Collection;
-            var projection = Builders<C>.Projection.Slice(x => x.A, 1, 3);
+    [Fact]
+    public void Aggregate_Slice_with_field_expression_and_skip_and_limit_should_work()
+    {
+        var collection = Fixture.Collection;
+        var projection = Builders<C>.Projection.Slice(x => x.A, 1, 3);
 
-            var aggregate = collection.Aggregate()
-                .Project(projection);
+        var aggregate = collection.Aggregate()
+            .Project(projection);
 
-            var stages = Translate(collection, aggregate);
-            AssertStages(stages, "{ $project : { A : { $slice : ['$A', 1, 3] } } }");
+        var stages = Translate(collection, aggregate);
+        AssertStages(stages, "{ $project : { A : { $slice : ['$A', 1, 3] } } }");
 
-            var result = aggregate.Single();
-            result["A"].AsBsonArray.Select(i => i.AsInt32).Should().Equal(2, 3, 4);
-        }
+        var result = aggregate.Single();
+        result["A"].AsBsonArray.Select(i => i.AsInt32).Should().Equal(2, 3, 4);
+    }
 
-        public class C
-        {
-            public int Id { get; set; }
-            public int[] A { get; set; }
-        }
+    public class C
+    {
+        public int Id { get; set; }
+        public int[] A { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<C>
-        {
-            protected override IEnumerable<C> InitialData =>
-            [
-                new C { Id = 1, A = new[] { 1, 2, 3, 4, 5 } }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<C>
+    {
+        protected override IEnumerable<C> InitialData =>
+        [
+            new C { Id = 1, A = new[] { 1, 2, 3, 4, 5 } }
+        ];
     }
 }

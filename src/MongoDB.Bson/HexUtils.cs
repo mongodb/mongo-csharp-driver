@@ -15,34 +15,33 @@
 
 using System.Globalization;
 
-namespace MongoDB.Shared
+namespace MongoDB.Shared;
+
+internal static class HexUtils
 {
-    internal static class HexUtils
+    public static bool IsValidHexDigit(char c)
     {
-        public static bool IsValidHexDigit(char c)
-        {
-            return
-                c >= '0' && c <= '9' ||
-                c >= 'a' && c <= 'f' ||
-                c >= 'A' && c <= 'F';
-        }
+        return
+            c >= '0' && c <= '9' ||
+            c >= 'a' && c <= 'f' ||
+            c >= 'A' && c <= 'F';
+    }
 
-        public static bool IsValidHexString(string s)
+    public static bool IsValidHexString(string s)
+    {
+        for (var i = 0; i < s.Length; i++)
         {
-            for (var i = 0; i < s.Length; i++)
+            if (!IsValidHexDigit(s[i]))
             {
-                if (!IsValidHexDigit(s[i]))
-                {
-                    return false;
-                }
+                return false;
             }
-
-            return true;
         }
 
-        public static int ParseInt32(string value)
-        {
-            return int.Parse(value, NumberStyles.HexNumber);
-        }
+        return true;
+    }
+
+    public static int ParseInt32(string value)
+    {
+        return int.Parse(value, NumberStyles.HexNumber);
     }
 }

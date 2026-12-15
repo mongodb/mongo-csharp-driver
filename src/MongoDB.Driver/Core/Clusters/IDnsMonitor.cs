@@ -17,21 +17,20 @@
 using System;
 using System.Threading;
 
-namespace MongoDB.Driver.Core.Clusters
+namespace MongoDB.Driver.Core.Clusters;
+
+internal enum DnsMonitorState
 {
-    internal enum DnsMonitorState
-    {
-        Created,
-        Running,
-        Failed,
-        Stopped
-    }
+    Created,
+    Running,
+    Failed,
+    Stopped
+}
 
-    internal interface IDnsMonitor
-    {
-        DnsMonitorState State { get; }
-        Exception UnhandledException { get; }
+internal interface IDnsMonitor
+{
+    DnsMonitorState State { get; }
+    Exception UnhandledException { get; }
 
-        Thread Start();
-    }
+    Thread Start();
 }

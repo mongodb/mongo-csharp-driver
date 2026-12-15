@@ -22,38 +22,37 @@ using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators;
+
+internal static class TypeIsExpressionToFilterTranslator
 {
-    internal static class TypeIsExpressionToFilterTranslator
+    public static AstFilter Translate(TranslationContext context, TypeBinaryExpression expression)
     {
-        public static AstFilter Translate(TranslationContext context, TypeBinaryExpression expression)
+        if (expression.NodeType == ExpressionType.TypeIs)
         {
-            if (expression.NodeType == ExpressionType.TypeIs)
+            var fieldExpression = expression.Expression;
+            var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, fieldExpression);
+            var nominalType = fieldExpression.Type;
+            var actualType = expression.TypeOperand;
+
+            if (nominalType == actualType)
             {
-                var fieldExpression = expression.Expression;
-                var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, fieldExpression);
-                var nominalType = fieldExpression.Type;
-                var actualType = expression.TypeOperand;
-
-                if (nominalType == actualType)
-                {
-                    return AstFilter.MatchesEverything();
-                }
-                else
-                {
-                    var discriminatorConvention = fieldTranslation.Serializer.GetDiscriminatorConvention();
-                    var discriminatorField = fieldTranslation.Ast.SubField(discriminatorConvention.ElementName);
-
-                    return discriminatorConvention switch
-                    {
-                        IHierarchicalDiscriminatorConvention hierarchicalDiscriminatorConvention => DiscriminatorAstFilter.TypeIs(discriminatorField, hierarchicalDiscriminatorConvention, nominalType, actualType),
-                        IScalarDiscriminatorConvention scalarDiscriminatorConvention => DiscriminatorAstFilter.TypeIs(discriminatorField, scalarDiscriminatorConvention, nominalType, actualType),
-                        _ => throw new ExpressionNotSupportedException(expression, because: "is operator is not supported with the configured discriminator convention")
-                    };
-                }
+                return AstFilter.MatchesEverything();
             }
+            else
+            {
+                var discriminatorConvention = fieldTranslation.Serializer.GetDiscriminatorConvention();
+                var discriminatorField = fieldTranslation.Ast.SubField(discriminatorConvention.ElementName);
 
-            throw new ExpressionNotSupportedException(expression);
+                return discriminatorConvention switch
+                {
+                    IHierarchicalDiscriminatorConvention hierarchicalDiscriminatorConvention => DiscriminatorAstFilter.TypeIs(discriminatorField, hierarchicalDiscriminatorConvention, nominalType, actualType),
+                    IScalarDiscriminatorConvention scalarDiscriminatorConvention => DiscriminatorAstFilter.TypeIs(discriminatorField, scalarDiscriminatorConvention, nominalType, actualType),
+                    _ => throw new ExpressionNotSupportedException(expression, because: "is operator is not supported with the configured discriminator convention")
+                };
+            }
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

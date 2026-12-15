@@ -22,277 +22,276 @@ using MongoDB.Bson.Serialization;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Bson.Tests
+namespace MongoDB.Bson.Tests;
+
+public class RawBsonArrayTests
 {
-    public class RawBsonArrayTests
+    [Fact]
+    public void TestClone()
     {
-        [Fact]
-        public void TestClone()
+        var bsonDocument = new BsonDocument("a", new BsonArray { 1, 2 });
+        var bson = bsonDocument.ToBson();
+        using (var rawBsonDocument = BsonSerializer.Deserialize<RawBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument("a", new BsonArray { 1, 2 });
-            var bson = bsonDocument.ToBson();
-            using (var rawBsonDocument = BsonSerializer.Deserialize<RawBsonDocument>(bson))
-            {
-                var rawBsonArray = rawBsonDocument["a"].AsBsonArray;
-                var clone = rawBsonArray.Clone();
-                Assert.Equal(rawBsonArray, clone);
-            }
+            var rawBsonArray = rawBsonDocument["a"].AsBsonArray;
+            var clone = rawBsonArray.Clone();
+            Assert.Equal(rawBsonArray, clone);
         }
+    }
 
-        [Fact]
-        public void TestContains()
+    [Fact]
+    public void TestContains()
+    {
+        var bsonDocument = new BsonDocument("a", new BsonArray { 1, 2 });
+        var bson = bsonDocument.ToBson();
+        using (var rawBsonDocument = BsonSerializer.Deserialize<RawBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument("a", new BsonArray { 1, 2 });
-            var bson = bsonDocument.ToBson();
-            using (var rawBsonDocument = BsonSerializer.Deserialize<RawBsonDocument>(bson))
-            {
-                var rawBsonArray = rawBsonDocument["a"].AsBsonArray;
-                Assert.Equal(true, rawBsonArray.Contains(1));
-                Assert.Equal(true, rawBsonArray.Contains(2));
-                Assert.Equal(false, rawBsonArray.Contains(3));
-            }
+            var rawBsonArray = rawBsonDocument["a"].AsBsonArray;
+            Assert.Equal(true, rawBsonArray.Contains(1));
+            Assert.Equal(true, rawBsonArray.Contains(2));
+            Assert.Equal(false, rawBsonArray.Contains(3));
         }
+    }
 
-        [Fact]
-        public void TestCopyToBsonValueArray()
+    [Fact]
+    public void TestCopyToBsonValueArray()
+    {
+        var bsonDocument = new BsonDocument("a", new BsonArray { 1, 2 });
+        var bson = bsonDocument.ToBson();
+        using (var rawBsonDocument = BsonSerializer.Deserialize<RawBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument("a", new BsonArray { 1, 2 });
-            var bson = bsonDocument.ToBson();
-            using (var rawBsonDocument = BsonSerializer.Deserialize<RawBsonDocument>(bson))
-            {
-                var rawBsonArray = rawBsonDocument["a"].AsBsonArray;
-                var array = new BsonValue[2];
-                rawBsonArray.CopyTo(array, 0);
-                Assert.Equal(1, array[0].AsInt32);
-                Assert.Equal(2, array[1].AsInt32);
-            }
+            var rawBsonArray = rawBsonDocument["a"].AsBsonArray;
+            var array = new BsonValue[2];
+            rawBsonArray.CopyTo(array, 0);
+            Assert.Equal(1, array[0].AsInt32);
+            Assert.Equal(2, array[1].AsInt32);
         }
+    }
 
-        [Fact]
-        public void TestCount()
+    [Fact]
+    public void TestCount()
+    {
+        var bsonDocument = new BsonDocument("a", new BsonArray { 1, 2 });
+        var bson = bsonDocument.ToBson();
+        using (var rawBsonDocument = BsonSerializer.Deserialize<RawBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument("a", new BsonArray { 1, 2 });
-            var bson = bsonDocument.ToBson();
-            using (var rawBsonDocument = BsonSerializer.Deserialize<RawBsonDocument>(bson))
-            {
-                var count = rawBsonDocument["a"].AsBsonArray.Count;
-                Assert.Equal(2, count);
-            }
+            var count = rawBsonDocument["a"].AsBsonArray.Count;
+            Assert.Equal(2, count);
         }
+    }
 
-        [Fact]
-        public void TestDeepClone()
+    [Fact]
+    public void TestDeepClone()
+    {
+        var bsonDocument = new BsonDocument("a", new BsonArray { 1, 2 });
+        var bson = bsonDocument.ToBson();
+        using (var rawBsonDocument = BsonSerializer.Deserialize<RawBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument("a", new BsonArray { 1, 2 });
-            var bson = bsonDocument.ToBson();
-            using (var rawBsonDocument = BsonSerializer.Deserialize<RawBsonDocument>(bson))
-            {
-                var rawBsonArray = rawBsonDocument["a"].AsBsonArray;
-                var clone = rawBsonArray.DeepClone();
-                Assert.Equal(rawBsonArray, clone);
-            }
+            var rawBsonArray = rawBsonDocument["a"].AsBsonArray;
+            var clone = rawBsonArray.DeepClone();
+            Assert.Equal(rawBsonArray, clone);
         }
+    }
 
-        [Fact]
-        public void TestIndexer()
+    [Fact]
+    public void TestIndexer()
+    {
+        var bsonDocument = new BsonDocument("a", new BsonArray { 1, 2 });
+        var bson = bsonDocument.ToBson();
+        using (var rawBsonDocument = BsonSerializer.Deserialize<RawBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument("a", new BsonArray { 1, 2 });
-            var bson = bsonDocument.ToBson();
-            using (var rawBsonDocument = BsonSerializer.Deserialize<RawBsonDocument>(bson))
-            {
-                var rawBsonArray = rawBsonDocument["a"].AsBsonArray;
-                Assert.Equal(1, rawBsonArray[0].AsInt32);
-                Assert.Equal(2, rawBsonArray[1].AsInt32);
-                Assert.Throws<ArgumentOutOfRangeException>(() => { var x = rawBsonArray[2]; });
-            }
+            var rawBsonArray = rawBsonDocument["a"].AsBsonArray;
+            Assert.Equal(1, rawBsonArray[0].AsInt32);
+            Assert.Equal(2, rawBsonArray[1].AsInt32);
+            Assert.Throws<ArgumentOutOfRangeException>(() => { var x = rawBsonArray[2]; });
         }
+    }
 
-        [Fact]
-        public void TestIndexOf()
+    [Fact]
+    public void TestIndexOf()
+    {
+        var bsonDocument = new BsonDocument("a", new BsonArray { 1, 2 });
+        var bson = bsonDocument.ToBson();
+        using (var rawBsonDocument = BsonSerializer.Deserialize<RawBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument("a", new BsonArray { 1, 2 });
-            var bson = bsonDocument.ToBson();
-            using (var rawBsonDocument = BsonSerializer.Deserialize<RawBsonDocument>(bson))
-            {
-                var rawBsonArray = rawBsonDocument["a"].AsBsonArray;
-                Assert.Equal(0, rawBsonArray.IndexOf(1));
-                Assert.Equal(1, rawBsonArray.IndexOf(2));
-                Assert.Equal(-1, rawBsonArray.IndexOf(3));
-            }
+            var rawBsonArray = rawBsonDocument["a"].AsBsonArray;
+            Assert.Equal(0, rawBsonArray.IndexOf(1));
+            Assert.Equal(1, rawBsonArray.IndexOf(2));
+            Assert.Equal(-1, rawBsonArray.IndexOf(3));
         }
+    }
 
-        [Fact]
-        public void TestIndexOfWithRange()
+    [Fact]
+    public void TestIndexOfWithRange()
+    {
+        var bsonDocument = new BsonDocument("a", new BsonArray { 1, 2, 3 });
+        var bson = bsonDocument.ToBson();
+        using (var rawBsonDocument = BsonSerializer.Deserialize<RawBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument("a", new BsonArray { 1, 2, 3 });
-            var bson = bsonDocument.ToBson();
-            using (var rawBsonDocument = BsonSerializer.Deserialize<RawBsonDocument>(bson))
-            {
-                var rawBsonArray = rawBsonDocument["a"].AsBsonArray;
+            var rawBsonArray = rawBsonDocument["a"].AsBsonArray;
 
-                Assert.Equal(-1, rawBsonArray.IndexOf(1, 0, 0));
-                Assert.Equal(0, rawBsonArray.IndexOf(1, 0, 1));
-                Assert.Equal(0, rawBsonArray.IndexOf(1, 0, 2));
-                Assert.Equal(0, rawBsonArray.IndexOf(1, 0, 3));
-                Assert.Equal(-1, rawBsonArray.IndexOf(1, 1, 0));
-                Assert.Equal(-1, rawBsonArray.IndexOf(1, 1, 1));
-                Assert.Equal(-1, rawBsonArray.IndexOf(1, 1, 2));
-                Assert.Equal(-1, rawBsonArray.IndexOf(1, 2, 0));
-                Assert.Equal(-1, rawBsonArray.IndexOf(1, 2, 1));
+            Assert.Equal(-1, rawBsonArray.IndexOf(1, 0, 0));
+            Assert.Equal(0, rawBsonArray.IndexOf(1, 0, 1));
+            Assert.Equal(0, rawBsonArray.IndexOf(1, 0, 2));
+            Assert.Equal(0, rawBsonArray.IndexOf(1, 0, 3));
+            Assert.Equal(-1, rawBsonArray.IndexOf(1, 1, 0));
+            Assert.Equal(-1, rawBsonArray.IndexOf(1, 1, 1));
+            Assert.Equal(-1, rawBsonArray.IndexOf(1, 1, 2));
+            Assert.Equal(-1, rawBsonArray.IndexOf(1, 2, 0));
+            Assert.Equal(-1, rawBsonArray.IndexOf(1, 2, 1));
 
-                Assert.Equal(-1, rawBsonArray.IndexOf(2, 0, 0));
-                Assert.Equal(-1, rawBsonArray.IndexOf(2, 0, 1));
-                Assert.Equal(1, rawBsonArray.IndexOf(2, 0, 2));
-                Assert.Equal(1, rawBsonArray.IndexOf(2, 0, 3));
-                Assert.Equal(-1, rawBsonArray.IndexOf(2, 1, 0));
-                Assert.Equal(1, rawBsonArray.IndexOf(2, 1, 1));
-                Assert.Equal(1, rawBsonArray.IndexOf(2, 1, 2));
-                Assert.Equal(-1, rawBsonArray.IndexOf(2, 2, 0));
-                Assert.Equal(-1, rawBsonArray.IndexOf(2, 2, 1));
+            Assert.Equal(-1, rawBsonArray.IndexOf(2, 0, 0));
+            Assert.Equal(-1, rawBsonArray.IndexOf(2, 0, 1));
+            Assert.Equal(1, rawBsonArray.IndexOf(2, 0, 2));
+            Assert.Equal(1, rawBsonArray.IndexOf(2, 0, 3));
+            Assert.Equal(-1, rawBsonArray.IndexOf(2, 1, 0));
+            Assert.Equal(1, rawBsonArray.IndexOf(2, 1, 1));
+            Assert.Equal(1, rawBsonArray.IndexOf(2, 1, 2));
+            Assert.Equal(-1, rawBsonArray.IndexOf(2, 2, 0));
+            Assert.Equal(-1, rawBsonArray.IndexOf(2, 2, 1));
 
-                Assert.Equal(-1, rawBsonArray.IndexOf(3, 0, 0));
-                Assert.Equal(-1, rawBsonArray.IndexOf(3, 0, 1));
-                Assert.Equal(-1, rawBsonArray.IndexOf(3, 0, 2));
-                Assert.Equal(2, rawBsonArray.IndexOf(3, 0, 3));
-                Assert.Equal(-1, rawBsonArray.IndexOf(3, 1, 0));
-                Assert.Equal(-1, rawBsonArray.IndexOf(3, 1, 1));
-                Assert.Equal(2, rawBsonArray.IndexOf(3, 1, 2));
-                Assert.Equal(-1, rawBsonArray.IndexOf(3, 2, 0));
-                Assert.Equal(2, rawBsonArray.IndexOf(3, 2, 1));
-            }
+            Assert.Equal(-1, rawBsonArray.IndexOf(3, 0, 0));
+            Assert.Equal(-1, rawBsonArray.IndexOf(3, 0, 1));
+            Assert.Equal(-1, rawBsonArray.IndexOf(3, 0, 2));
+            Assert.Equal(2, rawBsonArray.IndexOf(3, 0, 3));
+            Assert.Equal(-1, rawBsonArray.IndexOf(3, 1, 0));
+            Assert.Equal(-1, rawBsonArray.IndexOf(3, 1, 1));
+            Assert.Equal(2, rawBsonArray.IndexOf(3, 1, 2));
+            Assert.Equal(-1, rawBsonArray.IndexOf(3, 2, 0));
+            Assert.Equal(2, rawBsonArray.IndexOf(3, 2, 1));
         }
+    }
 
-        [Fact]
-        public void TestIsReadOnly()
+    [Fact]
+    public void TestIsReadOnly()
+    {
+        var bsonDocument = new BsonDocument("a", new BsonArray { 1, 2, 3 });
+        var bson = bsonDocument.ToBson();
+        using (var rawBsonDocument = BsonSerializer.Deserialize<RawBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument("a", new BsonArray { 1, 2, 3 });
-            var bson = bsonDocument.ToBson();
-            using (var rawBsonDocument = BsonSerializer.Deserialize<RawBsonDocument>(bson))
-            {
-                var rawBsonArray = rawBsonDocument["a"].AsBsonArray;
-                Assert.True(rawBsonArray.IsReadOnly);
-            }
+            var rawBsonArray = rawBsonDocument["a"].AsBsonArray;
+            Assert.True(rawBsonArray.IsReadOnly);
         }
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void TestMaterialize(
-            [Values(0, 1, 2)] int count)
+    [Theory]
+    [ParameterAttributeData]
+    public void TestMaterialize(
+        [Values(0, 1, 2)] int count)
+    {
+        var array = new BsonArray(Enumerable.Range(0, count));
+        var document = new BsonDocument("array", array);
+        var bytes = document.ToBson();
+        var rawDocument = new RawBsonDocument(bytes);
+        var subject = (RawBsonArray)rawDocument["array"];
+        var binaryReaderSettings = new BsonBinaryReaderSettings();
+
+        var result = subject.Materialize(binaryReaderSettings);
+
+        result.Should().BeOfType<BsonArray>();
+        result.Should().Be(array);
+    }
+
+    [Fact]
+    public void TestNestedRawBsonArray()
+    {
+        var bsonDocument = new BsonDocument("a", new BsonArray { new BsonArray { 1, 2 } });
+        var bson = bsonDocument.ToBson();
+        using (var rawBsonDocument = BsonSerializer.Deserialize<RawBsonDocument>(bson))
         {
-            var array = new BsonArray(Enumerable.Range(0, count));
-            var document = new BsonDocument("array", array);
-            var bytes = document.ToBson();
-            var rawDocument = new RawBsonDocument(bytes);
-            var subject = (RawBsonArray)rawDocument["array"];
-            var binaryReaderSettings = new BsonBinaryReaderSettings();
-
-            var result = subject.Materialize(binaryReaderSettings);
-
-            result.Should().BeOfType<BsonArray>();
-            result.Should().Be(array);
+            var rawBsonArray = rawBsonDocument["a"].AsBsonArray;
+            var nestedRawBsonArray = rawBsonArray[0].AsBsonArray;
+            var values = nestedRawBsonArray.Values.ToArray();
+            Assert.Equal(2, values.Length);
+            Assert.Equal(1, values[0].AsInt32);
+            Assert.Equal(2, values[1].AsInt32);
         }
+    }
 
-        [Fact]
-        public void TestNestedRawBsonArray()
+    [Fact]
+    public void TestNestedRawBsonDocument()
+    {
+        var bsonDocument = new BsonDocument("a", new BsonArray { new BsonDocument { { "x", 1 }, { "y", 2 } } });
+        var bson = bsonDocument.ToBson();
+        using (var rawBsonDocument = BsonSerializer.Deserialize<RawBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument("a", new BsonArray { new BsonArray { 1, 2 } });
-            var bson = bsonDocument.ToBson();
-            using (var rawBsonDocument = BsonSerializer.Deserialize<RawBsonDocument>(bson))
-            {
-                var rawBsonArray = rawBsonDocument["a"].AsBsonArray;
-                var nestedRawBsonArray = rawBsonArray[0].AsBsonArray;
-                var values = nestedRawBsonArray.Values.ToArray();
-                Assert.Equal(2, values.Length);
-                Assert.Equal(1, values[0].AsInt32);
-                Assert.Equal(2, values[1].AsInt32);
-            }
+            var rawBsonArray = rawBsonDocument["a"].AsBsonArray;
+            var nestedRawBsonDocument = rawBsonArray[0].AsBsonDocument;
+            var elements = nestedRawBsonDocument.Elements.ToArray();
+            Assert.Equal(2, elements.Length);
+            Assert.Equal("x", elements[0].Name);
+            Assert.Equal(1, elements[0].Value.AsInt32);
+            Assert.Equal("y", elements[1].Name);
+            Assert.Equal(2, elements[1].Value.AsInt32);
         }
+    }
 
-        [Fact]
-        public void TestNestedRawBsonDocument()
+    [Fact]
+    public void TestToArray()
+    {
+        var bsonDocument = new BsonDocument("a", new BsonArray { 1, 2 });
+        var bson = bsonDocument.ToBson();
+        using (var rawBsonDocument = BsonSerializer.Deserialize<RawBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument("a", new BsonArray { new BsonDocument { { "x", 1 }, { "y", 2 } } });
-            var bson = bsonDocument.ToBson();
-            using (var rawBsonDocument = BsonSerializer.Deserialize<RawBsonDocument>(bson))
-            {
-                var rawBsonArray = rawBsonDocument["a"].AsBsonArray;
-                var nestedRawBsonDocument = rawBsonArray[0].AsBsonDocument;
-                var elements = nestedRawBsonDocument.Elements.ToArray();
-                Assert.Equal(2, elements.Length);
-                Assert.Equal("x", elements[0].Name);
-                Assert.Equal(1, elements[0].Value.AsInt32);
-                Assert.Equal("y", elements[1].Name);
-                Assert.Equal(2, elements[1].Value.AsInt32);
-            }
+            var rawBsonArray = rawBsonDocument["a"].AsBsonArray;
+            var array = rawBsonArray.ToArray();
+            Assert.Equal(2, array.Length);
+            Assert.Equal(1, array[0].AsInt32);
+            Assert.Equal(2, array[1].AsInt32);
         }
+    }
 
-        [Fact]
-        public void TestToArray()
+    [Fact]
+    public void TestToList()
+    {
+        var bsonDocument = new BsonDocument("a", new BsonArray { 1, 2 });
+        var bson = bsonDocument.ToBson();
+        using (var rawBsonDocument = BsonSerializer.Deserialize<RawBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument("a", new BsonArray { 1, 2 });
-            var bson = bsonDocument.ToBson();
-            using (var rawBsonDocument = BsonSerializer.Deserialize<RawBsonDocument>(bson))
-            {
-                var rawBsonArray = rawBsonDocument["a"].AsBsonArray;
-                var array = rawBsonArray.ToArray();
-                Assert.Equal(2, array.Length);
-                Assert.Equal(1, array[0].AsInt32);
-                Assert.Equal(2, array[1].AsInt32);
-            }
+            var rawBsonArray = rawBsonDocument["a"].AsBsonArray;
+            var list = rawBsonArray.ToList();
+            Assert.Equal(2, list.Count);
+            Assert.Equal(1, list[0].AsInt32);
+            Assert.Equal(2, list[1].AsInt32);
         }
+    }
 
-        [Fact]
-        public void TestToList()
+    [Fact]
+    public void TestToString()
+    {
+        var bsonDocument = new BsonDocument("a", new BsonArray { 1, 2 });
+        var bson = bsonDocument.ToBson();
+        using (var rawBsonDocument = BsonSerializer.Deserialize<RawBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument("a", new BsonArray { 1, 2 });
-            var bson = bsonDocument.ToBson();
-            using (var rawBsonDocument = BsonSerializer.Deserialize<RawBsonDocument>(bson))
-            {
-                var rawBsonArray = rawBsonDocument["a"].AsBsonArray;
-                var list = rawBsonArray.ToList();
-                Assert.Equal(2, list.Count);
-                Assert.Equal(1, list[0].AsInt32);
-                Assert.Equal(2, list[1].AsInt32);
-            }
+            var rawBsonArray = rawBsonDocument["a"].AsBsonArray;
+            Assert.Equal("[1, 2]", rawBsonArray.ToString());
         }
+    }
 
-        [Fact]
-        public void TestToString()
+    [Fact]
+    public void TestValues()
+    {
+        var bsonDocument = new BsonDocument("a", new BsonArray { 1, 2 });
+        var bson = bsonDocument.ToBson();
+        using (var rawBsonDocument = BsonSerializer.Deserialize<RawBsonDocument>(bson))
         {
-            var bsonDocument = new BsonDocument("a", new BsonArray { 1, 2 });
-            var bson = bsonDocument.ToBson();
-            using (var rawBsonDocument = BsonSerializer.Deserialize<RawBsonDocument>(bson))
-            {
-                var rawBsonArray = rawBsonDocument["a"].AsBsonArray;
-                Assert.Equal("[1, 2]", rawBsonArray.ToString());
-            }
+            var values = rawBsonDocument["a"].AsBsonArray.Values.ToArray();
+            Assert.Equal(2, values.Length);
+            Assert.Equal(1, values[0].AsInt32);
+            Assert.Equal(2, values[1].AsInt32);
         }
+    }
 
-        [Fact]
-        public void TestValues()
+    [Fact]
+    public void ToBson_should_not_include_bytes_past_declared_length_when_nested()
+    {
+        var bytes = new BsonDocument("0", 1).ToBson();
+        var slice = new ByteArrayBuffer(bytes.Concat(new byte[] { 1, 2, 3 }).ToArray(), isReadOnly: true);
+        using (var rawBsonArray = new RawBsonArray(slice))
         {
-            var bsonDocument = new BsonDocument("a", new BsonArray { 1, 2 });
-            var bson = bsonDocument.ToBson();
-            using (var rawBsonDocument = BsonSerializer.Deserialize<RawBsonDocument>(bson))
-            {
-                var values = rawBsonDocument["a"].AsBsonArray.Values.ToArray();
-                Assert.Equal(2, values.Length);
-                Assert.Equal(1, values[0].AsInt32);
-                Assert.Equal(2, values[1].AsInt32);
-            }
-        }
+            var result = new BsonDocument("a", rawBsonArray).ToBson();
 
-        [Fact]
-        public void ToBson_should_not_include_bytes_past_declared_length_when_nested()
-        {
-            var bytes = new BsonDocument("0", 1).ToBson();
-            var slice = new ByteArrayBuffer(bytes.Concat(new byte[] { 1, 2, 3 }).ToArray(), isReadOnly: true);
-            using (var rawBsonArray = new RawBsonArray(slice))
-            {
-                var result = new BsonDocument("a", rawBsonArray).ToBson();
-
-                result.Should().Equal(new BsonDocument("a", new BsonArray { 1 }).ToBson());
-            }
+            result.Should().Equal(new BsonDocument("a", new BsonArray { 1 }).ToBson());
         }
     }
 }

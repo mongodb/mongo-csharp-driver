@@ -17,43 +17,42 @@ using System;
 using System.Collections;
 using System.Reflection;
 
-namespace MongoDB.Bson.TestHelpers.EqualityComparers
+namespace MongoDB.Bson.TestHelpers.EqualityComparers;
+
+public class FieldsEqualityComparer : IEqualityComparer
 {
-    public class FieldsEqualityComparer : IEqualityComparer
+    private readonly IEqualityComparerSource _source;
+
+    public FieldsEqualityComparer(IEqualityComparerSource source)
     {
-        private readonly IEqualityComparerSource _source;
+        _source = source;
+    }
 
-        public FieldsEqualityComparer(IEqualityComparerSource source)
+    public new bool Equals(object x, object y)
+    {
+        if (x == null) { return y == null; }
+        if (x.GetType() != y.GetType()) { return false; }
+
+        foreach (var field in x.GetType().GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public))
         {
-            _source = source;
-        }
-
-        public new bool Equals(object x, object y)
-        {
-            if (x == null) { return y == null; }
-            if (x.GetType() != y.GetType()) { return false; }
-
-            foreach (var field in x.GetType().GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public))
+            if (!FieldEquals(field.FieldType, field.GetValue(x), field.GetValue(y)))
             {
-                if (!FieldEquals(field.FieldType, field.GetValue(x), field.GetValue(y)))
-                {
-                    return false;
-                }
+                return false;
             }
-
-            return true;
         }
 
-        public int GetHashCode(object x)
-        {
-            return 1;
-        }
+        return true;
+    }
 
-        private bool FieldEquals(Type fieldType, object xFieldValue, object yFieldValue)
-        {
-            if (xFieldValue == null) { return yFieldValue == null; }
-            var fieldComparer = _source.GetComparer(fieldType);
-            return fieldComparer.Equals(xFieldValue, yFieldValue);
-        }
+    public int GetHashCode(object x)
+    {
+        return 1;
+    }
+
+    private bool FieldEquals(Type fieldType, object xFieldValue, object yFieldValue)
+    {
+        if (xFieldValue == null) { return yFieldValue == null; }
+        var fieldComparer = _source.GetComparer(fieldType);
+        return fieldComparer.Equals(xFieldValue, yFieldValue);
     }
 }

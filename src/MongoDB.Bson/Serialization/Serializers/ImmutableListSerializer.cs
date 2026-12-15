@@ -16,38 +16,37 @@
 #if NET6_0_OR_GREATER
 using System.Collections.Immutable;
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for ImmutableLists.
+/// </summary>
+/// <typeparam name="T">The type of element stored by the collection.</typeparam>
+public class ImmutableListSerializer<T>: EnumerableInterfaceImplementerSerializerBase<ImmutableList<T>, T>
 {
     /// <summary>
-    /// Represents a serializer for ImmutableLists.
+    /// Initializes a new instance of the <see cref="ImmutableListSerializer{T}"/> class.
     /// </summary>
-    /// <typeparam name="T">The type of element stored by the collection.</typeparam>
-    public class ImmutableListSerializer<T>: EnumerableInterfaceImplementerSerializerBase<ImmutableList<T>, T>
+    public ImmutableListSerializer()
+        : this(BsonSerializationDomain.Default)
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ImmutableListSerializer{T}"/> class.
-        /// </summary>
-        public ImmutableListSerializer()
-            : this(BsonSerializationDomain.Default)
-        {
-        }
+    }
 
-        internal ImmutableListSerializer(IBsonSerializationDomain serializationDomain)
-            : base(serializationDomain)
-        {
-        }
+    internal ImmutableListSerializer(IBsonSerializationDomain serializationDomain)
+        : base(serializationDomain)
+    {
+    }
 
-        /// <inheritdoc/>
-        protected override object CreateAccumulator()
-        {
-            return ImmutableList.CreateBuilder<T>();
-        }
+    /// <inheritdoc/>
+    protected override object CreateAccumulator()
+    {
+        return ImmutableList.CreateBuilder<T>();
+    }
 
-        /// <inheritdoc/>
-        protected override ImmutableList<T> FinalizeResult(object accumulator)
-        {
-            return ((ImmutableList<T>.Builder)accumulator).ToImmutable();
-        }
+    /// <inheritdoc/>
+    protected override ImmutableList<T> FinalizeResult(object accumulator)
+    {
+        return ((ImmutableList<T>.Builder)accumulator).ToImmutable();
     }
 }
 #endif

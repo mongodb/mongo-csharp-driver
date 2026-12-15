@@ -20,32 +20,31 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class SubtypeMethodToAggregationExpressionTranslator
 {
-    internal static class SubtypeMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.Is(MqlMethod.Subtype))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var valueExpression = arguments.Single();
+            var valueTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, valueExpression);
 
-            if (method.Is(MqlMethod.Subtype))
+            if (valueExpression.Type != typeof(BsonBinaryData))
             {
-                var valueExpression = arguments.Single();
-                var valueTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, valueExpression);
-
-                if (valueExpression.Type != typeof(BsonBinaryData))
-                {
-                    SerializationHelper.EnsureRepresentationIsBinary(expression, valueExpression, valueTranslation.Serializer);
-                }
-
-                return new TranslatedExpression(
-                    expression,
-                    AstExpression.Unary(AstUnaryOperator.Subtype, valueTranslation.Ast),
-                    context.GetSerializer(expression));
+                SerializationHelper.EnsureRepresentationIsBinary(expression, valueExpression, valueTranslation.Serializer);
             }
 
-            throw new ExpressionNotSupportedException(expression);
+            return new TranslatedExpression(
+                expression,
+                AstExpression.Unary(AstUnaryOperator.Subtype, valueTranslation.Ast),
+                context.GetSerializer(expression));
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

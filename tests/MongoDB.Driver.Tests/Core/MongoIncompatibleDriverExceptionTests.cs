@@ -22,30 +22,29 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.Servers;
 using Xunit;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+public class MongoIncompatibleDriverExceptionTests
 {
-    public class MongoIncompatibleDriverExceptionTests
+    private readonly ClusterDescription _clusterDescription;
+
+    public MongoIncompatibleDriverExceptionTests()
     {
-        private readonly ClusterDescription _clusterDescription;
+        var clusterId = new ClusterId(1);
+        var clusterType = ClusterType.Standalone;
+        var endPoint = new DnsEndPoint("localhost", 27017);
+        var serverId = new ServerId(clusterId, endPoint);
+        var server = new ServerDescription(serverId, endPoint, wireVersionRange: new Range<int>(0, 0), type: ServerType.Standalone);
 
-        public MongoIncompatibleDriverExceptionTests()
-        {
-            var clusterId = new ClusterId(1);
-            var clusterType = ClusterType.Standalone;
-            var endPoint = new DnsEndPoint("localhost", 27017);
-            var serverId = new ServerId(clusterId, endPoint);
-            var server = new ServerDescription(serverId, endPoint, wireVersionRange: new Range<int>(0, 0), type: ServerType.Standalone);
+        _clusterDescription = new ClusterDescription(clusterId, false, null, clusterType, [server]);
+    }
 
-            _clusterDescription = new ClusterDescription(clusterId, false, null, clusterType, [server]);
-        }
+    [Fact]
+    public void constructor_should_initialize_subject()
+    {
+        var subject = new MongoIncompatibleDriverException(_clusterDescription);
 
-        [Fact]
-        public void constructor_should_initialize_subject()
-        {
-            var subject = new MongoIncompatibleDriverException(_clusterDescription);
-
-            subject.Message.Should().StartWith("Server at localhost:27017 reports wire version 0");
-            subject.InnerException.Should().BeNull();
-        }
+        subject.Message.Should().StartWith("Server at localhost:27017 reports wire version 0");
+        subject.InnerException.Should().BeNull();
     }
 }

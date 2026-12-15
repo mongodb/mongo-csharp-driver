@@ -18,68 +18,67 @@ using System.Collections.Generic;
 using System.Reflection;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Bson.Serialization
+namespace MongoDB.Bson.Serialization;
+
+/// <summary>
+/// Provides serializers for BsonValue and its derivations.
+/// </summary>
+public class BsonObjectModelSerializationProvider : BsonSerializationProviderBase
 {
-    /// <summary>
-    /// Provides serializers for BsonValue and its derivations.
-    /// </summary>
-    public class BsonObjectModelSerializationProvider : BsonSerializationProviderBase
+    private static readonly Dictionary<Type, IBsonSerializer> s_serializers;
+
+    static BsonObjectModelSerializationProvider()
     {
-        private static readonly Dictionary<Type, IBsonSerializer> s_serializers;
-
-        static BsonObjectModelSerializationProvider()
+        s_serializers = new Dictionary<Type, IBsonSerializer>
         {
-            s_serializers = new Dictionary<Type, IBsonSerializer>
-            {
-                { typeof(BsonArray), BsonArraySerializer.Instance },
-                { typeof(BsonBinaryData), BsonBinaryDataSerializer.Instance },
-                { typeof(BsonBoolean), BsonBooleanSerializer.Instance },
-                { typeof(BsonDateTime), BsonDateTimeSerializer.Instance },
-                { typeof(BsonDecimal128), BsonDecimal128Serializer.Instance },
-                { typeof(BsonDocument), BsonDocumentSerializer.Instance },
-                { typeof(BsonDocumentWrapper), BsonDocumentWrapperSerializer.Instance },
-                { typeof(BsonDouble), BsonDoubleSerializer.Instance },
-                { typeof(BsonInt32), BsonInt32Serializer.Instance },
-                { typeof(BsonInt64), BsonInt64Serializer.Instance },
-                { typeof(BsonJavaScript), BsonJavaScriptSerializer.Instance },
-                { typeof(BsonJavaScriptWithScope), BsonJavaScriptWithScopeSerializer.Instance },
-                { typeof(BsonMaxKey), BsonMaxKeySerializer.Instance },
-                { typeof(BsonMinKey), BsonMinKeySerializer.Instance },
-                { typeof(BsonNull), BsonNullSerializer.Instance },
-                { typeof(BsonObjectId), BsonObjectIdSerializer.Instance },
-                { typeof(BsonRegularExpression), BsonRegularExpressionSerializer.Instance },
-                { typeof(BsonString), BsonStringSerializer.Instance },
-                { typeof(BsonSymbol), BsonSymbolSerializer.Instance },
-                { typeof(BsonTimestamp), BsonTimestampSerializer.Instance },
-                { typeof(BsonUndefined), BsonUndefinedSerializer.Instance },
-                { typeof(BsonValue), BsonValueSerializer.Instance },
-                { typeof(BinaryVectorFloat32), BinaryVectorSerializer.BinaryVectorFloat32Serializer },
-                { typeof(BinaryVectorInt8), BinaryVectorSerializer.BinaryVectorInt8Serializer },
-                { typeof(BinaryVectorPackedBit), BinaryVectorSerializer.BinaryVectorPackedBitSerializer },
-            };
+            { typeof(BsonArray), BsonArraySerializer.Instance },
+            { typeof(BsonBinaryData), BsonBinaryDataSerializer.Instance },
+            { typeof(BsonBoolean), BsonBooleanSerializer.Instance },
+            { typeof(BsonDateTime), BsonDateTimeSerializer.Instance },
+            { typeof(BsonDecimal128), BsonDecimal128Serializer.Instance },
+            { typeof(BsonDocument), BsonDocumentSerializer.Instance },
+            { typeof(BsonDocumentWrapper), BsonDocumentWrapperSerializer.Instance },
+            { typeof(BsonDouble), BsonDoubleSerializer.Instance },
+            { typeof(BsonInt32), BsonInt32Serializer.Instance },
+            { typeof(BsonInt64), BsonInt64Serializer.Instance },
+            { typeof(BsonJavaScript), BsonJavaScriptSerializer.Instance },
+            { typeof(BsonJavaScriptWithScope), BsonJavaScriptWithScopeSerializer.Instance },
+            { typeof(BsonMaxKey), BsonMaxKeySerializer.Instance },
+            { typeof(BsonMinKey), BsonMinKeySerializer.Instance },
+            { typeof(BsonNull), BsonNullSerializer.Instance },
+            { typeof(BsonObjectId), BsonObjectIdSerializer.Instance },
+            { typeof(BsonRegularExpression), BsonRegularExpressionSerializer.Instance },
+            { typeof(BsonString), BsonStringSerializer.Instance },
+            { typeof(BsonSymbol), BsonSymbolSerializer.Instance },
+            { typeof(BsonTimestamp), BsonTimestampSerializer.Instance },
+            { typeof(BsonUndefined), BsonUndefinedSerializer.Instance },
+            { typeof(BsonValue), BsonValueSerializer.Instance },
+            { typeof(BinaryVectorFloat32), BinaryVectorSerializer.BinaryVectorFloat32Serializer },
+            { typeof(BinaryVectorInt8), BinaryVectorSerializer.BinaryVectorInt8Serializer },
+            { typeof(BinaryVectorPackedBit), BinaryVectorSerializer.BinaryVectorPackedBitSerializer },
+        };
+    }
+
+    /// <inheritdoc/>
+    public override IBsonSerializer GetSerializer(Type type, IBsonSerializerRegistry serializerRegistry)
+    {
+        if (type == null)
+        {
+            throw new ArgumentNullException("type");
+        }
+        var typeInfo = type.GetTypeInfo();
+        if (typeInfo.IsGenericType && typeInfo.ContainsGenericParameters)
+        {
+            var message = string.Format("Generic type {0} has unassigned type parameters.", BsonUtils.GetFriendlyTypeName(type));
+            throw new ArgumentException(message, "type");
         }
 
-        /// <inheritdoc/>
-        public override IBsonSerializer GetSerializer(Type type, IBsonSerializerRegistry serializerRegistry)
+        IBsonSerializer serializer;
+        if (s_serializers.TryGetValue(type, out serializer))
         {
-            if (type == null)
-            {
-                throw new ArgumentNullException("type");
-            }
-            var typeInfo = type.GetTypeInfo();
-            if (typeInfo.IsGenericType && typeInfo.ContainsGenericParameters)
-            {
-                var message = string.Format("Generic type {0} has unassigned type parameters.", BsonUtils.GetFriendlyTypeName(type));
-                throw new ArgumentException(message, "type");
-            }
-
-            IBsonSerializer serializer;
-            if (s_serializers.TryGetValue(type, out serializer))
-            {
-                return serializer;
-            }
-
-            return null;
+            return serializer;
         }
+
+        return null;
     }
 }

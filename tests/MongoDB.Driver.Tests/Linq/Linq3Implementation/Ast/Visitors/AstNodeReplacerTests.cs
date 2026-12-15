@@ -19,28 +19,27 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Ast.Visitors
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Ast.Visitors;
+
+public class AstNodeReplacerTests
 {
-    public class AstNodeReplacerTests
+    [Fact]
+    public void Replace_should_return_expected_result()
     {
-        [Fact]
-        public void Replace_should_return_expected_result()
+        var arg1 = AstExpression.Constant(1);
+        var arg2 = AstExpression.Constant(2);
+        var arg3 = AstExpression.Constant(3);
+        var node = AstExpression.Eq(arg1, arg2);
+        var mappings = new (AstNode Original, AstNode Replacement)[]
         {
-            var arg1 = AstExpression.Constant(1);
-            var arg2 = AstExpression.Constant(2);
-            var arg3 = AstExpression.Constant(3);
-            var node = AstExpression.Eq(arg1, arg2);
-            var mappings = new (AstNode Original, AstNode Replacement)[]
-            {
-                (arg1, arg2),
-                (arg2, arg3)
-            };
+            (arg1, arg2),
+            (arg2, arg3)
+        };
 
-            var result = AstNodeReplacer.Replace(node, mappings);
+        var result = AstNodeReplacer.Replace(node, mappings);
 
-            var binaryExpression = result.Should().BeOfType<AstBinaryExpression>().Subject;
-            binaryExpression.Arg1.Should().BeSameAs(arg2);
-            binaryExpression.Arg2.Should().BeSameAs(arg3);
-        }
+        var binaryExpression = result.Should().BeOfType<AstBinaryExpression>().Subject;
+        binaryExpression.Arg1.Should().BeSameAs(arg2);
+        binaryExpression.Arg2.Should().BeSameAs(arg3);
     }
 }

@@ -21,22 +21,21 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.PropertyTranslators
-{
-    internal static class HasValuePropertyToAggregationExpressionTranslator
-    {
-        public static TranslatedExpression Translate(TranslationContext context, MemberExpression expression)
-        {
-            if (expression.Member is PropertyInfo propertyInfo && propertyInfo.Is(NullableProperty.HasValue))
-            {
-                var containerExpression = expression.Expression;
-                var containerTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, containerExpression);
-                var ast = AstExpression.Ne(containerTranslation.Ast, BsonNull.Value);
-                var serializer = new BooleanSerializer();
-                return new TranslatedExpression(expression, ast, serializer);
-            }
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.PropertyTranslators;
 
-            throw new ExpressionNotSupportedException(expression);
+internal static class HasValuePropertyToAggregationExpressionTranslator
+{
+    public static TranslatedExpression Translate(TranslationContext context, MemberExpression expression)
+    {
+        if (expression.Member is PropertyInfo propertyInfo && propertyInfo.Is(NullableProperty.HasValue))
+        {
+            var containerExpression = expression.Expression;
+            var containerTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, containerExpression);
+            var ast = AstExpression.Ne(containerTranslation.Ast, BsonNull.Value);
+            var serializer = new BooleanSerializer();
+            return new TranslatedExpression(expression, ast, serializer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

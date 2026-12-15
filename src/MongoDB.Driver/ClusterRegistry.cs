@@ -25,212 +25,211 @@ using MongoDB.Driver.Core.Configuration;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Support;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents a registry of already created clusters.
+/// </summary>
+public class ClusterRegistry
 {
+    #region static
+    private static readonly ClusterRegistry s_instance = new ClusterRegistry();
+
     /// <summary>
-    /// Represents a registry of already created clusters.
+    /// Gets the default cluster registry.
     /// </summary>
-    public class ClusterRegistry
+    /// <value>
+    /// The default cluster registry.
+    /// </value>
+    public static ClusterRegistry Instance
     {
-        #region static
-        private static readonly ClusterRegistry s_instance = new ClusterRegistry();
+        get { return s_instance; }
+    }
+    #endregion
 
-        /// <summary>
-        /// Gets the default cluster registry.
-        /// </summary>
-        /// <value>
-        /// The default cluster registry.
-        /// </value>
-        public static ClusterRegistry Instance
+    private readonly object _lock = new object();
+    private readonly Dictionary<ClusterKey, IClusterInternal> _registry = new Dictionary<ClusterKey, IClusterInternal>();
+
+    private IClusterInternal CreateCluster(ClusterKey clusterKey)
+    {
+        var builder = new ClusterBuilder()
+            .ConfigureCluster(settings => ConfigureCluster(settings, clusterKey))
+            .ConfigureServer(settings => ConfigureServer(settings, clusterKey))
+            .ConfigureConnectionPool(settings => ConfigureConnectionPool(settings, clusterKey))
+            .ConfigureConnection(settings => ConfigureConnection(settings, clusterKey))
+            .ConfigureTcp(settings => ConfigureTcp(settings, clusterKey))
+            .ConfigureLoggingSettings(_ => clusterKey.LoggingSettings)
+            .ConfigureTracingOptions(_ => clusterKey.TracingOptions);
+
+        if (clusterKey.UseTls)
         {
-            get { return s_instance; }
+            builder.ConfigureSsl(settings => ConfigureSsl(settings, clusterKey));
         }
-        #endregion
 
-        private readonly object _lock = new object();
-        private readonly Dictionary<ClusterKey, IClusterInternal> _registry = new Dictionary<ClusterKey, IClusterInternal>();
-
-        private IClusterInternal CreateCluster(ClusterKey clusterKey)
+        if (clusterKey.Socks5ProxySettings != null)
         {
-            var builder = new ClusterBuilder()
-                .ConfigureCluster(settings => ConfigureCluster(settings, clusterKey))
-                .ConfigureServer(settings => ConfigureServer(settings, clusterKey))
-                .ConfigureConnectionPool(settings => ConfigureConnectionPool(settings, clusterKey))
-                .ConfigureConnection(settings => ConfigureConnection(settings, clusterKey))
-                .ConfigureTcp(settings => ConfigureTcp(settings, clusterKey))
-                .ConfigureLoggingSettings(_ => clusterKey.LoggingSettings)
-                .ConfigureTracingOptions(_ => clusterKey.TracingOptions);
+            builder.ConfigureSocks5Proxy(settings => ConfigureSocks5Proxy(settings, clusterKey));
+        }
 
-            if (clusterKey.UseTls)
+        if (clusterKey.ClusterConfigurator != null)
+        {
+            clusterKey.ClusterConfigurator(builder);
+        }
+
+        var cluster = builder.BuildClusterInternal();
+        cluster.Initialize();
+
+        return cluster;
+    }
+
+    private ClusterSettings ConfigureCluster(ClusterSettings settings, ClusterKey clusterKey)
+    {
+        var endPoints = clusterKey.Servers.Select(s => s.ToEndPoint());
+        return settings.With(
+            directConnection: clusterKey.DirectConnection,
+            cryptClientSettings: clusterKey.CryptClientSettings,
+            endPoints: Optional.Enumerable(endPoints),
+            loadBalanced: clusterKey.LoadBalanced,
+            localThreshold: clusterKey.LocalThreshold,
+            replicaSetName: clusterKey.ReplicaSetName,
+            serverApi: clusterKey.ServerApi,
+            serverSelectionTimeout: clusterKey.ServerSelectionTimeout,
+            scheme: clusterKey.Scheme,
+            srvAllowedHostsSuffix: clusterKey.SrvAllowedHostsSuffix);
+    }
+
+    private ConnectionPoolSettings ConfigureConnectionPool(ConnectionPoolSettings settings, ClusterKey clusterKey)
+    {
+        return settings.With(
+            // maintenanceInterval: TODO: should this be configurable?
+            maxConnecting: clusterKey.MaxConnecting,
+            maxConnections: clusterKey.MaxConnectionPoolSize,
+            minConnections: clusterKey.MinConnectionPoolSize,
+            waitQueueTimeout: clusterKey.WaitQueueTimeout);
+    }
+
+    private ConnectionSettings ConfigureConnection(ConnectionSettings settings, ClusterKey clusterKey)
+    {
+        var endPoints = clusterKey.Servers.Select(s => new DnsEndPoint(s.Host, s.Port)).ToArray();
+        IAuthenticatorFactory authenticatorFactory = null;
+
+        if (clusterKey.Credential != null)
+        {
+            authenticatorFactory = new AuthenticatorFactory(() => clusterKey.Credential.ToAuthenticator(endPoints, clusterKey.ServerApi));
+        }
+
+        return settings.WithInternal(
+            authenticatorFactory: Optional.Create(authenticatorFactory),
+            compressors: Optional.Enumerable(clusterKey.Compressors),
+            libraryInfo: clusterKey.LibraryInfo,
+            loadBalanced: clusterKey.LoadBalanced,
+            maxIdleTime: clusterKey.MaxConnectionIdleTime,
+            maxLifeTime: clusterKey.MaxConnectionLifeTime,
+            applicationName: clusterKey.ApplicationName);
+    }
+
+    private ServerSettings ConfigureServer(ServerSettings settings, ClusterKey clusterKey)
+    {
+        return settings.With(
+            heartbeatInterval: clusterKey.HeartbeatInterval,
+            heartbeatTimeout: clusterKey.HeartbeatTimeout,
+            serverMonitoringMode: clusterKey.ServerMonitoringMode);
+    }
+
+    private SslStreamSettings ConfigureSsl(SslStreamSettings settings, ClusterKey clusterKey)
+    {
+        if (clusterKey.UseTls)
+        {
+            var sslSettings = clusterKey.SslSettings ?? new SslSettings();
+
+            var validationCallback = sslSettings.ServerCertificateValidationCallback;
+            if (validationCallback == null && clusterKey.AllowInsecureTls)
             {
-                builder.ConfigureSsl(settings => ConfigureSsl(settings, clusterKey));
+                validationCallback = AcceptAnySslCertificate;
             }
 
-            if (clusterKey.Socks5ProxySettings != null)
+            return settings.With(
+                clientCertificates: Optional.Enumerable(sslSettings.ClientCertificates ?? Enumerable.Empty<X509Certificate>()),
+                checkCertificateRevocation: sslSettings.CheckCertificateRevocation,
+                clientCertificateSelectionCallback: sslSettings.ClientCertificateSelectionCallback,
+                enabledProtocols: sslSettings.EnabledSslProtocols,
+                serverCertificateValidationCallback: validationCallback);
+        }
+
+        return settings;
+    }
+
+    private TcpStreamSettings ConfigureTcp(TcpStreamSettings settings, ClusterKey clusterKey)
+    {
+        if (clusterKey.IPv6)
+        {
+            settings = settings.With(addressFamily: AddressFamily.InterNetworkV6);
+        }
+
+        return settings.With(
+            connectTimeout: clusterKey.ConnectTimeout,
+            readTimeout: clusterKey.SocketTimeout,
+            receiveBufferSize: clusterKey.ReceiveBufferSize,
+            sendBufferSize: clusterKey.SendBufferSize,
+            writeTimeout: clusterKey.SocketTimeout);
+    }
+
+    private Socks5ProxyStreamSettings ConfigureSocks5Proxy(Socks5ProxyStreamSettings settings, ClusterKey clusterKey)
+    {
+        return settings.With(
+            clusterKey.Socks5ProxySettings);
+    }
+
+    internal IClusterInternal GetOrCreateCluster(ClusterKey clusterKey)
+    {
+        lock (_lock)
+        {
+            IClusterInternal cluster;
+            if (!_registry.TryGetValue(clusterKey, out cluster))
             {
-                builder.ConfigureSocks5Proxy(settings => ConfigureSocks5Proxy(settings, clusterKey));
+                cluster = CreateCluster(clusterKey);
+                _registry.Add(clusterKey, cluster);
             }
-
-            if (clusterKey.ClusterConfigurator != null)
-            {
-                clusterKey.ClusterConfigurator(builder);
-            }
-
-            var cluster = builder.BuildClusterInternal();
-            cluster.Initialize();
-
             return cluster;
         }
+    }
 
-        private ClusterSettings ConfigureCluster(ClusterSettings settings, ClusterKey clusterKey)
+    private static bool AcceptAnySslCertificate(
+        object sender,
+        X509Certificate certificate,
+        X509Chain chain,
+        SslPolicyErrors sslPolicyErrors
+    )
+    {
+        return true;
+    }
+
+    /// <summary>
+    /// Unregisters and disposes the cluster.
+    /// </summary>
+    /// <param name="cluster">The cluster.</param>
+    public void UnregisterAndDisposeCluster(ICluster cluster)
+    {
+        Ensure.IsNotNull(cluster, nameof(cluster));
+
+        lock (_lock)
         {
-            var endPoints = clusterKey.Servers.Select(s => s.ToEndPoint());
-            return settings.With(
-                directConnection: clusterKey.DirectConnection,
-                cryptClientSettings: clusterKey.CryptClientSettings,
-                endPoints: Optional.Enumerable(endPoints),
-                loadBalanced: clusterKey.LoadBalanced,
-                localThreshold: clusterKey.LocalThreshold,
-                replicaSetName: clusterKey.ReplicaSetName,
-                serverApi: clusterKey.ServerApi,
-                serverSelectionTimeout: clusterKey.ServerSelectionTimeout,
-                scheme: clusterKey.Scheme,
-                srvAllowedHostsSuffix: clusterKey.SrvAllowedHostsSuffix);
-        }
-
-        private ConnectionPoolSettings ConfigureConnectionPool(ConnectionPoolSettings settings, ClusterKey clusterKey)
-        {
-            return settings.With(
-                // maintenanceInterval: TODO: should this be configurable?
-                maxConnecting: clusterKey.MaxConnecting,
-                maxConnections: clusterKey.MaxConnectionPoolSize,
-                minConnections: clusterKey.MinConnectionPoolSize,
-                waitQueueTimeout: clusterKey.WaitQueueTimeout);
-        }
-
-        private ConnectionSettings ConfigureConnection(ConnectionSettings settings, ClusterKey clusterKey)
-        {
-            var endPoints = clusterKey.Servers.Select(s => new DnsEndPoint(s.Host, s.Port)).ToArray();
-            IAuthenticatorFactory authenticatorFactory = null;
-
-            if (clusterKey.Credential != null)
+            ClusterKey clusterKey = null;
+            foreach (var keyValuePair in _registry)
             {
-                authenticatorFactory = new AuthenticatorFactory(() => clusterKey.Credential.ToAuthenticator(endPoints, clusterKey.ServerApi));
-            }
-
-            return settings.WithInternal(
-                authenticatorFactory: Optional.Create(authenticatorFactory),
-                compressors: Optional.Enumerable(clusterKey.Compressors),
-                libraryInfo: clusterKey.LibraryInfo,
-                loadBalanced: clusterKey.LoadBalanced,
-                maxIdleTime: clusterKey.MaxConnectionIdleTime,
-                maxLifeTime: clusterKey.MaxConnectionLifeTime,
-                applicationName: clusterKey.ApplicationName);
-        }
-
-        private ServerSettings ConfigureServer(ServerSettings settings, ClusterKey clusterKey)
-        {
-            return settings.With(
-                heartbeatInterval: clusterKey.HeartbeatInterval,
-                heartbeatTimeout: clusterKey.HeartbeatTimeout,
-                serverMonitoringMode: clusterKey.ServerMonitoringMode);
-        }
-
-        private SslStreamSettings ConfigureSsl(SslStreamSettings settings, ClusterKey clusterKey)
-        {
-            if (clusterKey.UseTls)
-            {
-                var sslSettings = clusterKey.SslSettings ?? new SslSettings();
-
-                var validationCallback = sslSettings.ServerCertificateValidationCallback;
-                if (validationCallback == null && clusterKey.AllowInsecureTls)
+                if (object.ReferenceEquals(keyValuePair.Value, cluster))
                 {
-                    validationCallback = AcceptAnySslCertificate;
-                }
-
-                return settings.With(
-                    clientCertificates: Optional.Enumerable(sslSettings.ClientCertificates ?? Enumerable.Empty<X509Certificate>()),
-                    checkCertificateRevocation: sslSettings.CheckCertificateRevocation,
-                    clientCertificateSelectionCallback: sslSettings.ClientCertificateSelectionCallback,
-                    enabledProtocols: sslSettings.EnabledSslProtocols,
-                    serverCertificateValidationCallback: validationCallback);
-            }
-
-            return settings;
-        }
-
-        private TcpStreamSettings ConfigureTcp(TcpStreamSettings settings, ClusterKey clusterKey)
-        {
-            if (clusterKey.IPv6)
-            {
-                settings = settings.With(addressFamily: AddressFamily.InterNetworkV6);
-            }
-
-            return settings.With(
-                connectTimeout: clusterKey.ConnectTimeout,
-                readTimeout: clusterKey.SocketTimeout,
-                receiveBufferSize: clusterKey.ReceiveBufferSize,
-                sendBufferSize: clusterKey.SendBufferSize,
-                writeTimeout: clusterKey.SocketTimeout);
-        }
-
-        private Socks5ProxyStreamSettings ConfigureSocks5Proxy(Socks5ProxyStreamSettings settings, ClusterKey clusterKey)
-        {
-            return settings.With(
-                clusterKey.Socks5ProxySettings);
-        }
-
-        internal IClusterInternal GetOrCreateCluster(ClusterKey clusterKey)
-        {
-            lock (_lock)
-            {
-                IClusterInternal cluster;
-                if (!_registry.TryGetValue(clusterKey, out cluster))
-                {
-                    cluster = CreateCluster(clusterKey);
-                    _registry.Add(clusterKey, cluster);
-                }
-                return cluster;
-            }
-        }
-
-        private static bool AcceptAnySslCertificate(
-            object sender,
-            X509Certificate certificate,
-            X509Chain chain,
-            SslPolicyErrors sslPolicyErrors
-        )
-        {
-            return true;
-        }
-
-        /// <summary>
-        /// Unregisters and disposes the cluster.
-        /// </summary>
-        /// <param name="cluster">The cluster.</param>
-        public void UnregisterAndDisposeCluster(ICluster cluster)
-        {
-            Ensure.IsNotNull(cluster, nameof(cluster));
-
-            lock (_lock)
-            {
-                ClusterKey clusterKey = null;
-                foreach (var keyValuePair in _registry)
-                {
-                    if (object.ReferenceEquals(keyValuePair.Value, cluster))
-                    {
-                        clusterKey = keyValuePair.Key;
-                        break;
-                    }
-                }
-
-                if (clusterKey != null)
-                {
-                    _registry.Remove(clusterKey);
+                    clusterKey = keyValuePair.Key;
+                    break;
                 }
             }
 
-            cluster.Dispose();
+            if (clusterKey != null)
+            {
+                _registry.Remove(clusterKey);
+            }
         }
+
+        cluster.Dispose();
     }
 }

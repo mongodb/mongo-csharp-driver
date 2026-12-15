@@ -16,26 +16,25 @@
 using System;
 using System.Linq;
 
-namespace MongoDB.TestHelpers.XunitExtensions
+namespace MongoDB.TestHelpers.XunitExtensions;
+
+[AttributeUsage(AttributeTargets.Parameter, AllowMultiple = false)]
+public sealed class ValuesAttribute : Attribute, IValueGeneratorAttribute
 {
-    [AttributeUsage(AttributeTargets.Parameter, AllowMultiple = false)]
-    public sealed class ValuesAttribute : Attribute, IValueGeneratorAttribute
+    private readonly object[] _values;
+
+    public ValuesAttribute(params object[] values)
     {
-        private readonly object[] _values;
+        _values = values;
+    }
 
-        public ValuesAttribute(params object[] values)
+    public object[] GenerateValues()
+    {
+        if (_values.Distinct().Count() != _values.Length)
         {
-            _values = values;
+            throw new InvalidOperationException();
         }
 
-        public object[] GenerateValues()
-        {
-            if (_values.Distinct().Count() != _values.Length)
-            {
-                throw new InvalidOperationException();
-            }
-
-            return _values;
-        }
+        return _values;
     }
 }

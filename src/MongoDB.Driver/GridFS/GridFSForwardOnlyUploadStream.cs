@@ -22,512 +22,511 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Driver.Core.Bindings;
 using MongoDB.Driver.Core.Operations;
 
-namespace MongoDB.Driver.GridFS
+namespace MongoDB.Driver.GridFS;
+
+internal class GridFSForwardOnlyUploadStream<TFileId> : GridFSUploadStream<TFileId>
 {
-    internal class GridFSForwardOnlyUploadStream<TFileId> : GridFSUploadStream<TFileId>
+    #region static
+    private static readonly Task s_completedTask = Task.FromResult(true);
+    #endregion
+
+    private bool _aborted;
+    private readonly List<byte[]> _batch;
+    private long _batchPosition;
+    private readonly int _batchSize;
+    private readonly IWriteBinding _binding;
+    private readonly GridFSBucket<TFileId> _bucket;
+    private readonly int _chunkSizeBytes;
+    private bool _closed;
+    private bool _disposed;
+    private readonly string _filename;
+    private readonly TFileId _id;
+    private readonly BsonValue _idAsBsonValue;
+    private long _length;
+    private readonly BsonDocument _metadata;
+
+    public GridFSForwardOnlyUploadStream(
+        GridFSBucket<TFileId> bucket,
+        IWriteBinding binding,
+        TFileId id,
+        string filename,
+        BsonDocument metadata,
+        int chunkSizeBytes,
+        int batchSize)
     {
-        #region static
-        private static readonly Task s_completedTask = Task.FromResult(true);
-        #endregion
+        _bucket = bucket;
+        _binding = binding;
+        _id = id;
+        _filename = filename;
+        _metadata = metadata; // can be null
+        _chunkSizeBytes = chunkSizeBytes;
+        _batchSize = batchSize;
+        _batch = new List<byte[]>();
 
-        private bool _aborted;
-        private readonly List<byte[]> _batch;
-        private long _batchPosition;
-        private readonly int _batchSize;
-        private readonly IWriteBinding _binding;
-        private readonly GridFSBucket<TFileId> _bucket;
-        private readonly int _chunkSizeBytes;
-        private bool _closed;
-        private bool _disposed;
-        private readonly string _filename;
-        private readonly TFileId _id;
-        private readonly BsonValue _idAsBsonValue;
-        private long _length;
-        private readonly BsonDocument _metadata;
+        var idSerializer = bucket.Database.Client.Settings.SerializationDomain.SerializerRegistry.GetSerializer<TFileId>();
+        var idSerializationInfo = new BsonSerializationInfo("_id", idSerializer, typeof(TFileId));
+        _idAsBsonValue = idSerializationInfo.SerializeValue(id);
+    }
 
-        public GridFSForwardOnlyUploadStream(
-            GridFSBucket<TFileId> bucket,
-            IWriteBinding binding,
-            TFileId id,
-            string filename,
-            BsonDocument metadata,
-            int chunkSizeBytes,
-            int batchSize)
+    public override bool CanRead
+    {
+        get { return false; }
+    }
+
+    public override bool CanSeek
+    {
+        get { return false; }
+    }
+
+    public override bool CanWrite
+    {
+        get { return true; }
+    }
+
+    public override TFileId Id
+    {
+        get { return _id; }
+    }
+
+    public override long Length
+    {
+        get { return _length; }
+    }
+
+    public override long Position
+    {
+        get
         {
-            _bucket = bucket;
-            _binding = binding;
-            _id = id;
-            _filename = filename;
-            _metadata = metadata; // can be null
-            _chunkSizeBytes = chunkSizeBytes;
-            _batchSize = batchSize;
-            _batch = new List<byte[]>();
-
-            var idSerializer = bucket.Database.Client.Settings.SerializationDomain.SerializerRegistry.GetSerializer<TFileId>();
-            var idSerializationInfo = new BsonSerializationInfo("_id", idSerializer, typeof(TFileId));
-            _idAsBsonValue = idSerializationInfo.SerializeValue(id);
+            return _length;
         }
-
-        public override bool CanRead
+        set
         {
-            get { return false; }
+            throw new NotSupportedException();
         }
+    }
 
-        public override bool CanSeek
+    public override void Abort(CancellationToken cancellationToken = default(CancellationToken))
+    {
+        if (_aborted)
         {
-            get { return false; }
+            return;
         }
+        ThrowIfClosedOrDisposed();
+        _aborted = true;
 
-        public override bool CanWrite
+        var operation = CreateAbortOperation();
+        // TODO: CSOT implement proper way to obtain the operationContext
+        using var session = NoCoreSession.NewHandle();
+        using var operationContext = new OperationContext(session, null, cancellationToken);
+        operation.Execute(operationContext, _binding);
+    }
+
+    public override async Task AbortAsync(CancellationToken cancellationToken = default(CancellationToken))
+    {
+        if (_aborted)
         {
-            get { return true; }
+            return;
         }
+        ThrowIfClosedOrDisposed();
+        _aborted = true;
 
-        public override TFileId Id
+        var operation = CreateAbortOperation();
+        // TODO: CSOT implement proper way to obtain the operationContext
+        using var session = NoCoreSession.NewHandle();
+        using var operationContext = new OperationContext(session, null, cancellationToken);
+        await operation.ExecuteAsync(operationContext, _binding).ConfigureAwait(false);
+    }
+
+    public override void Close(CancellationToken cancellationToken)
+    {
+        try
         {
-            get { return _id; }
+            CloseIfNotAlreadyClosed(cancellationToken);
         }
-
-        public override long Length
+        finally
         {
-            get { return _length; }
+            Dispose();
         }
+    }
 
-        public override long Position
+    public override async Task CloseAsync(CancellationToken cancellationToken = default(CancellationToken))
+    {
+        try
         {
-            get
-            {
-                return _length;
-            }
-            set
-            {
-                throw new NotSupportedException();
-            }
+            await CloseIfNotAlreadyClosedAsync(cancellationToken).ConfigureAwait(false);
         }
-
-        public override void Abort(CancellationToken cancellationToken = default(CancellationToken))
+        finally
         {
-            if (_aborted)
-            {
-                return;
-            }
-            ThrowIfClosedOrDisposed();
-            _aborted = true;
-
-            var operation = CreateAbortOperation();
-            // TODO: CSOT implement proper way to obtain the operationContext
-            using var session = NoCoreSession.NewHandle();
-            using var operationContext = new OperationContext(session, null, cancellationToken);
-            operation.Execute(operationContext, _binding);
+            Dispose();
         }
+    }
 
-        public override async Task AbortAsync(CancellationToken cancellationToken = default(CancellationToken))
+    public override void Flush()
+    {
+        // do nothing
+    }
+
+    public override Task FlushAsync(CancellationToken cancellationToken)
+    {
+        // do nothing
+        return s_completedTask;
+    }
+
+    public override int Read(byte[] buffer, int offset, int count)
+    {
+        throw new NotSupportedException();
+    }
+
+    public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+    {
+        throw new NotSupportedException();
+    }
+
+    public override long Seek(long offset, System.IO.SeekOrigin origin)
+    {
+        throw new NotSupportedException();
+    }
+
+    public override void SetLength(long value)
+    {
+        throw new NotSupportedException();
+    }
+
+    public override void Write(byte[] buffer, int offset, int count)
+    {
+        ThrowIfAbortedClosedOrDisposed();
+        while (count > 0)
         {
-            if (_aborted)
-            {
-                return;
-            }
-            ThrowIfClosedOrDisposed();
-            _aborted = true;
-
-            var operation = CreateAbortOperation();
-            // TODO: CSOT implement proper way to obtain the operationContext
-            using var session = NoCoreSession.NewHandle();
-            using var operationContext = new OperationContext(session, null, cancellationToken);
-            await operation.ExecuteAsync(operationContext, _binding).ConfigureAwait(false);
+            var chunk = GetCurrentChunk(CancellationToken.None);
+            var partialCount = Math.Min(count, chunk.Count);
+            Buffer.BlockCopy(buffer, offset, chunk.Array, chunk.Offset, partialCount);
+            offset += partialCount;
+            count -= partialCount;
+            _length += partialCount;
         }
+    }
 
-        public override void Close(CancellationToken cancellationToken)
+    public override async Task WriteAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+    {
+        ThrowIfAbortedClosedOrDisposed();
+        while (count > 0)
+        {
+            var chunk = await GetCurrentChunkAsync(cancellationToken).ConfigureAwait(false);
+            var partialCount = Math.Min(count, chunk.Count);
+            Buffer.BlockCopy(buffer, offset, chunk.Array, chunk.Offset, partialCount);
+            offset += partialCount;
+            count -= partialCount;
+            _length += partialCount;
+        }
+    }
+
+    private void CloseIfNotAlreadyClosed(CancellationToken cancellationToken)
+    {
+        if (!_closed)
         {
             try
             {
-                CloseIfNotAlreadyClosed(cancellationToken);
+                CloseImplementation(cancellationToken);
             }
             finally
             {
-                Dispose();
+                _closed = true;
             }
         }
+    }
 
-        public override async Task CloseAsync(CancellationToken cancellationToken = default(CancellationToken))
+    private async Task CloseIfNotAlreadyClosedAsync(CancellationToken cancellationToken)
+    {
+        if (!_closed)
         {
             try
             {
-                await CloseIfNotAlreadyClosedAsync(cancellationToken).ConfigureAwait(false);
+                await CloseImplementationAsync(cancellationToken).ConfigureAwait(false);
             }
             finally
             {
-                Dispose();
+                _closed = true;
             }
         }
+    }
 
-        public override void Flush()
+    private void CloseIfNotAlreadyClosedFromDispose(bool disposing)
+    {
+        if (disposing)
         {
-            // do nothing
-        }
-
-        public override Task FlushAsync(CancellationToken cancellationToken)
-        {
-            // do nothing
-            return s_completedTask;
-        }
-
-        public override int Read(byte[] buffer, int offset, int count)
-        {
-            throw new NotSupportedException();
-        }
-
-        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
-        {
-            throw new NotSupportedException();
-        }
-
-        public override long Seek(long offset, System.IO.SeekOrigin origin)
-        {
-            throw new NotSupportedException();
-        }
-
-        public override void SetLength(long value)
-        {
-            throw new NotSupportedException();
-        }
-
-        public override void Write(byte[] buffer, int offset, int count)
-        {
-            ThrowIfAbortedClosedOrDisposed();
-            while (count > 0)
+            try
             {
-                var chunk = GetCurrentChunk(CancellationToken.None);
-                var partialCount = Math.Min(count, chunk.Count);
-                Buffer.BlockCopy(buffer, offset, chunk.Array, chunk.Offset, partialCount);
-                offset += partialCount;
-                count -= partialCount;
-                _length += partialCount;
+                CloseIfNotAlreadyClosed(CancellationToken.None);
             }
-        }
-
-        public override async Task WriteAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
-        {
-            ThrowIfAbortedClosedOrDisposed();
-            while (count > 0)
+            catch
             {
-                var chunk = await GetCurrentChunkAsync(cancellationToken).ConfigureAwait(false);
-                var partialCount = Math.Min(count, chunk.Count);
-                Buffer.BlockCopy(buffer, offset, chunk.Array, chunk.Offset, partialCount);
-                offset += partialCount;
-                count -= partialCount;
-                _length += partialCount;
+                // ignore any exceptions from CloseIfNotAlreadyClosed when called from Dispose
             }
         }
+    }
 
-        private void CloseIfNotAlreadyClosed(CancellationToken cancellationToken)
+    private void CloseImplementation(CancellationToken cancellationToken)
+    {
+        if (!_aborted)
         {
-            if (!_closed)
+            WriteFinalBatch(cancellationToken);
+            WriteFilesCollectionDocument(cancellationToken);
+        }
+    }
+
+    private async Task CloseImplementationAsync(CancellationToken cancellationToken = default(CancellationToken))
+    {
+        if (!_aborted)
+        {
+            await WriteFinalBatchAsync(cancellationToken).ConfigureAwait(false);
+            await WriteFilesCollectionDocumentAsync(cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private BulkMixedWriteOperation CreateAbortOperation()
+    {
+        var chunksCollectionNamespace = _bucket.GetChunksCollectionNamespace();
+        var filter = GridFSIdFilter.Create("files_id", _idAsBsonValue);
+        var deleteRequest = new DeleteRequest(filter) { Limit = 0 };
+        var requests = new WriteRequest[] { deleteRequest };
+        var messageEncoderSettings = _bucket.GetMessageEncoderSettings();
+        return new BulkMixedWriteOperation(chunksCollectionNamespace, requests, messageEncoderSettings)
+        {
+            WriteConcern = _bucket.Options.WriteConcern ?? _bucket.Database.Settings.WriteConcern,
+            RetryRequested = _bucket.Database.Client.Settings.RetryWrites
+        };
+    }
+
+    private BsonDocument CreateFilesCollectionDocument()
+    {
+        var uploadDateTime = DateTime.UtcNow;
+
+        return new BsonDocument
+        {
+            { "_id", _idAsBsonValue },
+            { "length", _length },
+            { "chunkSize", _chunkSizeBytes },
+            { "uploadDate", uploadDateTime },
+            { "filename", _filename },
+            { "metadata", _metadata, _metadata != null }
+        };
+    }
+
+    private IEnumerable<BsonDocument> CreateWriteBatchChunkDocuments()
+    {
+        var chunkDocuments = new List<BsonDocument>();
+
+        var n = (int)(_batchPosition / _chunkSizeBytes);
+        foreach (var chunk in _batch)
+        {
+            var chunkDocument = new BsonDocument
             {
-                try
-                {
-                    CloseImplementation(cancellationToken);
-                }
-                finally
-                {
-                    _closed = true;
-                }
-            }
+                { "_id", ObjectId.GenerateNewId() },
+                { "files_id", _idAsBsonValue },
+                { "n", n++ },
+                { "data", new BsonBinaryData(chunk, BsonBinarySubType.Binary) }
+            };
+            chunkDocuments.Add(chunkDocument);
+
+            _batchPosition += chunk.Length;
         }
 
-        private async Task CloseIfNotAlreadyClosedAsync(CancellationToken cancellationToken)
-        {
-            if (!_closed)
-            {
-                try
-                {
-                    await CloseImplementationAsync(cancellationToken).ConfigureAwait(false);
-                }
-                finally
-                {
-                    _closed = true;
-                }
-            }
-        }
+        return chunkDocuments;
+    }
 
-        private void CloseIfNotAlreadyClosedFromDispose(bool disposing)
+    protected override void Dispose(bool disposing)
+    {
+        CloseIfNotAlreadyClosedFromDispose(disposing);
+
+        if (!_disposed)
         {
+            _disposed = true;
+
             if (disposing)
             {
-                try
-                {
-                    CloseIfNotAlreadyClosed(CancellationToken.None);
-                }
-                catch
-                {
-                    // ignore any exceptions from CloseIfNotAlreadyClosed when called from Dispose
-                }
+                _binding.Dispose();
             }
         }
 
-        private void CloseImplementation(CancellationToken cancellationToken)
+        base.Dispose(disposing);
+    }
+
+    private void ExecuteOrSetAbortedOnException(Action action)
+    {
+        try
         {
-            if (!_aborted)
+            action();
+        }
+        catch
+        {
+            _aborted = true;
+            throw;
+        }
+    }
+
+    private async Task ExecuteOrSetAbortedOnExceptionAsync(Func<Task> action)
+    {
+        try
+        {
+            await action().ConfigureAwait(false);
+        }
+        catch
+        {
+            _aborted = true;
+            throw;
+        }
+    }
+
+    private IMongoCollection<BsonDocument> GetChunksCollection()
+    {
+        return GetCollection("chunks");
+    }
+
+    private IMongoCollection<BsonDocument> GetCollection(string suffix)
+    {
+        var database = _bucket.Database;
+        var collectionName = _bucket.Options.BucketName + "." + suffix;
+        var writeConcern = _bucket.Options.WriteConcern ?? database.Settings.WriteConcern;
+        var settings = new MongoCollectionSettings { WriteConcern = writeConcern };
+        return database.GetCollection<BsonDocument>(collectionName, settings);
+    }
+
+    private ArraySegment<byte> GetCurrentChunk(CancellationToken cancellationToken)
+    {
+        var batchIndex = (int)((_length - _batchPosition) / _chunkSizeBytes);
+
+        if (batchIndex == _batchSize)
+        {
+            WriteBatch(cancellationToken);
+            _batch.Clear();
+            batchIndex = 0;
+        }
+
+        return GetCurrentChunkSegment(batchIndex);
+    }
+
+    private async Task<ArraySegment<byte>> GetCurrentChunkAsync(CancellationToken cancellationToken)
+    {
+        var batchIndex = (int)((_length - _batchPosition) / _chunkSizeBytes);
+
+        if (batchIndex == _batchSize)
+        {
+            await WriteBatchAsync(cancellationToken).ConfigureAwait(false);
+            _batch.Clear();
+            batchIndex = 0;
+        }
+
+        return GetCurrentChunkSegment(batchIndex);
+    }
+
+    private ArraySegment<byte> GetCurrentChunkSegment(int batchIndex)
+    {
+        if (_batch.Count <= batchIndex)
+        {
+            _batch.Add(new byte[_chunkSizeBytes]);
+        }
+
+        var chunk = _batch[batchIndex];
+        var offset = (int)(_length % _chunkSizeBytes);
+        var count = _chunkSizeBytes - offset;
+        return new ArraySegment<byte>(chunk, offset, count);
+    }
+
+    private IMongoCollection<BsonDocument> GetFilesCollection()
+    {
+        return GetCollection("files");
+    }
+
+    private void ThrowIfAbortedClosedOrDisposed()
+    {
+        if (_aborted)
+        {
+            throw new InvalidOperationException("The upload was aborted.");
+        }
+        ThrowIfClosedOrDisposed();
+    }
+
+    private void ThrowIfClosedOrDisposed()
+    {
+        if (_closed)
+        {
+            throw new InvalidOperationException("The stream is closed.");
+        }
+        ThrowIfDisposed();
+    }
+
+    private void ThrowIfDisposed()
+    {
+        if (_disposed)
+        {
+            throw new ObjectDisposedException(GetType().Name);
+        }
+    }
+
+    private void TruncateFinalChunk()
+    {
+        var finalChunkSize = (int)(_length % _chunkSizeBytes);
+        if (finalChunkSize > 0)
+        {
+            var finalChunk = _batch[_batch.Count - 1];
+            if (finalChunk.Length != finalChunkSize)
             {
-                WriteFinalBatch(cancellationToken);
-                WriteFilesCollectionDocument(cancellationToken);
+                var truncatedFinalChunk = new byte[finalChunkSize];
+                Buffer.BlockCopy(finalChunk, 0, truncatedFinalChunk, 0, finalChunkSize);
+                _batch[_batch.Count - 1] = truncatedFinalChunk;
             }
         }
+    }
 
-        private async Task CloseImplementationAsync(CancellationToken cancellationToken = default(CancellationToken))
+    private void WriteBatch(CancellationToken cancellationToken)
+        => ExecuteOrSetAbortedOnException(() =>
         {
-            if (!_aborted)
-            {
-                await WriteFinalBatchAsync(cancellationToken).ConfigureAwait(false);
-                await WriteFilesCollectionDocumentAsync(cancellationToken).ConfigureAwait(false);
-            }
+            var chunksCollection = GetChunksCollection();
+            var chunkDocuments = CreateWriteBatchChunkDocuments();
+            chunksCollection.InsertMany(chunkDocuments, cancellationToken: cancellationToken);
+            _batch.Clear();
+        });
+
+    private Task WriteBatchAsync(CancellationToken cancellationToken)
+        => ExecuteOrSetAbortedOnExceptionAsync(async () =>
+        {
+            var chunksCollection = GetChunksCollection();
+            var chunkDocuments = CreateWriteBatchChunkDocuments();
+            await chunksCollection.InsertManyAsync(chunkDocuments, cancellationToken: cancellationToken).ConfigureAwait(false);
+            _batch.Clear();
+        });
+
+    private void WriteFilesCollectionDocument(CancellationToken cancellationToken)
+        => ExecuteOrSetAbortedOnException(() =>
+        {
+            var filesCollection = GetFilesCollection();
+            var filesCollectionDocument = CreateFilesCollectionDocument();
+            filesCollection.InsertOne(filesCollectionDocument, cancellationToken: cancellationToken);
+        });
+
+    private Task WriteFilesCollectionDocumentAsync(CancellationToken cancellationToken)
+        => ExecuteOrSetAbortedOnExceptionAsync(() =>
+        {
+            var filesCollection = GetFilesCollection();
+            var filesCollectionDocument = CreateFilesCollectionDocument();
+            return filesCollection.InsertOneAsync(filesCollectionDocument, cancellationToken: cancellationToken);
+        });
+
+    private void WriteFinalBatch(CancellationToken cancellationToken)
+    {
+        if (_batch.Count > 0)
+        {
+            TruncateFinalChunk();
+            WriteBatch(cancellationToken);
         }
+    }
 
-        private BulkMixedWriteOperation CreateAbortOperation()
+    private async Task WriteFinalBatchAsync(CancellationToken cancellationToken)
+    {
+        if (_batch.Count > 0)
         {
-            var chunksCollectionNamespace = _bucket.GetChunksCollectionNamespace();
-            var filter = GridFSIdFilter.Create("files_id", _idAsBsonValue);
-            var deleteRequest = new DeleteRequest(filter) { Limit = 0 };
-            var requests = new WriteRequest[] { deleteRequest };
-            var messageEncoderSettings = _bucket.GetMessageEncoderSettings();
-            return new BulkMixedWriteOperation(chunksCollectionNamespace, requests, messageEncoderSettings)
-            {
-                WriteConcern = _bucket.Options.WriteConcern ?? _bucket.Database.Settings.WriteConcern,
-                RetryRequested = _bucket.Database.Client.Settings.RetryWrites
-            };
-        }
-
-        private BsonDocument CreateFilesCollectionDocument()
-        {
-            var uploadDateTime = DateTime.UtcNow;
-
-            return new BsonDocument
-            {
-                { "_id", _idAsBsonValue },
-                { "length", _length },
-                { "chunkSize", _chunkSizeBytes },
-                { "uploadDate", uploadDateTime },
-                { "filename", _filename },
-                { "metadata", _metadata, _metadata != null }
-            };
-        }
-
-        private IEnumerable<BsonDocument> CreateWriteBatchChunkDocuments()
-        {
-            var chunkDocuments = new List<BsonDocument>();
-
-            var n = (int)(_batchPosition / _chunkSizeBytes);
-            foreach (var chunk in _batch)
-            {
-                var chunkDocument = new BsonDocument
-                {
-                    { "_id", ObjectId.GenerateNewId() },
-                    { "files_id", _idAsBsonValue },
-                    { "n", n++ },
-                    { "data", new BsonBinaryData(chunk, BsonBinarySubType.Binary) }
-                };
-                chunkDocuments.Add(chunkDocument);
-
-                _batchPosition += chunk.Length;
-            }
-
-            return chunkDocuments;
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            CloseIfNotAlreadyClosedFromDispose(disposing);
-
-            if (!_disposed)
-            {
-                _disposed = true;
-
-                if (disposing)
-                {
-                    _binding.Dispose();
-                }
-            }
-
-            base.Dispose(disposing);
-        }
-
-        private void ExecuteOrSetAbortedOnException(Action action)
-        {
-            try
-            {
-                action();
-            }
-            catch
-            {
-                _aborted = true;
-                throw;
-            }
-        }
-
-        private async Task ExecuteOrSetAbortedOnExceptionAsync(Func<Task> action)
-        {
-            try
-            {
-                await action().ConfigureAwait(false);
-            }
-            catch
-            {
-                _aborted = true;
-                throw;
-            }
-        }
-
-        private IMongoCollection<BsonDocument> GetChunksCollection()
-        {
-            return GetCollection("chunks");
-        }
-
-        private IMongoCollection<BsonDocument> GetCollection(string suffix)
-        {
-            var database = _bucket.Database;
-            var collectionName = _bucket.Options.BucketName + "." + suffix;
-            var writeConcern = _bucket.Options.WriteConcern ?? database.Settings.WriteConcern;
-            var settings = new MongoCollectionSettings { WriteConcern = writeConcern };
-            return database.GetCollection<BsonDocument>(collectionName, settings);
-        }
-
-        private ArraySegment<byte> GetCurrentChunk(CancellationToken cancellationToken)
-        {
-            var batchIndex = (int)((_length - _batchPosition) / _chunkSizeBytes);
-
-            if (batchIndex == _batchSize)
-            {
-                WriteBatch(cancellationToken);
-                _batch.Clear();
-                batchIndex = 0;
-            }
-
-            return GetCurrentChunkSegment(batchIndex);
-        }
-
-        private async Task<ArraySegment<byte>> GetCurrentChunkAsync(CancellationToken cancellationToken)
-        {
-            var batchIndex = (int)((_length - _batchPosition) / _chunkSizeBytes);
-
-            if (batchIndex == _batchSize)
-            {
-                await WriteBatchAsync(cancellationToken).ConfigureAwait(false);
-                _batch.Clear();
-                batchIndex = 0;
-            }
-
-            return GetCurrentChunkSegment(batchIndex);
-        }
-
-        private ArraySegment<byte> GetCurrentChunkSegment(int batchIndex)
-        {
-            if (_batch.Count <= batchIndex)
-            {
-                _batch.Add(new byte[_chunkSizeBytes]);
-            }
-
-            var chunk = _batch[batchIndex];
-            var offset = (int)(_length % _chunkSizeBytes);
-            var count = _chunkSizeBytes - offset;
-            return new ArraySegment<byte>(chunk, offset, count);
-        }
-
-        private IMongoCollection<BsonDocument> GetFilesCollection()
-        {
-            return GetCollection("files");
-        }
-
-        private void ThrowIfAbortedClosedOrDisposed()
-        {
-            if (_aborted)
-            {
-                throw new InvalidOperationException("The upload was aborted.");
-            }
-            ThrowIfClosedOrDisposed();
-        }
-
-        private void ThrowIfClosedOrDisposed()
-        {
-            if (_closed)
-            {
-                throw new InvalidOperationException("The stream is closed.");
-            }
-            ThrowIfDisposed();
-        }
-
-        private void ThrowIfDisposed()
-        {
-            if (_disposed)
-            {
-                throw new ObjectDisposedException(GetType().Name);
-            }
-        }
-
-        private void TruncateFinalChunk()
-        {
-            var finalChunkSize = (int)(_length % _chunkSizeBytes);
-            if (finalChunkSize > 0)
-            {
-                var finalChunk = _batch[_batch.Count - 1];
-                if (finalChunk.Length != finalChunkSize)
-                {
-                    var truncatedFinalChunk = new byte[finalChunkSize];
-                    Buffer.BlockCopy(finalChunk, 0, truncatedFinalChunk, 0, finalChunkSize);
-                    _batch[_batch.Count - 1] = truncatedFinalChunk;
-                }
-            }
-        }
-
-        private void WriteBatch(CancellationToken cancellationToken)
-            => ExecuteOrSetAbortedOnException(() =>
-            {
-                var chunksCollection = GetChunksCollection();
-                var chunkDocuments = CreateWriteBatchChunkDocuments();
-                chunksCollection.InsertMany(chunkDocuments, cancellationToken: cancellationToken);
-                _batch.Clear();
-            });
-
-        private Task WriteBatchAsync(CancellationToken cancellationToken)
-            => ExecuteOrSetAbortedOnExceptionAsync(async () =>
-            {
-                var chunksCollection = GetChunksCollection();
-                var chunkDocuments = CreateWriteBatchChunkDocuments();
-                await chunksCollection.InsertManyAsync(chunkDocuments, cancellationToken: cancellationToken).ConfigureAwait(false);
-                _batch.Clear();
-            });
-
-        private void WriteFilesCollectionDocument(CancellationToken cancellationToken)
-            => ExecuteOrSetAbortedOnException(() =>
-            {
-                var filesCollection = GetFilesCollection();
-                var filesCollectionDocument = CreateFilesCollectionDocument();
-                filesCollection.InsertOne(filesCollectionDocument, cancellationToken: cancellationToken);
-            });
-
-        private Task WriteFilesCollectionDocumentAsync(CancellationToken cancellationToken)
-            => ExecuteOrSetAbortedOnExceptionAsync(() =>
-            {
-                var filesCollection = GetFilesCollection();
-                var filesCollectionDocument = CreateFilesCollectionDocument();
-                return filesCollection.InsertOneAsync(filesCollectionDocument, cancellationToken: cancellationToken);
-            });
-
-        private void WriteFinalBatch(CancellationToken cancellationToken)
-        {
-            if (_batch.Count > 0)
-            {
-                TruncateFinalChunk();
-                WriteBatch(cancellationToken);
-            }
-        }
-
-        private async Task WriteFinalBatchAsync(CancellationToken cancellationToken)
-        {
-            if (_batch.Count > 0)
-            {
-                TruncateFinalChunk();
-                await WriteBatchAsync(cancellationToken).ConfigureAwait(false);
-            }
+            TruncateFinalChunk();
+            await WriteBatchAsync(cancellationToken).ConfigureAwait(false);
         }
     }
 }

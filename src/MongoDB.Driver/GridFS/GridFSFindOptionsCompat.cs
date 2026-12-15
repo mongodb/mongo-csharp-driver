@@ -17,25 +17,24 @@ using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.GridFS
-{
-    /// <summary>
-    /// Represents options for a GridFS Find operation.
-    /// </summary>
-    public class GridFSFindOptions : GridFSFindOptions<ObjectId>
-    {
-        private SortDefinition<GridFSFileInfo> _sort;
+namespace MongoDB.Driver.GridFS;
 
-        /// <summary>
-        /// Gets or sets the sort order.
-        /// </summary>
-        /// <value>
-        /// The sort order.
-        /// </value>
-        public new SortDefinition<GridFSFileInfo> Sort
-        {
-            get { return _sort; }
-            set { _sort = value; }
-        }
+/// <summary>
+/// Represents options for a GridFS Find operation.
+/// </summary>
+public class GridFSFindOptions : GridFSFindOptions<ObjectId>
+{
+    private SortDefinition<GridFSFileInfo> _sort;
+
+    /// <summary>
+    /// Gets or sets the sort order.
+    /// </summary>
+    /// <value>
+    /// The sort order.
+    /// </value>
+    public new SortDefinition<GridFSFileInfo> Sort
+    {
+        get { return _sort; }
+        set { _sort = value; }
     }
 }

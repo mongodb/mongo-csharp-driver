@@ -16,38 +16,37 @@
 #if NET6_0_OR_GREATER
 using System.Collections.Immutable;
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for ImmutableArrays.
+/// </summary>
+/// <typeparam name="T">The type of element stored by the collection.</typeparam>
+public class ImmutableArraySerializer<T>: EnumerableInterfaceImplementerSerializerBase<ImmutableArray<T>, T>
 {
     /// <summary>
-    /// Represents a serializer for ImmutableArrays.
+    /// Initializes a new instance of the <see cref="ImmutableArraySerializer{T}"/> class.
     /// </summary>
-    /// <typeparam name="T">The type of element stored by the collection.</typeparam>
-    public class ImmutableArraySerializer<T>: EnumerableInterfaceImplementerSerializerBase<ImmutableArray<T>, T>
+    public ImmutableArraySerializer()
+        : this(BsonSerializationDomain.Default)
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ImmutableArraySerializer{T}"/> class.
-        /// </summary>
-        public ImmutableArraySerializer()
-            : this(BsonSerializationDomain.Default)
-        {
-        }
+    }
 
-        internal ImmutableArraySerializer(IBsonSerializationDomain serializationDomain)
-            : base(serializationDomain)
-        {
-        }
+    internal ImmutableArraySerializer(IBsonSerializationDomain serializationDomain)
+        : base(serializationDomain)
+    {
+    }
 
-        /// <inheritdoc/>
-        protected override object CreateAccumulator()
-        {
-            return ImmutableArray.CreateBuilder<T>();
-        }
+    /// <inheritdoc/>
+    protected override object CreateAccumulator()
+    {
+        return ImmutableArray.CreateBuilder<T>();
+    }
 
-        /// <inheritdoc/>
-        protected override ImmutableArray<T> FinalizeResult(object accumulator)
-        {
-            return ((ImmutableArray<T>.Builder)accumulator).ToImmutable();
-        }
+    /// <inheritdoc/>
+    protected override ImmutableArray<T> FinalizeResult(object accumulator)
+    {
+        return ((ImmutableArray<T>.Builder)accumulator).ToImmutable();
     }
 }
 #endif

@@ -20,239 +20,238 @@ using System.Threading.Tasks;
 using MongoDB.Bson.Serialization;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+internal class FindFluent<TDocument, TProjection> : FindFluentBase<TDocument, TProjection>
 {
-    internal class FindFluent<TDocument, TProjection> : FindFluentBase<TDocument, TProjection>
+    private readonly IMongoCollection<TDocument> _collection;
+    private FilterDefinition<TDocument> _filter;
+    private readonly FindOptions<TDocument, TProjection> _options;
+    private readonly IClientSessionHandle _session;
+
+    public FindFluent(IClientSessionHandle session, IMongoCollection<TDocument> collection, FilterDefinition<TDocument> filter, FindOptions<TDocument, TProjection> options)
     {
-        private readonly IMongoCollection<TDocument> _collection;
-        private FilterDefinition<TDocument> _filter;
-        private readonly FindOptions<TDocument, TProjection> _options;
-        private readonly IClientSessionHandle _session;
+        _session = session; // can be null
+        _collection = Ensure.IsNotNull(collection, nameof(collection));
+        _filter = Ensure.IsNotNull(filter, nameof(filter));
+        _options = Ensure.IsNotNull(options, nameof(options));
+    }
 
-        public FindFluent(IClientSessionHandle session, IMongoCollection<TDocument> collection, FilterDefinition<TDocument> filter, FindOptions<TDocument, TProjection> options)
+    public override FilterDefinition<TDocument> Filter
+    {
+        get { return _filter; }
+        set { _filter = Ensure.IsNotNull(value, nameof(value)); }
+    }
+
+    public override FindOptions<TDocument, TProjection> Options
+    {
+        get { return _options; }
+    }
+
+    public override IFindFluent<TDocument, TResult> As<TResult>(IBsonSerializer<TResult> resultSerializer)
+    {
+        var projection = Builders<TDocument>.Projection.As<TResult>(resultSerializer);
+        return Project(projection);
+    }
+
+    public override long CountDocuments(CancellationToken cancellationToken)
+    {
+        var options = CreateCountOptions();
+        if (_session == null)
         {
-            _session = session; // can be null
-            _collection = Ensure.IsNotNull(collection, nameof(collection));
-            _filter = Ensure.IsNotNull(filter, nameof(filter));
-            _options = Ensure.IsNotNull(options, nameof(options));
+            return _collection.CountDocuments(_filter, options, cancellationToken);
+        }
+        else
+        {
+            return _collection.CountDocuments(_session, _filter, options, cancellationToken);
+        }
+    }
+
+    public override Task<long> CountDocumentsAsync(CancellationToken cancellationToken)
+    {
+        var options = CreateCountOptions();
+        if (_session == null)
+        {
+            return _collection.CountDocumentsAsync(_filter, options, cancellationToken);
+        }
+        else
+        {
+            return _collection.CountDocumentsAsync(_session, _filter, options, cancellationToken);
+        }
+    }
+
+    public override IFindFluent<TDocument, TProjection> Limit(int? limit)
+    {
+        _options.Limit = limit;
+        return this;
+    }
+
+    public override IFindFluent<TDocument, TNewProjection> Project<TNewProjection>(ProjectionDefinition<TDocument, TNewProjection> projection)
+    {
+        var newOptions = new FindOptions<TDocument, TNewProjection>
+        {
+            AllowDiskUse = _options.AllowDiskUse,
+            AllowPartialResults = _options.AllowPartialResults,
+            BatchSize = _options.BatchSize,
+            Collation = _options.Collation,
+            Comment = _options.Comment,
+            CursorType = _options.CursorType,
+            Hint = _options.Hint,
+            Let = _options.Let,
+            Limit = _options.Limit,
+            Max = _options.Max,
+            MaxAwaitTime = _options.MaxAwaitTime,
+            MaxTime = _options.MaxTime,
+            Min = _options.Min,
+            NoCursorTimeout = _options.NoCursorTimeout,
+            Projection = projection,
+            ReturnKey = _options.ReturnKey,
+            ShowRecordId = _options.ShowRecordId,
+            Skip = _options.Skip,
+            Sort = _options.Sort,
+            Timeout = _options.Timeout,
+            TranslationOptions = _options.TranslationOptions
+        };
+        return new FindFluent<TDocument, TNewProjection>(_session, _collection, _filter, newOptions);
+    }
+
+    public override IFindFluent<TDocument, TProjection> Skip(int? skip)
+    {
+        _options.Skip = skip;
+        return this;
+    }
+
+    public override IFindFluent<TDocument, TProjection> Sort(SortDefinition<TDocument> sort)
+    {
+        _options.Sort = sort;
+        return this;
+    }
+
+    public override IAsyncCursor<TProjection> ToCursor(CancellationToken cancellationToken = default(CancellationToken))
+    {
+        if (_session == null)
+        {
+            return _collection.FindSync(_filter, _options, cancellationToken);
+        }
+        else
+        {
+            return _collection.FindSync(_session, _filter, _options, cancellationToken);
+        }
+    }
+
+    public override Task<IAsyncCursor<TProjection>> ToCursorAsync(CancellationToken cancellationToken = default(CancellationToken))
+    {
+        if (_session == null)
+        {
+            return _collection.FindAsync(_filter, _options, cancellationToken);
+        }
+        else
+        {
+            return _collection.FindAsync(_session, _filter, _options, cancellationToken);
+        }
+    }
+
+    public override string ToString()
+    {
+        return ToString(translationOptions: null);
+    }
+
+    public override string ToString(ExpressionTranslationOptions translationOptions)
+    {
+        var sb = new StringBuilder("find(");
+        var renderedFilter = Render(_filter.Render, translationOptions);
+        sb.Append(renderedFilter.ToString());
+
+        if (_options.Projection != null)
+        {
+            var renderedProjection = Render(_options.Projection.Render, translationOptions, renderForFind: true);
+            if (renderedProjection.Document != null)
+            {
+                sb.Append(", " + renderedProjection.Document.ToString());
+            }
+        }
+        sb.Append(")");
+
+        if (_options.Collation != null)
+        {
+            sb.Append(".collation(" + _options.Collation.ToString() + ")");
         }
 
-        public override FilterDefinition<TDocument> Filter
+        if (_options.Sort != null)
         {
-            get { return _filter; }
-            set { _filter = Ensure.IsNotNull(value, nameof(value)); }
+            var renderedSort = Render(_options.Sort.Render, translationOptions);
+            sb.Append(".sort(" + renderedSort.ToString() + ")");
         }
 
-        public override FindOptions<TDocument, TProjection> Options
+        if (_options.Skip.HasValue)
         {
-            get { return _options; }
+            sb.Append(".skip(" + _options.Skip.Value.ToString() + ")");
         }
 
-        public override IFindFluent<TDocument, TResult> As<TResult>(IBsonSerializer<TResult> resultSerializer)
+        if (_options.Limit.HasValue)
         {
-            var projection = Builders<TDocument>.Projection.As<TResult>(resultSerializer);
-            return Project(projection);
+            sb.Append(".limit(" + _options.Limit.Value.ToString() + ")");
         }
 
-        public override long CountDocuments(CancellationToken cancellationToken)
+        if (_options.MaxTime != null)
         {
-            var options = CreateCountOptions();
-            if (_session == null)
-            {
-                return _collection.CountDocuments(_filter, options, cancellationToken);
-            }
-            else
-            {
-                return _collection.CountDocuments(_session, _filter, options, cancellationToken);
-            }
+            sb.Append(".maxTime(" + _options.MaxTime.Value.TotalMilliseconds + ")");
         }
 
-        public override Task<long> CountDocumentsAsync(CancellationToken cancellationToken)
+        if (_options.Hint != null)
         {
-            var options = CreateCountOptions();
-            if (_session == null)
-            {
-                return _collection.CountDocumentsAsync(_filter, options, cancellationToken);
-            }
-            else
-            {
-                return _collection.CountDocumentsAsync(_session, _filter, options, cancellationToken);
-            }
+            sb.Append(".hint(" + _options.Hint + ")");
         }
 
-        public override IFindFluent<TDocument, TProjection> Limit(int? limit)
+        if (_options.Max != null)
         {
-            _options.Limit = limit;
-            return this;
+            sb.Append(".max(" + _options.Max + ")");
         }
 
-        public override IFindFluent<TDocument, TNewProjection> Project<TNewProjection>(ProjectionDefinition<TDocument, TNewProjection> projection)
+        if (_options.Min != null)
         {
-            var newOptions = new FindOptions<TDocument, TNewProjection>
-            {
-                AllowDiskUse = _options.AllowDiskUse,
-                AllowPartialResults = _options.AllowPartialResults,
-                BatchSize = _options.BatchSize,
-                Collation = _options.Collation,
-                Comment = _options.Comment,
-                CursorType = _options.CursorType,
-                Hint = _options.Hint,
-                Let = _options.Let,
-                Limit = _options.Limit,
-                Max = _options.Max,
-                MaxAwaitTime = _options.MaxAwaitTime,
-                MaxTime = _options.MaxTime,
-                Min = _options.Min,
-                NoCursorTimeout = _options.NoCursorTimeout,
-                Projection = projection,
-                ReturnKey = _options.ReturnKey,
-                ShowRecordId = _options.ShowRecordId,
-                Skip = _options.Skip,
-                Sort = _options.Sort,
-                Timeout = _options.Timeout,
-                TranslationOptions = _options.TranslationOptions
-            };
-            return new FindFluent<TDocument, TNewProjection>(_session, _collection, _filter, newOptions);
+            sb.Append(".min(" + _options.Min + ")");
         }
 
-        public override IFindFluent<TDocument, TProjection> Skip(int? skip)
+        if (_options.ReturnKey.HasValue)
         {
-            _options.Skip = skip;
-            return this;
+            sb.Append(".returnKey(" + _options.ReturnKey.Value.ToString().ToLower() + ")");
         }
 
-        public override IFindFluent<TDocument, TProjection> Sort(SortDefinition<TDocument> sort)
+        if (_options.ShowRecordId.HasValue)
         {
-            _options.Sort = sort;
-            return this;
+            sb.Append(".showRecordId(" + _options.ShowRecordId.Value.ToString().ToLower() + ")");
         }
 
-        public override IAsyncCursor<TProjection> ToCursor(CancellationToken cancellationToken = default(CancellationToken))
+        if (_options.Comment != null)
         {
-            if (_session == null)
-            {
-                return _collection.FindSync(_filter, _options, cancellationToken);
-            }
-            else
-            {
-                return _collection.FindSync(_session, _filter, _options, cancellationToken);
-            }
+            sb.Append("._addSpecial(\"$comment\", \"" + _options.Comment + "\")");
         }
 
-        public override Task<IAsyncCursor<TProjection>> ToCursorAsync(CancellationToken cancellationToken = default(CancellationToken))
+        return sb.ToString();
+    }
+
+    private CountOptions CreateCountOptions()
+    {
+        return new CountOptions
         {
-            if (_session == null)
-            {
-                return _collection.FindAsync(_filter, _options, cancellationToken);
-            }
-            else
-            {
-                return _collection.FindAsync(_session, _filter, _options, cancellationToken);
-            }
-        }
+            Collation = _options.Collation,
+            Hint = _options.Hint,
+            Limit = _options.Limit,
+            MaxTime = _options.MaxTime,
+            Skip = _options.Skip,
+            Timeout = _options.Timeout
+        };
+    }
 
-        public override string ToString()
-        {
-            return ToString(translationOptions: null);
-        }
+    private TRendered Render<TRendered>(Func<RenderArgs<TDocument>, TRendered> renderer, ExpressionTranslationOptions translationOptions, bool renderForFind = false)
+    {
+        var args = new RenderArgs<TDocument>(
+            _collection.DocumentSerializer,
+            _collection.Settings.SerializationDomain,
+            renderForFind: renderForFind,
+            translationOptions: translationOptions);
 
-        public override string ToString(ExpressionTranslationOptions translationOptions)
-        {
-            var sb = new StringBuilder("find(");
-            var renderedFilter = Render(_filter.Render, translationOptions);
-            sb.Append(renderedFilter.ToString());
-
-            if (_options.Projection != null)
-            {
-                var renderedProjection = Render(_options.Projection.Render, translationOptions, renderForFind: true);
-                if (renderedProjection.Document != null)
-                {
-                    sb.Append(", " + renderedProjection.Document.ToString());
-                }
-            }
-            sb.Append(")");
-
-            if (_options.Collation != null)
-            {
-                sb.Append(".collation(" + _options.Collation.ToString() + ")");
-            }
-
-            if (_options.Sort != null)
-            {
-                var renderedSort = Render(_options.Sort.Render, translationOptions);
-                sb.Append(".sort(" + renderedSort.ToString() + ")");
-            }
-
-            if (_options.Skip.HasValue)
-            {
-                sb.Append(".skip(" + _options.Skip.Value.ToString() + ")");
-            }
-
-            if (_options.Limit.HasValue)
-            {
-                sb.Append(".limit(" + _options.Limit.Value.ToString() + ")");
-            }
-
-            if (_options.MaxTime != null)
-            {
-                sb.Append(".maxTime(" + _options.MaxTime.Value.TotalMilliseconds + ")");
-            }
-
-            if (_options.Hint != null)
-            {
-                sb.Append(".hint(" + _options.Hint + ")");
-            }
-
-            if (_options.Max != null)
-            {
-                sb.Append(".max(" + _options.Max + ")");
-            }
-
-            if (_options.Min != null)
-            {
-                sb.Append(".min(" + _options.Min + ")");
-            }
-
-            if (_options.ReturnKey.HasValue)
-            {
-                sb.Append(".returnKey(" + _options.ReturnKey.Value.ToString().ToLower() + ")");
-            }
-
-            if (_options.ShowRecordId.HasValue)
-            {
-                sb.Append(".showRecordId(" + _options.ShowRecordId.Value.ToString().ToLower() + ")");
-            }
-
-            if (_options.Comment != null)
-            {
-                sb.Append("._addSpecial(\"$comment\", \"" + _options.Comment + "\")");
-            }
-
-            return sb.ToString();
-        }
-
-        private CountOptions CreateCountOptions()
-        {
-            return new CountOptions
-            {
-                Collation = _options.Collation,
-                Hint = _options.Hint,
-                Limit = _options.Limit,
-                MaxTime = _options.MaxTime,
-                Skip = _options.Skip,
-                Timeout = _options.Timeout
-            };
-        }
-
-        private TRendered Render<TRendered>(Func<RenderArgs<TDocument>, TRendered> renderer, ExpressionTranslationOptions translationOptions, bool renderForFind = false)
-        {
-            var args = new RenderArgs<TDocument>(
-                _collection.DocumentSerializer,
-                _collection.Settings.SerializationDomain,
-                renderForFind: renderForFind,
-                translationOptions: translationOptions);
-
-            return renderer(args);
-        }
+        return renderer(args);
     }
 }

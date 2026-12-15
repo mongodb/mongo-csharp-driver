@@ -17,61 +17,60 @@ using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 
-namespace MongoDB.Driver.Authentication.Gssapi.Sspi
+namespace MongoDB.Driver.Authentication.Gssapi.Sspi;
+
+/// <summary>
+/// A SecBuffer structure.
+/// </summary>
+/// <remarks>
+/// http://msdn.microsoft.com/en-us/library/windows/desktop/aa379814(v=vs.85).aspx
+/// </remarks>
+[SuppressMessage("Microsoft.Design", "CA1049:TypesThatOwnNativeResourcesShouldBeDisposable", Justification = "Implementing IDisposable on a struct leads to memory leaks.")]
+[StructLayout(LayoutKind.Sequential)]
+internal struct SecurityBuffer
 {
-    /// <summary>
-    /// A SecBuffer structure.
-    /// </summary>
-    /// <remarks>
-    /// http://msdn.microsoft.com/en-us/library/windows/desktop/aa379814(v=vs.85).aspx
-    /// </remarks>
-    [SuppressMessage("Microsoft.Design", "CA1049:TypesThatOwnNativeResourcesShouldBeDisposable", Justification = "Implementing IDisposable on a struct leads to memory leaks.")]
-    [StructLayout(LayoutKind.Sequential)]
-    internal struct SecurityBuffer
+    public int Count;
+    public SecurityBufferType BufferType;
+    public IntPtr Token;
+
+    public SecurityBuffer(int bufferSize)
     {
-        public int Count;
-        public SecurityBufferType BufferType;
-        public IntPtr Token;
+        Count = bufferSize;
+        BufferType = SecurityBufferType.Token;
+        Token = Marshal.AllocHGlobal(bufferSize);
+    }
 
-        public SecurityBuffer(int bufferSize)
-        {
-            Count = bufferSize;
-            BufferType = SecurityBufferType.Token;
-            Token = Marshal.AllocHGlobal(bufferSize);
-        }
+    public SecurityBuffer(byte[] bytes)
+    {
+        Count = bytes.Length;
+        BufferType = SecurityBufferType.Token;
+        Token = Marshal.AllocHGlobal(Count);
+        Marshal.Copy(bytes, 0, Token, Count);
+    }
 
-        public SecurityBuffer(byte[] bytes)
+    public SecurityBuffer(byte[] bytes, SecurityBufferType bufferType)
+    {
+        BufferType = bufferType;
+
+        if (bytes != null && bytes.Length != 0)
         {
             Count = bytes.Length;
-            BufferType = SecurityBufferType.Token;
             Token = Marshal.AllocHGlobal(Count);
             Marshal.Copy(bytes, 0, Token, Count);
         }
-
-        public SecurityBuffer(byte[] bytes, SecurityBufferType bufferType)
+        else
         {
-            BufferType = bufferType;
-
-            if (bytes != null && bytes.Length != 0)
-            {
-                Count = bytes.Length;
-                Token = Marshal.AllocHGlobal(Count);
-                Marshal.Copy(bytes, 0, Token, Count);
-            }
-            else
-            {
-                Count = 0;
-                Token = IntPtr.Zero;
-            }
+            Count = 0;
+            Token = IntPtr.Zero;
         }
+    }
 
-        public void Free()
+    public void Free()
+    {
+        if (Token != IntPtr.Zero)
         {
-            if (Token != IntPtr.Zero)
-            {
-                Marshal.FreeHGlobal(Token);
-                Token = IntPtr.Zero;
-            }
+            Marshal.FreeHGlobal(Token);
+            Token = IntPtr.Zero;
         }
     }
 }

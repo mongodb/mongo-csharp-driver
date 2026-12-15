@@ -17,67 +17,66 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver.Core.Servers
+namespace MongoDB.Driver.Core.Servers;
+
+internal sealed class HeartbeatDelay : IDisposable
 {
-    internal sealed class HeartbeatDelay : IDisposable
+    private readonly DateTime _earlyHeartbeatAt;
+    private int _earlyHeartbeatHasBeenRequested;
+    private readonly TaskCompletionSource<bool> _taskCompletionSource = new TaskCompletionSource<bool>();
+    private readonly Timer _timer;
+
+    public HeartbeatDelay(TimeSpan heartbeatInterval, TimeSpan minHeartbeatInterval)
     {
-        private readonly DateTime _earlyHeartbeatAt;
-        private int _earlyHeartbeatHasBeenRequested;
-        private readonly TaskCompletionSource<bool> _taskCompletionSource = new TaskCompletionSource<bool>();
-        private readonly Timer _timer;
-
-        public HeartbeatDelay(TimeSpan heartbeatInterval, TimeSpan minHeartbeatInterval)
+        if (heartbeatInterval != Timeout.InfiniteTimeSpan && minHeartbeatInterval > heartbeatInterval)
         {
-            if (heartbeatInterval != Timeout.InfiniteTimeSpan && minHeartbeatInterval > heartbeatInterval)
+            minHeartbeatInterval = heartbeatInterval;
+        }
+        _timer = new Timer(TimerCallback, null, heartbeatInterval, Timeout.InfiniteTimeSpan);
+        _earlyHeartbeatAt = DateTime.UtcNow + minHeartbeatInterval;
+    }
+
+    public Task Task
+    {
+        get { return _taskCompletionSource.Task; }
+    }
+
+    public void Dispose()
+    {
+        _timer.Dispose();
+    }
+
+    public void RequestHeartbeat()
+    {
+        if (Interlocked.CompareExchange(ref _earlyHeartbeatHasBeenRequested, 1, 0) == 0)
+        {
+            var earlyHeartbeatDelay = _earlyHeartbeatAt - DateTime.UtcNow;
+            if (earlyHeartbeatDelay <= TimeSpan.Zero)
             {
-                minHeartbeatInterval = heartbeatInterval;
+                _timer.Dispose();
+                _taskCompletionSource.TrySetResult(true);
             }
-            _timer = new Timer(TimerCallback, null, heartbeatInterval, Timeout.InfiniteTimeSpan);
-            _earlyHeartbeatAt = DateTime.UtcNow + minHeartbeatInterval;
-        }
-
-        public Task Task
-        {
-            get { return _taskCompletionSource.Task; }
-        }
-
-        public void Dispose()
-        {
-            _timer.Dispose();
-        }
-
-        public void RequestHeartbeat()
-        {
-            if (Interlocked.CompareExchange(ref _earlyHeartbeatHasBeenRequested, 1, 0) == 0)
+            else
             {
-                var earlyHeartbeatDelay = _earlyHeartbeatAt - DateTime.UtcNow;
-                if (earlyHeartbeatDelay <= TimeSpan.Zero)
+                try
                 {
-                    _timer.Dispose();
-                    _taskCompletionSource.TrySetResult(true);
+                    _timer.Change(earlyHeartbeatDelay, Timeout.InfiniteTimeSpan);
                 }
-                else
+                catch (ObjectDisposedException)
                 {
-                    try
-                    {
-                        _timer.Change(earlyHeartbeatDelay, Timeout.InfiniteTimeSpan);
-                    }
-                    catch (ObjectDisposedException)
-                    {
-                        // Allow timer to be disposed during RequestHeartbeat
-                    }
+                    // Allow timer to be disposed during RequestHeartbeat
                 }
             }
         }
+    }
 
-        public void Wait(CancellationToken cancellationToken)
-        {
-            _taskCompletionSource.Task.Wait(cancellationToken);
-        }
+    public void Wait(CancellationToken cancellationToken)
+    {
+        _taskCompletionSource.Task.Wait(cancellationToken);
+    }
 
-        private void TimerCallback(object state)
-        {
-            _taskCompletionSource.TrySetResult(true);
-        }
+    private void TimerCallback(object state)
+    {
+        _taskCompletionSource.TrySetResult(true);
     }
 }

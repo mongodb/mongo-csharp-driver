@@ -22,49 +22,48 @@ using FluentAssertions;
 using MongoDB.Driver.Core.Misc;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Driver.Core.Misc;
+
+public class RangeTests
 {
-    public class RangeTests
+    [Fact]
+    public void Constructor_should_throw_when_min_is_greater_than_max()
     {
-        [Fact]
-        public void Constructor_should_throw_when_min_is_greater_than_max()
-        {
-            Action act = () => new Range<int>(2, 1);
+        Action act = () => new Range<int>(2, 1);
 
-            act.ShouldThrow<ArgumentOutOfRangeException>();
-        }
+        act.ShouldThrow<ArgumentOutOfRangeException>();
+    }
 
-        [Theory]
-        [InlineData(0, 0, 0, 0, true)]
-        [InlineData(0, 1, 0, 1, true)]
-        [InlineData(0, 1, 0, 0, false)]
-        [InlineData(0, 0, 0, 1, false)]
-        public void Equals_should_return_correct_value(int a1, int a2, int b1, int b2, bool expected)
-        {
-            var subject = new Range<int>(a1, a2);
-            var comparand = new Range<int>(b1, b2);
+    [Theory]
+    [InlineData(0, 0, 0, 0, true)]
+    [InlineData(0, 1, 0, 1, true)]
+    [InlineData(0, 1, 0, 0, false)]
+    [InlineData(0, 0, 0, 1, false)]
+    public void Equals_should_return_correct_value(int a1, int a2, int b1, int b2, bool expected)
+    {
+        var subject = new Range<int>(a1, a2);
+        var comparand = new Range<int>(b1, b2);
 
-            subject.Equals(comparand).Should().Be(expected);
-        }
+        subject.Equals(comparand).Should().Be(expected);
+    }
 
-        [Theory]
-        [InlineData(0, 0, 0, 0, true)]
-        [InlineData(0, 1, 0, 0, true)]
-        [InlineData(0, 1, 1, 1, true)]
-        [InlineData(0, 0, 0, 1, true)]
-        [InlineData(1, 1, 0, 1, true)]
-        [InlineData(0, 2, 1, 1, true)]
-        [InlineData(0, 2, 2, 3, true)]
-        [InlineData(0, 2, 3, 3, false)]
-        [InlineData(0, 2, 3, 4, false)]
-        [InlineData(3, 3, 0, 2, false)]
-        [InlineData(3, 4, 0, 2, false)]
-        public void Overlaps_should_return_correct_value(int a1, int a2, int b1, int b2, bool expected)
-        {
-            var subject = new Range<int>(a1, a2);
-            var comparand = new Range<int>(b1, b2);
+    [Theory]
+    [InlineData(0, 0, 0, 0, true)]
+    [InlineData(0, 1, 0, 0, true)]
+    [InlineData(0, 1, 1, 1, true)]
+    [InlineData(0, 0, 0, 1, true)]
+    [InlineData(1, 1, 0, 1, true)]
+    [InlineData(0, 2, 1, 1, true)]
+    [InlineData(0, 2, 2, 3, true)]
+    [InlineData(0, 2, 3, 3, false)]
+    [InlineData(0, 2, 3, 4, false)]
+    [InlineData(3, 3, 0, 2, false)]
+    [InlineData(3, 4, 0, 2, false)]
+    public void Overlaps_should_return_correct_value(int a1, int a2, int b1, int b2, bool expected)
+    {
+        var subject = new Range<int>(a1, a2);
+        var comparand = new Range<int>(b1, b2);
 
-            subject.Overlaps(comparand).Should().Be(expected);
-        }
+        subject.Overlaps(comparand).Should().Be(expected);
     }
 }

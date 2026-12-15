@@ -15,49 +15,48 @@
 
 using System;
 
-namespace MongoDB.Bson.Serialization.IdGenerators
+namespace MongoDB.Bson.Serialization.IdGenerators;
+
+/// <summary>
+/// Represents an Id generator that only checks that the Id is not null.
+/// </summary>
+public class NullIdChecker : IIdGenerator
 {
+    private static readonly NullIdChecker s_instance = new NullIdChecker();
+
     /// <summary>
-    /// Represents an Id generator that only checks that the Id is not null.
+    /// Initializes a new instance of the NullIdChecker class.
     /// </summary>
-    public class NullIdChecker : IIdGenerator
+    public NullIdChecker()
     {
-        private static readonly NullIdChecker s_instance = new NullIdChecker();
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the NullIdChecker class.
-        /// </summary>
-        public NullIdChecker()
-        {
-        }
+    /// <summary>
+    /// Gets an instance of NullIdChecker.
+    /// </summary>
+    public static NullIdChecker Instance
+    {
+        get { return s_instance; }
+    }
 
-        /// <summary>
-        /// Gets an instance of NullIdChecker.
-        /// </summary>
-        public static NullIdChecker Instance
-        {
-            get { return s_instance; }
-        }
+    /// <summary>
+    /// Generates an Id for a document.
+    /// </summary>
+    /// <param name="container">The container of the document (will be a MongoCollection when called from the C# driver). </param>
+    /// <param name="document">The document.</param>
+    /// <returns>An Id.</returns>
+    public object GenerateId(object container, object document)
+    {
+        throw new InvalidOperationException("Id cannot be null.");
+    }
 
-        /// <summary>
-        /// Generates an Id for a document.
-        /// </summary>
-        /// <param name="container">The container of the document (will be a MongoCollection when called from the C# driver). </param>
-        /// <param name="document">The document.</param>
-        /// <returns>An Id.</returns>
-        public object GenerateId(object container, object document)
-        {
-            throw new InvalidOperationException("Id cannot be null.");
-        }
-
-        /// <summary>
-        /// Tests whether an Id is empty.
-        /// </summary>
-        /// <param name="id">The Id.</param>
-        /// <returns>True if the Id is empty.</returns>
-        public bool IsEmpty(object id)
-        {
-            return id == null;
-        }
+    /// <summary>
+    /// Tests whether an Id is empty.
+    /// </summary>
+    /// <param name="id">The Id.</param>
+    /// <returns>True if the Id is empty.</returns>
+    public bool IsEmpty(object id)
+    {
+        return id == null;
     }
 }

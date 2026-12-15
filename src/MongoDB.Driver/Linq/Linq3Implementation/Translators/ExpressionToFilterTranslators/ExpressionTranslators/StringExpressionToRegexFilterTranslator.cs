@@ -29,783 +29,782 @@ using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators;
+
+internal static class StringExpressionToRegexFilterTranslator
 {
-    internal static class StringExpressionToRegexFilterTranslator
+    private static readonly IReadOnlyMethodInfoSet s_modifierOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_translatableOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_withComparisonTypeOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_withIgnoreCaseAndCultureOverloads;
+
+    static StringExpressionToRegexFilterTranslator()
     {
-        private static readonly IReadOnlyMethodInfoSet s_modifierOverloads;
-        private static readonly IReadOnlyMethodInfoSet s_translatableOverloads;
-        private static readonly IReadOnlyMethodInfoSet s_withComparisonTypeOverloads;
-        private static readonly IReadOnlyMethodInfoSet s_withIgnoreCaseAndCultureOverloads;
+        s_modifierOverloads = MethodInfoSet.Create(
+        [
+            StringMethod.ToLowerOverloads,
+            StringMethod.ToUpperOverloads,
+            StringMethod.TrimOverloads
+        ]);
 
-        static StringExpressionToRegexFilterTranslator()
+        s_translatableOverloads = MethodInfoSet.Create(
+        [
+            StringMethod.ContainsOverloads,
+            StringMethod.EndsWithOverloads,
+            StringMethod.StartsWithOverloads
+        ]);
+
+        s_withComparisonTypeOverloads = MethodInfoSet.Create(
+        [
+            StringMethod.ContainsWithCharAndComparisonType,
+            StringMethod.ContainsWithStringAndComparisonType,
+            StringMethod.EndsWithWithStringAndComparisonType,
+            StringMethod.StartsWithWithStringAndComparisonType,
+        ]);
+
+        s_withIgnoreCaseAndCultureOverloads = MethodInfoSet.Create(
+        [
+            StringMethod.EndsWithWithStringAndIgnoreCaseAndCulture,
+            StringMethod.StartsWithWithStringAndIgnoreCaseAndCulture
+        ]);
+    }
+
+    public static bool CanTranslate(Expression expression)
+    {
+        if (expression is MethodCallExpression methodCallExpression)
         {
-            s_modifierOverloads = MethodInfoSet.Create(
-            [
-                StringMethod.ToLowerOverloads,
-                StringMethod.ToUpperOverloads,
-                StringMethod.TrimOverloads
-            ]);
+            var method = methodCallExpression.Method;
 
-            s_translatableOverloads = MethodInfoSet.Create(
-            [
-                StringMethod.ContainsOverloads,
-                StringMethod.EndsWithOverloads,
-                StringMethod.StartsWithOverloads
-            ]);
+            if (method.IsOneOf(s_translatableOverloads))
+            {
+                return true;
+            }
 
-            s_withComparisonTypeOverloads = MethodInfoSet.Create(
-            [
-                StringMethod.ContainsWithCharAndComparisonType,
-                StringMethod.ContainsWithStringAndComparisonType,
-                StringMethod.EndsWithWithStringAndComparisonType,
-                StringMethod.StartsWithWithStringAndComparisonType,
-            ]);
-
-            s_withIgnoreCaseAndCultureOverloads = MethodInfoSet.Create(
-            [
-                StringMethod.EndsWithWithStringAndIgnoreCaseAndCulture,
-                StringMethod.StartsWithWithStringAndIgnoreCaseAndCulture
-            ]);
+            // on .NET Framework string.Contains(char) compiles to Enumerable.Contains<char>(string, char)
+            // on all frameworks we will translate Enumerable.Contains<char>(string, char) the same as string.Contains(char)
+            if (method.Is(EnumerableMethod.Contains) && methodCallExpression.Arguments[0].Type == typeof(string))
+            {
+                return true;
+            }
         }
 
-        public static bool CanTranslate(Expression expression)
+        return false;
+    }
+
+    public static bool CanTranslateComparisonExpression(TranslationContext context, Expression leftExpression, AstComparisonFilterOperator comparisonOperator, Expression rightExpression)
+    {
+        return
+            IsGetCharsComparison(leftExpression) ||
+            (IsStringEqualityComparison(leftExpression, comparisonOperator) && MayBeRepresentedAsString(context, leftExpression)) ||
+            IsStringIndexOfComparison(leftExpression) ||
+            IsStringLengthComparison(leftExpression) || IsStringCountComparison(leftExpression);
+    }
+
+    public static bool TryTranslate(TranslationContext context, Expression expression, out AstFilter filter)
+    {
+        if (CanTranslate(expression))
+        {
+            try
+            {
+                filter = Translate(context, expression);
+                return true;
+            }
+            catch (ExpressionNotSupportedException)
+            {
+                // ignore exception and return false
+            }
+        }
+
+        filter = null;
+        return false;
+    }
+
+    // caller is responsible for ensuring constant is on the right
+    public static bool TryTranslateComparisonExpression(TranslationContext context, Expression expression, Expression leftExpression, AstComparisonFilterOperator comparisonOperator, Expression rightExpression, out AstFilter filter)
+    {
+        if (CanTranslateComparisonExpression(context, leftExpression, comparisonOperator, rightExpression))
+        {
+            try
+            {
+                filter = TranslateComparisonExpression(context, expression, leftExpression, comparisonOperator, rightExpression);
+                return true;
+            }
+            catch (ExpressionNotSupportedException)
+            {
+                // ignore exception and return false
+            }
+        }
+
+        filter = null;
+        return false;
+    }
+
+    public static AstFilter Translate(TranslationContext context, Expression expression)
+    {
+        if (CanTranslate(expression))
         {
             if (expression is MethodCallExpression methodCallExpression)
             {
                 var method = methodCallExpression.Method;
-
-                if (method.IsOneOf(s_translatableOverloads))
+                switch (method.Name)
                 {
-                    return true;
-                }
-
-                // on .NET Framework string.Contains(char) compiles to Enumerable.Contains<char>(string, char)
-                // on all frameworks we will translate Enumerable.Contains<char>(string, char) the same as string.Contains(char)
-                if (method.Is(EnumerableMethod.Contains) && methodCallExpression.Arguments[0].Type == typeof(string))
-                {
-                    return true;
+                    case "StartsWith":
+                    case "Contains":
+                    case "EndsWith":
+                        return TranslateStartsWithOrContainsOrEndsWith(context, methodCallExpression);
                 }
             }
-
-            return false;
         }
 
-        public static bool CanTranslateComparisonExpression(TranslationContext context, Expression leftExpression, AstComparisonFilterOperator comparisonOperator, Expression rightExpression)
+        throw new ExpressionNotSupportedException(expression);
+    }
+
+    // caller is responsible for ensuring constant is on the right
+    public static AstFilter TranslateComparisonExpression(TranslationContext context, Expression expression, Expression leftExpression, AstComparisonFilterOperator comparisonOperator, Expression rightExpression)
+    {
+        if (IsGetCharsComparison(leftExpression))
         {
-            return
-                IsGetCharsComparison(leftExpression) ||
-                (IsStringEqualityComparison(leftExpression, comparisonOperator) && MayBeRepresentedAsString(context, leftExpression)) ||
-                IsStringIndexOfComparison(leftExpression) ||
-                IsStringLengthComparison(leftExpression) || IsStringCountComparison(leftExpression);
+            return TranslateGetCharsComparison(context, expression, leftExpression, comparisonOperator, rightExpression);
         }
 
-        public static bool TryTranslate(TranslationContext context, Expression expression, out AstFilter filter)
+        if (IsStringEqualityComparison(leftExpression, comparisonOperator))
         {
-            if (CanTranslate(expression))
-            {
-                try
-                {
-                    filter = Translate(context, expression);
-                    return true;
-                }
-                catch (ExpressionNotSupportedException)
-                {
-                    // ignore exception and return false
-                }
-            }
-
-            filter = null;
-            return false;
+            return TranslateStringEqualityComparison(context, expression, leftExpression, comparisonOperator, rightExpression);
         }
 
-        // caller is responsible for ensuring constant is on the right
-        public static bool TryTranslateComparisonExpression(TranslationContext context, Expression expression, Expression leftExpression, AstComparisonFilterOperator comparisonOperator, Expression rightExpression, out AstFilter filter)
+        if (IsStringIndexOfComparison(leftExpression))
         {
-            if (CanTranslateComparisonExpression(context, leftExpression, comparisonOperator, rightExpression))
-            {
-                try
-                {
-                    filter = TranslateComparisonExpression(context, expression, leftExpression, comparisonOperator, rightExpression);
-                    return true;
-                }
-                catch (ExpressionNotSupportedException)
-                {
-                    // ignore exception and return false
-                }
-            }
-
-            filter = null;
-            return false;
+            return TranslateStringIndexOfComparison(context, expression, leftExpression, comparisonOperator, rightExpression);
         }
 
-        public static AstFilter Translate(TranslationContext context, Expression expression)
+        if (IsStringLengthComparison(leftExpression) || IsStringCountComparison(leftExpression))
         {
-            if (CanTranslate(expression))
-            {
-                if (expression is MethodCallExpression methodCallExpression)
-                {
-                    var method = methodCallExpression.Method;
-                    switch (method.Name)
-                    {
-                        case "StartsWith":
-                        case "Contains":
-                        case "EndsWith":
-                            return TranslateStartsWithOrContainsOrEndsWith(context, methodCallExpression);
-                    }
-                }
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            return TranslateStringLengthComparison(context, expression, leftExpression, comparisonOperator, rightExpression);
         }
 
-        // caller is responsible for ensuring constant is on the right
-        public static AstFilter TranslateComparisonExpression(TranslationContext context, Expression expression, Expression leftExpression, AstComparisonFilterOperator comparisonOperator, Expression rightExpression)
+        throw new ExpressionNotSupportedException(expression);
+    }
+
+    private static AstFilter CreateRegexFilter(AstFilterField field, Modifiers modifiers, string pattern)
+    {
+        var combinedPattern = "^" + modifiers.LeadingPattern + pattern + modifiers.TrailingPattern + "$";
+        if (combinedPattern.StartsWith("^.*"))
         {
-            if (IsGetCharsComparison(leftExpression))
-            {
-                return TranslateGetCharsComparison(context, expression, leftExpression, comparisonOperator, rightExpression);
-            }
-
-            if (IsStringEqualityComparison(leftExpression, comparisonOperator))
-            {
-                return TranslateStringEqualityComparison(context, expression, leftExpression, comparisonOperator, rightExpression);
-            }
-
-            if (IsStringIndexOfComparison(leftExpression))
-            {
-                return TranslateStringIndexOfComparison(context, expression, leftExpression, comparisonOperator, rightExpression);
-            }
-
-            if (IsStringLengthComparison(leftExpression) || IsStringCountComparison(leftExpression))
-            {
-                return TranslateStringLengthComparison(context, expression, leftExpression, comparisonOperator, rightExpression);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            combinedPattern = combinedPattern.Substring(3);
         }
-
-        private static AstFilter CreateRegexFilter(AstFilterField field, Modifiers modifiers, string pattern)
+        if (combinedPattern.EndsWith(".*$"))
         {
-            var combinedPattern = "^" + modifiers.LeadingPattern + pattern + modifiers.TrailingPattern + "$";
-            if (combinedPattern.StartsWith("^.*"))
-            {
-                combinedPattern = combinedPattern.Substring(3);
-            }
-            if (combinedPattern.EndsWith(".*$"))
-            {
-                combinedPattern = combinedPattern.Substring(0, combinedPattern.Length - 3);
-            }
-            var options = CreateRegexOptions(modifiers);
-            return AstFilter.Regex(field, combinedPattern, options);
+            combinedPattern = combinedPattern.Substring(0, combinedPattern.Length - 3);
         }
+        var options = CreateRegexOptions(modifiers);
+        return AstFilter.Regex(field, combinedPattern, options);
+    }
 
-        private static string CreateRegexOptions(Modifiers modifiers)
-        {
-            return (modifiers.IgnoreCase || modifiers.ToLower || modifiers.ToUpper) ? "is" : "s";
-        }
+    private static string CreateRegexOptions(Modifiers modifiers)
+    {
+        return (modifiers.IgnoreCase || modifiers.ToLower || modifiers.ToUpper) ? "is" : "s";
+    }
 
-        private static string EscapeCharacterSet(params char[] chars)
+    private static string EscapeCharacterSet(params char[] chars)
+    {
+        var escaped = new StringBuilder();
+        foreach (var c in chars)
         {
-            var escaped = new StringBuilder();
-            foreach (var c in chars)
+            switch (c)
             {
-                switch (c)
-                {
-                    case ' ': escaped.Append("\\ "); break; // space doesn't really need to be escaped but LINQ2 escaped it
-                    case '.': escaped.Append("\\."); break; // dot doesn't really need to be escaped (in a character class) but LINQ2 escaped it
-                    case '-': escaped.Append("\\-"); break;
-                    case '^': escaped.Append("\\^"); break;
-                    case '\\': escaped.Append("\\\\"); break;
-                    case ']': escaped.Append("\\]"); break;
-                    case '[': escaped.Append("\\["); break;
-                    case '\t': escaped.Append("\\t"); break;
-                    default: escaped.Append(c); break;
-                }
+                case ' ': escaped.Append("\\ "); break; // space doesn't really need to be escaped but LINQ2 escaped it
+                case '.': escaped.Append("\\."); break; // dot doesn't really need to be escaped (in a character class) but LINQ2 escaped it
+                case '-': escaped.Append("\\-"); break;
+                case '^': escaped.Append("\\^"); break;
+                case '\\': escaped.Append("\\\\"); break;
+                case ']': escaped.Append("\\]"); break;
+                case '[': escaped.Append("\\["); break;
+                case '\t': escaped.Append("\\t"); break;
+                default: escaped.Append(c); break;
             }
-            return escaped.ToString();
         }
+        return escaped.ToString();
+    }
 
-        private static string GetEscapedTrimChars(MethodCallExpression trimExpression)
+    private static string GetEscapedTrimChars(MethodCallExpression trimExpression)
+    {
+        var method = trimExpression.Method;
+        var arguments = trimExpression.Arguments;
+
+        if (method.Is(StringMethod.Trim))
         {
-            var method = trimExpression.Method;
-            var arguments = trimExpression.Arguments;
-
-            if (method.Is(StringMethod.Trim))
+            return null;
+        }
+        else
+        {
+            var trimCharsExpression = arguments[0];
+            var trimChars = trimCharsExpression.GetConstantValue<char[]>(containingExpression: trimExpression);
+            if (trimChars == null || trimChars.Length == 0)
             {
                 return null;
             }
             else
             {
-                var trimCharsExpression = arguments[0];
-                var trimChars = trimCharsExpression.GetConstantValue<char[]>(containingExpression: trimExpression);
-                if (trimChars == null || trimChars.Length == 0)
-                {
-                    return null;
-                }
-                else
-                {
-                    return EscapeCharacterSet(trimChars);
-                }
+                return EscapeCharacterSet(trimChars);
             }
         }
+    }
 
-        private static bool IsGetCharsComparison(Expression leftExpression)
+    private static bool IsGetCharsComparison(Expression leftExpression)
+    {
+        return
+            leftExpression is UnaryExpression leftConvertExpression &&
+            leftConvertExpression.NodeType == ExpressionType.Convert &&
+            leftConvertExpression.Type == typeof(int) &&
+            leftConvertExpression.Operand is MethodCallExpression leftGetCharsExpression &&
+            leftGetCharsExpression.Method.Is(StringMethod.GetChars);
+    }
+
+    // translating the field would throw when it is not represented as a string, so don't attempt it when its serializer says so
+    // when the serializer is unknown the field translator decides
+    private static bool MayBeRepresentedAsString(TranslationContext context, Expression fieldExpression)
+    {
+        return
+            !context.HasResultSerializer(fieldExpression) ||
+            context.GetSerializer(fieldExpression) is IHasRepresentationSerializer { Representation: BsonType.String };
+    }
+
+    private static bool IsStringEqualityComparison(Expression leftExpression, AstComparisonFilterOperator comparisonOperator)
+    {
+        return
+            leftExpression.Type == typeof(string) &&
+            (comparisonOperator == AstComparisonFilterOperator.Eq || comparisonOperator == AstComparisonFilterOperator.Ne);
+    }
+
+    private static bool IsStringCountComparison(Expression leftExpression)
+    {
+        return
+            leftExpression is MethodCallExpression leftMethodCallExpression &&
+            leftMethodCallExpression.Method.Is(EnumerableMethod.Count) &&
+            leftMethodCallExpression.Arguments[0].Type == typeof(string);
+    }
+
+    private static bool IsStringIndexOfComparison(Expression leftExpression)
+    {
+        return
+            leftExpression is MethodCallExpression leftMethodCallExpression &&
+            leftMethodCallExpression.Method.IsOneOf(StringMethod.IndexOfOverloads);
+    }
+
+    private static bool IsStringLengthComparison(Expression leftExpression)
+    {
+        return
+            leftExpression is MemberExpression leftMemberExpression &&
+            leftMemberExpression.Member is PropertyInfo propertyInfo &&
+            propertyInfo.Is(StringProperty.Length);
+    }
+
+    private static bool IsWithComparisonTypeMethod(MethodInfo method)
+    {
+        if (method.IsOneOf(s_withComparisonTypeOverloads))
         {
-            return
-                leftExpression is UnaryExpression leftConvertExpression &&
-                leftConvertExpression.NodeType == ExpressionType.Convert &&
-                leftConvertExpression.Type == typeof(int) &&
-                leftConvertExpression.Operand is MethodCallExpression leftGetCharsExpression &&
-                leftGetCharsExpression.Method.Is(StringMethod.GetChars);
+            return true;
         }
 
-        // translating the field would throw when it is not represented as a string, so don't attempt it when its serializer says so
-        // when the serializer is unknown the field translator decides
-        private static bool MayBeRepresentedAsString(TranslationContext context, Expression fieldExpression)
+        return false;
+    }
+
+    private static Modifiers TranslateComparisonType(Modifiers modifiers, Expression expression, Expression comparisonTypeExpression)
+    {
+        var comparisonType = comparisonTypeExpression.GetConstantValue<StringComparison>(containingExpression: expression);
+        switch (comparisonType)
         {
-            return
-                !context.HasResultSerializer(fieldExpression) ||
-                context.GetSerializer(fieldExpression) is IHasRepresentationSerializer { Representation: BsonType.String };
-        }
-
-        private static bool IsStringEqualityComparison(Expression leftExpression, AstComparisonFilterOperator comparisonOperator)
-        {
-            return
-                leftExpression.Type == typeof(string) &&
-                (comparisonOperator == AstComparisonFilterOperator.Eq || comparisonOperator == AstComparisonFilterOperator.Ne);
-        }
-
-        private static bool IsStringCountComparison(Expression leftExpression)
-        {
-            return
-                leftExpression is MethodCallExpression leftMethodCallExpression &&
-                leftMethodCallExpression.Method.Is(EnumerableMethod.Count) &&
-                leftMethodCallExpression.Arguments[0].Type == typeof(string);
-        }
-
-        private static bool IsStringIndexOfComparison(Expression leftExpression)
-        {
-            return
-                leftExpression is MethodCallExpression leftMethodCallExpression &&
-                leftMethodCallExpression.Method.IsOneOf(StringMethod.IndexOfOverloads);
-        }
-
-        private static bool IsStringLengthComparison(Expression leftExpression)
-        {
-            return
-                leftExpression is MemberExpression leftMemberExpression &&
-                leftMemberExpression.Member is PropertyInfo propertyInfo &&
-                propertyInfo.Is(StringProperty.Length);
-        }
-
-        private static bool IsWithComparisonTypeMethod(MethodInfo method)
-        {
-            if (method.IsOneOf(s_withComparisonTypeOverloads))
-            {
-                return true;
-            }
-
-            return false;
-        }
-
-        private static Modifiers TranslateComparisonType(Modifiers modifiers, Expression expression, Expression comparisonTypeExpression)
-        {
-            var comparisonType = comparisonTypeExpression.GetConstantValue<StringComparison>(containingExpression: expression);
-            switch (comparisonType)
-            {
-                case StringComparison.CurrentCulture:
-                    return modifiers;
-
-                case StringComparison.CurrentCultureIgnoreCase:
-                    modifiers.IgnoreCase = true;
-                    return modifiers;
-            }
-
-            throw new ExpressionNotSupportedException(comparisonTypeExpression);
-        }
-
-        private static Modifiers TranslateCulture(Modifiers modifiers, Expression expression, Expression cultureExpression)
-        {
-            var culture = cultureExpression.GetConstantValue<CultureInfo>(containingExpression: expression);
-            if (culture.Equals(CultureInfo.CurrentCulture))
-            {
+            case StringComparison.CurrentCulture:
                 return modifiers;
-            }
 
-            throw new ExpressionNotSupportedException(cultureExpression);
+            case StringComparison.CurrentCultureIgnoreCase:
+                modifiers.IgnoreCase = true;
+                return modifiers;
         }
 
-        private static AstFilter TranslateGetCharsComparison(TranslationContext context, Expression expression, Expression leftExpression, AstComparisonFilterOperator comparisonOperator, Expression rightExpression)
+        throw new ExpressionNotSupportedException(comparisonTypeExpression);
+    }
+
+    private static Modifiers TranslateCulture(Modifiers modifiers, Expression expression, Expression cultureExpression)
+    {
+        var culture = cultureExpression.GetConstantValue<CultureInfo>(containingExpression: expression);
+        if (culture.Equals(CultureInfo.CurrentCulture))
         {
-            var leftConvertExpression = (UnaryExpression)leftExpression;
-            var leftGetCharsExpression = (MethodCallExpression)leftConvertExpression.Operand;
-            var fieldExpression = leftGetCharsExpression.Object;
-            var (field, modifiers) = TranslateField(context, expression, fieldExpression);
-
-            var indexExpression = leftGetCharsExpression.Arguments[0];
-            var index = indexExpression.GetConstantValue<int>(containingExpression: expression);
-
-            var comparand = rightExpression.GetConstantValue<int>(containingExpression: expression);
-            var comparandChar = (char)comparand;
-            var comparandString = new string(comparandChar, 1);
-
-            if (comparisonOperator == AstComparisonFilterOperator.Eq || comparisonOperator == AstComparisonFilterOperator.Ne)
-            {
-                var pattern = comparisonOperator == AstComparisonFilterOperator.Eq ?
-                    $".{{{index}}}{Regex.Escape(comparandString)}.*" :
-                    $".{{{index}}}[^{EscapeCharacterSet(comparandChar)}].*";
-
-                return CreateRegexFilter(field, modifiers, pattern);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
-        }
-
-        private static (AstFilterField, Modifiers) TranslateField(TranslationContext context, Expression expression, Expression fieldExpression)
-        {
-            if (fieldExpression is MethodCallExpression fieldMethodCallExpression &&
-                fieldMethodCallExpression.Method.IsOneOf(s_modifierOverloads))
-            {
-                var (field, modifiers) = TranslateField(context, expression, fieldMethodCallExpression.Object);
-                modifiers = TranslateModifier(modifiers, fieldMethodCallExpression);
-                return (field, modifiers);
-            }
-            else
-            {
-                var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, fieldExpression);
-
-                if (fieldTranslation.Serializer is not IHasRepresentationSerializer hasRepresentationSerializer)
-                {
-                    throw new ExpressionNotSupportedException(fieldExpression, expression, because: $"it was not possible to determine whether field \"{fieldTranslation.Ast.Path}\" is represented as a string");
-                }
-                if (hasRepresentationSerializer.Representation != BsonType.String)
-                {
-                    throw new ExpressionNotSupportedException(fieldExpression, expression, because: $"field \"{fieldTranslation.Ast.Path}\" is not represented as a string");
-                }
-
-                return (fieldTranslation.Ast, new Modifiers());
-            }
-        }
-
-        private static Modifiers TranslateIgnoreCase(Modifiers modifiers, Expression expression, Expression ignoreCaseExpression)
-        {
-            modifiers.IgnoreCase = ignoreCaseExpression.GetConstantValue<bool>(containingExpression: expression);
             return modifiers;
         }
 
-        private static Modifiers TranslateModifier(Modifiers modifiers, MethodCallExpression modifierExpression)
-        {
-            switch (modifierExpression.Method.Name)
-            {
-                case "ToLower": case "ToLowerInvariant": return TranslateToLower(modifiers, modifierExpression);
-                case "ToUpper": case "ToUpperInvariant": return TranslateToUpper(modifiers, modifierExpression);
-                case "Trim": return TranslateTrim(modifiers, modifierExpression);
-                case "TrimEnd": return TranslateTrimEnd(modifiers, modifierExpression);
-                case "TrimStart": return TranslateTrimStart(modifiers, modifierExpression);
-            }
+        throw new ExpressionNotSupportedException(cultureExpression);
+    }
 
-            throw new ExpressionNotSupportedException(modifierExpression);
+    private static AstFilter TranslateGetCharsComparison(TranslationContext context, Expression expression, Expression leftExpression, AstComparisonFilterOperator comparisonOperator, Expression rightExpression)
+    {
+        var leftConvertExpression = (UnaryExpression)leftExpression;
+        var leftGetCharsExpression = (MethodCallExpression)leftConvertExpression.Operand;
+        var fieldExpression = leftGetCharsExpression.Object;
+        var (field, modifiers) = TranslateField(context, expression, fieldExpression);
+
+        var indexExpression = leftGetCharsExpression.Arguments[0];
+        var index = indexExpression.GetConstantValue<int>(containingExpression: expression);
+
+        var comparand = rightExpression.GetConstantValue<int>(containingExpression: expression);
+        var comparandChar = (char)comparand;
+        var comparandString = new string(comparandChar, 1);
+
+        if (comparisonOperator == AstComparisonFilterOperator.Eq || comparisonOperator == AstComparisonFilterOperator.Ne)
+        {
+            var pattern = comparisonOperator == AstComparisonFilterOperator.Eq ?
+                $".{{{index}}}{Regex.Escape(comparandString)}.*" :
+                $".{{{index}}}[^{EscapeCharacterSet(comparandChar)}].*";
+
+            return CreateRegexFilter(field, modifiers, pattern);
         }
 
-        private static AstFilter TranslateStartsWithOrContainsOrEndsWith(TranslationContext context, MethodCallExpression expression)
+        throw new ExpressionNotSupportedException(expression);
+    }
+
+    private static (AstFilterField, Modifiers) TranslateField(TranslationContext context, Expression expression, Expression fieldExpression)
+    {
+        if (fieldExpression is MethodCallExpression fieldMethodCallExpression &&
+            fieldMethodCallExpression.Method.IsOneOf(s_modifierOverloads))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var (field, modifiers) = TranslateField(context, expression, fieldMethodCallExpression.Object);
+            modifiers = TranslateModifier(modifiers, fieldMethodCallExpression);
+            return (field, modifiers);
+        }
+        else
+        {
+            var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, fieldExpression);
 
-            Expression objectExpression;
-            if (method.Is(EnumerableMethod.Contains))
+            if (fieldTranslation.Serializer is not IHasRepresentationSerializer hasRepresentationSerializer)
             {
-                objectExpression = arguments[0];
-                arguments = new ReadOnlyCollection<Expression>(arguments.Skip(1).ToList());
+                throw new ExpressionNotSupportedException(fieldExpression, expression, because: $"it was not possible to determine whether field \"{fieldTranslation.Ast.Path}\" is represented as a string");
+            }
+            if (hasRepresentationSerializer.Representation != BsonType.String)
+            {
+                throw new ExpressionNotSupportedException(fieldExpression, expression, because: $"field \"{fieldTranslation.Ast.Path}\" is not represented as a string");
+            }
 
-                if (objectExpression.Type != typeof(string))
+            return (fieldTranslation.Ast, new Modifiers());
+        }
+    }
+
+    private static Modifiers TranslateIgnoreCase(Modifiers modifiers, Expression expression, Expression ignoreCaseExpression)
+    {
+        modifiers.IgnoreCase = ignoreCaseExpression.GetConstantValue<bool>(containingExpression: expression);
+        return modifiers;
+    }
+
+    private static Modifiers TranslateModifier(Modifiers modifiers, MethodCallExpression modifierExpression)
+    {
+        switch (modifierExpression.Method.Name)
+        {
+            case "ToLower": case "ToLowerInvariant": return TranslateToLower(modifiers, modifierExpression);
+            case "ToUpper": case "ToUpperInvariant": return TranslateToUpper(modifiers, modifierExpression);
+            case "Trim": return TranslateTrim(modifiers, modifierExpression);
+            case "TrimEnd": return TranslateTrimEnd(modifiers, modifierExpression);
+            case "TrimStart": return TranslateTrimStart(modifiers, modifierExpression);
+        }
+
+        throw new ExpressionNotSupportedException(modifierExpression);
+    }
+
+    private static AstFilter TranslateStartsWithOrContainsOrEndsWith(TranslationContext context, MethodCallExpression expression)
+    {
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        Expression objectExpression;
+        if (method.Is(EnumerableMethod.Contains))
+        {
+            objectExpression = arguments[0];
+            arguments = new ReadOnlyCollection<Expression>(arguments.Skip(1).ToList());
+
+            if (objectExpression.Type != typeof(string))
+            {
+                throw new ExpressionNotSupportedException(objectExpression, expression, because: "type implementing IEnumerable<char> is not string");
+            }
+        }
+        else
+        {
+            objectExpression = expression.Object;
+        }
+
+        var (field, modifiers) = TranslateField(context, expression, objectExpression);
+
+        string value;
+        var valueExpression = arguments[0];
+        if (valueExpression.Type == typeof(char))
+        {
+            var c = valueExpression.GetConstantValue<char>(containingExpression: expression);
+            value = new string(c, 1);
+        }
+        else
+        {
+            value = valueExpression.GetConstantValue<string>(containingExpression: expression);
+        }
+
+        if (IsWithComparisonTypeMethod(method))
+        {
+            modifiers = TranslateComparisonType(modifiers, expression, arguments[1]);
+        }
+        if (method.IsOneOf(s_withIgnoreCaseAndCultureOverloads))
+        {
+            modifiers = TranslateIgnoreCase(modifiers, expression, arguments[1]);
+            modifiers = TranslateCulture(modifiers, expression, arguments[2]);
+        }
+
+        if (IsImpossibleMatch(modifiers, value))
+        {
+            return AstFilter.MatchesNothing();
+        }
+        else
+        {
+            return CreateRegexFilter(field, modifiers, CreatePattern(method.Name, value));
+        }
+
+        string CreatePattern(string methodName, string value)
+        {
+            return methodName switch
+            {
+                "Contains" => ".*" + Regex.Escape(value) + ".*",
+                "EndsWith" => ".*" + Regex.Escape(value),
+                "StartsWith" => Regex.Escape(value) + ".*",
+                _ => throw new InvalidOperationException()
+            };
+        }
+
+        bool IsImpossibleMatch(Modifiers modifiers, string value)
+        {
+            return
+                (modifiers.ToLower && value != value.ToLower()) ||
+                (modifiers.ToUpper && value != value.ToUpper());
+        }
+    }
+
+    private static AstFilter TranslateStringEqualityComparison(TranslationContext context, Expression expression, Expression leftExpression, AstComparisonFilterOperator comparisonOperator, Expression rightExpression)
+    {
+        var (field, modifiers) = TranslateField(context, expression, leftExpression);
+        var comparand = rightExpression.GetConstantValue<string>(containingExpression: expression);
+
+        if (comparisonOperator == AstComparisonFilterOperator.Eq || comparisonOperator == AstComparisonFilterOperator.Ne)
+        {
+            if (IsImpossibleMatch(modifiers, comparand))
+            {
+                return comparisonOperator == AstComparisonFilterOperator.Eq ? AstFilter.MatchesNothing() : AstFilter.MatchesEverything();
+            }
+            else
+            {
+                if (modifiers.IsAllDefaults() || comparand == null)
                 {
-                    throw new ExpressionNotSupportedException(objectExpression, expression, because: "type implementing IEnumerable<char> is not string");
+                    BsonValue value = comparand == null ? BsonNull.Value : BsonString.Create(comparand);
+                    return comparisonOperator == AstComparisonFilterOperator.Eq ? AstFilter.Eq(field, value) : AstFilter.Ne(field, value);
+                }
+                else
+                {
+                    var pattern = Regex.Escape(comparand);
+                    var filter = CreateRegexFilter(field, modifiers, pattern);
+                    if (comparisonOperator == AstComparisonFilterOperator.Ne)
+                    {
+                        filter = AstFilter.Not(filter);
+                    }
+                    return filter;
                 }
             }
-            else
-            {
-                objectExpression = expression.Object;
-            }
+        }
 
-            var (field, modifiers) = TranslateField(context, expression, objectExpression);
+        throw new ExpressionNotSupportedException(expression);
 
-            string value;
-            var valueExpression = arguments[0];
-            if (valueExpression.Type == typeof(char))
-            {
-                var c = valueExpression.GetConstantValue<char>(containingExpression: expression);
-                value = new string(c, 1);
-            }
-            else
-            {
-                value = valueExpression.GetConstantValue<string>(containingExpression: expression);
-            }
+        static bool IsImpossibleMatch(Modifiers modifiers, string comparand)
+        {
+            return
+                comparand != null && (
+                    (modifiers.ToLower && comparand != comparand.ToLower()) ||
+                    (modifiers.ToUpper && comparand != comparand.ToUpper()));
+        }
+    }
 
-            if (IsWithComparisonTypeMethod(method))
-            {
-                modifiers = TranslateComparisonType(modifiers, expression, arguments[1]);
-            }
-            if (method.IsOneOf(s_withIgnoreCaseAndCultureOverloads))
-            {
-                modifiers = TranslateIgnoreCase(modifiers, expression, arguments[1]);
-                modifiers = TranslateCulture(modifiers, expression, arguments[2]);
-            }
+    private static AstFilter TranslateStringIndexOfComparison(TranslationContext context, Expression expression, Expression leftExpression, AstComparisonFilterOperator comparisonOperator, Expression rightExpression)
+    {
+        var leftMethodCallExpression = (MethodCallExpression)leftExpression;
+        var method = leftMethodCallExpression.Method;
+        var arguments = leftMethodCallExpression.Arguments;
 
-            if (IsImpossibleMatch(modifiers, value))
-            {
-                return AstFilter.MatchesNothing();
-            }
-            else
-            {
-                return CreateRegexFilter(field, modifiers, CreatePattern(method.Name, value));
-            }
+        var fieldExpression = leftMethodCallExpression.Object;
+        var (field, modifiers) = TranslateField(context, expression, fieldExpression);
 
-            string CreatePattern(string methodName, string value)
+        var startIndex = 0;
+        if (method.IsOneOf(StringMethod.IndexOfWithStartIndexOverloads))
+        {
+            var startIndexExpression = arguments[1];
+            startIndex = startIndexExpression.GetConstantValue<int>(containingExpression: expression);
+            if (startIndex < 0)
             {
-                return methodName switch
-                {
-                    "Contains" => ".*" + Regex.Escape(value) + ".*",
-                    "EndsWith" => ".*" + Regex.Escape(value),
-                    "StartsWith" => Regex.Escape(value) + ".*",
-                    _ => throw new InvalidOperationException()
-                };
-            }
-
-            bool IsImpossibleMatch(Modifiers modifiers, string value)
-            {
-                return
-                    (modifiers.ToLower && value != value.ToLower()) ||
-                    (modifiers.ToUpper && value != value.ToUpper());
+                throw new ExpressionNotSupportedException(startIndexExpression);
             }
         }
 
-        private static AstFilter TranslateStringEqualityComparison(TranslationContext context, Expression expression, Expression leftExpression, AstComparisonFilterOperator comparisonOperator, Expression rightExpression)
+        var count = (int?)null;
+        if (method.IsOneOf(StringMethod.IndexOfWithCountOverloads))
         {
-            var (field, modifiers) = TranslateField(context, expression, leftExpression);
-            var comparand = rightExpression.GetConstantValue<string>(containingExpression: expression);
-
-            if (comparisonOperator == AstComparisonFilterOperator.Eq || comparisonOperator == AstComparisonFilterOperator.Ne)
+            var countExpression = arguments[2];
+            count = countExpression.GetConstantValue<int>(containingExpression: expression);
+            if (count < 0)
             {
-                if (IsImpossibleMatch(modifiers, comparand))
+                throw new ExpressionNotSupportedException(countExpression);
+            }
+        }
+
+        if (comparisonOperator != AstComparisonFilterOperator.Eq && comparisonOperator != AstComparisonFilterOperator.Ne)
+        {
+            throw new ExpressionNotSupportedException(expression, because: $"comparison operator {comparisonOperator} is not supported");
+        }
+
+        var comparand = rightExpression.GetConstantValue<int>(containingExpression: expression);
+        if (comparand < 0)
+        {
+            throw new ExpressionNotSupportedException(expression, because: "comparison to negative values is not supported");
+        }
+
+        if (method.IsOneOf(StringMethod.IndexOfAnyOverloads, StringMethod.IndexOfWithCharOverloads))
+        {
+            char[] anyOf;
+            if (method.IsOneOf(StringMethod.IndexOfAnyOverloads))
+            {
+                var anyOfExpression = arguments[0];
+                anyOf = anyOfExpression.GetConstantValue<char[]>(containingExpression: expression);
+                if (anyOf == null)
                 {
+                    throw new ExpressionNotSupportedException(anyOfExpression, because: "anyOf should not be null");
+                }
+                if (anyOf.Length == 0)
+                {
+                    // IndexOfAny returns -1 when anyOf is empty, and the checks above only let Eq and Ne with a comparand >= 0 through
                     return comparisonOperator == AstComparisonFilterOperator.Eq ? AstFilter.MatchesNothing() : AstFilter.MatchesEverything();
                 }
-                else
-                {
-                    if (modifiers.IsAllDefaults() || comparand == null)
-                    {
-                        BsonValue value = comparand == null ? BsonNull.Value : BsonString.Create(comparand);
-                        return comparisonOperator == AstComparisonFilterOperator.Eq ? AstFilter.Eq(field, value) : AstFilter.Ne(field, value);
-                    }
-                    else
-                    {
-                        var pattern = Regex.Escape(comparand);
-                        var filter = CreateRegexFilter(field, modifiers, pattern);
-                        if (comparisonOperator == AstComparisonFilterOperator.Ne)
-                        {
-                            filter = AstFilter.Not(filter);
-                        }
-                        return filter;
-                    }
-                }
             }
-
-            throw new ExpressionNotSupportedException(expression);
-
-            static bool IsImpossibleMatch(Modifiers modifiers, string comparand)
-            {
-                return
-                    comparand != null && (
-                        (modifiers.ToLower && comparand != comparand.ToLower()) ||
-                        (modifiers.ToUpper && comparand != comparand.ToUpper()));
-            }
-        }
-
-        private static AstFilter TranslateStringIndexOfComparison(TranslationContext context, Expression expression, Expression leftExpression, AstComparisonFilterOperator comparisonOperator, Expression rightExpression)
-        {
-            var leftMethodCallExpression = (MethodCallExpression)leftExpression;
-            var method = leftMethodCallExpression.Method;
-            var arguments = leftMethodCallExpression.Arguments;
-
-            var fieldExpression = leftMethodCallExpression.Object;
-            var (field, modifiers) = TranslateField(context, expression, fieldExpression);
-
-            var startIndex = 0;
-            if (method.IsOneOf(StringMethod.IndexOfWithStartIndexOverloads))
-            {
-                var startIndexExpression = arguments[1];
-                startIndex = startIndexExpression.GetConstantValue<int>(containingExpression: expression);
-                if (startIndex < 0)
-                {
-                    throw new ExpressionNotSupportedException(startIndexExpression);
-                }
-            }
-
-            var count = (int?)null;
-            if (method.IsOneOf(StringMethod.IndexOfWithCountOverloads))
-            {
-                var countExpression = arguments[2];
-                count = countExpression.GetConstantValue<int>(containingExpression: expression);
-                if (count < 0)
-                {
-                    throw new ExpressionNotSupportedException(countExpression);
-                }
-            }
-
-            if (comparisonOperator != AstComparisonFilterOperator.Eq && comparisonOperator != AstComparisonFilterOperator.Ne)
-            {
-                throw new ExpressionNotSupportedException(expression, because: $"comparison operator {comparisonOperator} is not supported");
-            }
-
-            var comparand = rightExpression.GetConstantValue<int>(containingExpression: expression);
-            if (comparand < 0)
-            {
-                throw new ExpressionNotSupportedException(expression, because: "comparison to negative values is not supported");
-            }
-
-            if (method.IsOneOf(StringMethod.IndexOfAnyOverloads, StringMethod.IndexOfWithCharOverloads))
-            {
-                char[] anyOf;
-                if (method.IsOneOf(StringMethod.IndexOfAnyOverloads))
-                {
-                    var anyOfExpression = arguments[0];
-                    anyOf = anyOfExpression.GetConstantValue<char[]>(containingExpression: expression);
-                    if (anyOf == null)
-                    {
-                        throw new ExpressionNotSupportedException(anyOfExpression, because: "anyOf should not be null");
-                    }
-                    if (anyOf.Length == 0)
-                    {
-                        // IndexOfAny returns -1 when anyOf is empty, and the checks above only let Eq and Ne with a comparand >= 0 through
-                        return comparisonOperator == AstComparisonFilterOperator.Eq ? AstFilter.MatchesNothing() : AstFilter.MatchesEverything();
-                    }
-                }
-                else if (method.IsOneOf(StringMethod.IndexOfWithCharOverloads))
-                {
-                    var valueExpression = arguments[0];
-                    var value = valueExpression.GetConstantValue<char>(containingExpression: expression);
-                    anyOf = new char[] { value };
-                }
-                else
-                {
-                    throw new ExpressionNotSupportedException(expression);
-                }
-
-                var escapedSet = EscapeCharacterSet(anyOf);
-                var pattern = "";
-                if (startIndex > 0)
-                {
-                    pattern += $".{{{startIndex}}}"; // advance to startIndex
-                }
-                if (count.HasValue)
-                {
-                    pattern += $"(?=.{{{count.Value}}})"; // verify string is long enough
-                }
-                var noEarlyMatchCount = comparand - startIndex;
-                if (noEarlyMatchCount > 0)
-                {
-                    pattern += $"[^{escapedSet}]{{{noEarlyMatchCount}}}"; // advance to comparand while verifying there are no earlier matches
-                }
-                if (anyOf.Length == 1)
-                {
-                    // no brackets needed for a single character, but it has to be escaped for use outside a
-                    // character class instead (which also keeps a literal prefix available to the server for
-                    // the index prefix optimization when this ends up at the beginning of the pattern)
-                    pattern += Regex.Escape(anyOf[0].ToString()); // verify presence of the character at comparand
-                }
-                else
-                {
-                    pattern += $"[{escapedSet}]"; // verify presence of [escapedSet] at comparand
-                }
-                pattern += ".*";
-
-                return CreateFilter(expression, field, modifiers, comparisonOperator, pattern);
-            }
-
-            if (method.IsOneOf(StringMethod.IndexOfWithStringOverloads))
+            else if (method.IsOneOf(StringMethod.IndexOfWithCharOverloads))
             {
                 var valueExpression = arguments[0];
-                var value = valueExpression.GetConstantValue<string>(containingExpression: expression);
-                var escapedValue = Regex.Escape(value);
-
-                if (method.IsOneOf(StringMethod.IndexOfWithComparisonTypeOverloads))
-                {
-                    var comparisonTypeExpression = arguments.Last();
-                    modifiers = TranslateComparisonType(modifiers, expression, comparisonTypeExpression);
-                }
-
-                var pattern = "";
-                if (startIndex > 0)
-                {
-                    pattern += $".{{{startIndex}}}"; // advance to startIndex
-                }
-                if (count.HasValue)
-                {
-                    pattern += $"(?=.{{{count.Value}}})"; // verify string is long enough
-                }
-                var noEarlyMatchCount = (comparand - startIndex) - 1;
-                if (noEarlyMatchCount > 0)
-                {
-                    pattern += $"(?!.{{0,{noEarlyMatchCount}}}{escapedValue})"; // verify there are no earlier matches
-                }
-                var advanceToComparandCount = comparand - startIndex;
-                if (advanceToComparandCount > 0)
-                {
-                    pattern += $".{{{advanceToComparandCount}}}"; // advance to comparand
-                }
-                pattern += $"{escapedValue}.*"; // verify presence of value at comparand
-
-                return CreateFilter(expression, field, modifiers, comparisonOperator, pattern);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
-
-            static AstFilter CreateFilter(Expression expression, AstFilterField field, Modifiers modifiers, AstComparisonFilterOperator comparisonOperator, string pattern)
-            {
-                var filter = CreateRegexFilter(field, modifiers, pattern);
-                return comparisonOperator switch
-                {
-                    AstComparisonFilterOperator.Eq => filter,
-                    AstComparisonFilterOperator.Ne => AstFilter.Not(filter),
-                    _ => throw new ExpressionNotSupportedException(expression)
-                };
-            }
-        }
-
-        private static AstFilter TranslateStringLengthComparison(TranslationContext context, Expression expression, Expression leftExpression, AstComparisonFilterOperator comparisonOperator, Expression rightExpression)
-        {
-            Expression fieldExpression;
-            if (IsStringLengthComparison(leftExpression))
-            {
-                fieldExpression = ((MemberExpression)leftExpression).Expression;
-            }
-            else if (IsStringCountComparison(leftExpression))
-            {
-                fieldExpression = ((MethodCallExpression)leftExpression).Arguments[0];
+                var value = valueExpression.GetConstantValue<char>(containingExpression: expression);
+                anyOf = new char[] { value };
             }
             else
             {
                 throw new ExpressionNotSupportedException(expression);
             }
 
-            var (field, modifiers) = TranslateField(context, expression, fieldExpression);
-
-            var comparand = rightExpression.GetConstantValue<int>(containingExpression: expression);
-            var pattern = comparisonOperator switch
+            var escapedSet = EscapeCharacterSet(anyOf);
+            var pattern = "";
+            if (startIndex > 0)
             {
-                AstComparisonFilterOperator.Eq => $".{{{comparand}}}",
-                AstComparisonFilterOperator.Ne => $".{{{comparand}}}", // $not will be applied below
-                AstComparisonFilterOperator.Lt => $".{{0,{comparand - 1}}}",
-                AstComparisonFilterOperator.Lte => $".{{0,{comparand}}}",
-                AstComparisonFilterOperator.Gt => $".{{{comparand + 1},}}",
-                AstComparisonFilterOperator.Gte => $".{{{comparand},}}",
+                pattern += $".{{{startIndex}}}"; // advance to startIndex
+            }
+            if (count.HasValue)
+            {
+                pattern += $"(?=.{{{count.Value}}})"; // verify string is long enough
+            }
+            var noEarlyMatchCount = comparand - startIndex;
+            if (noEarlyMatchCount > 0)
+            {
+                pattern += $"[^{escapedSet}]{{{noEarlyMatchCount}}}"; // advance to comparand while verifying there are no earlier matches
+            }
+            if (anyOf.Length == 1)
+            {
+                // no brackets needed for a single character, but it has to be escaped for use outside a
+                // character class instead (which also keeps a literal prefix available to the server for
+                // the index prefix optimization when this ends up at the beginning of the pattern)
+                pattern += Regex.Escape(anyOf[0].ToString()); // verify presence of the character at comparand
+            }
+            else
+            {
+                pattern += $"[{escapedSet}]"; // verify presence of [escapedSet] at comparand
+            }
+            pattern += ".*";
+
+            return CreateFilter(expression, field, modifiers, comparisonOperator, pattern);
+        }
+
+        if (method.IsOneOf(StringMethod.IndexOfWithStringOverloads))
+        {
+            var valueExpression = arguments[0];
+            var value = valueExpression.GetConstantValue<string>(containingExpression: expression);
+            var escapedValue = Regex.Escape(value);
+
+            if (method.IsOneOf(StringMethod.IndexOfWithComparisonTypeOverloads))
+            {
+                var comparisonTypeExpression = arguments.Last();
+                modifiers = TranslateComparisonType(modifiers, expression, comparisonTypeExpression);
+            }
+
+            var pattern = "";
+            if (startIndex > 0)
+            {
+                pattern += $".{{{startIndex}}}"; // advance to startIndex
+            }
+            if (count.HasValue)
+            {
+                pattern += $"(?=.{{{count.Value}}})"; // verify string is long enough
+            }
+            var noEarlyMatchCount = (comparand - startIndex) - 1;
+            if (noEarlyMatchCount > 0)
+            {
+                pattern += $"(?!.{{0,{noEarlyMatchCount}}}{escapedValue})"; // verify there are no earlier matches
+            }
+            var advanceToComparandCount = comparand - startIndex;
+            if (advanceToComparandCount > 0)
+            {
+                pattern += $".{{{advanceToComparandCount}}}"; // advance to comparand
+            }
+            pattern += $"{escapedValue}.*"; // verify presence of value at comparand
+
+            return CreateFilter(expression, field, modifiers, comparisonOperator, pattern);
+        }
+
+        throw new ExpressionNotSupportedException(expression);
+
+        static AstFilter CreateFilter(Expression expression, AstFilterField field, Modifiers modifiers, AstComparisonFilterOperator comparisonOperator, string pattern)
+        {
+            var filter = CreateRegexFilter(field, modifiers, pattern);
+            return comparisonOperator switch
+            {
+                AstComparisonFilterOperator.Eq => filter,
+                AstComparisonFilterOperator.Ne => AstFilter.Not(filter),
                 _ => throw new ExpressionNotSupportedException(expression)
             };
+        }
+    }
 
-            var filter = CreateRegexFilter(field, modifiers, pattern);
-            if (comparisonOperator == AstComparisonFilterOperator.Ne)
-            {
-                filter = AstFilter.Not(filter);
-            }
-            return filter;
+    private static AstFilter TranslateStringLengthComparison(TranslationContext context, Expression expression, Expression leftExpression, AstComparisonFilterOperator comparisonOperator, Expression rightExpression)
+    {
+        Expression fieldExpression;
+        if (IsStringLengthComparison(leftExpression))
+        {
+            fieldExpression = ((MemberExpression)leftExpression).Expression;
+        }
+        else if (IsStringCountComparison(leftExpression))
+        {
+            fieldExpression = ((MethodCallExpression)leftExpression).Arguments[0];
+        }
+        else
+        {
+            throw new ExpressionNotSupportedException(expression);
         }
 
-        private static Modifiers TranslateToLower(Modifiers modifiers, MethodCallExpression toLowerExpression)
+        var (field, modifiers) = TranslateField(context, expression, fieldExpression);
+
+        var comparand = rightExpression.GetConstantValue<int>(containingExpression: expression);
+        var pattern = comparisonOperator switch
         {
-            modifiers.ToLower = true;
-            modifiers.ToUpper = false;
-            return modifiers;
+            AstComparisonFilterOperator.Eq => $".{{{comparand}}}",
+            AstComparisonFilterOperator.Ne => $".{{{comparand}}}", // $not will be applied below
+            AstComparisonFilterOperator.Lt => $".{{0,{comparand - 1}}}",
+            AstComparisonFilterOperator.Lte => $".{{0,{comparand}}}",
+            AstComparisonFilterOperator.Gt => $".{{{comparand + 1},}}",
+            AstComparisonFilterOperator.Gte => $".{{{comparand},}}",
+            _ => throw new ExpressionNotSupportedException(expression)
+        };
+
+        var filter = CreateRegexFilter(field, modifiers, pattern);
+        if (comparisonOperator == AstComparisonFilterOperator.Ne)
+        {
+            filter = AstFilter.Not(filter);
+        }
+        return filter;
+    }
+
+    private static Modifiers TranslateToLower(Modifiers modifiers, MethodCallExpression toLowerExpression)
+    {
+        modifiers.ToLower = true;
+        modifiers.ToUpper = false;
+        return modifiers;
+    }
+
+    private static Modifiers TranslateToUpper(Modifiers modifiers, MethodCallExpression toUpperExpression)
+    {
+        modifiers.ToUpper = true;
+        modifiers.ToLower = false;
+        return modifiers;
+    }
+
+    private static Modifiers TranslateTrim(Modifiers modifiers, MethodCallExpression trimExpression)
+    {
+        var trimChars = GetEscapedTrimChars(trimExpression);
+
+        // the lookarounds below must be negative so that they also succeed at the start/end of the input
+        // where there is no character to test; a positive form such as (?=[^abc]) fails there, which would
+        // make any value consisting entirely of trim chars unmatchable.
+        if (trimChars == null)
+        {
+            modifiers.LeadingPattern = modifiers.LeadingPattern + @"(?:\s*(?!\s)|(?=\s*$))";
+            modifiers.TrailingPattern = @"(?<!\s)\s*" + modifiers.TrailingPattern;
+        }
+        else
+        {
+            // note: trimChars is already escaped by GetEscapedTrimChars, do not escape it again
+            modifiers.LeadingPattern = modifiers.LeadingPattern + @"(?:[" + trimChars + "]*(?![" + trimChars + "])|(?=[" + trimChars + "]*$))";
+            modifiers.TrailingPattern = @"(?<![" + trimChars + "])[" + trimChars + "]*" + modifiers.TrailingPattern;
         }
 
-        private static Modifiers TranslateToUpper(Modifiers modifiers, MethodCallExpression toUpperExpression)
+        return modifiers;
+    }
+
+    private static Modifiers TranslateTrimEnd(Modifiers modifiers, MethodCallExpression trimEndExpression)
+    {
+        var trimChars = GetEscapedTrimChars(trimEndExpression);
+
+        if (trimChars == null)
         {
-            modifiers.ToUpper = true;
-            modifiers.ToLower = false;
-            return modifiers;
+            modifiers.TrailingPattern = @"(?<!\s)\s*" + modifiers.TrailingPattern;
+        }
+        else
+        {
+            modifiers.TrailingPattern = @"(?<![" + trimChars + "])[" + trimChars + "]*" + modifiers.TrailingPattern;
         }
 
-        private static Modifiers TranslateTrim(Modifiers modifiers, MethodCallExpression trimExpression)
+        return modifiers;
+    }
+
+    private static Modifiers TranslateTrimStart(Modifiers modifiers, MethodCallExpression trimStartExpression)
+    {
+        var trimChars = GetEscapedTrimChars(trimStartExpression);
+
+        if (trimChars == null)
         {
-            var trimChars = GetEscapedTrimChars(trimExpression);
-
-            // the lookarounds below must be negative so that they also succeed at the start/end of the input
-            // where there is no character to test; a positive form such as (?=[^abc]) fails there, which would
-            // make any value consisting entirely of trim chars unmatchable.
-            if (trimChars == null)
-            {
-                modifiers.LeadingPattern = modifiers.LeadingPattern + @"(?:\s*(?!\s)|(?=\s*$))";
-                modifiers.TrailingPattern = @"(?<!\s)\s*" + modifiers.TrailingPattern;
-            }
-            else
-            {
-                // note: trimChars is already escaped by GetEscapedTrimChars, do not escape it again
-                modifiers.LeadingPattern = modifiers.LeadingPattern + @"(?:[" + trimChars + "]*(?![" + trimChars + "])|(?=[" + trimChars + "]*$))";
-                modifiers.TrailingPattern = @"(?<![" + trimChars + "])[" + trimChars + "]*" + modifiers.TrailingPattern;
-            }
-
-            return modifiers;
+            modifiers.LeadingPattern = modifiers.LeadingPattern + @"\s*(?!\s)";
+        }
+        else
+        {
+            modifiers.LeadingPattern = modifiers.LeadingPattern + @"[" + trimChars + "]*(?![" + trimChars + "])";
         }
 
-        private static Modifiers TranslateTrimEnd(Modifiers modifiers, MethodCallExpression trimEndExpression)
+        return modifiers;
+    }
+
+    private class Modifiers
+    {
+        public Modifiers()
         {
-            var trimChars = GetEscapedTrimChars(trimEndExpression);
-
-            if (trimChars == null)
-            {
-                modifiers.TrailingPattern = @"(?<!\s)\s*" + modifiers.TrailingPattern;
-            }
-            else
-            {
-                modifiers.TrailingPattern = @"(?<![" + trimChars + "])[" + trimChars + "]*" + modifiers.TrailingPattern;
-            }
-
-            return modifiers;
+            IgnoreCase = false;
+            ToLower = false;
+            ToUpper = false;
+            LeadingPattern = "";
+            TrailingPattern = "";
         }
 
-        private static Modifiers TranslateTrimStart(Modifiers modifiers, MethodCallExpression trimStartExpression)
+        public bool IgnoreCase { get; set; }
+        public bool ToLower { get; set; }
+        public bool ToUpper { get; set; }
+        public string LeadingPattern { get; set; }
+        public string TrailingPattern { get; set; }
+
+        public bool IsAllDefaults()
         {
-            var trimChars = GetEscapedTrimChars(trimStartExpression);
-
-            if (trimChars == null)
-            {
-                modifiers.LeadingPattern = modifiers.LeadingPattern + @"\s*(?!\s)";
-            }
-            else
-            {
-                modifiers.LeadingPattern = modifiers.LeadingPattern + @"[" + trimChars + "]*(?![" + trimChars + "])";
-            }
-
-            return modifiers;
-        }
-
-        private class Modifiers
-        {
-            public Modifiers()
-            {
-                IgnoreCase = false;
-                ToLower = false;
-                ToUpper = false;
-                LeadingPattern = "";
-                TrailingPattern = "";
-            }
-
-            public bool IgnoreCase { get; set; }
-            public bool ToLower { get; set; }
-            public bool ToUpper { get; set; }
-            public string LeadingPattern { get; set; }
-            public string TrailingPattern { get; set; }
-
-            public bool IsAllDefaults()
-            {
-                return
-                    IgnoreCase == false &&
-                    ToLower == false &&
-                    ToUpper == false &&
-                    LeadingPattern == "" &&
-                    TrailingPattern == "";
-            }
+            return
+                IgnoreCase == false &&
+                ToLower == false &&
+                ToUpper == false &&
+                LeadingPattern == "" &&
+                TrailingPattern == "";
         }
     }
 }

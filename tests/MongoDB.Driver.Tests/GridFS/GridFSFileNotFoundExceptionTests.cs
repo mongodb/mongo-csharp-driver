@@ -20,41 +20,40 @@ using FluentAssertions;
 using MongoDB.Driver.GridFS;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.GridFS
+namespace MongoDB.Driver.Tests.GridFS;
+
+public class GridFSFileNotFoundExceptionTests
 {
-    public class GridFSFileNotFoundExceptionTests
+    [Fact]
+    public void constructor_with_filename_and_revision_should_initialize_instance()
     {
-        [Fact]
-        public void constructor_with_filename_and_revision_should_initialize_instance()
-        {
-            var result = new GridFSFileNotFoundException("name", 1);
+        var result = new GridFSFileNotFoundException("name", 1);
 
-            result.Message.Should().Contain("filename \"name\"");
-            result.Message.Should().Contain("revision 1");
-        }
+        result.Message.Should().Contain("filename \"name\"");
+        result.Message.Should().Contain("revision 1");
+    }
 
-        [Fact]
-        public void constructor_with_filename_and_revision_should_throw_when_filename_is_null()
-        {
-            Action action = () => new GridFSFileNotFoundException(null, 1);
+    [Fact]
+    public void constructor_with_filename_and_revision_should_throw_when_filename_is_null()
+    {
+        Action action = () => new GridFSFileNotFoundException(null, 1);
 
-            action.ShouldThrow<ArgumentNullException>().And.ParamName.Should().Be("filename");
-        }
+        action.ShouldThrow<ArgumentNullException>().And.ParamName.Should().Be("filename");
+    }
 
-        [Fact]
-        public void constructor_with_id_should_initialize_instance()
-        {
-            var result = new GridFSFileNotFoundException(123);
+    [Fact]
+    public void constructor_with_id_should_initialize_instance()
+    {
+        var result = new GridFSFileNotFoundException(123);
 
-            result.Message.Should().Contain("id 123");
-        }
+        result.Message.Should().Contain("id 123");
+    }
 
-        [Fact]
-        public void constructor_with_id_should_throw_when_id_is_null()
-        {
-            Action action = () => new GridFSFileNotFoundException(null);
+    [Fact]
+    public void constructor_with_id_should_throw_when_id_is_null()
+    {
+        Action action = () => new GridFSFileNotFoundException(null);
 
-            action.ShouldThrow<ArgumentNullException>().And.ParamName.Should().Be("id");
-        }
+        action.ShouldThrow<ArgumentNullException>().And.ParamName.Should().Be("id");
     }
 }

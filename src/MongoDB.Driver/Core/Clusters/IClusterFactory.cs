@@ -14,10 +14,9 @@
  */
 
 
-namespace MongoDB.Driver.Core.Clusters
+namespace MongoDB.Driver.Core.Clusters;
+
+internal interface IClusterFactory
 {
-    internal interface IClusterFactory
-    {
-        IClusterInternal CreateCluster();
-    }
+    IClusterInternal CreateCluster();
 }

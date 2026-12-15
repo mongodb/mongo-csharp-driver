@@ -21,56 +21,55 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages;
+
+internal sealed class AstCurrentOpStage : AstStage
 {
-    internal sealed class AstCurrentOpStage : AstStage
+    private readonly bool? _allUsers;
+    private readonly bool? _idleConnections;
+    private readonly bool? _idleCursors;
+    private readonly bool? _idleSessions;
+    private readonly bool? _localOps;
+
+    public AstCurrentOpStage(
+        bool? allUsers = null,
+        bool? idleConnections = null,
+        bool? idleCursors = null,
+        bool? idleSessions = null,
+        bool? localOps = null)
     {
-        private readonly bool? _allUsers;
-        private readonly bool? _idleConnections;
-        private readonly bool? _idleCursors;
-        private readonly bool? _idleSessions;
-        private readonly bool? _localOps;
+        _allUsers = allUsers;
+        _idleConnections = idleConnections;
+        _idleCursors = idleCursors;
+        _idleSessions = idleSessions;
+        _localOps = localOps;
+    }
 
-        public AstCurrentOpStage(
-            bool? allUsers = null,
-            bool? idleConnections = null,
-            bool? idleCursors = null,
-            bool? idleSessions = null,
-            bool? localOps = null)
+    public bool? AllUsers => _allUsers;
+    public bool? IdleConnections => _idleConnections;
+    public bool? IdleCursors => _idleCursors;
+    public bool? IdleSessions => _idleSessions;
+    public bool? LocalOps => _localOps;
+    public override AstNodeType NodeType => AstNodeType.CurrentOpStage;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitCurrentOpStage(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument
         {
-            _allUsers = allUsers;
-            _idleConnections = idleConnections;
-            _idleCursors = idleCursors;
-            _idleSessions = idleSessions;
-            _localOps = localOps;
-        }
-
-        public bool? AllUsers => _allUsers;
-        public bool? IdleConnections => _idleConnections;
-        public bool? IdleCursors => _idleCursors;
-        public bool? IdleSessions => _idleSessions;
-        public bool? LocalOps => _localOps;
-        public override AstNodeType NodeType => AstNodeType.CurrentOpStage;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitCurrentOpStage(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument
-            {
-                { "$currentOp", new BsonDocument
-                    {
-                        { "allUsers", () => _allUsers.Value, _allUsers.HasValue },
-                        { "idleConnections", () => _idleConnections.Value, _idleConnections.HasValue },
-                        { "idleCursors", () => _idleCursors.Value, _idleCursors.HasValue },
-                        { "idleSessions", () => _idleSessions.Value, _idleSessions.HasValue },
-                        { "localOps", () => _localOps.Value, _localOps.HasValue },
-                    }
+            { "$currentOp", new BsonDocument
+                {
+                    { "allUsers", () => _allUsers.Value, _allUsers.HasValue },
+                    { "idleConnections", () => _idleConnections.Value, _idleConnections.HasValue },
+                    { "idleCursors", () => _idleCursors.Value, _idleCursors.HasValue },
+                    { "idleSessions", () => _idleSessions.Value, _idleSessions.HasValue },
+                    { "localOps", () => _localOps.Value, _localOps.HasValue },
                 }
-            };
-        }
+            }
+        };
     }
 }

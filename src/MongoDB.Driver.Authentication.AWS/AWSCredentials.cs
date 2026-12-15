@@ -15,19 +15,18 @@
 
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Authentication.AWS
-{
-    internal sealed class AWSCredentials
-    {
-        public AWSCredentials(string accessKeyId, string secretAccessKey, string sessionToken)
-        {
-            AccessKeyId = Ensure.IsNotNull(accessKeyId, nameof(accessKeyId));
-            SecretAccessKey = Ensure.IsNotNull(secretAccessKey, nameof(secretAccessKey));
-            SessionToken = sessionToken; // can be null
-        }
+namespace MongoDB.Driver.Authentication.AWS;
 
-        public string AccessKeyId { get; }
-        public string SecretAccessKey { get; }
-        public string SessionToken { get; }
+internal sealed class AWSCredentials
+{
+    public AWSCredentials(string accessKeyId, string secretAccessKey, string sessionToken)
+    {
+        AccessKeyId = Ensure.IsNotNull(accessKeyId, nameof(accessKeyId));
+        SecretAccessKey = Ensure.IsNotNull(secretAccessKey, nameof(secretAccessKey));
+        SessionToken = sessionToken; // can be null
     }
+
+    public string AccessKeyId { get; }
+    public string SecretAccessKey { get; }
+    public string SessionToken { get; }
 }

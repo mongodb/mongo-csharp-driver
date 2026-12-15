@@ -15,33 +15,32 @@
 
 using System.Runtime.ConstrainedExecution;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Driver.Encryption;
+
+/// <summary>
+/// SafeHandle to manage the lifetime of a mongocrypt_t.
+/// </summary>
+/// <seealso cref="System.Runtime.InteropServices.SafeHandle" />
+internal class MongoCryptSafeHandle : CheckableSafeHandle
 {
-    /// <summary>
-    /// SafeHandle to manage the lifetime of a mongocrypt_t.
-    /// </summary>
-    /// <seealso cref="System.Runtime.InteropServices.SafeHandle" />
-    internal class MongoCryptSafeHandle : CheckableSafeHandle
+    private MongoCryptSafeHandle() : base()
     {
-        private MongoCryptSafeHandle() : base()
-        {
-        }
+    }
 
-        public override void Check(Status status, bool success)
+    public override void Check(Status status, bool success)
+    {
+        if (!success)
         {
-            if (!success)
-            {
-                Library.mongocrypt_status(this, status.Handle);
-                status.ThrowExceptionIfNeeded();
-            }
+            Library.mongocrypt_status(this, status.Handle);
+            status.ThrowExceptionIfNeeded();
         }
+    }
 
-        [ReliabilityContract(Consistency.WillNotCorruptState, Cer.MayFail)]
-        protected override bool ReleaseHandle()
-        {
-            // Here, we must obey all rules for constrained execution regions.
-            Library.mongocrypt_destroy(handle);
-            return true;
-        }
+    [ReliabilityContract(Consistency.WillNotCorruptState, Cer.MayFail)]
+    protected override bool ReleaseHandle()
+    {
+        // Here, we must obey all rules for constrained execution regions.
+        Library.mongocrypt_destroy(handle);
+        return true;
     }
 }

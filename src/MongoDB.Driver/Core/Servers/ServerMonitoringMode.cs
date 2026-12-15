@@ -13,24 +13,23 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Core.Servers
+namespace MongoDB.Driver.Core.Servers;
+
+/// <summary>
+///  Represents the server monitoring mode.
+/// </summary>
+public enum ServerMonitoringMode
 {
     /// <summary>
-    ///  Represents the server monitoring mode.
+    /// Use polling protocol on FaaS platforms or streaming protocol otherwise. (Default)
     /// </summary>
-    public enum ServerMonitoringMode
-    {
-        /// <summary>
-        /// Use polling protocol on FaaS platforms or streaming protocol otherwise. (Default)
-        /// </summary>
-        Auto,
-        /// <summary>
-        /// Use polling protocol.
-        /// </summary>
-        Poll,
-        /// <summary>
-        /// Use streaming protocol.
-        /// </summary>
-        Stream
-    }
+    Auto,
+    /// <summary>
+    /// Use polling protocol.
+    /// </summary>
+    Poll,
+    /// <summary>
+    /// Use streaming protocol.
+    /// </summary>
+    Stream
 }

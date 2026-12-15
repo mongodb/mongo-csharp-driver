@@ -22,160 +22,159 @@ using MongoDB.Driver.Core.Clusters;
 using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.TestHelpers
+namespace MongoDB.Driver.Core.TestHelpers;
+
+public static class CoreExceptionHelper
 {
-    public static class CoreExceptionHelper
+    public static Exception CreateException(string errorType)
     {
-        public static Exception CreateException(string errorType)
+        switch (errorType)
         {
-            switch (errorType)
-            {
-                // Exception Types first:
-                case nameof(IOException):
-                    return new IOException("Fake IOException.");
+            // Exception Types first:
+            case nameof(IOException):
+                return new IOException("Fake IOException.");
 
-                case nameof(MongoConnectionException):
-                    {
-                        var clusterId = new ClusterId(1);
-                        var serverId = new ServerId(clusterId, new DnsEndPoint("localhost", 27017));
-                        var connectionId = new ConnectionId(serverId, 1);
-                        var message = "Fake MongoConnectionException";
-                        var innerException = new Exception();
-                        return new MongoConnectionException(connectionId, message, innerException);
-                    }
-
-                case nameof(MongoConnectionClosedException):
-                    {
-                        var clusterId = new ClusterId(1);
-                        var serverId = new ServerId(clusterId, new DnsEndPoint("localhost", 27017));
-                        var connectionId = new ConnectionId(serverId, 1);
-                        return new MongoConnectionClosedException(connectionId);
-                    }
-
-                case nameof(MongoCursorNotFoundException):
-                    {
-                        var clusterId = new ClusterId(1);
-                        var serverId = new ServerId(clusterId, new DnsEndPoint("localhost", 27017));
-                        var connectionId = new ConnectionId(serverId, 1);
-                        var cursorId = 1L;
-                        var query = new BsonDocument();
-                        return new MongoCursorNotFoundException(connectionId, cursorId, query);
-                    }
-
-                case nameof(MongoNodeIsRecoveringException):
-                    {
-                        var clusterId = new ClusterId(1);
-                        var serverId = new ServerId(clusterId, new DnsEndPoint("localhost", 27017));
-                        var connectionId = new ConnectionId(serverId, 1);
-                        var result = new BsonDocument();
-                        return new MongoNodeIsRecoveringException(connectionId, null, result);
-                    }
-
-                case nameof(MongoNotPrimaryException):
-                    {
-                        var clusterId = new ClusterId(1);
-                        var serverId = new ServerId(clusterId, new DnsEndPoint("localhost", 27017));
-                        var connectionId = new ConnectionId(serverId, 1);
-                        var result = new BsonDocument();
-                        return new MongoNotPrimaryException(connectionId, null, result);
-                    }
-
-                // custom errors next:
-                case "IOExceptionWithNetworkUnreachableSocketException":
-                    {
-                        var innerException = CreateException("NetworkUnreachableSocketException");
-                        return new IOException("IoExceptionWithNetworkUnreachableException", innerException);
-                    }
-
-                case "IOExceptionWithTimedOutSocketException":
-                    {
-                        var innerException = CreateException("TimedOutSocketException");
-                        return new IOException("IOExceptionWithTimedOutSocketException", innerException);
-                    }
-
-                case "NetworkUnreachableSocketException":
-                    return new SocketException((int)SocketError.NetworkUnreachable);
-
-                case "TimedOutSocketException":
-                    return new SocketException((int)SocketError.TimedOut);
-
-                case "ConnectionRefusedSocketException":
-                    return new SocketException((int)SocketError.ConnectionRefused);
-
-                case nameof(MongoConnectionPoolPausedException):
-                    return new MongoConnectionPoolPausedException("MongoConnectionPoolPausedException");
-
-                default:
-                    throw new ArgumentException("Unknown error type.");
-            }
-        }
-
-        public static Exception CreateException(Type exceptionType)
-        {
-            return CreateException(exceptionType.Name);
-        }
-
-        public static MongoCommandException CreateMongoCommandException(int code = 1, string label = null)
-        {
-            return CreateMongoCommandExceptionWithLabels(code, label);
-        }
-
-        public static MongoCommandException CreateMongoCommandExceptionWithLabels(int code = 1, params string[] labels)
-        {
-            var clusterId = new ClusterId(1);
-            var endPoint = new DnsEndPoint("localhost", 27017);
-            var serverId = new ServerId(clusterId, endPoint);
-            var connectionId = new ConnectionId(serverId);
-            var message = "Fake MongoCommandException";
-            var command = BsonDocument.Parse("{ command : 1 }");
-            var result = BsonDocument.Parse($"{{ ok: 0, code : {code} }}");
-            var commandException = new MongoCommandException(connectionId, message, command, result);
-            foreach (var label in labels)
-            {
-                if (label != null)
+            case nameof(MongoConnectionException):
                 {
-                    commandException.AddErrorLabel(label);
+                    var clusterId = new ClusterId(1);
+                    var serverId = new ServerId(clusterId, new DnsEndPoint("localhost", 27017));
+                    var connectionId = new ConnectionId(serverId, 1);
+                    var message = "Fake MongoConnectionException";
+                    var innerException = new Exception();
+                    return new MongoConnectionException(connectionId, message, innerException);
                 }
-            }
 
-            return commandException;
-        }
-
-        public static MongoCommandException CreateMongoCommandExceptionWithLabels(BsonDocument result, params string[] labels)
-        {
-            var clusterId = new ClusterId(1);
-            var endPoint = new DnsEndPoint("localhost", 27017);
-            var serverId = new ServerId(clusterId, endPoint);
-            var connectionId = new ConnectionId(serverId);
-            var message = "Fake MongoCommandException";
-            var command = BsonDocument.Parse("{ command : 1 }");
-            var commandException = new MongoCommandException(connectionId, message, command, result);
-            foreach (var label in labels)
-            {
-                if (label != null)
+            case nameof(MongoConnectionClosedException):
                 {
-                    commandException.AddErrorLabel(label);
+                    var clusterId = new ClusterId(1);
+                    var serverId = new ServerId(clusterId, new DnsEndPoint("localhost", 27017));
+                    var connectionId = new ConnectionId(serverId, 1);
+                    return new MongoConnectionClosedException(connectionId);
                 }
-            }
 
-            return commandException;
+            case nameof(MongoCursorNotFoundException):
+                {
+                    var clusterId = new ClusterId(1);
+                    var serverId = new ServerId(clusterId, new DnsEndPoint("localhost", 27017));
+                    var connectionId = new ConnectionId(serverId, 1);
+                    var cursorId = 1L;
+                    var query = new BsonDocument();
+                    return new MongoCursorNotFoundException(connectionId, cursorId, query);
+                }
+
+            case nameof(MongoNodeIsRecoveringException):
+                {
+                    var clusterId = new ClusterId(1);
+                    var serverId = new ServerId(clusterId, new DnsEndPoint("localhost", 27017));
+                    var connectionId = new ConnectionId(serverId, 1);
+                    var result = new BsonDocument();
+                    return new MongoNodeIsRecoveringException(connectionId, null, result);
+                }
+
+            case nameof(MongoNotPrimaryException):
+                {
+                    var clusterId = new ClusterId(1);
+                    var serverId = new ServerId(clusterId, new DnsEndPoint("localhost", 27017));
+                    var connectionId = new ConnectionId(serverId, 1);
+                    var result = new BsonDocument();
+                    return new MongoNotPrimaryException(connectionId, null, result);
+                }
+
+            // custom errors next:
+            case "IOExceptionWithNetworkUnreachableSocketException":
+                {
+                    var innerException = CreateException("NetworkUnreachableSocketException");
+                    return new IOException("IoExceptionWithNetworkUnreachableException", innerException);
+                }
+
+            case "IOExceptionWithTimedOutSocketException":
+                {
+                    var innerException = CreateException("TimedOutSocketException");
+                    return new IOException("IOExceptionWithTimedOutSocketException", innerException);
+                }
+
+            case "NetworkUnreachableSocketException":
+                return new SocketException((int)SocketError.NetworkUnreachable);
+
+            case "TimedOutSocketException":
+                return new SocketException((int)SocketError.TimedOut);
+
+            case "ConnectionRefusedSocketException":
+                return new SocketException((int)SocketError.ConnectionRefused);
+
+            case nameof(MongoConnectionPoolPausedException):
+                return new MongoConnectionPoolPausedException("MongoConnectionPoolPausedException");
+
+            default:
+                throw new ArgumentException("Unknown error type.");
         }
+    }
 
-        public static MongoCommandException CreateMongoWriteConcernException(BsonDocument writeConcernResultDocument, string label = null)
+    public static Exception CreateException(Type exceptionType)
+    {
+        return CreateException(exceptionType.Name);
+    }
+
+    public static MongoCommandException CreateMongoCommandException(int code = 1, string label = null)
+    {
+        return CreateMongoCommandExceptionWithLabels(code, label);
+    }
+
+    public static MongoCommandException CreateMongoCommandExceptionWithLabels(int code = 1, params string[] labels)
+    {
+        var clusterId = new ClusterId(1);
+        var endPoint = new DnsEndPoint("localhost", 27017);
+        var serverId = new ServerId(clusterId, endPoint);
+        var connectionId = new ConnectionId(serverId);
+        var message = "Fake MongoCommandException";
+        var command = BsonDocument.Parse("{ command : 1 }");
+        var result = BsonDocument.Parse($"{{ ok: 0, code : {code} }}");
+        var commandException = new MongoCommandException(connectionId, message, command, result);
+        foreach (var label in labels)
         {
-            var clusterId = new ClusterId(1);
-            var endPoint = new DnsEndPoint("localhost", 27017);
-            var serverId = new ServerId(clusterId, endPoint);
-            var connectionId = new ConnectionId(serverId);
-            var message = "Fake MongoWriteConcernException";
-            var writeConcernResult = new WriteConcernResult(writeConcernResultDocument);
-            var writeConcernException = new MongoWriteConcernException(connectionId, message, writeConcernResult);
             if (label != null)
             {
-                writeConcernException.AddErrorLabel(label);
+                commandException.AddErrorLabel(label);
             }
-
-            return writeConcernException;
         }
+
+        return commandException;
+    }
+
+    public static MongoCommandException CreateMongoCommandExceptionWithLabels(BsonDocument result, params string[] labels)
+    {
+        var clusterId = new ClusterId(1);
+        var endPoint = new DnsEndPoint("localhost", 27017);
+        var serverId = new ServerId(clusterId, endPoint);
+        var connectionId = new ConnectionId(serverId);
+        var message = "Fake MongoCommandException";
+        var command = BsonDocument.Parse("{ command : 1 }");
+        var commandException = new MongoCommandException(connectionId, message, command, result);
+        foreach (var label in labels)
+        {
+            if (label != null)
+            {
+                commandException.AddErrorLabel(label);
+            }
+        }
+
+        return commandException;
+    }
+
+    public static MongoCommandException CreateMongoWriteConcernException(BsonDocument writeConcernResultDocument, string label = null)
+    {
+        var clusterId = new ClusterId(1);
+        var endPoint = new DnsEndPoint("localhost", 27017);
+        var serverId = new ServerId(clusterId, endPoint);
+        var connectionId = new ConnectionId(serverId);
+        var message = "Fake MongoWriteConcernException";
+        var writeConcernResult = new WriteConcernResult(writeConcernResultDocument);
+        var writeConcernException = new MongoWriteConcernException(connectionId, message, writeConcernResult);
+        if (label != null)
+        {
+            writeConcernException.AddErrorLabel(label);
+        }
+
+        return writeConcernException;
     }
 }

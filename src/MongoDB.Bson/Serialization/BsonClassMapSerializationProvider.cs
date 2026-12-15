@@ -16,48 +16,47 @@
 using System;
 using System.Reflection;
 
-namespace MongoDB.Bson.Serialization
+namespace MongoDB.Bson.Serialization;
+
+/// <summary>
+/// Represents the class map serialization provider.
+/// </summary>
+internal class BsonClassMapSerializationProvider : BsonSerializationProviderBase, IHasSerializationDomain
 {
-    /// <summary>
-    /// Represents the class map serialization provider.
-    /// </summary>
-    internal class BsonClassMapSerializationProvider : BsonSerializationProviderBase, IHasSerializationDomain
+    private readonly IBsonSerializationDomain _serializationDomain;
+
+    public BsonClassMapSerializationProvider(IBsonSerializationDomain serializationDomain)
     {
-        private readonly IBsonSerializationDomain _serializationDomain;
+        _serializationDomain = serializationDomain;
+    }
 
-        public BsonClassMapSerializationProvider(IBsonSerializationDomain serializationDomain)
+    public IBsonSerializationDomain SerializationDomain => _serializationDomain;
+
+    /// <inheritdoc/>
+    public override IBsonSerializer GetSerializer(Type type, IBsonSerializerRegistry serializerRegistry)
+    {
+        if (type == null)
         {
-            _serializationDomain = serializationDomain;
+            throw new ArgumentNullException("type");
+        }
+        var typeInfo = type.GetTypeInfo();
+        if (typeInfo.IsGenericType && typeInfo.ContainsGenericParameters)
+        {
+            var message = string.Format("Generic type {0} has unassigned type parameters.", BsonUtils.GetFriendlyTypeName(type));
+            throw new ArgumentException(message, "type");
         }
 
-        public IBsonSerializationDomain SerializationDomain => _serializationDomain;
-
-        /// <inheritdoc/>
-        public override IBsonSerializer GetSerializer(Type type, IBsonSerializerRegistry serializerRegistry)
+        if ((typeInfo.IsClass || (typeInfo.IsValueType && !typeInfo.IsPrimitive)) &&
+            !typeof(Array).GetTypeInfo().IsAssignableFrom(type) &&
+            !typeof(Enum).GetTypeInfo().IsAssignableFrom(type))
         {
-            if (type == null)
-            {
-                throw new ArgumentNullException("type");
-            }
-            var typeInfo = type.GetTypeInfo();
-            if (typeInfo.IsGenericType && typeInfo.ContainsGenericParameters)
-            {
-                var message = string.Format("Generic type {0} has unassigned type parameters.", BsonUtils.GetFriendlyTypeName(type));
-                throw new ArgumentException(message, "type");
-            }
-
-            if ((typeInfo.IsClass || (typeInfo.IsValueType && !typeInfo.IsPrimitive)) &&
-                !typeof(Array).GetTypeInfo().IsAssignableFrom(type) &&
-                !typeof(Enum).GetTypeInfo().IsAssignableFrom(type))
-            {
-                var classMap = _serializationDomain.ClassMapRegistry.LookupClassMap(type);
-                var classMapSerializerDefinition = typeof(BsonClassMapSerializer<>);
-                var classMapSerializerType = classMapSerializerDefinition.MakeGenericType(type);
-                var bindingAttr = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
-                return (IBsonSerializer)Activator.CreateInstance(classMapSerializerType, bindingAttr, binder: null, args: [_serializationDomain, classMap], culture: null);
-            }
-
-            return null;
+            var classMap = _serializationDomain.ClassMapRegistry.LookupClassMap(type);
+            var classMapSerializerDefinition = typeof(BsonClassMapSerializer<>);
+            var classMapSerializerType = classMapSerializerDefinition.MakeGenericType(type);
+            var bindingAttr = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
+            return (IBsonSerializer)Activator.CreateInstance(classMapSerializerType, bindingAttr, binder: null, args: [_serializationDomain, classMap], culture: null);
         }
+
+        return null;
     }
 }

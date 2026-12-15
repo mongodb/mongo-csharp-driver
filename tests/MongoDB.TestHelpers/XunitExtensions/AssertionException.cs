@@ -16,18 +16,17 @@
 using System;
 using Xunit.Sdk;
 
-namespace MongoDB.TestHelpers.XunitExtensions
-{
-    public class AssertionException : XunitException
-    {
-        public AssertionException(string userMessage)
-            : base(userMessage)
-        {
-        }
+namespace MongoDB.TestHelpers.XunitExtensions;
 
-        public AssertionException(string userMessage, Exception innerException)
-            : base(userMessage, innerException)
-        {
-        }
+public class AssertionException : XunitException
+{
+    public AssertionException(string userMessage)
+        : base(userMessage)
+    {
+    }
+
+    public AssertionException(string userMessage, Exception innerException)
+        : base(userMessage, innerException)
+    {
     }
 }

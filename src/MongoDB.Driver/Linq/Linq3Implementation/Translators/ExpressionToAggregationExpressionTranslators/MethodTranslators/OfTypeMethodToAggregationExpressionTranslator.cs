@@ -23,64 +23,63 @@ using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class OfTypeMethodToAggregationExpressionTranslator
 {
-    internal static class OfTypeMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(EnumerableOrQueryableMethod.OfType))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var sourceExpression = arguments[0];
+            var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
+            NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
 
-            if (method.IsOneOf(EnumerableOrQueryableMethod.OfType))
+            var sourceAst = sourceTranslation.Ast;
+            var sourceSerializer = sourceTranslation.Serializer;
+            if (sourceSerializer is IWrappedValueSerializer wrappedValueSerializer)
             {
-                var sourceExpression = arguments[0];
-                var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
-                NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
+                sourceAst = AstExpression.GetField(sourceAst, wrappedValueSerializer.FieldName);
+                sourceSerializer = wrappedValueSerializer.ValueSerializer;
+            }
+            var itemSerializer = ArraySerializerHelper.GetItemSerializer(sourceSerializer);
 
-                var sourceAst = sourceTranslation.Ast;
-                var sourceSerializer = sourceTranslation.Serializer;
-                if (sourceSerializer is IWrappedValueSerializer wrappedValueSerializer)
+            var nominalType = itemSerializer.ValueType;
+            var nominalTypeSerializer = itemSerializer;
+            var actualType = method.GetGenericArguments().Single();
+            var actualTypeSerializer = context.SerializationDomain.LookupSerializer(actualType);
+
+            AstExpression ast;
+            if (nominalType == actualType)
+            {
+                ast = sourceAst;
+            }
+            else
+            {
+                var discriminatorConvention = nominalTypeSerializer.GetDiscriminatorConvention();
+                var itemVar = AstExpression.Var("item");
+                var discriminatorField = AstExpression.GetField(itemVar, discriminatorConvention.ElementName);
+
+                var ofTypeExpression = discriminatorConvention switch
                 {
-                    sourceAst = AstExpression.GetField(sourceAst, wrappedValueSerializer.FieldName);
-                    sourceSerializer = wrappedValueSerializer.ValueSerializer;
-                }
-                var itemSerializer = ArraySerializerHelper.GetItemSerializer(sourceSerializer);
+                    IHierarchicalDiscriminatorConvention hierarchicalDiscriminatorConvention => DiscriminatorAstExpression.TypeIs(discriminatorField, hierarchicalDiscriminatorConvention, nominalType, actualType),
+                    IScalarDiscriminatorConvention scalarDiscriminatorConvention => DiscriminatorAstExpression.TypeIs(discriminatorField, scalarDiscriminatorConvention, nominalType, actualType),
+                    _ => throw new ExpressionNotSupportedException(expression, because: "OfType is not supported with the configured discriminator convention")
+                };
 
-                var nominalType = itemSerializer.ValueType;
-                var nominalTypeSerializer = itemSerializer;
-                var actualType = method.GetGenericArguments().Single();
-                var actualTypeSerializer = context.SerializationDomain.LookupSerializer(actualType);
-
-                AstExpression ast;
-                if (nominalType == actualType)
-                {
-                    ast = sourceAst;
-                }
-                else
-                {
-                    var discriminatorConvention = nominalTypeSerializer.GetDiscriminatorConvention();
-                    var itemVar = AstExpression.Var("item");
-                    var discriminatorField = AstExpression.GetField(itemVar, discriminatorConvention.ElementName);
-
-                    var ofTypeExpression = discriminatorConvention switch
-                    {
-                        IHierarchicalDiscriminatorConvention hierarchicalDiscriminatorConvention => DiscriminatorAstExpression.TypeIs(discriminatorField, hierarchicalDiscriminatorConvention, nominalType, actualType),
-                        IScalarDiscriminatorConvention scalarDiscriminatorConvention => DiscriminatorAstExpression.TypeIs(discriminatorField, scalarDiscriminatorConvention, nominalType, actualType),
-                        _ => throw new ExpressionNotSupportedException(expression, because: "OfType is not supported with the configured discriminator convention")
-                    };
-
-                    ast = AstExpression.Filter(
-                        input: sourceAst,
-                        cond: ofTypeExpression,
-                        @as: "item");
-                }
-
-                var resultSerializer = NestedAsQueryableSerializer.CreateIEnumerableOrNestedAsQueryableSerializer(expression.Type, actualTypeSerializer);
-                return new TranslatedExpression(expression, ast, resultSerializer);
+                ast = AstExpression.Filter(
+                    input: sourceAst,
+                    cond: ofTypeExpression,
+                    @as: "item");
             }
 
-            throw new ExpressionNotSupportedException(expression);
+            var resultSerializer = NestedAsQueryableSerializer.CreateIEnumerableOrNestedAsQueryableSerializer(expression.Type, actualTypeSerializer);
+            return new TranslatedExpression(expression, ast, resultSerializer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

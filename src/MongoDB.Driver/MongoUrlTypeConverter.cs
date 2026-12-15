@@ -17,19 +17,18 @@ using System;
 using System.ComponentModel;
 using System.Globalization;
 
-namespace MongoDB.Driver
-{
-    /// <summary>Implements a <see cref="TypeConverter"/> for converting <see cref="MongoUrl"/>.</summary>
-    public sealed class MongoUrlTypeConverter : TypeConverter
-    {
-        /// <inheritdoc />
-        public override bool CanConvertFrom(ITypeDescriptorContext context, Type sourceType)
-            => sourceType == typeof(string) || base.CanConvertFrom(context, sourceType);
+namespace MongoDB.Driver;
 
-        /// <inheritdoc />
-        public override object ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, object value)
-            => value is string str
-            ? new MongoUrl(str)
-            : base.ConvertFrom(context, culture, value);
-    }
+/// <summary>Implements a <see cref="TypeConverter"/> for converting <see cref="MongoUrl"/>.</summary>
+public sealed class MongoUrlTypeConverter : TypeConverter
+{
+    /// <inheritdoc />
+    public override bool CanConvertFrom(ITypeDescriptorContext context, Type sourceType)
+        => sourceType == typeof(string) || base.CanConvertFrom(context, sourceType);
+
+    /// <inheritdoc />
+    public override object ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, object value)
+        => value is string str
+        ? new MongoUrl(str)
+        : base.ConvertFrom(context, culture, value);
 }

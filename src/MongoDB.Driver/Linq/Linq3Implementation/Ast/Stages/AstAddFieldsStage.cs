@@ -20,38 +20,37 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages;
+
+internal sealed class AstAddFieldsStage : AstStage
 {
-    internal sealed class AstAddFieldsStage : AstStage
+    private readonly IReadOnlyList<AstComputedField> _fields;
+
+    public AstAddFieldsStage(IEnumerable<AstComputedField> fields)
     {
-        private readonly IReadOnlyList<AstComputedField> _fields;
+        _fields = Ensure.IsNotNull(fields, nameof(fields)).AsReadOnlyList();
+    }
 
-        public AstAddFieldsStage(IEnumerable<AstComputedField> fields)
+    public IReadOnlyList<AstComputedField> Fields => _fields;
+    public override AstNodeType NodeType => AstNodeType.AddFieldsStage;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitAddFieldsStage(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument("$addFields", new BsonDocument(_fields.Select(f => f.RenderAsElement())));
+    }
+
+    public AstAddFieldsStage Update(IEnumerable<AstComputedField> newFields)
+    {
+        if (newFields == _fields)
         {
-            _fields = Ensure.IsNotNull(fields, nameof(fields)).AsReadOnlyList();
+            return this;
         }
 
-        public IReadOnlyList<AstComputedField> Fields => _fields;
-        public override AstNodeType NodeType => AstNodeType.AddFieldsStage;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitAddFieldsStage(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument("$addFields", new BsonDocument(_fields.Select(f => f.RenderAsElement())));
-        }
-
-        public AstAddFieldsStage Update(IEnumerable<AstComputedField> newFields)
-        {
-            if (newFields == _fields)
-            {
-                return this;
-            }
-
-            return new AstAddFieldsStage(newFields);
-        }
+        return new AstAddFieldsStage(newFields);
     }
 }

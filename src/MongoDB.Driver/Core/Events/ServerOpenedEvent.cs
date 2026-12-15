@@ -18,72 +18,71 @@ using MongoDB.Driver.Core.Clusters;
 using MongoDB.Driver.Core.Configuration;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Driver.Core.Events;
+
+/// <summary>
+/// Occurs after a server is opened.
+/// </summary>
+public struct ServerOpenedEvent : IEvent
 {
+    private readonly TimeSpan _duration;
+    private readonly ServerId _serverId;
+    private readonly ServerSettings _serverSettings;
+    private readonly DateTime _timestamp;
+
     /// <summary>
-    /// Occurs after a server is opened.
+    /// Initializes a new instance of the <see cref="ServerOpenedEvent"/> struct.
     /// </summary>
-    public struct ServerOpenedEvent : IEvent
+    /// <param name="serverId">The server identifier.</param>
+    /// <param name="serverSettings">The server settings.</param>
+    /// <param name="duration">The duration of time it took to open the server.</param>
+    public ServerOpenedEvent(ServerId serverId, ServerSettings serverSettings, TimeSpan duration)
     {
-        private readonly TimeSpan _duration;
-        private readonly ServerId _serverId;
-        private readonly ServerSettings _serverSettings;
-        private readonly DateTime _timestamp;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ServerOpenedEvent"/> struct.
-        /// </summary>
-        /// <param name="serverId">The server identifier.</param>
-        /// <param name="serverSettings">The server settings.</param>
-        /// <param name="duration">The duration of time it took to open the server.</param>
-        public ServerOpenedEvent(ServerId serverId, ServerSettings serverSettings, TimeSpan duration)
-        {
-            _serverId = serverId;
-            _serverSettings = serverSettings;
-            _duration = duration;
-            _timestamp = DateTime.UtcNow;
-        }
-
-        /// <summary>
-        /// Gets the cluster identifier.
-        /// </summary>
-        public ClusterId ClusterId
-        {
-            get { return _serverId.ClusterId; }
-        }
-
-        /// <summary>
-        /// Gets the duration of time it took to open the server.
-        /// </summary>
-        public TimeSpan Duration
-        {
-            get { return _duration; }
-        }
-
-        /// <summary>
-        /// Gets the server identifier.
-        /// </summary>
-        public ServerId ServerId
-        {
-            get { return _serverId; }
-        }
-
-        /// <summary>
-        /// Gets the server settings.
-        /// </summary>
-        public ServerSettings ServerSettings
-        {
-            get { return _serverSettings; }
-        }
-
-        /// <summary>
-        /// Gets the timestamp.
-        /// </summary>
-        public DateTime Timestamp
-        {
-            get { return _timestamp; }
-        }
-
-        EventType IEvent.Type => EventType.ServerOpened;
+        _serverId = serverId;
+        _serverSettings = serverSettings;
+        _duration = duration;
+        _timestamp = DateTime.UtcNow;
     }
+
+    /// <summary>
+    /// Gets the cluster identifier.
+    /// </summary>
+    public ClusterId ClusterId
+    {
+        get { return _serverId.ClusterId; }
+    }
+
+    /// <summary>
+    /// Gets the duration of time it took to open the server.
+    /// </summary>
+    public TimeSpan Duration
+    {
+        get { return _duration; }
+    }
+
+    /// <summary>
+    /// Gets the server identifier.
+    /// </summary>
+    public ServerId ServerId
+    {
+        get { return _serverId; }
+    }
+
+    /// <summary>
+    /// Gets the server settings.
+    /// </summary>
+    public ServerSettings ServerSettings
+    {
+        get { return _serverSettings; }
+    }
+
+    /// <summary>
+    /// Gets the timestamp.
+    /// </summary>
+    public DateTime Timestamp
+    {
+        get { return _timestamp; }
+    }
+
+    EventType IEvent.Type => EventType.ServerOpened;
 }

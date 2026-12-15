@@ -17,124 +17,123 @@ using Microsoft.Extensions.Logging;
 using MongoDB.Driver.Core.Configuration;
 using MongoDB.Driver.Core.Events;
 
-namespace MongoDB.Driver.Core.Logging
+namespace MongoDB.Driver.Core.Logging;
+
+internal static partial class StructuredLogTemplateProviders
 {
-    internal static partial class StructuredLogTemplateProviders
+    private static readonly string[] s_cmapCommonParams = new[]
     {
-        private static readonly string[] s_cmapCommonParams = new[]
-        {
-            TopologyId,
-            ServerHost,
-            ServerPort,
-            Message,
-        };
+        TopologyId,
+        ServerHost,
+        ServerPort,
+        Message,
+    };
 
-        private static string CmapCommonParams(params string[] @params) => Concat(s_cmapCommonParams, @params);
+    private static string CmapCommonParams(params string[] @params) => Concat(s_cmapCommonParams, @params);
 
-        private static void AddCmapTemplates()
-        {
-            AddTemplateProvider<ConnectionPoolAddingConnectionEvent>(
-                LogLevel.Debug,
-                CmapCommonParams(),
-                (e, _) => GetParams(e.ServerId, "Connection adding"));
+    private static void AddCmapTemplates()
+    {
+        AddTemplateProvider<ConnectionPoolAddingConnectionEvent>(
+            LogLevel.Debug,
+            CmapCommonParams(),
+            (e, _) => GetParams(e.ServerId, "Connection adding"));
 
-            AddTemplateProvider<ConnectionPoolCheckingInConnectionEvent>(
-                LogLevel.Debug,
-                ConnectionCommonParams(),
-                (e, _) => GetParams(e.ConnectionId, "Connection checking in"));
+        AddTemplateProvider<ConnectionPoolCheckingInConnectionEvent>(
+            LogLevel.Debug,
+            ConnectionCommonParams(),
+            (e, _) => GetParams(e.ConnectionId, "Connection checking in"));
 
-            AddTemplateProvider<ConnectionPoolCheckedInConnectionEvent>(
-                LogLevel.Debug,
-                ConnectionCommonParams(),
-                (e, _) => GetParams(e.ConnectionId, "Connection checked in"));
+        AddTemplateProvider<ConnectionPoolCheckedInConnectionEvent>(
+            LogLevel.Debug,
+            ConnectionCommonParams(),
+            (e, _) => GetParams(e.ConnectionId, "Connection checked in"));
 
-            AddTemplateProvider<ConnectionPoolCheckingOutConnectionEvent>(
-                LogLevel.Debug,
-                CmapCommonParams(),
-                (e, _) => GetParams(e.ServerId, "Connection checkout started"));
+        AddTemplateProvider<ConnectionPoolCheckingOutConnectionEvent>(
+            LogLevel.Debug,
+            CmapCommonParams(),
+            (e, _) => GetParams(e.ServerId, "Connection checkout started"));
 
-            AddTemplateProvider<ConnectionPoolCheckedOutConnectionEvent>(
-                LogLevel.Debug,
-                ConnectionCommonParams(DurationMS),
-                (e, _) => GetParams(e.ConnectionId, "Connection checked out", e.Duration.TotalMilliseconds));
+        AddTemplateProvider<ConnectionPoolCheckedOutConnectionEvent>(
+            LogLevel.Debug,
+            ConnectionCommonParams(DurationMS),
+            (e, _) => GetParams(e.ConnectionId, "Connection checked out", e.Duration.TotalMilliseconds));
 
-            AddTemplateProvider<ConnectionPoolCheckingOutConnectionFailedEvent>(
-                LogLevel.Debug,
-                CmapCommonParams(Reason, Error, DurationMS),
-                (e, o) => GetParams(
-                    e.ServerId,
-                    "Connection checkout failed",
-                    GetCheckoutFailedReason(e.Reason),
-                    FormatException(e.Exception, o),
-                    e.Duration.TotalMilliseconds));
+        AddTemplateProvider<ConnectionPoolCheckingOutConnectionFailedEvent>(
+            LogLevel.Debug,
+            CmapCommonParams(Reason, Error, DurationMS),
+            (e, o) => GetParams(
+                e.ServerId,
+                "Connection checkout failed",
+                GetCheckoutFailedReason(e.Reason),
+                FormatException(e.Exception, o),
+                e.Duration.TotalMilliseconds));
 
-            AddTemplateProvider<ConnectionPoolRemovingConnectionEvent>(
-                LogLevel.Debug,
-                CmapCommonParams(),
-                (e, _) => GetParams(e.ServerId, "Connection removing"));
+        AddTemplateProvider<ConnectionPoolRemovingConnectionEvent>(
+            LogLevel.Debug,
+            CmapCommonParams(),
+            (e, _) => GetParams(e.ServerId, "Connection removing"));
 
-            AddTemplateProvider<ConnectionPoolRemovedConnectionEvent>(
-                LogLevel.Debug,
-                CmapCommonParams(),
-                (e, _) => GetParams(e.ServerId, "Connection removed"));
+        AddTemplateProvider<ConnectionPoolRemovedConnectionEvent>(
+            LogLevel.Debug,
+            CmapCommonParams(),
+            (e, _) => GetParams(e.ServerId, "Connection removed"));
 
-            AddTemplate<ConnectionPoolOpeningEvent, ConnectionSettings>(
-                LogLevel.Debug,
-                CmapCommonParams(MaxIdleTimeMS, MinPoolSize, MaxPoolSize, MaxConnecting, WaitQueueTimeoutMS),
-                (e, _, s) => GetParams(
-                    e.ServerId,
-                    "Connection pool opening",
-                    s.MaxIdleTime.TotalMilliseconds,
-                    e.ConnectionPoolSettings.MinConnections,
-                    e.ConnectionPoolSettings.MaxConnections,
-                    e.ConnectionPoolSettings.MaxConnecting,
-                    e.ConnectionPoolSettings.WaitQueueTimeout.TotalMilliseconds));
+        AddTemplate<ConnectionPoolOpeningEvent, ConnectionSettings>(
+            LogLevel.Debug,
+            CmapCommonParams(MaxIdleTimeMS, MinPoolSize, MaxPoolSize, MaxConnecting, WaitQueueTimeoutMS),
+            (e, _, s) => GetParams(
+                e.ServerId,
+                "Connection pool opening",
+                s.MaxIdleTime.TotalMilliseconds,
+                e.ConnectionPoolSettings.MinConnections,
+                e.ConnectionPoolSettings.MaxConnections,
+                e.ConnectionPoolSettings.MaxConnecting,
+                e.ConnectionPoolSettings.WaitQueueTimeout.TotalMilliseconds));
 
-            AddTemplate<ConnectionPoolOpenedEvent, ConnectionSettings>(
-                LogLevel.Debug,
-                CmapCommonParams(MaxIdleTimeMS, MinPoolSize, MaxPoolSize, MaxConnecting, WaitQueueTimeoutMS),
-                (e, _, s) => GetParams(
-                    e.ServerId,
-                    "Connection pool created",
-                    s.MaxIdleTime.TotalMilliseconds,
-                    e.ConnectionPoolSettings.MinConnections,
-                    e.ConnectionPoolSettings.MaxConnections,
-                    e.ConnectionPoolSettings.MaxConnecting,
-                    e.ConnectionPoolSettings.WaitQueueTimeout.TotalMilliseconds));
+        AddTemplate<ConnectionPoolOpenedEvent, ConnectionSettings>(
+            LogLevel.Debug,
+            CmapCommonParams(MaxIdleTimeMS, MinPoolSize, MaxPoolSize, MaxConnecting, WaitQueueTimeoutMS),
+            (e, _, s) => GetParams(
+                e.ServerId,
+                "Connection pool created",
+                s.MaxIdleTime.TotalMilliseconds,
+                e.ConnectionPoolSettings.MinConnections,
+                e.ConnectionPoolSettings.MaxConnections,
+                e.ConnectionPoolSettings.MaxConnecting,
+                e.ConnectionPoolSettings.WaitQueueTimeout.TotalMilliseconds));
 
-            AddTemplateProvider<ConnectionPoolReadyEvent>(
-                LogLevel.Debug,
-                CmapCommonParams(),
-                (e, _) => GetParams(e.ServerId, "Connection pool ready"));
+        AddTemplateProvider<ConnectionPoolReadyEvent>(
+            LogLevel.Debug,
+            CmapCommonParams(),
+            (e, _) => GetParams(e.ServerId, "Connection pool ready"));
 
-            AddTemplateProvider<ConnectionPoolClearingEvent>(
-                LogLevel.Debug,
-                CmapCommonParams(ServiceId),
-                (e, _) => GetParams(e.ServerId, "Connection pool clearing", e.ServiceId));
+        AddTemplateProvider<ConnectionPoolClearingEvent>(
+            LogLevel.Debug,
+            CmapCommonParams(ServiceId),
+            (e, _) => GetParams(e.ServerId, "Connection pool clearing", e.ServiceId));
 
-            AddTemplateProvider<ConnectionPoolClearedEvent>(
-                LogLevel.Debug,
-                CmapCommonParams(ServiceId),
-                (e, _) => GetParams(e.ServerId, "Connection pool cleared", e.ServiceId));
+        AddTemplateProvider<ConnectionPoolClearedEvent>(
+            LogLevel.Debug,
+            CmapCommonParams(ServiceId),
+            (e, _) => GetParams(e.ServerId, "Connection pool cleared", e.ServiceId));
 
-            AddTemplateProvider<ConnectionPoolClosingEvent>(
-                LogLevel.Debug,
-                CmapCommonParams(),
-                (e, _) => GetParams(e.ServerId, "Connection pool closing"));
+        AddTemplateProvider<ConnectionPoolClosingEvent>(
+            LogLevel.Debug,
+            CmapCommonParams(),
+            (e, _) => GetParams(e.ServerId, "Connection pool closing"));
 
-            AddTemplateProvider<ConnectionPoolClosedEvent>(
-                LogLevel.Debug,
-                CmapCommonParams(),
-                (e, _) => GetParams(e.ServerId, "Connection pool closed"));
-        }
-
-        private static string GetCheckoutFailedReason(ConnectionCheckOutFailedReason connectionCheckOutFailedReason) =>
-            connectionCheckOutFailedReason switch
-            {
-                ConnectionCheckOutFailedReason.ConnectionError => "An error occurred while trying to establish a new connection",
-                ConnectionCheckOutFailedReason.PoolClosed => "Connection pool was closed",
-                ConnectionCheckOutFailedReason.Timeout => "Wait queue timeout elapsed without a connection becoming available",
-                _ => null
-            };
+        AddTemplateProvider<ConnectionPoolClosedEvent>(
+            LogLevel.Debug,
+            CmapCommonParams(),
+            (e, _) => GetParams(e.ServerId, "Connection pool closed"));
     }
+
+    private static string GetCheckoutFailedReason(ConnectionCheckOutFailedReason connectionCheckOutFailedReason) =>
+        connectionCheckOutFailedReason switch
+        {
+            ConnectionCheckOutFailedReason.ConnectionError => "An error occurred while trying to establish a new connection",
+            ConnectionCheckOutFailedReason.PoolClosed => "Connection pool was closed",
+            ConnectionCheckOutFailedReason.Timeout => "Wait queue timeout elapsed without a connection becoming available",
+            _ => null
+        };
 }

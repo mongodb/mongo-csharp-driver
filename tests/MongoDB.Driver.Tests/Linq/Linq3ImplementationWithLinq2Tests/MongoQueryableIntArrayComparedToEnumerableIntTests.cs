@@ -21,63 +21,62 @@ using MongoDB.Driver.Linq.Linq3Implementation;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests
+namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests;
+
+[Trait("Category", "Integration")]
+public class MongoQueryableIntArrayComparedToEnumerableIntTests
 {
-    [Trait("Category", "Integration")]
-    public class MongoQueryableIntArrayComparedToEnumerableIntTests
+    private static readonly IMongoClient s_client;
+    private static readonly IMongoCollection<C> s_collection;
+    private static readonly IMongoDatabase s_database;
+
+    static MongoQueryableIntArrayComparedToEnumerableIntTests()
     {
-        private static readonly IMongoClient s_client;
-        private static readonly IMongoCollection<C> s_collection;
-        private static readonly IMongoDatabase s_database;
+        s_client = DriverTestConfiguration.Client;
+        s_database = s_client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
+        s_collection = s_database.GetCollection<C>(DriverTestConfiguration.CollectionNamespace.CollectionName);
+    }
 
-        static MongoQueryableIntArrayComparedToEnumerableIntTests()
-        {
-            s_client = DriverTestConfiguration.Client;
-            s_database = s_client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
-            s_collection = s_database.GetCollection<C>(DriverTestConfiguration.CollectionNamespace.CollectionName);
-        }
+    public class C
+    {
+        public int[] A { get; set; }
+    }
 
-        public class C
-        {
-            public int[] A { get; set; }
-        }
+    [Theory]
+    [InlineData(new int[] { 1, 2 }, "{ \"A\" : [1, 2] }")]
+    public void Where_operator_equal_should_render_correctly(IEnumerable<int> value, string expectedFilter)
+    {
+        var subject = s_collection.AsQueryable();
+        value = new List<int>(value); // not an array
 
-        [Theory]
-        [InlineData(new int[] { 1, 2 }, "{ \"A\" : [1, 2] }")]
-        public void Where_operator_equal_should_render_correctly(IEnumerable<int> value, string expectedFilter)
-        {
-            var subject = s_collection.AsQueryable();
-            value = new List<int>(value); // not an array
+        var queryable = subject.Where(x => x.A == value);
 
-            var queryable = subject.Where(x => x.A == value);
+        AssertFilter(queryable, expectedFilter);
+    }
 
-            AssertFilter(queryable, expectedFilter);
-        }
+    [Theory]
+    [InlineData(new int[] { 1, 2 }, "{ \"A\" : { \"$ne\" : [1, 2] } }")]
+    public void Where_operator_not_equal_should_render_correctly(IEnumerable<int> value, string expectedFilter)
+    {
+        var subject = s_collection.AsQueryable();
+        value = new List<int>(value); // not an array
 
-        [Theory]
-        [InlineData(new int[] { 1, 2 }, "{ \"A\" : { \"$ne\" : [1, 2] } }")]
-        public void Where_operator_not_equal_should_render_correctly(IEnumerable<int> value, string expectedFilter)
-        {
-            var subject = s_collection.AsQueryable();
-            value = new List<int>(value); // not an array
+        var queryable = subject.Where(x => x.A != value);
 
-            var queryable = subject.Where(x => x.A != value);
+        AssertFilter(queryable, expectedFilter);
+    }
 
-            AssertFilter(queryable, expectedFilter);
-        }
+    private void AssertFilter<T>(IQueryable<T> queryable, string expectedFilter)
+    {
+        var stages = Translate(queryable);
+        stages.Should().HaveCount(1);
+        stages[0].Should().Be($"{{ \"$match\" : {expectedFilter} }}");
+    }
 
-        private void AssertFilter<T>(IQueryable<T> queryable, string expectedFilter)
-        {
-            var stages = Translate(queryable);
-            stages.Should().HaveCount(1);
-            stages[0].Should().Be($"{{ \"$match\" : {expectedFilter} }}");
-        }
-
-        private BsonDocument[] Translate<T>(IQueryable<T> queryable)
-        {
-            var provider = (MongoQueryProvider<T>)queryable.Provider;
-            var executableQuery = ExpressionToExecutableQueryTranslator.Translate<T, T>(provider, queryable.Expression, translationOptions: null);
-            return executableQuery.Pipeline.Ast.Stages.Select(s => (BsonDocument)s.Render()).ToArray();
-        }
+    private BsonDocument[] Translate<T>(IQueryable<T> queryable)
+    {
+        var provider = (MongoQueryProvider<T>)queryable.Provider;
+        var executableQuery = ExpressionToExecutableQueryTranslator.Translate<T, T>(provider, queryable.Expression, translationOptions: null);
+        return executableQuery.Pipeline.Ast.Stages.Select(s => (BsonDocument)s.Render()).ToArray();
     }
 }

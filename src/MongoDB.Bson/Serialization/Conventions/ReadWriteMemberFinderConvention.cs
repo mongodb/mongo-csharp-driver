@@ -15,111 +15,110 @@
 
 using System.Reflection;
 
-namespace MongoDB.Bson.Serialization.Conventions
+namespace MongoDB.Bson.Serialization.Conventions;
+
+/// <summary>
+/// A convention that finds readable and writeable members and adds them to the class map.
+/// </summary>
+public class ReadWriteMemberFinderConvention : ConventionBase, IClassMapConvention
 {
+    private readonly BindingFlags _bindingFlags;
+    private readonly MemberTypes _memberTypes;
+
     /// <summary>
-    /// A convention that finds readable and writeable members and adds them to the class map.
+    /// Initializes a new instance of the <see cref="ReadWriteMemberFinderConvention" /> class.
     /// </summary>
-    public class ReadWriteMemberFinderConvention : ConventionBase, IClassMapConvention
+    public ReadWriteMemberFinderConvention()
+        : this(BindingFlags.Instance | BindingFlags.Public)
+    { }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ReadWriteMemberFinderConvention" /> class.
+    /// </summary>
+    /// <param name="memberTypes">The member types.</param>
+    public ReadWriteMemberFinderConvention(MemberTypes memberTypes)
+        : this(memberTypes, BindingFlags.Instance | BindingFlags.Public)
+    { }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ReadWriteMemberFinderConvention" /> class.
+    /// </summary>
+    /// <param name="bindingFlags">The binding flags.</param>
+    public ReadWriteMemberFinderConvention(BindingFlags bindingFlags)
+        : this(MemberTypes.Field | MemberTypes.Property, bindingFlags)
+    { }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ReadWriteMemberFinderConvention" /> class.
+    /// </summary>
+    /// <param name="memberTypes">The member types.</param>
+    /// <param name="bindingFlags">The binding flags.</param>
+    public ReadWriteMemberFinderConvention(MemberTypes memberTypes, BindingFlags bindingFlags)
     {
-        private readonly BindingFlags _bindingFlags;
-        private readonly MemberTypes _memberTypes;
+        _memberTypes = memberTypes;
+        _bindingFlags = bindingFlags | BindingFlags.DeclaredOnly;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ReadWriteMemberFinderConvention" /> class.
-        /// </summary>
-        public ReadWriteMemberFinderConvention()
-            : this(BindingFlags.Instance | BindingFlags.Public)
-        { }
+    /// <summary>
+    /// Applies a modification to the class map.
+    /// </summary>
+    /// <param name="classMap">The class map.</param>
+    public void Apply(BsonClassMap classMap)
+    {
+        // order is important for backwards compatibility and GetMembers changes the order of finding things.
+        // hence, we'll check member types explicitly instead of letting GetMembers handle it.
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ReadWriteMemberFinderConvention" /> class.
-        /// </summary>
-        /// <param name="memberTypes">The member types.</param>
-        public ReadWriteMemberFinderConvention(MemberTypes memberTypes)
-            : this(memberTypes, BindingFlags.Instance | BindingFlags.Public)
-        { }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ReadWriteMemberFinderConvention" /> class.
-        /// </summary>
-        /// <param name="bindingFlags">The binding flags.</param>
-        public ReadWriteMemberFinderConvention(BindingFlags bindingFlags)
-            : this(MemberTypes.Field | MemberTypes.Property, bindingFlags)
-        { }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ReadWriteMemberFinderConvention" /> class.
-        /// </summary>
-        /// <param name="memberTypes">The member types.</param>
-        /// <param name="bindingFlags">The binding flags.</param>
-        public ReadWriteMemberFinderConvention(MemberTypes memberTypes, BindingFlags bindingFlags)
+        if ((_memberTypes & MemberTypes.Field) == MemberTypes.Field)
         {
-            _memberTypes = memberTypes;
-            _bindingFlags = bindingFlags | BindingFlags.DeclaredOnly;
-        }
-
-        /// <summary>
-        /// Applies a modification to the class map.
-        /// </summary>
-        /// <param name="classMap">The class map.</param>
-        public void Apply(BsonClassMap classMap)
-        {
-            // order is important for backwards compatibility and GetMembers changes the order of finding things.
-            // hence, we'll check member types explicitly instead of letting GetMembers handle it.
-
-            if ((_memberTypes & MemberTypes.Field) == MemberTypes.Field)
+            var fields = classMap.ClassType.GetTypeInfo().GetFields(_bindingFlags);
+            foreach (var field in fields)
             {
-                var fields = classMap.ClassType.GetTypeInfo().GetFields(_bindingFlags);
-                foreach (var field in fields)
-                {
-                    MapField(classMap, field);
-                }
-            }
-
-            if ((_memberTypes & MemberTypes.Property) == MemberTypes.Property)
-            {
-                var properties = classMap.ClassType.GetTypeInfo().GetProperties(_bindingFlags);
-                foreach (var property in properties)
-                {
-                    MapProperty(classMap, property);
-                }
+                MapField(classMap, field);
             }
         }
 
-        private void MapField(BsonClassMap classMap, FieldInfo fieldInfo)
+        if ((_memberTypes & MemberTypes.Property) == MemberTypes.Property)
         {
-            if (fieldInfo.IsInitOnly || fieldInfo.IsLiteral)
+            var properties = classMap.ClassType.GetTypeInfo().GetProperties(_bindingFlags);
+            foreach (var property in properties)
             {
-                // we can't write
-                return;
+                MapProperty(classMap, property);
             }
+        }
+    }
 
-            classMap.MapMember(fieldInfo);
+    private void MapField(BsonClassMap classMap, FieldInfo fieldInfo)
+    {
+        if (fieldInfo.IsInitOnly || fieldInfo.IsLiteral)
+        {
+            // we can't write
+            return;
         }
 
-        private void MapProperty(BsonClassMap classMap, PropertyInfo propertyInfo)
+        classMap.MapMember(fieldInfo);
+    }
+
+    private void MapProperty(BsonClassMap classMap, PropertyInfo propertyInfo)
+    {
+        if (!propertyInfo.CanRead || !propertyInfo.CanWrite)
         {
-            if (!propertyInfo.CanRead || !propertyInfo.CanWrite)
-            {
-                // only read and write properties are mapped
-                return;
-            }
-
-            // skip indexers
-            if (propertyInfo.GetIndexParameters().Length != 0)
-            {
-                return;
-            }
-
-            // skip overridden properties (they are already included by the base class)
-            var getMethodInfo = propertyInfo.GetMethod;
-            if (getMethodInfo.IsVirtual && getMethodInfo.GetBaseDefinition().DeclaringType != classMap.ClassType)
-            {
-                return;
-            }
-
-            classMap.MapMember(propertyInfo);
+            // only read and write properties are mapped
+            return;
         }
+
+        // skip indexers
+        if (propertyInfo.GetIndexParameters().Length != 0)
+        {
+            return;
+        }
+
+        // skip overridden properties (they are already included by the base class)
+        var getMethodInfo = propertyInfo.GetMethod;
+        if (getMethodInfo.IsVirtual && getMethodInfo.GetBaseDefinition().DeclaringType != classMap.ClassType)
+        {
+            return;
+        }
+
+        classMap.MapMember(propertyInfo);
     }
 }

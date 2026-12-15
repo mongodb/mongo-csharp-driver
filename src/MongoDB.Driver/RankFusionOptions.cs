@@ -15,23 +15,22 @@
 
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents options for the $rankFusion stage.
+/// </summary>
+/// <typeparam name="TOutput">The type of the output documents.</typeparam>
+public sealed class RankFusionOptions<TOutput>
 {
     /// <summary>
-    /// Represents options for the $rankFusion stage.
+    /// Gets or sets the output serializer.
     /// </summary>
-    /// <typeparam name="TOutput">The type of the output documents.</typeparam>
-    public sealed class RankFusionOptions<TOutput>
-    {
-        /// <summary>
-        /// Gets or sets the output serializer.
-        /// </summary>
-        public IBsonSerializer<TOutput> OutputSerializer { get; set; }
+    public IBsonSerializer<TOutput> OutputSerializer { get; set; }
 
-        /// <summary>
-        /// Flag that specifies whether to make a detailed breakdown of the score for each document available as metadata.
-        /// Setting this to true adds score information accessible via $meta, which can then be optionally projected in results.
-        /// </summary>
-        public bool ScoreDetails { get; set; }
-    }
+    /// <summary>
+    /// Flag that specifies whether to make a detailed breakdown of the score for each document available as metadata.
+    /// Setting this to true adds score information accessible via $meta, which can then be optionally projected in results.
+    /// </summary>
+    public bool ScoreDetails { get; set; }
 }

@@ -24,191 +24,190 @@ using MongoDB.Driver.Linq.Linq3Implementation.Translators;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators;
+
+public class ModuloComparisonExpressionToFilterTranslatorTests
 {
-    public class ModuloComparisonExpressionToFilterTranslatorTests
+    [Fact]
+    public void Translate_should_return_expected_result_with_byte_arguments()
     {
-        [Fact]
-        public void Translate_should_return_expected_result_with_byte_arguments()
-        {
-            var (lambdaExpression, expression) = CreateExpression((C c) => c.Byte % 2 == 1);
-            var context = CreateContext(lambdaExpression);
-            var canTranslate = ModuloComparisonExpressionToFilterTranslator.CanTranslate(expression.Left, expression.Right, out var moduloExpression, out var remainderExpression);
-            canTranslate.Should().BeTrue();
+        var (lambdaExpression, expression) = CreateExpression((C c) => c.Byte % 2 == 1);
+        var context = CreateContext(lambdaExpression);
+        var canTranslate = ModuloComparisonExpressionToFilterTranslator.CanTranslate(expression.Left, expression.Right, out var moduloExpression, out var remainderExpression);
+        canTranslate.Should().BeTrue();
 
-            var result = ModuloComparisonExpressionToFilterTranslator.Translate(context, expression, moduloExpression, remainderExpression);
+        var result = ModuloComparisonExpressionToFilterTranslator.Translate(context, expression, moduloExpression, remainderExpression);
 
-            Assert(result, "Byte", 2, 1);
-        }
+        Assert(result, "Byte", 2, 1);
+    }
 
-        [Fact]
-        public void Translate_should_return_expected_result_with_decimal_arguments()
-        {
-            var (lambdaExpression, expression) = CreateExpression((C c) => c.Decimal % 2 == 1);
-            var context = CreateContext(lambdaExpression);
-            var canTranslate = ModuloComparisonExpressionToFilterTranslator.CanTranslate(expression.Left, expression.Right, out var moduloExpression, out var remainderExpression);
-            canTranslate.Should().BeTrue();
+    [Fact]
+    public void Translate_should_return_expected_result_with_decimal_arguments()
+    {
+        var (lambdaExpression, expression) = CreateExpression((C c) => c.Decimal % 2 == 1);
+        var context = CreateContext(lambdaExpression);
+        var canTranslate = ModuloComparisonExpressionToFilterTranslator.CanTranslate(expression.Left, expression.Right, out var moduloExpression, out var remainderExpression);
+        canTranslate.Should().BeTrue();
 
-            var result = ModuloComparisonExpressionToFilterTranslator.Translate(context, expression, moduloExpression, remainderExpression);
+        var result = ModuloComparisonExpressionToFilterTranslator.Translate(context, expression, moduloExpression, remainderExpression);
 
-            Assert(result, "Decimal", 2M, 1M);
-        }
+        Assert(result, "Decimal", 2M, 1M);
+    }
 
-        [Fact]
-        public void Translate_should_return_expected_result_with_double_arguments()
-        {
-            var (lambdaExpression, expression) = CreateExpression((C c) => c.Double % 2 == 1);
-            var context = CreateContext(lambdaExpression);
-            var canTranslate = ModuloComparisonExpressionToFilterTranslator.CanTranslate(expression.Left, expression.Right, out var moduloExpression, out var remainderExpression);
-            canTranslate.Should().BeTrue();
+    [Fact]
+    public void Translate_should_return_expected_result_with_double_arguments()
+    {
+        var (lambdaExpression, expression) = CreateExpression((C c) => c.Double % 2 == 1);
+        var context = CreateContext(lambdaExpression);
+        var canTranslate = ModuloComparisonExpressionToFilterTranslator.CanTranslate(expression.Left, expression.Right, out var moduloExpression, out var remainderExpression);
+        canTranslate.Should().BeTrue();
 
-            var result = ModuloComparisonExpressionToFilterTranslator.Translate(context, expression, moduloExpression, remainderExpression);
+        var result = ModuloComparisonExpressionToFilterTranslator.Translate(context, expression, moduloExpression, remainderExpression);
 
-            Assert(result, "Double", 2.0, 1.0);
-        }
+        Assert(result, "Double", 2.0, 1.0);
+    }
 
-        [Fact]
-        public void Translate_should_return_expected_result_with_float_arguments()
-        {
-            var (lambdaExpression, expression) = CreateExpression((C c) => c.Float % 2 == 1);
-            var context = CreateContext(lambdaExpression);
-            var canTranslate = ModuloComparisonExpressionToFilterTranslator.CanTranslate(expression.Left, expression.Right, out var moduloExpression, out var remainderExpression);
-            canTranslate.Should().BeTrue();
+    [Fact]
+    public void Translate_should_return_expected_result_with_float_arguments()
+    {
+        var (lambdaExpression, expression) = CreateExpression((C c) => c.Float % 2 == 1);
+        var context = CreateContext(lambdaExpression);
+        var canTranslate = ModuloComparisonExpressionToFilterTranslator.CanTranslate(expression.Left, expression.Right, out var moduloExpression, out var remainderExpression);
+        canTranslate.Should().BeTrue();
 
-            var result = ModuloComparisonExpressionToFilterTranslator.Translate(context, expression, moduloExpression, remainderExpression);
+        var result = ModuloComparisonExpressionToFilterTranslator.Translate(context, expression, moduloExpression, remainderExpression);
 
-            Assert(result, "Float", 2.0F, 1.0F);
-        }
+        Assert(result, "Float", 2.0F, 1.0F);
+    }
 
-        [Fact]
-        public void Translate_should_return_expected_result_with_int16_arguments()
-        {
-            var (lambdaExpression, expression) = CreateExpression((C c) => c.Int16 % 2 == 1);
-            var context = CreateContext(lambdaExpression);
-            var canTranslate = ModuloComparisonExpressionToFilterTranslator.CanTranslate(expression.Left, expression.Right, out var moduloExpression, out var remainderExpression);
-            canTranslate.Should().BeTrue();
+    [Fact]
+    public void Translate_should_return_expected_result_with_int16_arguments()
+    {
+        var (lambdaExpression, expression) = CreateExpression((C c) => c.Int16 % 2 == 1);
+        var context = CreateContext(lambdaExpression);
+        var canTranslate = ModuloComparisonExpressionToFilterTranslator.CanTranslate(expression.Left, expression.Right, out var moduloExpression, out var remainderExpression);
+        canTranslate.Should().BeTrue();
 
-            var result = ModuloComparisonExpressionToFilterTranslator.Translate(context, expression, moduloExpression, remainderExpression);
+        var result = ModuloComparisonExpressionToFilterTranslator.Translate(context, expression, moduloExpression, remainderExpression);
 
-            Assert(result, "Int16", 2, 1);
-        }
+        Assert(result, "Int16", 2, 1);
+    }
 
-        [Fact]
-        public void Translate_should_return_expected_result_with_int32_arguments()
-        {
-            var (lambdaExpression, expression) = CreateExpression((C c) => c.Int32 % 2 == 1);
-            var context = CreateContext(lambdaExpression);
-            var canTranslate = ModuloComparisonExpressionToFilterTranslator.CanTranslate(expression.Left, expression.Right, out var moduloExpression, out var remainderExpression);
-            canTranslate.Should().BeTrue();
+    [Fact]
+    public void Translate_should_return_expected_result_with_int32_arguments()
+    {
+        var (lambdaExpression, expression) = CreateExpression((C c) => c.Int32 % 2 == 1);
+        var context = CreateContext(lambdaExpression);
+        var canTranslate = ModuloComparisonExpressionToFilterTranslator.CanTranslate(expression.Left, expression.Right, out var moduloExpression, out var remainderExpression);
+        canTranslate.Should().BeTrue();
 
-            var result = ModuloComparisonExpressionToFilterTranslator.Translate(context, expression, moduloExpression, remainderExpression);
+        var result = ModuloComparisonExpressionToFilterTranslator.Translate(context, expression, moduloExpression, remainderExpression);
 
-            Assert(result, "Int32", 2, 1);
-        }
+        Assert(result, "Int32", 2, 1);
+    }
 
-        [Fact]
-        public void Translate_should_return_expected_result_with_int64_arguments()
-        {
-            var (lambdaExpression, expression) = CreateExpression((C c) => c.Int64 % 2 == 1);
-            var context = CreateContext(lambdaExpression);
-            var canTranslate = ModuloComparisonExpressionToFilterTranslator.CanTranslate(expression.Left, expression.Right, out var moduloExpression, out var remainderExpression);
-            canTranslate.Should().BeTrue();
+    [Fact]
+    public void Translate_should_return_expected_result_with_int64_arguments()
+    {
+        var (lambdaExpression, expression) = CreateExpression((C c) => c.Int64 % 2 == 1);
+        var context = CreateContext(lambdaExpression);
+        var canTranslate = ModuloComparisonExpressionToFilterTranslator.CanTranslate(expression.Left, expression.Right, out var moduloExpression, out var remainderExpression);
+        canTranslate.Should().BeTrue();
 
-            var result = ModuloComparisonExpressionToFilterTranslator.Translate(context, expression, moduloExpression, remainderExpression);
+        var result = ModuloComparisonExpressionToFilterTranslator.Translate(context, expression, moduloExpression, remainderExpression);
 
-            Assert(result, "Int64", 2L, 1L);
-        }
+        Assert(result, "Int64", 2L, 1L);
+    }
 
-        [Fact]
-        public void Translate_should_return_expected_result_with_sbyte_arguments()
-        {
-            var (lambdaExpression, expression) = CreateExpression((C c) => c.SByte % 2 == 1);
-            var context = CreateContext(lambdaExpression);
-            var canTranslate = ModuloComparisonExpressionToFilterTranslator.CanTranslate(expression.Left, expression.Right, out var moduloExpression, out var remainderExpression);
-            canTranslate.Should().BeTrue();
+    [Fact]
+    public void Translate_should_return_expected_result_with_sbyte_arguments()
+    {
+        var (lambdaExpression, expression) = CreateExpression((C c) => c.SByte % 2 == 1);
+        var context = CreateContext(lambdaExpression);
+        var canTranslate = ModuloComparisonExpressionToFilterTranslator.CanTranslate(expression.Left, expression.Right, out var moduloExpression, out var remainderExpression);
+        canTranslate.Should().BeTrue();
 
-            var result = ModuloComparisonExpressionToFilterTranslator.Translate(context, expression, moduloExpression, remainderExpression);
+        var result = ModuloComparisonExpressionToFilterTranslator.Translate(context, expression, moduloExpression, remainderExpression);
 
-            Assert(result, "SByte", 2, 1);
-        }
+        Assert(result, "SByte", 2, 1);
+    }
 
-        [Fact]
-        public void Translate_should_return_expected_result_with_uint16_arguments()
-        {
-            var (lambdaExpression, expression) = CreateExpression((C c) => c.UInt16 % 2 == 1);
-            var context = CreateContext(lambdaExpression);
-            var canTranslate = ModuloComparisonExpressionToFilterTranslator.CanTranslate(expression.Left, expression.Right, out var moduloExpression, out var remainderExpression);
-            canTranslate.Should().BeTrue();
+    [Fact]
+    public void Translate_should_return_expected_result_with_uint16_arguments()
+    {
+        var (lambdaExpression, expression) = CreateExpression((C c) => c.UInt16 % 2 == 1);
+        var context = CreateContext(lambdaExpression);
+        var canTranslate = ModuloComparisonExpressionToFilterTranslator.CanTranslate(expression.Left, expression.Right, out var moduloExpression, out var remainderExpression);
+        canTranslate.Should().BeTrue();
 
-            var result = ModuloComparisonExpressionToFilterTranslator.Translate(context, expression, moduloExpression, remainderExpression);
+        var result = ModuloComparisonExpressionToFilterTranslator.Translate(context, expression, moduloExpression, remainderExpression);
 
-            Assert(result, "UInt16", 2, 1);
-        }
+        Assert(result, "UInt16", 2, 1);
+    }
 
-        [Fact]
-        public void Translate_should_return_expected_result_with_uint32_arguments()
-        {
-            var (lambdaExpression, expression) = CreateExpression((C c) => c.UInt32 % 2 == 1);
-            var context = CreateContext(lambdaExpression);
-            var canTranslate = ModuloComparisonExpressionToFilterTranslator.CanTranslate(expression.Left, expression.Right, out var moduloExpression, out var remainderExpression);
-            canTranslate.Should().BeTrue();
+    [Fact]
+    public void Translate_should_return_expected_result_with_uint32_arguments()
+    {
+        var (lambdaExpression, expression) = CreateExpression((C c) => c.UInt32 % 2 == 1);
+        var context = CreateContext(lambdaExpression);
+        var canTranslate = ModuloComparisonExpressionToFilterTranslator.CanTranslate(expression.Left, expression.Right, out var moduloExpression, out var remainderExpression);
+        canTranslate.Should().BeTrue();
 
-            var result = ModuloComparisonExpressionToFilterTranslator.Translate(context, expression, moduloExpression, remainderExpression);
+        var result = ModuloComparisonExpressionToFilterTranslator.Translate(context, expression, moduloExpression, remainderExpression);
 
-            Assert(result, "UInt32", 2L, 1L);
-        }
+        Assert(result, "UInt32", 2L, 1L);
+    }
 
-        [Fact]
-        public void Translate_should_return_expected_result_with_uint64_arguments()
-        {
-            var (lambdaExpression, expression) = CreateExpression((C c) => c.UInt64 % 2 == 1);
-            var context = CreateContext(lambdaExpression);
-            var canTranslate = ModuloComparisonExpressionToFilterTranslator.CanTranslate(expression.Left, expression.Right, out var moduloExpression, out var remainderExpression);
-            canTranslate.Should().BeTrue();
+    [Fact]
+    public void Translate_should_return_expected_result_with_uint64_arguments()
+    {
+        var (lambdaExpression, expression) = CreateExpression((C c) => c.UInt64 % 2 == 1);
+        var context = CreateContext(lambdaExpression);
+        var canTranslate = ModuloComparisonExpressionToFilterTranslator.CanTranslate(expression.Left, expression.Right, out var moduloExpression, out var remainderExpression);
+        canTranslate.Should().BeTrue();
 
-            var result = ModuloComparisonExpressionToFilterTranslator.Translate(context, expression, moduloExpression, remainderExpression);
+        var result = ModuloComparisonExpressionToFilterTranslator.Translate(context, expression, moduloExpression, remainderExpression);
 
-            Assert(result, "UInt64", 2L, 1L);
-        }
+        Assert(result, "UInt64", 2L, 1L);
+    }
 
-        private void Assert(AstFilter result, string path, BsonValue divisor, BsonValue remainder)
-        {
-            var fieldOperationFilter = result.Should().BeOfType<AstFieldOperationFilter>().Subject;
-            fieldOperationFilter.Field.Path.Should().Be(path);
-            var modFilterOperation = fieldOperationFilter.Operation.Should().BeOfType<AstModFilterOperation>().Subject;
-            modFilterOperation.Divisor.Should().Be(divisor);
-            modFilterOperation.Remainder.Should().Be(remainder);
-        }
+    private void Assert(AstFilter result, string path, BsonValue divisor, BsonValue remainder)
+    {
+        var fieldOperationFilter = result.Should().BeOfType<AstFieldOperationFilter>().Subject;
+        fieldOperationFilter.Field.Path.Should().Be(path);
+        var modFilterOperation = fieldOperationFilter.Operation.Should().BeOfType<AstModFilterOperation>().Subject;
+        modFilterOperation.Divisor.Should().Be(divisor);
+        modFilterOperation.Remainder.Should().Be(remainder);
+    }
 
-        private TranslationContext CreateContext(LambdaExpression lambda)
-        {
-            var parameter = lambda.Parameters.Single();
-            var serializationDomain = BsonSerializer.DefaultSerializationDomain;
-            var serializer = serializationDomain.LookupSerializer(parameter.Type);
-            var context = TranslationContext.Create(serializationDomain, lambda, parameter, serializer, translationOptions: null);
-            var symbol = context.CreateSymbol(parameter, serializer, isCurrent: true);
-            return context.WithSymbol(symbol);
-        }
+    private TranslationContext CreateContext(LambdaExpression lambda)
+    {
+        var parameter = lambda.Parameters.Single();
+        var serializationDomain = BsonSerializer.DefaultSerializationDomain;
+        var serializer = serializationDomain.LookupSerializer(parameter.Type);
+        var context = TranslationContext.Create(serializationDomain, lambda, parameter, serializer, translationOptions: null);
+        var symbol = context.CreateSymbol(parameter, serializer, isCurrent: true);
+        return context.WithSymbol(symbol);
+    }
 
-        private (LambdaExpression, BinaryExpression) CreateExpression<TField>(Expression<Func<TField, bool>> lambda)
-        {
-            var expression = (BinaryExpression)lambda.Body;
-            return (lambda, expression);
-        }
+    private (LambdaExpression, BinaryExpression) CreateExpression<TField>(Expression<Func<TField, bool>> lambda)
+    {
+        var expression = (BinaryExpression)lambda.Body;
+        return (lambda, expression);
+    }
 
-        private class C
-        {
-            public byte Byte { get; set; }
-            public decimal Decimal { get; set; }
-            public double Double { get; set; }
-            public float Float { get; set; }
-            public short Int16 { get; set; }
-            public int Int32 { get; set; }
-            public long Int64 { get; set; }
-            public sbyte SByte { get; set; }
-            public ushort UInt16 { get; set; }
-            public uint UInt32 { get; set; }
-            public ulong UInt64 { get; set; }
-        }
+    private class C
+    {
+        public byte Byte { get; set; }
+        public decimal Decimal { get; set; }
+        public double Double { get; set; }
+        public float Float { get; set; }
+        public short Int16 { get; set; }
+        public int Int32 { get; set; }
+        public long Int64 { get; set; }
+        public sbyte SByte { get; set; }
+        public ushort UInt16 { get; set; }
+        public uint UInt32 { get; set; }
+        public ulong UInt64 { get; set; }
     }
 }

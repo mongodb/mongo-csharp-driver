@@ -13,10 +13,9 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Driver.Core.Events;
+
+internal interface IEvent
 {
-    internal interface IEvent
-    {
-        EventType Type { get; }
-    }
+    EventType Type { get; }
 }

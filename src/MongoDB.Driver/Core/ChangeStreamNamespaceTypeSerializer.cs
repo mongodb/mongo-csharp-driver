@@ -16,11 +16,10 @@
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver.Core
+namespace MongoDB.Driver.Core;
+
+internal static class ChangeStreamNamespaceTypeSerializer
 {
-    internal static class ChangeStreamNamespaceTypeSerializer
-    {
-        public static IBsonSerializer Instance = new EnumSerializer<ChangeStreamNamespaceType>();
-    }
+    public static IBsonSerializer Instance = new EnumSerializer<ChangeStreamNamespaceType>();
 }
 

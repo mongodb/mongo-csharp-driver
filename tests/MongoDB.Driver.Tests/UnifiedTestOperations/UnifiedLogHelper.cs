@@ -21,81 +21,80 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Logging;
 using MongoDB.Driver.Core.TestHelpers.Logging;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public static class UnifiedLogHelper
 {
-    public static class UnifiedLogHelper
+    public static LogEntry[] FilterLogs(
+        LogEntry[] logs,
+        string clientId,
+        int clusterId,
+        Dictionary<string, Dictionary<string, LogLevel>> componentsVerbosity,
+        BsonArray logsToIgnore,
+        Predicate<LogEntry> filter = null)
     {
-        public static LogEntry[] FilterLogs(
-            LogEntry[] logs,
-            string clientId,
-            int clusterId,
-            Dictionary<string, Dictionary<string, LogLevel>> componentsVerbosity,
-            BsonArray logsToIgnore,
-            Predicate<LogEntry> filter = null)
+        var clientConfiguration = componentsVerbosity[clientId];
+        var logMessagesToIgnore = ExtractMessagesToIgnore(logsToIgnore);
+
+        var result = logs.Where(l =>
+            l.ClusterId == clusterId &&
+            filter?.Invoke(l) != false &&
+            clientConfiguration.TryGetValue(l.Category, out var logLevel) &&
+            l.LogLevel >= logLevel &&
+            ShouldNotIgnoreLogMessage(l))
+            .ToArray();
+
+        bool ShouldNotIgnoreLogMessage(LogEntry logEntry) =>
+            logMessagesToIgnore?.FirstOrDefault(l =>
+                l.LogLevel == logEntry.LogLevel &&
+                l.Category == logEntry.Category &&
+                l.Message == logEntry.Message) == null;
+
+        return result;
+    }
+
+    public static string ParseCategory(string category) =>
+       category switch
+       {
+           "client" => LogCategoryHelper.GetCategoryName<LogCategories.Client>(),
+           "command" => LogCategoryHelper.GetCategoryName<LogCategories.Command>(),
+           "connection" => LogCategoryHelper.GetCategoryName<LogCategories.Connection>(),
+           "topology" => LogCategoryHelper.GetCategoryName<LogCategories.SDAM>(),
+           "serverSelection" => LogCategoryHelper.GetCategoryName<LogCategories.ServerSelection>(),
+           _ => throw new ArgumentOutOfRangeException(nameof(category), category)
+       };
+
+    public static LogLevel ParseLogLevel(string logLevel) =>
+        logLevel switch
         {
-            var clientConfiguration = componentsVerbosity[clientId];
-            var logMessagesToIgnore = ExtractMessagesToIgnore(logsToIgnore);
-
-            var result = logs.Where(l =>
-                l.ClusterId == clusterId &&
-                filter?.Invoke(l) != false &&
-                clientConfiguration.TryGetValue(l.Category, out var logLevel) &&
-                l.LogLevel >= logLevel &&
-                ShouldNotIgnoreLogMessage(l))
-                .ToArray();
-
-            bool ShouldNotIgnoreLogMessage(LogEntry logEntry) =>
-                logMessagesToIgnore?.FirstOrDefault(l =>
-                    l.LogLevel == logEntry.LogLevel &&
-                    l.Category == logEntry.Category &&
-                    l.Message == logEntry.Message) == null;
-
-            return result;
-        }
-
-        public static string ParseCategory(string category) =>
-           category switch
-           {
-               "client" => LogCategoryHelper.GetCategoryName<LogCategories.Client>(),
-               "command" => LogCategoryHelper.GetCategoryName<LogCategories.Command>(),
-               "connection" => LogCategoryHelper.GetCategoryName<LogCategories.Connection>(),
-               "topology" => LogCategoryHelper.GetCategoryName<LogCategories.SDAM>(),
-               "serverSelection" => LogCategoryHelper.GetCategoryName<LogCategories.ServerSelection>(),
-               _ => throw new ArgumentOutOfRangeException(nameof(category), category)
-           };
-
-        public static LogLevel ParseLogLevel(string logLevel) =>
-            logLevel switch
-            {
-                "error" => LogLevel.Error,
-                "warning" => LogLevel.Warning,
-                "info" or "notice" => LogLevel.Information,
-                "debug" => LogLevel.Debug,
-                "trace" => LogLevel.Trace,
-                _ => throw new ArgumentOutOfRangeException(nameof(logLevel), logLevel)
-            };
+            "error" => LogLevel.Error,
+            "warning" => LogLevel.Warning,
+            "info" or "notice" => LogLevel.Information,
+            "debug" => LogLevel.Debug,
+            "trace" => LogLevel.Trace,
+            _ => throw new ArgumentOutOfRangeException(nameof(logLevel), logLevel)
+        };
 
 
-        private static LogEntry[] ExtractMessagesToIgnore(BsonArray logsToIgnore)
+    private static LogEntry[] ExtractMessagesToIgnore(BsonArray logsToIgnore)
+    {
+        var logMessagesToIgnore = new List<LogEntry>();
+
+        if (logsToIgnore != null)
         {
-            var logMessagesToIgnore = new List<LogEntry>();
-
-            if (logsToIgnore != null)
+            foreach (var logToIgnore in logsToIgnore.Cast<BsonDocument>())
             {
-                foreach (var logToIgnore in logsToIgnore.Cast<BsonDocument>())
-                {
-                    var category = ParseCategory(logToIgnore["component"].AsString);
-                    var logLevel = ParseLogLevel(logToIgnore["level"].AsString);
-                    var message =
-                        logToIgnore.TryGetValue("data", out var logData) &&
-                        logData.AsBsonDocument.TryGetValue("message", out var messageValue) &&
-                        messageValue.IsString ? messageValue.AsString : null;
+                var category = ParseCategory(logToIgnore["component"].AsString);
+                var logLevel = ParseLogLevel(logToIgnore["level"].AsString);
+                var message =
+                    logToIgnore.TryGetValue("data", out var logData) &&
+                    logData.AsBsonDocument.TryGetValue("message", out var messageValue) &&
+                    messageValue.IsString ? messageValue.AsString : null;
 
-                    logMessagesToIgnore.Add(new LogEntry(logLevel, category, new[] { new KeyValuePair<string, object>("Message", message) }, null, null));
-                }
+                logMessagesToIgnore.Add(new LogEntry(logLevel, category, new[] { new KeyValuePair<string, object>("Message", message) }, null, null));
             }
-
-            return logMessagesToIgnore.ToArray();
         }
+
+        return logMessagesToIgnore.ToArray();
     }
 }

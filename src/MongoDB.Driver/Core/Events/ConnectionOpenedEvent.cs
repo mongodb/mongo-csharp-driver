@@ -19,91 +19,90 @@ using MongoDB.Driver.Core.Configuration;
 using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Driver.Core.Events;
+
+/// <summary>
+/// Occurs after a connection is opened.
+/// </summary>
+public struct ConnectionOpenedEvent : IEvent
 {
+    private readonly ConnectionId _connectionId;
+    private readonly ConnectionSettings _connectionSettings;
+    private readonly TimeSpan _duration;
+    private readonly long? _operationId;
+    private readonly DateTime _timestamp;
+
     /// <summary>
-    /// Occurs after a connection is opened.
+    /// Initializes a new instance of the <see cref="ConnectionOpenedEvent" /> struct.
     /// </summary>
-    public struct ConnectionOpenedEvent : IEvent
+    /// <param name="connectionId">The connection identifier.</param>
+    /// <param name="connectionSettings">The connection settings.</param>
+    /// <param name="duration">The duration of time it took to open the connection.</param>
+    /// <param name="operationId">The operation identifier.</param>
+    public ConnectionOpenedEvent(ConnectionId connectionId, ConnectionSettings connectionSettings, TimeSpan duration, long? operationId)
     {
-        private readonly ConnectionId _connectionId;
-        private readonly ConnectionSettings _connectionSettings;
-        private readonly TimeSpan _duration;
-        private readonly long? _operationId;
-        private readonly DateTime _timestamp;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ConnectionOpenedEvent" /> struct.
-        /// </summary>
-        /// <param name="connectionId">The connection identifier.</param>
-        /// <param name="connectionSettings">The connection settings.</param>
-        /// <param name="duration">The duration of time it took to open the connection.</param>
-        /// <param name="operationId">The operation identifier.</param>
-        public ConnectionOpenedEvent(ConnectionId connectionId, ConnectionSettings connectionSettings, TimeSpan duration, long? operationId)
-        {
-            _connectionId = connectionId;
-            _connectionSettings = connectionSettings;
-            _duration = duration;
-            _operationId = operationId;
-            _timestamp = DateTime.UtcNow;
-        }
-
-        /// <summary>
-        /// Gets the cluster identifier.
-        /// </summary>
-        public ClusterId ClusterId
-        {
-            get { return _connectionId.ServerId.ClusterId; }
-        }
-
-        /// <summary>
-        /// Gets the connection identifier.
-        /// </summary>
-        public ConnectionId ConnectionId
-        {
-            get { return _connectionId; }
-        }
-
-        /// <summary>
-        /// Gets the connection settings.
-        /// </summary>
-        public ConnectionSettings ConnectionSettings
-        {
-            get { return _connectionSettings; }
-        }
-
-        /// <summary>
-        /// Gets the duration of time it took to open the connection.
-        /// </summary>
-        public TimeSpan Duration
-        {
-            get { return _duration; }
-        }
-
-        /// <summary>
-        /// Gets the operation identifier.
-        /// </summary>
-        public long? OperationId
-        {
-            get { return _operationId; }
-        }
-
-        /// <summary>
-        /// Gets the server identifier.
-        /// </summary>
-        public ServerId ServerId
-        {
-            get { return _connectionId.ServerId; }
-        }
-
-        /// <summary>
-        /// Gets the timestamp.
-        /// </summary>
-        public DateTime Timestamp
-        {
-            get { return _timestamp; }
-        }
-
-        EventType IEvent.Type => EventType.ConnectionOpened;
+        _connectionId = connectionId;
+        _connectionSettings = connectionSettings;
+        _duration = duration;
+        _operationId = operationId;
+        _timestamp = DateTime.UtcNow;
     }
+
+    /// <summary>
+    /// Gets the cluster identifier.
+    /// </summary>
+    public ClusterId ClusterId
+    {
+        get { return _connectionId.ServerId.ClusterId; }
+    }
+
+    /// <summary>
+    /// Gets the connection identifier.
+    /// </summary>
+    public ConnectionId ConnectionId
+    {
+        get { return _connectionId; }
+    }
+
+    /// <summary>
+    /// Gets the connection settings.
+    /// </summary>
+    public ConnectionSettings ConnectionSettings
+    {
+        get { return _connectionSettings; }
+    }
+
+    /// <summary>
+    /// Gets the duration of time it took to open the connection.
+    /// </summary>
+    public TimeSpan Duration
+    {
+        get { return _duration; }
+    }
+
+    /// <summary>
+    /// Gets the operation identifier.
+    /// </summary>
+    public long? OperationId
+    {
+        get { return _operationId; }
+    }
+
+    /// <summary>
+    /// Gets the server identifier.
+    /// </summary>
+    public ServerId ServerId
+    {
+        get { return _connectionId.ServerId; }
+    }
+
+    /// <summary>
+    /// Gets the timestamp.
+    /// </summary>
+    public DateTime Timestamp
+    {
+        get { return _timestamp; }
+    }
+
+    EventType IEvent.Type => EventType.ConnectionOpened;
 }

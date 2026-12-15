@@ -17,39 +17,38 @@ using System;
 using System.Linq;
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Serializers
+namespace MongoDB.Driver.Linq.Linq3Implementation.Serializers;
+
+internal interface INestedAsOrderedQueryableSerializer : INestedAsQueryableSerializer
 {
-    internal interface INestedAsOrderedQueryableSerializer : INestedAsQueryableSerializer
+}
+
+internal class NestedAsOrderedQueryableSerializer<TITem> : IOrderedQueryableSerializer<TITem>, INestedAsOrderedQueryableSerializer
+{
+    public NestedAsOrderedQueryableSerializer(IBsonSerializer<TITem> itemSerializer)
+        : base(itemSerializer)
     {
     }
+}
 
-    internal class NestedAsOrderedQueryableSerializer<TITem> : IOrderedQueryableSerializer<TITem>, INestedAsOrderedQueryableSerializer
+internal static class NestedAsOrderedQueryableSerializer
+{
+    public static IBsonSerializer Create(IBsonSerializer itemSerializer)
     {
-        public NestedAsOrderedQueryableSerializer(IBsonSerializer<TITem> itemSerializer)
-            : base(itemSerializer)
-        {
-        }
+        var itemType = itemSerializer.ValueType;
+        var serializerType = typeof(NestedAsOrderedQueryableSerializer<>).MakeGenericType(itemType);
+        return (IBsonSerializer)Activator.CreateInstance(serializerType, itemSerializer);
     }
 
-    internal static class NestedAsOrderedQueryableSerializer
+    public static IBsonSerializer CreateIOrderedEnumerableOrNestedAsOrderedQueryableSerializer(Type resultType, IBsonSerializer itemSerializer)
     {
-        public static IBsonSerializer Create(IBsonSerializer itemSerializer)
+        if (resultType.IsConstructedGenericType && resultType.GetGenericTypeDefinition() == typeof(IOrderedQueryable<>))
         {
-            var itemType = itemSerializer.ValueType;
-            var serializerType = typeof(NestedAsOrderedQueryableSerializer<>).MakeGenericType(itemType);
-            return (IBsonSerializer)Activator.CreateInstance(serializerType, itemSerializer);
+            return NestedAsOrderedQueryableSerializer.Create(itemSerializer);
         }
-
-        public static IBsonSerializer CreateIOrderedEnumerableOrNestedAsOrderedQueryableSerializer(Type resultType, IBsonSerializer itemSerializer)
+        else
         {
-            if (resultType.IsConstructedGenericType && resultType.GetGenericTypeDefinition() == typeof(IOrderedQueryable<>))
-            {
-                return NestedAsOrderedQueryableSerializer.Create(itemSerializer);
-            }
-            else
-            {
-                return IOrderedEnumerableSerializer.Create(itemSerializer);
-            }
+            return IOrderedEnumerableSerializer.Create(itemSerializer);
         }
     }
 }

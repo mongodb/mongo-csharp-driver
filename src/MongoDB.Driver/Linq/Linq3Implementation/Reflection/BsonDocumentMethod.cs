@@ -16,23 +16,22 @@
 using System.Reflection;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
+namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection;
+
+internal static class BsonDocumentMethod
 {
-    internal static class BsonDocumentMethod
+    private static readonly MethodInfo s_addWithNameAndValue;
+    private static readonly MethodInfo s_getItemWithIndex;
+    private static readonly MethodInfo s_getItemWithName;
+
+    static BsonDocumentMethod()
     {
-        private static readonly MethodInfo s_addWithNameAndValue;
-        private static readonly MethodInfo s_getItemWithIndex;
-        private static readonly MethodInfo s_getItemWithName;
-
-        static BsonDocumentMethod()
-        {
-            s_addWithNameAndValue = ReflectionInfo.Method((BsonDocument document, string name, BsonValue value) => document.Add(name, value));
-            s_getItemWithIndex = ReflectionInfo.Method((BsonDocument document, int index) => document[index]);
-            s_getItemWithName = ReflectionInfo.Method((BsonDocument document, string name) => document[name]);
-        }
-
-        public static MethodInfo AddWithNameAndValue => s_addWithNameAndValue;
-        public static MethodInfo GetItemWithIndex => s_getItemWithIndex;
-        public static MethodInfo GetItemWithName => s_getItemWithName;
+        s_addWithNameAndValue = ReflectionInfo.Method((BsonDocument document, string name, BsonValue value) => document.Add(name, value));
+        s_getItemWithIndex = ReflectionInfo.Method((BsonDocument document, int index) => document[index]);
+        s_getItemWithName = ReflectionInfo.Method((BsonDocument document, string name) => document[name]);
     }
+
+    public static MethodInfo AddWithNameAndValue => s_addWithNameAndValue;
+    public static MethodInfo GetItemWithIndex => s_getItemWithIndex;
+    public static MethodInfo GetItemWithName => s_getItemWithName;
 }

@@ -16,82 +16,81 @@
 using System;
 using System.Linq.Expressions;
 
-namespace MongoDB.Driver.Linq
+namespace MongoDB.Driver.Linq;
+
+/// <summary>
+/// Exception that is thrown when using a LINQ expression that is not supported.
+/// </summary>
+public class ExpressionNotSupportedException : NotSupportedException
 {
-    /// <summary>
-    /// Exception that is thrown when using a LINQ expression that is not supported.
-    /// </summary>
-    public class ExpressionNotSupportedException : NotSupportedException
+    #region static
+    private static string FormatMessage(Expression expression)
     {
-        #region static
-        private static string FormatMessage(Expression expression)
-        {
-            return $"Expression not supported: {expression}.";
-        }
+        return $"Expression not supported: {expression}.";
+    }
 
-        private static string FormatMessage(Expression expression, string because)
-        {
-            return $"Expression not supported: {expression} because {because}.";
-        }
+    private static string FormatMessage(Expression expression, string because)
+    {
+        return $"Expression not supported: {expression} because {because}.";
+    }
 
-        private static string FormatMessage(Expression expression, Expression containingExpression)
-        {
-            return $"Expression not supported: {expression} in {containingExpression}.";
-        }
+    private static string FormatMessage(Expression expression, Expression containingExpression)
+    {
+        return $"Expression not supported: {expression} in {containingExpression}.";
+    }
 
-        private static string FormatMessage(Expression expression, Expression containingExpression, string because)
-        {
-            return $"Expression not supported: {expression} in {containingExpression} because {because}.";
-        }
-        #endregion
+    private static string FormatMessage(Expression expression, Expression containingExpression, string because)
+    {
+        return $"Expression not supported: {expression} in {containingExpression} because {because}.";
+    }
+    #endregion
 
-        /// <summary>
-        /// Initializes an instance of an ExpressionNotSupportedException.
-        /// </summary>
-        /// <param name="message">The message.</param>
-        public ExpressionNotSupportedException(string message)
-            : base(message)
-        {
-        }
+    /// <summary>
+    /// Initializes an instance of an ExpressionNotSupportedException.
+    /// </summary>
+    /// <param name="message">The message.</param>
+    public ExpressionNotSupportedException(string message)
+        : base(message)
+    {
+    }
 
-        /// <summary>
-        /// Initializes an instance of an ExpressionNotSupportedException.
-        /// </summary>
-        /// <param name="expression">The expression.</param>
-        public ExpressionNotSupportedException(Expression expression)
-            : base(FormatMessage(expression))
-        {
-        }
+    /// <summary>
+    /// Initializes an instance of an ExpressionNotSupportedException.
+    /// </summary>
+    /// <param name="expression">The expression.</param>
+    public ExpressionNotSupportedException(Expression expression)
+        : base(FormatMessage(expression))
+    {
+    }
 
-        /// <summary>
-        /// Initializes an instance of an ExpressionNotSupportedException.
-        /// </summary>
-        /// <param name="expression">The expression.</param>
-        /// <param name="because">The reason.</param>
-        public ExpressionNotSupportedException(Expression expression, string because)
-            : base(FormatMessage(expression, because))
-        {
-        }
+    /// <summary>
+    /// Initializes an instance of an ExpressionNotSupportedException.
+    /// </summary>
+    /// <param name="expression">The expression.</param>
+    /// <param name="because">The reason.</param>
+    public ExpressionNotSupportedException(Expression expression, string because)
+        : base(FormatMessage(expression, because))
+    {
+    }
 
-        /// <summary>
-        /// Initializes an instance of an ExpressionNotSupportedException.
-        /// </summary>
-        /// <param name="expression">The expression.</param>
-        /// <param name="containingExpression">The containing expression.</param>
-        public ExpressionNotSupportedException(Expression expression, Expression containingExpression)
-            : base(FormatMessage(expression, containingExpression))
-        {
-        }
+    /// <summary>
+    /// Initializes an instance of an ExpressionNotSupportedException.
+    /// </summary>
+    /// <param name="expression">The expression.</param>
+    /// <param name="containingExpression">The containing expression.</param>
+    public ExpressionNotSupportedException(Expression expression, Expression containingExpression)
+        : base(FormatMessage(expression, containingExpression))
+    {
+    }
 
-        /// <summary>
-        /// Initializes an instance of an ExpressionNotSupportedException.
-        /// </summary>
-        /// <param name="expression">The expression.</param>
-        /// <param name="containingExpression">The containing expression.</param>
-        /// <param name="because">The reason.</param>
-        public ExpressionNotSupportedException(Expression expression, Expression containingExpression, string because)
-            : base(FormatMessage(expression, containingExpression, because))
-        {
-        }
+    /// <summary>
+    /// Initializes an instance of an ExpressionNotSupportedException.
+    /// </summary>
+    /// <param name="expression">The expression.</param>
+    /// <param name="containingExpression">The containing expression.</param>
+    /// <param name="because">The reason.</param>
+    public ExpressionNotSupportedException(Expression expression, Expression containingExpression, string because)
+        : base(FormatMessage(expression, containingExpression, because))
+    {
     }
 }

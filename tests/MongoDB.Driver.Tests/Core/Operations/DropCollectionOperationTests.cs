@@ -25,119 +25,119 @@ using MongoDB.Driver.Core.Tests.Core.Operations;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+public class DropCollectionOperationTests : OperationTestBase
 {
-    public class DropCollectionOperationTests : OperationTestBase
+    [Fact]
+    public void CollectionNamespace_get_should_return_expected_result()
     {
-        [Fact]
-        public void CollectionNamespace_get_should_return_expected_result()
+        var subject = new DropCollectionOperation(_collectionNamespace, _messageEncoderSettings);
+
+        var result = subject.CollectionNamespace;
+
+        result.Should().BeSameAs(_collectionNamespace);
+    }
+
+    [Fact]
+    public void constructor_should_initialize_subject()
+    {
+        var subject = new DropCollectionOperation(_collectionNamespace, _messageEncoderSettings);
+
+        subject.CollectionNamespace.Should().BeSameAs(_collectionNamespace);
+        subject.EncryptedFields.Should().BeNull();
+        subject.MessageEncoderSettings.Should().BeSameAs(_messageEncoderSettings);
+        subject.WriteConcern.Should().BeNull();
+    }
+
+    [Fact]
+    public void constructor_should_throw_when_collectionNamespace_is_null()
+    {
+        var exception = Record.Exception(() => { new DropCollectionOperation(null, _messageEncoderSettings); });
+
+        exception.Should().BeOfType<ArgumentNullException>().Subject
+            .ParamName.Should().Be("collectionNamespace");
+    }
+
+    [Fact]
+    public void CreateCommand_should_return_expected_result()
+    {
+        var subject = new DropCollectionOperation(_collectionNamespace, _messageEncoderSettings);
+        var expectedResult = new BsonDocument
         {
-            var subject = new DropCollectionOperation(_collectionNamespace, _messageEncoderSettings);
+            { "drop", _collectionNamespace.CollectionName }
+        };
+        using var session = OperationTestHelper.CreateSession();
+        var connectionDescription = OperationTestHelper.CreateConnectionDescription();
+        using var operationContext = new OperationContext(session);
 
-            var result = subject.CollectionNamespace;
+        var result = subject.CreateCommand(operationContext, connectionDescription, null);
 
-            result.Should().BeSameAs(_collectionNamespace);
+        result.Should().Be(expectedResult);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void CreateCommand_should_return_expected_result_when_WriteConcern_is_set(
+        [Values(null, 1, 2)] int? w,
+        [Values(null, 100)] int? wtimeout,
+        [Values(true, false)] bool hasOperationTimeout)
+    {
+        var writeConcern = w.HasValue ? new WriteConcern(w.Value) : null;
+        if (wtimeout.HasValue)
+        {
+            writeConcern ??= WriteConcern.Acknowledged;
+            writeConcern = writeConcern.With(wTimeout: TimeSpan.FromMilliseconds(wtimeout.Value));
         }
 
-        [Fact]
-        public void constructor_should_initialize_subject()
+        var subject = new DropCollectionOperation(_collectionNamespace, _messageEncoderSettings)
         {
-            var subject = new DropCollectionOperation(_collectionNamespace, _messageEncoderSettings);
+            WriteConcern = writeConcern
+        };
+        using var session = OperationTestHelper.CreateSession();
+        var connectionDescription = OperationTestHelper.CreateConnectionDescription();
+        using var operationContext = hasOperationTimeout ? new OperationContext(session, TimeSpan.FromSeconds(42), CancellationToken.None) : new OperationContext(session);
 
-            subject.CollectionNamespace.Should().BeSameAs(_collectionNamespace);
-            subject.EncryptedFields.Should().BeNull();
-            subject.MessageEncoderSettings.Should().BeSameAs(_messageEncoderSettings);
-            subject.WriteConcern.Should().BeNull();
+        var result = subject.CreateCommand(operationContext, connectionDescription, null);
+
+        var expectedConcern = writeConcern?.ToBsonDocument();
+        if (hasOperationTimeout)
+        {
+            expectedConcern?.Remove("wtimeout");
         }
 
-        [Fact]
-        public void constructor_should_throw_when_collectionNamespace_is_null()
+        var expectedResult = new BsonDocument
         {
-            var exception = Record.Exception(() => { new DropCollectionOperation(null, _messageEncoderSettings); });
+            { "drop", _collectionNamespace.CollectionName },
+            { "writeConcern", () => expectedConcern, w.HasValue || (wtimeout.HasValue && !hasOperationTimeout) }
+        };
+        result.Should().Be(expectedResult);
+    }
 
-            exception.Should().BeOfType<ArgumentNullException>().Subject
-                .ParamName.Should().Be("collectionNamespace");
-        }
+    [Fact]
+    public void CreateEncryptedDropCollectionOperationIfConfigured_should_return_expected_result_when_EncryptedFields_is_null()
+    {
+        var subject = DropCollectionOperation.CreateEncryptedDropCollectionOperationIfConfigured(_collectionNamespace, encryptedFields: null, _messageEncoderSettings, null);
+        var s = subject.Should().BeOfType<DropCollectionOperation>().Subject;
+        using var session = OperationTestHelper.CreateSession();
+        var connectionDescription = OperationTestHelper.CreateConnectionDescription();
+        using var operationContext = new OperationContext(session);
 
-        [Fact]
-        public void CreateCommand_should_return_expected_result()
+        var command = s.CreateCommand(operationContext, connectionDescription, null);
+
+        var expectedResult = new BsonDocument
         {
-            var subject = new DropCollectionOperation(_collectionNamespace, _messageEncoderSettings);
-            var expectedResult = new BsonDocument
-            {
-                { "drop", _collectionNamespace.CollectionName }
-            };
-            using var session = OperationTestHelper.CreateSession();
-            var connectionDescription = OperationTestHelper.CreateConnectionDescription();
-            using var operationContext = new OperationContext(session);
+             { "drop", _collectionNamespace.CollectionName },
+        };
+        command.Should().Be(expectedResult);
+    }
 
-            var result = subject.CreateCommand(operationContext, connectionDescription, null);
-
-            result.Should().Be(expectedResult);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void CreateCommand_should_return_expected_result_when_WriteConcern_is_set(
-            [Values(null, 1, 2)] int? w,
-            [Values(null, 100)] int? wtimeout,
-            [Values(true, false)] bool hasOperationTimeout)
-        {
-            var writeConcern = w.HasValue ? new WriteConcern(w.Value) : null;
-            if (wtimeout.HasValue)
-            {
-                writeConcern ??= WriteConcern.Acknowledged;
-                writeConcern = writeConcern.With(wTimeout: TimeSpan.FromMilliseconds(wtimeout.Value));
-            }
-
-            var subject = new DropCollectionOperation(_collectionNamespace, _messageEncoderSettings)
-            {
-                WriteConcern = writeConcern
-            };
-            using var session = OperationTestHelper.CreateSession();
-            var connectionDescription = OperationTestHelper.CreateConnectionDescription();
-            using var operationContext = hasOperationTimeout ? new OperationContext(session, TimeSpan.FromSeconds(42), CancellationToken.None) : new OperationContext(session);
-
-            var result = subject.CreateCommand(operationContext, connectionDescription, null);
-
-            var expectedConcern = writeConcern?.ToBsonDocument();
-            if (hasOperationTimeout)
-            {
-                expectedConcern?.Remove("wtimeout");
-            }
-
-            var expectedResult = new BsonDocument
-            {
-                { "drop", _collectionNamespace.CollectionName },
-                { "writeConcern", () => expectedConcern, w.HasValue || (wtimeout.HasValue && !hasOperationTimeout) }
-            };
-            result.Should().Be(expectedResult);
-        }
-
-        [Fact]
-        public void CreateEncryptedDropCollectionOperationIfConfigured_should_return_expected_result_when_EncryptedFields_is_null()
-        {
-            var subject = DropCollectionOperation.CreateEncryptedDropCollectionOperationIfConfigured(_collectionNamespace, encryptedFields: null, _messageEncoderSettings, null);
-            var s = subject.Should().BeOfType<DropCollectionOperation>().Subject;
-            using var session = OperationTestHelper.CreateSession();
-            var connectionDescription = OperationTestHelper.CreateConnectionDescription();
-            using var operationContext = new OperationContext(session);
-
-            var command = s.CreateCommand(operationContext, connectionDescription, null);
-
-            var expectedResult = new BsonDocument
-            {
-                 { "drop", _collectionNamespace.CollectionName },
-            };
-            command.Should().Be(expectedResult);
-        }
-
-        [Theory]
-        [InlineData(new[] { "'escCollection' : 'escCollectionName'", "escCollectionName" }, new[] { "'ecocCollection' : 'ecocCollectionName'", "ecocCollectionName" })]
-        [InlineData(new[] { null, "esc" }, new[] { null, "ecoc" })]
-        public void CreateEncryptedDropCollectionOperationIfConfigured_should_return_expected_result_when_EncryptedFields_is_set(string[] escCollectionStrElement, string[] ecocCollectionStrElement)
-        {
-            var encryptedFields = BsonDocument.Parse($@"
+    [Theory]
+    [InlineData(new[] { "'escCollection' : 'escCollectionName'", "escCollectionName" }, new[] { "'ecocCollection' : 'ecocCollectionName'", "ecocCollectionName" })]
+    [InlineData(new[] { null, "esc" }, new[] { null, "ecoc" })]
+    public void CreateEncryptedDropCollectionOperationIfConfigured_should_return_expected_result_when_EncryptedFields_is_set(string[] escCollectionStrElement, string[] ecocCollectionStrElement)
+    {
+        var encryptedFields = BsonDocument.Parse($@"
             {{
                 {GetFirstElementWithCommaOrEmpty(escCollectionStrElement)}
                 {GetFirstElementWithCommaOrEmpty(ecocCollectionStrElement)}
@@ -155,164 +155,163 @@ namespace MongoDB.Driver.Core.Operations
                 }}]
             }}");
 
-            var subject = DropCollectionOperation.CreateEncryptedDropCollectionOperationIfConfigured(_collectionNamespace, encryptedFields, _messageEncoderSettings, null);
-            using var session = OperationTestHelper.CreateSession();
-            using var operationContext = new OperationContext(session);
+        var subject = DropCollectionOperation.CreateEncryptedDropCollectionOperationIfConfigured(_collectionNamespace, encryptedFields, _messageEncoderSettings, null);
+        using var session = OperationTestHelper.CreateSession();
+        using var operationContext = new OperationContext(session);
 
-            var operations = ((CompositeWriteOperation<BsonDocument>)subject)._operations<BsonDocument>();
+        var operations = ((CompositeWriteOperation<BsonDocument>)subject)._operations<BsonDocument>();
 
-            // esc
-            AssertDropCollectionCommand(
-                operations[0],
-                new CollectionNamespace(_collectionNamespace.DatabaseNamespace.DatabaseName, GetExpectedCollectionName(escCollectionStrElement)),
-                encryptedFields: null,
-                isMainOperation: false);
-            // eco
-            AssertDropCollectionCommand(
-                operations[1],
-                new CollectionNamespace(_collectionNamespace.DatabaseNamespace.DatabaseName, GetExpectedCollectionName(ecocCollectionStrElement)),
-                encryptedFields: null,
-                isMainOperation: false);
+        // esc
+        AssertDropCollectionCommand(
+            operations[0],
+            new CollectionNamespace(_collectionNamespace.DatabaseNamespace.DatabaseName, GetExpectedCollectionName(escCollectionStrElement)),
+            encryptedFields: null,
+            isMainOperation: false);
+        // eco
+        AssertDropCollectionCommand(
+            operations[1],
+            new CollectionNamespace(_collectionNamespace.DatabaseNamespace.DatabaseName, GetExpectedCollectionName(ecocCollectionStrElement)),
+            encryptedFields: null,
+            isMainOperation: false);
 
-            // main
-            AssertDropCollectionCommand(
-                operations[2],
-                _collectionNamespace,
-                encryptedFields,
-                isMainOperation: true);
+        // main
+        AssertDropCollectionCommand(
+            operations[2],
+            _collectionNamespace,
+            encryptedFields,
+            isMainOperation: true);
 
-            void AssertDropCollectionCommand((IWriteOperation<BsonDocument> Operation, bool IsMainOperation) operationInfo, CollectionNamespace collectionNamespace, BsonDocument encryptedFields, bool isMainOperation)
-            {
-                operationInfo.IsMainOperation.Should().Be(isMainOperation);
-                var operation = operationInfo.Operation.Should().BeOfType<DropCollectionOperation>().Subject;
-                var connectionDescription = OperationTestHelper.CreateConnectionDescription();
-                var result = operation.CreateCommand(operationContext, connectionDescription, null);
-                var expectedResult = new BsonDocument
-                {
-                    { "drop", collectionNamespace.CollectionName },
-                };
-                result.Should().Be(expectedResult);
-            }
-
-            string GetFirstElementWithCommaOrEmpty(string[] array) => array.First() != null ? $"{array.First()}," : string.Empty;
-
-            string GetExpectedCollectionName(string[] array)
-            {
-                var first = array.First();
-                var last = array.Last();
-                if (first != null)
-                {
-                    return last;
-                }
-                else
-                {
-                    return $"enxcol_.{_collectionNamespace.CollectionName}.{last}";
-                }
-            }
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Execute_should_not_throw_when_collection_does_not_exist(
-            [Values(false, true)]
-            bool async)
+        void AssertDropCollectionCommand((IWriteOperation<BsonDocument> Operation, bool IsMainOperation) operationInfo, CollectionNamespace collectionNamespace, BsonDocument encryptedFields, bool isMainOperation)
         {
-            RequireServer.Check();
-            DropCollection();
-            var subject = new DropCollectionOperation(_collectionNamespace, _messageEncoderSettings);
-
-            ExecuteOperation(subject, async); // this will throw if we have a problem...
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Execute_should_return_expected_result(
-            [Values(false, true)]
-            bool async)
-        {
-            RequireServer.Check();
-            EnsureCollectionExists();
-            var subject = new DropCollectionOperation(_collectionNamespace, _messageEncoderSettings);
-
-            var result = ExecuteOperation(subject, async);
-
-            result["ok"].ToBoolean().Should().BeTrue();
-            if (result.Contains("ns"))
+            operationInfo.IsMainOperation.Should().Be(isMainOperation);
+            var operation = operationInfo.Operation.Should().BeOfType<DropCollectionOperation>().Subject;
+            var connectionDescription = OperationTestHelper.CreateConnectionDescription();
+            var result = operation.CreateCommand(operationContext, connectionDescription, null);
+            var expectedResult = new BsonDocument
             {
-                result["ns"].ToString().Should().Be(_collectionNamespace.FullName);
-            }
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Execute_should_throw_when_a_write_concern_error_occurs(
-            [Values(false, true)]
-            bool async)
-        {
-            RequireServer.Check().ClusterType(ClusterType.ReplicaSet);
-            EnsureCollectionExists();
-            var subject = new DropCollectionOperation(_collectionNamespace, _messageEncoderSettings)
-            {
-                WriteConcern = new WriteConcern(9)
+                { "drop", collectionNamespace.CollectionName },
             };
-
-            var exception = Record.Exception(() => ExecuteOperation(subject, async));
-
-            exception.Should().BeOfType<MongoWriteConcernException>();
+            result.Should().Be(expectedResult);
         }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void Execute_should_send_session_id_when_supported(
-            [Values(false, true)] bool async)
+        string GetFirstElementWithCommaOrEmpty(string[] array) => array.First() != null ? $"{array.First()}," : string.Empty;
+
+        string GetExpectedCollectionName(string[] array)
         {
-            RequireServer.Check();
-            EnsureCollectionExists();
-            var subject = new DropCollectionOperation(_collectionNamespace, _messageEncoderSettings);
-
-            VerifySessionIdWasSentWhenSupported(subject, "drop", async);
+            var first = array.First();
+            var last = array.Last();
+            if (first != null)
+            {
+                return last;
+            }
+            else
+            {
+                return $"enxcol_.{_collectionNamespace.CollectionName}.{last}";
+            }
         }
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public async Task Execute_should_set_operation_name([Values(false, true)] bool async)
+    [Theory]
+    [ParameterAttributeData]
+    public void Execute_should_not_throw_when_collection_does_not_exist(
+        [Values(false, true)]
+        bool async)
+    {
+        RequireServer.Check();
+        DropCollection();
+        var subject = new DropCollectionOperation(_collectionNamespace, _messageEncoderSettings);
+
+        ExecuteOperation(subject, async); // this will throw if we have a problem...
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void Execute_should_return_expected_result(
+        [Values(false, true)]
+        bool async)
+    {
+        RequireServer.Check();
+        EnsureCollectionExists();
+        var subject = new DropCollectionOperation(_collectionNamespace, _messageEncoderSettings);
+
+        var result = ExecuteOperation(subject, async);
+
+        result["ok"].ToBoolean().Should().BeTrue();
+        if (result.Contains("ns"))
         {
-            RequireServer.Check();
-            var subject = new DropCollectionOperation(_collectionNamespace, _messageEncoderSettings);
-
-            await VerifyOperationNameIsSet(subject, async, "drop");
+            result["ns"].ToString().Should().Be(_collectionNamespace.FullName);
         }
+    }
 
-        [Fact]
-        public void MessageEncoderSettings_get_should_return_expected_result()
+    [Theory]
+    [ParameterAttributeData]
+    public void Execute_should_throw_when_a_write_concern_error_occurs(
+        [Values(false, true)]
+        bool async)
+    {
+        RequireServer.Check().ClusterType(ClusterType.ReplicaSet);
+        EnsureCollectionExists();
+        var subject = new DropCollectionOperation(_collectionNamespace, _messageEncoderSettings)
         {
-            var subject = new DropCollectionOperation(_collectionNamespace, _messageEncoderSettings);
+            WriteConcern = new WriteConcern(9)
+        };
 
-            var result = subject.MessageEncoderSettings;
+        var exception = Record.Exception(() => ExecuteOperation(subject, async));
 
-            result.Should().BeSameAs(_messageEncoderSettings);
-        }
+        exception.Should().BeOfType<MongoWriteConcernException>();
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void WriteConcern_get_and_set_should_work(
-            [Values(null, 1, 2)]
-            int? w)
-        {
-            var subject = new DropCollectionOperation(_collectionNamespace, _messageEncoderSettings);
-            var value = w.HasValue ? new WriteConcern(w.Value) : null;
+    [Theory]
+    [ParameterAttributeData]
+    public void Execute_should_send_session_id_when_supported(
+        [Values(false, true)] bool async)
+    {
+        RequireServer.Check();
+        EnsureCollectionExists();
+        var subject = new DropCollectionOperation(_collectionNamespace, _messageEncoderSettings);
 
-            subject.WriteConcern = value;
-            var result = subject.WriteConcern;
+        VerifySessionIdWasSentWhenSupported(subject, "drop", async);
+    }
 
-            result.Should().BeSameAs(value);
-        }
+    [Theory]
+    [ParameterAttributeData]
+    public async Task Execute_should_set_operation_name([Values(false, true)] bool async)
+    {
+        RequireServer.Check();
+        var subject = new DropCollectionOperation(_collectionNamespace, _messageEncoderSettings);
 
-        private void EnsureCollectionExists()
-        {
-            DropCollection();
-            var operation = new CreateCollectionOperation(_collectionNamespace, _messageEncoderSettings);
-            ExecuteOperation(operation, useImplicitSession: false);
-        }
+        await VerifyOperationNameIsSet(subject, async, "drop");
+    }
+
+    [Fact]
+    public void MessageEncoderSettings_get_should_return_expected_result()
+    {
+        var subject = new DropCollectionOperation(_collectionNamespace, _messageEncoderSettings);
+
+        var result = subject.MessageEncoderSettings;
+
+        result.Should().BeSameAs(_messageEncoderSettings);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void WriteConcern_get_and_set_should_work(
+        [Values(null, 1, 2)]
+        int? w)
+    {
+        var subject = new DropCollectionOperation(_collectionNamespace, _messageEncoderSettings);
+        var value = w.HasValue ? new WriteConcern(w.Value) : null;
+
+        subject.WriteConcern = value;
+        var result = subject.WriteConcern;
+
+        result.Should().BeSameAs(value);
+    }
+
+    private void EnsureCollectionExists()
+    {
+        DropCollection();
+        var operation = new CreateCollectionOperation(_collectionNamespace, _messageEncoderSettings);
+        ExecuteOperation(operation, useImplicitSession: false);
     }
 }

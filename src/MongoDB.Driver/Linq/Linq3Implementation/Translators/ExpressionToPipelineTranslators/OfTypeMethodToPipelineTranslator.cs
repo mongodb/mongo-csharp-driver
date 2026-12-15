@@ -26,66 +26,65 @@ using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
+
+internal static class OfTypeMethodToPipelineTranslator
 {
-    internal static class OfTypeMethodToPipelineTranslator
+    public static TranslatedPipeline Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedPipeline Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.Is(QueryableMethod.OfType))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var sourceExpression = arguments[0];
+            var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
+            ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method);
 
-            if (method.Is(QueryableMethod.OfType))
+            var sourceType = sourceExpression.Type;
+            var nominalType = sourceType.GetGenericArguments()[0];
+            var actualType = method.GetGenericArguments()[0];
+
+            if (nominalType == actualType)
             {
-                var sourceExpression = arguments[0];
-                var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
-                ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method);
-
-                var sourceType = sourceExpression.Type;
-                var nominalType = sourceType.GetGenericArguments()[0];
-                var actualType = method.GetGenericArguments()[0];
-
-                if (nominalType == actualType)
-                {
-                    return pipeline;
-                }
-
-                IDiscriminatorConvention discriminatorConvention;
-                string discriminatorFieldName;
-                var wrappedValueOutputSerializer = pipeline.OutputSerializer as IWrappedValueSerializer;
-                if (wrappedValueOutputSerializer != null)
-                {
-                    discriminatorConvention = wrappedValueOutputSerializer.ValueSerializer.GetDiscriminatorConvention();
-                    discriminatorFieldName = wrappedValueOutputSerializer.FieldName + "." + discriminatorConvention.ElementName;
-                }
-                else
-                {
-                    discriminatorConvention = pipeline.OutputSerializer.GetDiscriminatorConvention();
-                    discriminatorFieldName = discriminatorConvention.ElementName;
-                }
-                var discriminatorField = AstFilter.Field(discriminatorFieldName);
-
-                var filter = discriminatorConvention switch
-                {
-                    IHierarchicalDiscriminatorConvention hierarchicalDiscriminatorConvention => DiscriminatorAstFilter.TypeIs(discriminatorField, hierarchicalDiscriminatorConvention, nominalType, actualType),
-                    IScalarDiscriminatorConvention scalarDiscriminatorConvention => DiscriminatorAstFilter.TypeIs(discriminatorField, scalarDiscriminatorConvention, nominalType, actualType),
-                    _ => throw new ExpressionNotSupportedException(expression, because: "OfType is not supported with the configured discriminator convention")
-                };
-
-                var resultSerializer = pipeline.OutputSerializer.LookupSerializerInSameDomain(actualType);
-                if (wrappedValueOutputSerializer != null)
-                {
-                    resultSerializer = WrappedValueSerializer.Create(wrappedValueOutputSerializer.FieldName, resultSerializer);
-                }
-
-                pipeline = pipeline.AddStage(
-                    AstStage.Match(filter),
-                    resultSerializer);
-
                 return pipeline;
             }
 
-            throw new ExpressionNotSupportedException(expression);
+            IDiscriminatorConvention discriminatorConvention;
+            string discriminatorFieldName;
+            var wrappedValueOutputSerializer = pipeline.OutputSerializer as IWrappedValueSerializer;
+            if (wrappedValueOutputSerializer != null)
+            {
+                discriminatorConvention = wrappedValueOutputSerializer.ValueSerializer.GetDiscriminatorConvention();
+                discriminatorFieldName = wrappedValueOutputSerializer.FieldName + "." + discriminatorConvention.ElementName;
+            }
+            else
+            {
+                discriminatorConvention = pipeline.OutputSerializer.GetDiscriminatorConvention();
+                discriminatorFieldName = discriminatorConvention.ElementName;
+            }
+            var discriminatorField = AstFilter.Field(discriminatorFieldName);
+
+            var filter = discriminatorConvention switch
+            {
+                IHierarchicalDiscriminatorConvention hierarchicalDiscriminatorConvention => DiscriminatorAstFilter.TypeIs(discriminatorField, hierarchicalDiscriminatorConvention, nominalType, actualType),
+                IScalarDiscriminatorConvention scalarDiscriminatorConvention => DiscriminatorAstFilter.TypeIs(discriminatorField, scalarDiscriminatorConvention, nominalType, actualType),
+                _ => throw new ExpressionNotSupportedException(expression, because: "OfType is not supported with the configured discriminator convention")
+            };
+
+            var resultSerializer = pipeline.OutputSerializer.LookupSerializerInSameDomain(actualType);
+            if (wrappedValueOutputSerializer != null)
+            {
+                resultSerializer = WrappedValueSerializer.Create(wrappedValueOutputSerializer.FieldName, resultSerializer);
+            }
+
+            pipeline = pipeline.AddStage(
+                AstStage.Match(filter),
+                resultSerializer);
+
+            return pipeline;
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

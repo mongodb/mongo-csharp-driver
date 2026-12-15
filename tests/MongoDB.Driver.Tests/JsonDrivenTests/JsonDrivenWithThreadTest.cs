@@ -19,40 +19,39 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
-{
-    internal sealed class JsonDrivenWithThreadState
-    {
-        public const string Key = nameof(Tasks);
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
 
-        public ConcurrentDictionary<string, Task> Tasks { get; } = new ConcurrentDictionary<string, Task>();
+internal sealed class JsonDrivenWithThreadState
+{
+    public const string Key = nameof(Tasks);
+
+    public ConcurrentDictionary<string, Task> Tasks { get; } = new ConcurrentDictionary<string, Task>();
+}
+
+internal abstract class JsonDrivenWithThreadTest : JsonDrivenTestRunnerTest
+{
+    protected string _name;
+    protected readonly JsonDrivenWithThreadState _testState;
+
+    public JsonDrivenWithThreadTest(
+        JsonDrivenTestsStateHolder stateHolder,
+        IJsonDrivenTestRunner testRunner,
+        Dictionary<string, object> objectMap)
+        : base(testRunner, objectMap)
+    {
+        _testState = Ensure.IsNotNull(stateHolder, nameof(stateHolder)).GetTestState<JsonDrivenWithThreadState>(JsonDrivenWithThreadState.Key);
+        Ensure.IsNotNull(_testState.Tasks, nameof(_testState.Tasks));
     }
 
-    internal abstract class JsonDrivenWithThreadTest : JsonDrivenTestRunnerTest
+    protected override void SetArgument(string name, BsonValue value)
     {
-        protected string _name;
-        protected readonly JsonDrivenWithThreadState _testState;
-
-        public JsonDrivenWithThreadTest(
-            JsonDrivenTestsStateHolder stateHolder,
-            IJsonDrivenTestRunner testRunner,
-            Dictionary<string, object> objectMap)
-            : base(testRunner, objectMap)
+        switch (name)
         {
-            _testState = Ensure.IsNotNull(stateHolder, nameof(stateHolder)).GetTestState<JsonDrivenWithThreadState>(JsonDrivenWithThreadState.Key);
-            Ensure.IsNotNull(_testState.Tasks, nameof(_testState.Tasks));
+            case "name":
+                _name = value.ToString();
+                return;
         }
 
-        protected override void SetArgument(string name, BsonValue value)
-        {
-            switch (name)
-            {
-                case "name":
-                    _name = value.ToString();
-                    return;
-            }
-
-            base.SetArgument(name, value);
-        }
+        base.SetArgument(name, value);
     }
 }

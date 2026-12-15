@@ -30,146 +30,145 @@ using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace MongoDB.Driver.Tests.Encryption
+namespace MongoDB.Driver.Tests.Encryption;
+
+[Trait("Category", "CSFLE")]
+[Trait("Category", "Integration")]
+public class AutoEncryptionTests : LoggableTestClass
 {
-    [Trait("Category", "CSFLE")]
-    [Trait("Category", "Integration")]
-    public class AutoEncryptionTests : LoggableTestClass
+    #region static
+    private static readonly CollectionNamespace s_keyVaultCollectionNamespace = CollectionNamespace.FromFullName("db.keyvault");
+    private static readonly CollectionNamespace s_collectionNamespace = CollectionNamespace.FromFullName("db.coll");
+    #endregion
+
+    public AutoEncryptionTests(ITestOutputHelper testOutputHelper)
+        : base(testOutputHelper)
     {
-        #region static
-        private static readonly CollectionNamespace s_keyVaultCollectionNamespace = CollectionNamespace.FromFullName("db.keyvault");
-        private static readonly CollectionNamespace s_collectionNamespace = CollectionNamespace.FromFullName("db.coll");
-        #endregion
+    }
 
-        public AutoEncryptionTests(ITestOutputHelper testOutputHelper)
-            : base(testOutputHelper)
+    [Theory]
+    [ParameterAttributeData]
+    public void CryptClient_should_be_initialized([Values(false, true)] bool withAutoEncryption)
+    {
+        using (var client = GetClient(withAutoEncryption))
         {
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void CryptClient_should_be_initialized([Values(false, true)] bool withAutoEncryption)
-        {
-            using (var client = GetClient(withAutoEncryption))
-            {
-                var libMongoCryptController = client.LibMongoCryptController;
-                if (withAutoEncryption)
-                {
-                    var cryptClient = libMongoCryptController._cryptClient();
-                    cryptClient.Should().NotBeNull();
-                }
-                else
-                {
-                    libMongoCryptController.Should().BeNull();
-                }
-            }
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public async Task Mongocryptd_should_be_initialized_when_auto_encryption([Values(false, true)] bool withAutoEncryption, [Values(false, true)] bool async)
-        {
-            using (var client = GetClient(
-                withAutoEncryption,
-                new Dictionary<string, object> { { "cryptSharedLibPath", "non_existing_path_to_use_mongocryptd" } }))
-            {
-                if (withAutoEncryption)
-                {
-                    client.LibMongoCryptController.Should().NotBeNull();
-                    var clientController = client.LibMongoCryptController;
-                    var mongocryptdClient = clientController._mongocryptdClient();
-                    mongocryptdClient.Should().NotBeNull();
-                    mongocryptdClient.IsValueCreated.Should().BeFalse(); // initialization should be deferred to the first usage
-
-                    var coll = client.GetDatabase(s_collectionNamespace.DatabaseNamespace.DatabaseName).GetCollection<BsonDocument>(s_collectionNamespace.CollectionName);
-
-                    try
-                    {
-                        if (async)
-                        {
-                            await coll.InsertOneAsync(new BsonDocument());
-                        }
-                        else
-                        {
-                            coll.InsertOne(new BsonDocument());
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        if (CoreTestConfiguration.ShouldSkipMongocryptdTests_SERVER_106469())
-                        {
-                            ex.Should().BeOfType<MongoEncryptionException>();
-                            return;
-                        }
-                        else
-                        {
-                            throw;
-                        }
-                    }
-
-                    mongocryptdClient.IsValueCreated.Should().BeTrue();
-                }
-                else
-                {
-                    client.LibMongoCryptController.Should().BeNull();
-                }
-            }
-        }
-
-        [Fact]
-        public void Shared_library_should_be_loaded_when_CRYPT_SHARED_LIB_PATH_is_set()
-        {
-            RequireEnvironment.Check().EnvironmentVariable("CRYPT_SHARED_LIB_PATH", isDefined: true, allowEmpty: false);
-            Ensure.That(File.Exists(Environment.GetEnvironmentVariable("CRYPT_SHARED_LIB_PATH")), "CRYPT_SHARED_LIB_PATH should exist.");
-
-            using (var client = GetClient(withAutoEncryption: true))
-            {
-                var libMongoCryptController = client.LibMongoCryptController;
-                libMongoCryptController.CryptSharedLibraryVersion().Should().NotBeNull();
-            }
-        }
-
-        private MongoClient GetClient(bool withAutoEncryption = false, Dictionary<string, object> extraOptions = null)
-        {
-            var mongoClientSettings = DriverTestConfiguration.GetClientSettings();
-            var configurator = mongoClientSettings.ClusterConfigurator;  // ensure client is unique
-            mongoClientSettings.ClusterConfigurator = b => { configurator?.Invoke(b); };
-            mongoClientSettings.ClusterSource = DisposingClusterSource.Instance;
-
+            var libMongoCryptController = client.LibMongoCryptController;
             if (withAutoEncryption)
             {
-                extraOptions ??= [];
-
-                EncryptionTestHelper.ConfigureDefaultExtraOptions(extraOptions);
-
-                var kmsProviders = GetKmsProviders();
-                var autoEncryptionOptions = new AutoEncryptionOptions(
-                    keyVaultNamespace: s_keyVaultCollectionNamespace,
-                    kmsProviders: kmsProviders,
-                    extraOptions: extraOptions,
-                    schemaMap: new Dictionary<string, BsonDocument> { { s_collectionNamespace.ToString(), new BsonDocument() } });
-                mongoClientSettings.AutoEncryptionOptions = autoEncryptionOptions;
+                var cryptClient = libMongoCryptController._cryptClient();
+                cryptClient.Should().NotBeNull();
             }
-
-            return new(mongoClientSettings);
-        }
-
-        private IReadOnlyDictionary<string, IReadOnlyDictionary<string, object>> GetKmsProviders() => EncryptionTestHelper.GetKmsProviders("local");
-    }
-
-    internal static class LibMongoCryptControllerBaseReflector
-    {
-        public static object _cryptClient(this IAutoEncryptionLibMongoCryptController libMongoCryptController)
-        {
-            return Reflector.GetFieldValue(libMongoCryptController, nameof(_cryptClient));
+            else
+            {
+                libMongoCryptController.Should().BeNull();
+            }
         }
     }
 
-    internal static class AutoEncryptionLibMongoCryptControllerReflector
+    [Theory]
+    [ParameterAttributeData]
+    public async Task Mongocryptd_should_be_initialized_when_auto_encryption([Values(false, true)] bool withAutoEncryption, [Values(false, true)] bool async)
     {
-        public static Lazy<IMongoClient> _mongocryptdClient(this IAutoEncryptionLibMongoCryptController libMongoCryptController)
+        using (var client = GetClient(
+            withAutoEncryption,
+            new Dictionary<string, object> { { "cryptSharedLibPath", "non_existing_path_to_use_mongocryptd" } }))
         {
-            return (Lazy<IMongoClient>)Reflector.GetFieldValue(libMongoCryptController, nameof(_mongocryptdClient));
+            if (withAutoEncryption)
+            {
+                client.LibMongoCryptController.Should().NotBeNull();
+                var clientController = client.LibMongoCryptController;
+                var mongocryptdClient = clientController._mongocryptdClient();
+                mongocryptdClient.Should().NotBeNull();
+                mongocryptdClient.IsValueCreated.Should().BeFalse(); // initialization should be deferred to the first usage
+
+                var coll = client.GetDatabase(s_collectionNamespace.DatabaseNamespace.DatabaseName).GetCollection<BsonDocument>(s_collectionNamespace.CollectionName);
+
+                try
+                {
+                    if (async)
+                    {
+                        await coll.InsertOneAsync(new BsonDocument());
+                    }
+                    else
+                    {
+                        coll.InsertOne(new BsonDocument());
+                    }
+                }
+                catch (Exception ex)
+                {
+                    if (CoreTestConfiguration.ShouldSkipMongocryptdTests_SERVER_106469())
+                    {
+                        ex.Should().BeOfType<MongoEncryptionException>();
+                        return;
+                    }
+                    else
+                    {
+                        throw;
+                    }
+                }
+
+                mongocryptdClient.IsValueCreated.Should().BeTrue();
+            }
+            else
+            {
+                client.LibMongoCryptController.Should().BeNull();
+            }
         }
+    }
+
+    [Fact]
+    public void Shared_library_should_be_loaded_when_CRYPT_SHARED_LIB_PATH_is_set()
+    {
+        RequireEnvironment.Check().EnvironmentVariable("CRYPT_SHARED_LIB_PATH", isDefined: true, allowEmpty: false);
+        Ensure.That(File.Exists(Environment.GetEnvironmentVariable("CRYPT_SHARED_LIB_PATH")), "CRYPT_SHARED_LIB_PATH should exist.");
+
+        using (var client = GetClient(withAutoEncryption: true))
+        {
+            var libMongoCryptController = client.LibMongoCryptController;
+            libMongoCryptController.CryptSharedLibraryVersion().Should().NotBeNull();
+        }
+    }
+
+    private MongoClient GetClient(bool withAutoEncryption = false, Dictionary<string, object> extraOptions = null)
+    {
+        var mongoClientSettings = DriverTestConfiguration.GetClientSettings();
+        var configurator = mongoClientSettings.ClusterConfigurator;  // ensure client is unique
+        mongoClientSettings.ClusterConfigurator = b => { configurator?.Invoke(b); };
+        mongoClientSettings.ClusterSource = DisposingClusterSource.Instance;
+
+        if (withAutoEncryption)
+        {
+            extraOptions ??= [];
+
+            EncryptionTestHelper.ConfigureDefaultExtraOptions(extraOptions);
+
+            var kmsProviders = GetKmsProviders();
+            var autoEncryptionOptions = new AutoEncryptionOptions(
+                keyVaultNamespace: s_keyVaultCollectionNamespace,
+                kmsProviders: kmsProviders,
+                extraOptions: extraOptions,
+                schemaMap: new Dictionary<string, BsonDocument> { { s_collectionNamespace.ToString(), new BsonDocument() } });
+            mongoClientSettings.AutoEncryptionOptions = autoEncryptionOptions;
+        }
+
+        return new(mongoClientSettings);
+    }
+
+    private IReadOnlyDictionary<string, IReadOnlyDictionary<string, object>> GetKmsProviders() => EncryptionTestHelper.GetKmsProviders("local");
+}
+
+internal static class LibMongoCryptControllerBaseReflector
+{
+    public static object _cryptClient(this IAutoEncryptionLibMongoCryptController libMongoCryptController)
+    {
+        return Reflector.GetFieldValue(libMongoCryptController, nameof(_cryptClient));
+    }
+}
+
+internal static class AutoEncryptionLibMongoCryptControllerReflector
+{
+    public static Lazy<IMongoClient> _mongocryptdClient(this IAutoEncryptionLibMongoCryptController libMongoCryptController)
+    {
+        return (Lazy<IMongoClient>)Reflector.GetFieldValue(libMongoCryptController, nameof(_mongocryptdClient));
     }
 }

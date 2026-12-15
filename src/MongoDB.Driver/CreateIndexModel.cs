@@ -15,42 +15,41 @@
 
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Model for creating an index.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+public sealed class CreateIndexModel<TDocument>
 {
+    private readonly IndexKeysDefinition<TDocument> _keys;
+    private readonly CreateIndexOptions<TDocument> _options;
+
     /// <summary>
-    /// Model for creating an index.
+    /// Initializes a new instance of the <see cref="CreateIndexModel{TDocument}"/> class.
     /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    public sealed class CreateIndexModel<TDocument>
+    /// <param name="keys">The keys.</param>
+    /// <param name="options">The options.</param>
+    public CreateIndexModel(IndexKeysDefinition<TDocument> keys, CreateIndexOptions options = null)
     {
-        private readonly IndexKeysDefinition<TDocument> _keys;
-        private readonly CreateIndexOptions<TDocument> _options;
+        _keys = Ensure.IsNotNull(keys, nameof(keys));
+        _options = CreateIndexOptions<TDocument>.CoercedFrom(options);
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="CreateIndexModel{TDocument}"/> class.
-        /// </summary>
-        /// <param name="keys">The keys.</param>
-        /// <param name="options">The options.</param>
-        public CreateIndexModel(IndexKeysDefinition<TDocument> keys, CreateIndexOptions options = null)
-        {
-            _keys = Ensure.IsNotNull(keys, nameof(keys));
-            _options = CreateIndexOptions<TDocument>.CoercedFrom(options);
-        }
+    /// <summary>
+    /// Gets the keys.
+    /// </summary>
+    public IndexKeysDefinition<TDocument> Keys
+    {
+        get { return _keys; }
+    }
 
-        /// <summary>
-        /// Gets the keys.
-        /// </summary>
-        public IndexKeysDefinition<TDocument> Keys
-        {
-            get { return _keys; }
-        }
-
-        /// <summary>
-        /// Gets the options.
-        /// </summary>
-        public CreateIndexOptions<TDocument> Options
-        {
-            get { return _options; }
-        }
+    /// <summary>
+    /// Gets the options.
+    /// </summary>
+    public CreateIndexOptions<TDocument> Options
+    {
+        get { return _options; }
     }
 }

@@ -16,33 +16,32 @@
 using System;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Search
+namespace MongoDB.Driver.Search;
+
+/// <summary>
+/// Base class for search facets.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+public abstract class SearchFacet<TDocument>
 {
     /// <summary>
-    /// Base class for search facets.
+    /// Initializes a new instance of the <see cref="SearchFacet{TDocument}"/> class.
     /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    public abstract class SearchFacet<TDocument>
+    /// <param name="name">The name of the facet.</param>
+    protected SearchFacet(string name)
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="SearchFacet{TDocument}"/> class.
-        /// </summary>
-        /// <param name="name">The name of the facet.</param>
-        protected SearchFacet(string name)
-        {
-            Name = name;
-        }
-
-        /// <summary>
-        /// Gets the name of the facet.
-        /// </summary>
-        public string Name { get; }
-
-        /// <summary>
-        /// Renders the search facet to a <see cref="BsonDocument"/>.
-        /// </summary>
-        /// <param name="args">The render arguments.</param>
-        /// <returns>A <see cref="BsonDocument" />.</returns>
-        public abstract BsonDocument Render(RenderArgs<TDocument> args);
+        Name = name;
     }
+
+    /// <summary>
+    /// Gets the name of the facet.
+    /// </summary>
+    public string Name { get; }
+
+    /// <summary>
+    /// Renders the search facet to a <see cref="BsonDocument"/>.
+    /// </summary>
+    /// <param name="args">The render arguments.</param>
+    /// <returns>A <see cref="BsonDocument" />.</returns>
+    public abstract BsonDocument Render(RenderArgs<TDocument> args);
 }

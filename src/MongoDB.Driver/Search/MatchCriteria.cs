@@ -13,20 +13,19 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Search
+namespace MongoDB.Driver.Search;
+
+/// <summary>
+/// Represents the criteria used to match terms in a query for the Atlas Search Text operator.
+/// </summary>
+public enum MatchCriteria
 {
     /// <summary>
-    /// Represents the criteria used to match terms in a query for the Atlas Search Text operator.
+    /// Match documents containing any of the terms from a query.
     /// </summary>
-    public enum MatchCriteria
-    {
-        /// <summary>
-        /// Match documents containing any of the terms from a query.
-        /// </summary>
-        Any,
-        /// <summary>
-        /// Match documents containing all the terms from a query.
-        /// </summary>
-        All
-    }
+    Any,
+    /// <summary>
+    /// Match documents containing all the terms from a query.
+    /// </summary>
+    All
 }

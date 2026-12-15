@@ -23,200 +23,199 @@ using MongoDB.Driver.Core.Clusters;
 using MongoDB.Driver.Core.Operations;
 using Moq;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+internal class MockOperationExecutor : IOperationExecutor
 {
-    internal class MockOperationExecutor : IOperationExecutor
+    private IMongoClient _client;
+    private readonly Queue<object> _calls;
+    private readonly Queue<object> _results;
+
+    public MockOperationExecutor()
     {
-        private IMongoClient _client;
-        private readonly Queue<object> _calls;
-        private readonly Queue<object> _results;
+        _calls = new Queue<object>();
+        _results = new Queue<object>();
+    }
 
-        public MockOperationExecutor()
-        {
-            _calls = new Queue<object>();
-            _results = new Queue<object>();
-        }
+    public IMongoClient Client
+    {
+        get { return _client; }
+        set { _client = value; }
+    }
 
-        public IMongoClient Client
-        {
-            get { return _client; }
-            set { _client = value; }
-        }
+    public void Dispose()
+    {
+    }
 
-        public void Dispose()
-        {
-        }
+    public void EnqueueResult<TResult>(TResult result)
+    {
+        _results.Enqueue(result);
+    }
 
-        public void EnqueueResult<TResult>(TResult result)
-        {
-            _results.Enqueue(result);
-        }
+    public void EnqueueException<TResult>(Exception exception)
+    {
+        _results.Enqueue(exception);
+    }
 
-        public void EnqueueException<TResult>(Exception exception)
+    public TResult ExecuteReadOperation<TResult>(
+        OperationContext operationContext,
+        IReadOperation<TResult> operation,
+        ReadPreference readPreference,
+        bool allowChannelPinning)
+    {
+        _calls.Enqueue(new ReadCall<TResult>
         {
-            _results.Enqueue(exception);
-        }
+            Operation = operation,
+            CancellationToken = operationContext.CancellationToken,
+            ReadPreference = readPreference,
+            SessionId = operationContext.Session.Id,
+            Timeout = operationContext.Timeout,
+            UsedImplicitSession = operationContext.Session.IsImplicit
+        });
 
-        public TResult ExecuteReadOperation<TResult>(
-            OperationContext operationContext,
-            IReadOperation<TResult> operation,
-            ReadPreference readPreference,
-            bool allowChannelPinning)
+        if (_results.Count > 0)
         {
-            _calls.Enqueue(new ReadCall<TResult>
+            var result = _results.Dequeue();
+
+            var exception = result as Exception;
+            if (exception != null)
             {
-                Operation = operation,
-                CancellationToken = operationContext.CancellationToken,
-                ReadPreference = readPreference,
-                SessionId = operationContext.Session.Id,
-                Timeout = operationContext.Timeout,
-                UsedImplicitSession = operationContext.Session.IsImplicit
-            });
-
-            if (_results.Count > 0)
-            {
-                var result = _results.Dequeue();
-
-                var exception = result as Exception;
-                if (exception != null)
-                {
-                    throw exception;
-                }
-
-                return (TResult)result;
+                throw exception;
             }
 
-            return default(TResult);
+            return (TResult)result;
         }
 
-        public Task<TResult> ExecuteReadOperationAsync<TResult>(
-            OperationContext operationContext,
-            IReadOperation<TResult> operation,
-            ReadPreference readPreference,
-            bool allowChannelPinning)
+        return default(TResult);
+    }
+
+    public Task<TResult> ExecuteReadOperationAsync<TResult>(
+        OperationContext operationContext,
+        IReadOperation<TResult> operation,
+        ReadPreference readPreference,
+        bool allowChannelPinning)
+    {
+        try
         {
-            try
-            {
-                var result = ExecuteReadOperation(operationContext, operation, readPreference, allowChannelPinning);
-                return Task.FromResult(result);
-            }
-            catch (Exception ex)
-            {
-                var tcs = new TaskCompletionSource<TResult>();
-                tcs.TrySetException(ex);
-                return tcs.Task;
-            }
+            var result = ExecuteReadOperation(operationContext, operation, readPreference, allowChannelPinning);
+            return Task.FromResult(result);
         }
-
-        public TResult ExecuteWriteOperation<TResult>(
-            OperationContext operationContext,
-            IWriteOperation<TResult> operation,
-            bool allowChannelPinning)
+        catch (Exception ex)
         {
-            _calls.Enqueue(new WriteCall<TResult>
-            {
-                Operation = operation,
-                CancellationToken = operationContext.CancellationToken,
-                SessionId = operationContext.Session.Id,
-                Timeout = operationContext.Timeout,
-                UsedImplicitSession = operationContext.Session.IsImplicit
-            });
-
-            if (_results.Count > 0)
-            {
-                var result = _results.Dequeue();
-
-                var exception = result as Exception;
-                if (exception != null)
-                {
-                    throw exception;
-                }
-
-                return (TResult)result;
-            }
-
-            return default(TResult);
+            var tcs = new TaskCompletionSource<TResult>();
+            tcs.TrySetException(ex);
+            return tcs.Task;
         }
+    }
 
-        public Task<TResult> ExecuteWriteOperationAsync<TResult>(
-            OperationContext operationContext,
-            IWriteOperation<TResult> operation,
-            bool allowChannelPinning)
+    public TResult ExecuteWriteOperation<TResult>(
+        OperationContext operationContext,
+        IWriteOperation<TResult> operation,
+        bool allowChannelPinning)
+    {
+        _calls.Enqueue(new WriteCall<TResult>
         {
-            try
-            {
-                var result = ExecuteWriteOperation(operationContext, operation, allowChannelPinning);
-                return Task.FromResult(result);
-            }
-            catch (Exception ex)
-            {
-                var tcs = new TaskCompletionSource<TResult>();
-                tcs.TrySetException(ex);
-                return tcs.Task;
-            }
-        }
+            Operation = operation,
+            CancellationToken = operationContext.CancellationToken,
+            SessionId = operationContext.Session.Id,
+            Timeout = operationContext.Timeout,
+            UsedImplicitSession = operationContext.Session.IsImplicit
+        });
 
-        public ReadCall<TResult> GetReadCall<TResult>()
+        if (_results.Count > 0)
         {
-            if (_calls.Count == 0)
+            var result = _results.Dequeue();
+
+            var exception = result as Exception;
+            if (exception != null)
             {
-                throw new InvalidOperationException("No read operation was executed.");
+                throw exception;
             }
 
-            var call = _calls.Dequeue();
-            var readCall = call as ReadCall<TResult>;
-            if (readCall == null)
-            {
-                throw new InvalidOperationException(string.Format("Expected a call of type {0} but had {1}.", typeof(ReadCall<TResult>), call.GetType()));
-            }
-
-            return readCall;
+            return (TResult)result;
         }
 
-        public WriteCall<TResult> GetWriteCall<TResult>()
+        return default(TResult);
+    }
+
+    public Task<TResult> ExecuteWriteOperationAsync<TResult>(
+        OperationContext operationContext,
+        IWriteOperation<TResult> operation,
+        bool allowChannelPinning)
+    {
+        try
         {
-            if (_calls.Count == 0)
-            {
-                throw new InvalidOperationException("No write operation was executed.");
-            }
-
-            var call = _calls.Dequeue();
-            var writeCall = call as WriteCall<TResult>;
-            if (writeCall == null)
-            {
-                throw new InvalidOperationException(string.Format("Expected a call of type {0} but had {1}.", typeof(WriteCall<TResult>), call.GetType()));
-            }
-
-            return writeCall;
+            var result = ExecuteWriteOperation(operationContext, operation, allowChannelPinning);
+            return Task.FromResult(result);
         }
-
-        public IClientSessionHandle StartImplicitSession()
+        catch (Exception ex)
         {
-            var cluster = Mock.Of<IClusterInternal>();
-            var options = new ClientSessionOptions();
-            var coreServerSession = new CoreServerSession();
-            var coreSession = new CoreSession(cluster, coreServerSession, options.ToCore(isImplicit: true));
-            var coreSessionHandle = new CoreSessionHandle(coreSession);
-            return new ClientSessionHandle(_client, options, coreSessionHandle);
+            var tcs = new TaskCompletionSource<TResult>();
+            tcs.TrySetException(ex);
+            return tcs.Task;
+        }
+    }
+
+    public ReadCall<TResult> GetReadCall<TResult>()
+    {
+        if (_calls.Count == 0)
+        {
+            throw new InvalidOperationException("No read operation was executed.");
         }
 
-        public class ReadCall<TResult>
+        var call = _calls.Dequeue();
+        var readCall = call as ReadCall<TResult>;
+        if (readCall == null)
         {
-            public IReadOperation<TResult> Operation { get; set; }
-            public CancellationToken CancellationToken { get; set; }
-            public ReadPreference ReadPreference { get; set; }
-            public BsonDocument SessionId { get; set; }
-            public TimeSpan? Timeout { get; set; }
-            public bool UsedImplicitSession { get; set; }
+            throw new InvalidOperationException(string.Format("Expected a call of type {0} but had {1}.", typeof(ReadCall<TResult>), call.GetType()));
         }
 
-        public class WriteCall<TResult>
+        return readCall;
+    }
+
+    public WriteCall<TResult> GetWriteCall<TResult>()
+    {
+        if (_calls.Count == 0)
         {
-            public IWriteOperation<TResult> Operation { get; set; }
-            public CancellationToken CancellationToken { get; set; }
-            public BsonDocument SessionId { get; set; }
-            public TimeSpan? Timeout { get; set; }
-            public bool UsedImplicitSession { get; set; }
+            throw new InvalidOperationException("No write operation was executed.");
         }
+
+        var call = _calls.Dequeue();
+        var writeCall = call as WriteCall<TResult>;
+        if (writeCall == null)
+        {
+            throw new InvalidOperationException(string.Format("Expected a call of type {0} but had {1}.", typeof(WriteCall<TResult>), call.GetType()));
+        }
+
+        return writeCall;
+    }
+
+    public IClientSessionHandle StartImplicitSession()
+    {
+        var cluster = Mock.Of<IClusterInternal>();
+        var options = new ClientSessionOptions();
+        var coreServerSession = new CoreServerSession();
+        var coreSession = new CoreSession(cluster, coreServerSession, options.ToCore(isImplicit: true));
+        var coreSessionHandle = new CoreSessionHandle(coreSession);
+        return new ClientSessionHandle(_client, options, coreSessionHandle);
+    }
+
+    public class ReadCall<TResult>
+    {
+        public IReadOperation<TResult> Operation { get; set; }
+        public CancellationToken CancellationToken { get; set; }
+        public ReadPreference ReadPreference { get; set; }
+        public BsonDocument SessionId { get; set; }
+        public TimeSpan? Timeout { get; set; }
+        public bool UsedImplicitSession { get; set; }
+    }
+
+    public class WriteCall<TResult>
+    {
+        public IWriteOperation<TResult> Operation { get; set; }
+        public CancellationToken CancellationToken { get; set; }
+        public BsonDocument SessionId { get; set; }
+        public TimeSpan? Timeout { get; set; }
+        public bool UsedImplicitSession { get; set; }
     }
 }

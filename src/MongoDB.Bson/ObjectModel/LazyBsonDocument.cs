@@ -23,182 +23,181 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Bson
+namespace MongoDB.Bson;
+
+/// <summary>
+/// Represents a BSON document that is deserialized lazily.
+/// </summary>
+[BsonSerializer(typeof(LazyBsonDocumentSerializer))]
+public class LazyBsonDocument : MaterializedOnDemandBsonDocument
 {
+    private IByteBuffer _slice;
+    private List<IDisposable> _disposableItems = new List<IDisposable>();
+    private readonly BsonBinaryReaderSettings _readerSettings = BsonBinaryReaderSettings.Defaults;
+
     /// <summary>
-    /// Represents a BSON document that is deserialized lazily.
+    /// Initializes a new instance of the <see cref="LazyBsonDocument"/> class.
     /// </summary>
-    [BsonSerializer(typeof(LazyBsonDocumentSerializer))]
-    public class LazyBsonDocument : MaterializedOnDemandBsonDocument
+    /// <param name="slice">The slice.</param>
+    /// <exception cref="System.ArgumentNullException">slice</exception>
+    /// <exception cref="System.ArgumentException">LazyBsonDocument cannot be used with an IByteBuffer that needs disposing.</exception>
+    public LazyBsonDocument(IByteBuffer slice)
     {
-        private IByteBuffer _slice;
-        private List<IDisposable> _disposableItems = new List<IDisposable>();
-        private readonly BsonBinaryReaderSettings _readerSettings = BsonBinaryReaderSettings.Defaults;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="LazyBsonDocument"/> class.
-        /// </summary>
-        /// <param name="slice">The slice.</param>
-        /// <exception cref="System.ArgumentNullException">slice</exception>
-        /// <exception cref="System.ArgumentException">LazyBsonDocument cannot be used with an IByteBuffer that needs disposing.</exception>
-        public LazyBsonDocument(IByteBuffer slice)
+        if (slice == null)
         {
-            if (slice == null)
-            {
-                throw new ArgumentNullException("slice");
-            }
-
-            _slice = slice;
+            throw new ArgumentNullException("slice");
         }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="LazyBsonDocument"/> class.
-        /// </summary>
-        /// <param name="bytes">The bytes.</param>
-        public LazyBsonDocument(byte[] bytes)
-            : this(new ByteArrayBuffer(bytes, isReadOnly: true))
-        {
-        }
+        _slice = slice;
+    }
 
-        /// <summary>
-        /// Gets the slice.
-        /// </summary>
-        /// <value>
-        /// The slice.
-        /// </value>
-        public IByteBuffer Slice
-        {
-            get { return _slice; }
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="LazyBsonDocument"/> class.
+    /// </summary>
+    /// <param name="bytes">The bytes.</param>
+    public LazyBsonDocument(byte[] bytes)
+        : this(new ByteArrayBuffer(bytes, isReadOnly: true))
+    {
+    }
 
-        /// <summary>
-        /// Creates a shallow clone of the document (see also DeepClone).
-        /// </summary>
-        /// <returns>
-        /// A shallow clone of the document.
-        /// </returns>
-        public override BsonValue Clone()
-        {
-            if (_slice != null)
-            {
-                return new LazyBsonDocument(CloneSlice());
-            }
-            else
-            {
-                return base.Clone();
-            }
-        }
+    /// <summary>
+    /// Gets the slice.
+    /// </summary>
+    /// <value>
+    /// The slice.
+    /// </value>
+    public IByteBuffer Slice
+    {
+        get { return _slice; }
+    }
 
-        /// <summary>
-        /// Creates a deep clone of the document (see also Clone).
-        /// </summary>
-        /// <returns>
-        /// A deep clone of the document.
-        /// </returns>
-        public override BsonValue DeepClone()
+    /// <summary>
+    /// Creates a shallow clone of the document (see also DeepClone).
+    /// </summary>
+    /// <returns>
+    /// A shallow clone of the document.
+    /// </returns>
+    public override BsonValue Clone()
+    {
+        if (_slice != null)
         {
-            if (_slice != null)
-            {
-                return new LazyBsonDocument(CloneSlice());
-            }
-            else
-            {
-                return base.DeepClone();
-            }
+            return new LazyBsonDocument(CloneSlice());
         }
-
-        /// <summary>
-        /// Releases unmanaged and - optionally - managed resources.
-        /// </summary>
-        /// <param name="disposing"><c>true</c> to release both managed and unmanaged resources; <c>false</c> to release only unmanaged resources.</param>
-        protected override void Dispose(bool disposing)
+        else
         {
-            if (!IsDisposed)
+            return base.Clone();
+        }
+    }
+
+    /// <summary>
+    /// Creates a deep clone of the document (see also Clone).
+    /// </summary>
+    /// <returns>
+    /// A deep clone of the document.
+    /// </returns>
+    public override BsonValue DeepClone()
+    {
+        if (_slice != null)
+        {
+            return new LazyBsonDocument(CloneSlice());
+        }
+        else
+        {
+            return base.DeepClone();
+        }
+    }
+
+    /// <summary>
+    /// Releases unmanaged and - optionally - managed resources.
+    /// </summary>
+    /// <param name="disposing"><c>true</c> to release both managed and unmanaged resources; <c>false</c> to release only unmanaged resources.</param>
+    protected override void Dispose(bool disposing)
+    {
+        if (!IsDisposed)
+        {
+            if (disposing)
             {
-                if (disposing)
+                if (_slice != null)
                 {
-                    if (_slice != null)
-                    {
-                        _slice.Dispose();
-                        _slice = null;
-                    }
-                    if (_disposableItems != null)
-                    {
-                        _disposableItems.ForEach(x => x.Dispose());
-                        _disposableItems = null;
-                    }
+                    _slice.Dispose();
+                    _slice = null;
+                }
+                if (_disposableItems != null)
+                {
+                    _disposableItems.ForEach(x => x.Dispose());
+                    _disposableItems = null;
                 }
             }
-            base.Dispose(disposing);
         }
+        base.Dispose(disposing);
+    }
 
-        /// <summary>
-        /// Materializes the BsonDocument.
-        /// </summary>
-        /// <returns>The materialized elements.</returns>
-        protected override IEnumerable<BsonElement> Materialize()
+    /// <summary>
+    /// Materializes the BsonDocument.
+    /// </summary>
+    /// <returns>The materialized elements.</returns>
+    protected override IEnumerable<BsonElement> Materialize()
+    {
+        return MaterializeThisLevel();
+    }
+
+    /// <summary>
+    /// Informs subclasses that the Materialize process completed so they can free any resources related to the unmaterialized state.
+    /// </summary>
+    protected override void MaterializeCompleted()
+    {
+        var slice = _slice;
+        _slice = null;
+        slice.Dispose();
+    }
+
+    private IByteBuffer CloneSlice()
+    {
+        return _slice.GetSlice(0, _slice.Length);
+    }
+
+    private LazyBsonArray DeserializeLazyBsonArray(BsonBinaryReader bsonReader)
+    {
+        var slice = bsonReader.ReadRawBsonArray();
+        var nestedArray = new LazyBsonArray(slice);
+        _disposableItems.Add(nestedArray);
+        return nestedArray;
+    }
+
+    private LazyBsonDocument DeserializeLazyBsonDocument(BsonBinaryReader bsonReader)
+    {
+        var slice = bsonReader.ReadRawBsonDocument();
+        var nestedDocument = new LazyBsonDocument(slice);
+        _disposableItems.Add(nestedDocument);
+        return nestedDocument;
+    }
+
+    private IEnumerable<BsonElement> MaterializeThisLevel()
+    {
+        var elements = new List<BsonElement>();
+
+        using (var stream = new ByteBufferStream(_slice, ownsBuffer: false))
+        using (var bsonReader = new BsonBinaryReader(stream, _readerSettings))
         {
-            return MaterializeThisLevel();
-        }
+            var context = BsonDeserializationContext.CreateRoot(bsonReader);
 
-        /// <summary>
-        /// Informs subclasses that the Materialize process completed so they can free any resources related to the unmaterialized state.
-        /// </summary>
-        protected override void MaterializeCompleted()
-        {
-            var slice = _slice;
-            _slice = null;
-            slice.Dispose();
-        }
-
-        private IByteBuffer CloneSlice()
-        {
-            return _slice.GetSlice(0, _slice.Length);
-        }
-
-        private LazyBsonArray DeserializeLazyBsonArray(BsonBinaryReader bsonReader)
-        {
-            var slice = bsonReader.ReadRawBsonArray();
-            var nestedArray = new LazyBsonArray(slice);
-            _disposableItems.Add(nestedArray);
-            return nestedArray;
-        }
-
-        private LazyBsonDocument DeserializeLazyBsonDocument(BsonBinaryReader bsonReader)
-        {
-            var slice = bsonReader.ReadRawBsonDocument();
-            var nestedDocument = new LazyBsonDocument(slice);
-            _disposableItems.Add(nestedDocument);
-            return nestedDocument;
-        }
-
-        private IEnumerable<BsonElement> MaterializeThisLevel()
-        {
-            var elements = new List<BsonElement>();
-
-            using (var stream = new ByteBufferStream(_slice, ownsBuffer: false))
-            using (var bsonReader = new BsonBinaryReader(stream, _readerSettings))
+            bsonReader.ReadStartDocument();
+            BsonType bsonType;
+            while ((bsonType = bsonReader.ReadBsonType()) != BsonType.EndOfDocument)
             {
-                var context = BsonDeserializationContext.CreateRoot(bsonReader);
-
-                bsonReader.ReadStartDocument();
-                BsonType bsonType;
-                while ((bsonType = bsonReader.ReadBsonType()) != BsonType.EndOfDocument)
+                var name = bsonReader.ReadName();
+                BsonValue value;
+                switch (bsonType)
                 {
-                    var name = bsonReader.ReadName();
-                    BsonValue value;
-                    switch (bsonType)
-                    {
-                        case BsonType.Array: value = DeserializeLazyBsonArray(bsonReader); break;
-                        case BsonType.Document: value = DeserializeLazyBsonDocument(bsonReader); break;
-                        default: value = BsonValueSerializer.Instance.Deserialize(context); break;
-                    }
-                    elements.Add(new BsonElement(name, value));
+                    case BsonType.Array: value = DeserializeLazyBsonArray(bsonReader); break;
+                    case BsonType.Document: value = DeserializeLazyBsonDocument(bsonReader); break;
+                    default: value = BsonValueSerializer.Instance.Deserialize(context); break;
                 }
-                bsonReader.ReadEndDocument();
+                elements.Add(new BsonElement(name, value));
             }
-
-            return elements;
+            bsonReader.ReadEndDocument();
         }
+
+        return elements;
     }
 }

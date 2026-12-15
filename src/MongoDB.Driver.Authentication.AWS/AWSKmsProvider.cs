@@ -19,24 +19,23 @@ using MongoDB.Bson;
 using MongoDB.Driver.Authentication.AWS.CredentialsSources;
 using MongoDB.Driver.Encryption;
 
-namespace MongoDB.Driver.Authentication.AWS
+namespace MongoDB.Driver.Authentication.AWS;
+
+internal sealed class AWSKmsProvider : IKmsProvider
 {
-    internal sealed class AWSKmsProvider : IKmsProvider
+    public const string ProviderName = "aws";
+
+    public static readonly AWSKmsProvider Instance = new AWSKmsProvider();
+
+    public async Task<BsonDocument> GetKmsCredentialsAsync(CancellationToken cancellationToken)
     {
-        public const string ProviderName = "aws";
+        var credentials = await AWSFallbackCredentialsSource.Instance.GetCredentialsAsync(cancellationToken).ConfigureAwait(false);
 
-        public static readonly AWSKmsProvider Instance = new AWSKmsProvider();
-
-        public async Task<BsonDocument> GetKmsCredentialsAsync(CancellationToken cancellationToken)
+        return new()
         {
-            var credentials = await AWSFallbackCredentialsSource.Instance.GetCredentialsAsync(cancellationToken).ConfigureAwait(false);
-
-            return new()
-            {
-                { "accessKeyId", credentials.AccessKeyId },
-                { "secretAccessKey", credentials.SecretAccessKey },
-                { "sessionToken", credentials.SessionToken, credentials.SessionToken != null }
-            };
-        }
+            { "accessKeyId", credentials.AccessKeyId },
+            { "secretAccessKey", credentials.SecretAccessKey },
+            { "sessionToken", credentials.SessionToken, credentials.SessionToken != null }
+        };
     }
 }

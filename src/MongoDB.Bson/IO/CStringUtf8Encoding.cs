@@ -17,60 +17,59 @@ using System;
 using System.IO;
 using System.Text;
 
-namespace MongoDB.Bson.IO
-{
-    internal static class CStringUtf8Encoding
-    {
-        public static int GetBytes(string value, byte[] bytes, int byteIndex, UTF8Encoding fallbackEncoding)
-        {
-            var charLength = value.Length;
-            var initialByteIndex = byteIndex;
+namespace MongoDB.Bson.IO;
 
-            for (var charIndex = 0; charIndex < charLength; charIndex++)
+internal static class CStringUtf8Encoding
+{
+    public static int GetBytes(string value, byte[] bytes, int byteIndex, UTF8Encoding fallbackEncoding)
+    {
+        var charLength = value.Length;
+        var initialByteIndex = byteIndex;
+
+        for (var charIndex = 0; charIndex < charLength; charIndex++)
+        {
+            var c = (int)value[charIndex];
+            if (c == 0)
             {
-                var c = (int)value[charIndex];
-                if (c == 0)
+                throw new ArgumentException("A CString cannot contain null bytes.", "value");
+            }
+            else if (c <= 0x7f)
+            {
+                bytes[byteIndex++] = (byte)c;
+            }
+            else if (c <= 0x7ff)
+            {
+                var byte1 = 0xc0 | (c >> 6);
+                var byte2 = 0x80 | (c & 0x3f);
+                bytes[byteIndex++] = (byte)byte1;
+                bytes[byteIndex++] = (byte)byte2;
+            }
+            else if (c <= 0xd7ff || c >= 0xe000)
+            {
+                var byte1 = 0xe0 | (c >> 12);
+                var byte2 = 0x80 | ((c >> 6) & 0x3f);
+                var byte3 = 0x80 | (c & 0x3f);
+                bytes[byteIndex++] = (byte)byte1;
+                bytes[byteIndex++] = (byte)byte2;
+                bytes[byteIndex++] = (byte)byte3;
+            }
+            else
+            {
+                // let fallback encoding handle surrogate pairs
+                var bytesWritten = fallbackEncoding.GetBytes(value, 0, value.Length, bytes, initialByteIndex);
+                if (Array.IndexOf<byte>(bytes, 0, initialByteIndex, bytesWritten) != -1)
                 {
                     throw new ArgumentException("A CString cannot contain null bytes.", "value");
                 }
-                else if (c <= 0x7f)
-                {
-                    bytes[byteIndex++] = (byte)c;
-                }
-                else if (c <= 0x7ff)
-                {
-                    var byte1 = 0xc0 | (c >> 6);
-                    var byte2 = 0x80 | (c & 0x3f);
-                    bytes[byteIndex++] = (byte)byte1;
-                    bytes[byteIndex++] = (byte)byte2;
-                }
-                else if (c <= 0xd7ff || c >= 0xe000)
-                {
-                    var byte1 = 0xe0 | (c >> 12);
-                    var byte2 = 0x80 | ((c >> 6) & 0x3f);
-                    var byte3 = 0x80 | (c & 0x3f);
-                    bytes[byteIndex++] = (byte)byte1;
-                    bytes[byteIndex++] = (byte)byte2;
-                    bytes[byteIndex++] = (byte)byte3;
-                }
-                else
-                {
-                    // let fallback encoding handle surrogate pairs
-                    var bytesWritten = fallbackEncoding.GetBytes(value, 0, value.Length, bytes, initialByteIndex);
-                    if (Array.IndexOf<byte>(bytes, 0, initialByteIndex, bytesWritten) != -1)
-                    {
-                        throw new ArgumentException("A CString cannot contain null bytes.", "value");
-                    }
-                    return bytesWritten;
-                }
+                return bytesWritten;
             }
-
-            return byteIndex - initialByteIndex;
         }
 
-        public static int GetMaxByteCount(int charCount)
-        {
-            return charCount * 3;
-        }
+        return byteIndex - initialByteIndex;
+    }
+
+    public static int GetMaxByteCount(int charCount)
+    {
+        return charCount * 3;
     }
 }

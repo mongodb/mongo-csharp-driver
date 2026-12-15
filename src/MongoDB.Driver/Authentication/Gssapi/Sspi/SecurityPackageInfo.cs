@@ -15,24 +15,23 @@
 
 using System.Runtime.InteropServices;
 
-namespace MongoDB.Driver.Authentication.Gssapi.Sspi
+namespace MongoDB.Driver.Authentication.Gssapi.Sspi;
+
+/// <summary>
+/// A SecPkgInfo structure.
+/// </summary>
+/// <remarks>
+/// http://msdn.microsoft.com/en-us/library/windows/desktop/aa380104(v=vs.85).aspx
+/// </remarks>
+[StructLayout(LayoutKind.Sequential)]
+internal struct SecurityPackageInfo
 {
-    /// <summary>
-    /// A SecPkgInfo structure.
-    /// </summary>
-    /// <remarks>
-    /// http://msdn.microsoft.com/en-us/library/windows/desktop/aa380104(v=vs.85).aspx
-    /// </remarks>
-    [StructLayout(LayoutKind.Sequential)]
-    internal struct SecurityPackageInfo
-    {
-        public uint Capabilities;
-        public ushort Version;
-        public ushort RpcIdentifier;
-        public uint MaxTokenSize;
-        [MarshalAs(UnmanagedType.LPWStr)]
-        public string Name;
-        [MarshalAs(UnmanagedType.LPWStr)]
-        public string Comment;
-    }
+    public uint Capabilities;
+    public ushort Version;
+    public ushort RpcIdentifier;
+    public uint MaxTokenSize;
+    [MarshalAs(UnmanagedType.LPWStr)]
+    public string Name;
+    [MarshalAs(UnmanagedType.LPWStr)]
+    public string Comment;
 }

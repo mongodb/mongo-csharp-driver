@@ -14,90 +14,89 @@
  */
 
 #if NET472
-namespace MongoDB.Driver.Core.Events.Diagnostics.PerformanceCounters
+namespace MongoDB.Driver.Core.Events.Diagnostics.PerformanceCounters;
+
+internal class ConnectionPoolPerformanceRecorder
 {
-    internal class ConnectionPoolPerformanceRecorder
+    private readonly PerformanceCounterPackage _appPackage;
+    private readonly int _maxSize;
+    private readonly PerformanceCounterPackage _serverPackage;
+
+    public ConnectionPoolPerformanceRecorder(int maxSize, PerformanceCounterPackage appPackage, PerformanceCounterPackage serverPackage)
     {
-        private readonly PerformanceCounterPackage _appPackage;
-        private readonly int _maxSize;
-        private readonly PerformanceCounterPackage _serverPackage;
+        _maxSize = maxSize;
+        _appPackage = appPackage;
+        _serverPackage = serverPackage;
+    }
 
-        public ConnectionPoolPerformanceRecorder(int maxSize, PerformanceCounterPackage appPackage, PerformanceCounterPackage serverPackage)
-        {
-            _maxSize = maxSize;
-            _appPackage = appPackage;
-            _serverPackage = serverPackage;
-        }
+    public void Opened()
+    {
+        _appPackage.CurrentNumberOfOpenConnectionPools.Increment();
+        _serverPackage.CurrentNumberOfActiveConnections.Increment();
 
-        public void Opened()
-        {
-            _appPackage.CurrentNumberOfOpenConnectionPools.Increment();
-            _serverPackage.CurrentNumberOfActiveConnections.Increment();
+        _appPackage.ConnectionPoolUtilizationPercentageBase.IncrementBy(_maxSize);
+        _serverPackage.ConnectionPoolUtilizationPercentageBase.IncrementBy(_maxSize);
+    }
 
-            _appPackage.ConnectionPoolUtilizationPercentageBase.IncrementBy(_maxSize);
-            _serverPackage.ConnectionPoolUtilizationPercentageBase.IncrementBy(_maxSize);
-        }
+    public void Closed()
+    {
+        _appPackage.CurrentNumberOfOpenConnectionPools.Decrement();
+        _serverPackage.CurrentNumberOfOpenConnectionPools.Decrement();
 
-        public void Closed()
-        {
-            _appPackage.CurrentNumberOfOpenConnectionPools.Decrement();
-            _serverPackage.CurrentNumberOfOpenConnectionPools.Decrement();
+        _appPackage.ConnectionPoolUtilizationPercentageBase.IncrementBy(-_maxSize);
+        _serverPackage.ConnectionPoolUtilizationPercentageBase.IncrementBy(-_maxSize);
+    }
 
-            _appPackage.ConnectionPoolUtilizationPercentageBase.IncrementBy(-_maxSize);
-            _serverPackage.ConnectionPoolUtilizationPercentageBase.IncrementBy(-_maxSize);
-        }
+    public void WaitQueueEntered()
+    {
+        _appPackage.CurrentWaitQueueSize.Increment();
+        _serverPackage.CurrentWaitQueueSize.Increment();
+    }
 
-        public void WaitQueueEntered()
-        {
-            _appPackage.CurrentWaitQueueSize.Increment();
-            _serverPackage.CurrentWaitQueueSize.Increment();
-        }
+    public void WaitQueueExited()
+    {
+        _appPackage.CurrentWaitQueueSize.Decrement();
+        _serverPackage.CurrentWaitQueueSize.Decrement();
+    }
 
-        public void WaitQueueExited()
-        {
-            _appPackage.CurrentWaitQueueSize.Decrement();
-            _serverPackage.CurrentWaitQueueSize.Decrement();
-        }
+    public void ConnectionAdded()
+    {
+        _appPackage.CurrentNumberOfAvailableConnections.Increment();
+        _serverPackage.CurrentNumberOfAvailableConnections.Increment();
 
-        public void ConnectionAdded()
-        {
-            _appPackage.CurrentNumberOfAvailableConnections.Increment();
-            _serverPackage.CurrentNumberOfAvailableConnections.Increment();
+        _appPackage.ConnectionPoolUtilizationPercentage.Increment();
+        _serverPackage.ConnectionPoolUtilizationPercentage.Increment();
+    }
 
-            _appPackage.ConnectionPoolUtilizationPercentage.Increment();
-            _serverPackage.ConnectionPoolUtilizationPercentage.Increment();
-        }
+    public void ConnectionCheckedIn()
+    {
+        _appPackage.CurrentNumberOfAvailableConnections.Increment();
+        _serverPackage.CurrentNumberOfAvailableConnections.Increment();
+        _appPackage.CurrentNumberOfActiveConnections.Decrement();
+        _serverPackage.CurrentNumberOfActiveConnections.Decrement();
 
-        public void ConnectionCheckedIn()
-        {
-            _appPackage.CurrentNumberOfAvailableConnections.Increment();
-            _serverPackage.CurrentNumberOfAvailableConnections.Increment();
-            _appPackage.CurrentNumberOfActiveConnections.Decrement();
-            _serverPackage.CurrentNumberOfActiveConnections.Decrement();
+        _appPackage.NumberOfConnectionsCheckedInPerSecond.Increment();
+        _serverPackage.NumberOfConnectionsCheckedInPerSecond.Increment();
+    }
 
-            _appPackage.NumberOfConnectionsCheckedInPerSecond.Increment();
-            _serverPackage.NumberOfConnectionsCheckedInPerSecond.Increment();
-        }
+    public void ConnectionCheckedOut()
+    {
+        _appPackage.CurrentNumberOfAvailableConnections.Decrement();
+        _serverPackage.CurrentNumberOfAvailableConnections.Decrement();
+        _appPackage.CurrentNumberOfActiveConnections.Increment();
+        _serverPackage.CurrentNumberOfActiveConnections.Increment();
 
-        public void ConnectionCheckedOut()
-        {
-            _appPackage.CurrentNumberOfAvailableConnections.Decrement();
-            _serverPackage.CurrentNumberOfAvailableConnections.Decrement();
-            _appPackage.CurrentNumberOfActiveConnections.Increment();
-            _serverPackage.CurrentNumberOfActiveConnections.Increment();
+        _appPackage.NumberOfConnectionsCheckedOutPerSecond.Increment();
+        _serverPackage.NumberOfConnectionsCheckedOutPerSecond.Increment();
+    }
 
-            _appPackage.NumberOfConnectionsCheckedOutPerSecond.Increment();
-            _serverPackage.NumberOfConnectionsCheckedOutPerSecond.Increment();
-        }
+    public void ConnectionRemoved()
+    {
+        _appPackage.CurrentNumberOfAvailableConnections.Decrement();
+        _serverPackage.CurrentNumberOfAvailableConnections.Decrement();
 
-        public void ConnectionRemoved()
-        {
-            _appPackage.CurrentNumberOfAvailableConnections.Decrement();
-            _serverPackage.CurrentNumberOfAvailableConnections.Decrement();
-
-            _appPackage.ConnectionPoolUtilizationPercentage.Decrement();
-            _serverPackage.ConnectionPoolUtilizationPercentage.Decrement();
-        }
+        _appPackage.ConnectionPoolUtilizationPercentage.Decrement();
+        _serverPackage.ConnectionPoolUtilizationPercentage.Decrement();
     }
 }
 #endif

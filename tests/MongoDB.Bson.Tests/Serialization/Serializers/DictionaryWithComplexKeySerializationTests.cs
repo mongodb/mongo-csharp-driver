@@ -22,39 +22,38 @@ using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Bson.Serialization.Options;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Serializers
+namespace MongoDB.Bson.Tests.Serialization.Serializers;
+
+// Regression test for CSHARP-238.
+public class DictionaryWithComplexKeySerializationTests
 {
-    // Regression test for CSHARP-238.
-    public class DictionaryWithComplexKeySerializationTests
+    public class Point
     {
-        public class Point
-        {
-            public int X;
-            public int Y;
-        }
+        public int X;
+        public int Y;
+    }
 
-        public class C
-        {
-            [BsonDictionaryOptions(DictionaryRepresentation.ArrayOfArrays)]
-            public Dictionary<Point, Point> Points;
-        }
+    public class C
+    {
+        [BsonDictionaryOptions(DictionaryRepresentation.ArrayOfArrays)]
+        public Dictionary<Point, Point> Points;
+    }
 
-        [Fact]
-        public void TestDeserializeDictionary()
-        {
-            var obj = new C { Points = new Dictionary<Point, Point>() };
-            obj.Points.Add(new Point { X = 1, Y = 1 }, new Point { X = 2, Y = 2 });
-            obj.Points.Add(new Point { X = 2, Y = 2 }, new Point { X = 3, Y = 3 });
-            var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
-            var expected = "{ 'Points' : [#1, #2] }";
-            expected = expected.Replace("#1", "[{ 'X' : 1, 'Y' : 1 }, { 'X' : 2, 'Y' : 2 }]");
-            expected = expected.Replace("#2", "[{ 'X' : 2, 'Y' : 2 }, { 'X' : 3, 'Y' : 3 }]");
-            expected = expected.Replace("'", "\"");
-            Assert.Equal(expected, json);
+    [Fact]
+    public void TestDeserializeDictionary()
+    {
+        var obj = new C { Points = new Dictionary<Point, Point>() };
+        obj.Points.Add(new Point { X = 1, Y = 1 }, new Point { X = 2, Y = 2 });
+        obj.Points.Add(new Point { X = 2, Y = 2 }, new Point { X = 3, Y = 3 });
+        var json = obj.ToJson(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell });
+        var expected = "{ 'Points' : [#1, #2] }";
+        expected = expected.Replace("#1", "[{ 'X' : 1, 'Y' : 1 }, { 'X' : 2, 'Y' : 2 }]");
+        expected = expected.Replace("#2", "[{ 'X' : 2, 'Y' : 2 }, { 'X' : 3, 'Y' : 3 }]");
+        expected = expected.Replace("'", "\"");
+        Assert.Equal(expected, json);
 
-            var bson = obj.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<C>(bson);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
-        }
+        var bson = obj.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<C>(bson);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson()));
     }
 }

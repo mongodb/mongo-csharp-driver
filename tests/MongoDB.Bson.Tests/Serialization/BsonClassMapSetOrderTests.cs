@@ -18,131 +18,130 @@ using FluentAssertions;
 using MongoDB.Bson.Serialization;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization
+namespace MongoDB.Bson.Tests.Serialization;
+
+public class BsonClassMapSetOrderTests
 {
-    public class BsonClassMapSetOrderTests
+    [Fact]
+    public void SetOrder_not_called()
     {
-        [Fact]
-        public void SetOrder_not_called()
-        {
-            var cm = new BsonClassMap<C>();
-            cm.AutoMap();
-            cm.Freeze();
+        var cm = new BsonClassMap<C>();
+        cm.AutoMap();
+        cm.Freeze();
 
-            cm.AllMemberMaps.Select(m => m.MemberName).Should().Equal("Id", "X", "Y");
-        }
+        cm.AllMemberMaps.Select(m => m.MemberName).Should().Equal("Id", "X", "Y");
+    }
 
-        [Fact]
-        public void SetOrder_Id_1_called()
-        {
-            var cm = new BsonClassMap<C>();
-            cm.AutoMap();
-            cm.GetMemberMap("Id").SetOrder(1);
-            cm.Freeze();
+    [Fact]
+    public void SetOrder_Id_1_called()
+    {
+        var cm = new BsonClassMap<C>();
+        cm.AutoMap();
+        cm.GetMemberMap("Id").SetOrder(1);
+        cm.Freeze();
 
-            cm.AllMemberMaps.Select(m => m.MemberName).Should().Equal("Id", "X", "Y");
-        }
+        cm.AllMemberMaps.Select(m => m.MemberName).Should().Equal("Id", "X", "Y");
+    }
 
-        [Fact]
-        public void SetOrder_X_1_called()
-        {
-            var cm = new BsonClassMap<C>();
-            cm.AutoMap();
-            cm.GetMemberMap("X").SetOrder(1);
-            cm.Freeze();
+    [Fact]
+    public void SetOrder_X_1_called()
+    {
+        var cm = new BsonClassMap<C>();
+        cm.AutoMap();
+        cm.GetMemberMap("X").SetOrder(1);
+        cm.Freeze();
 
-            cm.AllMemberMaps.Select(m => m.MemberName).Should().Equal("X", "Id", "Y");
-        }
+        cm.AllMemberMaps.Select(m => m.MemberName).Should().Equal("X", "Id", "Y");
+    }
 
-        [Fact]
-        public void SetOrder_Y_1_called()
-        {
-            var cm = new BsonClassMap<C>();
-            cm.AutoMap();
-            cm.GetMemberMap("Y").SetOrder(1);
-            cm.Freeze();
+    [Fact]
+    public void SetOrder_Y_1_called()
+    {
+        var cm = new BsonClassMap<C>();
+        cm.AutoMap();
+        cm.GetMemberMap("Y").SetOrder(1);
+        cm.Freeze();
 
-            cm.AllMemberMaps.Select(m => m.MemberName).Should().Equal("Y", "Id", "X");
-        }
+        cm.AllMemberMaps.Select(m => m.MemberName).Should().Equal("Y", "Id", "X");
+    }
 
-        [Fact]
-        public void SetOrder_Id_1_X_2_called()
-        {
-            var cm = new BsonClassMap<C>();
-            cm.AutoMap();
-            cm.GetMemberMap("Id").SetOrder(1);
-            cm.GetMemberMap("X").SetOrder(2);
-            cm.Freeze();
+    [Fact]
+    public void SetOrder_Id_1_X_2_called()
+    {
+        var cm = new BsonClassMap<C>();
+        cm.AutoMap();
+        cm.GetMemberMap("Id").SetOrder(1);
+        cm.GetMemberMap("X").SetOrder(2);
+        cm.Freeze();
 
-            cm.AllMemberMaps.Select(m => m.MemberName).Should().Equal("Id", "X", "Y");
-        }
+        cm.AllMemberMaps.Select(m => m.MemberName).Should().Equal("Id", "X", "Y");
+    }
 
-        [Fact]
-        public void SetOrder_Id_1_Y_2_called()
-        {
-            var cm = new BsonClassMap<C>();
-            cm.AutoMap();
-            cm.GetMemberMap("Id").SetOrder(1);
-            cm.GetMemberMap("Y").SetOrder(2);
-            cm.Freeze();
+    [Fact]
+    public void SetOrder_Id_1_Y_2_called()
+    {
+        var cm = new BsonClassMap<C>();
+        cm.AutoMap();
+        cm.GetMemberMap("Id").SetOrder(1);
+        cm.GetMemberMap("Y").SetOrder(2);
+        cm.Freeze();
 
-            cm.AllMemberMaps.Select(m => m.MemberName).Should().Equal("Id", "Y", "X");
-        }
+        cm.AllMemberMaps.Select(m => m.MemberName).Should().Equal("Id", "Y", "X");
+    }
 
-        [Fact]
-        public void SetOrder_Id_2_X_1_called()
-        {
-            var cm = new BsonClassMap<C>();
-            cm.AutoMap();
-            cm.GetMemberMap("Id").SetOrder(2);
-            cm.GetMemberMap("X").SetOrder(1);
-            cm.Freeze();
+    [Fact]
+    public void SetOrder_Id_2_X_1_called()
+    {
+        var cm = new BsonClassMap<C>();
+        cm.AutoMap();
+        cm.GetMemberMap("Id").SetOrder(2);
+        cm.GetMemberMap("X").SetOrder(1);
+        cm.Freeze();
 
-            cm.AllMemberMaps.Select(m => m.MemberName).Should().Equal("X", "Id", "Y");
-        }
+        cm.AllMemberMaps.Select(m => m.MemberName).Should().Equal("X", "Id", "Y");
+    }
 
-        [Fact]
-        public void SetOrder_Id_2_Y_1_called()
-        {
-            var cm = new BsonClassMap<C>();
-            cm.AutoMap();
-            cm.GetMemberMap("Id").SetOrder(2);
-            cm.GetMemberMap("Y").SetOrder(1);
-            cm.Freeze();
+    [Fact]
+    public void SetOrder_Id_2_Y_1_called()
+    {
+        var cm = new BsonClassMap<C>();
+        cm.AutoMap();
+        cm.GetMemberMap("Id").SetOrder(2);
+        cm.GetMemberMap("Y").SetOrder(1);
+        cm.Freeze();
 
-            cm.AllMemberMaps.Select(m => m.MemberName).Should().Equal("Y", "Id", "X");
-        }
+        cm.AllMemberMaps.Select(m => m.MemberName).Should().Equal("Y", "Id", "X");
+    }
 
-        [Fact]
-        public void SetOrder_X_2_Y_1_called()
-        {
-            var cm = new BsonClassMap<C>();
-            cm.AutoMap();
-            cm.GetMemberMap("X").SetOrder(2);
-            cm.GetMemberMap("Y").SetOrder(1);
-            cm.Freeze();
+    [Fact]
+    public void SetOrder_X_2_Y_1_called()
+    {
+        var cm = new BsonClassMap<C>();
+        cm.AutoMap();
+        cm.GetMemberMap("X").SetOrder(2);
+        cm.GetMemberMap("Y").SetOrder(1);
+        cm.Freeze();
 
-            cm.AllMemberMaps.Select(m => m.MemberName).Should().Equal("Y", "X", "Id");
-        }
+        cm.AllMemberMaps.Select(m => m.MemberName).Should().Equal("Y", "X", "Id");
+    }
 
-        [Fact]
-        public void SetOrder_Id_1_X_3_Y_2_called()
-        {
-            var cm = new BsonClassMap<C>();
-            cm.AutoMap();
-            cm.GetMemberMap("Id").SetOrder(1);
-            cm.GetMemberMap("X").SetOrder(3);
-            cm.GetMemberMap("Y").SetOrder(2);
-            cm.Freeze();
+    [Fact]
+    public void SetOrder_Id_1_X_3_Y_2_called()
+    {
+        var cm = new BsonClassMap<C>();
+        cm.AutoMap();
+        cm.GetMemberMap("Id").SetOrder(1);
+        cm.GetMemberMap("X").SetOrder(3);
+        cm.GetMemberMap("Y").SetOrder(2);
+        cm.Freeze();
 
-            cm.AllMemberMaps.Select(m => m.MemberName).Should().Equal("Id", "Y", "X");
-        }
+        cm.AllMemberMaps.Select(m => m.MemberName).Should().Equal("Id", "Y", "X");
+    }
 
-        public class C
-        {
-            public int Id { get; set; }
-            public int X { get; set; }
-            public int Y { get; set; }
-        }
+    public class C
+    {
+        public int Id { get; set; }
+        public int X { get; set; }
+        public int Y { get; set; }
     }
 }

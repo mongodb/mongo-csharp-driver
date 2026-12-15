@@ -16,16 +16,15 @@
 using System;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents result of <see cref="BulkWriteInsertOneModel{TDocument}"/> operation.
+/// </summary>
+public class BulkWriteInsertOneResult
 {
     /// <summary>
-    /// Represents result of <see cref="BulkWriteInsertOneModel{TDocument}"/> operation.
+    /// The id of the inserted document.
     /// </summary>
-    public class BulkWriteInsertOneResult
-    {
-        /// <summary>
-        /// The id of the inserted document.
-        /// </summary>
-        public object DocumentId { get; init; }
-    }
+    public object DocumentId { get; init; }
 }

@@ -13,13 +13,12 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents a partition for SetWindowFields.
+/// </summary>
+/// <typeparam name="TInput">The type of the input documents in the partition.</typeparam>
+public class ISetWindowFieldsPartition<TInput>
 {
-    /// <summary>
-    /// Represents a partition for SetWindowFields.
-    /// </summary>
-    /// <typeparam name="TInput">The type of the input documents in the partition.</typeparam>
-    public class ISetWindowFieldsPartition<TInput>
-    {
-    }
 }

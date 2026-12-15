@@ -17,58 +17,57 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+
+internal sealed class AstPercentileWindowExpression : AstWindowExpression
 {
-    internal sealed class AstPercentileWindowExpression : AstWindowExpression
+    private readonly AstExpression _input;
+    private readonly AstExpression _percentiles;
+    private readonly AstWindow _window;
+
+    public AstPercentileWindowExpression(AstExpression input, AstExpression percentiles, AstWindow window)
     {
-        private readonly AstExpression _input;
-        private readonly AstExpression _percentiles;
-        private readonly AstWindow _window;
+        _input = Ensure.IsNotNull(input, nameof(input));
+        _percentiles = Ensure.IsNotNull(percentiles, nameof(percentiles));
+        _window = window;
+    }
 
-        public AstPercentileWindowExpression(AstExpression input, AstExpression percentiles, AstWindow window)
+    public AstExpression Input => _input;
+
+    public AstExpression Percentiles => _percentiles;
+
+    public AstWindow Window => _window;
+
+    public override AstNodeType NodeType => AstNodeType.PercentileWindowExpression;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitPercentileWindowExpression(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument
         {
-            _input = Ensure.IsNotNull(input, nameof(input));
-            _percentiles = Ensure.IsNotNull(percentiles, nameof(percentiles));
-            _window = window;
-        }
-
-        public AstExpression Input => _input;
-
-        public AstExpression Percentiles => _percentiles;
-
-        public AstWindow Window => _window;
-
-        public override AstNodeType NodeType => AstNodeType.PercentileWindowExpression;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitPercentileWindowExpression(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument
             {
+                "$percentile", new BsonDocument
                 {
-                    "$percentile", new BsonDocument
-                    {
-                        { "input", _input.Render() },
-                        { "p", _percentiles.Render() },
-                        { "method", "approximate" } // server requires this parameter but currently only allows this value
-                    }
-                },
-                { "window", _window?.Render(), _window != null }
-            };
-        }
+                    { "input", _input.Render() },
+                    { "p", _percentiles.Render() },
+                    { "method", "approximate" } // server requires this parameter but currently only allows this value
+                }
+            },
+            { "window", _window?.Render(), _window != null }
+        };
+    }
 
-        public AstPercentileWindowExpression Update(AstExpression input, AstExpression percentiles, AstWindow window)
+    public AstPercentileWindowExpression Update(AstExpression input, AstExpression percentiles, AstWindow window)
+    {
+        if (input == _input && percentiles == _percentiles && window == _window)
         {
-            if (input == _input && percentiles == _percentiles && window == _window)
-            {
-                return this;
-            }
-
-            return new AstPercentileWindowExpression(input, percentiles, window);
+            return this;
         }
+
+        return new AstPercentileWindowExpression(input, percentiles, window);
     }
 }

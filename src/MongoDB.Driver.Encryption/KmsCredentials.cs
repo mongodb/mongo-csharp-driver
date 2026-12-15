@@ -15,35 +15,34 @@
 
 using System;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Driver.Encryption;
+
+/// <summary>
+/// KMS Credentials.
+/// </summary>
+internal class KmsCredentials
 {
+    private readonly byte[] _credentialsBytes;
+
     /// <summary>
-    /// KMS Credentials.
+    /// Creates a <see cref="KmsCredentials"/> class.
     /// </summary>
-    internal class KmsCredentials
+    /// <param name="credentialsBytes">The byte representation of credentials bson document.</param>
+    public KmsCredentials(byte[] credentialsBytes)
     {
-        private readonly byte[] _credentialsBytes;
+        _credentialsBytes = credentialsBytes ?? throw new ArgumentNullException(nameof(credentialsBytes));
+    }
 
-        /// <summary>
-        /// Creates a <see cref="KmsCredentials"/> class.
-        /// </summary>
-        /// <param name="credentialsBytes">The byte representation of credentials bson document.</param>
-        public KmsCredentials(byte[] credentialsBytes)
+    internal void SetCredentials(MongoCryptSafeHandle handle, Status status)
+    {
+        unsafe
         {
-            _credentialsBytes = credentialsBytes ?? throw new ArgumentNullException(nameof(credentialsBytes));
-        }
-
-        internal void SetCredentials(MongoCryptSafeHandle handle, Status status)
-        {
-            unsafe
+            fixed (byte* p = _credentialsBytes)
             {
-                fixed (byte* p = _credentialsBytes)
+                IntPtr ptr = (IntPtr)p;
+                using (PinnedBinary pinned = new PinnedBinary(ptr, (uint)_credentialsBytes.Length))
                 {
-                    IntPtr ptr = (IntPtr)p;
-                    using (PinnedBinary pinned = new PinnedBinary(ptr, (uint)_credentialsBytes.Length))
-                    {
-                        handle.Check(status, Library.mongocrypt_setopt_kms_providers(handle, pinned.Handle));
-                    }
+                    handle.Check(status, Library.mongocrypt_setopt_kms_providers(handle, pinned.Handle));
                 }
             }
         }

@@ -17,123 +17,122 @@ using System;
 using System.Text;
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Bson.IO
+namespace MongoDB.Bson.IO;
+
+/// <summary>
+/// Represents settings for a BsonBinaryReader.
+/// </summary>
+public class BsonBinaryReaderSettings : BsonReaderSettings
 {
+    private static BsonBinaryReaderSettings s_defaults = null; // delay creation to pick up the latest default values
+
+    private UTF8Encoding _encoding = Utf8Encodings.Strict;
+    private bool _fixOldBinarySubTypeOnInput = true;
+    private bool _fixOldDateTimeMaxValueOnInput = true;
+    private int _maxDocumentSize = BsonSerializationDomain.Default.BsonDefaults.MaxDocumentSize;
+
     /// <summary>
-    /// Represents settings for a BsonBinaryReader.
+    /// Initializes a new instance of the BsonBinaryReaderSettings class.
     /// </summary>
-    public class BsonBinaryReaderSettings : BsonReaderSettings
+    public BsonBinaryReaderSettings()
     {
-        private static BsonBinaryReaderSettings s_defaults = null; // delay creation to pick up the latest default values
+    }
 
-        private UTF8Encoding _encoding = Utf8Encodings.Strict;
-        private bool _fixOldBinarySubTypeOnInput = true;
-        private bool _fixOldDateTimeMaxValueOnInput = true;
-        private int _maxDocumentSize = BsonSerializationDomain.Default.BsonDefaults.MaxDocumentSize;
-
-        /// <summary>
-        /// Initializes a new instance of the BsonBinaryReaderSettings class.
-        /// </summary>
-        public BsonBinaryReaderSettings()
+    /// <summary>
+    /// Gets or sets the default settings for a BsonBinaryReader.
+    /// </summary>
+    public static BsonBinaryReaderSettings Defaults
+    {
+        get
         {
-        }
-
-        /// <summary>
-        /// Gets or sets the default settings for a BsonBinaryReader.
-        /// </summary>
-        public static BsonBinaryReaderSettings Defaults
-        {
-            get
+            if (s_defaults == null)
             {
-                if (s_defaults == null)
-                {
-                    s_defaults = new BsonBinaryReaderSettings();
-                }
-                return s_defaults;
+                s_defaults = new BsonBinaryReaderSettings();
             }
-            set { s_defaults = value; }
+            return s_defaults;
         }
+        set { s_defaults = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets the Encoding.
-        /// </summary>
-        public UTF8Encoding Encoding
+    /// <summary>
+    /// Gets or sets the Encoding.
+    /// </summary>
+    public UTF8Encoding Encoding
+    {
+        get { return _encoding; }
+        set
         {
-            get { return _encoding; }
-            set
+            if (value == null)
             {
-                if (value == null)
-                {
-                    throw new ArgumentNullException("value");
-                }
-                if (IsFrozen) { throw new InvalidOperationException("BsonBinaryReaderSettings is frozen."); }
-                _encoding = value;
+                throw new ArgumentNullException("value");
             }
+            if (IsFrozen) { throw new InvalidOperationException("BsonBinaryReaderSettings is frozen."); }
+            _encoding = value;
         }
+    }
 
-        /// <summary>
-        /// Gets or sets whether to fix occurrences of the old binary subtype on input.
-        /// </summary>
-        public bool FixOldBinarySubTypeOnInput
+    /// <summary>
+    /// Gets or sets whether to fix occurrences of the old binary subtype on input.
+    /// </summary>
+    public bool FixOldBinarySubTypeOnInput
+    {
+        get { return _fixOldBinarySubTypeOnInput; }
+        set
         {
-            get { return _fixOldBinarySubTypeOnInput; }
-            set
-            {
-                if (IsFrozen) { throw new InvalidOperationException("BsonBinaryReaderSettings is frozen."); }
-                _fixOldBinarySubTypeOnInput = value;
-            }
+            if (IsFrozen) { throw new InvalidOperationException("BsonBinaryReaderSettings is frozen."); }
+            _fixOldBinarySubTypeOnInput = value;
         }
+    }
 
-        /// <summary>
-        /// Gets or sets whether to fix occurrences of the old representation of DateTime.MaxValue on input.
-        /// </summary>
-        public bool FixOldDateTimeMaxValueOnInput
+    /// <summary>
+    /// Gets or sets whether to fix occurrences of the old representation of DateTime.MaxValue on input.
+    /// </summary>
+    public bool FixOldDateTimeMaxValueOnInput
+    {
+        get { return _fixOldDateTimeMaxValueOnInput; }
+        set
         {
-            get { return _fixOldDateTimeMaxValueOnInput; }
-            set
-            {
-                if (IsFrozen) { throw new InvalidOperationException("BsonBinaryReaderSettings is frozen."); }
-                _fixOldDateTimeMaxValueOnInput = value;
-            }
+            if (IsFrozen) { throw new InvalidOperationException("BsonBinaryReaderSettings is frozen."); }
+            _fixOldDateTimeMaxValueOnInput = value;
         }
+    }
 
-        /// <summary>
-        /// Gets or sets the max document size.
-        /// </summary>
-        public int MaxDocumentSize
+    /// <summary>
+    /// Gets or sets the max document size.
+    /// </summary>
+    public int MaxDocumentSize
+    {
+        get { return _maxDocumentSize; }
+        set
         {
-            get { return _maxDocumentSize; }
-            set
-            {
-                if (IsFrozen) { throw new InvalidOperationException("BsonBinaryReaderSettings is frozen."); }
-                _maxDocumentSize = value;
-            }
+            if (IsFrozen) { throw new InvalidOperationException("BsonBinaryReaderSettings is frozen."); }
+            _maxDocumentSize = value;
         }
+    }
 
-        /// <summary>
-        /// Creates a clone of the settings.
-        /// </summary>
-        /// <returns>A clone of the settings.</returns>
-        public new BsonBinaryReaderSettings Clone()
+    /// <summary>
+    /// Creates a clone of the settings.
+    /// </summary>
+    /// <returns>A clone of the settings.</returns>
+    public new BsonBinaryReaderSettings Clone()
+    {
+        return (BsonBinaryReaderSettings)CloneImplementation();
+    }
+
+    /// <summary>
+    /// Creates a clone of the settings.
+    /// </summary>
+    /// <returns>A clone of the settings.</returns>
+    protected override BsonReaderSettings CloneImplementation()
+    {
+        var clone = new BsonBinaryReaderSettings
         {
-            return (BsonBinaryReaderSettings)CloneImplementation();
-        }
+            Encoding = _encoding,
+            FixOldBinarySubTypeOnInput = _fixOldBinarySubTypeOnInput,
+            FixOldDateTimeMaxValueOnInput = _fixOldDateTimeMaxValueOnInput,
+            MaxDocumentSize = _maxDocumentSize
+        };
 
-        /// <summary>
-        /// Creates a clone of the settings.
-        /// </summary>
-        /// <returns>A clone of the settings.</returns>
-        protected override BsonReaderSettings CloneImplementation()
-        {
-            var clone = new BsonBinaryReaderSettings
-            {
-                Encoding = _encoding,
-                FixOldBinarySubTypeOnInput = _fixOldBinarySubTypeOnInput,
-                FixOldDateTimeMaxValueOnInput = _fixOldDateTimeMaxValueOnInput,
-                MaxDocumentSize = _maxDocumentSize
-            };
-
-            return clone;
-        }
+        return clone;
     }
 }

@@ -18,61 +18,60 @@ using MongoDB.Driver.Core.Clusters;
 using MongoDB.Driver.Core.Configuration;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Driver.Core.Events;
+
+/// <summary>
+/// Occurs after the pool is opened.
+/// </summary>
+public struct ConnectionPoolOpenedEvent : IEvent
 {
+    private readonly ConnectionPoolSettings _connectionPoolSettings;
+    private readonly ServerId _serverId;
+    private readonly DateTime _timestamp;
+
     /// <summary>
-    /// Occurs after the pool is opened.
+    /// Initializes a new instance of the <see cref="ConnectionPoolOpenedEvent"/> struct.
     /// </summary>
-    public struct ConnectionPoolOpenedEvent : IEvent
+    /// <param name="serverId">The server identifier.</param>
+    /// <param name="connectionPoolSettings">The connection pool settings.</param>
+    public ConnectionPoolOpenedEvent(ServerId serverId, ConnectionPoolSettings connectionPoolSettings)
     {
-        private readonly ConnectionPoolSettings _connectionPoolSettings;
-        private readonly ServerId _serverId;
-        private readonly DateTime _timestamp;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ConnectionPoolOpenedEvent"/> struct.
-        /// </summary>
-        /// <param name="serverId">The server identifier.</param>
-        /// <param name="connectionPoolSettings">The connection pool settings.</param>
-        public ConnectionPoolOpenedEvent(ServerId serverId, ConnectionPoolSettings connectionPoolSettings)
-        {
-            _serverId = serverId;
-            _connectionPoolSettings = connectionPoolSettings;
-            _timestamp = DateTime.UtcNow;
-        }
-
-        /// <summary>
-        /// Gets the cluster identifier.
-        /// </summary>
-        public ClusterId ClusterId
-        {
-            get { return _serverId.ClusterId; }
-        }
-
-        /// <summary>
-        /// Gets the connection pool settings.
-        /// </summary>
-        public ConnectionPoolSettings ConnectionPoolSettings
-        {
-            get { return _connectionPoolSettings; }
-        }
-
-        /// <summary>
-        /// Gets the server identifier.
-        /// </summary>
-        public ServerId ServerId
-        {
-            get { return _serverId; }
-        }
-
-        /// <summary>
-        /// Gets the timestamp.
-        /// </summary>
-        public DateTime Timestamp
-        {
-            get { return _timestamp; }
-        }
-
-        EventType IEvent.Type => EventType.ConnectionPoolOpened;
+        _serverId = serverId;
+        _connectionPoolSettings = connectionPoolSettings;
+        _timestamp = DateTime.UtcNow;
     }
+
+    /// <summary>
+    /// Gets the cluster identifier.
+    /// </summary>
+    public ClusterId ClusterId
+    {
+        get { return _serverId.ClusterId; }
+    }
+
+    /// <summary>
+    /// Gets the connection pool settings.
+    /// </summary>
+    public ConnectionPoolSettings ConnectionPoolSettings
+    {
+        get { return _connectionPoolSettings; }
+    }
+
+    /// <summary>
+    /// Gets the server identifier.
+    /// </summary>
+    public ServerId ServerId
+    {
+        get { return _serverId; }
+    }
+
+    /// <summary>
+    /// Gets the timestamp.
+    /// </summary>
+    public DateTime Timestamp
+    {
+        get { return _timestamp; }
+    }
+
+    EventType IEvent.Type => EventType.ConnectionPoolOpened;
 }

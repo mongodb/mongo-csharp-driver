@@ -15,27 +15,26 @@
 
 using MongoDB.Driver.Core.Clusters;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+internal interface IClusterSource
 {
-    internal interface IClusterSource
-    {
-        IClusterInternal Get(ClusterKey key);
-        void Return(IClusterInternal cluster);
-    }
+    IClusterInternal Get(ClusterKey key);
+    void Return(IClusterInternal cluster);
+}
 
-    internal sealed class DefaultClusterSource : IClusterSource
-    {
-        public static IClusterSource Instance { get; } = new DefaultClusterSource();
+internal sealed class DefaultClusterSource : IClusterSource
+{
+    public static IClusterSource Instance { get; } = new DefaultClusterSource();
 
-        public IClusterInternal Get(ClusterKey key) => ClusterRegistry.Instance.GetOrCreateCluster(key);
-        public void Return(IClusterInternal cluster) { /* Do nothing for now, until cluster caching can handle disposing */ }
-    }
+    public IClusterInternal Get(ClusterKey key) => ClusterRegistry.Instance.GetOrCreateCluster(key);
+    public void Return(IClusterInternal cluster) { /* Do nothing for now, until cluster caching can handle disposing */ }
+}
 
-    internal sealed class DisposingClusterSource : IClusterSource
-    {
-        public static IClusterSource Instance { get; } = new DisposingClusterSource();
+internal sealed class DisposingClusterSource : IClusterSource
+{
+    public static IClusterSource Instance { get; } = new DisposingClusterSource();
 
-        public IClusterInternal Get(ClusterKey key) => ClusterRegistry.Instance.GetOrCreateCluster(key);
-        public void Return(IClusterInternal cluster) => ClusterRegistry.Instance.UnregisterAndDisposeCluster(cluster);
-    }
+    public IClusterInternal Get(ClusterKey key) => ClusterRegistry.Instance.GetOrCreateCluster(key);
+    public void Return(IClusterInternal cluster) => ClusterRegistry.Instance.UnregisterAndDisposeCluster(cluster);
 }

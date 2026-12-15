@@ -16,53 +16,52 @@
 using System.Runtime.InteropServices;
 using System.Security;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Driver.Core.Misc;
+
+internal static class SecureStringHelper
 {
-    internal static class SecureStringHelper
+    /// <summary>
+    /// Should only be used when the safety of the data cannot be guaranteed.
+    /// For instance, when the secure string is a password used in a plain text protocol.
+    /// </summary>
+    /// <param name="secureString">The secure string.</param>
+    /// <returns>The CLR string.</returns>
+    public static string ToInsecureString(SecureString secureString)
     {
-        /// <summary>
-        /// Should only be used when the safety of the data cannot be guaranteed.
-        /// For instance, when the secure string is a password used in a plain text protocol.
-        /// </summary>
-        /// <param name="secureString">The secure string.</param>
-        /// <returns>The CLR string.</returns>
-        public static string ToInsecureString(SecureString secureString)
+        if (secureString == null || secureString.Length == 0)
         {
-            if (secureString == null || secureString.Length == 0)
+            return "";
+        }
+        else
+        {
+            var secureStringIntPtr = Marshal.SecureStringToGlobalAllocUnicode(secureString);
+            try
             {
-                return "";
+                return Marshal.PtrToStringUni(secureStringIntPtr, secureString.Length);
             }
-            else
+            finally
             {
-                var secureStringIntPtr = Marshal.SecureStringToGlobalAllocUnicode(secureString);
-                try
-                {
-                    return Marshal.PtrToStringUni(secureStringIntPtr, secureString.Length);
-                }
-                finally
-                {
-                    Marshal.ZeroFreeGlobalAllocUnicode(secureStringIntPtr);
-                }
+                Marshal.ZeroFreeGlobalAllocUnicode(secureStringIntPtr);
             }
         }
+    }
 
-        /// <summary>
-        /// Converts <see cref="System.String"/> to <see cref="SecureString"/>.
-        /// </summary>
-        /// <param name="value">The string value.</param>
-        /// <returns>
-        /// The secure string.
-        /// </returns>
-        public static SecureString ToSecureString(string value)
+    /// <summary>
+    /// Converts <see cref="System.String"/> to <see cref="SecureString"/>.
+    /// </summary>
+    /// <param name="value">The string value.</param>
+    /// <returns>
+    /// The secure string.
+    /// </returns>
+    public static SecureString ToSecureString(string value)
+    {
+        var secureString = new SecureString();
+        foreach (var c in value)
         {
-            var secureString = new SecureString();
-            foreach (var c in value)
-            {
-                secureString.AppendChar(c);
-            }
-            secureString.MakeReadOnly();
-
-            return secureString;
+            secureString.AppendChar(c);
         }
+        secureString.MakeReadOnly();
+
+        return secureString;
     }
 }

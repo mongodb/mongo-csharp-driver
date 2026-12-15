@@ -17,59 +17,58 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+
+internal sealed class AstUnaryExpression : AstExpression
 {
-    internal sealed class AstUnaryExpression : AstExpression
+    private readonly AstExpression _arg;
+    private readonly AstUnaryOperator _operator;
+
+    public AstUnaryExpression(AstUnaryOperator @operator, AstExpression arg)
     {
-        private readonly AstExpression _arg;
-        private readonly AstUnaryOperator _operator;
+        _operator = @operator;
+        _arg = Ensure.IsNotNull(arg, nameof(arg));
+    }
 
-        public AstUnaryExpression(AstUnaryOperator @operator, AstExpression arg)
+    public AstExpression Arg => _arg;
+    public override AstNodeType NodeType => AstNodeType.UnaryExpression;
+    public AstUnaryOperator Operator => _operator;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitUnaryExpression(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument(_operator.Render(), RenderArg());
+    }
+
+    public AstUnaryExpression Update(AstExpression arg)
+    {
+        if (arg == _arg)
         {
-            _operator = @operator;
-            _arg = Ensure.IsNotNull(arg, nameof(arg));
+            return this;
         }
 
-        public AstExpression Arg => _arg;
-        public override AstNodeType NodeType => AstNodeType.UnaryExpression;
-        public AstUnaryOperator Operator => _operator;
+        return new AstUnaryExpression(_operator, arg);
+    }
 
-        public override AstNode Accept(AstNodeVisitor visitor)
+    private BsonValue RenderArg()
+    {
+        // $literal takes its operand verbatim, so a constant arg renders as its raw value. otherwise
+        // AstConstantExpression would quote the value itself and produce a doubly quoted
+        // { $literal : { $literal : ... } }, and the array wrapping below would nest an array operand.
+        if (_operator == AstUnaryOperator.Literal && _arg is AstConstantExpression constantArg)
         {
-            return visitor.VisitUnaryExpression(this);
+            return constantArg.Value;
         }
 
-        public override BsonValue Render()
+        var rendered = _arg.Render();
+        if (rendered.IsBsonArray)
         {
-            return new BsonDocument(_operator.Render(), RenderArg());
+            rendered = new BsonArray { rendered };
         }
-
-        public AstUnaryExpression Update(AstExpression arg)
-        {
-            if (arg == _arg)
-            {
-                return this;
-            }
-
-            return new AstUnaryExpression(_operator, arg);
-        }
-
-        private BsonValue RenderArg()
-        {
-            // $literal takes its operand verbatim, so a constant arg renders as its raw value. otherwise
-            // AstConstantExpression would quote the value itself and produce a doubly quoted
-            // { $literal : { $literal : ... } }, and the array wrapping below would nest an array operand.
-            if (_operator == AstUnaryOperator.Literal && _arg is AstConstantExpression constantArg)
-            {
-                return constantArg.Value;
-            }
-
-            var rendered = _arg.Render();
-            if (rendered.IsBsonArray)
-            {
-                rendered = new BsonArray { rendered };
-            }
-            return rendered;
-        }
+        return rendered;
     }
 }

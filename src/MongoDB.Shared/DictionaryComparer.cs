@@ -15,31 +15,30 @@
 
 using System.Collections.Generic;
 
-namespace MongoDB.Shared
-{
-    internal static class DictionaryComparer
-    {
-        public static bool Equals<TKey, TValue>(Dictionary<TKey, TValue> x, Dictionary<TKey, TValue> y)
-        {
-            if (object.ReferenceEquals(x, y))
-            {
-                return true;
-            }
+namespace MongoDB.Shared;
 
-            if (object.ReferenceEquals(x, null) || object.ReferenceEquals(y, null) || x.Count != y.Count)
+internal static class DictionaryComparer
+{
+    public static bool Equals<TKey, TValue>(Dictionary<TKey, TValue> x, Dictionary<TKey, TValue> y)
+    {
+        if (object.ReferenceEquals(x, y))
+        {
+            return true;
+        }
+
+        if (object.ReferenceEquals(x, null) || object.ReferenceEquals(y, null) || x.Count != y.Count)
+        {
+            return false;
+        }
+
+        foreach (var kv in x)
+        {
+            if (!y.TryGetValue(kv.Key, out var yValue) || !object.Equals(kv.Value, yValue))
             {
                 return false;
             }
-
-            foreach (var kv in x)
-            {
-                if (!y.TryGetValue(kv.Key, out var yValue) || !object.Equals(kv.Value, yValue))
-                {
-                    return false;
-                }
-            }
-
-            return true;
         }
+
+        return true;
     }
 }

@@ -23,315 +23,314 @@ using MongoDB.Driver.Linq;
 using MongoDB.Driver.Tests.Linq.Linq3Implementation;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+// Regression test for CSHARP-3915.
+public class AggregateDensifyExamplesTests : Linq3IntegrationTest
 {
-    // Regression test for CSHARP-3915.
-    public class AggregateDensifyExamplesTests : Linq3IntegrationTest
+    // this example is from: https://www.mongodb.com/docs/v5.2/reference/operator/aggregation/densify
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Densify_time_series_data_example_using_aggregate_should_work(bool usingExpressions)
     {
-        // this example is from: https://www.mongodb.com/docs/v5.2/reference/operator/aggregation/densify
-        [Theory]
-        [InlineData(false)]
-        [InlineData(true)]
-        public void Densify_time_series_data_example_using_aggregate_should_work(bool usingExpressions)
+        RequireServer.Check().Supports(Feature.DensifyStage);
+        var collection = CreateWeatherCollection();
+        var subject = collection.Aggregate();
+
+        var lowerBound = DateTime.Parse("2021-05-18T00:00:00.000Z");
+        var upperBound = DateTime.Parse("2021-05-18T08:00:00.000Z");
+
+        IAggregateFluent<WeatherInfo> aggregate;
+        if (usingExpressions)
         {
-            RequireServer.Check().Supports(Feature.DensifyStage);
-            var collection = CreateWeatherCollection();
-            var subject = collection.Aggregate();
-
-            var lowerBound = DateTime.Parse("2021-05-18T00:00:00.000Z");
-            var upperBound = DateTime.Parse("2021-05-18T08:00:00.000Z");
-
-            IAggregateFluent<WeatherInfo> aggregate;
-            if (usingExpressions)
-            {
-                aggregate = subject.Densify(
-                    field: x => x.Timestamp,
-                    range: DensifyRange.DateTime(lowerBound, upperBound, step: 1, DensifyDateTimeUnit.Hours));
-            }
-            else
-            {
-                aggregate = subject.Densify(
-                    field: "Timestamp",
-                    range: DensifyRange.DateTime(lowerBound, upperBound, step: 1, DensifyDateTimeUnit.Hours));
-            }
-
-            var stages = Translate(collection, aggregate);
-            AssertStages(stages, "{ $densify : { field : 'Timestamp', range : { step : 1, unit : 'hour', bounds : [ISODate('2021-05-18T00:00:00.000Z'), ISODate('2021-05-18T08:00:00.000Z')] } } }");
-
-            var results = aggregate.ToList();
-            var timestamps = results.Select(r => r.Timestamp).OrderBy(t => t).ToList();
-            var expectedTimestamps = new[]
-            {
-                "2021-05-18T00:00:00.000Z",
-                "2021-05-18T01:00:00.000Z",
-                "2021-05-18T02:00:00.000Z",
-                "2021-05-18T03:00:00.000Z",
-                "2021-05-18T04:00:00.000Z",
-                "2021-05-18T05:00:00.000Z",
-                "2021-05-18T06:00:00.000Z",
-                "2021-05-18T07:00:00.000Z",
-                "2021-05-18T08:00:00.000Z",
-                "2021-05-18T12:00:00.000Z"
-            };
-            timestamps.Should().Equal(expectedTimestamps.Select(t => JsonConvert.ToDateTime(t)));
-        }
-
-        // this example is from: https://www.mongodb.com/docs/v5.2/reference/operator/aggregation/densify
-        [Fact]
-        public void Densify_time_series_data_example_using_linq_should_work()
-        {
-            RequireServer.Check().Supports(Feature.DensifyStage);
-            var collection = CreateWeatherCollection();
-            var subject = collection.AsQueryable();
-
-            var lowerBound = DateTime.Parse("2021-05-18T00:00:00.000Z");
-            var upperBound = DateTime.Parse("2021-05-18T08:00:00.000Z");
-
-            var queryable = subject.Densify(
+            aggregate = subject.Densify(
                 field: x => x.Timestamp,
                 range: DensifyRange.DateTime(lowerBound, upperBound, step: 1, DensifyDateTimeUnit.Hours));
-
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $densify : { field : 'Timestamp', range : { step : 1, unit : 'hour', bounds : [ISODate('2021-05-18T00:00:00.000Z'), ISODate('2021-05-18T08:00:00.000Z')] } } }");
-
-            var results = queryable.ToList();
-            var timestamps = results.Select(r => r.Timestamp).OrderBy(t => t).ToList();
-            var expectedTimestamps = new[]
-            {
-                "2021-05-18T00:00:00.000Z",
-                "2021-05-18T01:00:00.000Z",
-                "2021-05-18T02:00:00.000Z",
-                "2021-05-18T03:00:00.000Z",
-                "2021-05-18T04:00:00.000Z",
-                "2021-05-18T05:00:00.000Z",
-                "2021-05-18T06:00:00.000Z",
-                "2021-05-18T07:00:00.000Z",
-                "2021-05-18T08:00:00.000Z",
-                "2021-05-18T12:00:00.000Z"
-            };
-            timestamps.Should().Equal(expectedTimestamps.Select(t => JsonConvert.ToDateTime(t)));
+        }
+        else
+        {
+            aggregate = subject.Densify(
+                field: "Timestamp",
+                range: DensifyRange.DateTime(lowerBound, upperBound, step: 1, DensifyDateTimeUnit.Hours));
         }
 
-        // this example is from: https://www.mongodb.com/docs/v5.2/reference/operator/aggregation/densify
-        [Theory]
-        [InlineData(false)]
-        [InlineData(true)]
-        public void Densify_the_full_range_of_values_example_using_aggregate_should_work(bool usingExpressions)
+        var stages = Translate(collection, aggregate);
+        AssertStages(stages, "{ $densify : { field : 'Timestamp', range : { step : 1, unit : 'hour', bounds : [ISODate('2021-05-18T00:00:00.000Z'), ISODate('2021-05-18T08:00:00.000Z')] } } }");
+
+        var results = aggregate.ToList();
+        var timestamps = results.Select(r => r.Timestamp).OrderBy(t => t).ToList();
+        var expectedTimestamps = new[]
         {
-            RequireServer.Check().Supports(Feature.DensifyStage);
-            var collection = CreateCoffeeCollection();
-            var subject = collection.Aggregate();
+            "2021-05-18T00:00:00.000Z",
+            "2021-05-18T01:00:00.000Z",
+            "2021-05-18T02:00:00.000Z",
+            "2021-05-18T03:00:00.000Z",
+            "2021-05-18T04:00:00.000Z",
+            "2021-05-18T05:00:00.000Z",
+            "2021-05-18T06:00:00.000Z",
+            "2021-05-18T07:00:00.000Z",
+            "2021-05-18T08:00:00.000Z",
+            "2021-05-18T12:00:00.000Z"
+        };
+        timestamps.Should().Equal(expectedTimestamps.Select(t => JsonConvert.ToDateTime(t)));
+    }
 
-            IAggregateFluent<CoffeeInfo> aggregate;
-            if (usingExpressions)
-            {
-                aggregate = subject.Densify(
-                    field: x => x.Altitude,
-                    range: DensifyRange.Numeric(DensifyBounds.Full, step: 200),
-                    partitionByFields: x => x.Variety);
-            }
-            else
-            {
-                aggregate = subject.Densify(
-                    field: "Altitude",
-                    range: DensifyRange.Numeric(DensifyBounds.Full, step: 200),
-                    partitionByFields: "Variety");
-            }
+    // this example is from: https://www.mongodb.com/docs/v5.2/reference/operator/aggregation/densify
+    [Fact]
+    public void Densify_time_series_data_example_using_linq_should_work()
+    {
+        RequireServer.Check().Supports(Feature.DensifyStage);
+        var collection = CreateWeatherCollection();
+        var subject = collection.AsQueryable();
 
-            var stages = Translate(collection, aggregate);
-            AssertStages(stages, "{ $densify : { field : 'Altitude', partitionByFields : ['Variety'], range : { step : 200, bounds : 'full' } } }");
+        var lowerBound = DateTime.Parse("2021-05-18T00:00:00.000Z");
+        var upperBound = DateTime.Parse("2021-05-18T08:00:00.000Z");
 
-            var results = aggregate.ToList().Select(r => new { Variety = r.Variety, Altitude = r.Altitude }).OrderBy(r => r.Variety).ThenBy(r => r.Altitude).ToList();
-            var expectedResults = new[]
-            {
-                new { Variety = "Arabica Typica", Altitude = 600 },
-                new { Variety = "Arabica Typica", Altitude = 750 },
-                new { Variety = "Arabica Typica", Altitude = 800 },
-                new { Variety = "Arabica Typica", Altitude = 950 },
-                new { Variety = "Arabica Typica", Altitude = 1000 },
-                new { Variety = "Arabica Typica", Altitude = 1200 },
-                new { Variety = "Arabica Typica", Altitude = 1400 },
-                new { Variety = "Arabica Typica", Altitude = 1600 },
-                new { Variety = "Gesha", Altitude = 600 },
-                new { Variety = "Gesha", Altitude = 800 },
-                new { Variety = "Gesha", Altitude = 1000 },
-                new { Variety = "Gesha", Altitude = 1200 },
-                new { Variety = "Gesha", Altitude = 1250 },
-                new { Variety = "Gesha", Altitude = 1400 },
-                new { Variety = "Gesha", Altitude = 1600 },
-                new { Variety = "Gesha", Altitude = 1700 }
-           };
-            results.Should().Equal(expectedResults);
-        }
+        var queryable = subject.Densify(
+            field: x => x.Timestamp,
+            range: DensifyRange.DateTime(lowerBound, upperBound, step: 1, DensifyDateTimeUnit.Hours));
 
-        // this example is from: https://www.mongodb.com/docs/v5.2/reference/operator/aggregation/densify
-        [Fact]
-        public void Densify_the_full_range_of_values_example_using_linq_should_work()
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $densify : { field : 'Timestamp', range : { step : 1, unit : 'hour', bounds : [ISODate('2021-05-18T00:00:00.000Z'), ISODate('2021-05-18T08:00:00.000Z')] } } }");
+
+        var results = queryable.ToList();
+        var timestamps = results.Select(r => r.Timestamp).OrderBy(t => t).ToList();
+        var expectedTimestamps = new[]
         {
-            RequireServer.Check().Supports(Feature.DensifyStage);
-            var collection = CreateCoffeeCollection();
-            var subject = collection.AsQueryable();
+            "2021-05-18T00:00:00.000Z",
+            "2021-05-18T01:00:00.000Z",
+            "2021-05-18T02:00:00.000Z",
+            "2021-05-18T03:00:00.000Z",
+            "2021-05-18T04:00:00.000Z",
+            "2021-05-18T05:00:00.000Z",
+            "2021-05-18T06:00:00.000Z",
+            "2021-05-18T07:00:00.000Z",
+            "2021-05-18T08:00:00.000Z",
+            "2021-05-18T12:00:00.000Z"
+        };
+        timestamps.Should().Equal(expectedTimestamps.Select(t => JsonConvert.ToDateTime(t)));
+    }
 
-            var queryable = subject.Densify(
+    // this example is from: https://www.mongodb.com/docs/v5.2/reference/operator/aggregation/densify
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Densify_the_full_range_of_values_example_using_aggregate_should_work(bool usingExpressions)
+    {
+        RequireServer.Check().Supports(Feature.DensifyStage);
+        var collection = CreateCoffeeCollection();
+        var subject = collection.Aggregate();
+
+        IAggregateFluent<CoffeeInfo> aggregate;
+        if (usingExpressions)
+        {
+            aggregate = subject.Densify(
                 field: x => x.Altitude,
                 range: DensifyRange.Numeric(DensifyBounds.Full, step: 200),
                 partitionByFields: x => x.Variety);
-
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $densify : { field : 'Altitude', partitionByFields : ['Variety'], range : { step : 200, bounds : 'full' } } }");
-
-            var results = queryable.ToList().Select(r => new { Variety = r.Variety, Altitude = r.Altitude }).OrderBy(r => r.Variety).ThenBy(r => r.Altitude).ToList();
-            var expectedResults = new[]
-            {
-                new { Variety = "Arabica Typica", Altitude = 600 },
-                new { Variety = "Arabica Typica", Altitude = 750 },
-                new { Variety = "Arabica Typica", Altitude = 800 },
-                new { Variety = "Arabica Typica", Altitude = 950 },
-                new { Variety = "Arabica Typica", Altitude = 1000 },
-                new { Variety = "Arabica Typica", Altitude = 1200 },
-                new { Variety = "Arabica Typica", Altitude = 1400 },
-                new { Variety = "Arabica Typica", Altitude = 1600 },
-                new { Variety = "Gesha", Altitude = 600 },
-                new { Variety = "Gesha", Altitude = 800 },
-                new { Variety = "Gesha", Altitude = 1000 },
-                new { Variety = "Gesha", Altitude = 1200 },
-                new { Variety = "Gesha", Altitude = 1250 },
-                new { Variety = "Gesha", Altitude = 1400 },
-                new { Variety = "Gesha", Altitude = 1600 },
-                new { Variety = "Gesha", Altitude = 1700 }
-           };
-            results.Should().Equal(expectedResults);
+        }
+        else
+        {
+            aggregate = subject.Densify(
+                field: "Altitude",
+                range: DensifyRange.Numeric(DensifyBounds.Full, step: 200),
+                partitionByFields: "Variety");
         }
 
-        // this example is from: https://www.mongodb.com/docs/v5.2/reference/operator/aggregation/densify
-        [Theory]
-        [InlineData(false)]
-        [InlineData(true)]
-        public void Densify_values_within_each_partition_example_using_aggregate_should_work(bool usingExpressions)
+        var stages = Translate(collection, aggregate);
+        AssertStages(stages, "{ $densify : { field : 'Altitude', partitionByFields : ['Variety'], range : { step : 200, bounds : 'full' } } }");
+
+        var results = aggregate.ToList().Select(r => new { Variety = r.Variety, Altitude = r.Altitude }).OrderBy(r => r.Variety).ThenBy(r => r.Altitude).ToList();
+        var expectedResults = new[]
         {
-            RequireServer.Check().Supports(Feature.DensifyStage);
-            var collection = CreateCoffeeCollection();
-            var subject = collection.Aggregate();
+            new { Variety = "Arabica Typica", Altitude = 600 },
+            new { Variety = "Arabica Typica", Altitude = 750 },
+            new { Variety = "Arabica Typica", Altitude = 800 },
+            new { Variety = "Arabica Typica", Altitude = 950 },
+            new { Variety = "Arabica Typica", Altitude = 1000 },
+            new { Variety = "Arabica Typica", Altitude = 1200 },
+            new { Variety = "Arabica Typica", Altitude = 1400 },
+            new { Variety = "Arabica Typica", Altitude = 1600 },
+            new { Variety = "Gesha", Altitude = 600 },
+            new { Variety = "Gesha", Altitude = 800 },
+            new { Variety = "Gesha", Altitude = 1000 },
+            new { Variety = "Gesha", Altitude = 1200 },
+            new { Variety = "Gesha", Altitude = 1250 },
+            new { Variety = "Gesha", Altitude = 1400 },
+            new { Variety = "Gesha", Altitude = 1600 },
+            new { Variety = "Gesha", Altitude = 1700 }
+       };
+        results.Should().Equal(expectedResults);
+    }
 
-            IAggregateFluent<CoffeeInfo> aggregate;
-            if (usingExpressions)
-            {
-                aggregate = subject.Densify(
-                    field: x => x.Altitude,
-                    range: DensifyRange.Numeric(DensifyBounds.Partition, step: 200),
-                    partitionByFields: x => x.Variety);
-            }
-            else
-            {
-                aggregate = subject.Densify(
-                    field: "Altitude",
-                    range: DensifyRange.Numeric(DensifyBounds.Partition, step: 200),
-                    partitionByFields: "Variety");
-            }
+    // this example is from: https://www.mongodb.com/docs/v5.2/reference/operator/aggregation/densify
+    [Fact]
+    public void Densify_the_full_range_of_values_example_using_linq_should_work()
+    {
+        RequireServer.Check().Supports(Feature.DensifyStage);
+        var collection = CreateCoffeeCollection();
+        var subject = collection.AsQueryable();
 
-            var stages = Translate(collection, aggregate);
-            AssertStages(stages, "{ $densify : { field : 'Altitude', partitionByFields : ['Variety'], range : { step : 200, bounds : 'partition' } } }");
+        var queryable = subject.Densify(
+            field: x => x.Altitude,
+            range: DensifyRange.Numeric(DensifyBounds.Full, step: 200),
+            partitionByFields: x => x.Variety);
 
-            var results = aggregate.ToList().Select(r => new { Variety = r.Variety, Altitude = r.Altitude }).OrderBy(r => r.Variety).ThenBy(r => r.Altitude).ToList();
-            var expectedResults = new[]
-            {
-                new { Variety = "Arabica Typica", Altitude = 600 },
-                new { Variety = "Arabica Typica", Altitude = 750 },
-                new { Variety = "Arabica Typica", Altitude = 800 },
-                new { Variety = "Arabica Typica", Altitude = 950 },
-                new { Variety = "Gesha", Altitude = 1250 },
-                new { Variety = "Gesha", Altitude = 1450 },
-                new { Variety = "Gesha", Altitude = 1650 },
-                new { Variety = "Gesha", Altitude = 1700 }
-           };
-            results.Should().Equal(expectedResults);
-        }
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $densify : { field : 'Altitude', partitionByFields : ['Variety'], range : { step : 200, bounds : 'full' } } }");
 
-        // this example is from: https://www.mongodb.com/docs/v5.2/reference/operator/aggregation/densify
-        [Fact]
-        public void Densify_values_within_each_partition_example_using_linq_should_work()
+        var results = queryable.ToList().Select(r => new { Variety = r.Variety, Altitude = r.Altitude }).OrderBy(r => r.Variety).ThenBy(r => r.Altitude).ToList();
+        var expectedResults = new[]
         {
-            RequireServer.Check().Supports(Feature.DensifyStage);
-            var collection = CreateCoffeeCollection();
-            var subject = collection.AsQueryable();
+            new { Variety = "Arabica Typica", Altitude = 600 },
+            new { Variety = "Arabica Typica", Altitude = 750 },
+            new { Variety = "Arabica Typica", Altitude = 800 },
+            new { Variety = "Arabica Typica", Altitude = 950 },
+            new { Variety = "Arabica Typica", Altitude = 1000 },
+            new { Variety = "Arabica Typica", Altitude = 1200 },
+            new { Variety = "Arabica Typica", Altitude = 1400 },
+            new { Variety = "Arabica Typica", Altitude = 1600 },
+            new { Variety = "Gesha", Altitude = 600 },
+            new { Variety = "Gesha", Altitude = 800 },
+            new { Variety = "Gesha", Altitude = 1000 },
+            new { Variety = "Gesha", Altitude = 1200 },
+            new { Variety = "Gesha", Altitude = 1250 },
+            new { Variety = "Gesha", Altitude = 1400 },
+            new { Variety = "Gesha", Altitude = 1600 },
+            new { Variety = "Gesha", Altitude = 1700 }
+       };
+        results.Should().Equal(expectedResults);
+    }
 
-            var queryable = subject.Densify(
+    // this example is from: https://www.mongodb.com/docs/v5.2/reference/operator/aggregation/densify
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Densify_values_within_each_partition_example_using_aggregate_should_work(bool usingExpressions)
+    {
+        RequireServer.Check().Supports(Feature.DensifyStage);
+        var collection = CreateCoffeeCollection();
+        var subject = collection.Aggregate();
+
+        IAggregateFluent<CoffeeInfo> aggregate;
+        if (usingExpressions)
+        {
+            aggregate = subject.Densify(
                 field: x => x.Altitude,
                 range: DensifyRange.Numeric(DensifyBounds.Partition, step: 200),
                 partitionByFields: x => x.Variety);
-
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $densify : { field : 'Altitude', partitionByFields : ['Variety'], range : { step : 200, bounds : 'partition' } } }");
-
-            var results = queryable.ToList().Select(r => new { Variety = r.Variety, Altitude = r.Altitude }).OrderBy(r => r.Variety).ThenBy(r => r.Altitude).ToList();
-            var expectedResults = new[]
-            {
-                new { Variety = "Arabica Typica", Altitude = 600 },
-                new { Variety = "Arabica Typica", Altitude = 750 },
-                new { Variety = "Arabica Typica", Altitude = 800 },
-                new { Variety = "Arabica Typica", Altitude = 950 },
-                new { Variety = "Gesha", Altitude = 1250 },
-                new { Variety = "Gesha", Altitude = 1450 },
-                new { Variety = "Gesha", Altitude = 1650 },
-                new { Variety = "Gesha", Altitude = 1700 }
-           };
-            results.Should().Equal(expectedResults);
         }
-
-        private IMongoCollection<WeatherInfo> CreateWeatherCollection()
+        else
         {
-            var collection = GetCollection<WeatherInfo>();
-
-            var documents = new[]
-            {
-                new WeatherInfo { Id = 1, Metadata = new MetadataInfo { SensorId = 5578, Type = "Temperature" }, Timestamp = JsonConvert.ToDateTime("2021-05-18T00:00:00.000Z"), Temp = 12 },
-                new WeatherInfo { Id = 2, Metadata = new MetadataInfo { SensorId = 5578, Type = "Temperature" }, Timestamp = JsonConvert.ToDateTime("2021-05-18T04:00:00.000Z"), Temp = 11 },
-                new WeatherInfo { Id = 3, Metadata = new MetadataInfo { SensorId = 5578, Type = "Temperature" }, Timestamp = JsonConvert.ToDateTime("2021-05-18T08:00:00.000Z"), Temp = 11 },
-                new WeatherInfo { Id = 4, Metadata = new MetadataInfo { SensorId = 5578, Type = "Temperature" }, Timestamp = JsonConvert.ToDateTime("2021-05-18T12:00:00.000Z"), Temp = 12 }
-            };
-            CreateCollection(collection, documents);
-
-            return collection;
+            aggregate = subject.Densify(
+                field: "Altitude",
+                range: DensifyRange.Numeric(DensifyBounds.Partition, step: 200),
+                partitionByFields: "Variety");
         }
 
-        private IMongoCollection<CoffeeInfo> CreateCoffeeCollection()
+        var stages = Translate(collection, aggregate);
+        AssertStages(stages, "{ $densify : { field : 'Altitude', partitionByFields : ['Variety'], range : { step : 200, bounds : 'partition' } } }");
+
+        var results = aggregate.ToList().Select(r => new { Variety = r.Variety, Altitude = r.Altitude }).OrderBy(r => r.Variety).ThenBy(r => r.Altitude).ToList();
+        var expectedResults = new[]
         {
-            var collection = GetCollection<CoffeeInfo>();
+            new { Variety = "Arabica Typica", Altitude = 600 },
+            new { Variety = "Arabica Typica", Altitude = 750 },
+            new { Variety = "Arabica Typica", Altitude = 800 },
+            new { Variety = "Arabica Typica", Altitude = 950 },
+            new { Variety = "Gesha", Altitude = 1250 },
+            new { Variety = "Gesha", Altitude = 1450 },
+            new { Variety = "Gesha", Altitude = 1650 },
+            new { Variety = "Gesha", Altitude = 1700 }
+       };
+        results.Should().Equal(expectedResults);
+    }
 
-            var documents = new[]
-            {
-                new CoffeeInfo { Id = 1, Altitude = 600, Variety = "Arabica Typica", Score = 68.3 },
-                new CoffeeInfo { Id = 2, Altitude = 750, Variety = "Arabica Typica", Score = 69.5 },
-                new CoffeeInfo { Id = 3, Altitude = 950, Variety = "Arabica Typica", Score = 70.5 },
-                new CoffeeInfo { Id = 4, Altitude = 1250, Variety = "Gesha", Score = 88.15 },
-                new CoffeeInfo { Id = 5, Altitude = 1700, Variety = "Gesha", Score = 95.5, Price = 1029.00 }
-            };
-            CreateCollection(collection, documents);
+    // this example is from: https://www.mongodb.com/docs/v5.2/reference/operator/aggregation/densify
+    [Fact]
+    public void Densify_values_within_each_partition_example_using_linq_should_work()
+    {
+        RequireServer.Check().Supports(Feature.DensifyStage);
+        var collection = CreateCoffeeCollection();
+        var subject = collection.AsQueryable();
 
-            return collection;
-        }
+        var queryable = subject.Densify(
+            field: x => x.Altitude,
+            range: DensifyRange.Numeric(DensifyBounds.Partition, step: 200),
+            partitionByFields: x => x.Variety);
 
-        public class WeatherInfo
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $densify : { field : 'Altitude', partitionByFields : ['Variety'], range : { step : 200, bounds : 'partition' } } }");
+
+        var results = queryable.ToList().Select(r => new { Variety = r.Variety, Altitude = r.Altitude }).OrderBy(r => r.Variety).ThenBy(r => r.Altitude).ToList();
+        var expectedResults = new[]
         {
-            public int Id { get; set; }
-            public MetadataInfo Metadata { get; set; }
-            public DateTime Timestamp { get; set; }
-            public int Temp { get; set; }
-        }
+            new { Variety = "Arabica Typica", Altitude = 600 },
+            new { Variety = "Arabica Typica", Altitude = 750 },
+            new { Variety = "Arabica Typica", Altitude = 800 },
+            new { Variety = "Arabica Typica", Altitude = 950 },
+            new { Variety = "Gesha", Altitude = 1250 },
+            new { Variety = "Gesha", Altitude = 1450 },
+            new { Variety = "Gesha", Altitude = 1650 },
+            new { Variety = "Gesha", Altitude = 1700 }
+       };
+        results.Should().Equal(expectedResults);
+    }
 
-        public class MetadataInfo
-        {
-            public int SensorId { get; set; }
-            public string Type { get; set; }
-        }
+    private IMongoCollection<WeatherInfo> CreateWeatherCollection()
+    {
+        var collection = GetCollection<WeatherInfo>();
 
-        public class CoffeeInfo
+        var documents = new[]
         {
-            public int Id { get; set; }
-            public int Altitude { get; set; }
-            public string Variety { get; set; }
-            public double Score { get; set; }
-            public double Price { get; set; }
-        }
+            new WeatherInfo { Id = 1, Metadata = new MetadataInfo { SensorId = 5578, Type = "Temperature" }, Timestamp = JsonConvert.ToDateTime("2021-05-18T00:00:00.000Z"), Temp = 12 },
+            new WeatherInfo { Id = 2, Metadata = new MetadataInfo { SensorId = 5578, Type = "Temperature" }, Timestamp = JsonConvert.ToDateTime("2021-05-18T04:00:00.000Z"), Temp = 11 },
+            new WeatherInfo { Id = 3, Metadata = new MetadataInfo { SensorId = 5578, Type = "Temperature" }, Timestamp = JsonConvert.ToDateTime("2021-05-18T08:00:00.000Z"), Temp = 11 },
+            new WeatherInfo { Id = 4, Metadata = new MetadataInfo { SensorId = 5578, Type = "Temperature" }, Timestamp = JsonConvert.ToDateTime("2021-05-18T12:00:00.000Z"), Temp = 12 }
+        };
+        CreateCollection(collection, documents);
+
+        return collection;
+    }
+
+    private IMongoCollection<CoffeeInfo> CreateCoffeeCollection()
+    {
+        var collection = GetCollection<CoffeeInfo>();
+
+        var documents = new[]
+        {
+            new CoffeeInfo { Id = 1, Altitude = 600, Variety = "Arabica Typica", Score = 68.3 },
+            new CoffeeInfo { Id = 2, Altitude = 750, Variety = "Arabica Typica", Score = 69.5 },
+            new CoffeeInfo { Id = 3, Altitude = 950, Variety = "Arabica Typica", Score = 70.5 },
+            new CoffeeInfo { Id = 4, Altitude = 1250, Variety = "Gesha", Score = 88.15 },
+            new CoffeeInfo { Id = 5, Altitude = 1700, Variety = "Gesha", Score = 95.5, Price = 1029.00 }
+        };
+        CreateCollection(collection, documents);
+
+        return collection;
+    }
+
+    public class WeatherInfo
+    {
+        public int Id { get; set; }
+        public MetadataInfo Metadata { get; set; }
+        public DateTime Timestamp { get; set; }
+        public int Temp { get; set; }
+    }
+
+    public class MetadataInfo
+    {
+        public int SensorId { get; set; }
+        public string Type { get; set; }
+    }
+
+    public class CoffeeInfo
+    {
+        public int Id { get; set; }
+        public int Altitude { get; set; }
+        public string Variety { get; set; }
+        public double Score { get; set; }
+        public double Price { get; set; }
     }
 }

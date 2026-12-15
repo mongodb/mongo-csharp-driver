@@ -33,289 +33,288 @@ using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Tests.Core.Servers
+namespace MongoDB.Driver.Core.Tests.Core.Servers;
+
+public class RoundTripTimeMonitorTests
 {
-    public class RoundTripTimeMonitorTests
+    private static readonly EndPoint s_endPoint = new DnsEndPoint("localhost", 27017);
+    private static readonly ServerId s_serverId = new ServerId(new ClusterId(), s_endPoint);
+
+    [Fact]
+    public void Constructor_should_throw_connection_endpoint_is_null()
     {
-        private static readonly EndPoint s_endPoint = new DnsEndPoint("localhost", 27017);
-        private static readonly ServerId s_serverId = new ServerId(new ClusterId(), s_endPoint);
+        var exception = Record.Exception(() => new RoundTripTimeMonitor(Mock.Of<IConnectionFactory>(), s_serverId, endpoint: null, TimeSpan.Zero, TimeSpan.Zero, serverApi: null, logger: null));
+        var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
+        e.ParamName.Should().Be("endpoint");
+    }
 
-        [Fact]
-        public void Constructor_should_throw_connection_endpoint_is_null()
+    [Fact]
+    public void Constructor_should_throw_connection_factory_is_null()
+    {
+        var exception = Record.Exception(() => new RoundTripTimeMonitor(connectionFactory: null, s_serverId, s_endPoint, TimeSpan.Zero, TimeSpan.Zero, serverApi: null, logger: null));
+        var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
+        e.ParamName.Should().Be("connectionFactory");
+    }
+
+    [Fact]
+    public void Constructor_should_throw_connection_serverId_is_null()
+    {
+        var exception = Record.Exception(() => new RoundTripTimeMonitor(Mock.Of<IConnectionFactory>(), serverId: null, s_endPoint, TimeSpan.Zero, TimeSpan.Zero, serverApi: null, logger: null));
+        var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
+        e.ParamName.Should().Be("serverId");
+    }
+
+    [Fact]
+    public void Dispose_should_close_connection()
+    {
+        var mockConnection = new Mock<IConnection>();
+
+        var subject = CreateSubject(TimeSpan.FromMilliseconds(10), mockConnection);
+
+        subject.Start();
+        SpinWait.SpinUntil(() => subject._roundTripTimeConnection() != null, TimeSpan.FromSeconds(2)).Should().BeTrue();
+
+        subject.Dispose();
+
+        mockConnection.Verify(c => c.Dispose(), Times.Once);
+        subject._disposed().Should().BeTrue();
+
+        SpinWait.SpinUntil(() => subject._roundTripTimeMonitorThread().ThreadState == ThreadState.Stopped, TimeSpan.FromMilliseconds(500)).Should().BeTrue();
+    }
+
+    [Fact]
+    public void Round_trip_time_monitor_should_work_as_expected()
+    {
+        var frequency = TimeSpan.FromMilliseconds(10);
+        var mockConnection = new Mock<IConnection>();
+        var mockConnectionFactory = new Mock<IConnectionFactory>();
+
+        ConcurrentQueue<(TimeSpan, IConnection)> steps = new ConcurrentQueue<(TimeSpan, IConnection)>();
+
+        var subject = CreateSubject(
+            frequency,
+            mockConnection,
+            mockConnectionFactory);
+
+        mockConnectionFactory.Setup(f => f.ConnectionSettings).Returns(() => new ConnectionSettings());
+        mockConnectionFactory
+            .Setup(f => f.CreateConnection(s_serverId, s_endPoint))
+            .Returns(
+                () =>
+                {
+                    steps.Enqueue((subject.Average, subject._roundTripTimeConnection()));
+                    return mockConnection.Object;
+                });
+
+        mockConnection
+            .SetupSequence(c => c.ReceiveMessage(It.IsAny<OperationContext>(), It.IsAny<int>(), It.IsAny<MessageEncoderSettings>()))
+            .Returns(
+                () =>
+                {
+                    steps.Enqueue((subject.Average, subject._roundTripTimeConnection()));
+                    return CreateResponseMessage();
+                })
+            .Throws(new Exception("TestMessage"))
+            .Returns(
+                () =>
+                {
+                    subject.Dispose();
+                    steps.Enqueue((subject.Average, subject._roundTripTimeConnection()));
+                    return CreateResponseMessage();
+                });
+
+        subject.Start();
+
+        var thread = subject._roundTripTimeMonitorThread();
+        if (!thread.Join(TimeSpan.FromSeconds(5)))
         {
-            var exception = Record.Exception(() => new RoundTripTimeMonitor(Mock.Of<IConnectionFactory>(), s_serverId, endpoint: null, TimeSpan.Zero, TimeSpan.Zero, serverApi: null, logger: null));
-            var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
-            e.ParamName.Should().Be("endpoint");
+            throw new Exception("Rtt monitor has not been stopped.");
         }
 
-        [Fact]
-        public void Constructor_should_throw_connection_factory_is_null()
+        // initialize connection
+        steps.TryDequeue(out (TimeSpan Average, IConnection RttConnection) step).Should().BeTrue();
+        step.Average.Should().Be(default);
+        step.RttConnection.Should().BeNull();
+
+        // legacy hello call
+        steps.TryDequeue(out step).Should().BeTrue();
+        step.Average.Should().NotBe(default);
+        step.RttConnection.Should().NotBeNull();
+
+        // initialize connection after exception
+        steps.TryDequeue(out step).Should().BeTrue();
+        step.Average.Should().NotBe(default);
+        step.RttConnection.Should().BeNull();
+
+        // legacy hello call
+        steps.TryDequeue(out step).Should().BeTrue();
+        step.Average.Should().NotBe(default);
+        step.RttConnection.Should().NotBeNull();
+
+        steps.TryDequeue(out _).Should().BeFalse();
+
+        mockConnection.Verify(c => c.Dispose(), Times.Exactly(2)); // 1 - exception handling, 2 - monitor disposing
+        mockConnectionFactory.Verify(c => c.CreateConnection(s_serverId, s_endPoint), Times.Exactly(2));
+        subject._disposed().Should().BeTrue();
+    }
+
+    [Fact]
+    public void Start_should_use_serverApi()
+    {
+        var serverApi = new ServerApi(ServerApiVersion.V1);
+        var connection = new MockConnection(s_serverId);
+
+        var mockConnectionFactory = new Mock<IConnectionFactory>();
+        mockConnectionFactory.Setup(f => f.ConnectionSettings).Returns(() => new ConnectionSettings());
+        mockConnectionFactory
+            .Setup(x => x.CreateConnection(s_serverId, s_endPoint))
+            .Returns(connection);
+
+        Thread thread;
+        using (var subject = new RoundTripTimeMonitor(
+            mockConnectionFactory.Object,
+            s_serverId,
+            s_endPoint,
+            TimeSpan.FromMilliseconds(10),
+            TimeSpan.FromMilliseconds(10),
+            serverApi,
+            logger: null))
         {
-            var exception = Record.Exception(() => new RoundTripTimeMonitor(connectionFactory: null, s_serverId, s_endPoint, TimeSpan.Zero, TimeSpan.Zero, serverApi: null, logger: null));
-            var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
-            e.ParamName.Should().Be("connectionFactory");
-        }
-
-        [Fact]
-        public void Constructor_should_throw_connection_serverId_is_null()
-        {
-            var exception = Record.Exception(() => new RoundTripTimeMonitor(Mock.Of<IConnectionFactory>(), serverId: null, s_endPoint, TimeSpan.Zero, TimeSpan.Zero, serverApi: null, logger: null));
-            var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
-            e.ParamName.Should().Be("serverId");
-        }
-
-        [Fact]
-        public void Dispose_should_close_connection()
-        {
-            var mockConnection = new Mock<IConnection>();
-
-            var subject = CreateSubject(TimeSpan.FromMilliseconds(10), mockConnection);
-
             subject.Start();
-            SpinWait.SpinUntil(() => subject._roundTripTimeConnection() != null, TimeSpan.FromSeconds(2)).Should().BeTrue();
 
-            subject.Dispose();
+            thread = subject._roundTripTimeMonitorThread();
 
-            mockConnection.Verify(c => c.Dispose(), Times.Once);
-            subject._disposed().Should().BeTrue();
-
-            SpinWait.SpinUntil(() => subject._roundTripTimeMonitorThread().ThreadState == ThreadState.Stopped, TimeSpan.FromMilliseconds(500)).Should().BeTrue();
+            SpinWait.SpinUntil(() => connection.GetSentMessages().Count >= 1, TimeSpan.FromSeconds(5)).Should().BeTrue();
         }
 
-        [Fact]
-        public void Round_trip_time_monitor_should_work_as_expected()
+        SpinWait.SpinUntil(() => thread.ThreadState == ThreadState.Stopped, TimeSpan.FromMilliseconds(500)).Should().BeTrue();
+
+        var sentMessages = connection.GetSentMessages();
+        sentMessages.Count.Should().BeInRange(1, 2);
+
+        MessageHelper.ToCommandPayload(sentMessages[0]).Should().Be("{ hello : 1, helloOk : true, backpressure : '2', $db : 'admin', $readPreference : { mode : 'primaryPreferred' }, apiVersion : '1' }");
+        if (sentMessages.Count > 1)
         {
-            var frequency = TimeSpan.FromMilliseconds(10);
-            var mockConnection = new Mock<IConnection>();
-            var mockConnectionFactory = new Mock<IConnectionFactory>();
-
-            ConcurrentQueue<(TimeSpan, IConnection)> steps = new ConcurrentQueue<(TimeSpan, IConnection)>();
-
-            var subject = CreateSubject(
-                frequency,
-                mockConnection,
-                mockConnectionFactory);
-
-            mockConnectionFactory.Setup(f => f.ConnectionSettings).Returns(() => new ConnectionSettings());
-            mockConnectionFactory
-                .Setup(f => f.CreateConnection(s_serverId, s_endPoint))
-                .Returns(
-                    () =>
-                    {
-                        steps.Enqueue((subject.Average, subject._roundTripTimeConnection()));
-                        return mockConnection.Object;
-                    });
-
-            mockConnection
-                .SetupSequence(c => c.ReceiveMessage(It.IsAny<OperationContext>(), It.IsAny<int>(), It.IsAny<MessageEncoderSettings>()))
-                .Returns(
-                    () =>
-                    {
-                        steps.Enqueue((subject.Average, subject._roundTripTimeConnection()));
-                        return CreateResponseMessage();
-                    })
-                .Throws(new Exception("TestMessage"))
-                .Returns(
-                    () =>
-                    {
-                        subject.Dispose();
-                        steps.Enqueue((subject.Average, subject._roundTripTimeConnection()));
-                        return CreateResponseMessage();
-                    });
-
-            subject.Start();
-
-            var thread = subject._roundTripTimeMonitorThread();
-            if (!thread.Join(TimeSpan.FromSeconds(5)))
-            {
-                throw new Exception("Rtt monitor has not been stopped.");
-            }
-
-            // initialize connection
-            steps.TryDequeue(out (TimeSpan Average, IConnection RttConnection) step).Should().BeTrue();
-            step.Average.Should().Be(default);
-            step.RttConnection.Should().BeNull();
-
-            // legacy hello call
-            steps.TryDequeue(out step).Should().BeTrue();
-            step.Average.Should().NotBe(default);
-            step.RttConnection.Should().NotBeNull();
-
-            // initialize connection after exception
-            steps.TryDequeue(out step).Should().BeTrue();
-            step.Average.Should().NotBe(default);
-            step.RttConnection.Should().BeNull();
-
-            // legacy hello call
-            steps.TryDequeue(out step).Should().BeTrue();
-            step.Average.Should().NotBe(default);
-            step.RttConnection.Should().NotBeNull();
-
-            steps.TryDequeue(out _).Should().BeFalse();
-
-            mockConnection.Verify(c => c.Dispose(), Times.Exactly(2)); // 1 - exception handling, 2 - monitor disposing
-            mockConnectionFactory.Verify(c => c.CreateConnection(s_serverId, s_endPoint), Times.Exactly(2));
-            subject._disposed().Should().BeTrue();
-        }
-
-        [Fact]
-        public void Start_should_use_serverApi()
-        {
-            var serverApi = new ServerApi(ServerApiVersion.V1);
-            var connection = new MockConnection(s_serverId);
-
-            var mockConnectionFactory = new Mock<IConnectionFactory>();
-            mockConnectionFactory.Setup(f => f.ConnectionSettings).Returns(() => new ConnectionSettings());
-            mockConnectionFactory
-                .Setup(x => x.CreateConnection(s_serverId, s_endPoint))
-                .Returns(connection);
-
-            Thread thread;
-            using (var subject = new RoundTripTimeMonitor(
-                mockConnectionFactory.Object,
-                s_serverId,
-                s_endPoint,
-                TimeSpan.FromMilliseconds(10),
-                TimeSpan.FromMilliseconds(10),
-                serverApi,
-                logger: null))
-            {
-                subject.Start();
-
-                thread = subject._roundTripTimeMonitorThread();
-
-                SpinWait.SpinUntil(() => connection.GetSentMessages().Count >= 1, TimeSpan.FromSeconds(5)).Should().BeTrue();
-            }
-
-            SpinWait.SpinUntil(() => thread.ThreadState == ThreadState.Stopped, TimeSpan.FromMilliseconds(500)).Should().BeTrue();
-
-            var sentMessages = connection.GetSentMessages();
-            sentMessages.Count.Should().BeInRange(1, 2);
-
-            MessageHelper.ToCommandPayload(sentMessages[0]).Should().Be("{ hello : 1, helloOk : true, backpressure : '2', $db : 'admin', $readPreference : { mode : 'primaryPreferred' }, apiVersion : '1' }");
-            if (sentMessages.Count > 1)
-            {
-                MessageHelper.ToCommandPayload(sentMessages[1]).Should().Be("{ hello : 1, helloOk : true, backpressure : '2', $db : 'admin', $readPreference : { mode : 'primaryPreferred' }, apiVersion : '1' }");
-            }
-        }
-
-        [Fact]
-        public void RoundTripTimeMonitor_without_serverApi_but_with_loadBalancedConnection_should_use_hello_command_to_set_up_monitoring()
-        {
-            var connection = new MockConnection(s_serverId, new ConnectionSettings(loadBalanced: true), null);
-
-            var mockConnectionFactory = new Mock<IConnectionFactory>();
-            mockConnectionFactory.Setup(f => f.ConnectionSettings).Returns(() => new ConnectionSettings());
-            mockConnectionFactory
-                .Setup(x => x.CreateConnection(s_serverId, s_endPoint))
-                .Returns(connection);
-
-            Thread thread;
-            using (var subject = new RoundTripTimeMonitor(
-                mockConnectionFactory.Object,
-                s_serverId,
-                s_endPoint,
-                TimeSpan.FromMilliseconds(10),
-                TimeSpan.FromMilliseconds(10),
-                null,
-                logger: null))
-            {
-                subject.Start();
-
-                thread = subject._roundTripTimeMonitorThread();
-
-                SpinWait.SpinUntil(() => connection.GetSentMessages().Count >= 1, TimeSpan.FromSeconds(5)).Should().BeTrue();
-            }
-
-            SpinWait.SpinUntil(() => thread.ThreadState == ThreadState.Stopped, TimeSpan.FromMilliseconds(500)).Should().BeTrue();
-
-            var sentMessages = connection.GetSentMessages();
-            sentMessages.Count.Should().BeInRange(1, 2);
-
-            MessageHelper.ToCommandPayload(sentMessages[0]).Should().Be("{ hello : 1, helloOk : true, loadBalanced : true, backpressure : '2', $db : 'admin', $readPreference : { mode : 'primaryPreferred' } }");
-            if (sentMessages.Count > 1)
-            {
-                MessageHelper.ToCommandPayload(sentMessages[1]).Should().Be("{ hello : 1, helloOk : true, loadBalanced : true, backpressure : '2', $db : 'admin', $readPreference : { mode : 'primaryPreferred' } }");
-            }
-        }
-
-        private RoundTripTimeMonitor CreateSubject(
-            TimeSpan frequency,
-            Mock<IConnection> mockConnection,
-            Mock<IConnectionFactory> mockConnectionFactory)
-        {
-            var connectionDescription = CreateConnectionDescription();
-            mockConnection
-                .SetupGet(c => c.Description)
-                .Returns(connectionDescription);
-            mockConnection.Setup(f => f.Settings).Returns(() => new ConnectionSettings());
-
-            mockConnection
-               .SetupGet(c => c.ConnectionId)
-               .Returns(connectionDescription.ConnectionId);
-
-            return new RoundTripTimeMonitor(
-                mockConnectionFactory.Object,
-                s_serverId,
-                s_endPoint,
-                frequency,
-                TimeSpan.FromMilliseconds(10),
-                serverApi: null,
-                logger: null);
-        }
-
-        private ConnectionDescription CreateConnectionDescription()
-        {
-            var helloDocument = new BsonDocument
-            {
-                { "ok", 1 },
-                { "maxWireVersion", WireVersion.Server44 }
-            };
-            return new ConnectionDescription(
-                    new ConnectionId(s_serverId, 0),
-                    new HelloResult(helloDocument));
-        }
-
-        private RoundTripTimeMonitor CreateSubject(TimeSpan frequency, Mock<IConnection> mockConnection)
-        {
-            mockConnection
-                .Setup(c => c.ReceiveMessage(It.IsAny<OperationContext>(), It.IsAny<int>(), It.IsAny<MessageEncoderSettings>()))
-                .Returns(() => CreateResponseMessage());
-
-            var mockConnectionFactory = new Mock<IConnectionFactory>();
-            mockConnectionFactory.Setup(f => f.ConnectionSettings).Returns(() => new ConnectionSettings());
-            mockConnectionFactory
-                .Setup(f => f.CreateConnection(s_serverId, s_endPoint))
-                .Returns(mockConnection.Object);
-
-            return CreateSubject(frequency, mockConnection, mockConnectionFactory);
-        }
-
-        private ResponseCommandMessage CreateResponseMessage()
-        {
-            var section0Document = $"{{ {OppressiveLanguageConstants.LegacyHelloResponseIsWritablePrimaryFieldName} : true, topologyVersion : {{ processId : ObjectId('5ee3f0963109d4fe5e71dd28'), counter : NumberLong(0) }}, ok : 1.0 }}";
-            var section0 = new Type0CommandMessageSection<RawBsonDocument>(
-                new RawBsonDocument(BsonDocument.Parse(section0Document).ToBson()),
-                RawBsonDocumentSerializer.Instance);
-            return new ResponseCommandMessage(1, 1, new[] { section0 }, false);
+            MessageHelper.ToCommandPayload(sentMessages[1]).Should().Be("{ hello : 1, helloOk : true, backpressure : '2', $db : 'admin', $readPreference : { mode : 'primaryPreferred' }, apiVersion : '1' }");
         }
     }
 
-    internal static class RoundTripTimeMonitorReflector
+    [Fact]
+    public void RoundTripTimeMonitor_without_serverApi_but_with_loadBalancedConnection_should_use_hello_command_to_set_up_monitoring()
     {
-        public static bool _disposed(this RoundTripTimeMonitor roundTripTimeMonitor)
+        var connection = new MockConnection(s_serverId, new ConnectionSettings(loadBalanced: true), null);
+
+        var mockConnectionFactory = new Mock<IConnectionFactory>();
+        mockConnectionFactory.Setup(f => f.ConnectionSettings).Returns(() => new ConnectionSettings());
+        mockConnectionFactory
+            .Setup(x => x.CreateConnection(s_serverId, s_endPoint))
+            .Returns(connection);
+
+        Thread thread;
+        using (var subject = new RoundTripTimeMonitor(
+            mockConnectionFactory.Object,
+            s_serverId,
+            s_endPoint,
+            TimeSpan.FromMilliseconds(10),
+            TimeSpan.FromMilliseconds(10),
+            null,
+            logger: null))
         {
-            return (bool)Reflector.GetFieldValue(roundTripTimeMonitor, nameof(_disposed));
+            subject.Start();
+
+            thread = subject._roundTripTimeMonitorThread();
+
+            SpinWait.SpinUntil(() => connection.GetSentMessages().Count >= 1, TimeSpan.FromSeconds(5)).Should().BeTrue();
         }
 
-        public static IConnection _roundTripTimeConnection(this RoundTripTimeMonitor roundTripTimeMonitor)
-        {
-            return (IConnection)Reflector.GetFieldValue(roundTripTimeMonitor, nameof(_roundTripTimeConnection));
-        }
+        SpinWait.SpinUntil(() => thread.ThreadState == ThreadState.Stopped, TimeSpan.FromMilliseconds(500)).Should().BeTrue();
 
-        public static Thread _roundTripTimeMonitorThread(this RoundTripTimeMonitor roundTripTimeMonitor)
+        var sentMessages = connection.GetSentMessages();
+        sentMessages.Count.Should().BeInRange(1, 2);
+
+        MessageHelper.ToCommandPayload(sentMessages[0]).Should().Be("{ hello : 1, helloOk : true, loadBalanced : true, backpressure : '2', $db : 'admin', $readPreference : { mode : 'primaryPreferred' } }");
+        if (sentMessages.Count > 1)
         {
-            return (Thread)Reflector.GetFieldValue(roundTripTimeMonitor, nameof(_roundTripTimeMonitorThread));
+            MessageHelper.ToCommandPayload(sentMessages[1]).Should().Be("{ hello : 1, helloOk : true, loadBalanced : true, backpressure : '2', $db : 'admin', $readPreference : { mode : 'primaryPreferred' } }");
         }
+    }
+
+    private RoundTripTimeMonitor CreateSubject(
+        TimeSpan frequency,
+        Mock<IConnection> mockConnection,
+        Mock<IConnectionFactory> mockConnectionFactory)
+    {
+        var connectionDescription = CreateConnectionDescription();
+        mockConnection
+            .SetupGet(c => c.Description)
+            .Returns(connectionDescription);
+        mockConnection.Setup(f => f.Settings).Returns(() => new ConnectionSettings());
+
+        mockConnection
+           .SetupGet(c => c.ConnectionId)
+           .Returns(connectionDescription.ConnectionId);
+
+        return new RoundTripTimeMonitor(
+            mockConnectionFactory.Object,
+            s_serverId,
+            s_endPoint,
+            frequency,
+            TimeSpan.FromMilliseconds(10),
+            serverApi: null,
+            logger: null);
+    }
+
+    private ConnectionDescription CreateConnectionDescription()
+    {
+        var helloDocument = new BsonDocument
+        {
+            { "ok", 1 },
+            { "maxWireVersion", WireVersion.Server44 }
+        };
+        return new ConnectionDescription(
+                new ConnectionId(s_serverId, 0),
+                new HelloResult(helloDocument));
+    }
+
+    private RoundTripTimeMonitor CreateSubject(TimeSpan frequency, Mock<IConnection> mockConnection)
+    {
+        mockConnection
+            .Setup(c => c.ReceiveMessage(It.IsAny<OperationContext>(), It.IsAny<int>(), It.IsAny<MessageEncoderSettings>()))
+            .Returns(() => CreateResponseMessage());
+
+        var mockConnectionFactory = new Mock<IConnectionFactory>();
+        mockConnectionFactory.Setup(f => f.ConnectionSettings).Returns(() => new ConnectionSettings());
+        mockConnectionFactory
+            .Setup(f => f.CreateConnection(s_serverId, s_endPoint))
+            .Returns(mockConnection.Object);
+
+        return CreateSubject(frequency, mockConnection, mockConnectionFactory);
+    }
+
+    private ResponseCommandMessage CreateResponseMessage()
+    {
+        var section0Document = $"{{ {OppressiveLanguageConstants.LegacyHelloResponseIsWritablePrimaryFieldName} : true, topologyVersion : {{ processId : ObjectId('5ee3f0963109d4fe5e71dd28'), counter : NumberLong(0) }}, ok : 1.0 }}";
+        var section0 = new Type0CommandMessageSection<RawBsonDocument>(
+            new RawBsonDocument(BsonDocument.Parse(section0Document).ToBson()),
+            RawBsonDocumentSerializer.Instance);
+        return new ResponseCommandMessage(1, 1, new[] { section0 }, false);
+    }
+}
+
+internal static class RoundTripTimeMonitorReflector
+{
+    public static bool _disposed(this RoundTripTimeMonitor roundTripTimeMonitor)
+    {
+        return (bool)Reflector.GetFieldValue(roundTripTimeMonitor, nameof(_disposed));
+    }
+
+    public static IConnection _roundTripTimeConnection(this RoundTripTimeMonitor roundTripTimeMonitor)
+    {
+        return (IConnection)Reflector.GetFieldValue(roundTripTimeMonitor, nameof(_roundTripTimeConnection));
+    }
+
+    public static Thread _roundTripTimeMonitorThread(this RoundTripTimeMonitor roundTripTimeMonitor)
+    {
+        return (Thread)Reflector.GetFieldValue(roundTripTimeMonitor, nameof(_roundTripTimeMonitorThread));
     }
 }

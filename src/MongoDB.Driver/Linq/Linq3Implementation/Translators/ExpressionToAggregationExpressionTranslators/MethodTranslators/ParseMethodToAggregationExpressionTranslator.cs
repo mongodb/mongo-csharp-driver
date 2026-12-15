@@ -19,27 +19,26 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class ParseMethodToAggregationExpressionTranslator
 {
-    internal static class ParseMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        if (method.Is(DateTimeMethod.Parse))
         {
-            var method = expression.Method;
-            if (method.Is(DateTimeMethod.Parse))
-            {
-                return TranslateDateTimeParse(context, expression);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            return TranslateDateTimeParse(context, expression);
         }
 
-        private static TranslatedExpression TranslateDateTimeParse(TranslationContext context, MethodCallExpression expression)
-        {
-            var stringExpression = expression.Arguments[0];
-            var stringTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, stringExpression);
-            var ast = AstExpression.DateFromString(stringTranslation.Ast);
-            return new TranslatedExpression(expression, ast, new DateTimeSerializer());
-        }
+        throw new ExpressionNotSupportedException(expression);
+    }
+
+    private static TranslatedExpression TranslateDateTimeParse(TranslationContext context, MethodCallExpression expression)
+    {
+        var stringExpression = expression.Arguments[0];
+        var stringTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, stringExpression);
+        var ast = AstExpression.DateFromString(stringTranslation.Ast);
+        return new TranslatedExpression(expression, ast, new DateTimeSerializer());
     }
 }

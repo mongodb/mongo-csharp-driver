@@ -13,20 +13,19 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Authentication.Gssapi.Sspi
+namespace MongoDB.Driver.Authentication.Gssapi.Sspi;
+
+/// <summary>
+/// Flags for QueryContextAttributes.
+/// </summary>
+/// <remarks>
+/// See the ulAttribute parameter at
+/// http://msdn.microsoft.com/en-us/library/windows/desktop/aa379326(v=vs.85).aspx.
+/// </remarks>
+internal enum QueryContextAttributes
 {
     /// <summary>
-    /// Flags for QueryContextAttributes.
+    /// SECPKG_ATTR_SIZES
     /// </summary>
-    /// <remarks>
-    /// See the ulAttribute parameter at
-    /// http://msdn.microsoft.com/en-us/library/windows/desktop/aa379326(v=vs.85).aspx.
-    /// </remarks>
-    internal enum QueryContextAttributes
-    {
-        /// <summary>
-        /// SECPKG_ATTR_SIZES
-        /// </summary>
-        Sizes = 0x0
-    }
+    Sizes = 0x0
 }

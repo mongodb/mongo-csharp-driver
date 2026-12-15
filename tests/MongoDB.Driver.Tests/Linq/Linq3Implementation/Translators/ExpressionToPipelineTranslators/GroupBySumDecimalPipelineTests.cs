@@ -21,90 +21,89 @@ using MongoDB.Driver.Linq;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
+
+// Regression test for CSHARP-4468.
+public class GroupBySumDecimalPipelineTests : LinqIntegrationTest<GroupBySumDecimalPipelineTests.ClassFixture>
 {
-    // Regression test for CSHARP-4468.
-    public class GroupBySumDecimalPipelineTests : LinqIntegrationTest<GroupBySumDecimalPipelineTests.ClassFixture>
+    public GroupBySumDecimalPipelineTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public GroupBySumDecimalPipelineTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void Query1_should_should_work()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Query1_should_should_work()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable =
-                collection.AsQueryable()
-                .SelectMany(i => i.Lines)
-                .GroupBy(l => l.ItemId)
-                .Select(g => new ItemSummary
-                {
-                    Id = g.Key,
-                    TotalAmount = g.Sum(l => l.TotalAmount)
-                });
+        var queryable =
+            collection.AsQueryable()
+            .SelectMany(i => i.Lines)
+            .GroupBy(l => l.ItemId)
+            .Select(g => new ItemSummary
+            {
+                Id = g.Key,
+                TotalAmount = g.Sum(l => l.TotalAmount)
+            });
 
-            var stages = Translate(collection, queryable);
-            var expectedStages =
-                new[]
-                {
-                    "{ $project : { _v : '$Lines', _id : 0 } }",
-                    "{ $unwind : '$_v' }",
-                    "{ $group : { _id : '$_v.ItemId', __agg0 : { $sum : '$_v.TotalAmount' } } }",
-                    "{ $project : { _id : '$_id', TotalAmount : '$__agg0' } }"
-                };
-            AssertStages(stages, expectedStages);
-        }
+        var stages = Translate(collection, queryable);
+        var expectedStages =
+            new[]
+            {
+                "{ $project : { _v : '$Lines', _id : 0 } }",
+                "{ $unwind : '$_v' }",
+                "{ $group : { _id : '$_v.ItemId', __agg0 : { $sum : '$_v.TotalAmount' } } }",
+                "{ $project : { _id : '$_id', TotalAmount : '$__agg0' } }"
+            };
+        AssertStages(stages, expectedStages);
+    }
 
-        [Fact]
-        public void Query2_should_should_work()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Query2_should_should_work()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable =
-                collection.AsQueryable()
-                .GroupBy(l => l.Id)
-                .Select(g => new ItemSummary
-                {
-                    Id = g.Key,
-                    TotalAmount = g.Sum(l => l.TotalAmount)
-                });
+        var queryable =
+            collection.AsQueryable()
+            .GroupBy(l => l.Id)
+            .Select(g => new ItemSummary
+            {
+                Id = g.Key,
+                TotalAmount = g.Sum(l => l.TotalAmount)
+            });
 
-            var stages = Translate(collection, queryable);
-            var expectedStages =
-                new[]
-                {
-                    "{ $group : { _id : '$_id', __agg0 : { $sum : '$TotalAmount' } } }",
-                    "{ $project : { _id : '$_id', TotalAmount : '$__agg0' } }"
-                };
-            AssertStages(stages, expectedStages);
-        }
+        var stages = Translate(collection, queryable);
+        var expectedStages =
+            new[]
+            {
+                "{ $group : { _id : '$_id', __agg0 : { $sum : '$TotalAmount' } } }",
+                "{ $project : { _id : '$_id', TotalAmount : '$__agg0' } }"
+            };
+        AssertStages(stages, expectedStages);
+    }
 
-        public class OrderDao
-        {
-            public OrderLineDao[] Lines { get; set; }
+    public class OrderDao
+    {
+        public OrderLineDao[] Lines { get; set; }
 
-            public decimal TotalAmount { get; set; }
-            public Guid Id { get; set; }
-        }
+        public decimal TotalAmount { get; set; }
+        public Guid Id { get; set; }
+    }
 
-        public class OrderLineDao
-        {
-            public decimal TotalAmount { get; set; }
-            public Guid ItemId { get; set; }
-        }
+    public class OrderLineDao
+    {
+        public decimal TotalAmount { get; set; }
+        public Guid ItemId { get; set; }
+    }
 
-        public class ItemSummary
-        {
-            public Guid Id { get; set; }
-            public decimal TotalAmount { get; set; }
-        }
+    public class ItemSummary
+    {
+        public Guid Id { get; set; }
+        public decimal TotalAmount { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<OrderDao>
-        {
-            protected override IEnumerable<OrderDao> InitialData => null;
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<OrderDao>
+    {
+        protected override IEnumerable<OrderDao> InitialData => null;
     }
 }

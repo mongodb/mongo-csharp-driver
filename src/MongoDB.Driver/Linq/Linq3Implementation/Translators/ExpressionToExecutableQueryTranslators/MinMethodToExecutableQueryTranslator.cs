@@ -25,78 +25,77 @@ using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregatio
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators.Finalizers;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators;
+
+internal static class MinMethodToExecutableQueryTranslator<TOutput>
 {
-    internal static class MinMethodToExecutableQueryTranslator<TOutput>
+    private static readonly IExecutableQueryFinalizer<TOutput, TOutput> s_finalizer = new SingleFinalizer<TOutput>();
+    private static readonly IReadOnlyMethodInfoSet s_minOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_minWithSelectorOverloads;
+
+    static MinMethodToExecutableQueryTranslator()
     {
-        private static readonly IExecutableQueryFinalizer<TOutput, TOutput> s_finalizer = new SingleFinalizer<TOutput>();
-        private static readonly IReadOnlyMethodInfoSet s_minOverloads;
-        private static readonly IReadOnlyMethodInfoSet s_minWithSelectorOverloads;
+        s_minOverloads = MethodInfoSet.Create(
+        [
+            QueryableMethod.MinOverloads,
+            MongoQueryableMethod.MinOverloads,
+        ]);
 
-        static MinMethodToExecutableQueryTranslator()
+        s_minWithSelectorOverloads = MethodInfoSet.Create(
+        [
+            QueryableMethod.MinWithSelector,
+            MongoQueryableMethod.MinWithSelectorAsync,
+        ]);
+    }
+
+    public static ExecutableQuery<TDocument, TOutput> Translate<TDocument>(MongoQueryProvider<TDocument> provider, TranslationContext context, MethodCallExpression expression)
+    {
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(s_minOverloads))
         {
-            s_minOverloads = MethodInfoSet.Create(
-            [
-                QueryableMethod.MinOverloads,
-                MongoQueryableMethod.MinOverloads,
-            ]);
+            var sourceExpression = arguments[0];
+            var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
+            ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method);
 
-            s_minWithSelectorOverloads = MethodInfoSet.Create(
-            [
-                QueryableMethod.MinWithSelector,
-                MongoQueryableMethod.MinWithSelectorAsync,
-            ]);
-        }
-
-        public static ExecutableQuery<TDocument, TOutput> Translate<TDocument>(MongoQueryProvider<TDocument> provider, TranslationContext context, MethodCallExpression expression)
-        {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
-
-            if (method.IsOneOf(s_minOverloads))
+            var sourceSerializer = pipeline.OutputSerializer;
+            AstExpression valueAst;
+            IBsonSerializer valueSerializer;
+            if (method.IsOneOf(s_minWithSelectorOverloads))
             {
-                var sourceExpression = arguments[0];
-                var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
-                ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method);
-
-                var sourceSerializer = pipeline.OutputSerializer;
-                AstExpression valueAst;
-                IBsonSerializer valueSerializer;
-                if (method.IsOneOf(s_minWithSelectorOverloads))
+                var selectorLambda = ExpressionHelper.UnquoteLambda(arguments[1]);
+                var selectorTranslation = ExpressionToAggregationExpressionTranslator.TranslateLambdaBody(context, selectorLambda, sourceSerializer, asRoot: true);
+                if (SerializationHelper.IsRepresentedAsDocument(selectorTranslation.Serializer))
                 {
-                    var selectorLambda = ExpressionHelper.UnquoteLambda(arguments[1]);
-                    var selectorTranslation = ExpressionToAggregationExpressionTranslator.TranslateLambdaBody(context, selectorLambda, sourceSerializer, asRoot: true);
-                    if (SerializationHelper.IsRepresentedAsDocument(selectorTranslation.Serializer))
-                    {
-                        valueAst = selectorTranslation.Ast;
-                        valueSerializer = selectorTranslation.Serializer;
-                    }
-                    else
-                    {
-                        valueAst = AstExpression.ComputedDocument(new[] { AstExpression.ComputedField("_v", selectorTranslation.Ast) });
-                        valueSerializer = WrappedValueSerializer.Create("_v", selectorTranslation.Serializer);
-                    }
+                    valueAst = selectorTranslation.Ast;
+                    valueSerializer = selectorTranslation.Serializer;
                 }
                 else
                 {
-                    valueAst = AstExpression.RootVar;
-                    valueSerializer = pipeline.OutputSerializer;
+                    valueAst = AstExpression.ComputedDocument(new[] { AstExpression.ComputedField("_v", selectorTranslation.Ast) });
+                    valueSerializer = WrappedValueSerializer.Create("_v", selectorTranslation.Serializer);
                 }
-
-                pipeline = pipeline.AddStages(
-                    AstStage.Group(
-                        id: BsonNull.Value,
-                        fields: AstExpression.AccumulatorField("_min", AstUnaryAccumulatorOperator.Min, valueAst)),
-                    AstStage.ReplaceRoot(AstExpression.GetField(AstExpression.RootVar, "_min")),
-                    valueSerializer);
-
-                return ExecutableQuery.Create(
-                    provider,
-                    pipeline,
-                    s_finalizer);
+            }
+            else
+            {
+                valueAst = AstExpression.RootVar;
+                valueSerializer = pipeline.OutputSerializer;
             }
 
-            throw new ExpressionNotSupportedException(expression);
+            pipeline = pipeline.AddStages(
+                AstStage.Group(
+                    id: BsonNull.Value,
+                    fields: AstExpression.AccumulatorField("_min", AstUnaryAccumulatorOperator.Min, valueAst)),
+                AstStage.ReplaceRoot(AstExpression.GetField(AstExpression.RootVar, "_min")),
+                valueSerializer);
+
+            return ExecutableQuery.Create(
+                provider,
+                pipeline,
+                s_finalizer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

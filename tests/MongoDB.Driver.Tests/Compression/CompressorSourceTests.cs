@@ -20,70 +20,69 @@ using MongoDB.Driver.Compression;
 using MongoDB.Driver.Configuration;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Compression
+namespace MongoDB.Driver.Tests.Compression;
+
+public class CompressorSourceTests
 {
-    public class CompressorSourceTests
+    [Fact]
+    public void Constructor_should_throw_if_the_allowed_compressors_collection_is_null()
     {
-        [Fact]
-        public void Constructor_should_throw_if_the_allowed_compressors_collection_is_null()
-        {
-            var exception = Record.Exception(() => CreateSubject(null));
+        var exception = Record.Exception(() => CreateSubject(null));
 
-            var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
-            e.ParamName.Should().Be("allowedCompressors");
+        var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
+        e.ParamName.Should().Be("allowedCompressors");
+    }
+
+    [Fact]
+    public void Get_should_add_a_new_compressor_to_the_cache_and_return_the_cached_compressors_if_available()
+    {
+        var subject = CreateSubject();
+
+        var compressor = subject.Get(CompressorType.Zlib);
+        var cachedCompressor = subject.Get(CompressorType.Zlib);
+
+        compressor.Should().BeSameAs(cachedCompressor);
+    }
+
+    [Theory]
+    [InlineData(CompressorType.Zlib)]
+    [InlineData(CompressorType.Noop)]
+    [InlineData(CompressorType.ZStandard)]
+    public void Get_should_return_expected_result(CompressorType compressorType)
+    {
+        var subject = CreateSubject(compressorType);
+
+        var compressor = subject.Get(compressorType);
+
+        compressor.Type.Should().Be(compressor.Type);
+    }
+
+    [Fact]
+    public void Get_should_throw_the_exception_for_an_supported_compressor_type_that_was_not_be_specified_during_class_creation()
+    {
+        var subject = CreateSubject();
+
+        var exception = Record.Exception(() => subject.Get(CompressorType.Snappy));
+
+        exception.Should().BeOfType<NotSupportedException>();
+    }
+
+    private ICompressorSource CreateSubject(params CompressorType[] requestedCompressors)
+    {
+        if (requestedCompressors != null && requestedCompressors.Length == 0)
+        {
+            requestedCompressors = new[] { CompressorType.Zlib };
         }
 
-        [Fact]
-        public void Get_should_add_a_new_compressor_to_the_cache_and_return_the_cached_compressors_if_available()
+        CompressorConfiguration[] allowedCompressors = null;
+        if (requestedCompressors != null)
         {
-            var subject = CreateSubject();
-
-            var compressor = subject.Get(CompressorType.Zlib);
-            var cachedCompressor = subject.Get(CompressorType.Zlib);
-
-            compressor.Should().BeSameAs(cachedCompressor);
+            allowedCompressors =
+                requestedCompressors
+                    .Select(c => new CompressorConfiguration(c))
+                    .ToArray();
         }
 
-        [Theory]
-        [InlineData(CompressorType.Zlib)]
-        [InlineData(CompressorType.Noop)]
-        [InlineData(CompressorType.ZStandard)]
-        public void Get_should_return_expected_result(CompressorType compressorType)
-        {
-            var subject = CreateSubject(compressorType);
-
-            var compressor = subject.Get(compressorType);
-
-            compressor.Type.Should().Be(compressor.Type);
-        }
-
-        [Fact]
-        public void Get_should_throw_the_exception_for_an_supported_compressor_type_that_was_not_be_specified_during_class_creation()
-        {
-            var subject = CreateSubject();
-
-            var exception = Record.Exception(() => subject.Get(CompressorType.Snappy));
-
-            exception.Should().BeOfType<NotSupportedException>();
-        }
-
-        private ICompressorSource CreateSubject(params CompressorType[] requestedCompressors)
-        {
-            if (requestedCompressors != null && requestedCompressors.Length == 0)
-            {
-                requestedCompressors = new[] { CompressorType.Zlib };
-            }
-
-            CompressorConfiguration[] allowedCompressors = null;
-            if (requestedCompressors != null)
-            {
-                allowedCompressors =
-                    requestedCompressors
-                        .Select(c => new CompressorConfiguration(c))
-                        .ToArray();
-            }
-
-            return new CompressorSource(allowedCompressors);
-        }
+        return new CompressorSource(allowedCompressors);
     }
 }

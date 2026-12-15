@@ -16,50 +16,49 @@
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Connections;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents a MongoDB query exception.
+/// </summary>
+public class MongoQueryException : MongoServerException
 {
+    private readonly BsonDocument _query;
+    private readonly BsonDocument _queryResult;
+
     /// <summary>
-    /// Represents a MongoDB query exception.
+    /// Initializes a new instance of the <see cref="MongoQueryException"/> class.
     /// </summary>
-    public class MongoQueryException : MongoServerException
+    /// <param name="connectionId">The connection identifier.</param>
+    /// <param name="message">The message.</param>
+    /// <param name="query">The query.</param>
+    /// <param name="queryResult">The query result.</param>
+    public MongoQueryException(ConnectionId connectionId, string message, BsonDocument query, BsonDocument queryResult)
+        : base(connectionId, message, null)
     {
-        private readonly BsonDocument _query;
-        private readonly BsonDocument _queryResult;
+        _query = query;
+        _queryResult = queryResult;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MongoQueryException"/> class.
-        /// </summary>
-        /// <param name="connectionId">The connection identifier.</param>
-        /// <param name="message">The message.</param>
-        /// <param name="query">The query.</param>
-        /// <param name="queryResult">The query result.</param>
-        public MongoQueryException(ConnectionId connectionId, string message, BsonDocument query, BsonDocument queryResult)
-            : base(connectionId, message, null)
-        {
-            _query = query;
-            _queryResult = queryResult;
-        }
+    /// <summary>
+    /// Gets the query.
+    /// </summary>
+    /// <value>
+    /// The query.
+    /// </value>
+    public BsonDocument Query
+    {
+        get { return _query; }
+    }
 
-        /// <summary>
-        /// Gets the query.
-        /// </summary>
-        /// <value>
-        /// The query.
-        /// </value>
-        public BsonDocument Query
-        {
-            get { return _query; }
-        }
-
-        /// <summary>
-        /// Gets the query result.
-        /// </summary>
-        /// <value>
-        /// The query result.
-        /// </value>
-        public BsonDocument QueryResult
-        {
-            get { return _queryResult; }
-        }
+    /// <summary>
+    /// Gets the query result.
+    /// </summary>
+    /// <value>
+    /// The query result.
+    /// </value>
+    public BsonDocument QueryResult
+    {
+        get { return _queryResult; }
     }
 }

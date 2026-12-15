@@ -21,121 +21,120 @@ using MongoDB.Driver.Core.Events;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+internal sealed class ReadCommandOperation<TCommandResult> : CommandOperationBase<TCommandResult>, IReadOperation<TCommandResult>, IRetryableReadOperation<TCommandResult>
 {
-    internal sealed class ReadCommandOperation<TCommandResult> : CommandOperationBase<TCommandResult>, IReadOperation<TCommandResult>, IRetryableReadOperation<TCommandResult>
+    private readonly string _operationName;
+    private readonly ICommandCreator _commandCreator;
+    private readonly BsonDocument _command;
+    private bool _enableOverloadRetargeting;
+    private int _maxAdaptiveRetries;
+    private bool _retryRequested;
+
+    public ReadCommandOperation(
+        DatabaseNamespace databaseNamespace,
+        BsonDocument command,
+        IBsonSerializer<TCommandResult> resultSerializer,
+        MessageEncoderSettings messageEncoderSettings,
+        string operationName = null)
+        : base(databaseNamespace, resultSerializer, messageEncoderSettings)
     {
-        private readonly string _operationName;
-        private readonly ICommandCreator _commandCreator;
-        private readonly BsonDocument _command;
-        private bool _enableOverloadRetargeting;
-        private int _maxAdaptiveRetries;
-        private bool _retryRequested;
+        _command = Ensure.IsNotNull(command, nameof(command));
+        _operationName = operationName;
+    }
 
-        public ReadCommandOperation(
-            DatabaseNamespace databaseNamespace,
-            BsonDocument command,
-            IBsonSerializer<TCommandResult> resultSerializer,
-            MessageEncoderSettings messageEncoderSettings,
-            string operationName = null)
-            : base(databaseNamespace, resultSerializer, messageEncoderSettings)
+    public BsonDocument Command => _command;
+
+    public string OperationName => _operationName;
+
+    public ReadCommandOperation(
+        DatabaseNamespace databaseNamespace,
+        ICommandCreator commandCreator,
+        IBsonSerializer<TCommandResult> resultSerializer,
+        MessageEncoderSettings messageEncoderSettings,
+        string operationName = null)
+        : base(databaseNamespace, resultSerializer, messageEncoderSettings)
+    {
+        _commandCreator = Ensure.IsNotNull(commandCreator, nameof(commandCreator));
+        _operationName = operationName;
+    }
+
+    public bool EnableOverloadRetargeting
+    {
+        get => _enableOverloadRetargeting;
+        set => _enableOverloadRetargeting = value;
+    }
+
+    public int MaxAdaptiveRetries
+    {
+        get => _maxAdaptiveRetries;
+        set => _maxAdaptiveRetries = value;
+    }
+
+    public bool RetryRequested
+    {
+        get => _retryRequested;
+        set => _retryRequested = value;
+    }
+
+    public bool IsOperationRetryable { get; set; } = true;
+
+    public TCommandResult Execute(OperationContext operationContext, IReadBinding binding)
+    {
+        Ensure.IsNotNull(binding, nameof(binding));
+
+        using (var context = new RetryableReadContext(binding, _retryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting))
         {
-            _command = Ensure.IsNotNull(command, nameof(command));
-            _operationName = operationName;
+            return Execute(operationContext, context);
         }
+    }
 
-        public BsonDocument Command => _command;
+    public TCommandResult Execute(OperationContext operationContext, RetryableReadContext context)
+    {
+        Ensure.IsNotNull(context, nameof(context));
 
-        public string OperationName => _operationName;
-
-        public ReadCommandOperation(
-            DatabaseNamespace databaseNamespace,
-            ICommandCreator commandCreator,
-            IBsonSerializer<TCommandResult> resultSerializer,
-            MessageEncoderSettings messageEncoderSettings,
-            string operationName = null)
-            : base(databaseNamespace, resultSerializer, messageEncoderSettings)
+        using (EventContext.BeginOperation())
         {
-            _commandCreator = Ensure.IsNotNull(commandCreator, nameof(commandCreator));
-            _operationName = operationName;
+            return RetryableReadOperationExecutor.Execute(operationContext, this, context);
         }
+    }
 
-        public bool EnableOverloadRetargeting
+    public async Task<TCommandResult> ExecuteAsync(OperationContext operationContext, IReadBinding binding)
+    {
+        Ensure.IsNotNull(binding, nameof(binding));
+
+        using (var context = new RetryableReadContext(binding, _retryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting))
         {
-            get => _enableOverloadRetargeting;
-            set => _enableOverloadRetargeting = value;
+            return await ExecuteAsync(operationContext, context).ConfigureAwait(false);
         }
+    }
 
-        public int MaxAdaptiveRetries
+    public async Task<TCommandResult> ExecuteAsync(OperationContext operationContext, RetryableReadContext context)
+    {
+        Ensure.IsNotNull(context, nameof(context));
+
+        using (EventContext.BeginOperation())
         {
-            get => _maxAdaptiveRetries;
-            set => _maxAdaptiveRetries = value;
+            return await RetryableReadOperationExecutor.ExecuteAsync(operationContext, this, context).ConfigureAwait(false);
         }
+    }
 
-        public bool RetryRequested
-        {
-            get => _retryRequested;
-            set => _retryRequested = value;
-        }
+    public TCommandResult ExecuteAttempt(OperationContext operationContext, RetryableReadContext context, int attempt, long? transactionNumber)
+    {
+        var command = _commandCreator != null
+            ? _commandCreator.CreateCommand(operationContext, context.Channel.ConnectionDescription)
+            : _command;
 
-        public bool IsOperationRetryable { get; set; } = true;
+        return ExecuteProtocol(operationContext, context.Channel, context.Binding.ReadPreference, command);
+    }
 
-        public TCommandResult Execute(OperationContext operationContext, IReadBinding binding)
-        {
-            Ensure.IsNotNull(binding, nameof(binding));
+    public Task<TCommandResult> ExecuteAttemptAsync(OperationContext operationContext, RetryableReadContext context, int attempt, long? transactionNumber)
+    {
+        var command = _commandCreator != null
+            ? _commandCreator.CreateCommand(operationContext, context.Channel.ConnectionDescription)
+            : _command;
 
-            using (var context = new RetryableReadContext(binding, _retryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting))
-            {
-                return Execute(operationContext, context);
-            }
-        }
-
-        public TCommandResult Execute(OperationContext operationContext, RetryableReadContext context)
-        {
-            Ensure.IsNotNull(context, nameof(context));
-
-            using (EventContext.BeginOperation())
-            {
-                return RetryableReadOperationExecutor.Execute(operationContext, this, context);
-            }
-        }
-
-        public async Task<TCommandResult> ExecuteAsync(OperationContext operationContext, IReadBinding binding)
-        {
-            Ensure.IsNotNull(binding, nameof(binding));
-
-            using (var context = new RetryableReadContext(binding, _retryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting))
-            {
-                return await ExecuteAsync(operationContext, context).ConfigureAwait(false);
-            }
-        }
-
-        public async Task<TCommandResult> ExecuteAsync(OperationContext operationContext, RetryableReadContext context)
-        {
-            Ensure.IsNotNull(context, nameof(context));
-
-            using (EventContext.BeginOperation())
-            {
-                return await RetryableReadOperationExecutor.ExecuteAsync(operationContext, this, context).ConfigureAwait(false);
-            }
-        }
-
-        public TCommandResult ExecuteAttempt(OperationContext operationContext, RetryableReadContext context, int attempt, long? transactionNumber)
-        {
-            var command = _commandCreator != null
-                ? _commandCreator.CreateCommand(operationContext, context.Channel.ConnectionDescription)
-                : _command;
-
-            return ExecuteProtocol(operationContext, context.Channel, context.Binding.ReadPreference, command);
-        }
-
-        public Task<TCommandResult> ExecuteAttemptAsync(OperationContext operationContext, RetryableReadContext context, int attempt, long? transactionNumber)
-        {
-            var command = _commandCreator != null
-                ? _commandCreator.CreateCommand(operationContext, context.Channel.ConnectionDescription)
-                : _command;
-
-            return ExecuteProtocolAsync(operationContext, context.Channel, context.Binding.ReadPreference, command);
-        }
+        return ExecuteProtocolAsync(operationContext, context.Channel, context.Binding.ReadPreference, command);
     }
 }

@@ -18,19 +18,18 @@ using System.Reflection;
 
 #if NET6_0_OR_GREATER
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
+namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection;
+
+internal static class KeyValuePairMethod
 {
-    internal static class KeyValuePairMethod
+    private static readonly MethodInfo s_create;
+
+    static KeyValuePairMethod()
     {
-        private static readonly MethodInfo s_create;
-
-        static KeyValuePairMethod()
-        {
-            s_create = ReflectionInfo.Method((object key, object value) => KeyValuePair.Create(key, value));
-        }
-
-        public static MethodInfo Create => s_create;
+        s_create = ReflectionInfo.Method((object key, object value) => KeyValuePair.Create(key, value));
     }
+
+    public static MethodInfo Create => s_create;
 }
 
 #endif
