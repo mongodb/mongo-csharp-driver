@@ -759,7 +759,7 @@ public class CreateCollectionOperationTests : OperationTestBase
         [Values(false, true)]
         bool async)
     {
-            RequireServer.Check().ClusterType(ClusterType.ReplicaSet).DisaggregatedStorage(false);
+        RequireServer.Check().ClusterType(ClusterType.ReplicaSet).DisaggregatedStorage(false);
         DropCollection();
         var subject = new CreateCollectionOperation(_collectionNamespace, _messageEncoderSettings)
         {

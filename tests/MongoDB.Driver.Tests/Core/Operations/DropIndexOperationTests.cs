@@ -309,7 +309,7 @@ public class DropIndexOperationTests : OperationTestBase
         [Values(false, true)]
         bool async)
     {
-            RequireServer.Check().ClusterType(ClusterType.ReplicaSet).DisaggregatedStorage(false);
+        RequireServer.Check().ClusterType(ClusterType.ReplicaSet).DisaggregatedStorage(false);
         EnsureIndexExists();
         var indexName = "x_1";
         var subject = new DropIndexOperation(_collectionNamespace, indexName, _messageEncoderSettings)

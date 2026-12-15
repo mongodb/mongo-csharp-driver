@@ -269,8 +269,8 @@ public static class CoreTestConfiguration
 
     public static string GetCryptSharedLibPath() => Environment.GetEnvironmentVariable("CRYPT_SHARED_LIB_PATH");
 
-        public static bool IsDisaggregatedStorage { get; } =
-            string.Equals(Environment.GetEnvironmentVariable("DSC_TESTS_ENABLED"), "true", StringComparison.OrdinalIgnoreCase);
+    public static bool IsDisaggregatedStorage { get; } =
+        string.Equals(Environment.GetEnvironmentVariable("DSC_TESTS_ENABLED"), "true", StringComparison.OrdinalIgnoreCase);
 
     public static ConnectionString CreateConnectionString() =>
         new(Environment.GetEnvironmentVariable("MONGODB_URI") ??
