@@ -22,7 +22,6 @@ namespace MongoDB.Bson;
 /// </summary>
 public class BsonJavaScriptWithScope : BsonJavaScript, IComparable<BsonJavaScriptWithScope>, IEquatable<BsonJavaScriptWithScope>
 {
-
     /// <summary>
     /// Initializes a new instance of the BsonJavaScriptWithScope class.
     /// </summary>

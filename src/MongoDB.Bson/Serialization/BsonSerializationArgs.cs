@@ -22,7 +22,6 @@ namespace MongoDB.Bson.Serialization;
 /// </summary>
 public struct BsonSerializationArgs
 {
-
     /// <summary>
     /// Initializes a new instance of the <see cref="BsonSerializationArgs"/> struct.
     /// </summary>

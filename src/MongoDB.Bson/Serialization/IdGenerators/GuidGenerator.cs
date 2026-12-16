@@ -22,7 +22,6 @@ namespace MongoDB.Bson.Serialization.IdGenerators;
 /// </summary>
 public class GuidGenerator : IIdGenerator
 {
-
     /// <summary>
     /// Initializes a new instance of the GuidGenerator class.
     /// </summary>

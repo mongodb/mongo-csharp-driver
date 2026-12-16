@@ -25,8 +25,6 @@ namespace MongoDB.Bson.IO;
 /// </summary>
 public class BsonBinaryReader : BsonReader
 {
-#pragma warning disable CA2213 // Disposable never disposed
-#pragma warning restore CA2213 // Disposable never disposed
     private BsonBinaryReaderContext _context;
     private readonly Stack<BsonBinaryReaderContext> _contextStack = new(4);
 

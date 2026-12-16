@@ -20,7 +20,6 @@ namespace MongoDB.Bson.Serialization.Serializers;
 /// </summary>
 public sealed class BsonObjectIdSerializer : BsonValueSerializerBase<BsonObjectId>
 {
-
     /// <summary>
     /// Initializes a new instance of the BsonObjectIdSerializer class.
     /// </summary>

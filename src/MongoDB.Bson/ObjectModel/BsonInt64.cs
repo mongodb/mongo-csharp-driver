@@ -40,7 +40,6 @@ public class BsonInt64 : BsonValue, IComparable<BsonInt64>, IEquatable<BsonInt64
     }
     #endregion
 
-
     /// <summary>
     /// Initializes a new instance of the BsonInt64 class.
     /// </summary>

@@ -32,7 +32,6 @@ public sealed class UInt16Serializer : StructSerializerBase<ushort>, IRepresenta
     public static UInt16Serializer Instance { get; } = new();
     #endregion
 
-
     /// <summary>
     /// Initializes a new instance of the <see cref="UInt16Serializer"/> class.
     /// </summary>

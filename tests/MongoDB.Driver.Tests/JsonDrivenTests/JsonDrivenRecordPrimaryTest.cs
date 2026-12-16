@@ -28,7 +28,6 @@ public class JsonDrivenRecordedPrimaryState
     public static string Key => nameof(RecordedPrimary);
     #endregion
 
-
     public EndPoint RecordedPrimary
     {
         get;

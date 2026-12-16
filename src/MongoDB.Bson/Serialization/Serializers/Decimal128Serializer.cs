@@ -31,7 +31,6 @@ public sealed class Decimal128Serializer : StructSerializerBase<Decimal128>, IRe
     public static Decimal128Serializer Instance { get; } = new Decimal128Serializer();
     #endregion
 
-
     /// <summary>
     /// Initializes a new instance of the <see cref="Decimal128Serializer"/> class.
     /// </summary>

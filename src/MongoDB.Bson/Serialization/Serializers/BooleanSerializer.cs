@@ -30,7 +30,6 @@ public sealed class BooleanSerializer : StructSerializerBase<bool>, IRepresentat
     public static BooleanSerializer Instance { get; } = new BooleanSerializer();
     #endregion
 
-
     /// <summary>
     /// Initializes a new instance of the <see cref="BooleanSerializer"/> class.
     /// </summary>

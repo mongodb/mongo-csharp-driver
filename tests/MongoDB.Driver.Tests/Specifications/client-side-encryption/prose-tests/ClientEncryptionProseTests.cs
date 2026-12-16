@@ -4034,7 +4034,6 @@ public class ClientEncryptionProseTests : LoggableTestClass
         public static JsonFileReader Instance => s_instance.Value;
         #endregion
 
-
         public JsonFileReader()
         {
             Documents = new ReadOnlyDictionary<string, BsonDocument>(ReadDocuments());

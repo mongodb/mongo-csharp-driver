@@ -23,7 +23,6 @@ namespace MongoDB.Bson.IO;
 /// <typeparam name="TValue">The type of the BsonTrie values.</typeparam>
 public class BsonTrie<TValue>
 {
-
     /// <summary>
     /// Initializes a new instance of the BsonTrie class.
     /// </summary>

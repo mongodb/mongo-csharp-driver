@@ -20,7 +20,6 @@ namespace MongoDB.Bson.Serialization.IdGenerators;
 /// </summary>
 public class BsonObjectIdGenerator : IIdGenerator
 {
-
     /// <summary>
     /// Initializes a new instance of the BsonObjectIdGenerator class.
     /// </summary>

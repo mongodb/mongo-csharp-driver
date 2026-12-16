@@ -22,7 +22,6 @@ namespace MongoDB.Bson.Serialization.Options;
 /// </summary>
 public class RepresentationConverter
 {
-
     /// <summary>
     /// Initializes a new instance of the RepresentationConverter class.
     /// </summary>

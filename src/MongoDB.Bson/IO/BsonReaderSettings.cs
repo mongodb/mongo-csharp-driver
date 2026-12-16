@@ -22,7 +22,6 @@ namespace MongoDB.Bson.IO;
 /// </summary>
 public abstract class BsonReaderSettings
 {
-
     /// <summary>
     /// Initializes a new instance of the BsonReaderSettings class.
     /// </summary>

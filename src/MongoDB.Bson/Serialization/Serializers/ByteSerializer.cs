@@ -30,7 +30,6 @@ public sealed class ByteSerializer : StructSerializerBase<byte>, IRepresentation
     public static ByteSerializer Instance { get; } = new();
     #endregion
 
-
     /// <summary>
     /// Initializes a new instance of the <see cref="ByteSerializer"/> class.
     /// </summary>

@@ -20,7 +20,6 @@ namespace MongoDB.Bson.Serialization.Serializers;
 /// </summary>
 public sealed class BsonTimestampSerializer : BsonValueSerializerBase<BsonTimestamp>
 {
-
     /// <summary>
     /// Initializes a new instance of the BsonTimestampSerializer class.
     /// </summary>

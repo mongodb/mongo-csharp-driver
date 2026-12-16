@@ -20,7 +20,6 @@ namespace MongoDB.Bson.Serialization.Serializers;
 /// </summary>
 public sealed class BsonJavaScriptSerializer : BsonValueSerializerBase<BsonJavaScript>
 {
-
     /// <summary>
     /// Initializes a new instance of the BsonJavaScriptSerializer class.
     /// </summary>

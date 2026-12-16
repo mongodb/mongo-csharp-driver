@@ -34,7 +34,6 @@ namespace MongoDB.Bson;
 /// </summary>
 public class BsonDocumentWrapper : MaterializedOnDemandBsonDocument
 {
-
     /// <summary>
     /// Initializes a new instance of the <see cref="BsonDocumentWrapper"/> class.
     /// </summary>

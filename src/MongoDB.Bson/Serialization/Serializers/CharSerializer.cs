@@ -29,7 +29,6 @@ public sealed class CharSerializer : StructSerializerBase<char>, IRepresentation
     public static CharSerializer Instance { get; } = new();
     #endregion
 
-
     /// <summary>
     /// Initializes a new instance of the <see cref="CharSerializer"/> class.
     /// </summary>

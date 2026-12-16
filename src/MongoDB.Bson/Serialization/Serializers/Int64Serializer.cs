@@ -31,7 +31,6 @@ public sealed class Int64Serializer : StructSerializerBase<long>, IRepresentatio
     public static Int64Serializer Instance { get; } = new Int64Serializer();
     #endregion
 
-
     /// <summary>
     /// Initializes a new instance of the <see cref="Int64Serializer"/> class.
     /// </summary>

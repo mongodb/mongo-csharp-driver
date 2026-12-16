@@ -30,7 +30,6 @@ namespace MongoDB.Bson;
 [BsonSerializer(typeof(MaterializedOnDemandBsonArraySerializer))]
 public abstract class MaterializedOnDemandBsonArray : BsonArray, IDisposable
 {
-
     /// <summary>
     /// Initializes a new instance of the <see cref="MaterializedOnDemandBsonArray"/> class.
     /// </summary>

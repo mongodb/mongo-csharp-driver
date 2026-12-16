@@ -24,7 +24,6 @@ namespace MongoDB.Bson;
 /// </summary>
 public class BsonBinaryData : BsonValue, IComparable<BsonBinaryData>, IEquatable<BsonBinaryData>
 {
-
     /// <summary>
     /// Initializes a new instance of the BsonBinaryData class.
     /// </summary>

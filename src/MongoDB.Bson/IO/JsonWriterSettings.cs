@@ -23,7 +23,6 @@ namespace MongoDB.Bson.IO;
 /// </summary>
 public class JsonWriterSettings : BsonWriterSettings
 {
-
     /// <summary>
     /// Initializes a new instance of the JsonWriterSettings class.
     /// </summary>

@@ -20,7 +20,6 @@ namespace MongoDB.Bson.Serialization.Serializers;
 /// </summary>
 public sealed class BsonStringSerializer : BsonValueSerializerBase<BsonString>
 {
-
     /// <summary>
     /// Initializes a new instance of the BsonStringSerializer class.
     /// </summary>

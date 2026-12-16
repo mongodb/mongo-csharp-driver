@@ -23,7 +23,6 @@ namespace MongoDB.Bson.Serialization;
 [AttributeUsage(AttributeTargets.Class, AllowMultiple = false, Inherited = true)]
 public class BsonMemberMapAttributeUsageAttribute : Attribute
 {
-
     /// <summary>
     /// Initializes a new instance of the <see cref="BsonMemberMapAttributeUsageAttribute" /> class.
     /// </summary>

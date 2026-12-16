@@ -20,7 +20,6 @@ namespace MongoDB.Bson.IO;
 /// </summary>
 public abstract class BsonReaderBookmark
 {
-
     /// <summary>
     /// Initializes a new instance of the BsonReaderBookmark class.
     /// </summary>

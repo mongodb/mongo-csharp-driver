@@ -22,7 +22,6 @@ namespace MongoDB.Bson.Serialization.IdGenerators;
 /// </summary>
 public class NullIdChecker : IIdGenerator
 {
-
     /// <summary>
     /// Initializes a new instance of the NullIdChecker class.
     /// </summary>

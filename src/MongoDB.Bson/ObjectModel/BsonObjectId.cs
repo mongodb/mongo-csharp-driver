@@ -23,7 +23,6 @@ namespace MongoDB.Bson;
 /// </summary>
 public class BsonObjectId : BsonValue, IComparable<BsonObjectId>, IEquatable<BsonObjectId>
 {
-
     /// <summary>
     /// Initializes a new instance of the BsonObjectId class.
     /// </summary>

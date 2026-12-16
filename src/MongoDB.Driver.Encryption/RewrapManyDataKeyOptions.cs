@@ -23,7 +23,6 @@ namespace MongoDB.Driver.Encryption;
 /// </summary>
 public sealed class RewrapManyDataKeyOptions
 {
-
     /// <summary>
     /// Initializes a new instance of the <see cref="RewrapManyDataKeyOptions"/> class.
     /// </summary>

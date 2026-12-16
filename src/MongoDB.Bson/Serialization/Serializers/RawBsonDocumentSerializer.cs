@@ -20,7 +20,6 @@ namespace MongoDB.Bson.Serialization.Serializers;
 /// </summary>
 public sealed class RawBsonDocumentSerializer : BsonValueSerializerBase<RawBsonDocument>, IBsonDocumentSerializer
 {
-
     /// <summary>
     /// Initializes a new instance of the <see cref="RawBsonDocumentSerializer"/> class.
     /// </summary>

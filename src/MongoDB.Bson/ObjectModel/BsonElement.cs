@@ -22,7 +22,6 @@ namespace MongoDB.Bson;
 /// </summary>
 public struct BsonElement : IComparable<BsonElement>, IEquatable<BsonElement>
 {
-
     // NOTE: for every public BsonElement constructor there is a matching constructor, Add and Set method in BsonDocument
 
     /// <summary>

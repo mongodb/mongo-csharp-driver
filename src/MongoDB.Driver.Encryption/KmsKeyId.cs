@@ -23,7 +23,6 @@ namespace MongoDB.Driver.Encryption;
 /// </summary>
 internal class KmsKeyId
 {
-
     /// <summary>
     /// Creates an <see cref="KmsKeyId"/> class.
     /// </summary>

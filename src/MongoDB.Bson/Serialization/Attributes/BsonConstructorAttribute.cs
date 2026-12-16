@@ -23,7 +23,6 @@ namespace MongoDB.Bson.Serialization.Attributes;
 [AttributeUsage(AttributeTargets.Constructor)]
 public class BsonConstructorAttribute : Attribute, IBsonCreatorMapAttribute
 {
-
     /// <summary>
     /// Initializes a new instance of the BsonConstructorAttribute class.
     /// </summary>

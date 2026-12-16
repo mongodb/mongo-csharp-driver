@@ -24,7 +24,6 @@ namespace MongoDB.Bson.Serialization.Serializers;
 /// </summary>
 public sealed class BsonDocumentSerializer : BsonValueSerializerBase<BsonDocument>, IBsonDocumentSerializer, IBsonIdProvider
 {
-
     /// <summary>
     /// Initializes a new instance of the BsonDocumentSerializer class.
     /// </summary>

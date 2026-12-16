@@ -30,7 +30,6 @@ public sealed class GuidSerializer : StructSerializerBase<Guid>, IRepresentation
     public static GuidSerializer StandardInstance { get; } = new GuidSerializer(GuidRepresentation.Standard);
     #endregion
 
-
     /// <summary>
     /// Initializes a new instance of the <see cref="GuidSerializer"/> class.
     /// </summary>

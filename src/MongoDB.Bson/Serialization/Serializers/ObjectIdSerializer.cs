@@ -29,7 +29,6 @@ public sealed class ObjectIdSerializer : StructSerializerBase<ObjectId>, IRepres
     public static ObjectIdSerializer Instance { get; } = new ObjectIdSerializer();
     #endregion
 
-
     /// <summary>
     /// Initializes a new instance of the <see cref="ObjectIdSerializer"/> class.
     /// </summary>

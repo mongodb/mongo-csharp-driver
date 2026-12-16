@@ -32,7 +32,6 @@ public sealed class HalfSerializer : StructSerializerBase<Half>, IRepresentation
     public static HalfSerializer Instance { get; } = new HalfSerializer();
     #endregion
 
-
     /// <summary>
     /// Initializes a new instance of the <see cref="HalfSerializer"/> class.
     /// </summary>

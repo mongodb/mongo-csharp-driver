@@ -31,7 +31,6 @@ public sealed class SingleSerializer : StructSerializerBase<float>, IRepresentat
     public static SingleSerializer Instance { get; } = new();
     #endregion
 
-
     /// <summary>
     /// Initializes a new instance of the <see cref="SingleSerializer"/> class.
     /// </summary>

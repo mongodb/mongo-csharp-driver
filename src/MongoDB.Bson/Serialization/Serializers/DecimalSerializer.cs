@@ -31,7 +31,6 @@ public sealed class DecimalSerializer : StructSerializerBase<decimal>, IRepresen
     public static DecimalSerializer Instance { get; } = new DecimalSerializer();
     #endregion
 
-
     /// <summary>
     /// Initializes a new instance of the <see cref="DecimalSerializer"/> class.
     /// </summary>

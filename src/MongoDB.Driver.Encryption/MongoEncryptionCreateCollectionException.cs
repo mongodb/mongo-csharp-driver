@@ -25,7 +25,6 @@ namespace MongoDB.Driver.Encryption;
 public class MongoEncryptionCreateCollectionException : MongoEncryptionException
 #pragma warning restore CA1032
 {
-
     /// <summary>
     /// Initializes a new instance of the <see cref="MongoEncryptionException"/> class.
     /// </summary>

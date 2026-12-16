@@ -25,7 +25,6 @@ namespace MongoDB.Bson;
 /// <seealso cref="MongoDB.Bson.BsonValue" />
 public class BsonDecimal128 : BsonValue, IComparable<BsonDecimal128>, IEquatable<BsonDecimal128>
 {
-
     /// <summary>
     /// Initializes a new instance of the <see cref="BsonDecimal128" /> class.
     /// </summary>

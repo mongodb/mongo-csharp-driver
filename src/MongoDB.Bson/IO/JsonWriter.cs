@@ -26,8 +26,6 @@ namespace MongoDB.Bson.IO;
 /// </summary>
 public class JsonWriter : BsonWriter
 {
-#pragma warning disable CA2213 // Disposable never disposed
-#pragma warning restore CA2213 // Disposable never disposed
     private JsonWriterContext _context;
 
     /// <summary>

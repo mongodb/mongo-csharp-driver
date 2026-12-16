@@ -68,7 +68,6 @@ public static class DowncastingSerializer
 public sealed class DowncastingSerializer<TBase, TDerived> : SerializerBase<TBase>, IBsonArraySerializer, IBsonDocumentSerializer, IDowncastingSerializer
     where TDerived : TBase
 {
-
     /// <summary>
     /// Initializes a new instance of DowncastingSerializer.
     /// </summary>

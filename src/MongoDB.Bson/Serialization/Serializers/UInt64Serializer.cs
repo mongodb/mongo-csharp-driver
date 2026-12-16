@@ -32,7 +32,6 @@ public sealed class UInt64Serializer : StructSerializerBase<ulong>, IRepresentat
     public static UInt64Serializer Instance { get; } = new();
     #endregion
 
-
     /// <summary>
     /// Initializes a new instance of the <see cref="UInt64Serializer"/> class.
     /// </summary>

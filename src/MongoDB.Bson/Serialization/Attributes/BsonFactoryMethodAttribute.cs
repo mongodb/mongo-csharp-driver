@@ -23,7 +23,6 @@ namespace MongoDB.Bson.Serialization.Attributes;
 [AttributeUsage(AttributeTargets.Method)]
 public class BsonFactoryMethodAttribute : Attribute, IBsonCreatorMapAttribute
 {
-
     /// <summary>
     /// Initializes a new instance of the BsonFactoryMethodAttribute class.
     /// </summary>

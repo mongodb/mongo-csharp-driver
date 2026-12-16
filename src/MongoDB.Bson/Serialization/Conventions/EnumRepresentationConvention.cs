@@ -24,7 +24,6 @@ namespace MongoDB.Bson.Serialization.Conventions;
 /// </summary>
 public class EnumRepresentationConvention : ConventionBase, IMemberMapConvention
 {
-
     /// <summary>
     /// Initializes a new instance of the <see cref="EnumRepresentationConvention" /> class.
     /// </summary>

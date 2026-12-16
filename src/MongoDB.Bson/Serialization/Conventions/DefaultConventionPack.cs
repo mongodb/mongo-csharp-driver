@@ -22,7 +22,6 @@ namespace MongoDB.Bson.Serialization.Conventions;
 /// </summary>
 public class DefaultConventionPack : IConventionPack
 {
-
     /// <summary>
     /// Initializes a new instance of the <see cref="DefaultConventionPack" /> class.
     /// </summary>

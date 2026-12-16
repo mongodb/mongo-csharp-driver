@@ -23,7 +23,6 @@ namespace MongoDB.Bson.Serialization.Attributes;
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct)]
 public class BsonDiscriminatorAttribute : Attribute, IBsonClassMapAttribute
 {
-
     /// <summary>
     /// Initializes a new instance of the BsonDiscriminatorAttribute class.
     /// </summary>

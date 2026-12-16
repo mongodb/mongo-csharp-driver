@@ -24,7 +24,6 @@ namespace MongoDB.Bson.IO;
 /// </summary>
 public class BsonBinaryWriterSettings : BsonWriterSettings
 {
-
     /// <summary>
     /// Initializes a new instance of the BsonBinaryWriterSettings class.
     /// </summary>

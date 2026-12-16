@@ -23,7 +23,6 @@ namespace MongoDB.Bson;
 /// </summary>
 public class BsonNull : BsonValue, IComparable<BsonNull>, IEquatable<BsonNull>
 {
-
     // private so only the singleton instance can be created
     private BsonNull()
     {

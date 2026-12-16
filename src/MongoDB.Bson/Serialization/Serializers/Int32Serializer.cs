@@ -31,7 +31,6 @@ public sealed class Int32Serializer : StructSerializerBase<int>, IRepresentation
     public static Int32Serializer Instance { get; } = new Int32Serializer();
     #endregion
 
-
     /// <summary>
     /// Initializes a new instance of the <see cref="Int32Serializer"/> class.
     /// </summary>

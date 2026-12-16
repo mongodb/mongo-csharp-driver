@@ -41,7 +41,6 @@ public class BsonDouble : BsonValue, IComparable<BsonDouble>, IEquatable<BsonDou
     }
     #endregion
 
-
     /// <summary>
     /// Initializes a new instance of the BsonDouble class.
     /// </summary>

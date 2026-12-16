@@ -23,7 +23,6 @@ namespace MongoDB.Bson.Serialization.Serializers;
 /// </summary>
 public sealed class TimeSpanSerializer : StructSerializerBase<TimeSpan>, IRepresentationConfigurable<TimeSpanSerializer>
 {
-
     /// <summary>
     /// Initializes a new instance of the <see cref="TimeSpanSerializer"/> class.
     /// </summary>

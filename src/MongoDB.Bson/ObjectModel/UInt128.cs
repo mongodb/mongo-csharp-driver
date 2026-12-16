@@ -197,7 +197,6 @@ internal struct UInt128 : IComparable<UInt128>, IEquatable<UInt128>
     }
     #endregion
 
-
     public UInt128(ulong low)
     {
         High = 0;

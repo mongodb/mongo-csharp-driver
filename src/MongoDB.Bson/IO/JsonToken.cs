@@ -101,7 +101,6 @@ public enum JsonTokenType
 /// </summary>
 public class JsonToken
 {
-
     /// <summary>
     /// Initializes a new instance of the JsonToken class.
     /// </summary>

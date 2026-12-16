@@ -23,7 +23,6 @@ namespace MongoDB.Bson;
 /// </summary>
 public class BsonJavaScript : BsonValue, IComparable<BsonJavaScript>, IEquatable<BsonJavaScript>
 {
-
     /// <summary>
     /// Initializes a new instance of the BsonJavaScript class.
     /// </summary>

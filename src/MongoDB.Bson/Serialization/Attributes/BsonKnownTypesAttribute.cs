@@ -23,7 +23,6 @@ namespace MongoDB.Bson.Serialization.Attributes;
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct, AllowMultiple = true)]
 public class BsonKnownTypesAttribute : Attribute, IBsonClassMapAttribute
 {
-
     /// <summary>
     /// Initializes a new instance of the BsonKnownTypesAttribute class.
     /// </summary>

@@ -31,7 +31,6 @@ public sealed class SByteSerializer : StructSerializerBase<sbyte>, IRepresentati
     public static SByteSerializer Instance { get; } = new();
     #endregion
 
-
     /// <summary>
     /// Initializes a new instance of the <see cref="SByteSerializer"/> class.
     /// </summary>

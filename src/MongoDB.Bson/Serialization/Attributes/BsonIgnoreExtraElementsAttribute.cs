@@ -23,7 +23,6 @@ namespace MongoDB.Bson.Serialization.Attributes;
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct)]
 public class BsonIgnoreExtraElementsAttribute : Attribute, IBsonClassMapAttribute
 {
-
     /// <summary>
     /// Initializes a new instance of the BsonIgnoreExtraElementsAttribute class.
     /// </summary>

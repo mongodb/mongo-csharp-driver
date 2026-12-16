@@ -31,7 +31,6 @@ public sealed class Int16Serializer : StructSerializerBase<short>, IRepresentati
     public static Int16Serializer Instance { get; } = new();
     #endregion
 
-
     /// <summary>
     /// Initializes a new instance of the <see cref="Int16Serializer"/> class.
     /// </summary>

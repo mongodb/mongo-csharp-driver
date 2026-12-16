@@ -24,7 +24,6 @@ namespace MongoDB.Bson;
 /// </summary>
 public class BsonString : BsonValue, IComparable<BsonString>, IEquatable<BsonString>
 {
-
     /// <summary>
     /// Initializes a new instance of the BsonString class.
     /// </summary>

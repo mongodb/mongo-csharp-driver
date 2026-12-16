@@ -24,8 +24,6 @@ namespace MongoDB.Bson.IO;
 /// </summary>
 public class BsonBinaryWriter : BsonWriter
 {
-#pragma warning disable CA2213 // Disposable never disposed
-#pragma warning restore CA2213 // Disposable never disposed
     private BsonBinaryWriterContext _context;
     private readonly Stack<BsonBinaryWriterContext> _contextStack = new(4);
 

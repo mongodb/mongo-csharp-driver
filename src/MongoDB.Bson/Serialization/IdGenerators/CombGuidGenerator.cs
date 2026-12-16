@@ -23,7 +23,6 @@ namespace MongoDB.Bson.Serialization.IdGenerators;
 /// </summary>
 public class CombGuidGenerator : IIdGenerator
 {
-
     /// <summary>
     /// Initializes a new instance of the CombGuidGenerator class.
     /// </summary>

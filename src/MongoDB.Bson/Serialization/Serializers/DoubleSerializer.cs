@@ -31,7 +31,6 @@ public sealed class DoubleSerializer : StructSerializerBase<double>, IRepresenta
     public static DoubleSerializer Instance { get; } = new DoubleSerializer();
     #endregion
 
-
     /// <summary>
     /// Initializes a new instance of the <see cref="DoubleSerializer"/> class.
     /// </summary>

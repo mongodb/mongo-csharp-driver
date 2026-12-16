@@ -30,7 +30,6 @@ public sealed class ByteArraySerializer : SealedClassSerializerBase<byte[]>, IRe
     public static ByteArraySerializer Instance { get; } = new ByteArraySerializer();
     #endregion
 
-
     /// <summary>
     /// Initializes a new instance of the <see cref="ByteArraySerializer"/> class.
     /// </summary>

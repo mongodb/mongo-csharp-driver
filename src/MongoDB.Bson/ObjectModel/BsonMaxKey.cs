@@ -23,7 +23,6 @@ namespace MongoDB.Bson;
 /// </summary>
 public class BsonMaxKey : BsonValue, IComparable<BsonMaxKey>, IEquatable<BsonMaxKey>
 {
-
     // private so only the singleton instance can be created
     private BsonMaxKey()
     {

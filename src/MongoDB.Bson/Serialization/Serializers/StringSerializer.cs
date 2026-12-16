@@ -29,7 +29,6 @@ public sealed class StringSerializer : SealedClassSerializerBase<string>, IRepre
     public static StringSerializer Instance { get; } = new StringSerializer();
     #endregion
 
-
     /// <summary>
     /// Initializes a new instance of the <see cref="StringSerializer"/> class.
     /// </summary>

@@ -26,7 +26,6 @@ namespace MongoDB.Bson.Serialization.Attributes;
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
 public class BsonTimeOnlyOptionsAttribute : BsonSerializationOptionsAttribute
 {
-
     /// <summary>
     /// Initializes a new instance of the BsonTimeOnlyOptionsAttribute class.
     /// </summary>

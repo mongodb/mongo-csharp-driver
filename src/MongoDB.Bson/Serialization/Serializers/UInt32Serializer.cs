@@ -25,7 +25,6 @@ namespace MongoDB.Bson.Serialization.Serializers;
 [CLSCompliant(false)]
 public sealed class UInt32Serializer : StructSerializerBase<uint>, IRepresentationConfigurable<UInt32Serializer>, IRepresentationConverterConfigurable<UInt32Serializer>
 {
-
     /// <summary>
     /// Initializes a new instance of the <see cref="UInt32Serializer"/> class.
     /// </summary>

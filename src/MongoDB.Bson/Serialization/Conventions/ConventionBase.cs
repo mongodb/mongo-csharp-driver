@@ -22,7 +22,6 @@ namespace MongoDB.Bson.Serialization.Conventions;
 /// </summary>
 public abstract class ConventionBase : IConvention
 {
-
     /// <summary>
     /// Initializes a new instance of the ConventionBase class.
     /// </summary>

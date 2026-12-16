@@ -24,7 +24,6 @@ namespace MongoDB.Bson;
 /// </summary>
 public class BsonTimestamp : BsonValue, IComparable<BsonTimestamp>, IEquatable<BsonTimestamp>
 {
-
     /// <summary>
     /// Initializes a new instance of the BsonTimestamp class.
     /// </summary>

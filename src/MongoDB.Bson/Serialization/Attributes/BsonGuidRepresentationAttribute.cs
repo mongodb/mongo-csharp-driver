@@ -24,7 +24,6 @@ namespace MongoDB.Bson.Serialization.Attributes;
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
 public class BsonGuidRepresentationAttribute : BsonSerializationOptionsAttribute
 {
-
     /// <summary>
     /// Initializes a new instance of the BsonGuidRepresentationAttribute class.
     /// </summary>

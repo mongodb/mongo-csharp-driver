@@ -23,7 +23,6 @@ namespace MongoDB.Driver.Encryption;
 /// </summary>
 public class DataKeyOptions
 {
-
     /// <summary>
     /// Initializes a new instance of the <see cref="DataKeyOptions"/> class.
     /// </summary>

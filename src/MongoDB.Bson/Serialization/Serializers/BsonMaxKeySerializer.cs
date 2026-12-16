@@ -20,7 +20,6 @@ namespace MongoDB.Bson.Serialization.Serializers;
 /// </summary>
 public sealed class BsonMaxKeySerializer : BsonValueSerializerBase<BsonMaxKey>
 {
-
     /// <summary>
     /// Initializes a new instance of the BsonMaxKeySerializer class.
     /// </summary>

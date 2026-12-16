@@ -23,7 +23,6 @@ namespace MongoDB.Bson;
 /// </summary>
 public class BsonMinKey : BsonValue, IComparable<BsonMinKey>, IEquatable<BsonMinKey>
 {
-
     // private so only the singleton instance can be created
     private BsonMinKey()
     {

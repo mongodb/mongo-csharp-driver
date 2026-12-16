@@ -30,7 +30,6 @@ public sealed class RegexSerializer : SealedClassSerializerBase<Regex>, IReprese
     public static RegexSerializer RegularExpressionInstance { get; } = new RegexSerializer(BsonType.RegularExpression);
     #endregion
 
-
     /// <summary>
     /// Initializes a new instance of the <see cref="RegexSerializer"/> class.
     /// </summary>

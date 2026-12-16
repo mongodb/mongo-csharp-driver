@@ -24,7 +24,6 @@ namespace MongoDB.Bson.Serialization.Attributes;
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct | AttributeTargets.Interface | AttributeTargets.Property | AttributeTargets.Field)]
 public class BsonSerializerAttribute : Attribute, IBsonMemberMapAttribute
 {
-
     /// <summary>
     /// Initializes a new instance of the BsonSerializerAttribute class.
     /// </summary>

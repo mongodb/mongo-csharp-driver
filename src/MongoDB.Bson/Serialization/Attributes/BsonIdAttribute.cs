@@ -24,7 +24,6 @@ namespace MongoDB.Bson.Serialization.Attributes;
 [BsonMemberMapAttributeUsage(AllowMultipleMembers = false)]
 public class BsonIdAttribute : Attribute, IBsonMemberMapAttribute
 {
-
     /// <summary>
     /// Initializes a new instance of the BsonIdAttribute class.
     /// </summary>

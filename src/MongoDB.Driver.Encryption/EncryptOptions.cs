@@ -32,7 +32,6 @@ namespace MongoDB.Driver.Encryption;
 /// </remarks>
 public sealed class RangeOptions
 {
-
     /// <summary>
     /// Initializes a new instance of the <see cref="RangeOptions"/> class.
     /// </summary>
@@ -94,7 +93,6 @@ public sealed class RangeOptions
 /// </remarks>
 public sealed class PrefixOptions
 {
-
     /// <summary>
     /// Initializes a new instance of the <see cref="PrefixOptions"/> class.
     /// </summary>
@@ -136,7 +134,6 @@ public sealed class PrefixOptions
 /// </remarks>
 public sealed class SubstringOptions
 {
-
     /// <summary>
     /// Initializes a new instance of the <see cref="SubstringOptions"/> class.
     /// </summary>
@@ -192,7 +189,6 @@ public sealed class SubstringOptions
 /// </remarks>
 public sealed class SuffixOptions
 {
-
     /// <summary>
     /// Initializes a new instance of the <see cref="SuffixOptions"/> class.
     /// </summary>
@@ -235,7 +231,6 @@ public sealed class SuffixOptions
 /// </remarks>
 public sealed class StringOptions
 {
-
     /// <summary>
     /// Initializes a new instance of the <see cref="StringOptions"/> class.
     /// </summary>
@@ -300,7 +295,6 @@ public class EncryptOptions
 
     private static readonly string[] s_validStringQueryTypes = ["prefix", "substring", "suffix"];
     #endregion
-
 
     /// <summary>
     /// Initializes a new instance of the <see cref="EncryptOptions"/> class.
