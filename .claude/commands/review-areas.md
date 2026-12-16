@@ -98,13 +98,14 @@ If new area reviewers are added under `.claude/agents/`, update this table.
 
 ## Cross-cutting reviewers (always run)
 
-These three reviewers run on every invocation of `/review-areas`, regardless of which files changed. They look across the whole diff for one specific concern. They are *additional to* — not part of — the path-mapping table above.
+These four reviewers run on every invocation of `/review-areas`, regardless of which files changed. They look across the whole diff for one specific concern. They are *additional to* — not part of — the path-mapping table above.
 
 | Reviewer | Concern |
 |---|---|
 | `security-reviewer` | secrets, TLS/crypto, redaction, deserialization safety |
 | `api-stability-reviewer` | public surface / SemVer breaks |
 | `async-reviewer` | async/threading hygiene |
+| `code-style-reviewer` | judgment-based code-style rules, on added lines only |
 
 ## PR-summary reviewer (external PR mode only)
 
@@ -112,7 +113,7 @@ In external PR mode, also dispatch the `pr-summary-reviewer` agent. It produces 
 
 ## Step 3 — Dispatch reviewers in parallel
 
-**Critical**: emit a single assistant message containing one `Agent` tool-use block per dispatched reviewer — the matched area reviewers from step 2, all three cross-cutting reviewers, *and* (in external PR mode only) `pr-summary-reviewer`. Multiple `Agent` calls in the same message run concurrently; sequential calls do not. Use `subagent_type: <reviewer-name>` for each. If `--model <name>` was parsed in step 1, set `model: <name>` on every block; otherwise omit the field.
+**Critical**: emit a single assistant message containing one `Agent` tool-use block per dispatched reviewer — the matched area reviewers from step 2, all four cross-cutting reviewers, *and* (in external PR mode only) `pr-summary-reviewer`. Multiple `Agent` calls in the same message run concurrently; sequential calls do not. Use `subagent_type: <reviewer-name>` for each. If `--model <name>` was parsed in step 1, set `model: <name>` on every block; otherwise omit the field.
 
 In every template below, substitute:
 - `<base>`, `<head>` — the diff range refs.
@@ -246,13 +247,13 @@ For the report heading:
 (External PR mode only — paste the `pr-summary-reviewer`'s Description, Assessment, and Verdict verbatim. Omit this section in local range mode and external clone mode.)
 
 ## Summary
-N reviewers ran (M area + 3 cross-cutting [+ 1 PR summary in external PR mode]). X approved, Y flagged, Z escalated. (PR-summary verdict is not counted in those totals — it's a separate lens.)
+N reviewers ran (M area + 4 cross-cutting [+ 1 PR summary in external PR mode]). X approved, Y flagged, Z escalated. (PR-summary verdict is not counted in those totals — it's a separate lens.)
 
 ## Escalations
 For each `escalate` verdict from any reviewer — reviewer name, then its findings verbatim. Omit section if none.
 
 ## Cross-cutting findings
-Group by reviewer (`security-reviewer`, `api-stability-reviewer`, `async-reviewer`). For each: verdict + findings as bullets. Always show this section, even if all three approved (in which case list each as `<reviewer> — clean`).
+Group by reviewer (`security-reviewer`, `api-stability-reviewer`, `async-reviewer`, `code-style-reviewer`). For each: verdict + findings as bullets. Always show this section, even if all four approved (in which case list each as `<reviewer> — clean`).
 
 ## Area findings
 For each area reviewer that ran: verdict + findings as bullets if `flag`, or `<reviewer> — clean` if `approve`. (Escalations are already covered above.)

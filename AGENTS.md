@@ -104,6 +104,7 @@ These reviewers have no per-area `AGENTS.md`; they apply a single hygiene lens a
 | Security: secrets, TLS/crypto, redaction, deserialization safety | `security-reviewer` |
 | Public API / SemVer | `api-stability-reviewer` |
 | Async/threading hygiene | `async-reviewer` |
+| Code style: judgment-based rules no analyzer can check (comment quality, naming, visibility/sealing, test naming, mocking) | `code-style-reviewer` |
 
 ## PR-summary reviewer (external PR mode only)
 
