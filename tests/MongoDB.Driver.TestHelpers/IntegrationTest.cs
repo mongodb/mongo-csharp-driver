@@ -23,14 +23,12 @@ namespace MongoDB.Driver.Tests;
 public abstract class IntegrationTest<TFixture> : IClassFixture<TFixture>
     where TFixture : MongoDatabaseFixture
 {
-    private readonly TFixture _fixture;
-
     protected IntegrationTest(TFixture fixture, Action<RequireServer> requireServerCheck = null)
     {
-        _fixture = fixture;
+        Fixture = fixture;
         requireServerCheck?.Invoke(RequireServer.Check());
-        _fixture.BeforeTestCase();
+        Fixture.BeforeTestCase();
     }
 
-    public TFixture Fixture => _fixture;
+    public TFixture Fixture { get; }
 }

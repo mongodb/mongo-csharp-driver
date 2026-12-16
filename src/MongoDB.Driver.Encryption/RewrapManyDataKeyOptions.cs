@@ -23,8 +23,6 @@ namespace MongoDB.Driver.Encryption;
 /// </summary>
 public sealed class RewrapManyDataKeyOptions
 {
-    private readonly string _provider;
-    private readonly BsonDocument _masterKey;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="RewrapManyDataKeyOptions"/> class.
@@ -35,8 +33,8 @@ public sealed class RewrapManyDataKeyOptions
         string provider,
         Optional<BsonDocument> masterKey = default)
     {
-        _provider = Ensure.IsNotNullOrEmpty(provider, nameof(provider));
-        _masterKey = masterKey.WithDefault(null);
+        Provider = Ensure.IsNotNullOrEmpty(provider, nameof(provider));
+        MasterKey = masterKey.WithDefault(null);
     }
 
     /// <summary>
@@ -45,7 +43,7 @@ public sealed class RewrapManyDataKeyOptions
     /// <value>
     /// The provider name.
     /// </value>
-    public string Provider => _provider;
+    public string Provider { get; }
 
     /// <summary>
     /// Gets the master key.
@@ -53,7 +51,7 @@ public sealed class RewrapManyDataKeyOptions
     /// <value>
     /// The master key.
     /// </value>
-    public BsonDocument MasterKey => _masterKey;
+    public BsonDocument MasterKey { get; }
 
     /// <summary>
     /// Returns a new DataKeyOptions instance with some settings changed.
@@ -65,6 +63,6 @@ public sealed class RewrapManyDataKeyOptions
         Optional<BsonDocument> masterKey = default,
         Optional<string> provider = default) =>
         new RewrapManyDataKeyOptions(
-            masterKey: Optional.Create(masterKey.WithDefault(_masterKey)),
-            provider: provider.WithDefault(_provider));
+            masterKey: Optional.Create(masterKey.WithDefault(MasterKey)),
+            provider: provider.WithDefault(Provider));
 }

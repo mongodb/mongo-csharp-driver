@@ -24,8 +24,6 @@ namespace MongoDB.Bson.Serialization.Conventions;
 /// </summary>
 public class EnumRepresentationConvention : ConventionBase, IMemberMapConvention
 {
-    private readonly BsonType _representation;
-    private readonly bool _topLevelOnly;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="EnumRepresentationConvention" /> class.
@@ -46,20 +44,20 @@ public class EnumRepresentationConvention : ConventionBase, IMemberMapConvention
     public EnumRepresentationConvention(BsonType representation, bool topLevelOnly)
     {
         EnsureRepresentationIsValidForEnums(representation);
-        _representation = representation;
-        _topLevelOnly = topLevelOnly;
+        Representation = representation;
+        TopLevelOnly = topLevelOnly;
     }
 
     /// <summary>
     /// Gets the representation.
     /// </summary>
-    public BsonType Representation => _representation;
+    public BsonType Representation { get; }
 
     /// <summary>
     /// Gets a boolean indicating if this convention should be also applied only to the top level enum properties and not to others,
     /// collections of enums for example. True by default.
     /// </summary>
-    public bool TopLevelOnly => _topLevelOnly;
+    public bool TopLevelOnly { get; }
 
     /// <summary>
     /// Applies a modification to the member map.
@@ -75,7 +73,7 @@ public class EnumRepresentationConvention : ConventionBase, IMemberMapConvention
         }
 
         var serializer = memberMap.GetSerializer();
-        var reconfiguredSerializer = _topLevelOnly && !serializer.ValueType.IsNullableEnum() ?
+        var reconfiguredSerializer = TopLevelOnly && !serializer.ValueType.IsNullableEnum() ?
             Reconfigure(serializer) :
             SerializerConfigurator.ReconfigureSerializerRecursively(serializer, Reconfigure);
 
@@ -85,7 +83,7 @@ public class EnumRepresentationConvention : ConventionBase, IMemberMapConvention
         }
 
         IBsonSerializer Reconfigure(IBsonSerializer s)
-            => s.ValueType.IsEnum ? (s as IRepresentationConfigurable)?.WithRepresentation(_representation) : null;
+            => s.ValueType.IsEnum ? (s as IRepresentationConfigurable)?.WithRepresentation(Representation) : null;
 
         bool CouldApply(Type type)
         {

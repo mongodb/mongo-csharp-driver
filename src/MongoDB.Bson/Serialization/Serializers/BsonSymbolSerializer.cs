@@ -20,7 +20,6 @@ namespace MongoDB.Bson.Serialization.Serializers;
 /// </summary>
 public sealed class BsonSymbolSerializer : BsonValueSerializerBase<BsonSymbol>
 {
-    private static readonly BsonSymbolSerializer s_instance = new BsonSymbolSerializer();
 
     /// <summary>
     /// Initializes a new instance of the BsonSymbolSerializer class.
@@ -33,10 +32,7 @@ public sealed class BsonSymbolSerializer : BsonValueSerializerBase<BsonSymbol>
     /// <summary>
     /// Gets an instance of the BsonSymbolSerializer class.
     /// </summary>
-    public static BsonSymbolSerializer Instance
-    {
-        get { return s_instance; }
-    }
+    public static BsonSymbolSerializer Instance { get; } = new BsonSymbolSerializer();
 
     /// <summary>
     /// Deserializes a value.

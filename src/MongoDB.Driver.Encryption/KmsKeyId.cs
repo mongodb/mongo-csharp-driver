@@ -23,9 +23,6 @@ namespace MongoDB.Driver.Encryption;
 /// </summary>
 internal class KmsKeyId
 {
-    private readonly IReadOnlyList<byte[]> _alternateKeyNameBytes;
-    private readonly byte[] _dataKeyOptionsBytes;
-    private readonly byte[] _keyMaterialBytes;
 
     /// <summary>
     /// Creates an <see cref="KmsKeyId"/> class.
@@ -38,31 +35,31 @@ internal class KmsKeyId
         IEnumerable<byte[]> alternateKeyNameBytes = null,
         byte[] keyMaterialBytes = null)
     {
-        _dataKeyOptionsBytes = dataKeyOptionsBytes;
-        _alternateKeyNameBytes = (alternateKeyNameBytes ?? Enumerable.Empty<byte[]>()).ToList().AsReadOnly();
-        _keyMaterialBytes = keyMaterialBytes;
+        DataKeyOptionsBytes = dataKeyOptionsBytes;
+        AlternateKeyNameBytes = (alternateKeyNameBytes ?? Enumerable.Empty<byte[]>()).ToList().AsReadOnly();
+        KeyMaterialBytes = keyMaterialBytes;
     }
 
     /// <summary>
     /// Alternate key name bytes.
     /// </summary>
-    public IReadOnlyList<byte[]> AlternateKeyNameBytes => _alternateKeyNameBytes;
+    public IReadOnlyList<byte[]> AlternateKeyNameBytes { get; }
 
     /// <summary>
     /// Data key options bytes.
     /// </summary>
-    public byte[] DataKeyOptionsBytes => _dataKeyOptionsBytes;
+    public byte[] DataKeyOptionsBytes { get; }
 
     /// <summary>
     /// Key material bytes.
     /// </summary>
-    public byte[] KeyMaterialBytes => _keyMaterialBytes;
+    public byte[] KeyMaterialBytes { get; }
 
     internal void SetCredentials(ContextSafeHandle context, Status status)
     {
-        if (_dataKeyOptionsBytes != null)
+        if (DataKeyOptionsBytes != null)
         {
-            PinnedBinary.RunAsPinnedBinary(context, _dataKeyOptionsBytes, status, (h, pb) => Library.mongocrypt_ctx_setopt_key_encryption_key(h, pb));
+            PinnedBinary.RunAsPinnedBinary(context, DataKeyOptionsBytes, status, (h, pb) => Library.mongocrypt_ctx_setopt_key_encryption_key(h, pb));
         }
 
         SetAlternateKeyNamesIfConfigured(context, status);
@@ -72,7 +69,7 @@ internal class KmsKeyId
 
     private void SetAlternateKeyNamesIfConfigured(ContextSafeHandle context, Status status)
     {
-        foreach (var alternateKeyNameBytes in _alternateKeyNameBytes)
+        foreach (var alternateKeyNameBytes in AlternateKeyNameBytes)
         {
             PinnedBinary.RunAsPinnedBinary(context, alternateKeyNameBytes, status, (h, pb) => Library.mongocrypt_ctx_setopt_key_alt_name(h, pb));
         }
@@ -80,9 +77,9 @@ internal class KmsKeyId
 
     private void SetKeyMaterialIfConfigured(ContextSafeHandle context, Status status)
     {
-        if (_keyMaterialBytes != null)
+        if (KeyMaterialBytes != null)
         {
-            PinnedBinary.RunAsPinnedBinary(context, _keyMaterialBytes, status, (h, pb) => Library.mongocrypt_ctx_setopt_key_material(h, pb));
+            PinnedBinary.RunAsPinnedBinary(context, KeyMaterialBytes, status, (h, pb) => Library.mongocrypt_ctx_setopt_key_material(h, pb));
         }
     }
 }

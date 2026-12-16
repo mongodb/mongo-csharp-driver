@@ -20,7 +20,6 @@ namespace MongoDB.Bson.Serialization.Serializers;
 /// </summary>
 public sealed class BsonMinKeySerializer : BsonValueSerializerBase<BsonMinKey>
 {
-    private static readonly BsonMinKeySerializer s_instance = new BsonMinKeySerializer();
 
     /// <summary>
     /// Initializes a new instance of the BsonMinKeySerializer class.
@@ -33,10 +32,7 @@ public sealed class BsonMinKeySerializer : BsonValueSerializerBase<BsonMinKey>
     /// <summary>
     /// Gets an instance of the BsonMinKeySerializer class.
     /// </summary>
-    public static BsonMinKeySerializer Instance
-    {
-        get { return s_instance; }
-    }
+    public static BsonMinKeySerializer Instance { get; } = new BsonMinKeySerializer();
 
     /// <summary>
     /// Deserializes a value.

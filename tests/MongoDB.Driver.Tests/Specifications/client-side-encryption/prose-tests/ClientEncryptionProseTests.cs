@@ -4034,11 +4034,10 @@ public class ClientEncryptionProseTests : LoggableTestClass
         public static JsonFileReader Instance => s_instance.Value;
         #endregion
 
-        private readonly IReadOnlyDictionary<string, BsonDocument> _documents;
 
         public JsonFileReader()
         {
-            _documents = new ReadOnlyDictionary<string, BsonDocument>(ReadDocuments());
+            Documents = new ReadOnlyDictionary<string, BsonDocument>(ReadDocuments());
         }
 
         protected override string[] PathPrefixes => new[]
@@ -4054,7 +4053,7 @@ public class ClientEncryptionProseTests : LoggableTestClass
         {
             get
             {
-                return _documents.ToDictionary(k => k.Key, v => v.Value.DeepClone().AsBsonDocument);
+                return field.ToDictionary(k => k.Key, v => v.Value.DeepClone().AsBsonDocument);
             }
         }
 

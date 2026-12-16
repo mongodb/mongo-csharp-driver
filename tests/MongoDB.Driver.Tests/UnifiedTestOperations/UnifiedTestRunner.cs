@@ -43,7 +43,6 @@ public interface IEventsProcessor
 
 public sealed class UnifiedTestRunner : IDisposable
 {
-    private UnifiedEntityMap _entityMap;
     private readonly Dictionary<string, object> _additionalArgs;
     private readonly Dictionary<string, IEventFormatter> _eventFormatters;
     private readonly IEventsProcessor _eventsProcessor;
@@ -67,7 +66,7 @@ public sealed class UnifiedTestRunner : IDisposable
         _logger = loggingService.LoggingSettings.CreateLogger<UnifiedTestRunner>();
     }
 
-    public UnifiedEntityMap EntityMap => _entityMap;
+    public UnifiedEntityMap EntityMap { get; private set; }
 
     public void Run(JsonDrivenTestCase testCase)
     {
@@ -134,8 +133,8 @@ public sealed class UnifiedTestRunner : IDisposable
         }
 
         var lastKnownClusterTime = AddInitialData(DriverTestConfiguration.Client, initialData, validateInitialDataPropagation);
-        _entityMap = UnifiedEntityMap.Create(_eventFormatters, _loggingService.LoggingSettings, async, lastKnownClusterTime);
-        _entityMap.AddRange(entities);
+        EntityMap = UnifiedEntityMap.Create(_eventFormatters, _loggingService.LoggingSettings, async, lastKnownClusterTime);
+        EntityMap.AddRange(entities);
 
         foreach (var operation in operations)
         {
@@ -145,15 +144,15 @@ public sealed class UnifiedTestRunner : IDisposable
 
         if (expectedEvents != null)
         {
-            AssertEvents(expectedEvents, _entityMap);
+            AssertEvents(expectedEvents, EntityMap);
         }
         if (expectedLogs != null)
         {
-            AssertLogs(expectedLogs, _entityMap);
+            AssertLogs(expectedLogs, EntityMap);
         }
         if (expectTracingMessages != null)
         {
-            AssertSpans(expectTracingMessages, _entityMap);
+            AssertSpans(expectTracingMessages, EntityMap);
         }
         if (outcome != null)
         {
@@ -176,7 +175,7 @@ public sealed class UnifiedTestRunner : IDisposable
 
         _logger.LogDebug("Disposing entity map");
 
-        _entityMap?.Dispose();
+        EntityMap?.Dispose();
 
         _logger.LogDebug("Disposed");
     }
@@ -316,7 +315,7 @@ public sealed class UnifiedTestRunner : IDisposable
 
     private OperationResult CreateAndRunOperation(BsonDocument operationDocument, bool async, CancellationToken cancellationToken)
     {
-        var operation = CreateOperation(operationDocument, _entityMap);
+        var operation = CreateOperation(operationDocument, EntityMap);
 
         switch (operation)
         {
@@ -324,7 +323,7 @@ public sealed class UnifiedTestRunner : IDisposable
                 var result = async
                     ? entityOperation.ExecuteAsync(cancellationToken).GetAwaiter().GetResult()
                     : entityOperation.Execute(cancellationToken);
-                AssertResult(result, operationDocument, _entityMap);
+                AssertResult(result, operationDocument, EntityMap);
                 return result;
             case IUnifiedSpecialTestOperation specialOperation:
                 specialOperation.Execute();
@@ -333,7 +332,7 @@ public sealed class UnifiedTestRunner : IDisposable
                 var innerResult = async
                     ? operationWithCreateAndRunCallback.ExecuteAsync(CreateAndRunOperation, cancellationToken).GetAwaiter().GetResult()
                     : operationWithCreateAndRunCallback.Execute(CreateAndRunOperation, cancellationToken);
-                AssertResult(innerResult, operationDocument, _entityMap);
+                AssertResult(innerResult, operationDocument, EntityMap);
                 return innerResult;
             default:
                 throw new FormatException($"Unexpected operation type: '{operation.GetType()}'.");

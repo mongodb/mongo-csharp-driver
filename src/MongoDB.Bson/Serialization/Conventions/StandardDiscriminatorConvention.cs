@@ -25,10 +25,6 @@ namespace MongoDB.Bson.Serialization.Conventions;
 /// </summary>
 public abstract class StandardDiscriminatorConvention : IDiscriminatorConvention
 {
-    private static readonly ScalarDiscriminatorConvention s_scalar = new ScalarDiscriminatorConvention("_t");
-    private static readonly HierarchicalDiscriminatorConvention s_hierarchical = new HierarchicalDiscriminatorConvention("_t");
-
-    private readonly string _elementName;
     private protected readonly IBsonSerializationDomain _serializationDomain;
 
     /// <summary>
@@ -56,32 +52,23 @@ public abstract class StandardDiscriminatorConvention : IDiscriminatorConvention
         }
 
         _serializationDomain = serializationDomain;
-        _elementName = elementName;
+        ElementName = elementName;
     }
 
     /// <summary>
     /// Gets an instance of the ScalarDiscriminatorConvention.
     /// </summary>
-    public static ScalarDiscriminatorConvention Scalar
-    {
-        get { return s_scalar; }
-    }
+    public static ScalarDiscriminatorConvention Scalar { get; } = new ScalarDiscriminatorConvention("_t");
 
     /// <summary>
     /// Gets an instance of the HierarchicalDiscriminatorConvention.
     /// </summary>
-    public static HierarchicalDiscriminatorConvention Hierarchical
-    {
-        get { return s_hierarchical; }
-    }
+    public static HierarchicalDiscriminatorConvention Hierarchical { get; } = new HierarchicalDiscriminatorConvention("_t");
 
     /// <summary>
     /// Gets the discriminator element name.
     /// </summary>
-    public string ElementName
-    {
-        get { return _elementName; }
-    }
+    public string ElementName { get; }
 
     /// <inheritdoc/>
     public override bool Equals(object obj)
@@ -91,7 +78,7 @@ public abstract class StandardDiscriminatorConvention : IDiscriminatorConvention
         return
             GetType().Equals(obj.GetType()) &&
             obj is StandardDiscriminatorConvention other &&
-            object.Equals(_elementName, other._elementName);
+            object.Equals(ElementName, other.ElementName);
     }
 
     /// <summary>
@@ -115,7 +102,7 @@ public abstract class StandardDiscriminatorConvention : IDiscriminatorConvention
                 var bookmark = bsonReader.GetBookmark();
                 bsonReader.ReadStartDocument();
                 var actualType = nominalType;
-                if (bsonReader.FindElement(_elementName))
+                if (bsonReader.FindElement(ElementName))
                 {
                     var context = BsonDeserializationContext.CreateRoot(bsonReader);
                     var discriminator = BsonValueSerializer.Instance.Deserialize(context);

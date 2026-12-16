@@ -22,7 +22,6 @@ namespace MongoDB.Bson;
 /// </summary>
 public class BsonJavaScriptWithScope : BsonJavaScript, IComparable<BsonJavaScriptWithScope>, IEquatable<BsonJavaScriptWithScope>
 {
-    private readonly BsonDocument _scope;
 
     /// <summary>
     /// Initializes a new instance of the BsonJavaScriptWithScope class.
@@ -36,7 +35,7 @@ public class BsonJavaScriptWithScope : BsonJavaScript, IComparable<BsonJavaScrip
         {
             throw new ArgumentNullException("scope");
         }
-        _scope = scope;
+        Scope = scope;
     }
 
     /// <summary>
@@ -73,10 +72,7 @@ public class BsonJavaScriptWithScope : BsonJavaScript, IComparable<BsonJavaScrip
     /// <summary>
     /// Gets the scope (a set of variables with values).
     /// </summary>
-    public BsonDocument Scope
-    {
-        get { return _scope; }
-    }
+    public BsonDocument Scope { get; }
 
     /// <summary>
     /// Creates a new BsonJavaScriptWithScope.
@@ -99,7 +95,7 @@ public class BsonJavaScriptWithScope : BsonJavaScript, IComparable<BsonJavaScrip
     /// <returns>A shallow clone of the BsonJavaScriptWithScope.</returns>
     public override BsonValue Clone()
     {
-        return new BsonJavaScriptWithScope(Code, (BsonDocument)_scope.Clone());
+        return new BsonJavaScriptWithScope(Code, (BsonDocument)Scope.Clone());
     }
 
     /// <summary>
@@ -109,9 +105,9 @@ public class BsonJavaScriptWithScope : BsonJavaScript, IComparable<BsonJavaScrip
     public override BsonValue DeepClone()
     {
         BsonJavaScriptWithScope clone = new BsonJavaScriptWithScope(Code, new BsonDocument());
-        foreach (BsonElement element in _scope)
+        foreach (BsonElement element in Scope)
         {
-            clone._scope.Add(element.DeepClone());
+            clone.Scope.Add(element.DeepClone());
         }
         return clone;
     }
@@ -126,7 +122,7 @@ public class BsonJavaScriptWithScope : BsonJavaScript, IComparable<BsonJavaScrip
         if (other == null) { return 1; }
         int r = Code.CompareTo(other.Code);
         if (r != 0) { return r; }
-        return _scope.CompareTo(other._scope);
+        return Scope.CompareTo(other.Scope);
     }
 
     /// <summary>
@@ -153,7 +149,7 @@ public class BsonJavaScriptWithScope : BsonJavaScript, IComparable<BsonJavaScrip
     public bool Equals(BsonJavaScriptWithScope rhs)
     {
         if (object.ReferenceEquals(rhs, null) || GetType() != rhs.GetType()) { return false; }
-        return Code == rhs.Code && _scope == rhs._scope;
+        return Code == rhs.Code && Scope == rhs.Scope;
     }
 
     /// <summary>
@@ -175,7 +171,7 @@ public class BsonJavaScriptWithScope : BsonJavaScript, IComparable<BsonJavaScrip
         // see Effective Java by Joshua Bloch
         int hash = 17;
         hash = 37 * hash + base.GetHashCode();
-        hash = 37 * hash + _scope.GetHashCode();
+        hash = 37 * hash + Scope.GetHashCode();
         return hash;
     }
 
@@ -185,6 +181,6 @@ public class BsonJavaScriptWithScope : BsonJavaScript, IComparable<BsonJavaScrip
     /// <returns>A string representation of the value.</returns>
     public override string ToString()
     {
-        return string.Format("new BsonJavaScript(\"{0}\", {1})", Code, _scope.ToJson());
+        return string.Format("new BsonJavaScript(\"{0}\", {1})", Code, Scope.ToJson());
     }
 }

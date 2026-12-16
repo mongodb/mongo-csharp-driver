@@ -23,26 +23,19 @@ namespace MongoDB.Bson.IO;
 /// <typeparam name="TValue">The type of the BsonTrie values.</typeparam>
 public class BsonTrie<TValue>
 {
-    private readonly BsonTrieNode<TValue> _root;
 
     /// <summary>
     /// Initializes a new instance of the BsonTrie class.
     /// </summary>
     public BsonTrie()
     {
-        _root = new BsonTrieNode<TValue>(0);
+        Root = new BsonTrieNode<TValue>(0);
     }
 
     /// <summary>
     /// Gets the root node.
     /// </summary>
-    public BsonTrieNode<TValue> Root
-    {
-        get
-        {
-            return _root;
-        }
-    }
+    public BsonTrieNode<TValue> Root { get; }
 
     /// <summary>
     /// Adds the specified elementName (after encoding as a UTF8 byte sequence) and value to the trie.
@@ -53,7 +46,7 @@ public class BsonTrie<TValue>
     {
         using var rentedSegment = Utf8Encodings.Strict.GetBytesUsingThreadStaticBuffer(elementName);
 
-        var node = _root;
+        var node = Root;
         foreach (var keyByte in rentedSegment.Segment)
         {
             var child = node.GetChild(keyByte);
@@ -79,7 +72,7 @@ public class BsonTrie<TValue>
     /// <returns>True if the node was found; otherwise, false.</returns>
     public bool TryGetNode(ArraySegment<byte> utf8, out BsonTrieNode<TValue> node)
     {
-        node = _root;
+        node = Root;
         for (var i = 0; node != null && i < utf8.Count; i++)
         {
             var keyByte = utf8.Array[utf8.Offset + i];
@@ -159,7 +152,6 @@ public sealed class BsonTrieNode<TValue>
 {
     private readonly byte _keyByte;
     private string _elementName;
-    private TValue _value;
     private BsonTrieNode<TValue> _onlyChild; // used when there is only one child
     private BsonTrieNode<TValue>[] _children; // used when there are two or more children
     private byte[] _childrenIndexes; // maps key bytes into indexes into the _children array
@@ -209,8 +201,10 @@ public sealed class BsonTrieNode<TValue>
                 throw new InvalidOperationException("BsonTrieNode doesn't have a value.");
             }
 
-            return _value;
+            return field;
         }
+
+        private set;
     }
 
     /// <summary>
@@ -337,6 +331,6 @@ public sealed class BsonTrieNode<TValue>
         }
 
         _elementName = elementName;
-        _value = value;
+        Value = value;
     }
 }

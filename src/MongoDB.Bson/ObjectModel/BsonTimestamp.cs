@@ -24,7 +24,6 @@ namespace MongoDB.Bson;
 /// </summary>
 public class BsonTimestamp : BsonValue, IComparable<BsonTimestamp>, IEquatable<BsonTimestamp>
 {
-    private readonly long _value;
 
     /// <summary>
     /// Initializes a new instance of the BsonTimestamp class.
@@ -32,7 +31,7 @@ public class BsonTimestamp : BsonValue, IComparable<BsonTimestamp>, IEquatable<B
     /// <param name="value">The combined timestamp/increment value.</param>
     public BsonTimestamp(long value)
     {
-        _value = value;
+        Value = value;
     }
 
     /// <summary>
@@ -42,7 +41,7 @@ public class BsonTimestamp : BsonValue, IComparable<BsonTimestamp>, IEquatable<B
     /// <param name="increment">The increment.</param>
     public BsonTimestamp(int timestamp, int increment)
     {
-        _value = (long)(((ulong)(uint)timestamp << 32) | (ulong)(uint)increment);
+        Value = (long)(((ulong)(uint)timestamp << 32) | (ulong)(uint)increment);
     }
 
     /// <summary>
@@ -79,17 +78,14 @@ public class BsonTimestamp : BsonValue, IComparable<BsonTimestamp>, IEquatable<B
     /// <summary>
     /// Gets the value of this BsonTimestamp.
     /// </summary>
-    public long Value
-    {
-        get { return _value; }
-    }
+    public long Value { get; }
 
     /// <summary>
     /// Gets the increment.
     /// </summary>
     public int Increment
     {
-        get { return (int)_value; }
+        get { return (int)Value; }
     }
 
     /// <summary>
@@ -97,7 +93,7 @@ public class BsonTimestamp : BsonValue, IComparable<BsonTimestamp>, IEquatable<B
     /// </summary>
     public int Timestamp
     {
-        get { return (int)(_value >> 32); }
+        get { return (int)(Value >> 32); }
     }
 
     /// <summary>
@@ -123,7 +119,7 @@ public class BsonTimestamp : BsonValue, IComparable<BsonTimestamp>, IEquatable<B
     public int CompareTo(BsonTimestamp other)
     {
         if (other == null) { return 1; }
-        return _value.CompareTo(other._value);
+        return Value.CompareTo(other.Value);
     }
 
     /// <summary>
@@ -137,14 +133,14 @@ public class BsonTimestamp : BsonValue, IComparable<BsonTimestamp>, IEquatable<B
         var otherTimestamp = other as BsonTimestamp;
         if (otherTimestamp != null)
         {
-            return _value.CompareTo(otherTimestamp._value);
+            return Value.CompareTo(otherTimestamp.Value);
         }
         var otherDateTime = other as BsonDateTime;
         if (otherDateTime != null)
         {
             var seconds = (int)(otherDateTime.MillisecondsSinceEpoch / 1000);
             var otherTimestampValue = ((long)seconds) << 32;
-            return _value.CompareTo(otherTimestampValue);
+            return Value.CompareTo(otherTimestampValue);
         }
         return CompareTypeTo(other);
     }
@@ -157,7 +153,7 @@ public class BsonTimestamp : BsonValue, IComparable<BsonTimestamp>, IEquatable<B
     public bool Equals(BsonTimestamp rhs)
     {
         if (object.ReferenceEquals(rhs, null) || GetType() != rhs.GetType()) { return false; }
-        return _value == rhs._value;
+        return Value == rhs.Value;
     }
 
     /// <summary>
@@ -179,7 +175,7 @@ public class BsonTimestamp : BsonValue, IComparable<BsonTimestamp>, IEquatable<B
         // see Effective Java by Joshua Bloch
         int hash = 17;
         hash = 37 * hash + Hasher.GetHashCode(BsonType);
-        hash = 37 * hash + _value.GetHashCode();
+        hash = 37 * hash + Value.GetHashCode();
         return hash;
     }
 
@@ -189,6 +185,6 @@ public class BsonTimestamp : BsonValue, IComparable<BsonTimestamp>, IEquatable<B
     /// <returns>A string representation of the value.</returns>
     public override string ToString()
     {
-        return JsonConvert.ToString(_value);
+        return JsonConvert.ToString(Value);
     }
 }

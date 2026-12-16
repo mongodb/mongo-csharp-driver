@@ -20,7 +20,6 @@ namespace MongoDB.Bson.Serialization.Serializers;
 /// </summary>
 public sealed class BsonJavaScriptSerializer : BsonValueSerializerBase<BsonJavaScript>
 {
-    private static readonly BsonJavaScriptSerializer s_instance = new BsonJavaScriptSerializer();
 
     /// <summary>
     /// Initializes a new instance of the BsonJavaScriptSerializer class.
@@ -33,10 +32,7 @@ public sealed class BsonJavaScriptSerializer : BsonValueSerializerBase<BsonJavaS
     /// <summary>
     /// Gets an instance of the BsonJavaScriptSerializer class.
     /// </summary>
-    public static BsonJavaScriptSerializer Instance
-    {
-        get { return s_instance; }
-    }
+    public static BsonJavaScriptSerializer Instance { get; } = new BsonJavaScriptSerializer();
 
     /// <summary>
     /// Deserializes a value.

@@ -22,9 +22,6 @@ namespace MongoDB.Bson.Serialization;
 /// </summary>
 public struct BsonSerializationArgs
 {
-    private Type _nominalType;
-    private bool _serializeAsNominalType;
-    private bool _serializeIdFirst;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="BsonSerializationArgs"/> struct.
@@ -37,9 +34,9 @@ public struct BsonSerializationArgs
         bool serializeAsNominalType,
         bool serializeIdFirst)
     {
-        _nominalType = nominalType;
-        _serializeAsNominalType = serializeAsNominalType;
-        _serializeIdFirst = serializeIdFirst;
+        NominalType = nominalType;
+        SerializeAsNominalType = serializeAsNominalType;
+        SerializeIdFirst = serializeIdFirst;
     }
 
     /// <summary>
@@ -48,37 +45,25 @@ public struct BsonSerializationArgs
     /// <value>
     /// The nominal type.
     /// </value>
-    public Type NominalType
-    {
-        get { return _nominalType; }
-        set { _nominalType = value; }
-    }
+    public Type NominalType { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether to serialize the value as if it were an instance of the nominal type.
     /// </summary>
-    public bool SerializeAsNominalType
-    {
-        get { return _serializeAsNominalType; }
-        set { _serializeAsNominalType = value; }
-    }
+    public bool SerializeAsNominalType { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether to serialize the id first.
     /// </summary>
-    public bool SerializeIdFirst
-    {
-        get { return _serializeIdFirst; }
-        set { _serializeIdFirst = value; }
-    }
+    public bool SerializeIdFirst { get; set; }
 
     internal void SetOrValidateNominalType(Type nominalType, string nominalTypeSource)
     {
-        if (_nominalType == null)
+        if (NominalType == null)
         {
-            _nominalType = nominalType;
+            NominalType = nominalType;
         }
-        else if (_nominalType != nominalType)
+        else if (NominalType != nominalType)
         {
             throw new ArgumentException($"args.NominalType must be equal to {nominalTypeSource}.", "args");
         }

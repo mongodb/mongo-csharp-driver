@@ -62,7 +62,6 @@ public sealed class DiscriminatedInterfaceSerializer<TInterface> :
 
     private readonly Type _interfaceType;
     private readonly IDiscriminatorConvention _discriminatorConvention;
-    private readonly IBsonSerializer<TInterface> _interfaceSerializer;
     private readonly IBsonSerializer<object> _objectSerializer;
     private readonly IBsonSerializationDomain _serializationDomain;
 
@@ -137,7 +136,7 @@ public sealed class DiscriminatedInterfaceSerializer<TInterface> :
         _interfaceType = typeof(TInterface);
         _serializationDomain = serializationDomain;
         _discriminatorConvention = discriminatorConvention ?? interfaceSerializer.GetDiscriminatorConvention();
-        _interfaceSerializer = interfaceSerializer;
+        InterfaceSerializer = interfaceSerializer;
 
         if (objectSerializer == null)
         {
@@ -161,9 +160,9 @@ public sealed class DiscriminatedInterfaceSerializer<TInterface> :
     /// <summary>
     /// Gets the interface serializer.
     /// </summary>
-    public IBsonSerializer<TInterface> InterfaceSerializer => _interfaceSerializer;
+    public IBsonSerializer<TInterface> InterfaceSerializer { get; }
 
-    IBsonSerializer IDiscriminatedInterfaceSerializer.InterfaceSerializer => _interfaceSerializer;
+    IBsonSerializer IDiscriminatedInterfaceSerializer.InterfaceSerializer => InterfaceSerializer;
 
     IBsonSerializationDomain IHasSerializationDomain.SerializationDomain => _serializationDomain;
 
@@ -206,7 +205,7 @@ public sealed class DiscriminatedInterfaceSerializer<TInterface> :
             base.Equals(obj) &&
             obj is DiscriminatedInterfaceSerializer<TInterface> other &&
             object.Equals(_discriminatorConvention, other._discriminatorConvention) &&
-            object.Equals(_interfaceSerializer, other._interfaceSerializer);
+            object.Equals(InterfaceSerializer, other.InterfaceSerializer);
     }
 
     /// <inheritdoc/>
@@ -236,7 +235,7 @@ public sealed class DiscriminatedInterfaceSerializer<TInterface> :
     /// <inheritdoc/>
     public bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo)
     {
-        if (_interfaceSerializer is IBsonDocumentSerializer documentSerializer)
+        if (InterfaceSerializer is IBsonDocumentSerializer documentSerializer)
         {
             return documentSerializer.TryGetMemberSerializationInfo(memberName, out serializationInfo);
         }

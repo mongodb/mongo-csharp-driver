@@ -25,7 +25,6 @@ namespace MongoDB.Driver.Encryption;
 public class MongoEncryptionCreateCollectionException : MongoEncryptionException
 #pragma warning restore CA1032
 {
-    private readonly BsonDocument _encryptedFields;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="MongoEncryptionException"/> class.
@@ -35,11 +34,11 @@ public class MongoEncryptionCreateCollectionException : MongoEncryptionException
     public MongoEncryptionCreateCollectionException(Exception innerException, BsonDocument encryptedFields)
         : base(innerException)
     {
-        _encryptedFields = encryptedFields;
+        EncryptedFields = encryptedFields;
     }
 
     /// <summary>
     /// The encrypted fields.
     /// </summary>
-    public BsonDocument EncryptedFields => _encryptedFields;
+    public BsonDocument EncryptedFields { get; }
 }

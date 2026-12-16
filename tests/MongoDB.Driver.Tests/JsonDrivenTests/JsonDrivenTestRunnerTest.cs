@@ -23,17 +23,16 @@ namespace MongoDB.Driver.Tests.JsonDrivenTests;
 internal abstract class JsonDrivenTestRunnerTest : JsonDrivenCommandTest
 {
     private IClientSessionHandle _session;
-    private readonly IJsonDrivenTestRunner _testRunner;
 
     private protected JsonDrivenTestRunnerTest(IJsonDrivenTestRunner testRunner, Dictionary<string, object> objectMap)
         : base(objectMap)
     {
-        _testRunner = testRunner;
+        TestRunner = testRunner;
     }
 
     protected ICoreSessionHandle CoreSession => _session.WrappedCoreSession;
 
-    protected IJsonDrivenTestRunner TestRunner => _testRunner;
+    protected IJsonDrivenTestRunner TestRunner { get; }
 
     protected EndPoint GetPinnedServerEndpoint()
     {

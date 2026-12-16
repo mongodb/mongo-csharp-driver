@@ -25,7 +25,6 @@ namespace MongoDB.Bson;
 /// <seealso cref="MongoDB.Bson.BsonValue" />
 public class BsonDecimal128 : BsonValue, IComparable<BsonDecimal128>, IEquatable<BsonDecimal128>
 {
-    private readonly Decimal128 _value;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="BsonDecimal128" /> class.
@@ -33,7 +32,7 @@ public class BsonDecimal128 : BsonValue, IComparable<BsonDecimal128>, IEquatable
     /// <param name="value">The value.</param>
     public BsonDecimal128(Decimal128 value)
     {
-        _value = value;
+        Value = value;
     }
 
     /// <inheritdoc />
@@ -45,10 +44,7 @@ public class BsonDecimal128 : BsonValue, IComparable<BsonDecimal128>, IEquatable
     /// <summary>
     /// Gets the value.
     /// </summary>
-    public Decimal128 Value
-    {
-        get { return _value; }
-    }
+    public Decimal128 Value { get; }
 
     /// <summary>
     /// Converts a Decimal128 to a BsonDecimal128.
@@ -106,7 +102,7 @@ public class BsonDecimal128 : BsonValue, IComparable<BsonDecimal128>, IEquatable
     public int CompareTo(BsonDecimal128 other)
     {
         if (other == null) { return 1; }
-        return _value.CompareTo(other._value);
+        return Value.CompareTo(other.Value);
     }
 
     /// <inheritdoc />
@@ -117,25 +113,25 @@ public class BsonDecimal128 : BsonValue, IComparable<BsonDecimal128>, IEquatable
         var otherDecimal128 = other as BsonDecimal128;
         if (otherDecimal128 != null)
         {
-            return _value.CompareTo(otherDecimal128.Value);
+            return Value.CompareTo(otherDecimal128.Value);
         }
 
         var otherInt32 = other as BsonInt32;
         if (otherInt32 != null)
         {
-            return _value.CompareTo((Decimal128)otherInt32.Value);
+            return Value.CompareTo((Decimal128)otherInt32.Value);
         }
 
         var otherInt64 = other as BsonInt64;
         if (otherInt64 != null)
         {
-            return _value.CompareTo((Decimal128)otherInt64.Value);
+            return Value.CompareTo((Decimal128)otherInt64.Value);
         }
 
         var otherDouble = other as BsonDouble;
         if (otherDouble != null)
         {
-            return _value.CompareTo((Decimal128)otherDouble.Value);
+            return Value.CompareTo((Decimal128)otherDouble.Value);
         }
 
         return CompareTypeTo(other);
@@ -149,7 +145,7 @@ public class BsonDecimal128 : BsonValue, IComparable<BsonDecimal128>, IEquatable
     public bool Equals(BsonDecimal128 rhs)
     {
         if (object.ReferenceEquals(rhs, null) || GetType() != rhs.GetType()) { return false; }
-        return _value.Equals(rhs._value); // use Equals instead of == so NaN is handled correctly
+        return Value.Equals(rhs.Value); // use Equals instead of == so NaN is handled correctly
     }
 
     /// <inheritdoc />
@@ -164,50 +160,50 @@ public class BsonDecimal128 : BsonValue, IComparable<BsonDecimal128>, IEquatable
         // see Effective Java by Joshua Bloch
         int hash = 17;
         hash = 37 * hash + Hasher.GetHashCode(BsonType);
-        hash = 37 * hash + _value.GetHashCode();
+        hash = 37 * hash + Value.GetHashCode();
         return hash;
     }
 
     /// <inheritdoc />
     public override bool ToBoolean()
     {
-        return !(Decimal128.IsNaN(_value) || _value.Equals(Decimal128.Zero));
+        return !(Decimal128.IsNaN(Value) || Value.Equals(Decimal128.Zero));
     }
 
     /// <inheritdoc />
     public override decimal ToDecimal()
     {
-        return Decimal128.ToDecimal(_value);
+        return Decimal128.ToDecimal(Value);
     }
 
     /// <inheritdoc />
     public override Decimal128 ToDecimal128()
     {
-        return _value;
+        return Value;
     }
 
     /// <inheritdoc />
     public override double ToDouble()
     {
-        return Decimal128.ToDouble(_value);
+        return Decimal128.ToDouble(Value);
     }
 
     /// <inheritdoc />
     public override int ToInt32()
     {
-        return Decimal128.ToInt32(_value);
+        return Decimal128.ToInt32(Value);
     }
 
     /// <inheritdoc />
     public override long ToInt64()
     {
-        return Decimal128.ToInt64(_value);
+        return Decimal128.ToInt64(Value);
     }
 
     /// <inheritdoc />
     public override string ToString()
     {
-        return JsonConvert.ToString(_value);
+        return JsonConvert.ToString(Value);
     }
 
     /// <inheritdoc/>
@@ -219,70 +215,70 @@ public class BsonDecimal128 : BsonValue, IComparable<BsonDecimal128>, IEquatable
     /// <inheritdoc/>
     protected override bool IConvertibleToBooleanImplementation(IFormatProvider provider)
     {
-        return ((IConvertible)_value).ToBoolean(provider);
+        return ((IConvertible)Value).ToBoolean(provider);
     }
 
     /// <inheritdoc/>
     protected override byte IConvertibleToByteImplementation(IFormatProvider provider)
     {
-        return ((IConvertible)_value).ToByte(provider);
+        return ((IConvertible)Value).ToByte(provider);
     }
 
     /// <inheritdoc/>
     protected override decimal IConvertibleToDecimalImplementation(IFormatProvider provider)
     {
-        return ((IConvertible)_value).ToDecimal(provider);
+        return ((IConvertible)Value).ToDecimal(provider);
     }
 
     /// <inheritdoc/>
     protected override double IConvertibleToDoubleImplementation(IFormatProvider provider)
     {
-        return ((IConvertible)_value).ToDouble(provider);
+        return ((IConvertible)Value).ToDouble(provider);
     }
 
     /// <inheritdoc/>
     protected override short IConvertibleToInt16Implementation(IFormatProvider provider)
     {
-        return ((IConvertible)_value).ToInt16(provider);
+        return ((IConvertible)Value).ToInt16(provider);
     }
 
     /// <inheritdoc/>
     protected override int IConvertibleToInt32Implementation(IFormatProvider provider)
     {
-        return ((IConvertible)_value).ToInt32(provider);
+        return ((IConvertible)Value).ToInt32(provider);
     }
 
     /// <inheritdoc/>
     protected override long IConvertibleToInt64Implementation(IFormatProvider provider)
     {
-        return ((IConvertible)_value).ToInt64(provider);
+        return ((IConvertible)Value).ToInt64(provider);
     }
 
     /// <inheritdoc/>
 #pragma warning disable 3002
     protected override sbyte IConvertibleToSByteImplementation(IFormatProvider provider)
     {
-        return ((IConvertible)_value).ToSByte(provider);
+        return ((IConvertible)Value).ToSByte(provider);
     }
 #pragma warning restore
 
     /// <inheritdoc/>
     protected override float IConvertibleToSingleImplementation(IFormatProvider provider)
     {
-        return ((IConvertible)_value).ToSingle(provider);
+        return ((IConvertible)Value).ToSingle(provider);
     }
 
     /// <inheritdoc/>
     protected override string IConvertibleToStringImplementation(IFormatProvider provider)
     {
-        return ((IConvertible)_value).ToString(provider);
+        return ((IConvertible)Value).ToString(provider);
     }
 
     /// <inheritdoc/>
 #pragma warning disable 3002
     protected override ushort IConvertibleToUInt16Implementation(IFormatProvider provider)
     {
-        return ((IConvertible)_value).ToUInt16(provider);
+        return ((IConvertible)Value).ToUInt16(provider);
     }
 #pragma warning restore
 
@@ -290,7 +286,7 @@ public class BsonDecimal128 : BsonValue, IComparable<BsonDecimal128>, IEquatable
 #pragma warning disable 3002
     protected override uint IConvertibleToUInt32Implementation(IFormatProvider provider)
     {
-        return ((IConvertible)_value).ToUInt32(provider);
+        return ((IConvertible)Value).ToUInt32(provider);
     }
 #pragma warning restore
 
@@ -298,7 +294,7 @@ public class BsonDecimal128 : BsonValue, IComparable<BsonDecimal128>, IEquatable
 #pragma warning disable 3002
     protected override ulong IConvertibleToUInt64Implementation(IFormatProvider provider)
     {
-        return ((IConvertible)_value).ToUInt64(provider);
+        return ((IConvertible)Value).ToUInt64(provider);
     }
 #pragma warning restore
 
@@ -308,25 +304,25 @@ public class BsonDecimal128 : BsonValue, IComparable<BsonDecimal128>, IEquatable
         var rhsDecimal128 = rhs as BsonDecimal128;
         if (rhsDecimal128 != null)
         {
-            return _value == rhsDecimal128._value; // use == instead of Equals so NaN is handled correctly
+            return Value == rhsDecimal128.Value; // use == instead of Equals so NaN is handled correctly
         }
 
         var rhsInt32 = rhs as BsonInt32;
         if (rhsInt32 != null)
         {
-            return _value == (Decimal128)rhsInt32.Value;
+            return Value == (Decimal128)rhsInt32.Value;
         }
 
         var rhsInt64 = rhs as BsonInt64;
         if (rhsInt64 != null)
         {
-            return _value == (Decimal128)rhsInt64.Value;
+            return Value == (Decimal128)rhsInt64.Value;
         }
 
         var rhsDouble = rhs as BsonDouble;
         if (rhsDouble != null)
         {
-            return _value == (Decimal128)rhsDouble.Value; // use == instead of Equals so NaN is handled correctly
+            return Value == (Decimal128)rhsDouble.Value; // use == instead of Equals so NaN is handled correctly
         }
 
         return Equals(rhs);

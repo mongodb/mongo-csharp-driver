@@ -27,7 +27,6 @@ namespace MongoDB.Bson.IO;
 public class JsonWriter : BsonWriter
 {
 #pragma warning disable CA2213 // Disposable never disposed
-    private readonly TextWriter _textWriter;
 #pragma warning restore CA2213 // Disposable never disposed
     private JsonWriterContext _context;
 
@@ -53,7 +52,7 @@ public class JsonWriter : BsonWriter
             throw new ArgumentNullException("writer");
         }
 
-        _textWriter = writer;
+        BaseTextWriter = writer;
         _context = new JsonWriterContext(null, ContextType.TopLevel, "");
         State = BsonWriterState.Initial;
     }
@@ -64,10 +63,7 @@ public class JsonWriter : BsonWriter
     /// <value>
     /// The base TextWriter.
     /// </value>
-    public TextWriter BaseTextWriter
-    {
-        get { return _textWriter; }
-    }
+    public TextWriter BaseTextWriter { get; }
 
     /// <inheritdoc />
     public override long Position => 0L;
@@ -100,7 +96,7 @@ public class JsonWriter : BsonWriter
     public override void Flush()
     {
         if (Disposed) { throw new ObjectDisposedException("JsonWriter"); }
-        _textWriter.Flush();
+        BaseTextWriter.Flush();
     }
 
     /// <summary>
@@ -124,7 +120,7 @@ public class JsonWriter : BsonWriter
         {
             case JsonOutputMode.CanonicalExtendedJson:
             case JsonOutputMode.RelaxedExtendedJson:
-                _textWriter.Write("{{ \"$binary\" : {{ \"base64\" : \"{0}\", \"subType\" : \"{1}\" }} }}", Convert.ToBase64String(bytes), ((int)subType).ToString("x2"));
+                BaseTextWriter.Write("{{ \"$binary\" : {{ \"base64\" : \"{0}\", \"subType\" : \"{1}\" }} }}", Convert.ToBase64String(bytes), ((int)subType).ToString("x2"));
                 break;
 
             case JsonOutputMode.Shell:
@@ -133,11 +129,11 @@ public class JsonWriter : BsonWriter
                 {
                     case BsonBinarySubType.UuidLegacy:
                     case BsonBinarySubType.UuidStandard:
-                        _textWriter.Write(GuidToString(subType, bytes, guidRepresentation));
+                        BaseTextWriter.Write(GuidToString(subType, bytes, guidRepresentation));
                         break;
 
                     default:
-                        _textWriter.Write("new BinData({0}, \"{1}\")", (int)subType, Convert.ToBase64String(bytes));
+                        BaseTextWriter.Write("new BinData({0}, \"{1}\")", (int)subType, Convert.ToBase64String(bytes));
                         break;
                 }
                 break;
@@ -159,7 +155,7 @@ public class JsonWriter : BsonWriter
         }
 
         WriteNameHelper(Name);
-        _textWriter.Write(value ? "true" : "false");
+        BaseTextWriter.Write(value ? "true" : "false");
 
         State = GetNextState();
     }
@@ -192,16 +188,16 @@ public class JsonWriter : BsonWriter
                 if (value >= 0 && value <= BsonConstants.DateTimeMaxValueMillisecondsSinceEpoch)
                 {
                     var utcDateTime = BsonUtils.ToDateTimeFromMillisecondsSinceEpoch(value);
-                    _textWriter.Write("{{ \"$date\" : \"{0}\" }}", utcDateTime.ToString("yyyy-MM-ddTHH:mm:ss.FFFZ", CultureInfo.InvariantCulture));
+                    BaseTextWriter.Write("{{ \"$date\" : \"{0}\" }}", utcDateTime.ToString("yyyy-MM-ddTHH:mm:ss.FFFZ", CultureInfo.InvariantCulture));
                 }
                 else
                 {
-                    _textWriter.Write("{{ \"$date\" : {{ \"$numberLong\" : \"{0}\" }} }}", value);
+                    BaseTextWriter.Write("{{ \"$date\" : {{ \"$numberLong\" : \"{0}\" }} }}", value);
                 }
                 break;
 
             case JsonOutputMode.CanonicalExtendedJson:
-                _textWriter.Write("{{ \"$date\" : {{ \"$numberLong\" : \"{0}\" }} }}", value);
+                BaseTextWriter.Write("{{ \"$date\" : {{ \"$numberLong\" : \"{0}\" }} }}", value);
                 break;
 
             case JsonOutputMode.Shell:
@@ -211,11 +207,11 @@ public class JsonWriter : BsonWriter
                     value <= BsonConstants.DateTimeMaxValueMillisecondsSinceEpoch)
                 {
                     var utcDateTime = BsonUtils.ToDateTimeFromMillisecondsSinceEpoch(value);
-                    _textWriter.Write("ISODate(\"{0}\")", utcDateTime.ToString("yyyy-MM-ddTHH:mm:ss.FFFZ", CultureInfo.InvariantCulture));
+                    BaseTextWriter.Write("ISODate(\"{0}\")", utcDateTime.ToString("yyyy-MM-ddTHH:mm:ss.FFFZ", CultureInfo.InvariantCulture));
                 }
                 else
                 {
-                    _textWriter.Write("new Date({0})", value);
+                    BaseTextWriter.Write("new Date({0})", value);
                 }
                 break;
         }
@@ -236,13 +232,13 @@ public class JsonWriter : BsonWriter
         switch (Settings.OutputMode)
         {
             case JsonOutputMode.Shell:
-                _textWriter.Write("NumberDecimal(\"{0}\")", value.ToString());
+                BaseTextWriter.Write("NumberDecimal(\"{0}\")", value.ToString());
                 break;
 
             case JsonOutputMode.CanonicalExtendedJson:
             case JsonOutputMode.RelaxedExtendedJson:
             default:
-                _textWriter.Write("{{ \"$numberDecimal\" : \"{0}\" }}", value.ToString());
+                BaseTextWriter.Write("{{ \"$numberDecimal\" : \"{0}\" }}", value.ToString());
                 break;
         }
 
@@ -272,22 +268,22 @@ public class JsonWriter : BsonWriter
         switch (Settings.OutputMode)
         {
             case JsonOutputMode.CanonicalExtendedJson:
-                _textWriter.Write("{{ \"$numberDouble\" : \"{0}\" }}", stringRepresentation);
+                BaseTextWriter.Write("{{ \"$numberDouble\" : \"{0}\" }}", stringRepresentation);
                 break;
             case JsonOutputMode.RelaxedExtendedJson:
                 if (double.IsNaN(value) || double.IsInfinity(value))
                 {
-                    _textWriter.Write("{{ \"$numberDouble\" : \"{0}\" }}", stringRepresentation);
+                    BaseTextWriter.Write("{{ \"$numberDouble\" : \"{0}\" }}", stringRepresentation);
                 }
                 else
                 {
-                    _textWriter.Write(stringRepresentation);
+                    BaseTextWriter.Write(stringRepresentation);
                 }
                 break;
 
             case JsonOutputMode.Shell:
             default:
-                _textWriter.Write(stringRepresentation);
+                BaseTextWriter.Write(stringRepresentation);
                 break;
         }
 
@@ -306,7 +302,7 @@ public class JsonWriter : BsonWriter
         }
 
         base.WriteEndArray();
-        _textWriter.Write("]");
+        BaseTextWriter.Write("]");
 
         _context = _context.ParentContext;
         State = GetNextState();
@@ -326,16 +322,16 @@ public class JsonWriter : BsonWriter
         base.WriteEndDocument();
         if (Settings.Indent && _context.HasElements)
         {
-            _textWriter.Write(Settings.NewLineChars);
+            BaseTextWriter.Write(Settings.NewLineChars);
             if (_context.ParentContext != null)
             {
-                _textWriter.Write(_context.ParentContext.Indentation);
+                BaseTextWriter.Write(_context.ParentContext.Indentation);
             }
-            _textWriter.Write("}");
+            BaseTextWriter.Write("}");
         }
         else
         {
-            _textWriter.Write(" }");
+            BaseTextWriter.Write(" }");
         }
 
         if (_context.ContextType == ContextType.ScopeDocument)
@@ -376,7 +372,7 @@ public class JsonWriter : BsonWriter
             GuidRepresentation.PythonLegacy => "PYUUID",
             _ => throw new ArgumentException($"Invalid {nameof(guidRepresentation)} value: {guidRepresentation}", nameof(guidRepresentation))
         };
-        _textWriter.Write($"{representationConstructor}(\"{value}\")");
+        BaseTextWriter.Write($"{representationConstructor}(\"{value}\")");
 
         State = GetNextState();
     }
@@ -397,13 +393,13 @@ public class JsonWriter : BsonWriter
         switch (Settings.OutputMode)
         {
             case JsonOutputMode.CanonicalExtendedJson:
-                _textWriter.Write("{{ \"$numberInt\" : \"{0}\" }}", value);
+                BaseTextWriter.Write("{{ \"$numberInt\" : \"{0}\" }}", value);
                 break;
 
             case JsonOutputMode.RelaxedExtendedJson:
             case JsonOutputMode.Shell:
             default:
-                _textWriter.Write(value);
+                BaseTextWriter.Write(value);
                 break;
         }
 
@@ -426,22 +422,22 @@ public class JsonWriter : BsonWriter
         switch (Settings.OutputMode)
         {
             case JsonOutputMode.RelaxedExtendedJson:
-                _textWriter.Write(value);
+                BaseTextWriter.Write(value);
                 break;
 
             case JsonOutputMode.CanonicalExtendedJson:
-                _textWriter.Write("{{ \"$numberLong\" : \"{0}\" }}", value);
+                BaseTextWriter.Write("{{ \"$numberLong\" : \"{0}\" }}", value);
                 break;
 
             case JsonOutputMode.Shell:
             default:
                 if (value >= int.MinValue && value <= int.MaxValue)
                 {
-                    _textWriter.Write("NumberLong({0})", value);
+                    BaseTextWriter.Write("NumberLong({0})", value);
                 }
                 else
                 {
-                    _textWriter.Write("NumberLong(\"{0}\")", value);
+                    BaseTextWriter.Write("NumberLong(\"{0}\")", value);
                 }
                 break;
         }
@@ -462,7 +458,7 @@ public class JsonWriter : BsonWriter
         }
 
         WriteNameHelper(Name);
-        _textWriter.Write("{{ \"$code\" : \"{0}\" }}", EscapedString(code));
+        BaseTextWriter.Write("{{ \"$code\" : \"{0}\" }}", EscapedString(code));
 
         State = GetNextState();
     }
@@ -503,12 +499,12 @@ public class JsonWriter : BsonWriter
         {
             case JsonOutputMode.CanonicalExtendedJson:
             case JsonOutputMode.RelaxedExtendedJson:
-                _textWriter.Write("{ \"$maxKey\" : 1 }");
+                BaseTextWriter.Write("{ \"$maxKey\" : 1 }");
                 break;
 
             case JsonOutputMode.Shell:
             default:
-                _textWriter.Write("MaxKey");
+                BaseTextWriter.Write("MaxKey");
                 break;
         }
 
@@ -531,12 +527,12 @@ public class JsonWriter : BsonWriter
         {
             case JsonOutputMode.CanonicalExtendedJson:
             case JsonOutputMode.RelaxedExtendedJson:
-                _textWriter.Write("{ \"$minKey\" : 1 }");
+                BaseTextWriter.Write("{ \"$minKey\" : 1 }");
                 break;
 
             case JsonOutputMode.Shell:
             default:
-                _textWriter.Write("MinKey");
+                BaseTextWriter.Write("MinKey");
                 break;
         }
 
@@ -555,7 +551,7 @@ public class JsonWriter : BsonWriter
         }
 
         WriteNameHelper(Name);
-        _textWriter.Write("null");
+        BaseTextWriter.Write("null");
 
         State = GetNextState();
     }
@@ -577,12 +573,12 @@ public class JsonWriter : BsonWriter
         {
             case JsonOutputMode.CanonicalExtendedJson:
             case JsonOutputMode.RelaxedExtendedJson:
-                _textWriter.Write("{{ \"$oid\" : \"{0}\" }}", objectId.ToString());
+                BaseTextWriter.Write("{{ \"$oid\" : \"{0}\" }}", objectId.ToString());
                 break;
 
             case JsonOutputMode.Shell:
             default:
-                _textWriter.Write("ObjectId(\"{0}\")", objectId.ToString());
+                BaseTextWriter.Write("ObjectId(\"{0}\")", objectId.ToString());
                 break;
         }
 
@@ -609,13 +605,13 @@ public class JsonWriter : BsonWriter
         {
             case JsonOutputMode.CanonicalExtendedJson:
             case JsonOutputMode.RelaxedExtendedJson:
-                _textWriter.Write("{{ \"$regularExpression\" : {{ \"pattern\" : \"{0}\", \"options\" : \"{1}\" }} }}", EscapedString(pattern), EscapedString(options));
+                BaseTextWriter.Write("{{ \"$regularExpression\" : {{ \"pattern\" : \"{0}\", \"options\" : \"{1}\" }} }}", EscapedString(pattern), EscapedString(options));
                 break;
 
             case JsonOutputMode.Shell:
             default:
                 var escapedPattern = (pattern == "") ? "(?:)" : pattern.Replace("/", @"\/");
-                _textWriter.Write("/{0}/{1}", escapedPattern, options);
+                BaseTextWriter.Write("/{0}/{1}", escapedPattern, options);
                 break;
         }
 
@@ -635,7 +631,7 @@ public class JsonWriter : BsonWriter
 
         base.WriteStartArray();
         WriteNameHelper(Name);
-        _textWriter.Write("[");
+        BaseTextWriter.Write("[");
 
         _context = new JsonWriterContext(_context, ContextType.Array, Settings.IndentChars);
         State = BsonWriterState.Value;
@@ -657,7 +653,7 @@ public class JsonWriter : BsonWriter
         {
             WriteNameHelper(Name);
         }
-        _textWriter.Write("{");
+        BaseTextWriter.Write("{");
 
         var contextType = (State == BsonWriterState.ScopeDocument) ? ContextType.ScopeDocument : ContextType.Document;
         _context = new JsonWriterContext(_context, contextType, Settings.IndentChars);
@@ -695,7 +691,7 @@ public class JsonWriter : BsonWriter
         }
 
         WriteNameHelper(Name);
-        _textWriter.Write("{{ \"$symbol\" : \"{0}\" }}", EscapedString(value));
+        BaseTextWriter.Write("{{ \"$symbol\" : \"{0}\" }}", EscapedString(value));
 
         State = GetNextState();
     }
@@ -720,12 +716,12 @@ public class JsonWriter : BsonWriter
         {
             case JsonOutputMode.CanonicalExtendedJson:
             case JsonOutputMode.RelaxedExtendedJson:
-                _textWriter.Write("{{ \"$timestamp\" : {{ \"t\" : {0}, \"i\" : {1} }} }}", secondsSinceEpoch, increment);
+                BaseTextWriter.Write("{{ \"$timestamp\" : {{ \"t\" : {0}, \"i\" : {1} }} }}", secondsSinceEpoch, increment);
                 break;
 
             case JsonOutputMode.Shell:
             default:
-                _textWriter.Write("Timestamp({0}, {1})", secondsSinceEpoch, increment);
+                BaseTextWriter.Write("Timestamp({0}, {1})", secondsSinceEpoch, increment);
                 break;
         }
 
@@ -748,12 +744,12 @@ public class JsonWriter : BsonWriter
         {
             case JsonOutputMode.CanonicalExtendedJson:
             case JsonOutputMode.RelaxedExtendedJson:
-                _textWriter.Write("{ \"$undefined\" : true }");
+                BaseTextWriter.Write("{ \"$undefined\" : true }");
                 break;
 
             case JsonOutputMode.Shell:
             default:
-                _textWriter.Write("undefined");
+                BaseTextWriter.Write("undefined");
                 break;
         }
 
@@ -964,26 +960,26 @@ public class JsonWriter : BsonWriter
                 // don't write Array element names in Json
                 if (_context.HasElements)
                 {
-                    _textWriter.Write(", ");
+                    BaseTextWriter.Write(", ");
                 }
                 break;
             case ContextType.Document:
             case ContextType.ScopeDocument:
                 if (_context.HasElements)
                 {
-                    _textWriter.Write(",");
+                    BaseTextWriter.Write(",");
                 }
                 if (Settings.Indent)
                 {
-                    _textWriter.Write(Settings.NewLineChars);
-                    _textWriter.Write(_context.Indentation);
+                    BaseTextWriter.Write(Settings.NewLineChars);
+                    BaseTextWriter.Write(_context.Indentation);
                 }
                 else
                 {
-                    _textWriter.Write(" ");
+                    BaseTextWriter.Write(" ");
                 }
                 WriteQuotedString(name);
-                _textWriter.Write(" : ");
+                BaseTextWriter.Write(" : ");
                 break;
             case ContextType.TopLevel:
                 break;
@@ -996,8 +992,8 @@ public class JsonWriter : BsonWriter
 
     private void WriteQuotedString(string value)
     {
-        _textWriter.Write("\"");
-        _textWriter.Write(EscapedString(value));
-        _textWriter.Write("\"");
+        BaseTextWriter.Write("\"");
+        BaseTextWriter.Write(EscapedString(value));
+        BaseTextWriter.Write("\"");
     }
 }

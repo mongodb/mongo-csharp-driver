@@ -21,9 +21,7 @@ namespace MongoDB.Driver.Core.Servers;
 
 public class ServerDescriptionWithSimilarLastUpdateTimestampEqualityComparer : IEqualityComparer<ServerDescription>
 {
-    private static readonly IEqualityComparer<ServerDescription> s_instance = new ServerDescriptionWithSimilarLastUpdateTimestampEqualityComparer();
-
-    public static IEqualityComparer<ServerDescription> Instance => s_instance;
+    public static IEqualityComparer<ServerDescription> Instance { get; } = new ServerDescriptionWithSimilarLastUpdateTimestampEqualityComparer();
 
     public bool Equals(ServerDescription x, ServerDescription y)
     {

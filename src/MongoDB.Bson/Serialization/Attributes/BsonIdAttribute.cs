@@ -24,8 +24,6 @@ namespace MongoDB.Bson.Serialization.Attributes;
 [BsonMemberMapAttributeUsage(AllowMultipleMembers = false)]
 public class BsonIdAttribute : Attribute, IBsonMemberMapAttribute
 {
-    private Type _idGenerator;
-    private int _order = int.MaxValue;
 
     /// <summary>
     /// Initializes a new instance of the BsonIdAttribute class.
@@ -37,20 +35,12 @@ public class BsonIdAttribute : Attribute, IBsonMemberMapAttribute
     /// <summary>
     /// Gets or sets the Id generator for the Id.
     /// </summary>
-    public Type IdGenerator
-    {
-        get { return _idGenerator; }
-        set { _idGenerator = value; }
-    }
+    public Type IdGenerator { get; set; }
 
     /// <summary>
     /// Gets or sets the Id element serialization order.
     /// </summary>
-    public int Order
-    {
-        get { return _order; }
-        set { _order = value; }
-    }
+    public int Order { get; set; } = int.MaxValue;
 
     /// <summary>
     /// Applies a modification to the member map.
@@ -58,10 +48,10 @@ public class BsonIdAttribute : Attribute, IBsonMemberMapAttribute
     /// <param name="memberMap">The member map.</param>
     public void Apply(BsonMemberMap memberMap)
     {
-        memberMap.SetOrder(_order);
-        if (_idGenerator != null)
+        memberMap.SetOrder(Order);
+        if (IdGenerator != null)
         {
-            var idGenerator = (IIdGenerator)Activator.CreateInstance(_idGenerator); // public default constructor required
+            var idGenerator = (IIdGenerator)Activator.CreateInstance(IdGenerator); // public default constructor required
             memberMap.SetIdGenerator(idGenerator);
         }
         memberMap.ClassMap.SetIdMember(memberMap);

@@ -22,8 +22,6 @@ namespace MongoDB.Bson.Serialization.Options;
 /// </summary>
 public class RepresentationConverter
 {
-    private readonly bool _allowOverflow;
-    private readonly bool _allowTruncation;
 
     /// <summary>
     /// Initializes a new instance of the RepresentationConverter class.
@@ -32,25 +30,19 @@ public class RepresentationConverter
     /// <param name="allowTruncation">Whether to allow truncation.</param>
     public RepresentationConverter(bool allowOverflow, bool allowTruncation)
     {
-        _allowOverflow = allowOverflow;
-        _allowTruncation = allowTruncation;
+        AllowOverflow = allowOverflow;
+        AllowTruncation = allowTruncation;
     }
 
     /// <summary>
     /// Gets whether to allow overflow.
     /// </summary>
-    public bool AllowOverflow
-    {
-        get { return _allowOverflow; }
-    }
+    public bool AllowOverflow { get; }
 
     /// <summary>
     /// Gets whether to allow truncation.
     /// </summary>
-    public bool AllowTruncation
-    {
-        get { return _allowTruncation; }
-    }
+    public bool AllowTruncation { get; }
 
     /// <inheritdoc/>
     public override bool Equals(object obj)
@@ -60,8 +52,8 @@ public class RepresentationConverter
         return
             GetType().Equals(obj.GetType()) &&
             obj is RepresentationConverter other &&
-            _allowOverflow.Equals(other._allowOverflow) &&
-            _allowTruncation.Equals(other._allowTruncation);
+            AllowOverflow.Equals(other.AllowOverflow) &&
+            AllowTruncation.Equals(other.AllowTruncation);
     }
 
     /// <inheritdoc/>
@@ -88,7 +80,7 @@ public class RepresentationConverter
         }
 
         decimal decimalValue;
-        if (_allowOverflow)
+        if (AllowOverflow)
         {
             try { decimalValue = (decimal)value; } catch (OverflowException) { decimalValue = Decimal128.IsNegative(value) ? decimal.MinValue : decimal.MaxValue; }
         }
@@ -97,7 +89,7 @@ public class RepresentationConverter
             decimalValue = (decimal)value;
         }
 
-        if (!_allowTruncation && value != (Decimal128)decimalValue)
+        if (!AllowTruncation && value != (Decimal128)decimalValue)
         {
             throw new TruncationException();
         }
@@ -124,11 +116,11 @@ public class RepresentationConverter
         var decimalValue = (decimal)value;
         if (value < (double)decimal.MinValue || value > (double)decimal.MaxValue)
         {
-            if (!_allowOverflow) { throw new OverflowException(); }
+            if (!AllowOverflow) { throw new OverflowException(); }
         }
         else if (value != (double)decimalValue)
         {
-            if (!_allowTruncation) { throw new TruncationException(); }
+            if (!AllowTruncation) { throw new TruncationException(); }
         }
         return decimalValue;
     }
@@ -202,7 +194,7 @@ public class RepresentationConverter
         }
 
         var decimal128Value = (Decimal128)value;
-        if (!_allowTruncation && value != (double)decimal128Value)
+        if (!AllowTruncation && value != (double)decimal128Value)
         {
             throw new TruncationException();
         }
@@ -243,7 +235,7 @@ public class RepresentationConverter
         }
 
         var decimal128Value = (Decimal128)value;
-        if (value != (Half)decimal128Value && !_allowTruncation)
+        if (value != (Half)decimal128Value && !AllowTruncation)
         {
             throw new TruncationException();
         }
@@ -302,7 +294,7 @@ public class RepresentationConverter
         var doubleValue = (double)value;
         if (value != (decimal)doubleValue)
         {
-            if (!_allowTruncation) { throw new TruncationException(); }
+            if (!AllowTruncation) { throw new TruncationException(); }
         }
         return doubleValue;
     }
@@ -336,7 +328,7 @@ public class RepresentationConverter
         }
 
         double doubleValue;
-        if (_allowOverflow)
+        if (AllowOverflow)
         {
             try { doubleValue = (double)value; } catch (OverflowException) { doubleValue = Decimal128.IsNegative(value) ? double.MinValue : double.MaxValue; }
         }
@@ -345,7 +337,7 @@ public class RepresentationConverter
             doubleValue = (double)value;
         }
 
-        if (!_allowTruncation && value != (Decimal128)doubleValue)
+        if (!AllowTruncation && value != (Decimal128)doubleValue)
         {
             throw new TruncationException();
         }
@@ -450,7 +442,7 @@ public class RepresentationConverter
         var doubleValue = (double)value;
         if (value != (long)doubleValue)
         {
-            if (!_allowTruncation) { throw new TruncationException(); }
+            if (!AllowTruncation) { throw new TruncationException(); }
         }
         return doubleValue;
     }
@@ -487,7 +479,7 @@ public class RepresentationConverter
         var doubleValue = (double)value;
         if (value != (ulong)doubleValue)
         {
-            if (!_allowTruncation) { throw new TruncationException(); }
+            if (!AllowTruncation) { throw new TruncationException(); }
         }
         return doubleValue;
     }
@@ -537,12 +529,12 @@ public class RepresentationConverter
         }
 
         var halfValue = (Half)value;
-        if ((value < (Decimal128)Half.MinValue || value > (Decimal128)Half.MaxValue) && !_allowOverflow)
+        if ((value < (Decimal128)Half.MinValue || value > (Decimal128)Half.MaxValue) && !AllowOverflow)
         {
             throw new OverflowException();
         }
 
-        if (value != (Decimal128)halfValue && !_allowTruncation)
+        if (value != (Decimal128)halfValue && !AllowTruncation)
         {
             throw new TruncationException();
         }
@@ -583,12 +575,12 @@ public class RepresentationConverter
         }
 
         var halfValue = (Half)value;
-        if ((value < (double)Half.MinValue || value > (double)Half.MaxValue) && !_allowOverflow)
+        if ((value < (double)Half.MinValue || value > (double)Half.MaxValue) && !AllowOverflow)
         {
             throw new OverflowException();
         }
 
-        if (value != (double)halfValue && !_allowTruncation)
+        if (value != (double)halfValue && !AllowTruncation)
         {
             throw new TruncationException();
         }
@@ -603,7 +595,7 @@ public class RepresentationConverter
     /// <returns>A Half.</returns>
     public Half ToHalf(int value)
     {
-        if ((value > (int)Half.MaxValue || value < (int)Half.MinValue) && !_allowOverflow)
+        if ((value > (int)Half.MaxValue || value < (int)Half.MinValue) && !AllowOverflow)
         {
             throw new OverflowException();
         }
@@ -618,7 +610,7 @@ public class RepresentationConverter
     /// <returns>A Half to.</returns>
     public Half ToHalf(long value)
     {
-        if ((value > (long)Half.MaxValue || value < (long)Half.MinValue) && !_allowOverflow)
+        if ((value > (long)Half.MaxValue || value < (long)Half.MinValue) && !AllowOverflow)
         {
             throw new OverflowException();
         }
@@ -640,7 +632,7 @@ public class RepresentationConverter
         }
 
         short shortValue;
-        if (_allowOverflow)
+        if (AllowOverflow)
         {
             try { shortValue = (short)value; } catch (OverflowException) { shortValue = Decimal128.IsNegative(value) ? short.MinValue : short.MaxValue; }
         }
@@ -649,7 +641,7 @@ public class RepresentationConverter
             shortValue = (short)value;
         }
 
-        if (!_allowTruncation && value != (Decimal128)shortValue)
+        if (!AllowTruncation && value != (Decimal128)shortValue)
         {
             throw new TruncationException();
         }
@@ -672,11 +664,11 @@ public class RepresentationConverter
         var int16Value = (short)value;
         if (value < short.MinValue || value > short.MaxValue)
         {
-            if (!_allowOverflow) { throw new OverflowException(); }
+            if (!AllowOverflow) { throw new OverflowException(); }
         }
         else if (value != (double)int16Value)
         {
-            if (!_allowTruncation) { throw new TruncationException(); }
+            if (!AllowTruncation) { throw new TruncationException(); }
         }
         return int16Value;
     }
@@ -690,7 +682,7 @@ public class RepresentationConverter
     {
         if (value < short.MinValue || value > short.MaxValue)
         {
-            if (!_allowOverflow) { throw new OverflowException(); }
+            if (!AllowOverflow) { throw new OverflowException(); }
         }
         return (short)value;
     }
@@ -704,7 +696,7 @@ public class RepresentationConverter
     {
         if (value < short.MinValue || value > short.MaxValue)
         {
-            if (!_allowOverflow) { throw new OverflowException(); }
+            if (!AllowOverflow) { throw new OverflowException(); }
         }
         return (short)value;
     }
@@ -728,11 +720,11 @@ public class RepresentationConverter
         var int32Value = (int)value;
         if (value < int.MinValue || value > int.MaxValue)
         {
-            if (!_allowOverflow) { throw new OverflowException(); }
+            if (!AllowOverflow) { throw new OverflowException(); }
         }
         else if (value != (decimal)int32Value)
         {
-            if (!_allowTruncation) { throw new TruncationException(); }
+            if (!AllowTruncation) { throw new TruncationException(); }
         }
         return int32Value;
     }
@@ -750,7 +742,7 @@ public class RepresentationConverter
         }
 
         int intValue;
-        if (_allowOverflow)
+        if (AllowOverflow)
         {
             try { intValue = (int)value; } catch (OverflowException) { intValue = Decimal128.IsNegative(value) ? int.MinValue : int.MaxValue; }
         }
@@ -758,7 +750,7 @@ public class RepresentationConverter
         {
             intValue = (int)value;
         }
-        if (!_allowTruncation && value != (Decimal128)intValue)
+        if (!AllowTruncation && value != (Decimal128)intValue)
         {
             throw new TruncationException();
         }
@@ -780,11 +772,11 @@ public class RepresentationConverter
         var int32Value = (int)value;
         if (value < int.MinValue || value > int.MaxValue)
         {
-            if (!_allowOverflow) { throw new OverflowException(); }
+            if (!AllowOverflow) { throw new OverflowException(); }
         }
         else if (value != (double)int32Value)
         {
-            if (!_allowTruncation) { throw new TruncationException(); }
+            if (!AllowTruncation) { throw new TruncationException(); }
         }
         return int32Value;
     }
@@ -804,11 +796,11 @@ public class RepresentationConverter
         var int32Value = (int)value;
         if (value < int.MinValue || value > int.MaxValue)
         {
-            if (!_allowOverflow) { throw new OverflowException(); }
+            if (!AllowOverflow) { throw new OverflowException(); }
         }
         else if (value != (float)int32Value)
         {
-            if (!_allowTruncation) { throw new TruncationException(); }
+            if (!AllowTruncation) { throw new TruncationException(); }
         }
         return int32Value;
     }
@@ -827,7 +819,7 @@ public class RepresentationConverter
         }
 
         var int32Value = (int)value;
-        if (value != (Half)int32Value && !_allowTruncation)
+        if (value != (Half)int32Value && !AllowTruncation)
         {
             throw new TruncationException();
         }
@@ -854,7 +846,7 @@ public class RepresentationConverter
     {
         if (value < int.MinValue || value > int.MaxValue)
         {
-            if (!_allowOverflow) { throw new OverflowException(); }
+            if (!AllowOverflow) { throw new OverflowException(); }
         }
         return (int)value;
     }
@@ -879,7 +871,7 @@ public class RepresentationConverter
     {
         if (value > (uint)int.MaxValue)
         {
-            if (!_allowOverflow) { throw new OverflowException(); }
+            if (!AllowOverflow) { throw new OverflowException(); }
         }
         return (int)value;
     }
@@ -894,7 +886,7 @@ public class RepresentationConverter
     {
         if (value > (ulong)int.MaxValue)
         {
-            if (!_allowOverflow) { throw new OverflowException(); }
+            if (!AllowOverflow) { throw new OverflowException(); }
         }
         return (int)value;
     }
@@ -929,11 +921,11 @@ public class RepresentationConverter
         var int64Value = (long)value;
         if (value < long.MinValue || value > long.MaxValue)
         {
-            if (!_allowOverflow) { throw new OverflowException(); }
+            if (!AllowOverflow) { throw new OverflowException(); }
         }
         else if (value != (decimal)int64Value)
         {
-            if (!_allowTruncation) { throw new TruncationException(); }
+            if (!AllowTruncation) { throw new TruncationException(); }
         }
         return int64Value;
     }
@@ -951,7 +943,7 @@ public class RepresentationConverter
         }
 
         long longValue;
-        if (_allowOverflow)
+        if (AllowOverflow)
         {
             try { longValue = (long)value; } catch (OverflowException) { longValue = Decimal128.IsNegative(value) ? long.MinValue : long.MaxValue; }
         }
@@ -959,7 +951,7 @@ public class RepresentationConverter
         {
             longValue = (long)value;
         }
-        if (!_allowTruncation && value != (Decimal128)longValue)
+        if (!AllowTruncation && value != (Decimal128)longValue)
         {
             throw new TruncationException();
         }
@@ -981,11 +973,11 @@ public class RepresentationConverter
         var int64Value = (long)value;
         if (value < long.MinValue || value > long.MaxValue)
         {
-            if (!_allowOverflow) { throw new OverflowException(); }
+            if (!AllowOverflow) { throw new OverflowException(); }
         }
         else if (value != (double)int64Value)
         {
-            if (!_allowTruncation) { throw new TruncationException(); }
+            if (!AllowTruncation) { throw new TruncationException(); }
         }
         return int64Value;
     }
@@ -1005,11 +997,11 @@ public class RepresentationConverter
         var int64Value = (long)value;
         if (value < long.MinValue || value > long.MaxValue)
         {
-            if (!_allowOverflow) { throw new OverflowException(); }
+            if (!AllowOverflow) { throw new OverflowException(); }
         }
         else if (value != (float)int64Value)
         {
-            if (!_allowTruncation) { throw new TruncationException(); }
+            if (!AllowTruncation) { throw new TruncationException(); }
         }
         return int64Value;
     }
@@ -1029,7 +1021,7 @@ public class RepresentationConverter
         }
 
         var int64Value = (long)value;
-        if (value != (Half)int64Value && !_allowTruncation)
+        if (value != (Half)int64Value && !AllowTruncation)
         {
             throw new TruncationException();
         }
@@ -1088,7 +1080,7 @@ public class RepresentationConverter
     {
         if (value > (ulong)long.MaxValue)
         {
-            if (!_allowOverflow) { throw new OverflowException(); }
+            if (!AllowOverflow) { throw new OverflowException(); }
         }
         return (long)value;
     }
@@ -1133,7 +1125,7 @@ public class RepresentationConverter
         }
 
         float floatValue;
-        if (_allowOverflow)
+        if (AllowOverflow)
         {
             try { floatValue = (float)value; } catch (OverflowException) { floatValue = Decimal128.IsNegative(value) ? float.MinValue : float.MaxValue; }
         }
@@ -1142,7 +1134,7 @@ public class RepresentationConverter
             floatValue = (float)value;
         }
 
-        if (!_allowTruncation && value != (Decimal128)floatValue)
+        if (!AllowTruncation && value != (Decimal128)floatValue)
         {
             throw new TruncationException();
         }
@@ -1181,11 +1173,11 @@ public class RepresentationConverter
         var floatValue = (float)value;
         if (value < float.MinValue || value > float.MaxValue)
         {
-            if (!_allowOverflow) { throw new OverflowException(); }
+            if (!AllowOverflow) { throw new OverflowException(); }
         }
         else if (value != (double)floatValue)
         {
-            if (!_allowTruncation) { throw new TruncationException(); }
+            if (!AllowTruncation) { throw new TruncationException(); }
         }
         return floatValue;
     }
@@ -1200,7 +1192,7 @@ public class RepresentationConverter
         var floatValue = (float)value;
         if (value != (int)floatValue)
         {
-            if (!_allowTruncation) { throw new TruncationException(); }
+            if (!AllowTruncation) { throw new TruncationException(); }
         }
         return floatValue;
     }
@@ -1215,7 +1207,7 @@ public class RepresentationConverter
         var floatValue = (float)value;
         if (value != (long)floatValue)
         {
-            if (!_allowTruncation) { throw new TruncationException(); }
+            if (!AllowTruncation) { throw new TruncationException(); }
         }
         return floatValue;
     }
@@ -1234,7 +1226,7 @@ public class RepresentationConverter
         }
 
         ushort ushortValue;
-        if (_allowOverflow)
+        if (AllowOverflow)
         {
             try { ushortValue = (ushort)value; } catch (OverflowException) { ushortValue = Decimal128.IsNegative(value) ? ushort.MinValue : ushort.MaxValue; }
         }
@@ -1243,7 +1235,7 @@ public class RepresentationConverter
             ushortValue = (ushort)value;
         }
 
-        if (!_allowTruncation && value != (Decimal128)ushortValue)
+        if (!AllowTruncation && value != (Decimal128)ushortValue)
         {
             throw new TruncationException();
         }
@@ -1267,11 +1259,11 @@ public class RepresentationConverter
         var uint16Value = (ushort)value;
         if (value < ushort.MinValue || value > ushort.MaxValue)
         {
-            if (!_allowOverflow) { throw new OverflowException(); }
+            if (!AllowOverflow) { throw new OverflowException(); }
         }
         else if (value != (double)uint16Value)
         {
-            if (!_allowTruncation) { throw new TruncationException(); }
+            if (!AllowTruncation) { throw new TruncationException(); }
         }
         return uint16Value;
     }
@@ -1286,7 +1278,7 @@ public class RepresentationConverter
     {
         if (value < ushort.MinValue || value > ushort.MaxValue)
         {
-            if (!_allowOverflow) { throw new OverflowException(); }
+            if (!AllowOverflow) { throw new OverflowException(); }
         }
         return (ushort)value;
     }
@@ -1301,7 +1293,7 @@ public class RepresentationConverter
     {
         if (value < ushort.MinValue || value > ushort.MaxValue)
         {
-            if (!_allowOverflow) { throw new OverflowException(); }
+            if (!AllowOverflow) { throw new OverflowException(); }
         }
         return (ushort)value;
     }
@@ -1320,7 +1312,7 @@ public class RepresentationConverter
         }
 
         uint uintValue;
-        if (_allowOverflow)
+        if (AllowOverflow)
         {
             try { uintValue = (uint)value; } catch (OverflowException) { uintValue = Decimal128.IsNegative(value) ? uint.MinValue : uint.MaxValue; }
         }
@@ -1329,7 +1321,7 @@ public class RepresentationConverter
             uintValue = (uint)value;
         }
 
-        if (!_allowTruncation && value != (Decimal128)uintValue)
+        if (!AllowTruncation && value != (Decimal128)uintValue)
         {
             throw new TruncationException();
         }
@@ -1353,11 +1345,11 @@ public class RepresentationConverter
         var uint32Value = (uint)value;
         if (value < uint.MinValue || value > uint.MaxValue)
         {
-            if (!_allowOverflow) { throw new OverflowException(); }
+            if (!AllowOverflow) { throw new OverflowException(); }
         }
         else if (value != (double)uint32Value)
         {
-            if (!_allowTruncation) { throw new TruncationException(); }
+            if (!AllowTruncation) { throw new TruncationException(); }
         }
         return uint32Value;
     }
@@ -1372,7 +1364,7 @@ public class RepresentationConverter
     {
         if (value < uint.MinValue)
         {
-            if (!_allowOverflow) { throw new OverflowException(); }
+            if (!AllowOverflow) { throw new OverflowException(); }
         }
         return (uint)value;
     }
@@ -1387,7 +1379,7 @@ public class RepresentationConverter
     {
         if (value < uint.MinValue || value > uint.MaxValue)
         {
-            if (!_allowOverflow) { throw new OverflowException(); }
+            if (!AllowOverflow) { throw new OverflowException(); }
         }
         return (uint)value;
     }
@@ -1406,7 +1398,7 @@ public class RepresentationConverter
         }
 
         ulong ulongValue;
-        if (_allowOverflow)
+        if (AllowOverflow)
         {
             try { ulongValue = (ulong)value; } catch (OverflowException) { ulongValue = Decimal128.IsNegative(value) ? ulong.MinValue : ulong.MaxValue; }
         }
@@ -1415,7 +1407,7 @@ public class RepresentationConverter
             ulongValue = (ulong)value;
         }
 
-        if (!_allowTruncation && value != (Decimal128)ulongValue)
+        if (!AllowTruncation && value != (Decimal128)ulongValue)
         {
             throw new TruncationException();
         }
@@ -1439,11 +1431,11 @@ public class RepresentationConverter
         var uint64Value = (ulong)value;
         if (value < ulong.MinValue || value > ulong.MaxValue)
         {
-            if (!_allowOverflow) { throw new OverflowException(); }
+            if (!AllowOverflow) { throw new OverflowException(); }
         }
         else if (value != (double)uint64Value)
         {
-            if (!_allowTruncation) { throw new TruncationException(); }
+            if (!AllowTruncation) { throw new TruncationException(); }
         }
         return uint64Value;
     }
@@ -1458,7 +1450,7 @@ public class RepresentationConverter
     {
         if (value < (int)ulong.MinValue)
         {
-            if (!_allowOverflow) { throw new OverflowException(); }
+            if (!AllowOverflow) { throw new OverflowException(); }
         }
         return (ulong)value;
     }
@@ -1473,7 +1465,7 @@ public class RepresentationConverter
     {
         if (value < (int)ulong.MinValue)
         {
-            if (!_allowOverflow) { throw new OverflowException(); }
+            if (!AllowOverflow) { throw new OverflowException(); }
         }
         return (ulong)value;
     }

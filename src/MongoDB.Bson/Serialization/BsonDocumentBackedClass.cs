@@ -23,7 +23,6 @@ namespace MongoDB.Bson.Serialization;
 /// </summary>
 public abstract class BsonDocumentBackedClass
 {
-    private readonly BsonDocument _backingDocument;
     private readonly IBsonDocumentSerializer _serializer;
 
     /// <summary>
@@ -50,17 +49,14 @@ public abstract class BsonDocumentBackedClass
             throw new ArgumentNullException("serializer");
         }
 
-        _backingDocument = backingDocument;
+        BackingDocument = backingDocument;
         _serializer = serializer;
     }
 
     /// <summary>
     /// Gets the backing document.
     /// </summary>
-    protected internal BsonDocument BackingDocument
-    {
-        get { return _backingDocument; }
-    }
+    protected internal BsonDocument BackingDocument { get; }
 
     /// <summary>
     /// Gets the value from the backing document.
@@ -78,7 +74,7 @@ public abstract class BsonDocumentBackedClass
         }
 
         BsonValue bsonValue;
-        if (!_backingDocument.TryGetValue(info.ElementName, out bsonValue))
+        if (!BackingDocument.TryGetValue(info.ElementName, out bsonValue))
         {
             var message = string.Format("The backing document does not contain an element named '{0}'.", info.ElementName);
             throw new KeyNotFoundException(message);
@@ -104,7 +100,7 @@ public abstract class BsonDocumentBackedClass
         }
 
         BsonValue bsonValue;
-        if (!_backingDocument.TryGetValue(info.ElementName, out bsonValue))
+        if (!BackingDocument.TryGetValue(info.ElementName, out bsonValue))
         {
             return defaultValue;
         }
@@ -127,6 +123,6 @@ public abstract class BsonDocumentBackedClass
         }
 
         var bsonValue = info.SerializeValue(value);
-        _backingDocument.Set(info.ElementName, bsonValue);
+        BackingDocument.Set(info.ElementName, bsonValue);
     }
 }

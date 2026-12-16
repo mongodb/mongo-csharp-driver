@@ -25,16 +25,12 @@ namespace MongoDB.Bson.Serialization.Serializers;
 public sealed class DecimalSerializer : StructSerializerBase<decimal>, IRepresentationConfigurable<DecimalSerializer>, IRepresentationConverterConfigurable<DecimalSerializer>
 {
     #region static
-    private static readonly DecimalSerializer s_instance = new DecimalSerializer();
-
     /// <summary>
     /// Gets a cached instance of a DecimalSerializer with Decimal128 representation.
     /// </summary>
-    public static DecimalSerializer Instance => s_instance;
+    public static DecimalSerializer Instance { get; } = new DecimalSerializer();
     #endregion
 
-    private readonly BsonType _representation;
-    private readonly RepresentationConverter _converter;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DecimalSerializer"/> class.
@@ -75,8 +71,8 @@ public sealed class DecimalSerializer : StructSerializerBase<decimal>, IRepresen
                 throw new ArgumentException(message);
         }
 
-        _representation = representation;
-        _converter = converter;
+        Representation = representation;
+        Converter = converter;
     }
 
     /// <summary>
@@ -85,10 +81,7 @@ public sealed class DecimalSerializer : StructSerializerBase<decimal>, IRepresen
     /// <value>
     /// The converter.
     /// </value>
-    public RepresentationConverter Converter
-    {
-        get { return _converter; }
-    }
+    public RepresentationConverter Converter { get; }
 
     /// <summary>
     /// Gets the representation.
@@ -96,10 +89,7 @@ public sealed class DecimalSerializer : StructSerializerBase<decimal>, IRepresen
     /// <value>
     /// The representation.
     /// </value>
-    public BsonType Representation
-    {
-        get { return _representation; }
-    }
+    public BsonType Representation { get; }
 
     /// <summary>
     /// Deserializes a value.
@@ -124,16 +114,16 @@ public sealed class DecimalSerializer : StructSerializerBase<decimal>, IRepresen
                 return new decimal(bits);
 
             case BsonType.Decimal128:
-                return _converter.ToDecimal(bsonReader.ReadDecimal128());
+                return Converter.ToDecimal(bsonReader.ReadDecimal128());
 
             case BsonType.Double:
-                return _converter.ToDecimal(bsonReader.ReadDouble());
+                return Converter.ToDecimal(bsonReader.ReadDouble());
 
             case BsonType.Int32:
-                return _converter.ToDecimal(bsonReader.ReadInt32());
+                return Converter.ToDecimal(bsonReader.ReadInt32());
 
             case BsonType.Int64:
-                return _converter.ToDecimal(bsonReader.ReadInt64());
+                return Converter.ToDecimal(bsonReader.ReadInt64());
 
             case BsonType.String:
                 return JsonConvert.ToDecimal(bsonReader.ReadString());
@@ -151,8 +141,8 @@ public sealed class DecimalSerializer : StructSerializerBase<decimal>, IRepresen
         return
             base.Equals(obj) &&
             obj is DecimalSerializer other &&
-            object.Equals(_converter, other._converter) &&
-            _representation.Equals(other._representation);
+            object.Equals(Converter, other.Converter) &&
+            Representation.Equals(other.Representation);
     }
 
     /// <inheritdoc/>
@@ -168,7 +158,7 @@ public sealed class DecimalSerializer : StructSerializerBase<decimal>, IRepresen
     {
         var bsonWriter = context.Writer;
 
-        switch (_representation)
+        switch (Representation)
         {
             case BsonType.Array:
                 bsonWriter.WriteStartArray();
@@ -181,19 +171,19 @@ public sealed class DecimalSerializer : StructSerializerBase<decimal>, IRepresen
                 break;
 
             case BsonType.Decimal128:
-                bsonWriter.WriteDecimal128(_converter.ToDecimal128(value));
+                bsonWriter.WriteDecimal128(Converter.ToDecimal128(value));
                 break;
 
             case BsonType.Double:
-                bsonWriter.WriteDouble(_converter.ToDouble(value));
+                bsonWriter.WriteDouble(Converter.ToDouble(value));
                 break;
 
             case BsonType.Int32:
-                bsonWriter.WriteInt32(_converter.ToInt32(value));
+                bsonWriter.WriteInt32(Converter.ToInt32(value));
                 break;
 
             case BsonType.Int64:
-                bsonWriter.WriteInt64(_converter.ToInt64(value));
+                bsonWriter.WriteInt64(Converter.ToInt64(value));
                 break;
 
             case BsonType.String:
@@ -201,7 +191,7 @@ public sealed class DecimalSerializer : StructSerializerBase<decimal>, IRepresen
                 break;
 
             default:
-                var message = string.Format("'{0}' is not a valid Decimal representation.", _representation);
+                var message = string.Format("'{0}' is not a valid Decimal representation.", Representation);
                 throw new BsonSerializationException(message);
         }
     }
@@ -213,13 +203,13 @@ public sealed class DecimalSerializer : StructSerializerBase<decimal>, IRepresen
     /// <returns>The reconfigured serializer.</returns>
     public DecimalSerializer WithConverter(RepresentationConverter converter)
     {
-        if (converter == _converter)
+        if (converter == Converter)
         {
             return this;
         }
         else
         {
-            return new DecimalSerializer(_representation, converter);
+            return new DecimalSerializer(Representation, converter);
         }
     }
 
@@ -230,13 +220,13 @@ public sealed class DecimalSerializer : StructSerializerBase<decimal>, IRepresen
     /// <returns>The reconfigured serializer.</returns>
     public DecimalSerializer WithRepresentation(BsonType representation)
     {
-        if (representation == _representation)
+        if (representation == Representation)
         {
             return this;
         }
         else
         {
-            return new DecimalSerializer(representation, _converter);
+            return new DecimalSerializer(representation, Converter);
         }
     }
 

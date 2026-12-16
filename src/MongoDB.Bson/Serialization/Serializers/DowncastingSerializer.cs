@@ -68,7 +68,6 @@ public static class DowncastingSerializer
 public sealed class DowncastingSerializer<TBase, TDerived> : SerializerBase<TBase>, IBsonArraySerializer, IBsonDocumentSerializer, IDowncastingSerializer
     where TDerived : TBase
 {
-    private readonly IBsonSerializer<TDerived> _derivedSerializer;
 
     /// <summary>
     /// Initializes a new instance of DowncastingSerializer.
@@ -77,7 +76,7 @@ public sealed class DowncastingSerializer<TBase, TDerived> : SerializerBase<TBas
     /// <exception cref="ArgumentNullException"></exception>
     public DowncastingSerializer(IBsonSerializer<TDerived> derivedSerializer)
     {
-        _derivedSerializer = derivedSerializer ?? throw new ArgumentNullException(nameof(derivedSerializer));
+        DerivedSerializer = derivedSerializer ?? throw new ArgumentNullException(nameof(derivedSerializer));
     }
 
     /// <inheritdoc/>
@@ -86,9 +85,9 @@ public sealed class DowncastingSerializer<TBase, TDerived> : SerializerBase<TBas
     /// <summary>
     /// The serializer for the derived type.
     /// </summary>
-    public IBsonSerializer<TDerived> DerivedSerializer => _derivedSerializer;
+    public IBsonSerializer<TDerived> DerivedSerializer { get; }
 
-    IBsonSerializer IDowncastingSerializer.DerivedSerializer => _derivedSerializer;
+    IBsonSerializer IDowncastingSerializer.DerivedSerializer => DerivedSerializer;
 
     /// <inheritdoc/>
     public Type DerivedType => typeof(TDerived);
@@ -96,7 +95,7 @@ public sealed class DowncastingSerializer<TBase, TDerived> : SerializerBase<TBas
     /// <inheritdoc/>
     public override TBase Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
     {
-        return _derivedSerializer.Deserialize(context);
+        return DerivedSerializer.Deserialize(context);
     }
 
     /// <inheritdoc/>
@@ -107,7 +106,7 @@ public sealed class DowncastingSerializer<TBase, TDerived> : SerializerBase<TBas
         return
             base.Equals(obj) &&
             obj is DowncastingSerializer<TBase, TDerived> other &&
-            object.Equals(_derivedSerializer, other._derivedSerializer);
+            object.Equals(DerivedSerializer, other.DerivedSerializer);
     }
 
     /// <inheritdoc/>
@@ -116,28 +115,28 @@ public sealed class DowncastingSerializer<TBase, TDerived> : SerializerBase<TBas
     /// <inheritdoc/>
     public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, TBase value)
     {
-        _derivedSerializer.Serialize(context, (TDerived)value);
+        DerivedSerializer.Serialize(context, (TDerived)value);
     }
 
     /// <inheritdoc/>
     public bool TryGetItemSerializationInfo(out BsonSerializationInfo serializationInfo)
     {
-        if (_derivedSerializer is IBsonArraySerializer arraySerializer)
+        if (DerivedSerializer is IBsonArraySerializer arraySerializer)
         {
             return arraySerializer.TryGetItemSerializationInfo(out serializationInfo);
         }
 
-        throw new InvalidOperationException($"The class {_derivedSerializer.GetType().FullName} does not implement IBsonArraySerializer.");
+        throw new InvalidOperationException($"The class {DerivedSerializer.GetType().FullName} does not implement IBsonArraySerializer.");
     }
 
     /// <inheritdoc/>
     public bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo)
     {
-        if (_derivedSerializer is IBsonDocumentSerializer documentSerializer)
+        if (DerivedSerializer is IBsonDocumentSerializer documentSerializer)
         {
             return documentSerializer.TryGetMemberSerializationInfo(memberName, out serializationInfo);
         }
 
-        throw new InvalidOperationException($"The class {_derivedSerializer.GetType().FullName} does not implement IBsonDocumentSerializer.");
+        throw new InvalidOperationException($"The class {DerivedSerializer.GetType().FullName} does not implement IBsonDocumentSerializer.");
     }
 }

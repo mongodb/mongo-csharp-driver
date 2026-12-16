@@ -25,16 +25,12 @@ namespace MongoDB.Bson.Serialization.Serializers;
 public sealed class Decimal128Serializer : StructSerializerBase<Decimal128>, IRepresentationConfigurable<Decimal128Serializer>, IRepresentationConverterConfigurable<Decimal128Serializer>
 {
     #region static
-    private static readonly Decimal128Serializer s_instance = new Decimal128Serializer();
-
     /// <summary>
     /// Gets a cached instance of a Decimal128Serializer with Decimal128 representation.
     /// </summary>
-    public static Decimal128Serializer Instance => s_instance;
+    public static Decimal128Serializer Instance { get; } = new Decimal128Serializer();
     #endregion
 
-    private readonly BsonType _representation;
-    private readonly RepresentationConverter _converter;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="Decimal128Serializer"/> class.
@@ -74,8 +70,8 @@ public sealed class Decimal128Serializer : StructSerializerBase<Decimal128>, IRe
                 throw new ArgumentException(message);
         }
 
-        _representation = representation;
-        _converter = converter;
+        Representation = representation;
+        Converter = converter;
     }
 
     /// <summary>
@@ -84,10 +80,7 @@ public sealed class Decimal128Serializer : StructSerializerBase<Decimal128>, IRe
     /// <value>
     /// The converter.
     /// </value>
-    public RepresentationConverter Converter
-    {
-        get { return _converter; }
-    }
+    public RepresentationConverter Converter { get; }
 
     /// <summary>
     /// Gets the representation.
@@ -95,10 +88,7 @@ public sealed class Decimal128Serializer : StructSerializerBase<Decimal128>, IRe
     /// <value>
     /// The representation.
     /// </value>
-    public BsonType Representation
-    {
-        get { return _representation; }
-    }
+    public BsonType Representation { get; }
 
     /// <summary>
     /// Deserializes a value.
@@ -117,13 +107,13 @@ public sealed class Decimal128Serializer : StructSerializerBase<Decimal128>, IRe
                 return bsonReader.ReadDecimal128();
 
             case BsonType.Double:
-                return _converter.ToDecimal128(bsonReader.ReadDouble());
+                return Converter.ToDecimal128(bsonReader.ReadDouble());
 
             case BsonType.Int32:
-                return _converter.ToDecimal128(bsonReader.ReadInt32());
+                return Converter.ToDecimal128(bsonReader.ReadInt32());
 
             case BsonType.Int64:
-                return _converter.ToDecimal128(bsonReader.ReadInt64());
+                return Converter.ToDecimal128(bsonReader.ReadInt64());
 
             case BsonType.String:
                 return JsonConvert.ToDecimal128(bsonReader.ReadString());
@@ -141,8 +131,8 @@ public sealed class Decimal128Serializer : StructSerializerBase<Decimal128>, IRe
         return
             base.Equals(obj) &&
             obj is Decimal128Serializer other &&
-            object.Equals(_converter, other._converter) &&
-            _representation.Equals(other._representation);
+            object.Equals(Converter, other.Converter) &&
+            Representation.Equals(other.Representation);
     }
 
     /// <inheritdoc/>
@@ -158,22 +148,22 @@ public sealed class Decimal128Serializer : StructSerializerBase<Decimal128>, IRe
     {
         var bsonWriter = context.Writer;
 
-        switch (_representation)
+        switch (Representation)
         {
             case BsonType.Decimal128:
                 bsonWriter.WriteDecimal128(value);
                 break;
 
             case BsonType.Double:
-                bsonWriter.WriteDouble(_converter.ToDouble(value));
+                bsonWriter.WriteDouble(Converter.ToDouble(value));
                 break;
 
             case BsonType.Int32:
-                bsonWriter.WriteInt32(_converter.ToInt32(value));
+                bsonWriter.WriteInt32(Converter.ToInt32(value));
                 break;
 
             case BsonType.Int64:
-                bsonWriter.WriteInt64(_converter.ToInt64(value));
+                bsonWriter.WriteInt64(Converter.ToInt64(value));
                 break;
 
             case BsonType.String:
@@ -181,7 +171,7 @@ public sealed class Decimal128Serializer : StructSerializerBase<Decimal128>, IRe
                 break;
 
             default:
-                var message = string.Format("'{0}' is not a valid Decimal128 representation.", _representation);
+                var message = string.Format("'{0}' is not a valid Decimal128 representation.", Representation);
                 throw new BsonSerializationException(message);
         }
     }
@@ -193,13 +183,13 @@ public sealed class Decimal128Serializer : StructSerializerBase<Decimal128>, IRe
     /// <returns>The reconfigured serializer.</returns>
     public Decimal128Serializer WithConverter(RepresentationConverter converter)
     {
-        if (converter == _converter)
+        if (converter == Converter)
         {
             return this;
         }
         else
         {
-            return new Decimal128Serializer(_representation, converter);
+            return new Decimal128Serializer(Representation, converter);
         }
     }
 
@@ -210,13 +200,13 @@ public sealed class Decimal128Serializer : StructSerializerBase<Decimal128>, IRe
     /// <returns>The reconfigured serializer.</returns>
     public Decimal128Serializer WithRepresentation(BsonType representation)
     {
-        if (representation == _representation)
+        if (representation == Representation)
         {
             return this;
         }
         else
         {
-            return new Decimal128Serializer(representation, _converter);
+            return new Decimal128Serializer(representation, Converter);
         }
     }
 

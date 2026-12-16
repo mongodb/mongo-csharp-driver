@@ -23,15 +23,12 @@ namespace MongoDB.Bson.Serialization.Serializers;
 public sealed class CharSerializer : StructSerializerBase<char>, IRepresentationConfigurable<CharSerializer>
 {
     #region static
-    private static readonly CharSerializer s_instance = new();
-
     /// <summary>
     /// Returns the default instance of CharSerializer.
     /// </summary>
-    public static CharSerializer Instance => s_instance;
+    public static CharSerializer Instance { get; } = new();
     #endregion
 
-    private readonly BsonType _representation;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CharSerializer"/> class.
@@ -59,7 +56,7 @@ public sealed class CharSerializer : StructSerializerBase<char>, IRepresentation
                 throw new ArgumentException(message);
         }
 
-        _representation = representation;
+        Representation = representation;
     }
 
     /// <summary>
@@ -68,10 +65,7 @@ public sealed class CharSerializer : StructSerializerBase<char>, IRepresentation
     /// <value>
     /// The representation.
     /// </value>
-    public BsonType Representation
-    {
-        get { return _representation; }
-    }
+    public BsonType Representation { get; }
 
     /// <summary>
     /// Deserializes a value.
@@ -108,7 +102,7 @@ public sealed class CharSerializer : StructSerializerBase<char>, IRepresentation
         return
             base.Equals(obj) &&
             obj is CharSerializer other &&
-            _representation.Equals(other._representation);
+            Representation.Equals(other.Representation);
     }
 
     /// <inheritdoc/>
@@ -124,7 +118,7 @@ public sealed class CharSerializer : StructSerializerBase<char>, IRepresentation
     {
         var bsonWriter = context.Writer;
 
-        switch (_representation)
+        switch (Representation)
         {
             case BsonType.Int32:
                 bsonWriter.WriteInt32((int)value);
@@ -139,7 +133,7 @@ public sealed class CharSerializer : StructSerializerBase<char>, IRepresentation
                 break;
 
             default:
-                var message = string.Format("'{0}' is not a valid Char representation.", _representation);
+                var message = string.Format("'{0}' is not a valid Char representation.", Representation);
                 throw new BsonSerializationException(message);
         }
     }
@@ -151,7 +145,7 @@ public sealed class CharSerializer : StructSerializerBase<char>, IRepresentation
     /// <returns>The reconfigured serializer.</returns>
     public CharSerializer WithRepresentation(BsonType representation)
     {
-        if (representation == _representation)
+        if (representation == Representation)
         {
             return this;
         }

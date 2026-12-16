@@ -25,7 +25,6 @@ namespace MongoDB.Bson.Serialization;
 public sealed class BsonSerializerRegistry : IBsonSerializerRegistry, IHasSerializationDomain
 {
     private readonly ConcurrentDictionary<Type, IBsonSerializer> _cache;
-    private readonly IBsonSerializationDomain _serializationDomain;
     private readonly ConcurrentStack<IBsonSerializationProvider> _serializationProviders;
     private readonly Func<Type, IBsonSerializer> _createSerializer;
 
@@ -39,15 +38,15 @@ public sealed class BsonSerializerRegistry : IBsonSerializerRegistry, IHasSerial
 
     internal BsonSerializerRegistry(IBsonSerializationDomain domain)
     {
-        _serializationDomain = domain;
+        SerializationDomain = domain;
         _cache = new ConcurrentDictionary<Type, IBsonSerializer>();
         _serializationProviders = new ConcurrentStack<IBsonSerializationProvider>();
         _createSerializer = CreateSerializer;
     }
 
-    internal IBsonSerializationDomain SerializationDomain => _serializationDomain;
+    internal IBsonSerializationDomain SerializationDomain { get; }
 
-    IBsonSerializationDomain IHasSerializationDomain.SerializationDomain => _serializationDomain;
+    IBsonSerializationDomain IHasSerializationDomain.SerializationDomain => SerializationDomain;
 
     /// <summary>
     /// Gets the serializer for the specified <paramref name="type" />.
@@ -103,9 +102,9 @@ public sealed class BsonSerializerRegistry : IBsonSerializerRegistry, IHasSerial
         }
         EnsureRegisteringASerializerForThisTypeIsAllowed(type);
         EnsureSerializerIsCompatibleWithType(serializer, type);
-        if (serializer is IHasSerializationDomain hasSerializationDomain && hasSerializationDomain.SerializationDomain != _serializationDomain)
+        if (serializer is IHasSerializationDomain hasSerializationDomain && hasSerializationDomain.SerializationDomain != SerializationDomain)
         {
-            throw new ArgumentException($"Expected serializer to be for serialization domain {_serializationDomain.Name} but was for serialization domain {hasSerializationDomain.SerializationDomain.Name}.");
+            throw new ArgumentException($"Expected serializer to be for serialization domain {SerializationDomain.Name} but was for serialization domain {hasSerializationDomain.SerializationDomain.Name}.");
         }
 
         if (!_cache.TryAdd(type, serializer))
@@ -126,9 +125,9 @@ public sealed class BsonSerializerRegistry : IBsonSerializerRegistry, IHasSerial
         {
             throw new ArgumentNullException("serializationProvider");
         }
-        if (serializationProvider is IHasSerializationDomain hasSerializationDomain && hasSerializationDomain.SerializationDomain != _serializationDomain)
+        if (serializationProvider is IHasSerializationDomain hasSerializationDomain && hasSerializationDomain.SerializationDomain != SerializationDomain)
         {
-            throw new ArgumentException($"Expected serialization provider to be for serialization domain {_serializationDomain.Name} but was for serialization domain {hasSerializationDomain.SerializationDomain.Name}.");
+            throw new ArgumentException($"Expected serialization provider to be for serialization domain {SerializationDomain.Name} but was for serialization domain {hasSerializationDomain.SerializationDomain.Name}.");
         }
 
         _serializationProviders.Push(serializationProvider);
@@ -152,9 +151,9 @@ public sealed class BsonSerializerRegistry : IBsonSerializerRegistry, IHasSerial
         }
         EnsureRegisteringASerializerForThisTypeIsAllowed(type);
         EnsureSerializerIsCompatibleWithType(serializer, type);
-        if (serializer is IHasSerializationDomain hasSerializationDomain && hasSerializationDomain.SerializationDomain != _serializationDomain)
+        if (serializer is IHasSerializationDomain hasSerializationDomain && hasSerializationDomain.SerializationDomain != SerializationDomain)
         {
-            throw new ArgumentException($"Expected serializer to be for serialization domain {_serializationDomain.Name} but was for serialization domain {hasSerializationDomain.SerializationDomain.Name}.");
+            throw new ArgumentException($"Expected serializer to be for serialization domain {SerializationDomain.Name} but was for serialization domain {hasSerializationDomain.SerializationDomain.Name}.");
         }
 
         if (_cache.TryAdd(type, serializer))
@@ -191,9 +190,9 @@ public sealed class BsonSerializerRegistry : IBsonSerializerRegistry, IHasSerial
 
             if (serializer != null)
             {
-                if (serializer is IHasSerializationDomain hasSerializationDomain && hasSerializationDomain.SerializationDomain != _serializationDomain)
+                if (serializer is IHasSerializationDomain hasSerializationDomain && hasSerializationDomain.SerializationDomain != SerializationDomain)
                 {
-                    throw new ArgumentException($"Expected serializer to be for serialization domain {_serializationDomain.Name} but was for serialization domain {hasSerializationDomain.SerializationDomain.Name}.", "serializer");
+                    throw new ArgumentException($"Expected serializer to be for serialization domain {SerializationDomain.Name} but was for serialization domain {hasSerializationDomain.SerializationDomain.Name}.", "serializer");
                 }
 
                 return serializer;

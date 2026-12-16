@@ -23,15 +23,12 @@ namespace MongoDB.Bson.Serialization.Serializers;
 public sealed class StringSerializer : SealedClassSerializerBase<string>, IRepresentationConfigurable<StringSerializer>
 {
     #region static
-    private static readonly StringSerializer s_instance = new StringSerializer();
-
     /// <summary>
     /// Gets a cached instance of a default string serializer.
     /// </summary>
-    public static StringSerializer Instance => s_instance;
+    public static StringSerializer Instance { get; } = new StringSerializer();
     #endregion
 
-    private readonly BsonType _representation;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="StringSerializer"/> class.
@@ -59,7 +56,7 @@ public sealed class StringSerializer : SealedClassSerializerBase<string>, IRepre
                 throw new ArgumentException(message);
         }
 
-        _representation = representation;
+        Representation = representation;
     }
 
     /// <summary>
@@ -68,10 +65,7 @@ public sealed class StringSerializer : SealedClassSerializerBase<string>, IRepre
     /// <value>
     /// The representation.
     /// </value>
-    public BsonType Representation
-    {
-        get { return _representation; }
-    }
+    public BsonType Representation { get; }
 
     /// <inheritdoc/>
     public override bool Equals(object obj)
@@ -81,7 +75,7 @@ public sealed class StringSerializer : SealedClassSerializerBase<string>, IRepre
         return
             base.Equals(obj) &&
             obj is StringSerializer other &&
-            _representation.Equals(other._representation);
+            Representation.Equals(other.Representation);
     }
 
     /// <inheritdoc/>
@@ -101,7 +95,7 @@ public sealed class StringSerializer : SealedClassSerializerBase<string>, IRepre
         switch (bsonType)
         {
             case BsonType.ObjectId:
-                if (_representation == BsonType.ObjectId)
+                if (Representation == BsonType.ObjectId)
                 {
                     return bsonReader.ReadObjectId().ToString();
                 }
@@ -131,7 +125,7 @@ public sealed class StringSerializer : SealedClassSerializerBase<string>, IRepre
     {
         var bsonWriter = context.Writer;
 
-        switch (_representation)
+        switch (Representation)
         {
             case BsonType.ObjectId:
                 bsonWriter.WriteObjectId(ObjectId.Parse(value));
@@ -146,7 +140,7 @@ public sealed class StringSerializer : SealedClassSerializerBase<string>, IRepre
                 break;
 
             default:
-                var message = string.Format("'{0}' is not a valid String representation.", _representation);
+                var message = string.Format("'{0}' is not a valid String representation.", Representation);
                 throw new BsonSerializationException(message);
         }
     }
@@ -158,7 +152,7 @@ public sealed class StringSerializer : SealedClassSerializerBase<string>, IRepre
     /// <returns>The reconfigured serializer.</returns>
     public StringSerializer WithRepresentation(BsonType representation)
     {
-        if (representation == _representation)
+        if (representation == Representation)
         {
             return this;
         }

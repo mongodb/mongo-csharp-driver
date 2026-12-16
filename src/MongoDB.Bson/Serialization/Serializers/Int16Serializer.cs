@@ -25,16 +25,12 @@ namespace MongoDB.Bson.Serialization.Serializers;
 public sealed class Int16Serializer : StructSerializerBase<short>, IRepresentationConfigurable<Int16Serializer>, IRepresentationConverterConfigurable<Int16Serializer>
 {
     #region static
-    private static readonly Int16Serializer s_instance = new();
-
     /// <summary>
     /// Gets a cached instance of an Int16Serializer;
     /// </summary>
-    public static Int16Serializer Instance => s_instance;
+    public static Int16Serializer Instance { get; } = new();
     #endregion
 
-    private readonly BsonType _representation;
-    private readonly RepresentationConverter _converter;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="Int16Serializer"/> class.
@@ -74,8 +70,8 @@ public sealed class Int16Serializer : StructSerializerBase<short>, IRepresentati
                 throw new ArgumentException(message);
         }
 
-        _representation = representation;
-        _converter = converter;
+        Representation = representation;
+        Converter = converter;
     }
 
     /// <summary>
@@ -84,10 +80,7 @@ public sealed class Int16Serializer : StructSerializerBase<short>, IRepresentati
     /// <value>
     /// The converter.
     /// </value>
-    public RepresentationConverter Converter
-    {
-        get { return _converter; }
-    }
+    public RepresentationConverter Converter { get; }
 
     /// <summary>
     /// Gets the representation.
@@ -95,10 +88,7 @@ public sealed class Int16Serializer : StructSerializerBase<short>, IRepresentati
     /// <value>
     /// The representation.
     /// </value>
-    public BsonType Representation
-    {
-        get { return _representation; }
-    }
+    public BsonType Representation { get; }
 
     /// <summary>
     /// Deserializes a value.
@@ -114,16 +104,16 @@ public sealed class Int16Serializer : StructSerializerBase<short>, IRepresentati
         switch (bsonType)
         {
             case BsonType.Decimal128:
-                return _converter.ToInt16(bsonReader.ReadDecimal128());
+                return Converter.ToInt16(bsonReader.ReadDecimal128());
 
             case BsonType.Double:
-                return _converter.ToInt16(bsonReader.ReadDouble());
+                return Converter.ToInt16(bsonReader.ReadDouble());
 
             case BsonType.Int32:
-                return _converter.ToInt16(bsonReader.ReadInt32());
+                return Converter.ToInt16(bsonReader.ReadInt32());
 
             case BsonType.Int64:
-                return _converter.ToInt16(bsonReader.ReadInt64());
+                return Converter.ToInt16(bsonReader.ReadInt64());
 
             case BsonType.String:
                 return JsonConvert.ToInt16(bsonReader.ReadString());
@@ -141,8 +131,8 @@ public sealed class Int16Serializer : StructSerializerBase<short>, IRepresentati
         return
             base.Equals(obj) &&
             obj is Int16Serializer other &&
-            object.Equals(_converter, other._converter) &&
-            _representation.Equals(other._representation);
+            object.Equals(Converter, other.Converter) &&
+            Representation.Equals(other.Representation);
     }
 
     /// <inheritdoc/>
@@ -158,22 +148,22 @@ public sealed class Int16Serializer : StructSerializerBase<short>, IRepresentati
     {
         var bsonWriter = context.Writer;
 
-        switch (_representation)
+        switch (Representation)
         {
             case BsonType.Decimal128:
-                bsonWriter.WriteDecimal128(_converter.ToDecimal128(value));
+                bsonWriter.WriteDecimal128(Converter.ToDecimal128(value));
                 break;
 
             case BsonType.Double:
-                bsonWriter.WriteDouble(_converter.ToDouble(value));
+                bsonWriter.WriteDouble(Converter.ToDouble(value));
                 break;
 
             case BsonType.Int32:
-                bsonWriter.WriteInt32(_converter.ToInt32(value));
+                bsonWriter.WriteInt32(Converter.ToInt32(value));
                 break;
 
             case BsonType.Int64:
-                bsonWriter.WriteInt64(_converter.ToInt64(value));
+                bsonWriter.WriteInt64(Converter.ToInt64(value));
                 break;
 
             case BsonType.String:
@@ -181,7 +171,7 @@ public sealed class Int16Serializer : StructSerializerBase<short>, IRepresentati
                 break;
 
             default:
-                var message = string.Format("'{0}' is not a valid Int16 representation.", _representation);
+                var message = string.Format("'{0}' is not a valid Int16 representation.", Representation);
                 throw new BsonSerializationException(message);
         }
     }
@@ -193,13 +183,13 @@ public sealed class Int16Serializer : StructSerializerBase<short>, IRepresentati
     /// <returns>The reconfigured serializer.</returns>
     public Int16Serializer WithConverter(RepresentationConverter converter)
     {
-        if (converter == _converter)
+        if (converter == Converter)
         {
             return this;
         }
         else
         {
-            return new Int16Serializer(_representation, converter);
+            return new Int16Serializer(Representation, converter);
         }
     }
 
@@ -210,13 +200,13 @@ public sealed class Int16Serializer : StructSerializerBase<short>, IRepresentati
     /// <returns>The reconfigured serializer.</returns>
     public Int16Serializer WithRepresentation(BsonType representation)
     {
-        if (representation == _representation)
+        if (representation == Representation)
         {
             return this;
         }
         else
         {
-            return new Int16Serializer(representation, _converter);
+            return new Int16Serializer(representation, Converter);
         }
     }
 

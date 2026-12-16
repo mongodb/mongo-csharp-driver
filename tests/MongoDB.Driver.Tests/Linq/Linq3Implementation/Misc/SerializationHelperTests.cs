@@ -187,14 +187,12 @@ public class SerializationHelperTests
     public class FakeSerializerWithRepresentation<TValue> : ClassSerializerBase<TValue>, IHasRepresentationSerializer
         where TValue : class
     {
-        private readonly BsonType _representation;
-
         public FakeSerializerWithRepresentation(BsonType representation)
         {
-            _representation = representation;
+            Representation = representation;
         }
 
-        public BsonType Representation => _representation;
+        public BsonType Representation { get; }
     }
 
     public class FakeDocumentSerializer : ClassSerializerBase<object>, IBsonDocumentSerializer

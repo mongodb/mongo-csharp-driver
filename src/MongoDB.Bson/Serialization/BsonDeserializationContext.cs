@@ -23,21 +23,16 @@ namespace MongoDB.Bson.Serialization;
 /// </summary>
 public class BsonDeserializationContext
 {
-    private readonly bool _allowDuplicateElementNames;
-    private readonly IBsonSerializer _dynamicArraySerializer;
-    private readonly IBsonSerializer _dynamicDocumentSerializer;
-    private readonly IBsonReader _reader;
-
     private BsonDeserializationContext(
         IBsonReader reader,
         bool allowDuplicateElementNames,
         IBsonSerializer dynamicArraySerializer,
         IBsonSerializer dynamicDocumentSerializer)
     {
-        _reader = reader;
-        _allowDuplicateElementNames = allowDuplicateElementNames;
-        _dynamicArraySerializer = dynamicArraySerializer;
-        _dynamicDocumentSerializer = dynamicDocumentSerializer;
+        Reader = reader;
+        AllowDuplicateElementNames = allowDuplicateElementNames;
+        DynamicArraySerializer = dynamicArraySerializer;
+        DynamicDocumentSerializer = dynamicDocumentSerializer;
     }
 
     /// <summary>
@@ -46,10 +41,7 @@ public class BsonDeserializationContext
     /// <value>
     /// <c>true</c> if duplicate element names shoud be allowed; otherwise, <c>false</c>.
     /// </value>
-    public bool AllowDuplicateElementNames
-    {
-        get { return _allowDuplicateElementNames; }
-    }
+    public bool AllowDuplicateElementNames { get; }
 
     /// <summary>
     /// Gets the dynamic array serializer.
@@ -57,10 +49,7 @@ public class BsonDeserializationContext
     /// <value>
     /// The dynamic array serializer.
     /// </value>
-    public IBsonSerializer DynamicArraySerializer
-    {
-        get { return _dynamicArraySerializer; }
-    }
+    public IBsonSerializer DynamicArraySerializer { get; }
 
     /// <summary>
     /// Gets the dynamic document serializer.
@@ -68,10 +57,7 @@ public class BsonDeserializationContext
     /// <value>
     /// The dynamic document serializer.
     /// </value>
-    public IBsonSerializer DynamicDocumentSerializer
-    {
-        get { return _dynamicDocumentSerializer; }
-    }
+    public IBsonSerializer DynamicDocumentSerializer { get; }
 
     /// <summary>
     /// Gets the reader.
@@ -79,10 +65,7 @@ public class BsonDeserializationContext
     /// <value>
     /// The reader.
     /// </value>
-    public IBsonReader Reader
-    {
-        get { return _reader; }
-    }
+    public IBsonReader Reader { get; }
 
     /// <summary>
     /// Creates a root context.
@@ -127,7 +110,7 @@ public class BsonDeserializationContext
     public BsonDeserializationContext With(
         Action<Builder> configurator = null)
     {
-        var builder = new Builder(this, _reader);
+        var builder = new Builder(this, Reader);
         if (configurator != null)
         {
             configurator(builder);
@@ -140,11 +123,6 @@ public class BsonDeserializationContext
     /// </summary>
     public class Builder
     {
-        private bool _allowDuplicateElementNames;
-        private IBsonSerializer _dynamicArraySerializer;
-        private IBsonSerializer _dynamicDocumentSerializer;
-        private readonly IBsonReader _reader;
-
         internal Builder(IBsonReader reader, IBsonSerializationDomain serializationDomain)
         {
             if (reader == null)
@@ -156,9 +134,9 @@ public class BsonDeserializationContext
                 throw new ArgumentNullException(nameof(serializationDomain));
             }
 
-            _reader = reader;
-            _dynamicArraySerializer = serializationDomain.BsonDefaults.DynamicArraySerializer;
-            _dynamicDocumentSerializer = serializationDomain.BsonDefaults.DynamicDocumentSerializer;
+            Reader = reader;
+            DynamicArraySerializer = serializationDomain.BsonDefaults.DynamicArraySerializer;
+            DynamicDocumentSerializer = serializationDomain.BsonDefaults.DynamicDocumentSerializer;
         }
 
         internal Builder(BsonDeserializationContext other, IBsonReader reader)
@@ -168,12 +146,12 @@ public class BsonDeserializationContext
                 throw new ArgumentNullException(nameof(reader));
             }
 
-            _reader = reader;
+            Reader = reader;
             if (other != null)
             {
-                _allowDuplicateElementNames = other.AllowDuplicateElementNames;
-                _dynamicArraySerializer = other.DynamicArraySerializer;
-                _dynamicDocumentSerializer = other.DynamicDocumentSerializer;
+                AllowDuplicateElementNames = other.AllowDuplicateElementNames;
+                DynamicArraySerializer = other.DynamicArraySerializer;
+                DynamicDocumentSerializer = other.DynamicDocumentSerializer;
             }
         }
 
@@ -183,11 +161,7 @@ public class BsonDeserializationContext
         /// <value>
         /// <c>true</c> if duplicate element names should be allowed; otherwise, <c>false</c>.
         /// </value>
-        public bool AllowDuplicateElementNames
-        {
-            get { return _allowDuplicateElementNames; }
-            set { _allowDuplicateElementNames = value; }
-        }
+        public bool AllowDuplicateElementNames { get; set; }
 
         /// <summary>
         /// Gets or sets the dynamic array serializer.
@@ -195,11 +169,7 @@ public class BsonDeserializationContext
         /// <value>
         /// The dynamic array serializer.
         /// </value>
-        public IBsonSerializer DynamicArraySerializer
-        {
-            get { return _dynamicArraySerializer; }
-            set { _dynamicArraySerializer = value; }
-        }
+        public IBsonSerializer DynamicArraySerializer { get; set; }
 
         /// <summary>
         /// Gets or sets the dynamic document serializer.
@@ -207,11 +177,7 @@ public class BsonDeserializationContext
         /// <value>
         /// The dynamic document serializer.
         /// </value>
-        public IBsonSerializer DynamicDocumentSerializer
-        {
-            get { return _dynamicDocumentSerializer; }
-            set { _dynamicDocumentSerializer = value; }
-        }
+        public IBsonSerializer DynamicDocumentSerializer { get; set; }
 
         /// <summary>
         /// Gets the reader.
@@ -219,10 +185,7 @@ public class BsonDeserializationContext
         /// <value>
         /// The reader.
         /// </value>
-        public IBsonReader Reader
-        {
-            get { return _reader; }
-        }
+        public IBsonReader Reader { get; }
 
         /// <summary>
         /// Builds the BsonDeserializationContext instance.
@@ -230,7 +193,7 @@ public class BsonDeserializationContext
         /// <returns>A BsonDeserializationContext.</returns>
         internal BsonDeserializationContext Build()
         {
-            return new BsonDeserializationContext(_reader, _allowDuplicateElementNames, _dynamicArraySerializer, _dynamicDocumentSerializer);
+            return new BsonDeserializationContext(Reader, AllowDuplicateElementNames, DynamicArraySerializer, DynamicDocumentSerializer);
         }
     }
 }

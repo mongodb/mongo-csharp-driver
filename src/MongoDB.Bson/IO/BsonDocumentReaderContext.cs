@@ -18,10 +18,6 @@ namespace MongoDB.Bson.IO;
 internal class BsonDocumentReaderContext
 {
     private readonly BsonDocumentReaderContext _parentContext;
-    private readonly ContextType _contextType;
-    private readonly BsonDocument _document;
-    private readonly BsonArray _array;
-    private int _index;
 
     internal BsonDocumentReaderContext(
         BsonDocumentReaderContext parentContext,
@@ -29,8 +25,8 @@ internal class BsonDocumentReaderContext
         BsonArray array)
     {
         _parentContext = parentContext;
-        _contextType = contextType;
-        _array = array;
+        ContextType = contextType;
+        Array = array;
     }
 
     internal BsonDocumentReaderContext(
@@ -39,8 +35,8 @@ internal class BsonDocumentReaderContext
         BsonDocument document)
     {
         _parentContext = parentContext;
-        _contextType = contextType;
-        _document = document;
+        ContextType = contextType;
+        Document = document;
     }
 
     // used by Clone
@@ -52,32 +48,19 @@ internal class BsonDocumentReaderContext
         int index)
     {
         _parentContext = parentContext;
-        _contextType = contextType;
-        _document = document;
-        _array = array;
-        _index = index;
+        ContextType = contextType;
+        Document = document;
+        Array = array;
+        Index = index;
     }
 
-    internal BsonArray Array
-    {
-        get { return _array; }
-    }
+    internal BsonArray Array { get; }
 
-    internal ContextType ContextType
-    {
-        get { return _contextType; }
-    }
+    internal ContextType ContextType { get; }
 
-    internal BsonDocument Document
-    {
-        get { return _document; }
-    }
+    internal BsonDocument Document { get; }
 
-    internal int Index
-    {
-        get { return _index; }
-        set { _index = value; }
-    }
+    internal int Index { get; set; }
 
     /// <summary>
     /// Creates a clone of the context.
@@ -85,14 +68,14 @@ internal class BsonDocumentReaderContext
     /// <returns>A clone of the context.</returns>
     public BsonDocumentReaderContext Clone()
     {
-        return new BsonDocumentReaderContext(_parentContext, _contextType, _document, _array, _index);
+        return new BsonDocumentReaderContext(_parentContext, ContextType, Document, Array, Index);
     }
 
     public bool TryGetNextElement(out BsonElement element)
     {
-        if (_index < _document.ElementCount)
+        if (Index < Document.ElementCount)
         {
-            element = _document.GetElement(_index++);
+            element = Document.GetElement(Index++);
             return true;
         }
         else
@@ -104,9 +87,9 @@ internal class BsonDocumentReaderContext
 
     public bool TryGetNextValue(out BsonValue value)
     {
-        if (_index < _array.Count)
+        if (Index < Array.Count)
         {
-            value = _array[_index++];
+            value = Array[Index++];
             return true;
         }
         else

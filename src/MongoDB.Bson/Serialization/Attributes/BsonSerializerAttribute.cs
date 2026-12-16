@@ -24,7 +24,6 @@ namespace MongoDB.Bson.Serialization.Attributes;
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct | AttributeTargets.Interface | AttributeTargets.Property | AttributeTargets.Field)]
 public class BsonSerializerAttribute : Attribute, IBsonMemberMapAttribute
 {
-    private Type _serializerType;
 
     /// <summary>
     /// Initializes a new instance of the BsonSerializerAttribute class.
@@ -39,17 +38,13 @@ public class BsonSerializerAttribute : Attribute, IBsonMemberMapAttribute
     /// <param name="serializerType">The type of the serializer to use for a class.</param>
     public BsonSerializerAttribute(Type serializerType)
     {
-        _serializerType = serializerType;
+        SerializerType = serializerType;
     }
 
     /// <summary>
     /// Gets or sets the type of the serializer to use for a class.
     /// </summary>
-    public Type SerializerType
-    {
-        get { return _serializerType; }
-        set { _serializerType = value; }
-    }
+    public Type SerializerType { get; set; }
 
     /// <summary>
     /// Applies a modification to the member map.
@@ -87,7 +82,7 @@ public class BsonSerializerAttribute : Attribute, IBsonMemberMapAttribute
             throw new InvalidOperationException(message);
         }
 
-        var serializerTypeInfo = _serializerType.GetTypeInfo();
+        var serializerTypeInfo = SerializerType.GetTypeInfo();
         if (serializerTypeInfo.ContainsGenericParameters && !typeInfo.IsGenericType)
         {
             var message = "Cannot create a serializer because the serializer type is an open generic type and the type to serialize is not generic.";
@@ -98,11 +93,11 @@ public class BsonSerializerAttribute : Attribute, IBsonMemberMapAttribute
         if (serializerTypeInfo.ContainsGenericParameters)
         {
             var genericArguments = typeInfo.GetGenericArguments();
-            closedSerializerType = _serializerType.MakeGenericType(genericArguments);
+            closedSerializerType = SerializerType.MakeGenericType(genericArguments);
         }
         else
         {
-            closedSerializerType = _serializerType;
+            closedSerializerType = SerializerType;
         }
 
         var closedSerializerCtorWithDomain = closedSerializerType.GetConstructor(

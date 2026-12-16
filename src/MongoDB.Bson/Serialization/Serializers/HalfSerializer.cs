@@ -26,16 +26,12 @@ namespace MongoDB.Bson.Serialization.Serializers;
 public sealed class HalfSerializer : StructSerializerBase<Half>, IRepresentationConfigurable<HalfSerializer>, IRepresentationConverterConfigurable<HalfSerializer>
 {
     #region static
-    private static readonly HalfSerializer s_instance = new HalfSerializer();
-
     /// <summary>
     /// Gets the default HalfSerializer.
     /// </summary>
-    public static HalfSerializer Instance => s_instance;
+    public static HalfSerializer Instance { get; } = new HalfSerializer();
     #endregion
 
-    private readonly BsonType _representation;
-    private readonly RepresentationConverter _converter;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="HalfSerializer"/> class.
@@ -74,15 +70,15 @@ public sealed class HalfSerializer : StructSerializerBase<Half>, IRepresentation
                 throw new ArgumentException($"{representation} is not a valid representation for a HalfSerializer.");
         }
 
-        _representation = representation;
-        _converter = converter;
+        Representation = representation;
+        Converter = converter;
     }
 
     /// <inheritdoc/>
-    public RepresentationConverter Converter => _converter;
+    public RepresentationConverter Converter { get; }
 
     /// <inheritdoc/>
-    public BsonType Representation => _representation;
+    public BsonType Representation { get; }
 
     /// <inheritdoc/>
     public override Half Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
@@ -93,16 +89,16 @@ public sealed class HalfSerializer : StructSerializerBase<Half>, IRepresentation
         switch (bsonType)
         {
             case BsonType.Decimal128:
-                return _converter.ToHalf(bsonReader.ReadDecimal128());
+                return Converter.ToHalf(bsonReader.ReadDecimal128());
 
             case BsonType.Double:
-                return _converter.ToHalf(bsonReader.ReadDouble());
+                return Converter.ToHalf(bsonReader.ReadDouble());
 
             case BsonType.Int32:
-                return _converter.ToHalf(bsonReader.ReadInt32());
+                return Converter.ToHalf(bsonReader.ReadInt32());
 
             case BsonType.Int64:
-                return _converter.ToHalf(bsonReader.ReadInt64());
+                return Converter.ToHalf(bsonReader.ReadInt64());
 
             case BsonType.String:
                 return JsonConvert.ToHalf(bsonReader.ReadString());
@@ -120,8 +116,8 @@ public sealed class HalfSerializer : StructSerializerBase<Half>, IRepresentation
         return
             base.Equals(obj) &&
             obj is HalfSerializer other &&
-            _converter.Equals(other._converter) &&
-            _representation.Equals(other._representation);
+            Converter.Equals(other.Converter) &&
+            Representation.Equals(other.Representation);
     }
 
     /// <inheritdoc/>
@@ -132,22 +128,22 @@ public sealed class HalfSerializer : StructSerializerBase<Half>, IRepresentation
     {
         var bsonWriter = context.Writer;
 
-        switch (_representation)
+        switch (Representation)
         {
             case BsonType.Decimal128:
-                bsonWriter.WriteDecimal128(_converter.ToDecimal128(value));
+                bsonWriter.WriteDecimal128(Converter.ToDecimal128(value));
                 break;
 
             case BsonType.Double:
-                bsonWriter.WriteDouble(_converter.ToDouble(value));
+                bsonWriter.WriteDouble(Converter.ToDouble(value));
                 break;
 
             case BsonType.Int32:
-                bsonWriter.WriteInt32(_converter.ToInt32(value));
+                bsonWriter.WriteInt32(Converter.ToInt32(value));
                 break;
 
             case BsonType.Int64:
-                bsonWriter.WriteInt64(_converter.ToInt64(value));
+                bsonWriter.WriteInt64(Converter.ToInt64(value));
                 break;
 
             case BsonType.String:
@@ -155,20 +151,20 @@ public sealed class HalfSerializer : StructSerializerBase<Half>, IRepresentation
                 break;
 
             default:
-                throw new BsonSerializationException($"'{_representation}' is not a valid Half representation.");
+                throw new BsonSerializationException($"'{Representation}' is not a valid Half representation.");
         }
     }
 
     /// <inheritdoc/>
     public HalfSerializer WithConverter(RepresentationConverter converter)
     {
-        return _converter.Equals(converter) ? this : new HalfSerializer(_representation, converter);
+        return Converter.Equals(converter) ? this : new HalfSerializer(Representation, converter);
     }
 
     /// <inheritdoc/>
     public HalfSerializer WithRepresentation(BsonType representation)
     {
-        return _representation == representation ? this : new HalfSerializer(representation);
+        return Representation == representation ? this : new HalfSerializer(representation);
     }
 
     IBsonSerializer IRepresentationConverterConfigurable.WithConverter(RepresentationConverter converter)

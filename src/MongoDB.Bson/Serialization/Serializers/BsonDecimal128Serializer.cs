@@ -20,7 +20,6 @@ namespace MongoDB.Bson.Serialization.Serializers;
 /// </summary>
 public sealed class BsonDecimal128Serializer : BsonValueSerializerBase<BsonDecimal128>
 {
-    private static readonly BsonDecimal128Serializer s_instance = new BsonDecimal128Serializer();
 
     /// <summary>
     /// Initializes a new instance of the BsonBooleanSerializer class.
@@ -33,10 +32,7 @@ public sealed class BsonDecimal128Serializer : BsonValueSerializerBase<BsonDecim
     /// <summary>
     /// Gets an instance of the BsonBooleanSerializer class.
     /// </summary>
-    public static BsonDecimal128Serializer Instance
-    {
-        get { return s_instance; }
-    }
+    public static BsonDecimal128Serializer Instance { get; } = new BsonDecimal128Serializer();
 
     /// <summary>
     /// Deserializes a value.

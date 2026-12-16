@@ -23,13 +23,6 @@ namespace MongoDB.Bson.IO;
 /// </summary>
 public class JsonWriterSettings : BsonWriterSettings
 {
-    private static JsonWriterSettings s_defaults = null; // delay creation to pick up the latest default values
-
-    private bool _indent = false;
-    private string _indentChars = "  ";
-    private string _newLineChars = "\r\n";
-    private JsonOutputMode _outputMode = JsonOutputMode.RelaxedExtendedJson;
-    private Version _shellVersion;
 
     /// <summary>
     /// Initializes a new instance of the JsonWriterSettings class.
@@ -45,77 +38,77 @@ public class JsonWriterSettings : BsonWriterSettings
     {
         get
         {
-            if (s_defaults == null)
+            if (field == null)
             {
-                s_defaults = new JsonWriterSettings();
+                field = new JsonWriterSettings();
             }
-            return s_defaults;
+            return field;
         }
-        set { s_defaults = value; }
-    }
+        set;
+    } = null;
 
     /// <summary>
     /// Gets or sets whether to indent the output.
     /// </summary>
     public bool Indent
     {
-        get { return _indent; }
+        get;
         set
         {
             if (IsFrozen) { throw new InvalidOperationException("JsonWriterSettings is frozen."); }
-            _indent = value;
+            field = value;
         }
-    }
+    } = false;
 
     /// <summary>
     /// Gets or sets the indent characters.
     /// </summary>
     public string IndentChars
     {
-        get { return _indentChars; }
+        get;
         set
         {
             if (IsFrozen) { throw new InvalidOperationException("JsonWriterSettings is frozen."); }
-            _indentChars = value;
+            field = value;
         }
-    }
+    } = "  ";
 
     /// <summary>
     /// Gets or sets the new line characters.
     /// </summary>
     public string NewLineChars
     {
-        get { return _newLineChars; }
+        get;
         set
         {
             if (IsFrozen) { throw new InvalidOperationException("JsonWriterSettings is frozen."); }
-            _newLineChars = value;
+            field = value;
         }
-    }
+    } = "\r\n";
 
     /// <summary>
     /// Gets or sets the output mode.
     /// </summary>
     public JsonOutputMode OutputMode
     {
-        get { return _outputMode; }
+        get;
         set
         {
             if (IsFrozen) { throw new InvalidOperationException("JsonWriterSettings is frozen."); }
-            _outputMode = value;
+            field = value;
         }
-    }
+    } = JsonOutputMode.RelaxedExtendedJson;
 
     /// <summary>
     /// Gets or sets the shell version (used with OutputMode Shell).
     /// </summary>
     public Version ShellVersion
     {
-        get { return _shellVersion; }
+        get;
         set
         {
             if (IsFrozen) { throw new InvalidOperationException("JsonWriterSettings is frozen."); }
-            _shellVersion = value;
+            field = value;
         }
     }
 
@@ -136,12 +129,12 @@ public class JsonWriterSettings : BsonWriterSettings
     {
         var clone = new JsonWriterSettings
         {
-            Indent = _indent,
-            IndentChars = _indentChars,
+            Indent = Indent,
+            IndentChars = IndentChars,
             MaxSerializationDepth = MaxSerializationDepth,
-            NewLineChars = _newLineChars,
-            OutputMode = _outputMode,
-            ShellVersion = _shellVersion
+            NewLineChars = NewLineChars,
+            OutputMode = OutputMode,
+            ShellVersion = ShellVersion
         };
         return clone;
     }

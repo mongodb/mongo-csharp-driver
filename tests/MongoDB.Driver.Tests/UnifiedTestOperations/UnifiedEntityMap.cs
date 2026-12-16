@@ -48,7 +48,6 @@ public sealed class UnifiedEntityMap : IDisposable
 
     #endregion
 
-    private readonly bool _async;
     private readonly Dictionary<string, IEventFormatter> _eventFormatters;
     private readonly LoggingSettings _loggingSettings;
     private readonly BsonDocument _lastKnownClusterTime;
@@ -61,20 +60,14 @@ public sealed class UnifiedEntityMap : IDisposable
     private readonly Dictionary<string, SpanCapturer> _spanCapturers = new();
     private readonly Dictionary<string, ClusterId> _clientIdToClusterId = new();
     private readonly Dictionary<string, IMongoCollection<BsonDocument>> _collections = new();
-    private readonly Dictionary<string, IEnumerator<BsonDocument>> _cursors = new();
     private readonly Dictionary<string, IMongoDatabase> _databases = new();
     private bool _disposed;
     private readonly List<IDisposable> _disposables = new();
-    private readonly Dictionary<string, BsonArray> _errorDocuments = new();
-    private readonly Dictionary<string, BsonArray> _failureDocuments = new();
-    private readonly Dictionary<string, long> _iterationCounts = new();
     private readonly Dictionary<string, Dictionary<string, LogLevel>> _loggingComponents = new();
     private readonly Dictionary<string, BsonValue> _results = new();
     private readonly Dictionary<string, IClientSessionHandle> _sessions = new();
     private readonly Dictionary<string, BsonDocument> _sessionIds = new();
-    private readonly Dictionary<string, long> _successCounts = new();
     private readonly Dictionary<string, Task> _threads = new();
-    private readonly Dictionary<string, ClusterDescription> _topologyDescriptions = new();
 
     private UnifiedEntityMap(
         Dictionary<string, IEventFormatter> eventFormatters,
@@ -84,11 +77,11 @@ public sealed class UnifiedEntityMap : IDisposable
     {
         _eventFormatters = eventFormatters ?? new();
         _loggingSettings = loggingSettings;
-        _async = async;
+        Async = async;
         _lastKnownClusterTime = lastKnownClusterTime;
     }
 
-    public bool Async => _async;
+    public bool Async { get; }
 
     public Dictionary<string, GridFSBucket> Buckets
     {
@@ -149,9 +142,9 @@ public sealed class UnifiedEntityMap : IDisposable
         get
         {
             ThrowIfDisposed();
-            return _cursors;
+            return field;
         }
-    }
+    } = new();
     public Dictionary<string, IMongoDatabase> Databases
     {
         get
@@ -166,9 +159,9 @@ public sealed class UnifiedEntityMap : IDisposable
         get
         {
             ThrowIfDisposed();
-            return _errorDocuments;
+            return field;
         }
-    }
+    } = new();
     public Dictionary<string, EventCapturer> EventCapturers
     {
         get
@@ -192,18 +185,18 @@ public sealed class UnifiedEntityMap : IDisposable
         get
         {
             ThrowIfDisposed();
-            return _failureDocuments;
+            return field;
         }
-    }
+    } = new();
 
     public Dictionary<string, long> IterationCounts
     {
         get
         {
             ThrowIfDisposed();
-            return _iterationCounts;
+            return field;
         }
-    }
+    } = new();
 
     public Dictionary<string, Dictionary<string, LogLevel>> LoggingComponents
     {
@@ -249,9 +242,9 @@ public sealed class UnifiedEntityMap : IDisposable
         get
         {
             ThrowIfDisposed();
-            return _successCounts;
+            return field;
         }
-    }
+    } = new();
 
     public Dictionary<string, Task> Threads
     {
@@ -267,9 +260,9 @@ public sealed class UnifiedEntityMap : IDisposable
         get
         {
             ThrowIfDisposed();
-            return _topologyDescriptions;
+            return field;
         }
-    }
+    } = new();
 
     public void AdjustSessionsClusterTime(BsonDocument clusterTime)
     {
@@ -395,7 +388,7 @@ public sealed class UnifiedEntityMap : IDisposable
                         break;
                     case "client":
                         EnsureIsNotHandled(_clients, id);
-                        var (client, eventCapturers, clientLoggingComponents, clientSpanCapturer) = CreateClient(entity, _async);
+                        var (client, eventCapturers, clientLoggingComponents, clientSpanCapturer) = CreateClient(entity, Async);
                         _clients.Add(id, client);
                         _clientIdToClusterId.Add(id, client.Cluster.ClusterId);
                         foreach (var createdEventCapturer in eventCapturers)

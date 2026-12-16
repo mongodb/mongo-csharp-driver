@@ -23,15 +23,12 @@ namespace MongoDB.Bson.Serialization.Serializers;
 public sealed class ObjectIdSerializer : StructSerializerBase<ObjectId>, IRepresentationConfigurable<ObjectIdSerializer>
 {
     #region static
-    private static readonly ObjectIdSerializer s_instance = new ObjectIdSerializer();
-
     /// <summary>
     /// Gets a cached instance of an ObjectId serializer.
     /// </summary>
-    public static ObjectIdSerializer Instance => s_instance;
+    public static ObjectIdSerializer Instance { get; } = new ObjectIdSerializer();
     #endregion
 
-    private readonly BsonType _representation;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ObjectIdSerializer"/> class.
@@ -58,7 +55,7 @@ public sealed class ObjectIdSerializer : StructSerializerBase<ObjectId>, IRepres
                 throw new ArgumentException(message);
         }
 
-        _representation = representation;
+        Representation = representation;
     }
 
     /// <summary>
@@ -67,10 +64,7 @@ public sealed class ObjectIdSerializer : StructSerializerBase<ObjectId>, IRepres
     /// <value>
     /// The representation.
     /// </value>
-    public BsonType Representation
-    {
-        get { return _representation; }
-    }
+    public BsonType Representation { get; }
 
     /// <summary>
     /// Deserializes a value.
@@ -104,7 +98,7 @@ public sealed class ObjectIdSerializer : StructSerializerBase<ObjectId>, IRepres
         return
             base.Equals(obj) &&
              obj is ObjectIdSerializer other &&
-            _representation.Equals(other._representation);
+            Representation.Equals(other.Representation);
     }
 
     /// <inheritdoc/>
@@ -120,7 +114,7 @@ public sealed class ObjectIdSerializer : StructSerializerBase<ObjectId>, IRepres
     {
         var bsonWriter = context.Writer;
 
-        switch (_representation)
+        switch (Representation)
         {
             case BsonType.ObjectId:
                 bsonWriter.WriteObjectId(value);
@@ -131,7 +125,7 @@ public sealed class ObjectIdSerializer : StructSerializerBase<ObjectId>, IRepres
                 break;
 
             default:
-                var message = string.Format("'{0}' is not a valid ObjectId representation.", _representation);
+                var message = string.Format("'{0}' is not a valid ObjectId representation.", Representation);
                 throw new BsonSerializationException(message);
         }
     }
@@ -143,7 +137,7 @@ public sealed class ObjectIdSerializer : StructSerializerBase<ObjectId>, IRepres
     /// <returns>The reconfigured serializer.</returns>
     public ObjectIdSerializer WithRepresentation(BsonType representation)
     {
-        if (representation == _representation)
+        if (representation == Representation)
         {
             return this;
         }

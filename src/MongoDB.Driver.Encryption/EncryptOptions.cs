@@ -32,11 +32,6 @@ namespace MongoDB.Driver.Encryption;
 /// </remarks>
 public sealed class RangeOptions
 {
-    private readonly BsonValue _max;
-    private readonly BsonValue _min;
-    private readonly int? _precision;
-    private readonly long? _sparsity;
-    private readonly int? _trimFactor;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="RangeOptions"/> class.
@@ -53,29 +48,29 @@ public sealed class RangeOptions
         Optional<long?> sparsity = default,
         Optional<int?> trimFactor = default)
     {
-        _min = min.WithDefault(null);
-        _max = max.WithDefault(null);
-        _precision = precision.WithDefault(null);
-        _sparsity = sparsity.WithDefault(null);
-        _trimFactor = trimFactor.WithDefault(null);
+        Min = min.WithDefault(null);
+        Max = max.WithDefault(null);
+        Precision = precision.WithDefault(null);
+        Sparsity = sparsity.WithDefault(null);
+        TrimFactor = trimFactor.WithDefault(null);
     }
 
     /// <summary>
     /// Minimum value.
     /// </summary>
     /// <remarks>Min is required if precision is set.</remarks>
-    public BsonValue Min => _min;
+    public BsonValue Min { get; }
 
     /// <summary>
     /// Maximum value.
     /// </summary>
     /// <remarks>Max is required if precision is set.</remarks>
-    public BsonValue Max => _max;
+    public BsonValue Max { get; }
 
     /// <summary>
     /// Gets the trim factor.
     /// </summary>
-    public int? TrimFactor => _trimFactor;
+    public int? TrimFactor { get; }
 
     /// <summary>
     /// Gets the precision.
@@ -83,12 +78,12 @@ public sealed class RangeOptions
     /// <remarks>
     /// Precision may only be set for double or decimal128.
     /// </remarks>
-    public int? Precision => _precision;
+    public int? Precision { get; }
 
     /// <summary>
     /// Gets the sparsity.
     /// </summary>
-    public long? Sparsity => _sparsity;
+    public long? Sparsity { get; }
 }
 
 /// <summary>
@@ -99,8 +94,6 @@ public sealed class RangeOptions
 /// </remarks>
 public sealed class PrefixOptions
 {
-    private readonly int _strMaxQueryLength;
-    private readonly int _strMinQueryLength;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="PrefixOptions"/> class.
@@ -114,8 +107,8 @@ public sealed class PrefixOptions
         Ensure.That(strMaxQueryLength >= strMinQueryLength,
             "strMaxQueryLength must be greater than or equal to strMinQueryLength");
 
-        _strMaxQueryLength = strMaxQueryLength;
-        _strMinQueryLength = strMinQueryLength;
+        StrMaxQueryLength = strMaxQueryLength;
+        StrMinQueryLength = strMinQueryLength;
     }
 
     /// <summary>
@@ -124,7 +117,7 @@ public sealed class PrefixOptions
     /// <remarks>
     /// Querying with a longer string will error.
     /// </remarks>
-    public int StrMaxQueryLength => _strMaxQueryLength;
+    public int StrMaxQueryLength { get; }
 
     /// <summary>
     /// Gets the minimum allowed query length.
@@ -132,7 +125,7 @@ public sealed class PrefixOptions
     /// <remarks>
     /// Querying with a shorter string will error.
     /// </remarks>
-    public int StrMinQueryLength => _strMinQueryLength;
+    public int StrMinQueryLength { get; }
 }
 
 /// <summary>
@@ -143,9 +136,6 @@ public sealed class PrefixOptions
 /// </remarks>
 public sealed class SubstringOptions
 {
-    private readonly int _strMaxLength;
-    private readonly int _strMaxQueryLength;
-    private readonly int _strMinQueryLength;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SubstringOptions"/> class.
@@ -164,9 +154,9 @@ public sealed class SubstringOptions
         Ensure.That(strMaxQueryLength >= strMinQueryLength,
             "strMaxQueryLength must be greater than or equal to strMinQueryLength");
 
-        _strMaxLength = strMaxLength;
-        _strMaxQueryLength = strMaxQueryLength;
-        _strMinQueryLength = strMinQueryLength;
+        StrMaxLength = strMaxLength;
+        StrMaxQueryLength = strMaxQueryLength;
+        StrMinQueryLength = strMinQueryLength;
     }
 
     /// <summary>
@@ -175,7 +165,7 @@ public sealed class SubstringOptions
     /// <remarks>
     /// Inserting longer strings will error.
     /// </remarks>
-    public int StrMaxLength => _strMaxLength;
+    public int StrMaxLength { get; }
 
     /// <summary>
     /// Gets the maximum allowed query length.
@@ -183,7 +173,7 @@ public sealed class SubstringOptions
     /// <remarks>
     /// Querying with a longer string will error.
     /// </remarks>
-    public int StrMaxQueryLength => _strMaxQueryLength;
+    public int StrMaxQueryLength { get; }
 
     /// <summary>
     /// Gets the minimum allowed query length.
@@ -191,7 +181,7 @@ public sealed class SubstringOptions
     /// <remarks>
     /// Querying with a shorter string will error.
     /// </remarks>
-    public int StrMinQueryLength => _strMinQueryLength;
+    public int StrMinQueryLength { get; }
 }
 
 /// <summary>
@@ -202,8 +192,6 @@ public sealed class SubstringOptions
 /// </remarks>
 public sealed class SuffixOptions
 {
-    private readonly int _strMaxQueryLength;
-    private readonly int _strMinQueryLength;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SuffixOptions"/> class.
@@ -217,8 +205,8 @@ public sealed class SuffixOptions
         Ensure.That(strMaxQueryLength >= strMinQueryLength,
             "strMaxQueryLength must be greater than or equal to strMinQueryLength");
 
-        _strMaxQueryLength = strMaxQueryLength;
-        _strMinQueryLength = strMinQueryLength;
+        StrMaxQueryLength = strMaxQueryLength;
+        StrMinQueryLength = strMinQueryLength;
     }
 
     /// <summary>
@@ -227,7 +215,7 @@ public sealed class SuffixOptions
     /// <remarks>
     /// Querying with a longer string will error.
     /// </remarks>
-    public int StrMaxQueryLength => _strMaxQueryLength;
+    public int StrMaxQueryLength { get; }
 
     /// <summary>
     /// Gets the minimum allowed query length.
@@ -235,7 +223,7 @@ public sealed class SuffixOptions
     /// <remarks>
     /// Querying with a shorter string will error.
     /// </remarks>
-    public int StrMinQueryLength => _strMinQueryLength;
+    public int StrMinQueryLength { get; }
 }
 
 /// <summary>
@@ -247,11 +235,6 @@ public sealed class SuffixOptions
 /// </remarks>
 public sealed class StringOptions
 {
-    private readonly bool _caseSensitive;
-    private readonly bool _diacriticSensitive;
-    private readonly PrefixOptions _prefixOptions;
-    private readonly SubstringOptions _substringOptions;
-    private readonly SuffixOptions _suffixOptions;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="StringOptions"/> class.
@@ -268,37 +251,37 @@ public sealed class StringOptions
         Optional<SubstringOptions> substringOptions = default,
         Optional<SuffixOptions> suffixOptions = default)
     {
-        _caseSensitive = caseSensitive;
-        _diacriticSensitive = diacriticSensitive;
-        _prefixOptions = prefixOptions.WithDefault(null);
-        _substringOptions = substringOptions.WithDefault(null);
-        _suffixOptions = suffixOptions.WithDefault(null);
+        CaseSensitive = caseSensitive;
+        DiacriticSensitive = diacriticSensitive;
+        PrefixOptions = prefixOptions.WithDefault(null);
+        SubstringOptions = substringOptions.WithDefault(null);
+        SuffixOptions = suffixOptions.WithDefault(null);
     }
 
     /// <summary>
     /// Gets whether string indexes for this field are case-sensitive.
     /// </summary>
-    public bool CaseSensitive => _caseSensitive;
+    public bool CaseSensitive { get; }
 
     /// <summary>
     /// Gets whether string indexes for this field are diacritic sensitive.
     /// </summary>
-    public bool DiacriticSensitive => _diacriticSensitive;
+    public bool DiacriticSensitive { get; }
 
     /// <summary>
     /// Gets the prefix options.
     /// </summary>
-    public PrefixOptions PrefixOptions => _prefixOptions;
+    public PrefixOptions PrefixOptions { get; }
 
     /// <summary>
     /// Gets the substring options.
     /// </summary>
-    public SubstringOptions SubstringOptions => _substringOptions;
+    public SubstringOptions SubstringOptions { get; }
 
     /// <summary>
     /// Gets the suffix options.
     /// </summary>
-    public SuffixOptions SuffixOptions => _suffixOptions;
+    public SuffixOptions SuffixOptions { get; }
 }
 
 /// <summary>
@@ -318,13 +301,6 @@ public class EncryptOptions
     private static readonly string[] s_validStringQueryTypes = ["prefix", "substring", "suffix"];
     #endregion
 
-    private readonly string _algorithm;
-    private readonly string _alternateKeyName;
-    private readonly long? _contentionFactor;
-    private readonly Guid? _keyId;
-    private readonly RangeOptions _rangeOptions;
-    private readonly StringOptions _stringOptions;
-    private readonly string _queryType;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="EncryptOptions"/> class.
@@ -346,18 +322,18 @@ public class EncryptOptions
         Ensure.IsNotNull(algorithm, nameof(algorithm));
         if (Enum.TryParse<EncryptionAlgorithm>(algorithm, out var @enum))
         {
-            _algorithm = ConvertEnumAlgorithmToString(@enum);
+            Algorithm = ConvertEnumAlgorithmToString(@enum);
         }
         else
         {
-            _algorithm = algorithm;
+            Algorithm = algorithm;
         }
 
-        _alternateKeyName = alternateKeyName.WithDefault(null);
-        _contentionFactor = contentionFactor.WithDefault(null);
-        _keyId = keyId.WithDefault(null);
-        _rangeOptions = rangeOptions.WithDefault(null);
-        _queryType = queryType.WithDefault(null);
+        AlternateKeyName = alternateKeyName.WithDefault(null);
+        ContentionFactor = contentionFactor.WithDefault(null);
+        KeyId = keyId.WithDefault(null);
+        RangeOptions = rangeOptions.WithDefault(null);
+        QueryType = queryType.WithDefault(null);
         EnsureThatOptionsAreValid();
     }
 
@@ -382,18 +358,18 @@ public class EncryptOptions
         Ensure.IsNotNull(stringOptions, nameof(stringOptions));
         if (Enum.TryParse<EncryptionAlgorithm>(algorithm, out var @enum))
         {
-            _algorithm = ConvertEnumAlgorithmToString(@enum);
+            Algorithm = ConvertEnumAlgorithmToString(@enum);
         }
         else
         {
-            _algorithm = algorithm;
+            Algorithm = algorithm;
         }
 
-        _alternateKeyName = alternateKeyName.WithDefault(null);
-        _contentionFactor = contentionFactor.WithDefault(null);
-        _keyId = keyId.WithDefault(null);
-        _stringOptions = stringOptions;
-        _queryType = queryType.WithDefault(null);
+        AlternateKeyName = alternateKeyName.WithDefault(null);
+        ContentionFactor = contentionFactor.WithDefault(null);
+        KeyId = keyId.WithDefault(null);
+        StringOptions = stringOptions;
+        QueryType = queryType.WithDefault(null);
         EnsureThatOptionsAreValid();
     }
 
@@ -455,7 +431,7 @@ public class EncryptOptions
     /// <value>
     /// The algorithm.
     /// </value>
-    public string Algorithm => _algorithm;
+    public string Algorithm { get; }
 
     /// <summary>
     /// Gets the alternate key name.
@@ -463,7 +439,7 @@ public class EncryptOptions
     /// <value>
     /// The alternate key name.
     /// </value>
-    public string AlternateKeyName => _alternateKeyName;
+    public string AlternateKeyName { get; }
 
     /// <summary>
     /// Gets the contention factor.
@@ -471,7 +447,7 @@ public class EncryptOptions
     /// <value>
     /// The contention factor.
     /// </value>
-    public long? ContentionFactor => _contentionFactor;
+    public long? ContentionFactor { get; }
 
     /// <summary>
     /// Gets the key identifier.
@@ -479,7 +455,7 @@ public class EncryptOptions
     /// <value>
     /// The key identifier.
     /// </value>
-    public Guid? KeyId => _keyId;
+    public Guid? KeyId { get; }
 
     /// <summary>
     /// Gets the query type.
@@ -490,7 +466,7 @@ public class EncryptOptions
     /// <remarks>
     /// Currently, we only support "equality", "range", "prefix", "substring" or "suffix" queryTypes.
     /// </remarks>
-    public string QueryType => _queryType;
+    public string QueryType { get; }
 
     /// <summary>
     /// Gets the range options.
@@ -503,7 +479,7 @@ public class EncryptOptions
     /// RangeOpts specifies index options for a Queryable Encryption field supporting "range" queries.
     /// RangeOptions only applies when algorithm is "range".
     /// </remarks>
-    public RangeOptions RangeOptions => _rangeOptions;
+    public RangeOptions RangeOptions { get; }
 
     /// <summary>
     /// Gets the string options.
@@ -512,7 +488,7 @@ public class EncryptOptions
     /// StringOptions specifies options for a Queryable Encryption field that supports the "prefix", "substring", and "suffix" query types.
     /// StringOptions only applies when the encryption algorithm is "String".
     /// </remarks>
-    public StringOptions StringOptions => _stringOptions;
+    public StringOptions StringOptions { get; }
 
     /// <summary>
     /// Returns a new EncryptOptions instance with some settings changed.
@@ -533,12 +509,12 @@ public class EncryptOptions
         Optional<RangeOptions> rangeOptions = default)
     {
         return new EncryptOptions(
-            algorithm: algorithm.WithDefault(_algorithm),
-            alternateKeyName: alternateKeyName.WithDefault(_alternateKeyName),
-            keyId: keyId.WithDefault(_keyId),
-            contentionFactor: contentionFactor.WithDefault(_contentionFactor),
-            queryType: queryType.WithDefault(_queryType),
-            rangeOptions: rangeOptions.WithDefault(_rangeOptions));
+            algorithm: algorithm.WithDefault(Algorithm),
+            alternateKeyName: alternateKeyName.WithDefault(AlternateKeyName),
+            keyId: keyId.WithDefault(KeyId),
+            contentionFactor: contentionFactor.WithDefault(ContentionFactor),
+            queryType: queryType.WithDefault(QueryType),
+            rangeOptions: rangeOptions.WithDefault(RangeOptions));
     }
 
     /// <summary>
@@ -560,40 +536,40 @@ public class EncryptOptions
         Optional<string> queryType = default)
     {
         return new EncryptOptions(
-            algorithm: algorithm.WithDefault(_algorithm),
-            alternateKeyName: alternateKeyName.WithDefault(_alternateKeyName),
-            contentionFactor: contentionFactor.WithDefault(_contentionFactor),
-            keyId: keyId.WithDefault(_keyId),
-            queryType: queryType.WithDefault(_queryType),
+            algorithm: algorithm.WithDefault(Algorithm),
+            alternateKeyName: alternateKeyName.WithDefault(AlternateKeyName),
+            contentionFactor: contentionFactor.WithDefault(ContentionFactor),
+            keyId: keyId.WithDefault(KeyId),
+            queryType: queryType.WithDefault(QueryType),
             stringOptions: stringOptions);
     }
 
     private void EnsureThatOptionsAreValid()
     {
-        Ensure.That(!(!_keyId.HasValue && _alternateKeyName == null), "Key Id and AlternateKeyName may not both be null.");
-        Ensure.That(!(_keyId.HasValue && _alternateKeyName != null), "Key Id and AlternateKeyName may not both be set.");
-        Ensure.That(!(_contentionFactor.HasValue && (_algorithm != EncryptionAlgorithm.Indexed.ToString() && _algorithm != EncryptionAlgorithm.Range.ToString() && _algorithm != EncryptionAlgorithm.String.ToString())), "ContentionFactor only applies for Indexed, Range, or String algorithm.");
-        Ensure.That(!(_queryType != null && (_algorithm != EncryptionAlgorithm.Indexed.ToString() && _algorithm != EncryptionAlgorithm.Range.ToString() && _algorithm != EncryptionAlgorithm.String.ToString())), "QueryType only applies for Indexed, Range, or String algorithm.");
-        Ensure.That(!(_rangeOptions != null && _algorithm != EncryptionAlgorithm.Range.ToString()), "RangeOptions only applies for Range algorithm.");
-        Ensure.That(!(_stringOptions != null && _algorithm != EncryptionAlgorithm.String.ToString()), "StringOptions only applies for String algorithm.");
+        Ensure.That(!(!KeyId.HasValue && AlternateKeyName == null), "Key Id and AlternateKeyName may not both be null.");
+        Ensure.That(!(KeyId.HasValue && AlternateKeyName != null), "Key Id and AlternateKeyName may not both be set.");
+        Ensure.That(!(ContentionFactor.HasValue && (Algorithm != EncryptionAlgorithm.Indexed.ToString() && Algorithm != EncryptionAlgorithm.Range.ToString() && Algorithm != EncryptionAlgorithm.String.ToString())), "ContentionFactor only applies for Indexed, Range, or String algorithm.");
+        Ensure.That(!(QueryType != null && (Algorithm != EncryptionAlgorithm.Indexed.ToString() && Algorithm != EncryptionAlgorithm.Range.ToString() && Algorithm != EncryptionAlgorithm.String.ToString())), "QueryType only applies for Indexed, Range, or String algorithm.");
+        Ensure.That(!(RangeOptions != null && Algorithm != EncryptionAlgorithm.Range.ToString()), "RangeOptions only applies for Range algorithm.");
+        Ensure.That(!(StringOptions != null && Algorithm != EncryptionAlgorithm.String.ToString()), "StringOptions only applies for String algorithm.");
 
-        if (_algorithm == EncryptionAlgorithm.String.ToString() && _queryType != null)
+        if (Algorithm == EncryptionAlgorithm.String.ToString() && QueryType != null)
         {
             Ensure.That(
-                s_validStringQueryTypes.Contains(_queryType),
-                $"QueryType '{_queryType}' is not valid for String algorithm. Use: {string.Join(", ", s_validStringQueryTypes)}.");
+                s_validStringQueryTypes.Contains(QueryType),
+                $"QueryType '{QueryType}' is not valid for String algorithm. Use: {string.Join(", ", s_validStringQueryTypes)}.");
         }
 
-        if (_stringOptions != null && _queryType != null)
+        if (StringOptions != null && QueryType != null)
         {
             Ensure.That(
-                !(_queryType == "prefix" && _stringOptions.PrefixOptions == null),
+                !(QueryType == "prefix" && StringOptions.PrefixOptions == null),
                 "PrefixOptions must be set when queryType is 'prefix'");
             Ensure.That(
-                !(_queryType == "substring" && _stringOptions.SubstringOptions == null),
+                !(QueryType == "substring" && StringOptions.SubstringOptions == null),
                 "SubstringOptions must be set when queryType is 'substring'");
             Ensure.That(
-                !(_queryType == "suffix" && _stringOptions.SuffixOptions == null),
+                !(QueryType == "suffix" && StringOptions.SuffixOptions == null),
                 "SuffixOptions must be set when queryType is 'suffix'");
         }
     }

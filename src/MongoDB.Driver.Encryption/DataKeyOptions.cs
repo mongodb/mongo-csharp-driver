@@ -23,9 +23,6 @@ namespace MongoDB.Driver.Encryption;
 /// </summary>
 public class DataKeyOptions
 {
-    private readonly IReadOnlyList<string> _alternateKeyNames;
-    private readonly BsonBinaryData _keyMaterial;
-    private readonly BsonDocument _masterKey;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DataKeyOptions"/> class.
@@ -38,9 +35,9 @@ public class DataKeyOptions
         Optional<BsonDocument> masterKey = default,
         Optional<BsonBinaryData> keyMaterial = default)
     {
-        _alternateKeyNames = alternateKeyNames.WithDefault(null);
-        _keyMaterial = keyMaterial.WithDefault(null);
-        _masterKey = masterKey.WithDefault(null);
+        AlternateKeyNames = alternateKeyNames.WithDefault(null);
+        KeyMaterial = keyMaterial.WithDefault(null);
+        MasterKey = masterKey.WithDefault(null);
     }
 
     /// <summary>
@@ -49,7 +46,7 @@ public class DataKeyOptions
     /// <value>
     /// The alternate key names.
     /// </value>
-    public IReadOnlyList<string> AlternateKeyNames => _alternateKeyNames;
+    public IReadOnlyList<string> AlternateKeyNames { get; }
 
     /// <summary>
     /// Gets the key material.
@@ -57,7 +54,7 @@ public class DataKeyOptions
     /// <value>
     /// The key material.
     /// </value>
-    public BsonBinaryData KeyMaterial => _keyMaterial;
+    public BsonBinaryData KeyMaterial { get; }
 
     /// <summary>
     /// Gets the master key.
@@ -65,7 +62,7 @@ public class DataKeyOptions
     /// <value>
     /// The master key.
     /// </value>
-    public BsonDocument MasterKey => _masterKey;
+    public BsonDocument MasterKey { get; }
 
     /// <summary>
     /// Returns a new DataKeyOptions instance with some settings changed.
@@ -79,7 +76,7 @@ public class DataKeyOptions
         Optional<BsonDocument> masterKey = default,
         Optional<BsonBinaryData> keyMaterial = default) =>
         new DataKeyOptions(
-            alternateKeyNames: Optional.Create(alternateKeyNames.WithDefault(_alternateKeyNames)),
-            masterKey: Optional.Create(masterKey.WithDefault(_masterKey)),
-            keyMaterial: Optional.Create(keyMaterial.WithDefault(_keyMaterial)));
+            alternateKeyNames: Optional.Create(alternateKeyNames.WithDefault(AlternateKeyNames)),
+            masterKey: Optional.Create(masterKey.WithDefault(MasterKey)),
+            keyMaterial: Optional.Create(keyMaterial.WithDefault(KeyMaterial)));
 }

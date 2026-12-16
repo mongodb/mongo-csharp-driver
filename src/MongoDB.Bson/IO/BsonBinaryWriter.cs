@@ -25,9 +25,7 @@ namespace MongoDB.Bson.IO;
 public class BsonBinaryWriter : BsonWriter
 {
 #pragma warning disable CA2213 // Disposable never disposed
-    private readonly Stream _baseStream;
 #pragma warning restore CA2213 // Disposable never disposed
-    private readonly BsonStream _bsonStream;
     private BsonBinaryWriterContext _context;
     private readonly Stack<BsonBinaryWriterContext> _contextStack = new(4);
 
@@ -57,8 +55,8 @@ public class BsonBinaryWriter : BsonWriter
             throw new ArgumentException("The stream must be capable of seeking.", "stream");
         }
 
-        _baseStream = stream;
-        _bsonStream = (stream as BsonStream) ?? new BsonStreamAdapter(stream);
+        BaseStream = stream;
+        BsonStream = (stream as BsonStream) ?? new BsonStreamAdapter(stream);
 
         _context = new(ContextType.TopLevel, 0);
         State = BsonWriterState.Initial;
@@ -70,10 +68,7 @@ public class BsonBinaryWriter : BsonWriter
     /// <value>
     /// The base stream.
     /// </value>
-    public Stream BaseStream
-    {
-        get { return _baseStream; }
-    }
+    public Stream BaseStream { get; }
 
     /// <summary>
     /// Gets the BSON stream.
@@ -81,15 +76,12 @@ public class BsonBinaryWriter : BsonWriter
     /// <value>
     /// The BSON stream.
     /// </value>
-    public BsonStream BsonStream
-    {
-        get { return _bsonStream; }
-    }
+    public BsonStream BsonStream { get; }
 
     /// <inheritdoc />
     public override long Position
     {
-        get { return _baseStream.Position; }
+        get { return BaseStream.Position; }
     }
 
     /// <summary>
@@ -131,7 +123,7 @@ public class BsonBinaryWriter : BsonWriter
         {
             throw new InvalidOperationException("Flush called before BsonBinaryWriter was finished writing to buffer.");
         }
-        _bsonStream.Flush();
+        BsonStream.Flush();
     }
 
 #pragma warning disable 618 // about obsolete BsonBinarySubType.OldBinary
@@ -154,21 +146,21 @@ public class BsonBinaryWriter : BsonWriter
             subType = BsonBinarySubType.Binary; // replace obsolete OldBinary with new Binary sub type
         }
 
-        _bsonStream.WriteBsonType(BsonType.Binary);
+        BsonStream.WriteBsonType(BsonType.Binary);
         WriteNameHelper();
         if (subType == BsonBinarySubType.OldBinary)
         {
             // sub type OldBinary has two sizes (for historical reasons)
-            _bsonStream.WriteInt32(bytes.Length + 4);
-            _bsonStream.WriteBinarySubType(subType);
-            _bsonStream.WriteInt32(bytes.Length);
+            BsonStream.WriteInt32(bytes.Length + 4);
+            BsonStream.WriteBinarySubType(subType);
+            BsonStream.WriteInt32(bytes.Length);
         }
         else
         {
-            _bsonStream.WriteInt32(bytes.Length);
-            _bsonStream.WriteBinarySubType(subType);
+            BsonStream.WriteInt32(bytes.Length);
+            BsonStream.WriteBinarySubType(subType);
         }
-        _bsonStream.WriteBytes(bytes, 0, bytes.Length);
+        BsonStream.WriteBytes(bytes, 0, bytes.Length);
 
         State = GetNextState();
     }
@@ -186,9 +178,9 @@ public class BsonBinaryWriter : BsonWriter
             ThrowInvalidState("WriteBoolean", BsonWriterState.Value);
         }
 
-        _bsonStream.WriteBsonType(BsonType.Boolean);
+        BsonStream.WriteBsonType(BsonType.Boolean);
         WriteNameHelper();
-        _bsonStream.WriteBoolean(value);
+        BsonStream.WriteBoolean(value);
 
         State = GetNextState();
     }
@@ -205,11 +197,11 @@ public class BsonBinaryWriter : BsonWriter
             ThrowInvalidState("WriteBytes", BsonWriterState.Value);
         }
 
-        _bsonStream.WriteBsonType(BsonType.Binary);
+        BsonStream.WriteBsonType(BsonType.Binary);
         WriteNameHelper();
-        _bsonStream.WriteInt32(bytes.Length);
-        _bsonStream.WriteBinarySubType(BsonBinarySubType.Binary);
-        _bsonStream.WriteBytes(bytes, 0, bytes.Length);
+        BsonStream.WriteInt32(bytes.Length);
+        BsonStream.WriteBinarySubType(BsonBinarySubType.Binary);
+        BsonStream.WriteBytes(bytes, 0, bytes.Length);
 
         State = GetNextState();
     }
@@ -226,9 +218,9 @@ public class BsonBinaryWriter : BsonWriter
             ThrowInvalidState("WriteDateTime", BsonWriterState.Value);
         }
 
-        _bsonStream.WriteBsonType(BsonType.DateTime);
+        BsonStream.WriteBsonType(BsonType.DateTime);
         WriteNameHelper();
-        _bsonStream.WriteInt64(value);
+        BsonStream.WriteInt64(value);
 
         State = GetNextState();
     }
@@ -242,9 +234,9 @@ public class BsonBinaryWriter : BsonWriter
             ThrowInvalidState(nameof(WriteDecimal128), BsonWriterState.Value);
         }
 
-        _bsonStream.WriteBsonType(BsonType.Decimal128);
+        BsonStream.WriteBsonType(BsonType.Decimal128);
         WriteNameHelper();
-        _bsonStream.WriteDecimal128(value);
+        BsonStream.WriteDecimal128(value);
 
         State = GetNextState();
     }
@@ -261,9 +253,9 @@ public class BsonBinaryWriter : BsonWriter
             ThrowInvalidState("WriteDouble", BsonWriterState.Value);
         }
 
-        _bsonStream.WriteBsonType(BsonType.Double);
+        BsonStream.WriteBsonType(BsonType.Double);
         WriteNameHelper();
-        _bsonStream.WriteDouble(value);
+        BsonStream.WriteDouble(value);
 
         State = GetNextState();
     }
@@ -284,7 +276,7 @@ public class BsonBinaryWriter : BsonWriter
         }
 
         base.WriteEndArray();
-        _bsonStream.WriteByte(0);
+        BsonStream.WriteByte(0);
         BackpatchSize(); // size of document
 
         PopContext();
@@ -307,7 +299,7 @@ public class BsonBinaryWriter : BsonWriter
         }
 
         base.WriteEndDocument();
-        _bsonStream.WriteByte(0);
+        BsonStream.WriteByte(0);
         BackpatchSize(); // size of document
 
         PopContext();
@@ -338,9 +330,9 @@ public class BsonBinaryWriter : BsonWriter
             ThrowInvalidState("WriteInt32", BsonWriterState.Value);
         }
 
-        _bsonStream.WriteBsonType(BsonType.Int32);
+        BsonStream.WriteBsonType(BsonType.Int32);
         WriteNameHelper();
-        _bsonStream.WriteInt32(value);
+        BsonStream.WriteInt32(value);
 
         State = GetNextState();
     }
@@ -357,9 +349,9 @@ public class BsonBinaryWriter : BsonWriter
             ThrowInvalidState("WriteInt64", BsonWriterState.Value);
         }
 
-        _bsonStream.WriteBsonType(BsonType.Int64);
+        BsonStream.WriteBsonType(BsonType.Int64);
         WriteNameHelper();
-        _bsonStream.WriteInt64(value);
+        BsonStream.WriteInt64(value);
 
         State = GetNextState();
     }
@@ -376,9 +368,9 @@ public class BsonBinaryWriter : BsonWriter
             ThrowInvalidState("WriteJavaScript", BsonWriterState.Value);
         }
 
-        _bsonStream.WriteBsonType(BsonType.JavaScript);
+        BsonStream.WriteBsonType(BsonType.JavaScript);
         WriteNameHelper();
-        _bsonStream.WriteString(code, Settings.Encoding);
+        BsonStream.WriteString(code, Settings.Encoding);
 
         State = GetNextState();
     }
@@ -395,12 +387,12 @@ public class BsonBinaryWriter : BsonWriter
             ThrowInvalidState("WriteJavaScriptWithScope", BsonWriterState.Value);
         }
 
-        _bsonStream.WriteBsonType(BsonType.JavaScriptWithScope);
+        BsonStream.WriteBsonType(BsonType.JavaScriptWithScope);
         WriteNameHelper();
 
-        PushContext(new(ContextType.JavaScriptWithScope, _bsonStream.Position));
-        _bsonStream.WriteInt32(0); // reserve space for size of JavaScript with scope value
-        _bsonStream.WriteString(code, Settings.Encoding);
+        PushContext(new(ContextType.JavaScriptWithScope, BsonStream.Position));
+        BsonStream.WriteInt32(0); // reserve space for size of JavaScript with scope value
+        BsonStream.WriteString(code, Settings.Encoding);
 
         State = BsonWriterState.ScopeDocument;
     }
@@ -416,7 +408,7 @@ public class BsonBinaryWriter : BsonWriter
             ThrowInvalidState("WriteMaxKey", BsonWriterState.Value);
         }
 
-        _bsonStream.WriteBsonType(BsonType.MaxKey);
+        BsonStream.WriteBsonType(BsonType.MaxKey);
         WriteNameHelper();
 
         State = GetNextState();
@@ -433,7 +425,7 @@ public class BsonBinaryWriter : BsonWriter
             ThrowInvalidState("WriteMinKey", BsonWriterState.Value);
         }
 
-        _bsonStream.WriteBsonType(BsonType.MinKey);
+        BsonStream.WriteBsonType(BsonType.MinKey);
         WriteNameHelper();
 
         State = GetNextState();
@@ -450,7 +442,7 @@ public class BsonBinaryWriter : BsonWriter
             ThrowInvalidState("WriteNull", BsonWriterState.Value);
         }
 
-        _bsonStream.WriteBsonType(BsonType.Null);
+        BsonStream.WriteBsonType(BsonType.Null);
         WriteNameHelper();
 
         State = GetNextState();
@@ -468,9 +460,9 @@ public class BsonBinaryWriter : BsonWriter
             ThrowInvalidState("WriteObjectId", BsonWriterState.Value);
         }
 
-        _bsonStream.WriteBsonType(BsonType.ObjectId);
+        BsonStream.WriteBsonType(BsonType.ObjectId);
         WriteNameHelper();
-        _bsonStream.WriteObjectId(objectId);
+        BsonStream.WriteObjectId(objectId);
 
         State = GetNextState();
     }
@@ -488,9 +480,9 @@ public class BsonBinaryWriter : BsonWriter
         }
         var length = RawBsonSliceHelper.GetValidatedLength(slice, nameof(slice));
 
-        _bsonStream.WriteBsonType(BsonType.Array);
+        BsonStream.WriteBsonType(BsonType.Array);
         WriteNameHelper();
-        _bsonStream.WriteSlice(slice, 0, length);
+        BsonStream.WriteSlice(slice, 0, length);
 
         State = GetNextState();
     }
@@ -510,10 +502,10 @@ public class BsonBinaryWriter : BsonWriter
 
         if (State == BsonWriterState.Value)
         {
-            _bsonStream.WriteBsonType(BsonType.Document);
+            BsonStream.WriteBsonType(BsonType.Document);
             WriteNameHelper();
         }
-        _bsonStream.WriteSlice(slice, 0, length);
+        BsonStream.WriteSlice(slice, 0, length);
 
         if (_context.ContextType == ContextType.TopLevel)
         {
@@ -542,10 +534,10 @@ public class BsonBinaryWriter : BsonWriter
             ThrowInvalidState("WriteRegularExpression", BsonWriterState.Value);
         }
 
-        _bsonStream.WriteBsonType(BsonType.RegularExpression);
+        BsonStream.WriteBsonType(BsonType.RegularExpression);
         WriteNameHelper();
-        _bsonStream.WriteCString(regex.Pattern);
-        _bsonStream.WriteCString(regex.Options);
+        BsonStream.WriteCString(regex.Pattern);
+        BsonStream.WriteCString(regex.Options);
 
         State = GetNextState();
     }
@@ -562,11 +554,11 @@ public class BsonBinaryWriter : BsonWriter
         }
 
         base.WriteStartArray();
-        _bsonStream.WriteBsonType(BsonType.Array);
+        BsonStream.WriteBsonType(BsonType.Array);
         WriteNameHelper();
 
-        PushContext(new(ContextType.Array, _bsonStream.Position));
-        _bsonStream.WriteInt32(0); // reserve space for size
+        PushContext(new(ContextType.Array, BsonStream.Position));
+        BsonStream.WriteInt32(0); // reserve space for size
 
         State = BsonWriterState.Value;
     }
@@ -585,12 +577,12 @@ public class BsonBinaryWriter : BsonWriter
         base.WriteStartDocument();
         if (State == BsonWriterState.Value)
         {
-            _bsonStream.WriteBsonType(BsonType.Document);
+            BsonStream.WriteBsonType(BsonType.Document);
             WriteNameHelper();
         }
         var contextType = (State == BsonWriterState.ScopeDocument) ? ContextType.ScopeDocument : ContextType.Document;
-        PushContext(new(contextType, _bsonStream.Position));
-        _bsonStream.WriteInt32(0); // reserve space for size
+        PushContext(new(contextType, BsonStream.Position));
+        BsonStream.WriteInt32(0); // reserve space for size
 
         State = BsonWriterState.Name;
     }
@@ -607,9 +599,9 @@ public class BsonBinaryWriter : BsonWriter
             ThrowInvalidState("WriteString", BsonWriterState.Value);
         }
 
-        _bsonStream.WriteBsonType(BsonType.String);
+        BsonStream.WriteBsonType(BsonType.String);
         WriteNameHelper();
-        _bsonStream.WriteString(value, Settings.Encoding);
+        BsonStream.WriteString(value, Settings.Encoding);
 
         State = GetNextState();
     }
@@ -626,9 +618,9 @@ public class BsonBinaryWriter : BsonWriter
             ThrowInvalidState("WriteSymbol", BsonWriterState.Value);
         }
 
-        _bsonStream.WriteBsonType(BsonType.Symbol);
+        BsonStream.WriteBsonType(BsonType.Symbol);
         WriteNameHelper();
-        _bsonStream.WriteString(value, Settings.Encoding);
+        BsonStream.WriteString(value, Settings.Encoding);
 
         State = GetNextState();
     }
@@ -645,9 +637,9 @@ public class BsonBinaryWriter : BsonWriter
             ThrowInvalidState("WriteTimestamp", BsonWriterState.Value);
         }
 
-        _bsonStream.WriteBsonType(BsonType.Timestamp);
+        BsonStream.WriteBsonType(BsonType.Timestamp);
         WriteNameHelper();
-        _bsonStream.WriteInt64(value);
+        BsonStream.WriteInt64(value);
 
         State = GetNextState();
     }
@@ -663,7 +655,7 @@ public class BsonBinaryWriter : BsonWriter
             ThrowInvalidState("WriteUndefined", BsonWriterState.Value);
         }
 
-        _bsonStream.WriteBsonType(BsonType.Undefined);
+        BsonStream.WriteBsonType(BsonType.Undefined);
         WriteNameHelper();
 
         State = GetNextState();
@@ -688,17 +680,17 @@ public class BsonBinaryWriter : BsonWriter
 
     private void BackpatchSize()
     {
-        var size = _bsonStream.Position - _context.StartPosition;
+        var size = BsonStream.Position - _context.StartPosition;
         if (size > Settings.MaxDocumentSize)
         {
             var message = string.Format("Size {0} is larger than MaxDocumentSize {1}.", size, Settings.MaxDocumentSize);
             throw new FormatException(message);
         }
 
-        var currentPosition = _bsonStream.Position;
-        _bsonStream.Position = _context.StartPosition;
-        _bsonStream.WriteInt32((int)size);
-        _bsonStream.Position = currentPosition;
+        var currentPosition = BsonStream.Position;
+        BsonStream.Position = _context.StartPosition;
+        BsonStream.WriteInt32((int)size);
+        BsonStream.Position = currentPosition;
     }
 
     private BsonWriterState GetNextState()
@@ -730,11 +722,11 @@ public class BsonBinaryWriter : BsonWriter
         {
             var index = _context.Index++;
             var nameBytes = ArrayElementNameAccelerator.Default.GetElementNameBytes(index);
-            _bsonStream.WriteCStringBytes(nameBytes);
+            BsonStream.WriteCStringBytes(nameBytes);
         }
         else
         {
-            _bsonStream.WriteCString(Name);
+            BsonStream.WriteCString(Name);
         }
     }
 }

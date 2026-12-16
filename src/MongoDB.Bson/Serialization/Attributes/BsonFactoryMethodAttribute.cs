@@ -23,7 +23,6 @@ namespace MongoDB.Bson.Serialization.Attributes;
 [AttributeUsage(AttributeTargets.Method)]
 public class BsonFactoryMethodAttribute : Attribute, IBsonCreatorMapAttribute
 {
-    private readonly string[] _argumentNames;
 
     /// <summary>
     /// Initializes a new instance of the BsonFactoryMethodAttribute class.
@@ -37,16 +36,13 @@ public class BsonFactoryMethodAttribute : Attribute, IBsonCreatorMapAttribute
     /// <param name="argumentNames">The names of the members that the creator argument values come from.</param>
     public BsonFactoryMethodAttribute(params string[] argumentNames)
     {
-        _argumentNames = argumentNames;
+        ArgumentNames = argumentNames;
     }
 
     /// <summary>
     /// Gets the names of the members that the creator arguments values come from.
     /// </summary>
-    public string[] ArgumentNames
-    {
-        get { return _argumentNames; }
-    }
+    public string[] ArgumentNames { get; }
 
     /// <summary>
     /// Applies a modification to the creator map.
@@ -54,9 +50,9 @@ public class BsonFactoryMethodAttribute : Attribute, IBsonCreatorMapAttribute
     /// <param name="creatorMap">The creator map.</param>
     public void Apply(BsonCreatorMap creatorMap)
     {
-        if (_argumentNames != null)
+        if (ArgumentNames != null)
         {
-            creatorMap.SetArguments(_argumentNames);
+            creatorMap.SetArguments(ArgumentNames);
         }
     }
 }

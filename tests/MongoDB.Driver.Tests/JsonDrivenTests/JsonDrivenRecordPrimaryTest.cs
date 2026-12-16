@@ -28,12 +28,11 @@ public class JsonDrivenRecordedPrimaryState
     public static string Key => nameof(RecordedPrimary);
     #endregion
 
-    private EndPoint _recordedPrimary;
 
     public EndPoint RecordedPrimary
     {
-        get => _recordedPrimary;
-        set => _recordedPrimary = Ensure.IsNotNull(value, nameof(RecordedPrimary));
+        get;
+        set => field = Ensure.IsNotNull(value, nameof(RecordedPrimary));
     }
 }
 

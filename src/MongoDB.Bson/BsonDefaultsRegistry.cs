@@ -23,9 +23,7 @@ internal class BsonDefaultsRegistry : IBsonDefaults
 {
     private readonly IBsonSerializationDomain _serializationDomain;
     private bool _dynamicArraySerializerWasSet;
-    private IBsonSerializer _dynamicArraySerializer;
     private bool _dynamicDocumentSerializerWasSet;
-    private IBsonSerializer _dynamicDocumentSerializer;
 
     public BsonDefaultsRegistry(IBsonSerializationDomain serializationDomain)
     {
@@ -36,16 +34,16 @@ internal class BsonDefaultsRegistry : IBsonDefaults
     {
         get
         {
-            if (!_dynamicArraySerializerWasSet && _dynamicArraySerializer == null)
+            if (!_dynamicArraySerializerWasSet && field == null)
             {
-                _dynamicArraySerializer = _serializationDomain.LookupSerializer<List<object>>();
+                field = _serializationDomain.LookupSerializer<List<object>>();
             }
-            return _dynamicArraySerializer;
+            return field;
         }
         set
         {
             _dynamicArraySerializerWasSet = true;
-            _dynamicArraySerializer = value;
+            field = value;
         }
     }
 
@@ -53,16 +51,16 @@ internal class BsonDefaultsRegistry : IBsonDefaults
     {
         get
         {
-            if (!_dynamicDocumentSerializerWasSet && _dynamicDocumentSerializer == null)
+            if (!_dynamicDocumentSerializerWasSet && field == null)
             {
-                _dynamicDocumentSerializer = _serializationDomain.LookupSerializer<ExpandoObject>();
+                field = _serializationDomain.LookupSerializer<ExpandoObject>();
             }
-            return _dynamicDocumentSerializer;
+            return field;
         }
         set
         {
             _dynamicDocumentSerializerWasSet = true;
-            _dynamicDocumentSerializer = value;
+            field = value;
         }
     }
 

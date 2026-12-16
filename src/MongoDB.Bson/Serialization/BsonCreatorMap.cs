@@ -25,9 +25,6 @@ namespace MongoDB.Bson.Serialization;
 /// </summary>
 public class BsonCreatorMap
 {
-    private readonly BsonClassMap _classMap;
-    private readonly MemberInfo _memberInfo; // null if there is no corresponding constructor or factory method
-    private readonly Delegate _delegate;
     private bool _isFrozen;
     private List<MemberInfo> _arguments; // the members that define the values for the delegate's parameters
 
@@ -52,9 +49,9 @@ public class BsonCreatorMap
             throw new ArgumentNullException("delegate");
         }
 
-        _classMap = classMap;
-        _memberInfo = memberInfo;
-        _delegate = @delegate;
+        ClassMap = classMap;
+        MemberInfo = memberInfo;
+        Delegate = @delegate;
     }
 
     /// <summary>
@@ -68,18 +65,12 @@ public class BsonCreatorMap
     /// <summary>
     /// Gets the class map that this creator map belongs to.
     /// </summary>
-    public BsonClassMap ClassMap
-    {
-        get { return _classMap; }
-    }
+    public BsonClassMap ClassMap { get; }
 
     /// <summary>
     /// Gets the delegeate
     /// </summary>
-    public Delegate Delegate
-    {
-        get { return _delegate; }
-    }
+    public Delegate Delegate { get; }
 
     /// <summary>
     /// Gets the element names.
@@ -96,10 +87,7 @@ public class BsonCreatorMap
     /// <summary>
     /// Gets the member info (null if none).
     /// </summary>
-    public MemberInfo MemberInfo
-    {
-        get { return _memberInfo; }
-    }
+    public MemberInfo MemberInfo { get; }
 
     /// <inheritdoc/>
     public override bool Equals(object obj)
@@ -112,7 +100,7 @@ public class BsonCreatorMap
         return
             GetType().Equals(obj.GetType()) &&
             obj is BsonCreatorMap other &&
-            (_memberInfo != null && object.Equals(_memberInfo, other._memberInfo) || object.Equals(_delegate, other._delegate));
+            (MemberInfo != null && object.Equals(MemberInfo, other.MemberInfo) || object.Equals(Delegate, other.Delegate));
     }
 
     /// <summary>
@@ -122,7 +110,7 @@ public class BsonCreatorMap
     {
         if (!_isFrozen)
         {
-            var allMemberMaps = _classMap.AllMemberMaps;
+            var allMemberMaps = ClassMap.AllMemberMaps;
 
             var elementNames = new List<string>();
             var defaultValues = new Dictionary<string, object>();
@@ -132,7 +120,7 @@ public class BsonCreatorMap
             {
                 if (_arguments.Count != expectedArgumentsCount)
                 {
-                    throw new BsonSerializationException($"Creator map for class {_classMap.ClassType.FullName} has {expectedArgumentsCount} arguments, not {_arguments.Count}.");
+                    throw new BsonSerializationException($"Creator map for class {ClassMap.ClassType.FullName} has {expectedArgumentsCount} arguments, not {_arguments.Count}.");
                 }
 
                 foreach (var argument in _arguments)
@@ -154,7 +142,7 @@ public class BsonCreatorMap
             {
                 if (expectedArgumentsCount != 0)
                 {
-                    throw new BsonSerializationException($"Creator map for class {_classMap.ClassType.FullName} has {expectedArgumentsCount} arguments, but none are configured.");
+                    throw new BsonSerializationException($"Creator map for class {ClassMap.ClassType.FullName} has {expectedArgumentsCount} arguments, but none are configured.");
                 }
             }
 
@@ -195,7 +183,7 @@ public class BsonCreatorMap
         var expectedArgumentsCount = GetExpectedArgumentsCount();
         if (argumentsList.Count != expectedArgumentsCount)
         {
-            throw new ArgumentException($"Creator map for class {_classMap.ClassType.FullName} has {expectedArgumentsCount} arguments, not {argumentsList.Count}.", nameof(arguments));
+            throw new ArgumentException($"Creator map for class {ClassMap.ClassType.FullName} has {expectedArgumentsCount} arguments, not {argumentsList.Count}.", nameof(arguments));
         }
 
         _arguments = argumentsList;
@@ -215,7 +203,7 @@ public class BsonCreatorMap
         }
         if (_isFrozen) { ThrowFrozenException(); }
 
-        var classTypeInfo = _classMap.ClassType.GetTypeInfo();
+        var classTypeInfo = ClassMap.ClassType.GetTypeInfo();
         var arguments = new List<MemberInfo>();
         foreach (var argumentName in argumentNames)
         {
@@ -225,12 +213,12 @@ public class BsonCreatorMap
                 .ToArray();
             if (memberInfos.Length == 0)
             {
-                var message = string.Format("Class '{0}' does not have a member named '{1}'.", _classMap.ClassType.FullName, argumentName);
+                var message = string.Format("Class '{0}' does not have a member named '{1}'.", ClassMap.ClassType.FullName, argumentName);
                 throw new BsonSerializationException(message);
             }
             else if (memberInfos.Length > 1)
             {
-                var message = string.Format("Class '{0}' has more than one member named '{1}'.", _classMap.ClassType.FullName, argumentName);
+                var message = string.Format("Class '{0}' has more than one member named '{1}'.", ClassMap.ClassType.FullName, argumentName);
                 throw new BsonSerializationException(message);
             }
             arguments.Add(memberInfos[0]);
@@ -260,24 +248,24 @@ public class BsonCreatorMap
             arguments.Add(argument);
         }
 
-        return _delegate.DynamicInvoke(arguments.ToArray());
+        return Delegate.DynamicInvoke(arguments.ToArray());
     }
 
     private int GetExpectedArgumentsCount()
     {
-        var constructorInfo = _memberInfo as ConstructorInfo;
+        var constructorInfo = MemberInfo as ConstructorInfo;
         if (constructorInfo != null)
         {
             return constructorInfo.GetParameters().Length;
         }
 
-        var methodInfo = _memberInfo as MethodInfo;
+        var methodInfo = MemberInfo as MethodInfo;
         if (methodInfo != null)
         {
             return methodInfo.GetParameters().Length;
         }
 
-        var delegateParameters = _delegate.GetMethodInfo().GetParameters();
+        var delegateParameters = Delegate.GetMethodInfo().GetParameters();
         if (delegateParameters.Length == 0)
         {
             return 0;
@@ -285,7 +273,7 @@ public class BsonCreatorMap
         else
         {
             // check if delegate is closed over its first parameter
-            if (_delegate.Target != null && _delegate.Target.GetType() == delegateParameters[0].ParameterType)
+            if (Delegate.Target != null && Delegate.Target.GetType() == delegateParameters[0].ParameterType)
             {
                 return delegateParameters.Length - 1;
             }

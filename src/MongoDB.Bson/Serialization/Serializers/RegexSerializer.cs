@@ -24,15 +24,12 @@ namespace MongoDB.Bson.Serialization.Serializers;
 public sealed class RegexSerializer : SealedClassSerializerBase<Regex>, IRepresentationConfigurable<RegexSerializer>
 {
     #region static
-    private static readonly RegexSerializer s_regularExpressionInstance = new RegexSerializer(BsonType.RegularExpression);
-
     /// <summary>
     /// Gets a cached instance of a RegexSerializer with RegularExpression representation.
     /// </summary>
-    public static RegexSerializer RegularExpressionInstance => s_regularExpressionInstance;
+    public static RegexSerializer RegularExpressionInstance { get; } = new RegexSerializer(BsonType.RegularExpression);
     #endregion
 
-    private readonly BsonType _representation;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="RegexSerializer"/> class.
@@ -59,7 +56,7 @@ public sealed class RegexSerializer : SealedClassSerializerBase<Regex>, IReprese
                 throw new ArgumentException(message);
         }
 
-        _representation = representation;
+        Representation = representation;
     }
 
     /// <summary>
@@ -68,10 +65,7 @@ public sealed class RegexSerializer : SealedClassSerializerBase<Regex>, IReprese
     /// <value>
     /// The representation.
     /// </value>
-    public BsonType Representation
-    {
-        get { return _representation; }
-    }
+    public BsonType Representation { get; }
 
     /// <summary>
     /// Deserializes a value.
@@ -109,7 +103,7 @@ public sealed class RegexSerializer : SealedClassSerializerBase<Regex>, IReprese
         return
             base.Equals(obj) &&
             obj is RegexSerializer other &&
-            _representation.Equals(other._representation);
+            Representation.Equals(other.Representation);
     }
 
     /// <inheritdoc/>
@@ -131,7 +125,7 @@ public sealed class RegexSerializer : SealedClassSerializerBase<Regex>, IReprese
             return;
         }
 
-        switch (_representation)
+        switch (Representation)
         {
             case BsonType.RegularExpression:
                 writer.WriteRegularExpression(new BsonRegularExpression(value));
@@ -142,7 +136,7 @@ public sealed class RegexSerializer : SealedClassSerializerBase<Regex>, IReprese
                 break;
 
             default:
-                var message = string.Format("'{0}' is not a valid Regex representation.", _representation);
+                var message = string.Format("'{0}' is not a valid Regex representation.", Representation);
                 throw new BsonSerializationException(message);
         }
     }
@@ -154,7 +148,7 @@ public sealed class RegexSerializer : SealedClassSerializerBase<Regex>, IReprese
     /// <returns>The reconfigured serializer.</returns>
     public RegexSerializer WithRepresentation(BsonType representation)
     {
-        if (representation == _representation)
+        if (representation == Representation)
         {
             return this;
         }

@@ -31,7 +31,6 @@ public sealed class DateTimeOffsetSerializer : StructSerializerBase<DateTimeOffs
     }
 
     private readonly SerializerHelper _helper;
-    private readonly BsonType _representation;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DateTimeOffsetSerializer"/> class.
@@ -60,7 +59,7 @@ public sealed class DateTimeOffsetSerializer : StructSerializerBase<DateTimeOffs
                 throw new ArgumentException(message);
         }
 
-        _representation = representation;
+        Representation = representation;
 
         _helper = new SerializerHelper
         (
@@ -76,10 +75,7 @@ public sealed class DateTimeOffsetSerializer : StructSerializerBase<DateTimeOffs
     /// <value>
     /// The representation.
     /// </value>
-    public BsonType Representation
-    {
-        get { return _representation; }
-    }
+    public BsonType Representation { get; }
 
     /// <summary>
     /// Deserializes a value.
@@ -137,7 +133,7 @@ public sealed class DateTimeOffsetSerializer : StructSerializerBase<DateTimeOffs
         return
             base.Equals(obj) &&
             obj is DateTimeOffsetSerializer other &&
-            _representation.Equals(other._representation);
+            Representation.Equals(other.Representation);
     }
 
     /// <inheritdoc/>
@@ -153,7 +149,7 @@ public sealed class DateTimeOffsetSerializer : StructSerializerBase<DateTimeOffs
     {
         var bsonWriter = context.Writer;
 
-        switch (_representation)
+        switch (Representation)
         {
             case BsonType.Array:
                 bsonWriter.WriteStartArray();
@@ -180,7 +176,7 @@ public sealed class DateTimeOffsetSerializer : StructSerializerBase<DateTimeOffs
                 break;
 
             default:
-                var message = string.Format("'{0}' is not a valid DateTimeOffset representation.", _representation);
+                var message = string.Format("'{0}' is not a valid DateTimeOffset representation.", Representation);
                 throw new BsonSerializationException(message);
         }
     }
@@ -192,7 +188,7 @@ public sealed class DateTimeOffsetSerializer : StructSerializerBase<DateTimeOffs
     /// <returns>The reconfigured serializer.</returns>
     public DateTimeOffsetSerializer WithRepresentation(BsonType representation)
     {
-        if (representation == _representation)
+        if (representation == Representation)
         {
             return this;
         }

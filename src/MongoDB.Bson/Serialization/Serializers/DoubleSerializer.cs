@@ -25,16 +25,12 @@ namespace MongoDB.Bson.Serialization.Serializers;
 public sealed class DoubleSerializer : StructSerializerBase<double>, IRepresentationConfigurable<DoubleSerializer>, IRepresentationConverterConfigurable<DoubleSerializer>
 {
     #region static
-    private static readonly DoubleSerializer s_instance = new DoubleSerializer();
-
     /// <summary>
     /// Gets a cached instance of DoubleSerializer;
     /// </summary>
-    public static DoubleSerializer Instance => s_instance;
+    public static DoubleSerializer Instance { get; } = new DoubleSerializer();
     #endregion
 
-    private readonly BsonType _representation;
-    private readonly RepresentationConverter _converter;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DoubleSerializer"/> class.
@@ -74,8 +70,8 @@ public sealed class DoubleSerializer : StructSerializerBase<double>, IRepresenta
                 throw new ArgumentException(message);
         }
 
-        _representation = representation;
-        _converter = converter;
+        Representation = representation;
+        Converter = converter;
     }
 
     /// <summary>
@@ -84,10 +80,7 @@ public sealed class DoubleSerializer : StructSerializerBase<double>, IRepresenta
     /// <value>
     /// The converter.
     /// </value>
-    public RepresentationConverter Converter
-    {
-        get { return _converter; }
-    }
+    public RepresentationConverter Converter { get; }
 
     /// <summary>
     /// Gets the representation.
@@ -95,10 +88,7 @@ public sealed class DoubleSerializer : StructSerializerBase<double>, IRepresenta
     /// <value>
     /// The representation.
     /// </value>
-    public BsonType Representation
-    {
-        get { return _representation; }
-    }
+    public BsonType Representation { get; }
 
     /// <summary>
     /// Deserializes a value.
@@ -114,16 +104,16 @@ public sealed class DoubleSerializer : StructSerializerBase<double>, IRepresenta
         switch (bsonType)
         {
             case BsonType.Decimal128:
-                return _converter.ToDouble(bsonReader.ReadDecimal128());
+                return Converter.ToDouble(bsonReader.ReadDecimal128());
 
             case BsonType.Double:
                 return bsonReader.ReadDouble();
 
             case BsonType.Int32:
-                return _converter.ToDouble(bsonReader.ReadInt32());
+                return Converter.ToDouble(bsonReader.ReadInt32());
 
             case BsonType.Int64:
-                return _converter.ToDouble(bsonReader.ReadInt64());
+                return Converter.ToDouble(bsonReader.ReadInt64());
 
             case BsonType.String:
                 return JsonConvert.ToDouble(bsonReader.ReadString());
@@ -141,8 +131,8 @@ public sealed class DoubleSerializer : StructSerializerBase<double>, IRepresenta
         return
             base.Equals(obj) &&
             obj is DoubleSerializer other &&
-            object.Equals(_converter, other._converter) &&
-            _representation.Equals(other._representation);
+            object.Equals(Converter, other.Converter) &&
+            Representation.Equals(other.Representation);
     }
 
     /// <inheritdoc/>
@@ -158,10 +148,10 @@ public sealed class DoubleSerializer : StructSerializerBase<double>, IRepresenta
     {
         var bsonWriter = context.Writer;
 
-        switch (_representation)
+        switch (Representation)
         {
             case BsonType.Decimal128:
-                bsonWriter.WriteDecimal128(_converter.ToDecimal128(value));
+                bsonWriter.WriteDecimal128(Converter.ToDecimal128(value));
                 break;
 
             case BsonType.Double:
@@ -169,11 +159,11 @@ public sealed class DoubleSerializer : StructSerializerBase<double>, IRepresenta
                 break;
 
             case BsonType.Int32:
-                bsonWriter.WriteInt32(_converter.ToInt32(value));
+                bsonWriter.WriteInt32(Converter.ToInt32(value));
                 break;
 
             case BsonType.Int64:
-                bsonWriter.WriteInt64(_converter.ToInt64(value));
+                bsonWriter.WriteInt64(Converter.ToInt64(value));
                 break;
 
             case BsonType.String:
@@ -181,7 +171,7 @@ public sealed class DoubleSerializer : StructSerializerBase<double>, IRepresenta
                 break;
 
             default:
-                var message = string.Format("'{0}' is not a valid Double representation.", _representation);
+                var message = string.Format("'{0}' is not a valid Double representation.", Representation);
                 throw new BsonSerializationException(message);
         }
     }
@@ -193,13 +183,13 @@ public sealed class DoubleSerializer : StructSerializerBase<double>, IRepresenta
     /// <returns>The reconfigured serializer.</returns>
     public DoubleSerializer WithConverter(RepresentationConverter converter)
     {
-        if (converter == _converter)
+        if (converter == Converter)
         {
             return this;
         }
         else
         {
-            return new DoubleSerializer(_representation, converter);
+            return new DoubleSerializer(Representation, converter);
         }
     }
 
@@ -210,13 +200,13 @@ public sealed class DoubleSerializer : StructSerializerBase<double>, IRepresenta
     /// <returns>The reconfigured serializer.</returns>
     public DoubleSerializer WithRepresentation(BsonType representation)
     {
-        if (representation == _representation)
+        if (representation == Representation)
         {
             return this;
         }
         else
         {
-            return new DoubleSerializer(representation, _converter);
+            return new DoubleSerializer(representation, Converter);
         }
     }
 

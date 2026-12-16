@@ -20,7 +20,6 @@ namespace MongoDB.Bson.Serialization.Serializers;
 /// </summary>
 public sealed class RawBsonDocumentSerializer : BsonValueSerializerBase<RawBsonDocument>, IBsonDocumentSerializer
 {
-    private static readonly RawBsonDocumentSerializer s_instance = new RawBsonDocumentSerializer();
 
     /// <summary>
     /// Initializes a new instance of the <see cref="RawBsonDocumentSerializer"/> class.
@@ -36,10 +35,7 @@ public sealed class RawBsonDocumentSerializer : BsonValueSerializerBase<RawBsonD
     /// <value>
     /// The instance.
     /// </value>
-    public static RawBsonDocumentSerializer Instance
-    {
-        get { return s_instance; }
-    }
+    public static RawBsonDocumentSerializer Instance { get; } = new RawBsonDocumentSerializer();
 
     /// <summary>
     /// Deserializes a value.

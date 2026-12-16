@@ -20,7 +20,6 @@ namespace MongoDB.Bson.Serialization.Serializers;
 /// </summary>
 public sealed class BsonDocumentWrapperSerializer : BsonValueSerializerBase<BsonDocumentWrapper>
 {
-    private static readonly BsonDocumentWrapperSerializer s_instance = new BsonDocumentWrapperSerializer();
 
     /// <summary>
     /// Initializes a new instance of the BsonDocumentWrapperSerializer class.
@@ -33,10 +32,7 @@ public sealed class BsonDocumentWrapperSerializer : BsonValueSerializerBase<Bson
     /// <summary>
     /// Gets an instance of the BsonDocumentWrapperSerializer class.
     /// </summary>
-    public static BsonDocumentWrapperSerializer Instance
-    {
-        get { return s_instance; }
-    }
+    public static BsonDocumentWrapperSerializer Instance { get; } = new BsonDocumentWrapperSerializer();
 
     /// <summary>
     /// Deserializes a class.

@@ -23,14 +23,13 @@ namespace MongoDB.Bson.Serialization.Attributes;
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
 public class BsonIgnoreIfDefaultAttribute : Attribute, IBsonMemberMapAttribute
 {
-    private readonly bool _value;
 
     /// <summary>
     /// Initializes a new instance of the BsonIgnoreIfDefaultAttribute class.
     /// </summary>
     public BsonIgnoreIfDefaultAttribute()
     {
-        _value = true;
+        Value = true;
     }
 
     /// <summary>
@@ -39,16 +38,13 @@ public class BsonIgnoreIfDefaultAttribute : Attribute, IBsonMemberMapAttribute
     /// <param name="value">Whether a field or property equal to the default value should be ignored when serializing this class.</param>
     public BsonIgnoreIfDefaultAttribute(bool value)
     {
-        _value = value;
+        Value = value;
     }
 
     /// <summary>
     /// Gets whether a field or property equal to the default value should be ignored when serializing this class.
     /// </summary>
-    public bool Value
-    {
-        get { return _value; }
-    }
+    public bool Value { get; }
 
     /// <summary>
     /// Applies a modification to the member map.
@@ -57,6 +53,6 @@ public class BsonIgnoreIfDefaultAttribute : Attribute, IBsonMemberMapAttribute
     public void Apply(BsonMemberMap memberMap)
     {
         memberMap.SetIgnoreIfNull(false);
-        memberMap.SetIgnoreIfDefault(_value);
+        memberMap.SetIgnoreIfDefault(Value);
     }
 }

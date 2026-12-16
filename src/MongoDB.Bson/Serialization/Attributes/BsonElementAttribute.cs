@@ -23,8 +23,6 @@ namespace MongoDB.Bson.Serialization.Attributes;
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
 public class BsonElementAttribute : Attribute, IBsonMemberMapAttribute
 {
-    private readonly string _elementName;
-    private int _order = int.MaxValue;
 
     /// <summary>
     /// Initializes a new instance of the BsonElementAttribute class.
@@ -38,25 +36,18 @@ public class BsonElementAttribute : Attribute, IBsonMemberMapAttribute
     /// <param name="elementName">The name of the element.</param>
     public BsonElementAttribute(string elementName)
     {
-        _elementName = elementName;
+        ElementName = elementName;
     }
 
     /// <summary>
     /// Gets the element name.
     /// </summary>
-    public string ElementName
-    {
-        get { return _elementName; }
-    }
+    public string ElementName { get; }
 
     /// <summary>
     /// Gets the element serialization order.
     /// </summary>
-    public int Order
-    {
-        get { return _order; }
-        set { _order = value; }
-    }
+    public int Order { get; set; } = int.MaxValue;
 
     /// <summary>
     /// Applies a modification to the member map.
@@ -64,10 +55,10 @@ public class BsonElementAttribute : Attribute, IBsonMemberMapAttribute
     /// <param name="memberMap">The member map.</param>
     public void Apply(BsonMemberMap memberMap)
     {
-        if (!string.IsNullOrEmpty(_elementName))
+        if (!string.IsNullOrEmpty(ElementName))
         {
-            memberMap.SetElementName(_elementName);
+            memberMap.SetElementName(ElementName);
         }
-        memberMap.SetOrder(_order);
+        memberMap.SetOrder(Order);
     }
 }

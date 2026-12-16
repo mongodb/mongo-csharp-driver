@@ -23,8 +23,6 @@ namespace MongoDB.Bson.Serialization.Attributes;
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct)]
 public class BsonIgnoreExtraElementsAttribute : Attribute, IBsonClassMapAttribute
 {
-    private readonly bool _ignoreExtraElements;
-    private bool _inherited;
 
     /// <summary>
     /// Initializes a new instance of the BsonIgnoreExtraElementsAttribute class.
@@ -40,25 +38,18 @@ public class BsonIgnoreExtraElementsAttribute : Attribute, IBsonClassMapAttribut
     /// <param name="ignoreExtraElements">Whether extra elements should be ignored when this class is deserialized.</param>
     public BsonIgnoreExtraElementsAttribute(bool ignoreExtraElements)
     {
-        _ignoreExtraElements = ignoreExtraElements;
+        IgnoreExtraElements = ignoreExtraElements;
     }
 
     /// <summary>
     /// Gets whether extra elements should be ignored when this class is deserialized.
     /// </summary>
-    public bool IgnoreExtraElements
-    {
-        get { return _ignoreExtraElements; }
-    }
+    public bool IgnoreExtraElements { get; }
 
     /// <summary>
     /// Gets whether extra elements should also be ignored when any class derived from this one is deserialized.
     /// </summary>
-    public bool Inherited
-    {
-        get { return _inherited; }
-        set { _inherited = value; }
-    }
+    public bool Inherited { get; set; }
 
     /// <summary>
     /// Applies a modification to the class map.
@@ -66,7 +57,7 @@ public class BsonIgnoreExtraElementsAttribute : Attribute, IBsonClassMapAttribut
     /// <param name="classMap">The class map.</param>
     public void Apply(BsonClassMap classMap)
     {
-        classMap.SetIgnoreExtraElements(_ignoreExtraElements);
-        classMap.SetIgnoreExtraElementsIsInherited(_inherited);
+        classMap.SetIgnoreExtraElements(IgnoreExtraElements);
+        classMap.SetIgnoreExtraElementsIsInherited(Inherited);
     }
 }

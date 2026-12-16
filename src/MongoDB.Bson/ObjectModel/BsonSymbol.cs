@@ -22,15 +22,13 @@ namespace MongoDB.Bson;
 /// </summary>
 public class BsonSymbol : BsonValue, IComparable<BsonSymbol>, IEquatable<BsonSymbol>
 {
-    private readonly string _name;
-
     internal BsonSymbol(string name)
     {
         if (name == null)
         {
             throw new ArgumentNullException("name");
         }
-        _name = name;
+        Name = name;
     }
 
     /// <summary>
@@ -44,10 +42,7 @@ public class BsonSymbol : BsonValue, IComparable<BsonSymbol>, IEquatable<BsonSym
     /// <summary>
     /// Gets the name of the symbol.
     /// </summary>
-    public string Name
-    {
-        get { return _name; }
-    }
+    public string Name { get; }
 
     /// <summary>
     /// Converts a string to a BsonSymbol.
@@ -105,7 +100,7 @@ public class BsonSymbol : BsonValue, IComparable<BsonSymbol>, IEquatable<BsonSym
     public int CompareTo(BsonSymbol other)
     {
         if (other == null) { return 1; }
-        return _name.CompareTo(other._name);
+        return Name.CompareTo(other.Name);
     }
 
     /// <summary>
@@ -119,12 +114,12 @@ public class BsonSymbol : BsonValue, IComparable<BsonSymbol>, IEquatable<BsonSym
         var otherSymbol = other as BsonSymbol;
         if (otherSymbol != null)
         {
-            return _name.CompareTo(otherSymbol.Name);
+            return Name.CompareTo(otherSymbol.Name);
         }
         var otherString = other as BsonString;
         if (otherString != null)
         {
-            return _name.CompareTo(otherString.Value);
+            return Name.CompareTo(otherString.Value);
         }
         return CompareTypeTo(other);
     }
@@ -137,7 +132,7 @@ public class BsonSymbol : BsonValue, IComparable<BsonSymbol>, IEquatable<BsonSym
     public bool Equals(BsonSymbol rhs)
     {
         if (object.ReferenceEquals(rhs, null) || GetType() != rhs.GetType()) { return false; }
-        return _name == rhs._name;
+        return Name == rhs.Name;
     }
 
     /// <summary>
@@ -156,7 +151,7 @@ public class BsonSymbol : BsonValue, IComparable<BsonSymbol>, IEquatable<BsonSym
     /// <returns>The hash code.</returns>
     public override int GetHashCode()
     {
-        return _name.GetHashCode();
+        return Name.GetHashCode();
     }
 
     /// <summary>
@@ -165,6 +160,6 @@ public class BsonSymbol : BsonValue, IComparable<BsonSymbol>, IEquatable<BsonSym
     /// <returns>A string representation of the value.</returns>
     public override string ToString()
     {
-        return _name;
+        return Name;
     }
 }

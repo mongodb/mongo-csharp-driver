@@ -20,7 +20,6 @@ namespace MongoDB.Bson.Serialization.Serializers;
 /// </summary>
 public sealed class BsonInt64Serializer : BsonValueSerializerBase<BsonInt64>
 {
-    private static readonly BsonInt64Serializer s_instance = new BsonInt64Serializer();
 
     /// <summary>
     /// Initializes a new instance of the BsonInt64Serializer class.
@@ -33,10 +32,7 @@ public sealed class BsonInt64Serializer : BsonValueSerializerBase<BsonInt64>
     /// <summary>
     /// Gets an instance of the BsonInt64Serializer class.
     /// </summary>
-    public static BsonInt64Serializer Instance
-    {
-        get { return s_instance; }
-    }
+    public static BsonInt64Serializer Instance { get; } = new BsonInt64Serializer();
 
     /// <summary>
     /// Deserializes a value.
