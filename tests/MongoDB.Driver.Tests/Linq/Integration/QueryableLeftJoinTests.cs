@@ -14,8 +14,12 @@
  */
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
+using MongoDB.Bson.Serialization.Attributes;
+using MongoDB.Driver.Core.Misc;
+using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
 using MongoDB.Driver.Linq;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
@@ -207,18 +211,113 @@ public class QueryableLeftJoinTests : LinqIntegrationTest<QueryableLeftJoinTests
         noMatch.CustomerName.Should().BeNull();
     }
 
-    // A non-collection inner sequence (filtered, ordered, or limited) is not supported: translating it
-    // into a correlated $lookup pipeline would apply the operation per outer document rather than once
-    // globally, producing wrong results (CSHARP-6125). Such subqueries must be rejected until proper
-    // support is added (CSHARP-6118).
     [Fact]
-    public void LeftJoin_with_filtered_inner_queryable_should_throw()
+    public void LeftJoin_with_filtered_inner_queryable_should_work()
     {
+        RequireServer.Check().Supports(Feature.LookupConciseSyntax);
         var orders = Fixture.OrdersCollection;
 
         var queryable = orders.AsQueryable()
             .LeftJoin(
                 Fixture.CustomersCollection.AsQueryable().Where(c => c.Name == "Alice"),
+                o => o.CustomerId,
+                c => c.Id,
+                (o, c) => new { OrderId = o.Id, CustomerName = c.Name });
+
+        var stages = Translate(orders, queryable);
+        AssertStages(
+            stages,
+            "{ $project : { _outer : '$$ROOT', _id : 0 } }",
+            "{ $lookup : { from : 'customers', localField : '_outer.CustomerId', foreignField : '_id', pipeline : [{ $match : { Name : 'Alice' } }], as : '_inner' } }",
+            "{ $unwind : { path : '$_inner', preserveNullAndEmptyArrays : true } }",
+            "{ $project : { OrderId : '$_outer._id', CustomerName : '$_inner.Name', _id : 0 } }");
+
+        var results = queryable.ToList();
+        results.Should().HaveCount(3);
+        results.Single(r => r.OrderId == 1).CustomerName.Should().Be("Alice");
+        results.Single(r => r.OrderId == 2).CustomerName.Should().BeNull();
+        results.Single(r => r.OrderId == 3).CustomerName.Should().BeNull();
+    }
+
+    [Fact]
+    public void LeftJoin_with_filtered_inner_queryable_using_captured_variable_should_work()
+    {
+        RequireServer.Check().Supports(Feature.LookupConciseSyntax);
+        var orders = Fixture.OrdersCollection;
+        var name = "Bob";
+
+        var queryable = orders.AsQueryable()
+            .LeftJoin(
+                Fixture.CustomersCollection.AsQueryable().Where(c => c.Name == name),
+                o => o.CustomerId,
+                c => c.Id,
+                (o, c) => new { OrderId = o.Id, CustomerName = c.Name });
+
+        var stages = Translate(orders, queryable);
+        AssertStages(
+            stages,
+            "{ $project : { _outer : '$$ROOT', _id : 0 } }",
+            "{ $lookup : { from : 'customers', localField : '_outer.CustomerId', foreignField : '_id', pipeline : [{ $match : { Name : 'Bob' } }], as : '_inner' } }",
+            "{ $unwind : { path : '$_inner', preserveNullAndEmptyArrays : true } }",
+            "{ $project : { OrderId : '$_outer._id', CustomerName : '$_inner.Name', _id : 0 } }");
+
+        var results = queryable.ToList();
+        results.Single(r => r.OrderId == 2).CustomerName.Should().Be("Bob");
+        results.Where(r => r.OrderId != 2).Should().OnlyContain(r => r.CustomerName == null);
+    }
+
+    [Fact]
+    public void LeftJoin_with_multiple_Where_on_inner_queryable_should_work()
+    {
+        RequireServer.Check().Supports(Feature.LookupConciseSyntax);
+        var orders = Fixture.OrdersCollection;
+
+        var queryable = orders.AsQueryable()
+            .LeftJoin(
+                Fixture.CustomersCollection.AsQueryable().Where(c => c.Id > 10).Where(c => c.Name == "Bob"),
+                o => o.CustomerId,
+                c => c.Id,
+                (o, c) => new { OrderId = o.Id, CustomerName = c.Name });
+
+        var stages = Translate(orders, queryable);
+        AssertStages(
+            stages,
+            "{ $project : { _outer : '$$ROOT', _id : 0 } }",
+            "{ $lookup : { from : 'customers', localField : '_outer.CustomerId', foreignField : '_id', pipeline : [{ $match : { _id : { $gt : 10 } } }, { $match : { Name : 'Bob' } }], as : '_inner' } }",
+            "{ $unwind : { path : '$_inner', preserveNullAndEmptyArrays : true } }",
+            "{ $project : { OrderId : '$_outer._id', CustomerName : '$_inner.Name', _id : 0 } }");
+
+        var results = queryable.ToList();
+        results.Single(r => r.OrderId == 2).CustomerName.Should().Be("Bob");
+        results.Where(r => r.OrderId != 2).Should().OnlyContain(r => r.CustomerName == null);
+    }
+
+    [Fact]
+    public void LeftJoin_with_OfType_on_inner_queryable_should_work()
+    {
+        RequireServer.Check().Supports(Feature.LookupConciseSyntax);
+        var orders = Fixture.OrdersCollection;
+
+        var queryable = orders.AsQueryable()
+            .LeftJoin(
+                Fixture.AccountsCollection.AsQueryable().OfType<PremiumAccount>(),
+                o => o.CustomerId,
+                a => a.Id,
+                (o, a) => new { OrderId = o.Id, AccountName = a.Name });
+
+        var results = queryable.ToList();
+        results.Single(r => r.OrderId == 2).AccountName.Should().Be("Bob");
+        results.Where(r => r.OrderId != 2).Should().OnlyContain(r => r.AccountName == null);
+    }
+
+    [Fact]
+    public void LeftJoin_with_inner_queryable_not_rooted_on_a_collection_should_throw()
+    {
+        var orders = Fixture.OrdersCollection;
+
+        var queryable = orders.AsQueryable()
+            .LeftJoin(
+                new List<Customer>().AsQueryable().Where(c => c.Id > 0),
                 o => o.CustomerId,
                 c => c.Id,
                 (o, c) => new { OrderId = o.Id, CustomerName = c.Name });
@@ -243,17 +342,107 @@ public class QueryableLeftJoinTests : LinqIntegrationTest<QueryableLeftJoinTests
         exception.Should().BeOfType<ExpressionNotSupportedException>();
     }
 
-    // The same restriction applies to an inner join (Queryable.Join). The MongoDB LINQ Join overload
-    // only accepts an IMongoCollection, so a non-collection inner can only arrive via the BCL
-    // Queryable.Join; it must be rejected for the same reason (CSHARP-6125).
     [Fact]
-    public void Join_with_filtered_inner_queryable_should_throw()
+    public void Join_with_filtered_inner_queryable_should_work()
     {
+        RequireServer.Check().Supports(Feature.LookupConciseSyntax);
         var orders = Fixture.OrdersCollection;
 
         var queryable = orders.AsQueryable()
             .Join(
                 Fixture.CustomersCollection.AsQueryable().Where(c => c.Name == "Alice"),
+                o => o.CustomerId,
+                c => c.Id,
+                (o, c) => new { OrderId = o.Id, CustomerName = c.Name });
+
+        var stages = Translate(orders, queryable);
+        AssertStages(
+            stages,
+            "{ $project : { _outer : '$$ROOT', _id : 0 } }",
+            "{ $lookup : { from : 'customers', localField : '_outer.CustomerId', foreignField : '_id', pipeline : [{ $match : { Name : 'Alice' } }], as : '_inner' } }",
+            "{ $unwind : '$_inner' }",
+            "{ $project : { OrderId : '$_outer._id', CustomerName : '$_inner.Name', _id : 0 } }");
+
+        var results = queryable.ToList();
+        results.Should().ContainSingle().Which.CustomerName.Should().Be("Alice");
+    }
+
+    [Fact]
+    public void Join_with_filtered_inner_queryable_using_captured_variable_should_work()
+    {
+        RequireServer.Check().Supports(Feature.LookupConciseSyntax);
+        var orders = Fixture.OrdersCollection;
+        var name = "Bob";
+
+        var queryable = orders.AsQueryable()
+            .Join(
+                Fixture.CustomersCollection.AsQueryable().Where(c => c.Name == name),
+                o => o.CustomerId,
+                c => c.Id,
+                (o, c) => new { OrderId = o.Id, CustomerName = c.Name });
+
+        var stages = Translate(orders, queryable);
+        AssertStages(
+            stages,
+            "{ $project : { _outer : '$$ROOT', _id : 0 } }",
+            "{ $lookup : { from : 'customers', localField : '_outer.CustomerId', foreignField : '_id', pipeline : [{ $match : { Name : 'Bob' } }], as : '_inner' } }",
+            "{ $unwind : '$_inner' }",
+            "{ $project : { OrderId : '$_outer._id', CustomerName : '$_inner.Name', _id : 0 } }");
+
+        var results = queryable.ToList();
+        results.Should().ContainSingle().Which.CustomerName.Should().Be("Bob");
+    }
+
+    [Fact]
+    public void Join_with_multiple_Where_on_inner_queryable_should_work()
+    {
+        RequireServer.Check().Supports(Feature.LookupConciseSyntax);
+        var orders = Fixture.OrdersCollection;
+
+        var queryable = orders.AsQueryable()
+            .Join(
+                Fixture.CustomersCollection.AsQueryable().Where(c => c.Id > 10).Where(c => c.Name == "Bob"),
+                o => o.CustomerId,
+                c => c.Id,
+                (o, c) => new { OrderId = o.Id, CustomerName = c.Name });
+
+        var stages = Translate(orders, queryable);
+        AssertStages(
+            stages,
+            "{ $project : { _outer : '$$ROOT', _id : 0 } }",
+            "{ $lookup : { from : 'customers', localField : '_outer.CustomerId', foreignField : '_id', pipeline : [{ $match : { _id : { $gt : 10 } } }, { $match : { Name : 'Bob' } }], as : '_inner' } }",
+            "{ $unwind : '$_inner' }",
+            "{ $project : { OrderId : '$_outer._id', CustomerName : '$_inner.Name', _id : 0 } }");
+
+        var results = queryable.ToList();
+        results.Should().ContainSingle().Which.CustomerName.Should().Be("Bob");
+    }
+
+    [Fact]
+    public void Join_with_OfType_on_inner_queryable_should_work()
+    {
+        RequireServer.Check().Supports(Feature.LookupConciseSyntax);
+        var orders = Fixture.OrdersCollection;
+
+        var queryable = orders.AsQueryable()
+            .Join(
+                Fixture.AccountsCollection.AsQueryable().OfType<PremiumAccount>(),
+                o => o.CustomerId,
+                a => a.Id,
+                (o, a) => new { OrderId = o.Id, AccountName = a.Name });
+
+        var results = queryable.ToList();
+        results.Should().ContainSingle().Which.AccountName.Should().Be("Bob");
+    }
+
+    [Fact]
+    public void Join_with_inner_queryable_not_rooted_on_a_collection_should_throw()
+    {
+        var orders = Fixture.OrdersCollection;
+
+        var queryable = orders.AsQueryable()
+            .Join(
+                new List<Customer>().AsQueryable().Where(c => c.Id > 0),
                 o => o.CustomerId,
                 c => c.Id,
                 (o, c) => new { OrderId = o.Id, CustomerName = c.Name });
@@ -313,6 +502,17 @@ public class QueryableLeftJoinTests : LinqIntegrationTest<QueryableLeftJoinTests
         public string Name { get; set; }
     }
 
+    [BsonKnownTypes(typeof(PremiumAccount))]
+    public class Account
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
+    }
+
+    public class PremiumAccount : Account
+    {
+    }
+
     public class OrderDetail
     {
         public int Id { get; set; }
@@ -345,6 +545,7 @@ public class QueryableLeftJoinTests : LinqIntegrationTest<QueryableLeftJoinTests
     {
         public IMongoCollection<Order> OrdersCollection { get; private set; }
         public IMongoCollection<Customer> CustomersCollection { get; private set; }
+        public IMongoCollection<Account> AccountsCollection { get; private set; }
         public IMongoCollection<OrderDetail> OrderDetailsCollection { get; private set; }
 #if NET10_0_OR_GREATER
         public IMongoCollection<Blog> BlogsCollection { get; private set; }
@@ -362,6 +563,11 @@ public class QueryableLeftJoinTests : LinqIntegrationTest<QueryableLeftJoinTests
             CustomersCollection.InsertMany([
                 new Customer { Id = 10, Name = "Alice" },
                 new Customer { Id = 20, Name = "Bob" }]);
+
+            AccountsCollection = CreateCollection<Account>("accounts");
+            AccountsCollection.InsertMany([
+                new Account { Id = 10, Name = "Alice" },
+                new PremiumAccount { Id = 20, Name = "Bob" }]);
 
             OrderDetailsCollection = CreateCollection<OrderDetail>("orderDetails");
             OrderDetailsCollection.InsertMany([
