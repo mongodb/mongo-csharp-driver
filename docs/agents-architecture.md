@@ -36,7 +36,7 @@ The reviewer sub-agents encode area-specific review focus — what to flag, what
 | 14 | GeoJSON Object Model | `src/MongoDB.Driver/GeoJsonObjectModel/AGENTS.md` | `geojson-reviewer` |
 | 15 | Spec conformance & test infra | `tests/MongoDB.Driver.Tests/Specifications/AGENTS.md` + `tests/MongoDB.Driver.TestHelpers/AGENTS.md` | `spec-conformance-reviewer` |
 
-## Cross-cutting reviewers (3)
+## Cross-cutting reviewers (4)
 
 These reviewers have no per-area `AGENTS.md` and no path-scoping. They apply a single hygiene lens across the **entire** diff on every `/review-areas` invocation, regardless of which files changed.
 
@@ -45,6 +45,7 @@ These reviewers have no per-area `AGENTS.md` and no path-scoping. They apply a s
 | `security-reviewer` | Credential exposure, TLS/cert misconfiguration, crypto misuse, unsafe deserialization, KMS plumbing leaks, RNG weakness, missing log redaction |
 | `api-stability-reviewer` | Public API surface / SemVer breaks — signatures, defaults, attributes, exception types, visibility, nullability, enum members, interface shape |
 | `async-reviewer` | Async/threading hygiene — sync-over-async, missing `ConfigureAwait`, `async void`, lost `CancellationToken` propagation, locks held across awaits, unawaited tasks |
+| `code-style-reviewer` | Judgment-based code-style rules on added lines only — comment quality, banner and non-`TODO` comment tags, `public`/`sealed` choices on new types, `Async` naming, exception types, test file and method naming, mocking. Never comments on already-shipped API. Deterministic style rules stay with the build and the `dotnet format` CI gate |
 
 Cross-cutting reviewers always run alongside whatever area reviewers are dispatched. They complement the area reviewers rather than replacing them: area reviewers own correctness of the logic; cross-cutting reviewers own their specific hygiene lens across the whole diff.
 
