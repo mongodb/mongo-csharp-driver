@@ -31,4 +31,10 @@ public sealed class MongoUrlTypeConverter : TypeConverter
         => value is string str
         ? new MongoUrl(str)
         : base.ConvertFrom(context, culture, value);
+
+    /// <inheritdoc />
+    public override object ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType)
+        => value is MongoUrl url && destinationType == typeof(string)
+        ? url.Url
+        : base.ConvertTo(context, culture, value, destinationType);
 }
