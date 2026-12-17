@@ -39,17 +39,17 @@ public class GeoJsonLineStringCoordinates<TCoordinates> where TCoordinates : Geo
     {
         if (positions == null)
         {
-            throw new ArgumentNullException("positions");
+            throw new ArgumentNullException(nameof(positions));
         }
 
         var positionsArray = positions.ToArray();
         if (positionsArray.Contains(null))
         {
-            throw new ArgumentException("One of the positions is null.", "positions");
+            throw new ArgumentException("One of the positions is null.", nameof(positions));
         }
         if (positionsArray.Length < 2)
         {
-            throw new ArgumentException("At least two positions are required.", "positions");
+            throw new ArgumentException("At least two positions are required.", nameof(positions));
         }
 
         _positions = new ReadOnlyCollection<TCoordinates>(positionsArray);

@@ -403,11 +403,11 @@ public abstract class DictionarySerializerBase<TDictionary, TKey, TValue> :
     {
         if (keySerializer == null)
         {
-            throw new ArgumentNullException("keySerializer");
+            throw new ArgumentNullException(nameof(keySerializer));
         }
         if (valueSerializer == null)
         {
-            throw new ArgumentNullException("valueSerializer");
+            throw new ArgumentNullException(nameof(valueSerializer));
         }
     }
 
@@ -424,7 +424,7 @@ public abstract class DictionarySerializerBase<TDictionary, TKey, TValue> :
     {
         if (serializerRegistry == null)
         {
-            throw new ArgumentNullException("serializerRegistry");
+            throw new ArgumentNullException(nameof(serializerRegistry));
         }
     }
 

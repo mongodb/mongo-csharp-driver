@@ -51,7 +51,7 @@ public abstract class EnumerableSerializerBase<TValue> : SerializerBase<TValue>,
     {
         if (itemSerializer == null)
         {
-            throw new ArgumentNullException("itemSerializer");
+            throw new ArgumentNullException(nameof(itemSerializer));
         }
 
         _serializationDomain = serializationDomain;
@@ -66,7 +66,7 @@ public abstract class EnumerableSerializerBase<TValue> : SerializerBase<TValue>,
     {
         if (serializerRegistry == null)
         {
-            throw new ArgumentNullException("serializerRegistry");
+            throw new ArgumentNullException(nameof(serializerRegistry));
         }
 
         _serializationDomain = (serializerRegistry as IHasSerializationDomain)?.SerializationDomain ?? BsonSerializationDomain.Default;
@@ -260,7 +260,7 @@ public abstract class EnumerableSerializerBase<TValue, TItem> : SerializerBase<T
     {
         if (itemSerializer == null)
         {
-            throw new ArgumentNullException("itemSerializer");
+            throw new ArgumentNullException(nameof(itemSerializer));
         }
 
         _serializationDomain = serializationDomain;
@@ -275,7 +275,7 @@ public abstract class EnumerableSerializerBase<TValue, TItem> : SerializerBase<T
     {
         if (serializerRegistry == null)
         {
-            throw new ArgumentNullException("serializerRegistry");
+            throw new ArgumentNullException(nameof(serializerRegistry));
         }
 
         _serializationDomain = (serializerRegistry as IHasSerializationDomain)?.SerializationDomain ?? BsonSerializationDomain.Default;

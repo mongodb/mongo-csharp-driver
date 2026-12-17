@@ -37,11 +37,11 @@ public class GeoJsonLinearRingCoordinates<TCoordinates> : GeoJsonLineStringCoord
     {
         if (Positions.Count < 4)
         {
-            throw new ArgumentException("A linear ring requires at least 4 positions.", "positions");
+            throw new ArgumentException("A linear ring requires at least 4 positions.", nameof(positions));
         }
         if (!Positions.First().Equals(Positions.Last()))
         {
-            throw new ArgumentException("The first and last positions in a linear ring must be equal.", "positions");
+            throw new ArgumentException("The first and last positions in a linear ring must be equal.", nameof(positions));
         }
     }
 }

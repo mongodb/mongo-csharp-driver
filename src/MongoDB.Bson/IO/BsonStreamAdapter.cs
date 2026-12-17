@@ -42,7 +42,7 @@ public sealed class BsonStreamAdapter : BsonStream
     {
         if (stream == null)
         {
-            throw new ArgumentNullException("stream");
+            throw new ArgumentNullException(nameof(stream));
         }
 
         _stream = stream;
@@ -257,7 +257,7 @@ public sealed class BsonStreamAdapter : BsonStream
     {
         if (encoding == null)
         {
-            throw new ArgumentNullException("encoding");
+            throw new ArgumentNullException(nameof(encoding));
         }
         ThrowIfDisposed();
 
@@ -348,7 +348,7 @@ public sealed class BsonStreamAdapter : BsonStream
     {
         if (encoding == null)
         {
-            throw new ArgumentNullException("encoding");
+            throw new ArgumentNullException(nameof(encoding));
         }
         ThrowIfDisposed();
 
@@ -433,7 +433,7 @@ public sealed class BsonStreamAdapter : BsonStream
     {
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
         ThrowIfDisposed();
 
@@ -453,7 +453,7 @@ public sealed class BsonStreamAdapter : BsonStream
             var segment = rentedSegment.Segment;
             if (Array.IndexOf<byte>(segment.Array, 0, 0, segment.Count) != -1)
             {
-                throw new ArgumentException("A CString cannot contain null bytes.", "value");
+                throw new ArgumentException("A CString cannot contain null bytes.", nameof(value));
             }
 
             WriteBytes(segment.Array, segment.Count);
@@ -471,7 +471,7 @@ public sealed class BsonStreamAdapter : BsonStream
     {
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
         ThrowIfDisposed();
 
@@ -527,11 +527,11 @@ public sealed class BsonStreamAdapter : BsonStream
     {
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
         if (encoding == null)
         {
-            throw new ArgumentNullException("encoding");
+            throw new ArgumentNullException(nameof(encoding));
         }
         ThrowIfDisposed();
 

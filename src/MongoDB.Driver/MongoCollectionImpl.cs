@@ -40,7 +40,7 @@ internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocu
     private readonly MongoCollectionSettings _settings;
 
     public MongoCollectionImpl(IMongoDatabase database, CollectionNamespace collectionNamespace, MongoCollectionSettings settings, IClusterInternal cluster, IOperationExecutor operationExecutor)
-        : this(database, collectionNamespace, settings, cluster, operationExecutor, Ensure.IsNotNull(settings, "settings").SerializationDomain.LookupSerializer<TDocument>())
+        : this(database, collectionNamespace, settings, cluster, operationExecutor, Ensure.IsNotNull(settings, nameof(settings)).SerializationDomain.LookupSerializer<TDocument>())
     {
     }
 

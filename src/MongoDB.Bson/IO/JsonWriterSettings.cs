@@ -62,7 +62,7 @@ public class JsonWriterSettings : BsonWriterSettings
         get { return _indent; }
         set
         {
-            if (IsFrozen) { throw new InvalidOperationException("JsonWriterSettings is frozen."); }
+            if (IsFrozen) { throw new InvalidOperationException($"{nameof(JsonWriterSettings)} is frozen."); }
             _indent = value;
         }
     }
@@ -75,7 +75,7 @@ public class JsonWriterSettings : BsonWriterSettings
         get { return _indentChars; }
         set
         {
-            if (IsFrozen) { throw new InvalidOperationException("JsonWriterSettings is frozen."); }
+            if (IsFrozen) { throw new InvalidOperationException($"{nameof(JsonWriterSettings)} is frozen."); }
             _indentChars = value;
         }
     }
@@ -88,7 +88,7 @@ public class JsonWriterSettings : BsonWriterSettings
         get { return _newLineChars; }
         set
         {
-            if (IsFrozen) { throw new InvalidOperationException("JsonWriterSettings is frozen."); }
+            if (IsFrozen) { throw new InvalidOperationException($"{nameof(JsonWriterSettings)} is frozen."); }
             _newLineChars = value;
         }
     }
@@ -101,7 +101,7 @@ public class JsonWriterSettings : BsonWriterSettings
         get { return _outputMode; }
         set
         {
-            if (IsFrozen) { throw new InvalidOperationException("JsonWriterSettings is frozen."); }
+            if (IsFrozen) { throw new InvalidOperationException($"{nameof(JsonWriterSettings)} is frozen."); }
             _outputMode = value;
         }
     }
@@ -114,7 +114,7 @@ public class JsonWriterSettings : BsonWriterSettings
         get { return _shellVersion; }
         set
         {
-            if (IsFrozen) { throw new InvalidOperationException("JsonWriterSettings is frozen."); }
+            if (IsFrozen) { throw new InvalidOperationException($"{nameof(JsonWriterSettings)} is frozen."); }
             _shellVersion = value;
         }
     }

@@ -36,7 +36,7 @@ public class BsonString : BsonValue, IComparable<BsonString>, IEquatable<BsonStr
     {
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
         _value = value;
     }
@@ -111,7 +111,7 @@ public class BsonString : BsonValue, IComparable<BsonString>, IEquatable<BsonStr
     {
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
 
         return (BsonString)BsonTypeMapper.MapToBsonValue(value, BsonType.String);

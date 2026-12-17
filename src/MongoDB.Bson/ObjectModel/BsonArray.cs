@@ -221,7 +221,7 @@ public class BsonArray : BsonValue, IComparable<BsonArray>, IEquatable<BsonArray
         {
             if (value == null)
             {
-                throw new ArgumentNullException("value");
+                throw new ArgumentNullException(nameof(value));
             }
             _values[index] = value;
         }
@@ -236,7 +236,7 @@ public class BsonArray : BsonValue, IComparable<BsonArray>, IEquatable<BsonArray
     {
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
 
         return (BsonArray)BsonTypeMapper.MapToBsonValue(value, BsonType.Array);
@@ -251,7 +251,7 @@ public class BsonArray : BsonValue, IComparable<BsonArray>, IEquatable<BsonArray
     {
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
 
         _values.Add(value);
@@ -268,7 +268,7 @@ public class BsonArray : BsonValue, IComparable<BsonArray>, IEquatable<BsonArray
     {
         if (values == null)
         {
-            throw new ArgumentNullException("values");
+            throw new ArgumentNullException(nameof(values));
         }
 
         foreach (var value in values)
@@ -288,7 +288,7 @@ public class BsonArray : BsonValue, IComparable<BsonArray>, IEquatable<BsonArray
     {
         if (values == null)
         {
-            throw new ArgumentNullException("values");
+            throw new ArgumentNullException(nameof(values));
         }
 
         foreach (var value in values)
@@ -308,7 +308,7 @@ public class BsonArray : BsonValue, IComparable<BsonArray>, IEquatable<BsonArray
     {
         if (values == null)
         {
-            throw new ArgumentNullException("values");
+            throw new ArgumentNullException(nameof(values));
         }
 
         foreach (var value in values)
@@ -328,7 +328,7 @@ public class BsonArray : BsonValue, IComparable<BsonArray>, IEquatable<BsonArray
     {
         if (values == null)
         {
-            throw new ArgumentNullException("values");
+            throw new ArgumentNullException(nameof(values));
         }
 
         foreach (var value in values)
@@ -348,7 +348,7 @@ public class BsonArray : BsonValue, IComparable<BsonArray>, IEquatable<BsonArray
     {
         if (values == null)
         {
-            throw new ArgumentNullException("values");
+            throw new ArgumentNullException(nameof(values));
         }
 
         foreach (var value in values)
@@ -368,7 +368,7 @@ public class BsonArray : BsonValue, IComparable<BsonArray>, IEquatable<BsonArray
     {
         if (values == null)
         {
-            throw new ArgumentNullException("values");
+            throw new ArgumentNullException(nameof(values));
         }
 
         foreach (var value in values)
@@ -388,7 +388,7 @@ public class BsonArray : BsonValue, IComparable<BsonArray>, IEquatable<BsonArray
     {
         if (values == null)
         {
-            throw new ArgumentNullException("values");
+            throw new ArgumentNullException(nameof(values));
         }
 
         foreach (var value in values)
@@ -408,7 +408,7 @@ public class BsonArray : BsonValue, IComparable<BsonArray>, IEquatable<BsonArray
     {
         if (values == null)
         {
-            throw new ArgumentNullException("values");
+            throw new ArgumentNullException(nameof(values));
         }
 
         foreach (var value in values)
@@ -428,7 +428,7 @@ public class BsonArray : BsonValue, IComparable<BsonArray>, IEquatable<BsonArray
     {
         if (values == null)
         {
-            throw new ArgumentNullException("values");
+            throw new ArgumentNullException(nameof(values));
         }
 
         foreach (var value in values)
@@ -599,7 +599,7 @@ public class BsonArray : BsonValue, IComparable<BsonArray>, IEquatable<BsonArray
     {
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
         return _values.IndexOf(value);
     }
@@ -614,7 +614,7 @@ public class BsonArray : BsonValue, IComparable<BsonArray>, IEquatable<BsonArray
     {
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
         return _values.IndexOf(value, index);
     }
@@ -630,7 +630,7 @@ public class BsonArray : BsonValue, IComparable<BsonArray>, IEquatable<BsonArray
     {
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
         return _values.IndexOf(value, index, count);
     }
@@ -644,7 +644,7 @@ public class BsonArray : BsonValue, IComparable<BsonArray>, IEquatable<BsonArray
     {
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
         _values.Insert(index, value);
     }
@@ -658,7 +658,7 @@ public class BsonArray : BsonValue, IComparable<BsonArray>, IEquatable<BsonArray
     {
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
         return _values.Remove(value);
     }

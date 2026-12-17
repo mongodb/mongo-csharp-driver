@@ -140,7 +140,7 @@ internal class GridFSSeekableDownloadStream<TFileId> : GridFSDownloadStreamBase<
             case SeekOrigin.Begin: newPosition = offset; break;
             case SeekOrigin.Current: newPosition = _position + offset; break;
             case SeekOrigin.End: newPosition = Length + offset; break;
-            default: throw new ArgumentException("Invalid origin.", "origin");
+            default: throw new ArgumentException("Invalid origin.", nameof(origin));
         }
         if (newPosition < 0)
         {

@@ -36,7 +36,7 @@ public sealed class Range<T> : IEquatable<Range<T>> where T : IComparable<T>
     {
         if (min.CompareTo(max) > 0)
         {
-            throw new ArgumentOutOfRangeException("min", "Must be less than max.");
+            throw new ArgumentOutOfRangeException(nameof(min), "Must be less than max.");
         }
 
         _min = min;

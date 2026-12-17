@@ -52,7 +52,7 @@ public class SslSettings : IEquatable<SslSettings>
         get { return _checkCertificateRevocation; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("SslSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(SslSettings)} is frozen."); }
             _checkCertificateRevocation = value;
         }
     }
@@ -65,7 +65,7 @@ public class SslSettings : IEquatable<SslSettings>
         get { return (_clientCertificateCollection == null) ? null : ((IEnumerable)_clientCertificateCollection).Cast<X509Certificate>(); }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("SslSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(SslSettings)} is frozen."); }
             _clientCertificateCollection = (value == null) ? null : new X509CertificateCollection(value.ToArray());
         }
     }
@@ -78,7 +78,7 @@ public class SslSettings : IEquatable<SslSettings>
         get { return _clientCertificateSelectionCallback; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("SslSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(SslSettings)} is frozen."); }
             _clientCertificateSelectionCallback = value;
         }
     }
@@ -91,7 +91,7 @@ public class SslSettings : IEquatable<SslSettings>
         get { return _enabledSslProtocols; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("SslSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(SslSettings)} is frozen."); }
             _enabledSslProtocols = value;
         }
     }
@@ -104,7 +104,7 @@ public class SslSettings : IEquatable<SslSettings>
         get { return _serverCertificateValidationCallback; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("SslSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(SslSettings)} is frozen."); }
             _serverCertificateValidationCallback = value;
         }
     }

@@ -45,11 +45,11 @@ public class BsonCreatorMap
     {
         if (classMap == null)
         {
-            throw new ArgumentNullException("classMap");
+            throw new ArgumentNullException(nameof(classMap));
         }
         if (@delegate == null)
         {
-            throw new ArgumentNullException("delegate");
+            throw new ArgumentNullException(nameof(@delegate));
         }
 
         _classMap = classMap;
@@ -187,7 +187,7 @@ public class BsonCreatorMap
     {
         if (arguments == null)
         {
-            throw new ArgumentNullException("arguments");
+            throw new ArgumentNullException(nameof(arguments));
         }
         if (_isFrozen) { ThrowFrozenException(); }
         var argumentsList = arguments.ToList(); // only enumerate once
@@ -211,7 +211,7 @@ public class BsonCreatorMap
     {
         if (argumentNames == null)
         {
-            throw new ArgumentNullException("argumentNames");
+            throw new ArgumentNullException(nameof(argumentNames));
         }
         if (_isFrozen) { ThrowFrozenException(); }
 
@@ -304,7 +304,7 @@ public class BsonCreatorMap
 
     private void ThrowFrozenException()
     {
-        throw new InvalidOperationException("BsonCreatorMap is frozen.");
+        throw new InvalidOperationException($"{nameof(BsonCreatorMap)} is frozen.");
     }
 
     private void ThrowNotFrozenException()

@@ -64,9 +64,9 @@ public class BsonBinaryReaderSettings : BsonReaderSettings
         {
             if (value == null)
             {
-                throw new ArgumentNullException("value");
+                throw new ArgumentNullException(nameof(value));
             }
-            if (IsFrozen) { throw new InvalidOperationException("BsonBinaryReaderSettings is frozen."); }
+            if (IsFrozen) { throw new InvalidOperationException($"{nameof(BsonBinaryReaderSettings)} is frozen."); }
             _encoding = value;
         }
     }
@@ -79,7 +79,7 @@ public class BsonBinaryReaderSettings : BsonReaderSettings
         get { return _fixOldBinarySubTypeOnInput; }
         set
         {
-            if (IsFrozen) { throw new InvalidOperationException("BsonBinaryReaderSettings is frozen."); }
+            if (IsFrozen) { throw new InvalidOperationException($"{nameof(BsonBinaryReaderSettings)} is frozen."); }
             _fixOldBinarySubTypeOnInput = value;
         }
     }
@@ -92,7 +92,7 @@ public class BsonBinaryReaderSettings : BsonReaderSettings
         get { return _fixOldDateTimeMaxValueOnInput; }
         set
         {
-            if (IsFrozen) { throw new InvalidOperationException("BsonBinaryReaderSettings is frozen."); }
+            if (IsFrozen) { throw new InvalidOperationException($"{nameof(BsonBinaryReaderSettings)} is frozen."); }
             _fixOldDateTimeMaxValueOnInput = value;
         }
     }
@@ -105,7 +105,7 @@ public class BsonBinaryReaderSettings : BsonReaderSettings
         get { return _maxDocumentSize; }
         set
         {
-            if (IsFrozen) { throw new InvalidOperationException("BsonBinaryReaderSettings is frozen."); }
+            if (IsFrozen) { throw new InvalidOperationException($"{nameof(BsonBinaryReaderSettings)} is frozen."); }
             _maxDocumentSize = value;
         }
     }

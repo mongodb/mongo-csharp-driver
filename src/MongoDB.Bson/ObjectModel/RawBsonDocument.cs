@@ -46,7 +46,7 @@ public class RawBsonDocument : BsonDocument, IDisposable
     {
         if (slice == null)
         {
-            throw new ArgumentNullException("slice");
+            throw new ArgumentNullException(nameof(slice));
         }
 
         _slice = slice;
@@ -312,7 +312,7 @@ public class RawBsonDocument : BsonDocument, IDisposable
     {
         if (name == null)
         {
-            throw new ArgumentNullException("name");
+            throw new ArgumentNullException(nameof(name));
         }
         ThrowIfDisposed();
 
@@ -396,7 +396,7 @@ public class RawBsonDocument : BsonDocument, IDisposable
     {
         if (index < 0)
         {
-            throw new ArgumentOutOfRangeException("index");
+            throw new ArgumentOutOfRangeException(nameof(index));
         }
         ThrowIfDisposed();
 
@@ -422,7 +422,7 @@ public class RawBsonDocument : BsonDocument, IDisposable
             }
             bsonReader.ReadEndDocument();
 
-            throw new ArgumentOutOfRangeException("index");
+            throw new ArgumentOutOfRangeException(nameof(index));
         }
     }
 
@@ -482,7 +482,7 @@ public class RawBsonDocument : BsonDocument, IDisposable
     {
         if (index < 0)
         {
-            throw new ArgumentOutOfRangeException("index");
+            throw new ArgumentOutOfRangeException(nameof(index));
         }
         ThrowIfDisposed();
 
@@ -506,7 +506,7 @@ public class RawBsonDocument : BsonDocument, IDisposable
             }
             bsonReader.ReadEndDocument();
 
-            throw new ArgumentOutOfRangeException("index");
+            throw new ArgumentOutOfRangeException(nameof(index));
         }
     }
 

@@ -58,11 +58,11 @@ public class MongoDBRef : IEquatable<MongoDBRef>
     {
         if (collectionName == null)
         {
-            throw new ArgumentNullException("collectionName");
+            throw new ArgumentNullException(nameof(collectionName));
         }
         if (id == null)
         {
-            throw new ArgumentNullException("id");
+            throw new ArgumentNullException(nameof(id));
         }
         _databaseName = databaseName;
         _collectionName = collectionName;

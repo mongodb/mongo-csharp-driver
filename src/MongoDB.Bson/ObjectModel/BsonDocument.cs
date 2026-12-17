@@ -237,7 +237,7 @@ public class BsonDocument : BsonValue, IComparable<BsonDocument>, IConvertibleTo
         {
             if (value == null)
             {
-                throw new ArgumentNullException("value");
+                throw new ArgumentNullException(nameof(value));
             }
             _elements[index] = new BsonElement(_elements[index].Name, value);
         }
@@ -254,7 +254,7 @@ public class BsonDocument : BsonValue, IComparable<BsonDocument>, IConvertibleTo
         {
             if (name == null)
             {
-                throw new ArgumentNullException("name");
+                throw new ArgumentNullException(nameof(name));
             }
             var index = IndexOfName(name);
             if (index != -1)
@@ -271,11 +271,11 @@ public class BsonDocument : BsonValue, IComparable<BsonDocument>, IConvertibleTo
         {
             if (name == null)
             {
-                throw new ArgumentNullException("name");
+                throw new ArgumentNullException(nameof(name));
             }
             if (value == null)
             {
-                throw new ArgumentNullException("value");
+                throw new ArgumentNullException(nameof(value));
             }
             var index = IndexOfName(name);
             if (index != -1)
@@ -298,7 +298,7 @@ public class BsonDocument : BsonValue, IComparable<BsonDocument>, IConvertibleTo
     {
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
 
         return (BsonDocument)BsonTypeMapper.MapToBsonValue(value, BsonType.Document);
@@ -385,11 +385,11 @@ public class BsonDocument : BsonValue, IComparable<BsonDocument>, IConvertibleTo
     {
         if (name == null)
         {
-            throw new ArgumentNullException("name");
+            throw new ArgumentNullException(nameof(name));
         }
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
 
         Add(new BsonElement(name, value));
@@ -408,7 +408,7 @@ public class BsonDocument : BsonValue, IComparable<BsonDocument>, IConvertibleTo
     {
         if (name == null)
         {
-            throw new ArgumentNullException("name");
+            throw new ArgumentNullException(nameof(name));
         }
 
         if (condition)
@@ -416,7 +416,7 @@ public class BsonDocument : BsonValue, IComparable<BsonDocument>, IConvertibleTo
             // don't check for null value unless condition is true
             if (value == null)
             {
-                throw new ArgumentNullException("value");
+                throw new ArgumentNullException(nameof(value));
             }
 
             Add(new BsonElement(name, value));
@@ -437,11 +437,11 @@ public class BsonDocument : BsonValue, IComparable<BsonDocument>, IConvertibleTo
     {
         if (name == null)
         {
-            throw new ArgumentNullException("name");
+            throw new ArgumentNullException(nameof(name));
         }
         if (valueFactory == null)
         {
-            throw new ArgumentNullException("valueFactory");
+            throw new ArgumentNullException(nameof(valueFactory));
         }
 
         if (condition)
@@ -471,7 +471,7 @@ public class BsonDocument : BsonValue, IComparable<BsonDocument>, IConvertibleTo
     {
         if (dictionary == null)
         {
-            throw new ArgumentNullException("dictionary");
+            throw new ArgumentNullException(nameof(dictionary));
         }
 
         foreach (DictionaryEntry entry in dictionary)
@@ -482,7 +482,7 @@ public class BsonDocument : BsonValue, IComparable<BsonDocument>, IConvertibleTo
             }
             if (entry.Key.GetType() != typeof(string))
             {
-                throw new ArgumentOutOfRangeException("dictionary", "One or more keys in the dictionary passed to BsonDocument.AddRange is not a string.");
+                throw new ArgumentOutOfRangeException(nameof(dictionary), "One or more keys in the dictionary passed to BsonDocument.AddRange is not a string.");
             }
             Add((string)entry.Key, BsonTypeMapper.MapToBsonValue(entry.Value));
         }
@@ -499,7 +499,7 @@ public class BsonDocument : BsonValue, IComparable<BsonDocument>, IConvertibleTo
     {
         if (elements == null)
         {
-            throw new ArgumentNullException("elements");
+            throw new ArgumentNullException(nameof(elements));
         }
 
         foreach (var element in elements)
@@ -519,7 +519,7 @@ public class BsonDocument : BsonValue, IComparable<BsonDocument>, IConvertibleTo
     {
         if (dictionary == null)
         {
-            throw new ArgumentNullException("dictionary");
+            throw new ArgumentNullException(nameof(dictionary));
         }
 
         foreach (var entry in dictionary)
@@ -619,7 +619,7 @@ public class BsonDocument : BsonValue, IComparable<BsonDocument>, IConvertibleTo
     {
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
         return _elements.Any(e => e.Value == value);
     }
@@ -681,7 +681,7 @@ public class BsonDocument : BsonValue, IComparable<BsonDocument>, IConvertibleTo
     {
         if (name == null)
         {
-            throw new ArgumentNullException("name");
+            throw new ArgumentNullException(nameof(name));
         }
         var index = IndexOfName(name);
         if (index != -1)
@@ -735,7 +735,7 @@ public class BsonDocument : BsonValue, IComparable<BsonDocument>, IConvertibleTo
     {
         if (name == null)
         {
-            throw new ArgumentNullException("name");
+            throw new ArgumentNullException(nameof(name));
         }
         return this[name];
     }
@@ -750,7 +750,7 @@ public class BsonDocument : BsonValue, IComparable<BsonDocument>, IConvertibleTo
     {
         if (name == null)
         {
-            throw new ArgumentNullException("name");
+            throw new ArgumentNullException(nameof(name));
         }
 
         var index = IndexOfName(name);
@@ -839,7 +839,7 @@ public class BsonDocument : BsonValue, IComparable<BsonDocument>, IConvertibleTo
     {
         if (document == null)
         {
-            throw new ArgumentNullException("document");
+            throw new ArgumentNullException(nameof(document));
         }
 
         foreach (BsonElement element in document)
@@ -862,7 +862,7 @@ public class BsonDocument : BsonValue, IComparable<BsonDocument>, IConvertibleTo
     {
         if (name == null)
         {
-            throw new ArgumentNullException("name");
+            throw new ArgumentNullException(nameof(name));
         }
 
         if (_allowDuplicateNames)
@@ -926,7 +926,7 @@ public class BsonDocument : BsonValue, IComparable<BsonDocument>, IConvertibleTo
     {
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
         this[index] = value;
         return this;
@@ -942,11 +942,11 @@ public class BsonDocument : BsonValue, IComparable<BsonDocument>, IConvertibleTo
     {
         if (name == null)
         {
-            throw new ArgumentNullException("name");
+            throw new ArgumentNullException(nameof(name));
         }
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
         this[name] = value;
         return this;
@@ -1041,7 +1041,7 @@ public class BsonDocument : BsonValue, IComparable<BsonDocument>, IConvertibleTo
     {
         if (name == null)
         {
-            throw new ArgumentNullException("name");
+            throw new ArgumentNullException(nameof(name));
         }
         var index = IndexOfName(name);
         if (index != -1)
@@ -1066,7 +1066,7 @@ public class BsonDocument : BsonValue, IComparable<BsonDocument>, IConvertibleTo
     {
         if (name == null)
         {
-            throw new ArgumentNullException("name");
+            throw new ArgumentNullException(nameof(name));
         }
         var index = IndexOfName(name);
         if (index != -1)

@@ -115,7 +115,7 @@ public class BsonDateTime : BsonValue, IComparable<BsonDateTime>, IEquatable<Bso
     {
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
 
         return (BsonDateTime)BsonTypeMapper.MapToBsonValue(value, BsonType.DateTime);

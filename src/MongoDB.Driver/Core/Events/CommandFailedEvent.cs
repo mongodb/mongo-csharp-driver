@@ -63,10 +63,10 @@ public struct CommandFailedEvent : IEvent
     /// <param name="duration">The duration.</param>
     public CommandFailedEvent(string commandName, DatabaseNamespace databaseNamespace, Exception exception, long? operationId, int requestId, ConnectionId connectionId, ObjectId? serviceId, TimeSpan duration)
     {
-        _commandName = Ensure.IsNotNullOrEmpty(commandName, "commandName");
-        _exception = Ensure.IsNotNull(exception, "exception");
-        _connectionId = Ensure.IsNotNull(connectionId, "connectionId");
-        _databaseNamespace = Ensure.IsNotNull(databaseNamespace, "databaseNamespace");
+        _commandName = Ensure.IsNotNullOrEmpty(commandName, nameof(commandName));
+        _exception = Ensure.IsNotNull(exception, nameof(exception));
+        _connectionId = Ensure.IsNotNull(connectionId, nameof(connectionId));
+        _databaseNamespace = Ensure.IsNotNull(databaseNamespace, nameof(databaseNamespace));
         _operationId = operationId;
         _requestId = requestId;
         _duration = duration;

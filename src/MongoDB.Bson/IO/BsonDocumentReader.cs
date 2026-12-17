@@ -45,7 +45,7 @@ public class BsonDocumentReader : BsonReader
     {
         if (document == null)
         {
-            throw new ArgumentNullException("document");
+            throw new ArgumentNullException(nameof(document));
         }
 
         _context = new BsonDocumentReaderContext(null, ContextType.TopLevel, document);
@@ -349,7 +349,7 @@ public class BsonDocumentReader : BsonReader
     {
         if (nameDecoder == null)
         {
-            throw new ArgumentNullException("nameDecoder");
+            throw new ArgumentNullException(nameof(nameDecoder));
         }
 
         if (Disposed) { ThrowObjectDisposedException(); }
