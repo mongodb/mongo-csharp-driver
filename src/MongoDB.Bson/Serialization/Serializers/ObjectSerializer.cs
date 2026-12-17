@@ -28,14 +28,10 @@ namespace MongoDB.Bson.Serialization.Serializers;
 public sealed class ObjectSerializer : ClassSerializerBase<object>, IHasDiscriminatorConvention, IHasSerializationDomain
 {
     #region static
-    private static readonly Func<Type, bool> s_allAllowedTypes = t => true;
-    private static readonly ObjectSerializer s_instance = new ObjectSerializer();
-    private static readonly Func<Type, bool> s_noAllowedTypes = t => false;
-
     /// <summary>
     /// An allowed types function that returns true for all types.
     /// </summary>
-    public static Func<Type, bool> AllAllowedTypes => s_allAllowedTypes;
+    public static Func<Type, bool> AllAllowedTypes { get; } = t => true;
 
     /// <summary>
     /// An allowed types function that returns true for framework types known to be safe.
@@ -45,18 +41,14 @@ public sealed class ObjectSerializer : ClassSerializerBase<object>, IHasDiscrimi
     /// <summary>
     /// Gets the standard instance.
     /// </summary>
-    public static ObjectSerializer Instance => s_instance;
+    public static ObjectSerializer Instance { get; } = new ObjectSerializer();
 
     /// <summary>
     /// An allowed types function that returns false for all types.
     /// </summary>
-    public static Func<Type, bool> NoAllowedTypes => s_noAllowedTypes;
+    public static Func<Type, bool> NoAllowedTypes { get; } = t => false;
     #endregion
 
-    private readonly Func<Type, bool> _allowedDeserializationTypes;
-    private readonly Func<Type, bool> _allowedSerializationTypes;
-    private readonly IDiscriminatorConvention _discriminatorConvention;
-    private readonly GuidRepresentation _guidRepresentation;
     private readonly Lazy<IBsonSerializer<Guid>> _guidSerializer;
     private readonly IBsonSerializationDomain _serializationDomain;
 
@@ -172,10 +164,10 @@ public sealed class ObjectSerializer : ClassSerializerBase<object>, IHasDiscrimi
         Func<Type, bool> allowedSerializationTypes)
     {
         _serializationDomain = serializationDomain ?? throw new ArgumentNullException(nameof(serializationDomain));
-        _discriminatorConvention = discriminatorConvention ?? throw new ArgumentNullException(nameof(discriminatorConvention));
-        _allowedDeserializationTypes = allowedDeserializationTypes ?? throw new ArgumentNullException(nameof(allowedDeserializationTypes));
-        _allowedSerializationTypes = allowedSerializationTypes ?? throw new ArgumentNullException(nameof(allowedSerializationTypes));
-        _guidRepresentation = guidRepresentation;
+        DiscriminatorConvention = discriminatorConvention ?? throw new ArgumentNullException(nameof(discriminatorConvention));
+        AllowedDeserializationTypes = allowedDeserializationTypes ?? throw new ArgumentNullException(nameof(allowedDeserializationTypes));
+        AllowedSerializationTypes = allowedSerializationTypes ?? throw new ArgumentNullException(nameof(allowedSerializationTypes));
+        GuidRepresentation = guidRepresentation;
         if (guidRepresentation != GuidRepresentation.Unspecified)
         {
             _guidSerializer = new Lazy<IBsonSerializer<Guid>>(() => new GuidSerializer(guidRepresentation));
@@ -189,22 +181,22 @@ public sealed class ObjectSerializer : ClassSerializerBase<object>, IHasDiscrimi
     /// <summary>
     /// Gets the AllowedDeserializationTypes filter;
     /// </summary>
-    public Func<Type, bool> AllowedDeserializationTypes => _allowedDeserializationTypes;
+    public Func<Type, bool> AllowedDeserializationTypes { get; }
 
     /// <summary>
     /// Gets the AllowedSerializationTypes filter;
     /// </summary>
-    public Func<Type, bool> AllowedSerializationTypes => _allowedSerializationTypes;
+    public Func<Type, bool> AllowedSerializationTypes { get; }
 
     /// <summary>
     /// Gets the discriminator convention.
     /// </summary>
-    public IDiscriminatorConvention DiscriminatorConvention => _discriminatorConvention;
+    public IDiscriminatorConvention DiscriminatorConvention { get; }
 
     /// <summary>
     /// Gets the GuidRepresentation.
     /// </summary>
-    public GuidRepresentation GuidRepresentation => _guidRepresentation;
+    public GuidRepresentation GuidRepresentation { get; }
 
     IBsonSerializationDomain IHasSerializationDomain.SerializationDomain => _serializationDomain;
 
@@ -286,10 +278,10 @@ public sealed class ObjectSerializer : ClassSerializerBase<object>, IHasDiscrimi
         return
             base.Equals(obj) &&
             obj is ObjectSerializer other &&
-            object.Equals(_allowedDeserializationTypes, other._allowedDeserializationTypes) &&
-            object.Equals(_allowedSerializationTypes, other._allowedSerializationTypes) &&
-            object.Equals(_discriminatorConvention, other._discriminatorConvention) &&
-            _guidRepresentation.Equals(other._guidRepresentation);
+            object.Equals(AllowedDeserializationTypes, other.AllowedDeserializationTypes) &&
+            object.Equals(AllowedSerializationTypes, other.AllowedSerializationTypes) &&
+            object.Equals(DiscriminatorConvention, other.DiscriminatorConvention) &&
+            GuidRepresentation.Equals(other.GuidRepresentation);
     }
 
     /// <inheritdoc/>
@@ -390,7 +382,7 @@ public sealed class ObjectSerializer : ClassSerializerBase<object>, IHasDiscrimi
     /// <returns>An ObjectSerializer with the specified discriminator convention.</returns>
     public ObjectSerializer WithDiscriminatorConvention(IDiscriminatorConvention discriminatorConvention)
     {
-        return new ObjectSerializer(_serializationDomain, discriminatorConvention, _guidRepresentation, _allowedDeserializationTypes, _allowedSerializationTypes);
+        return new ObjectSerializer(_serializationDomain, discriminatorConvention, GuidRepresentation, AllowedDeserializationTypes, AllowedSerializationTypes);
     }
 
     /// <summary>
@@ -401,15 +393,15 @@ public sealed class ObjectSerializer : ClassSerializerBase<object>, IHasDiscrimi
     /// <returns></returns>
     public ObjectSerializer WithAllowedTypes(Func<Type, bool> allowedDeserializationTypes, Func<Type, bool> allowedSerializationTypes)
     {
-        return new ObjectSerializer(_serializationDomain, _discriminatorConvention, _guidRepresentation, allowedDeserializationTypes, allowedSerializationTypes);
+        return new ObjectSerializer(_serializationDomain, DiscriminatorConvention, GuidRepresentation, allowedDeserializationTypes, allowedSerializationTypes);
     }
 
     private object DeserializeDiscriminatedValue(BsonDeserializationContext context, BsonDeserializationArgs args)
     {
         var bsonReader = context.Reader;
 
-        var actualType = _discriminatorConvention.GetActualType(bsonReader, typeof(object));
-        if (!_allowedDeserializationTypes(actualType))
+        var actualType = DiscriminatorConvention.GetActualType(bsonReader, typeof(object));
+        if (!AllowedDeserializationTypes(actualType))
         {
             throw new BsonSerializationException($"Type {actualType.FullName} is not configured as a type that is allowed to be deserialized for this instance of ObjectSerializer.");
         }
@@ -448,7 +440,7 @@ public sealed class ObjectSerializer : ClassSerializerBase<object>, IHasDiscrimi
                 while (bsonReader.ReadBsonType() != 0)
                 {
                     var name = bsonReader.ReadName();
-                    if (name == _discriminatorConvention.ElementName)
+                    if (name == DiscriminatorConvention.ElementName)
                     {
                         bsonReader.SkipValue();
                     }
@@ -477,7 +469,7 @@ public sealed class ObjectSerializer : ClassSerializerBase<object>, IHasDiscrimi
 
     private void SerializeDiscriminatedValue(BsonSerializationContext context, BsonSerializationArgs args, object value, Type actualType)
     {
-        if (!_allowedSerializationTypes(actualType))
+        if (!AllowedSerializationTypes(actualType))
         {
             throw new BsonSerializationException($"Type {actualType.FullName} is not configured as a type that is allowed to be serialized for this instance of ObjectSerializer.");
         }
@@ -499,12 +491,12 @@ public sealed class ObjectSerializer : ClassSerializerBase<object>, IHasDiscrimi
             else
             {
                 var bsonWriter = context.Writer;
-                var discriminator = _discriminatorConvention.GetDiscriminator(typeof(object), actualType);
+                var discriminator = DiscriminatorConvention.GetDiscriminator(typeof(object), actualType);
 
                 bsonWriter.WriteStartDocument();
                 if (discriminator != null)
                 {
-                    bsonWriter.WriteName(_discriminatorConvention.ElementName);
+                    bsonWriter.WriteName(DiscriminatorConvention.ElementName);
                     BsonValueSerializer.Instance.Serialize(context, discriminator);
                 }
                 bsonWriter.WriteName("_v");
@@ -516,8 +508,6 @@ public sealed class ObjectSerializer : ClassSerializerBase<object>, IHasDiscrimi
 
     private static class DefaultFrameworkAllowedTypes
     {
-        private static readonly Func<Type, bool> s_allowedTypes = AllowedTypesImplementation;
-
         private static readonly HashSet<Type> s_allowedNonGenericTypesSet = new HashSet<Type>
         {
             typeof(System.Boolean),
@@ -596,7 +586,7 @@ public sealed class ObjectSerializer : ClassSerializerBase<object>, IHasDiscrimi
             typeof(System.ValueTuple<,,,,,,,>)
         };
 
-        public static Func<Type, bool> AllowedTypes => s_allowedTypes;
+        public static Func<Type, bool> AllowedTypes { get; } = AllowedTypesImplementation;
 
         private static bool AllowedTypesImplementation(Type type)
         {
@@ -610,7 +600,7 @@ public sealed class ObjectSerializer : ClassSerializerBase<object>, IHasDiscrimi
 
             static bool IsAllowedGenericType(Type type) =>
                 (s_allowedGenericTypesSet.Contains(type.GetGenericTypeDefinition()) || type.IsAnonymousType()) &&
-                type.GetGenericArguments().All(s_allowedTypes);
+                type.GetGenericArguments().All(AllowedTypes);
         }
     }
 }
