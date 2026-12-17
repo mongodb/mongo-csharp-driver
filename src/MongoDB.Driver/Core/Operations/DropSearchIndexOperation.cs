@@ -49,9 +49,9 @@ internal sealed class DropSearchIndexOperation : IWriteOperation<BsonDocument>, 
         string indexName,
         MessageEncoderSettings messageEncoderSettings)
     {
-        _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
-        _indexName = Ensure.IsNotNullOrEmpty(indexName, nameof(indexName));
-        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings, nameof(messageEncoderSettings));
+        _collectionNamespace = Ensure.IsNotNull(collectionNamespace);
+        _indexName = Ensure.IsNotNullOrEmpty(indexName);
+        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings);
     }
 
     public string OperationName => "dropSearchIndex";

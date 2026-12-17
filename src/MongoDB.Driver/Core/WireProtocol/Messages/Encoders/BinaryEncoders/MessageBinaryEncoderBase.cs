@@ -28,7 +28,7 @@ internal abstract class MessageBinaryEncoderBase
 
     protected MessageBinaryEncoderBase(Stream stream, MessageEncoderSettings encoderSettings)
     {
-        _stream = Ensure.IsNotNull(stream, nameof(stream));
+        _stream = Ensure.IsNotNull(stream);
         _encoderSettings = encoderSettings;
     }
 

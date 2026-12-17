@@ -35,9 +35,9 @@ internal sealed class SingleServerReadBinding : IReadBinding
 
     public SingleServerReadBinding(IClusterInternal cluster, EndPoint serverEndpoint, ReadPreference readPreference)
     {
-        _cluster = Ensure.IsNotNull(cluster, nameof(cluster));
-        _serverSelector = new EndPointServerSelector(Ensure.IsNotNull(serverEndpoint, nameof(serverEndpoint)));
-        _readPreference = Ensure.IsNotNull(readPreference, nameof(readPreference));
+        _cluster = Ensure.IsNotNull(cluster);
+        _serverSelector = new EndPointServerSelector(Ensure.IsNotNull(serverEndpoint));
+        _readPreference = Ensure.IsNotNull(readPreference);
     }
 
     public ReadPreference ReadPreference

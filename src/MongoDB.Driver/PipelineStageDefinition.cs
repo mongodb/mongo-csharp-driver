@@ -81,9 +81,9 @@ public class RenderedPipelineStageDefinition<TOutput> : IRenderedPipelineStageDe
     /// <param name="outputSerializer">The output serializer.</param>
     public RenderedPipelineStageDefinition(string operatorName, IEnumerable<BsonDocument> documents, IBsonSerializer<TOutput> outputSerializer)
     {
-        _operatorName = Ensure.IsNotNull(operatorName, nameof(operatorName));
-        _documents = Ensure.IsNotNull(documents, nameof(documents)).ToArray();
-        _outputSerializer = Ensure.IsNotNull(outputSerializer, nameof(outputSerializer));
+        _operatorName = Ensure.IsNotNull(operatorName);
+        _documents = Ensure.IsNotNull(documents).ToArray();
+        _outputSerializer = Ensure.IsNotNull(outputSerializer);
     }
 
     /// <inheritdoc />
@@ -311,7 +311,7 @@ public sealed class BsonDocumentPipelineStageDefinition<TInput, TOutput> : Pipel
     /// <param name="outputSerializer">The output serializer.</param>
     public BsonDocumentPipelineStageDefinition(BsonDocument document, IBsonSerializer<TOutput> outputSerializer = null)
     {
-        _document = Ensure.IsNotNull(document, nameof(document));
+        _document = Ensure.IsNotNull(document);
         _outputSerializer = outputSerializer;
     }
 
@@ -349,7 +349,7 @@ public sealed class JsonPipelineStageDefinition<TInput, TOutput> : PipelineStage
     /// <param name="outputSerializer">The output serializer.</param>
     public JsonPipelineStageDefinition(string json, IBsonSerializer<TOutput> outputSerializer = null)
     {
-        _json = Ensure.IsNotNullOrEmpty(json, nameof(json));
+        _json = Ensure.IsNotNullOrEmpty(json);
         _outputSerializer = outputSerializer;
 
         _document = BsonDocument.Parse(json);

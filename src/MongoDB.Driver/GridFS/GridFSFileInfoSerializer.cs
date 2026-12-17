@@ -47,7 +47,7 @@ public class GridFSFileInfoSerializer<TFileId> : BsonDocumentBackedClassSerializ
     /// <param name="idSerializer">The id serializer.</param>
     public GridFSFileInfoSerializer(IBsonSerializer<TFileId> idSerializer)
     {
-        Ensure.IsNotNull(idSerializer, nameof(idSerializer));
+        Ensure.IsNotNull(idSerializer);
 
         RegisterMember("ChunkSizeBytes", "chunkSize", new Int32Serializer());
         RegisterMember("Filename", "filename", new StringSerializer());

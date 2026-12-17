@@ -53,8 +53,8 @@ public static class PipelineStageDefinitionBuilder
         IEnumerable<TValue> boundaries,
         AggregateBucketOptions<TValue> options = null)
     {
-        Ensure.IsNotNull(groupBy, nameof(groupBy));
-        Ensure.IsNotNull(boundaries, nameof(boundaries));
+        Ensure.IsNotNull(groupBy);
+        Ensure.IsNotNull(boundaries);
 
         const string operatorName = "$bucket";
         var stage = new DelegatedPipelineStageDefinition<TInput, AggregateBucketResult<TValue>>(
@@ -102,9 +102,9 @@ public static class PipelineStageDefinitionBuilder
         ProjectionDefinition<TInput, TOutput> output,
         AggregateBucketOptions<TValue> options = null)
     {
-        Ensure.IsNotNull(groupBy, nameof(groupBy));
-        Ensure.IsNotNull(boundaries, nameof(boundaries));
-        Ensure.IsNotNull(output, nameof(output));
+        Ensure.IsNotNull(groupBy);
+        Ensure.IsNotNull(boundaries);
+        Ensure.IsNotNull(output);
 
         const string operatorName = "$bucket";
         var stage = new DelegatedPipelineStageDefinition<TInput, TOutput>(
@@ -152,7 +152,7 @@ public static class PipelineStageDefinitionBuilder
         IEnumerable<TValue> boundaries,
         AggregateBucketOptions<TValue> options = null)
     {
-        Ensure.IsNotNull(groupBy, nameof(groupBy));
+        Ensure.IsNotNull(groupBy);
         return Bucket(
             new ExpressionAggregateExpressionDefinition<TInput, TValue>(groupBy),
             boundaries,
@@ -176,8 +176,8 @@ public static class PipelineStageDefinitionBuilder
         Expression<Func<IGrouping<TValue, TInput>, TOutput>> output,
         AggregateBucketOptions<TValue> options = null)
     {
-        Ensure.IsNotNull(groupBy, nameof(groupBy));
-        Ensure.IsNotNull(output, nameof(output));
+        Ensure.IsNotNull(groupBy);
+        Ensure.IsNotNull(output);
         return new BucketWithOutputExpressionStageDefinition<TInput, TValue, TOutput>(groupBy, boundaries, output, options);
     }
 
@@ -195,8 +195,8 @@ public static class PipelineStageDefinitionBuilder
         int buckets,
         AggregateBucketAutoOptions options = null)
     {
-        Ensure.IsNotNull(groupBy, nameof(groupBy));
-        Ensure.IsGreaterThanZero(buckets, nameof(buckets));
+        Ensure.IsNotNull(groupBy);
+        Ensure.IsGreaterThanZero(buckets);
 
         const string operatorName = "$bucketAuto";
         var stage = new DelegatedPipelineStageDefinition<TInput, AggregateBucketAutoResult<TValue>>(
@@ -241,9 +241,9 @@ public static class PipelineStageDefinitionBuilder
         ProjectionDefinition<TInput, TOutput> output,
         AggregateBucketAutoOptions options = null)
     {
-        Ensure.IsNotNull(groupBy, nameof(groupBy));
-        Ensure.IsGreaterThanZero(buckets, nameof(buckets));
-        Ensure.IsNotNull(output, nameof(output));
+        Ensure.IsNotNull(groupBy);
+        Ensure.IsGreaterThanZero(buckets);
+        Ensure.IsNotNull(output);
 
         const string operatorName = "$bucketAuto";
         var stage = new DelegatedPipelineStageDefinition<TInput, TOutput>(
@@ -288,7 +288,7 @@ public static class PipelineStageDefinitionBuilder
         int buckets,
         AggregateBucketAutoOptions options = null)
     {
-        Ensure.IsNotNull(groupBy, nameof(groupBy));
+        Ensure.IsNotNull(groupBy);
         return BucketAuto(
             new ExpressionAggregateExpressionDefinition<TInput, TValue>(groupBy),
             buckets,
@@ -312,8 +312,8 @@ public static class PipelineStageDefinitionBuilder
         Expression<Func<IGrouping<AggregateBucketAutoResultId<TValue>, TInput>, TOutput>> output,
         AggregateBucketAutoOptions options = null)
     {
-        Ensure.IsNotNull(groupBy, nameof(groupBy));
-        Ensure.IsNotNull(output, nameof(output));
+        Ensure.IsNotNull(groupBy);
+        Ensure.IsNotNull(output);
         return new BucketAutoWithOutputExpressionStageDefinition<TInput, TValue, TOutput>(groupBy, buckets, output, options);
     }
 
@@ -398,8 +398,8 @@ public static class PipelineStageDefinitionBuilder
         DensifyRange range, // can be null
         IEnumerable<FieldDefinition<TInput>> partitionByFields = null)
     {
-        Ensure.IsNotNull(field, nameof(field));
-        Ensure.IsNotNull(range, nameof(range));
+        Ensure.IsNotNull(field);
+        Ensure.IsNotNull(range);
 
         const string operatorName = "$densify";
         var stage = new DelegatedPipelineStageDefinition<TInput, TInput>(
@@ -438,8 +438,8 @@ public static class PipelineStageDefinitionBuilder
         DensifyRange range, // can be null
         params FieldDefinition<TInput>[] partitionByFields)
     {
-        Ensure.IsNotNull(field, nameof(field));
-        Ensure.IsNotNull(range, nameof(range));
+        Ensure.IsNotNull(field);
+        Ensure.IsNotNull(range);
         return Densify(field, range, (IEnumerable<FieldDefinition<TInput>>)partitionByFields);
     }
 
@@ -456,8 +456,8 @@ public static class PipelineStageDefinitionBuilder
         DensifyRange range, // can be null
         IEnumerable<Expression<Func<TInput, object>>> partitionByFields = null)
     {
-        Ensure.IsNotNull(field, nameof(field));
-        Ensure.IsNotNull(range, nameof(range));
+        Ensure.IsNotNull(field);
+        Ensure.IsNotNull(range);
         return Densify(
             new ExpressionFieldDefinition<TInput>(field),
             range,
@@ -477,8 +477,8 @@ public static class PipelineStageDefinitionBuilder
         DensifyRange range, // can be null
         params Expression<Func<TInput, object>>[] partitionByFields)
     {
-        Ensure.IsNotNull(field, nameof(field));
-        Ensure.IsNotNull(range, nameof(range));
+        Ensure.IsNotNull(field);
+        Ensure.IsNotNull(range);
         return Densify(field, range, (IEnumerable<Expression<Func<TInput, object>>>)partitionByFields);
     }
 
@@ -540,7 +540,7 @@ public static class PipelineStageDefinitionBuilder
         IEnumerable<AggregateFacet<TInput>> facets,
         AggregateFacetOptions<TOutput> options = null)
     {
-        Ensure.IsNotNull(facets, nameof(facets));
+        Ensure.IsNotNull(facets);
 
         const string operatorName = "$facet";
         var materializedFacets = facets.ToArray();
@@ -566,7 +566,7 @@ public static class PipelineStageDefinitionBuilder
     public static PipelineStageDefinition<TInput, AggregateFacetResults> Facet<TInput>(
         IEnumerable<AggregateFacet<TInput>> facets)
     {
-        Ensure.IsNotNull(facets, nameof(facets));
+        Ensure.IsNotNull(facets);
 
         const string operatorName = "$facet";
         var materializedFacets = facets.ToArray();
@@ -657,7 +657,7 @@ public static class PipelineStageDefinitionBuilder
         GeoNearOptions<TInput, TOutput> options = null)
         where TCoordinates : GeoJsonCoordinates
     {
-        Ensure.IsNotNull(near, nameof(near));
+        Ensure.IsNotNull(near);
         return GeoNear<TInput, GeoJsonPoint<TCoordinates>, TOutput>(near, options);
     }
 
@@ -673,7 +673,7 @@ public static class PipelineStageDefinitionBuilder
         double[] near,
         GeoNearOptions<TInput, TOutput> options = null)
     {
-        Ensure.IsNotNull(near, nameof(near));
+        Ensure.IsNotNull(near);
         Ensure.That(near.Length, len => len is 2 or 3, nameof(near), "Legacy coordinates array should have 2 or 3 coordinates.");
         return GeoNear<TInput, double[], TOutput>(near, options);
     }
@@ -707,10 +707,10 @@ public static class PipelineStageDefinitionBuilder
         AggregateGraphLookupOptions<TFrom, TAsElement, TOutput> options = null)
             where TAs : IEnumerable<TAsElement>
     {
-        Ensure.IsNotNull(from, nameof(from));
-        Ensure.IsNotNull(connectFromField, nameof(connectFromField));
-        Ensure.IsNotNull(connectToField, nameof(connectToField));
-        Ensure.IsNotNull(startWith, nameof(startWith));
+        Ensure.IsNotNull(from);
+        Ensure.IsNotNull(connectFromField);
+        Ensure.IsNotNull(connectToField);
+        Ensure.IsNotNull(startWith);
         Ensure.IsNotNull(@as, nameof(@as));
         Ensure.That(AreGraphLookupFromAndToTypesCompatible<TConnectFrom, TConnectTo>(), "TConnectFrom and TConnectTo are not compatible", nameof(TConnectFrom));
         Ensure.That(AreGraphLookupFromAndToTypesCompatible<TStartWith, TConnectTo>(), "TStartWith and TConnectTo are not compatible", nameof(TStartWith));
@@ -831,9 +831,9 @@ public static class PipelineStageDefinitionBuilder
         AggregateGraphLookupOptions<TFrom, TFrom, TOutput> options = null)
             where TAs : IEnumerable<TFrom>
     {
-        Ensure.IsNotNull(connectFromField, nameof(connectFromField));
-        Ensure.IsNotNull(connectToField, nameof(connectToField));
-        Ensure.IsNotNull(startWith, nameof(startWith));
+        Ensure.IsNotNull(connectFromField);
+        Ensure.IsNotNull(connectToField);
+        Ensure.IsNotNull(startWith);
         Ensure.IsNotNull(@as, nameof(@as));
         return GraphLookup(
             from,
@@ -873,11 +873,11 @@ public static class PipelineStageDefinitionBuilder
         AggregateGraphLookupOptions<TFrom, TAsElement, TOutput> options = null)
             where TAs : IEnumerable<TAsElement>
     {
-        Ensure.IsNotNull(connectFromField, nameof(connectFromField));
-        Ensure.IsNotNull(connectToField, nameof(connectToField));
-        Ensure.IsNotNull(startWith, nameof(startWith));
+        Ensure.IsNotNull(connectFromField);
+        Ensure.IsNotNull(connectToField);
+        Ensure.IsNotNull(startWith);
         Ensure.IsNotNull(@as, nameof(@as));
-        Ensure.IsNotNull(depthField, nameof(depthField));
+        Ensure.IsNotNull(depthField);
         return GraphLookup(
             from,
             new ExpressionFieldDefinition<TFrom, TConnectFrom>(connectFromField),
@@ -898,7 +898,7 @@ public static class PipelineStageDefinitionBuilder
     public static PipelineStageDefinition<TInput, TOutput> Group<TInput, TOutput>(
         ProjectionDefinition<TInput, TOutput> group)
     {
-        Ensure.IsNotNull(group, nameof(group));
+        Ensure.IsNotNull(group);
 
         const string operatorName = "$group";
         var stage = new DelegatedPipelineStageDefinition<TInput, TOutput>(
@@ -939,8 +939,8 @@ public static class PipelineStageDefinitionBuilder
         Expression<Func<TInput, TValue>> value,
         Expression<Func<IGrouping<TValue, TInput>, TOutput>> group)
     {
-        Ensure.IsNotNull(value, nameof(value));
-        Ensure.IsNotNull(group, nameof(group));
+        Ensure.IsNotNull(value);
+        Ensure.IsNotNull(group);
         return new GroupWithOutputExpressionStageDefinition<TInput, TValue, TOutput>(value, group);
     }
 
@@ -953,7 +953,7 @@ public static class PipelineStageDefinitionBuilder
     public static PipelineStageDefinition<TInput, TInput> Limit<TInput>(
         long limit)
     {
-        Ensure.IsGreaterThanZero(limit, nameof(limit));
+        Ensure.IsGreaterThanZero(limit);
         return new BsonDocumentPipelineStageDefinition<TInput, TInput>(new BsonDocument("$limit", limit));
     }
 
@@ -976,9 +976,9 @@ public static class PipelineStageDefinitionBuilder
         FieldDefinition<TOutput> @as,
         AggregateLookupOptions<TForeignDocument, TOutput> options = null)
     {
-        Ensure.IsNotNull(foreignCollection, nameof(foreignCollection));
-        Ensure.IsNotNull(localField, nameof(localField));
-        Ensure.IsNotNull(foreignField, nameof(foreignField));
+        Ensure.IsNotNull(foreignCollection);
+        Ensure.IsNotNull(localField);
+        Ensure.IsNotNull(foreignField);
         Ensure.IsNotNull(@as, nameof(@as));
 
         options = options ?? new AggregateLookupOptions<TForeignDocument, TOutput>();
@@ -1023,8 +1023,8 @@ public static class PipelineStageDefinitionBuilder
         Expression<Func<TOutput, object>> @as,
         AggregateLookupOptions<TForeignDocument, TOutput> options = null)
     {
-        Ensure.IsNotNull(localField, nameof(localField));
-        Ensure.IsNotNull(foreignField, nameof(foreignField));
+        Ensure.IsNotNull(localField);
+        Ensure.IsNotNull(foreignField);
         Ensure.IsNotNull(@as, nameof(@as));
         return Lookup(
             foreignCollection,
@@ -1056,8 +1056,8 @@ public static class PipelineStageDefinitionBuilder
         AggregateLookupOptions<TForeignDocument, TOutput> options = null)
         where TAs : IEnumerable<TAsElement>
     {
-        Ensure.IsNotNull(foreignCollection, nameof(foreignCollection));
-        Ensure.IsNotNull(lookupPipeline, nameof(lookupPipeline));
+        Ensure.IsNotNull(foreignCollection);
+        Ensure.IsNotNull(lookupPipeline);
         Ensure.IsNotNull(@as, nameof(@as));
 
         options = options ?? new AggregateLookupOptions<TForeignDocument, TOutput>();
@@ -1107,8 +1107,8 @@ public static class PipelineStageDefinitionBuilder
         AggregateLookupOptions<TForeignDocument, TOutput> options = null)
         where TAs : IEnumerable<TAsElement>
     {
-        Ensure.IsNotNull(foreignCollection, nameof(foreignCollection));
-        Ensure.IsNotNull(lookupPipeline, nameof(lookupPipeline));
+        Ensure.IsNotNull(foreignCollection);
+        Ensure.IsNotNull(lookupPipeline);
         Ensure.IsNotNull(@as, nameof(@as));
 
         return Lookup<TInput, TForeignDocument, TAsElement, TAs, TOutput>(
@@ -1127,7 +1127,7 @@ public static class PipelineStageDefinitionBuilder
     public static PipelineStageDefinition<TInput, TInput> Match<TInput>(
         FilterDefinition<TInput> filter)
     {
-        Ensure.IsNotNull(filter, nameof(filter));
+        Ensure.IsNotNull(filter);
 
         const string operatorName = "$match";
         var stage = new DelegatedPipelineStageDefinition<TInput, TInput>(
@@ -1150,7 +1150,7 @@ public static class PipelineStageDefinitionBuilder
     public static PipelineStageDefinition<TInput, TInput> Match<TInput>(
         Expression<Func<TInput, bool>> filter)
     {
-        Ensure.IsNotNull(filter, nameof(filter));
+        Ensure.IsNotNull(filter);
         return Match(new ExpressionFilterDefinition<TInput>(filter));
     }
 
@@ -1166,8 +1166,8 @@ public static class PipelineStageDefinitionBuilder
         IMongoCollection<TOutput> outputCollection,
         MergeStageOptions<TOutput> mergeOptions)
     {
-        Ensure.IsNotNull(outputCollection, nameof(outputCollection));
-        Ensure.IsNotNull(mergeOptions, nameof(mergeOptions));
+        Ensure.IsNotNull(outputCollection);
+        Ensure.IsNotNull(mergeOptions);
 
         if (mergeOptions.LetVariables != null && mergeOptions.WhenMatched != MergeStageWhenMatched.Pipeline)
         {
@@ -1322,7 +1322,7 @@ public static class PipelineStageDefinitionBuilder
         IMongoCollection<TInput> outputCollection,
         TimeSeriesOptions timeSeriesOptions = null)
     {
-        Ensure.IsNotNull(outputCollection, nameof(outputCollection));
+        Ensure.IsNotNull(outputCollection);
         var outputDatabaseName = outputCollection.Database.DatabaseNamespace.DatabaseName;
         var outputCollectionName = outputCollection.CollectionNamespace.CollectionName;
         var outDocument = new BsonDocument
@@ -1344,7 +1344,7 @@ public static class PipelineStageDefinitionBuilder
     public static PipelineStageDefinition<TInput, TOutput> Project<TInput, TOutput>(
         ProjectionDefinition<TInput, TOutput> projection)
     {
-        Ensure.IsNotNull(projection, nameof(projection));
+        Ensure.IsNotNull(projection);
 
         const string operatorName = "$project";
         var stage = new DelegatedPipelineStageDefinition<TInput, TOutput>(
@@ -1391,7 +1391,7 @@ public static class PipelineStageDefinitionBuilder
     public static PipelineStageDefinition<TInput, TOutput> Project<TInput, TOutput>(
         Expression<Func<TInput, TOutput>> projection)
     {
-        Ensure.IsNotNull(projection, nameof(projection));
+        Ensure.IsNotNull(projection);
         return Project(new ExpressionProjectionDefinition<TInput, TOutput>(projection));
     }
 
@@ -1458,7 +1458,7 @@ public static class PipelineStageDefinitionBuilder
         FieldDefinition<TInput, IEnumerable<TOutput>> returnScope,
         SearchOptions<TInput> searchOptions)
     {
-        Ensure.IsNotNull(searchDefinition, nameof(searchDefinition));
+        Ensure.IsNotNull(searchDefinition);
 
         searchOptions ??= new SearchOptions<TInput>();
 
@@ -1534,7 +1534,7 @@ public static class PipelineStageDefinitionBuilder
         string indexName = null,
         SearchCountOptions count = null)
     {
-        Ensure.IsNotNull(searchDefinition, nameof(searchDefinition));
+        Ensure.IsNotNull(searchDefinition);
 
         const string operatorName = "$searchMeta";
         var stage = new DelegatedPipelineStageDefinition<TInput, SearchMetaResult>(
@@ -1571,7 +1571,7 @@ public static class PipelineStageDefinitionBuilder
         Dictionary<string, double> weights = null,
         RankFusionOptions<TOutput> options = null)
     {
-        Ensure.IsNotNull(pipelines, nameof(pipelines));
+        Ensure.IsNotNull(pipelines);
         if (pipelines.Any(pipeline => pipeline.Value == null))
         {
             throw new ArgumentNullException(nameof(pipelines), "Pipelines cannot contain a null pipeline.");
@@ -1617,7 +1617,7 @@ public static class PipelineStageDefinitionBuilder
         PipelineDefinition<TInput, TOutput>[] pipelines,
         RankFusionOptions<TOutput> options = null)
     {
-        Ensure.IsNotNull(pipelines, nameof(pipelines));
+        Ensure.IsNotNull(pipelines);
         return RankFusion(BuildAutoNamedPipelineMap(pipelines), null, options);
     }
 
@@ -1633,7 +1633,7 @@ public static class PipelineStageDefinitionBuilder
         (PipelineDefinition<TInput, TOutput> Pipeline, double? Weight)[] pipelinesWithWeights,
         RankFusionOptions<TOutput> options = null)
     {
-        Ensure.IsNotNull(pipelinesWithWeights, nameof(pipelinesWithWeights));
+        Ensure.IsNotNull(pipelinesWithWeights);
         var (pipelinesMap, weightsMap) = BuildAutoNamedPipelineMapWithWeights(pipelinesWithWeights);
         return RankFusion(pipelinesMap, weightsMap, options);
     }
@@ -1648,7 +1648,7 @@ public static class PipelineStageDefinitionBuilder
     public static PipelineStageDefinition<TInput, TOutput> ReplaceRoot<TInput, TOutput>(
         AggregateExpressionDefinition<TInput, TOutput> newRoot)
     {
-        Ensure.IsNotNull(newRoot, nameof(newRoot));
+        Ensure.IsNotNull(newRoot);
 
         const string operatorName = "$replaceRoot";
         var stage = new DelegatedPipelineStageDefinition<TInput, TOutput>(
@@ -1674,7 +1674,7 @@ public static class PipelineStageDefinitionBuilder
     public static PipelineStageDefinition<TInput, TOutput> ReplaceRoot<TInput, TOutput>(
         Expression<Func<TInput, TOutput>> newRoot)
     {
-        Ensure.IsNotNull(newRoot, nameof(newRoot));
+        Ensure.IsNotNull(newRoot);
         return ReplaceRoot(new ExpressionAggregateExpressionDefinition<TInput, TOutput>(newRoot));
     }
 
@@ -1688,7 +1688,7 @@ public static class PipelineStageDefinitionBuilder
     public static PipelineStageDefinition<TInput, TOutput> ReplaceWith<TInput, TOutput>(
         AggregateExpressionDefinition<TInput, TOutput> newRoot)
     {
-        Ensure.IsNotNull(newRoot, nameof(newRoot));
+        Ensure.IsNotNull(newRoot);
 
         const string operatorName = "$replaceWith";
         var stage = new DelegatedPipelineStageDefinition<TInput, TOutput>(
@@ -1714,7 +1714,7 @@ public static class PipelineStageDefinitionBuilder
     public static PipelineStageDefinition<TInput, TOutput> ReplaceWith<TInput, TOutput>(
         Expression<Func<TInput, TOutput>> newRoot)
     {
-        Ensure.IsNotNull(newRoot, nameof(newRoot));
+        Ensure.IsNotNull(newRoot);
         return ReplaceWith(new ExpressionAggregateExpressionDefinition<TInput, TOutput>(newRoot));
     }
 
@@ -1735,7 +1735,7 @@ public static class PipelineStageDefinitionBuilder
         string model)
         => Rerank(
             query,
-            new ExpressionFieldDefinition<TInput>(Ensure.IsNotNull(path, nameof(path))),
+            new ExpressionFieldDefinition<TInput>(Ensure.IsNotNull(path)),
             numDocsToRerank,
             model);
 
@@ -1755,7 +1755,7 @@ public static class PipelineStageDefinitionBuilder
         string model)
         => Rerank(
             query,
-            [Ensure.IsNotNull(path, nameof(path))],
+            [Ensure.IsNotNull(path)],
             numDocsToRerank,
             model);
 
@@ -1774,10 +1774,10 @@ public static class PipelineStageDefinitionBuilder
         int numDocsToRerank,
         string model)
     {
-        Ensure.IsNotNull(query, nameof(query));
-        Ensure.IsNotNullOrEmpty(paths, nameof(paths));
-        Ensure.IsGreaterThanZero(numDocsToRerank, nameof(numDocsToRerank));
-        Ensure.IsNotNull(model, nameof(model));
+        Ensure.IsNotNull(query);
+        Ensure.IsNotNullOrEmpty(paths);
+        Ensure.IsGreaterThanZero(numDocsToRerank);
+        Ensure.IsNotNull(model);
 
         const string operatorName = "$rerank";
         var stage = new DelegatedPipelineStageDefinition<TInput, TInput>(
@@ -1822,7 +1822,7 @@ public static class PipelineStageDefinitionBuilder
         Dictionary<string, double> weights = null,
         ScoreFusionOptions<TOutput> options = null)
     {
-        Ensure.IsNotNullOrEmpty(pipelines, nameof(pipelines));
+        Ensure.IsNotNullOrEmpty(pipelines);
 
         if (pipelines.Any(pipeline => pipeline.Value == null))
         {
@@ -1846,7 +1846,7 @@ public static class PipelineStageDefinitionBuilder
         ScoreFusionNormalization normalization,
         ScoreFusionOptions<TOutput> options = null)
     {
-        Ensure.IsNotNullOrEmpty(pipelines, nameof(pipelines));
+        Ensure.IsNotNullOrEmpty(pipelines);
 
         return ScoreFusionCore(BuildAutoNamedPipelineMap(pipelines), normalization, null, options);
     }
@@ -1865,7 +1865,7 @@ public static class PipelineStageDefinitionBuilder
         ScoreFusionNormalization normalization,
         ScoreFusionOptions<TOutput> options = null)
     {
-        Ensure.IsNotNullOrEmpty(pipelinesWithWeights, nameof(pipelinesWithWeights));
+        Ensure.IsNotNullOrEmpty(pipelinesWithWeights);
 
         var (pipelinesMap, weightsMap) = BuildAutoNamedPipelineMapWithWeights(pipelinesWithWeights);
         return ScoreFusionCore(pipelinesMap, normalization, weightsMap.Count == 0 ? null : weightsMap, options);
@@ -1880,7 +1880,7 @@ public static class PipelineStageDefinitionBuilder
     public static PipelineStageDefinition<TInput, TInput> Set<TInput>(
         SetFieldDefinitions<TInput> fields)
     {
-        Ensure.IsNotNull(fields, nameof(fields));
+        Ensure.IsNotNull(fields);
 
         const string operatorName = "$set";
         var stage = new DelegatedPipelineStageDefinition<TInput, TInput>(
@@ -1920,7 +1920,7 @@ public static class PipelineStageDefinitionBuilder
     public static PipelineStageDefinition<TInput, BsonDocument> SetWindowFields<TInput, TWindowFields>(
         AggregateExpressionDefinition<ISetWindowFieldsPartition<TInput>, TWindowFields> output)
     {
-        Ensure.IsNotNull(output, nameof(output));
+        Ensure.IsNotNull(output);
 
         const string operatorName = "$setWindowFields";
         var stage = new DelegatedPipelineStageDefinition<TInput, BsonDocument>(
@@ -1957,8 +1957,8 @@ public static class PipelineStageDefinitionBuilder
         AggregateExpressionDefinition<TInput, TPartitionBy> partitionBy,
         AggregateExpressionDefinition<ISetWindowFieldsPartition<TInput>, TWindowFields> output)
     {
-        Ensure.IsNotNull(partitionBy, nameof(partitionBy));
-        Ensure.IsNotNull(output, nameof(output));
+        Ensure.IsNotNull(partitionBy);
+        Ensure.IsNotNull(output);
 
         const string operatorName = "$setWindowFields";
         var stage = new DelegatedPipelineStageDefinition<TInput, BsonDocument>(
@@ -1998,9 +1998,9 @@ public static class PipelineStageDefinitionBuilder
         SortDefinition<TInput> sortBy,
         AggregateExpressionDefinition<ISetWindowFieldsPartition<TInput>, TWindowFields> output)
     {
-        Ensure.IsNotNull(partitionBy, nameof(partitionBy));
-        Ensure.IsNotNull(sortBy, nameof(sortBy));
-        Ensure.IsNotNull(output, nameof(output));
+        Ensure.IsNotNull(partitionBy);
+        Ensure.IsNotNull(sortBy);
+        Ensure.IsNotNull(output);
 
         const string operatorName = "$setWindowFields";
         var stage = new DelegatedPipelineStageDefinition<TInput, BsonDocument>(
@@ -2036,7 +2036,7 @@ public static class PipelineStageDefinitionBuilder
     public static PipelineStageDefinition<TInput, BsonDocument> SetWindowFields<TInput, TWindowFields>(
         Expression<Func<ISetWindowFieldsPartition<TInput>, TWindowFields>> output)
     {
-        Ensure.IsNotNull(output, nameof(output));
+        Ensure.IsNotNull(output);
         return SetWindowFields(
             new ExpressionAggregateExpressionDefinition<ISetWindowFieldsPartition<TInput>, TWindowFields>(output));
     }
@@ -2054,8 +2054,8 @@ public static class PipelineStageDefinitionBuilder
         Expression<Func<TInput, TPartitionBy>> partitionBy,
         Expression<Func<ISetWindowFieldsPartition<TInput>, TWindowFields>> output)
     {
-        Ensure.IsNotNull(partitionBy, nameof(partitionBy));
-        Ensure.IsNotNull(output, nameof(output));
+        Ensure.IsNotNull(partitionBy);
+        Ensure.IsNotNull(output);
         return SetWindowFields(
             new ExpressionAggregateExpressionDefinition<TInput, TPartitionBy>(partitionBy),
             new ExpressionAggregateExpressionDefinition<ISetWindowFieldsPartition<TInput>, TWindowFields>(output));
@@ -2076,9 +2076,9 @@ public static class PipelineStageDefinitionBuilder
         SortDefinition<TInput> sortBy,
         Expression<Func<ISetWindowFieldsPartition<TInput>, TWindowFields>> output)
     {
-        Ensure.IsNotNull(partitionBy, nameof(partitionBy));
-        Ensure.IsNotNull(sortBy, nameof(sortBy));
-        Ensure.IsNotNull(output, nameof(output));
+        Ensure.IsNotNull(partitionBy);
+        Ensure.IsNotNull(sortBy);
+        Ensure.IsNotNull(output);
 
         var contextData = new TranslationContextData().With("SortBy", sortBy);
 
@@ -2097,7 +2097,7 @@ public static class PipelineStageDefinitionBuilder
     public static PipelineStageDefinition<TInput, TInput> Skip<TInput>(
         long skip)
     {
-        Ensure.IsGreaterThanOrEqualToZero(skip, nameof(skip));
+        Ensure.IsGreaterThanOrEqualToZero(skip);
         return new BsonDocumentPipelineStageDefinition<TInput, TInput>(new BsonDocument("$skip", skip));
     }
 
@@ -2110,7 +2110,7 @@ public static class PipelineStageDefinitionBuilder
     public static PipelineStageDefinition<TInput, TInput> Sort<TInput>(
         SortDefinition<TInput> sort)
     {
-        Ensure.IsNotNull(sort, nameof(sort));
+        Ensure.IsNotNull(sort);
         return new SortPipelineStageDefinition<TInput>(sort);
     }
 
@@ -2123,7 +2123,7 @@ public static class PipelineStageDefinitionBuilder
     public static PipelineStageDefinition<TInput, TInput> Sample<TInput>(
         long size)
     {
-        Ensure.IsGreaterThanOrEqualToZero(size, nameof(size));
+        Ensure.IsGreaterThanOrEqualToZero(size);
         return new BsonDocumentPipelineStageDefinition<TInput, TInput>(new BsonDocument("$sample", new BsonDocument("size", size)));
     }
 
@@ -2137,7 +2137,7 @@ public static class PipelineStageDefinitionBuilder
     public static PipelineStageDefinition<TInput, AggregateSortByCountResult<TValue>> SortByCount<TInput, TValue>(
         AggregateExpressionDefinition<TInput, TValue> value)
     {
-        Ensure.IsNotNull(value, nameof(value));
+        Ensure.IsNotNull(value);
 
         const string operatorName = "$sortByCount";
         var stage = new DelegatedPipelineStageDefinition<TInput, AggregateSortByCountResult<TValue>>(
@@ -2162,7 +2162,7 @@ public static class PipelineStageDefinitionBuilder
     public static PipelineStageDefinition<TInput, AggregateSortByCountResult<TValue>> SortByCount<TInput, TValue>(
         Expression<Func<TInput, TValue>> value)
     {
-        Ensure.IsNotNull(value, nameof(value));
+        Ensure.IsNotNull(value);
         return SortByCount(new ExpressionAggregateExpressionDefinition<TInput, TValue>(value));
     }
 
@@ -2178,7 +2178,7 @@ public static class PipelineStageDefinitionBuilder
         IMongoCollection<TWith> withCollection,
         PipelineDefinition<TWith, TInput> withPipeline = null)
     {
-        Ensure.IsNotNull(withCollection, nameof(withCollection));
+        Ensure.IsNotNull(withCollection);
         if (withPipeline == null && typeof(TWith) != typeof(TInput))
         {
             throw new ArgumentException("The withPipeline cannot be null when TWith != TInput. A pipeline is required to transform the TWith documents to TInput documents.", nameof(withPipeline));
@@ -2225,7 +2225,7 @@ public static class PipelineStageDefinitionBuilder
         FieldDefinition<TInput> field,
         AggregateUnwindOptions<TOutput> options = null)
     {
-        Ensure.IsNotNull(field, nameof(field));
+        Ensure.IsNotNull(field);
         options = options ?? new AggregateUnwindOptions<TOutput>();
 
         const string operatorName = "$unwind";
@@ -2287,7 +2287,7 @@ public static class PipelineStageDefinitionBuilder
         Expression<Func<TInput, object>> field,
         AggregateUnwindOptions<BsonDocument> options = null)
     {
-        Ensure.IsNotNull(field, nameof(field));
+        Ensure.IsNotNull(field);
         return Unwind(new ExpressionFieldDefinition<TInput>(field), options);
     }
 
@@ -2303,7 +2303,7 @@ public static class PipelineStageDefinitionBuilder
         Expression<Func<TInput, object>> field,
         AggregateUnwindOptions<TOutput> options = null)
     {
-        Ensure.IsNotNull(field, nameof(field));
+        Ensure.IsNotNull(field);
         return Unwind(new ExpressionFieldDefinition<TInput>(field), options);
     }
 
@@ -2343,9 +2343,9 @@ public static class PipelineStageDefinitionBuilder
         int limit,
         VectorSearchOptions<TInput> options = null)
     {
-        Ensure.IsNotNull(field, nameof(field));
-        Ensure.IsNotNull(queryVector, nameof(queryVector));
-        Ensure.IsGreaterThanZero(limit, nameof(limit));
+        Ensure.IsNotNull(field);
+        Ensure.IsNotNull(queryVector);
+        Ensure.IsGreaterThanZero(limit);
         Ensure.That(options?.NumberOfCandidates is null || !options.Exact, "Number of candidates must be omitted for exact nearest neighbor search (ENN).");
 
         const string operatorName = "$vectorSearch";
@@ -2583,7 +2583,7 @@ internal sealed class ExpressionProjectionDefinition<TInput, TOutput> : Projecti
 
     public ExpressionProjectionDefinition(Expression<Func<TInput, TOutput>> expression)
     {
-        _expression = Ensure.IsNotNull(expression, nameof(expression));
+        _expression = Ensure.IsNotNull(expression);
     }
 
     public Expression<Func<TInput, TOutput>> Expression

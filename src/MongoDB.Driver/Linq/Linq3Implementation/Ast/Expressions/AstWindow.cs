@@ -27,9 +27,9 @@ internal class AstWindow
 
     public AstWindow(string type, BsonValue lowerBoundary, BsonValue upperBoundary, string unit)
     {
-        _type = Ensure.IsNotNull(type, nameof(type));
-        _lowerBoundary = Ensure.IsNotNull(lowerBoundary, nameof(lowerBoundary));
-        _upperBoundary = Ensure.IsNotNull(upperBoundary, nameof(upperBoundary));
+        _type = Ensure.IsNotNull(type);
+        _lowerBoundary = Ensure.IsNotNull(lowerBoundary);
+        _upperBoundary = Ensure.IsNotNull(upperBoundary);
         _unit = unit; // optional
     }
 

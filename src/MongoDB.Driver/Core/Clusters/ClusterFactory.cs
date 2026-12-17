@@ -35,11 +35,11 @@ internal sealed class ClusterFactory : IClusterFactory
 
     public ClusterFactory(ClusterSettings settings, IClusterableServerFactory serverFactory, IEventSubscriber eventSubscriber, ILoggerFactory loggerFactory, ClientMetadata clientMetadata)
     {
-        _settings = Ensure.IsNotNull(settings, nameof(settings));
-        _serverFactory = Ensure.IsNotNull(serverFactory, nameof(serverFactory));
-        _eventSubscriber = Ensure.IsNotNull(eventSubscriber, nameof(eventSubscriber));
+        _settings = Ensure.IsNotNull(settings);
+        _serverFactory = Ensure.IsNotNull(serverFactory);
+        _eventSubscriber = Ensure.IsNotNull(eventSubscriber);
         _loggerFactory = loggerFactory;
-        _clientMetadata = Ensure.IsNotNull(clientMetadata, nameof(clientMetadata));
+        _clientMetadata = Ensure.IsNotNull(clientMetadata);
     }
 
     public IClusterInternal CreateCluster()

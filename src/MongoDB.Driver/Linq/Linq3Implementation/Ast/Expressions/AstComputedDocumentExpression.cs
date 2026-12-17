@@ -28,7 +28,7 @@ internal sealed class AstComputedDocumentExpression : AstExpression
 
     public AstComputedDocumentExpression(IEnumerable<AstComputedField> fields)
     {
-        _fields = Ensure.IsNotNull(fields, nameof(fields)).AsReadOnlyList();
+        _fields = Ensure.IsNotNull(fields).AsReadOnlyList();
     }
 
     public IReadOnlyList<AstComputedField> Fields => _fields;

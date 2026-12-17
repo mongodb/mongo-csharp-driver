@@ -25,7 +25,7 @@ internal sealed class AstBitsAnySetFilterOperation : AstFilterOperation
 
     public AstBitsAnySetFilterOperation(BsonValue bitmask)
     {
-        _bitmask = Ensure.IsNotNull(bitmask, nameof(bitmask));
+        _bitmask = Ensure.IsNotNull(bitmask);
     }
 
     public BsonValue Bitmask => _bitmask;

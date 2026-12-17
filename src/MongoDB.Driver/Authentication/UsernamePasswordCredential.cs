@@ -54,9 +54,9 @@ internal sealed class UsernamePasswordCredential
     /// <param name="password">The password.</param>
     public UsernamePasswordCredential(string source, string username, SecureString password)
     {
-        _source = Ensure.IsNotNullOrEmpty(source, nameof(source));
-        _username = Ensure.IsNotNullOrEmpty(username, nameof(username));
-        _password = Ensure.IsNotNull(password, nameof(password));
+        _source = Ensure.IsNotNullOrEmpty(source);
+        _username = Ensure.IsNotNullOrEmpty(username);
+        _password = Ensure.IsNotNull(password);
         // defer computing the saslPreppedPassword until we need to since this will leak the password into managed
         // memory
         _saslPreppedPassword = new Lazy<SecureString>(

@@ -58,8 +58,8 @@ public sealed class ClientSideProjectionDeserializer<TInput, TProjection> : Seri
         IBsonSerializer<TInput> inputSerializer,
         Func<TInput, TProjection> projector)
     {
-        _inputSerializer = Ensure.IsNotNull(inputSerializer, nameof(inputSerializer));
-        _projector = Ensure.IsNotNull(projector, nameof(projector));
+        _inputSerializer = Ensure.IsNotNull(inputSerializer);
+        _projector = Ensure.IsNotNull(projector);
     }
 
     /// <inheritdoc/>

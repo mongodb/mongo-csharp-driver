@@ -42,7 +42,7 @@ public abstract class AggregateExpressionDefinition<TSource, TResult>
     /// </returns>
     public static implicit operator AggregateExpressionDefinition<TSource, TResult>(BsonValue expression)
     {
-        Ensure.IsNotNull(expression, nameof(expression));
+        Ensure.IsNotNull(expression);
         return new BsonValueAggregateExpressionDefinition<TSource, TResult>(expression);
     }
 
@@ -55,7 +55,7 @@ public abstract class AggregateExpressionDefinition<TSource, TResult>
     /// </returns>
     public static implicit operator AggregateExpressionDefinition<TSource, TResult>(string expression)
     {
-        Ensure.IsNotNullOrEmpty(expression, nameof(expression));
+        Ensure.IsNotNullOrEmpty(expression);
         if (expression[0] == '{')
         {
             return new BsonValueAggregateExpressionDefinition<TSource, TResult>(BsonDocument.Parse(expression));
@@ -91,7 +91,7 @@ public sealed class BsonValueAggregateExpressionDefinition<TSource, TResult> : A
     /// <param name="expression">The expression.</param>
     public BsonValueAggregateExpressionDefinition(BsonValue expression)
     {
-        _expression = Ensure.IsNotNull(expression, nameof(expression));
+        _expression = Ensure.IsNotNull(expression);
     }
 
     /// <inheritdoc/>
@@ -125,7 +125,7 @@ public sealed class ExpressionAggregateExpressionDefinition<TSource, TResult> : 
         Expression<Func<TSource, TResult>> expression,
         TranslationContextData contextData)
     {
-        _expression = Ensure.IsNotNull(expression, nameof(expression));
+        _expression = Ensure.IsNotNull(expression);
         _contextData = contextData; // can be null
     }
 
@@ -156,7 +156,7 @@ public sealed class DocumentsAggregateExpressionDefinition<TDocument> : Aggregat
         IEnumerable<TDocument> documents,
         IBsonSerializer<TDocument> documentSerializer = null)
     {
-        _documents = Ensure.IsNotNull(documents, nameof(documents)).AsReadOnlyList();
+        _documents = Ensure.IsNotNull(documents).AsReadOnlyList();
         _documentSerializer = documentSerializer; // can be null
     }
 

@@ -32,8 +32,8 @@ internal sealed class AstReduceExpression : AstExpression
         AstExpression @in,
         AstVarExpression arrayIndexAs = null)
     {
-        _input = Ensure.IsNotNull(input, nameof(input));
-        _initialValue = Ensure.IsNotNull(initialValue, nameof(initialValue));
+        _input = Ensure.IsNotNull(input);
+        _initialValue = Ensure.IsNotNull(initialValue);
         _in = Ensure.IsNotNull(@in, nameof(@in));
         _arrayIndexAs = arrayIndexAs;
     }

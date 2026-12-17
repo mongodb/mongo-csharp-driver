@@ -28,8 +28,8 @@ internal sealed class DeprioritizedServersServerSelector : IServerSelector
 
     public DeprioritizedServersServerSelector(IReadOnlyCollection<ServerDescription> deprioritizedServers, IServerSelector wrappedServerSelector)
     {
-        _deprioritizedServers = Ensure.IsNotNull(deprioritizedServers, nameof(deprioritizedServers)).Select(s => s.EndPoint).ToArray();
-        _wrappedServerSelector = Ensure.IsNotNull(wrappedServerSelector, nameof(wrappedServerSelector));
+        _deprioritizedServers = Ensure.IsNotNull(deprioritizedServers).Select(s => s.EndPoint).ToArray();
+        _wrappedServerSelector = Ensure.IsNotNull(wrappedServerSelector);
     }
 
     public IEnumerable<ServerDescription> SelectServers(ClusterDescription cluster, IEnumerable<ServerDescription> servers)

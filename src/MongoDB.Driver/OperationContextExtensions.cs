@@ -22,14 +22,14 @@ internal static class OperationContextExtensions
 {
     public static bool IsRootContextTimeoutConfigured(this OperationContext operationContext)
     {
-        Ensure.IsNotNull(operationContext, nameof(operationContext));
+        Ensure.IsNotNull(operationContext);
 
         return operationContext.RootContext.Timeout.HasValue;
     }
 
     public static TimeSpan RemainingTimeoutOrDefault(this OperationContext operationContext, TimeSpan defaultValue)
     {
-        Ensure.IsNotNull(operationContext, nameof(operationContext));
+        Ensure.IsNotNull(operationContext);
         return operationContext.Timeout == null ? defaultValue : operationContext.RemainingTimeout;
     }
 }

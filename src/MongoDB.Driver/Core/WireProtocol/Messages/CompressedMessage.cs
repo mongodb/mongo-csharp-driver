@@ -31,7 +31,7 @@ internal sealed class CompressedMessage : MongoDBMessage
         BsonStream originalMessageStream,
         CompressorType compressorType)
     {
-        _originalMessage = Ensure.IsNotNull(originalMessage, nameof(originalMessage));
+        _originalMessage = Ensure.IsNotNull(originalMessage);
         _originalMessageStream = originalMessageStream;
         _compressorType = compressorType;
     }

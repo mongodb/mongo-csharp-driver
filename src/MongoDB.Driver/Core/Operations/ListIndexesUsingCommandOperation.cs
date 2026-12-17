@@ -38,7 +38,7 @@ internal sealed class ListIndexesUsingCommandOperation : IReadOperation<IAsyncCu
         CollectionNamespace collectionNamespace,
         MessageEncoderSettings messageEncoderSettings)
     {
-        _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
+        _collectionNamespace = Ensure.IsNotNull(collectionNamespace);
         _messageEncoderSettings = messageEncoderSettings;
     }
 
@@ -88,7 +88,7 @@ internal sealed class ListIndexesUsingCommandOperation : IReadOperation<IAsyncCu
 
     public IAsyncCursor<BsonDocument> Execute(OperationContext operationContext, IReadBinding binding)
     {
-        Ensure.IsNotNull(binding, nameof(binding));
+        Ensure.IsNotNull(binding);
 
         using (var context = new RetryableReadContext(binding, _retryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting))
         {
@@ -98,7 +98,7 @@ internal sealed class ListIndexesUsingCommandOperation : IReadOperation<IAsyncCu
 
     public IAsyncCursor<BsonDocument> Execute(OperationContext operationContext, RetryableReadContext context)
     {
-        Ensure.IsNotNull(context, nameof(context));
+        Ensure.IsNotNull(context);
 
         using (EventContext.BeginOperation())
         {
@@ -130,7 +130,7 @@ internal sealed class ListIndexesUsingCommandOperation : IReadOperation<IAsyncCu
 
     public async Task<IAsyncCursor<BsonDocument>> ExecuteAsync(OperationContext operationContext, IReadBinding binding)
     {
-        Ensure.IsNotNull(binding, nameof(binding));
+        Ensure.IsNotNull(binding);
 
         using (var context = new RetryableReadContext(binding, _retryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting))
         {
@@ -140,7 +140,7 @@ internal sealed class ListIndexesUsingCommandOperation : IReadOperation<IAsyncCu
 
     public async Task<IAsyncCursor<BsonDocument>> ExecuteAsync(OperationContext operationContext, RetryableReadContext context)
     {
-        Ensure.IsNotNull(context, nameof(context));
+        Ensure.IsNotNull(context);
 
         using (EventContext.BeginOperation())
         {

@@ -42,7 +42,7 @@ public static class MongoQueryable
     /// </returns>
     public static Task<bool> AnyAsync<TSource>(this IQueryable<TSource> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<bool>(
             Expression.Call(
@@ -63,8 +63,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<bool> AnyAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, bool>> predicate, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(predicate, nameof(predicate));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(predicate);
 
         return source.GetMongoQueryProvider().ExecuteAsync<bool>(
             Expression.Call(
@@ -88,8 +88,8 @@ public static class MongoQueryable
         PipelineStageDefinition<TSource, TResult> stage,
         IBsonSerializer<TResult> resultSerializer = null)
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(stage, nameof(stage));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(stage);
 
         return source.Provider.CreateQuery<TResult>(
             Expression.Call(
@@ -115,7 +115,7 @@ public static class MongoQueryable
         this IQueryable<TSource> source,
         IBsonSerializer<TResult> resultSerializer = null)
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.Provider.CreateQuery<TResult>(
             Expression.Call(
@@ -133,7 +133,7 @@ public static class MongoQueryable
     /// <returns>The average of the values in the sequence.</returns>
     public static Task<decimal> AverageAsync(this IQueryable<decimal> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<decimal>(
             Expression.Call(
@@ -150,7 +150,7 @@ public static class MongoQueryable
     /// <returns>The average of the values in the sequence.</returns>
     public static Task<decimal?> AverageAsync(this IQueryable<decimal?> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<decimal?>(
             Expression.Call(
@@ -167,7 +167,7 @@ public static class MongoQueryable
     /// <returns>The average of the values in the sequence.</returns>
     public static Task<double> AverageAsync(this IQueryable<double> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double>(
             Expression.Call(
@@ -184,7 +184,7 @@ public static class MongoQueryable
     /// <returns>The average of the values in the sequence.</returns>
     public static Task<double?> AverageAsync(this IQueryable<double?> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double?>(
             Expression.Call(
@@ -201,7 +201,7 @@ public static class MongoQueryable
     /// <returns>The average of the values in the sequence.</returns>
     public static Task<float> AverageAsync(this IQueryable<float> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<float>(
             Expression.Call(
@@ -218,7 +218,7 @@ public static class MongoQueryable
     /// <returns>The average of the values in the sequence.</returns>
     public static Task<float?> AverageAsync(this IQueryable<float?> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<float?>(
             Expression.Call(
@@ -235,7 +235,7 @@ public static class MongoQueryable
     /// <returns>The average of the values in the sequence.</returns>
     public static Task<double> AverageAsync(this IQueryable<int> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double>(
             Expression.Call(
@@ -252,7 +252,7 @@ public static class MongoQueryable
     /// <returns>The average of the values in the sequence.</returns>
     public static Task<double?> AverageAsync(this IQueryable<int?> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double?>(
             Expression.Call(
@@ -269,7 +269,7 @@ public static class MongoQueryable
     /// <returns>The average of the values in the sequence.</returns>
     public static Task<double> AverageAsync(this IQueryable<long> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double>(
             Expression.Call(
@@ -286,7 +286,7 @@ public static class MongoQueryable
     /// <returns>The average of the values in the sequence.</returns>
     public static Task<double?> AverageAsync(this IQueryable<long?> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double?>(
             Expression.Call(
@@ -308,8 +308,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<decimal> AverageAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, decimal>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<decimal>(
             Expression.Call(
@@ -332,8 +332,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<decimal?> AverageAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, decimal?>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<decimal?>(
             Expression.Call(
@@ -356,8 +356,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<double> AverageAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, double>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double>(
             Expression.Call(
@@ -380,8 +380,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<double?> AverageAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, double?>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double?>(
             Expression.Call(
@@ -404,8 +404,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<float> AverageAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, float>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<float>(
             Expression.Call(
@@ -428,8 +428,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<float?> AverageAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, float?>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<float?>(
             Expression.Call(
@@ -452,8 +452,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<double> AverageAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, int>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double>(
             Expression.Call(
@@ -476,8 +476,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<double?> AverageAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, int?>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double?>(
             Expression.Call(
@@ -500,8 +500,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<double> AverageAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, long>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double>(
             Expression.Call(
@@ -524,8 +524,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<double?> AverageAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, long?>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double?>(
             Expression.Call(
@@ -546,7 +546,7 @@ public static class MongoQueryable
     /// </returns>
     public static Task<int> CountAsync<TSource>(this IQueryable<TSource> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<int>(
             Expression.Call(
@@ -567,8 +567,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<int> CountAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, bool>> predicate, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(predicate, nameof(predicate));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(predicate);
 
         return source.GetMongoQueryProvider().ExecuteAsync<int>(
             Expression.Call(
@@ -593,9 +593,9 @@ public static class MongoQueryable
         DensifyRange range,
         IEnumerable<Expression<Func<TSource, object>>> partitionByFields = null)
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(field, nameof(field));
-        Ensure.IsNotNull(range, nameof(range));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(field);
+        Ensure.IsNotNull(range);
 
         return Densify(source, field, range, partitionByFields?.ToArray());
     }
@@ -615,9 +615,9 @@ public static class MongoQueryable
         DensifyRange range,
         params Expression<Func<TSource, object>>[] partitionByFields)
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(field, nameof(field));
-        Ensure.IsNotNull(range, nameof(range));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(field);
+        Ensure.IsNotNull(range);
 
         Expression quotedPartitionByFields;
         if (partitionByFields?.Length > 0)
@@ -649,8 +649,8 @@ public static class MongoQueryable
     /// </returns>
     public static IQueryable<TDocument> Documents<TDocument>(this IQueryable<NoPipelineInput> source, params TDocument[] documents)
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(documents, nameof(documents));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(documents);
 
         return source.Provider.CreateQuery<TDocument>(
             Expression.Call(
@@ -671,9 +671,9 @@ public static class MongoQueryable
     /// </returns>
     public static IQueryable<TDocument> Documents<TDocument>(this IQueryable<NoPipelineInput> source, IEnumerable<TDocument> documents, IBsonSerializer<TDocument> documentSerializer)
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(documents, nameof(documents));
-        Ensure.IsNotNull(documentSerializer, nameof(documentSerializer));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(documents);
+        Ensure.IsNotNull(documentSerializer);
 
         return source.Provider.CreateQuery<TDocument>(
             Expression.Call(
@@ -694,7 +694,7 @@ public static class MongoQueryable
     /// </returns>
     public static Task<TSource> FirstAsync<TSource>(this IQueryable<TSource> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<TSource>(
             Expression.Call(
@@ -715,8 +715,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<TSource> FirstAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, bool>> predicate, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(predicate, nameof(predicate));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(predicate);
 
         return source.GetMongoQueryProvider().ExecuteAsync<TSource>(
             Expression.Call(
@@ -737,7 +737,7 @@ public static class MongoQueryable
     /// </returns>
     public static Task<TSource> FirstOrDefaultAsync<TSource>(this IQueryable<TSource> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<TSource>(
             Expression.Call(
@@ -758,8 +758,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<TSource> FirstOrDefaultAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, bool>> predicate, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(predicate, nameof(predicate));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(predicate);
 
         return source.GetMongoQueryProvider().ExecuteAsync<TSource>(
             Expression.Call(
@@ -786,11 +786,11 @@ public static class MongoQueryable
     /// </returns>
     public static IQueryable<TResult> GroupJoin<TOuter, TInner, TKey, TResult>(this IQueryable<TOuter> outer, IMongoCollection<TInner> inner, Expression<Func<TOuter, TKey>> outerKeySelector, Expression<Func<TInner, TKey>> innerKeySelector, Expression<Func<TOuter, IEnumerable<TInner>, TResult>> resultSelector)
     {
-        Ensure.IsNotNull(outer, nameof(outer));
-        Ensure.IsNotNull(inner, nameof(inner));
-        Ensure.IsNotNull(outerKeySelector, nameof(outerKeySelector));
-        Ensure.IsNotNull(innerKeySelector, nameof(innerKeySelector));
-        Ensure.IsNotNull(resultSelector, nameof(resultSelector));
+        Ensure.IsNotNull(outer);
+        Ensure.IsNotNull(inner);
+        Ensure.IsNotNull(outerKeySelector);
+        Ensure.IsNotNull(innerKeySelector);
+        Ensure.IsNotNull(resultSelector);
 
         return Queryable.GroupJoin(outer, inner.AsQueryable(), outerKeySelector, innerKeySelector, resultSelector);
     }
@@ -812,11 +812,11 @@ public static class MongoQueryable
     /// </returns>
     public static IQueryable<TResult> Join<TOuter, TInner, TKey, TResult>(this IQueryable<TOuter> outer, IMongoCollection<TInner> inner, Expression<Func<TOuter, TKey>> outerKeySelector, Expression<Func<TInner, TKey>> innerKeySelector, Expression<Func<TOuter, TInner, TResult>> resultSelector)
     {
-        Ensure.IsNotNull(outer, nameof(outer));
-        Ensure.IsNotNull(inner, nameof(inner));
-        Ensure.IsNotNull(outerKeySelector, nameof(outerKeySelector));
-        Ensure.IsNotNull(innerKeySelector, nameof(innerKeySelector));
-        Ensure.IsNotNull(resultSelector, nameof(resultSelector));
+        Ensure.IsNotNull(outer);
+        Ensure.IsNotNull(inner);
+        Ensure.IsNotNull(outerKeySelector);
+        Ensure.IsNotNull(innerKeySelector);
+        Ensure.IsNotNull(resultSelector);
 
         return Queryable.Join(outer, inner.AsQueryable(), outerKeySelector, innerKeySelector, resultSelector);
     }
@@ -844,11 +844,11 @@ public static class MongoQueryable
     /// </remarks>
     public static IQueryable<TResult> LeftJoin<TOuter, TInner, TKey, TResult>(this IQueryable<TOuter> outer, IQueryable<TInner> inner, Expression<Func<TOuter, TKey>> outerKeySelector, Expression<Func<TInner, TKey>> innerKeySelector, Expression<Func<TOuter, TInner, TResult>> resultSelector)
     {
-        Ensure.IsNotNull(outer, nameof(outer));
-        Ensure.IsNotNull(inner, nameof(inner));
-        Ensure.IsNotNull(outerKeySelector, nameof(outerKeySelector));
-        Ensure.IsNotNull(innerKeySelector, nameof(innerKeySelector));
-        Ensure.IsNotNull(resultSelector, nameof(resultSelector));
+        Ensure.IsNotNull(outer);
+        Ensure.IsNotNull(inner);
+        Ensure.IsNotNull(outerKeySelector);
+        Ensure.IsNotNull(innerKeySelector);
+        Ensure.IsNotNull(resultSelector);
 
         return outer.Provider.CreateQuery<TResult>(
             Expression.Call(
@@ -872,7 +872,7 @@ public static class MongoQueryable
     /// </returns>
     public static Task<long> LongCountAsync<TSource>(this IQueryable<TSource> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<long>(
             Expression.Call(
@@ -893,8 +893,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<long> LongCountAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, bool>> predicate, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(predicate, nameof(predicate));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(predicate);
 
         return source.GetMongoQueryProvider().ExecuteAsync<long>(
             Expression.Call(
@@ -922,10 +922,10 @@ public static class MongoQueryable
         Expression<Func<TSource, TField>> localField,
         Expression<Func<TForeign, TField>> foreignField)
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(from, nameof(from));
-        Ensure.IsNotNull(localField, nameof(localField));
-        Ensure.IsNotNull(foreignField, nameof(foreignField));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(from);
+        Ensure.IsNotNull(localField);
+        Ensure.IsNotNull(foreignField);
 
         return source.Provider.CreateQuery<LookupResult<TSource, TForeign>>(
             Expression.Call(
@@ -953,9 +953,9 @@ public static class MongoQueryable
         Expression<Func<TSource, IQueryable<TForeign>, IQueryable<TResult>>> pipeline
     )
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(from, nameof(from));
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(from);
+        Ensure.IsNotNull(pipeline);
 
         return source.Provider.CreateQuery<LookupResult<TSource, TResult>>(
             Expression.Call(
@@ -987,11 +987,11 @@ public static class MongoQueryable
         Expression<Func<TSource, IQueryable<TForeign>, IQueryable<TResult>>> pipeline
     )
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(from, nameof(from));
-        Ensure.IsNotNull(localField, nameof(localField));
-        Ensure.IsNotNull(foreignField, nameof(foreignField));
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(from);
+        Ensure.IsNotNull(localField);
+        Ensure.IsNotNull(foreignField);
+        Ensure.IsNotNull(pipeline);
 
         return source.Provider.CreateQuery<LookupResult<TSource, TResult>>(
             Expression.Call(
@@ -1022,10 +1022,10 @@ public static class MongoQueryable
         Expression<Func<TDocument, TField>> foreignField
     )
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(documents, nameof(documents));
-        Ensure.IsNotNull(localField, nameof(localField));
-        Ensure.IsNotNull(foreignField, nameof(foreignField));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(documents);
+        Ensure.IsNotNull(localField);
+        Ensure.IsNotNull(foreignField);
 
         return source.Provider.CreateQuery<LookupResult<TSource, TDocument>>(
             Expression.Call(
@@ -1053,9 +1053,9 @@ public static class MongoQueryable
         Expression<Func<TSource, IQueryable<TDocument>, IQueryable<TResult>>> pipeline
     )
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(documents, nameof(documents));
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(documents);
+        Ensure.IsNotNull(pipeline);
 
         return source.Provider.CreateQuery<LookupResult<TSource, TResult>>(
             Expression.Call(
@@ -1087,11 +1087,11 @@ public static class MongoQueryable
         Expression<Func<TSource, IQueryable<TDocument>, IQueryable<TResult>>> pipeline
     )
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(documents, nameof(documents));
-        Ensure.IsNotNull(localField, nameof(localField));
-        Ensure.IsNotNull(foreignField, nameof(foreignField));
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(documents);
+        Ensure.IsNotNull(localField);
+        Ensure.IsNotNull(foreignField);
+        Ensure.IsNotNull(pipeline);
 
         return source.Provider.CreateQuery<LookupResult<TSource, TResult>>(
             Expression.Call(
@@ -1114,7 +1114,7 @@ public static class MongoQueryable
     /// </returns>
     public static Task<TSource> MaxAsync<TSource>(this IQueryable<TSource> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<TSource>(
             Expression.Call(
@@ -1136,8 +1136,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<TResult> MaxAsync<TSource, TResult>(this IQueryable<TSource> source, Expression<Func<TSource, TResult>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<TResult>(
             Expression.Call(
@@ -1158,7 +1158,7 @@ public static class MongoQueryable
     /// </returns>
     public static Task<TSource> MinAsync<TSource>(this IQueryable<TSource> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<TSource>(
             Expression.Call(
@@ -1180,8 +1180,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<TResult> MinAsync<TSource, TResult>(this IQueryable<TSource> source, Expression<Func<TSource, TResult>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<TResult>(
             Expression.Call(
@@ -1202,7 +1202,7 @@ public static class MongoQueryable
     /// </returns>
     public static IQueryable<TSource> Sample<TSource>(this IQueryable<TSource> source, long count)
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.Provider.CreateQuery<TSource>(
             Expression.Call(
@@ -1300,7 +1300,7 @@ public static class MongoQueryable
     /// </returns>
     public static Task<TSource> SingleAsync<TSource>(this IQueryable<TSource> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<TSource>(
             Expression.Call(
@@ -1321,8 +1321,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<TSource> SingleAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, bool>> predicate, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(predicate, nameof(predicate));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(predicate);
 
         return source.GetMongoQueryProvider().ExecuteAsync<TSource>(
             Expression.Call(
@@ -1343,7 +1343,7 @@ public static class MongoQueryable
     /// </returns>
     public static Task<TSource> SingleOrDefaultAsync<TSource>(this IQueryable<TSource> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<TSource>(
             Expression.Call(
@@ -1364,8 +1364,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<TSource> SingleOrDefaultAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, bool>> predicate, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(predicate, nameof(predicate));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(predicate);
 
         return source.GetMongoQueryProvider().ExecuteAsync<TSource>(
             Expression.Call(
@@ -1405,7 +1405,7 @@ public static class MongoQueryable
     /// </returns>
     public static double StandardDeviationPopulation(this IQueryable<int> source)
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.Provider.Execute<double>(
             Expression.Call(
@@ -1422,7 +1422,7 @@ public static class MongoQueryable
     /// </returns>
     public static double? StandardDeviationPopulation(this IQueryable<int?> source)
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.Provider.Execute<double?>(
             Expression.Call(
@@ -1439,7 +1439,7 @@ public static class MongoQueryable
     /// </returns>
     public static double StandardDeviationPopulation(this IQueryable<long> source)
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.Provider.Execute<double>(
             Expression.Call(
@@ -1456,7 +1456,7 @@ public static class MongoQueryable
     /// </returns>
     public static double? StandardDeviationPopulation(this IQueryable<long?> source)
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.Provider.Execute<double?>(
             Expression.Call(
@@ -1473,7 +1473,7 @@ public static class MongoQueryable
     /// </returns>
     public static float StandardDeviationPopulation(this IQueryable<float> source)
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.Provider.Execute<float>(
             Expression.Call(
@@ -1490,7 +1490,7 @@ public static class MongoQueryable
     /// </returns>
     public static float? StandardDeviationPopulation(this IQueryable<float?> source)
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.Provider.Execute<float?>(
             Expression.Call(
@@ -1507,7 +1507,7 @@ public static class MongoQueryable
     /// </returns>
     public static double StandardDeviationPopulation(this IQueryable<double> source)
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.Provider.Execute<double>(
             Expression.Call(
@@ -1524,7 +1524,7 @@ public static class MongoQueryable
     /// </returns>
     public static double? StandardDeviationPopulation(this IQueryable<double?> source)
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.Provider.Execute<double?>(
             Expression.Call(
@@ -1541,7 +1541,7 @@ public static class MongoQueryable
     /// </returns>
     public static decimal StandardDeviationPopulation(this IQueryable<decimal> source)
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.Provider.Execute<decimal>(
             Expression.Call(
@@ -1558,7 +1558,7 @@ public static class MongoQueryable
     /// </returns>
     public static decimal? StandardDeviationPopulation(this IQueryable<decimal?> source)
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.Provider.Execute<decimal?>(
             Expression.Call(
@@ -1577,8 +1577,8 @@ public static class MongoQueryable
     /// </returns>
     public static double StandardDeviationPopulation<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, int>> selector)
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.Provider.Execute<double>(
             Expression.Call(
@@ -1598,8 +1598,8 @@ public static class MongoQueryable
     /// </returns>
     public static double? StandardDeviationPopulation<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, int?>> selector)
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.Provider.Execute<double?>(
             Expression.Call(
@@ -1619,8 +1619,8 @@ public static class MongoQueryable
     /// </returns>
     public static double StandardDeviationPopulation<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, long>> selector)
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.Provider.Execute<double>(
             Expression.Call(
@@ -1640,8 +1640,8 @@ public static class MongoQueryable
     /// </returns>
     public static double? StandardDeviationPopulation<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, long?>> selector)
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.Provider.Execute<double?>(
             Expression.Call(
@@ -1661,8 +1661,8 @@ public static class MongoQueryable
     /// </returns>
     public static float StandardDeviationPopulation<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, float>> selector)
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.Provider.Execute<float>(
             Expression.Call(
@@ -1682,8 +1682,8 @@ public static class MongoQueryable
     /// </returns>
     public static float? StandardDeviationPopulation<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, float?>> selector)
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.Provider.Execute<float?>(
             Expression.Call(
@@ -1703,8 +1703,8 @@ public static class MongoQueryable
     /// </returns>
     public static double StandardDeviationPopulation<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, double>> selector)
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.Provider.Execute<double>(
             Expression.Call(
@@ -1724,8 +1724,8 @@ public static class MongoQueryable
     /// </returns>
     public static double? StandardDeviationPopulation<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, double?>> selector)
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.Provider.Execute<double?>(
             Expression.Call(
@@ -1745,8 +1745,8 @@ public static class MongoQueryable
     /// </returns>
     public static decimal StandardDeviationPopulation<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, decimal>> selector)
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.Provider.Execute<decimal>(
             Expression.Call(
@@ -1766,8 +1766,8 @@ public static class MongoQueryable
     /// </returns>
     public static decimal? StandardDeviationPopulation<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, decimal?>> selector)
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.Provider.Execute<decimal?>(
             Expression.Call(
@@ -1786,7 +1786,7 @@ public static class MongoQueryable
     /// </returns>
     public static Task<double> StandardDeviationPopulationAsync(this IQueryable<int> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double>(
             Expression.Call(
@@ -1805,7 +1805,7 @@ public static class MongoQueryable
     /// </returns>
     public static Task<double?> StandardDeviationPopulationAsync(this IQueryable<int?> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double?>(
             Expression.Call(
@@ -1824,7 +1824,7 @@ public static class MongoQueryable
     /// </returns>
     public static Task<double> StandardDeviationPopulationAsync(this IQueryable<long> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double>(
             Expression.Call(
@@ -1843,7 +1843,7 @@ public static class MongoQueryable
     /// </returns>
     public static Task<double?> StandardDeviationPopulationAsync(this IQueryable<long?> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double?>(
             Expression.Call(
@@ -1862,7 +1862,7 @@ public static class MongoQueryable
     /// </returns>
     public static Task<float> StandardDeviationPopulationAsync(this IQueryable<float> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<float>(
             Expression.Call(
@@ -1881,7 +1881,7 @@ public static class MongoQueryable
     /// </returns>
     public static Task<float?> StandardDeviationPopulationAsync(this IQueryable<float?> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<float?>(
             Expression.Call(
@@ -1900,7 +1900,7 @@ public static class MongoQueryable
     /// </returns>
     public static Task<double> StandardDeviationPopulationAsync(this IQueryable<double> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double>(
             Expression.Call(
@@ -1919,7 +1919,7 @@ public static class MongoQueryable
     /// </returns>
     public static Task<double?> StandardDeviationPopulationAsync(this IQueryable<double?> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double?>(
             Expression.Call(
@@ -1938,7 +1938,7 @@ public static class MongoQueryable
     /// </returns>
     public static Task<decimal> StandardDeviationPopulationAsync(this IQueryable<decimal> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<decimal>(
             Expression.Call(
@@ -1957,7 +1957,7 @@ public static class MongoQueryable
     /// </returns>
     public static Task<decimal?> StandardDeviationPopulationAsync(this IQueryable<decimal?> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<decimal?>(
             Expression.Call(
@@ -1978,8 +1978,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<double> StandardDeviationPopulationAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, int>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double>(
             Expression.Call(
@@ -2001,8 +2001,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<double?> StandardDeviationPopulationAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, int?>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double?>(
             Expression.Call(
@@ -2024,8 +2024,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<double> StandardDeviationPopulationAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, long>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double>(
             Expression.Call(
@@ -2047,8 +2047,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<double?> StandardDeviationPopulationAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, long?>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double?>(
             Expression.Call(
@@ -2070,8 +2070,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<float> StandardDeviationPopulationAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, float>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<float>(
             Expression.Call(
@@ -2093,8 +2093,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<float?> StandardDeviationPopulationAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, float?>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<float?>(
             Expression.Call(
@@ -2116,8 +2116,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<double> StandardDeviationPopulationAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, double>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double>(
             Expression.Call(
@@ -2139,8 +2139,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<double?> StandardDeviationPopulationAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, double?>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double?>(
             Expression.Call(
@@ -2162,8 +2162,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<decimal> StandardDeviationPopulationAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, decimal>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<decimal>(
             Expression.Call(
@@ -2185,8 +2185,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<decimal?> StandardDeviationPopulationAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, decimal?>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<decimal?>(
             Expression.Call(
@@ -2205,7 +2205,7 @@ public static class MongoQueryable
     /// </returns>
     public static double StandardDeviationSample(this IQueryable<int> source)
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.Provider.Execute<double>(
             Expression.Call(
@@ -2222,7 +2222,7 @@ public static class MongoQueryable
     /// </returns>
     public static double? StandardDeviationSample(this IQueryable<int?> source)
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.Provider.Execute<double?>(
             Expression.Call(
@@ -2239,7 +2239,7 @@ public static class MongoQueryable
     /// </returns>
     public static double StandardDeviationSample(this IQueryable<long> source)
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.Provider.Execute<double>(
             Expression.Call(
@@ -2256,7 +2256,7 @@ public static class MongoQueryable
     /// </returns>
     public static double? StandardDeviationSample(this IQueryable<long?> source)
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.Provider.Execute<double?>(
             Expression.Call(
@@ -2273,7 +2273,7 @@ public static class MongoQueryable
     /// </returns>
     public static float StandardDeviationSample(this IQueryable<float> source)
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.Provider.Execute<float>(
             Expression.Call(
@@ -2290,7 +2290,7 @@ public static class MongoQueryable
     /// </returns>
     public static float? StandardDeviationSample(this IQueryable<float?> source)
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.Provider.Execute<float?>(
             Expression.Call(
@@ -2307,7 +2307,7 @@ public static class MongoQueryable
     /// </returns>
     public static double StandardDeviationSample(this IQueryable<double> source)
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.Provider.Execute<double>(
             Expression.Call(
@@ -2324,7 +2324,7 @@ public static class MongoQueryable
     /// </returns>
     public static double? StandardDeviationSample(this IQueryable<double?> source)
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.Provider.Execute<double?>(
             Expression.Call(
@@ -2341,7 +2341,7 @@ public static class MongoQueryable
     /// </returns>
     public static decimal StandardDeviationSample(this IQueryable<decimal> source)
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.Provider.Execute<decimal>(
             Expression.Call(
@@ -2358,7 +2358,7 @@ public static class MongoQueryable
     /// </returns>
     public static decimal? StandardDeviationSample(this IQueryable<decimal?> source)
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.Provider.Execute<decimal?>(
             Expression.Call(
@@ -2377,8 +2377,8 @@ public static class MongoQueryable
     /// </returns>
     public static double StandardDeviationSample<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, int>> selector)
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.Provider.Execute<double>(
             Expression.Call(
@@ -2398,8 +2398,8 @@ public static class MongoQueryable
     /// </returns>
     public static double? StandardDeviationSample<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, int?>> selector)
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.Provider.Execute<double?>(
             Expression.Call(
@@ -2419,8 +2419,8 @@ public static class MongoQueryable
     /// </returns>
     public static double StandardDeviationSample<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, long>> selector)
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.Provider.Execute<double>(
             Expression.Call(
@@ -2440,8 +2440,8 @@ public static class MongoQueryable
     /// </returns>
     public static double? StandardDeviationSample<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, long?>> selector)
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.Provider.Execute<double?>(
             Expression.Call(
@@ -2461,8 +2461,8 @@ public static class MongoQueryable
     /// </returns>
     public static float StandardDeviationSample<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, float>> selector)
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.Provider.Execute<float>(
             Expression.Call(
@@ -2482,8 +2482,8 @@ public static class MongoQueryable
     /// </returns>
     public static float? StandardDeviationSample<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, float?>> selector)
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.Provider.Execute<float?>(
             Expression.Call(
@@ -2503,8 +2503,8 @@ public static class MongoQueryable
     /// </returns>
     public static double StandardDeviationSample<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, double>> selector)
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.Provider.Execute<double>(
             Expression.Call(
@@ -2524,8 +2524,8 @@ public static class MongoQueryable
     /// </returns>
     public static double? StandardDeviationSample<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, double?>> selector)
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.Provider.Execute<double?>(
             Expression.Call(
@@ -2545,8 +2545,8 @@ public static class MongoQueryable
     /// </returns>
     public static decimal StandardDeviationSample<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, decimal>> selector)
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.Provider.Execute<decimal>(
             Expression.Call(
@@ -2566,8 +2566,8 @@ public static class MongoQueryable
     /// </returns>
     public static decimal? StandardDeviationSample<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, decimal?>> selector)
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.Provider.Execute<decimal?>(
             Expression.Call(
@@ -2586,7 +2586,7 @@ public static class MongoQueryable
     /// </returns>
     public static Task<double> StandardDeviationSampleAsync(this IQueryable<int> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double>(
             Expression.Call(
@@ -2605,7 +2605,7 @@ public static class MongoQueryable
     /// </returns>
     public static Task<double?> StandardDeviationSampleAsync(this IQueryable<int?> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double?>(
             Expression.Call(
@@ -2624,7 +2624,7 @@ public static class MongoQueryable
     /// </returns>
     public static Task<double> StandardDeviationSampleAsync(this IQueryable<long> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double>(
             Expression.Call(
@@ -2643,7 +2643,7 @@ public static class MongoQueryable
     /// </returns>
     public static Task<double?> StandardDeviationSampleAsync(this IQueryable<long?> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double?>(
             Expression.Call(
@@ -2662,7 +2662,7 @@ public static class MongoQueryable
     /// </returns>
     public static Task<float> StandardDeviationSampleAsync(this IQueryable<float> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<float>(
             Expression.Call(
@@ -2681,7 +2681,7 @@ public static class MongoQueryable
     /// </returns>
     public static Task<float?> StandardDeviationSampleAsync(this IQueryable<float?> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<float?>(
             Expression.Call(
@@ -2700,7 +2700,7 @@ public static class MongoQueryable
     /// </returns>
     public static Task<double> StandardDeviationSampleAsync(this IQueryable<double> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double>(
             Expression.Call(
@@ -2719,7 +2719,7 @@ public static class MongoQueryable
     /// </returns>
     public static Task<double?> StandardDeviationSampleAsync(this IQueryable<double?> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double?>(
             Expression.Call(
@@ -2738,7 +2738,7 @@ public static class MongoQueryable
     /// </returns>
     public static Task<decimal> StandardDeviationSampleAsync(this IQueryable<decimal> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<decimal>(
             Expression.Call(
@@ -2757,7 +2757,7 @@ public static class MongoQueryable
     /// </returns>
     public static Task<decimal?> StandardDeviationSampleAsync(this IQueryable<decimal?> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<decimal?>(
             Expression.Call(
@@ -2778,8 +2778,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<double> StandardDeviationSampleAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, int>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double>(
             Expression.Call(
@@ -2801,8 +2801,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<double?> StandardDeviationSampleAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, int?>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double?>(
             Expression.Call(
@@ -2824,8 +2824,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<double> StandardDeviationSampleAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, long>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double>(
             Expression.Call(
@@ -2847,8 +2847,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<double?> StandardDeviationSampleAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, long?>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double?>(
             Expression.Call(
@@ -2870,8 +2870,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<float> StandardDeviationSampleAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, float>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<float>(
             Expression.Call(
@@ -2893,8 +2893,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<float?> StandardDeviationSampleAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, float?>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<float?>(
             Expression.Call(
@@ -2916,8 +2916,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<double> StandardDeviationSampleAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, double>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double>(
             Expression.Call(
@@ -2939,8 +2939,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<double?> StandardDeviationSampleAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, double?>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double?>(
             Expression.Call(
@@ -2962,8 +2962,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<decimal> StandardDeviationSampleAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, decimal>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<decimal>(
             Expression.Call(
@@ -2985,8 +2985,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<decimal?> StandardDeviationSampleAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, decimal?>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<decimal?>(
             Expression.Call(
@@ -3004,7 +3004,7 @@ public static class MongoQueryable
     /// <returns>The sum of the values in the sequence.</returns>
     public static Task<decimal> SumAsync(this IQueryable<decimal> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<decimal>(
             Expression.Call(
@@ -3021,7 +3021,7 @@ public static class MongoQueryable
     /// <returns>The sum of the values in the sequence.</returns>
     public static Task<decimal?> SumAsync(this IQueryable<decimal?> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<decimal?>(
             Expression.Call(
@@ -3038,7 +3038,7 @@ public static class MongoQueryable
     /// <returns>The sum of the values in the sequence.</returns>
     public static Task<double> SumAsync(this IQueryable<double> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double>(
             Expression.Call(
@@ -3055,7 +3055,7 @@ public static class MongoQueryable
     /// <returns>The sum of the values in the sequence.</returns>
     public static Task<double?> SumAsync(this IQueryable<double?> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double?>(
             Expression.Call(
@@ -3072,7 +3072,7 @@ public static class MongoQueryable
     /// <returns>The sum of the values in the sequence.</returns>
     public static Task<float> SumAsync(this IQueryable<float> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<float>(
             Expression.Call(
@@ -3089,7 +3089,7 @@ public static class MongoQueryable
     /// <returns>The sum of the values in the sequence.</returns>
     public static Task<float?> SumAsync(this IQueryable<float?> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<float?>(
             Expression.Call(
@@ -3106,7 +3106,7 @@ public static class MongoQueryable
     /// <returns>The sum of the values in the sequence.</returns>
     public static Task<int> SumAsync(this IQueryable<int> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<int>(
             Expression.Call(
@@ -3123,7 +3123,7 @@ public static class MongoQueryable
     /// <returns>The sum of the values in the sequence.</returns>
     public static Task<int?> SumAsync(this IQueryable<int?> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<int?>(
             Expression.Call(
@@ -3140,7 +3140,7 @@ public static class MongoQueryable
     /// <returns>The sum of the values in the sequence.</returns>
     public static Task<long> SumAsync(this IQueryable<long> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<long>(
             Expression.Call(
@@ -3157,7 +3157,7 @@ public static class MongoQueryable
     /// <returns>The sum of the values in the sequence.</returns>
     public static Task<long?> SumAsync(this IQueryable<long?> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return source.GetMongoQueryProvider().ExecuteAsync<long?>(
             Expression.Call(
@@ -3179,8 +3179,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<decimal> SumAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, decimal>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<decimal>(
             Expression.Call(
@@ -3203,8 +3203,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<decimal?> SumAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, decimal?>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<decimal?>(
             Expression.Call(
@@ -3227,8 +3227,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<double> SumAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, double>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double>(
             Expression.Call(
@@ -3251,8 +3251,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<double?> SumAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, double?>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<double?>(
             Expression.Call(
@@ -3275,8 +3275,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<float> SumAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, float>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<float>(
             Expression.Call(
@@ -3299,8 +3299,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<float?> SumAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, float?>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<float?>(
             Expression.Call(
@@ -3323,8 +3323,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<int> SumAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, int>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<int>(
             Expression.Call(
@@ -3347,8 +3347,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<int?> SumAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, int?>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<int?>(
             Expression.Call(
@@ -3371,8 +3371,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<long> SumAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, long>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<long>(
             Expression.Call(
@@ -3395,8 +3395,8 @@ public static class MongoQueryable
     /// </returns>
     public static Task<long?> SumAsync<TSource>(this IQueryable<TSource> source, Expression<Func<TSource, long?>> selector, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
-        Ensure.IsNotNull(selector, nameof(selector));
+        Ensure.IsNotNull(source);
+        Ensure.IsNotNull(selector);
 
         return source.GetMongoQueryProvider().ExecuteAsync<long?>(
             Expression.Call(
@@ -3528,7 +3528,7 @@ public static class MongoQueryable
 
     private static IAsyncCursorSource<TDocument> GetCursorSource<TDocument>(IQueryable<TDocument> source)
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
         var cursorSource = source as IAsyncCursorSource<TDocument>;
         if (cursorSource == null)
         {

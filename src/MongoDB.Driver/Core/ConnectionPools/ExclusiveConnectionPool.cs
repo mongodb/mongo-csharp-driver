@@ -52,13 +52,13 @@ internal sealed partial class ExclusiveConnectionPool : IConnectionPool
         IConnectionExceptionHandler connectionExceptionHandler,
         EventLogger<LogCategories.Connection> eventLogger)
     {
-        _serverId = Ensure.IsNotNull(serverId, nameof(serverId));
-        _endPoint = Ensure.IsNotNull(endPoint, nameof(endPoint));
-        _settings = Ensure.IsNotNull(settings, nameof(settings));
-        _connectionFactory = Ensure.IsNotNull(connectionFactory, nameof(connectionFactory));
-        _connectionExceptionHandler = Ensure.IsNotNull(connectionExceptionHandler, nameof(connectionExceptionHandler));
+        _serverId = Ensure.IsNotNull(serverId);
+        _endPoint = Ensure.IsNotNull(endPoint);
+        _settings = Ensure.IsNotNull(settings);
+        _connectionFactory = Ensure.IsNotNull(connectionFactory);
+        _connectionExceptionHandler = Ensure.IsNotNull(connectionExceptionHandler);
 
-        _eventLogger = Ensure.IsNotNull(eventLogger, nameof(eventLogger));
+        _eventLogger = Ensure.IsNotNull(eventLogger);
 
         _maintenanceHelper = new MaintenanceHelper(this, _settings.MaintenanceInterval);
         _poolState = new PoolState(EndPointHelper.ToString(_endPoint));

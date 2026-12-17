@@ -26,8 +26,8 @@ internal sealed class LoggerFactoryCategoryDecorator : ILoggerFactory
 
     public LoggerFactoryCategoryDecorator(ILoggerFactory loggerFactory, LoggingSettings loggingSettings)
     {
-        _loggerFactory = Ensure.IsNotNull(loggerFactory, nameof(loggerFactory));
-        _loggingSettings = Ensure.IsNotNull(loggingSettings, nameof(loggingSettings));
+        _loggerFactory = Ensure.IsNotNull(loggerFactory);
+        _loggingSettings = Ensure.IsNotNull(loggingSettings);
     }
 
     public LoggingSettings LoggingSettings => _loggingSettings;

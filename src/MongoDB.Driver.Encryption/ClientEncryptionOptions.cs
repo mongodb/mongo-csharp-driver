@@ -57,9 +57,9 @@ public sealed class ClientEncryptionOptions
         Optional<IKmsConnector> kmsConnector = default,
         Optional<TimeSpan?> keyExpiration = default)
     {
-        _keyVaultClient = Ensure.IsNotNull(keyVaultClient, nameof(keyVaultClient));
-        _keyVaultNamespace = Ensure.IsNotNull(keyVaultNamespace, nameof(keyVaultNamespace));
-        _kmsProviders = Ensure.IsNotNull(kmsProviders, nameof(kmsProviders));
+        _keyVaultClient = Ensure.IsNotNull(keyVaultClient);
+        _keyVaultNamespace = Ensure.IsNotNull(keyVaultNamespace);
+        _kmsProviders = Ensure.IsNotNull(kmsProviders);
         _tlsOptions = tlsOptions.WithDefault(new Dictionary<string, SslSettings>());
         _kmsConnector = kmsConnector.WithDefault(null);
         _keyExpiration = keyExpiration.WithDefault(null);

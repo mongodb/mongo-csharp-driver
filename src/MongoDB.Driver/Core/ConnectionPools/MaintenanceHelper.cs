@@ -34,7 +34,7 @@ internal sealed class MaintenanceHelper : IDisposable
 
     public MaintenanceHelper(ExclusiveConnectionPool connectionPool, TimeSpan interval)
     {
-        _connectionPool = Ensure.IsNotNull(connectionPool, nameof(connectionPool));
+        _connectionPool = Ensure.IsNotNull(connectionPool);
         _globalCancellationTokenSource = new CancellationTokenSource();
         _globalCancellationToken = _globalCancellationTokenSource.Token;
         _interval = interval;

@@ -192,8 +192,8 @@ public sealed class RangeWindow : SetWindowFieldsWindow
     /// <param name="upperBoundary">The upper boundary.</param>
     internal RangeWindow(RangeWindowBoundary lowerBoundary, RangeWindowBoundary upperBoundary)
     {
-        _lowerBoundary = Ensure.IsNotNull(lowerBoundary, nameof(lowerBoundary));
-        _upperBoundary = Ensure.IsNotNull(upperBoundary, nameof(upperBoundary));
+        _lowerBoundary = Ensure.IsNotNull(lowerBoundary);
+        _upperBoundary = Ensure.IsNotNull(upperBoundary);
 
         if (_lowerBoundary is TimeRangeWindowBoundary timeLowerBoundary &&
             _upperBoundary is TimeRangeWindowBoundary timeUpperBoundary)

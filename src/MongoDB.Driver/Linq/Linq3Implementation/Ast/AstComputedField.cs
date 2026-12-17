@@ -27,8 +27,8 @@ internal sealed class AstComputedField : AstNode
 
     public AstComputedField(string path, AstExpression value)
     {
-        _path = Ensure.IsNotNull(path, nameof(path));
-        _value = Ensure.IsNotNull(value, nameof(value));
+        _path = Ensure.IsNotNull(path);
+        _value = Ensure.IsNotNull(value);
     }
 
     public override AstNodeType NodeType => AstNodeType.ComputedField;

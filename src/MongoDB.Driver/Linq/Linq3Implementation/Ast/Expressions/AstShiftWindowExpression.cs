@@ -27,7 +27,7 @@ internal sealed class AstShiftWindowExpression : AstWindowExpression
 
     public AstShiftWindowExpression(AstExpression arg, int by, AstExpression defaultValue)
     {
-        _arg = Ensure.IsNotNull(arg, nameof(arg));
+        _arg = Ensure.IsNotNull(arg);
         _by = by;
         _defaultValue = defaultValue; // can be null
     }

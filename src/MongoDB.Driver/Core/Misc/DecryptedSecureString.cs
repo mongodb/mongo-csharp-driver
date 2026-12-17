@@ -34,7 +34,7 @@ internal sealed class DecryptedSecureString : IDisposable
 
     public DecryptedSecureString(SecureString secureString)
     {
-        _secureString = Ensure.IsNotNull(secureString, nameof(secureString));
+        _secureString = Ensure.IsNotNull(secureString);
     }
 
     // finalizer

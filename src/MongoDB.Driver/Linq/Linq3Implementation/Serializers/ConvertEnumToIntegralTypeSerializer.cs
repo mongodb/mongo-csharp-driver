@@ -43,7 +43,7 @@ internal class ConvertEnumToIntegralTypeSerializer<TEnum, TEnumUnderlyingType, T
         {
             throw new ArgumentException($"{typeof(TIntegralType).FullName} is not an integral type.");
         }
-        _integralTypeSerializer = Ensure.IsNotNull(integralTypeSerializer, nameof(integralTypeSerializer));
+        _integralTypeSerializer = Ensure.IsNotNull(integralTypeSerializer);
     }
 
     public IBsonSerializer<TIntegralType> IntegralTypeSerializer => _integralTypeSerializer;

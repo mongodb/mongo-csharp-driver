@@ -47,11 +47,11 @@ public class SizeLimitingBatchableSourceSerializer<TItem> : SerializerBase<Batch
         int maxItemSize,
         int maxBatchSize)
     {
-        _itemSerializer = Ensure.IsNotNull(itemSerializer, nameof(itemSerializer));
-        _itemElementNameValidator = Ensure.IsNotNull(itemElementNameValidator, nameof(itemElementNameValidator));
-        _maxBatchCount = Ensure.IsGreaterThanZero(maxBatchCount, nameof(maxBatchCount));
-        _maxItemSize = Ensure.IsGreaterThanZero(maxItemSize, nameof(maxItemSize));
-        _maxBatchSize = Ensure.IsGreaterThanZero(maxBatchSize, nameof(maxBatchSize));
+        _itemSerializer = Ensure.IsNotNull(itemSerializer);
+        _itemElementNameValidator = Ensure.IsNotNull(itemElementNameValidator);
+        _maxBatchCount = Ensure.IsGreaterThanZero(maxBatchCount);
+        _maxItemSize = Ensure.IsGreaterThanZero(maxItemSize);
+        _maxBatchSize = Ensure.IsGreaterThanZero(maxBatchSize);
     }
 
     /// <inheritdoc/>
@@ -75,7 +75,7 @@ public class SizeLimitingBatchableSourceSerializer<TItem> : SerializerBase<Batch
     /// <inheritdoc />
     public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, BatchableSource<TItem> value)
     {
-        Ensure.IsNotNull(value, nameof(value));
+        Ensure.IsNotNull(value);
 
         var writer = context.Writer;
         while (writer is WrappingBsonWriter)

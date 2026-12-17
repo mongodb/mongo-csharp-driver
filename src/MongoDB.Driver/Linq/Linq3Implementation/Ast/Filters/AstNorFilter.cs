@@ -28,7 +28,7 @@ internal sealed class AstNorFilter : AstFilter
 
     public AstNorFilter(IEnumerable<AstFilter> filters)
     {
-        _filters = Ensure.IsNotNull(filters, nameof(filters)).AsReadOnlyList();
+        _filters = Ensure.IsNotNull(filters).AsReadOnlyList();
         Ensure.That(_filters.Count > 0, "filter cannot be empty.", nameof(filters));
         Ensure.That(!_filters.Contains(null), "filters cannot contain null.", nameof(filters));
     }

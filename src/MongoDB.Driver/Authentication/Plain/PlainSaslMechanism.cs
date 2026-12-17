@@ -26,7 +26,7 @@ internal sealed class PlainSaslMechanism : ISaslMechanism
 
     public static PlainSaslMechanism Create(SaslContext context)
     {
-        Ensure.IsNotNull(context, nameof(context));
+        Ensure.IsNotNull(context);
         if (context.Mechanism != MechanismName)
         {
             throw new InvalidOperationException($"Unexpected authentication mechanism: {context.Mechanism}");
@@ -56,7 +56,7 @@ internal sealed class PlainSaslMechanism : ISaslMechanism
 
     private PlainSaslMechanism(UsernamePasswordCredential credential)
     {
-        _credential = Ensure.IsNotNull(credential, nameof(credential));
+        _credential = Ensure.IsNotNull(credential);
     }
 
     public string DatabaseName => _credential.Source;

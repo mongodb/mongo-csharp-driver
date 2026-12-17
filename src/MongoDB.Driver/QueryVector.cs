@@ -36,7 +36,7 @@ public sealed class QueryVector
 
     private QueryVector(BsonArray array)
     {
-        Ensure.IsNotNullOrEmpty(array, nameof(array));
+        Ensure.IsNotNullOrEmpty(array);
         Vector = array;
     }
 
@@ -47,7 +47,7 @@ public sealed class QueryVector
     /// <param name="text">The text to search for.</param>
     public QueryVector(string text)
     {
-        Ensure.IsNotNull(text, nameof(text));
+        Ensure.IsNotNull(text);
 
         Vector = text;
     }
@@ -58,7 +58,7 @@ public sealed class QueryVector
     /// <param name="bsonBinaryData">The bson binary data.</param>
     public QueryVector(BsonBinaryData bsonBinaryData)
     {
-        Ensure.IsNotNull(bsonBinaryData, nameof(bsonBinaryData));
+        Ensure.IsNotNull(bsonBinaryData);
         Ensure.IsEqualTo(bsonBinaryData.SubType, BsonBinarySubType.Vector, nameof(bsonBinaryData.SubType));
 
         Vector = bsonBinaryData;

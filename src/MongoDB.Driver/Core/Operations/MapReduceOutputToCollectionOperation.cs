@@ -59,7 +59,7 @@ internal sealed class MapReduceOutputToCollectionOperation : MapReduceOperationB
             reduceFunction,
             messageEncoderSettings)
     {
-        _outputCollectionNamespace = Ensure.IsNotNull(outputCollectionNamespace, nameof(outputCollectionNamespace));
+        _outputCollectionNamespace = Ensure.IsNotNull(outputCollectionNamespace);
         _outputMode = MapReduceOutputMode.Replace;
     }
 

@@ -55,7 +55,7 @@ public sealed class BulkWriteDeleteManyModel<TDocument> : BulkWriteModel
         BsonValue hint = null)
         : base(collectionNamespace)
     {
-        Filter = Ensure.IsNotNull(filter, nameof(filter));
+        Filter = Ensure.IsNotNull(filter);
         Collation = collation;
         Hint = hint;
     }

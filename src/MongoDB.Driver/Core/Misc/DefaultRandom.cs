@@ -23,8 +23,8 @@ internal sealed class DefaultRandom : IRandom
 
     public string GenerateString(int length, string legalCharacters)
     {
-        Ensure.IsGreaterThanOrEqualToZero(length, nameof(length));
-        Ensure.IsNotNullOrEmpty(legalCharacters, nameof(legalCharacters));
+        Ensure.IsGreaterThanOrEqualToZero(length);
+        Ensure.IsNotNullOrEmpty(legalCharacters);
 
         if (length == 0)
         {

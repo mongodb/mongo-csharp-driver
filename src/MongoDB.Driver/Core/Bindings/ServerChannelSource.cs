@@ -27,7 +27,7 @@ internal sealed class ServerChannelSource : IChannelSource
 
     public ServerChannelSource(IServer server)
     {
-        _server = Ensure.IsNotNull(server, nameof(server));
+        _server = Ensure.IsNotNull(server);
     }
 
     public IServer Server => _server;

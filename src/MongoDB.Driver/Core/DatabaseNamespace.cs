@@ -60,7 +60,7 @@ public sealed class DatabaseNamespace : IEquatable<DatabaseNamespace>
     /// <param name="databaseName">The name of the database.</param>
     public DatabaseNamespace(string databaseName)
     {
-        Ensure.IsNotNull(databaseName, nameof(databaseName));
+        Ensure.IsNotNull(databaseName);
         _databaseName = Ensure.That(databaseName, IsValid, nameof(databaseName), "Database names must be non-empty and not contain '.' or the null character.");
     }
 

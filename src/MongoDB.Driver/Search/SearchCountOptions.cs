@@ -33,7 +33,7 @@ public sealed class SearchCountOptions
     public int? Threshold
     {
         get => _threshold;
-        set => _threshold = Ensure.IsNullOrGreaterThanZero(value, nameof(value));
+        set => _threshold = Ensure.IsNullOrGreaterThanZero(value);
     }
 
     /// <summary>

@@ -30,7 +30,7 @@ internal sealed class AstSwitchExpressionBranch : AstNode
     public AstSwitchExpressionBranch(AstExpression @case, AstExpression then)
     {
         _case = Ensure.IsNotNull(@case, nameof(@case));
-        _then = Ensure.IsNotNull(then, nameof(then));
+        _then = Ensure.IsNotNull(then);
     }
 
     public AstExpression Case => _case;
@@ -67,7 +67,7 @@ internal sealed class AstSwitchExpression : AstExpression
         IEnumerable<AstSwitchExpressionBranch> branches,
         AstExpression @default = null)
     {
-        _branches = Ensure.IsNotNull(branches, nameof(branches)).AsReadOnlyList();
+        _branches = Ensure.IsNotNull(branches).AsReadOnlyList();
         _default = @default;
     }
 

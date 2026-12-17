@@ -115,11 +115,11 @@ internal static class RetryabilityHelper
     /// </summary>
     public static int GetRetryDelayMs(IRandom random, int attempt, double backoffBase, long backoffInitial, int backoffMax)
     {
-        Ensure.IsNotNull(random, nameof(random));
-        Ensure.IsGreaterThanZero(attempt, nameof(attempt));
-        Ensure.IsGreaterThanZero(backoffBase, nameof(backoffBase));
-        Ensure.IsGreaterThanZero(backoffInitial, nameof(backoffInitial));
-        Ensure.IsGreaterThanZero(backoffMax, nameof(backoffMax));
+        Ensure.IsNotNull(random);
+        Ensure.IsGreaterThanZero(attempt);
+        Ensure.IsGreaterThanZero(backoffBase);
+        Ensure.IsGreaterThanZero(backoffInitial);
+        Ensure.IsGreaterThanZero(backoffMax);
 
         var j = random.NextDouble();
         return (int)(j * Math.Min(backoffMax, backoffInitial * Math.Pow(backoffBase, attempt)));

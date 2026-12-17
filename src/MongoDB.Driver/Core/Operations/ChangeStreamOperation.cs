@@ -64,9 +64,9 @@ internal sealed class ChangeStreamOperation<TResult> : IChangeStreamOperation<TR
         IBsonSerializer<TResult> resultSerializer,
         MessageEncoderSettings messageEncoderSettings)
     {
-        _pipeline = Ensure.IsNotNull(pipeline, nameof(pipeline)).ToList();
-        _resultSerializer = Ensure.IsNotNull(resultSerializer, nameof(resultSerializer));
-        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings, nameof(messageEncoderSettings));
+        _pipeline = Ensure.IsNotNull(pipeline).ToList();
+        _resultSerializer = Ensure.IsNotNull(resultSerializer);
+        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings);
     }
 
     public ChangeStreamOperation(
@@ -76,7 +76,7 @@ internal sealed class ChangeStreamOperation<TResult> : IChangeStreamOperation<TR
         MessageEncoderSettings messageEncoderSettings)
         : this(pipeline, resultSerializer, messageEncoderSettings)
     {
-        _databaseNamespace = Ensure.IsNotNull(databaseNamespace, nameof(databaseNamespace));
+        _databaseNamespace = Ensure.IsNotNull(databaseNamespace);
     }
 
     public ChangeStreamOperation(
@@ -86,7 +86,7 @@ internal sealed class ChangeStreamOperation<TResult> : IChangeStreamOperation<TR
         MessageEncoderSettings messageEncoderSettings)
         : this(pipeline, resultSerializer, messageEncoderSettings)
     {
-        _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
+        _collectionNamespace = Ensure.IsNotNull(collectionNamespace);
     }
 
     /// <summary>
@@ -207,7 +207,7 @@ internal sealed class ChangeStreamOperation<TResult> : IChangeStreamOperation<TR
     public ReadConcern ReadConcern
     {
         get { return _readConcern; }
-        set { _readConcern = Ensure.IsNotNull(value, nameof(value)); }
+        set { _readConcern = Ensure.IsNotNull(value); }
     }
 
     /// <summary>
@@ -271,7 +271,7 @@ internal sealed class ChangeStreamOperation<TResult> : IChangeStreamOperation<TR
     /// <inheritdoc />
     public IChangeStreamCursor<TResult> Execute(OperationContext operationContext, IReadBinding binding)
     {
-        Ensure.IsNotNull(binding, nameof(binding));
+        Ensure.IsNotNull(binding);
         var bindingHandle = binding as IReadBindingHandle;
         if (bindingHandle == null)
         {
@@ -307,7 +307,7 @@ internal sealed class ChangeStreamOperation<TResult> : IChangeStreamOperation<TR
     /// <inheritdoc />
     public async Task<IChangeStreamCursor<TResult>> ExecuteAsync(OperationContext operationContext, IReadBinding binding)
     {
-        Ensure.IsNotNull(binding, nameof(binding));
+        Ensure.IsNotNull(binding);
         var bindingHandle = binding as IReadBindingHandle;
         if (bindingHandle == null)
         {

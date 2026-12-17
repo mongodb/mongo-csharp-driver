@@ -31,7 +31,7 @@ internal class BinaryMessageEncoderFactory : IMessageEncoderFactory
         ICompressorSource compressorSource = null)
     {
         _compressorSource = compressorSource;
-        _stream = Ensure.IsNotNull(stream, nameof(stream));
+        _stream = Ensure.IsNotNull(stream);
         _encoderSettings = encoderSettings; // can be null
     }
 

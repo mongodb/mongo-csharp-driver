@@ -33,7 +33,7 @@ public sealed class CompositeServerSelector : IServerSelector
     /// <param name="selectors">The selectors.</param>
     public CompositeServerSelector(IEnumerable<IServerSelector> selectors)
     {
-        Ensure.IsNotNull(selectors, nameof(selectors));
+        Ensure.IsNotNull(selectors);
         _selectors = selectors.ToList();
     }
 

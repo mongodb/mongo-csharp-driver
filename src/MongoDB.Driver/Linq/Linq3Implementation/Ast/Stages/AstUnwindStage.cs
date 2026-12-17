@@ -30,7 +30,7 @@ internal sealed class AstUnwindStage : AstStage
         string includeArrayIndex = null,
         bool? preserveNullAndEmptyArrays = null)
     {
-        _path = Ensure.IsNotNull(path, nameof(path));
+        _path = Ensure.IsNotNull(path);
         _includeArrayIndex = includeArrayIndex;
         _preserveNullAndEmptyArrays = preserveNullAndEmptyArrays;
     }

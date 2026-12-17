@@ -44,7 +44,7 @@ internal abstract class Type0CommandMessageSection : CommandMessageSection
     {
         Ensure.IsNotNull((object)document, nameof(document));
         Document = document;
-        DocumentSerializer = Ensure.IsNotNull(documentSerializer, nameof(documentSerializer));
+        DocumentSerializer = Ensure.IsNotNull(documentSerializer);
         DatabaseNamespace = databaseNamespace;
         SessionId = sessionId;
         TransactionNumber = transactionNumber;
@@ -70,7 +70,7 @@ internal sealed class Type0CommandMessageSection<TDocument> : Type0CommandMessag
     {
         Ensure.IsNotNull((object)document, nameof(document));
         Document = document;
-        DocumentSerializer = Ensure.IsNotNull(documentSerializer, nameof(documentSerializer));
+        DocumentSerializer = Ensure.IsNotNull(documentSerializer);
     }
 
     public new TDocument Document { get; }
@@ -84,9 +84,9 @@ internal abstract class BatchableCommandMessageSection : CommandMessageSection
         int? maxBatchCount,
         int? maxDocumentSize)
     {
-        Documents = Ensure.IsNotNull(documents, nameof(documents));
-        MaxBatchCount = Ensure.IsNullOrGreaterThanZero(maxBatchCount, nameof(maxBatchCount));
-        MaxDocumentSize = Ensure.IsNullOrGreaterThanZero(maxDocumentSize, nameof(maxDocumentSize));
+        Documents = Ensure.IsNotNull(documents);
+        MaxBatchCount = Ensure.IsNullOrGreaterThanZero(maxBatchCount);
+        MaxDocumentSize = Ensure.IsNullOrGreaterThanZero(maxDocumentSize);
     }
 
     public IBatchableSource<object> Documents { get; }
@@ -106,9 +106,9 @@ internal abstract class Type1CommandMessageSection : BatchableCommandMessageSect
         int? maxDocumentSize)
     : base(documents, maxBatchCount, maxDocumentSize)
     {
-        Identifier = Ensure.IsNotNull(identifier, nameof(identifier));
-        DocumentSerializer = Ensure.IsNotNull(documentSerializer, nameof(documentSerializer));
-        ElementNameValidator = Ensure.IsNotNull(elementNameValidator, nameof(elementNameValidator));
+        Identifier = Ensure.IsNotNull(identifier);
+        DocumentSerializer = Ensure.IsNotNull(documentSerializer);
+        ElementNameValidator = Ensure.IsNotNull(elementNameValidator);
     }
 
     public IBsonSerializer DocumentSerializer { get; }
@@ -128,8 +128,8 @@ internal sealed class Type1CommandMessageSection<TDocument> : Type1CommandMessag
         int? maxDocumentSize)
         : base(identifier, documents, documentSerializer, elementNameValidator, maxBatchCount, maxDocumentSize)
     {
-        Documents = Ensure.IsNotNull(documents, nameof(documents));
-        DocumentSerializer = Ensure.IsNotNull(documentSerializer, nameof(documentSerializer));
+        Documents = Ensure.IsNotNull(documents);
+        DocumentSerializer = Ensure.IsNotNull(documentSerializer);
     }
 
     public new IBatchableSource<TDocument> Documents { get; }

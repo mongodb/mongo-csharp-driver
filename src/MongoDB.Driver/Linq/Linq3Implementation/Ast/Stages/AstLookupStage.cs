@@ -32,9 +32,9 @@ internal sealed class AstLookupStage : AstStage
         string foreignField,
         string @as)
     {
-        _from = Ensure.IsNotNull(from, nameof(from));
-        _localField = Ensure.IsNotNull(localField, nameof(localField));
-        _foreignField = Ensure.IsNotNull(foreignField, nameof(foreignField));
+        _from = Ensure.IsNotNull(from);
+        _localField = Ensure.IsNotNull(localField);
+        _foreignField = Ensure.IsNotNull(foreignField);
         _as = Ensure.IsNotNull(@as, nameof(@as));
     }
 

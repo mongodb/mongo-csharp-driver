@@ -117,14 +117,14 @@ internal sealed class CommandWireProtocol<TCommandResult> : IWireProtocol<TComma
             throw new ArgumentException("CommandResponseHandling must be Return, NoResponseExpected or ExhaustAllowed.", nameof(responseHandling));
         }
 
-        _session = Ensure.IsNotNull(session, nameof(session));
+        _session = Ensure.IsNotNull(session);
         _clusterClock = clusterClock;
         _readPreference = readPreference;
-        _databaseNamespace = Ensure.IsNotNull(databaseNamespace, nameof(databaseNamespace));
-        _command = Ensure.IsNotNull(command, nameof(command));
+        _databaseNamespace = Ensure.IsNotNull(databaseNamespace);
+        _command = Ensure.IsNotNull(command);
         _commandPayloads = commandPayloads?.ToList(); // can be null
         _responseHandling = responseHandling;
-        _resultSerializer = Ensure.IsNotNull(resultSerializer, nameof(resultSerializer));
+        _resultSerializer = Ensure.IsNotNull(resultSerializer);
         _messageEncoderSettings = messageEncoderSettings;
         _postWriteAction = postWriteAction; // can be null
         _serverApi = serverApi; // can be null

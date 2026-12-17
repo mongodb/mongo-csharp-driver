@@ -25,7 +25,7 @@ internal sealed class AstNotFilterOperation : AstFilterOperation
 
     public AstNotFilterOperation(AstFilterOperation operation)
     {
-        _operation = Ensure.IsNotNull(operation, nameof(operation));
+        _operation = Ensure.IsNotNull(operation);
     }
 
     public override AstNodeType NodeType => AstNodeType.NotFilterOperation;

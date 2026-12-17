@@ -75,7 +75,7 @@ public class ClusterBuilder
     /// <returns>A reconfigured cluster builder.</returns>
     public ClusterBuilder ConfigureCluster(Func<ClusterSettings, ClusterSettings> configurator)
     {
-        Ensure.IsNotNull(configurator, nameof(configurator));
+        Ensure.IsNotNull(configurator);
 
         _clusterSettings = configurator(_clusterSettings);
         return this;
@@ -88,7 +88,7 @@ public class ClusterBuilder
     /// <returns>A reconfigured cluster builder.</returns>
     public ClusterBuilder ConfigureConnection(Func<ConnectionSettings, ConnectionSettings> configurator)
     {
-        Ensure.IsNotNull(configurator, nameof(configurator));
+        Ensure.IsNotNull(configurator);
 
         _connectionSettings = configurator(_connectionSettings);
         return this;
@@ -101,7 +101,7 @@ public class ClusterBuilder
     /// <returns>A reconfigured cluster builder.</returns>
     public ClusterBuilder ConfigureConnectionPool(Func<ConnectionPoolSettings, ConnectionPoolSettings> configurator)
     {
-        Ensure.IsNotNull(configurator, nameof(configurator));
+        Ensure.IsNotNull(configurator);
 
         _connectionPoolSettings = configurator(_connectionPoolSettings);
         return this;
@@ -115,7 +115,7 @@ public class ClusterBuilder
     [CLSCompliant(false)]
     public ClusterBuilder ConfigureLoggingSettings(Func<LoggingSettings, LoggingSettings> configurator)
     {
-        Ensure.IsNotNull(configurator, nameof(configurator));
+        Ensure.IsNotNull(configurator);
 
         _loggingSettings = configurator(_loggingSettings);
         return this;
@@ -128,7 +128,7 @@ public class ClusterBuilder
     /// <returns>A reconfigured cluster builder.</returns>
     public ClusterBuilder ConfigureTracingOptions(Func<TracingOptions, TracingOptions> configurator)
     {
-        Ensure.IsNotNull(configurator, nameof(configurator));
+        Ensure.IsNotNull(configurator);
 
         _tracingOptions = configurator(_tracingOptions);
         return this;
@@ -163,7 +163,7 @@ public class ClusterBuilder
     /// <returns>A reconfigured cluster builder.</returns>
     public ClusterBuilder ConfigureTcp(Func<TcpStreamSettings, TcpStreamSettings> configurator)
     {
-        Ensure.IsNotNull(configurator, nameof(configurator));
+        Ensure.IsNotNull(configurator);
 
         _tcpStreamSettings = configurator(_tcpStreamSettings);
         return this;
@@ -176,7 +176,7 @@ public class ClusterBuilder
     /// <returns>A reconfigured cluster builder.</returns>
     public ClusterBuilder ConfigureSocks5Proxy(Func<Socks5ProxyStreamSettings, Socks5ProxyStreamSettings> configurator)
     {
-        Ensure.IsNotNull(configurator, nameof(configurator));
+        Ensure.IsNotNull(configurator);
 
         _socks5ProxyStreamSettings = configurator(_socks5ProxyStreamSettings ?? new Socks5ProxyStreamSettings());
         return this;
@@ -184,7 +184,7 @@ public class ClusterBuilder
 
     internal ClusterBuilder RegisterStreamFactory(Func<IStreamFactory, IStreamFactory> wrapper)
     {
-        Ensure.IsNotNull(wrapper, nameof(wrapper));
+        Ensure.IsNotNull(wrapper);
 
         var previous = _streamFactoryWrapper; // use a local variable to ensure the previous value is captured properly by the lambda
         _streamFactoryWrapper = inner => wrapper(previous(inner));
@@ -199,7 +199,7 @@ public class ClusterBuilder
     /// <returns>A reconfigured cluster builder.</returns>
     public ClusterBuilder Subscribe<TEvent>(Action<TEvent> handler)
     {
-        Ensure.IsNotNull(handler, nameof(handler));
+        Ensure.IsNotNull(handler);
         _eventAggregator.Subscribe(handler);
         return this;
     }
@@ -211,7 +211,7 @@ public class ClusterBuilder
     /// <returns>A reconfigured cluster builder.</returns>
     public ClusterBuilder Subscribe(IEventSubscriber subscriber)
     {
-        Ensure.IsNotNull(subscriber, nameof(subscriber));
+        Ensure.IsNotNull(subscriber);
 
         _eventAggregator.Subscribe(subscriber);
         return this;

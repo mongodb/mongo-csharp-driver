@@ -176,7 +176,7 @@ internal sealed class ArithmeticSearchScoreFunction<TDocument> : SearchScoreFunc
     public ArithmeticSearchScoreFunction(string operatorName, IEnumerable<SearchScoreFunction<TDocument>> operands)
     {
         _operatorName = operatorName;
-        _operands = Ensure.IsNotNull(operands, nameof(operands)).ToArray();
+        _operands = Ensure.IsNotNull(operands).ToArray();
     }
 
     public override BsonDocument Render(RenderArgs<TDocument> args) =>
@@ -211,10 +211,10 @@ internal sealed class GaussSearchScoreFunction<TDocument> : SearchScoreFunction<
         double decay,
         double offset)
     {
-        _path = Ensure.IsNotNull(path, nameof(path));
+        _path = Ensure.IsNotNull(path);
         _origin = origin;
         _scale = scale;
-        _decay = Ensure.IsBetween(decay, 0, 1, nameof(decay));
+        _decay = Ensure.IsBetween(decay, 0, 1);
         _offset = offset;
     }
 
@@ -236,7 +236,7 @@ internal sealed class PathSearchScoreFunction<TDocument> : SearchScoreFunction<T
 
     public PathSearchScoreFunction(SearchPathDefinition<TDocument> path, double undefined)
     {
-        _path = Ensure.IsNotNull(path, nameof(path));
+        _path = Ensure.IsNotNull(path);
         _undefined = undefined;
     }
 
@@ -266,7 +266,7 @@ internal sealed class UnarySearchScoreFunction<TDocument> : SearchScoreFunction<
     public UnarySearchScoreFunction(string operatorName, SearchScoreFunction<TDocument> operand)
     {
         _operatorName = operatorName;
-        _operand = Ensure.IsNotNull(operand, nameof(operand));
+        _operand = Ensure.IsNotNull(operand);
     }
 
     public override BsonDocument Render(RenderArgs<TDocument> args) =>

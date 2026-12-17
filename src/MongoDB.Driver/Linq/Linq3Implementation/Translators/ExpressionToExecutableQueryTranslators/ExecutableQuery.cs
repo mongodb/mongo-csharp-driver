@@ -78,7 +78,7 @@ internal class ExecutableQuery<TDocument, TOutput, TResult> : ExecutableQuery<TD
         IExecutableQueryFinalizer<TOutput, TResult> finalizer)
         : this(options, pipeline, finalizer)
     {
-        _collection = Ensure.IsNotNull(collection, nameof(collection));
+        _collection = Ensure.IsNotNull(collection);
     }
 
     public ExecutableQuery(
@@ -88,7 +88,7 @@ internal class ExecutableQuery<TDocument, TOutput, TResult> : ExecutableQuery<TD
         IExecutableQueryFinalizer<TOutput, TResult> finalizer)
         : this(options, pipeline, finalizer)
     {
-        _database = Ensure.IsNotNull(database, nameof(database));
+        _database = Ensure.IsNotNull(database);
     }
 
     private ExecutableQuery(

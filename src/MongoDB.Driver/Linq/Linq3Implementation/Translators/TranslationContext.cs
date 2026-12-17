@@ -144,10 +144,10 @@ internal class TranslationContext : IHasSerializationDomain
     {
         _serializationDomain = serializationDomain;
         _translationOptions = translationOptions ?? new ExpressionTranslationOptions();
-        _nodeSerializers = Ensure.IsNotNull(nodeSerializers, nameof(nodeSerializers));
+        _nodeSerializers = Ensure.IsNotNull(nodeSerializers);
         _data = data; // can be null
-        _symbolTable = Ensure.IsNotNull(symbolTable, nameof(symbolTable));
-        _nameGenerator = Ensure.IsNotNull(nameGenerator, nameof(nameGenerator));
+        _symbolTable = Ensure.IsNotNull(symbolTable);
+        _nameGenerator = Ensure.IsNotNull(nameGenerator);
     }
 
     public TranslationContextData Data => _data;

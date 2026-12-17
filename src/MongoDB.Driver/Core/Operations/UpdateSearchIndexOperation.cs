@@ -42,10 +42,10 @@ internal sealed class UpdateSearchIndexOperation : IWriteOperation<BsonDocument>
         BsonDocument definition,
         MessageEncoderSettings messageEncoderSettings)
     {
-        _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
-        _indexName = Ensure.IsNotNullOrEmpty(indexName, nameof(indexName));
-        _definition = Ensure.IsNotNull(definition, nameof(definition));
-        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings, nameof(messageEncoderSettings));
+        _collectionNamespace = Ensure.IsNotNull(collectionNamespace);
+        _indexName = Ensure.IsNotNullOrEmpty(indexName);
+        _definition = Ensure.IsNotNull(definition);
+        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings);
     }
 
     public WriteConcern WriteConcern

@@ -29,9 +29,9 @@ internal sealed class AstTernaryExpression : AstExpression
     public AstTernaryExpression(AstTernaryOperator @operator, AstExpression arg1, AstExpression arg2, AstExpression arg3)
     {
         _operator = @operator;
-        _arg1 = Ensure.IsNotNull(arg1, nameof(arg1));
-        _arg2 = Ensure.IsNotNull(arg2, nameof(arg2));
-        _arg3 = Ensure.IsNotNull(arg3, nameof(arg3));
+        _arg1 = Ensure.IsNotNull(arg1);
+        _arg2 = Ensure.IsNotNull(arg2);
+        _arg3 = Ensure.IsNotNull(arg3);
     }
 
     public AstExpression Arg1 => _arg1;

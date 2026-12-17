@@ -35,8 +35,8 @@ internal sealed class TranslatedPipeline
 
     public TranslatedPipeline(AstPipeline astPipeline, IBsonSerializer outputSerializer)
     {
-        _ast = Ensure.IsNotNull(astPipeline, nameof(astPipeline));
-        _outputSerializer = Ensure.IsNotNull(outputSerializer, nameof(outputSerializer));
+        _ast = Ensure.IsNotNull(astPipeline);
+        _outputSerializer = Ensure.IsNotNull(outputSerializer);
     }
 
     public AstPipeline Ast => _ast;

@@ -32,7 +32,7 @@ public class WriteConcernResult
     /// <param name="response">The response.</param>
     public WriteConcernResult(BsonDocument response)
     {
-        _response = Ensure.IsNotNull(response, nameof(response));
+        _response = Ensure.IsNotNull(response);
     }
 
     /// <summary>

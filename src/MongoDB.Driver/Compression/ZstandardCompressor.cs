@@ -34,8 +34,8 @@ internal class ZstandardCompressor : ICompressor
 
     public void Compress(Stream input, Stream output)
     {
-        Ensure.IsNotNull(input, nameof(input));
-        Ensure.IsNotNull(output, nameof(output));
+        Ensure.IsNotNull(input);
+        Ensure.IsNotNull(output);
 
         using var zstandardStream = new CompressionStream(output, _compressionLevel);
         input.EfficientCopyTo(zstandardStream);
@@ -44,8 +44,8 @@ internal class ZstandardCompressor : ICompressor
 
     public void Decompress(Stream input, Stream output)
     {
-        Ensure.IsNotNull(input, nameof(input));
-        Ensure.IsNotNull(output, nameof(output));
+        Ensure.IsNotNull(input);
+        Ensure.IsNotNull(output);
 
         using var zstandardStream = new DecompressionStream(input);
         zstandardStream.CopyTo(output);

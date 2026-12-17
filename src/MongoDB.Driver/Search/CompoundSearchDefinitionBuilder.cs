@@ -51,7 +51,7 @@ public sealed class CompoundSearchDefinitionBuilder<TDocument>
     /// <returns>The compound search definition builder.</returns>
     public CompoundSearchDefinitionBuilder<TDocument> DoesNotAffect(string facetName)
     {
-        Ensure.IsNotNullOrEmpty(facetName, nameof(facetName));
+        Ensure.IsNotNullOrEmpty(facetName);
 
         _doesNotAffect ??= new List<string>();
         _doesNotAffect.Add(facetName);
@@ -158,7 +158,7 @@ public sealed class CompoundSearchDefinitionBuilder<TDocument>
 
     private CompoundSearchDefinitionBuilder<TDocument> AddClauses(ref List<SearchDefinition<TDocument>> clauses, IEnumerable<SearchDefinition<TDocument>> newClauses)
     {
-        Ensure.IsNotNull(newClauses, nameof(newClauses));
+        Ensure.IsNotNull(newClauses);
         (clauses ??= new()).AddRange(newClauses);
 
         return this;

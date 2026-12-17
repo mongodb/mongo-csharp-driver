@@ -30,7 +30,7 @@ internal sealed class AsyncCursorSourceEnumerator<TDocument> : IAsyncEnumerator<
 
     public AsyncCursorSourceEnumerator(IAsyncCursorSource<TDocument> cursorSource, CancellationToken cancellationToken)
     {
-        _cursorSource = Ensure.IsNotNull(cursorSource, nameof(cursorSource));
+        _cursorSource = Ensure.IsNotNull(cursorSource);
         _cancellationToken = cancellationToken;
     }
 

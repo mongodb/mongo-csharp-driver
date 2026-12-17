@@ -209,7 +209,7 @@ internal static class WireVersion
 
     public static SemanticVersion ToServerVersion(int wireVersion)
     {
-        Ensure.IsGreaterThanOrEqualToZero(wireVersion, nameof(wireVersion));
+        Ensure.IsGreaterThanOrEqualToZero(wireVersion);
 
         if (wireVersion > s_knownWireVersions.Count - 1)
         {

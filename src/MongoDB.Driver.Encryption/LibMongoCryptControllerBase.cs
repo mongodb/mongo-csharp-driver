@@ -50,12 +50,12 @@ internal abstract class LibMongoCryptControllerBase
          IReadOnlyDictionary<string, SslSettings> tlsOptions,
          IKmsConnector kmsConnector)
     {
-        _cryptClient = Ensure.IsNotNull(cryptClient, nameof(cryptClient));
-        _keyVaultClient = Ensure.IsNotNull(keyVaultClient, nameof(keyVaultClient)); // _keyVaultClient might not be fully constructed at this point, don't call any instance methods on it yet
-        _keyVaultNamespace = Ensure.IsNotNull(keyVaultNamespace, nameof(keyVaultNamespace));
+        _cryptClient = Ensure.IsNotNull(cryptClient);
+        _keyVaultClient = Ensure.IsNotNull(keyVaultClient); // _keyVaultClient might not be fully constructed at this point, don't call any instance methods on it yet
+        _keyVaultNamespace = Ensure.IsNotNull(keyVaultNamespace);
         _keyVaultCollection = new Lazy<IMongoCollection<BsonDocument>>(GetKeyVaultCollection); // delay use _keyVaultClient
-        _kmsProviders = Ensure.IsNotNull(kmsProviders, nameof(kmsProviders));
-        _tlsOptions = Ensure.IsNotNull(tlsOptions, nameof(tlsOptions));
+        _kmsProviders = Ensure.IsNotNull(kmsProviders);
+        _tlsOptions = Ensure.IsNotNull(tlsOptions);
         _kmsStreamFactory = kmsConnector != null ? new KmsConnectorStreamFactory(kmsConnector) : new NetworkStreamFactory(); // kmsConnector is optional; null means connect directly to the KMS host
     }
 
@@ -202,7 +202,7 @@ internal abstract class LibMongoCryptControllerBase
             // default settings
             tlsSettings = new SslSettings();
         }
-        return Ensure.IsNotNull(tlsSettings, nameof(tlsSettings)).ToSslStreamSettings();
+        return Ensure.IsNotNull(tlsSettings).ToSslStreamSettings();
     }
 
     private void ProcessNeedKmsState(CryptContext context, CancellationToken cancellationToken)

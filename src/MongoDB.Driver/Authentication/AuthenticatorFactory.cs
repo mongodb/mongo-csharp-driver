@@ -24,7 +24,7 @@ internal sealed class AuthenticatorFactory : IAuthenticatorFactory
 
     public AuthenticatorFactory(Func<IAuthenticator> authenticatorFactoryFunc)
     {
-        _authenticatorFactoryFunc = Ensure.IsNotNull(authenticatorFactoryFunc, nameof(authenticatorFactoryFunc));
+        _authenticatorFactoryFunc = Ensure.IsNotNull(authenticatorFactoryFunc);
     }
 
     public IAuthenticator Create()

@@ -97,7 +97,7 @@ public sealed class PipelineUpdateDefinition<TDocument> : UpdateDefinition<TDocu
     /// <param name="pipeline">The pipeline.</param>
     public PipelineUpdateDefinition(PipelineDefinition<TDocument, TDocument> pipeline)
     {
-        _pipeline = Ensure.IsNotNull(pipeline, nameof(pipeline));
+        _pipeline = Ensure.IsNotNull(pipeline);
     }
 
     /// <summary>
@@ -161,7 +161,7 @@ public sealed class BsonDocumentUpdateDefinition<TDocument> : UpdateDefinition<T
     /// <param name="document">The document.</param>
     public BsonDocumentUpdateDefinition(BsonDocument document)
     {
-        _document = Ensure.IsNotNull(document, nameof(document));
+        _document = Ensure.IsNotNull(document);
     }
 
     /// <summary>
@@ -193,7 +193,7 @@ public sealed class JsonUpdateDefinition<TDocument> : UpdateDefinition<TDocument
     /// <param name="json">The json.</param>
     public JsonUpdateDefinition(string json)
     {
-        _json = Ensure.IsNotNullOrEmpty(json, nameof(json));
+        _json = Ensure.IsNotNullOrEmpty(json);
     }
 
     /// <summary>
@@ -225,7 +225,7 @@ public sealed class ObjectUpdateDefinition<TDocument> : UpdateDefinition<TDocume
     /// <param name="obj">The object.</param>
     public ObjectUpdateDefinition(object obj)
     {
-        _obj = Ensure.IsNotNull(obj, nameof(obj));
+        _obj = Ensure.IsNotNull(obj);
     }
 
     /// <summary>

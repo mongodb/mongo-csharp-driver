@@ -34,8 +34,8 @@ internal sealed class ReadPreferenceBinding : IReadBinding
 
     public ReadPreferenceBinding(IClusterInternal cluster, ReadPreference readPreference)
     {
-        _cluster = Ensure.IsNotNull(cluster, nameof(cluster));
-        _readPreference = Ensure.IsNotNull(readPreference, nameof(readPreference));
+        _cluster = Ensure.IsNotNull(cluster);
+        _readPreference = Ensure.IsNotNull(readPreference);
         _serverSelector = new ReadPreferenceServerSelector(readPreference);
     }
 

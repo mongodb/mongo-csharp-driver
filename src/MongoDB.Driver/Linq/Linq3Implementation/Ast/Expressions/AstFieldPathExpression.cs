@@ -25,7 +25,7 @@ internal sealed class AstFieldPathExpression : AstExpression
 
     public AstFieldPathExpression(string path)
     {
-        _path = Ensure.IsNotNullOrEmpty(path, nameof(path));
+        _path = Ensure.IsNotNullOrEmpty(path);
     }
 
     public string Path => _path;

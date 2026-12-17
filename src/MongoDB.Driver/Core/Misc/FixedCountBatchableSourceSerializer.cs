@@ -37,9 +37,9 @@ public class FixedCountBatchableSourceSerializer<TItem> : SerializerBase<Batchab
     /// <param name="count">The count.</param>
     public FixedCountBatchableSourceSerializer(IBsonSerializer<TItem> itemSerializer, IElementNameValidator itemElementNameValidator, int count)
     {
-        _itemSerializer = Ensure.IsNotNull(itemSerializer, nameof(itemSerializer));
-        _itemElementNameValidator = Ensure.IsNotNull(itemElementNameValidator, nameof(itemElementNameValidator));
-        _count = Ensure.IsBetween(count, 0, int.MaxValue, nameof(count));
+        _itemSerializer = Ensure.IsNotNull(itemSerializer);
+        _itemElementNameValidator = Ensure.IsNotNull(itemElementNameValidator);
+        _count = Ensure.IsBetween(count, 0, int.MaxValue);
     }
 
     /// <inheritdoc/>
@@ -61,7 +61,7 @@ public class FixedCountBatchableSourceSerializer<TItem> : SerializerBase<Batchab
     /// <inheritdoc />
     public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, BatchableSource<TItem> value)
     {
-        Ensure.IsNotNull(value, nameof(value));
+        Ensure.IsNotNull(value);
         var writer = context.Writer;
 
         writer.PushElementNameValidator(_itemElementNameValidator);

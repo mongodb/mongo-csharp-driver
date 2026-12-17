@@ -63,9 +63,9 @@ internal sealed class FindOperation<TDocument> : IReadOperation<IAsyncCursor<TDo
         IBsonSerializer<TDocument> resultSerializer,
         MessageEncoderSettings messageEncoderSettings)
     {
-        _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
-        _resultSerializer = Ensure.IsNotNull(resultSerializer, nameof(resultSerializer));
-        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings, nameof(messageEncoderSettings));
+        _collectionNamespace = Ensure.IsNotNull(collectionNamespace);
+        _resultSerializer = Ensure.IsNotNull(resultSerializer);
+        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings);
         _cursorType = CursorType.NonTailable;
     }
 
@@ -84,7 +84,7 @@ internal sealed class FindOperation<TDocument> : IReadOperation<IAsyncCursor<TDo
     public int? BatchSize
     {
         get { return _batchSize; }
-        set { _batchSize = Ensure.IsNullOrGreaterThanOrEqualToZero(value, nameof(value)); }
+        set { _batchSize = Ensure.IsNullOrGreaterThanOrEqualToZero(value); }
     }
 
     public Collation Collation
@@ -149,7 +149,7 @@ internal sealed class FindOperation<TDocument> : IReadOperation<IAsyncCursor<TDo
     public TimeSpan? MaxTime
     {
         get { return _maxTime; }
-        set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value, nameof(value)); }
+        set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value); }
     }
 
     public MessageEncoderSettings MessageEncoderSettings
@@ -180,7 +180,7 @@ internal sealed class FindOperation<TDocument> : IReadOperation<IAsyncCursor<TDo
     public ReadConcern ReadConcern
     {
         get { return _readConcern; }
-        set { _readConcern = Ensure.IsNotNull(value, nameof(value)); }
+        set { _readConcern = Ensure.IsNotNull(value); }
     }
 
     public IBsonSerializer<TDocument> ResultSerializer
@@ -229,7 +229,7 @@ internal sealed class FindOperation<TDocument> : IReadOperation<IAsyncCursor<TDo
     public int? Skip
     {
         get { return _skip; }
-        set { _skip = Ensure.IsNullOrGreaterThanOrEqualToZero(value, nameof(value)); }
+        set { _skip = Ensure.IsNullOrGreaterThanOrEqualToZero(value); }
     }
 
     public BsonDocument Sort
@@ -279,7 +279,7 @@ internal sealed class FindOperation<TDocument> : IReadOperation<IAsyncCursor<TDo
 
     public IAsyncCursor<TDocument> Execute(OperationContext operationContext, IReadBinding binding)
     {
-        Ensure.IsNotNull(binding, nameof(binding));
+        Ensure.IsNotNull(binding);
 
         using (BeginOperation())
         using (var context = new RetryableReadContext(binding, _retryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting))
@@ -290,7 +290,7 @@ internal sealed class FindOperation<TDocument> : IReadOperation<IAsyncCursor<TDo
 
     public IAsyncCursor<TDocument> Execute(OperationContext operationContext, RetryableReadContext context)
     {
-        Ensure.IsNotNull(context, nameof(context));
+        Ensure.IsNotNull(context);
 
         using (EventContext.BeginFind(_batchSize, _limit))
         {
@@ -315,7 +315,7 @@ internal sealed class FindOperation<TDocument> : IReadOperation<IAsyncCursor<TDo
 
     public async Task<IAsyncCursor<TDocument>> ExecuteAsync(OperationContext operationContext, IReadBinding binding)
     {
-        Ensure.IsNotNull(binding, nameof(binding));
+        Ensure.IsNotNull(binding);
 
         using (BeginOperation())
         using (var context = new RetryableReadContext(binding, _retryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting))
@@ -326,7 +326,7 @@ internal sealed class FindOperation<TDocument> : IReadOperation<IAsyncCursor<TDo
 
     public async Task<IAsyncCursor<TDocument>> ExecuteAsync(OperationContext operationContext, RetryableReadContext context)
     {
-        Ensure.IsNotNull(context, nameof(context));
+        Ensure.IsNotNull(context);
 
         using (EventContext.BeginFind(_batchSize, _limit))
         {

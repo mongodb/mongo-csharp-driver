@@ -32,7 +32,7 @@ internal sealed class WriteCommandOperation<TCommandResult> : CommandOperationBa
     public WriteCommandOperation(DatabaseNamespace databaseNamespace, BsonDocument command, IBsonSerializer<TCommandResult> resultSerializer, MessageEncoderSettings messageEncoderSettings, string operationName = null)
         : base(databaseNamespace, resultSerializer, messageEncoderSettings)
     {
-        _command = Ensure.IsNotNull(command, nameof(command));
+        _command = Ensure.IsNotNull(command);
         _operationName = operationName;
     }
 
@@ -43,12 +43,12 @@ internal sealed class WriteCommandOperation<TCommandResult> : CommandOperationBa
     public ReadPreference ReadPreference
     {
         get => _readPreference;
-        set => _readPreference = Ensure.IsNotNull(value, nameof(value));
+        set => _readPreference = Ensure.IsNotNull(value);
     }
 
     public TCommandResult Execute(OperationContext operationContext, IWriteBinding binding)
     {
-        Ensure.IsNotNull(binding, nameof(binding));
+        Ensure.IsNotNull(binding);
 
         using (EventContext.BeginOperation())
         using (var channelSource = binding.GetWriteChannelSource(operationContext))
@@ -59,7 +59,7 @@ internal sealed class WriteCommandOperation<TCommandResult> : CommandOperationBa
 
     public async Task<TCommandResult> ExecuteAsync(OperationContext operationContext, IWriteBinding binding)
     {
-        Ensure.IsNotNull(binding, nameof(binding));
+        Ensure.IsNotNull(binding);
 
         using (EventContext.BeginOperation())
         using (var channelSource = await binding.GetWriteChannelSourceAsync(operationContext).ConfigureAwait(false))

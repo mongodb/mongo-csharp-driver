@@ -33,7 +33,7 @@ internal sealed class AstZipExpression : AstExpression
         bool? useLongestLength = null,
         AstExpression defaults = null)
     {
-        _inputs = Ensure.IsNotNull(inputs, nameof(inputs)).AsReadOnlyList();
+        _inputs = Ensure.IsNotNull(inputs).AsReadOnlyList();
         _useLongestLength = useLongestLength;
         _defaults = defaults;
     }

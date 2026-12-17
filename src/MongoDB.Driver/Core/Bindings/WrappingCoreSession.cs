@@ -38,7 +38,7 @@ public abstract class WrappingCoreSession : ICoreSession, ICoreSessionInternal
     /// <param name="ownsWrapped">if set to <c>true</c> [owns wrapped].</param>
     public WrappingCoreSession(ICoreSession wrapped, bool ownsWrapped)
     {
-        _wrapped = Ensure.IsNotNull(wrapped, nameof(wrapped));
+        _wrapped = Ensure.IsNotNull(wrapped);
         _ownsWrapped = ownsWrapped;
     }
 

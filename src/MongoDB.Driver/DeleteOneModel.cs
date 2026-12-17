@@ -35,7 +35,7 @@ public sealed class DeleteOneModel<TDocument> : WriteModel<TDocument>
     /// <param name="filter">The filter.</param>
     public DeleteOneModel(FilterDefinition<TDocument> filter)
     {
-        _filter = Ensure.IsNotNull(filter, nameof(filter));
+        _filter = Ensure.IsNotNull(filter);
     }
 
     /// <summary>

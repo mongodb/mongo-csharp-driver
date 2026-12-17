@@ -33,9 +33,9 @@ internal sealed class AstFunctionExpression : AstExpression
         string body,
         IEnumerable<AstExpression> args)
     {
-        _lang = Ensure.IsNotNullOrEmpty(lang, nameof(lang));
-        _body = Ensure.IsNotNullOrEmpty(body, nameof(body));
-        _args = Ensure.IsNotNull(args, nameof(args)).AsReadOnlyList();
+        _lang = Ensure.IsNotNullOrEmpty(lang);
+        _body = Ensure.IsNotNullOrEmpty(body);
+        _args = Ensure.IsNotNull(args).AsReadOnlyList();
     }
 
     public string Body => _body;

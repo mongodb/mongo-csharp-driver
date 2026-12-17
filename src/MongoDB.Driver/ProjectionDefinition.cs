@@ -39,7 +39,7 @@ public sealed class RenderedProjectionDefinition<TProjection>
     public RenderedProjectionDefinition(BsonDocument document, IBsonSerializer<TProjection> projectionSerializer)
     {
         _projection = document;
-        _projectionSerializer = Ensure.IsNotNull(projectionSerializer, nameof(projectionSerializer));
+        _projectionSerializer = Ensure.IsNotNull(projectionSerializer);
     }
 
     /// <summary>
@@ -182,7 +182,7 @@ public sealed class BsonDocumentProjectionDefinition<TSource> : ProjectionDefini
     /// <param name="document">The document.</param>
     public BsonDocumentProjectionDefinition(BsonDocument document)
     {
-        _document = Ensure.IsNotNull(document, nameof(document));
+        _document = Ensure.IsNotNull(document);
     }
 
     /// <summary>
@@ -217,7 +217,7 @@ public sealed class BsonDocumentProjectionDefinition<TSource, TProjection> : Pro
     /// <param name="projectionSerializer">The projection serializer.</param>
     public BsonDocumentProjectionDefinition(BsonDocument document, IBsonSerializer<TProjection> projectionSerializer = null)
     {
-        _document = Ensure.IsNotNull(document, nameof(document));
+        _document = Ensure.IsNotNull(document);
         _projectionSerializer = projectionSerializer;
     }
 
@@ -261,7 +261,7 @@ public sealed class FindExpressionProjectionDefinition<TSource, TProjection> : P
     /// <param name="expression">The expression.</param>
     public FindExpressionProjectionDefinition(Expression<Func<TSource, TProjection>> expression)
     {
-        _expression = Ensure.IsNotNull(expression, nameof(expression));
+        _expression = Ensure.IsNotNull(expression);
     }
 
     /// <summary>
@@ -300,7 +300,7 @@ public sealed class JsonProjectionDefinition<TSource> : ProjectionDefinition<TSo
     /// <param name="json">The json.</param>
     public JsonProjectionDefinition(string json)
     {
-        _json = Ensure.IsNotNullOrEmpty(json, nameof(json));
+        _json = Ensure.IsNotNullOrEmpty(json);
     }
 
     /// <summary>
@@ -335,7 +335,7 @@ public sealed class JsonProjectionDefinition<TSource, TProjection> : ProjectionD
     /// <param name="projectionSerializer">The projection serializer.</param>
     public JsonProjectionDefinition(string json, IBsonSerializer<TProjection> projectionSerializer = null)
     {
-        _json = Ensure.IsNotNullOrEmpty(json, nameof(json));
+        _json = Ensure.IsNotNullOrEmpty(json);
         _projectionSerializer = projectionSerializer;
     }
 
@@ -378,7 +378,7 @@ public sealed class ObjectProjectionDefinition<TSource> : ProjectionDefinition<T
     /// <param name="obj">The object.</param>
     public ObjectProjectionDefinition(object obj)
     {
-        _obj = Ensure.IsNotNull(obj, nameof(obj));
+        _obj = Ensure.IsNotNull(obj);
     }
 
     /// <summary>
@@ -414,7 +414,7 @@ public sealed class ObjectProjectionDefinition<TSource, TProjection> : Projectio
     /// <param name="projectionSerializer">The projection serializer.</param>
     public ObjectProjectionDefinition(object obj, IBsonSerializer<TProjection> projectionSerializer = null)
     {
-        _obj = Ensure.IsNotNull(obj, nameof(obj));
+        _obj = Ensure.IsNotNull(obj);
         _projectionSerializer = projectionSerializer;
     }
 
@@ -451,7 +451,7 @@ internal sealed class KnownResultTypeProjectionDefinitionAdapter<TSource, TProje
 
     public KnownResultTypeProjectionDefinitionAdapter(ProjectionDefinition<TSource> projection, IBsonSerializer<TProjection> projectionSerializer = null)
     {
-        _projection = Ensure.IsNotNull(projection, nameof(projection));
+        _projection = Ensure.IsNotNull(projection);
         _projectionSerializer = projectionSerializer;
     }
 

@@ -32,8 +32,8 @@ internal sealed class AstDensifyStage : AstStage
         DensifyRange range,
         IEnumerable<string> partitionByFieldPaths = null)
     {
-        _fieldPath = Ensure.IsNotNull(fieldPath, nameof(fieldPath));
-        _range = Ensure.IsNotNull(range, nameof(range));
+        _fieldPath = Ensure.IsNotNull(fieldPath);
+        _range = Ensure.IsNotNull(range);
         _partitionByFieldPaths = partitionByFieldPaths?.AsReadOnlyList();
     }
 

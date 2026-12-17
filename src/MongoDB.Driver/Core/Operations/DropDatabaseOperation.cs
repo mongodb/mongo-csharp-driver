@@ -37,7 +37,7 @@ internal sealed class DropDatabaseOperation : IWriteOperation<BsonDocument>, IRe
         DatabaseNamespace databaseNamespace,
         MessageEncoderSettings messageEncoderSettings)
     {
-        _databaseNamespace = Ensure.IsNotNull(databaseNamespace, nameof(databaseNamespace));
+        _databaseNamespace = Ensure.IsNotNull(databaseNamespace);
         _messageEncoderSettings = messageEncoderSettings;
     }
 

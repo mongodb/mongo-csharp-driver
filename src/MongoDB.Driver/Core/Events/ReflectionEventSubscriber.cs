@@ -37,8 +37,8 @@ public sealed class ReflectionEventSubscriber : IEventSubscriber
     /// <param name="bindingFlags">The binding flags.</param>
     public ReflectionEventSubscriber(object instance, string methodName = "Handle", BindingFlags bindingFlags = BindingFlags.Instance | BindingFlags.Public)
     {
-        Ensure.IsNotNull(instance, nameof(instance));
-        Ensure.IsNotNullOrEmpty(methodName, nameof(methodName));
+        Ensure.IsNotNull(instance);
+        Ensure.IsNotNullOrEmpty(methodName);
 
         _handlers = new Dictionary<Type, Delegate>();
 

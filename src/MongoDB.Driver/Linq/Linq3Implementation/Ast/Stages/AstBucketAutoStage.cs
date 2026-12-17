@@ -36,8 +36,8 @@ internal sealed class AstBucketAutoStage : AstStage
         string granularity = null,
         IEnumerable<AstAccumulatorField> output = null)
     {
-        _groupBy = Ensure.IsNotNull(groupBy, nameof(groupBy));
-        _buckets = Ensure.IsGreaterThanZero(buckets, nameof(buckets));
+        _groupBy = Ensure.IsNotNull(groupBy);
+        _buckets = Ensure.IsGreaterThanZero(buckets);
         _granularity = granularity; // can be null
         _output = output?.AsReadOnlyList(); // can be null
     }

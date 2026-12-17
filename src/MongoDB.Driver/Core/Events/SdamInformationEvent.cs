@@ -57,7 +57,7 @@ public struct SdamInformationEvent : IEvent
         _args = args;
         _arg0 = arg0;
         _argsCount = argsCount;
-        _messageFormat = Ensure.IsNotNull(messageFormat, nameof(messageFormat));
+        _messageFormat = Ensure.IsNotNull(messageFormat);
         _timestamp = DateTime.UtcNow;
         _formattedMessage = null;
     }

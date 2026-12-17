@@ -96,7 +96,7 @@ public class MongoServerAddress : IEquatable<MongoServerAddress>
 
     private static string EnsureHostIsValid(string host)
     {
-        Ensure.IsNotNull(host, nameof(host));
+        Ensure.IsNotNull(host);
         if (!s_hostRegex.IsMatch(host))
         {
             throw new ArgumentException("The host is not valid.", nameof(host));

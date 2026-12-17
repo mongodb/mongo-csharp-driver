@@ -30,7 +30,7 @@ public abstract class BulkWriteModel
     /// <param name="collectionNamespace">Collection on which the operation should be performed.</param>
     protected BulkWriteModel(CollectionNamespace collectionNamespace)
     {
-        Namespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
+        Namespace = Ensure.IsNotNull(collectionNamespace);
     }
 
     /// <summary>

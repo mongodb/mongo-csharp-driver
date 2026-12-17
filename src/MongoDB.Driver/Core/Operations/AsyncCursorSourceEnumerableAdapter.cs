@@ -27,7 +27,7 @@ internal sealed class AsyncCursorSourceEnumerableAdapter<TDocument> : IEnumerabl
 
     public AsyncCursorSourceEnumerableAdapter(IAsyncCursorSource<TDocument> source, CancellationToken cancellationToken)
     {
-        _source = Ensure.IsNotNull(source, nameof(source));
+        _source = Ensure.IsNotNull(source);
         _cancellationToken = cancellationToken;
     }
 

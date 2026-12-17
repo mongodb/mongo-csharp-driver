@@ -32,14 +32,14 @@ internal sealed class ExplicitEncryptionLibMongoCryptController : LibMongoCryptC
         CryptClient cryptClient,
         ClientEncryptionOptions clientEncryptionOptions)
         : base(cryptClient,
-              Ensure.IsNotNull(Ensure.IsNotNull(clientEncryptionOptions, nameof(clientEncryptionOptions)).KeyVaultClient, nameof(clientEncryptionOptions.KeyVaultClient)),
+              Ensure.IsNotNull(Ensure.IsNotNull(clientEncryptionOptions).KeyVaultClient, nameof(clientEncryptionOptions.KeyVaultClient)),
               clientEncryptionOptions.KeyVaultNamespace, clientEncryptionOptions.KmsProviders, clientEncryptionOptions.TlsOptions, clientEncryptionOptions.KmsConnector)
     {
     }
 
     public BsonDocument AddAlternateKeyName(Guid id, string alternateKeyName, CancellationToken cancellationToken)
     {
-        Ensure.IsNotNull(alternateKeyName, nameof(alternateKeyName));
+        Ensure.IsNotNull(alternateKeyName);
 
         try
         {
@@ -62,7 +62,7 @@ internal sealed class ExplicitEncryptionLibMongoCryptController : LibMongoCryptC
 
     public async Task<BsonDocument> AddAlternateKeyNameAsync(Guid id, string alternateKeyName, CancellationToken cancellationToken)
     {
-        Ensure.IsNotNull(alternateKeyName, nameof(alternateKeyName));
+        Ensure.IsNotNull(alternateKeyName);
 
         try
         {
@@ -90,7 +90,7 @@ internal sealed class ExplicitEncryptionLibMongoCryptController : LibMongoCryptC
         DataKeyOptions dataKeyOptions,
         CancellationToken cancellationToken)
     {
-        Ensure.IsNotNull(kmsProvider, nameof(kmsProvider));
+        Ensure.IsNotNull(kmsProvider);
 
         try
         {
@@ -119,7 +119,7 @@ internal sealed class ExplicitEncryptionLibMongoCryptController : LibMongoCryptC
         DataKeyOptions dataKeyOptions,
         CancellationToken cancellationToken)
     {
-        Ensure.IsNotNull(kmsProvider, nameof(kmsProvider));
+        Ensure.IsNotNull(kmsProvider);
 
         try
         {
@@ -145,7 +145,7 @@ internal sealed class ExplicitEncryptionLibMongoCryptController : LibMongoCryptC
 
     public BsonValue DecryptField(BsonBinaryData encryptedValue, CancellationToken cancellationToken)
     {
-        Ensure.IsNotNull(encryptedValue, nameof(encryptedValue));
+        Ensure.IsNotNull(encryptedValue);
 
         try
         {
@@ -165,7 +165,7 @@ internal sealed class ExplicitEncryptionLibMongoCryptController : LibMongoCryptC
 
     public async Task<BsonValue> DecryptFieldAsync(BsonBinaryData encryptedValue, CancellationToken cancellationToken)
     {
-        Ensure.IsNotNull(encryptedValue, nameof(encryptedValue));
+        Ensure.IsNotNull(encryptedValue);
 
         try
         {
@@ -215,8 +215,8 @@ internal sealed class ExplicitEncryptionLibMongoCryptController : LibMongoCryptC
         bool isExpressionMode,
         CancellationToken cancellationToken)
     {
-        Ensure.IsNotNull(value, nameof(value));
-        Ensure.IsNotNull(encryptOptions, nameof(encryptOptions));
+        Ensure.IsNotNull(value);
+        Ensure.IsNotNull(encryptOptions);
 
         try
         {
@@ -251,8 +251,8 @@ internal sealed class ExplicitEncryptionLibMongoCryptController : LibMongoCryptC
         bool isExpressionMode,
         CancellationToken cancellationToken)
     {
-        Ensure.IsNotNull(value, nameof(value));
-        Ensure.IsNotNull(encryptOptions, nameof(encryptOptions));
+        Ensure.IsNotNull(value);
+        Ensure.IsNotNull(encryptOptions);
 
         try
         {
@@ -311,7 +311,7 @@ internal sealed class ExplicitEncryptionLibMongoCryptController : LibMongoCryptC
 
     public BsonDocument GetKeyByAlternateKeyName(string alternateKeyName, CancellationToken cancellationToken)
     {
-        Ensure.IsNotNull(alternateKeyName, nameof(alternateKeyName));
+        Ensure.IsNotNull(alternateKeyName);
 
         try
         {
@@ -328,7 +328,7 @@ internal sealed class ExplicitEncryptionLibMongoCryptController : LibMongoCryptC
 
     public async Task<BsonDocument> GetKeyByAlternateKeyNameAsync(string alternateKeyName, CancellationToken cancellationToken)
     {
-        Ensure.IsNotNull(alternateKeyName, nameof(alternateKeyName));
+        Ensure.IsNotNull(alternateKeyName);
 
         try
         {
@@ -371,7 +371,7 @@ internal sealed class ExplicitEncryptionLibMongoCryptController : LibMongoCryptC
 
     public BsonDocument RemoveAlternateKeyName(Guid id, string alternateKeyName, CancellationToken cancellationToken)
     {
-        Ensure.IsNotNull(alternateKeyName, nameof(alternateKeyName));
+        Ensure.IsNotNull(alternateKeyName);
 
         try
         {
@@ -394,7 +394,7 @@ internal sealed class ExplicitEncryptionLibMongoCryptController : LibMongoCryptC
 
     public async Task<BsonDocument> RemoveAlternateKeyNameAsync(Guid id, string alternateKeyName, CancellationToken cancellationToken)
     {
-        Ensure.IsNotNull(alternateKeyName, nameof(alternateKeyName));
+        Ensure.IsNotNull(alternateKeyName);
 
         try
         {
@@ -421,7 +421,7 @@ internal sealed class ExplicitEncryptionLibMongoCryptController : LibMongoCryptC
 
     public RewrapManyDataKeyResult RewrapManyDataKey(FilterDefinition<BsonDocument> filter, RewrapManyDataKeyOptions options, CancellationToken cancellationToken)
     {
-        Ensure.IsNotNull(filter, nameof(filter));
+        Ensure.IsNotNull(filter);
 
         try
         {
@@ -448,7 +448,7 @@ internal sealed class ExplicitEncryptionLibMongoCryptController : LibMongoCryptC
 
     public async Task<RewrapManyDataKeyResult> RewrapManyDataKeyAsync(FilterDefinition<BsonDocument> filter, RewrapManyDataKeyOptions options, CancellationToken cancellationToken)
     {
-        Ensure.IsNotNull(filter, nameof(filter));
+        Ensure.IsNotNull(filter);
 
         try
         {

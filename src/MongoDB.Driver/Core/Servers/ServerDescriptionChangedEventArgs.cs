@@ -34,8 +34,8 @@ public class ServerDescriptionChangedEventArgs : EventArgs
     /// <param name="newServerDescription">The new server description.</param>
     public ServerDescriptionChangedEventArgs(ServerDescription oldServerDescription, ServerDescription newServerDescription)
     {
-        _oldServerDescription = Ensure.IsNotNull(oldServerDescription, nameof(oldServerDescription));
-        _newServerDescription = Ensure.IsNotNull(newServerDescription, nameof(newServerDescription));
+        _oldServerDescription = Ensure.IsNotNull(oldServerDescription);
+        _newServerDescription = Ensure.IsNotNull(newServerDescription);
     }
 
     /// <summary>

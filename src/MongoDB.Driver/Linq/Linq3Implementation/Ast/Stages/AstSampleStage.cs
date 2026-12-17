@@ -25,7 +25,7 @@ internal sealed class AstSampleStage : AstStage
 
     public AstSampleStage(long size)
     {
-        _size = Ensure.IsGreaterThanZero(size, nameof(size));
+        _size = Ensure.IsGreaterThanZero(size);
     }
 
     public override AstNodeType NodeType => AstNodeType.SampleStage;

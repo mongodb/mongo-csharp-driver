@@ -74,7 +74,7 @@ internal sealed class DropCollectionOperation : IWriteOperation<BsonDocument>, I
         CollectionNamespace collectionNamespace,
         MessageEncoderSettings messageEncoderSettings)
     {
-        _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
+        _collectionNamespace = Ensure.IsNotNull(collectionNamespace);
         _messageEncoderSettings = messageEncoderSettings;
     }
 

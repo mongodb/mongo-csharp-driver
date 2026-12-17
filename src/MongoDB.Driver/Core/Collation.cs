@@ -287,7 +287,7 @@ public sealed class Collation : IEquatable<Collation>, IConvertibleToBsonDocumen
         Optional<bool?> normalization = default(Optional<bool?>),
         Optional<bool?> backwards = default(Optional<bool?>))
     {
-        _locale = Ensure.IsNotNull(locale, nameof(locale));
+        _locale = Ensure.IsNotNull(locale);
         _caseLevel = caseLevel.WithDefault(null);
         _caseFirst = caseFirst.WithDefault(null);
         _strength = strength.WithDefault(null);

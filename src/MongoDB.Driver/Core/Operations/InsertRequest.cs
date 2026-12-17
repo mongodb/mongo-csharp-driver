@@ -23,7 +23,7 @@ internal sealed class InsertRequest : WriteRequest
     public InsertRequest(BsonDocument document)
         : base(WriteRequestType.Insert)
     {
-        Document = Ensure.IsNotNull(document, nameof(document));
+        Document = Ensure.IsNotNull(document);
     }
 
     public BsonDocument Document { get; }

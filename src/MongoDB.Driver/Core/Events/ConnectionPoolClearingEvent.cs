@@ -74,7 +74,7 @@ public struct ConnectionPoolClearingEvent : IEvent
     /// <param name="closeInUseConnections">Whether in use connections should be closed.</param>
     public ConnectionPoolClearingEvent(ServerId serverId, ConnectionPoolSettings connectionPoolSettings, ObjectId? serviceId, bool closeInUseConnections)
     {
-        _serverId = Ensure.IsNotNull(serverId, nameof(serverId));
+        _serverId = Ensure.IsNotNull(serverId);
         _connectionPoolSettings = connectionPoolSettings; // can be null
         _serviceId = serviceId; // can be null
         _closeInUseConnections = closeInUseConnections;

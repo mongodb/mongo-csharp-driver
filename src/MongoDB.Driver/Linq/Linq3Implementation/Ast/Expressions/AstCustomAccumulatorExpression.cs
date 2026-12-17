@@ -41,12 +41,12 @@ internal sealed class AstCustomAccumulatorExpression : AstExpression
         string merge,
         string finalize = null)
     {
-        _lang = Ensure.IsNotNullOrEmpty(lang, nameof(lang));
-        _init = Ensure.IsNotNullOrEmpty(init, nameof(init));
+        _lang = Ensure.IsNotNullOrEmpty(lang);
+        _init = Ensure.IsNotNullOrEmpty(init);
         _initArgs = initArgs?.AsReadOnlyList();
-        _accumulate = Ensure.IsNotNullOrEmpty(accumulate, nameof(accumulate));
-        _accumulateArgs = Ensure.IsNotNull(accumulateArgs, nameof(accumulateArgs)).AsReadOnlyList();
-        _merge = Ensure.IsNotNullOrEmpty(merge, nameof(merge));
+        _accumulate = Ensure.IsNotNullOrEmpty(accumulate);
+        _accumulateArgs = Ensure.IsNotNull(accumulateArgs).AsReadOnlyList();
+        _merge = Ensure.IsNotNullOrEmpty(merge);
         _finalize = finalize;
     }
 

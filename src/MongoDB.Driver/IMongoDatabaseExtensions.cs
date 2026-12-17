@@ -52,7 +52,7 @@ public static class IMongoDatabaseExtensions
     /// </returns>
     public static IAggregateFluent<NoPipelineInput> Aggregate(this IMongoDatabase database, IClientSessionHandle session, AggregateOptions options = null)
     {
-        Ensure.IsNotNull(session, nameof(session));
+        Ensure.IsNotNull(session);
         var emptyPipeline = new EmptyPipelineDefinition<NoPipelineInput>(NoPipelineInputSerializer.Instance);
         return new DatabaseAggregateFluent<NoPipelineInput>(session, database, emptyPipeline, options ?? new AggregateOptions());
     }
@@ -65,7 +65,7 @@ public static class IMongoDatabaseExtensions
     /// <returns>A queryable source of documents.</returns>
     public static IQueryable<NoPipelineInput> AsQueryable(this IMongoDatabase database, AggregateOptions aggregateOptions = null)
     {
-        Ensure.IsNotNull(database, nameof(database));
+        Ensure.IsNotNull(database);
 
         return AsQueryableHelper(database, session: null, aggregateOptions);
     }
@@ -79,8 +79,8 @@ public static class IMongoDatabaseExtensions
     /// <returns>A queryable source of documents.</returns>
     public static IQueryable<NoPipelineInput> AsQueryable(this IMongoDatabase database, IClientSessionHandle session, AggregateOptions aggregateOptions = null)
     {
-        Ensure.IsNotNull(database, nameof(database));
-        Ensure.IsNotNull(session, nameof(session));
+        Ensure.IsNotNull(database);
+        Ensure.IsNotNull(session);
 
         return AsQueryableHelper(database, session, aggregateOptions);
     }
@@ -99,7 +99,7 @@ public static class IMongoDatabaseExtensions
         ChangeStreamOptions options = null,
         CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(database, nameof(database));
+        Ensure.IsNotNull(database);
         var emptyPipeline = new EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>();
         return database.Watch(emptyPipeline, options, cancellationToken);
     }
@@ -120,8 +120,8 @@ public static class IMongoDatabaseExtensions
         ChangeStreamOptions options = null,
         CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(database, nameof(database));
-        Ensure.IsNotNull(session, nameof(session));
+        Ensure.IsNotNull(database);
+        Ensure.IsNotNull(session);
         var emptyPipeline = new EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>();
         return database.Watch(session, emptyPipeline, options, cancellationToken);
     }
@@ -140,7 +140,7 @@ public static class IMongoDatabaseExtensions
         ChangeStreamOptions options = null,
         CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(database, nameof(database));
+        Ensure.IsNotNull(database);
         var emptyPipeline = new EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>();
         return database.WatchAsync(emptyPipeline, options, cancellationToken);
     }
@@ -161,8 +161,8 @@ public static class IMongoDatabaseExtensions
         ChangeStreamOptions options = null,
         CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(database, nameof(database));
-        Ensure.IsNotNull(session, nameof(session));
+        Ensure.IsNotNull(database);
+        Ensure.IsNotNull(session);
         var emptyPipeline = new EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>();
         return database.WatchAsync(session, emptyPipeline, options, cancellationToken);
     }

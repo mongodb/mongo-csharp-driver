@@ -26,8 +26,8 @@ internal sealed class AstGeoWithinBoxFilterOperation : AstFilterOperation
 
     public AstGeoWithinBoxFilterOperation(BsonArray bottomLeftCoordinates, BsonArray upperRightCoordinates)
     {
-        _bottomLeftCoordinates = Ensure.IsNotNull(bottomLeftCoordinates, nameof(bottomLeftCoordinates));
-        _upperRightCoordinates = Ensure.IsNotNull(upperRightCoordinates, nameof(upperRightCoordinates));
+        _bottomLeftCoordinates = Ensure.IsNotNull(bottomLeftCoordinates);
+        _upperRightCoordinates = Ensure.IsNotNull(upperRightCoordinates);
     }
 
     public BsonArray BottomLeftCoordinates => _bottomLeftCoordinates;

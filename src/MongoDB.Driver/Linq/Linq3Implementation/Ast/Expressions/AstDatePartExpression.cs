@@ -31,7 +31,7 @@ internal sealed class AstDatePartExpression : AstExpression
         AstExpression timezone = null)
     {
         _part = part;
-        _date = Ensure.IsNotNull(date, nameof(date));
+        _date = Ensure.IsNotNull(date);
         _timezone = timezone;
     }
 

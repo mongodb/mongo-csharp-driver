@@ -32,8 +32,8 @@ internal sealed class AstIndexOfArrayExpression : AstExpression
         AstExpression start = null,
         AstExpression end = null)
     {
-        _array = Ensure.IsNotNull(array, nameof(array));
-        _value = Ensure.IsNotNull(value, nameof(value));
+        _array = Ensure.IsNotNull(array);
+        _value = Ensure.IsNotNull(value);
         _start = start;
         _end = Ensure.That(end, _ => end == null || start != null, nameof(end), "If end is specified then start must be specified also.");
     }

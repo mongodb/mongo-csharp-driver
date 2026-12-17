@@ -45,7 +45,7 @@ public class ReplacementElementNameValidator : IElementNameValidator
     /// <inheritdoc/>
     public bool IsValidElementName(string elementName)
     {
-        Ensure.IsNotNull(elementName, nameof(elementName));
+        Ensure.IsNotNull(elementName);
         return elementName.Length > 0 && elementName[0] != '$';
     }
 }

@@ -44,10 +44,10 @@ internal sealed class ServerFactory : IClusterableServerFactory
         ILoggerFactory loggerFactory)
     {
         _directConnection = directConnection;
-        _settings = Ensure.IsNotNull(settings, nameof(settings));
-        _connectionPoolFactory = Ensure.IsNotNull(connectionPoolFactory, nameof(connectionPoolFactory));
-        _serverMonitorFactory = Ensure.IsNotNull(serverMonitoryFactory, nameof(serverMonitoryFactory));
-        _eventSubscriber = Ensure.IsNotNull(eventSubscriber, nameof(eventSubscriber));
+        _settings = Ensure.IsNotNull(settings);
+        _connectionPoolFactory = Ensure.IsNotNull(connectionPoolFactory);
+        _serverMonitorFactory = Ensure.IsNotNull(serverMonitoryFactory);
+        _eventSubscriber = Ensure.IsNotNull(eventSubscriber);
         _serverApi = serverApi; // can be null
         _loggerFactory = loggerFactory;
     }

@@ -148,7 +148,7 @@ public sealed class BsonDocumentFilterDefinition<TDocument> : FilterDefinition<T
     /// <param name="document">The document.</param>
     public BsonDocumentFilterDefinition(BsonDocument document)
     {
-        _document = Ensure.IsNotNull(document, nameof(document));
+        _document = Ensure.IsNotNull(document);
     }
 
     /// <summary>
@@ -189,7 +189,7 @@ public sealed class ExpressionFilterDefinition<TDocument> : FilterDefinition<TDo
     /// <param name="expression">The expression.</param>
     public ExpressionFilterDefinition(Expression<Func<TDocument, bool>> expression)
     {
-        _expression = Ensure.IsNotNull(expression, nameof(expression));
+        _expression = Ensure.IsNotNull(expression);
     }
 
     /// <summary>
@@ -228,7 +228,7 @@ public sealed class JsonFilterDefinition<TDocument> : FilterDefinition<TDocument
     /// <param name="json">The json.</param>
     public JsonFilterDefinition(string json)
     {
-        _json = Ensure.IsNotNullOrEmpty(json, nameof(json));
+        _json = Ensure.IsNotNullOrEmpty(json);
     }
 
     /// <summary>
@@ -260,7 +260,7 @@ public sealed class ObjectFilterDefinition<TDocument> : FilterDefinition<TDocume
     /// <param name="obj">The object.</param>
     public ObjectFilterDefinition(object obj)
     {
-        _obj = Ensure.IsNotNull(obj, nameof(obj));
+        _obj = Ensure.IsNotNull(obj);
     }
 
     /// <summary>

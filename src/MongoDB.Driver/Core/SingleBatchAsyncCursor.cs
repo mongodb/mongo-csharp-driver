@@ -29,7 +29,7 @@ internal sealed class SingleBatchAsyncCursor<T> : IAsyncCursor<T>
 
     public SingleBatchAsyncCursor(IReadOnlyList<T> current)
     {
-        _current = Ensure.IsNotNull(current, nameof(current));
+        _current = Ensure.IsNotNull(current);
     }
 
     public IEnumerable<T> Current

@@ -38,11 +38,11 @@ internal sealed class RetryableInsertCommandOperation<TDocument> : RetryableWrit
         BatchableSource<TDocument> documents,
         IBsonSerializer<TDocument> documentSerializer,
         MessageEncoderSettings messageEncoderSettings)
-        : base(Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace)).DatabaseNamespace, messageEncoderSettings)
+        : base(Ensure.IsNotNull(collectionNamespace).DatabaseNamespace, messageEncoderSettings)
     {
-        _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
-        _documents = Ensure.IsNotNull(documents, nameof(documents));
-        _documentSerializer = Ensure.IsNotNull(documentSerializer, nameof(documentSerializer));
+        _collectionNamespace = Ensure.IsNotNull(collectionNamespace);
+        _documents = Ensure.IsNotNull(documents);
+        _documentSerializer = Ensure.IsNotNull(documentSerializer);
     }
 
     public bool? BypassDocumentValidation
