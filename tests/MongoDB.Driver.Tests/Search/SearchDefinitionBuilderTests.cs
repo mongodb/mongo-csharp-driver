@@ -1618,7 +1618,7 @@ namespace MongoDB.Driver.Tests.Search
 
             AssertRendered(
                 subject.VectorSearch("x", queryVector, 5),
-                "{ vectorSearch: { queryVector: [1.0, 2.0, 3.0], limit: 5, numCandidates: 50, path: 'x' } }");
+                "{ vectorSearch: { queryVector: [1.0, 2.0, 3.0], limit: 5, path: 'x' } }");
 
             var options = new VectorSearchOperatorOptions<BsonDocument>
             {
@@ -1647,10 +1647,10 @@ namespace MongoDB.Driver.Tests.Search
 
             AssertRendered(
                 subject.VectorSearch(x => x.FirstName, queryVector, 5),
-                "{ vectorSearch: { queryVector: [1.0, 2.0, 3.0], limit: 5, numCandidates: 50, path: 'fn' } }");
+                "{ vectorSearch: { queryVector: [1.0, 2.0, 3.0], limit: 5, path: 'fn' } }");
             AssertRendered(
                 subject.VectorSearch("FirstName", queryVector, 5),
-                "{ vectorSearch: { queryVector: [1.0, 2.0, 3.0], limit: 5, numCandidates: 50, path: 'fn' } }");
+                "{ vectorSearch: { queryVector: [1.0, 2.0, 3.0], limit: 5, path: 'fn' } }");
 
             var options = new VectorSearchOperatorOptions<Person>
             {

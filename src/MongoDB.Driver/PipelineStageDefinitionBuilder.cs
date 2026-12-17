@@ -2363,7 +2363,7 @@ namespace MongoDB.Driver
                     {
                         { "path", path },
                         { "limit", limit },
-                        { "numCandidates", options?.NumberOfCandidates ?? limit * 10, options?.Exact != true },
+                        { "numCandidates", () => options.NumberOfCandidates.Value, options?.NumberOfCandidates != null },
                         { "index", options?.IndexName ?? "default" },
                         { options?.NestedFilter != null ? "parentFilter" : "filter", () => options?.Filter.Render(args with { RenderDollarForm = true }), options?.Filter != null },
                         { "exact", true, options?.Exact == true },

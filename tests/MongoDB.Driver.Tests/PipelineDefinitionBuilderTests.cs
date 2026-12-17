@@ -802,7 +802,7 @@ namespace MongoDB.Driver.Tests
             var result = pipeline.VectorSearch("x", new[] { 1.0, 2.0, 3.0 }, 1);
 
             var stages = RenderStages(result, BsonDocumentSerializer.Instance);
-            stages[0].Should().BeEquivalentTo("{ $vectorSearch: { queryVector: [1.0, 2.0, 3.0], path: 'x', limit: 1, numCandidates: 10, index : 'default' } }");
+            stages[0].Should().BeEquivalentTo("{ $vectorSearch: { queryVector: [1.0, 2.0, 3.0], path: 'x', limit: 1, index : 'default' } }");
         }
 
         [Fact]
@@ -812,7 +812,7 @@ namespace MongoDB.Driver.Tests
             var result = pipeline.VectorSearch("x", new[] { 1f, 2f, 3f }, 1);
 
             var stages = RenderStages(result, BsonDocumentSerializer.Instance);
-            stages[0].Should().BeEquivalentTo("{ $vectorSearch: { queryVector: [1.0, 2.0, 3.0],  path: 'x', limit: 1, numCandidates: 10, index : 'default'  } }");
+            stages[0].Should().BeEquivalentTo("{ $vectorSearch: { queryVector: [1.0, 2.0, 3.0],  path: 'x', limit: 1, index : 'default'  } }");
         }
 
         [Fact]
@@ -843,7 +843,7 @@ namespace MongoDB.Driver.Tests
             var result = pipeline.VectorSearch("x", new[] { 1.0, 2.0, 3.0 }, 1, options);
 
             var stages = RenderStages(result, BsonDocumentSerializer.Instance);
-            stages[0].Should().BeEquivalentTo("{ $vectorSearch: { queryVector: [1.0, 2.0, 3.0], path: 'x', limit: 1, numCandidates: 10, index: 'index_name', returnStoredSource: true } }");
+            stages[0].Should().BeEquivalentTo("{ $vectorSearch: { queryVector: [1.0, 2.0, 3.0], path: 'x', limit: 1, index: 'index_name', returnStoredSource: true } }");
         }
 
         [Fact]
@@ -858,7 +858,7 @@ namespace MongoDB.Driver.Tests
             var result = pipeline.VectorSearch("x.y", new[] { 1.0, 2.0, 3.0 }, 1, options);
 
             var stages = RenderStages(result, BsonDocumentSerializer.Instance);
-            stages[0].Should().BeEquivalentTo("{ $vectorSearch: { queryVector: [1.0, 2.0, 3.0], path: 'x.y', limit: 1, numCandidates: 10, index: 'index_name', nestedOptions: { scoreMode: 'avg' } } }");
+            stages[0].Should().BeEquivalentTo("{ $vectorSearch: { queryVector: [1.0, 2.0, 3.0], path: 'x.y', limit: 1, index: 'index_name', nestedOptions: { scoreMode: 'avg' } } }");
         }
 
         [Theory]
@@ -887,7 +887,7 @@ namespace MongoDB.Driver.Tests
             var result = pipeline.VectorSearch(m => m.Plot.PlotEmbedding, new[] { 1.0, 2.0, 3.0 }, 1, options);
 
             var stages = RenderStages(result, BsonSerializer.SerializerRegistry.GetSerializer<MovieWithPlot>());
-            stages[0].Should().BeEquivalentTo("{ $vectorSearch: { queryVector: [1.0, 2.0, 3.0], path: 'Plot.PlotEmbedding', limit: 1, numCandidates: 10, index: 'index_name', filter: { '$and' : [{ Rating: { '$lt' : 6 } }, { Synced: { '$eq' : true } }] }, parentFilter: { 'Year' : { '$gt' : 1900 } } } }");
+            stages[0].Should().BeEquivalentTo("{ $vectorSearch: { queryVector: [1.0, 2.0, 3.0], path: 'Plot.PlotEmbedding', limit: 1, index: 'index_name', filter: { '$and' : [{ Rating: { '$lt' : 6 } }, { Synced: { '$eq' : true } }] }, parentFilter: { 'Year' : { '$gt' : 1900 } } } }");
         }
 
         [Fact]
@@ -903,7 +903,7 @@ namespace MongoDB.Driver.Tests
 
             var stages = RenderStages(result, BsonSerializer.SerializerRegistry.GetSerializer<MovieWithPlot>());
             stages[0].Should().BeEquivalentTo(
-                "{ $vectorSearch: { queryVector: [1.0, 2.0, 3.0], path: 'Plot.PlotEmbedding', limit: 1, numCandidates: 10, index: 'index_name', filter: { '$and' : [{ 'Plot.Rating': { '$lt' : 6 } }, { 'Plot.Synced': { '$eq' : true } }] } } }");
+                "{ $vectorSearch: { queryVector: [1.0, 2.0, 3.0], path: 'Plot.PlotEmbedding', limit: 1, index: 'index_name', filter: { '$and' : [{ 'Plot.Rating': { '$lt' : 6 } }, { 'Plot.Synced': { '$eq' : true } }] } } }");
         }
 
         private class MovieWithPlot

@@ -650,7 +650,7 @@ namespace MongoDB.Driver.Search
             {
                 { "queryVector", _queryVector.Vector },
                 { "limit", _limit },
-                { "numCandidates", _options?.NumberOfCandidates ?? _limit * 10, _options?.Exact != true },
+                { "numCandidates", () => _options.NumberOfCandidates.Value, _options?.NumberOfCandidates != null },
                 { "filter", () => _options?.Filter.Render(args), _options?.Filter != null },
                 { "exact", true, _options?.Exact == true }
             };
