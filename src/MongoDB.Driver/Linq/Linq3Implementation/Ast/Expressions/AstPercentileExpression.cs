@@ -26,8 +26,8 @@ internal sealed class AstPercentileExpression : AstExpression
 
     public AstPercentileExpression(AstExpression input, AstExpression percentiles)
     {
-        _input = Ensure.IsNotNull(input, nameof(input));
-        _percentiles = Ensure.IsNotNull(percentiles, nameof(percentiles));
+        _input = Ensure.IsNotNull(input);
+        _percentiles = Ensure.IsNotNull(percentiles);
     }
 
     public AstExpression Input => _input;

@@ -61,7 +61,7 @@ internal class GridFSSeekableDownloadStream<TFileId> : GridFSDownloadStreamBase<
         }
         set
         {
-            Ensure.IsGreaterThanOrEqualToZero(value, nameof(value));
+            Ensure.IsGreaterThanOrEqualToZero(value);
             _position = value;
         }
     }
@@ -86,9 +86,9 @@ internal class GridFSSeekableDownloadStream<TFileId> : GridFSDownloadStreamBase<
 
     public override int Read(byte[] buffer, int offset, int count)
     {
-        Ensure.IsNotNull(buffer, nameof(buffer));
-        Ensure.IsBetween(offset, 0, buffer.Length, nameof(offset));
-        Ensure.IsBetween(count, 0, buffer.Length - offset, nameof(count));
+        Ensure.IsNotNull(buffer);
+        Ensure.IsBetween(offset, 0, buffer.Length);
+        Ensure.IsBetween(count, 0, buffer.Length - offset);
         ThrowIfDisposed();
 
         var bytesRead = 0;
@@ -110,9 +110,9 @@ internal class GridFSSeekableDownloadStream<TFileId> : GridFSDownloadStreamBase<
 
     public override async Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
     {
-        Ensure.IsNotNull(buffer, nameof(buffer));
-        Ensure.IsBetween(offset, 0, buffer.Length, nameof(offset));
-        Ensure.IsBetween(count, 0, buffer.Length - offset, nameof(count));
+        Ensure.IsNotNull(buffer);
+        Ensure.IsBetween(offset, 0, buffer.Length);
+        Ensure.IsBetween(count, 0, buffer.Length - offset);
         ThrowIfDisposed();
 
         var bytesRead = 0;

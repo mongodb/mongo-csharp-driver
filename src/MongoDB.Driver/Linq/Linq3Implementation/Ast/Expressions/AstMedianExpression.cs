@@ -25,7 +25,7 @@ internal sealed class AstMedianExpression : AstExpression
 
     public AstMedianExpression(AstExpression input)
     {
-        _input = Ensure.IsNotNull(input, nameof(input));
+        _input = Ensure.IsNotNull(input);
     }
 
     public AstExpression Input => _input;

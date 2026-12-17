@@ -37,7 +37,7 @@ public class ServerApi : IEquatable<ServerApi>
     /// <param name="deprecationErrors">The flag for treating deprecated server APIs as errors.</param>
     public ServerApi(ServerApiVersion version, Optional<bool?> strict = default, Optional<bool?> deprecationErrors = default)
     {
-        _version = Ensure.IsNotNull(version, nameof(version));
+        _version = Ensure.IsNotNull(version);
         _strict = strict.WithDefault(null);
         _deprecationErrors = deprecationErrors.WithDefault(null);
     }

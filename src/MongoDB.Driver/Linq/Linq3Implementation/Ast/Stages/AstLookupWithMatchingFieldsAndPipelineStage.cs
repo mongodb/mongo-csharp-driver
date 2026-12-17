@@ -40,10 +40,10 @@ internal sealed class AstLookupWithMatchingFieldsAndPipelineStage : AstStage
         string @as)
     {
         _from = from; // null when using $documents in the pipeline
-        _localField = Ensure.IsNotNull(localField, nameof(localField));
-        _foreignField = Ensure.IsNotNull(foreignField, nameof(foreignField));
+        _localField = Ensure.IsNotNull(localField);
+        _foreignField = Ensure.IsNotNull(foreignField);
         _let = let?.AsReadOnlyList(); // can be null for an uncorrelated subquery
-        _pipeline = Ensure.IsNotNull(pipeline, nameof(pipeline));
+        _pipeline = Ensure.IsNotNull(pipeline);
         _as = Ensure.IsNotNull(@as, nameof(@as));
     }
 

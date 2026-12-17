@@ -21,8 +21,8 @@ internal sealed class AWSCredentials
 {
     public AWSCredentials(string accessKeyId, string secretAccessKey, string sessionToken)
     {
-        AccessKeyId = Ensure.IsNotNull(accessKeyId, nameof(accessKeyId));
-        SecretAccessKey = Ensure.IsNotNull(secretAccessKey, nameof(secretAccessKey));
+        AccessKeyId = Ensure.IsNotNull(accessKeyId);
+        SecretAccessKey = Ensure.IsNotNull(secretAccessKey);
         SessionToken = sessionToken; // can be null
     }
 

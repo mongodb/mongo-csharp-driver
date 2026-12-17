@@ -112,7 +112,7 @@ public sealed class BsonDocumentArrayFilterDefinition<TItem> : ArrayFilterDefini
     /// <param name="document">The document.</param>
     public BsonDocumentArrayFilterDefinition(BsonDocument document)
     {
-        _document = Ensure.IsNotNull(document, nameof(document));
+        _document = Ensure.IsNotNull(document);
     }
 
     /// <summary>
@@ -151,7 +151,7 @@ public sealed class JsonArrayFilterDefinition<TItem> : ArrayFilterDefinition<TIt
     /// <param name="json">The JSON string.</param>
     public JsonArrayFilterDefinition(string json)
     {
-        _json = Ensure.IsNotNull(json, nameof(json));
+        _json = Ensure.IsNotNull(json);
         _document = BsonDocument.Parse(json);
     }
 

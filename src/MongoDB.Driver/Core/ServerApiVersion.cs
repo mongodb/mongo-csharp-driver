@@ -37,7 +37,7 @@ public sealed class ServerApiVersion : IEquatable<ServerApiVersion>
 
     internal ServerApiVersion(string versionString)
     {
-        _versionString = Ensure.IsNotNull(versionString, nameof(versionString));
+        _versionString = Ensure.IsNotNull(versionString);
     }
 
     /// <summary>

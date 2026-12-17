@@ -51,7 +51,7 @@ public sealed class ListSetFieldDefinitions<TDocument> : SetFieldDefinitions<TDo
     /// <param name="setFieldDefinitions">The set field definitions.</param>
     public ListSetFieldDefinitions(IEnumerable<SetFieldDefinition<TDocument>> setFieldDefinitions)
     {
-        _list = Ensure.IsNotNull(setFieldDefinitions, nameof(setFieldDefinitions)).ToList();
+        _list = Ensure.IsNotNull(setFieldDefinitions).ToList();
     }
 
     /// <summary>
@@ -87,7 +87,7 @@ public sealed class ExpressionSetFieldDefinitions<TDocument, TFields> : SetField
     /// <param name="expression">The expression.</param>
     public ExpressionSetFieldDefinitions(Expression<Func<TDocument, TFields>> expression)
     {
-        _expression = Ensure.IsNotNull(expression, nameof(expression));
+        _expression = Ensure.IsNotNull(expression);
     }
 
     /// <inheritdoc/>

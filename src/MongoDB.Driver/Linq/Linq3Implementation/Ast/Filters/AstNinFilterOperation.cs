@@ -28,7 +28,7 @@ internal sealed class AstNinFilterOperation : AstFilterOperation
 
     public AstNinFilterOperation(IEnumerable<BsonValue> values)
     {
-        _values = Ensure.IsNotNull(values, nameof(values)).AsReadOnlyList();
+        _values = Ensure.IsNotNull(values).AsReadOnlyList();
     }
 
     public override AstNodeType NodeType => AstNodeType.NinFilterOperation;

@@ -39,7 +39,7 @@ internal sealed class FindOneAndReplaceOperation<TResult> : FindAndModifyOperati
     public FindOneAndReplaceOperation(CollectionNamespace collectionNamespace, BsonDocument filter, BsonDocument replacement, IBsonSerializer<TResult> resultSerializer, MessageEncoderSettings messageEncoderSettings)
         : base(collectionNamespace, resultSerializer, messageEncoderSettings)
     {
-        _filter = Ensure.IsNotNull(filter, nameof(filter));
+        _filter = Ensure.IsNotNull(filter);
         _replacement = EnsureReplacementIsValid(replacement);
         _returnDocument = ReturnDocument.Before;
     }
@@ -76,7 +76,7 @@ internal sealed class FindOneAndReplaceOperation<TResult> : FindAndModifyOperati
     public TimeSpan? MaxTime
     {
         get { return _maxTime; }
-        set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value, nameof(value)); }
+        set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value); }
     }
 
     public BsonDocument Projection
@@ -129,7 +129,7 @@ internal sealed class FindOneAndReplaceOperation<TResult> : FindAndModifyOperati
 
     private static BsonDocument EnsureReplacementIsValid(BsonDocument replacement)
     {
-        Ensure.IsNotNull(replacement, nameof(replacement));
+        Ensure.IsNotNull(replacement);
         if (replacement.ElementCount > 0 && replacement.Elements.First().Name[0] == '$')
         {
             throw new ArgumentException("Replacement documents cannot contain update operators.", nameof(replacement));

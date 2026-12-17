@@ -31,7 +31,7 @@ internal sealed class AstNodeReplacer : AstNodeVisitor
 
     public AstNodeReplacer((AstNode Original, AstNode Replacement)[] mappings)
     {
-        _mappings = Ensure.IsNotNull(mappings, nameof(mappings));
+        _mappings = Ensure.IsNotNull(mappings);
     }
 
     public override AstNode Visit(AstNode node)

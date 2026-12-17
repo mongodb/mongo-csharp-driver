@@ -32,7 +32,7 @@ internal readonly struct CursorBatch<TDocument>
     {
         _cursorId = cursorId;
         _postBatchResumeToken = postBatchResumeToken;
-        _documents = Ensure.IsNotNull(documents, nameof(documents));
+        _documents = Ensure.IsNotNull(documents);
     }
 
     public CursorBatch(long cursorId, IReadOnlyList<TDocument> documents)

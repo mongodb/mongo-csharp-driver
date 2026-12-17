@@ -32,9 +32,9 @@ internal sealed class AstDateAddExpression : AstExpression
         AstExpression amount,
         AstExpression timezone = null)
     {
-        _startDate = Ensure.IsNotNull(startDate, nameof(startDate));
-        _unit = Ensure.IsNotNull(unit, nameof(unit));
-        _amount = Ensure.IsNotNull(amount, nameof(amount));
+        _startDate = Ensure.IsNotNull(startDate);
+        _unit = Ensure.IsNotNull(unit);
+        _amount = Ensure.IsNotNull(amount);
         _timezone = timezone;
     }
 

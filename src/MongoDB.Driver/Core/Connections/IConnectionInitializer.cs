@@ -23,7 +23,7 @@ internal sealed class ConnectionInitializerContext
 {
     public ConnectionInitializerContext(ConnectionDescription description, IAuthenticator authenticator)
     {
-        Description = Ensure.IsNotNull(description, nameof(description));
+        Description = Ensure.IsNotNull(description);
         Authenticator = authenticator;
     }
 

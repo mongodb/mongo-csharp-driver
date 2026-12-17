@@ -44,9 +44,9 @@ public sealed class DeferredAsyncCursor<TDocument> : IAsyncCursor<TDocument>
         Func<CancellationToken, IAsyncCursor<TDocument>> execute,
         Func<CancellationToken, Task<IAsyncCursor<TDocument>>> executeAsync)
     {
-        _disposeAction = Ensure.IsNotNull(disposeAction, nameof(disposeAction));
-        _execute = Ensure.IsNotNull(execute, nameof(execute));
-        _executeAsync = Ensure.IsNotNull(executeAsync, nameof(executeAsync));
+        _disposeAction = Ensure.IsNotNull(disposeAction);
+        _execute = Ensure.IsNotNull(execute);
+        _executeAsync = Ensure.IsNotNull(executeAsync);
     }
 
     /// <inheritdoc/>

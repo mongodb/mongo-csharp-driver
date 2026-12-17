@@ -28,7 +28,7 @@ internal sealed class AstRTrimExpression : AstExpression
         AstExpression input,
         AstExpression chars = null)
     {
-        _input = Ensure.IsNotNull(input, nameof(input));
+        _input = Ensure.IsNotNull(input);
         _chars = chars;
     }
 

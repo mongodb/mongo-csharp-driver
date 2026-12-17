@@ -75,7 +75,7 @@ public sealed class SingleSearchQueryDefinition : SearchQueryDefinition
     /// <param name="query">The query string.</param>
     public SingleSearchQueryDefinition(string query)
     {
-        _query = Ensure.IsNotNull(query, nameof(query));
+        _query = Ensure.IsNotNull(query);
     }
 
     /// <inheritdoc />
@@ -95,7 +95,7 @@ public sealed class MultiSearchQueryDefinition : SearchQueryDefinition
     /// <param name="queries">The query strings.</param>
     public MultiSearchQueryDefinition(IEnumerable<string> queries)
     {
-        _queries = Ensure.IsNotNull(queries, nameof(queries)).ToArray();
+        _queries = Ensure.IsNotNull(queries).ToArray();
     }
 
     /// <inheritdoc/>

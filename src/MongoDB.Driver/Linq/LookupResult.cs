@@ -62,8 +62,8 @@ internal class LookupResultSerializer<TLocal, TResult> : StructSerializerBase<Lo
         IBsonSerializer<TLocal> localSerializer,
         IBsonSerializer<TResult> resultSerializer)
     {
-        _localSerializer = Ensure.IsNotNull(localSerializer, nameof(localSerializer));
-        Ensure.IsNotNull(resultSerializer, nameof(resultSerializer));
+        _localSerializer = Ensure.IsNotNull(localSerializer);
+        Ensure.IsNotNull(resultSerializer);
 
         var arraySerializerType = typeof(ArraySerializer<>).MakeGenericType(resultSerializer.ValueType);
         _resultsSerializer = (IBsonSerializer<TResult[]>)Activator.CreateInstance(arraySerializerType, resultSerializer);

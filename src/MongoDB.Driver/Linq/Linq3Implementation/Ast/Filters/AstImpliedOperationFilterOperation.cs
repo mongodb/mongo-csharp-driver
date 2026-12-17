@@ -39,7 +39,7 @@ internal sealed class AstImpliedOperationFilterOperation : AstFilterOperation
 
     public AstImpliedOperationFilterOperation(BsonValue value)
     {
-        _value = Ensure.IsNotNull(value, nameof(value));
+        _value = Ensure.IsNotNull(value);
 
         // last line of defense: a rewrite that promotes a value to an implied operation must ask CanRepresent
         // first and decline to rewrite when it returns false, so reaching this is a bug in the caller

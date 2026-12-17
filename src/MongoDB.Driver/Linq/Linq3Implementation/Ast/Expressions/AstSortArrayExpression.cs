@@ -28,14 +28,14 @@ internal sealed class AstSortArrayExpression : AstExpression
 
     public AstSortArrayExpression(AstExpression input, AstSortFields fields)
     {
-        _input = Ensure.IsNotNull(input, nameof(input));
-        _fields = Ensure.IsNotNull(fields, nameof(fields));
+        _input = Ensure.IsNotNull(input);
+        _fields = Ensure.IsNotNull(fields);
     }
 
     public AstSortArrayExpression(AstExpression input, AstSortOrder order)
     {
-        _input = Ensure.IsNotNull(input, nameof(input));
-        _order = Ensure.IsNotNull(order, nameof(order));
+        _input = Ensure.IsNotNull(input);
+        _order = Ensure.IsNotNull(order);
     }
 
     public AstSortFields Fields => _fields;

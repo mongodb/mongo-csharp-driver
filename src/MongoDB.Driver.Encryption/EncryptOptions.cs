@@ -109,8 +109,8 @@ public sealed class PrefixOptions
     /// <param name="strMinQueryLength">The minimum allowed query length.</param>
     public PrefixOptions(int strMaxQueryLength, int strMinQueryLength)
     {
-        Ensure.IsGreaterThanZero(strMaxQueryLength, nameof(strMaxQueryLength));
-        Ensure.IsGreaterThanZero(strMinQueryLength, nameof(strMinQueryLength));
+        Ensure.IsGreaterThanZero(strMaxQueryLength);
+        Ensure.IsGreaterThanZero(strMinQueryLength);
         Ensure.That(strMaxQueryLength >= strMinQueryLength,
             "strMaxQueryLength must be greater than or equal to strMinQueryLength");
 
@@ -155,9 +155,9 @@ public sealed class SubstringOptions
     /// <param name="strMinQueryLength">The minimum allowed query length.</param>
     public SubstringOptions(int strMaxLength, int strMaxQueryLength, int strMinQueryLength)
     {
-        Ensure.IsGreaterThanZero(strMaxLength, nameof(strMaxLength));
-        Ensure.IsGreaterThanZero(strMaxQueryLength, nameof(strMaxQueryLength));
-        Ensure.IsGreaterThanZero(strMinQueryLength, nameof(strMinQueryLength));
+        Ensure.IsGreaterThanZero(strMaxLength);
+        Ensure.IsGreaterThanZero(strMaxQueryLength);
+        Ensure.IsGreaterThanZero(strMinQueryLength);
 
         Ensure.That(strMaxLength >= strMaxQueryLength,
             "strMaxLength must be greater than or equal to strMaxQueryLength");
@@ -212,8 +212,8 @@ public sealed class SuffixOptions
     /// <param name="strMinQueryLength">The minimum allowed query length.</param>
     public SuffixOptions(int strMaxQueryLength, int strMinQueryLength)
     {
-        Ensure.IsGreaterThanZero(strMaxQueryLength, nameof(strMaxQueryLength));
-        Ensure.IsGreaterThanZero(strMinQueryLength, nameof(strMinQueryLength));
+        Ensure.IsGreaterThanZero(strMaxQueryLength);
+        Ensure.IsGreaterThanZero(strMinQueryLength);
         Ensure.That(strMaxQueryLength >= strMinQueryLength,
             "strMaxQueryLength must be greater than or equal to strMinQueryLength");
 
@@ -343,7 +343,7 @@ public class EncryptOptions
         Optional<string> queryType = default,
         Optional<RangeOptions> rangeOptions = default)
     {
-        Ensure.IsNotNull(algorithm, nameof(algorithm));
+        Ensure.IsNotNull(algorithm);
         if (Enum.TryParse<EncryptionAlgorithm>(algorithm, out var @enum))
         {
             _algorithm = ConvertEnumAlgorithmToString(@enum);
@@ -378,8 +378,8 @@ public class EncryptOptions
         Optional<Guid?> keyId = default,
         Optional<string> queryType = default)
     {
-        Ensure.IsNotNull(algorithm, nameof(algorithm));
-        Ensure.IsNotNull(stringOptions, nameof(stringOptions));
+        Ensure.IsNotNull(algorithm);
+        Ensure.IsNotNull(stringOptions);
         if (Enum.TryParse<EncryptionAlgorithm>(algorithm, out var @enum))
         {
             _algorithm = ConvertEnumAlgorithmToString(@enum);

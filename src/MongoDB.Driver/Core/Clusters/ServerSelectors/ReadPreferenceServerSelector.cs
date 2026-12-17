@@ -52,7 +52,7 @@ public class ReadPreferenceServerSelector : IServerSelector
     /// <param name="readPreference">The read preference.</param>
     public ReadPreferenceServerSelector(ReadPreference readPreference)
     {
-        _readPreference = Ensure.IsNotNull(readPreference, nameof(readPreference));
+        _readPreference = Ensure.IsNotNull(readPreference);
         if (readPreference.MaxStaleness == Timeout.InfiniteTimeSpan)
         {
             _maxStaleness = null;

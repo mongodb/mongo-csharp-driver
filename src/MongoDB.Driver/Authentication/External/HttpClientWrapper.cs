@@ -39,7 +39,7 @@ internal sealed class HttpClientWrapper : IHttpClientWrapper
 
     internal HttpClientWrapper(HttpClient httpClient)
     {
-        _httpClient = Ensure.IsNotNull(httpClient, nameof(httpClient));
+        _httpClient = Ensure.IsNotNull(httpClient);
     }
 
     public async Task<string> GetHttpContentAsync(HttpRequestMessage request, string exceptionMessage, CancellationToken cancellationToken)

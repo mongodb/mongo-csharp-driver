@@ -34,9 +34,9 @@ internal sealed class AstDateDiffExpression : AstExpression
         AstExpression timezone = null,
         AstExpression startOfWeek = null)
     {
-        _startDate = Ensure.IsNotNull(startDate, nameof(startDate));
-        _endDate = Ensure.IsNotNull(endDate, nameof(endDate));
-        _unit = Ensure.IsNotNull(unit, nameof(unit));
+        _startDate = Ensure.IsNotNull(startDate);
+        _endDate = Ensure.IsNotNull(endDate);
+        _unit = Ensure.IsNotNull(unit);
         _timezone = timezone;
         _startOfWeek = startOfWeek;
     }

@@ -33,7 +33,7 @@ internal sealed class AstPickExpression : AstExpression
             case AstPickOperator.MaxNArray:
             case AstPickOperator.MinNArray:
                 Ensure.IsNull(@as, nameof(@as));
-                Ensure.IsNull(selector, nameof(selector));
+                Ensure.IsNull(selector);
                 break;
 
             case AstPickOperator.BottomPlaceholder:
@@ -45,7 +45,7 @@ internal sealed class AstPickExpression : AstExpression
             case AstPickOperator.TopPlaceholder:
             case AstPickOperator.TopNPlaceholder:
                 Ensure.IsNotNull(@as, nameof(@as));
-                Ensure.IsNotNull(selector, nameof(selector));
+                Ensure.IsNotNull(selector);
                 break;
 
             default:
@@ -61,7 +61,7 @@ internal sealed class AstPickExpression : AstExpression
         {
             case AstPickOperator.BottomPlaceholder:
             case AstPickOperator.TopPlaceholder:
-                return Ensure.IsNull(n, nameof(n));
+                return Ensure.IsNull(n);
 
             case AstPickOperator.BottomNPlaceholder:
             case AstPickOperator.FirstNPlaceholder:
@@ -73,7 +73,7 @@ internal sealed class AstPickExpression : AstExpression
             case AstPickOperator.MinNPlaceholder:
             case AstPickOperator.MinNArray:
             case AstPickOperator.TopNPlaceholder:
-                return Ensure.IsNotNull(n, nameof(n));
+                return Ensure.IsNotNull(n);
 
             default:
                 throw new InvalidOperationException($"Invalid operator: {@operator}.");
@@ -88,7 +88,7 @@ internal sealed class AstPickExpression : AstExpression
             case AstPickOperator.BottomNPlaceholder:
             case AstPickOperator.TopPlaceholder:
             case AstPickOperator.TopNPlaceholder:
-                return Ensure.IsNotNull(sortBy, nameof(sortBy));
+                return Ensure.IsNotNull(sortBy);
 
             case AstPickOperator.FirstNPlaceholder:
             case AstPickOperator.FirstNArray:
@@ -98,7 +98,7 @@ internal sealed class AstPickExpression : AstExpression
             case AstPickOperator.MaxNArray:
             case AstPickOperator.MinNPlaceholder:
             case AstPickOperator.MinNArray:
-                return Ensure.IsNull(sortBy, nameof(sortBy));
+                return Ensure.IsNull(sortBy);
 
             default:
                 throw new InvalidOperationException($"Invalid operator: {@operator}.");
@@ -122,7 +122,7 @@ internal sealed class AstPickExpression : AstExpression
         AstExpression n)
     {
         _operator = @operator;
-        _source = Ensure.IsNotNull(source, nameof(source));
+        _source = Ensure.IsNotNull(source);
         _sortBy = EnsureSortByIsValid(@operator, sortBy);
         (_as, _selector) = EnsureAsAndSelectorAreValid(@operator, @as, selector);
         _n = EnsureNIsValid(@operator, n);

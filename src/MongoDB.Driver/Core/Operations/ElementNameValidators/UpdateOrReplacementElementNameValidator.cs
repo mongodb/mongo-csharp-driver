@@ -41,7 +41,7 @@ public class UpdateOrReplacementElementNameValidator : IElementNameValidator
     /// <inheritdoc/>
     public bool IsValidElementName(string elementName)
     {
-        Ensure.IsNotNull(elementName, nameof(elementName));
+        Ensure.IsNotNull(elementName);
         // the first elementName we see determines whether we are validating an update or a replacement document
         if (_chosenValidator == null)
         {

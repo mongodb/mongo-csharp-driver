@@ -36,9 +36,9 @@ internal sealed class ServerMonitorFactory : IServerMonitorFactory
         ServerApi serverApi,
         ILoggerFactory loggerFactory)
     {
-        _serverMonitorSettings = Ensure.IsNotNull(serverMonitorSettings, nameof(serverMonitorSettings));
-        _connectionFactory = Ensure.IsNotNull(connectionFactory, nameof(connectionFactory));
-        _eventSubscriber = Ensure.IsNotNull(eventSubscriber, nameof(eventSubscriber));
+        _serverMonitorSettings = Ensure.IsNotNull(serverMonitorSettings);
+        _connectionFactory = Ensure.IsNotNull(connectionFactory);
+        _eventSubscriber = Ensure.IsNotNull(eventSubscriber);
         _serverApi = serverApi;
         _loggerFactory = loggerFactory;
     }

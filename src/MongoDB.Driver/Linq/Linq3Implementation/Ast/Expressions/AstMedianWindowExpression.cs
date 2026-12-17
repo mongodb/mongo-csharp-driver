@@ -26,7 +26,7 @@ internal sealed class AstMedianWindowExpression : AstWindowExpression
 
     public AstMedianWindowExpression(AstExpression input, AstWindow window)
     {
-        _input = Ensure.IsNotNull(input, nameof(input));
+        _input = Ensure.IsNotNull(input);
         _window = window;
     }
 

@@ -28,8 +28,8 @@ internal sealed class AstFieldOperationFilter : AstFilter
 
     public AstFieldOperationFilter(AstFilterField field, AstFilterOperation operation)
     {
-        _field = Ensure.IsNotNull(field, nameof(field));
-        _operation = Ensure.IsNotNull(operation, nameof(operation));
+        _field = Ensure.IsNotNull(field);
+        _operation = Ensure.IsNotNull(operation);
 
         if (_field.Path == "@<current>")
         {

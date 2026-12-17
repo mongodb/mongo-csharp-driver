@@ -25,7 +25,7 @@ internal sealed class AstLimitStage : AstStage
 
     public AstLimitStage(long limit)
     {
-        _limit = Ensure.IsGreaterThanZero(limit, nameof(limit));
+        _limit = Ensure.IsGreaterThanZero(limit);
     }
 
     public new long Limit => _limit;

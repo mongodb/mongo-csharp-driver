@@ -81,15 +81,15 @@ internal sealed class LoadBalancedCluster : IClusterInternal, IDnsMonitoringClus
         Ensure.IsNull(settings.ReplicaSetName, nameof(settings.ReplicaSetName));
         Ensure.That(settings.SrvMaxHosts == 0, "srvMaxHosts cannot be used with load balanced mode.");
 
-        _clientMetadata = Ensure.IsNotNull(clientMetadata, nameof(clientMetadata));
+        _clientMetadata = Ensure.IsNotNull(clientMetadata);
         _clusterClock = new ClusterClock();
         _clusterId = new ClusterId();
 
         _dnsMonitorCancellationTokenSource = new CancellationTokenSource();
-        _dnsMonitorFactory = Ensure.IsNotNull(dnsMonitorFactory, nameof(dnsMonitorFactory));
-        _settings = Ensure.IsNotNull(settings, nameof(settings));
+        _dnsMonitorFactory = Ensure.IsNotNull(dnsMonitorFactory);
+        _settings = Ensure.IsNotNull(settings);
 
-        _serverFactory = Ensure.IsNotNull(serverFactory, nameof(serverFactory));
+        _serverFactory = Ensure.IsNotNull(serverFactory);
         _serverReadyTaskCompletionSource = new TaskCompletionSource<bool>();
 
         _serverSessionPool = new CoreServerSessionPool(this, loggerFactory?.CreateLogger<LogCategories.Client>());
@@ -197,8 +197,8 @@ internal sealed class LoadBalancedCluster : IClusterInternal, IDnsMonitoringClus
 
     public IServer SelectServer(OperationContext operationContext, IServerSelector selector)
     {
-        Ensure.IsNotNull(selector, nameof(selector));
-        Ensure.IsNotNull(operationContext, nameof(operationContext));
+        Ensure.IsNotNull(selector);
+        Ensure.IsNotNull(operationContext);
         ThrowIfDisposed();
 
         using var serverSelectionOperationContext = operationContext.WithTimeout(_settings.ServerSelectionTimeout);
@@ -239,8 +239,8 @@ internal sealed class LoadBalancedCluster : IClusterInternal, IDnsMonitoringClus
 
     public async Task<IServer> SelectServerAsync(OperationContext operationContext, IServerSelector selector)
     {
-        Ensure.IsNotNull(selector, nameof(selector));
-        Ensure.IsNotNull(operationContext, nameof(operationContext));
+        Ensure.IsNotNull(selector);
+        Ensure.IsNotNull(operationContext);
         ThrowIfDisposed();
 
         using var serverSelectionOperationContext = operationContext.WithTimeout(_settings.ServerSelectionTimeout);

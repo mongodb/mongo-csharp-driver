@@ -25,7 +25,7 @@ internal sealed class AstWhereFilter : AstFilter
 
     public AstWhereFilter(BsonJavaScript code)
     {
-        _code = Ensure.IsNotNull(code, nameof(code));
+        _code = Ensure.IsNotNull(code);
     }
 
     public BsonJavaScript Code => _code;

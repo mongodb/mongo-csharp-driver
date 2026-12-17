@@ -25,7 +25,7 @@ internal sealed class AstGeoWithinFilterOperation : AstFilterOperation
 
     public AstGeoWithinFilterOperation(BsonDocument geometry)
     {
-        _geometry = Ensure.IsNotNull(geometry, nameof(geometry));
+        _geometry = Ensure.IsNotNull(geometry);
     }
 
     public BsonDocument Geometry => _geometry;

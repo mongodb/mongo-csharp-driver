@@ -119,7 +119,7 @@ public sealed class BulkWriteReplaceOneModel<TDocument> : BulkWriteModel
         SortDefinition<TDocument> sort = null)
         : base(collectionNamespace)
     {
-        Filter = Ensure.IsNotNull(filter, nameof(filter));
+        Filter = Ensure.IsNotNull(filter);
         ReplacementValidator.EnsureIsValidReplacement(replacement, nameof(replacement));
         Replacement = replacement;
         Collation = collation;

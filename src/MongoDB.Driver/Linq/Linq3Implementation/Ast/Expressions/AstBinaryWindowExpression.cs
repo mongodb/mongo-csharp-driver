@@ -29,8 +29,8 @@ internal sealed class AstBinaryWindowExpression : AstWindowExpression
     public AstBinaryWindowExpression(AstBinaryWindowOperator @operator, AstExpression arg1, AstExpression arg2, AstWindow window)
     {
         _operator = @operator;
-        _arg1 = Ensure.IsNotNull(arg1, nameof(arg1));
-        _arg2 = Ensure.IsNotNull(arg2, nameof(arg2));
+        _arg1 = Ensure.IsNotNull(arg1);
+        _arg2 = Ensure.IsNotNull(arg2);
         _window = window;
     }
 

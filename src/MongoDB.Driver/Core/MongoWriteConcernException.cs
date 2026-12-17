@@ -70,7 +70,7 @@ public class MongoWriteConcernException : MongoCommandException
     public MongoWriteConcernException(ConnectionId connectionId, string message, WriteConcernResult writeConcernResult)
         : base(connectionId, message, null, writeConcernResult.Response)
     {
-        _writeConcernResult = Ensure.IsNotNull(writeConcernResult, nameof(writeConcernResult));
+        _writeConcernResult = Ensure.IsNotNull(writeConcernResult);
         _ = TryMapWriteConcernResultToException(ConnectionId, _writeConcernResult, out _writeConcernResultException);
         AddErrorLabelsFromWriteConcernResult(this, _writeConcernResult);
     }

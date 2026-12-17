@@ -25,7 +25,7 @@ internal sealed class AstRawFilter : AstFilter
 
     public AstRawFilter(BsonDocument filter)
     {
-        _filter = Ensure.IsNotNull(filter, nameof(filter));
+        _filter = Ensure.IsNotNull(filter);
     }
 
     public override AstNodeType NodeType => AstNodeType.RawFilter;

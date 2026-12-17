@@ -44,7 +44,7 @@ internal sealed class CoreServerSessionPool : ICoreServerSessionPool
     public CoreServerSessionPool(ICluster cluster, ILogger<LogCategories.Client> logger)
     {
         _logger = logger;
-        _cluster = Ensure.IsNotNull(cluster, nameof(cluster));
+        _cluster = Ensure.IsNotNull(cluster);
     }
 
     public ICoreServerSession AcquireSession()
@@ -200,7 +200,7 @@ internal sealed class CoreServerSessionPool : ICoreServerSessionPool
         public ReleaseOnDisposeCoreServerSession(ICoreServerSession wrapped, ICoreServerSessionPool pool)
             : base(wrapped, ownsWrapped: false)
         {
-            _pool = Ensure.IsNotNull(pool, nameof(pool));
+            _pool = Ensure.IsNotNull(pool);
         }
 
         protected override void Dispose(bool disposing)

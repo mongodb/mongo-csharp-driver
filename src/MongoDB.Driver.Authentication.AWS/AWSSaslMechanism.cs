@@ -30,9 +30,9 @@ internal sealed class AWSSaslMechanism : ISaslMechanism
 
     public static AWSSaslMechanism Create(SaslContext context, IRandomByteGenerator randomByteGenerator, IClock clock)
     {
-        Ensure.IsNotNull(context, nameof(context));
-        Ensure.IsNotNull(randomByteGenerator, nameof(randomByteGenerator));
-        Ensure.IsNotNull(clock, nameof(clock));
+        Ensure.IsNotNull(context);
+        Ensure.IsNotNull(randomByteGenerator);
+        Ensure.IsNotNull(clock);
         if (context.Mechanism != MechanismName)
         {
             throw new InvalidOperationException($"Unexpected authentication mechanism: {context.Mechanism}");

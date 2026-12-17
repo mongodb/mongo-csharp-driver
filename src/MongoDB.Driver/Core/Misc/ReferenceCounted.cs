@@ -31,8 +31,8 @@ internal sealed class ReferenceCounted<T> where T : class, IDisposable
 
     public ReferenceCounted(T instance, Action<T> release)
     {
-        _instance = Ensure.IsNotNull(instance, nameof(instance));
-        _release = Ensure.IsNotNull(release, nameof(release));
+        _instance = Ensure.IsNotNull(instance);
+        _release = Ensure.IsNotNull(release);
         _referenceCount = 1;
     }
 

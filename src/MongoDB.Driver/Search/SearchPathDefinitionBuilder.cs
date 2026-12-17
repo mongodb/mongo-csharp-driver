@@ -109,8 +109,8 @@ internal sealed class AnalyzerSearchPathDefinition<TDocument> : SearchPathDefini
 
     public AnalyzerSearchPathDefinition(FieldDefinition<TDocument> field, string analyzerName)
     {
-        _field = Ensure.IsNotNull(field, nameof(field));
-        _analyzerName = Ensure.IsNotNull(analyzerName, nameof(analyzerName));
+        _field = Ensure.IsNotNull(field);
+        _analyzerName = Ensure.IsNotNull(analyzerName);
     }
 
     public override BsonValue Render(RenderArgs<TDocument> args) =>
@@ -127,7 +127,7 @@ internal sealed class MultiSearchPathDefinition<TDocument> : SearchPathDefinitio
 
     public MultiSearchPathDefinition(IEnumerable<FieldDefinition<TDocument>> fields)
     {
-        _fields = Ensure.IsNotNull(fields, nameof(fields)).ToArray();
+        _fields = Ensure.IsNotNull(fields).ToArray();
     }
 
     public override BsonValue Render(RenderArgs<TDocument> args) =>
@@ -140,7 +140,7 @@ internal sealed class SingleSearchPathDefinition<TDocument> : SearchPathDefiniti
 
     public SingleSearchPathDefinition(FieldDefinition<TDocument> field)
     {
-        _field = Ensure.IsNotNull(field, nameof(field));
+        _field = Ensure.IsNotNull(field);
     }
 
     public override BsonValue Render(RenderArgs<TDocument> args) =>
@@ -156,7 +156,7 @@ internal sealed class WildcardSearchPathDefinition<TDocument> : SearchPathDefini
 
     public WildcardSearchPathDefinition(string query)
     {
-        _query = Ensure.IsNotNull(query, nameof(query));
+        _query = Ensure.IsNotNull(query);
     }
 
     public override BsonValue Render(RenderArgs<TDocument> args) =>

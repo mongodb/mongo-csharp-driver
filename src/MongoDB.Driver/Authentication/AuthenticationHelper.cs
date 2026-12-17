@@ -29,9 +29,9 @@ internal static class AuthenticationHelper
 {
     public static void Authenticate(OperationContext operationContext, IConnection connection, ConnectionDescription description, IAuthenticator authenticator)
     {
-        Ensure.IsNotNull(operationContext, nameof(operationContext));
-        Ensure.IsNotNull(connection, nameof(connection));
-        Ensure.IsNotNull(description, nameof(description));
+        Ensure.IsNotNull(operationContext);
+        Ensure.IsNotNull(connection);
+        Ensure.IsNotNull(description);
 
         if (authenticator == null)
         {
@@ -47,9 +47,9 @@ internal static class AuthenticationHelper
 
     public static async Task AuthenticateAsync(OperationContext operationContext, IConnection connection, ConnectionDescription description, IAuthenticator authenticator)
     {
-        Ensure.IsNotNull(operationContext, nameof(operationContext));
-        Ensure.IsNotNull(connection, nameof(connection));
-        Ensure.IsNotNull(description, nameof(description));
+        Ensure.IsNotNull(operationContext);
+        Ensure.IsNotNull(connection);
+        Ensure.IsNotNull(description);
 
         if (authenticator == null)
         {

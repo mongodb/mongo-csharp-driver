@@ -168,7 +168,7 @@ internal sealed class ClientSessionHandle : IClientSessionHandle, IClientSession
     /// <inheritdoc />
     public TResult WithTransaction<TResult>(Func<IClientSessionHandle, CancellationToken, TResult> callback, TransactionOptions transactionOptions = null, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(callback, nameof(callback));
+        Ensure.IsNotNull(callback);
 
         return TransactionExecutor.ExecuteWithRetries(this, callback, transactionOptions, _clock, _random, cancellationToken);
     }
@@ -176,7 +176,7 @@ internal sealed class ClientSessionHandle : IClientSessionHandle, IClientSession
     /// <inheritdoc />
     public Task<TResult> WithTransactionAsync<TResult>(Func<IClientSessionHandle, CancellationToken, Task<TResult>> callbackAsync, TransactionOptions transactionOptions = null, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(callbackAsync, nameof(callbackAsync));
+        Ensure.IsNotNull(callbackAsync);
 
         return TransactionExecutor.ExecuteWithRetriesAsync(this, callbackAsync, transactionOptions, _clock, _random, cancellationToken);
     }

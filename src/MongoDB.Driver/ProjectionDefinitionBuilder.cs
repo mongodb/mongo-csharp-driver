@@ -971,7 +971,7 @@ internal sealed class CombinedProjectionDefinition<TSource> : ProjectionDefiniti
     public CombinedProjectionDefinition(IEnumerable<ProjectionDefinition<TSource>> projections)
     {
         // Unwind CombinedProjectionDefinitions to avoid deep recursion on Render
-        _projections = Ensure.IsNotNull(projections, nameof(projections))
+        _projections = Ensure.IsNotNull(projections)
             .Aggregate(new List<ProjectionDefinition<TSource>>(), (current, projection) =>
             {
                 if (projection is CombinedProjectionDefinition<TSource> combinedProjection)
@@ -1014,7 +1014,7 @@ internal sealed class ElementMatchProjectionDefinition<TSource, TItem> : Project
 
     public ElementMatchProjectionDefinition(FieldDefinition<TSource> field, FilterDefinition<TItem> filter)
     {
-        _field = Ensure.IsNotNull(field, nameof(field));
+        _field = Ensure.IsNotNull(field);
         _filter = filter;
     }
 
@@ -1052,8 +1052,8 @@ internal sealed class SingleFieldProjectionDefinition<TSource> : ProjectionDefin
 
     public SingleFieldProjectionDefinition(FieldDefinition<TSource> field, BsonValue value)
     {
-        _field = Ensure.IsNotNull(field, nameof(field));
-        _value = Ensure.IsNotNull(value, nameof(value));
+        _field = Ensure.IsNotNull(field);
+        _value = Ensure.IsNotNull(value);
     }
 
     public override BsonDocument Render(RenderArgs<TSource> args)
@@ -1071,15 +1071,15 @@ internal sealed class SliceProjectionDefinition<TSource> : ProjectionDefinition<
 
     public SliceProjectionDefinition(FieldDefinition<TSource> field, BsonValue limit)
     {
-        _field = Ensure.IsNotNull(field, nameof(field));
-        _limit = Ensure.IsNotNull(limit, nameof(limit));
+        _field = Ensure.IsNotNull(field);
+        _limit = Ensure.IsNotNull(limit);
     }
 
     public SliceProjectionDefinition(FieldDefinition<TSource> field, BsonValue skip, BsonValue limit)
     {
-        _field = Ensure.IsNotNull(field, nameof(field));
+        _field = Ensure.IsNotNull(field);
         _skip = skip; // can be null
-        _limit = Ensure.IsNotNull(limit, nameof(limit));
+        _limit = Ensure.IsNotNull(limit);
     }
 
     public override BsonDocument Render(RenderArgs<TSource> args)

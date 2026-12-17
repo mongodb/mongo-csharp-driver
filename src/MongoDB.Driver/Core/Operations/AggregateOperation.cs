@@ -57,7 +57,7 @@ internal sealed class AggregateOperation<TResult> : IReadOperation<IAsyncCursor<
     public AggregateOperation(DatabaseNamespace databaseNamespace, IEnumerable<BsonDocument> pipeline, IBsonSerializer<TResult> resultSerializer, MessageEncoderSettings messageEncoderSettings)
         : this(pipeline, resultSerializer, messageEncoderSettings)
     {
-        _databaseNamespace = Ensure.IsNotNull(databaseNamespace, nameof(databaseNamespace));
+        _databaseNamespace = Ensure.IsNotNull(databaseNamespace);
     }
 
     /// <summary>
@@ -70,14 +70,14 @@ internal sealed class AggregateOperation<TResult> : IReadOperation<IAsyncCursor<
     public AggregateOperation(CollectionNamespace collectionNamespace, IEnumerable<BsonDocument> pipeline, IBsonSerializer<TResult> resultSerializer, MessageEncoderSettings messageEncoderSettings)
         : this(pipeline, resultSerializer, messageEncoderSettings)
     {
-        _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
+        _collectionNamespace = Ensure.IsNotNull(collectionNamespace);
     }
 
     private AggregateOperation(IEnumerable<BsonDocument> pipeline, IBsonSerializer<TResult> resultSerializer, MessageEncoderSettings messageEncoderSettings)
     {
-        _pipeline = Ensure.IsNotNull(pipeline, nameof(pipeline)).ToList();
-        _resultSerializer = Ensure.IsNotNull(resultSerializer, nameof(resultSerializer));
-        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings, nameof(messageEncoderSettings));
+        _pipeline = Ensure.IsNotNull(pipeline).ToList();
+        _resultSerializer = Ensure.IsNotNull(resultSerializer);
+        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings);
     }
 
     /// <summary>
@@ -101,7 +101,7 @@ internal sealed class AggregateOperation<TResult> : IReadOperation<IAsyncCursor<
     public int? BatchSize
     {
         get { return _batchSize; }
-        set { _batchSize = Ensure.IsNullOrGreaterThanOrEqualToZero(value, nameof(value)); }
+        set { _batchSize = Ensure.IsNullOrGreaterThanOrEqualToZero(value); }
     }
 
     /// <summary>
@@ -192,7 +192,7 @@ internal sealed class AggregateOperation<TResult> : IReadOperation<IAsyncCursor<
     public TimeSpan? MaxTime
     {
         get { return _maxTime; }
-        set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value, nameof(value)); }
+        set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value); }
     }
 
     /// <summary>
@@ -231,7 +231,7 @@ internal sealed class AggregateOperation<TResult> : IReadOperation<IAsyncCursor<
     public ReadConcern ReadConcern
     {
         get { return _readConcern; }
-        set { _readConcern = Ensure.IsNotNull(value, nameof(value)); }
+        set { _readConcern = Ensure.IsNotNull(value); }
     }
 
     /// <summary>
@@ -272,7 +272,7 @@ internal sealed class AggregateOperation<TResult> : IReadOperation<IAsyncCursor<
     /// <inheritdoc/>
     public IAsyncCursor<TResult> Execute(OperationContext operationContext, IReadBinding binding)
     {
-        Ensure.IsNotNull(binding, nameof(binding));
+        Ensure.IsNotNull(binding);
 
         using (BeginOperation())
         using (var context = new RetryableReadContext(binding, _retryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting))
@@ -284,7 +284,7 @@ internal sealed class AggregateOperation<TResult> : IReadOperation<IAsyncCursor<
     /// <inheritdoc/>
     public IAsyncCursor<TResult> Execute(OperationContext operationContext, RetryableReadContext context)
     {
-        Ensure.IsNotNull(context, nameof(context));
+        Ensure.IsNotNull(context);
         EnsureIsReadOnlyPipeline();
 
         using (EventContext.BeginOperation())
@@ -311,7 +311,7 @@ internal sealed class AggregateOperation<TResult> : IReadOperation<IAsyncCursor<
     /// <inheritdoc/>
     public async Task<IAsyncCursor<TResult>> ExecuteAsync(OperationContext operationContext, IReadBinding binding)
     {
-        Ensure.IsNotNull(binding, nameof(binding));
+        Ensure.IsNotNull(binding);
 
         using (BeginOperation())
         using (var context = new RetryableReadContext(binding, _retryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting))
@@ -323,7 +323,7 @@ internal sealed class AggregateOperation<TResult> : IReadOperation<IAsyncCursor<
     /// <inheritdoc/>
     public async Task<IAsyncCursor<TResult>> ExecuteAsync(OperationContext operationContext, RetryableReadContext context)
     {
-        Ensure.IsNotNull(context, nameof(context));
+        Ensure.IsNotNull(context);
         EnsureIsReadOnlyPipeline();
 
         using (EventContext.BeginOperation())

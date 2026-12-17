@@ -55,7 +55,7 @@ internal sealed class GcpAuthenticationCredentialsProvider : IExternalAuthentica
         private static readonly string s_defaultGceMetadataHost = "metadata.google.internal";
         private readonly IHttpClientWrapper _httpClientWrapper;
 
-        public GcpHttpClientHelper(IHttpClientWrapper httpClientWrapper) => _httpClientWrapper = Ensure.IsNotNull(httpClientWrapper, nameof(httpClientWrapper));
+        public GcpHttpClientHelper(IHttpClientWrapper httpClientWrapper) => _httpClientWrapper = Ensure.IsNotNull(httpClientWrapper);
 
         public async Task<string> GetAccessTokenAsync(CancellationToken cancellationToken)
         {

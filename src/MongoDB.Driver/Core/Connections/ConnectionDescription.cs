@@ -44,8 +44,8 @@ public sealed class ConnectionDescription : IEquatable<ConnectionDescription>
     /// <param name="helloResult">The hello result.</param>
     public ConnectionDescription(ConnectionId connectionId, HelloResult helloResult)
     {
-        _connectionId = Ensure.IsNotNull(connectionId, nameof(connectionId));
-        _helloResult = Ensure.IsNotNull(helloResult, nameof(helloResult));
+        _connectionId = Ensure.IsNotNull(connectionId);
+        _helloResult = Ensure.IsNotNull(helloResult);
 
         _compressors = Ensure.IsNotNull(_helloResult.Compressions, "compressions");
         _maxBatchCount = helloResult.MaxBatchCount;

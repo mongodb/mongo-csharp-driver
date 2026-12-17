@@ -49,7 +49,7 @@ public sealed class BatchableSource<T> : IBatchableSource<T>
     /// <param name="items">The items.</param>
     /// <param name="canBeSplit">if set to <c>true</c> the batch can be split.</param>
     public BatchableSource(IReadOnlyList<T> items, bool canBeSplit = false)
-        : this(Ensure.IsNotNull(items, nameof(items)), 0, items.Count, canBeSplit)
+        : this(Ensure.IsNotNull(items), 0, items.Count, canBeSplit)
     {
     }
 
@@ -62,9 +62,9 @@ public sealed class BatchableSource<T> : IBatchableSource<T>
     /// <param name="canBeSplit">if set to <c>true</c> the batch can be split.</param>
     public BatchableSource(IReadOnlyList<T> items, int offset, int count, bool canBeSplit)
     {
-        _items = Ensure.IsNotNull(items, nameof(items));
-        _offset = Ensure.IsBetween(offset, 0, items.Count, nameof(offset));
-        _count = Ensure.IsBetween(count, 0, items.Count - offset, nameof(count));
+        _items = Ensure.IsNotNull(items);
+        _offset = Ensure.IsBetween(offset, 0, items.Count);
+        _count = Ensure.IsBetween(count, 0, items.Count - offset);
         _canBeSplit = canBeSplit;
         _processedCount = 0;
     }
@@ -169,7 +169,7 @@ public sealed class BatchableSource<T> : IBatchableSource<T>
     /// <param name="value">The value.</param>
     public void SetProcessedCount(int value)
     {
-        Ensure.IsBetween(value, 0, _count, nameof(value));
+        Ensure.IsBetween(value, 0, _count);
         if (value != _count && !_canBeSplit)
         {
             throw new InvalidOperationException("The batch cannot be split.");

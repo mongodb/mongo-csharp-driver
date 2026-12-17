@@ -93,9 +93,9 @@ public class SemanticVersion : IEquatable<SemanticVersion>, IComparable<Semantic
     /// <param name="preRelease">The pre release version.</param>
     public SemanticVersion(int major, int minor, int patch, string preRelease)
     {
-        _major = Ensure.IsGreaterThanOrEqualToZero(major, nameof(major));
-        _minor = Ensure.IsGreaterThanOrEqualToZero(minor, nameof(minor));
-        _patch = Ensure.IsGreaterThanOrEqualToZero(patch, nameof(patch));
+        _major = Ensure.IsGreaterThanOrEqualToZero(major);
+        _minor = Ensure.IsGreaterThanOrEqualToZero(minor);
+        _patch = Ensure.IsGreaterThanOrEqualToZero(patch);
 
         if (TryParseInternalPreRelease(preRelease, out var preReleaseOut, out var commitsAfterRelease, out var commitHash))
         {

@@ -29,7 +29,7 @@ internal sealed class AstDerivativeOrIntegralWindowExpression : AstWindowExpress
     public AstDerivativeOrIntegralWindowExpression(AstDerivativeOrIntegralWindowOperator @operator, AstExpression arg, WindowTimeUnit? unit, AstWindow window)
     {
         _operator = @operator;
-        _arg = Ensure.IsNotNull(arg, nameof(arg));
+        _arg = Ensure.IsNotNull(arg);
         _unit = unit;
         _window = window;
     }

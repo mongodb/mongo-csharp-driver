@@ -59,7 +59,7 @@ public class MongoException : Exception
     /// <param name="errorLabel">The error label.</param>
     public void AddErrorLabel(string errorLabel)
     {
-        Ensure.IsNotNull(errorLabel, nameof(errorLabel));
+        Ensure.IsNotNull(errorLabel);
         if (!_errorLabels.Contains(errorLabel))
         {
             _errorLabels.Add(errorLabel);

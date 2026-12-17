@@ -44,7 +44,7 @@ internal sealed class AstGeoNearStage : AstStage
         double? minDistance,
         string key)
     {
-        _near = Ensure.IsNotNull(near, nameof(near));
+        _near = Ensure.IsNotNull(near);
         _distanceField = distanceField;
         _spherical = spherical;
         _maxDistance = maxDistance;

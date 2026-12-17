@@ -33,16 +33,16 @@ internal sealed class ExclusiveConnectionPoolFactory : IConnectionPoolFactory
 
     public ExclusiveConnectionPoolFactory(ConnectionPoolSettings settings, IConnectionFactory connectionFactory, IEventSubscriber eventSubscriber, ILoggerFactory loggerFactory)
     {
-        _settings = Ensure.IsNotNull(settings, nameof(settings));
-        _connectionFactory = Ensure.IsNotNull(connectionFactory, nameof(connectionFactory));
-        _eventSubscriber = Ensure.IsNotNull(eventSubscriber, nameof(eventSubscriber));
+        _settings = Ensure.IsNotNull(settings);
+        _connectionFactory = Ensure.IsNotNull(connectionFactory);
+        _eventSubscriber = Ensure.IsNotNull(eventSubscriber);
         _loggerFactory = loggerFactory;
     }
 
     public IConnectionPool CreateConnectionPool(ServerId serverId, EndPoint endPoint, IConnectionExceptionHandler connectionExceptionHandler)
     {
-        Ensure.IsNotNull(serverId, nameof(serverId));
-        Ensure.IsNotNull(endPoint, nameof(endPoint));
+        Ensure.IsNotNull(serverId);
+        Ensure.IsNotNull(endPoint);
 
         return new ExclusiveConnectionPool(serverId, endPoint, _settings, _connectionFactory, connectionExceptionHandler, _loggerFactory.CreateEventLogger<LogCategories.Connection>(_eventSubscriber));
     }

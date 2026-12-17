@@ -38,7 +38,7 @@ internal sealed class AstPickWindowExpression : AstWindowExpression
     {
         _operator = @operator;
         _sortBy = @operator.EnsureSortByIsValid(sortBy);
-        _selector = Ensure.IsNotNull(selector, nameof(selector));
+        _selector = Ensure.IsNotNull(selector);
         _n = @operator.EnsureNIsValid(n);
         _window = window;
     }

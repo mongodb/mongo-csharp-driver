@@ -26,7 +26,7 @@ internal sealed class AstReplaceWithStage : AstStage
 
     public AstReplaceWithStage(AstExpression expression)
     {
-        _expression = Ensure.IsNotNull(expression, nameof(expression));
+        _expression = Ensure.IsNotNull(expression);
     }
 
     public AstExpression Expression => _expression;

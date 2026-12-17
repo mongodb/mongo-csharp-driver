@@ -25,7 +25,7 @@ internal sealed class AstListSessionsStage : AstStage
 
     public AstListSessionsStage(BsonDocument options)
     {
-        _options = Ensure.IsNotNull(options, nameof(options));
+        _options = Ensure.IsNotNull(options);
     }
 
     public override AstNodeType NodeType => AstNodeType.ListSessionsStage;

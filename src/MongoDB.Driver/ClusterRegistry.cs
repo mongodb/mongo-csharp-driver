@@ -210,7 +210,7 @@ public class ClusterRegistry
     /// <param name="cluster">The cluster.</param>
     public void UnregisterAndDisposeCluster(ICluster cluster)
     {
-        Ensure.IsNotNull(cluster, nameof(cluster));
+        Ensure.IsNotNull(cluster);
 
         lock (_lock)
         {

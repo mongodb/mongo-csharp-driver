@@ -35,7 +35,7 @@ internal sealed class MongoDBX509Authenticator : IAuthenticator
 
     public MongoDBX509Authenticator(string username, ServerApi serverApi)
     {
-        _username = Ensure.IsNullOrNotEmpty(username, nameof(username));
+        _username = Ensure.IsNullOrNotEmpty(username);
         _serverApi = serverApi; // can be null
     }
 
@@ -46,8 +46,8 @@ internal sealed class MongoDBX509Authenticator : IAuthenticator
 
     public void Authenticate(OperationContext operationContext, IConnection connection, ConnectionDescription description)
     {
-        Ensure.IsNotNull(connection, nameof(connection));
-        Ensure.IsNotNull(description, nameof(description));
+        Ensure.IsNotNull(connection);
+        Ensure.IsNotNull(description);
 
         if (description.HelloResult.SpeculativeAuthenticate != null)
         {
@@ -67,8 +67,8 @@ internal sealed class MongoDBX509Authenticator : IAuthenticator
 
     public async Task AuthenticateAsync(OperationContext operationContext, IConnection connection, ConnectionDescription description)
     {
-        Ensure.IsNotNull(connection, nameof(connection));
-        Ensure.IsNotNull(description, nameof(description));
+        Ensure.IsNotNull(connection);
+        Ensure.IsNotNull(description);
 
         if (description.HelloResult.SpeculativeAuthenticate != null)
         {

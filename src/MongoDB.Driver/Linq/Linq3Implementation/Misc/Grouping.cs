@@ -28,7 +28,7 @@ internal class Grouping<TKey, TElement> : IGrouping<TKey, TElement>
     public Grouping(TKey key, List<TElement> elements)
     {
         _key = key;
-        _elements = Ensure.IsNotNull(elements, nameof(elements));
+        _elements = Ensure.IsNotNull(elements);
     }
 
     public TKey Key => _key;

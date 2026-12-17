@@ -59,7 +59,7 @@ public class AggregateOptions
     public int? BatchSize
     {
         get { return _batchSize; }
-        set { _batchSize = Ensure.IsNullOrGreaterThanOrEqualToZero(value, nameof(value)); }
+        set { _batchSize = Ensure.IsNullOrGreaterThanOrEqualToZero(value); }
     }
 
     /// <summary>
@@ -121,7 +121,7 @@ public class AggregateOptions
     public TimeSpan? MaxTime
     {
         get { return _maxTime; }
-        set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value, nameof(value)); }
+        set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value); }
     }
 
     /// <summary>

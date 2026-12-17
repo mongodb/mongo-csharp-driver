@@ -34,8 +34,8 @@ internal sealed class AstFilterExpression : AstExpression
         AstExpression limit = null,
         string arrayIndexAs = null)
     {
-        _input = Ensure.IsNotNull(input, nameof(input));
-        _cond = Ensure.IsNotNull(cond, nameof(cond));
+        _input = Ensure.IsNotNull(input);
+        _cond = Ensure.IsNotNull(cond);
         _as = @as;
         _limit = limit;
         _arrayIndexAs = arrayIndexAs;

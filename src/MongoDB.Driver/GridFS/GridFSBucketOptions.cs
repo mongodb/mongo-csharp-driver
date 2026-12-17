@@ -43,7 +43,7 @@ public class GridFSBucketOptions
     /// <param name="other">The other <see cref="GridFSBucketOptions"/> from which to copy the values.</param>
     public GridFSBucketOptions(GridFSBucketOptions other)
     {
-        Ensure.IsNotNull(other, nameof(other));
+        Ensure.IsNotNull(other);
         _bucketName = other.BucketName;
         _chunkSizeBytes = other.ChunkSizeBytes;
         _readConcern = other.ReadConcern;
@@ -57,7 +57,7 @@ public class GridFSBucketOptions
     /// <param name="other">The other <see cref="ImmutableGridFSBucketOptions"/> from which to copy the values.</param>
     public GridFSBucketOptions(ImmutableGridFSBucketOptions other)
     {
-        Ensure.IsNotNull(other, nameof(other));
+        Ensure.IsNotNull(other);
         _bucketName = other.BucketName;
         _chunkSizeBytes = other.ChunkSizeBytes;
         _readConcern = other.ReadConcern;
@@ -76,7 +76,7 @@ public class GridFSBucketOptions
         get { return _bucketName; }
         set
         {
-            Ensure.IsNotNullOrEmpty(value, nameof(value));
+            Ensure.IsNotNullOrEmpty(value);
             _bucketName = value;
         }
     }
@@ -92,7 +92,7 @@ public class GridFSBucketOptions
         get { return _chunkSizeBytes; }
         set
         {
-            Ensure.IsGreaterThanZero(value, nameof(value));
+            Ensure.IsGreaterThanZero(value);
             _chunkSizeBytes = value;
         }
     }
@@ -175,7 +175,7 @@ public class ImmutableGridFSBucketOptions
     /// <param name="other">The other <see cref="GridFSBucketOptions"/> from which to copy the values.</param>
     public ImmutableGridFSBucketOptions(GridFSBucketOptions other)
     {
-        Ensure.IsNotNull(other, nameof(other));
+        Ensure.IsNotNull(other);
         _bucketName = other.BucketName;
         _chunkSizeBytes = other.ChunkSizeBytes;
         _readConcern = other.ReadConcern;

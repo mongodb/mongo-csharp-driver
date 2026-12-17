@@ -33,8 +33,8 @@ internal sealed class AstSortField
 
     public AstSortField(string path, AstSortOrder order)
     {
-        _path = Ensure.IsNotNull(path, nameof(path));
-        _order = Ensure.IsNotNull(order, nameof(order));
+        _path = Ensure.IsNotNull(path);
+        _order = Ensure.IsNotNull(order);
     }
 
     public AstSortOrder Order => _order;

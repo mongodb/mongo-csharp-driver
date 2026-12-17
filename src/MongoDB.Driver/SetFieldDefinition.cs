@@ -50,7 +50,7 @@ public sealed class ConstantSetFieldDefinition<TDocument, TField> : SetFieldDefi
     /// <param name="value">The value.</param>
     public ConstantSetFieldDefinition(FieldDefinition<TDocument, TField> field, TField value)
     {
-        _field = Ensure.IsNotNull(field, nameof(field));
+        _field = Ensure.IsNotNull(field);
         _value = value;
     }
 

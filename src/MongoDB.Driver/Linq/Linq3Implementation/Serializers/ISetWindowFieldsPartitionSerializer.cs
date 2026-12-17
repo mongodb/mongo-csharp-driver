@@ -30,7 +30,7 @@ internal class ISetWindowFieldsPartitionSerializer<TInput> : IBsonSerializer<ISe
 
     public ISetWindowFieldsPartitionSerializer(IBsonSerializer<TInput> inputSerializer)
     {
-        _inputSerializer = Ensure.IsNotNull(inputSerializer, nameof(inputSerializer));
+        _inputSerializer = Ensure.IsNotNull(inputSerializer);
     }
 
     IBsonSerializer ISetWindowFieldsPartitionSerializer.InputSerializer => _inputSerializer;

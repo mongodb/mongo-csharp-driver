@@ -142,7 +142,7 @@ public static class EndPointHelper
     /// <returns>An end point.</returns>
     public static EndPoint Parse(string value)
     {
-        Ensure.IsNotNull(value, nameof(value));
+        Ensure.IsNotNull(value);
 
         if (!TryParse(value, out var endPoint))
         {

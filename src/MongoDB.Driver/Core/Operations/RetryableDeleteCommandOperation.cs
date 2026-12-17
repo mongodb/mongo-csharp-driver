@@ -37,10 +37,10 @@ internal sealed class RetryableDeleteCommandOperation : RetryableWriteCommandOpe
         CollectionNamespace collectionNamespace,
         BatchableSource<DeleteRequest> deletes,
         MessageEncoderSettings messageEncoderSettings)
-        : base(Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace)).DatabaseNamespace, messageEncoderSettings)
+        : base(Ensure.IsNotNull(collectionNamespace).DatabaseNamespace, messageEncoderSettings)
     {
-        _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
-        _deletes = Ensure.IsNotNull(deletes, nameof(deletes));
+        _collectionNamespace = Ensure.IsNotNull(collectionNamespace);
+        _deletes = Ensure.IsNotNull(deletes);
     }
 
     public BsonDocument Let

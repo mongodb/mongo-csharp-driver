@@ -31,9 +31,9 @@ internal sealed class FileOidcCallback : IOidcCallback
         string[] environmentVariableNames,
         string defaultPath = null)
     {
-        Ensure.IsNotNull(environmentVariableProvider, nameof(environmentVariableProvider));
-        Ensure.IsNotNull(fileSystemProvider, nameof(fileSystemProvider));
-        Ensure.IsNotNullOrEmpty(environmentVariableNames, nameof(environmentVariableNames));
+        Ensure.IsNotNull(environmentVariableProvider);
+        Ensure.IsNotNull(fileSystemProvider);
+        Ensure.IsNotNullOrEmpty(environmentVariableNames);
 
         string filePath = null;
         foreach (var variableName in environmentVariableNames)
@@ -52,8 +52,8 @@ internal sealed class FileOidcCallback : IOidcCallback
 
     public FileOidcCallback(IFileSystemProvider fileSystemProvider, string filePath)
     {
-        _fileSystemProvider = Ensure.IsNotNull(fileSystemProvider, nameof(fileSystemProvider));
-        FilePath = Ensure.IsNotNullOrEmpty(filePath, nameof(filePath));
+        _fileSystemProvider = Ensure.IsNotNull(fileSystemProvider);
+        FilePath = Ensure.IsNotNullOrEmpty(filePath);
     }
 
     public string FilePath { get; }

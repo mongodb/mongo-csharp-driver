@@ -32,7 +32,7 @@ internal abstract class EndTransactionOperation : IRetryableWriteOperation<BsonD
     protected EndTransactionOperation(BsonDocument recoveryToken, WriteConcern writeConcern)
     {
         _recoveryToken = recoveryToken;
-        _writeConcern = Ensure.IsNotNull(writeConcern, nameof(writeConcern));
+        _writeConcern = Ensure.IsNotNull(writeConcern);
     }
 
     protected EndTransactionOperation(WriteConcern writeConcern)
@@ -163,7 +163,7 @@ internal sealed class CommitTransactionOperation : EndTransactionOperation
     public TimeSpan? MaxCommitTime
     {
         get => _maxCommitTime;
-        set => _maxCommitTime = Ensure.IsNullOrGreaterThanZero(value, nameof(value));
+        set => _maxCommitTime = Ensure.IsNullOrGreaterThanZero(value);
     }
 
     /// <summary>

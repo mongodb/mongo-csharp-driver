@@ -72,7 +72,7 @@ public abstract class InsertManyResult
         /// <param name="insertedIds">A map from the index of the inserted document to its id.</param>
         public Acknowledged(IReadOnlyDictionary<int, object> insertedIds)
         {
-            _insertedIds = Ensure.IsNotNull(insertedIds, nameof(insertedIds));
+            _insertedIds = Ensure.IsNotNull(insertedIds);
         }
 
         /// <inheritdoc/>

@@ -98,7 +98,7 @@ public struct AggregateBucketAutoGranularity
     /// <param name="value">The value.</param>
     public AggregateBucketAutoGranularity(string value)
     {
-        _value = Ensure.IsNotNull(value, nameof(value));
+        _value = Ensure.IsNotNull(value);
     }
 
     /// <summary>

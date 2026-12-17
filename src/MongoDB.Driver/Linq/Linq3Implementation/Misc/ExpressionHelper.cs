@@ -24,7 +24,7 @@ internal static class ExpressionHelper
 {
     public static LambdaExpression UnquoteLambda(Expression expression)
     {
-        Ensure.IsNotNull(expression, nameof(expression));
+        Ensure.IsNotNull(expression);
         Ensure.That(expression.NodeType == ExpressionType.Quote, "NodeType must be Quote.", nameof(expression));
         var unaryExpression = (UnaryExpression)expression;
         return (LambdaExpression)unaryExpression.Operand;
@@ -32,8 +32,8 @@ internal static class ExpressionHelper
 
     public static LambdaExpression UnquoteLambdaIfQueryableMethod(MethodInfo method, Expression expression)
     {
-        Ensure.IsNotNull(method, nameof(method));
-        Ensure.IsNotNull(expression, nameof(expression));
+        Ensure.IsNotNull(method);
+        Ensure.IsNotNull(expression);
 
         var declaringType = method.DeclaringType;
         if (declaringType == typeof(Queryable) || declaringType == typeof(MongoQueryable))

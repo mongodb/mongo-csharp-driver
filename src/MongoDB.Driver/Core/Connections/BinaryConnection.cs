@@ -70,12 +70,12 @@ internal sealed class BinaryConnection : IConnection
         TimeSpan socketReadTimeout,
         TimeSpan socketWriteTimeout)
     {
-        Ensure.IsNotNull(serverId, nameof(serverId));
-        _endPoint = Ensure.IsNotNull(endPoint, nameof(endPoint));
-        _settings = Ensure.IsNotNull(settings, nameof(settings));
-        _streamFactory = Ensure.IsNotNull(streamFactory, nameof(streamFactory));
-        _connectionInitializer = Ensure.IsNotNull(connectionInitializer, nameof(connectionInitializer));
-        Ensure.IsNotNull(eventSubscriber, nameof(eventSubscriber));
+        Ensure.IsNotNull(serverId);
+        _endPoint = Ensure.IsNotNull(endPoint);
+        _settings = Ensure.IsNotNull(settings);
+        _streamFactory = Ensure.IsNotNull(streamFactory);
+        _connectionInitializer = Ensure.IsNotNull(connectionInitializer);
+        Ensure.IsNotNull(eventSubscriber);
 
         _connectionId = new ConnectionId(serverId, settings.ConnectionIdLocalValueProvider());
         _state = new InterlockedInt32(State.Initial);
@@ -561,7 +561,7 @@ internal sealed class BinaryConnection : IConnection
 
     public void SendMessage(OperationContext operationContext, RequestCommandMessage message, MessageEncoderSettings messageEncoderSettings)
     {
-        Ensure.IsNotNull(message, nameof(message));
+        Ensure.IsNotNull(message);
         ThrowIfCancelledOrDisposedOrNotOpen(operationContext);
 
         var helper = new SendMessageHelper(this, message, messageEncoderSettings);
@@ -597,7 +597,7 @@ internal sealed class BinaryConnection : IConnection
 
     public async Task SendMessageAsync(OperationContext operationContext, RequestCommandMessage message, MessageEncoderSettings messageEncoderSettings)
     {
-        Ensure.IsNotNull(message, nameof(message));
+        Ensure.IsNotNull(message);
         ThrowIfCancelledOrDisposedOrNotOpen(operationContext);
 
         var helper = new SendMessageHelper(this, message, messageEncoderSettings);

@@ -35,7 +35,7 @@ internal sealed class ExternalCredentialsAuthenticators
 
     internal ExternalCredentialsAuthenticators(IHttpClientWrapper httpClientWrapper)
     {
-        _httpClientWrapper = Ensure.IsNotNull(httpClientWrapper, nameof(httpClientWrapper));
+        _httpClientWrapper = Ensure.IsNotNull(httpClientWrapper);
         _azureExternalAuthenticationCredentialsProvider = new Lazy<IExternalAuthenticationCredentialsProvider<AzureCredentials>>(() => new CacheableCredentialsProvider<AzureCredentials>(new AzureAuthenticationCredentialsProvider(_httpClientWrapper)), isThreadSafe: true);
         _gcpExternalAuthenticationCredentialsProvider = new Lazy<IExternalAuthenticationCredentialsProvider<GcpCredentials>>(() => new GcpAuthenticationCredentialsProvider(_httpClientWrapper), isThreadSafe: true);
     }

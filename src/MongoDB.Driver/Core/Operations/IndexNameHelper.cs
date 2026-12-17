@@ -23,7 +23,7 @@ internal static class IndexNameHelper
 {
     public static string GetIndexName(BsonDocument keys)
     {
-        Ensure.IsNotNull(keys, nameof(keys));
+        Ensure.IsNotNull(keys);
         var sb = new StringBuilder();
 
         foreach (var element in keys)
@@ -59,7 +59,7 @@ internal static class IndexNameHelper
 
     public static string GetIndexName(string[] keyNames)
     {
-        Ensure.IsNotNull(keyNames, nameof(keyNames));
+        Ensure.IsNotNull(keyNames);
         var sb = new StringBuilder();
 
         foreach (var name in keyNames)

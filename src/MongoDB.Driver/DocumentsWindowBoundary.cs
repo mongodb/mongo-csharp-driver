@@ -36,7 +36,7 @@ public sealed class KeywordDocumentsWindowBoundary : DocumentsWindowBoundary
 
     internal KeywordDocumentsWindowBoundary(string keyword)
     {
-        _keyword = Ensure.IsNotNullOrEmpty(keyword, nameof(keyword));
+        _keyword = Ensure.IsNotNullOrEmpty(keyword);
     }
 
     /// <summary>

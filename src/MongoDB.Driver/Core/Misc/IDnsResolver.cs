@@ -25,7 +25,7 @@ internal class SrvRecord
 {
     public SrvRecord(DnsEndPoint endPoint, TimeSpan timeToLive)
     {
-        EndPoint = Ensure.IsNotNull(endPoint, nameof(endPoint));
+        EndPoint = Ensure.IsNotNull(endPoint);
         TimeToLive = timeToLive;
     }
 
@@ -37,7 +37,7 @@ internal class TxtRecord
 {
     public TxtRecord(List<string> strings)
     {
-        Strings = Ensure.IsNotNull(strings, nameof(strings));
+        Strings = Ensure.IsNotNull(strings);
     }
 
     public List<string> Strings { get; }

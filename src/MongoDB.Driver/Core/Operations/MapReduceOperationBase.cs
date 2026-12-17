@@ -48,10 +48,10 @@ internal abstract class MapReduceOperationBase
     /// <param name="messageEncoderSettings">The message encoder settings.</param>
     protected MapReduceOperationBase(CollectionNamespace collectionNamespace, BsonJavaScript mapFunction, BsonJavaScript reduceFunction, MessageEncoderSettings messageEncoderSettings)
     {
-        _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
-        _mapFunction = Ensure.IsNotNull(mapFunction, nameof(mapFunction));
-        _reduceFunction = Ensure.IsNotNull(reduceFunction, nameof(reduceFunction));
-        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings, nameof(messageEncoderSettings));
+        _collectionNamespace = Ensure.IsNotNull(collectionNamespace);
+        _mapFunction = Ensure.IsNotNull(mapFunction);
+        _reduceFunction = Ensure.IsNotNull(reduceFunction);
+        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings);
     }
 
     /// <summary>
@@ -133,7 +133,7 @@ internal abstract class MapReduceOperationBase
     public TimeSpan? MaxTime
     {
         get { return _maxTime; }
-        set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value, nameof(value)); }
+        set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value); }
     }
 
     /// <summary>

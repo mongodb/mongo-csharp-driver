@@ -31,7 +31,7 @@ public sealed class CollectionNamespace : IEquatable<CollectionNamespace>
     /// <returns>A CollectionNamespace.</returns>
     public static CollectionNamespace FromFullName(string fullName)
     {
-        Ensure.IsNotNull(fullName, nameof(fullName));
+        Ensure.IsNotNull(fullName);
 
         var index = fullName.IndexOf('.');
         if (index > -1)
@@ -75,7 +75,7 @@ public sealed class CollectionNamespace : IEquatable<CollectionNamespace>
     /// <param name="collectionName">The name of the collection.</param>
     public CollectionNamespace(DatabaseNamespace databaseNamespace, string collectionName)
     {
-        _databaseNamespace = Ensure.IsNotNull(databaseNamespace, nameof(databaseNamespace));
+        _databaseNamespace = Ensure.IsNotNull(databaseNamespace);
         _collectionName = Ensure.That(collectionName, IsValid, nameof(collectionName), "Collection names must be non-empty and not contain the null character.");
         _fullName = _databaseNamespace.DatabaseName + "." + _collectionName;
     }

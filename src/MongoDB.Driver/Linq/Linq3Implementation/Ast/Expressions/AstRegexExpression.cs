@@ -33,8 +33,8 @@ internal sealed class AstRegexExpression : AstExpression
         AstExpression options = null)
     {
         _operator = @operator;
-        _input = Ensure.IsNotNull(input, nameof(input));
-        _regex = Ensure.IsNotNull(regex, nameof(regex));
+        _input = Ensure.IsNotNull(input);
+        _regex = Ensure.IsNotNull(regex);
         _options = options;
     }
 

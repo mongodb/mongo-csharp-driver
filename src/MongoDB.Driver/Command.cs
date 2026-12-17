@@ -36,8 +36,8 @@ public sealed class RenderedCommand<TResult>
     /// <param name="resultSerializer">The result serializer.</param>
     public RenderedCommand(BsonDocument document, IBsonSerializer<TResult> resultSerializer)
     {
-        _document = Ensure.IsNotNull(document, nameof(document));
-        _resultSerializer = Ensure.IsNotNull(resultSerializer, nameof(resultSerializer));
+        _document = Ensure.IsNotNull(document);
+        _resultSerializer = Ensure.IsNotNull(resultSerializer);
     }
 
     /// <summary>
@@ -111,7 +111,7 @@ public sealed class BsonDocumentCommand<TResult> : Command<TResult>
     /// <param name="resultSerializer">The result serializer.</param>
     public BsonDocumentCommand(BsonDocument document, IBsonSerializer<TResult> resultSerializer = null)
     {
-        _document = Ensure.IsNotNull(document, nameof(document));
+        _document = Ensure.IsNotNull(document);
         _resultSerializer = resultSerializer;
     }
 
@@ -156,7 +156,7 @@ public sealed class JsonCommand<TResult> : Command<TResult>
     /// <param name="resultSerializer">The result serializer.</param>
     public JsonCommand(string json, IBsonSerializer<TResult> resultSerializer = null)
     {
-        _json = Ensure.IsNotNullOrEmpty(json, nameof(json));
+        _json = Ensure.IsNotNullOrEmpty(json);
         _resultSerializer = resultSerializer; // can be null
     }
 
@@ -201,7 +201,7 @@ public sealed class ObjectCommand<TResult> : Command<TResult>
     /// <param name="resultSerializer">The result serializer.</param>
     public ObjectCommand(object obj, IBsonSerializer<TResult> resultSerializer = null)
     {
-        _obj = Ensure.IsNotNull(obj, nameof(obj));
+        _obj = Ensure.IsNotNull(obj);
         _resultSerializer = resultSerializer;
     }
 

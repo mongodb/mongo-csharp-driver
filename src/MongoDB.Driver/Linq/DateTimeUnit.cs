@@ -122,7 +122,7 @@ internal sealed class UnitOnlyDayTimeUnit : DateTimeUnit
 
     public UnitOnlyDayTimeUnit(string unit)
     {
-        _unit = Ensure.IsNotNullOrEmpty(unit, nameof(unit));
+        _unit = Ensure.IsNotNullOrEmpty(unit);
     }
 
     public override string StartOfWeek => throw new InvalidOperationException($"StartOfWeek is not valid for {nameof(UnitOnlyDayTimeUnit)}.");

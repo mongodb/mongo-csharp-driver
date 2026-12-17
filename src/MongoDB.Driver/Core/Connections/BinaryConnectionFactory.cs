@@ -47,10 +47,10 @@ internal sealed class BinaryConnectionFactory : IConnectionFactory
         TimeSpan? socketReadTimeout,
         TimeSpan? socketWriteTimeout)
     {
-        _settings = Ensure.IsNotNull(settings, nameof(settings));
-        _streamFactory = Ensure.IsNotNull(streamFactory, nameof(streamFactory));
-        _eventSubscriber = Ensure.IsNotNull(eventSubscriber, nameof(eventSubscriber));
-        Ensure.IsNotNull(clientMetadata, nameof(clientMetadata));
+        _settings = Ensure.IsNotNull(settings);
+        _streamFactory = Ensure.IsNotNull(streamFactory);
+        _eventSubscriber = Ensure.IsNotNull(eventSubscriber);
+        Ensure.IsNotNull(clientMetadata);
         _connectionInitializer = new ConnectionInitializer(clientMetadata, settings.Compressors, serverApi);
         _loggerFactory = loggerFactory;
         _tracingOptions = tracingOptions;
@@ -62,8 +62,8 @@ internal sealed class BinaryConnectionFactory : IConnectionFactory
 
     public IConnection CreateConnection(ServerId serverId, EndPoint endPoint)
     {
-        Ensure.IsNotNull(serverId, nameof(serverId));
-        Ensure.IsNotNull(endPoint, nameof(endPoint));
+        Ensure.IsNotNull(serverId);
+        Ensure.IsNotNull(endPoint);
         return new BinaryConnection(serverId,
             endPoint,
             _settings,

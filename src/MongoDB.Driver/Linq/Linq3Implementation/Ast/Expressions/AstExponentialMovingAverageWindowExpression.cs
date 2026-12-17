@@ -27,8 +27,8 @@ internal sealed class AstExponentialMovingAverageWindowExpression : AstWindowExp
 
     public AstExponentialMovingAverageWindowExpression(AstExpression arg, ExponentialMovingAverageWeighting weighting, AstWindow window)
     {
-        _arg = Ensure.IsNotNull(arg, nameof(arg));
-        _weighting = Ensure.IsNotNull(weighting, nameof(weighting));
+        _arg = Ensure.IsNotNull(arg);
+        _weighting = Ensure.IsNotNull(weighting);
         _window = window;
     }
 

@@ -24,8 +24,8 @@ internal sealed class AstEncStrExpression : AstExpression
     public AstEncStrExpression(AstEncStrOperator @operator, AstExpression input, AstExpression value)
     {
         Operator = @operator;
-        Input = Ensure.IsNotNull(input, nameof(input));
-        Value = Ensure.IsNotNull(value, nameof(value));
+        Input = Ensure.IsNotNull(input);
+        Value = Ensure.IsNotNull(value);
     }
 
     public AstEncStrOperator Operator { get; }

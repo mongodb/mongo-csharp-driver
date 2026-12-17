@@ -43,8 +43,8 @@ internal sealed class CountOperation : IReadOperation<long>, IExecutableInRetrya
 
     public CountOperation(CollectionNamespace collectionNamespace, MessageEncoderSettings messageEncoderSettings)
     {
-        _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
-        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings, nameof(messageEncoderSettings));
+        _collectionNamespace = Ensure.IsNotNull(collectionNamespace);
+        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings);
     }
 
     public Collation Collation
@@ -85,7 +85,7 @@ internal sealed class CountOperation : IReadOperation<long>, IExecutableInRetrya
     public TimeSpan? MaxTime
     {
         get { return _maxTime; }
-        set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value, nameof(value)); }
+        set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value); }
     }
 
     public MessageEncoderSettings MessageEncoderSettings
@@ -98,7 +98,7 @@ internal sealed class CountOperation : IReadOperation<long>, IExecutableInRetrya
     public ReadConcern ReadConcern
     {
         get { return _readConcern; }
-        set { _readConcern = Ensure.IsNotNull(value, nameof(value)); }
+        set { _readConcern = Ensure.IsNotNull(value); }
     }
 
     public bool EnableOverloadRetargeting
@@ -146,7 +146,7 @@ internal sealed class CountOperation : IReadOperation<long>, IExecutableInRetrya
 
     public long Execute(OperationContext operationContext, IReadBinding binding)
     {
-        Ensure.IsNotNull(binding, nameof(binding));
+        Ensure.IsNotNull(binding);
 
         using (BeginOperation())
         using (var context = new RetryableReadContext(binding, _retryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting))
@@ -164,7 +164,7 @@ internal sealed class CountOperation : IReadOperation<long>, IExecutableInRetrya
 
     public async Task<long> ExecuteAsync(OperationContext operationContext, IReadBinding binding)
     {
-        Ensure.IsNotNull(binding, nameof(binding));
+        Ensure.IsNotNull(binding);
 
         using (BeginOperation())
         using (var context = new RetryableReadContext(binding, _retryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting))

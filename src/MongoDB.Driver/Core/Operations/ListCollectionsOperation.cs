@@ -40,8 +40,8 @@ internal sealed class ListCollectionsOperation : IReadOperation<IAsyncCursor<Bso
         DatabaseNamespace databaseNamespace,
         MessageEncoderSettings messageEncoderSettings)
     {
-        _databaseNamespace = Ensure.IsNotNull(databaseNamespace, nameof(databaseNamespace));
-        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings, nameof(messageEncoderSettings));
+        _databaseNamespace = Ensure.IsNotNull(databaseNamespace);
+        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings);
     }
 
     public bool? AuthorizedCollections
@@ -108,7 +108,7 @@ internal sealed class ListCollectionsOperation : IReadOperation<IAsyncCursor<Bso
 
     public IAsyncCursor<BsonDocument> Execute(OperationContext operationContext, IReadBinding binding)
     {
-        Ensure.IsNotNull(binding, nameof(binding));
+        Ensure.IsNotNull(binding);
 
         using (BeginOperation())
         {
@@ -121,7 +121,7 @@ internal sealed class ListCollectionsOperation : IReadOperation<IAsyncCursor<Bso
 
     public IAsyncCursor<BsonDocument> Execute(OperationContext operationContext, RetryableReadContext context)
     {
-        Ensure.IsNotNull(context, nameof(context));
+        Ensure.IsNotNull(context);
 
         using (BeginOperation())
         {
@@ -146,7 +146,7 @@ internal sealed class ListCollectionsOperation : IReadOperation<IAsyncCursor<Bso
 
     public async Task<IAsyncCursor<BsonDocument>> ExecuteAsync(OperationContext operationContext, IReadBinding binding)
     {
-        Ensure.IsNotNull(binding, nameof(binding));
+        Ensure.IsNotNull(binding);
 
         using (BeginOperation())
         {
@@ -159,7 +159,7 @@ internal sealed class ListCollectionsOperation : IReadOperation<IAsyncCursor<Bso
 
     public async Task<IAsyncCursor<BsonDocument>> ExecuteAsync(OperationContext operationContext, RetryableReadContext context)
     {
-        Ensure.IsNotNull(context, nameof(context));
+        Ensure.IsNotNull(context);
 
         using (BeginOperation())
         {

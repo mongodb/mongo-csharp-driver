@@ -91,8 +91,8 @@ public sealed class DocumentsWindow : SetWindowFieldsWindow
     /// <param name="upperBoundary">The upper boundary.</param>
     internal DocumentsWindow(DocumentsWindowBoundary lowerBoundary, DocumentsWindowBoundary upperBoundary)
     {
-        _lowerBoundary = Ensure.IsNotNull(lowerBoundary, nameof(lowerBoundary));
-        _upperBoundary = Ensure.IsNotNull(upperBoundary, nameof(upperBoundary));
+        _lowerBoundary = Ensure.IsNotNull(lowerBoundary);
+        _upperBoundary = Ensure.IsNotNull(upperBoundary);
     }
 
     /// <summary>

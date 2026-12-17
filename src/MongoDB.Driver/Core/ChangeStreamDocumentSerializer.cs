@@ -36,7 +36,7 @@ public class ChangeStreamDocumentSerializer<TDocument> : BsonDocumentBackedClass
     public ChangeStreamDocumentSerializer(
         IBsonSerializer<TDocument> documentSerializer)
     {
-        _documentSerializer = Ensure.IsNotNull(documentSerializer, nameof(documentSerializer));
+        _documentSerializer = Ensure.IsNotNull(documentSerializer);
 
         RegisterMember("ClusterTime", "clusterTime", BsonTimestampSerializer.Instance);
         RegisterMember("CollectionNamespace", "ns", ChangeStreamDocumentCollectionNamespaceSerializer.Instance);

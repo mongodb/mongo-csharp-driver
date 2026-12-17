@@ -28,7 +28,7 @@ internal sealed class AstUnsetStage : AstStage
 
     public AstUnsetStage(IEnumerable<string> fields)
     {
-        _fields = Ensure.IsNotNull(fields, nameof(fields)).AsReadOnlyList();
+        _fields = Ensure.IsNotNull(fields).AsReadOnlyList();
     }
 
     public IReadOnlyList<string> Fields => _fields;

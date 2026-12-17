@@ -99,7 +99,7 @@ public sealed class BsonDocumentSortDefinition<TDocument> : SortDefinition<TDocu
     /// <param name="document">The document.</param>
     public BsonDocumentSortDefinition(BsonDocument document)
     {
-        _document = Ensure.IsNotNull(document, nameof(document));
+        _document = Ensure.IsNotNull(document);
     }
 
     /// <summary>
@@ -131,7 +131,7 @@ public sealed class JsonSortDefinition<TDocument> : SortDefinition<TDocument>
     /// <param name="json">The json.</param>
     public JsonSortDefinition(string json)
     {
-        _json = Ensure.IsNotNullOrEmpty(json, nameof(json));
+        _json = Ensure.IsNotNullOrEmpty(json);
     }
 
     /// <summary>
@@ -163,7 +163,7 @@ public sealed class ObjectSortDefinition<TDocument> : SortDefinition<TDocument>
     /// <param name="obj">The object.</param>
     public ObjectSortDefinition(object obj)
     {
-        _obj = Ensure.IsNotNull(obj, nameof(obj));
+        _obj = Ensure.IsNotNull(obj);
     }
 
     /// <summary>

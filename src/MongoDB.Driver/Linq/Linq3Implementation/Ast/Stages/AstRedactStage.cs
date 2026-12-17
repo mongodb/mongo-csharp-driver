@@ -26,7 +26,7 @@ internal sealed class AstRedactStage : AstStage
 
     public AstRedactStage(AstExpression expression)
     {
-        _expression = Ensure.IsNotNull(expression, nameof(expression));
+        _expression = Ensure.IsNotNull(expression);
     }
 
     public AstExpression Expression => _expression;

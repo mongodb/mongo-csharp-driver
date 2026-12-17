@@ -38,7 +38,7 @@ internal static class AstPickAccumulatorOperatorExtensions
         {
             case AstPickAccumulatorOperator.Bottom:
             case AstPickAccumulatorOperator.Top:
-                return Ensure.IsNull(n, nameof(n));
+                return Ensure.IsNull(n);
 
             case AstPickAccumulatorOperator.BottomN:
             case AstPickAccumulatorOperator.FirstN:
@@ -46,7 +46,7 @@ internal static class AstPickAccumulatorOperatorExtensions
             case AstPickAccumulatorOperator.MaxN:
             case AstPickAccumulatorOperator.MinN:
             case AstPickAccumulatorOperator.TopN:
-                return Ensure.IsNotNull(n, nameof(n));
+                return Ensure.IsNotNull(n);
 
             default:
                 throw new InvalidOperationException($"Invalid operator: {@operator}.");
@@ -61,13 +61,13 @@ internal static class AstPickAccumulatorOperatorExtensions
             case AstPickAccumulatorOperator.BottomN:
             case AstPickAccumulatorOperator.Top:
             case AstPickAccumulatorOperator.TopN:
-                return Ensure.IsNotNull(sortBy, nameof(sortBy));
+                return Ensure.IsNotNull(sortBy);
 
             case AstPickAccumulatorOperator.FirstN:
             case AstPickAccumulatorOperator.LastN:
             case AstPickAccumulatorOperator.MaxN:
             case AstPickAccumulatorOperator.MinN:
-                return Ensure.IsNull(sortBy, nameof(sortBy));
+                return Ensure.IsNull(sortBy);
 
             default:
                 throw new InvalidOperationException($"Invalid operator: {@operator}.");

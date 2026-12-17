@@ -37,7 +37,7 @@ internal sealed class RetryableReadContext : IDisposable
 
     public RetryableReadContext(IReadBinding binding, bool retryRequested, int maxAdaptiveRetries, bool enableOverloadRetargeting, IRandom random = null)
     {
-        _binding = Ensure.IsNotNull(binding, nameof(binding));
+        _binding = Ensure.IsNotNull(binding);
         _retryRequested = retryRequested;
         _maxAdaptiveRetries = maxAdaptiveRetries;
         _enableOverloadRetargeting = enableOverloadRetargeting;
@@ -138,14 +138,14 @@ internal sealed class RetryableReadContext : IDisposable
 
     private void ReplaceChannel(IChannelHandle channel)
     {
-        Ensure.IsNotNull(channel, nameof(channel));
+        Ensure.IsNotNull(channel);
         _channel?.Dispose();
         _channel = channel;
     }
 
     private void ReplaceChannelSource(IChannelSourceHandle channelSource)
     {
-        Ensure.IsNotNull(channelSource, nameof(channelSource));
+        Ensure.IsNotNull(channelSource);
         _channelSource?.Dispose();
         _channel?.Dispose();
         _channelSource = channelSource;

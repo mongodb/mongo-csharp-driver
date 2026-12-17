@@ -41,11 +41,11 @@ internal sealed class MongoDatabase : IMongoDatabase
 
     public MongoDatabase(IMongoClient client, DatabaseNamespace databaseNamespace, MongoDatabaseSettings settings, IClusterInternal cluster, IOperationExecutor operationExecutor)
     {
-        _client = Ensure.IsNotNull(client, nameof(client));
-        _databaseNamespace = Ensure.IsNotNull(databaseNamespace, nameof(databaseNamespace));
-        _settings = Ensure.IsNotNull(settings, nameof(settings)).Freeze();
-        _cluster = Ensure.IsNotNull(cluster, nameof(cluster));
-        _operationExecutor = Ensure.IsNotNull(operationExecutor, nameof(operationExecutor));
+        _client = Ensure.IsNotNull(client);
+        _databaseNamespace = Ensure.IsNotNull(databaseNamespace);
+        _settings = Ensure.IsNotNull(settings).Freeze();
+        _cluster = Ensure.IsNotNull(cluster);
+        _operationExecutor = Ensure.IsNotNull(operationExecutor);
     }
 
     public IMongoClient Client => _client;
@@ -60,8 +60,8 @@ internal sealed class MongoDatabase : IMongoDatabase
 
     public IAsyncCursor<TResult> Aggregate<TResult>(IClientSessionHandle session, PipelineDefinition<NoPipelineInput, TResult> pipeline, AggregateOptions options, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNull(pipeline);
         options ??= new AggregateOptions();
 
         var renderArgs = GetRenderArgs(NoPipelineInputSerializer.Instance, options.TranslationOptions);
@@ -87,8 +87,8 @@ internal sealed class MongoDatabase : IMongoDatabase
 
     public async Task<IAsyncCursor<TResult>> AggregateAsync<TResult>(IClientSessionHandle session, PipelineDefinition<NoPipelineInput, TResult> pipeline, AggregateOptions options, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNull(pipeline);
         options ??= new AggregateOptions();
 
         var renderArgs = GetRenderArgs(NoPipelineInputSerializer.Instance, options.TranslationOptions);
@@ -114,8 +114,8 @@ internal sealed class MongoDatabase : IMongoDatabase
 
     public void AggregateToCollection<TResult>(IClientSessionHandle session, PipelineDefinition<NoPipelineInput, TResult> pipeline, AggregateOptions options, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNull(pipeline);
         options ??= new AggregateOptions();
 
         var renderArgs = GetRenderArgs(NoPipelineInputSerializer.Instance, options.TranslationOptions);
@@ -137,8 +137,8 @@ internal sealed class MongoDatabase : IMongoDatabase
 
     public Task AggregateToCollectionAsync<TResult>(IClientSessionHandle session, PipelineDefinition<NoPipelineInput, TResult> pipeline, AggregateOptions options, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNull(pipeline);
         options ??= new AggregateOptions();
 
         var renderArgs = GetRenderArgs(NoPipelineInputSerializer.Instance, options.TranslationOptions);
@@ -160,8 +160,8 @@ internal sealed class MongoDatabase : IMongoDatabase
 
     public void CreateCollection(IClientSessionHandle session, string name, CreateCollectionOptions options, CancellationToken cancellationToken)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNullOrEmpty(name, nameof(name));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNullOrEmpty(name);
 
         if (options == null)
         {
@@ -197,8 +197,8 @@ internal sealed class MongoDatabase : IMongoDatabase
 
     public async Task CreateCollectionAsync(IClientSessionHandle session, string name, CreateCollectionOptions options, CancellationToken cancellationToken)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNullOrEmpty(name, nameof(name));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNullOrEmpty(name);
 
         if (options == null)
         {
@@ -234,10 +234,10 @@ internal sealed class MongoDatabase : IMongoDatabase
 
     public void CreateView<TDocument, TResult>(IClientSessionHandle session, string viewName, string viewOn, PipelineDefinition<TDocument, TResult> pipeline, CreateViewOptions<TDocument> options = null, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNull(viewName, nameof(viewName));
-        Ensure.IsNotNull(viewOn, nameof(viewOn));
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNull(viewName);
+        Ensure.IsNotNull(viewOn);
+        Ensure.IsNotNull(pipeline);
 
         var operation = CreateCreateViewOperation(viewName, viewOn, pipeline, options);
         ExecuteWriteOperation(session, operation, options?.Timeout, viewName, cancellationToken);
@@ -251,10 +251,10 @@ internal sealed class MongoDatabase : IMongoDatabase
 
     public Task CreateViewAsync<TDocument, TResult>(IClientSessionHandle session, string viewName, string viewOn, PipelineDefinition<TDocument, TResult> pipeline, CreateViewOptions<TDocument> options = null, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNull(viewName, nameof(viewName));
-        Ensure.IsNotNull(viewOn, nameof(viewOn));
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNull(viewName);
+        Ensure.IsNotNull(viewOn);
+        Ensure.IsNotNull(pipeline);
 
         var operation = CreateCreateViewOperation(viewName, viewOn, pipeline, options);
         return ExecuteWriteOperationAsync(session, operation, options?.Timeout, viewName, cancellationToken);
@@ -278,8 +278,8 @@ internal sealed class MongoDatabase : IMongoDatabase
 
     public void DropCollection(IClientSessionHandle session, string name, DropCollectionOptions options, CancellationToken cancellationToken)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNullOrEmpty(name, nameof(name));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNullOrEmpty(name);
 
         var collectionNamespace = new CollectionNamespace(_databaseNamespace, name);
         var encryptedFields = GetEffectiveEncryptedFields(session, collectionNamespace, options, cancellationToken);
@@ -301,8 +301,8 @@ internal sealed class MongoDatabase : IMongoDatabase
 
     public async Task DropCollectionAsync(IClientSessionHandle session, string name, DropCollectionOptions options, CancellationToken cancellationToken)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNullOrEmpty(name, nameof(name));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNullOrEmpty(name);
 
         var collectionNamespace = new CollectionNamespace(_databaseNamespace, name);
         var encryptedFields = await GetEffectiveEncryptedFieldsAsync(session, collectionNamespace, options, cancellationToken).ConfigureAwait(false);
@@ -312,7 +312,7 @@ internal sealed class MongoDatabase : IMongoDatabase
 
     public IMongoCollection<TDocument> GetCollection<TDocument>(string name, MongoCollectionSettings settings)
     {
-        Ensure.IsNotNullOrEmpty(name, nameof(name));
+        Ensure.IsNotNullOrEmpty(name);
 
         settings = settings == null ?
             new MongoCollectionSettings() :
@@ -331,7 +331,7 @@ internal sealed class MongoDatabase : IMongoDatabase
 
     public IAsyncCursor<string> ListCollectionNames(IClientSessionHandle session, ListCollectionNamesOptions options = null, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
+        Ensure.IsNotNull(session);
         var operation = CreateListCollectionNamesOperation(options);
         var readPreference = session.GetEffectiveReadPreference(ReadPreference.Primary);
         var cursor = ExecuteReadOperation(session, operation, readPreference, options?.Timeout, cancellationToken);
@@ -346,7 +346,7 @@ internal sealed class MongoDatabase : IMongoDatabase
 
     public async Task<IAsyncCursor<string>> ListCollectionNamesAsync(IClientSessionHandle session, ListCollectionNamesOptions options = null, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
+        Ensure.IsNotNull(session);
         var operation = CreateListCollectionNamesOperation(options);
         var readPreference = session.GetEffectiveReadPreference(ReadPreference.Primary);
         var cursor = await ExecuteReadOperationAsync(session, operation, readPreference, options?.Timeout, cancellationToken).ConfigureAwait(false);
@@ -361,7 +361,7 @@ internal sealed class MongoDatabase : IMongoDatabase
 
     public IAsyncCursor<BsonDocument> ListCollections(IClientSessionHandle session, ListCollectionsOptions options, CancellationToken cancellationToken)
     {
-        Ensure.IsNotNull(session, nameof(session));
+        Ensure.IsNotNull(session);
         var operation = CreateListCollectionsOperation(options);
         var readPreference = session.GetEffectiveReadPreference(ReadPreference.Primary);
         return ExecuteReadOperation(session, operation, readPreference, options?.Timeout, cancellationToken);
@@ -375,7 +375,7 @@ internal sealed class MongoDatabase : IMongoDatabase
 
     public Task<IAsyncCursor<BsonDocument>> ListCollectionsAsync(IClientSessionHandle session, ListCollectionsOptions options, CancellationToken cancellationToken)
     {
-        Ensure.IsNotNull(session, nameof(session));
+        Ensure.IsNotNull(session);
         var operation = CreateListCollectionsOperation(options);
         var readPreference = session.GetEffectiveReadPreference(ReadPreference.Primary);
         return ExecuteReadOperationAsync(session, operation, readPreference, options?.Timeout, cancellationToken);
@@ -389,9 +389,9 @@ internal sealed class MongoDatabase : IMongoDatabase
 
     public void RenameCollection(IClientSessionHandle session, string oldName, string newName, RenameCollectionOptions options, CancellationToken cancellationToken)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNullOrEmpty(oldName, nameof(oldName));
-        Ensure.IsNotNullOrEmpty(newName, nameof(newName));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNullOrEmpty(oldName);
+        Ensure.IsNotNullOrEmpty(newName);
 
         var operation = CreateRenameCollectionOperation(oldName, newName, options);
         ExecuteWriteOperation(session, operation, options?.Timeout, null, cancellationToken);
@@ -405,9 +405,9 @@ internal sealed class MongoDatabase : IMongoDatabase
 
     public Task RenameCollectionAsync(IClientSessionHandle session, string oldName, string newName, RenameCollectionOptions options, CancellationToken cancellationToken)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNullOrEmpty(oldName, nameof(oldName));
-        Ensure.IsNotNullOrEmpty(newName, nameof(newName));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNullOrEmpty(oldName);
+        Ensure.IsNotNullOrEmpty(newName);
 
         var operation = CreateRenameCollectionOperation(oldName, newName, options);
         return ExecuteWriteOperationAsync(session, operation, options?.Timeout, null, cancellationToken);
@@ -421,8 +421,8 @@ internal sealed class MongoDatabase : IMongoDatabase
 
     public TResult RunCommand<TResult>(IClientSessionHandle session, Command<TResult> command, ReadPreference readPreference = null, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNull(command, nameof(command));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNull(command);
 
         var operation = CreateRunCommandOperation(command);
         var effectiveReadPreference = readPreference;
@@ -443,8 +443,8 @@ internal sealed class MongoDatabase : IMongoDatabase
 
     public Task<TResult> RunCommandAsync<TResult>(IClientSessionHandle session, Command<TResult> command, ReadPreference readPreference = null, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNull(command, nameof(command));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNull(command);
 
         var operation = CreateRunCommandOperation(command);
         var effectiveReadPreference = readPreference;
@@ -472,8 +472,8 @@ internal sealed class MongoDatabase : IMongoDatabase
         ChangeStreamOptions options = null,
         CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNull(pipeline);
 
         var operation = CreateChangeStreamOperation(pipeline, options);
         return ExecuteReadOperation(session, operation, options?.Timeout, cancellationToken);
@@ -494,8 +494,8 @@ internal sealed class MongoDatabase : IMongoDatabase
         ChangeStreamOptions options = null,
         CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNull(pipeline);
 
         var operation = CreateChangeStreamOperation(pipeline, options);
         return ExecuteReadOperationAsync(session, operation, options?.Timeout, cancellationToken);
@@ -503,7 +503,7 @@ internal sealed class MongoDatabase : IMongoDatabase
 
     public IMongoDatabase WithReadConcern(ReadConcern readConcern)
     {
-        Ensure.IsNotNull(readConcern, nameof(readConcern));
+        Ensure.IsNotNull(readConcern);
         var newSettings = _settings.Clone();
         newSettings.ReadConcern = readConcern;
         return new MongoDatabase(_client, _databaseNamespace, newSettings, _cluster, _operationExecutor);
@@ -511,7 +511,7 @@ internal sealed class MongoDatabase : IMongoDatabase
 
     public IMongoDatabase WithReadPreference(ReadPreference readPreference)
     {
-        Ensure.IsNotNull(readPreference, nameof(readPreference));
+        Ensure.IsNotNull(readPreference);
         var newSettings = _settings.Clone();
         newSettings.ReadPreference = readPreference;
         return new MongoDatabase(_client, _databaseNamespace, newSettings, _cluster, _operationExecutor);
@@ -519,7 +519,7 @@ internal sealed class MongoDatabase : IMongoDatabase
 
     public IMongoDatabase WithWriteConcern(WriteConcern writeConcern)
     {
-        Ensure.IsNotNull(writeConcern, nameof(writeConcern));
+        Ensure.IsNotNull(writeConcern);
         var newSettings = _settings.Clone();
         newSettings.WriteConcern = writeConcern;
         return new MongoDatabase(_client, _databaseNamespace, newSettings, _cluster, _operationExecutor);

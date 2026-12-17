@@ -34,7 +34,7 @@ public sealed class SearchFuzzyOptions
     public int? MaxEdits
     {
         get => _maxEdits;
-        set => _maxEdits = Ensure.IsNullOrBetween(value, 1, 2, nameof(value));
+        set => _maxEdits = Ensure.IsNullOrBetween(value, 1, 2);
     }
 
     /// <summary>
@@ -43,7 +43,7 @@ public sealed class SearchFuzzyOptions
     public int? MaxExpansions
     {
         get => _maxExpansions;
-        set => _maxExpansions = Ensure.IsNullOrGreaterThanZero(value, nameof(value));
+        set => _maxExpansions = Ensure.IsNullOrGreaterThanZero(value);
     }
 
     /// <summary>
@@ -53,7 +53,7 @@ public sealed class SearchFuzzyOptions
     public int? PrefixLength
     {
         get => _prefixLength;
-        set => _prefixLength = Ensure.IsNullOrGreaterThanOrEqualToZero(value, nameof(value));
+        set => _prefixLength = Ensure.IsNullOrGreaterThanOrEqualToZero(value);
     }
 
     internal BsonDocument Render()

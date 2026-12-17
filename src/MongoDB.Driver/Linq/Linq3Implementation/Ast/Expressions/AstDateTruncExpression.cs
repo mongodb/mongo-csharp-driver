@@ -34,8 +34,8 @@ internal sealed class AstDateTruncExpression : AstExpression
         AstExpression timezone = null,
         AstExpression startOfWeek = null)
     {
-        _date = Ensure.IsNotNull(date, nameof(date));
-        _unit = Ensure.IsNotNull(unit, nameof(unit));
+        _date = Ensure.IsNotNull(date);
+        _unit = Ensure.IsNotNull(unit);
         _binSize = binSize;
         _timezone = timezone;
         _startOfWeek = startOfWeek;

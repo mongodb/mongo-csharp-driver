@@ -54,18 +54,18 @@ internal abstract class Server : IClusterableServer, IConnectionExceptionHandler
         EventLogger<LogCategories.SDAM> eventLogger)
     {
 
-        _clusterClock = Ensure.IsNotNull(clusterClock, nameof(clusterClock));
+        _clusterClock = Ensure.IsNotNull(clusterClock);
         _directConnection = directConnection;
-        _settings = Ensure.IsNotNull(settings, nameof(settings));
-        _endPoint = Ensure.IsNotNull(endPoint, nameof(endPoint));
+        _settings = Ensure.IsNotNull(settings);
+        _endPoint = Ensure.IsNotNull(endPoint);
 
         _serverId = new ServerId(clusterId, endPoint);
-        _connectionPool = Ensure.IsNotNull(connectionPoolFactory, nameof(connectionPoolFactory)).CreateConnectionPool(_serverId, endPoint, this);
+        _connectionPool = Ensure.IsNotNull(connectionPoolFactory).CreateConnectionPool(_serverId, endPoint, this);
         _state = new InterlockedInt32(State.Initial);
         _serverApi = serverApi;
         _outstandingOperationsCount = 0;
 
-        _eventLogger = Ensure.IsNotNull(eventLogger, nameof(eventLogger));
+        _eventLogger = Ensure.IsNotNull(eventLogger);
     }
 
     public event EventHandler<ServerDescriptionChangedEventArgs> DescriptionChanged;

@@ -26,7 +26,7 @@ internal sealed class UpdateRequest : WriteRequest
         : base(WriteRequestType.Update)
     {
         UpdateType = updateType;
-        Filter = Ensure.IsNotNull(filter, nameof(filter));
+        Filter = Ensure.IsNotNull(filter);
         Update = EnsureUpdateIsValid(update, updateType);
     }
 
@@ -44,7 +44,7 @@ internal sealed class UpdateRequest : WriteRequest
 
     private static BsonValue EnsureUpdateIsValid(BsonValue update, UpdateType updateType)
     {
-        Ensure.IsNotNull(update, nameof(update));
+        Ensure.IsNotNull(update);
 
         if (updateType == UpdateType.Update)
         {

@@ -26,7 +26,7 @@ internal sealed class AstDocumentsStage : AstStage
 
     public AstDocumentsStage(AstExpression documents)
     {
-        _documents = Ensure.IsNotNull(documents, nameof(documents));
+        _documents = Ensure.IsNotNull(documents);
     }
 
     public new AstExpression Documents => _documents;

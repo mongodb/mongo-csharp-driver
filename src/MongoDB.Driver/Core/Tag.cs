@@ -38,8 +38,8 @@ public sealed class Tag : IEquatable<Tag>
     /// <param name="value">The value.</param>
     public Tag(string name, string value)
     {
-        _name = Ensure.IsNotNull(name, nameof(name));
-        _value = Ensure.IsNotNull(value, nameof(value));
+        _name = Ensure.IsNotNull(name);
+        _value = Ensure.IsNotNull(value);
     }
 
     /// <summary>

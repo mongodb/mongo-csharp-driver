@@ -527,7 +527,7 @@ internal static class WindowMethodToAggregationExpressionTranslator
         BsonSerializerRegistry serializerRegistry,
         ExpressionTranslationOptions translationOptions)
     {
-        Ensure.IsNotNull(sortBy, nameof(sortBy));
+        Ensure.IsNotNull(sortBy);
 
         // use reflection to call GetSortBySerializerGeneric because we don't know TDocument until runtime
         var sortByType = sortBy.GetType();

@@ -51,9 +51,9 @@ internal sealed class CreateSearchIndexesOperation : IWriteOperation<BsonDocumen
         IEnumerable<CreateSearchIndexRequest> requests,
         MessageEncoderSettings messageEncoderSettings)
     {
-        _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
-        _requests = Ensure.IsNotNull(requests, nameof(requests)).ToArray();
-        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings, nameof(messageEncoderSettings));
+        _collectionNamespace = Ensure.IsNotNull(collectionNamespace);
+        _requests = Ensure.IsNotNull(requests).ToArray();
+        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings);
     }
 
     public string OperationName => "createSearchIndexes";

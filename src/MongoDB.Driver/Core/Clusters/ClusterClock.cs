@@ -49,7 +49,7 @@ internal sealed class ClusterClock : IClusterClock
 
     public void AdvanceClusterTime(BsonDocument newClusterTime)
     {
-        Ensure.IsNotNull(newClusterTime, nameof(newClusterTime));
+        Ensure.IsNotNull(newClusterTime);
 
         BsonDocument currentClusterTime;
         BsonDocument newValue;

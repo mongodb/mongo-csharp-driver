@@ -64,7 +64,7 @@ public class MongoDatabaseSettings
         set
         {
             if (_isFrozen) { throw new InvalidOperationException("MongoDatabaseSettings is frozen."); }
-            _readConcern.Value = Ensure.IsNotNull(value, nameof(value));
+            _readConcern.Value = Ensure.IsNotNull(value);
         }
     }
 

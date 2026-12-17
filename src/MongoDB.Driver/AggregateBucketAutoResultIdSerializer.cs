@@ -52,7 +52,7 @@ public class AggregateBucketAutoResultIdSerializer<TValue> : ClassSerializerBase
     /// <param name="valueSerializer">The value serializer.</param>
     public AggregateBucketAutoResultIdSerializer(IBsonSerializer<TValue> valueSerializer)
     {
-        _valueSerializer = Ensure.IsNotNull(valueSerializer, nameof(valueSerializer));
+        _valueSerializer = Ensure.IsNotNull(valueSerializer);
     }
 
     /// <inheritdoc/>

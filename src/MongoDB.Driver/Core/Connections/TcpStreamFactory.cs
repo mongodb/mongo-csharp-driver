@@ -40,7 +40,7 @@ internal sealed class TcpStreamFactory : IStreamFactory
 
     public TcpStreamFactory(TcpStreamSettings settings)
     {
-        _settings = Ensure.IsNotNull(settings, nameof(settings));
+        _settings = Ensure.IsNotNull(settings);
     }
 
     public Stream CreateStream(EndPoint endPoint, CancellationToken cancellationToken)

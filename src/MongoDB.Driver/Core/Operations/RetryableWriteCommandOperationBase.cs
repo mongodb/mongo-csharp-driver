@@ -45,8 +45,8 @@ internal abstract class RetryableWriteCommandOperationBase : IWriteOperation<Bso
         DatabaseNamespace databaseNamespace,
         MessageEncoderSettings messageEncoderSettings)
     {
-        _databaseNamespace = Ensure.IsNotNull(databaseNamespace, nameof(databaseNamespace));
-        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings, nameof(messageEncoderSettings));
+        _databaseNamespace = Ensure.IsNotNull(databaseNamespace);
+        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings);
     }
 
     public BsonValue Comment
@@ -81,7 +81,7 @@ internal abstract class RetryableWriteCommandOperationBase : IWriteOperation<Bso
     public int? MaxBatchCount
     {
         get { return _maxBatchCount; }
-        set { _maxBatchCount = Ensure.IsNullOrGreaterThanZero(value, nameof(value)); }
+        set { _maxBatchCount = Ensure.IsNullOrGreaterThanZero(value); }
     }
 
     public MessageEncoderSettings MessageEncoderSettings

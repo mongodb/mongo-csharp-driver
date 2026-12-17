@@ -25,7 +25,7 @@ internal sealed class AstUniversalStage : AstStage
 
     public AstUniversalStage(BsonDocument stage)
     {
-        _stage = Ensure.IsNotNull(stage, nameof(stage));
+        _stage = Ensure.IsNotNull(stage);
     }
 
     public override AstNodeType NodeType => AstNodeType.UniversalStage;
