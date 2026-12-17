@@ -554,11 +554,16 @@ functions:
     - command: shell.exec
       type: test
       params:
+        shell: "bash"
         working_dir: mongo-csharp-driver
         include_expansions_in_env:
           - "FRAMEWORK"
         script: |
           ${PREPARE_SHELL}
+          if [ "${skip_EC2_auth_test}" = "true" ]; then
+             echo "This platform does not support the EC2 auth test, skipping..."
+             exit 0
+          fi
           DRIVERS_TOOLS=${DRIVERS_TOOLS} OS=${OS} ASSERT_NO_URI_CREDS=true evergreen/run-mongodb-aws-test.sh ec2
 
   run-aws-auth-test-with-aws-ECS-credentials:
@@ -1986,6 +1991,9 @@ axes:
         variables:
           OS: "macos-15"
           skip_ECS_auth_test: true
+          # On these hosts third-party processes (dotnet, Python) cannot reach the EC2 instance metadata service while Apple-signed tools can, so the EC2 test cannot pass.
+          # The EC2 scenario remains covered on ubuntu-2404.
+          skip_EC2_auth_test: true
         run_on: macos-15-amd64
       - id: "macos-15-arm64"
         display_name: "macOS 15.00 ARM"
