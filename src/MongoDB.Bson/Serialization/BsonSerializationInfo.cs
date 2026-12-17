@@ -42,9 +42,6 @@ public class BsonSerializationInfo
 
     // note: while _elementName could have been modeled with an _elementPath of length 1, treating this is a special case avoids some allocations
     private readonly string _elementName;
-    private readonly IReadOnlyList<string> _elementPath;
-    private readonly IBsonSerializer _serializer;
-    private readonly Type _nominalType;
 
     /// <summary>
     /// Initializes a new instance of the BsonSerializationInfo class.
@@ -55,15 +52,15 @@ public class BsonSerializationInfo
     public BsonSerializationInfo(string elementName, IBsonSerializer serializer, Type nominalType)
     {
         _elementName = elementName;
-        _serializer = serializer;
-        _nominalType = nominalType;
+        Serializer = serializer;
+        NominalType = nominalType;
     }
 
     private BsonSerializationInfo(IReadOnlyList<string> elementPath, IBsonSerializer serializer, Type nominalType)
     {
-        _elementPath = elementPath;
-        _serializer = serializer;
-        _nominalType = nominalType;
+        ElementPath = elementPath;
+        Serializer = serializer;
+        NominalType = nominalType;
     }
 
     /// <summary>
@@ -73,7 +70,7 @@ public class BsonSerializationInfo
     {
         get
         {
-            if (_elementPath != null)
+            if (ElementPath != null)
             {
                 throw new InvalidOperationException("When ElementPath is not null you must use it instead.");
             }
@@ -84,26 +81,17 @@ public class BsonSerializationInfo
     /// <summary>
     /// Gets element path.
     /// </summary>
-    public IReadOnlyList<string> ElementPath
-    {
-        get { return _elementPath; }
-    }
+    public IReadOnlyList<string> ElementPath { get; }
 
     /// <summary>
     /// Gets or sets the serializer.
     /// </summary>
-    public IBsonSerializer Serializer
-    {
-        get { return _serializer; }
-    }
+    public IBsonSerializer Serializer { get; }
 
     /// <summary>
     /// Gets or sets the nominal type.
     /// </summary>
-    public Type NominalType
-    {
-        get { return _nominalType; }
-    }
+    public Type NominalType { get; }
 
     /// <summary>
     /// Deserializes the value.
@@ -118,7 +106,7 @@ public class BsonSerializationInfo
             var context = BsonDeserializationContext.CreateRoot(reader);
             reader.ReadStartDocument();
             reader.ReadName("value");
-            var deserializedValue = _serializer.Deserialize(context);
+            var deserializedValue = Serializer.Deserialize(context);
             reader.ReadEndDocument();
             return deserializedValue;
         }
@@ -133,9 +121,9 @@ public class BsonSerializationInfo
             GetType().Equals(obj.GetType()) &&
             obj is BsonSerializationInfo other &&
             object.Equals(_elementName, other._elementName) &&
-            object.Equals(_elementPath, other._elementPath) &&
-            object.Equals(_nominalType, other._nominalType) &&
-            object.Equals(_serializer, other._serializer);
+            object.Equals(ElementPath, other.ElementPath) &&
+            object.Equals(NominalType, other.NominalType) &&
+            object.Equals(Serializer, other.Serializer);
     }
 
     /// <inheritdoc/>
@@ -154,7 +142,7 @@ public class BsonSerializationInfo
             var context = BsonSerializationContext.CreateRoot(bsonWriter);
             bsonWriter.WriteStartDocument();
             bsonWriter.WriteName("value");
-            _serializer.Serialize(context, value);
+            Serializer.Serialize(context, value);
             bsonWriter.WriteEndDocument();
             return tempDocument[0];
         }
@@ -176,7 +164,7 @@ public class BsonSerializationInfo
             bsonWriter.WriteStartArray();
             foreach (var value in values)
             {
-                _serializer.Serialize(context, value);
+                Serializer.Serialize(context, value);
             }
             bsonWriter.WriteEndArray();
             bsonWriter.WriteEndDocument();
@@ -194,7 +182,7 @@ public class BsonSerializationInfo
     {
         return new BsonSerializationInfo(
             elementName,
-            _serializer,
-            _nominalType);
+            Serializer,
+            NominalType);
     }
 }

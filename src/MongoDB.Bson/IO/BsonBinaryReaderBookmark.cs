@@ -23,7 +23,6 @@ public class BsonBinaryReaderBookmark : BsonReaderBookmark
 {
     private readonly BsonBinaryReaderContext _context;
     private readonly BsonBinaryReaderContext[] _contextArray;
-    private readonly long _position;
 
     internal BsonBinaryReaderBookmark(
         BsonReaderState state,
@@ -36,10 +35,10 @@ public class BsonBinaryReaderBookmark : BsonReaderBookmark
     {
         _context = currentContext;
         _contextArray = contextStack.ToArray();
-        _position = position;
+        Position = position;
     }
 
-    internal long Position => _position;
+    internal long Position { get; }
 
     internal BsonBinaryReaderContext RestoreContext(Stack<BsonBinaryReaderContext> contextStack)
     {

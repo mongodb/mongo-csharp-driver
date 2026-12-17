@@ -24,15 +24,11 @@ namespace MongoDB.Bson.Serialization.Serializers;
 public sealed class BooleanSerializer : StructSerializerBase<bool>, IRepresentationConfigurable<BooleanSerializer>
 {
     #region static
-    private static readonly BooleanSerializer s_instance = new BooleanSerializer();
-
     /// <summary>
     /// Gets a cached instance of a BooleanSerializer.
     /// </summary>
-    public static BooleanSerializer Instance => s_instance;
+    public static BooleanSerializer Instance { get; } = new BooleanSerializer();
     #endregion
-
-    private readonly BsonType _representation;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="BooleanSerializer"/> class.
@@ -63,7 +59,7 @@ public sealed class BooleanSerializer : StructSerializerBase<bool>, IRepresentat
                 throw new ArgumentException(message);
         }
 
-        _representation = representation;
+        Representation = representation;
     }
 
     /// <summary>
@@ -72,10 +68,7 @@ public sealed class BooleanSerializer : StructSerializerBase<bool>, IRepresentat
     /// <value>
     /// The representation.
     /// </value>
-    public BsonType Representation
-    {
-        get { return _representation; }
-    }
+    public BsonType Representation { get; }
 
     /// <summary>
     /// Deserializes a value.
@@ -125,7 +118,7 @@ public sealed class BooleanSerializer : StructSerializerBase<bool>, IRepresentat
         return
             base.Equals(obj) &&
             obj is BooleanSerializer other &&
-            _representation.Equals(other._representation);
+            Representation.Equals(other.Representation);
     }
 
     /// <inheritdoc/>
@@ -141,7 +134,7 @@ public sealed class BooleanSerializer : StructSerializerBase<bool>, IRepresentat
     {
         var bsonWriter = context.Writer;
 
-        switch (_representation)
+        switch (Representation)
         {
             case BsonType.Boolean:
                 bsonWriter.WriteBoolean(value);
@@ -168,7 +161,7 @@ public sealed class BooleanSerializer : StructSerializerBase<bool>, IRepresentat
                 break;
 
             default:
-                var message = string.Format("'{0}' is not a valid Boolean representation.", _representation);
+                var message = string.Format("'{0}' is not a valid Boolean representation.", Representation);
                 throw new BsonSerializationException(message);
         }
     }
@@ -180,7 +173,7 @@ public sealed class BooleanSerializer : StructSerializerBase<bool>, IRepresentat
     /// <returns>The reconfigured serializer.</returns>
     public BooleanSerializer WithRepresentation(BsonType representation)
     {
-        if (representation == _representation)
+        if (representation == Representation)
         {
             return this;
         }

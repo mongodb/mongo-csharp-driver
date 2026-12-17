@@ -115,13 +115,12 @@ public class ImmutableClassConstructorMatchingTests
 
     public class DerivedWithoutSetter_BaseWithoutSetter : BaseWithoutSetter
     {
-        private readonly int _y;
         public DerivedWithoutSetter_BaseWithoutSetter(int? x, int y) : base(x)
         {
-            _y = y;
+            Y = y;
         }
 
-        public int Y => _y;
+        public int Y { get; }
     }
 
     public class DerivedWithoutSetterAndWithBsonElementAndWithPrivateConstructor_BaseWithoutSetter : BaseWithoutSetter

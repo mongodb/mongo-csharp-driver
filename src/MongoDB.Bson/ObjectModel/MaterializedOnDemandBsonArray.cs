@@ -30,9 +30,6 @@ namespace MongoDB.Bson;
 [BsonSerializer(typeof(MaterializedOnDemandBsonArraySerializer))]
 public abstract class MaterializedOnDemandBsonArray : BsonArray, IDisposable
 {
-    private bool _disposed;
-    private bool _isMaterialized;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="MaterializedOnDemandBsonArray"/> class.
     /// </summary>
@@ -75,10 +72,7 @@ public abstract class MaterializedOnDemandBsonArray : BsonArray, IDisposable
     /// <value>
     /// <c>true</c> if this instance is disposed; otherwise, <c>false</c>.
     /// </value>
-    public bool IsDisposed
-    {
-        get { return _disposed; }
-    }
+    public bool IsDisposed { get; private set; }
 
     /// <summary>
     /// Gets a value indicating whether this instance is materialized.
@@ -86,10 +80,7 @@ public abstract class MaterializedOnDemandBsonArray : BsonArray, IDisposable
     /// <value>
     /// <c>true</c> if this instance is materialized; otherwise, <c>false</c>.
     /// </value>
-    public bool IsMaterialized
-    {
-        get { return _isMaterialized; }
-    }
+    public bool IsMaterialized { get; private set; }
 
     /// <summary>
     /// Gets the array elements.
@@ -455,7 +446,7 @@ public abstract class MaterializedOnDemandBsonArray : BsonArray, IDisposable
     /// <param name="disposing"><c>true</c> to release both managed and unmanaged resources; <c>false</c> to release only unmanaged resources.</param>
     protected virtual void Dispose(bool disposing)
     {
-        _disposed = true;
+        IsDisposed = true;
     }
 
     /// <summary>
@@ -475,7 +466,7 @@ public abstract class MaterializedOnDemandBsonArray : BsonArray, IDisposable
     /// <exception cref="System.ObjectDisposedException"></exception>
     protected void ThrowIfDisposed()
     {
-        if (_disposed)
+        if (IsDisposed)
         {
             throw new ObjectDisposedException(GetType().Name);
         }
@@ -484,19 +475,19 @@ public abstract class MaterializedOnDemandBsonArray : BsonArray, IDisposable
     private void EnsureIsMaterialized()
     {
         ThrowIfDisposed();
-        if (!_isMaterialized)
+        if (!IsMaterialized)
         {
             var values = Materialize();
             try
             {
-                _isMaterialized = true;
+                IsMaterialized = true;
                 base.AddRange(values);
                 MaterializeCompleted();
             }
             catch
             {
                 base.Clear();
-                _isMaterialized = false;
+                IsMaterialized = false;
                 throw;
             }
         }

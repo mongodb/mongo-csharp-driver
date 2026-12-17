@@ -98,9 +98,7 @@ internal sealed class FailPoint : IDisposable
     #endregion
 
     private readonly BsonDocument _command;
-    private readonly IReadWriteBinding _binding;
     private bool _disposed;
-    private readonly IServer _server;
 
     /// <summary>
     /// Construct a new FailPoint with a specified name and custom arguments.
@@ -110,8 +108,8 @@ internal sealed class FailPoint : IDisposable
     /// <param name="command">The command.</param>
     internal FailPoint(IServer server, IReadWriteBinding binding, BsonDocument command)
     {
-        _server = Ensure.IsNotNull(server, nameof(server));
-        _binding = Ensure.IsNotNull(binding, nameof(binding));
+        Server = Ensure.IsNotNull(server, nameof(server));
+        Binding = Ensure.IsNotNull(binding, nameof(binding));
         _command = Ensure.IsNotNull(command, nameof(command));
         Ensure.That(command.GetElement(0).Name == "configureFailPoint", "Command name must be \"configureFailPoint\".", nameof(command));
     }
@@ -120,16 +118,16 @@ internal sealed class FailPoint : IDisposable
     /// The binding used by the FailPoint and associated commands.
     /// </summary>
     /// <value>The binding is a single server binding.</value>
-    internal IReadWriteBinding Binding => _binding;
+    internal IReadWriteBinding Binding { get; }
 
-    public IServer Server => _server;
+    public IServer Server { get; }
 
     public void Dispose()
     {
         if (!_disposed)
         {
             ConfigureOff();
-            _binding.Dispose();
+            Binding.Dispose();
             _disposed = true;
         }
     }
@@ -154,7 +152,7 @@ internal sealed class FailPoint : IDisposable
         if (waitForConnected)
         {
             // server can transition to unknown state during the test, wait until server is connected
-            if (!SpinWait.SpinUntil(() => _server.Description.State == ServerState.Connected, 5000))
+            if (!SpinWait.SpinUntil(() => Server.Description.State == ServerState.Connected, 5000))
             {
                 throw new InvalidOperationException("Server is not connected.");
             }
@@ -167,6 +165,6 @@ internal sealed class FailPoint : IDisposable
             BsonDocumentSerializer.Instance,
             new MessageEncoderSettings());
 
-        operation.Execute(operationContext, _binding);
+        operation.Execute(operationContext, Binding);
     }
 }

@@ -23,25 +23,19 @@ namespace MongoDB.Bson.Serialization;
 /// </summary>
 public class BsonSerializationContext
 {
-    private readonly Func<Type, bool> _isDynamicType;
-    private readonly IBsonWriter _writer;
-
     private BsonSerializationContext(
         IBsonWriter writer,
         Func<Type, bool> isDynamicType)
     {
-        _writer = writer;
-        _isDynamicType = isDynamicType;
+        Writer = writer;
+        IsDynamicType = isDynamicType;
     }
 
     /// <summary>
     /// Gets a function that, when executed, will indicate whether the type
     /// is a dynamic type.
     /// </summary>
-    public Func<Type, bool> IsDynamicType
-    {
-        get { return _isDynamicType; }
-    }
+    public Func<Type, bool> IsDynamicType { get; }
 
     /// <summary>
     /// Gets the writer.
@@ -49,10 +43,7 @@ public class BsonSerializationContext
     /// <value>
     /// The writer.
     /// </value>
-    public IBsonWriter Writer
-    {
-        get { return _writer; }
-    }
+    public IBsonWriter Writer { get; }
 
     /// <summary>
     /// Creates a root context.
@@ -97,7 +88,7 @@ public class BsonSerializationContext
     public BsonSerializationContext With(
         Action<Builder> configurator = null)
     {
-        var builder = new Builder(this, _writer);
+        var builder = new Builder(this, Writer);
         if (configurator != null)
         {
             configurator(builder);
@@ -110,9 +101,6 @@ public class BsonSerializationContext
     /// </summary>
     public class Builder
     {
-        private Func<Type, bool> _isDynamicType;
-        private readonly IBsonWriter _writer;
-
         internal Builder(IBsonWriter writer, IBsonSerializationDomain serializationDomain)
         {
             if (writer == null)
@@ -124,8 +112,8 @@ public class BsonSerializationContext
                 throw new ArgumentNullException(nameof(serializationDomain));
             }
 
-            _writer = writer;
-            _isDynamicType = BuildDefaultIsDynamicType(serializationDomain);
+            Writer = writer;
+            IsDynamicType = BuildDefaultIsDynamicType(serializationDomain);
         }
 
         internal Builder(BsonSerializationContext other, IBsonWriter writer)
@@ -135,18 +123,14 @@ public class BsonSerializationContext
                 throw new ArgumentNullException(nameof(writer));
             }
 
-            _writer = writer;
-            _isDynamicType = other?._isDynamicType;
+            Writer = writer;
+            IsDynamicType = other?.IsDynamicType;
         }
 
         /// <summary>
         /// Gets or sets the function used to determine if a type is a dynamic type.
         /// </summary>
-        public Func<Type, bool> IsDynamicType
-        {
-            get { return _isDynamicType; }
-            set { _isDynamicType = value; }
-        }
+        public Func<Type, bool> IsDynamicType { get; set; }
 
         /// <summary>
         /// Gets the writer.
@@ -154,10 +138,7 @@ public class BsonSerializationContext
         /// <value>
         /// The writer.
         /// </value>
-        public IBsonWriter Writer
-        {
-            get { return _writer; }
-        }
+        public IBsonWriter Writer { get; }
 
         /// <summary>
         /// Builds the BsonSerializationContext instance.
@@ -165,7 +146,7 @@ public class BsonSerializationContext
         /// <returns>A BsonSerializationContext.</returns>
         internal BsonSerializationContext Build()
         {
-            return new BsonSerializationContext(_writer, _isDynamicType);
+            return new BsonSerializationContext(Writer, IsDynamicType);
         }
 
         private static Func<Type, bool> BuildDefaultIsDynamicType(IBsonSerializationDomain serializationDomain)

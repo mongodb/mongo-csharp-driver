@@ -23,26 +23,19 @@ namespace MongoDB.Bson;
 /// </summary>
 public class BsonObjectId : BsonValue, IComparable<BsonObjectId>, IEquatable<BsonObjectId>
 {
-    private static readonly BsonObjectId s_emptyInstance = new BsonObjectId(ObjectId.Empty);
-
-    private readonly ObjectId _value;
-
     /// <summary>
     /// Initializes a new instance of the BsonObjectId class.
     /// </summary>
     /// <param name="value">The value.</param>
     public BsonObjectId(ObjectId value)
     {
-        _value = value;
+        Value = value;
     }
 
     /// <summary>
     /// Gets an instance of BsonObjectId where the value is empty.
     /// </summary>
-    public static BsonObjectId Empty
-    {
-        get { return s_emptyInstance; }
-    }
+    public static BsonObjectId Empty { get; } = new BsonObjectId(ObjectId.Empty);
 
     /// <summary>
     /// Gets the BsonType of this BsonValue.
@@ -55,10 +48,7 @@ public class BsonObjectId : BsonValue, IComparable<BsonObjectId>, IEquatable<Bso
     /// <summary>
     /// Gets the value of this BsonObjectId.
     /// </summary>
-    public ObjectId Value
-    {
-        get { return _value; }
-    }
+    public ObjectId Value { get; }
 
     /// <summary>
     /// Converts an ObjectId to a BsonObjectId.
@@ -116,7 +106,7 @@ public class BsonObjectId : BsonValue, IComparable<BsonObjectId>, IEquatable<Bso
     public int CompareTo(BsonObjectId other)
     {
         if (other == null) { return 1; }
-        return _value.CompareTo(other.Value);
+        return Value.CompareTo(other.Value);
     }
 
     /// <summary>
@@ -130,7 +120,7 @@ public class BsonObjectId : BsonValue, IComparable<BsonObjectId>, IEquatable<Bso
         var otherObjectId = other as BsonObjectId;
         if (otherObjectId != null)
         {
-            return _value.CompareTo(otherObjectId.Value);
+            return Value.CompareTo(otherObjectId.Value);
         }
         return CompareTypeTo(other);
     }
@@ -164,7 +154,7 @@ public class BsonObjectId : BsonValue, IComparable<BsonObjectId>, IEquatable<Bso
     {
         int hash = 17;
         hash = 37 * hash + Hasher.GetHashCode(BsonType);
-        hash = 37 * hash + _value.GetHashCode();
+        hash = 37 * hash + Value.GetHashCode();
         return hash;
     }
 
@@ -174,12 +164,12 @@ public class BsonObjectId : BsonValue, IComparable<BsonObjectId>, IEquatable<Bso
     /// <returns>A string representation of the value.</returns>
     public override string ToString()
     {
-        return _value.ToString();
+        return Value.ToString();
     }
 
     /// <inheritdoc/>
     protected override string IConvertibleToStringImplementation(IFormatProvider provider)
     {
-        return _value.ToString();
+        return Value.ToString();
     }
 }

@@ -27,11 +27,6 @@ namespace MongoDB.Bson.IO;
 /// </summary>
 public abstract class BsonReader : IBsonReader
 {
-    private bool _disposed = false;
-    private BsonReaderSettings _settings;
-    private BsonReaderState _state;
-    private BsonType _currentBsonType;
-    private string _currentName;
     private readonly Stack<BsonReaderSettings> _settingsStack = new Stack<BsonReaderSettings>();
 
     /// <summary>
@@ -45,52 +40,34 @@ public abstract class BsonReader : IBsonReader
             throw new ArgumentNullException("settings");
         }
 
-        _settings = settings.FrozenCopy();
-        _state = BsonReaderState.Initial;
+        Settings = settings.FrozenCopy();
+        State = BsonReaderState.Initial;
     }
 
     /// <summary>
     /// Gets the current BsonType.
     /// </summary>
-    public BsonType CurrentBsonType
-    {
-        get { return _currentBsonType; }
-        protected set { _currentBsonType = value; }
-    }
+    public BsonType CurrentBsonType { get; protected set; }
 
     /// <summary>
     /// Gets the settings of the reader.
     /// </summary>
-    public BsonReaderSettings Settings
-    {
-        get { return _settings; }
-    }
+    public BsonReaderSettings Settings { get; private set; }
 
     /// <summary>
     /// Gets the current state of the reader.
     /// </summary>
-    public BsonReaderState State
-    {
-        get { return _state; }
-        protected set { _state = value; }
-    }
+    public BsonReaderState State { get; protected set; }
 
     /// <summary>
     /// Gets the current name.
     /// </summary>
-    protected string CurrentName
-    {
-        get { return _currentName; }
-        set { _currentName = value; }
-    }
+    protected string CurrentName { get; set; }
 
     /// <summary>
     /// Gets whether the BsonReader has been disposed.
     /// </summary>
-    protected bool Disposed
-    {
-        get { return _disposed; }
-    }
+    protected bool Disposed { get; private set; } = false;
 
     /// <summary>
     /// Closes the reader.
@@ -102,10 +79,10 @@ public abstract class BsonReader : IBsonReader
     /// </summary>
     public void Dispose()
     {
-        if (!_disposed)
+        if (!Disposed)
         {
             Dispose(true);
-            _disposed = true;
+            Disposed = true;
         }
     }
 
@@ -121,15 +98,15 @@ public abstract class BsonReader : IBsonReader
     /// <returns>The current BsonType.</returns>
     public BsonType GetCurrentBsonType()
     {
-        if (_state == BsonReaderState.Initial || _state == BsonReaderState.ScopeDocument || _state == BsonReaderState.Type)
+        if (State == BsonReaderState.Initial || State == BsonReaderState.ScopeDocument || State == BsonReaderState.Type)
         {
             ReadBsonType();
         }
-        if (_state != BsonReaderState.Value)
+        if (State != BsonReaderState.Value)
         {
             ThrowInvalidState("GetCurrentBsonType", BsonReaderState.Value);
         }
-        return _currentBsonType;
+        return CurrentBsonType;
     }
 
     /// <summary>
@@ -143,17 +120,17 @@ public abstract class BsonReader : IBsonReader
     /// <inheritdoc/>
     public void PopSettings()
     {
-        _settings = _settingsStack.Pop();
+        Settings = _settingsStack.Pop();
     }
 
     /// <inheritdoc/>
     public void PushSettings(Action<BsonReaderSettings> configurator)
     {
-        var newSettings = _settings.Clone();
+        var newSettings = Settings.Clone();
         configurator(newSettings);
         newSettings.Freeze();
-        _settingsStack.Push(_settings);
-        _settings = newSettings;
+        _settingsStack.Push(Settings);
+        Settings = newSettings;
     }
 
     /// <summary>
@@ -443,7 +420,7 @@ public abstract class BsonReader : IBsonReader
         var validStatesString = string.Join(" or ", validStates.Select(s => s.ToString()).ToArray());
         var message = string.Format(
             "{0} can only be called when State is {1}, not when State is {2}.",
-            methodName, validStatesString, _state);
+            methodName, validStatesString, State);
         throw new InvalidOperationException(message);
     }
 
@@ -462,24 +439,24 @@ public abstract class BsonReader : IBsonReader
     /// <param name="requiredBsonType">The required BSON type.</param>
     protected void VerifyBsonType(string methodName, BsonType requiredBsonType)
     {
-        if (_state == BsonReaderState.Initial || _state == BsonReaderState.ScopeDocument || _state == BsonReaderState.Type)
+        if (State == BsonReaderState.Initial || State == BsonReaderState.ScopeDocument || State == BsonReaderState.Type)
         {
             ReadBsonType();
         }
-        if (_state == BsonReaderState.Name)
+        if (State == BsonReaderState.Name)
         {
             // ignore name
             SkipName();
         }
-        if (_state != BsonReaderState.Value)
+        if (State != BsonReaderState.Value)
         {
             ThrowInvalidState(methodName, BsonReaderState.Value);
         }
-        if (_currentBsonType != requiredBsonType)
+        if (CurrentBsonType != requiredBsonType)
         {
             var message = string.Format(
                 "{0} can only be called when CurrentBsonType is {1}, not when CurrentBsonType is {2}.",
-                methodName, requiredBsonType, _currentBsonType);
+                methodName, requiredBsonType, CurrentBsonType);
             throw new InvalidOperationException(message);
         }
     }

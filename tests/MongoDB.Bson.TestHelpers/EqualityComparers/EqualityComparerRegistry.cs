@@ -24,7 +24,6 @@ namespace MongoDB.Bson.TestHelpers.EqualityComparers;
 public class EqualityComparerRegistry : IEqualityComparerSource
 {
     #region static
-    private static readonly EqualityComparerRegistry s_default;
 
     static EqualityComparerRegistry()
     {
@@ -32,13 +31,10 @@ public class EqualityComparerRegistry : IEqualityComparerSource
             new EnumerableEqualityComparerFactory(
             new EqualsEqualityComparerFactory(
             new FieldsEqualityComparerFactory()));
-        s_default = new EqualityComparerRegistry(factory);
+        Default = new EqualityComparerRegistry(factory);
     }
 
-    public static EqualityComparerRegistry Default
-    {
-        get { return s_default; }
-    }
+    public static EqualityComparerRegistry Default { get; }
     #endregion
 
     private readonly IEqualityComparerFactory _factory;

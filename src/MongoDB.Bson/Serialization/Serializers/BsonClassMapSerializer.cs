@@ -701,34 +701,32 @@ public sealed class BsonClassMapSerializer<TClass> : SerializerBase<TClass>, IBs
     {
         internal ref struct MembersBitArray()
         {
-            private readonly ArrayPool<uint> _arrayPool;
-            private readonly Span<uint> _bitArray;
             private readonly uint[] _rentedBuffer;
             private bool _isDisposed = false;
 
             public MembersBitArray(Span<uint> bitArray) : this()
             {
-                _arrayPool = null;
-                _bitArray = bitArray;
+                ArrayPool = null;
+                Span = bitArray;
                 _rentedBuffer = null;
 
-                _bitArray.Clear();
+                Span.Clear();
             }
 
             public MembersBitArray(int lengthInUInts, ArrayPool<uint> arrayPool) : this()
             {
-                _arrayPool = arrayPool;
+                ArrayPool = arrayPool;
                 _rentedBuffer = arrayPool.Rent(lengthInUInts);
-                _bitArray = _rentedBuffer.AsSpan(0, lengthInUInts);
+                Span = _rentedBuffer.AsSpan(0, lengthInUInts);
 
-                _bitArray.Clear();
+                Span.Clear();
             }
 
-            public Span<uint> Span => _bitArray;
-            public ArrayPool<uint> ArrayPool => _arrayPool;
+            public Span<uint> Span { get; }
+            public ArrayPool<uint> ArrayPool { get; }
 
             public void SetMemberIndex(int memberMapIndex) =>
-                _bitArray[memberMapIndex >> 5] |= 1U << (memberMapIndex & 31);
+                Span[memberMapIndex >> 5] |= 1U << (memberMapIndex & 31);
 
             public void Dispose()
             {
@@ -737,7 +735,7 @@ public sealed class BsonClassMapSerializer<TClass> : SerializerBase<TClass>, IBs
 
                 if (_rentedBuffer != null)
                 {
-                    _arrayPool.Return(_rentedBuffer);
+                    ArrayPool.Return(_rentedBuffer);
                 }
                 _isDisposed = true;
             }

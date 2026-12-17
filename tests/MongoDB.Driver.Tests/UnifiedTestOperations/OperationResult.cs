@@ -21,21 +21,16 @@ namespace MongoDB.Driver.Tests.UnifiedTestOperations;
 
 public class OperationResult
 {
-    private readonly IEnumerator<ChangeStreamDocument<BsonDocument>> _changeStream;
-    private readonly IEnumerator<BsonDocument> _cursor;
-    private readonly Exception _exception;
-    private readonly BsonValue _result;
-
     private OperationResult(
         IEnumerator<ChangeStreamDocument<BsonDocument>> changeStream = null,
         IEnumerator<BsonDocument> cursor = null,
         Exception exception = null,
         BsonValue result = null)
     {
-        _changeStream = changeStream;
-        _cursor = cursor;
-        _exception = exception;
-        _result = result;
+        ChangeStream = changeStream;
+        Cursor = cursor;
+        Exception = exception;
+        Result = result;
     }
 
     public static OperationResult Empty() => new OperationResult();
@@ -49,8 +44,8 @@ public class OperationResult
 
     public static OperationResult FromResult(BsonValue result) => new OperationResult(result: result);
 
-    public IEnumerator<BsonDocument> Cursor => _cursor;
-    public IEnumerator<ChangeStreamDocument<BsonDocument>> ChangeStream => _changeStream;
-    public Exception Exception => _exception;
-    public BsonValue Result => _result;
+    public IEnumerator<BsonDocument> Cursor { get; }
+    public IEnumerator<ChangeStreamDocument<BsonDocument>> ChangeStream { get; }
+    public Exception Exception { get; }
+    public BsonValue Result { get; }
 }

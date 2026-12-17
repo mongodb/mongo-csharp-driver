@@ -20,8 +20,6 @@ namespace MongoDB.Bson.Serialization.IdGenerators;
 /// </summary>
 public class BsonObjectIdGenerator : IIdGenerator
 {
-    private static readonly BsonObjectIdGenerator s_instance = new BsonObjectIdGenerator();
-
     /// <summary>
     /// Initializes a new instance of the BsonObjectIdGenerator class.
     /// </summary>
@@ -32,10 +30,7 @@ public class BsonObjectIdGenerator : IIdGenerator
     /// <summary>
     /// Gets an instance of ObjectIdGenerator.
     /// </summary>
-    public static BsonObjectIdGenerator Instance
-    {
-        get { return s_instance; }
-    }
+    public static BsonObjectIdGenerator Instance { get; } = new BsonObjectIdGenerator();
 
     /// <summary>
     /// Generates an Id for a document.

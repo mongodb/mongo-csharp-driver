@@ -24,35 +24,24 @@ namespace MongoDB.Bson;
 /// </summary>
 public class BsonBoolean : BsonValue, IComparable<BsonBoolean>, IEquatable<BsonBoolean>
 {
-    private static readonly BsonBoolean s_falseInstance = new BsonBoolean(false);
-    private static readonly BsonBoolean s_trueInstance = new BsonBoolean(true);
-
-    private readonly bool _value;
-
     /// <summary>
     /// Initializes a new instance of the BsonBoolean class.
     /// </summary>
     /// <param name="value">The value.</param>
     public BsonBoolean(bool value)
     {
-        _value = value;
+        Value = value;
     }
 
     /// <summary>
     /// Gets the instance of BsonBoolean that represents false.
     /// </summary>
-    public static BsonBoolean False
-    {
-        get { return s_falseInstance; }
-    }
+    public static BsonBoolean False { get; } = new BsonBoolean(false);
 
     /// <summary>
     /// Gets the instance of BsonBoolean that represents true.
     /// </summary>
-    public static BsonBoolean True
-    {
-        get { return s_trueInstance; }
-    }
+    public static BsonBoolean True { get; } = new BsonBoolean(true);
 
     /// <summary>
     /// Gets the BsonType of this BsonValue.
@@ -65,10 +54,7 @@ public class BsonBoolean : BsonValue, IComparable<BsonBoolean>, IEquatable<BsonB
     /// <summary>
     /// Gets the value of this BsonBoolean.
     /// </summary>
-    public bool Value
-    {
-        get { return _value; }
-    }
+    public bool Value { get; }
 
     /// <summary>
     /// Converts a bool to a BsonBoolean.
@@ -77,7 +63,7 @@ public class BsonBoolean : BsonValue, IComparable<BsonBoolean>, IEquatable<BsonB
     /// <returns>A BsonBoolean.</returns>
     public static implicit operator BsonBoolean(bool value)
     {
-        return value ? s_trueInstance : s_falseInstance;
+        return value ? True : False;
     }
 
     /// <summary>
@@ -126,7 +112,7 @@ public class BsonBoolean : BsonValue, IComparable<BsonBoolean>, IEquatable<BsonB
     public int CompareTo(BsonBoolean other)
     {
         if (other == null) { return 1; }
-        return (_value ? 1 : 0).CompareTo(other._value ? 1 : 0);
+        return (Value ? 1 : 0).CompareTo(other.Value ? 1 : 0);
     }
 
     /// <summary>
@@ -140,7 +126,7 @@ public class BsonBoolean : BsonValue, IComparable<BsonBoolean>, IEquatable<BsonB
         var otherBoolean = other as BsonBoolean;
         if (otherBoolean != null)
         {
-            return (_value ? 1 : 0).CompareTo(otherBoolean._value ? 1 : 0);
+            return (Value ? 1 : 0).CompareTo(otherBoolean.Value ? 1 : 0);
         }
         return CompareTypeTo(other);
     }
@@ -153,7 +139,7 @@ public class BsonBoolean : BsonValue, IComparable<BsonBoolean>, IEquatable<BsonB
     public bool Equals(BsonBoolean rhs)
     {
         if (object.ReferenceEquals(rhs, null) || GetType() != rhs.GetType()) { return false; }
-        return _value == rhs._value;
+        return Value == rhs.Value;
     }
 
     /// <summary>
@@ -175,7 +161,7 @@ public class BsonBoolean : BsonValue, IComparable<BsonBoolean>, IEquatable<BsonB
         // see Effective Java by Joshua Bloch
         int hash = 17;
         hash = 37 * hash + Hasher.GetHashCode(BsonType);
-        hash = 37 * hash + _value.GetHashCode();
+        hash = 37 * hash + Value.GetHashCode();
         return hash;
     }
 
@@ -185,7 +171,7 @@ public class BsonBoolean : BsonValue, IComparable<BsonBoolean>, IEquatable<BsonB
     /// <returns>A Boolean.</returns>
     public override bool ToBoolean()
     {
-        return _value;
+        return Value;
     }
 
     /// <summary>
@@ -194,7 +180,7 @@ public class BsonBoolean : BsonValue, IComparable<BsonBoolean>, IEquatable<BsonB
     /// <returns>A string representation of the value.</returns>
     public override string ToString()
     {
-        return JsonConvert.ToString(_value);
+        return JsonConvert.ToString(Value);
     }
 
     /// <inheritdoc/>
@@ -206,70 +192,70 @@ public class BsonBoolean : BsonValue, IComparable<BsonBoolean>, IEquatable<BsonB
     /// <inheritdoc/>
     protected override bool IConvertibleToBooleanImplementation(IFormatProvider provider)
     {
-        return _value;
+        return Value;
     }
 
     /// <inheritdoc/>
     protected override byte IConvertibleToByteImplementation(IFormatProvider provider)
     {
-        return Convert.ToByte(_value, provider);
+        return Convert.ToByte(Value, provider);
     }
 
     /// <inheritdoc/>
     protected override decimal IConvertibleToDecimalImplementation(IFormatProvider provider)
     {
-        return Convert.ToDecimal(_value, provider);
+        return Convert.ToDecimal(Value, provider);
     }
 
     /// <inheritdoc/>
     protected override double IConvertibleToDoubleImplementation(IFormatProvider provider)
     {
-        return Convert.ToDouble(_value, provider);
+        return Convert.ToDouble(Value, provider);
     }
 
     /// <inheritdoc/>
     protected override short IConvertibleToInt16Implementation(IFormatProvider provider)
     {
-        return Convert.ToInt16(_value, provider);
+        return Convert.ToInt16(Value, provider);
     }
 
     /// <inheritdoc/>
     protected override int IConvertibleToInt32Implementation(IFormatProvider provider)
     {
-        return Convert.ToInt32(_value, provider);
+        return Convert.ToInt32(Value, provider);
     }
 
     /// <inheritdoc/>
     protected override long IConvertibleToInt64Implementation(IFormatProvider provider)
     {
-        return Convert.ToInt64(_value, provider);
+        return Convert.ToInt64(Value, provider);
     }
 
     /// <inheritdoc/>
 #pragma warning disable 3002
     protected override sbyte IConvertibleToSByteImplementation(IFormatProvider provider)
     {
-        return Convert.ToSByte(_value, provider);
+        return Convert.ToSByte(Value, provider);
     }
 #pragma warning restore
 
     /// <inheritdoc/>
     protected override float IConvertibleToSingleImplementation(IFormatProvider provider)
     {
-        return Convert.ToSingle(_value, provider);
+        return Convert.ToSingle(Value, provider);
     }
 
     /// <inheritdoc/>
     protected override string IConvertibleToStringImplementation(IFormatProvider provider)
     {
-        return Convert.ToString(_value, provider);
+        return Convert.ToString(Value, provider);
     }
 
     /// <inheritdoc/>
 #pragma warning disable 3002
     protected override ushort IConvertibleToUInt16Implementation(IFormatProvider provider)
     {
-        return Convert.ToUInt16(_value, provider);
+        return Convert.ToUInt16(Value, provider);
     }
 #pragma warning restore
 
@@ -277,7 +263,7 @@ public class BsonBoolean : BsonValue, IComparable<BsonBoolean>, IEquatable<BsonB
 #pragma warning disable 3002
     protected override uint IConvertibleToUInt32Implementation(IFormatProvider provider)
     {
-        return Convert.ToUInt32(_value, provider);
+        return Convert.ToUInt32(Value, provider);
     }
 #pragma warning restore
 
@@ -285,7 +271,7 @@ public class BsonBoolean : BsonValue, IComparable<BsonBoolean>, IEquatable<BsonB
 #pragma warning disable 3002
     protected override ulong IConvertibleToUInt64Implementation(IFormatProvider provider)
     {
-        return Convert.ToUInt64(_value, provider);
+        return Convert.ToUInt64(Value, provider);
     }
 #pragma warning restore
 }

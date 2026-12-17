@@ -23,7 +23,6 @@ namespace MongoDB.Bson.IO;
 /// <typeparam name="TValue">The type of the value.</typeparam>
 public class TrieNameDecoder<TValue> : INameDecoder
 {
-    private bool _found;
     private readonly BsonTrie<TValue> _trie;
     private TValue _value;
 
@@ -42,10 +41,7 @@ public class TrieNameDecoder<TValue> : INameDecoder
     /// <value>
     ///   <c>true</c> if found; otherwise, <c>false</c>.
     /// </value>
-    public bool Found
-    {
-        get { return _found; }
-    }
+    public bool Found { get; private set; }
 
     /// <summary>
     /// Gets the value.
@@ -74,7 +70,7 @@ public class TrieNameDecoder<TValue> : INameDecoder
         {
             if (node.HasValue)
             {
-                _found = true;
+                Found = true;
                 _value = node.Value;
                 return node.ElementName;
             }
@@ -82,7 +78,7 @@ public class TrieNameDecoder<TValue> : INameDecoder
             stream.Position = oldPosition;
         }
 
-        _found = false;
+        Found = false;
         _value = default;
 
         return stream.ReadCString(encoding);
@@ -94,6 +90,6 @@ public class TrieNameDecoder<TValue> : INameDecoder
     /// <param name="name">The name.</param>
     public void Inform(string name)
     {
-        _found = _trie.TryGetValue(name, out _value);
+        Found = _trie.TryGetValue(name, out _value);
     }
 }

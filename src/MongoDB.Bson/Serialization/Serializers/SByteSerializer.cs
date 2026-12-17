@@ -25,15 +25,11 @@ namespace MongoDB.Bson.Serialization.Serializers;
 public sealed class SByteSerializer : StructSerializerBase<sbyte>, IRepresentationConfigurable<SByteSerializer>
 {
     #region static
-    private static readonly SByteSerializer s_instance = new();
-
     /// <summary>
     /// Gets a cached instance of an SByteSerializer;
     /// </summary>
-    public static SByteSerializer Instance => s_instance;
+    public static SByteSerializer Instance { get; } = new();
     #endregion
-
-    private readonly BsonType _representation;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SByteSerializer"/> class.
@@ -62,7 +58,7 @@ public sealed class SByteSerializer : StructSerializerBase<sbyte>, IRepresentati
                 throw new ArgumentException(message);
         }
 
-        _representation = representation;
+        Representation = representation;
     }
 
     /// <summary>
@@ -71,10 +67,7 @@ public sealed class SByteSerializer : StructSerializerBase<sbyte>, IRepresentati
     /// <value>
     /// The representation.
     /// </value>
-    public BsonType Representation
-    {
-        get { return _representation; }
-    }
+    public BsonType Representation { get; }
 
     /// <summary>
     /// Deserializes a value.
@@ -142,7 +135,7 @@ public sealed class SByteSerializer : StructSerializerBase<sbyte>, IRepresentati
         return
             base.Equals(obj) &&
             obj is SByteSerializer other &&
-            _representation.Equals(other._representation);
+            Representation.Equals(other.Representation);
     }
 
     /// <inheritdoc/>
@@ -158,7 +151,7 @@ public sealed class SByteSerializer : StructSerializerBase<sbyte>, IRepresentati
     {
         var bsonWriter = context.Writer;
 
-        switch (_representation)
+        switch (Representation)
         {
             case BsonType.Binary:
                 bsonWriter.WriteBytes(new byte[] { (byte)value });
@@ -177,7 +170,7 @@ public sealed class SByteSerializer : StructSerializerBase<sbyte>, IRepresentati
                 break;
 
             default:
-                var message = string.Format("'{0}' is not a valid SByte representation.", _representation);
+                var message = string.Format("'{0}' is not a valid SByte representation.", Representation);
                 throw new BsonSerializationException(message);
         }
     }
@@ -189,7 +182,7 @@ public sealed class SByteSerializer : StructSerializerBase<sbyte>, IRepresentati
     /// <returns>The reconfigured serializer.</returns>
     public SByteSerializer WithRepresentation(BsonType representation)
     {
-        if (representation == _representation)
+        if (representation == Representation)
         {
             return this;
         }

@@ -701,13 +701,10 @@ public static class BsonTypeMapper
 
     private struct Mapping
     {
-        private readonly Type _netType;
-        private readonly BsonType _bsonType;
-
         public Mapping(Type netType, BsonType bsonType)
         {
-            _netType = netType;
-            _bsonType = bsonType;
+            NetType = netType;
+            BsonType = bsonType;
         }
 
         public static Mapping FromTo(Type netType, BsonType bsonType)
@@ -715,8 +712,8 @@ public static class BsonTypeMapper
             return new Mapping(netType, bsonType);
         }
 
-        public Type NetType { get { return _netType; } }
-        public BsonType BsonType { get { return _bsonType; } }
+        public Type NetType { get; }
+        public BsonType BsonType { get; }
 
         /// <summary>
         /// Compares this Mapping to another object.
@@ -726,7 +723,7 @@ public static class BsonTypeMapper
         public override bool Equals(object obj)
         {
             Mapping rhs = (Mapping)obj;
-            return _netType == rhs._netType && _bsonType == rhs._bsonType;
+            return NetType == rhs.NetType && BsonType == rhs.BsonType;
         }
 
         /// <summary>
@@ -735,7 +732,7 @@ public static class BsonTypeMapper
         /// <returns>The hash code.</returns>
         public override int GetHashCode()
         {
-            return _netType.GetHashCode() + (int)_bsonType;
+            return NetType.GetHashCode() + (int)BsonType;
         }
     }
 }

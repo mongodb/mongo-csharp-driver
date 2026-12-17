@@ -35,7 +35,6 @@ public class BsonDocument : BsonValue, IComparable<BsonDocument>, IConvertibleTo
     // if duplicate names are present only the first one will be in the dictionary (the others can only be accessed by index)
     private readonly List<BsonElement> _elements = new List<BsonElement>();
     private Dictionary<string, int> _indexes = null; // maps names to indexes into elements list (not created until there are enough elements to justify it)
-    private bool _allowDuplicateNames;
 
     /// <summary>
     /// Initializes a new instance of the BsonDocument class.
@@ -51,7 +50,7 @@ public class BsonDocument : BsonValue, IComparable<BsonDocument>, IConvertibleTo
     /// <param name="allowDuplicateNames">Whether duplicate element names are allowed.</param>
     public BsonDocument(bool allowDuplicateNames)
     {
-        _allowDuplicateNames = allowDuplicateNames;
+        AllowDuplicateNames = allowDuplicateNames;
     }
 
     /// <summary>
@@ -76,7 +75,7 @@ public class BsonDocument : BsonValue, IComparable<BsonDocument>, IConvertibleTo
             throw new ArgumentNullException(nameof(document));
         }
 
-        _allowDuplicateNames = document.AllowDuplicateNames;
+        AllowDuplicateNames = document.AllowDuplicateNames;
         AddRange(document);
     }
 
@@ -156,11 +155,7 @@ public class BsonDocument : BsonValue, IComparable<BsonDocument>, IConvertibleTo
     /// <summary>
     /// Gets or sets whether to allow duplicate names (allowing duplicate names is not recommended).
     /// </summary>
-    public bool AllowDuplicateNames
-    {
-        get { return _allowDuplicateNames; }
-        set { _allowDuplicateNames = value; }
-    }
+    public bool AllowDuplicateNames { get; set; }
 
     /// <summary>
     /// Gets the BsonType of this BsonValue.
@@ -351,7 +346,7 @@ public class BsonDocument : BsonValue, IComparable<BsonDocument>, IConvertibleTo
     public virtual BsonDocument Add(BsonElement element)
     {
         var isDuplicate = IndexOfName(element.Name) != -1;
-        if (isDuplicate && !_allowDuplicateNames)
+        if (isDuplicate && !AllowDuplicateNames)
         {
             var message = string.Format("Duplicate element name '{0}'.", element.Name);
             throw new InvalidOperationException(message);
@@ -806,7 +801,7 @@ public class BsonDocument : BsonValue, IComparable<BsonDocument>, IConvertibleTo
     public virtual void InsertAt(int index, BsonElement element)
     {
         var isDuplicate = IndexOfName(element.Name) != -1;
-        if (isDuplicate && !_allowDuplicateNames)
+        if (isDuplicate && !AllowDuplicateNames)
         {
             var message = string.Format("Duplicate element name '{0}' not allowed.", element.Name);
             throw new InvalidOperationException(message);
@@ -865,7 +860,7 @@ public class BsonDocument : BsonValue, IComparable<BsonDocument>, IConvertibleTo
             throw new ArgumentNullException("name");
         }
 
-        if (_allowDuplicateNames)
+        if (AllowDuplicateNames)
         {
             var count = _elements.Count;
             var removedAny = false;

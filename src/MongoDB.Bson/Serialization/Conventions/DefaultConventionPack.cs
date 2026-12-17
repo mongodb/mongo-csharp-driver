@@ -22,16 +22,12 @@ namespace MongoDB.Bson.Serialization.Conventions;
 /// </summary>
 public class DefaultConventionPack : IConventionPack
 {
-    private static readonly IConventionPack s_defaultConventionPack = new DefaultConventionPack(BsonSerializationDomain.Default);
-
-    private readonly IEnumerable<IConvention> _conventions;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="DefaultConventionPack" /> class.
     /// </summary>
     internal DefaultConventionPack(IBsonSerializationDomain serializationDomain)
     {
-        _conventions = new List<IConvention>
+        Conventions = new List<IConvention>
         {
             new ReadWriteMemberFinderConvention(),
             new NamedIdMemberConvention(new [] { "Id", "id", "_id" }),
@@ -47,16 +43,10 @@ public class DefaultConventionPack : IConventionPack
     /// <summary>
     /// Gets the instance.
     /// </summary>
-    public static IConventionPack Instance
-    {
-        get { return s_defaultConventionPack; }
-    }
+    public static IConventionPack Instance { get; } = new DefaultConventionPack(BsonSerializationDomain.Default);
 
     /// <summary>
     /// Gets the conventions.
     /// </summary>
-    public IEnumerable<IConvention> Conventions
-    {
-        get { return _conventions; }
-    }
+    public IEnumerable<IConvention> Conventions { get; }
 }

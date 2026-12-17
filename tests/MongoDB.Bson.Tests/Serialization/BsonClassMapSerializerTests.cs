@@ -332,16 +332,13 @@ public class BsonClassMapSerializerTests
 
     private class ModelWithCtor
     {
-        private readonly string _myId;
-        private readonly int _i;
-
         public ModelWithCtor(string id, int i)
         {
-            _myId = id;
-            _i = i;
+            Id = id;
+            I = i;
         }
 
-        public string Id => _myId;
-        public int I => _i;
+        public string Id { get; }
+        public int I { get; }
     }
 }

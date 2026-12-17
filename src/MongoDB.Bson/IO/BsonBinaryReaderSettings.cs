@@ -24,13 +24,6 @@ namespace MongoDB.Bson.IO;
 /// </summary>
 public class BsonBinaryReaderSettings : BsonReaderSettings
 {
-    private static BsonBinaryReaderSettings s_defaults = null; // delay creation to pick up the latest default values
-
-    private UTF8Encoding _encoding = Utf8Encodings.Strict;
-    private bool _fixOldBinarySubTypeOnInput = true;
-    private bool _fixOldDateTimeMaxValueOnInput = true;
-    private int _maxDocumentSize = BsonSerializationDomain.Default.BsonDefaults.MaxDocumentSize;
-
     /// <summary>
     /// Initializes a new instance of the BsonBinaryReaderSettings class.
     /// </summary>
@@ -45,21 +38,21 @@ public class BsonBinaryReaderSettings : BsonReaderSettings
     {
         get
         {
-            if (s_defaults == null)
+            if (field == null)
             {
-                s_defaults = new BsonBinaryReaderSettings();
+                field = new BsonBinaryReaderSettings();
             }
-            return s_defaults;
+            return field;
         }
-        set { s_defaults = value; }
-    }
+        set;
+    } = null;
 
     /// <summary>
     /// Gets or sets the Encoding.
     /// </summary>
     public UTF8Encoding Encoding
     {
-        get { return _encoding; }
+        get;
         set
         {
             if (value == null)
@@ -67,48 +60,48 @@ public class BsonBinaryReaderSettings : BsonReaderSettings
                 throw new ArgumentNullException("value");
             }
             if (IsFrozen) { throw new InvalidOperationException("BsonBinaryReaderSettings is frozen."); }
-            _encoding = value;
+            field = value;
         }
-    }
+    } = Utf8Encodings.Strict;
 
     /// <summary>
     /// Gets or sets whether to fix occurrences of the old binary subtype on input.
     /// </summary>
     public bool FixOldBinarySubTypeOnInput
     {
-        get { return _fixOldBinarySubTypeOnInput; }
+        get;
         set
         {
             if (IsFrozen) { throw new InvalidOperationException("BsonBinaryReaderSettings is frozen."); }
-            _fixOldBinarySubTypeOnInput = value;
+            field = value;
         }
-    }
+    } = true;
 
     /// <summary>
     /// Gets or sets whether to fix occurrences of the old representation of DateTime.MaxValue on input.
     /// </summary>
     public bool FixOldDateTimeMaxValueOnInput
     {
-        get { return _fixOldDateTimeMaxValueOnInput; }
+        get;
         set
         {
             if (IsFrozen) { throw new InvalidOperationException("BsonBinaryReaderSettings is frozen."); }
-            _fixOldDateTimeMaxValueOnInput = value;
+            field = value;
         }
-    }
+    } = true;
 
     /// <summary>
     /// Gets or sets the max document size.
     /// </summary>
     public int MaxDocumentSize
     {
-        get { return _maxDocumentSize; }
+        get;
         set
         {
             if (IsFrozen) { throw new InvalidOperationException("BsonBinaryReaderSettings is frozen."); }
-            _maxDocumentSize = value;
+            field = value;
         }
-    }
+    } = BsonSerializationDomain.Default.BsonDefaults.MaxDocumentSize;
 
     /// <summary>
     /// Creates a clone of the settings.
@@ -127,10 +120,10 @@ public class BsonBinaryReaderSettings : BsonReaderSettings
     {
         var clone = new BsonBinaryReaderSettings
         {
-            Encoding = _encoding,
-            FixOldBinarySubTypeOnInput = _fixOldBinarySubTypeOnInput,
-            FixOldDateTimeMaxValueOnInput = _fixOldDateTimeMaxValueOnInput,
-            MaxDocumentSize = _maxDocumentSize
+            Encoding = Encoding,
+            FixOldBinarySubTypeOnInput = FixOldBinarySubTypeOnInput,
+            FixOldDateTimeMaxValueOnInput = FixOldDateTimeMaxValueOnInput,
+            MaxDocumentSize = MaxDocumentSize
         };
 
         return clone;

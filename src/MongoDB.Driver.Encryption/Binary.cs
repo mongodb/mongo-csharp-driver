@@ -27,16 +27,14 @@ internal class Binary : IDisposable
 {
     private static readonly byte[] s_empty = Array.Empty<byte>();
 
-    private readonly BinarySafeHandle _handle;
-
     internal Binary()
     {
-        _handle = Library.mongocrypt_binary_new();
+        Handle = Library.mongocrypt_binary_new();
     }
 
     internal Binary(BinarySafeHandle handle)
     {
-        _handle = handle;
+        Handle = handle;
     }
 
     /// <summary>
@@ -49,9 +47,9 @@ internal class Binary : IDisposable
     {
         get
         {
-            if (!_handle.IsInvalid)
+            if (!Handle.IsInvalid)
             {
-                return Marshal.ReadIntPtr(_handle.DangerousGetHandle());
+                return Marshal.ReadIntPtr(Handle.DangerousGetHandle());
             }
             return IntPtr.Zero;
         }
@@ -67,15 +65,15 @@ internal class Binary : IDisposable
     {
         get
         {
-            if (!_handle.IsInvalid)
+            if (!Handle.IsInvalid)
             {
-                return (uint)Marshal.ReadInt32(_handle.DangerousGetHandle(), IntPtr.Size);
+                return (uint)Marshal.ReadInt32(Handle.DangerousGetHandle(), IntPtr.Size);
             }
             return 0;
         }
     }
 
-    internal BinarySafeHandle Handle => _handle;
+    internal BinarySafeHandle Handle { get; }
 
     /// <summary>
     /// Converts to array.
@@ -133,10 +131,10 @@ internal class Binary : IDisposable
     protected virtual void Dispose(bool disposing)
     {
         // Adapted from: https://docs.microsoft.com/en-us/dotnet/api/system.runtime.interopservices.safehandle?view=netcore-3.0
-        if (_handle != null && !_handle.IsInvalid)
+        if (Handle != null && !Handle.IsInvalid)
         {
             // Free the handle
-            _handle.Dispose();
+            Handle.Dispose();
         }
     }
     #endregion

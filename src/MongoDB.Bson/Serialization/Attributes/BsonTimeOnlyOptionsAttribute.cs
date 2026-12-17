@@ -26,16 +26,13 @@ namespace MongoDB.Bson.Serialization.Attributes;
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
 public class BsonTimeOnlyOptionsAttribute : BsonSerializationOptionsAttribute
 {
-    private readonly BsonType _representation;
-    private readonly TimeOnlyUnits _units;
-
     /// <summary>
     /// Initializes a new instance of the BsonTimeOnlyOptionsAttribute class.
     /// </summary>
     /// <param name="representation">The external representation.</param>
     public BsonTimeOnlyOptionsAttribute(BsonType representation)
     {
-        _representation = representation;
+        Representation = representation;
     }
 
     /// <summary>
@@ -45,19 +42,19 @@ public class BsonTimeOnlyOptionsAttribute : BsonSerializationOptionsAttribute
     /// <param name="units">The TimeOnlyUnits. Ignored if representation is BsonType.Document.</param>
     public BsonTimeOnlyOptionsAttribute(BsonType representation, TimeOnlyUnits units)
     {
-        _representation = representation;
-        _units = units;
+        Representation = representation;
+        Units = units;
     }
 
     /// <summary>
     /// Gets the external representation.
     /// </summary>
-    public BsonType Representation => _representation;
+    public BsonType Representation { get; }
 
     /// <summary>
     /// Gets or sets the TimeOnlyUnits.
     /// </summary>
-    public TimeOnlyUnits Units => _units;
+    public TimeOnlyUnits Units { get; }
 
     /// <summary>
     /// Reconfigures the specified serializer by applying this attribute to it.
@@ -68,7 +65,7 @@ public class BsonTimeOnlyOptionsAttribute : BsonSerializationOptionsAttribute
     {
         if (serializer is TimeOnlySerializer timeOnlySerializer)
         {
-            return timeOnlySerializer.WithRepresentation(_representation, _units);
+            return timeOnlySerializer.WithRepresentation(Representation, Units);
         }
 
         return base.Apply(serializer);

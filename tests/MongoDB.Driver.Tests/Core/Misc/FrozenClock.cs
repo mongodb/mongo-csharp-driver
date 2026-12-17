@@ -24,24 +24,19 @@ internal class FrozenClock : IClock
         return new FrozenClock(DateTime.UtcNow);
     }
 
-    private DateTime _utcNow;
-
     public FrozenClock(DateTime utcNow)
     {
-        _utcNow = utcNow;
+        UtcNow = utcNow;
     }
 
     public long Frequency => TimeSpan.TicksPerSecond;
 
-    public DateTime UtcNow
-    {
-        get { return _utcNow; }
-    }
+    public DateTime UtcNow { get; private set; }
 
     public long GetTimestamp() => UtcNow.Ticks;
 
     public void AdvanceCurrentTime(TimeSpan timeSpan)
     {
-        _utcNow += timeSpan;
+        UtcNow += timeSpan;
     }
 }

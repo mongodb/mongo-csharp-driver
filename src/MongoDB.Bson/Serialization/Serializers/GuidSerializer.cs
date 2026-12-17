@@ -24,16 +24,11 @@ namespace MongoDB.Bson.Serialization.Serializers;
 public sealed class GuidSerializer : StructSerializerBase<Guid>, IRepresentationConfigurable<GuidSerializer>
 {
     #region static
-    private static readonly GuidSerializer s_standardInstance = new GuidSerializer(GuidRepresentation.Standard);
-
     /// <summary>
     /// Gets a cached instance of a GuidSerializer with Standard representation.
     /// </summary>
-    public static GuidSerializer StandardInstance => s_standardInstance;
+    public static GuidSerializer StandardInstance { get; } = new GuidSerializer(GuidRepresentation.Standard);
     #endregion
-
-    private readonly GuidRepresentation _guidRepresentation; // only relevant if _representation is Binary
-    private readonly BsonType _representation;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GuidSerializer"/> class.
@@ -60,8 +55,8 @@ public sealed class GuidSerializer : StructSerializerBase<Guid>, IRepresentation
                 throw new ArgumentException(message, nameof(representation));
         }
 
-        _representation = representation;
-        _guidRepresentation = GuidRepresentation.Unspecified;
+        Representation = representation;
+        GuidRepresentation = GuidRepresentation.Unspecified;
     }
 
     /// <summary>
@@ -70,14 +65,14 @@ public sealed class GuidSerializer : StructSerializerBase<Guid>, IRepresentation
     /// <param name="guidRepresentation">The Guid representation.</param>
     public GuidSerializer(GuidRepresentation guidRepresentation)
     {
-        _representation = BsonType.Binary;
-        _guidRepresentation = guidRepresentation;
+        Representation = BsonType.Binary;
+        GuidRepresentation = guidRepresentation;
     }
 
     /// <summary>
     /// Gets the Guid representation.
     /// </summary>
-    public GuidRepresentation GuidRepresentation => _guidRepresentation;
+    public GuidRepresentation GuidRepresentation { get; }
 
     /// <summary>
     /// Gets the representation.
@@ -85,10 +80,7 @@ public sealed class GuidSerializer : StructSerializerBase<Guid>, IRepresentation
     /// <value>
     /// The representation.
     /// </value>
-    public BsonType Representation
-    {
-        get { return _representation; }
-    }
+    public BsonType Representation { get; }
 
     /// <summary>
     /// Deserializes a value.
@@ -104,11 +96,11 @@ public sealed class GuidSerializer : StructSerializerBase<Guid>, IRepresentation
         switch (bsonType)
         {
             case BsonType.Binary:
-                if (_guidRepresentation == GuidRepresentation.Unspecified)
+                if (GuidRepresentation == GuidRepresentation.Unspecified)
                 {
                     throw new BsonSerializationException("GuidSerializer cannot deserialize a Guid when GuidRepresentation is Unspecified.");
                 }
-                return bsonReader.ReadGuid(_guidRepresentation);
+                return bsonReader.ReadGuid(GuidRepresentation);
 
             case BsonType.String:
                 return new Guid(bsonReader.ReadString());
@@ -126,8 +118,8 @@ public sealed class GuidSerializer : StructSerializerBase<Guid>, IRepresentation
         return
             base.Equals(obj) &&
             obj is GuidSerializer other &&
-            _guidRepresentation.Equals(other._guidRepresentation) &&
-            _representation.Equals(other._representation);
+            GuidRepresentation.Equals(other.GuidRepresentation) &&
+            Representation.Equals(other.Representation);
     }
 
     /// <inheritdoc/>
@@ -143,14 +135,14 @@ public sealed class GuidSerializer : StructSerializerBase<Guid>, IRepresentation
     {
         var bsonWriter = context.Writer;
 
-        switch (_representation)
+        switch (Representation)
         {
             case BsonType.Binary:
-                if (_guidRepresentation == GuidRepresentation.Unspecified)
+                if (GuidRepresentation == GuidRepresentation.Unspecified)
                 {
                     throw new BsonSerializationException("GuidSerializer cannot serialize a Guid when GuidRepresentation is Unspecified.");
                 }
-                bsonWriter.WriteGuid(value, _guidRepresentation);
+                bsonWriter.WriteGuid(value, GuidRepresentation);
                 break;
 
             case BsonType.String:
@@ -158,7 +150,7 @@ public sealed class GuidSerializer : StructSerializerBase<Guid>, IRepresentation
                 break;
 
             default:
-                var message = string.Format("'{0}' is not a valid Guid representation.", _representation);
+                var message = string.Format("'{0}' is not a valid Guid representation.", Representation);
                 throw new BsonSerializationException(message);
         }
     }

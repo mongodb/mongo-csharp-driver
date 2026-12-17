@@ -22,16 +22,14 @@ namespace MongoDB.Driver.Encryption;
 /// </summary>
 public sealed class CreateEncryptedCollectionResult
 {
-    private readonly BsonDocument _encryptedFields;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="CreateEncryptedCollectionResult"/> class.
     /// </summary>
     /// <param name="encryptedFields">The encrypted fields document.</param>
-    public CreateEncryptedCollectionResult(BsonDocument encryptedFields) => _encryptedFields = encryptedFields;
+    public CreateEncryptedCollectionResult(BsonDocument encryptedFields) => EncryptedFields = encryptedFields;
 
     /// <summary>
     /// The encrypted fields document.
     /// </summary>
-    public BsonDocument EncryptedFields => _encryptedFields;
+    public BsonDocument EncryptedFields { get; }
 }

@@ -22,7 +22,6 @@ namespace MongoDB.Bson.IO;
 /// </summary>
 public class BsonDocumentWriter : BsonWriter
 {
-    private readonly BsonDocument _document;
     private BsonDocumentWriterContext _context;
 
     /// <summary>
@@ -47,7 +46,7 @@ public class BsonDocumentWriter : BsonWriter
             throw new ArgumentNullException("document");
         }
 
-        _document = document;
+        Document = document;
         _context = null;
         State = BsonWriterState.Initial;
     }
@@ -55,10 +54,7 @@ public class BsonDocumentWriter : BsonWriter
     /// <summary>
     /// Gets the BsonDocument being written to.
     /// </summary>
-    public BsonDocument Document
-    {
-        get { return _document; }
-    }
+    public BsonDocument Document { get; }
 
     /// <inheritdoc />
     public override long Position => 0L;
@@ -423,7 +419,7 @@ public class BsonDocumentWriter : BsonWriter
         {
             case BsonWriterState.Initial:
             case BsonWriterState.Done:
-                _context = new BsonDocumentWriterContext(null, ContextType.Document, _document);
+                _context = new BsonDocumentWriterContext(null, ContextType.Document, Document);
                 break;
             case BsonWriterState.Value:
                 _context = new BsonDocumentWriterContext(_context, ContextType.Document, new BsonDocument());

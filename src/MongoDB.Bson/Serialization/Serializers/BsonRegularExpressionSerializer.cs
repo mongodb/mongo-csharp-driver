@@ -20,8 +20,6 @@ namespace MongoDB.Bson.Serialization.Serializers;
 /// </summary>
 public sealed class BsonRegularExpressionSerializer : BsonValueSerializerBase<BsonRegularExpression>
 {
-    private static readonly BsonRegularExpressionSerializer s_instance = new BsonRegularExpressionSerializer();
-
     /// <summary>
     /// Initializes a new instance of the BsonRegularExpressionSerializer class.
     /// </summary>
@@ -33,10 +31,7 @@ public sealed class BsonRegularExpressionSerializer : BsonValueSerializerBase<Bs
     /// <summary>
     /// Gets an instance of the BsonRegularExpressionSerializer class.
     /// </summary>
-    public static BsonRegularExpressionSerializer Instance
-    {
-        get { return s_instance; }
-    }
+    public static BsonRegularExpressionSerializer Instance { get; } = new BsonRegularExpressionSerializer();
 
     /// <summary>
     /// Deserializes a value.

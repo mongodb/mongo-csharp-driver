@@ -26,15 +26,10 @@ namespace MongoDB.Bson.IO;
 /// </summary>
 public abstract class BsonWriter : IBsonWriter
 {
-    private bool _disposed = false;
     private bool _useChildValidator = false;
     private IElementNameValidator _elementNameValidator = NoOpElementNameValidator.Instance;
     private readonly Stack<IElementNameValidator> _elementNameValidatorStack = new Stack<IElementNameValidator>();
-    private BsonWriterSettings _settings;
     private readonly Stack<BsonWriterSettings> _settingsStack = new Stack<BsonWriterSettings>();
-    private BsonWriterState _state;
-    private string _name;
-    private int _serializationDepth;
 
     /// <summary>
     /// Initializes a new instance of the BsonWriter class.
@@ -47,8 +42,8 @@ public abstract class BsonWriter : IBsonWriter
             throw new ArgumentNullException("settings");
         }
 
-        _settings = settings.FrozenCopy();
-        _state = BsonWriterState.Initial;
+        Settings = settings.FrozenCopy();
+        State = BsonWriterState.Initial;
     }
 
     /// <inheritdoc />
@@ -57,43 +52,27 @@ public abstract class BsonWriter : IBsonWriter
     /// <summary>
     /// Gets the current serialization depth.
     /// </summary>
-    public int SerializationDepth
-    {
-        get { return _serializationDepth; }
-    }
+    public int SerializationDepth { get; private set; }
 
     /// <summary>
     /// Gets the settings of the writer.
     /// </summary>
-    public BsonWriterSettings Settings
-    {
-        get { return _settings; }
-    }
+    public BsonWriterSettings Settings { get; private set; }
 
     /// <summary>
     /// Gets the current state of the writer.
     /// </summary>
-    public BsonWriterState State
-    {
-        get { return _state; }
-        protected set { _state = value; }
-    }
+    public BsonWriterState State { get; protected set; }
 
     /// <summary>
     /// Gets whether the BsonWriter has been disposed.
     /// </summary>
-    public bool Disposed
-    {
-        get { return _disposed; }
-    }
+    public bool Disposed { get; private set; } = false;
 
     /// <summary>
     /// Gets the name of the element being written.
     /// </summary>
-    protected string Name
-    {
-        get { return _name; }
-    }
+    protected string Name { get; private set; }
 
     /// <summary>
     /// Closes the writer.
@@ -105,10 +84,10 @@ public abstract class BsonWriter : IBsonWriter
     /// </summary>
     public void Dispose()
     {
-        if (!_disposed)
+        if (!Disposed)
         {
             Dispose(true);
-            _disposed = true;
+            Disposed = true;
         }
     }
 
@@ -130,7 +109,7 @@ public abstract class BsonWriter : IBsonWriter
     /// <inheritdoc />
     public void PopSettings()
     {
-        _settings = _settingsStack.Pop();
+        Settings = _settingsStack.Pop();
     }
 
     /// <summary>
@@ -152,11 +131,11 @@ public abstract class BsonWriter : IBsonWriter
     /// <inheritdoc />
     public void PushSettings(Action<BsonWriterSettings> configurator)
     {
-        var newSettings = _settings.Clone();
+        var newSettings = Settings.Clone();
         configurator(newSettings);
         newSettings.Freeze();
-        _settingsStack.Push(_settings);
-        _settings = newSettings;
+        _settingsStack.Push(Settings);
+        Settings = newSettings;
     }
 
     /// <summary>
@@ -264,8 +243,8 @@ public abstract class BsonWriter : IBsonWriter
         {
             throw new BsonSerializationException("Element names cannot contain nulls.");
         }
-        if (_disposed) { throw new ObjectDisposedException(GetType().Name); }
-        if (_state != BsonWriterState.Name)
+        if (Disposed) { throw new ObjectDisposedException(GetType().Name); }
+        if (State != BsonWriterState.Name)
         {
             ThrowInvalidState("WriteName", BsonWriterState.Name);
         }
@@ -276,8 +255,8 @@ public abstract class BsonWriter : IBsonWriter
             throw new BsonSerializationException(message);
         }
 
-        _name = name;
-        _state = BsonWriterState.Value;
+        Name = name;
+        State = BsonWriterState.Value;
         _useChildValidator = true;
     }
 
@@ -428,7 +407,7 @@ public abstract class BsonWriter : IBsonWriter
     protected void ThrowInvalidState(string methodName, params BsonWriterState[] validStates)
     {
         string message;
-        if (_state == BsonWriterState.Initial || _state == BsonWriterState.ScopeDocument || _state == BsonWriterState.Done)
+        if (State == BsonWriterState.Initial || State == BsonWriterState.ScopeDocument || State == BsonWriterState.Done)
         {
             if (!methodName.StartsWith("End", StringComparison.Ordinal) && methodName != "WriteName")
             {
@@ -452,25 +431,25 @@ public abstract class BsonWriter : IBsonWriter
         var validStatesString = string.Join(" or ", validStates.Select(s => s.ToString()).ToArray());
         message = string.Format(
             "{0} can only be called when State is {1}, not when State is {2}",
-            methodName, validStatesString, _state);
+            methodName, validStatesString, State);
         throw new InvalidOperationException(message);
     }
 
     private void EnterSerializationScope()
     {
-        _serializationDepth++;
-        if (_serializationDepth > _settings.MaxSerializationDepth)
+        SerializationDepth++;
+        if (SerializationDepth > Settings.MaxSerializationDepth)
         {
             throw new BsonSerializationException("Maximum serialization depth exceeded (does the object being serialized have a circular reference?).");
         }
 
-        var childValidator = _useChildValidator ? _elementNameValidator.GetValidatorForChildContent(_name) : _elementNameValidator;
+        var childValidator = _useChildValidator ? _elementNameValidator.GetValidatorForChildContent(Name) : _elementNameValidator;
         PushElementNameValidator(childValidator);
     }
 
     private void ExitSerializationScope()
     {
-        _serializationDepth--;
+        SerializationDepth--;
         PopElementNameValidator();
     }
 }

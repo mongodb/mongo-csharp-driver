@@ -23,8 +23,6 @@ namespace MongoDB.Bson;
 /// </summary>
 public class BsonJavaScript : BsonValue, IComparable<BsonJavaScript>, IEquatable<BsonJavaScript>
 {
-    private readonly string _code;
-
     /// <summary>
     /// Initializes a new instance of the BsonJavaScript class.
     /// </summary>
@@ -35,7 +33,7 @@ public class BsonJavaScript : BsonValue, IComparable<BsonJavaScript>, IEquatable
         {
             throw new ArgumentNullException("code");
         }
-        _code = code;
+        Code = code;
     }
 
     /// <summary>
@@ -49,10 +47,7 @@ public class BsonJavaScript : BsonValue, IComparable<BsonJavaScript>, IEquatable
     /// <summary>
     /// Gets the JavaScript code.
     /// </summary>
-    public string Code
-    {
-        get { return _code; }
-    }
+    public string Code { get; }
 
     /// <summary>
     /// Compares two BsonJavaScript values.
@@ -110,7 +105,7 @@ public class BsonJavaScript : BsonValue, IComparable<BsonJavaScript>, IEquatable
     public int CompareTo(BsonJavaScript other)
     {
         if (other == null) { return 1; }
-        return _code.CompareTo(other._code);
+        return Code.CompareTo(other.Code);
     }
 
     /// <summary>
@@ -137,7 +132,7 @@ public class BsonJavaScript : BsonValue, IComparable<BsonJavaScript>, IEquatable
     public bool Equals(BsonJavaScript rhs)
     {
         if (object.ReferenceEquals(rhs, null) || GetType() != rhs.GetType()) { return false; }
-        return _code == rhs._code;
+        return Code == rhs.Code;
     }
 
     /// <summary>
@@ -159,7 +154,7 @@ public class BsonJavaScript : BsonValue, IComparable<BsonJavaScript>, IEquatable
         // see Effective Java by Joshua Bloch
         int hash = 17;
         hash = 37 * hash + Hasher.GetHashCode(BsonType);
-        hash = 37 * hash + _code.GetHashCode();
+        hash = 37 * hash + Code.GetHashCode();
         return hash;
     }
 
@@ -169,6 +164,6 @@ public class BsonJavaScript : BsonValue, IComparable<BsonJavaScript>, IEquatable
     /// <returns>A string representation of the value.</returns>
     public override string ToString()
     {
-        return string.Format("new BsonJavaScript(\"{0}\")", _code);
+        return string.Format("new BsonJavaScript(\"{0}\")", Code);
     }
 }

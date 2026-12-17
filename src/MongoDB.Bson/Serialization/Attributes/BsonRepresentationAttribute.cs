@@ -24,46 +24,31 @@ namespace MongoDB.Bson.Serialization.Attributes;
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
 public class BsonRepresentationAttribute : BsonSerializationOptionsAttribute
 {
-    private readonly BsonType _representation;
-    private bool _allowOverflow;
-    private bool _allowTruncation;
-
     /// <summary>
     /// Initializes a new instance of the BsonRepresentationAttribute class.
     /// </summary>
     /// <param name="representation">The external representation.</param>
     public BsonRepresentationAttribute(BsonType representation)
     {
-        _representation = representation;
-        _allowOverflow = false;
-        _allowTruncation = representation == BsonType.Decimal128;
+        Representation = representation;
+        AllowOverflow = false;
+        AllowTruncation = representation == BsonType.Decimal128;
     }
 
     /// <summary>
     /// Gets the external representation.
     /// </summary>
-    public BsonType Representation
-    {
-        get { return _representation; }
-    }
+    public BsonType Representation { get; }
 
     /// <summary>
     /// Gets or sets whether to allow overflow.
     /// </summary>
-    public bool AllowOverflow
-    {
-        get { return _allowOverflow; }
-        set { _allowOverflow = value; }
-    }
+    public bool AllowOverflow { get; set; }
 
     /// <summary>
     /// Gets or sets whether to allow truncation.
     /// </summary>
-    public bool AllowTruncation
-    {
-        get { return _allowTruncation; }
-        set { _allowTruncation = value; }
-    }
+    public bool AllowTruncation { get; set; }
 
     /// <summary>
     /// Reconfigures the specified serializer by applying this attribute to it.
@@ -75,12 +60,12 @@ public class BsonRepresentationAttribute : BsonSerializationOptionsAttribute
         var representationConfigurable = serializer as IRepresentationConfigurable;
         if (representationConfigurable != null)
         {
-            var reconfiguredSerializer = representationConfigurable.WithRepresentation(_representation);
+            var reconfiguredSerializer = representationConfigurable.WithRepresentation(Representation);
 
             var converterConfigurable = reconfiguredSerializer as IRepresentationConverterConfigurable;
             if (converterConfigurable != null)
             {
-                var converter = new RepresentationConverter(_allowOverflow, _allowTruncation);
+                var converter = new RepresentationConverter(AllowOverflow, AllowTruncation);
                 reconfiguredSerializer = converterConfigurable.WithConverter(converter);
             }
 
@@ -91,9 +76,9 @@ public class BsonRepresentationAttribute : BsonSerializationOptionsAttribute
         var dictionaryRepresentationConfigurable = serializer as IDictionaryRepresentationConfigurable;
         if (dictionaryRepresentationConfigurable != null)
         {
-            if (_representation == BsonType.Array || _representation == BsonType.Document)
+            if (Representation == BsonType.Array || Representation == BsonType.Document)
             {
-                var dictionaryRepresentation = (_representation == BsonType.Array) ? DictionaryRepresentation.ArrayOfArrays : DictionaryRepresentation.Document;
+                var dictionaryRepresentation = (Representation == BsonType.Array) ? DictionaryRepresentation.ArrayOfArrays : DictionaryRepresentation.Document;
                 return dictionaryRepresentationConfigurable.WithDictionaryRepresentation(dictionaryRepresentation);
             }
         }

@@ -23,14 +23,7 @@ namespace MongoDB.Bson.Serialization.IdGenerators;
 /// </summary>
 public class BsonBinaryDataGuidGenerator : IIdGenerator
 {
-    private static readonly BsonBinaryDataGuidGenerator s_csharpLegacyInstance = new BsonBinaryDataGuidGenerator(GuidRepresentation.CSharpLegacy);
-    private static readonly BsonBinaryDataGuidGenerator s_javaLegacyInstance = new BsonBinaryDataGuidGenerator(GuidRepresentation.JavaLegacy);
-    private static readonly BsonBinaryDataGuidGenerator s_pythonLegacyInstance = new BsonBinaryDataGuidGenerator(GuidRepresentation.PythonLegacy);
-    private static readonly BsonBinaryDataGuidGenerator s_standardInstance = new BsonBinaryDataGuidGenerator(GuidRepresentation.Standard);
-    private static readonly BsonBinaryDataGuidGenerator s_unspecifiedInstance = new BsonBinaryDataGuidGenerator(GuidRepresentation.Unspecified);
     private static readonly byte[] s_emptyGuidBytes = Guid.Empty.ToByteArray();
-
-    private readonly GuidRepresentation _guidRepresentation;
 
     /// <summary>
     /// Initializes a new instance of the BsonBinaryDataGuidGenerator class.
@@ -38,53 +31,38 @@ public class BsonBinaryDataGuidGenerator : IIdGenerator
     /// <param name="guidRepresentation">The GuidRepresentation to use when generating new Id values.</param>
     public BsonBinaryDataGuidGenerator(GuidRepresentation guidRepresentation)
     {
-        _guidRepresentation = guidRepresentation;
+        GuidRepresentation = guidRepresentation;
     }
 
     /// <summary>
     /// Gets an instance of BsonBinaryDataGuidGenerator for CSharpLegacy GuidRepresentation.
     /// </summary>
-    public static BsonBinaryDataGuidGenerator CSharpLegacyInstance
-    {
-        get { return s_csharpLegacyInstance; }
-    }
+    public static BsonBinaryDataGuidGenerator CSharpLegacyInstance { get; } = new BsonBinaryDataGuidGenerator(GuidRepresentation.CSharpLegacy);
 
     /// <summary>
     /// Gets an instance of BsonBinaryDataGuidGenerator for JavaLegacy GuidRepresentation.
     /// </summary>
-    public static BsonBinaryDataGuidGenerator JavaLegacyInstance
-    {
-        get { return s_javaLegacyInstance; }
-    }
+    public static BsonBinaryDataGuidGenerator JavaLegacyInstance { get; } = new BsonBinaryDataGuidGenerator(GuidRepresentation.JavaLegacy);
 
     /// <summary>
     /// Gets an instance of BsonBinaryDataGuidGenerator for PythonLegacy GuidRepresentation.
     /// </summary>
-    public static BsonBinaryDataGuidGenerator PythonLegacyInstance
-    {
-        get { return s_pythonLegacyInstance; }
-    }
+    public static BsonBinaryDataGuidGenerator PythonLegacyInstance { get; } = new BsonBinaryDataGuidGenerator(GuidRepresentation.PythonLegacy);
 
     /// <summary>
     /// Gets an instance of BsonBinaryDataGuidGenerator for Standard GuidRepresentation.
     /// </summary>
-    public static BsonBinaryDataGuidGenerator StandardInstance
-    {
-        get { return s_standardInstance; }
-    }
+    public static BsonBinaryDataGuidGenerator StandardInstance { get; } = new BsonBinaryDataGuidGenerator(GuidRepresentation.Standard);
 
     /// <summary>
     /// Gets an instance of BsonBinaryDataGuidGenerator for Unspecifed GuidRepresentation.
     /// </summary>
-    public static BsonBinaryDataGuidGenerator UnspecifedInstance
-    {
-        get { return s_unspecifiedInstance; }
-    }
+    public static BsonBinaryDataGuidGenerator UnspecifedInstance { get; } = new BsonBinaryDataGuidGenerator(GuidRepresentation.Unspecified);
 
     /// <summary>
     /// Gets the Guid representation.
     /// </summary>
-    public GuidRepresentation GuidRepresentation => _guidRepresentation;
+    public GuidRepresentation GuidRepresentation { get; }
 
     /// <summary>
     /// Gets the instance of BsonBinaryDataGuidGenerator for a GuidRepresentation.
@@ -95,11 +73,11 @@ public class BsonBinaryDataGuidGenerator : IIdGenerator
     {
         switch (guidRepresentation)
         {
-            case GuidRepresentation.CSharpLegacy: return s_csharpLegacyInstance;
-            case GuidRepresentation.JavaLegacy: return s_javaLegacyInstance;
-            case GuidRepresentation.PythonLegacy: return s_pythonLegacyInstance;
-            case GuidRepresentation.Standard: return s_standardInstance;
-            case GuidRepresentation.Unspecified: return s_unspecifiedInstance;
+            case GuidRepresentation.CSharpLegacy: return CSharpLegacyInstance;
+            case GuidRepresentation.JavaLegacy: return JavaLegacyInstance;
+            case GuidRepresentation.PythonLegacy: return PythonLegacyInstance;
+            case GuidRepresentation.Standard: return StandardInstance;
+            case GuidRepresentation.Unspecified: return UnspecifedInstance;
             default: throw new ArgumentOutOfRangeException("guidRepresentation");
         }
     }
@@ -112,7 +90,7 @@ public class BsonBinaryDataGuidGenerator : IIdGenerator
     /// <returns>An Id.</returns>
     public object GenerateId(object container, object document)
     {
-        return new BsonBinaryData(Guid.NewGuid(), _guidRepresentation);
+        return new BsonBinaryData(Guid.NewGuid(), GuidRepresentation);
     }
 
     /// <summary>

@@ -23,9 +23,6 @@ namespace MongoDB.Bson.Serialization.Serializers;
 /// </summary>
 public sealed class TimeSpanSerializer : StructSerializerBase<TimeSpan>, IRepresentationConfigurable<TimeSpanSerializer>
 {
-    private readonly BsonType _representation;
-    private readonly TimeSpanUnits _units;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="TimeSpanSerializer"/> class.
     /// </summary>
@@ -63,8 +60,8 @@ public sealed class TimeSpanSerializer : StructSerializerBase<TimeSpan>, IRepres
                 throw new ArgumentException(message);
         }
 
-        _representation = representation;
-        _units = units;
+        Representation = representation;
+        Units = units;
     }
 
     /// <summary>
@@ -73,10 +70,7 @@ public sealed class TimeSpanSerializer : StructSerializerBase<TimeSpan>, IRepres
     /// <value>
     /// The representation.
     /// </value>
-    public BsonType Representation
-    {
-        get { return _representation; }
-    }
+    public BsonType Representation { get; }
 
     /// <summary>
     /// Gets the units.
@@ -84,10 +78,7 @@ public sealed class TimeSpanSerializer : StructSerializerBase<TimeSpan>, IRepres
     /// <value>
     /// The units.
     /// </value>
-    public TimeSpanUnits Units
-    {
-        get { return _units; }
-    }
+    public TimeSpanUnits Units { get; }
 
     /// <summary>
     /// Deserializes a value.
@@ -103,13 +94,13 @@ public sealed class TimeSpanSerializer : StructSerializerBase<TimeSpan>, IRepres
         switch (bsonType)
         {
             case BsonType.Double:
-                return FromDouble(bsonReader.ReadDouble(), _units);
+                return FromDouble(bsonReader.ReadDouble(), Units);
 
             case BsonType.Int32:
-                return FromInt32(bsonReader.ReadInt32(), _units);
+                return FromInt32(bsonReader.ReadInt32(), Units);
 
             case BsonType.Int64:
-                return FromInt64(bsonReader.ReadInt64(), _units);
+                return FromInt64(bsonReader.ReadInt64(), Units);
 
             case BsonType.String:
                 return TimeSpan.Parse(bsonReader.ReadString()); // not XmlConvert.ToTimeSpan (we're using .NET's format for TimeSpan)
@@ -127,8 +118,8 @@ public sealed class TimeSpanSerializer : StructSerializerBase<TimeSpan>, IRepres
         return
             base.Equals(obj) &&
             obj is TimeSpanSerializer other &&
-            _representation.Equals(other._representation) &&
-            _units.Equals(other._units);
+            Representation.Equals(other.Representation) &&
+            Units.Equals(other.Units);
     }
 
     /// <inheritdoc/>
@@ -144,18 +135,18 @@ public sealed class TimeSpanSerializer : StructSerializerBase<TimeSpan>, IRepres
     {
         var bsonWriter = context.Writer;
 
-        switch (_representation)
+        switch (Representation)
         {
             case BsonType.Double:
-                bsonWriter.WriteDouble(ToDouble(value, _units));
+                bsonWriter.WriteDouble(ToDouble(value, Units));
                 break;
 
             case BsonType.Int32:
-                bsonWriter.WriteInt32(ToInt32(value, _units));
+                bsonWriter.WriteInt32(ToInt32(value, Units));
                 break;
 
             case BsonType.Int64:
-                bsonWriter.WriteInt64(ToInt64(value, _units));
+                bsonWriter.WriteInt64(ToInt64(value, Units));
                 break;
 
             case BsonType.String:
@@ -163,7 +154,7 @@ public sealed class TimeSpanSerializer : StructSerializerBase<TimeSpan>, IRepres
                 break;
 
             default:
-                var message = string.Format("'{0}' is not a valid TimeSpan representation.", _representation);
+                var message = string.Format("'{0}' is not a valid TimeSpan representation.", Representation);
                 throw new BsonSerializationException(message);
         }
     }
@@ -175,13 +166,13 @@ public sealed class TimeSpanSerializer : StructSerializerBase<TimeSpan>, IRepres
     /// <returns>The reconfigured serializer.</returns>
     public TimeSpanSerializer WithRepresentation(BsonType representation)
     {
-        if (representation == _representation)
+        if (representation == Representation)
         {
             return this;
         }
         else
         {
-            return new TimeSpanSerializer(representation, _units);
+            return new TimeSpanSerializer(representation, Units);
         }
     }
 
@@ -195,7 +186,7 @@ public sealed class TimeSpanSerializer : StructSerializerBase<TimeSpan>, IRepres
     /// </returns>
     public TimeSpanSerializer WithRepresentation(BsonType representation, TimeSpanUnits units)
     {
-        if (representation == _representation && units == _units)
+        if (representation == Representation && units == Units)
         {
             return this;
         }

@@ -17,36 +17,18 @@ namespace MongoDB.Bson.IO;
 
 internal class JsonWriterContext
 {
-    private readonly JsonWriterContext _parentContext;
-    private readonly ContextType _contextType;
-    private readonly string _indentation;
-    private bool _hasElements = false;
-
     internal JsonWriterContext(JsonWriterContext parentContext, ContextType contextType, string indentChars)
     {
-        _parentContext = parentContext;
-        _contextType = contextType;
-        _indentation = (parentContext == null) ? indentChars : parentContext.Indentation + indentChars;
+        ParentContext = parentContext;
+        ContextType = contextType;
+        Indentation = (parentContext == null) ? indentChars : parentContext.Indentation + indentChars;
     }
 
-    internal JsonWriterContext ParentContext
-    {
-        get { return _parentContext; }
-    }
+    internal JsonWriterContext ParentContext { get; }
 
-    internal ContextType ContextType
-    {
-        get { return _contextType; }
-    }
+    internal ContextType ContextType { get; }
 
-    internal string Indentation
-    {
-        get { return _indentation; }
-    }
+    internal string Indentation { get; }
 
-    internal bool HasElements
-    {
-        get { return _hasElements; }
-        set { _hasElements = value; }
-    }
+    internal bool HasElements { get; set; } = false;
 }

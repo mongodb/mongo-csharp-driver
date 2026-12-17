@@ -44,9 +44,6 @@ public class BsonRegularExpression : BsonValue, IComparable<BsonRegularExpressio
         "imsx" // 1111
     };
 
-    private readonly string _pattern;
-    private readonly string _options;
-
     /// <summary>
     /// Initializes a new instance of the BsonRegularExpression class.
     /// </summary>
@@ -62,13 +59,13 @@ public class BsonRegularExpression : BsonValue, IComparable<BsonRegularExpressio
             var index = pattern.LastIndexOf('/');
             var escaped = pattern.Substring(1, index - 1);
             var unescaped = (escaped == "(?:)") ? "" : escaped.Replace("\\/", "/");
-            _pattern = unescaped;
-            _options = SortOptionsIfNecessary(pattern.Substring(index + 1));
+            Pattern = unescaped;
+            Options = SortOptionsIfNecessary(pattern.Substring(index + 1));
         }
         else
         {
-            _pattern = pattern;
-            _options = "";
+            Pattern = pattern;
+            Options = "";
         }
     }
 
@@ -83,8 +80,8 @@ public class BsonRegularExpression : BsonValue, IComparable<BsonRegularExpressio
         {
             throw new ArgumentNullException("pattern");
         }
-        _pattern = pattern;
-        _options = SortOptionsIfNecessary(options ?? "");
+        Pattern = pattern;
+        Options = SortOptionsIfNecessary(options ?? "");
     }
 
     /// <summary>
@@ -97,8 +94,8 @@ public class BsonRegularExpression : BsonValue, IComparable<BsonRegularExpressio
         {
             throw new ArgumentNullException("regex");
         }
-        _pattern = regex.ToString();
-        _options = ConvertToBsonRegularExpressionOptions(regex);
+        Pattern = regex.ToString();
+        Options = ConvertToBsonRegularExpressionOptions(regex);
     }
 
     private static string ConvertToBsonRegularExpressionOptions(Regex regex)
@@ -124,18 +121,12 @@ public class BsonRegularExpression : BsonValue, IComparable<BsonRegularExpressio
     /// <summary>
     /// Gets the regular expression pattern.
     /// </summary>
-    public string Pattern
-    {
-        get { return _pattern; }
-    }
+    public string Pattern { get; }
 
     /// <summary>
     /// Gets the regular expression options.
     /// </summary>
-    public string Options
-    {
-        get { return _options; }
-    }
+    public string Options { get; }
 
     /// <summary>
     /// Converts a Regex to a BsonRegularExpression.
@@ -203,9 +194,9 @@ public class BsonRegularExpression : BsonValue, IComparable<BsonRegularExpressio
     public int CompareTo(BsonRegularExpression other)
     {
         if (other == null) { return 1; }
-        int r = _pattern.CompareTo(other._pattern);
+        int r = Pattern.CompareTo(other.Pattern);
         if (r != 0) { return r; }
-        return _options.CompareTo(other._options);
+        return Options.CompareTo(other.Options);
     }
 
     /// <summary>
@@ -232,7 +223,7 @@ public class BsonRegularExpression : BsonValue, IComparable<BsonRegularExpressio
     public bool Equals(BsonRegularExpression rhs)
     {
         if (object.ReferenceEquals(rhs, null) || GetType() != rhs.GetType()) { return false; }
-        return _pattern == rhs._pattern && _options == rhs._options;
+        return Pattern == rhs.Pattern && Options == rhs.Options;
     }
 
     /// <summary>
@@ -254,8 +245,8 @@ public class BsonRegularExpression : BsonValue, IComparable<BsonRegularExpressio
         // see Effective Java by Joshua Bloch
         int hash = 17;
         hash = 37 * hash + Hasher.GetHashCode(BsonType);
-        hash = 37 * hash + _pattern.GetHashCode();
-        hash = 37 * hash + _options.GetHashCode();
+        hash = 37 * hash + Pattern.GetHashCode();
+        hash = 37 * hash + Options.GetHashCode();
         return hash;
     }
 
@@ -266,23 +257,23 @@ public class BsonRegularExpression : BsonValue, IComparable<BsonRegularExpressio
     public Regex ToRegex()
     {
         var options = RegexOptions.None;
-        if (_options.IndexOf('i') != -1)
+        if (Options.IndexOf('i') != -1)
         {
             options |= RegexOptions.IgnoreCase;
         }
-        if (_options.IndexOf('m') != -1)
+        if (Options.IndexOf('m') != -1)
         {
             options |= RegexOptions.Multiline;
         }
-        if (_options.IndexOf('s') != -1)
+        if (Options.IndexOf('s') != -1)
         {
             options |= RegexOptions.Singleline;
         }
-        if (_options.IndexOf('x') != -1)
+        if (Options.IndexOf('x') != -1)
         {
             options |= RegexOptions.IgnorePatternWhitespace;
         }
-        return new Regex(_pattern, options);
+        return new Regex(Pattern, options);
     }
 
     /// <summary>
@@ -291,8 +282,8 @@ public class BsonRegularExpression : BsonValue, IComparable<BsonRegularExpressio
     /// <returns>A string representation of the value.</returns>
     public override string ToString()
     {
-        var escaped = (_pattern == "") ? "(?:)" : _pattern.Replace("/", @"\/");
-        return string.Format("/{0}/{1}", escaped, _options);
+        var escaped = (Pattern == "") ? "(?:)" : Pattern.Replace("/", @"\/");
+        return string.Format("/{0}/{1}", escaped, Options);
     }
 
     private string SortOptionsIfNecessary(string options)
