@@ -227,12 +227,12 @@ public sealed class ExpressionFieldDefinition<TDocument> : FieldDefinition<TDocu
 
         if (expression.Parameters.Count != 1)
         {
-            throw new ArgumentException("Only a single parameter lambda expression is allowed.", "expression");
+            throw new ArgumentException("Only a single parameter lambda expression is allowed.", nameof(expression));
         }
         if (expression.Parameters[0].Type != typeof(TDocument))
         {
             var message = string.Format("The lambda expression parameter must be of type {0}.", typeof(TDocument));
-            throw new ArgumentException(message, "expression");
+            throw new ArgumentException(message, nameof(expression));
         }
     }
 

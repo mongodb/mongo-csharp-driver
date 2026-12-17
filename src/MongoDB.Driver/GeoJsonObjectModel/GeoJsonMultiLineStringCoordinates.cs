@@ -39,13 +39,13 @@ public class GeoJsonMultiLineStringCoordinates<TCoordinates> where TCoordinates 
     {
         if (lineStrings == null)
         {
-            throw new ArgumentNullException("lineStrings");
+            throw new ArgumentNullException(nameof(lineStrings));
         }
 
         var lineStringsArray = lineStrings.ToArray();
         if (lineStringsArray.Contains(null))
         {
-            throw new ArgumentException("One of the lineStrings is null.", "lineStrings");
+            throw new ArgumentException("One of the lineStrings is null.", nameof(lineStrings));
         }
 
         _lineStrings = new ReadOnlyCollection<GeoJsonLineStringCoordinates<TCoordinates>>(lineStringsArray);

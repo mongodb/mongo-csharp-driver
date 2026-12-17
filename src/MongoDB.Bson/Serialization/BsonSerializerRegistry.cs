@@ -61,13 +61,13 @@ public sealed class BsonSerializerRegistry : IBsonSerializerRegistry, IHasSerial
     {
         if (type == null)
         {
-            throw new ArgumentNullException("type");
+            throw new ArgumentNullException(nameof(type));
         }
         var typeInfo = type.GetTypeInfo();
         if (typeInfo.IsGenericType && typeInfo.ContainsGenericParameters)
         {
             var message = string.Format("Generic type {0} has unassigned type parameters.", BsonUtils.GetFriendlyTypeName(type));
-            throw new ArgumentException(message, "type");
+            throw new ArgumentException(message, nameof(type));
         }
 
         return _cache.GetOrAdd(type, _createSerializer);
@@ -95,11 +95,11 @@ public sealed class BsonSerializerRegistry : IBsonSerializerRegistry, IHasSerial
     {
         if (type == null)
         {
-            throw new ArgumentNullException("type");
+            throw new ArgumentNullException(nameof(type));
         }
         if (serializer == null)
         {
-            throw new ArgumentNullException("serializer");
+            throw new ArgumentNullException(nameof(serializer));
         }
         EnsureRegisteringASerializerForThisTypeIsAllowed(type);
         EnsureSerializerIsCompatibleWithType(serializer, type);
@@ -124,7 +124,7 @@ public sealed class BsonSerializerRegistry : IBsonSerializerRegistry, IHasSerial
     {
         if (serializationProvider == null)
         {
-            throw new ArgumentNullException("serializationProvider");
+            throw new ArgumentNullException(nameof(serializationProvider));
         }
         if (serializationProvider is IHasSerializationDomain hasSerializationDomain && hasSerializationDomain.SerializationDomain != _serializationDomain)
         {
@@ -215,7 +215,7 @@ public sealed class BsonSerializerRegistry : IBsonSerializerRegistry, IHasSerial
         if (typeInfo.IsGenericType && typeInfo.ContainsGenericParameters)
         {
             var message = string.Format("Generic type {0} has unassigned type parameters.", BsonUtils.GetFriendlyTypeName(type));
-            throw new ArgumentException(message, "type");
+            throw new ArgumentException(message, nameof(type));
         }
     }
 

@@ -194,7 +194,7 @@ public static class BsonTypeMapper
             else
             {
                 message = string.Format("C# null cannot be mapped to BsonType.{0}.", bsonType);
-                throw new ArgumentException(message, "value");
+                throw new ArgumentException(message, nameof(value));
             }
         }
 
@@ -255,7 +255,7 @@ public static class BsonTypeMapper
         }
 
         message = string.Format(".NET type {0} cannot be mapped to BsonType.{1}.", value.GetType().FullName, bsonType);
-        throw new ArgumentException(message, "value");
+        throw new ArgumentException(message, nameof(value));
     }
 
     /// <summary>
@@ -363,7 +363,7 @@ public static class BsonTypeMapper
                                     break;
                                 case DuplicateNameHandling.ThrowException:
                                     var message = string.Format("Duplicate element name '{0}'.", element.Name);
-                                    throw new ArgumentOutOfRangeException("bsonValue", message);
+                                    throw new ArgumentOutOfRangeException(nameof(bsonValue), message);
                             }
                         }
                         else
@@ -391,7 +391,7 @@ public static class BsonTypeMapper
                                     break;
                                 case DuplicateNameHandling.ThrowException:
                                     var message = string.Format("Duplicate element name '{0}'.", element.Name);
-                                    throw new ArgumentOutOfRangeException("bsonValue", message);
+                                    throw new ArgumentOutOfRangeException(nameof(bsonValue), message);
                             }
                         }
                         else

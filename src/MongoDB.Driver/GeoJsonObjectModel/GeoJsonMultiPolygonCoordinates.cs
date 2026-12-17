@@ -39,13 +39,13 @@ public class GeoJsonMultiPolygonCoordinates<TCoordinates> where TCoordinates : G
     {
         if (polygons == null)
         {
-            throw new ArgumentNullException("polygons");
+            throw new ArgumentNullException(nameof(polygons));
         }
 
         var polygonsArray = polygons.ToArray();
         if (polygonsArray.Contains(null))
         {
-            throw new ArgumentException("One of the polygons is null.", "polygons");
+            throw new ArgumentException("One of the polygons is null.", nameof(polygons));
         }
 
         _polygons = new ReadOnlyCollection<GeoJsonPolygonCoordinates<TCoordinates>>(polygonsArray);

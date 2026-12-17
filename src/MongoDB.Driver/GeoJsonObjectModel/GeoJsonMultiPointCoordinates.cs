@@ -39,13 +39,13 @@ public class GeoJsonMultiPointCoordinates<TCoordinates> where TCoordinates : Geo
     {
         if (positions == null)
         {
-            throw new ArgumentNullException("positions");
+            throw new ArgumentNullException(nameof(positions));
         }
 
         var positionsArray = positions.ToArray();
         if (positionsArray.Contains(null))
         {
-            throw new ArgumentException("One of the positions is null.", "positions");
+            throw new ArgumentException("One of the positions is null.", nameof(positions));
         }
 
         _positions = new ReadOnlyCollection<TCoordinates>(positionsArray);

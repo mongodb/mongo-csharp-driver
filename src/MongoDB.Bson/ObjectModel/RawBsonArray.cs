@@ -46,7 +46,7 @@ public class RawBsonArray : BsonArray, IDisposable
     {
         if (slice == null)
         {
-            throw new ArgumentNullException("slice");
+            throw new ArgumentNullException(nameof(slice));
         }
 
         _slice = slice;
@@ -149,7 +149,7 @@ public class RawBsonArray : BsonArray, IDisposable
         {
             if (index < 0)
             {
-                throw new ArgumentOutOfRangeException("index");
+                throw new ArgumentOutOfRangeException(nameof(index));
             }
             ThrowIfDisposed();
 
@@ -172,7 +172,7 @@ public class RawBsonArray : BsonArray, IDisposable
                 }
                 bsonReader.ReadEndDocument();
 
-                throw new ArgumentOutOfRangeException("index");
+                throw new ArgumentOutOfRangeException(nameof(index));
             }
         }
         set

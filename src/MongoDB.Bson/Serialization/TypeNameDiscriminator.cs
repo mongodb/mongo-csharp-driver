@@ -105,7 +105,7 @@ public static class TypeNameDiscriminator
     {
         if (type == null)
         {
-            throw new ArgumentNullException("type");
+            throw new ArgumentNullException(nameof(type));
         }
         var typeInfo = type.GetTypeInfo();
 

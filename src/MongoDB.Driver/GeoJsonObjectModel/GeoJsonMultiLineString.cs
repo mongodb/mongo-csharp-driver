@@ -47,7 +47,7 @@ public class GeoJsonMultiLineString<TCoordinates> : GeoJsonGeometry<TCoordinates
     {
         if (coordinates == null)
         {
-            throw new ArgumentNullException("coordinates");
+            throw new ArgumentNullException(nameof(coordinates));
         }
 
         _coordinates = coordinates;

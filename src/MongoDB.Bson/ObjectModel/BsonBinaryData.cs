@@ -153,7 +153,7 @@ public class BsonBinaryData : BsonValue, IComparable<BsonBinaryData>, IEquatable
     {
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
 
         return (BsonBinaryData)BsonTypeMapper.MapToBsonValue(value, BsonType.Binary);

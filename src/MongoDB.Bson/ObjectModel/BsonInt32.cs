@@ -114,7 +114,7 @@ public class BsonInt32 : BsonValue, IComparable<BsonInt32>, IEquatable<BsonInt32
     {
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
 
         return (BsonInt32)BsonTypeMapper.MapToBsonValue(value, BsonType.Int32);

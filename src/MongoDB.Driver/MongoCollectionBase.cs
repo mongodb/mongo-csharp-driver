@@ -410,7 +410,7 @@ internal abstract class MongoCollectionBase<TDocument> : IMongoCollection<TDocum
 
     private InsertOneResult InsertOne(TDocument document, InsertOneOptions options, Func<IEnumerable<WriteModel<TDocument>>, BulkWriteOptions, BulkWriteResult<TDocument>> bulkWrite)
     {
-        Ensure.IsNotNull((object)document, "document");
+        Ensure.IsNotNull((object)document, nameof(document));
 
         var model = new InsertOneModel<TDocument>(document);
         try
@@ -442,7 +442,7 @@ internal abstract class MongoCollectionBase<TDocument> : IMongoCollection<TDocum
 
     private async Task<InsertOneResult> InsertOneAsync(TDocument document, InsertOneOptions options, Func<IEnumerable<WriteModel<TDocument>>, BulkWriteOptions, Task<BulkWriteResult<TDocument>>> bulkWriteAsync)
     {
-        Ensure.IsNotNull((object)document, "document");
+        Ensure.IsNotNull((object)document, nameof(document));
 
         var model = new InsertOneModel<TDocument>(document);
         try
@@ -550,7 +550,7 @@ internal abstract class MongoCollectionBase<TDocument> : IMongoCollection<TDocum
     private ReplaceOneResult ReplaceOne(FilterDefinition<TDocument> filter, TDocument replacement, ReplaceOptions<TDocument> options, Func<IEnumerable<WriteModel<TDocument>>, BulkWriteOptions, BulkWriteResult<TDocument>> bulkWrite)
     {
         Ensure.IsNotNull(filter, nameof(filter));
-        Ensure.IsNotNull((object)replacement, "replacement");
+        Ensure.IsNotNull((object)replacement, nameof(replacement));
 
         options ??= new ReplaceOptions<TDocument>();
         var model = new ReplaceOneModel<TDocument>(filter, replacement)
@@ -593,7 +593,7 @@ internal abstract class MongoCollectionBase<TDocument> : IMongoCollection<TDocum
         Func<IEnumerable<WriteModel<TDocument>>, BulkWriteOptions, Task<BulkWriteResult<TDocument>>> bulkWriteAsync)
     {
         Ensure.IsNotNull(filter, nameof(filter));
-        Ensure.IsNotNull((object)replacement, "replacement");
+        Ensure.IsNotNull((object)replacement, nameof(replacement));
 
         options ??= new ReplaceOptions<TDocument>();
         var model = new ReplaceOneModel<TDocument>(filter, replacement)

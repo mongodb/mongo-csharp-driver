@@ -67,13 +67,13 @@ public class TcpStreamSettings
         bool useOperatingSystemBufferSizes)
     {
         _addressFamily = addressFamily.WithDefault(AddressFamily.InterNetwork);
-        _connectTimeout = Ensure.IsInfiniteOrGreaterThanOrEqualToZero(connectTimeout.WithDefault(Timeout.InfiniteTimeSpan), "connectTimeout");
-        _readTimeout = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(readTimeout.WithDefault(null), "readTimeout");
-        _receiveBufferSize = Ensure.IsGreaterThanZero(receiveBufferSize.WithDefault(64 * 1024), "receiveBufferSize");
-        _sendBufferSize = Ensure.IsGreaterThanZero(sendBufferSize.WithDefault(64 * 1024), "sendBufferSize");
+        _connectTimeout = Ensure.IsInfiniteOrGreaterThanOrEqualToZero(connectTimeout.WithDefault(Timeout.InfiniteTimeSpan), nameof(connectTimeout));
+        _readTimeout = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(readTimeout.WithDefault(null), nameof(readTimeout));
+        _receiveBufferSize = Ensure.IsGreaterThanZero(receiveBufferSize.WithDefault(64 * 1024), nameof(receiveBufferSize));
+        _sendBufferSize = Ensure.IsGreaterThanZero(sendBufferSize.WithDefault(64 * 1024), nameof(sendBufferSize));
         _socketConfigurator = socketConfigurator.WithDefault(null);
         _useOperatingSystemBufferSizes = useOperatingSystemBufferSizes;
-        _writeTimeout = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(writeTimeout.WithDefault(null), "writeTimeout");
+        _writeTimeout = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(writeTimeout.WithDefault(null), nameof(writeTimeout));
     }
 
     internal TcpStreamSettings(TcpStreamSettings other)

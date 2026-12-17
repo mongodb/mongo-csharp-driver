@@ -599,7 +599,7 @@ public abstract class BsonValue : IComparable<BsonValue>, IConvertible, IEquatab
     {
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
         return value.AsBoolean;
     }
@@ -833,7 +833,7 @@ public abstract class BsonValue : IComparable<BsonValue>, IConvertible, IEquatab
     {
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
         if (!(value is BsonDateTime))
         {
@@ -865,7 +865,7 @@ public abstract class BsonValue : IComparable<BsonValue>, IConvertible, IEquatab
     {
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
         return value.AsDecimal;
     }
@@ -889,7 +889,7 @@ public abstract class BsonValue : IComparable<BsonValue>, IConvertible, IEquatab
     {
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
         return value.AsDecimal128;
     }
@@ -913,7 +913,7 @@ public abstract class BsonValue : IComparable<BsonValue>, IConvertible, IEquatab
     {
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
         return value.AsDouble;
     }
@@ -937,7 +937,7 @@ public abstract class BsonValue : IComparable<BsonValue>, IConvertible, IEquatab
     {
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
         return value.AsGuid;
     }
@@ -961,7 +961,7 @@ public abstract class BsonValue : IComparable<BsonValue>, IConvertible, IEquatab
     {
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
         return value.AsInt32;
     }
@@ -985,7 +985,7 @@ public abstract class BsonValue : IComparable<BsonValue>, IConvertible, IEquatab
     {
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
         return value.AsInt64;
     }
@@ -1009,7 +1009,7 @@ public abstract class BsonValue : IComparable<BsonValue>, IConvertible, IEquatab
     {
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
         return value.AsObjectId;
     }

@@ -329,7 +329,7 @@ public sealed class BsonTrieNode<TValue>
     {
         if (elementName == null)
         {
-            throw new ArgumentNullException("elementName");
+            throw new ArgumentNullException(nameof(elementName));
         }
         if (_elementName != null)
         {

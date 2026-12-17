@@ -34,7 +34,7 @@ public class BsonJavaScriptWithScope : BsonJavaScript, IComparable<BsonJavaScrip
     {
         if (scope == null)
         {
-            throw new ArgumentNullException("scope");
+            throw new ArgumentNullException(nameof(scope));
         }
         _scope = scope;
     }
@@ -87,7 +87,7 @@ public class BsonJavaScriptWithScope : BsonJavaScript, IComparable<BsonJavaScrip
     {
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
 
         return (BsonJavaScriptWithScope)BsonTypeMapper.MapToBsonValue(value, BsonType.JavaScriptWithScope);

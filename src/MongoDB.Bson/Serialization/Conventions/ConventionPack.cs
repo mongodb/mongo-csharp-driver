@@ -60,7 +60,7 @@ public class ConventionPack : IConventionPack, IEnumerable<IConvention>, IHasSer
     {
         if (convention == null)
         {
-            throw new ArgumentNullException("convention");
+            throw new ArgumentNullException(nameof(convention));
         }
 
         _conventions.Add(convention);
@@ -75,7 +75,7 @@ public class ConventionPack : IConventionPack, IEnumerable<IConvention>, IHasSer
     {
         if (name == null)
         {
-            throw new ArgumentNullException("name");
+            throw new ArgumentNullException(nameof(name));
         }
 
         Add(new DelegateClassMapConvention(name, action));
@@ -90,7 +90,7 @@ public class ConventionPack : IConventionPack, IEnumerable<IConvention>, IHasSer
     {
         if (name == null)
         {
-            throw new ArgumentNullException("name");
+            throw new ArgumentNullException(nameof(name));
         }
 
         Add(new DelegateMemberMapConvention(name, action));
@@ -105,7 +105,7 @@ public class ConventionPack : IConventionPack, IEnumerable<IConvention>, IHasSer
     {
         if (name == null)
         {
-            throw new ArgumentNullException("name");
+            throw new ArgumentNullException(nameof(name));
         }
 
         Add(new DelegatePostProcessingConvention(name, action));
@@ -120,7 +120,7 @@ public class ConventionPack : IConventionPack, IEnumerable<IConvention>, IHasSer
     {
         if (conventions == null)
         {
-            throw new ArgumentNullException("conventions");
+            throw new ArgumentNullException(nameof(conventions));
         }
 
         _conventions.AddRange(conventions);
@@ -134,7 +134,7 @@ public class ConventionPack : IConventionPack, IEnumerable<IConvention>, IHasSer
     {
         if (other == null)
         {
-            throw new ArgumentNullException("other");
+            throw new ArgumentNullException(nameof(other));
         }
 
         AddRange(other.Conventions);
@@ -158,18 +158,18 @@ public class ConventionPack : IConventionPack, IEnumerable<IConvention>, IHasSer
     {
         if (name == null)
         {
-            throw new ArgumentNullException("name");
+            throw new ArgumentNullException(nameof(name));
         }
         if (convention == null)
         {
-            throw new ArgumentNullException("convention");
+            throw new ArgumentNullException(nameof(convention));
         }
 
         var index = _conventions.FindIndex(x => x.Name == name);
         if (index == -1)
         {
             var message = string.Format("Unable to find a convention by the name of '{0}'.", name);
-            throw new ArgumentOutOfRangeException("name", message);
+            throw new ArgumentOutOfRangeException(nameof(name), message);
         }
 
         _conventions.Insert(index + 1, convention);
@@ -184,18 +184,18 @@ public class ConventionPack : IConventionPack, IEnumerable<IConvention>, IHasSer
     {
         if (name == null)
         {
-            throw new ArgumentNullException("name");
+            throw new ArgumentNullException(nameof(name));
         }
         if (convention == null)
         {
-            throw new ArgumentNullException("convention");
+            throw new ArgumentNullException(nameof(convention));
         }
 
         var index = _conventions.FindIndex(x => x.Name == name);
         if (index == -1)
         {
             var message = string.Format("Unable to find a convention by the name of '{0}'.", name);
-            throw new ArgumentOutOfRangeException("name", message);
+            throw new ArgumentOutOfRangeException(nameof(name), message);
         }
 
         _conventions.Insert(index, convention);
@@ -209,7 +209,7 @@ public class ConventionPack : IConventionPack, IEnumerable<IConvention>, IHasSer
     {
         if (name == null)
         {
-            throw new ArgumentNullException("name");
+            throw new ArgumentNullException(nameof(name));
         }
 
         _conventions.RemoveAll(x => x.Name == name);

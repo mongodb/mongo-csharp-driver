@@ -70,7 +70,7 @@ public sealed class ImpliedImplementationInterfaceSerializer<TInterface, TImplem
     {
         if (implementationSerializer == null)
         {
-            throw new ArgumentNullException("implementationSerializer");
+            throw new ArgumentNullException(nameof(implementationSerializer));
         }
     }
 
@@ -94,7 +94,7 @@ public sealed class ImpliedImplementationInterfaceSerializer<TInterface, TImplem
     {
         if (serializationDomain == null)
         {
-            throw new ArgumentNullException("serializationDomain");
+            throw new ArgumentNullException(nameof(serializationDomain));
         }
     }
 

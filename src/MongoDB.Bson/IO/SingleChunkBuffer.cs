@@ -37,11 +37,11 @@ public sealed class SingleChunkBuffer : IByteBuffer
     {
         if (chunk == null)
         {
-            throw new ArgumentNullException("chunk");
+            throw new ArgumentNullException(nameof(chunk));
         }
         if (length < 0 || length > chunk.Bytes.Count)
         {
-            throw new ArgumentOutOfRangeException("length");
+            throw new ArgumentOutOfRangeException(nameof(length));
         }
 
         _chunk = chunk;
@@ -82,7 +82,7 @@ public sealed class SingleChunkBuffer : IByteBuffer
             ThrowIfDisposed();
             if (value < 0 || value > _chunk.Bytes.Count)
             {
-                throw new ArgumentOutOfRangeException("value");
+                throw new ArgumentOutOfRangeException(nameof(value));
             }
             EnsureIsWritable();
 
@@ -96,7 +96,7 @@ public sealed class SingleChunkBuffer : IByteBuffer
         ThrowIfDisposed();
         if (position < 0 || position > _length)
         {
-            throw new ArgumentOutOfRangeException("position");
+            throw new ArgumentOutOfRangeException(nameof(position));
         }
 
         var segment = _chunk.Bytes;
@@ -109,11 +109,11 @@ public sealed class SingleChunkBuffer : IByteBuffer
         ThrowIfDisposed();
         if (position < 0 || position > _length)
         {
-            throw new ArgumentOutOfRangeException("position");
+            throw new ArgumentOutOfRangeException(nameof(position));
         }
         if (count < 0 || position + count > _length)
         {
-            throw new ArgumentOutOfRangeException("count");
+            throw new ArgumentOutOfRangeException(nameof(count));
         }
         EnsureIsWritable();
 
@@ -137,7 +137,7 @@ public sealed class SingleChunkBuffer : IByteBuffer
     {
         if (minimumCapacity < 0)
         {
-            throw new ArgumentOutOfRangeException("minimumCapacity");
+            throw new ArgumentOutOfRangeException(nameof(minimumCapacity));
         }
         ThrowIfDisposed();
         EnsureIsWritable();
@@ -154,7 +154,7 @@ public sealed class SingleChunkBuffer : IByteBuffer
         ThrowIfDisposed();
         if (position < 0 || position > _length)
         {
-            throw new ArgumentOutOfRangeException("position");
+            throw new ArgumentOutOfRangeException(nameof(position));
         }
 
         var segment = _chunk.Bytes;
@@ -167,19 +167,19 @@ public sealed class SingleChunkBuffer : IByteBuffer
         ThrowIfDisposed();
         if (position < 0 || position > _length)
         {
-            throw new ArgumentOutOfRangeException("position");
+            throw new ArgumentOutOfRangeException(nameof(position));
         }
         if (destination == null)
         {
-            throw new ArgumentNullException("destination");
+            throw new ArgumentNullException(nameof(destination));
         }
         if (offset < 0 || offset > destination.Length)
         {
-            throw new ArgumentOutOfRangeException("offset");
+            throw new ArgumentOutOfRangeException(nameof(offset));
         }
         if (count < 0 || position + count > _length || offset + count > destination.Length)
         {
-            throw new ArgumentOutOfRangeException("count");
+            throw new ArgumentOutOfRangeException(nameof(count));
         }
 
         var segment = _chunk.Bytes;
@@ -192,11 +192,11 @@ public sealed class SingleChunkBuffer : IByteBuffer
         ThrowIfDisposed();
         if (position < 0 || position > _length)
         {
-            throw new ArgumentOutOfRangeException("position");
+            throw new ArgumentOutOfRangeException(nameof(position));
         }
         if (length < 0 || position + length > _length)
         {
-            throw new ArgumentOutOfRangeException("length");
+            throw new ArgumentOutOfRangeException(nameof(length));
         }
         EnsureIsReadOnly();
 
@@ -217,7 +217,7 @@ public sealed class SingleChunkBuffer : IByteBuffer
         ThrowIfDisposed();
         if (position < 0 || position > _length)
         {
-            throw new ArgumentOutOfRangeException("position");
+            throw new ArgumentOutOfRangeException(nameof(position));
         }
         EnsureIsWritable();
 
@@ -231,19 +231,19 @@ public sealed class SingleChunkBuffer : IByteBuffer
         ThrowIfDisposed();
         if (position < 0 || position > _length)
         {
-            throw new ArgumentOutOfRangeException("position");
+            throw new ArgumentOutOfRangeException(nameof(position));
         }
         if (source == null)
         {
-            throw new ArgumentNullException("source");
+            throw new ArgumentNullException(nameof(source));
         }
         if (offset < 0 || offset > source.Length)
         {
-            throw new ArgumentOutOfRangeException("offset");
+            throw new ArgumentOutOfRangeException(nameof(offset));
         }
         if (count < 0 || position + count > _length || offset + count > source.Length)
         {
-            throw new ArgumentOutOfRangeException("count");
+            throw new ArgumentOutOfRangeException(nameof(count));
         }
         EnsureIsWritable();
 

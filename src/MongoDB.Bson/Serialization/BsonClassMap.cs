@@ -273,7 +273,7 @@ public class BsonClassMap : IHasSerializationDomain
     {
         if (memberInfo == null)
         {
-            throw new ArgumentNullException("memberInfo");
+            throw new ArgumentNullException(nameof(memberInfo));
         }
 
         if (memberInfo is FieldInfo)
@@ -596,7 +596,7 @@ public class BsonClassMap : IHasSerializationDomain
     {
         if (memberName == null)
         {
-            throw new ArgumentNullException("memberName");
+            throw new ArgumentNullException(nameof(memberName));
         }
 
         // can be called whether frozen or not
@@ -612,7 +612,7 @@ public class BsonClassMap : IHasSerializationDomain
     {
         if (elementName == null)
         {
-            throw new ArgumentNullException("elementName");
+            throw new ArgumentNullException(nameof(elementName));
         }
 
         if (!_frozen) { ThrowNotFrozenException(); }
@@ -634,7 +634,7 @@ public class BsonClassMap : IHasSerializationDomain
     {
         if (constructorInfo == null)
         {
-            throw new ArgumentNullException("constructorInfo");
+            throw new ArgumentNullException(nameof(constructorInfo));
         }
         EnsureMemberInfoIsForThisClass(constructorInfo);
 
@@ -671,7 +671,7 @@ public class BsonClassMap : IHasSerializationDomain
     {
         if (@delegate == null)
         {
-            throw new ArgumentNullException("delegate");
+            throw new ArgumentNullException(nameof(@delegate));
         }
 
         if (_frozen) { ThrowFrozenException(); }
@@ -702,7 +702,7 @@ public class BsonClassMap : IHasSerializationDomain
     {
         if (fieldName == null)
         {
-            throw new ArgumentNullException("fieldName");
+            throw new ArgumentNullException(nameof(fieldName));
         }
 
         if (_frozen) { ThrowFrozenException(); }
@@ -720,7 +720,7 @@ public class BsonClassMap : IHasSerializationDomain
     {
         if (memberInfo == null)
         {
-            throw new ArgumentNullException("memberInfo");
+            throw new ArgumentNullException(nameof(memberInfo));
         }
 
         if (_frozen) { ThrowFrozenException(); }
@@ -738,7 +738,7 @@ public class BsonClassMap : IHasSerializationDomain
     {
         if (propertyName == null)
         {
-            throw new ArgumentNullException("propertyName");
+            throw new ArgumentNullException(nameof(propertyName));
         }
 
         if (_frozen) { ThrowFrozenException(); }
@@ -756,7 +756,7 @@ public class BsonClassMap : IHasSerializationDomain
     {
         if (methodInfo == null)
         {
-            throw new ArgumentNullException("methodInfo");
+            throw new ArgumentNullException(nameof(methodInfo));
         }
         EnsureMemberInfoIsForThisClass(methodInfo);
 
@@ -793,7 +793,7 @@ public class BsonClassMap : IHasSerializationDomain
     {
         if (fieldName == null)
         {
-            throw new ArgumentNullException("fieldName");
+            throw new ArgumentNullException(nameof(fieldName));
         }
 
         if (_frozen) { ThrowFrozenException(); }
@@ -815,7 +815,7 @@ public class BsonClassMap : IHasSerializationDomain
     {
         if (fieldName == null)
         {
-            throw new ArgumentNullException("fieldName");
+            throw new ArgumentNullException(nameof(fieldName));
         }
 
         if (_frozen) { ThrowFrozenException(); }
@@ -833,7 +833,7 @@ public class BsonClassMap : IHasSerializationDomain
     {
         if (memberInfo == null)
         {
-            throw new ArgumentNullException("memberInfo");
+            throw new ArgumentNullException(nameof(memberInfo));
         }
 
         if (_frozen) { ThrowFrozenException(); }
@@ -851,7 +851,7 @@ public class BsonClassMap : IHasSerializationDomain
     {
         if (propertyName == null)
         {
-            throw new ArgumentNullException("propertyName");
+            throw new ArgumentNullException(nameof(propertyName));
         }
 
         if (_frozen) { ThrowFrozenException(); }
@@ -869,11 +869,11 @@ public class BsonClassMap : IHasSerializationDomain
     {
         if (memberInfo == null)
         {
-            throw new ArgumentNullException("memberInfo");
+            throw new ArgumentNullException(nameof(memberInfo));
         }
         if (!(memberInfo is FieldInfo) && !(memberInfo is PropertyInfo))
         {
-            throw new ArgumentException("MemberInfo must be either a FieldInfo or a PropertyInfo.", "memberInfo");
+            throw new ArgumentException("MemberInfo must be either a FieldInfo or a PropertyInfo.", nameof(memberInfo));
         }
         EnsureMemberInfoIsForThisClass(memberInfo);
 
@@ -896,7 +896,7 @@ public class BsonClassMap : IHasSerializationDomain
     {
         if (propertyName == null)
         {
-            throw new ArgumentNullException("propertyName");
+            throw new ArgumentNullException(nameof(propertyName));
         }
 
         if (_frozen) { ThrowFrozenException(); }
@@ -948,7 +948,7 @@ public class BsonClassMap : IHasSerializationDomain
     {
         if (discriminator == null)
         {
-            throw new ArgumentNullException("discriminator");
+            throw new ArgumentNullException(nameof(discriminator));
         }
 
         if (_frozen) { ThrowFrozenException(); }
@@ -963,7 +963,7 @@ public class BsonClassMap : IHasSerializationDomain
     {
         if (discriminatorConvention == null)
         {
-            throw new ArgumentNullException("discriminatorConvention");
+            throw new ArgumentNullException(nameof(discriminatorConvention));
         }
 
         if (_frozen) { ThrowFrozenException(); }
@@ -988,7 +988,7 @@ public class BsonClassMap : IHasSerializationDomain
     {
         if (memberMap == null)
         {
-            throw new ArgumentNullException("memberMap");
+            throw new ArgumentNullException(nameof(memberMap));
         }
         EnsureMemberMapIsForThisClass(memberMap);
 
@@ -1011,7 +1011,7 @@ public class BsonClassMap : IHasSerializationDomain
         if (!_classType.GetTypeInfo().IsAssignableFrom(type))
         {
             string message = string.Format("Class {0} cannot be assigned to Class {1}.  Ensure that known types are derived from the mapped class.", type.FullName, _classType.FullName);
-            throw new ArgumentNullException("type", message);
+            throw new ArgumentNullException(nameof(type), message);
         }
 
         if (_frozen) { ThrowFrozenException(); }
@@ -1072,7 +1072,7 @@ public class BsonClassMap : IHasSerializationDomain
     {
         if (constructorInfo == null)
         {
-            throw new ArgumentNullException("constructorInfo");
+            throw new ArgumentNullException(nameof(constructorInfo));
         }
         EnsureMemberInfoIsForThisClass(constructorInfo);
 
@@ -1092,7 +1092,7 @@ public class BsonClassMap : IHasSerializationDomain
     {
         if (methodInfo == null)
         {
-            throw new ArgumentNullException("methodInfo");
+            throw new ArgumentNullException(nameof(methodInfo));
         }
         EnsureMemberInfoIsForThisClass(methodInfo);
 
@@ -1112,7 +1112,7 @@ public class BsonClassMap : IHasSerializationDomain
     {
         if (fieldName == null)
         {
-            throw new ArgumentNullException("fieldName");
+            throw new ArgumentNullException(nameof(fieldName));
         }
 
         if (_frozen) { ThrowFrozenException(); }
@@ -1133,7 +1133,7 @@ public class BsonClassMap : IHasSerializationDomain
     {
         if (memberInfo == null)
         {
-            throw new ArgumentNullException("memberInfo");
+            throw new ArgumentNullException(nameof(memberInfo));
         }
         EnsureMemberInfoIsForThisClass(memberInfo);
 
@@ -1161,7 +1161,7 @@ public class BsonClassMap : IHasSerializationDomain
     {
         if (propertyName == null)
         {
-            throw new ArgumentNullException("propertyName");
+            throw new ArgumentNullException(nameof(propertyName));
         }
 
         if (_frozen) { ThrowFrozenException(); }
@@ -1277,7 +1277,7 @@ public class BsonClassMap : IHasSerializationDomain
                 "The memberInfo argument must be for class {0}, but was for class {1}.",
                 _classType.Name,
                 memberInfo.DeclaringType.Name);
-            throw new ArgumentOutOfRangeException("memberInfo", message);
+            throw new ArgumentOutOfRangeException(nameof(memberInfo), message);
         }
     }
 
@@ -1289,7 +1289,7 @@ public class BsonClassMap : IHasSerializationDomain
                 "The memberMap argument must be for class {0}, but was for class {1}.",
                 _classType.Name,
                 memberMap.ClassMap.ClassType.Name);
-            throw new ArgumentOutOfRangeException("memberMap", message);
+            throw new ArgumentOutOfRangeException(nameof(memberMap), message);
         }
     }
 
@@ -1431,7 +1431,7 @@ public class BsonClassMap<TClass> : BsonClassMap
     {
         if (creatorLambda == null)
         {
-            throw new ArgumentNullException("creatorLambda");
+            throw new ArgumentNullException(nameof(creatorLambda));
         }
 
         IEnumerable<MemberInfo> arguments;

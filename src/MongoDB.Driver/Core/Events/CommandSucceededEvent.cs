@@ -63,10 +63,10 @@ public struct CommandSucceededEvent : IEvent
     /// <param name="duration">The duration.</param>
     public CommandSucceededEvent(string commandName, BsonDocument reply, DatabaseNamespace databaseNamespace, long? operationId, int requestId, ConnectionId connectionId, ObjectId? serviceId, TimeSpan duration)
     {
-        _commandName = Ensure.IsNotNullOrEmpty(commandName, "commandName");
-        _reply = Ensure.IsNotNull(reply, "reply");
-        _connectionId = Ensure.IsNotNull(connectionId, "connectionId");
-        _databaseNamespace = Ensure.IsNotNull(databaseNamespace, "databaseNamespace");
+        _commandName = Ensure.IsNotNullOrEmpty(commandName, nameof(commandName));
+        _reply = Ensure.IsNotNull(reply, nameof(reply));
+        _connectionId = Ensure.IsNotNull(connectionId, nameof(connectionId));
+        _databaseNamespace = Ensure.IsNotNull(databaseNamespace, nameof(databaseNamespace));
         _operationId = operationId;
         _requestId = requestId;
         _duration = duration;

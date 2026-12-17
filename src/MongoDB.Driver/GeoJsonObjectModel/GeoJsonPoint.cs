@@ -47,7 +47,7 @@ public class GeoJsonPoint<TCoordinates> : GeoJsonGeometry<TCoordinates> where TC
     {
         if (coordinates == null)
         {
-            throw new ArgumentNullException("coordinates");
+            throw new ArgumentNullException(nameof(coordinates));
         }
 
         _coordinates = coordinates;

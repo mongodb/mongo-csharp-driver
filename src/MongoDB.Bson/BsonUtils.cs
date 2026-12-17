@@ -103,7 +103,7 @@ public static class BsonUtils
                 "The value {0} for the BsonDateTime MillisecondsSinceEpoch is outside the " +
                 "range that can be converted to a .NET DateTime.",
                 millisecondsSinceEpoch);
-            throw new ArgumentOutOfRangeException("millisecondsSinceEpoch", message);
+            throw new ArgumentOutOfRangeException(nameof(millisecondsSinceEpoch), message);
         }
 
         // MaxValue has to be handled specially to avoid rounding errors

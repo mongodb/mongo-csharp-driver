@@ -50,11 +50,11 @@ public class BsonBinaryWriter : BsonWriter
     {
         if (stream == null)
         {
-            throw new ArgumentNullException("stream");
+            throw new ArgumentNullException(nameof(stream));
         }
         if (!stream.CanSeek)
         {
-            throw new ArgumentException("The stream must be capable of seeking.", "stream");
+            throw new ArgumentException("The stream must be capable of seeking.", nameof(stream));
         }
 
         _baseStream = stream;

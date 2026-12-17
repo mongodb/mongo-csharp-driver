@@ -44,15 +44,15 @@ public class ObjectDiscriminatorConvention : IDiscriminatorConvention, IHasSeria
     {
         if (serializationDomain == null)
         {
-            throw new ArgumentNullException("serializationDomain");
+            throw new ArgumentNullException(nameof(serializationDomain));
         }
         if (elementName == null)
         {
-            throw new ArgumentNullException("elementName");
+            throw new ArgumentNullException(nameof(elementName));
         }
         if (elementName.IndexOf('\0') != -1)
         {
-            throw new ArgumentException("Element names cannot contain nulls.", "elementName");
+            throw new ArgumentException("Element names cannot contain nulls.", nameof(elementName));
         }
 
         _serializationDomain = serializationDomain;

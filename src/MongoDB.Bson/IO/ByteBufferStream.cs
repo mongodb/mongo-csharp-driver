@@ -42,7 +42,7 @@ public class ByteBufferStream : BsonStream, IStreamEfficientCopyTo
     {
         if (buffer == null)
         {
-            throw new ArgumentNullException("buffer");
+            throw new ArgumentNullException(nameof(buffer));
         }
 
         _buffer = buffer;
@@ -111,7 +111,7 @@ public class ByteBufferStream : BsonStream, IStreamEfficientCopyTo
         {
             if (value < 0 || value > int.MaxValue)
             {
-                throw new ArgumentOutOfRangeException("value");
+                throw new ArgumentOutOfRangeException(nameof(value));
             }
             ThrowIfDisposed();
             _position = (int)value;
@@ -143,15 +143,15 @@ public class ByteBufferStream : BsonStream, IStreamEfficientCopyTo
     {
         if (buffer == null)
         {
-            throw new ArgumentNullException("buffer");
+            throw new ArgumentNullException(nameof(buffer));
         }
         if (offset < 0 || offset > buffer.Length)
         {
-            throw new ArgumentOutOfRangeException("offset");
+            throw new ArgumentOutOfRangeException(nameof(offset));
         }
         if (count < 0 || offset + count > buffer.Length)
         {
-            throw new ArgumentOutOfRangeException("count");
+            throw new ArgumentOutOfRangeException(nameof(count));
         }
         ThrowIfDisposed();
 
@@ -194,7 +194,7 @@ public class ByteBufferStream : BsonStream, IStreamEfficientCopyTo
             case SeekOrigin.Begin: position = offset; break;
             case SeekOrigin.Current: position = _position + offset; break;
             case SeekOrigin.End: position = _length + offset; break;
-            default: throw new ArgumentException("Invalid origin.", "origin");
+            default: throw new ArgumentException("Invalid origin.", nameof(origin));
         }
         if (position < 0)
         {
@@ -214,7 +214,7 @@ public class ByteBufferStream : BsonStream, IStreamEfficientCopyTo
     {
         if (value < 0 || value > int.MaxValue)
         {
-            throw new ArgumentOutOfRangeException("value");
+            throw new ArgumentOutOfRangeException(nameof(value));
         }
         ThrowIfDisposed();
         EnsureWriteable();
@@ -232,15 +232,15 @@ public class ByteBufferStream : BsonStream, IStreamEfficientCopyTo
     {
         if (buffer == null)
         {
-            throw new ArgumentNullException("buffer");
+            throw new ArgumentNullException(nameof(buffer));
         }
         if (offset < 0 || offset > buffer.Length)
         {
-            throw new ArgumentOutOfRangeException("offset");
+            throw new ArgumentOutOfRangeException(nameof(offset));
         }
         if (count < 0 || offset + count > buffer.Length)
         {
-            throw new ArgumentOutOfRangeException("count");
+            throw new ArgumentOutOfRangeException(nameof(count));
         }
         ThrowIfDisposed();
         EnsureWriteable();
@@ -361,7 +361,7 @@ public class ByteBufferStream : BsonStream, IStreamEfficientCopyTo
     {
         if (encoding == null)
         {
-            throw new ArgumentNullException("encoding");
+            throw new ArgumentNullException(nameof(encoding));
         }
         ThrowIfDisposed();
 
@@ -499,7 +499,7 @@ public class ByteBufferStream : BsonStream, IStreamEfficientCopyTo
     {
         if (encoding == null)
         {
-            throw new ArgumentNullException("encoding");
+            throw new ArgumentNullException(nameof(encoding));
         }
         ThrowIfDisposed();
 
@@ -548,7 +548,7 @@ public class ByteBufferStream : BsonStream, IStreamEfficientCopyTo
     {
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
         ThrowIfDisposed();
 
@@ -582,7 +582,7 @@ public class ByteBufferStream : BsonStream, IStreamEfficientCopyTo
 
                 if (Array.IndexOf<byte>(segmentEncoded.Array, 0, 0, actualLength) != -1)
                 {
-                    throw new ArgumentException("A CString cannot contain null bytes.", "value");
+                    throw new ArgumentException("A CString cannot contain null bytes.", nameof(value));
                 }
 
                 SetBytes(segmentEncoded.Array, actualLength);
@@ -603,7 +603,7 @@ public class ByteBufferStream : BsonStream, IStreamEfficientCopyTo
     {
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
         ThrowIfDisposed();
 

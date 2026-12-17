@@ -109,7 +109,7 @@ public class BsonTimestamp : BsonValue, IComparable<BsonTimestamp>, IEquatable<B
     {
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
 
         return (BsonTimestamp)BsonTypeMapper.MapToBsonValue(value, BsonType.Timestamp);

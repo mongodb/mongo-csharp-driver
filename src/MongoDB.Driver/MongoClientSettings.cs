@@ -148,7 +148,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get => _clusterSource;
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _clusterSource = Ensure.IsNotNull(value, nameof(value));
         }
     }
@@ -162,7 +162,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _allowInsecureTls; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             if (value)
             {
                 _sslSettings = _sslSettings ?? new SslSettings();
@@ -181,7 +181,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _applicationName; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _applicationName = ApplicationNameHelper.EnsureApplicationNameIsValid(value, nameof(value));
         }
     }
@@ -194,7 +194,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _autoEncryptionOptions; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _autoEncryptionOptions = value;
         }
     }
@@ -207,7 +207,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _compressors; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _compressors = value;
         }
     }
@@ -220,7 +220,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _clusterConfigurator; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _clusterConfigurator = value;
         }
     }
@@ -233,7 +233,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _connectTimeout; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _connectTimeout = value;
         }
     }
@@ -249,7 +249,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _credential = value;
         }
     }
@@ -265,7 +265,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _directConnection = value;
         }
     }
@@ -279,7 +279,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _enableOverloadRetargeting; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _enableOverloadRetargeting = value;
         }
     }
@@ -300,7 +300,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _heartbeatInterval; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _heartbeatInterval = Ensure.IsGreaterThanZero(value, nameof(value));
         }
     }
@@ -313,7 +313,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _heartbeatTimeout; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _heartbeatTimeout = Ensure.IsInfiniteOrGreaterThanZero(value, nameof(value));
         }
     }
@@ -326,7 +326,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _ipv6; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _ipv6 = value;
         }
     }
@@ -339,7 +339,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _libraryInfo; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _libraryInfo = value;
         }
     }
@@ -352,7 +352,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _loadBalanced; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _loadBalanced = value;
         }
     }
@@ -365,7 +365,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _localThreshold; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _localThreshold = value;
         }
     }
@@ -378,7 +378,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _loggingSettings; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _loggingSettings = value;
         }
     }
@@ -392,7 +392,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _maxAdaptiveRetries; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _maxAdaptiveRetries = Ensure.IsGreaterThanOrEqualToZero(value, nameof(value));
         }
     }
@@ -405,7 +405,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _tracingOptions; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _tracingOptions = value;
         }
     }
@@ -431,7 +431,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _maxConnectionIdleTime; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _maxConnectionIdleTime = value;
         }
     }
@@ -444,7 +444,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _maxConnectionLifeTime; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _maxConnectionLifeTime = value;
         }
     }
@@ -457,7 +457,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _maxConnectionPoolSize; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _maxConnectionPoolSize = Ensure.IsGreaterThanZero(value, nameof(MaxConnectionPoolSize));
         }
     }
@@ -470,7 +470,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _minConnectionPoolSize; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _minConnectionPoolSize = value;
         }
     }
@@ -483,7 +483,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get => _socks5ProxySettings;
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _socks5ProxySettings = value;
         }
     }
@@ -496,7 +496,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _readConcern; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _readConcern = Ensure.IsNotNull(value, nameof(value));
         }
     }
@@ -509,7 +509,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _readEncoding; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _readEncoding = value;
         }
     }
@@ -522,10 +522,10 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _readPreference; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             if (value == null)
             {
-                throw new ArgumentNullException("value");
+                throw new ArgumentNullException(nameof(value));
             }
             _readPreference = value;
         }
@@ -536,7 +536,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get => _serializationDomain ?? BsonSerializer.DefaultSerializationDomain;
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _serializationDomain = value ?? throw new ArgumentNullException(nameof(value));
         }
     }
@@ -551,7 +551,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _replicaSetName; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _replicaSetName = value;
         }
     }
@@ -564,7 +564,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _retryReads; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _retryReads = value;
         }
     }
@@ -580,7 +580,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _retryWrites; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _retryWrites = value;
         }
     }
@@ -593,7 +593,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _scheme; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _scheme = value;
         }
     }
@@ -606,7 +606,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _serverApi; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _serverApi = value;
         }
     }
@@ -619,7 +619,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _servers.Single(); }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             if (value == null)
             {
                 throw new ArgumentNullException(nameof(value));
@@ -640,7 +640,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             if (value == null)
             {
                 throw new ArgumentNullException(nameof(value));
@@ -664,7 +664,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _serverMonitoringMode; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _serverMonitoringMode = value;
         }
     }
@@ -677,7 +677,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _serverSelectionTimeout; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _serverSelectionTimeout = value;
         }
     }
@@ -690,7 +690,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _socketTimeout; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _socketTimeout = value;
         }
     }
@@ -710,7 +710,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _srvAllowedHostsSuffix; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             if (value != null && !ConnectionString.TryNormalizeSrvAllowedHostsSuffix(value, out _, out var errorMessage))
             {
                 throw new ArgumentException(errorMessage, nameof(SrvAllowedHostsSuffix));
@@ -729,7 +729,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _srvMaxHosts; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _srvMaxHosts = Ensure.IsGreaterThanOrEqualToZero(value, nameof(value));
         }
     }
@@ -744,7 +744,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _srvServiceName; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _srvServiceName = Ensure.IsNotNullOrEmpty(value, nameof(SrvServiceName));
         }
     }
@@ -757,7 +757,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _sslSettings; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _sslSettings = value;
         }
     }
@@ -785,7 +785,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _translationOptions; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _translationOptions = value;
         }
     }
@@ -798,7 +798,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _useTls; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _useTls = value;
         }
     }
@@ -811,7 +811,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _waitQueueTimeout; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _waitQueueTimeout = value;
         }
     }
@@ -824,10 +824,10 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _writeConcern; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             if (value == null)
             {
-                throw new ArgumentNullException("value");
+                throw new ArgumentNullException(nameof(value));
             }
             _writeConcern = value;
         }
@@ -841,7 +841,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         get { return _writeEncoding; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoClientSettings)} is frozen."); }
             _writeEncoding = value;
         }
     }

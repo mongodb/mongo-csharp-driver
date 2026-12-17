@@ -84,7 +84,7 @@ public class BsonTypeMapperOptions
         get { return _duplicateNameHandling; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("BsonTypeMapperOptions is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(BsonTypeMapperOptions)} is frozen."); }
             _duplicateNameHandling = value;
         }
     }
@@ -105,7 +105,7 @@ public class BsonTypeMapperOptions
         get { return _mapBsonArrayTo; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("BsonTypeMapperOptions is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(BsonTypeMapperOptions)} is frozen."); }
             _mapBsonArrayTo = value;
         }
     }
@@ -118,7 +118,7 @@ public class BsonTypeMapperOptions
         get { return _mapBsonDocumentTo; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("BsonTypeMapperOptions is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(BsonTypeMapperOptions)} is frozen."); }
             _mapBsonDocumentTo = value;
         }
     }
@@ -131,7 +131,7 @@ public class BsonTypeMapperOptions
         get { return _mapOldBinaryToByteArray; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("BsonTypeMapperOptions is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(BsonTypeMapperOptions)} is frozen."); }
             _mapOldBinaryToByteArray = value;
         }
     }

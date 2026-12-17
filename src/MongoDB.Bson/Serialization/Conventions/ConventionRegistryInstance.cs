@@ -44,7 +44,7 @@ internal class ConventionRegistryInstance : IConventionRegistry, IHasSerializati
     {
         if (type == null)
         {
-            throw new ArgumentNullException("type");
+            throw new ArgumentNullException(nameof(type));
         }
 
         lock (_lock)
@@ -88,17 +88,17 @@ internal class ConventionRegistryInstance : IConventionRegistry, IHasSerializati
     {
         if (name == null)
         {
-            throw new ArgumentNullException("name");
+            throw new ArgumentNullException(nameof(name));
         }
 
         if (conventions == null)
         {
-            throw new ArgumentNullException("conventions");
+            throw new ArgumentNullException(nameof(conventions));
         }
 
         if (filter == null)
         {
-            throw new ArgumentNullException("filter");
+            throw new ArgumentNullException(nameof(filter));
         }
 
         if (conventions is IHasSerializationDomain hasSerializationDomain && hasSerializationDomain.SerializationDomain != _serializationDomain)
@@ -130,7 +130,7 @@ internal class ConventionRegistryInstance : IConventionRegistry, IHasSerializati
     {
         if (name == null)
         {
-            throw new ArgumentNullException("name");
+            throw new ArgumentNullException(nameof(name));
         }
 
         lock (_lock)
