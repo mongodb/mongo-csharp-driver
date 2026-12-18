@@ -24,11 +24,15 @@ public static class DriverBenchmarkCategory
     public const string DriverBench = "DriverBench";
     public const string ExcludeFromComposite = "ExcludeFromComposite";
     public const string LinqBench = "LinqBench";
+    public const string LoggingBench = "LoggingBench";
     public const string MultiBench = "MultiBench";
     public const string ParallelBench = "ParallelBench";
     public const string ReadBench = "ReadBench";
     public const string SingleBench = "SingleBench";
     public const string WriteBench = "WriteBench";
 
+    // Categories that get a composite score. LoggingBench is omitted on purpose: its arms mix small
+    // and large documents, so an average would be dominated by the cheapest. Its benchmarks are
+    // still exported individually.
     public static readonly IEnumerable<string> AllCategories = [BsonBench, ReadBench, WriteBench, MultiBench, SingleBench, ParallelBench, DriverBench, BulkWriteBench, LinqBench];
 }
