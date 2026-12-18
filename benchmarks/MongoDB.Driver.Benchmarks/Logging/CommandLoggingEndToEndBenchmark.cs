@@ -25,8 +25,8 @@ using static MongoDB.Benchmarks.BenchmarkHelper;
 
 namespace MongoDB.Benchmarks.Logging;
 
-// A large-reply find with command logging disabled and enabled: the difference between the two is
-// the driver's cost of producing log records. The sink discards them, so consuming a record is out
+// Finds with a large reply and with a large filter, each with command logging disabled and enabled:
+// the difference within a pair is the driver's cost of producing log records. The sink discards them, so consuming a record is out
 // of scope. Read the pair together; see the README.
 [MemoryDiagnoser]
 [BenchmarkCategory(DriverBenchmarkCategory.LoggingBench)]
@@ -42,6 +42,10 @@ public class CommandLoggingEndToEndBenchmark
     private const int SeedCount = 1000;
     private const int PayloadSize = 128;
 
+    // A filter far larger than MaxDocumentSize that matches nothing, so the reply stays small.
+    private const int LargeFilterValueCount = 1000;
+
+    private BsonDocument _largeFilter;
     private IMongoClient _client;
     private IMongoClient _loggingClient;
     private IMongoCollection<BsonDocument> _collection;
@@ -57,6 +61,9 @@ public class CommandLoggingEndToEndBenchmark
         _loggingCollection = _loggingClient.GetDatabase(DatabaseName).GetCollection<BsonDocument>(CollectionName);
 
         _collection.InsertMany(CreateSeedDocuments(), new());
+
+        _largeFilter = new BsonDocument("name", new BsonDocument("$in", new BsonArray(
+            Enumerable.Range(0, LargeFilterValueCount).Select(i => $"absent customer {i}"))));
     }
 
     [GlobalCleanup]
@@ -72,6 +79,12 @@ public class CommandLoggingEndToEndBenchmark
 
     [Benchmark]
     public List<BsonDocument> FindLargeReplyLoggingEnabled() => _loggingCollection.Find(new BsonDocument()).ToList();
+
+    [Benchmark]
+    public List<BsonDocument> FindLargeFilterLoggingDisabled() => _collection.Find(_largeFilter).ToList();
+
+    [Benchmark]
+    public List<BsonDocument> FindLargeFilterLoggingEnabled() => _loggingCollection.Find(_largeFilter).ToList();
 
     private static BsonDocument[] CreateSeedDocuments() =>
         Enumerable.Range(0, SeedCount)
