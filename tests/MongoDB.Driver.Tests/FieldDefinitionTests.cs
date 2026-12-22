@@ -158,30 +158,50 @@ public class FieldDefinitionTests
         renderedField.ValueSerializer.Should().BeSameAs(renderedField.FieldSerializer);
     }
 
-    [Fact]
-    public void Should_resolve_array_name_with_positional_operator()
+    [Theory]
+    [InlineData("Pets.$.Type", "pets.$.type")]
+    [InlineData("Pets.$[].Type", "pets.$[].type")]
+    [InlineData("Pets.$[p].Type", "pets.$[p].type")]
+    public void Should_resolve_array_name_with_positional_operator(string fieldName, string expectedFieldName)
     {
-        var subject = new StringFieldDefinition<Person, string>("Pets.$.Type");
+        var subject = new StringFieldDefinition<Person, string>(fieldName);
 
         var renderedField = subject.Render(new(BsonSerializer.SerializerRegistry.GetSerializer<Person>(), BsonSerializer.SerializerRegistry));
 
-        renderedField.FieldName.Should().Be("pets.$.type");
+        renderedField.FieldName.Should().Be(expectedFieldName);
         renderedField.UnderlyingSerializer.Should().BeOfType<StringSerializer>();
         renderedField.FieldSerializer.Should().BeSameAs(renderedField.UnderlyingSerializer);
         renderedField.ValueSerializer.Should().BeSameAs(renderedField.FieldSerializer);
     }
 
-    [Fact]
-    public void Should_resolve_array_name_with_positional_operator_with_multiple_dots()
+    [Theory]
+    [InlineData("Pets.$.Name.Last", "pets.$.name.ln")]
+    [InlineData("Pets.$[].Name.Last", "pets.$[].name.ln")]
+    [InlineData("Pets.$[p].Name.Last", "pets.$[p].name.ln")]
+    public void Should_resolve_array_name_with_positional_operator_with_multiple_dots(string fieldName, string expectedFieldName)
     {
-        var subject = new StringFieldDefinition<Person, string>("Pets.$.Name.Last");
+        var subject = new StringFieldDefinition<Person, string>(fieldName);
 
         var renderedField = subject.Render(new(BsonSerializer.SerializerRegistry.GetSerializer<Person>(), BsonSerializer.SerializerRegistry));
 
-        renderedField.FieldName.Should().Be("pets.$.name.ln");
+        renderedField.FieldName.Should().Be(expectedFieldName);
         renderedField.UnderlyingSerializer.Should().BeOfType<StringSerializer>();
         renderedField.FieldSerializer.Should().BeSameAs(renderedField.UnderlyingSerializer);
         renderedField.ValueSerializer.Should().BeSameAs(renderedField.FieldSerializer);
+    }
+
+    [Theory]
+    [InlineData("Pets.$.Kind")]
+    [InlineData("Pets.$[].Kind")]
+    [InlineData("Pets.$[p].Kind")]
+    public void Should_resolve_enum_with_string_representation_through_positional_operator(string fieldName)
+    {
+        var subject = new StringFieldDefinition<Person, PetKind>(fieldName);
+
+        var renderedField = subject.Render(new(BsonSerializer.SerializerRegistry.GetSerializer<Person>(), BsonSerializer.SerializerRegistry));
+
+        renderedField.UnderlyingSerializer.Should().BeOfType<EnumSerializer<PetKind>>();
+        ((EnumSerializer<PetKind>)renderedField.ValueSerializer).Representation.Should().Be(BsonType.String);
     }
 
     [Fact]
@@ -321,6 +341,16 @@ public class FieldDefinitionTests
 
         [BsonElement("name")]
         public Name Name { get; set; }
+
+        [BsonElement("kind")]
+        [BsonRepresentation(BsonType.String)]
+        public PetKind Kind { get; set; }
+    }
+
+    private enum PetKind
+    {
+        Dog,
+        Cat
     }
 
     private enum Gender
