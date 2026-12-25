@@ -53,6 +53,9 @@ public sealed class ObjectSerializer : ClassSerializerBase<object>, IHasDiscrimi
     public static Func<Type, bool> NoAllowedTypes => s_noAllowedTypes;
     #endregion
 
+    internal static bool IsDefaultAllowedGenericTypeDefinition(Type constructedGenericType) =>
+        DefaultFrameworkAllowedTypes.IsAllowedGenericTypeDefinition(constructedGenericType);
+
     private readonly Func<Type, bool> _allowedDeserializationTypes;
     private readonly Func<Type, bool> _allowedSerializationTypes;
     private readonly IDiscriminatorConvention _discriminatorConvention;
@@ -609,8 +612,11 @@ public sealed class ObjectSerializer : ClassSerializerBase<object>, IHasDiscrimi
                 type.IsEnum;
 
             static bool IsAllowedGenericType(Type type) =>
-                (s_allowedGenericTypesSet.Contains(type.GetGenericTypeDefinition()) || type.IsAnonymousType()) &&
+                IsAllowedGenericTypeDefinition(type) &&
                 type.GetGenericArguments().All(s_allowedTypes);
         }
+
+        public static bool IsAllowedGenericTypeDefinition(Type constructedGenericType) =>
+            s_allowedGenericTypesSet.Contains(constructedGenericType.GetGenericTypeDefinition()) || constructedGenericType.IsAnonymousType();
     }
 }
