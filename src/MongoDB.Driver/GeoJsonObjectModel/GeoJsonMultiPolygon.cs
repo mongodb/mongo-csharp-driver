@@ -17,59 +17,55 @@ using System;
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver.GeoJsonObjectModel.Serializers;
 
-namespace MongoDB.Driver.GeoJsonObjectModel
+namespace MongoDB.Driver.GeoJsonObjectModel;
+
+/// <summary>
+/// Represents a GeoJson MultiPolygon object.
+/// </summary>
+/// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
+[BsonSerializer(typeof(GeoJsonMultiPolygonSerializer<>))]
+public class GeoJsonMultiPolygon<TCoordinates> : GeoJsonGeometry<TCoordinates> where TCoordinates : GeoJsonCoordinates
 {
+    private readonly GeoJsonMultiPolygonCoordinates<TCoordinates> _coordinates;
+
     /// <summary>
-    /// Represents a GeoJson MultiPolygon object.
+    /// Initializes a new instance of the <see cref="GeoJsonMultiPolygon{TCoordinates}"/> class.
     /// </summary>
-    /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
-    [BsonSerializer(typeof(GeoJsonMultiPolygonSerializer<>))]
-    public class GeoJsonMultiPolygon<TCoordinates> : GeoJsonGeometry<TCoordinates> where TCoordinates : GeoJsonCoordinates
+    /// <param name="coordinates">The coordinates.</param>
+    public GeoJsonMultiPolygon(GeoJsonMultiPolygonCoordinates<TCoordinates> coordinates)
+        : this(null, coordinates)
     {
-        // private fields
-        private readonly GeoJsonMultiPolygonCoordinates<TCoordinates> _coordinates;
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJsonMultiPolygon{TCoordinates}"/> class.
-        /// </summary>
-        /// <param name="coordinates">The coordinates.</param>
-        public GeoJsonMultiPolygon(GeoJsonMultiPolygonCoordinates<TCoordinates> coordinates)
-            : this(null, coordinates)
+    /// <summary>
+    /// Initializes a new instance of the <see cref="GeoJsonMultiPolygon{TCoordinates}"/> class.
+    /// </summary>
+    /// <param name="args">The additional args.</param>
+    /// <param name="coordinates">The coordinates.</param>
+    public GeoJsonMultiPolygon(GeoJsonObjectArgs<TCoordinates> args, GeoJsonMultiPolygonCoordinates<TCoordinates> coordinates)
+        : base(args)
+    {
+        if (coordinates == null)
         {
+            throw new ArgumentNullException("coordinates");
         }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJsonMultiPolygon{TCoordinates}"/> class.
-        /// </summary>
-        /// <param name="args">The additional args.</param>
-        /// <param name="coordinates">The coordinates.</param>
-        public GeoJsonMultiPolygon(GeoJsonObjectArgs<TCoordinates> args, GeoJsonMultiPolygonCoordinates<TCoordinates> coordinates)
-            : base(args)
-        {
-            if (coordinates == null)
-            {
-                throw new ArgumentNullException("coordinates");
-            }
+        _coordinates = coordinates;
+    }
 
-            _coordinates = coordinates;
-        }
+    /// <summary>
+    /// Gets the coordinates.
+    /// </summary>
+    public GeoJsonMultiPolygonCoordinates<TCoordinates> Coordinates
+    {
+        get { return _coordinates; }
+    }
 
-        // public properties
-        /// <summary>
-        /// Gets the coordinates.
-        /// </summary>
-        public GeoJsonMultiPolygonCoordinates<TCoordinates> Coordinates
-        {
-            get { return _coordinates; }
-        }
-
-        /// <summary>
-        /// Gets the type of the GeoJson object.
-        /// </summary>
-        public override GeoJsonObjectType Type
-        {
-            get { return GeoJsonObjectType.MultiPolygon; }
-        }
+    /// <summary>
+    /// Gets the type of the GeoJson object.
+    /// </summary>
+    public override GeoJsonObjectType Type
+    {
+        get { return GeoJsonObjectType.MultiPolygon; }
     }
 }

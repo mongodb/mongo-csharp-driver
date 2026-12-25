@@ -18,42 +18,40 @@ using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
+namespace MongoDB.Driver.GeoJsonObjectModel.Serializers;
+
+/// <summary>
+/// Represents a serializer for a GeoJsonCoordinateReferenceSystem value.
+/// </summary>
+public class GeoJsonCoordinateReferenceSystemSerializer : ClassSerializerBase<GeoJsonCoordinateReferenceSystem>
 {
     /// <summary>
-    /// Represents a serializer for a GeoJsonCoordinateReferenceSystem value.
+    /// Gets the actual type.
     /// </summary>
-    public class GeoJsonCoordinateReferenceSystemSerializer : ClassSerializerBase<GeoJsonCoordinateReferenceSystem>
+    /// <param name="context">The context.</param>
+    /// <returns>The actual type.</returns>
+    protected override Type GetActualType(BsonDeserializationContext context)
     {
-        // protected methods
-        /// <summary>
-        /// Gets the actual type.
-        /// </summary>
-        /// <param name="context">The context.</param>
-        /// <returns>The actual type.</returns>
-        protected override Type GetActualType(BsonDeserializationContext context)
+        var bsonReader = context.Reader;
+        var bookmark = bsonReader.GetBookmark();
+        bsonReader.ReadStartDocument();
+        if (bsonReader.FindElement("type"))
         {
-            var bsonReader = context.Reader;
-            var bookmark = bsonReader.GetBookmark();
-            bsonReader.ReadStartDocument();
-            if (bsonReader.FindElement("type"))
-            {
-                var type = bsonReader.ReadString();
-                bsonReader.ReturnToBookmark(bookmark);
+            var type = bsonReader.ReadString();
+            bsonReader.ReturnToBookmark(bookmark);
 
-                switch (type)
-                {
-                    case "link": return typeof(GeoJsonLinkedCoordinateReferenceSystem);
-                    case "name": return typeof(GeoJsonNamedCoordinateReferenceSystem);
-                    default:
-                        var message = string.Format("The type field of the GeoJsonCoordinateReferenceSystem is not valid: '{0}'.", type);
-                        throw new FormatException(message);
-                }
-            }
-            else
+            switch (type)
             {
-                throw new FormatException("GeoJsonCoordinateReferenceSystem object is missing the type field.");
+                case "link": return typeof(GeoJsonLinkedCoordinateReferenceSystem);
+                case "name": return typeof(GeoJsonNamedCoordinateReferenceSystem);
+                default:
+                    var message = string.Format("The type field of the GeoJsonCoordinateReferenceSystem is not valid: '{0}'.", type);
+                    throw new FormatException(message);
             }
+        }
+        else
+        {
+            throw new FormatException("GeoJsonCoordinateReferenceSystem object is missing the type field.");
         }
     }
 }

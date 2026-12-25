@@ -18,97 +18,96 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents update many operation in the scope of BulkWrite operation.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+public sealed class BulkWriteUpdateManyModel<TDocument> : BulkWriteModel
 {
     /// <summary>
-    /// Represents update many operation in the scope of BulkWrite operation.
+    /// Initializes a new instance of the <see cref="BulkWriteUpdateManyModel{TDocument}"/> class.
     /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    public sealed class BulkWriteUpdateManyModel<TDocument> : BulkWriteModel
+    /// <param name="collectionNamespace">Collection on which the operation should be performed.</param>
+    /// <param name="filter">The filter to apply.</param>
+    /// <param name="update">Update definition.</param>
+    /// <param name="collation">Specifies a collation.</param>
+    /// <param name="hint">The index to use.</param>
+    /// <param name="isUpsert">Indicating whether to insert the document if it doesn't already exist.</param>
+    /// <param name="arrayFilters">A set of filters specifying to which array elements an update should apply.</param>
+    public BulkWriteUpdateManyModel(
+        string collectionNamespace,
+        FilterDefinition<TDocument> filter,
+        UpdateDefinition<TDocument> update,
+        Collation collation = null,
+        BsonValue hint = null,
+        bool isUpsert = false,
+        IEnumerable<ArrayFilterDefinition> arrayFilters = null)
+        : this(CollectionNamespace.FromFullName(collectionNamespace), filter, update, collation, hint, isUpsert, arrayFilters)
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BulkWriteUpdateManyModel{TDocument}"/> class.
-        /// </summary>
-        /// <param name="collectionNamespace">Collection on which the operation should be performed.</param>
-        /// <param name="filter">The filter to apply.</param>
-        /// <param name="update">Update definition.</param>
-        /// <param name="collation">Specifies a collation.</param>
-        /// <param name="hint">The index to use.</param>
-        /// <param name="isUpsert">Indicating whether to insert the document if it doesn't already exist.</param>
-        /// <param name="arrayFilters">A set of filters specifying to which array elements an update should apply.</param>
-        public BulkWriteUpdateManyModel(
-            string collectionNamespace,
-            FilterDefinition<TDocument> filter,
-            UpdateDefinition<TDocument> update,
-            Collation collation = null,
-            BsonValue hint = null,
-            bool isUpsert = false,
-            IEnumerable<ArrayFilterDefinition> arrayFilters = null)
-            : this(CollectionNamespace.FromFullName(collectionNamespace), filter, update, collation, hint, isUpsert, arrayFilters)
-        {
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BulkWriteUpdateManyModel{TDocument}"/> class.
-        /// </summary>
-        /// <param name="collectionNamespace">Collection on which the operation should be performed.</param>
-        /// <param name="filter">The filter to apply.</param>
-        /// <param name="update">Update definition.</param>
-        /// <param name="collation">Specifies a collation.</param>
-        /// <param name="hint">The index to use.</param>
-        /// <param name="isUpsert">Indicating whether to insert the document if it doesn't already exist.</param>
-        /// <param name="arrayFilters">A set of filters specifying to which array elements an update should apply.</param>
-        public BulkWriteUpdateManyModel(
-            CollectionNamespace collectionNamespace,
-            FilterDefinition<TDocument> filter,
-            UpdateDefinition<TDocument> update,
-            Collation collation = null,
-            BsonValue hint = null,
-            bool isUpsert = false,
-            IEnumerable<ArrayFilterDefinition> arrayFilters = null)
-            : base(collectionNamespace)
-        {
-            Filter = Ensure.IsNotNull(filter, nameof(filter));
-            Update = Ensure.IsNotNull(update, nameof(update));
-            Collation = collation;
-            Hint = hint;
-            IsUpsert = isUpsert;
-            ArrayFilters = arrayFilters;
-        }
-
-        /// <summary>
-        /// A set of filters specifying to which array elements an update should apply.
-        /// </summary>
-        public IEnumerable<ArrayFilterDefinition> ArrayFilters { get; init; }
-
-        /// <summary>
-        /// Specifies a collation.
-        /// </summary>
-        public Collation Collation { get; init; }
-
-        /// <summary>
-        /// The filter to apply.
-        /// </summary>
-        public FilterDefinition<TDocument> Filter { get; }
-
-        /// <summary>
-        /// The index to use.
-        /// </summary>
-        public BsonValue Hint { get; init; }
-
-        /// <summary>
-        /// Indicating whether to insert the document if it doesn't already exist.
-        /// </summary>
-        public bool IsUpsert { get; init; }
-
-        /// <summary>
-        /// Update definition.
-        /// </summary>
-        public UpdateDefinition<TDocument> Update { get; }
-
-        internal override bool IsMulti => true;
-
-        internal override void Render(RenderArgs<BsonDocument> renderArgs, BsonSerializationContext serializationContext, IBulkWriteModelRenderer renderer)
-            => renderer.RenderUpdateMany(renderArgs, serializationContext, this);
     }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="BulkWriteUpdateManyModel{TDocument}"/> class.
+    /// </summary>
+    /// <param name="collectionNamespace">Collection on which the operation should be performed.</param>
+    /// <param name="filter">The filter to apply.</param>
+    /// <param name="update">Update definition.</param>
+    /// <param name="collation">Specifies a collation.</param>
+    /// <param name="hint">The index to use.</param>
+    /// <param name="isUpsert">Indicating whether to insert the document if it doesn't already exist.</param>
+    /// <param name="arrayFilters">A set of filters specifying to which array elements an update should apply.</param>
+    public BulkWriteUpdateManyModel(
+        CollectionNamespace collectionNamespace,
+        FilterDefinition<TDocument> filter,
+        UpdateDefinition<TDocument> update,
+        Collation collation = null,
+        BsonValue hint = null,
+        bool isUpsert = false,
+        IEnumerable<ArrayFilterDefinition> arrayFilters = null)
+        : base(collectionNamespace)
+    {
+        Filter = Ensure.IsNotNull(filter, nameof(filter));
+        Update = Ensure.IsNotNull(update, nameof(update));
+        Collation = collation;
+        Hint = hint;
+        IsUpsert = isUpsert;
+        ArrayFilters = arrayFilters;
+    }
+
+    /// <summary>
+    /// A set of filters specifying to which array elements an update should apply.
+    /// </summary>
+    public IEnumerable<ArrayFilterDefinition> ArrayFilters { get; init; }
+
+    /// <summary>
+    /// Specifies a collation.
+    /// </summary>
+    public Collation Collation { get; init; }
+
+    /// <summary>
+    /// The filter to apply.
+    /// </summary>
+    public FilterDefinition<TDocument> Filter { get; }
+
+    /// <summary>
+    /// The index to use.
+    /// </summary>
+    public BsonValue Hint { get; init; }
+
+    /// <summary>
+    /// Indicating whether to insert the document if it doesn't already exist.
+    /// </summary>
+    public bool IsUpsert { get; init; }
+
+    /// <summary>
+    /// Update definition.
+    /// </summary>
+    public UpdateDefinition<TDocument> Update { get; }
+
+    internal override bool IsMulti => true;
+
+    internal override void Render(RenderArgs<BsonDocument> renderArgs, BsonSerializationContext serializationContext, IBulkWriteModelRenderer renderer)
+        => renderer.RenderUpdateMany(renderArgs, serializationContext, this);
 }

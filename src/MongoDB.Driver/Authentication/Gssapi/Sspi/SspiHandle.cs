@@ -19,54 +19,50 @@ using System.Runtime.InteropServices;
 using System.Runtime.ConstrainedExecution;
 #endif
 
-namespace MongoDB.Driver.Authentication.Gssapi.Sspi
-{
-    /// <summary>
-    /// A SecHandle structure.
-    /// </summary>
-    /// <remarks>
-    /// http://msdn.microsoft.com/en-us/library/windows/desktop/aa380495(v=vs.85).aspx
-    /// </remarks>
-    [StructLayout(LayoutKind.Sequential)]
-    internal struct SspiHandle
-    {
-        // private fields
-        private IntPtr _hi;
-        private IntPtr _low;
+namespace MongoDB.Driver.Authentication.Gssapi.Sspi;
 
-        // public properties
-        /// <summary>
-        /// Gets a value indicating whether this instance is zero.
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if this instance is zero; otherwise, <c>false</c>.
-        /// </value>
-        public bool IsZero
+/// <summary>
+/// A SecHandle structure.
+/// </summary>
+/// <remarks>
+/// http://msdn.microsoft.com/en-us/library/windows/desktop/aa380495(v=vs.85).aspx
+/// </remarks>
+[StructLayout(LayoutKind.Sequential)]
+internal struct SspiHandle
+{
+    private IntPtr _hi;
+    private IntPtr _low;
+
+    /// <summary>
+    /// Gets a value indicating whether this instance is zero.
+    /// </summary>
+    /// <value>
+    ///   <c>true</c> if this instance is zero; otherwise, <c>false</c>.
+    /// </value>
+    public bool IsZero
+    {
+        get
         {
-            get
+            if (_hi != IntPtr.Zero)
             {
-                if (_hi != IntPtr.Zero)
-                {
-                    return false;
-                }
-                else
-                {
-                    return _low == IntPtr.Zero;
-                }
+                return false;
+            }
+            else
+            {
+                return _low == IntPtr.Zero;
             }
         }
+    }
 
-        // public methods
-        /// <summary>
-        /// Sets to invalid.
-        /// </summary>
+    /// <summary>
+    /// Sets to invalid.
+    /// </summary>
 #if NET472
-        [ReliabilityContract(Consistency.WillNotCorruptState, Cer.Success)]
+    [ReliabilityContract(Consistency.WillNotCorruptState, Cer.Success)]
 #endif
-        public void SetToInvalid()
-        {
-            _hi = IntPtr.Zero;
-            _low = IntPtr.Zero;
-        }
+    public void SetToInvalid()
+    {
+        _hi = IntPtr.Zero;
+        _low = IntPtr.Zero;
     }
 }

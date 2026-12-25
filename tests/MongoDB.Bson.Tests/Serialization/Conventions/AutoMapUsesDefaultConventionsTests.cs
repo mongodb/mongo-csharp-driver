@@ -17,25 +17,24 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Conventions;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Conventions
+namespace MongoDB.Bson.Tests.Serialization.Conventions;
+
+// Regression test for CSHARP-728.
+public class AutoMapUsesDefaultConventionsTests
 {
-    // Regression test for CSHARP-728.
-    public class AutoMapUsesDefaultConventionsTests
+    private class A
     {
-        private class A
-        {
-            public string S { get; set; }
-        }
+        public string S { get; set; }
+    }
 
-        [Fact]
-        public void TestConventionProfileStillUsesDefaults()
-        {
-            var classMap = new BsonClassMap<A>();
-            classMap.AutoMap();
+    [Fact]
+    public void TestConventionProfileStillUsesDefaults()
+    {
+        var classMap = new BsonClassMap<A>();
+        classMap.AutoMap();
 
-            var memberMap = classMap.GetMemberMap(x => x.S);
+        var memberMap = classMap.GetMemberMap(x => x.S);
 
-            Assert.NotNull(memberMap);
-        }
+        Assert.NotNull(memberMap);
     }
 }

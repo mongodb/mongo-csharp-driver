@@ -20,54 +20,52 @@ using MongoDB.Driver.Core.Bindings;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+public class WriteConcernHelperTests
 {
-    public class WriteConcernHelperTests
+    [Theory]
+    [InlineData(false, false, null, null)]
+    [InlineData(false, false, "{ }", null)]
+    [InlineData(false, false, "{ w : 1 }", "{ w : 1 }")]
+    [InlineData(false, false, "{ wtimeout : 100 }", "{ wtimeout : 100 }")]
+    [InlineData(false, false, "{ w : 1, wtimeout : 100 }", "{ w : 1, wtimeout : 100 }")]
+    [InlineData(false, true, null, null)]
+    [InlineData(false, true, "{ }", null)]
+    [InlineData(false, true, "{ w : 1 }", "{ w : 1 }")]
+    [InlineData(false, true, "{ wtimeout : 100 }", null)]
+    [InlineData(false, true, "{ w : 1, wtimeout : 100 }", "{ w : 1 }")]
+
+    [InlineData(true, false, null, null)]
+    [InlineData(true, false, "{ }", null)]
+    [InlineData(true, false, "{ w : 1 }", null)]
+    [InlineData(true, false, "{ wtimeout : 100 }", null)]
+    [InlineData(true, false, "{ w : 1, wtimeout : 100 }", null)]
+    [InlineData(true, true, null, null)]
+    [InlineData(true, true, "{ }", null)]
+    [InlineData(true, true, "{ w : 1 }", null)]
+    [InlineData(true, true, "{ wtimeout : 100 }", null)]
+    [InlineData(true, true, "{ w : 1, wtimeout : 100 }", null)]
+    public void GetEffectiveWriteConcern_should_return_expected_result(
+        bool isInTransaction,
+        bool hasOperationTimeout,
+        string writeConcernJson,
+        string expectedResult)
     {
-        [Theory]
-        [InlineData(false, false, null, null)]
-        [InlineData(false, false, "{ }", null)]
-        [InlineData(false, false, "{ w : 1 }", "{ w : 1 }")]
-        [InlineData(false, false, "{ wtimeout : 100 }", "{ wtimeout : 100 }")]
-        [InlineData(false, false, "{ w : 1, wtimeout : 100 }", "{ w : 1, wtimeout : 100 }")]
-        [InlineData(false, true, null, null)]
-        [InlineData(false, true, "{ }", null)]
-        [InlineData(false, true, "{ w : 1 }", "{ w : 1 }")]
-        [InlineData(false, true, "{ wtimeout : 100 }", null)]
-        [InlineData(false, true, "{ w : 1, wtimeout : 100 }", "{ w : 1 }")]
+        var session = CreateSession(isInTransaction: isInTransaction);
+        using var operationContext = new OperationContext(session, hasOperationTimeout ? TimeSpan.FromMilliseconds(42) : null);
+        var writeConcern = writeConcernJson == null ? null : WriteConcern.FromBsonDocument(BsonDocument.Parse(writeConcernJson));
 
-        [InlineData(true, false, null, null)]
-        [InlineData(true, false, "{ }", null)]
-        [InlineData(true, false, "{ w : 1 }", null)]
-        [InlineData(true, false, "{ wtimeout : 100 }", null)]
-        [InlineData(true, false, "{ w : 1, wtimeout : 100 }", null)]
-        [InlineData(true, true, null, null)]
-        [InlineData(true, true, "{ }", null)]
-        [InlineData(true, true, "{ w : 1 }", null)]
-        [InlineData(true, true, "{ wtimeout : 100 }", null)]
-        [InlineData(true, true, "{ w : 1, wtimeout : 100 }", null)]
-        public void GetEffectiveWriteConcern_should_return_expected_result(
-            bool isInTransaction,
-            bool hasOperationTimeout,
-            string writeConcernJson,
-            string expectedResult)
-        {
-            var session = CreateSession(isInTransaction: isInTransaction);
-            using var operationContext = new OperationContext(session, hasOperationTimeout ? TimeSpan.FromMilliseconds(42) : null);
-            var writeConcern = writeConcernJson == null ? null : WriteConcern.FromBsonDocument(BsonDocument.Parse(writeConcernJson));
+        var result = WriteConcernHelper.GetEffectiveWriteConcern(operationContext, writeConcern);
 
-            var result = WriteConcernHelper.GetEffectiveWriteConcern(operationContext, writeConcern);
+        result.Should().Be(expectedResult);
+    }
 
-            result.Should().Be(expectedResult);
-        }
-
-        // private methods
-        private ICoreSessionHandle CreateSession(
-            bool isInTransaction)
-        {
-            var mockSession = new Mock<ICoreSessionHandle>();
-            mockSession.SetupGet(m => m.IsInTransaction).Returns(isInTransaction);
-            return mockSession.Object;
-        }
+    private ICoreSessionHandle CreateSession(
+        bool isInTransaction)
+    {
+        var mockSession = new Mock<ICoreSessionHandle>();
+        mockSession.SetupGet(m => m.IsInTransaction).Returns(isInTransaction);
+        return mockSession.Object;
     }
 }

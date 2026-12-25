@@ -17,24 +17,22 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
+namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection;
+
+internal static class ListMethod
 {
-    internal static class ListMethod
-    {
-        // public methods
-        public static bool IsExistsMethod(MethodInfo method)
-            =>
-                method.DeclaringType is var declaringType &&
-                declaringType.IsConstructedGenericType &&
-                declaringType.GetGenericTypeDefinition() == typeof(List<>) &&
-                declaringType.GetGenericArguments() is var genericArguments &&
-                genericArguments.Length == 1 &&
-                genericArguments[0] is var T &&
-                method.IsPublic &&
-                method.IsStatic == false &&
-                method.ReturnType == typeof(bool) &&
-                method.GetParameters() is var parameters &&
-                parameters.Length == 1 &&
-                parameters[0].ParameterType == typeof(Predicate<>).MakeGenericType(T);
-    }
+    public static bool IsExistsMethod(MethodInfo method)
+        =>
+            method.DeclaringType is var declaringType &&
+            declaringType.IsConstructedGenericType &&
+            declaringType.GetGenericTypeDefinition() == typeof(List<>) &&
+            declaringType.GetGenericArguments() is var genericArguments &&
+            genericArguments.Length == 1 &&
+            genericArguments[0] is var T &&
+            method.IsPublic &&
+            method.IsStatic == false &&
+            method.ReturnType == typeof(bool) &&
+            method.GetParameters() is var parameters &&
+            parameters.Length == 1 &&
+            parameters[0].ParameterType == typeof(Predicate<>).MakeGenericType(T);
 }

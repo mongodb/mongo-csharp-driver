@@ -19,38 +19,37 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Conventions;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Conventions
+namespace MongoDB.Bson.Tests.Serialization.Conventions;
+
+public class ExtraElementsMemberConventionsTests
 {
-    public class ExtraElementsMemberConventionsTests
+    private class TestClassA
     {
-        private class TestClassA
-        {
-            public Guid Id { get; set; }
-            public BsonDocument ExtraElements { get; set; }
-        }
+        public Guid Id { get; set; }
+        public BsonDocument ExtraElements { get; set; }
+    }
 
-        private class TestClassB
-        {
-            public Guid Id { get; set; }
-        }
+    private class TestClassB
+    {
+        public Guid Id { get; set; }
+    }
 
-        [Fact]
-        public void TestNamedExtraElementsMemberConventionWithTestClassA()
-        {
-            var convention = new NamedExtraElementsMemberConvention("ExtraElements");
-            var classMap = new BsonClassMap<TestClassA>();
-            convention.Apply(classMap);
-            Assert.NotNull(classMap.ExtraElementsMemberMap);
-            Assert.Equal("ExtraElements", classMap.ExtraElementsMemberMap.MemberName);
-        }
+    [Fact]
+    public void TestNamedExtraElementsMemberConventionWithTestClassA()
+    {
+        var convention = new NamedExtraElementsMemberConvention("ExtraElements");
+        var classMap = new BsonClassMap<TestClassA>();
+        convention.Apply(classMap);
+        Assert.NotNull(classMap.ExtraElementsMemberMap);
+        Assert.Equal("ExtraElements", classMap.ExtraElementsMemberMap.MemberName);
+    }
 
-        [Fact]
-        public void TestNamedExtraElementsMemberConventionWithTestClassB()
-        {
-            var convention = new NamedExtraElementsMemberConvention("ExtraElements");
-            var classMap = new BsonClassMap<TestClassB>();
-            convention.Apply(classMap);
-            Assert.Null(classMap.ExtraElementsMemberMap);
-        }
+    [Fact]
+    public void TestNamedExtraElementsMemberConventionWithTestClassB()
+    {
+        var convention = new NamedExtraElementsMemberConvention("ExtraElements");
+        var classMap = new BsonClassMap<TestClassB>();
+        convention.Apply(classMap);
+        Assert.Null(classMap.ExtraElementsMemberMap);
     }
 }

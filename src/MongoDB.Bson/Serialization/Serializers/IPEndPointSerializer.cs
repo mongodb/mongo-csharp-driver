@@ -18,72 +18,69 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text.RegularExpressions;
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for IPEndPoints.
+/// </summary>
+public sealed class IPEndPointSerializer : ClassSerializerBase<IPEndPoint>
 {
     /// <summary>
-    /// Represents a serializer for IPEndPoints.
+    /// Initializes a new instance of the IPEndPointSerializer class.
     /// </summary>
-    public sealed class IPEndPointSerializer : ClassSerializerBase<IPEndPoint>
+    public IPEndPointSerializer()
     {
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the IPEndPointSerializer class.
-        /// </summary>
-        public IPEndPointSerializer()
-        {
-        }
+    }
 
-        // protected methods
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        protected override IPEndPoint DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var bsonReader = context.Reader;
-            EnsureBsonTypeEquals(bsonReader, BsonType.String);
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    protected override IPEndPoint DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var bsonReader = context.Reader;
+        EnsureBsonTypeEquals(bsonReader, BsonType.String);
 
-            var stringValue = bsonReader.ReadString();
-            var match = Regex.Match(stringValue, @"^(?<address>(.+|\[.*\]))\:(?<port>\d+)$");
-            if (match.Success)
+        var stringValue = bsonReader.ReadString();
+        var match = Regex.Match(stringValue, @"^(?<address>(.+|\[.*\]))\:(?<port>\d+)$");
+        if (match.Success)
+        {
+            IPAddress address;
+            if (IPAddress.TryParse(match.Groups["address"].Value, out address))
             {
-                IPAddress address;
-                if (IPAddress.TryParse(match.Groups["address"].Value, out address))
+                int port;
+                if (int.TryParse(match.Groups["port"].Value, out port))
                 {
-                    int port;
-                    if (int.TryParse(match.Groups["port"].Value, out port))
-                    {
-                        return new IPEndPoint(address, port);
-                    }
+                    return new IPEndPoint(address, port);
                 }
             }
-
-            var message = string.Format("Invalid IPEndPoint value '{0}'.", stringValue);
-            throw new FormatException(message);
         }
 
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The object.</param>
-        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, IPEndPoint value)
+        var message = string.Format("Invalid IPEndPoint value '{0}'.", stringValue);
+        throw new FormatException(message);
+    }
+
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The object.</param>
+    protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, IPEndPoint value)
+    {
+        var bsonWriter = context.Writer;
+
+        string stringValue;
+        if (value.AddressFamily == AddressFamily.InterNetwork)
         {
-            var bsonWriter = context.Writer;
-
-            string stringValue;
-            if (value.AddressFamily == AddressFamily.InterNetwork)
-            {
-                stringValue = string.Format("{0}:{1}", value.Address, value.Port); // IPv4
-            }
-            else
-            {
-                stringValue = string.Format("[{0}]:{1}", value.Address, value.Port); // IPv6
-            }
-            bsonWriter.WriteString(stringValue);
+            stringValue = string.Format("{0}:{1}", value.Address, value.Port); // IPv4
         }
+        else
+        {
+            stringValue = string.Format("[{0}]:{1}", value.Address, value.Port); // IPv6
+        }
+        bsonWriter.WriteString(stringValue);
     }
 }

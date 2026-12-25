@@ -22,96 +22,94 @@ using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class ContainsKeyMethodToAggregationExpressionTranslator
 {
-    internal static class ContainsKeyMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        // public methods
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (IsContainsKeyMethod(method))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var dictionaryExpression = expression.Object;
+            var keyExpression = arguments[0];
 
-            if (IsContainsKeyMethod(method))
+            var dictionaryTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, dictionaryExpression);
+            var dictionarySerializer = GetDictionarySerializer(expression, dictionaryTranslation);
+            var dictionaryRepresentation = dictionarySerializer.DictionaryRepresentation;
+
+            AstExpression ast;
+            switch (dictionaryRepresentation)
             {
-                var dictionaryExpression = expression.Object;
-                var keyExpression = arguments[0];
+                case DictionaryRepresentation.Document:
+                    var keyFieldName = GetKeyFieldName(context, expression, keyExpression, dictionarySerializer.KeySerializer);
+                    ast = AstExpression.IsNotMissing(AstExpression.GetField(dictionaryTranslation.Ast, keyFieldName));
+                    break;
 
-                var dictionaryTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, dictionaryExpression);
-                var dictionarySerializer = GetDictionarySerializer(expression, dictionaryTranslation);
-                var dictionaryRepresentation = dictionarySerializer.DictionaryRepresentation;
-
-                AstExpression ast;
-                switch (dictionaryRepresentation)
-                {
-                    case DictionaryRepresentation.Document:
-                        var keyFieldName = GetKeyFieldName(context, expression, keyExpression, dictionarySerializer.KeySerializer);
-                        ast = AstExpression.IsNotMissing(AstExpression.GetField(dictionaryTranslation.Ast, keyFieldName));
-                        break;
-
-                    default:
-                        throw new ExpressionNotSupportedException(expression, because: $"ContainsKey is not supported when DictionaryRepresentation is: {dictionaryRepresentation}");
-                }
-
-                return new TranslatedExpression(expression, ast, BooleanSerializer.Instance);
+                default:
+                    throw new ExpressionNotSupportedException(expression, because: $"ContainsKey is not supported when DictionaryRepresentation is: {dictionaryRepresentation}");
             }
 
-            throw new ExpressionNotSupportedException(expression);
+            return new TranslatedExpression(expression, ast, BooleanSerializer.Instance);
         }
 
-        private static AstExpression GetKeyFieldName(TranslationContext context, Expression expression, Expression keyExpression, IBsonSerializer keySerializer)
-        {
-            if (keyExpression is ConstantExpression keyConstantExpression)
-            {
-                var keyValue = keyConstantExpression.Value;
-                var serializedKeyValue = SerializationHelper.SerializeValue(keySerializer, keyValue);
-                ThrowIfKeyIsNotRepresentedAsAString(expression, serializedKeyValue.BsonType);
-                return AstExpression.Constant(serializedKeyValue);
-            }
+        throw new ExpressionNotSupportedException(expression);
+    }
 
-            ThrowIfKeyIsNotRepresentedAsAString(expression, keySerializer);
-            var keyTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, keyExpression);
-            return keyTranslation.Ast;
+    private static AstExpression GetKeyFieldName(TranslationContext context, Expression expression, Expression keyExpression, IBsonSerializer keySerializer)
+    {
+        if (keyExpression is ConstantExpression keyConstantExpression)
+        {
+            var keyValue = keyConstantExpression.Value;
+            var serializedKeyValue = SerializationHelper.SerializeValue(keySerializer, keyValue);
+            ThrowIfKeyIsNotRepresentedAsAString(expression, serializedKeyValue.BsonType);
+            return AstExpression.Constant(serializedKeyValue);
         }
 
-        private static IBsonDictionarySerializer GetDictionarySerializer(Expression expression, TranslatedExpression dictionaryTranslation)
-        {
-            if (dictionaryTranslation.Serializer is IBsonDictionarySerializer dictionarySerializer)
-            {
-                return dictionarySerializer;
-            }
+        ThrowIfKeyIsNotRepresentedAsAString(expression, keySerializer);
+        var keyTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, keyExpression);
+        return keyTranslation.Ast;
+    }
 
-            throw new ExpressionNotSupportedException(expression, because: $"class {dictionaryTranslation.Serializer.GetType().FullName} does not implement the IBsonDictionarySerializer interface");
+    private static IBsonDictionarySerializer GetDictionarySerializer(Expression expression, TranslatedExpression dictionaryTranslation)
+    {
+        if (dictionaryTranslation.Serializer is IBsonDictionarySerializer dictionarySerializer)
+        {
+            return dictionarySerializer;
         }
 
-        private static bool IsContainsKeyMethod(MethodInfo method)
+        throw new ExpressionNotSupportedException(expression, because: $"class {dictionaryTranslation.Serializer.GetType().FullName} does not implement the IBsonDictionarySerializer interface");
+    }
+
+    private static bool IsContainsKeyMethod(MethodInfo method)
+    {
+        return
+            !method.IsStatic &&
+            method.IsPublic &&
+            method.ReturnType == typeof(bool) &&
+            method.Name == "ContainsKey" &&
+            method.GetParameters() is var parameters &&
+            parameters.Length == 1;
+    }
+
+    private static void ThrowIfKeyIsNotRepresentedAsAString(Expression expression, IBsonSerializer keySerializer)
+    {
+        if (keySerializer is not IHasRepresentationSerializer hasRepresentationSerializer)
         {
-            return
-                !method.IsStatic &&
-                method.IsPublic &&
-                method.ReturnType == typeof(bool) &&
-                method.Name == "ContainsKey" &&
-                method.GetParameters() is var parameters &&
-                parameters.Length == 1;
+            throw new ExpressionNotSupportedException(expression, because: "unable to determine if key is represented as a string");
         }
+        var keyRepresentation = hasRepresentationSerializer.Representation;
 
-        private static void ThrowIfKeyIsNotRepresentedAsAString(Expression expression, IBsonSerializer keySerializer)
+        ThrowIfKeyIsNotRepresentedAsAString(expression, keyRepresentation);
+    }
+
+    private static void ThrowIfKeyIsNotRepresentedAsAString(Expression expression, BsonType keyRepresentation)
+    {
+        if (keyRepresentation != BsonType.String)
         {
-            if (keySerializer is not IHasRepresentationSerializer hasRepresentationSerializer)
-            {
-                throw new ExpressionNotSupportedException(expression, because: "unable to determine if key is represented as a string");
-            }
-            var keyRepresentation = hasRepresentationSerializer.Representation;
-
-            ThrowIfKeyIsNotRepresentedAsAString(expression, keyRepresentation);
-        }
-
-        private static void ThrowIfKeyIsNotRepresentedAsAString(Expression expression, BsonType keyRepresentation)
-        {
-            if (keyRepresentation != BsonType.String)
-            {
-                throw new ExpressionNotSupportedException(expression, because: "key is not represented as a string");
-            }
+            throw new ExpressionNotSupportedException(expression, because: "key is not represented as a string");
         }
     }
 }

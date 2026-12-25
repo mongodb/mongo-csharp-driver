@@ -13,40 +13,35 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.IO
+namespace MongoDB.Bson.IO;
+
+/// <summary>
+/// Represents a bookmark that can be used to return a reader to the current position and state.
+/// </summary>
+public class BsonDocumentReaderBookmark : BsonReaderBookmark
 {
-    /// <summary>
-    /// Represents a bookmark that can be used to return a reader to the current position and state.
-    /// </summary>
-    public class BsonDocumentReaderBookmark : BsonReaderBookmark
+    private readonly BsonDocumentReaderContext _context;
+    private readonly BsonValue _currentValue;
+
+    internal BsonDocumentReaderBookmark(
+        BsonReaderState state,
+        BsonType currentBsonType,
+        string currentName,
+        BsonDocumentReaderContext context,
+        BsonValue currentValue)
+        : base(state, currentBsonType, currentName)
     {
-        // private fields
-        private readonly BsonDocumentReaderContext _context;
-        private readonly BsonValue _currentValue;
+        _context = context.Clone();
+        _currentValue = currentValue;
+    }
 
-        // constructors
-        internal BsonDocumentReaderBookmark(
-            BsonReaderState state,
-            BsonType currentBsonType,
-            string currentName,
-            BsonDocumentReaderContext context,
-            BsonValue currentValue)
-            : base(state, currentBsonType, currentName)
-        {
-            _context = context.Clone();
-            _currentValue = currentValue;
-        }
+    internal BsonValue CurrentValue
+    {
+        get { return _currentValue; }
+    }
 
-        // internal properties
-        internal BsonValue CurrentValue
-        {
-            get { return _currentValue; }
-        }
-
-        // internal methods
-        internal BsonDocumentReaderContext CloneContext()
-        {
-            return _context.Clone();
-        }
+    internal BsonDocumentReaderContext CloneContext()
+    {
+        return _context.Clone();
     }
 }

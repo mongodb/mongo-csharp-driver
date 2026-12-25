@@ -18,27 +18,26 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Conventions;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Conventions
+namespace MongoDB.Bson.Tests.Serialization.Conventions;
+
+public class IgnoreIfDefaultConventionsTests
 {
-    public class IgnoreIfDefaultConventionsTests
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TestApply(bool value)
     {
-        [Theory]
-        [InlineData(true)]
-        [InlineData(false)]
-        public void TestApply(bool value)
-        {
-            var subject = new IgnoreIfDefaultConvention(value);
-            var classMap = new BsonClassMap<TestClass>();
-            var memberMap = classMap.MapMember(x => x.Id);
+        var subject = new IgnoreIfDefaultConvention(value);
+        var classMap = new BsonClassMap<TestClass>();
+        var memberMap = classMap.MapMember(x => x.Id);
 
-            subject.Apply(memberMap);
+        subject.Apply(memberMap);
 
-            Assert.Equal(value, memberMap.IgnoreIfDefault);
-        }
+        Assert.Equal(value, memberMap.IgnoreIfDefault);
+    }
 
-        private class TestClass
-        {
-            public ObjectId Id { get; set; }
-        }
+    private class TestClass
+    {
+        public ObjectId Id { get; set; }
     }
 }

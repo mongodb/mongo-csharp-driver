@@ -18,55 +18,53 @@ using System.Collections.Generic;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.GridFS
+namespace MongoDB.Driver.GridFS;
+
+/// <summary>
+/// Represents options for a GridFS upload operation.
+/// </summary>
+public class GridFSUploadOptions
 {
+    private int? _batchSize;
+    private int? _chunkSizeBytes;
+    private BsonDocument _metadata;
+
     /// <summary>
-    /// Represents options for a GridFS upload operation.
+    /// Gets or sets the batch size.
     /// </summary>
-    public class GridFSUploadOptions
+    /// <value>
+    /// The batch size.
+    /// </value>
+    public int? BatchSize
     {
-        // fields
-        private int? _batchSize;
-        private int? _chunkSizeBytes;
-        private BsonDocument _metadata;
-
-        /// <summary>
-        /// Gets or sets the batch size.
-        /// </summary>
-        /// <value>
-        /// The batch size.
-        /// </value>
-        public int? BatchSize
+        get { return _batchSize; }
+        set
         {
-            get { return _batchSize; }
-            set
-            {
-                _batchSize = Ensure.IsNullOrGreaterThanZero(value, nameof(value));
-            }
+            _batchSize = Ensure.IsNullOrGreaterThanZero(value, nameof(value));
         }
+    }
 
-        /// <summary>
-        /// Gets or sets the chunk size in bytes.
-        /// </summary>
-        /// <value>
-        /// The chunk size in bytes.
-        /// </value>
-        public int? ChunkSizeBytes
-        {
-            get { return _chunkSizeBytes; }
-            set { _chunkSizeBytes = Ensure.IsNullOrGreaterThanZero(value, nameof(value)); }
-        }
+    /// <summary>
+    /// Gets or sets the chunk size in bytes.
+    /// </summary>
+    /// <value>
+    /// The chunk size in bytes.
+    /// </value>
+    public int? ChunkSizeBytes
+    {
+        get { return _chunkSizeBytes; }
+        set { _chunkSizeBytes = Ensure.IsNullOrGreaterThanZero(value, nameof(value)); }
+    }
 
-        /// <summary>
-        /// Gets or sets the metadata.
-        /// </summary>
-        /// <value>
-        /// The metadata.
-        /// </value>
-        public BsonDocument Metadata
-        {
-            get { return _metadata; }
-            set { _metadata = value; }
-        }
+    /// <summary>
+    /// Gets or sets the metadata.
+    /// </summary>
+    /// <value>
+    /// The metadata.
+    /// </value>
+    public BsonDocument Metadata
+    {
+        get { return _metadata; }
+        set { _metadata = value; }
     }
 }

@@ -26,57 +26,55 @@ using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+[Trait("Category", "Integration")]
+public class ReadPreferenceOnStandaloneTests : LoggableTestClass
 {
-    [Trait("Category", "Integration")]
-    public class ReadPreferenceOnStandaloneTests : LoggableTestClass
+    public ReadPreferenceOnStandaloneTests(ITestOutputHelper output) : base(output)
     {
-        public ReadPreferenceOnStandaloneTests(ITestOutputHelper output) : base(output)
-        {
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void ReadPreference_should_not_be_sent_to_standalone_server(
-            [Values(false, true)] bool async)
-        {
-            var eventCapturer = new EventCapturer().Capture<CommandStartedEvent>(e =>
-                e.CommandName.Equals("find") || e.CommandName.Equals("$query"));
-            using (var client = CreateMongoClient(eventCapturer, ReadPreference.PrimaryPreferred))
-            {
-                var database = client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
-                var collection = database.GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName);
-
-                if (async)
-                {
-                    var _ = collection.FindAsync("{ x : 2 }").GetAwaiter().GetResult();
-                }
-                else
-                {
-                    var _ = collection.FindSync("{ x : 2 }");
-                }
-
-                CommandStartedEvent sentCommand = ((CommandStartedEvent)eventCapturer.Events[0]);
-                SpinWait.SpinUntil(() => client.Cluster.Description.Servers.Any(s => s.State == ServerState.Connected), TimeSpan.FromSeconds(5)).Should().BeTrue();
-
-                var serverType = client.Cluster.Description.Servers.First().Type;
-
-                var expectedContainsReadPreference = serverType != ServerType.Standalone;
-                var readPreferenceFieldName = sentCommand.Command.Contains("$readPreference")
-                    ? "$readPreference"
-                    : "readPreference";
-
-                sentCommand.Command.Contains(readPreferenceFieldName).Should().Be(expectedContainsReadPreference);
-            }
-        }
-
-        // private methods
-        private IMongoClient CreateMongoClient(EventCapturer eventCapturer, ReadPreference readPreference) =>
-            DriverTestConfiguration.CreateMongoClient((MongoClientSettings settings) =>
-            {
-                settings.ClusterConfigurator = c => c.Subscribe(eventCapturer);
-                settings.ReadPreference = readPreference;
-                settings.LoggingSettings = LoggingSettings;
-            });
     }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void ReadPreference_should_not_be_sent_to_standalone_server(
+        [Values(false, true)] bool async)
+    {
+        var eventCapturer = new EventCapturer().Capture<CommandStartedEvent>(e =>
+            e.CommandName.Equals("find") || e.CommandName.Equals("$query"));
+        using (var client = CreateMongoClient(eventCapturer, ReadPreference.PrimaryPreferred))
+        {
+            var database = client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
+            var collection = database.GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName);
+
+            if (async)
+            {
+                var _ = collection.FindAsync("{ x : 2 }").GetAwaiter().GetResult();
+            }
+            else
+            {
+                var _ = collection.FindSync("{ x : 2 }");
+            }
+
+            CommandStartedEvent sentCommand = ((CommandStartedEvent)eventCapturer.Events[0]);
+            SpinWait.SpinUntil(() => client.Cluster.Description.Servers.Any(s => s.State == ServerState.Connected), TimeSpan.FromSeconds(5)).Should().BeTrue();
+
+            var serverType = client.Cluster.Description.Servers.First().Type;
+
+            var expectedContainsReadPreference = serverType != ServerType.Standalone;
+            var readPreferenceFieldName = sentCommand.Command.Contains("$readPreference")
+                ? "$readPreference"
+                : "readPreference";
+
+            sentCommand.Command.Contains(readPreferenceFieldName).Should().Be(expectedContainsReadPreference);
+        }
+    }
+
+    private IMongoClient CreateMongoClient(EventCapturer eventCapturer, ReadPreference readPreference) =>
+        DriverTestConfiguration.CreateMongoClient((MongoClientSettings settings) =>
+        {
+            settings.ClusterConfigurator = c => c.Subscribe(eventCapturer);
+            settings.ReadPreference = readPreference;
+            settings.LoggingSettings = LoggingSettings;
+        });
 }

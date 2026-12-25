@@ -19,102 +19,100 @@ using MongoDB.Driver.Core.ConnectionPools;
 using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core
+namespace MongoDB.Driver.Core;
+
+internal static class ChannelPinningHelper
 {
-    internal static class ChannelPinningHelper
+    public static IReadBindingHandle CreateReadBinding(IClusterInternal cluster, ICoreSessionHandle session, ReadPreference readPreference)
     {
-        public static IReadBindingHandle CreateReadBinding(IClusterInternal cluster, ICoreSessionHandle session, ReadPreference readPreference)
+        IReadBinding readBinding;
+        if (session.IsInTransaction &&
+            IsChannelPinned(session.CurrentTransaction) &&
+            session.CurrentTransaction.State != CoreTransactionState.Starting)
         {
-            IReadBinding readBinding;
-            if (session.IsInTransaction &&
-                IsChannelPinned(session.CurrentTransaction) &&
-                session.CurrentTransaction.State != CoreTransactionState.Starting)
+            readBinding = new ChannelReadWriteBinding(
+                session.CurrentTransaction.PinnedServer,
+                session.CurrentTransaction.PinnedChannel.Fork());
+        }
+        else
+        {
+            if (IsInLoadBalancedMode(cluster.Description) && IsChannelPinned(session.CurrentTransaction))
             {
-                readBinding = new ChannelReadWriteBinding(
-                    session.CurrentTransaction.PinnedServer,
-                    session.CurrentTransaction.PinnedChannel.Fork());
+                // unpin if the next operation is not under transaction
+                session.CurrentTransaction.UnpinAll();
             }
-            else
-            {
-                if (IsInLoadBalancedMode(cluster.Description) && IsChannelPinned(session.CurrentTransaction))
-                {
-                    // unpin if the next operation is not under transaction
-                    session.CurrentTransaction.UnpinAll();
-                }
-                readBinding = new ReadPreferenceBinding(cluster, readPreference);
-            }
-
-            return new ReadBindingHandle(readBinding);
+            readBinding = new ReadPreferenceBinding(cluster, readPreference);
         }
 
-        public static IReadWriteBindingHandle CreateReadWriteBinding(IClusterInternal cluster, ICoreSessionHandle session)
-        {
-            IReadWriteBinding readWriteBinding;
-            if (session.IsInTransaction &&
-                IsChannelPinned(session.CurrentTransaction) &&
-                session.CurrentTransaction.State != CoreTransactionState.Starting)
-            {
-                readWriteBinding = new ChannelReadWriteBinding(
-                    session.CurrentTransaction.PinnedServer,
-                    session.CurrentTransaction.PinnedChannel.Fork());
-            }
-            else
-            {
-                if (IsInLoadBalancedMode(cluster.Description) && IsChannelPinned(session.CurrentTransaction))
-                {
-                    // unpin if the next operation is not under transaction
-                    session.CurrentTransaction.UnpinAll();
-                }
-                readWriteBinding = new WritableServerBinding(cluster);
-            }
-
-            return new ReadWriteBindingHandle(readWriteBinding);
-        }
-
-        internal static IChannelSourceHandle CreateGetMoreChannelSource(IChannelSourceHandle channelSource, IChannelHandle channel, long cursorId)
-        {
-            IChannelSource effectiveChannelSource;
-            if (IsInLoadBalancedMode(channelSource.ServerDescription) && cursorId != 0)
-            {
-                if (channel.Connection is ICheckOutReasonTracker checkOutReasonTracker)
-                {
-                    checkOutReasonTracker.SetCheckOutReasonIfNotAlreadySet(CheckOutReason.Cursor);
-                }
-
-                effectiveChannelSource = new ChannelChannelSource(
-                    channelSource.Server,
-                    channel.Fork());
-            }
-            else
-            {
-                effectiveChannelSource = new ServerChannelSource(channelSource.Server);
-            }
-
-            return new ChannelSourceHandle(effectiveChannelSource);
-        }
-
-        internal static void PinChannellIfRequired(
-            IChannelSourceHandle channelSource,
-            IChannelHandle channel,
-            ICoreSession session)
-        {
-            if (IsInLoadBalancedMode(channel.ConnectionDescription) &&
-                session.IsInTransaction &&
-                !IsChannelPinned(session.CurrentTransaction))
-            {
-                if (channel.Connection is ICheckOutReasonTracker checkOutReasonTracker)
-                {
-                    checkOutReasonTracker.SetCheckOutReasonIfNotAlreadySet(CheckOutReason.Transaction);
-                }
-                session.CurrentTransaction.PinChannel(channel.Fork());
-                session.CurrentTransaction.PinnedServer = channelSource.Server;
-            }
-        }
-
-        // private methods
-        private static bool IsInLoadBalancedMode(ConnectionDescription connectionDescription) => connectionDescription?.ServiceId.HasValue ?? false;
-        private static bool IsInLoadBalancedMode(ServerDescription serverDescription) => serverDescription?.Type == ServerType.LoadBalanced;
-        private static bool IsInLoadBalancedMode(ClusterDescription clusterDescription) => clusterDescription?.Type == ClusterType.LoadBalanced;
-        private static bool IsChannelPinned(CoreTransaction coreTransaction) => coreTransaction?.PinnedChannel != null;
+        return new ReadBindingHandle(readBinding);
     }
+
+    public static IReadWriteBindingHandle CreateReadWriteBinding(IClusterInternal cluster, ICoreSessionHandle session)
+    {
+        IReadWriteBinding readWriteBinding;
+        if (session.IsInTransaction &&
+            IsChannelPinned(session.CurrentTransaction) &&
+            session.CurrentTransaction.State != CoreTransactionState.Starting)
+        {
+            readWriteBinding = new ChannelReadWriteBinding(
+                session.CurrentTransaction.PinnedServer,
+                session.CurrentTransaction.PinnedChannel.Fork());
+        }
+        else
+        {
+            if (IsInLoadBalancedMode(cluster.Description) && IsChannelPinned(session.CurrentTransaction))
+            {
+                // unpin if the next operation is not under transaction
+                session.CurrentTransaction.UnpinAll();
+            }
+            readWriteBinding = new WritableServerBinding(cluster);
+        }
+
+        return new ReadWriteBindingHandle(readWriteBinding);
+    }
+
+    internal static IChannelSourceHandle CreateGetMoreChannelSource(IChannelSourceHandle channelSource, IChannelHandle channel, long cursorId)
+    {
+        IChannelSource effectiveChannelSource;
+        if (IsInLoadBalancedMode(channelSource.ServerDescription) && cursorId != 0)
+        {
+            if (channel.Connection is ICheckOutReasonTracker checkOutReasonTracker)
+            {
+                checkOutReasonTracker.SetCheckOutReasonIfNotAlreadySet(CheckOutReason.Cursor);
+            }
+
+            effectiveChannelSource = new ChannelChannelSource(
+                channelSource.Server,
+                channel.Fork());
+        }
+        else
+        {
+            effectiveChannelSource = new ServerChannelSource(channelSource.Server);
+        }
+
+        return new ChannelSourceHandle(effectiveChannelSource);
+    }
+
+    internal static void PinChannellIfRequired(
+        IChannelSourceHandle channelSource,
+        IChannelHandle channel,
+        ICoreSession session)
+    {
+        if (IsInLoadBalancedMode(channel.ConnectionDescription) &&
+            session.IsInTransaction &&
+            !IsChannelPinned(session.CurrentTransaction))
+        {
+            if (channel.Connection is ICheckOutReasonTracker checkOutReasonTracker)
+            {
+                checkOutReasonTracker.SetCheckOutReasonIfNotAlreadySet(CheckOutReason.Transaction);
+            }
+            session.CurrentTransaction.PinChannel(channel.Fork());
+            session.CurrentTransaction.PinnedServer = channelSource.Server;
+        }
+    }
+
+    private static bool IsInLoadBalancedMode(ConnectionDescription connectionDescription) => connectionDescription?.ServiceId.HasValue ?? false;
+    private static bool IsInLoadBalancedMode(ServerDescription serverDescription) => serverDescription?.Type == ServerType.LoadBalanced;
+    private static bool IsInLoadBalancedMode(ClusterDescription clusterDescription) => clusterDescription?.Type == ClusterType.LoadBalanced;
+    private static bool IsChannelPinned(CoreTransaction coreTransaction) => coreTransaction?.PinnedChannel != null;
 }

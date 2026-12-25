@@ -16,31 +16,30 @@
 using MongoDB.Bson.Serialization;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization
+namespace MongoDB.Bson.Tests.Serialization;
+
+// Regression test for CSHARP-70.
+public class PrivateAccessorMemberMapTests
 {
-    // Regression test for CSHARP-70.
-    public class PrivateAccessorMemberMapTests
+    private class TestClass
     {
-        private class TestClass
-        {
-            public string PrivateSetter { get; private set; }
-            public string PrivateGetter { private get; set; }
-        }
+        public string PrivateSetter { get; private set; }
+        public string PrivateGetter { private get; set; }
+    }
 
-        [Fact]
-        public void TestThatPrivateSettersAreValid()
-        {
-            var classMap = new BsonClassMap<TestClass>(c => c.AutoMap());
+    [Fact]
+    public void TestThatPrivateSettersAreValid()
+    {
+        var classMap = new BsonClassMap<TestClass>(c => c.AutoMap());
 
-            var setter = classMap.GetMemberMap(x => x.PrivateSetter).Setter;
-        }
+        var setter = classMap.GetMemberMap(x => x.PrivateSetter).Setter;
+    }
 
-        [Fact]
-        public void TestThatPrivateGettersAreValid()
-        {
-            var classMap = new BsonClassMap<TestClass>(c => c.AutoMap());
+    [Fact]
+    public void TestThatPrivateGettersAreValid()
+    {
+        var classMap = new BsonClassMap<TestClass>(c => c.AutoMap());
 
-            var getter = classMap.GetMemberMap("PrivateGetter").Getter;
-        }
+        var getter = classMap.GetMemberMap("PrivateGetter").Getter;
     }
 }

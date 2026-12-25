@@ -13,17 +13,16 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization
+namespace MongoDB.Bson.Serialization;
+
+/// <summary>
+/// Represents an attribute used to modify a class map.
+/// </summary>
+public interface IBsonClassMapAttribute
 {
     /// <summary>
-    /// Represents an attribute used to modify a class map.
+    /// Applies the attribute to the class map.
     /// </summary>
-    public interface IBsonClassMapAttribute
-    {
-        /// <summary>
-        /// Applies the attribute to the class map.
-        /// </summary>
-        /// <param name="classMap">The class map.</param>
-        void Apply(BsonClassMap classMap);
-    }
+    /// <param name="classMap">The class map.</param>
+    void Apply(BsonClassMap classMap);
 }

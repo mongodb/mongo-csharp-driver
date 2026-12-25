@@ -15,25 +15,24 @@
 
 using System;
 
-namespace MongoDB.Bson.Serialization
+namespace MongoDB.Bson.Serialization;
+
+/// <summary>
+/// A serializer registry.
+/// </summary>
+public interface IBsonSerializerRegistry
 {
     /// <summary>
-    /// A serializer registry.
+    /// Gets the serializer for the specified <paramref name="type"/>.
     /// </summary>
-    public interface IBsonSerializerRegistry
-    {
-        /// <summary>
-        /// Gets the serializer for the specified <paramref name="type"/>.
-        /// </summary>
-        /// <param name="type">The type.</param>
-        /// <returns>The serializer.</returns>
-        IBsonSerializer GetSerializer(Type type);
+    /// <param name="type">The type.</param>
+    /// <returns>The serializer.</returns>
+    IBsonSerializer GetSerializer(Type type);
 
-        /// <summary>
-        /// Gets the serializer for the specified <typeparamref name="T"/>.
-        /// </summary>
-        /// <typeparam name="T">The value type of the serializer.</typeparam>
-        /// <returns>The serializer.</returns>
-        IBsonSerializer<T> GetSerializer<T>();
-    }
+    /// <summary>
+    /// Gets the serializer for the specified <typeparamref name="T"/>.
+    /// </summary>
+    /// <typeparam name="T">The value type of the serializer.</typeparam>
+    /// <returns>The serializer.</returns>
+    IBsonSerializer<T> GetSerializer<T>();
 }

@@ -20,57 +20,56 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core;
 using MongoDB.Driver.Core.Events;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public class UnifiedAssertSameLsidOnLastTwoCommandsOperation : IUnifiedSpecialTestOperation
 {
-    public class UnifiedAssertSameLsidOnLastTwoCommandsOperation : IUnifiedSpecialTestOperation
+    private readonly EventCapturer _eventCapturer;
+
+    public UnifiedAssertSameLsidOnLastTwoCommandsOperation(EventCapturer eventCapturer)
     {
-        private readonly EventCapturer _eventCapturer;
-
-        public UnifiedAssertSameLsidOnLastTwoCommandsOperation(EventCapturer eventCapturer)
-        {
-            _eventCapturer = eventCapturer;
-        }
-
-        public void Execute()
-        {
-            var lastTwoLsids = _eventCapturer
-                .Events
-                .OfType<CommandStartedEvent>()
-                .Reverse()
-                .Take(2)
-                .Select(e => e.Command["lsid"])
-                .ToList();
-
-            lastTwoLsids[0].Should().Be(lastTwoLsids[1]);
-        }
+        _eventCapturer = eventCapturer;
     }
 
-    public class UnifiedAssertSameLsidOnLastTwoCommandsOperationBuilder
+    public void Execute()
     {
-        private readonly UnifiedEntityMap _entityMap;
+        var lastTwoLsids = _eventCapturer
+            .Events
+            .OfType<CommandStartedEvent>()
+            .Reverse()
+            .Take(2)
+            .Select(e => e.Command["lsid"])
+            .ToList();
 
-        public UnifiedAssertSameLsidOnLastTwoCommandsOperationBuilder(UnifiedEntityMap entityMap)
+        lastTwoLsids[0].Should().Be(lastTwoLsids[1]);
+    }
+}
+
+public class UnifiedAssertSameLsidOnLastTwoCommandsOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
+
+    public UnifiedAssertSameLsidOnLastTwoCommandsOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedAssertSameLsidOnLastTwoCommandsOperation Build(BsonDocument arguments)
+    {
+        EventCapturer eventCapturer = null;
+
+        foreach (var argument in arguments)
         {
-            _entityMap = entityMap;
-        }
-
-        public UnifiedAssertSameLsidOnLastTwoCommandsOperation Build(BsonDocument arguments)
-        {
-            EventCapturer eventCapturer = null;
-
-            foreach (var argument in arguments)
+            switch (argument.Name)
             {
-                switch (argument.Name)
-                {
-                    case "client":
-                        eventCapturer = _entityMap.EventCapturers[argument.Value.AsString];
-                        break;
-                    default:
-                        throw new FormatException($"Invalid AssertSameLsidOnLastTwoCommandsOperation argument name: '{argument.Name}'.");
-                }
+                case "client":
+                    eventCapturer = _entityMap.EventCapturers[argument.Value.AsString];
+                    break;
+                default:
+                    throw new FormatException($"Invalid AssertSameLsidOnLastTwoCommandsOperation argument name: '{argument.Name}'.");
             }
-
-            return new UnifiedAssertSameLsidOnLastTwoCommandsOperation(eventCapturer);
         }
+
+        return new UnifiedAssertSameLsidOnLastTwoCommandsOperation(eventCapturer);
     }
 }

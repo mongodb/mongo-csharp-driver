@@ -16,93 +16,88 @@
 using System;
 using MongoDB.Bson.Serialization.Options;
 
-namespace MongoDB.Bson.Serialization.Attributes
+namespace MongoDB.Bson.Serialization.Attributes;
+
+/// <summary>
+/// Specifies the external representation and related options for this field or property.
+/// </summary>
+[AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
+public class BsonRepresentationAttribute : BsonSerializationOptionsAttribute
 {
+    private readonly BsonType _representation;
+    private bool _allowOverflow;
+    private bool _allowTruncation;
+
     /// <summary>
-    /// Specifies the external representation and related options for this field or property.
+    /// Initializes a new instance of the BsonRepresentationAttribute class.
     /// </summary>
-    [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
-    public class BsonRepresentationAttribute : BsonSerializationOptionsAttribute
+    /// <param name="representation">The external representation.</param>
+    public BsonRepresentationAttribute(BsonType representation)
     {
-        // private fields
-        private readonly BsonType _representation;
-        private bool _allowOverflow;
-        private bool _allowTruncation;
+        _representation = representation;
+        _allowOverflow = false;
+        _allowTruncation = representation == BsonType.Decimal128;
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the BsonRepresentationAttribute class.
-        /// </summary>
-        /// <param name="representation">The external representation.</param>
-        public BsonRepresentationAttribute(BsonType representation)
-        {
-            _representation = representation;
-            _allowOverflow = false;
-            _allowTruncation = representation == BsonType.Decimal128;
-        }
+    /// <summary>
+    /// Gets the external representation.
+    /// </summary>
+    public BsonType Representation
+    {
+        get { return _representation; }
+    }
 
-        // public properties
-        /// <summary>
-        /// Gets the external representation.
-        /// </summary>
-        public BsonType Representation
-        {
-            get { return _representation; }
-        }
+    /// <summary>
+    /// Gets or sets whether to allow overflow.
+    /// </summary>
+    public bool AllowOverflow
+    {
+        get { return _allowOverflow; }
+        set { _allowOverflow = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets whether to allow overflow.
-        /// </summary>
-        public bool AllowOverflow
-        {
-            get { return _allowOverflow; }
-            set { _allowOverflow = value; }
-        }
+    /// <summary>
+    /// Gets or sets whether to allow truncation.
+    /// </summary>
+    public bool AllowTruncation
+    {
+        get { return _allowTruncation; }
+        set { _allowTruncation = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets whether to allow truncation.
-        /// </summary>
-        public bool AllowTruncation
+    /// <summary>
+    /// Reconfigures the specified serializer by applying this attribute to it.
+    /// </summary>
+    /// <param name="serializer">The serializer.</param>
+    /// <returns>A reconfigured serializer.</returns>
+    protected override IBsonSerializer Apply(IBsonSerializer serializer)
+    {
+        var representationConfigurable = serializer as IRepresentationConfigurable;
+        if (representationConfigurable != null)
         {
-            get { return _allowTruncation; }
-            set { _allowTruncation = value; }
-        }
+            var reconfiguredSerializer = representationConfigurable.WithRepresentation(_representation);
 
-        // protected methods
-        /// <summary>
-        /// Reconfigures the specified serializer by applying this attribute to it.
-        /// </summary>
-        /// <param name="serializer">The serializer.</param>
-        /// <returns>A reconfigured serializer.</returns>
-        protected override IBsonSerializer Apply(IBsonSerializer serializer)
-        {
-            var representationConfigurable = serializer as IRepresentationConfigurable;
-            if (representationConfigurable != null)
+            var converterConfigurable = reconfiguredSerializer as IRepresentationConverterConfigurable;
+            if (converterConfigurable != null)
             {
-                var reconfiguredSerializer = representationConfigurable.WithRepresentation(_representation);
-
-                var converterConfigurable = reconfiguredSerializer as IRepresentationConverterConfigurable;
-                if (converterConfigurable != null)
-                {
-                    var converter = new RepresentationConverter(_allowOverflow, _allowTruncation);
-                    reconfiguredSerializer = converterConfigurable.WithConverter(converter);
-                }
-
-                return reconfiguredSerializer;
+                var converter = new RepresentationConverter(_allowOverflow, _allowTruncation);
+                reconfiguredSerializer = converterConfigurable.WithConverter(converter);
             }
 
-            // for backward compatibility representations of Array and Document are mapped to DictionaryRepresentations if possible
-            var dictionaryRepresentationConfigurable = serializer as IDictionaryRepresentationConfigurable;
-            if (dictionaryRepresentationConfigurable != null)
-            {
-                if (_representation == BsonType.Array || _representation == BsonType.Document)
-                {
-                    var dictionaryRepresentation = (_representation == BsonType.Array) ? DictionaryRepresentation.ArrayOfArrays : DictionaryRepresentation.Document;
-                    return dictionaryRepresentationConfigurable.WithDictionaryRepresentation(dictionaryRepresentation);
-                }
-            }
-
-            return base.Apply(serializer);
+            return reconfiguredSerializer;
         }
+
+        // for backward compatibility representations of Array and Document are mapped to DictionaryRepresentations if possible
+        var dictionaryRepresentationConfigurable = serializer as IDictionaryRepresentationConfigurable;
+        if (dictionaryRepresentationConfigurable != null)
+        {
+            if (_representation == BsonType.Array || _representation == BsonType.Document)
+            {
+                var dictionaryRepresentation = (_representation == BsonType.Array) ? DictionaryRepresentation.ArrayOfArrays : DictionaryRepresentation.Document;
+                return dictionaryRepresentationConfigurable.WithDictionaryRepresentation(dictionaryRepresentation);
+            }
+        }
+
+        return base.Apply(serializer);
     }
 }

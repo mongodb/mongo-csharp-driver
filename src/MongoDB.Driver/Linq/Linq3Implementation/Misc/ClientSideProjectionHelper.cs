@@ -19,42 +19,40 @@ using System.Reflection;
 using MongoDB.Bson.Serialization;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
+namespace MongoDB.Driver.Linq.Linq3Implementation.Misc;
+
+internal static class ClientSideProjectionHelper
 {
-    internal static class ClientSideProjectionHelper
+    public static void ThrowIfClientSideProjection(
+        Expression expression,
+        TranslatedPipeline pipeline,
+        MethodInfo method)
     {
-        // public static methods
-        public static void ThrowIfClientSideProjection(
-            Expression expression,
-            TranslatedPipeline pipeline,
-            MethodInfo method)
+        if (pipeline.OutputSerializer is IClientSideProjectionDeserializer)
         {
-            if (pipeline.OutputSerializer is IClientSideProjectionDeserializer)
-            {
-                throw new ExpressionNotSupportedException(expression, because: $"{method.Name} cannot follow a client side projection");
-            }
+            throw new ExpressionNotSupportedException(expression, because: $"{method.Name} cannot follow a client side projection");
         }
+    }
 
-        public static void ThrowIfClientSideProjection(
-            Expression expression,
-            TranslatedPipeline pipeline,
-            MethodInfo method,
-            string methodOverload)
+    public static void ThrowIfClientSideProjection(
+        Expression expression,
+        TranslatedPipeline pipeline,
+        MethodInfo method,
+        string methodOverload)
+    {
+        if (pipeline.OutputSerializer is IClientSideProjectionDeserializer)
         {
-            if (pipeline.OutputSerializer is IClientSideProjectionDeserializer)
-            {
-                throw new ExpressionNotSupportedException(expression, because: $"{method.Name} {methodOverload} cannot follow a client side projection");
-            }
+            throw new ExpressionNotSupportedException(expression, because: $"{method.Name} {methodOverload} cannot follow a client side projection");
         }
+    }
 
-        public static void ThrowIfClientSideProjection(
-            IBsonSerializer inputSerializer,
-            string stageName)
+    public static void ThrowIfClientSideProjection(
+        IBsonSerializer inputSerializer,
+        string stageName)
+    {
+        if (inputSerializer is IClientSideProjectionDeserializer)
         {
-            if (inputSerializer is IClientSideProjectionDeserializer)
-            {
-                throw new NotSupportedException($"A {stageName} stage cannot follow a client side projection");
-            }
+            throw new NotSupportedException($"A {stageName} stage cannot follow a client side projection");
         }
     }
 }

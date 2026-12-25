@@ -18,32 +18,31 @@ using System.Reflection;
 using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.PropertyTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.PropertyTranslators;
+
+internal static class LengthPropertyToAggregationExpressionTranslator
 {
-    internal static class LengthPropertyToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MemberExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MemberExpression expression)
+        // note: array.Length is not handled here but in ArrayLengthExpressionToAggregationExpressionTranslator
+
+        if (IsStringLengthProperty(expression))
         {
-            // note: array.Length is not handled here but in ArrayLengthExpressionToAggregationExpressionTranslator
-
-            if (IsStringLengthProperty(expression))
-            {
-                var stringExpression = expression.Expression;
-                var stringTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, stringExpression);
-                var ast = AstExpression.StrLenCP(stringTranslation.Ast);
-                return new TranslatedExpression(expression, ast, new Int32Serializer());
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            var stringExpression = expression.Expression;
+            var stringTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, stringExpression);
+            var ast = AstExpression.StrLenCP(stringTranslation.Ast);
+            return new TranslatedExpression(expression, ast, new Int32Serializer());
         }
 
-        private static bool IsStringLengthProperty(MemberExpression expression)
-        {
-            return
-                expression.Member is PropertyInfo propertyInfo &&
-                propertyInfo.DeclaringType == typeof(string) &&
-                propertyInfo.PropertyType == typeof(int) &&
-                propertyInfo.Name == "Length";
-        }
+        throw new ExpressionNotSupportedException(expression);
+    }
+
+    private static bool IsStringLengthProperty(MemberExpression expression)
+    {
+        return
+            expression.Member is PropertyInfo propertyInfo &&
+            propertyInfo.DeclaringType == typeof(string) &&
+            propertyInfo.PropertyType == typeof(int) &&
+            propertyInfo.Name == "Length";
     }
 }

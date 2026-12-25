@@ -20,39 +20,38 @@ using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class SkipOrTakeMethodToAggregationExpressionTranslator
 {
-    internal static class SkipOrTakeMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(EnumerableOrQueryableMethod.SkipOrTakeOverloads))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var sourceExpression = arguments[0];
+            var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
+            NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
+            var itemSerializer = ArraySerializerHelper.GetItemSerializer(sourceTranslation.Serializer);
+            var resultSerializer = NestedAsQueryableSerializer.CreateIEnumerableOrNestedAsQueryableSerializer(expression.Type, itemSerializer);
 
-            if (method.IsOneOf(EnumerableOrQueryableMethod.SkipOrTakeOverloads))
+            var countExpression = arguments[1];
+            var countTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, countExpression);
+            var countAst = AstExpression.Max(countTranslation.Ast, 0); // map negative numbers to 0
+
+            var ast = method switch
             {
-                var sourceExpression = arguments[0];
-                var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
-                NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
-                var itemSerializer = ArraySerializerHelper.GetItemSerializer(sourceTranslation.Serializer);
-                var resultSerializer = NestedAsQueryableSerializer.CreateIEnumerableOrNestedAsQueryableSerializer(expression.Type, itemSerializer);
+                _ when method.IsOneOf(EnumerableOrQueryableMethod.SkipOverloads) => AstExpression.Slice(sourceTranslation.Ast, countAst, int.MaxValue),
+                _ when method.IsOneOf(EnumerableOrQueryableMethod.TakeOverloads) => AstExpression.Slice(sourceTranslation.Ast, countAst),
+                _ when method.IsOneOf(EnumerableOrQueryableMethod.TakeLastOverloads) => AstExpression.Slice(sourceTranslation.Ast, AstExpression.Subtract(0, countAst)), // negative count takes from the end
+                _ => throw new ExpressionNotSupportedException(expression)
+            };
 
-                var countExpression = arguments[1];
-                var countTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, countExpression);
-                var countAst = AstExpression.Max(countTranslation.Ast, 0); // map negative numbers to 0
-
-                var ast = method switch
-                {
-                    _ when method.IsOneOf(EnumerableOrQueryableMethod.SkipOverloads) => AstExpression.Slice(sourceTranslation.Ast, countAst, int.MaxValue),
-                    _ when method.IsOneOf(EnumerableOrQueryableMethod.TakeOverloads) => AstExpression.Slice(sourceTranslation.Ast, countAst),
-                    _ when method.IsOneOf(EnumerableOrQueryableMethod.TakeLastOverloads) => AstExpression.Slice(sourceTranslation.Ast, AstExpression.Subtract(0, countAst)), // negative count takes from the end
-                    _ => throw new ExpressionNotSupportedException(expression)
-                };
-
-                return new TranslatedExpression(expression, ast, resultSerializer);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            return new TranslatedExpression(expression, ast, resultSerializer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

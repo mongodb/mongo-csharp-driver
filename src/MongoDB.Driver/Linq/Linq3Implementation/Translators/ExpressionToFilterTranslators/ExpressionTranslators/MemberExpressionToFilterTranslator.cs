@@ -21,42 +21,41 @@ using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators;
+
+internal static class MemberExpressionToFilterTranslator
 {
-    internal static class MemberExpressionToFilterTranslator
+    public static AstFilter Translate(TranslationContext context, MemberExpression expression)
     {
-        public static AstFilter Translate(TranslationContext context, MemberExpression expression)
+        var memberInfo = expression.Member;
+
+        if (memberInfo is FieldInfo fieldInfo)
         {
-            var memberInfo = expression.Member;
-
-            if (memberInfo is FieldInfo fieldInfo)
+            if (fieldInfo.FieldType == typeof(bool))
             {
-                if (fieldInfo.FieldType == typeof(bool))
-                {
-                    var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, expression);
-                    var serializedTrue = SerializationHelper.SerializeValue(fieldTranslation.Serializer, true);
-                    return AstFilter.Eq(fieldTranslation.Ast, serializedTrue);
-                }
+                var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, expression);
+                var serializedTrue = SerializationHelper.SerializeValue(fieldTranslation.Serializer, true);
+                return AstFilter.Eq(fieldTranslation.Ast, serializedTrue);
             }
-
-            if (memberInfo is PropertyInfo propertyInfo)
-            {
-                if (propertyInfo.Is(NullableProperty.HasValue))
-                {
-                    var fieldExpression = expression.Expression;
-                    var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, fieldExpression);
-                    return AstFilter.Ne(fieldTranslation.Ast, BsonNull.Value);
-                }
-
-                if (propertyInfo.PropertyType == typeof(bool) || propertyInfo.PropertyType == typeof(bool?))
-                {
-                    var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, expression);
-                    var serializedTrue = SerializationHelper.SerializeValue(fieldTranslation.Serializer, true);
-                    return AstFilter.Eq(fieldTranslation.Ast, serializedTrue);
-                }
-            }
-
-            throw new ExpressionNotSupportedException(expression);
         }
+
+        if (memberInfo is PropertyInfo propertyInfo)
+        {
+            if (propertyInfo.Is(NullableProperty.HasValue))
+            {
+                var fieldExpression = expression.Expression;
+                var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, fieldExpression);
+                return AstFilter.Ne(fieldTranslation.Ast, BsonNull.Value);
+            }
+
+            if (propertyInfo.PropertyType == typeof(bool) || propertyInfo.PropertyType == typeof(bool?))
+            {
+                var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, expression);
+                var serializedTrue = SerializationHelper.SerializeValue(fieldTranslation.Serializer, true);
+                return AstFilter.Eq(fieldTranslation.Ast, serializedTrue);
+            }
+        }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

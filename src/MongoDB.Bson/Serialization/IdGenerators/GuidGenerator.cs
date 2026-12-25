@@ -15,53 +15,48 @@
 
 using System;
 
-namespace MongoDB.Bson.Serialization.IdGenerators
+namespace MongoDB.Bson.Serialization.IdGenerators;
+
+/// <summary>
+/// Represents an Id generator for Guids.
+/// </summary>
+public class GuidGenerator : IIdGenerator
 {
+    private static readonly GuidGenerator s_instance = new GuidGenerator();
+
     /// <summary>
-    /// Represents an Id generator for Guids.
+    /// Initializes a new instance of the GuidGenerator class.
     /// </summary>
-    public class GuidGenerator : IIdGenerator
+    public GuidGenerator()
     {
-        // private static fields
-        private static readonly GuidGenerator __instance = new GuidGenerator();
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the GuidGenerator class.
-        /// </summary>
-        public GuidGenerator()
-        {
-        }
+    /// <summary>
+    /// Gets an instance of GuidGenerator.
+    /// </summary>
+    public static GuidGenerator Instance
+    {
+        get { return s_instance; }
+    }
 
-        // public static properties
-        /// <summary>
-        /// Gets an instance of GuidGenerator.
-        /// </summary>
-        public static GuidGenerator Instance
-        {
-            get { return __instance; }
-        }
+    /// <summary>
+    /// Generates an Id for a document.
+    /// </summary>
+    /// <param name="container">The container of the document (will be a MongoCollection when called from the C# driver). </param>
+    /// <param name="document">The document.</param>
+    /// <returns>An Id.</returns>
+    public object GenerateId(object container, object document)
+    {
+        return Guid.NewGuid();
+    }
 
-        // public methods
-        /// <summary>
-        /// Generates an Id for a document.
-        /// </summary>
-        /// <param name="container">The container of the document (will be a MongoCollection when called from the C# driver). </param>
-        /// <param name="document">The document.</param>
-        /// <returns>An Id.</returns>
-        public object GenerateId(object container, object document)
-        {
-            return Guid.NewGuid();
-        }
-
-        /// <summary>
-        /// Tests whether an Id is empty.
-        /// </summary>
-        /// <param name="id">The Id.</param>
-        /// <returns>True if the Id is empty.</returns>
-        public bool IsEmpty(object id)
-        {
-            return id == null || (Guid)id == Guid.Empty;
-        }
+    /// <summary>
+    /// Tests whether an Id is empty.
+    /// </summary>
+    /// <param name="id">The Id.</param>
+    /// <returns>True if the Id is empty.</returns>
+    public bool IsEmpty(object id)
+    {
+        return id == null || (Guid)id == Guid.Empty;
     }
 }

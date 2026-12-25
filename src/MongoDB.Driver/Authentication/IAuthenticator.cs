@@ -17,16 +17,15 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Connections;
 
-namespace MongoDB.Driver.Authentication
+namespace MongoDB.Driver.Authentication;
+
+internal interface IAuthenticator
 {
-    internal interface IAuthenticator
-    {
-        string Name { get; }
+    string Name { get; }
 
-        void Authenticate(OperationContext operationContext, IConnection connection, ConnectionDescription description);
+    void Authenticate(OperationContext operationContext, IConnection connection, ConnectionDescription description);
 
-        Task AuthenticateAsync(OperationContext operationContext, IConnection connection, ConnectionDescription description);
+    Task AuthenticateAsync(OperationContext operationContext, IConnection connection, ConnectionDescription description);
 
-        BsonDocument CustomizeInitialHelloCommand(OperationContext operationContext, BsonDocument helloCommand);
-    }
+    BsonDocument CustomizeInitialHelloCommand(OperationContext operationContext, BsonDocument helloCommand);
 }

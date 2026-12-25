@@ -17,45 +17,42 @@ using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Options for inserting one document.
+/// </summary>
+public sealed class InsertOneOptions
 {
+    private bool? _bypassDocumentValidation;
+    private BsonValue _comment;
+    private TimeSpan? _timeout;
+
     /// <summary>
-    /// Options for inserting one document.
+    /// Gets or sets a value indicating whether to bypass document validation.
     /// </summary>
-    public sealed class InsertOneOptions
+    public bool? BypassDocumentValidation
     {
-        // private fields
-        private bool? _bypassDocumentValidation;
-        private BsonValue _comment;
-        private TimeSpan? _timeout;
+        get { return _bypassDocumentValidation; }
+        set { _bypassDocumentValidation = value; }
+    }
 
-        // public properties
-        /// <summary>
-        /// Gets or sets a value indicating whether to bypass document validation.
-        /// </summary>
-        public bool? BypassDocumentValidation
-        {
-            get { return _bypassDocumentValidation; }
-            set { _bypassDocumentValidation = value; }
-        }
+    /// <summary>
+    /// Gets or sets the comment.
+    /// </summary>
+    public BsonValue Comment
+    {
+        get { return _comment; }
+        set { _comment = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets the comment.
-        /// </summary>
-        public BsonValue Comment
-        {
-            get { return _comment; }
-            set { _comment = value; }
-        }
-
-        /// <summary>
-        /// Gets or sets the operation timeout.
-        /// </summary>
-        // TODO: CSOT: Make it public when CSOT will be ready for GA
-        internal TimeSpan? Timeout
-        {
-            get => _timeout;
-            set => _timeout = Ensure.IsNullOrValidTimeout(value, nameof(Timeout));
-        }
+    /// <summary>
+    /// Gets or sets the operation timeout.
+    /// </summary>
+    // TODO: CSOT: Make it public when CSOT will be ready for GA
+    internal TimeSpan? Timeout
+    {
+        get => _timeout;
+        set => _timeout = Ensure.IsNullOrValidTimeout(value, nameof(Timeout));
     }
 }

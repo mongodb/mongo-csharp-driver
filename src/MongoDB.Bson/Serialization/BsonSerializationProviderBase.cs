@@ -16,96 +16,95 @@
 using System;
 using System.Reflection;
 
-namespace MongoDB.Bson.Serialization
+namespace MongoDB.Bson.Serialization;
+
+/// <summary>
+/// Base class for serialization providers.
+/// </summary>
+public abstract class BsonSerializationProviderBase : IRegistryAwareBsonSerializationProvider
 {
-    /// <summary>
-    /// Base class for serialization providers.
-    /// </summary>
-    public abstract class BsonSerializationProviderBase : IRegistryAwareBsonSerializationProvider
+    /// <inheritdoc/>
+    public virtual IBsonSerializer GetSerializer(Type type)
     {
-        /// <inheritdoc/>
-        public virtual IBsonSerializer GetSerializer(Type type)
+        return GetSerializer(type, BsonSerializationDomain.Default.SerializerRegistry);
+    }
+
+    /// <inheritdoc/>
+    public abstract IBsonSerializer GetSerializer(Type type, IBsonSerializerRegistry serializerRegistry);
+
+    /// <summary>
+    /// Creates the serializer from a serializer type definition and type arguments.
+    /// </summary>
+    /// <param name="serializerTypeDefinition">The serializer type definition.</param>
+    /// <param name="typeArguments">The type arguments.</param>
+    /// <returns>A serializer.</returns>
+    protected virtual IBsonSerializer CreateGenericSerializer(Type serializerTypeDefinition, params Type[] typeArguments)
+    {
+        return CreateGenericSerializer(serializerTypeDefinition, typeArguments, BsonSerializationDomain.Default.SerializerRegistry);
+    }
+
+    /// <summary>
+    /// Creates the serializer from a serializer type definition and type arguments.
+    /// </summary>
+    /// <param name="serializerTypeDefinition">The serializer type definition.</param>
+    /// <param name="typeArguments">The type arguments.</param>
+    /// <param name="serializerRegistry">The serializer registry.</param>
+    /// <returns>
+    /// A serializer.
+    /// </returns>
+    protected virtual IBsonSerializer CreateGenericSerializer(Type serializerTypeDefinition, Type[] typeArguments, IBsonSerializerRegistry serializerRegistry)
+    {
+        var serializerType = serializerTypeDefinition.MakeGenericType(typeArguments);
+        return CreateSerializer(serializerType, serializerRegistry);
+    }
+
+    /// <summary>
+    /// Creates the serializer.
+    /// </summary>
+    /// <param name="serializerType">The serializer type.</param>
+    /// <returns>A serializer.</returns>
+    protected virtual IBsonSerializer CreateSerializer(Type serializerType)
+    {
+        return CreateSerializer(serializerType, BsonSerializationDomain.Default.SerializerRegistry);
+    }
+
+    /// <summary>
+    /// Creates the serializer.
+    /// </summary>
+    /// <param name="serializerType">The serializer type.</param>
+    /// <param name="serializerRegistry">The serializer registry.</param>
+    /// <returns>
+    /// A serializer.
+    /// </returns>
+    protected virtual IBsonSerializer CreateSerializer(Type serializerType, IBsonSerializerRegistry serializerRegistry)
+    {
+        var serializerTypeInfo = serializerType.GetTypeInfo();
+
+        var domain = (serializerRegistry as IHasSerializationDomain)?.SerializationDomain ?? BsonSerializationDomain.Default;
+        var serializerCtorWithDomain = serializerTypeInfo.GetConstructor(
+            BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance,
+            binder: null,
+            types: new[] { typeof(IBsonSerializationDomain) },
+            modifiers: null);
+        if (serializerCtorWithDomain != null)
         {
-            return GetSerializer(type, BsonSerializationDomain.Default.SerializerRegistry);
+            return (IBsonSerializer)serializerCtorWithDomain.Invoke(new object[] { domain });
         }
 
-        /// <inheritdoc/>
-        public abstract IBsonSerializer GetSerializer(Type type, IBsonSerializerRegistry serializerRegistry);
-
-        /// <summary>
-        /// Creates the serializer from a serializer type definition and type arguments.
-        /// </summary>
-        /// <param name="serializerTypeDefinition">The serializer type definition.</param>
-        /// <param name="typeArguments">The type arguments.</param>
-        /// <returns>A serializer.</returns>
-        protected virtual IBsonSerializer CreateGenericSerializer(Type serializerTypeDefinition, params Type[] typeArguments)
+        var constructorInfo = serializerTypeInfo.GetConstructor(new[] { typeof(IBsonSerializerRegistry) });
+        if (constructorInfo != null)
         {
-            return CreateGenericSerializer(serializerTypeDefinition, typeArguments, BsonSerializationDomain.Default.SerializerRegistry);
+            return (IBsonSerializer)constructorInfo.Invoke(new object[] { serializerRegistry });
         }
 
-        /// <summary>
-        /// Creates the serializer from a serializer type definition and type arguments.
-        /// </summary>
-        /// <param name="serializerTypeDefinition">The serializer type definition.</param>
-        /// <param name="typeArguments">The type arguments.</param>
-        /// <param name="serializerRegistry">The serializer registry.</param>
-        /// <returns>
-        /// A serializer.
-        /// </returns>
-        protected virtual IBsonSerializer CreateGenericSerializer(Type serializerTypeDefinition, Type[] typeArguments, IBsonSerializerRegistry serializerRegistry)
+        constructorInfo = serializerTypeInfo.GetConstructor(new Type[0]);
+        if (constructorInfo != null)
         {
-            var serializerType = serializerTypeDefinition.MakeGenericType(typeArguments);
-            return CreateSerializer(serializerType, serializerRegistry);
+            return (IBsonSerializer)constructorInfo.Invoke(new object[0]);
         }
 
-        /// <summary>
-        /// Creates the serializer.
-        /// </summary>
-        /// <param name="serializerType">The serializer type.</param>
-        /// <returns>A serializer.</returns>
-        protected virtual IBsonSerializer CreateSerializer(Type serializerType)
-        {
-            return CreateSerializer(serializerType, BsonSerializationDomain.Default.SerializerRegistry);
-        }
-
-        /// <summary>
-        /// Creates the serializer.
-        /// </summary>
-        /// <param name="serializerType">The serializer type.</param>
-        /// <param name="serializerRegistry">The serializer registry.</param>
-        /// <returns>
-        /// A serializer.
-        /// </returns>
-        protected virtual IBsonSerializer CreateSerializer(Type serializerType, IBsonSerializerRegistry serializerRegistry)
-        {
-            var serializerTypeInfo = serializerType.GetTypeInfo();
-
-            var domain = (serializerRegistry as IHasSerializationDomain)?.SerializationDomain ?? BsonSerializationDomain.Default;
-            var serializerCtorWithDomain = serializerTypeInfo.GetConstructor(
-                BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance,
-                binder: null,
-                types: new[] { typeof(IBsonSerializationDomain) },
-                modifiers: null);
-            if (serializerCtorWithDomain != null)
-            {
-                return (IBsonSerializer)serializerCtorWithDomain.Invoke(new object[] { domain });
-            }
-
-            var constructorInfo = serializerTypeInfo.GetConstructor(new[] { typeof(IBsonSerializerRegistry) });
-            if (constructorInfo != null)
-            {
-                return (IBsonSerializer)constructorInfo.Invoke(new object[] { serializerRegistry });
-            }
-
-            constructorInfo = serializerTypeInfo.GetConstructor(new Type[0]);
-            if (constructorInfo != null)
-            {
-                return (IBsonSerializer)constructorInfo.Invoke(new object[0]);
-            }
-
-            throw new MissingMethodException(string.Format(
-                "No suitable constructor found for serializer type: '{0}'.",
-                serializerType.FullName));
-        }
+        throw new MissingMethodException(string.Format(
+            "No suitable constructor found for serializer type: '{0}'.",
+            serializerType.FullName));
     }
 }

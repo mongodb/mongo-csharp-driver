@@ -26,127 +26,124 @@ using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+public class CommandOperationBaseTests
 {
-    public class CommandOperationBaseTests
+    [Fact]
+    public void constructor_should_initialize_instance()
     {
-        [Fact]
-        public void constructor_should_initialize_instance()
+        var databaseNamespace = new DatabaseNamespace("databaseName");
+        var command = new BsonDocument("command", 1);
+        var resultSerializer = new BsonDocumentSerializer();
+        var messageEncoderSettings = new MessageEncoderSettings();
+
+        var result = new FakeCommandOperation<BsonDocument>(databaseNamespace, resultSerializer, messageEncoderSettings);
+
+        result.DatabaseNamespace.Should().BeSameAs(databaseNamespace);
+        result.ResultSerializer.Should().BeSameAs(resultSerializer);
+        result.MessageEncoderSettings.Should().BeSameAs(messageEncoderSettings);
+    }
+
+    [Fact]
+    public void constructor_should_initialize_instance_when_messageEncoderSettings_is_null()
+    {
+        var databaseNamespace = new DatabaseNamespace("databaseName");
+        var command = new BsonDocument("command", 1);
+        var resultSerializer = new BsonDocumentSerializer();
+        MessageEncoderSettings messageEncoderSettings = null;
+
+        var result = new FakeCommandOperation<BsonDocument>(databaseNamespace, resultSerializer, messageEncoderSettings);
+
+        result.MessageEncoderSettings.Should().BeNull();
+    }
+
+    [Fact]
+    public void constructor_should_throw_when_databaseNamespace_is_null()
+    {
+        DatabaseNamespace databaseNamespace = null;
+        var command = new BsonDocument("command", 1);
+        var resultSerializer = new BsonDocumentSerializer();
+        var messageEncoderSettings = new MessageEncoderSettings();
+
+        Action action = () => new FakeCommandOperation<BsonDocument>(databaseNamespace, resultSerializer, messageEncoderSettings);
+
+        action.ShouldThrow<ArgumentNullException>().And.ParamName.Should().Be("databaseNamespace");
+    }
+
+    [Fact]
+    public void constructor_should_throw_when_resultSerializer_is_null()
+    {
+        var databaseNamespace = new DatabaseNamespace("databaseName");
+        var command = new BsonDocument("command", 1);
+        BsonDocumentSerializer resultSerializer = null;
+        var messageEncoderSettings = new MessageEncoderSettings();
+
+        Action action = () => new FakeCommandOperation<BsonDocument>(databaseNamespace, resultSerializer, messageEncoderSettings);
+
+        action.ShouldThrow<ArgumentNullException>().And.ParamName.Should().Be("resultSerializer");
+    }
+
+    [Fact]
+    public void DatabaseNamespace_get_should_return_expected_result()
+    {
+        var databaseNamespace = new DatabaseNamespace("databaseName");
+        var subject = CreateSubject<BsonDocument>(databaseNamespace: databaseNamespace);
+
+        var result = subject.DatabaseNamespace;
+
+        result.Should().BeSameAs(databaseNamespace);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void MessageEncoderSettings_get_should_return_expected_result(
+       [Values(false, true)] bool useNull)
+    {
+        var messageEncoderSettings = useNull ? null : new MessageEncoderSettings();
+        var subject = CreateSubject<BsonDocument>(messageEncoderSettings: messageEncoderSettings);
+
+        var result = subject.MessageEncoderSettings;
+
+        result.Should().BeSameAs(messageEncoderSettings);
+    }
+
+    [Fact]
+    public void ResultSerializer_get_should_return_expected_result()
+    {
+        var resultSerializer = new Mock<IBsonSerializer<BsonDocument>>().Object;
+        var subject = CreateSubject<BsonDocument>(resultSerializer: resultSerializer);
+
+        var result = subject.ResultSerializer;
+
+        result.Should().BeSameAs(resultSerializer);
+    }
+
+    private ServerDescription CreateServerDescription(ServerType serverType)
+    {
+        var endPoint = new DnsEndPoint("localhost", 27017);
+        var serverId = new ServerId(new ClusterId(), endPoint);
+        return new ServerDescription(serverId, endPoint, type: serverType);
+    }
+
+    private CommandOperationBase<TCommandResult> CreateSubject<TCommandResult>(
+        DatabaseNamespace databaseNamespace = null,
+        IBsonSerializer<TCommandResult> resultSerializer = null,
+        MessageEncoderSettings messageEncoderSettings = null)
+    {
+        databaseNamespace = databaseNamespace ?? new DatabaseNamespace("databaseName");
+        resultSerializer = resultSerializer ?? BsonSerializer.LookupSerializer<TCommandResult>();
+        return new FakeCommandOperation<TCommandResult>(databaseNamespace, resultSerializer, messageEncoderSettings);
+    }
+
+    private class FakeCommandOperation<TCommandResult> : CommandOperationBase<TCommandResult>
+    {
+        public FakeCommandOperation(
+            DatabaseNamespace databaseNamespace,
+            IBsonSerializer<TCommandResult> resultSerializer,
+            MessageEncoderSettings messageEncoderSettings)
+            : base(databaseNamespace, resultSerializer, messageEncoderSettings)
         {
-            var databaseNamespace = new DatabaseNamespace("databaseName");
-            var command = new BsonDocument("command", 1);
-            var resultSerializer = new BsonDocumentSerializer();
-            var messageEncoderSettings = new MessageEncoderSettings();
-
-            var result = new FakeCommandOperation<BsonDocument>(databaseNamespace, resultSerializer, messageEncoderSettings);
-
-            result.DatabaseNamespace.Should().BeSameAs(databaseNamespace);
-            result.ResultSerializer.Should().BeSameAs(resultSerializer);
-            result.MessageEncoderSettings.Should().BeSameAs(messageEncoderSettings);
-        }
-
-        [Fact]
-        public void constructor_should_initialize_instance_when_messageEncoderSettings_is_null()
-        {
-            var databaseNamespace = new DatabaseNamespace("databaseName");
-            var command = new BsonDocument("command", 1);
-            var resultSerializer = new BsonDocumentSerializer();
-            MessageEncoderSettings messageEncoderSettings = null;
-
-            var result = new FakeCommandOperation<BsonDocument>(databaseNamespace, resultSerializer, messageEncoderSettings);
-
-            result.MessageEncoderSettings.Should().BeNull();
-        }
-
-        [Fact]
-        public void constructor_should_throw_when_databaseNamespace_is_null()
-        {
-            DatabaseNamespace databaseNamespace = null;
-            var command = new BsonDocument("command", 1);
-            var resultSerializer = new BsonDocumentSerializer();
-            var messageEncoderSettings = new MessageEncoderSettings();
-
-            Action action = () => new FakeCommandOperation<BsonDocument>(databaseNamespace, resultSerializer, messageEncoderSettings);
-
-            action.ShouldThrow<ArgumentNullException>().And.ParamName.Should().Be("databaseNamespace");
-        }
-
-        [Fact]
-        public void constructor_should_throw_when_resultSerializer_is_null()
-        {
-            var databaseNamespace = new DatabaseNamespace("databaseName");
-            var command = new BsonDocument("command", 1);
-            BsonDocumentSerializer resultSerializer = null;
-            var messageEncoderSettings = new MessageEncoderSettings();
-
-            Action action = () => new FakeCommandOperation<BsonDocument>(databaseNamespace, resultSerializer, messageEncoderSettings);
-
-            action.ShouldThrow<ArgumentNullException>().And.ParamName.Should().Be("resultSerializer");
-        }
-
-        [Fact]
-        public void DatabaseNamespace_get_should_return_expected_result()
-        {
-            var databaseNamespace = new DatabaseNamespace("databaseName");
-            var subject = CreateSubject<BsonDocument>(databaseNamespace: databaseNamespace);
-
-            var result = subject.DatabaseNamespace;
-
-            result.Should().BeSameAs(databaseNamespace);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void MessageEncoderSettings_get_should_return_expected_result(
-           [Values(false, true)] bool useNull)
-        {
-            var messageEncoderSettings = useNull ? null : new MessageEncoderSettings();
-            var subject = CreateSubject<BsonDocument>(messageEncoderSettings: messageEncoderSettings);
-
-            var result = subject.MessageEncoderSettings;
-
-            result.Should().BeSameAs(messageEncoderSettings);
-        }
-
-        [Fact]
-        public void ResultSerializer_get_should_return_expected_result()
-        {
-            var resultSerializer = new Mock<IBsonSerializer<BsonDocument>>().Object;
-            var subject = CreateSubject<BsonDocument>(resultSerializer: resultSerializer);
-
-            var result = subject.ResultSerializer;
-
-            result.Should().BeSameAs(resultSerializer);
-        }
-
-        // private methods
-        private ServerDescription CreateServerDescription(ServerType serverType)
-        {
-            var endPoint = new DnsEndPoint("localhost", 27017);
-            var serverId = new ServerId(new ClusterId(), endPoint);
-            return new ServerDescription(serverId, endPoint, type: serverType);
-        }
-
-        private CommandOperationBase<TCommandResult> CreateSubject<TCommandResult>(
-            DatabaseNamespace databaseNamespace = null,
-            IBsonSerializer<TCommandResult> resultSerializer = null,
-            MessageEncoderSettings messageEncoderSettings = null)
-        {
-            databaseNamespace = databaseNamespace ?? new DatabaseNamespace("databaseName");
-            resultSerializer = resultSerializer ?? BsonSerializer.LookupSerializer<TCommandResult>();
-            return new FakeCommandOperation<TCommandResult>(databaseNamespace, resultSerializer, messageEncoderSettings);
-        }
-
-        // nested types
-        private class FakeCommandOperation<TCommandResult> : CommandOperationBase<TCommandResult>
-        {
-            public FakeCommandOperation(
-                DatabaseNamespace databaseNamespace,
-                IBsonSerializer<TCommandResult> resultSerializer,
-                MessageEncoderSettings messageEncoderSettings)
-                : base(databaseNamespace, resultSerializer, messageEncoderSettings)
-            {
-            }
         }
     }
 }

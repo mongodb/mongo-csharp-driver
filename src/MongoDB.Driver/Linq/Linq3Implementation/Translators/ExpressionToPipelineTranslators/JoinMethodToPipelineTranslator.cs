@@ -24,80 +24,78 @@ using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
+
+internal static class JoinMethodToPipelineTranslator
 {
-    internal static class JoinMethodToPipelineTranslator
+    public static TranslatedPipeline Translate(TranslationContext context, MethodCallExpression expression)
     {
-        // public static methods
-        public static TranslatedPipeline Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        var isLeftJoin = method.IsOneOf(MongoQueryableMethod.LeftJoin, QueryableMethod.LeftJoin);
+        if (isLeftJoin || method.Is(QueryableMethod.Join))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var outerExpression = arguments[0];
+            var innerExpression = arguments[1];
+            var outerKeySelectorLambda = ExpressionHelper.UnquoteLambda(arguments[2]);
+            var innerKeySelectorLambda = ExpressionHelper.UnquoteLambda(arguments[3]);
+            var resultSelectorLambda = ExpressionHelper.UnquoteLambda(arguments[4]);
 
-            var isLeftJoin = method.IsOneOf(MongoQueryableMethod.LeftJoin, QueryableMethod.LeftJoin);
-            if (isLeftJoin || method.Is(QueryableMethod.Join))
+            var pipeline = ExpressionToPipelineTranslator.Translate(context, outerExpression);
+            ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method);
+
+            AstExpression outerAst;
+            IBsonSerializer outerSerializer;
+            if (pipeline.OutputSerializer is IWrappedValueSerializer pipelineOutputWrappedSerializer)
             {
-                var outerExpression = arguments[0];
-                var innerExpression = arguments[1];
-                var outerKeySelectorLambda = ExpressionHelper.UnquoteLambda(arguments[2]);
-                var innerKeySelectorLambda = ExpressionHelper.UnquoteLambda(arguments[3]);
-                var resultSelectorLambda = ExpressionHelper.UnquoteLambda(arguments[4]);
-
-                var pipeline = ExpressionToPipelineTranslator.Translate(context, outerExpression);
-                ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method);
-
-                AstExpression outerAst;
-                IBsonSerializer outerSerializer;
-                if (pipeline.OutputSerializer is IWrappedValueSerializer pipelineOutputWrappedSerializer)
-                {
-                    outerAst = AstExpression.GetField(AstExpression.RootVar, pipelineOutputWrappedSerializer.FieldName);
-                    outerSerializer = pipelineOutputWrappedSerializer.ValueSerializer;
-                }
-                else
-                {
-                    outerAst = AstExpression.RootVar;
-                    outerSerializer = pipeline.OutputSerializer;
-                }
-
-                var wrapOuterStage = AstStage.Project(
-                    AstProject.Set("_outer", outerAst),
-                    AstProject.Exclude("_id"));
-                var wrappedOuterSerializer = WrappedValueSerializer.Create("_outer", outerSerializer);
-
-                // Only a bare collection is supported as the inner sequence. A non-collection inner sequence
-                // (e.g. one with OrderBy/Take/Skip) would be translated into a correlated $lookup pipeline that
-                // applies per outer document rather than once globally, producing wrong results. Reject it here;
-                // proper support for such subqueries is tracked in CSHARP-6118.
-                var (innerCollectionName, innerSerializer) = innerExpression.GetCollectionInfoFromQueryable(containerExpression: expression);
-
-                var localField = outerKeySelectorLambda.TranslateToDottedFieldName(context, wrappedOuterSerializer);
-                var foreignField = innerKeySelectorLambda.TranslateToDottedFieldName(context, innerSerializer);
-
-                var lookupStage = AstStage.Lookup(from: innerCollectionName, localField, foreignField, @as: "_inner");
-
-                var unwindStage = AstStage.Unwind("_inner", preserveNullAndEmptyArrays: isLeftJoin ? true : null);
-
-                var outerParameter = resultSelectorLambda.Parameters[0];
-                var outerField = AstExpression.GetField(AstExpression.RootVar, "_outer");
-                var outerSymbol = context.CreateSymbol(outerParameter, outerField, outerSerializer);
-                var innerParameter = resultSelectorLambda.Parameters[1];
-                var innerField = AstExpression.GetField(AstExpression.RootVar, "_inner");
-                var innerSymbol = context.CreateSymbol(innerParameter, innerField, innerSerializer);
-                var resultSelectorContext = context.WithSymbols(outerSymbol, innerSymbol);
-                var resultSelectorTranslation = ExpressionToAggregationExpressionTranslator.Translate(resultSelectorContext, resultSelectorLambda.Body);
-                var (projectStage, projectSerializer) = ProjectionHelper.CreateProjectStage(resultSelectorTranslation);
-
-                pipeline = pipeline.AddStages(
-                    wrapOuterStage,
-                    lookupStage,
-                    unwindStage,
-                    projectStage,
-                    projectSerializer);
-
-                return pipeline;
+                outerAst = AstExpression.GetField(AstExpression.RootVar, pipelineOutputWrappedSerializer.FieldName);
+                outerSerializer = pipelineOutputWrappedSerializer.ValueSerializer;
+            }
+            else
+            {
+                outerAst = AstExpression.RootVar;
+                outerSerializer = pipeline.OutputSerializer;
             }
 
-            throw new ExpressionNotSupportedException(expression);
+            var wrapOuterStage = AstStage.Project(
+                AstProject.Set("_outer", outerAst),
+                AstProject.Exclude("_id"));
+            var wrappedOuterSerializer = WrappedValueSerializer.Create("_outer", outerSerializer);
+
+            // Only a bare collection is supported as the inner sequence. A non-collection inner sequence
+            // (e.g. one with OrderBy/Take/Skip) would be translated into a correlated $lookup pipeline that
+            // applies per outer document rather than once globally, producing wrong results. Reject it here;
+            // proper support for such subqueries is tracked in CSHARP-6118.
+            var (innerCollectionName, innerSerializer) = innerExpression.GetCollectionInfoFromQueryable(containerExpression: expression);
+
+            var localField = outerKeySelectorLambda.TranslateToDottedFieldName(context, wrappedOuterSerializer);
+            var foreignField = innerKeySelectorLambda.TranslateToDottedFieldName(context, innerSerializer);
+
+            var lookupStage = AstStage.Lookup(from: innerCollectionName, localField, foreignField, @as: "_inner");
+
+            var unwindStage = AstStage.Unwind("_inner", preserveNullAndEmptyArrays: isLeftJoin ? true : null);
+
+            var outerParameter = resultSelectorLambda.Parameters[0];
+            var outerField = AstExpression.GetField(AstExpression.RootVar, "_outer");
+            var outerSymbol = context.CreateSymbol(outerParameter, outerField, outerSerializer);
+            var innerParameter = resultSelectorLambda.Parameters[1];
+            var innerField = AstExpression.GetField(AstExpression.RootVar, "_inner");
+            var innerSymbol = context.CreateSymbol(innerParameter, innerField, innerSerializer);
+            var resultSelectorContext = context.WithSymbols(outerSymbol, innerSymbol);
+            var resultSelectorTranslation = ExpressionToAggregationExpressionTranslator.Translate(resultSelectorContext, resultSelectorLambda.Body);
+            var (projectStage, projectSerializer) = ProjectionHelper.CreateProjectStage(resultSelectorTranslation);
+
+            pipeline = pipeline.AddStages(
+                wrapOuterStage,
+                lookupStage,
+                unwindStage,
+                projectStage,
+                projectSerializer);
+
+            return pipeline;
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

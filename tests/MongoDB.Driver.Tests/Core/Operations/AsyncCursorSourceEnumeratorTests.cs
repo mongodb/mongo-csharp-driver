@@ -27,172 +27,170 @@ using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Core.Operations
+namespace MongoDB.Driver.Tests.Core.Operations;
+
+public class AsyncCursorSourceEnumeratorTests
 {
-    public class AsyncCursorSourceEnumeratorTests
+    [Fact]
+    public void Constructor_should_throw_when_cursorSource_is_null()
     {
-        [Fact]
-        public void Constructor_should_throw_when_cursorSource_is_null()
-        {
-            var exception = Record.Exception(() => new AsyncCursorSourceEnumerator<BsonDocument>(null, CancellationToken.None));
+        var exception = Record.Exception(() => new AsyncCursorSourceEnumerator<BsonDocument>(null, CancellationToken.None));
 
-            exception.Should().BeOfType<ArgumentNullException>();
+        exception.Should().BeOfType<ArgumentNullException>();
+    }
+
+    [Fact]
+    public void Current_should_throw_when_enumeration_has_not_started()
+    {
+        var source = CreateCursorSource(1);
+        var enumerator = new AsyncCursorSourceEnumerator<BsonDocument>(source, CancellationToken.None);
+
+        var exception = Record.Exception(() => enumerator.Current);
+
+        exception.Should().BeOfType<InvalidOperationException>()
+            .Which.Message.Should().Contain("Enumeration has not started");
+    }
+
+    [Fact]
+    public async Task Current_should_return_expected_document_after_MoveNextAsync()
+    {
+        var source = CreateCursorSource(1);
+        var enumerator = new AsyncCursorSourceEnumerator<BsonDocument>(source, CancellationToken.None);
+        var expectedDocument = new BsonDocument("_id", 0);
+
+        await enumerator.MoveNextAsync();
+        var result = enumerator.Current;
+
+        result.Should().Be(expectedDocument);
+    }
+
+    [Fact]
+    public async Task MoveNextAsync_should_execute_query_on_first_call()
+    {
+        var mockSource = new Mock<IAsyncCursorSource<BsonDocument>>();
+        var cursor = CreateCursor(1);
+        mockSource.Setup(s => s.ToCursorAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(cursor);
+
+        var enumerator = new AsyncCursorSourceEnumerator<BsonDocument>(mockSource.Object, CancellationToken.None);
+
+        // Query should not execute until first MoveNextAsync call
+        mockSource.Verify(s => s.ToCursorAsync(It.IsAny<CancellationToken>()), Times.Never);
+
+        await enumerator.MoveNextAsync();
+
+        // Query should execute exactly once
+        mockSource.Verify(s => s.ToCursorAsync(It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task MoveNextAsync_should_not_execute_query_on_subsequent_calls()
+    {
+        var mockSource = new Mock<IAsyncCursorSource<BsonDocument>>();
+        var cursor = CreateCursor(2);
+        mockSource.Setup(s => s.ToCursorAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(cursor);
+
+        var enumerator = new AsyncCursorSourceEnumerator<BsonDocument>(mockSource.Object, CancellationToken.None);
+
+        await enumerator.MoveNextAsync(); // First call
+        await enumerator.MoveNextAsync(); // Second call
+
+        // Query should execute exactly once, not twice
+        mockSource.Verify(s => s.ToCursorAsync(It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task MoveNextAsync_should_enumerate_all_documents()
+    {
+        var source = CreateCursorSource(3);
+        var enumerator = new AsyncCursorSourceEnumerator<BsonDocument>(source, CancellationToken.None);
+        var expectedDocuments = new[]
+        {
+            new BsonDocument("_id", 0),
+            new BsonDocument("_id", 1),
+            new BsonDocument("_id", 2)
+        };
+
+        var actualDocuments = new List<BsonDocument>();
+        while (await enumerator.MoveNextAsync())
+        {
+            actualDocuments.Add(enumerator.Current);
         }
 
-        [Fact]
-        public void Current_should_throw_when_enumeration_has_not_started()
-        {
-            var source = CreateCursorSource(1);
-            var enumerator = new AsyncCursorSourceEnumerator<BsonDocument>(source, CancellationToken.None);
+        actualDocuments.Should().Equal(expectedDocuments);
+    }
 
-            var exception = Record.Exception(() => enumerator.Current);
+    [Fact]
+    public async Task MoveNextAsync_should_throw_when_disposed()
+    {
+        var source = CreateCursorSource(1);
+        var enumerator = new AsyncCursorSourceEnumerator<BsonDocument>(source, CancellationToken.None);
 
-            exception.Should().BeOfType<InvalidOperationException>()
-                .Which.Message.Should().Contain("Enumeration has not started");
-        }
+        await enumerator.DisposeAsync();
 
-        [Fact]
-        public async Task Current_should_return_expected_document_after_MoveNextAsync()
-        {
-            var source = CreateCursorSource(1);
-            var enumerator = new AsyncCursorSourceEnumerator<BsonDocument>(source, CancellationToken.None);
-            var expectedDocument = new BsonDocument("_id", 0);
+        var exception = await Record.ExceptionAsync(async () => await enumerator.MoveNextAsync());
 
-            await enumerator.MoveNextAsync();
-            var result = enumerator.Current;
+        exception.Should().BeOfType<ObjectDisposedException>();
+    }
 
-            result.Should().Be(expectedDocument);
-        }
+    [Fact]
+    public async Task MoveNextAsync_should_respect_cancellation_token()
+    {
+        var mockSource = new Mock<IAsyncCursorSource<BsonDocument>>();
+        var cts = new CancellationTokenSource();
+        cts.Cancel(); // Cancel immediately
 
-        [Fact]
-        public async Task MoveNextAsync_should_execute_query_on_first_call()
-        {
-            var mockSource = new Mock<IAsyncCursorSource<BsonDocument>>();
-            var cursor = CreateCursor(1);
-            mockSource.Setup(s => s.ToCursorAsync(It.IsAny<CancellationToken>()))
-                .ReturnsAsync(cursor);
+        mockSource.Setup(s => s.ToCursorAsync(It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new OperationCanceledException());
 
-            var enumerator = new AsyncCursorSourceEnumerator<BsonDocument>(mockSource.Object, CancellationToken.None);
+        var enumerator = new AsyncCursorSourceEnumerator<BsonDocument>(mockSource.Object, cts.Token);
 
-            // Query should not execute until first MoveNextAsync call
-            mockSource.Verify(s => s.ToCursorAsync(It.IsAny<CancellationToken>()), Times.Never);
+        var exception = await Record.ExceptionAsync(async () => await enumerator.MoveNextAsync());
 
-            await enumerator.MoveNextAsync();
+        exception.Should().BeOfType<OperationCanceledException>();
+    }
 
-            // Query should execute exactly once
-            mockSource.Verify(s => s.ToCursorAsync(It.IsAny<CancellationToken>()), Times.Once);
-        }
+    [Fact]
+    public void Reset_should_throw_NotSupportedException()
+    {
+        var source = CreateCursorSource(1);
+        var enumerator = new AsyncCursorSourceEnumerator<BsonDocument>(source, CancellationToken.None);
 
-        [Fact]
-        public async Task MoveNextAsync_should_not_execute_query_on_subsequent_calls()
-        {
-            var mockSource = new Mock<IAsyncCursorSource<BsonDocument>>();
-            var cursor = CreateCursor(2);
-            mockSource.Setup(s => s.ToCursorAsync(It.IsAny<CancellationToken>()))
-                .ReturnsAsync(cursor);
+        var exception = Record.Exception(() => enumerator.Reset());
 
-            var enumerator = new AsyncCursorSourceEnumerator<BsonDocument>(mockSource.Object, CancellationToken.None);
+        exception.Should().BeOfType<NotSupportedException>();
+    }
 
-            await enumerator.MoveNextAsync(); // First call
-            await enumerator.MoveNextAsync(); // Second call
+    private IAsyncCursor<BsonDocument> CreateCursor(int count)
+    {
+        var firstBatch = Enumerable.Range(0, count)
+            .Select(i => new BsonDocument("_id", i))
+            .ToArray();
 
-            // Query should execute exactly once, not twice
-            mockSource.Verify(s => s.ToCursorAsync(It.IsAny<CancellationToken>()), Times.Once);
-        }
+        return new AsyncCursor<BsonDocument>(
+            channelSource: new Mock<IChannelSource>().Object,
+            session: Mock.Of<ICoreSessionHandle>(),
+            collectionNamespace: new CollectionNamespace("test", "collection"),
+            comment: null,
+            firstBatch: firstBatch,
+            cursorId: 0,
+            batchSize: null,
+            limit: null,
+            serializer: BsonDocumentSerializer.Instance,
+            messageEncoderSettings: new MessageEncoderSettings(),
+            maxTime: null,
+            retryRequested: false,
+            maxAdaptiveRetries: 2,
+            enableOverloadRetargeting: false);
+    }
 
-        [Fact]
-        public async Task MoveNextAsync_should_enumerate_all_documents()
-        {
-            var source = CreateCursorSource(3);
-            var enumerator = new AsyncCursorSourceEnumerator<BsonDocument>(source, CancellationToken.None);
-            var expectedDocuments = new[]
-            {
-                new BsonDocument("_id", 0),
-                new BsonDocument("_id", 1),
-                new BsonDocument("_id", 2)
-            };
+    private IAsyncCursorSource<BsonDocument> CreateCursorSource(int count)
+    {
+        var mockCursorSource = new Mock<IAsyncCursorSource<BsonDocument>>();
+        mockCursorSource.Setup(s => s.ToCursorAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() => CreateCursor(count));
 
-            var actualDocuments = new List<BsonDocument>();
-            while (await enumerator.MoveNextAsync())
-            {
-                actualDocuments.Add(enumerator.Current);
-            }
-
-            actualDocuments.Should().Equal(expectedDocuments);
-        }
-
-        [Fact]
-        public async Task MoveNextAsync_should_throw_when_disposed()
-        {
-            var source = CreateCursorSource(1);
-            var enumerator = new AsyncCursorSourceEnumerator<BsonDocument>(source, CancellationToken.None);
-
-            await enumerator.DisposeAsync();
-
-            var exception = await Record.ExceptionAsync(async () => await enumerator.MoveNextAsync());
-
-            exception.Should().BeOfType<ObjectDisposedException>();
-        }
-
-        [Fact]
-        public async Task MoveNextAsync_should_respect_cancellation_token()
-        {
-            var mockSource = new Mock<IAsyncCursorSource<BsonDocument>>();
-            var cts = new CancellationTokenSource();
-            cts.Cancel(); // Cancel immediately
-
-            mockSource.Setup(s => s.ToCursorAsync(It.IsAny<CancellationToken>()))
-                .ThrowsAsync(new OperationCanceledException());
-
-            var enumerator = new AsyncCursorSourceEnumerator<BsonDocument>(mockSource.Object, cts.Token);
-
-            var exception = await Record.ExceptionAsync(async () => await enumerator.MoveNextAsync());
-
-            exception.Should().BeOfType<OperationCanceledException>();
-        }
-
-        [Fact]
-        public void Reset_should_throw_NotSupportedException()
-        {
-            var source = CreateCursorSource(1);
-            var enumerator = new AsyncCursorSourceEnumerator<BsonDocument>(source, CancellationToken.None);
-
-            var exception = Record.Exception(() => enumerator.Reset());
-
-            exception.Should().BeOfType<NotSupportedException>();
-        }
-
-        // Helper methods
-        private IAsyncCursor<BsonDocument> CreateCursor(int count)
-        {
-            var firstBatch = Enumerable.Range(0, count)
-                .Select(i => new BsonDocument("_id", i))
-                .ToArray();
-
-            return new AsyncCursor<BsonDocument>(
-                channelSource: new Mock<IChannelSource>().Object,
-                session: Mock.Of<ICoreSessionHandle>(),
-                collectionNamespace: new CollectionNamespace("test", "collection"),
-                comment: null,
-                firstBatch: firstBatch,
-                cursorId: 0,
-                batchSize: null,
-                limit: null,
-                serializer: BsonDocumentSerializer.Instance,
-                messageEncoderSettings: new MessageEncoderSettings(),
-                maxTime: null,
-                retryRequested: false,
-                maxAdaptiveRetries: 2,
-                enableOverloadRetargeting: false);
-        }
-
-        private IAsyncCursorSource<BsonDocument> CreateCursorSource(int count)
-        {
-            var mockCursorSource = new Mock<IAsyncCursorSource<BsonDocument>>();
-            mockCursorSource.Setup(s => s.ToCursorAsync(It.IsAny<CancellationToken>()))
-                .ReturnsAsync(() => CreateCursor(count));
-
-            return mockCursorSource.Object;
-        }
+        return mockCursorSource.Object;
     }
 }

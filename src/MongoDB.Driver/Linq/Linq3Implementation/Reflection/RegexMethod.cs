@@ -18,130 +18,123 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
+namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection;
+
+internal static class RegexMethod
 {
-    internal static class RegexMethod
+    private static readonly MethodInfo s_isMatch;
+    private static readonly MethodInfo s_staticIsMatch;
+    private static readonly MethodInfo s_staticIsMatchWithOptions;
+    private static readonly MethodInfo s_replace;
+    private static readonly MethodInfo s_staticReplace;
+    private static readonly MethodInfo s_staticReplaceWithOptions;
+    private static readonly MethodInfo s_split;
+    private static readonly MethodInfo s_staticSplit;
+    private static readonly MethodInfo s_staticSplitWithOptions;
+
+    private static readonly IReadOnlyMethodInfoSet s_isMatchOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_replaceOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_splitOverloads;
+
+    static RegexMethod()
     {
-        // private static fields
-        private static readonly MethodInfo __isMatch;
-        private static readonly MethodInfo __staticIsMatch;
-        private static readonly MethodInfo __staticIsMatchWithOptions;
-        private static readonly MethodInfo __replace;
-        private static readonly MethodInfo __staticReplace;
-        private static readonly MethodInfo __staticReplaceWithOptions;
-        private static readonly MethodInfo __split;
-        private static readonly MethodInfo __staticSplit;
-        private static readonly MethodInfo __staticSplitWithOptions;
+        s_isMatch = ReflectionInfo.Method((Regex regex, string input) => regex.IsMatch(input));
+        s_staticIsMatch = ReflectionInfo.Method((string input, string pattern) => Regex.IsMatch(input, pattern));
+        s_staticIsMatchWithOptions = ReflectionInfo.Method((string input, string pattern, RegexOptions options) => Regex.IsMatch(input, pattern, options));
+        s_replace = ReflectionInfo.Method((Regex regex, string input, string replacement) => regex.Replace(input, replacement));
+        s_staticReplace = ReflectionInfo.Method((string input, string pattern, string replacement) => Regex.Replace(input, pattern, replacement));
+        s_staticReplaceWithOptions = ReflectionInfo.Method((string input, string pattern, string replacement, RegexOptions options) => Regex.Replace(input, pattern, replacement, options));
+        s_split = ReflectionInfo.Method((Regex regex, string input) => regex.Split(input));
+        s_staticSplit = ReflectionInfo.Method((string input, string pattern) => Regex.Split(input, pattern));
+        s_staticSplitWithOptions = ReflectionInfo.Method((string input, string pattern, RegexOptions options) => Regex.Split(input, pattern, options));
 
-        // sets of methods
-        private static readonly IReadOnlyMethodInfoSet __isMatchOverloads;
-        private static readonly IReadOnlyMethodInfoSet __replaceOverloads;
-        private static readonly IReadOnlyMethodInfoSet __splitOverloads;
+        // initialize sets of methods after methods
+        s_isMatchOverloads = MethodInfoSet.Create(
+        [
+            s_isMatch,
+            s_staticIsMatch,
+            s_staticIsMatchWithOptions
+        ]);
+        s_replaceOverloads = MethodInfoSet.Create(
+        [
+            s_replace,
+            s_staticReplace,
+            s_staticReplaceWithOptions
+        ]);
+        s_splitOverloads = MethodInfoSet.Create(
+        [
+            s_split,
+            s_staticSplit,
+            s_staticSplitWithOptions
+        ]);
+    }
 
-        // static constructor
-        static RegexMethod()
+    public static MethodInfo IsMatch => s_isMatch;
+    public static MethodInfo StaticIsMatch => s_staticIsMatch;
+    public static MethodInfo StaticIsMatchWithOptions => s_staticIsMatchWithOptions;
+    public static MethodInfo Replace => s_replace;
+    public static MethodInfo StaticReplace => s_staticReplace;
+    public static MethodInfo StaticReplaceWithOptions => s_staticReplaceWithOptions;
+    public static MethodInfo Split => s_split;
+    public static MethodInfo StaticSplit => s_staticSplit;
+    public static MethodInfo StaticSplitWithOptions => s_staticSplitWithOptions;
+
+    public static IReadOnlyMethodInfoSet IsMatchOverloads => s_isMatchOverloads;
+    public static IReadOnlyMethodInfoSet ReplaceOverloads => s_replaceOverloads;
+    public static IReadOnlyMethodInfoSet SplitOverloads => s_splitOverloads;
+
+    public static bool IsIsMatchMethod(MethodCallExpression expression, out Expression inputExpression, out Regex regex)
+    {
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.Is(s_isMatch))
         {
-            __isMatch = ReflectionInfo.Method((Regex regex, string input) => regex.IsMatch(input));
-            __staticIsMatch = ReflectionInfo.Method((string input, string pattern) => Regex.IsMatch(input, pattern));
-            __staticIsMatchWithOptions = ReflectionInfo.Method((string input, string pattern, RegexOptions options) => Regex.IsMatch(input, pattern, options));
-            __replace = ReflectionInfo.Method((Regex regex, string input, string replacement) => regex.Replace(input, replacement));
-            __staticReplace = ReflectionInfo.Method((string input, string pattern, string replacement) => Regex.Replace(input, pattern, replacement));
-            __staticReplaceWithOptions = ReflectionInfo.Method((string input, string pattern, string replacement, RegexOptions options) => Regex.Replace(input, pattern, replacement, options));
-            __split = ReflectionInfo.Method((Regex regex, string input) => regex.Split(input));
-            __staticSplit = ReflectionInfo.Method((string input, string pattern) => Regex.Split(input, pattern));
-            __staticSplitWithOptions = ReflectionInfo.Method((string input, string pattern, RegexOptions options) => Regex.Split(input, pattern, options));
-
-            // initialize sets of methods after methods
-            __isMatchOverloads = MethodInfoSet.Create(
-            [
-                __isMatch,
-                __staticIsMatch,
-                __staticIsMatchWithOptions
-            ]);
-            __replaceOverloads = MethodInfoSet.Create(
-            [
-                __replace,
-                __staticReplace,
-                __staticReplaceWithOptions
-            ]);
-            __splitOverloads = MethodInfoSet.Create(
-            [
-                __split,
-                __staticSplit,
-                __staticSplitWithOptions
-            ]);
+            var objectExpression = expression.Object;
+            if (objectExpression is ConstantExpression objectConstantExpression)
+            {
+                regex = (Regex)objectConstantExpression.Value;
+                inputExpression = arguments[0];
+                return true;
+            }
         }
 
-        // public properties
-        public static MethodInfo IsMatch => __isMatch;
-        public static MethodInfo StaticIsMatch => __staticIsMatch;
-        public static MethodInfo StaticIsMatchWithOptions => __staticIsMatchWithOptions;
-        public static MethodInfo Replace => __replace;
-        public static MethodInfo StaticReplace => __staticReplace;
-        public static MethodInfo StaticReplaceWithOptions => __staticReplaceWithOptions;
-        public static MethodInfo Split => __split;
-        public static MethodInfo StaticSplit => __staticSplit;
-        public static MethodInfo StaticSplitWithOptions => __staticSplitWithOptions;
-
-        // sets of methods
-        public static IReadOnlyMethodInfoSet IsMatchOverloads => __isMatchOverloads;
-        public static IReadOnlyMethodInfoSet ReplaceOverloads => __replaceOverloads;
-        public static IReadOnlyMethodInfoSet SplitOverloads => __splitOverloads;
-
-        // public methods
-        public static bool IsIsMatchMethod(MethodCallExpression expression, out Expression inputExpression, out Regex regex)
+        if (method.IsOneOf(s_staticIsMatch, s_staticIsMatchWithOptions))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            inputExpression = arguments[0];
+            var patternExpression = arguments[1];
+            var optionsExpression = arguments.Count < 3 ? null : arguments[2];
 
-            if (method.Is(__isMatch))
+            string pattern;
+            if (patternExpression is ConstantExpression patternConstantExpression)
             {
-                var objectExpression = expression.Object;
-                if (objectExpression is ConstantExpression objectConstantExpression)
-                {
-                    regex = (Regex)objectConstantExpression.Value;
-                    inputExpression = arguments[0];
-                    return true;
-                }
+                pattern = (string)patternConstantExpression.Value;
+            }
+            else
+            {
+                goto returnFalse;
             }
 
-            if (method.IsOneOf(__staticIsMatch, __staticIsMatchWithOptions))
+            var options = RegexOptions.None;
+            if (optionsExpression != null)
             {
-                inputExpression = arguments[0];
-                var patternExpression = arguments[1];
-                var optionsExpression = arguments.Count < 3 ? null : arguments[2];
-
-                string pattern;
-                if (patternExpression is ConstantExpression patternConstantExpression)
+                if (optionsExpression is ConstantExpression optionsConstantExpression)
                 {
-                    pattern = (string)patternConstantExpression.Value;
+                    options = (RegexOptions)optionsConstantExpression.Value;
                 }
                 else
                 {
                     goto returnFalse;
                 }
-
-                var options = RegexOptions.None;
-                if (optionsExpression != null)
-                {
-                    if (optionsExpression is ConstantExpression optionsConstantExpression)
-                    {
-                        options = (RegexOptions)optionsConstantExpression.Value;
-                    }
-                    else
-                    {
-                        goto returnFalse;
-                    }
-                }
-
-                regex = new Regex(pattern, options);
-                return true;
             }
 
-        returnFalse:
-            inputExpression = null;
-            regex = null;
-            return false;
+            regex = new Regex(pattern, options);
+            return true;
         }
+
+    returnFalse:
+        inputExpression = null;
+        regex = null;
+        return false;
     }
 }

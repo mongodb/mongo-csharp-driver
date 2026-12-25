@@ -20,54 +20,51 @@ using FluentAssertions.Execution;
 using FluentAssertions.Primitives;
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Bson.TestHelpers
+namespace MongoDB.Bson.TestHelpers;
+
+[DebuggerStepThrough]
+public class BsonValueAssertions : ReferenceTypeAssertions<BsonValue, BsonValueAssertions>
 {
-    [DebuggerStepThrough]
-    public class BsonValueAssertions : ReferenceTypeAssertions<BsonValue, BsonValueAssertions>
+    public BsonValueAssertions(BsonValue value)
     {
-        // constructors
-        public BsonValueAssertions(BsonValue value)
-        {
-            Subject = value;
-        }
+        Subject = value;
+    }
 
-        // methods
-        public AndConstraint<BsonValueAssertions> Be(BsonValue expected, string because = "", params object[] reasonArgs)
-        {
-            Execute.Assertion
-                .BecauseOf(because, reasonArgs)
-                .ForCondition(Subject.IsSameOrEqualTo(expected))
-                .FailWith("Expected {context:object} to be {0}{reason}, but found {1}.", expected,
-                    Subject);
+    public AndConstraint<BsonValueAssertions> Be(BsonValue expected, string because = "", params object[] reasonArgs)
+    {
+        Execute.Assertion
+            .BecauseOf(because, reasonArgs)
+            .ForCondition(Subject.IsSameOrEqualTo(expected))
+            .FailWith("Expected {context:object} to be {0}{reason}, but found {1}.", expected,
+                Subject);
 
-            return new AndConstraint<BsonValueAssertions>(this);
-        }
+        return new AndConstraint<BsonValueAssertions>(this);
+    }
 
-        public AndConstraint<BsonValueAssertions> Be(string json, string because = "", params object[] reasonArgs)
-        {
-            var expected = json == null ? null : BsonSerializer.Deserialize<BsonValue>(json);
-            return Be(expected, because, reasonArgs);
-        }
+    public AndConstraint<BsonValueAssertions> Be(string json, string because = "", params object[] reasonArgs)
+    {
+        var expected = json == null ? null : BsonSerializer.Deserialize<BsonValue>(json);
+        return Be(expected, because, reasonArgs);
+    }
 
-        public AndConstraint<BsonValueAssertions> NotBe(BsonValue unexpected, string because = "", params object[] reasonArgs)
-        {
-            Execute.Assertion
-                .BecauseOf(because, reasonArgs)
-                .ForCondition(!Subject.IsSameOrEqualTo(unexpected))
-                .FailWith("Did not expect {context:object} to be equal to {0}{reason}.", unexpected);
+    public AndConstraint<BsonValueAssertions> NotBe(BsonValue unexpected, string because = "", params object[] reasonArgs)
+    {
+        Execute.Assertion
+            .BecauseOf(because, reasonArgs)
+            .ForCondition(!Subject.IsSameOrEqualTo(unexpected))
+            .FailWith("Did not expect {context:object} to be equal to {0}{reason}.", unexpected);
 
-            return new AndConstraint<BsonValueAssertions>(this);
-        }
+        return new AndConstraint<BsonValueAssertions>(this);
+    }
 
-        public AndConstraint<BsonValueAssertions> NotBe(string json, string because = "", params object[] reasonArgs)
-        {
-            var expected = json == null ? null : BsonSerializer.Deserialize<BsonValue>(json);
-            return NotBe(expected, because, reasonArgs);
-        }
+    public AndConstraint<BsonValueAssertions> NotBe(string json, string because = "", params object[] reasonArgs)
+    {
+        var expected = json == null ? null : BsonSerializer.Deserialize<BsonValue>(json);
+        return NotBe(expected, because, reasonArgs);
+    }
 
-        protected override string Context
-        {
-            get { return "BsonValue"; }
-        }
+    protected override string Context
+    {
+        get { return "BsonValue"; }
     }
 }

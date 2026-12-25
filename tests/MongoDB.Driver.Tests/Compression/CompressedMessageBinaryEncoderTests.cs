@@ -28,126 +28,124 @@ using MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Compression
+namespace MongoDB.Driver.Tests.Compression;
+
+public class CompressedMessageBinaryEncoderTests
 {
-    public class CompressedMessageBinaryEncoderTests
+    private readonly MessageEncoderSettings _messageEncoderSettings = new MessageEncoderSettings();
+
+    [Fact]
+    public void Constructor_should_throw_the_exception_if_the_compressors_are_null()
     {
-        private readonly MessageEncoderSettings _messageEncoderSettings = new MessageEncoderSettings();
+        var exception = Record.Exception(() => CreateSubject(Mock.Of<Stream>(), compressors: null));
 
-        [Fact]
-        public void Constructor_should_throw_the_exception_if_the_compressors_are_null()
+        var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
+        e.ParamName.Should().Be("compressorSource");
+    }
+
+    [Fact]
+    public void Constructor_should_throw_the_exception_if_the_stream_is_null()
+    {
+        var exception = Record.Exception(() => CreateSubject(null));
+
+        var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
+        e.ParamName.Should().Be("stream");
+    }
+
+    [Theory]
+    [InlineData(CompressorType.Noop, null)]
+    [InlineData(CompressorType.Zlib, -1)]
+    [InlineData(CompressorType.Zlib, 0)]
+    [InlineData(CompressorType.Zlib, 6)]
+    [InlineData(CompressorType.Snappy, null)]
+    [InlineData(CompressorType.ZStandard, null)]
+    public void Encoder_should_read_the_previously_written_message(
+        CompressorType compressorType,
+        object compressionOption)
+    {
+        var message = CreateMessage(1, 2);
+
+        var compressedMessage = GetCompressedMessage(message, compressorType);
+        using (compressedMessage.OriginalMessageStream)
         {
-            var exception = Record.Exception(() => CreateSubject(Mock.Of<Stream>(), compressors: null));
-
-            var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
-            e.ParamName.Should().Be("compressorSource");
-        }
-
-        [Fact]
-        public void Constructor_should_throw_the_exception_if_the_stream_is_null()
-        {
-            var exception = Record.Exception(() => CreateSubject(null));
-
-            var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
-            e.ParamName.Should().Be("stream");
-        }
-
-        [Theory]
-        [InlineData(CompressorType.Noop, null)]
-        [InlineData(CompressorType.Zlib, -1)]
-        [InlineData(CompressorType.Zlib, 0)]
-        [InlineData(CompressorType.Zlib, 6)]
-        [InlineData(CompressorType.Snappy, null)]
-        [InlineData(CompressorType.ZStandard, null)]
-        public void Encoder_should_read_the_previously_written_message(
-            CompressorType compressorType,
-            object compressionOption)
-        {
-            var message = CreateMessage(1, 2);
-
-            var compressedMessage = GetCompressedMessage(message, compressorType);
-            using (compressedMessage.OriginalMessageStream)
+            CompressorConfiguration compressionProperty = new CompressorConfiguration(compressorType);
+            if (compressionOption != null)
             {
-                CompressorConfiguration compressionProperty = new CompressorConfiguration(compressorType);
-                if (compressionOption != null)
-                {
-                    compressionProperty.Properties.Add("Level", compressionOption);
-                }
-
-                using (var memoryStream = new MemoryStream())
-                {
-                    var subject = CreateSubject(memoryStream, compressionProperty);
-
-                    subject.WriteMessage(compressedMessage);
-                    memoryStream.Position = 0;
-                    var result = subject.ReadMessage();
-
-                    result.ShouldBeEquivalentTo(
-                        compressedMessage,
-                        options =>
-                            options
-                                .Excluding(p => p.OriginalMessageStream));
-                }
-            }
-        }
-
-        // private methods
-        private RequestCommandMessage CreateMessage(
-            int requestId = 0,
-            int responseTo = 0,
-            IEnumerable<CommandMessageSection> sections = null,
-            bool moreToCome = false)
-        {
-            sections = sections ?? new[] { CreateType0Section() };
-            return new RequestCommandMessage(requestId, sections, moreToCome);
-        }
-
-        private CompressedMessageBinaryEncoder CreateSubject(Stream stream, params CompressorConfiguration[] compressors)
-        {
-            var compressorSource = GetCompressorSource(compressors);
-            var subject = new CompressedMessageBinaryEncoder(stream, compressorSource, _messageEncoderSettings);
-            return subject;
-        }
-
-        private Type0CommandMessageSection<RawBsonDocument> CreateType0Section(BsonDocument document = null)
-        {
-            document = document ?? new BsonDocument("t", 0);
-            var rawBson = new RawBsonDocument(document.ToBson());
-            return new Type0CommandMessageSection<RawBsonDocument>(rawBson, RawBsonDocumentSerializer.Instance);
-        }
-
-        private CompressedMessage GetCompressedMessage(MongoDBMessage message, CompressorType? compressorType = null)
-        {
-            if (!compressorType.HasValue)
-            {
-                compressorType = CompressorType.Zlib;
+                compressionProperty.Properties.Add("Level", compressionOption);
             }
 
             using (var memoryStream = new MemoryStream())
             {
-                var encoderFactory = new BinaryMessageEncoderFactory(memoryStream, _messageEncoderSettings);
-                message.GetEncoder(encoderFactory).WriteMessage(message);
-                var byteBuffer = new ByteArrayBuffer(memoryStream.ToArray());
-                var stream = new ByteBufferStream(byteBuffer);
-                return new CompressedMessage(
-                    message,
-                    stream,
-                    compressorType.Value);
+                var subject = CreateSubject(memoryStream, compressionProperty);
+
+                subject.WriteMessage(compressedMessage);
+                memoryStream.Position = 0;
+                var result = subject.ReadMessage();
+
+                result.ShouldBeEquivalentTo(
+                    compressedMessage,
+                    options =>
+                        options
+                            .Excluding(p => p.OriginalMessageStream));
             }
         }
+    }
 
-        private ICompressorSource GetCompressorSource(params CompressorConfiguration[] compressors)
+    private RequestCommandMessage CreateMessage(
+        int requestId = 0,
+        int responseTo = 0,
+        IEnumerable<CommandMessageSection> sections = null,
+        bool moreToCome = false)
+    {
+        sections = sections ?? new[] { CreateType0Section() };
+        return new RequestCommandMessage(requestId, sections, moreToCome);
+    }
+
+    private CompressedMessageBinaryEncoder CreateSubject(Stream stream, params CompressorConfiguration[] compressors)
+    {
+        var compressorSource = GetCompressorSource(compressors);
+        var subject = new CompressedMessageBinaryEncoder(stream, compressorSource, _messageEncoderSettings);
+        return subject;
+    }
+
+    private Type0CommandMessageSection<RawBsonDocument> CreateType0Section(BsonDocument document = null)
+    {
+        document = document ?? new BsonDocument("t", 0);
+        var rawBson = new RawBsonDocument(document.ToBson());
+        return new Type0CommandMessageSection<RawBsonDocument>(rawBson, RawBsonDocumentSerializer.Instance);
+    }
+
+    private CompressedMessage GetCompressedMessage(MongoDBMessage message, CompressorType? compressorType = null)
+    {
+        if (!compressorType.HasValue)
         {
-            if (compressors == null)
-            {
-                return null;
-            }
-
-            if (compressors.Length == 0)
-            {
-                compressors = new[] { new CompressorConfiguration(CompressorType.Zlib), new CompressorConfiguration(CompressorType.Snappy) };
-            }
-            return new CompressorSource(compressors);
+            compressorType = CompressorType.Zlib;
         }
+
+        using (var memoryStream = new MemoryStream())
+        {
+            var encoderFactory = new BinaryMessageEncoderFactory(memoryStream, _messageEncoderSettings);
+            message.GetEncoder(encoderFactory).WriteMessage(message);
+            var byteBuffer = new ByteArrayBuffer(memoryStream.ToArray());
+            var stream = new ByteBufferStream(byteBuffer);
+            return new CompressedMessage(
+                message,
+                stream,
+                compressorType.Value);
+        }
+    }
+
+    private ICompressorSource GetCompressorSource(params CompressorConfiguration[] compressors)
+    {
+        if (compressors == null)
+        {
+            return null;
+        }
+
+        if (compressors.Length == 0)
+        {
+            compressors = new[] { new CompressorConfiguration(CompressorType.Zlib), new CompressorConfiguration(CompressorType.Snappy) };
+        }
+        return new CompressorSource(compressors);
     }
 }

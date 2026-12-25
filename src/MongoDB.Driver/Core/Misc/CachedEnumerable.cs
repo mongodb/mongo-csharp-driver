@@ -17,30 +17,29 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Driver.Core.Misc;
+
+internal class CachedEnumerable<T> : IEnumerable<T>
 {
-    internal class CachedEnumerable<T> : IEnumerable<T>
+    private readonly IEnumerable<T> _enumerable;
+    private IReadOnlyList<T> _cached;
+
+    public CachedEnumerable(IEnumerable<T> enumerable)
     {
-        private readonly IEnumerable<T> _enumerable;
-        private IReadOnlyList<T> _cached;
+        _enumerable = enumerable;
+    }
 
-        public CachedEnumerable(IEnumerable<T> enumerable)
+    public IEnumerator<T> GetEnumerator()
+    {
+        if (_cached == null)
         {
-            _enumerable = enumerable;
+            _cached = (_enumerable as IReadOnlyList<T>) ?? _enumerable.ToList();
         }
+        return _cached.GetEnumerator();
+    }
 
-        public IEnumerator<T> GetEnumerator()
-        {
-            if (_cached == null)
-            {
-                _cached = (_enumerable as IReadOnlyList<T>) ?? _enumerable.ToList();
-            }
-            return _cached.GetEnumerator();
-        }
-
-        IEnumerator IEnumerable.GetEnumerator()
-        {
-            return GetEnumerator();
-        }
+    IEnumerator IEnumerable.GetEnumerator()
+    {
+        return GetEnumerator();
     }
 }

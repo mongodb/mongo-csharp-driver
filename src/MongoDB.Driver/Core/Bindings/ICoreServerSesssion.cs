@@ -16,53 +16,50 @@
 using System;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// The interface for a core server session.
+/// </summary>
+public interface ICoreServerSession : IDisposable
 {
     /// <summary>
-    /// The interface for a core server session.
+    /// Gets the session Id.
     /// </summary>
-    public interface ICoreServerSession : IDisposable
-    {
-        // properties
-        /// <summary>
-        /// Gets the session Id.
-        /// </summary>
-        /// <value>
-        /// The session Id.
-        /// </value>
-        BsonDocument Id { get; }
+    /// <value>
+    /// The session Id.
+    /// </value>
+    BsonDocument Id { get; }
 
-        /// <summary>
-        /// Gets a value indicate whether this session is dirty.
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if the session is dirty.
-        /// </value>
-        bool IsDirty { get; }
+    /// <summary>
+    /// Gets a value indicate whether this session is dirty.
+    /// </summary>
+    /// <value>
+    ///   <c>true</c> if the session is dirty.
+    /// </value>
+    bool IsDirty { get; }
 
-        /// <summary>
-        /// Gets the time this server session was last used (in UTC).
-        /// </summary>
-        /// <value>
-        /// The time this server session was last used (in UTC).
-        /// </value>
-        DateTime? LastUsedAt { get; }
+    /// <summary>
+    /// Gets the time this server session was last used (in UTC).
+    /// </summary>
+    /// <value>
+    /// The time this server session was last used (in UTC).
+    /// </value>
+    DateTime? LastUsedAt { get; }
 
-        // methods
-        /// <summary>
-        /// Gets the next transaction number.
-        /// </summary>
-        /// <returns>The transaction number.</returns>
-        long AdvanceTransactionNumber();
+    /// <summary>
+    /// Gets the next transaction number.
+    /// </summary>
+    /// <returns>The transaction number.</returns>
+    long AdvanceTransactionNumber();
 
-        /// <summary>
-        /// Marks the session as dirty.
-        /// </summary>
-        void MarkDirty();
+    /// <summary>
+    /// Marks the session as dirty.
+    /// </summary>
+    void MarkDirty();
 
-        /// <summary>
-        /// Called by the driver when the session is used (i.e. sent to the server).
-        /// </summary>
-        void WasUsed();
-    }
+    /// <summary>
+    /// Called by the driver when the session is used (i.e. sent to the server).
+    /// </summary>
+    void WasUsed();
 }

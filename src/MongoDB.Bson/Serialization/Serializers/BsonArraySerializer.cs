@@ -13,90 +13,84 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for BsonArrays.
+/// </summary>
+public sealed class BsonArraySerializer : BsonValueSerializerBase<BsonArray>, IBsonArraySerializer
 {
+    private static readonly BsonArraySerializer s_instance = new BsonArraySerializer();
+
     /// <summary>
-    /// Represents a serializer for BsonArrays.
+    /// Initializes a new instance of the BsonArraySerializer class.
     /// </summary>
-    public sealed class BsonArraySerializer : BsonValueSerializerBase<BsonArray>, IBsonArraySerializer
+    public BsonArraySerializer()
+        : base(BsonType.Array)
     {
-        // private static fields
-        private static readonly BsonArraySerializer __instance = new BsonArraySerializer();
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the BsonArraySerializer class.
-        /// </summary>
-        public BsonArraySerializer()
-            : base(BsonType.Array)
+    /// <summary>
+    /// Gets an instance of the BsonArraySerializer class.
+    /// </summary>
+    public static BsonArraySerializer Instance
+    {
+        get { return s_instance; }
+    }
+
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    protected override BsonArray DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var bsonReader = context.Reader;
+
+        bsonReader.ReadStartArray();
+        var array = new BsonArray();
+        while (bsonReader.ReadBsonType() != BsonType.EndOfDocument)
         {
+            var item = BsonValueSerializer.Instance.Deserialize(context);
+            array.Add(item);
         }
+        bsonReader.ReadEndArray();
 
-        // public static properties
-        /// <summary>
-        /// Gets an instance of the BsonArraySerializer class.
-        /// </summary>
-        public static BsonArraySerializer Instance
+        return array;
+    }
+
+    /// <summary>
+    /// Tries to get the serialization info for the individual items of the array.
+    /// </summary>
+    /// <param name="serializationInfo">The serialization information.</param>
+    /// <returns>
+    ///   <c>true</c> if the serialization info exists; otherwise <c>false</c>.
+    /// </returns>
+    public bool TryGetItemSerializationInfo(out BsonSerializationInfo serializationInfo)
+    {
+        serializationInfo = new BsonSerializationInfo(
+            null,
+            BsonValueSerializer.Instance,
+            typeof(BsonValue));
+        return true;
+    }
+
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The object.</param>
+    protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, BsonArray value)
+    {
+        var bsonWriter = context.Writer;
+
+        bsonWriter.WriteStartArray();
+        for (int i = 0; i < value.Count; i++)
         {
-            get { return __instance; }
+            BsonValueSerializer.Instance.Serialize(context, value[i]);
         }
-
-        // public methods
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        protected override BsonArray DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var bsonReader = context.Reader;
-
-            bsonReader.ReadStartArray();
-            var array = new BsonArray();
-            while (bsonReader.ReadBsonType() != BsonType.EndOfDocument)
-            {
-                var item = BsonValueSerializer.Instance.Deserialize(context);
-                array.Add(item);
-            }
-            bsonReader.ReadEndArray();
-
-            return array;
-        }
-
-        /// <summary>
-        /// Tries to get the serialization info for the individual items of the array.
-        /// </summary>
-        /// <param name="serializationInfo">The serialization information.</param>
-        /// <returns>
-        ///   <c>true</c> if the serialization info exists; otherwise <c>false</c>.
-        /// </returns>
-        public bool TryGetItemSerializationInfo(out BsonSerializationInfo serializationInfo)
-        {
-            serializationInfo = new BsonSerializationInfo(
-                null,
-                BsonValueSerializer.Instance,
-                typeof(BsonValue));
-            return true;
-        }
-
-        // protected methods
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The object.</param>
-        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, BsonArray value)
-        {
-            var bsonWriter = context.Writer;
-
-            bsonWriter.WriteStartArray();
-            for (int i = 0; i < value.Count; i++)
-            {
-                BsonValueSerializer.Instance.Serialize(context, value[i]);
-            }
-            bsonWriter.WriteEndArray();
-        }
+        bsonWriter.WriteEndArray();
     }
 }

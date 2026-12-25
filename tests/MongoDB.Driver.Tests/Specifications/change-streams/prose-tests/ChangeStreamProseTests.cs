@@ -23,45 +23,44 @@ using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace MongoDB.Driver.Tests.Specifications.change_streams.prose_tests
+namespace MongoDB.Driver.Tests.Specifications.change_streams.prose_tests;
+
+[Trait("Category", "Integration")]
+public class ChangeStreamProseTests : LoggableTestClass
 {
-    [Trait("Category", "Integration")]
-    public class ChangeStreamProseTests : LoggableTestClass
+    public ChangeStreamProseTests(ITestOutputHelper testOutputHelper)
+        : base(testOutputHelper)
     {
-        public ChangeStreamProseTests(ITestOutputHelper testOutputHelper)
-            : base(testOutputHelper)
-        {
-        }
+    }
 
-        [Fact]
-        public void ChangeStream_events_should_be_split_using_changeStreamSplitLargeEvent()
-        {
-            RequireServer.Check()
-                .Supports(Feature.ChangeStreamSplitEventStage)
-                .ClusterTypes(ClusterType.ReplicaSet, ClusterType.Sharded);
+    [Fact]
+    public void ChangeStream_events_should_be_split_using_changeStreamSplitLargeEvent()
+    {
+        RequireServer.Check()
+            .Supports(Feature.ChangeStreamSplitEventStage)
+            .ClusterTypes(ClusterType.ReplicaSet, ClusterType.Sharded);
 
-            const int dataLength = 10 * 1024 * 1024;
+        const int dataLength = 10 * 1024 * 1024;
 
-            var collectionName = DriverTestConfiguration.CollectionNamespace.CollectionName;
-            using var client = DriverTestConfiguration.CreateMongoClient();
-            var db = client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
-            db.DropCollection(collectionName);
-            db.CreateCollection(collectionName, new() { ChangeStreamPreAndPostImagesOptions = new ChangeStreamPreAndPostImagesOptions() { Enabled = true } });
-            var collection = db.GetCollection<BsonDocument>(collectionName);
+        var collectionName = DriverTestConfiguration.CollectionNamespace.CollectionName;
+        using var client = DriverTestConfiguration.CreateMongoClient();
+        var db = client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
+        db.DropCollection(collectionName);
+        db.CreateCollection(collectionName, new() { ChangeStreamPreAndPostImagesOptions = new ChangeStreamPreAndPostImagesOptions() { Enabled = true } });
+        var collection = db.GetCollection<BsonDocument>(collectionName);
 
-            collection.InsertOne(new BsonDocument("value", new string('q', dataLength)));
+        collection.InsertOne(new BsonDocument("value", new string('q', dataLength)));
 
-            var pipeline = new EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>().ChangeStreamSplitLargeEvent();
-            var changeStreamCursor = collection.Watch(pipeline, new() { FullDocumentBeforeChange = ChangeStreamFullDocumentBeforeChangeOption.Required });
+        var pipeline = new EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>().ChangeStreamSplitLargeEvent();
+        var changeStreamCursor = collection.Watch(pipeline, new() { FullDocumentBeforeChange = ChangeStreamFullDocumentBeforeChangeOption.Required });
 
-            var update = Builders<BsonDocument>.Update.Set("value", new string('z', dataLength));
-            collection.UpdateOne(Builders<BsonDocument>.Filter.Empty, update);
+        var update = Builders<BsonDocument>.Update.Set("value", new string('z', dataLength));
+        collection.UpdateOne(Builders<BsonDocument>.Filter.Empty, update);
 
-            var events = changeStreamCursor.ToEnumerable().Take(2).ToArray();
-            events[0].SplitEvent.Fragment.Should().Be(1);
-            events[0].SplitEvent.Of.Should().Be(2);
-            events[1].SplitEvent.Fragment.Should().Be(2);
-            events[1].SplitEvent.Of.Should().Be(2);
-        }
+        var events = changeStreamCursor.ToEnumerable().Take(2).ToArray();
+        events[0].SplitEvent.Fragment.Should().Be(1);
+        events[0].SplitEvent.Of.Should().Be(2);
+        events[1].SplitEvent.Fragment.Should().Be(2);
+        events[1].SplitEvent.Of.Should().Be(2);
     }
 }

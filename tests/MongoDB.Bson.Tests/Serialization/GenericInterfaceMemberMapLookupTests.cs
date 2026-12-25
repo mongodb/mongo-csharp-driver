@@ -16,37 +16,36 @@
 using MongoDB.Bson.Serialization;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization
+namespace MongoDB.Bson.Tests.Serialization;
+
+// Regression test for CSHARP-708.
+public class GenericInterfaceMemberMapLookupTests
 {
-    // Regression test for CSHARP-708.
-    public class GenericInterfaceMemberMapLookupTests
+    private interface IIdentity
     {
-        private interface IIdentity
-        {
-            string Id { get; }
-        }
+        string Id { get; }
+    }
 
-        private class Entity : IIdentity
-        {
-            public string Id { get; set; }
-        }
+    private class Entity : IIdentity
+    {
+        public string Id { get; set; }
+    }
 
-        private BsonMemberMap GetIdMemberMap<T>(BsonClassMap<T> cm)
-            where T : class, IIdentity, new()
-        {
-            return cm.GetMemberMap(x => x.Id);
-        }
+    private BsonMemberMap GetIdMemberMap<T>(BsonClassMap<T> cm)
+        where T : class, IIdentity, new()
+    {
+        return cm.GetMemberMap(x => x.Id);
+    }
 
-        [Fact]
-        public void TestGetMemberFindsCorrectMember()
-        {
-            var classMap = new BsonClassMap<Entity>();
-            classMap.AutoMap();
+    [Fact]
+    public void TestGetMemberFindsCorrectMember()
+    {
+        var classMap = new BsonClassMap<Entity>();
+        classMap.AutoMap();
 
-            var memberMap = GetIdMemberMap<Entity>(classMap);
+        var memberMap = GetIdMemberMap<Entity>(classMap);
 
-            Assert.NotNull(memberMap);
-            Assert.Equal("Id", memberMap.MemberName);
-        }
+        Assert.NotNull(memberMap);
+        Assert.Equal("Id", memberMap.MemberName);
     }
 }

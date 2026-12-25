@@ -19,22 +19,20 @@ using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
-{
-    internal static class IsMatchMethodToAggregationExpressionTranslator
-    {
-        // public static methods
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
-        {
-            if (RegexMethod.IsIsMatchMethod(expression, out var inputExpression, out var regex))
-            {
-                var inputAst = ExpressionToAggregationExpressionTranslator.TranslateAndEnsureRepresentation(context, inputExpression, BsonType.String);
-                var regularExpression = new BsonRegularExpression(regex);
-                var ast = AstExpression.RegexMatch(inputAst, regularExpression.Pattern, regularExpression.Options);
-                return new TranslatedExpression(expression, ast, BooleanSerializer.Instance);
-            }
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
 
-            throw new ExpressionNotSupportedException(expression);
+internal static class IsMatchMethodToAggregationExpressionTranslator
+{
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+    {
+        if (RegexMethod.IsIsMatchMethod(expression, out var inputExpression, out var regex))
+        {
+            var inputAst = ExpressionToAggregationExpressionTranslator.TranslateAndEnsureRepresentation(context, inputExpression, BsonType.String);
+            var regularExpression = new BsonRegularExpression(regex);
+            var ast = AstExpression.RegexMatch(inputAst, regularExpression.Pattern, regularExpression.Options);
+            return new TranslatedExpression(expression, ast, BooleanSerializer.Instance);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

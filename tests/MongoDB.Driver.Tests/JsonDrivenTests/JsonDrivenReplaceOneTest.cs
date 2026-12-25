@@ -21,112 +21,106 @@ using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+public sealed class JsonDrivenReplaceOneTest : JsonDrivenCollectionTest
 {
-    public sealed class JsonDrivenReplaceOneTest : JsonDrivenCollectionTest
+    private FilterDefinition<BsonDocument> _filter;
+    private readonly ReplaceOptions<BsonDocument> _options = new();
+    private BsonDocument _replacement;
+    private ReplaceOneResult _result;
+    private IClientSessionHandle _session;
+
+    public JsonDrivenReplaceOneTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
+        : base(collection, objectMap)
     {
-        // private fields
-        private FilterDefinition<BsonDocument> _filter;
-        private readonly ReplaceOptions<BsonDocument> _options = new();
-        private BsonDocument _replacement;
-        private ReplaceOneResult _result;
-        private IClientSessionHandle _session;
+    }
 
-        // public constructors
-        public JsonDrivenReplaceOneTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
-            : base(collection, objectMap)
+    public override void Arrange(BsonDocument document)
+    {
+        JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "collectionOptions", "arguments", "result");
+        base.Arrange(document);
+    }
+
+    protected override void AssertResult()
+    {
+        foreach (var aspect in _expectedResult.AsBsonDocument)
         {
+            AssertResultAspect(aspect.Name, aspect.Value);
+        }
+    }
+
+    protected override void CallMethod(CancellationToken cancellationToken)
+    {
+        if (_session == null)
+        {
+            _result = _collection.ReplaceOne(_filter, _replacement, _options, cancellationToken);
+        }
+        else
+        {
+            _result = _collection.ReplaceOne(_session, _filter, _replacement, _options, cancellationToken);
+        }
+    }
+
+    protected override async Task CallMethodAsync(CancellationToken cancellationToken)
+    {
+        if (_session == null)
+        {
+            _result = await _collection.ReplaceOneAsync(_filter, _replacement, _options, cancellationToken).ConfigureAwait(false);
+        }
+        else
+        {
+            _result = await _collection.ReplaceOneAsync(_session, _filter, _replacement, _options, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    protected override void SetArgument(string name, BsonValue value)
+    {
+        switch (name)
+        {
+            case "filter":
+                _filter = new BsonDocumentFilterDefinition<BsonDocument>(value.AsBsonDocument);
+                return;
+
+            case "replacement":
+                _replacement = value.AsBsonDocument;
+                return;
+
+            case "session":
+                _session = (IClientSessionHandle)_objectMap[value.AsString];
+                return;
+
+            case "upsert":
+                _options.IsUpsert = value.ToBoolean();
+                return;
         }
 
-        // public methods
-        public override void Arrange(BsonDocument document)
+        base.SetArgument(name, value);
+    }
+
+    private void AssertResultAspect(string name, BsonValue expectedValue)
+    {
+        switch (name)
         {
-            JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "collectionOptions", "arguments", "result");
-            base.Arrange(document);
-        }
+            case "matchedCount":
+                _result.MatchedCount.Should().Be(expectedValue.ToInt64());
+                break;
 
-        // protected methods
-        protected override void AssertResult()
-        {
-            foreach (var aspect in _expectedResult.AsBsonDocument)
-            {
-                AssertResultAspect(aspect.Name, aspect.Value);
-            }
-        }
+            case "modifiedCount":
+                _result.ModifiedCount.Should().Be(expectedValue.ToInt64());
+                break;
 
-        protected override void CallMethod(CancellationToken cancellationToken)
-        {
-            if (_session == null)
-            {
-                _result = _collection.ReplaceOne(_filter, _replacement, _options, cancellationToken);
-            }
-            else
-            {
-                _result = _collection.ReplaceOne(_session, _filter, _replacement, _options, cancellationToken);
-            }
-        }
+            case "upsertedCount":
+                var upsertedCount = _result.UpsertedId == null ? 0 : 1;
+                upsertedCount.Should().Be(expectedValue.ToInt32());
+                break;
 
-        protected override async Task CallMethodAsync(CancellationToken cancellationToken)
-        {
-            if (_session == null)
-            {
-                _result = await _collection.ReplaceOneAsync(_filter, _replacement, _options, cancellationToken).ConfigureAwait(false);
-            }
-            else
-            {
-                _result = await _collection.ReplaceOneAsync(_session, _filter, _replacement, _options, cancellationToken).ConfigureAwait(false);
-            }
-        }
+            case "upsertedId":
+                _result.UpsertedId.Should().Be(expectedValue);
+                break;
 
-        protected override void SetArgument(string name, BsonValue value)
-        {
-            switch (name)
-            {
-                case "filter":
-                    _filter = new BsonDocumentFilterDefinition<BsonDocument>(value.AsBsonDocument);
-                    return;
-
-                case "replacement":
-                    _replacement = value.AsBsonDocument;
-                    return;
-
-                case "session":
-                    _session = (IClientSessionHandle)_objectMap[value.AsString];
-                    return;
-
-                case "upsert":
-                    _options.IsUpsert = value.ToBoolean();
-                    return;
-            }
-
-            base.SetArgument(name, value);
-        }
-
-        // private methods
-        private void AssertResultAspect(string name, BsonValue expectedValue)
-        {
-            switch (name)
-            {
-                case "matchedCount":
-                    _result.MatchedCount.Should().Be(expectedValue.ToInt64());
-                    break;
-
-                case "modifiedCount":
-                    _result.ModifiedCount.Should().Be(expectedValue.ToInt64());
-                    break;
-
-                case "upsertedCount":
-                    var upsertedCount = _result.UpsertedId == null ? 0 : 1;
-                    upsertedCount.Should().Be(expectedValue.ToInt32());
-                    break;
-
-                case "upsertedId":
-                    _result.UpsertedId.Should().Be(expectedValue);
-                    break;
-
-                default:
-                    throw new FormatException($"Invalid ReplaceOne result aspect: {name}.");
-            }
+            default:
+                throw new FormatException($"Invalid ReplaceOne result aspect: {name}.");
         }
     }
 }

@@ -16,21 +16,19 @@
 using System;
 using System.Reflection;
 
-namespace MongoDB.Bson.Serialization.Conventions
+namespace MongoDB.Bson.Serialization.Conventions;
+
+/// <summary>
+/// A convention that sets the element name the same as the member name.
+/// </summary>
+public class MemberNameElementNameConvention : ConventionBase, IMemberMapConvention
 {
     /// <summary>
-    /// A convention that sets the element name the same as the member name.
+    /// Applies a modification to the member map.
     /// </summary>
-    public class MemberNameElementNameConvention : ConventionBase, IMemberMapConvention
+    /// <param name="memberMap">The member map.</param>
+    public void Apply(BsonMemberMap memberMap)
     {
-        // public methods
-        /// <summary>
-        /// Applies a modification to the member map.
-        /// </summary>
-        /// <param name="memberMap">The member map.</param>
-        public void Apply(BsonMemberMap memberMap)
-        {
-            memberMap.SetElementName(memberMap.MemberName);
-        }
+        memberMap.SetElementName(memberMap.MemberName);
     }
 }

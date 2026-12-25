@@ -17,25 +17,23 @@ using System.Collections.Generic;
 using System.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
+namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection;
+
+internal static class ISetMethod
 {
-    internal static class ISetMethod
+    public static bool IsSetEqualsMethod(MethodInfo method)
     {
-        // public static methods
-        public static bool IsSetEqualsMethod(MethodInfo method)
-        {
-            // many types implement a SetEquals method but the declaringType should always implement ISet<T>
-            var declaringType = method.DeclaringType;
-            return
-                declaringType.ImplementsISet(out var itemType) &&
-                method.IsPublic &&
-                !method.IsStatic &&
-                method.ReturnType == typeof(bool) &&
-                method.Name == "SetEquals" &&
-                method.GetParameters() is var parameters &&
-                parameters.Length == 1 &&
-                parameters[0] is var otherParameter &&
-                otherParameter.ParameterType == typeof(IEnumerable<>).MakeGenericType(itemType);
-        }
+        // many types implement a SetEquals method but the declaringType should always implement ISet<T>
+        var declaringType = method.DeclaringType;
+        return
+            declaringType.ImplementsISet(out var itemType) &&
+            method.IsPublic &&
+            !method.IsStatic &&
+            method.ReturnType == typeof(bool) &&
+            method.Name == "SetEquals" &&
+            method.GetParameters() is var parameters &&
+            parameters.Length == 1 &&
+            parameters[0] is var otherParameter &&
+            otherParameter.ParameterType == typeof(IEnumerable<>).MakeGenericType(itemType);
     }
 }

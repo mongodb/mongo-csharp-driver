@@ -17,51 +17,47 @@ using System.Collections.ObjectModel;
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver.GeoJsonObjectModel.Serializers;
 
-namespace MongoDB.Driver.GeoJsonObjectModel
+namespace MongoDB.Driver.GeoJsonObjectModel;
+
+/// <summary>
+/// Represents a GeoJson 2D geographic position (longitude, latitude).
+/// </summary>
+[BsonSerializer(typeof(GeoJson2DGeographicCoordinatesSerializer))]
+public class GeoJson2DGeographicCoordinates : GeoJsonCoordinates
 {
+    private readonly ReadOnlyCollection<double> _values;
+
     /// <summary>
-    /// Represents a GeoJson 2D geographic position (longitude, latitude).
+    /// Initializes a new instance of the <see cref="GeoJson2DGeographicCoordinates"/> class.
     /// </summary>
-    [BsonSerializer(typeof(GeoJson2DGeographicCoordinatesSerializer))]
-    public class GeoJson2DGeographicCoordinates : GeoJsonCoordinates
+    /// <param name="longitude">The longitude.</param>
+    /// <param name="latitude">The latitude.</param>
+    public GeoJson2DGeographicCoordinates(double longitude, double latitude)
     {
-        // private fields
-        private readonly ReadOnlyCollection<double> _values;
+        _values = new ReadOnlyCollection<double>(new[] { longitude, latitude });
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJson2DGeographicCoordinates"/> class.
-        /// </summary>
-        /// <param name="longitude">The longitude.</param>
-        /// <param name="latitude">The latitude.</param>
-        public GeoJson2DGeographicCoordinates(double longitude, double latitude)
-        {
-            _values = new ReadOnlyCollection<double>(new[] { longitude, latitude });
-        }
+    /// <summary>
+    /// Gets the coordinate values.
+    /// </summary>
+    public override ReadOnlyCollection<double> Values
+    {
+        get { return _values; }
+    }
 
-        // public properties
-        /// <summary>
-        /// Gets the coordinate values.
-        /// </summary>
-        public override ReadOnlyCollection<double> Values
-        {
-            get { return _values; }
-        }
+    /// <summary>
+    /// Gets the longitude.
+    /// </summary>
+    public double Longitude
+    {
+        get { return _values[0]; }
+    }
 
-        /// <summary>
-        /// Gets the longitude.
-        /// </summary>
-        public double Longitude
-        {
-            get { return _values[0]; }
-        }
-
-        /// <summary>
-        /// Gets the latitude.
-        /// </summary>
-        public double Latitude
-        {
-            get { return _values[1]; }
-        }
+    /// <summary>
+    /// Gets the latitude.
+    /// </summary>
+    public double Latitude
+    {
+        get { return _values[1]; }
     }
 }

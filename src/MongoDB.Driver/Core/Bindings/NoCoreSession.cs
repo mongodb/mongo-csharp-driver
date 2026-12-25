@@ -18,174 +18,168 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Driver.Core.Bindings;
+
+/// <summary>
+/// An object that represents no core session.
+/// </summary>
+/// <seealso cref="MongoDB.Driver.Core.Bindings.ICoreSession" />
+public sealed class NoCoreSession : ICoreSession, ICoreSessionInternal
 {
+    #region static
+    private static readonly ICoreSession s_instance = new NoCoreSession();
+
     /// <summary>
-    /// An object that represents no core session.
+    /// Gets the pre-created instance.
     /// </summary>
-    /// <seealso cref="MongoDB.Driver.Core.Bindings.ICoreSession" />
-    public sealed class NoCoreSession : ICoreSession, ICoreSessionInternal
+    /// <value>
+    /// The instance.
+    /// </value>
+    public static ICoreSession Instance => s_instance;
+
+    /// <summary>
+    /// Returns a new handle to a NoCoreSession object.
+    /// </summary>
+    /// <returns>A new handle to the NoCoreSession object.</returns>
+    public static ICoreSessionHandle NewHandle()
     {
-        #region static
-        // private static fields
-        private static readonly ICoreSession __instance = new NoCoreSession();
+        return new CoreSessionHandle(s_instance);
+    }
+    #endregion
 
-        // public static properties
-        /// <summary>
-        /// Gets the pre-created instance.
-        /// </summary>
-        /// <value>
-        /// The instance.
-        /// </value>
-        public static ICoreSession Instance => __instance;
+    /// <inheritdoc />
+    public BsonDocument ClusterTime => null;
 
-        // public static methods
-        /// <summary>
-        /// Returns a new handle to a NoCoreSession object.
-        /// </summary>
-        /// <returns>A new handle to the NoCoreSession object.</returns>
-        public static ICoreSessionHandle NewHandle()
-        {
-            return new CoreSessionHandle(__instance);
-        }
-        #endregion
+    /// <inheritdoc />
+    public CoreTransaction CurrentTransaction => null;
 
-        // public properties
-        /// <inheritdoc />
-        public BsonDocument ClusterTime => null;
+    /// <inheritdoc />
+    public BsonDocument Id => null;
 
-        /// <inheritdoc />
-        public CoreTransaction CurrentTransaction => null;
+    /// <inheritdoc />
+    public bool IsCausallyConsistent => false;
 
-        /// <inheritdoc />
-        public BsonDocument Id => null;
+    /// <inheritdoc />
+    public bool IsDirty => false;
 
-        /// <inheritdoc />
-        public bool IsCausallyConsistent => false;
+    /// <inheritdoc />
+    public bool IsImplicit => true;
 
-        /// <inheritdoc />
-        public bool IsDirty => false;
+    /// <inheritdoc />
+    public bool IsInTransaction => false;
 
-        /// <inheritdoc />
-        public bool IsImplicit => true;
+    /// <inheritdoc />
+    public bool IsSnapshot => false;
 
-        /// <inheritdoc />
-        public bool IsInTransaction => false;
+    /// <inheritdoc />
+    public BsonTimestamp OperationTime => null;
 
-        /// <inheritdoc />
-        public bool IsSnapshot => false;
+    /// <inheritdoc />
+    public CoreSessionOptions Options => null;
 
-        /// <inheritdoc />
-        public BsonTimestamp OperationTime => null;
+    /// <inheritdoc />
+    public ICoreServerSession ServerSession => NoCoreServerSession.Instance;
 
-        /// <inheritdoc />
-        public CoreSessionOptions Options => null;
+    /// <inheritdoc />
+    public BsonTimestamp SnapshotTime => null;
 
-        /// <inheritdoc />
-        public ICoreServerSession ServerSession => NoCoreServerSession.Instance;
+    /// <inheritdoc />
+    public void AbortTransaction(CancellationToken cancellationToken = default)
+    {
+        throw new NotSupportedException("NoCoreSession does not support AbortTransaction.");
+    }
 
-        /// <inheritdoc />
-        public BsonTimestamp SnapshotTime => null;
+    // TODO: CSOT: Make it public when CSOT will be ready for GA and add default value to cancellationToken parameter.
+    void ICoreSessionInternal.AbortTransaction(AbortTransactionOptions options, CancellationToken cancellationToken)
+    {
+        throw new NotSupportedException("NoCoreSession does not support AbortTransaction.");
+    }
 
-        // public methods
-        /// <inheritdoc />
-        public void AbortTransaction(CancellationToken cancellationToken = default)
-        {
-            throw new NotSupportedException("NoCoreSession does not support AbortTransaction.");
-        }
+    /// <inheritdoc />
+    public Task AbortTransactionAsync(CancellationToken cancellationToken = default)
+    {
+        throw new NotSupportedException("NoCoreSession does not support AbortTransactionAsync.");
+    }
 
-        // TODO: CSOT: Make it public when CSOT will be ready for GA and add default value to cancellationToken parameter.
-        void ICoreSessionInternal.AbortTransaction(AbortTransactionOptions options, CancellationToken cancellationToken)
-        {
-            throw new NotSupportedException("NoCoreSession does not support AbortTransaction.");
-        }
+    // TODO: CSOT: Make it public when CSOT will be ready for GA and add default value to cancellationToken parameter.
+    Task ICoreSessionInternal.AbortTransactionAsync(AbortTransactionOptions options, CancellationToken cancellationToken)
+    {
+        throw new NotSupportedException("NoCoreSession does not support AbortTransactionAsync.");
+    }
 
-        /// <inheritdoc />
-        public Task AbortTransactionAsync(CancellationToken cancellationToken = default)
-        {
-            throw new NotSupportedException("NoCoreSession does not support AbortTransactionAsync.");
-        }
+    /// <inheritdoc />
+    public void AboutToSendCommand()
+    {
+    }
 
-        // TODO: CSOT: Make it public when CSOT will be ready for GA and add default value to cancellationToken parameter.
-        Task ICoreSessionInternal.AbortTransactionAsync(AbortTransactionOptions options, CancellationToken cancellationToken)
-        {
-            throw new NotSupportedException("NoCoreSession does not support AbortTransactionAsync.");
-        }
+    /// <inheritdoc />
+    public void AdvanceClusterTime(BsonDocument newClusterTime)
+    {
+    }
 
-        /// <inheritdoc />
-        public void AboutToSendCommand()
-        {
-        }
+    /// <inheritdoc />
+    public void AdvanceOperationTime(BsonTimestamp newOperationTime)
+    {
+    }
 
-        /// <inheritdoc />
-        public void AdvanceClusterTime(BsonDocument newClusterTime)
-        {
-        }
+    /// <inheritdoc />
+    public long AdvanceTransactionNumber()
+    {
+        return -1;
+    }
 
-        /// <inheritdoc />
-        public void AdvanceOperationTime(BsonTimestamp newOperationTime)
-        {
-        }
+    /// <inheritdoc />
+    public void CommitTransaction(CancellationToken cancellationToken = default)
+    {
+        throw new NotSupportedException("NoCoreSession does not support CommitTransaction.");
+    }
 
-        /// <inheritdoc />
-        public long AdvanceTransactionNumber()
-        {
-            return -1;
-        }
+    // TODO: CSOT: Make it public when CSOT will be ready for GA and add default value to cancellationToken parameter.
+    void ICoreSessionInternal.CommitTransaction(CommitTransactionOptions options, CancellationToken cancellationToken)
+    {
+        throw new NotSupportedException("NoCoreSession does not support CommitTransaction.");
+    }
 
-        /// <inheritdoc />
-        public void CommitTransaction(CancellationToken cancellationToken = default)
-        {
-            throw new NotSupportedException("NoCoreSession does not support CommitTransaction.");
-        }
+    /// <inheritdoc />
+    public Task CommitTransactionAsync(CancellationToken cancellationToken = default)
+    {
+        throw new NotSupportedException("NoCoreSession does not support CommitTransactionAsync.");
+    }
 
-        // TODO: CSOT: Make it public when CSOT will be ready for GA and add default value to cancellationToken parameter.
-        void ICoreSessionInternal.CommitTransaction(CommitTransactionOptions options, CancellationToken cancellationToken)
-        {
-            throw new NotSupportedException("NoCoreSession does not support CommitTransaction.");
-        }
+    // TODO: CSOT: Make it public when CSOT will be ready for GA and add default value to cancellationToken parameter.
+    Task ICoreSessionInternal.CommitTransactionAsync(CommitTransactionOptions options, CancellationToken cancellationToken)
+    {
+        throw new NotSupportedException("NoCoreSession does not support CommitTransactionAsync.");
+    }
 
-        /// <inheritdoc />
-        public Task CommitTransactionAsync(CancellationToken cancellationToken = default)
-        {
-            throw new NotSupportedException("NoCoreSession does not support CommitTransactionAsync.");
-        }
+    /// <inheritdoc />
+    public void Dispose()
+    {
+    }
 
-        // TODO: CSOT: Make it public when CSOT will be ready for GA and add default value to cancellationToken parameter.
-        Task ICoreSessionInternal.CommitTransactionAsync(CommitTransactionOptions options, CancellationToken cancellationToken)
-        {
-            throw new NotSupportedException("NoCoreSession does not support CommitTransactionAsync.");
-        }
+    /// <inheritdoc />
+    public void MarkDirty()
+    {
+    }
 
-        /// <inheritdoc />
-        public void Dispose()
-        {
-        }
+    /// <inheritdoc />
+    public void StartTransaction(TransactionOptions transactionOptions = null)
+    {
+        throw new NotSupportedException("NoCoreSession does not support StartTransaction.");
+    }
 
-        /// <inheritdoc />
-        public void MarkDirty()
-        {
-        }
+    void ICoreSessionInternal.StartTransaction(TransactionOptions transactionOptions, bool isTracingEnabled)
+    {
+        throw new NotSupportedException("NoCoreSession does not support StartTransaction.");
+    }
 
-        /// <inheritdoc />
-        public void StartTransaction(TransactionOptions transactionOptions = null)
-        {
-            throw new NotSupportedException("NoCoreSession does not support StartTransaction.");
-        }
+    /// <inheritdoc />
+    public void SetSnapshotTimeIfNeeded(BsonTimestamp snapshotTime)
+    {
+    }
 
-        void ICoreSessionInternal.StartTransaction(TransactionOptions transactionOptions, bool isTracingEnabled)
-        {
-            throw new NotSupportedException("NoCoreSession does not support StartTransaction.");
-        }
-
-        /// <inheritdoc />
-        public void SetSnapshotTimeIfNeeded(BsonTimestamp snapshotTime)
-        {
-        }
-
-        /// <inheritdoc />
-        public void WasUsed()
-        {
-        }
+    /// <inheritdoc />
+    public void WasUsed()
+    {
     }
 }

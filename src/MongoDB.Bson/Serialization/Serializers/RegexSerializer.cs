@@ -16,162 +16,156 @@
 using System;
 using System.Text.RegularExpressions;
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for Regex.
+/// </summary>
+public sealed class RegexSerializer : SealedClassSerializerBase<Regex>, IRepresentationConfigurable<RegexSerializer>
 {
+    #region static
+    private static readonly RegexSerializer s_regularExpressionInstance = new RegexSerializer(BsonType.RegularExpression);
+
     /// <summary>
-    /// Represents a serializer for Regex.
+    /// Gets a cached instance of a RegexSerializer with RegularExpression representation.
     /// </summary>
-    public sealed class RegexSerializer : SealedClassSerializerBase<Regex>, IRepresentationConfigurable<RegexSerializer>
+    public static RegexSerializer RegularExpressionInstance => s_regularExpressionInstance;
+    #endregion
+
+    private readonly BsonType _representation;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="RegexSerializer"/> class.
+    /// </summary>
+    public RegexSerializer()
+        : this(BsonType.RegularExpression)
     {
-        #region static
-        private static readonly RegexSerializer __regularExpressionInstance = new RegexSerializer(BsonType.RegularExpression);
+    }
 
-        /// <summary>
-        /// Gets a cached instance of a RegexSerializer with RegularExpression representation.
-        /// </summary>
-        public static RegexSerializer RegularExpressionInstance => __regularExpressionInstance;
-        #endregion
-
-        // private fields
-        private readonly BsonType _representation;
-
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="RegexSerializer"/> class.
-        /// </summary>
-        public RegexSerializer()
-            : this(BsonType.RegularExpression)
+    /// <summary>
+    /// Initializes a new instance of the <see cref="RegexSerializer"/> class.
+    /// </summary>
+    /// <param name="representation">The representation.</param>
+    public RegexSerializer(BsonType representation)
+    {
+        switch (representation)
         {
+            case BsonType.RegularExpression:
+            case BsonType.String:
+                break;
+
+            default:
+                var message = string.Format("{0} is not a valid representation for an RegexSerializer.", representation);
+                throw new ArgumentException(message);
         }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="RegexSerializer"/> class.
-        /// </summary>
-        /// <param name="representation">The representation.</param>
-        public RegexSerializer(BsonType representation)
+        _representation = representation;
+    }
+
+    /// <summary>
+    /// Gets the representation.
+    /// </summary>
+    /// <value>
+    /// The representation.
+    /// </value>
+    public BsonType Representation
+    {
+        get { return _representation; }
+    }
+
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    public override Regex Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var reader = context.Reader;
+
+        var bsonType = reader.GetCurrentBsonType();
+        switch (bsonType)
         {
-            switch (representation)
-            {
-                case BsonType.RegularExpression:
-                case BsonType.String:
-                    break;
+            case BsonType.Null:
+                reader.ReadNull();
+                return null;
 
-                default:
-                    var message = string.Format("{0} is not a valid representation for an RegexSerializer.", representation);
-                    throw new ArgumentException(message);
-            }
+            case BsonType.RegularExpression:
+                return reader.ReadRegularExpression().ToRegex();
 
-            _representation = representation;
+            case BsonType.String:
+                return new Regex(reader.ReadString());
+
+            default:
+                throw CreateCannotDeserializeFromBsonTypeException(bsonType);
+        }
+    }
+
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return
+            base.Equals(obj) &&
+            obj is RegexSerializer other &&
+            _representation.Equals(other._representation);
+    }
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => 0;
+
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The object.</param>
+    public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, Regex value)
+    {
+        var writer = context.Writer;
+
+        if (value == null)
+        {
+            writer.WriteNull();
+            return;
         }
 
-        // public properties
-        /// <summary>
-        /// Gets the representation.
-        /// </summary>
-        /// <value>
-        /// The representation.
-        /// </value>
-        public BsonType Representation
+        switch (_representation)
         {
-            get { return _representation; }
-        }
+            case BsonType.RegularExpression:
+                writer.WriteRegularExpression(new BsonRegularExpression(value));
+                break;
 
-        // public methods
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        public override Regex Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+            case BsonType.String:
+                writer.WriteString(value.ToString());
+                break;
+
+            default:
+                var message = string.Format("'{0}' is not a valid Regex representation.", _representation);
+                throw new BsonSerializationException(message);
+        }
+    }
+
+    /// <summary>
+    /// Returns a serializer that has been reconfigured with the specified representation.
+    /// </summary>
+    /// <param name="representation">The representation.</param>
+    /// <returns>The reconfigured serializer.</returns>
+    public RegexSerializer WithRepresentation(BsonType representation)
+    {
+        if (representation == _representation)
         {
-            var reader = context.Reader;
-
-            var bsonType = reader.GetCurrentBsonType();
-            switch (bsonType)
-            {
-                case BsonType.Null:
-                    reader.ReadNull();
-                    return null;
-
-                case BsonType.RegularExpression:
-                    return reader.ReadRegularExpression().ToRegex();
-
-                case BsonType.String:
-                    return new Regex(reader.ReadString());
-
-                default:
-                    throw CreateCannotDeserializeFromBsonTypeException(bsonType);
-            }
+            return this;
         }
-
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
+        else
         {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return
-                base.Equals(obj) &&
-                obj is RegexSerializer other &&
-                _representation.Equals(other._representation);
+            return new RegexSerializer(representation);
         }
+    }
 
-        /// <inheritdoc/>
-        public override int GetHashCode() => 0;
-
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The object.</param>
-        public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, Regex value)
-        {
-            var writer = context.Writer;
-
-            if (value == null)
-            {
-                writer.WriteNull();
-                return;
-            }
-
-            switch (_representation)
-            {
-                case BsonType.RegularExpression:
-                    writer.WriteRegularExpression(new BsonRegularExpression(value));
-                    break;
-
-                case BsonType.String:
-                    writer.WriteString(value.ToString());
-                    break;
-
-                default:
-                    var message = string.Format("'{0}' is not a valid Regex representation.", _representation);
-                    throw new BsonSerializationException(message);
-            }
-        }
-
-        /// <summary>
-        /// Returns a serializer that has been reconfigured with the specified representation.
-        /// </summary>
-        /// <param name="representation">The representation.</param>
-        /// <returns>The reconfigured serializer.</returns>
-        public RegexSerializer WithRepresentation(BsonType representation)
-        {
-            if (representation == _representation)
-            {
-                return this;
-            }
-            else
-            {
-                return new RegexSerializer(representation);
-            }
-        }
-
-        // explicit interface implementations
-        IBsonSerializer IRepresentationConfigurable.WithRepresentation(BsonType representation)
-        {
-            return WithRepresentation(representation);
-        }
+    IBsonSerializer IRepresentationConfigurable.WithRepresentation(BsonType representation)
+    {
+        return WithRepresentation(representation);
     }
 }

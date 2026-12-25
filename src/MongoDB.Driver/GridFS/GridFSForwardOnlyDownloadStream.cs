@@ -26,317 +26,310 @@ using MongoDB.Driver.Core.Bindings;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.Operations;
 
-namespace MongoDB.Driver.GridFS
+namespace MongoDB.Driver.GridFS;
+
+internal class GridFSForwardOnlyDownloadStream<TFileId> : GridFSDownloadStreamBase<TFileId>
 {
-    internal class GridFSForwardOnlyDownloadStream<TFileId> : GridFSDownloadStreamBase<TFileId>
+    private List<BsonDocument> _batch;
+    private long _batchPosition;
+    private IAsyncCursor<BsonDocument> _cursor;
+    private bool _disposed;
+    private readonly BsonValue _idAsBsonValue;
+    private readonly int _lastChunkNumber;
+    private readonly int _lastChunkSize;
+    private int _nextChunkNumber;
+    private long _position;
+    private bool _retryReads;
+    private int _maxAdaptiveRetries = Core.Operations.RetryabilityHelper.OperationRetryBackpressureConstants.DefaultMaxRetries;
+    private bool _enableOverloadRetargeting;
+
+    public GridFSForwardOnlyDownloadStream(
+        GridFSBucket<TFileId> bucket,
+        IReadBinding binding,
+        GridFSFileInfo<TFileId> fileInfo)
+        : base(bucket, binding, fileInfo)
     {
-        // private fields
-        private List<BsonDocument> _batch;
-        private long _batchPosition;
-        private IAsyncCursor<BsonDocument> _cursor;
-        private bool _disposed;
-        private readonly BsonValue _idAsBsonValue;
-        private readonly int _lastChunkNumber;
-        private readonly int _lastChunkSize;
-        private int _nextChunkNumber;
-        private long _position;
-        private bool _retryReads;
-        private int _maxAdaptiveRetries = Core.Operations.RetryabilityHelper.OperationRetryBackpressureConstants.DefaultMaxRetries;
-        private bool _enableOverloadRetargeting;
+        _lastChunkNumber = (int)((fileInfo.Length - 1) / fileInfo.ChunkSizeBytes);
+        _lastChunkSize = (int)(fileInfo.Length % fileInfo.ChunkSizeBytes);
 
-        // constructors
-        public GridFSForwardOnlyDownloadStream(
-            GridFSBucket<TFileId> bucket,
-            IReadBinding binding,
-            GridFSFileInfo<TFileId> fileInfo)
-            : base(bucket, binding, fileInfo)
+        if (_lastChunkSize == 0)
         {
-            _lastChunkNumber = (int)((fileInfo.Length - 1) / fileInfo.ChunkSizeBytes);
-            _lastChunkSize = (int)(fileInfo.Length % fileInfo.ChunkSizeBytes);
-
-            if (_lastChunkSize == 0)
-            {
-                _lastChunkSize = fileInfo.ChunkSizeBytes;
-            }
-
-            var idSerializer = bucket.Database.Client.Settings.SerializationDomain.SerializerRegistry.GetSerializer<TFileId>();
-            var idSerializationInfo = new BsonSerializationInfo("_id", idSerializer, typeof(TFileId));
-            _idAsBsonValue = idSerializationInfo.SerializeValue(fileInfo.Id);
+            _lastChunkSize = fileInfo.ChunkSizeBytes;
         }
 
-        // public properties
-        public override bool CanSeek
+        var idSerializer = bucket.Database.Client.Settings.SerializationDomain.SerializerRegistry.GetSerializer<TFileId>();
+        var idSerializationInfo = new BsonSerializationInfo("_id", idSerializer, typeof(TFileId));
+        _idAsBsonValue = idSerializationInfo.SerializeValue(fileInfo.Id);
+    }
+
+    public override bool CanSeek
+    {
+        get { return false; }
+    }
+
+    public override long Position
+    {
+        get
         {
-            get { return false; }
+            return _position;
         }
-
-        public override long Position
-        {
-            get
-            {
-                return _position;
-            }
-            set
-            {
-                throw new NotSupportedException();
-            }
-        }
-
-        public bool RetryReads
-        {
-            get => _retryReads;
-            set => _retryReads = value;
-        }
-
-        public int MaxAdaptiveRetries
-        {
-            get => _maxAdaptiveRetries;
-            set => _maxAdaptiveRetries = value;
-        }
-
-        public bool EnableOverloadRetargeting
-        {
-            get => _enableOverloadRetargeting;
-            set => _enableOverloadRetargeting = value;
-        }
-
-        // methods
-        public override int Read(byte[] buffer, int offset, int count)
-        {
-            Ensure.IsNotNull(buffer, nameof(buffer));
-            Ensure.IsBetween(offset, 0, buffer.Length, nameof(offset));
-            Ensure.IsBetween(count, 0, buffer.Length - offset, nameof(count));
-            ThrowIfDisposed();
-
-            var bytesRead = 0;
-            while (count > 0 && _position < FileInfo.Length)
-            {
-                var segment = GetSegment(CancellationToken.None);
-
-                var partialCount = Math.Min(count, segment.Count);
-                Buffer.BlockCopy(segment.Array, segment.Offset, buffer, offset, partialCount);
-
-                bytesRead += partialCount;
-                offset += partialCount;
-                count -= partialCount;
-                _position += partialCount;
-            }
-
-            return bytesRead;
-        }
-
-        public override async Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
-        {
-            Ensure.IsNotNull(buffer, nameof(buffer));
-            Ensure.IsBetween(offset, 0, buffer.Length, nameof(offset));
-            Ensure.IsBetween(count, 0, buffer.Length - offset, nameof(count));
-            ThrowIfDisposed();
-
-            var bytesRead = 0;
-            while (count > 0 && _position < FileInfo.Length)
-            {
-                var segment = await GetSegmentAsync(cancellationToken).ConfigureAwait(false);
-
-                var partialCount = Math.Min(count, segment.Count);
-                Buffer.BlockCopy(segment.Array, segment.Offset, buffer, offset, partialCount);
-
-                bytesRead += partialCount;
-                offset += partialCount;
-                count -= partialCount;
-                _position += partialCount;
-            }
-
-            return bytesRead;
-        }
-
-        public override long Seek(long offset, SeekOrigin origin)
+        set
         {
             throw new NotSupportedException();
         }
+    }
 
-        // protected methods
-        protected override void Dispose(bool disposing)
+    public bool RetryReads
+    {
+        get => _retryReads;
+        set => _retryReads = value;
+    }
+
+    public int MaxAdaptiveRetries
+    {
+        get => _maxAdaptiveRetries;
+        set => _maxAdaptiveRetries = value;
+    }
+
+    public bool EnableOverloadRetargeting
+    {
+        get => _enableOverloadRetargeting;
+        set => _enableOverloadRetargeting = value;
+    }
+
+    public override int Read(byte[] buffer, int offset, int count)
+    {
+        Ensure.IsNotNull(buffer, nameof(buffer));
+        Ensure.IsBetween(offset, 0, buffer.Length, nameof(offset));
+        Ensure.IsBetween(count, 0, buffer.Length - offset, nameof(count));
+        ThrowIfDisposed();
+
+        var bytesRead = 0;
+        while (count > 0 && _position < FileInfo.Length)
         {
-            CloseIfNotAlreadyClosedFromDispose(disposing);
+            var segment = GetSegment(CancellationToken.None);
 
-            if (!_disposed)
+            var partialCount = Math.Min(count, segment.Count);
+            Buffer.BlockCopy(segment.Array, segment.Offset, buffer, offset, partialCount);
+
+            bytesRead += partialCount;
+            offset += partialCount;
+            count -= partialCount;
+            _position += partialCount;
+        }
+
+        return bytesRead;
+    }
+
+    public override async Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+    {
+        Ensure.IsNotNull(buffer, nameof(buffer));
+        Ensure.IsBetween(offset, 0, buffer.Length, nameof(offset));
+        Ensure.IsBetween(count, 0, buffer.Length - offset, nameof(count));
+        ThrowIfDisposed();
+
+        var bytesRead = 0;
+        while (count > 0 && _position < FileInfo.Length)
+        {
+            var segment = await GetSegmentAsync(cancellationToken).ConfigureAwait(false);
+
+            var partialCount = Math.Min(count, segment.Count);
+            Buffer.BlockCopy(segment.Array, segment.Offset, buffer, offset, partialCount);
+
+            bytesRead += partialCount;
+            offset += partialCount;
+            count -= partialCount;
+            _position += partialCount;
+        }
+
+        return bytesRead;
+    }
+
+    public override long Seek(long offset, SeekOrigin origin)
+    {
+        throw new NotSupportedException();
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        CloseIfNotAlreadyClosedFromDispose(disposing);
+
+        if (!_disposed)
+        {
+            if (disposing)
             {
-                if (disposing)
+                if (_cursor != null)
                 {
-                    if (_cursor != null)
-                    {
-                        _cursor.Dispose();
-                    }
+                    _cursor.Dispose();
                 }
-
-                _disposed = true;
             }
 
-            base.Dispose(disposing);
+            _disposed = true;
         }
 
-        protected override void ThrowIfDisposed()
+        base.Dispose(disposing);
+    }
+
+    protected override void ThrowIfDisposed()
+    {
+        if (_disposed)
         {
-            if (_disposed)
-            {
-                throw new ObjectDisposedException(GetType().Name);
-            }
-            base.ThrowIfDisposed();
+            throw new ObjectDisposedException(GetType().Name);
+        }
+        base.ThrowIfDisposed();
+    }
+
+    private FindOperation<BsonDocument> CreateFirstBatchOperation()
+    {
+        var chunksCollectionNamespace = Bucket.GetChunksCollectionNamespace();
+        var messageEncoderSettings = Bucket.GetMessageEncoderSettings();
+        var filter = GridFSIdFilter.Create("files_id", _idAsBsonValue);
+        var sort = new BsonDocument("n", 1);
+
+        return new FindOperation<BsonDocument>(
+            chunksCollectionNamespace,
+            BsonDocumentSerializer.Instance,
+            messageEncoderSettings)
+        {
+            EnableOverloadRetargeting = _enableOverloadRetargeting,
+            Filter = filter,
+            MaxAdaptiveRetries = _maxAdaptiveRetries,
+            RetryRequested = _retryReads,
+            Sort = sort
+        };
+    }
+
+    private void GetFirstBatch(CancellationToken cancellationToken)
+    {
+        var operation = CreateFirstBatchOperation();
+        // TODO: CSOT implement proper way to obtain the operationContext
+        using var session = NoCoreSession.NewHandle();
+        using var operationContext = new OperationContext(session, null, cancellationToken);
+        _cursor = operation.Execute(operationContext, Binding);
+        GetNextBatch(cancellationToken);
+    }
+
+    private async Task GetFirstBatchAsync(CancellationToken cancellationToken)
+    {
+        var operation = CreateFirstBatchOperation();
+        // TODO: CSOT implement proper way to obtain the operationContext
+        using var session = NoCoreSession.NewHandle();
+        using var operationContext = new OperationContext(session, null, cancellationToken);
+        _cursor = await operation.ExecuteAsync(operationContext, Binding).ConfigureAwait(false);
+        await GetNextBatchAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    private void GetNextBatch(CancellationToken cancellationToken)
+    {
+        List<BsonDocument> batch;
+        do
+        {
+            var hasMore = _cursor.MoveNext(cancellationToken);
+            batch = hasMore ? _cursor.Current.ToList() : null;
+        }
+        while (batch != null && batch.Count == 0);
+
+        ProcessNextBatch(batch);
+    }
+
+    private async Task GetNextBatchAsync(CancellationToken cancellationToken)
+    {
+        List<BsonDocument> batch;
+        do
+        {
+            var hasMore = await _cursor.MoveNextAsync(cancellationToken).ConfigureAwait(false);
+            batch = hasMore ? _cursor.Current.ToList() : null;
+        }
+        while (batch != null && batch.Count == 0);
+
+        ProcessNextBatch(batch);
+    }
+
+    private void ProcessNextBatch(List<BsonDocument> batch)
+    {
+        if (batch == null)
+        {
+#pragma warning disable 618
+            throw new GridFSChunkException(_idAsBsonValue, _nextChunkNumber, "missing");
+#pragma warning restore
         }
 
-        // private methods
-        private FindOperation<BsonDocument> CreateFirstBatchOperation()
-        {
-            var chunksCollectionNamespace = Bucket.GetChunksCollectionNamespace();
-            var messageEncoderSettings = Bucket.GetMessageEncoderSettings();
-            var filter = GridFSIdFilter.Create("files_id", _idAsBsonValue);
-            var sort = new BsonDocument("n", 1);
+        var previousBatch = _batch;
+        _batch = batch;
 
-            return new FindOperation<BsonDocument>(
-                chunksCollectionNamespace,
-                BsonDocumentSerializer.Instance,
-                messageEncoderSettings)
-            {
-                EnableOverloadRetargeting = _enableOverloadRetargeting,
-                Filter = filter,
-                MaxAdaptiveRetries = _maxAdaptiveRetries,
-                RetryRequested = _retryReads,
-                Sort = sort
-            };
+        if (previousBatch != null)
+        {
+            _batchPosition += (long)previousBatch.Count * FileInfo.ChunkSizeBytes;
         }
 
-        private void GetFirstBatch(CancellationToken cancellationToken)
+        var lastChunkInBatch = _batch.Last();
+        if (lastChunkInBatch["n"].ToInt32() == _lastChunkNumber + 1 && lastChunkInBatch["data"].AsBsonBinaryData.Bytes.Length == 0)
         {
-            var operation = CreateFirstBatchOperation();
-            // TODO: CSOT implement proper way to obtain the operationContext
-            using var session = NoCoreSession.NewHandle();
-            using var operationContext = new OperationContext(session, null, cancellationToken);
-            _cursor = operation.Execute(operationContext, Binding);
-            GetNextBatch(cancellationToken);
+            _batch.RemoveAt(_batch.Count - 1);
         }
 
-        private async Task GetFirstBatchAsync(CancellationToken cancellationToken)
+        foreach (var chunk in _batch)
         {
-            var operation = CreateFirstBatchOperation();
-            // TODO: CSOT implement proper way to obtain the operationContext
-            using var session = NoCoreSession.NewHandle();
-            using var operationContext = new OperationContext(session, null, cancellationToken);
-            _cursor = await operation.ExecuteAsync(operationContext, Binding).ConfigureAwait(false);
-            await GetNextBatchAsync(cancellationToken).ConfigureAwait(false);
-        }
+            var n = chunk["n"].ToInt32();
+            var bytes = chunk["data"].AsBsonBinaryData.Bytes;
 
-        private void GetNextBatch(CancellationToken cancellationToken)
-        {
-            List<BsonDocument> batch;
-            do
-            {
-                var hasMore = _cursor.MoveNext(cancellationToken);
-                batch = hasMore ? _cursor.Current.ToList() : null;
-            }
-            while (batch != null && batch.Count == 0);
-
-            ProcessNextBatch(batch);
-        }
-
-        private async Task GetNextBatchAsync(CancellationToken cancellationToken)
-        {
-            List<BsonDocument> batch;
-            do
-            {
-                var hasMore = await _cursor.MoveNextAsync(cancellationToken).ConfigureAwait(false);
-                batch = hasMore ? _cursor.Current.ToList() : null;
-            }
-            while (batch != null && batch.Count == 0);
-
-            ProcessNextBatch(batch);
-        }
-
-        private void ProcessNextBatch(List<BsonDocument> batch)
-        {
-            if (batch == null)
+            if (n != _nextChunkNumber)
             {
 #pragma warning disable 618
                 throw new GridFSChunkException(_idAsBsonValue, _nextChunkNumber, "missing");
 #pragma warning restore
             }
+            _nextChunkNumber++;
 
-            var previousBatch = _batch;
-            _batch = batch;
-
-            if (previousBatch != null)
+            var expectedChunkSize = n == _lastChunkNumber ? _lastChunkSize : FileInfo.ChunkSizeBytes;
+            if (bytes.Length != expectedChunkSize)
             {
-                _batchPosition += (long)previousBatch.Count * FileInfo.ChunkSizeBytes;
-            }
-
-            var lastChunkInBatch = _batch.Last();
-            if (lastChunkInBatch["n"].ToInt32() == _lastChunkNumber + 1 && lastChunkInBatch["data"].AsBsonBinaryData.Bytes.Length == 0)
-            {
-                _batch.RemoveAt(_batch.Count - 1);
-            }
-
-            foreach (var chunk in _batch)
-            {
-                var n = chunk["n"].ToInt32();
-                var bytes = chunk["data"].AsBsonBinaryData.Bytes;
-
-                if (n != _nextChunkNumber)
-                {
 #pragma warning disable 618
-                    throw new GridFSChunkException(_idAsBsonValue, _nextChunkNumber, "missing");
+                throw new GridFSChunkException(_idAsBsonValue, _nextChunkNumber, "the wrong size");
 #pragma warning restore
-                }
-                _nextChunkNumber++;
-
-                var expectedChunkSize = n == _lastChunkNumber ? _lastChunkSize : FileInfo.ChunkSizeBytes;
-                if (bytes.Length != expectedChunkSize)
-                {
-#pragma warning disable 618
-                    throw new GridFSChunkException(_idAsBsonValue, _nextChunkNumber, "the wrong size");
-#pragma warning restore
-                }
             }
         }
+    }
 
-        private ArraySegment<byte> GetSegment(CancellationToken cancellationToken)
+    private ArraySegment<byte> GetSegment(CancellationToken cancellationToken)
+    {
+        var batchIndex = (int)((_position - _batchPosition) / FileInfo.ChunkSizeBytes);
+
+        if (_cursor == null)
         {
-            var batchIndex = (int)((_position - _batchPosition) / FileInfo.ChunkSizeBytes);
-
-            if (_cursor == null)
-            {
-                GetFirstBatch(cancellationToken);
-            }
-            else if (batchIndex == _batch.Count)
-            {
-                GetNextBatch(cancellationToken);
-                batchIndex = 0;
-            }
-
-            return GetSegmentHelper(batchIndex);
+            GetFirstBatch(cancellationToken);
         }
-
-        private async Task<ArraySegment<byte>> GetSegmentAsync(CancellationToken cancellationToken)
+        else if (batchIndex == _batch.Count)
         {
-            var batchIndex = (int)((_position - _batchPosition) / FileInfo.ChunkSizeBytes);
-
-            if (_cursor == null)
-            {
-                await GetFirstBatchAsync(cancellationToken).ConfigureAwait(false);
-            }
-            else if (batchIndex == _batch.Count)
-            {
-                await GetNextBatchAsync(cancellationToken).ConfigureAwait(false);
-                batchIndex = 0;
-            }
-
-            return GetSegmentHelper(batchIndex);
+            GetNextBatch(cancellationToken);
+            batchIndex = 0;
         }
 
-        private ArraySegment<byte> GetSegmentHelper(int batchIndex)
+        return GetSegmentHelper(batchIndex);
+    }
+
+    private async Task<ArraySegment<byte>> GetSegmentAsync(CancellationToken cancellationToken)
+    {
+        var batchIndex = (int)((_position - _batchPosition) / FileInfo.ChunkSizeBytes);
+
+        if (_cursor == null)
         {
-            var bytes = _batch[batchIndex]["data"].AsBsonBinaryData.Bytes;
-            var segmentOffset = (int)(_position % FileInfo.ChunkSizeBytes);
-            var segmentCount = bytes.Length - segmentOffset;
-            return new ArraySegment<byte>(bytes, segmentOffset, segmentCount);
+            await GetFirstBatchAsync(cancellationToken).ConfigureAwait(false);
         }
+        else if (batchIndex == _batch.Count)
+        {
+            await GetNextBatchAsync(cancellationToken).ConfigureAwait(false);
+            batchIndex = 0;
+        }
+
+        return GetSegmentHelper(batchIndex);
+    }
+
+    private ArraySegment<byte> GetSegmentHelper(int batchIndex)
+    {
+        var bytes = _batch[batchIndex]["data"].AsBsonBinaryData.Bytes;
+        var segmentOffset = (int)(_position % FileInfo.ChunkSizeBytes);
+        var segmentCount = bytes.Length - segmentOffset;
+        return new ArraySegment<byte>(bytes, segmentOffset, segmentCount);
     }
 }

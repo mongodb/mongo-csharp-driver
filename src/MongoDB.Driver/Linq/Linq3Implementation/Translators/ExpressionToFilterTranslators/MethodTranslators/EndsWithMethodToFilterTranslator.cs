@@ -16,19 +16,17 @@
 using System.Linq.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators
-{
-    internal static class EndsWithMethodToFilterTranslator
-    {
-        // public static methods
-        public static AstFilter Translate(TranslationContext context, MethodCallExpression expression)
-        {
-            if (StringExpressionToRegexFilterTranslator.CanTranslate(expression))
-            {
-                return StringExpressionToRegexFilterTranslator.Translate(context, expression);
-            }
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators;
 
-            throw new ExpressionNotSupportedException(expression);
+internal static class EndsWithMethodToFilterTranslator
+{
+    public static AstFilter Translate(TranslationContext context, MethodCallExpression expression)
+    {
+        if (StringExpressionToRegexFilterTranslator.CanTranslate(expression))
+        {
+            return StringExpressionToRegexFilterTranslator.Translate(context, expression);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

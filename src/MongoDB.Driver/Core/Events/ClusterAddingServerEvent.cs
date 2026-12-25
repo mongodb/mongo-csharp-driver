@@ -17,54 +17,52 @@ using System;
 using System.Net;
 using MongoDB.Driver.Core.Clusters;
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Driver.Core.Events;
+
+/// <summary>
+/// Occurs before a server is added to the cluster.
+/// </summary>
+public struct ClusterAddingServerEvent : IEvent
 {
+    private readonly ClusterId _clusterId;
+    private readonly EndPoint _endPoint;
+    private readonly DateTime _timestamp;
+
     /// <summary>
-    /// Occurs before a server is added to the cluster.
+    /// Initializes a new instance of the <see cref="ClusterAddingServerEvent"/> struct.
     /// </summary>
-    public struct ClusterAddingServerEvent : IEvent
+    /// <param name="clusterId">The cluster identifier.</param>
+    /// <param name="endPoint">The end point.</param>
+    public ClusterAddingServerEvent(ClusterId clusterId, EndPoint endPoint)
     {
-        private readonly ClusterId _clusterId;
-        private readonly EndPoint _endPoint;
-        private readonly DateTime _timestamp;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ClusterAddingServerEvent"/> struct.
-        /// </summary>
-        /// <param name="clusterId">The cluster identifier.</param>
-        /// <param name="endPoint">The end point.</param>
-        public ClusterAddingServerEvent(ClusterId clusterId, EndPoint endPoint)
-        {
-            _clusterId = clusterId;
-            _endPoint = endPoint;
-            _timestamp = DateTime.UtcNow;
-        }
-
-        /// <summary>
-        /// Gets the cluster identifier.
-        /// </summary>
-        public ClusterId ClusterId
-        {
-            get { return _clusterId; }
-        }
-
-        /// <summary>
-        /// Gets the end point.
-        /// </summary>
-        public EndPoint EndPoint
-        {
-            get { return _endPoint; }
-        }
-
-        /// <summary>
-        /// Gets the timestamp.
-        /// </summary>
-        public DateTime Timestamp
-        {
-            get { return _timestamp; }
-        }
-
-        // explicit interface implementations
-        EventType IEvent.Type => EventType.ClusterAddingServer;
+        _clusterId = clusterId;
+        _endPoint = endPoint;
+        _timestamp = DateTime.UtcNow;
     }
+
+    /// <summary>
+    /// Gets the cluster identifier.
+    /// </summary>
+    public ClusterId ClusterId
+    {
+        get { return _clusterId; }
+    }
+
+    /// <summary>
+    /// Gets the end point.
+    /// </summary>
+    public EndPoint EndPoint
+    {
+        get { return _endPoint; }
+    }
+
+    /// <summary>
+    /// Gets the timestamp.
+    /// </summary>
+    public DateTime Timestamp
+    {
+        get { return _timestamp; }
+    }
+
+    EventType IEvent.Type => EventType.ClusterAddingServer;
 }

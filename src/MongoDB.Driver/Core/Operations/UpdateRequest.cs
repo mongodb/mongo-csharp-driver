@@ -18,68 +18,63 @@ using System.Collections.Generic;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+internal sealed class UpdateRequest : WriteRequest
 {
-    internal sealed class UpdateRequest : WriteRequest
+    public UpdateRequest(UpdateType updateType, BsonDocument filter, BsonValue update)
+        : base(WriteRequestType.Update)
     {
-        // constructors
-        public UpdateRequest(UpdateType updateType, BsonDocument filter, BsonValue update)
-            : base(WriteRequestType.Update)
+        UpdateType = updateType;
+        Filter = Ensure.IsNotNull(filter, nameof(filter));
+        Update = EnsureUpdateIsValid(update, updateType);
+    }
+
+    public IEnumerable<BsonDocument> ArrayFilters { get; init; }
+    public Collation Collation { get; init; }
+    public BsonDocument Filter { get; init; }
+    public BsonValue Hint { get; init; }
+    public bool IsMulti { get; init; }
+    public bool IsUpsert { get; init; }
+    public BsonDocument Sort { get; init; }
+    public BsonValue Update { get; init; }
+    public UpdateType UpdateType { get; init; }
+
+    public override bool IsRetryable() => !IsMulti;
+
+    private static BsonValue EnsureUpdateIsValid(BsonValue update, UpdateType updateType)
+    {
+        Ensure.IsNotNull(update, nameof(update));
+
+        if (updateType == UpdateType.Update)
         {
-            UpdateType = updateType;
-            Filter = Ensure.IsNotNull(filter, nameof(filter));
-            Update = EnsureUpdateIsValid(update, updateType);
-        }
-
-        // properties
-        public IEnumerable<BsonDocument> ArrayFilters { get; init; }
-        public Collation Collation { get; init; }
-        public BsonDocument Filter { get; init; }
-        public BsonValue Hint { get; init; }
-        public bool IsMulti { get; init; }
-        public bool IsUpsert { get; init; }
-        public BsonDocument Sort { get; init; }
-        public BsonValue Update { get; init; }
-        public UpdateType UpdateType { get; init; }
-
-        // public methods
-        public override bool IsRetryable() => !IsMulti;
-
-        // private methods
-        private static BsonValue EnsureUpdateIsValid(BsonValue update, UpdateType updateType)
-        {
-            Ensure.IsNotNull(update, nameof(update));
-
-            if (updateType == UpdateType.Update)
+            switch (update)
             {
-                switch (update)
-                {
-                    case BsonDocument document:
+                case BsonDocument document:
+                    {
+                        if (document.ElementCount == 0)
                         {
-                            if (document.ElementCount == 0)
-                            {
-                                throw new ArgumentException("Updates must have at least 1 update operator.",
-                                    nameof(update));
-                            }
-
-                            break;
+                            throw new ArgumentException("Updates must have at least 1 update operator.",
+                                nameof(update));
                         }
-                    case BsonArray array:
+
+                        break;
+                    }
+                case BsonArray array:
+                    {
+                        if (array.Count == 0)
                         {
-                            if (array.Count == 0)
-                            {
-                                throw new ArgumentException("Updates must have at least 1 update operator in a pipeline.",
-                                    nameof(update));
-                            }
-
-                            break;
+                            throw new ArgumentException("Updates must have at least 1 update operator in a pipeline.",
+                                nameof(update));
                         }
-                    default:
-                        throw new ArgumentException("Updates must be BsonDocument or BsonArray.", nameof(update));
-                }
+
+                        break;
+                    }
+                default:
+                    throw new ArgumentException("Updates must be BsonDocument or BsonArray.", nameof(update));
             }
-
-            return update;
         }
+
+        return update;
     }
 }

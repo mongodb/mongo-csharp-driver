@@ -21,194 +21,187 @@ using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Bson
-{
-    // this class is a wrapper for an object that we intend to serialize as a BsonDocument
-    // it is a subclass of BsonDocument so that it may be used where a BsonDocument is expected
-    // this class is mostly used by MongoCollection and MongoCursor when supporting generic query objects
+namespace MongoDB.Bson;
 
-    // if all that ever happens with this wrapped object is that it gets serialized then the BsonDocument is never materialized
+// this class is a wrapper for an object that we intend to serialize as a BsonDocument
+// it is a subclass of BsonDocument so that it may be used where a BsonDocument is expected
+// this class is mostly used by MongoCollection and MongoCursor when supporting generic query objects
+
+// if all that ever happens with this wrapped object is that it gets serialized then the BsonDocument is never materialized
+
+/// <summary>
+/// Represents a BsonDocument wrapper.
+/// </summary>
+public class BsonDocumentWrapper : MaterializedOnDemandBsonDocument
+{
+    private readonly object _wrapped;
+    private readonly IBsonSerializer _serializer;
 
     /// <summary>
-    /// Represents a BsonDocument wrapper.
+    /// Initializes a new instance of the <see cref="BsonDocumentWrapper"/> class.
     /// </summary>
-    public class BsonDocumentWrapper : MaterializedOnDemandBsonDocument
+    /// <param name="value">The value.</param>
+    public BsonDocumentWrapper(object value)
+        : this(value, UndiscriminatedActualTypeSerializer<object>.Instance)
     {
-        // private fields
-        private readonly object _wrapped;
-        private readonly IBsonSerializer _serializer;
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BsonDocumentWrapper"/> class.
-        /// </summary>
-        /// <param name="value">The value.</param>
-        public BsonDocumentWrapper(object value)
-            : this(value, UndiscriminatedActualTypeSerializer<object>.Instance)
+    /// <summary>
+    /// Initializes a new instance of the <see cref="BsonDocumentWrapper"/> class.
+    /// </summary>
+    /// <param name="value">The value.</param>
+    /// <param name="serializer">The serializer.</param>
+    public BsonDocumentWrapper(object value, IBsonSerializer serializer)
+    {
+        if (serializer == null)
         {
+            throw new ArgumentNullException("serializer");
         }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BsonDocumentWrapper"/> class.
-        /// </summary>
-        /// <param name="value">The value.</param>
-        /// <param name="serializer">The serializer.</param>
-        public BsonDocumentWrapper(object value, IBsonSerializer serializer)
-        {
-            if (serializer == null)
-            {
-                throw new ArgumentNullException("serializer");
-            }
+        _wrapped = value;
+        _serializer = serializer;
+    }
 
-            _wrapped = value;
-            _serializer = serializer;
+    /// <summary>
+    /// Gets the serializer.
+    /// </summary>
+    /// <value>
+    /// The serializer.
+    /// </value>
+    public IBsonSerializer Serializer
+    {
+        get { return _serializer; }
+    }
+
+    /// <summary>
+    /// Gets the wrapped value.
+    /// </summary>
+    public object Wrapped
+    {
+        get { return _wrapped; }
+    }
+
+    /// <summary>
+    /// Creates a new instance of the BsonDocumentWrapper class.
+    /// </summary>
+    /// <typeparam name="TNominalType">The nominal type of the wrapped object.</typeparam>
+    /// <param name="value">The wrapped object.</param>
+    /// <returns>A BsonDocumentWrapper.</returns>
+    public static BsonDocumentWrapper Create<TNominalType>(TNominalType value)
+    {
+        return Create(typeof(TNominalType), value);
+    }
+
+    /// <summary>
+    /// Creates a new instance of the BsonDocumentWrapper class.
+    /// </summary>
+    /// <param name="nominalType">The nominal type of the wrapped object.</param>
+    /// <param name="value">The wrapped object.</param>
+    /// <returns>A BsonDocumentWrapper.</returns>
+    public static BsonDocumentWrapper Create(Type nominalType, object value)
+    {
+        return Create(BsonSerializationDomain.Default, nominalType, value);
+    }
+
+    internal static BsonDocumentWrapper Create(IBsonSerializationDomain serializationDomain, Type nominalType, object value)
+    {
+        var serializer = serializationDomain.LookupSerializer(nominalType);
+        return new BsonDocumentWrapper(value, serializer);
+    }
+
+    /// <summary>
+    /// Creates a list of new instances of the BsonDocumentWrapper class.
+    /// </summary>
+    /// <typeparam name="TNominalType">The nominal type of the wrapped objects.</typeparam>
+    /// <param name="values">A list of wrapped objects.</param>
+    /// <returns>A list of BsonDocumentWrappers.</returns>
+    public static IEnumerable<BsonDocumentWrapper> CreateMultiple<TNominalType>(IEnumerable<TNominalType> values)
+    {
+        return CreateMultiple(BsonSerializationDomain.Default, values);
+    }
+
+    internal static IEnumerable<BsonDocumentWrapper> CreateMultiple<TNominalType>(IBsonSerializationDomain serializationDomain, IEnumerable<TNominalType> values)
+    {
+        if (serializationDomain == null)
+        {
+            throw new ArgumentNullException("serializationDomain");
+        }
+        if (values == null)
+        {
+            throw new ArgumentNullException("values");
         }
 
-        // public properties
-        /// <summary>
-        /// Gets the serializer.
-        /// </summary>
-        /// <value>
-        /// The serializer.
-        /// </value>
-        public IBsonSerializer Serializer
+        var serializer = serializationDomain.LookupSerializer(typeof(TNominalType));
+        return values.Select(v => new BsonDocumentWrapper(v, serializer));
+    }
+
+    /// <summary>
+    /// Creates a list of new instances of the BsonDocumentWrapper class.
+    /// </summary>
+    /// <param name="nominalType">The nominal type of the wrapped object.</param>
+    /// <param name="values">A list of wrapped objects.</param>
+    /// <returns>A list of BsonDocumentWrappers.</returns>
+    public static IEnumerable<BsonDocumentWrapper> CreateMultiple(Type nominalType, IEnumerable values)
+    {
+        return CreateMultiple(BsonSerializationDomain.Default, nominalType, values);
+    }
+
+    internal static IEnumerable<BsonDocumentWrapper> CreateMultiple(IBsonSerializationDomain serializationDomain, Type nominalType, IEnumerable values)
+    {
+        if (nominalType == null)
         {
-            get { return _serializer; }
+            throw new ArgumentNullException("nominalType");
+        }
+        if (values == null)
+        {
+            throw new ArgumentNullException("values");
         }
 
-        /// <summary>
-        /// Gets the wrapped value.
-        /// </summary>
-        public object Wrapped
+        var serializer = serializationDomain.LookupSerializer(nominalType);
+        return values.Cast<object>().Select(v => new BsonDocumentWrapper(v, serializer));
+    }
+
+    /// <summary>
+    /// Creates a shallow clone of the document (see also DeepClone).
+    /// </summary>
+    /// <returns>
+    /// A shallow clone of the document.
+    /// </returns>
+    public override BsonValue Clone()
+    {
+        if (IsMaterialized)
         {
-            get { return _wrapped; }
+            return base.Clone();
+        }
+        else
+        {
+            return new BsonDocumentWrapper(
+                _wrapped,
+                _serializer);
+        }
+    }
+
+    /// <summary>
+    /// Materializes the BsonDocument.
+    /// </summary>
+    /// <returns>The materialized elements.</returns>
+    protected override IEnumerable<BsonElement> Materialize()
+    {
+        var bsonDocument = new BsonDocument();
+        var writerSettings = BsonDocumentWriterSettings.Defaults;
+        using (var bsonWriter = new BsonDocumentWriter(bsonDocument, writerSettings))
+        {
+            var context = BsonSerializationContext.CreateRoot(bsonWriter);
+            _serializer.Serialize(context, _wrapped);
         }
 
-        // public static methods
-        /// <summary>
-        /// Creates a new instance of the BsonDocumentWrapper class.
-        /// </summary>
-        /// <typeparam name="TNominalType">The nominal type of the wrapped object.</typeparam>
-        /// <param name="value">The wrapped object.</param>
-        /// <returns>A BsonDocumentWrapper.</returns>
-        public static BsonDocumentWrapper Create<TNominalType>(TNominalType value)
-        {
-            return Create(typeof(TNominalType), value);
-        }
+        return bsonDocument.Elements;
+    }
 
-        /// <summary>
-        /// Creates a new instance of the BsonDocumentWrapper class.
-        /// </summary>
-        /// <param name="nominalType">The nominal type of the wrapped object.</param>
-        /// <param name="value">The wrapped object.</param>
-        /// <returns>A BsonDocumentWrapper.</returns>
-        public static BsonDocumentWrapper Create(Type nominalType, object value)
-        {
-            return Create(BsonSerializationDomain.Default, nominalType, value);
-        }
-
-        internal static BsonDocumentWrapper Create(IBsonSerializationDomain serializationDomain, Type nominalType, object value)
-        {
-            var serializer = serializationDomain.LookupSerializer(nominalType);
-            return new BsonDocumentWrapper(value, serializer);
-        }
-
-        /// <summary>
-        /// Creates a list of new instances of the BsonDocumentWrapper class.
-        /// </summary>
-        /// <typeparam name="TNominalType">The nominal type of the wrapped objects.</typeparam>
-        /// <param name="values">A list of wrapped objects.</param>
-        /// <returns>A list of BsonDocumentWrappers.</returns>
-        public static IEnumerable<BsonDocumentWrapper> CreateMultiple<TNominalType>(IEnumerable<TNominalType> values)
-        {
-            return CreateMultiple(BsonSerializationDomain.Default, values);
-        }
-
-        internal static IEnumerable<BsonDocumentWrapper> CreateMultiple<TNominalType>(IBsonSerializationDomain serializationDomain, IEnumerable<TNominalType> values)
-        {
-            if (serializationDomain == null)
-            {
-                throw new ArgumentNullException("serializationDomain");
-            }
-            if (values == null)
-            {
-                throw new ArgumentNullException("values");
-            }
-
-            var serializer = serializationDomain.LookupSerializer(typeof(TNominalType));
-            return values.Select(v => new BsonDocumentWrapper(v, serializer));
-        }
-
-        /// <summary>
-        /// Creates a list of new instances of the BsonDocumentWrapper class.
-        /// </summary>
-        /// <param name="nominalType">The nominal type of the wrapped object.</param>
-        /// <param name="values">A list of wrapped objects.</param>
-        /// <returns>A list of BsonDocumentWrappers.</returns>
-        public static IEnumerable<BsonDocumentWrapper> CreateMultiple(Type nominalType, IEnumerable values)
-        {
-            return CreateMultiple(BsonSerializationDomain.Default, nominalType, values);
-        }
-
-        internal static IEnumerable<BsonDocumentWrapper> CreateMultiple(IBsonSerializationDomain serializationDomain, Type nominalType, IEnumerable values)
-        {
-            if (nominalType == null)
-            {
-                throw new ArgumentNullException("nominalType");
-            }
-            if (values == null)
-            {
-                throw new ArgumentNullException("values");
-            }
-
-            var serializer = serializationDomain.LookupSerializer(nominalType);
-            return values.Cast<object>().Select(v => new BsonDocumentWrapper(v, serializer));
-        }
-
-        // public methods
-        /// <summary>
-        /// Creates a shallow clone of the document (see also DeepClone).
-        /// </summary>
-        /// <returns>
-        /// A shallow clone of the document.
-        /// </returns>
-        public override BsonValue Clone()
-        {
-            if (IsMaterialized)
-            {
-                return base.Clone();
-            }
-            else
-            {
-                return new BsonDocumentWrapper(
-                    _wrapped,
-                    _serializer);
-            }
-        }
-
-        // protected methods
-        /// <summary>
-        /// Materializes the BsonDocument.
-        /// </summary>
-        /// <returns>The materialized elements.</returns>
-        protected override IEnumerable<BsonElement> Materialize()
-        {
-            var bsonDocument = new BsonDocument();
-            var writerSettings = BsonDocumentWriterSettings.Defaults;
-            using (var bsonWriter = new BsonDocumentWriter(bsonDocument, writerSettings))
-            {
-                var context = BsonSerializationContext.CreateRoot(bsonWriter);
-                _serializer.Serialize(context, _wrapped);
-            }
-
-            return bsonDocument.Elements;
-        }
-
-        /// <summary>
-        /// Informs subclasses that the Materialize process completed so they can free any resources related to the unmaterialized state.
-        /// </summary>
-        protected override void MaterializeCompleted()
-        {
-        }
+    /// <summary>
+    /// Informs subclasses that the Materialize process completed so they can free any resources related to the unmaterialized state.
+    /// </summary>
+    protected override void MaterializeCompleted()
+    {
     }
 }

@@ -18,49 +18,48 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Attributes;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization
+namespace MongoDB.Bson.Tests.Serialization;
+
+// Regression test for CSHARP-293.
+public class DuplicateElementNameSerializationExceptionTests
 {
-    // Regression test for CSHARP-293.
-    public class DuplicateElementNameSerializationExceptionTests
+    public class C
     {
-        public class C
-        {
-            public ObjectId Id;
-            public int N;
-        }
+        public ObjectId Id;
+        public int N;
+    }
 
-        public class D : C
-        {
-            public new int N { get; set; }
-        }
+    public class D : C
+    {
+        public new int N { get; set; }
+    }
 
-        public class E
-        {
-            public ObjectId Id;
-            [BsonElement("n")]
-            public int N1;
-            [BsonElement("n")]
-            public int N2 { get; set; }
-        }
+    public class E
+    {
+        public ObjectId Id;
+        [BsonElement("n")]
+        public int N1;
+        [BsonElement("n")]
+        public int N2 { get; set; }
+    }
 
-        [Fact]
-        public void TestDuplicateElementInDerivedClass()
-        {
-            var ex = Record.Exception(() => BsonClassMap.LookupClassMap(typeof(D)));
+    [Fact]
+    public void TestDuplicateElementInDerivedClass()
+    {
+        var ex = Record.Exception(() => BsonClassMap.LookupClassMap(typeof(D)));
 
-            var expectedMessage = "The property 'N' of type 'MongoDB.Bson.Tests.Serialization.DuplicateElementNameSerializationExceptionTests+D' cannot use element name 'N' because it is already being used by field 'N' of type 'MongoDB.Bson.Tests.Serialization.DuplicateElementNameSerializationExceptionTests+C'.";
-            Assert.IsType<BsonSerializationException>(ex);
-            Assert.Equal(expectedMessage, ex.Message);
-        }
+        var expectedMessage = "The property 'N' of type 'MongoDB.Bson.Tests.Serialization.DuplicateElementNameSerializationExceptionTests+D' cannot use element name 'N' because it is already being used by field 'N' of type 'MongoDB.Bson.Tests.Serialization.DuplicateElementNameSerializationExceptionTests+C'.";
+        Assert.IsType<BsonSerializationException>(ex);
+        Assert.Equal(expectedMessage, ex.Message);
+    }
 
-        [Fact]
-        public void TestDuplicateElementInSameClass()
-        {
-            var ex = Record.Exception(() => BsonClassMap.LookupClassMap(typeof(E)));
+    [Fact]
+    public void TestDuplicateElementInSameClass()
+    {
+        var ex = Record.Exception(() => BsonClassMap.LookupClassMap(typeof(E)));
 
-            var expectedMessage = "The property 'N2' of type 'MongoDB.Bson.Tests.Serialization.DuplicateElementNameSerializationExceptionTests+E' cannot use element name 'n' because it is already being used by field 'N1'.";
-            Assert.IsType<BsonSerializationException>(ex);
-            Assert.Equal(expectedMessage, ex.Message);
-        }
+        var expectedMessage = "The property 'N2' of type 'MongoDB.Bson.Tests.Serialization.DuplicateElementNameSerializationExceptionTests+E' cannot use element name 'n' because it is already being used by field 'N1'.";
+        Assert.IsType<BsonSerializationException>(ex);
+        Assert.Equal(expectedMessage, ex.Message);
     }
 }

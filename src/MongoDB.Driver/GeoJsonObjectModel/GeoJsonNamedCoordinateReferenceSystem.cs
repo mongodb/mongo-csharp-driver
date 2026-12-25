@@ -16,42 +16,38 @@
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver.GeoJsonObjectModel.Serializers;
 
-namespace MongoDB.Driver.GeoJsonObjectModel
+namespace MongoDB.Driver.GeoJsonObjectModel;
+
+/// <summary>
+/// Represents a GeoJson named coordinate reference system.
+/// </summary>
+[BsonSerializer(typeof(GeoJsonNamedCoordinateReferenceSystemSerializer))]
+public class GeoJsonNamedCoordinateReferenceSystem : GeoJsonCoordinateReferenceSystem
 {
+    private readonly string _name;
+
     /// <summary>
-    /// Represents a GeoJson named coordinate reference system.
+    /// Initializes a new instance of the <see cref="GeoJsonNamedCoordinateReferenceSystem"/> class.
     /// </summary>
-    [BsonSerializer(typeof(GeoJsonNamedCoordinateReferenceSystemSerializer))]
-    public class GeoJsonNamedCoordinateReferenceSystem : GeoJsonCoordinateReferenceSystem
+    /// <param name="name">The name.</param>
+    public GeoJsonNamedCoordinateReferenceSystem(string name)
     {
-        // private fields
-        private readonly string _name;
+        _name = name;
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJsonNamedCoordinateReferenceSystem"/> class.
-        /// </summary>
-        /// <param name="name">The name.</param>
-        public GeoJsonNamedCoordinateReferenceSystem(string name)
-        {
-            _name = name;
-        }
+    /// <summary>
+    /// Gets the name.
+    /// </summary>
+    public string Name
+    {
+        get { return _name; }
+    }
 
-        // public properties
-        /// <summary>
-        /// Gets the name.
-        /// </summary>
-        public string Name
-        {
-            get { return _name; }
-        }
-
-        /// <summary>
-        /// Gets the type of the GeoJson coordinate reference system.
-        /// </summary>
-        public override string Type
-        {
-            get { return "name"; }
-        }
+    /// <summary>
+    /// Gets the type of the GeoJson coordinate reference system.
+    /// </summary>
+    public override string Type
+    {
+        get { return "name"; }
     }
 }

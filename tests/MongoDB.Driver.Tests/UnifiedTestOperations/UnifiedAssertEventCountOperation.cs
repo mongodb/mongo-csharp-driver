@@ -22,67 +22,66 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Tests.UnifiedTestOperations.Matchers;
 using MongoDB.TestHelpers;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public sealed class UnifiedAssertEventCountOperation : IUnifiedSpecialTestOperation
 {
-    public sealed class UnifiedAssertEventCountOperation : IUnifiedSpecialTestOperation
+    private readonly EventCapturer _eventCapturer;
+    private readonly int _count;
+    private readonly BsonDocument _event;
+
+    public UnifiedAssertEventCountOperation(EventCapturer eventCapturer, BsonDocument @event, int? count)
     {
-        private readonly EventCapturer _eventCapturer;
-        private readonly int _count;
-        private readonly BsonDocument _event;
-
-        public UnifiedAssertEventCountOperation(EventCapturer eventCapturer, BsonDocument @event, int? count)
-        {
-            _eventCapturer = Ensure.IsNotNull(eventCapturer, nameof(eventCapturer));
-            _event = Ensure.IsNotNull(@event, nameof(@event));
-            _count = Ensure.HasValue(count, nameof(count)).Value;
-        }
-
-        public void Execute()
-        {
-            var eventCondition = UnifiedEventMatcher.GetEventFilter(_event);
-            var actualEventsCount = _eventCapturer
-                .Events
-                .Count(eventCondition);
-
-            var becauseMessage = $"{FluentAssertionsHelper.EscapeBraces(_event.ToString())} must be triggered exactly {_count} times";
-            actualEventsCount.Should().Be(_count, becauseMessage);
-        }
+        _eventCapturer = Ensure.IsNotNull(eventCapturer, nameof(eventCapturer));
+        _event = Ensure.IsNotNull(@event, nameof(@event));
+        _count = Ensure.HasValue(count, nameof(count)).Value;
     }
 
-    public sealed class UnifiedAssertEventCountOperationBuilder
+    public void Execute()
     {
-        private readonly UnifiedEntityMap _entityMap;
+        var eventCondition = UnifiedEventMatcher.GetEventFilter(_event);
+        var actualEventsCount = _eventCapturer
+            .Events
+            .Count(eventCondition);
 
-        public UnifiedAssertEventCountOperationBuilder(UnifiedEntityMap entityMap)
+        var becauseMessage = $"{FluentAssertionsHelper.EscapeBraces(_event.ToString())} must be triggered exactly {_count} times";
+        actualEventsCount.Should().Be(_count, becauseMessage);
+    }
+}
+
+public sealed class UnifiedAssertEventCountOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
+
+    public UnifiedAssertEventCountOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedAssertEventCountOperation Build(BsonDocument arguments)
+    {
+        EventCapturer eventCapturer = null;
+        int? count = null;
+        BsonDocument @event = null;
+
+        foreach (var argument in arguments)
         {
-            _entityMap = entityMap;
-        }
-
-        public UnifiedAssertEventCountOperation Build(BsonDocument arguments)
-        {
-            EventCapturer eventCapturer = null;
-            int? count = null;
-            BsonDocument @event = null;
-
-            foreach (var argument in arguments)
+            switch (argument.Name)
             {
-                switch (argument.Name)
-                {
-                    case "client":
-                        eventCapturer = _entityMap.EventCapturers[argument.Value.AsString];
-                        break;
-                    case "count":
-                        count = argument.Value.AsInt32;
-                        break;
-                    case "event":
-                        @event = argument.Value.AsBsonDocument;
-                        break;
-                    default:
-                        throw new FormatException($"Invalid {nameof(UnifiedAssertEventCountOperation)} argument name: '{argument.Name}'.");
-                }
+                case "client":
+                    eventCapturer = _entityMap.EventCapturers[argument.Value.AsString];
+                    break;
+                case "count":
+                    count = argument.Value.AsInt32;
+                    break;
+                case "event":
+                    @event = argument.Value.AsBsonDocument;
+                    break;
+                default:
+                    throw new FormatException($"Invalid {nameof(UnifiedAssertEventCountOperation)} argument name: '{argument.Name}'.");
             }
-
-            return new UnifiedAssertEventCountOperation(eventCapturer, @event, count);
         }
+
+        return new UnifiedAssertEventCountOperation(eventCapturer, @event, count);
     }
 }

@@ -21,55 +21,52 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators;
+
+internal static class GetTypeComparisonExpressionToAggregationExpressionTranslator
 {
-    internal static class GetTypeComparisonExpressionToAggregationExpressionTranslator
+    public static bool CanTranslate(BinaryExpression expression)
     {
-        // public static methods
-        public static bool CanTranslate(BinaryExpression expression)
-        {
-            return CanTranslate(expression, out _, out _);
-        }
-
-        public static TranslatedExpression Translate(TranslationContext context, BinaryExpression expression)
-        {
-            if (CanTranslate(expression, out var getTypeMethodCallExpression, out var comparandType))
-            {
-                var objectExpression = getTypeMethodCallExpression.Object;
-                var objectTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, objectExpression);
-                var nominalType = objectExpression.Type;
-                var actualType = comparandType;
-
-                var discriminatorConvention = objectTranslation.Serializer.GetDiscriminatorConvention();
-                var discriminatorField = AstExpression.GetField(objectTranslation.Ast, discriminatorConvention.ElementName);
-                var ast = DiscriminatorAstExpression.TypeEquals(discriminatorField, discriminatorConvention, nominalType, actualType);
-
-                return new TranslatedExpression(expression, ast, BooleanSerializer.Instance);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
-        }
-
-        // private static methods
-        private static bool CanTranslate(BinaryExpression expression, out MethodCallExpression getTypeMethodCallExpression, out Type comparandType)
-        {
-            var leftExpression = expression.Left;
-            var rightExpression = expression.Right;
-
-            if (leftExpression is MethodCallExpression methodCallExpression &&
-                methodCallExpression.Method.Is(ObjectMethod.GetType) &&
-                expression.NodeType == ExpressionType.Equal &&
-                rightExpression is ConstantExpression constantExpression)
-            {
-                getTypeMethodCallExpression = methodCallExpression;
-                comparandType = (Type)constantExpression.Value;
-                return true;
-            }
-
-            getTypeMethodCallExpression = null;
-            comparandType = null;
-            return false;
-        }
-
+        return CanTranslate(expression, out _, out _);
     }
+
+    public static TranslatedExpression Translate(TranslationContext context, BinaryExpression expression)
+    {
+        if (CanTranslate(expression, out var getTypeMethodCallExpression, out var comparandType))
+        {
+            var objectExpression = getTypeMethodCallExpression.Object;
+            var objectTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, objectExpression);
+            var nominalType = objectExpression.Type;
+            var actualType = comparandType;
+
+            var discriminatorConvention = objectTranslation.Serializer.GetDiscriminatorConvention();
+            var discriminatorField = AstExpression.GetField(objectTranslation.Ast, discriminatorConvention.ElementName);
+            var ast = DiscriminatorAstExpression.TypeEquals(discriminatorField, discriminatorConvention, nominalType, actualType);
+
+            return new TranslatedExpression(expression, ast, BooleanSerializer.Instance);
+        }
+
+        throw new ExpressionNotSupportedException(expression);
+    }
+
+    private static bool CanTranslate(BinaryExpression expression, out MethodCallExpression getTypeMethodCallExpression, out Type comparandType)
+    {
+        var leftExpression = expression.Left;
+        var rightExpression = expression.Right;
+
+        if (leftExpression is MethodCallExpression methodCallExpression &&
+            methodCallExpression.Method.Is(ObjectMethod.GetType) &&
+            expression.NodeType == ExpressionType.Equal &&
+            rightExpression is ConstantExpression constantExpression)
+        {
+            getTypeMethodCallExpression = methodCallExpression;
+            comparandType = (Type)constantExpression.Value;
+            return true;
+        }
+
+        getTypeMethodCallExpression = null;
+        comparandType = null;
+        return false;
+    }
+
 }

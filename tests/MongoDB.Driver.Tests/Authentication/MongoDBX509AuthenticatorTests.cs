@@ -31,169 +31,170 @@ using MongoDB.Driver.Core.TestHelpers;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Authentication
+namespace MongoDB.Driver.Tests.Authentication;
+
+public class MongoDBX509AuthenticatorTests
 {
-    public class MongoDBX509AuthenticatorTests
+    private static readonly ClusterId s_clusterId = new ClusterId();
+    private static readonly ServerId s_serverId = new ServerId(s_clusterId, new DnsEndPoint("localhost", 27017));
+    private static readonly ConnectionDescription s_descriptionCommandWireProtocol = new ConnectionDescription(
+        new ConnectionId(s_serverId),
+        new HelloResult(
+            new BsonDocument("ok", 1)
+            .Add(OppressiveLanguageConstants.LegacyHelloResponseIsWritablePrimaryFieldName, 1)
+            .Add("maxWireVersion", WireVersion.Server47)));
+
+    [Fact]
+    public void Constructor_should_throw_an_ArgumentException_when_username_is_empty()
     {
-        private static readonly ClusterId __clusterId = new ClusterId();
-        private static readonly ServerId __serverId = new ServerId(__clusterId, new DnsEndPoint("localhost", 27017));
-        private static readonly ConnectionDescription __descriptionCommandWireProtocol = new ConnectionDescription(
-            new ConnectionId(__serverId),
-            new HelloResult(
-                new BsonDocument("ok", 1)
-                .Add(OppressiveLanguageConstants.LegacyHelloResponseIsWritablePrimaryFieldName, 1)
-                .Add("maxWireVersion", WireVersion.Server47)));
+        var exception = Record.Exception(() => new MongoDBX509Authenticator("", serverApi: null));
 
-        [Fact]
-        public void Constructor_should_throw_an_ArgumentException_when_username_is_empty()
+        exception.Should().BeOfType<ArgumentException>().Subject
+            .ParamName.Should().Be("username");
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public async Task Authenticate_should_send_serverApi_with_command_wire_protocol(
+        [Values(false, true)] bool useServerApi,
+        [Values(false, true)] bool async)
+    {
+        var serverApi = useServerApi ? new ServerApi(ServerApiVersion.V1, true, true) : null;
+
+        var subject = new MongoDBX509Authenticator("CN=client,OU=kerneluser,O=10Gen,L=New York City,ST=New York,C=US", serverApi);
+
+        var connection = new MockConnection(s_serverId);
+        var response = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson("{ok: 1}"));
+        connection.EnqueueCommandResponseMessage(response);
+        connection.Description = s_descriptionCommandWireProtocol;
+
+        using var operationContext = new OperationContext(NoCoreSession.NewHandle());
+        if (async)
         {
-            var exception = Record.Exception(() => new MongoDBX509Authenticator("", serverApi: null));
-
-            exception.Should().BeOfType<ArgumentException>().Subject
-                .ParamName.Should().Be("username");
+            await subject.AuthenticateAsync(operationContext, connection, s_descriptionCommandWireProtocol);
+        }
+        else
+        {
+            subject.Authenticate(operationContext, connection, s_descriptionCommandWireProtocol);
         }
 
-        [Theory]
-        [ParameterAttributeData]
-        public async Task Authenticate_should_send_serverApi_with_command_wire_protocol(
-            [Values(false, true)] bool useServerApi,
-            [Values(false, true)] bool async)
+        SpinWait.SpinUntil(() => connection.GetSentMessages().Count >= 1, TimeSpan.FromSeconds(5)).Should().BeTrue();
+
+        var sentMessages = connection.GetSentMessages();
+        sentMessages.Count.Should().Be(1);
+
+        var expectedServerApiString = useServerApi ? ", apiVersion : '1', apiStrict : true, apiDeprecationErrors : true" : "";
+        MessageHelper.ToCommandPayload(sentMessages[0]).Should().Be($"{{ authenticate : 1, mechanism : 'MONGODB-X509', user : 'CN=client,OU=kerneluser,O=10Gen,L=New York City,ST=New York,C=US', $db : '$external'{expectedServerApiString} }}");
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public async Task Authenticate_with_loadBalancedConnection_should_use_command_wire_protocol(
+        [Values(false, true)] bool async)
+    {
+        var subject = new MongoDBX509Authenticator("CN=client,OU=kerneluser,O=10Gen,L=New York City,ST=New York,C=US", null);
+
+        var connection = new MockConnection(s_serverId, new ConnectionSettings(loadBalanced: true), null);
+        var response = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson("{ok: 1}"));
+        connection.EnqueueCommandResponseMessage(response);
+        connection.Description = null;
+
+        using var operationContext = new OperationContext(NoCoreSession.NewHandle());
+        if (async)
         {
-            var serverApi = useServerApi ? new ServerApi(ServerApiVersion.V1, true, true) : null;
-
-            var subject = new MongoDBX509Authenticator("CN=client,OU=kerneluser,O=10Gen,L=New York City,ST=New York,C=US", serverApi);
-
-            var connection = new MockConnection(__serverId);
-            var response = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson("{ok: 1}"));
-            connection.EnqueueCommandResponseMessage(response);
-            connection.Description = __descriptionCommandWireProtocol;
-
-            using var operationContext = new OperationContext(NoCoreSession.NewHandle());
-            if (async)
-            {
-                await subject.AuthenticateAsync(operationContext, connection, __descriptionCommandWireProtocol);
-            }
-            else
-            {
-                subject.Authenticate(operationContext, connection, __descriptionCommandWireProtocol);
-            }
-
-            SpinWait.SpinUntil(() => connection.GetSentMessages().Count >= 1, TimeSpan.FromSeconds(5)).Should().BeTrue();
-
-            var sentMessages = connection.GetSentMessages();
-            sentMessages.Count.Should().Be(1);
-
-            var expectedServerApiString = useServerApi ? ", apiVersion : '1', apiStrict : true, apiDeprecationErrors : true" : "";
-            MessageHelper.ToCommandPayload(sentMessages[0]).Should().Be($"{{ authenticate : 1, mechanism : 'MONGODB-X509', user : 'CN=client,OU=kerneluser,O=10Gen,L=New York City,ST=New York,C=US', $db : '$external'{expectedServerApiString} }}");
+            await subject.AuthenticateAsync(operationContext, connection, s_descriptionCommandWireProtocol);
+        }
+        else
+        {
+            subject.Authenticate(operationContext, connection, s_descriptionCommandWireProtocol);
         }
 
-        [Theory]
-        [ParameterAttributeData]
-        public async Task Authenticate_with_loadBalancedConnection_should_use_command_wire_protocol(
-            [Values(false, true)] bool async)
-        {
-            var subject = new MongoDBX509Authenticator("CN=client,OU=kerneluser,O=10Gen,L=New York City,ST=New York,C=US", null);
+        SpinWait.SpinUntil(() => connection.GetSentMessages().Count >= 1, TimeSpan.FromSeconds(5)).Should().BeTrue();
 
-            var connection = new MockConnection(__serverId, new ConnectionSettings(loadBalanced: true), null);
-            var response = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson("{ok: 1}"));
-            connection.EnqueueCommandResponseMessage(response);
-            connection.Description = null;
+        var sentMessages = connection.GetSentMessages();
+        sentMessages.Count.Should().Be(1);
 
-            using var operationContext = new OperationContext(NoCoreSession.NewHandle());
-            if (async)
-            {
-                await subject.AuthenticateAsync(operationContext, connection, __descriptionCommandWireProtocol);
-            }
-            else
-            {
-                subject.Authenticate(operationContext, connection, __descriptionCommandWireProtocol);
-            }
-
-            SpinWait.SpinUntil(() => connection.GetSentMessages().Count >= 1, TimeSpan.FromSeconds(5)).Should().BeTrue();
-
-            var sentMessages = connection.GetSentMessages();
-            sentMessages.Count.Should().Be(1);
-
-            var expectedEndString = ", '$readPreference' : { mode : 'primaryPreferred' }";
-            MessageHelper.ToCommandPayload(sentMessages[0]).Should().Be($"{{ authenticate : 1, mechanism : 'MONGODB-X509', user : 'CN=client,OU=kerneluser,O=10Gen,L=New York City,ST=New York,C=US', $db : '$external'{expectedEndString} }}");
-        }
+        var expectedEndString = ", '$readPreference' : { mode : 'primaryPreferred' }";
+        MessageHelper.ToCommandPayload(sentMessages[0]).Should().Be($"{{ authenticate : 1, mechanism : 'MONGODB-X509', user : 'CN=client,OU=kerneluser,O=10Gen,L=New York City,ST=New York,C=US', $db : '$external'{expectedEndString} }}");
+    }
 
 
-        [Theory]
-        [ParameterAttributeData]
-        public async Task Authenticate_should_throw_an_AuthenticationException_when_authentication_fails(
-            [Values(false, true)]
-            bool async)
-        {
-            var subject = new MongoDBX509Authenticator("CN=client,OU=kerneluser,O=10Gen,L=New York City,ST=New York,C=US", serverApi: null);
+    [Theory]
+    [ParameterAttributeData]
+    public async Task Authenticate_should_throw_an_AuthenticationException_when_authentication_fails(
+        [Values(false, true)]
+        bool async)
+    {
+        var subject = new MongoDBX509Authenticator("CN=SECRET123,OU=kerneluser,O=10Gen,L=New York City,ST=New York,C=US", serverApi: null);
 
-            var response = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson("{ }"));
-            var connection = new MockConnection(__serverId);
-            connection.Description = CreateConnectionDescription(maxWireVersion: WireVersion.Server44);
-            connection.EnqueueCommandResponseMessage(response);
+        var response = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson("{ }"));
+        var connection = new MockConnection(s_serverId);
+        connection.Description = CreateConnectionDescription(maxWireVersion: WireVersion.Server44);
+        connection.EnqueueCommandResponseMessage(response);
 
-            using var operationContext = new OperationContext(NoCoreSession.NewHandle());
-            var exception = async ?
-                await Record.ExceptionAsync(() => subject.AuthenticateAsync(operationContext, connection, __descriptionCommandWireProtocol)) :
-                Record.Exception(() => subject.Authenticate(operationContext, connection, __descriptionCommandWireProtocol));
+        using var operationContext = new OperationContext(NoCoreSession.NewHandle());
+        var exception = async ?
+            await Record.ExceptionAsync(() => subject.AuthenticateAsync(operationContext, connection, s_descriptionCommandWireProtocol)) :
+            Record.Exception(() => subject.Authenticate(operationContext, connection, s_descriptionCommandWireProtocol));
 
-            exception.Should().BeOfType<MongoAuthenticationException>();
-        }
+        exception.Should().BeOfType<MongoAuthenticationException>();
+        exception.Message.Should().Contain("MONGODB-X509");
+        exception.Message.Should().NotContainEquivalentOf("SECRET123");
+        exception.Message.Should().NotContainEquivalentOf("kerneluser");
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public async Task Authenticate_should_not_throw_when_authentication_succeeds(
-            [Values(false, true)]
-            bool async)
-        {
-            var subject = new MongoDBX509Authenticator("CN=client,OU=kerneluser,O=10Gen,L=New York City,ST=New York,C=US", serverApi: null);
+    [Theory]
+    [ParameterAttributeData]
+    public async Task Authenticate_should_not_throw_when_authentication_succeeds(
+        [Values(false, true)]
+        bool async)
+    {
+        var subject = new MongoDBX509Authenticator("CN=client,OU=kerneluser,O=10Gen,L=New York City,ST=New York,C=US", serverApi: null);
 
-            var response = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson("{ok: 1}"));
+        var response = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson("{ok: 1}"));
 
-            var connection = new MockConnection(__serverId);
-            connection.Description = CreateConnectionDescription(maxWireVersion: WireVersion.Server44);
-            connection.EnqueueCommandResponseMessage(response);
+        var connection = new MockConnection(s_serverId);
+        connection.Description = CreateConnectionDescription(maxWireVersion: WireVersion.Server44);
+        connection.EnqueueCommandResponseMessage(response);
 
-            using var operationContext = new OperationContext(NoCoreSession.NewHandle());
-            var exception = async ?
-                await Record.ExceptionAsync(() => subject.AuthenticateAsync(operationContext, connection, __descriptionCommandWireProtocol)) :
-                Record.Exception(() => subject.Authenticate(operationContext, connection, __descriptionCommandWireProtocol));
+        using var operationContext = new OperationContext(NoCoreSession.NewHandle());
+        var exception = async ?
+            await Record.ExceptionAsync(() => subject.AuthenticateAsync(operationContext, connection, s_descriptionCommandWireProtocol)) :
+            Record.Exception(() => subject.Authenticate(operationContext, connection, s_descriptionCommandWireProtocol));
 
-            exception.Should().BeNull();
-        }
+        exception.Should().BeNull();
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public async Task Authenticate_should_not_throw_when_username_is_null(
-            [Values(false, true)]
-            bool async)
-        {
-            var subject = new MongoDBX509Authenticator(username: null, serverApi: null);
+    [Theory]
+    [ParameterAttributeData]
+    public async Task Authenticate_should_not_throw_when_username_is_null(
+        [Values(false, true)]
+        bool async)
+    {
+        var subject = new MongoDBX509Authenticator(username: null, serverApi: null);
 
-            var response = MessageHelper.BuildCommandResponse(
-                RawBsonDocumentHelper.FromJson("{ok: 1}"));
+        var response = MessageHelper.BuildCommandResponse(
+            RawBsonDocumentHelper.FromJson("{ok: 1}"));
 
-            var connection = new MockConnection(__serverId);
-            connection.EnqueueCommandResponseMessage(response);
-            var description = CreateConnectionDescription(maxWireVersion: WireVersion.Server44);
-            connection.Description = description;
+        var connection = new MockConnection(s_serverId);
+        connection.EnqueueCommandResponseMessage(response);
+        var description = CreateConnectionDescription(maxWireVersion: WireVersion.Server44);
+        connection.Description = description;
 
-            using var operationContext = new OperationContext(NoCoreSession.NewHandle());
-            var exception = async ?
-                await Record.ExceptionAsync(() => subject.AuthenticateAsync(operationContext, connection, description)) :
-                Record.Exception(() => subject.Authenticate(operationContext, connection, description));
+        using var operationContext = new OperationContext(NoCoreSession.NewHandle());
+        var exception = async ?
+            await Record.ExceptionAsync(() => subject.AuthenticateAsync(operationContext, connection, description)) :
+            Record.Exception(() => subject.Authenticate(operationContext, connection, description));
 
-            exception.Should().BeNull();
-        }
+        exception.Should().BeNull();
+    }
 
-        // private methods
-        private ConnectionDescription CreateConnectionDescription(int maxWireVersion)
-        {
-            var clusterId = new ClusterId(1);
-            var serverId = new ServerId(clusterId, new DnsEndPoint("localhost", 27017));
-            var connectionId = new ConnectionId(serverId, 1);
-            var helloResult = new HelloResult(new BsonDocument("maxWireVersion", maxWireVersion));
-            return new ConnectionDescription(connectionId, helloResult);
-        }
+    private ConnectionDescription CreateConnectionDescription(int maxWireVersion)
+    {
+        var clusterId = new ClusterId(1);
+        var serverId = new ServerId(clusterId, new DnsEndPoint("localhost", 27017));
+        var connectionId = new ConnectionId(serverId, 1);
+        var helloResult = new HelloResult(new BsonDocument("maxWireVersion", maxWireVersion));
+        return new ConnectionDescription(connectionId, helloResult);
     }
 }

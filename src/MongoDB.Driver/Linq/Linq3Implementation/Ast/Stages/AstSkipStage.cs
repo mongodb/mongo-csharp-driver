@@ -17,28 +17,27 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages;
+
+internal sealed class AstSkipStage : AstStage
 {
-    internal sealed class AstSkipStage : AstStage
+    private readonly long _skip;
+
+    public AstSkipStage(long skip)
     {
-        private readonly long _skip;
+        _skip = Ensure.IsGreaterThanOrEqualToZero(skip, nameof(skip));
+    }
 
-        public AstSkipStage(long skip)
-        {
-            _skip = Ensure.IsGreaterThanOrEqualToZero(skip, nameof(skip));
-        }
+    public override AstNodeType NodeType => AstNodeType.SkipStage;
+    public new long Skip => _skip;
 
-        public override AstNodeType NodeType => AstNodeType.SkipStage;
-        public new long Skip => _skip;
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitSkipStage(this);
+    }
 
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitSkipStage(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument("$skip", _skip);
-        }
+    public override BsonValue Render()
+    {
+        return new BsonDocument("$skip", _skip);
     }
 }

@@ -17,37 +17,32 @@ using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// A server session.
+/// </summary>
+/// <seealso cref="MongoDB.Driver.IServerSession" />
+internal sealed class ServerSession : IServerSession
 {
-    /// <summary>
-    /// A server session.
-    /// </summary>
-    /// <seealso cref="MongoDB.Driver.IServerSession" />
-    internal sealed class ServerSession : IServerSession
-    {
-        // private fields
 #pragma warning disable CA2213 // Disposable fields should be disposed
-        private readonly ICoreServerSession _coreServerSession;
+    private readonly ICoreServerSession _coreServerSession;
 #pragma warning restore CA2213 // Disposable fields should be disposed
 
-        // constructors
-        public ServerSession(ICoreServerSession coreServerSession)
-        {
-            _coreServerSession = Ensure.IsNotNull(coreServerSession, nameof(coreServerSession));
-        }
+    public ServerSession(ICoreServerSession coreServerSession)
+    {
+        _coreServerSession = Ensure.IsNotNull(coreServerSession, nameof(coreServerSession));
+    }
 
-        // public properties
-        /// <inheritdoc />
-        public BsonDocument Id => _coreServerSession.Id;
+    /// <inheritdoc />
+    public BsonDocument Id => _coreServerSession.Id;
 
-        /// <inheritdoc />
-        public DateTime? LastUsedAt => _coreServerSession.LastUsedAt;
+    /// <inheritdoc />
+    public DateTime? LastUsedAt => _coreServerSession.LastUsedAt;
 
-        // public methods
-        /// <inheritdoc />
-        public void Dispose()
-        {
-            // do nothing (the ServerSession does NOT own the wrapped core server session)
-        }
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        // do nothing (the ServerSession does NOT own the wrapped core server session)
     }
 }

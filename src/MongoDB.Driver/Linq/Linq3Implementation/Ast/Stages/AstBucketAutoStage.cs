@@ -21,63 +21,62 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages;
+
+internal sealed class AstBucketAutoStage : AstStage
 {
-    internal sealed class AstBucketAutoStage : AstStage
+    private readonly int _buckets;
+    private readonly string _granularity;
+    private readonly AstExpression _groupBy;
+    private readonly IReadOnlyList<AstAccumulatorField> _output;
+
+    public AstBucketAutoStage(
+        AstExpression groupBy,
+        int buckets,
+        string granularity = null,
+        IEnumerable<AstAccumulatorField> output = null)
     {
-        private readonly int _buckets;
-        private readonly string _granularity;
-        private readonly AstExpression _groupBy;
-        private readonly IReadOnlyList<AstAccumulatorField> _output;
+        _groupBy = Ensure.IsNotNull(groupBy, nameof(groupBy));
+        _buckets = Ensure.IsGreaterThanZero(buckets, nameof(buckets));
+        _granularity = granularity; // can be null
+        _output = output?.AsReadOnlyList(); // can be null
+    }
 
-        public AstBucketAutoStage(
-            AstExpression groupBy,
-            int buckets,
-            string granularity = null,
-            IEnumerable<AstAccumulatorField> output = null)
+    public int Buckets => _buckets;
+    public string Granularity => _granularity;
+    public AstExpression GroupBy => _groupBy;
+    public override AstNodeType NodeType => AstNodeType.BucketAutoStage;
+    public IReadOnlyList<AstAccumulatorField> Output => _output;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitBucketAutoStage(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument
         {
-            _groupBy = Ensure.IsNotNull(groupBy, nameof(groupBy));
-            _buckets = Ensure.IsGreaterThanZero(buckets, nameof(buckets));
-            _granularity = granularity; // can be null
-            _output = output?.AsReadOnlyList(); // can be null
-        }
-
-        public int Buckets => _buckets;
-        public string Granularity => _granularity;
-        public AstExpression GroupBy => _groupBy;
-        public override AstNodeType NodeType => AstNodeType.BucketAutoStage;
-        public IReadOnlyList<AstAccumulatorField> Output => _output;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitBucketAutoStage(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument
-            {
-                { "$bucketAuto", new BsonDocument
-                    {
-                        { "groupBy", _groupBy.Render() },
-                        { "buckets", _buckets },
-                        { "output", () => new BsonDocument(_output.Select(f => f.RenderAsElement())), _output != null },
-                        { "granularity", _granularity, _granularity != null }
-                    }
+            { "$bucketAuto", new BsonDocument
+                {
+                    { "groupBy", _groupBy.Render() },
+                    { "buckets", _buckets },
+                    { "output", () => new BsonDocument(_output.Select(f => f.RenderAsElement())), _output != null },
+                    { "granularity", _granularity, _granularity != null }
                 }
-            };
-        }
-
-        public AstBucketAutoStage Update(
-            AstExpression groupBy,
-            IEnumerable<AstAccumulatorField> output)
-        {
-            if (groupBy == _groupBy && output == _output)
-            {
-                return this;
             }
+        };
+    }
 
-            return new AstBucketAutoStage(groupBy, _buckets, _granularity, output);
+    public AstBucketAutoStage Update(
+        AstExpression groupBy,
+        IEnumerable<AstAccumulatorField> output)
+    {
+        if (groupBy == _groupBy && output == _output)
+        {
+            return this;
         }
+
+        return new AstBucketAutoStage(groupBy, _buckets, _granularity, output);
     }
 }

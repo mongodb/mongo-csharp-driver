@@ -24,66 +24,65 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Specifications.server_selection
+namespace MongoDB.Driver.Tests.Specifications.server_selection;
+
+public class RttTestRunner
 {
-    public class RttTestRunner
+    [Theory]
+    [ClassData(typeof(TestCaseFactory))]
+    public void RunTestDefinition(BsonDocument definition)
     {
-        [Theory]
-        [ClassData(typeof(TestCaseFactory))]
-        public void RunTestDefinition(BsonDocument definition)
+        var subject = new ExponentiallyWeightedMovingAverage(0.2);
+
+        var current = definition["avg_rtt_ms"];
+        if (current.ToString() != "NULL")
         {
-            var subject = new ExponentiallyWeightedMovingAverage(0.2);
-
-            var current = definition["avg_rtt_ms"];
-            if (current.ToString() != "NULL")
-            {
-                subject.AddSample(TimeSpan.FromMilliseconds(current.ToDouble())); // the first value
-            }
-
-            var nextValue = definition["new_rtt_ms"].ToDouble();
-            subject.AddSample(TimeSpan.FromMilliseconds(nextValue));
-            var expected = definition["new_avg_rtt"].ToDouble();
-
-            subject.Average.Should().BeCloseTo(TimeSpan.FromMilliseconds(expected), 1);
+            subject.AddSample(TimeSpan.FromMilliseconds(current.ToDouble())); // the first value
         }
 
-        private class TestCaseFactory : IEnumerable<object[]>
+        var nextValue = definition["new_rtt_ms"].ToDouble();
+        subject.AddSample(TimeSpan.FromMilliseconds(nextValue));
+        var expected = definition["new_avg_rtt"].ToDouble();
+
+        subject.Average.Should().BeCloseTo(TimeSpan.FromMilliseconds(expected), 1);
+    }
+
+    private class TestCaseFactory : IEnumerable<object[]>
+    {
+        public IEnumerator<object[]> GetEnumerator()
         {
-            public IEnumerator<object[]> GetEnumerator()
-            {
-                const string prefix = "MongoDB.Driver.Tests.Specifications.server_selection.tests.rtt.";
-                var executingAssembly = typeof(TestCaseFactory).GetTypeInfo().Assembly;
-                var enumerable = executingAssembly
-                    .GetManifestResourceNames()
-                    .Where(path => path.StartsWith(prefix) && path.EndsWith(".json"))
-                    .Select(path =>
-                    {
-                        var definition = ReadDefinition(path);
-                        //var data = new TestCaseData(definition);
-                        //var fullName = path.Remove(0, prefix.Length);
-                        //data.SetCategory("Specifications");
-                        //data.SetCategory("server-selection");
-                        //data = data.SetName(fullName.Remove(fullName.Length - 5));
-                        var data = new object[] { definition };
-                        return data;
-                    });
-                return enumerable.GetEnumerator();
-            }
-
-            IEnumerator IEnumerable.GetEnumerator()
-            {
-                return GetEnumerator();
-            }
-
-            private static BsonDocument ReadDefinition(string path)
-            {
-                var executingAssembly = typeof(TestCaseFactory).GetTypeInfo().Assembly;
-                using (var definitionStream = executingAssembly.GetManifestResourceStream(path))
-                using (var definitionStringReader = new StreamReader(definitionStream))
+            const string prefix = "MongoDB.Driver.Tests.Specifications.server_selection.tests.rtt.";
+            var executingAssembly = typeof(TestCaseFactory).GetTypeInfo().Assembly;
+            var enumerable = executingAssembly
+                .GetManifestResourceNames()
+                .Where(path => path.StartsWith(prefix) && path.EndsWith(".json"))
+                .Select(path =>
                 {
-                    var definitionString = definitionStringReader.ReadToEnd();
-                    return BsonDocument.Parse(definitionString);
-                }
+                    var definition = ReadDefinition(path);
+                    //var data = new TestCaseData(definition);
+                    //var fullName = path.Remove(0, prefix.Length);
+                    //data.SetCategory("Specifications");
+                    //data.SetCategory("server-selection");
+                    //data = data.SetName(fullName.Remove(fullName.Length - 5));
+                    var data = new object[] { definition };
+                    return data;
+                });
+            return enumerable.GetEnumerator();
+        }
+
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
+        }
+
+        private static BsonDocument ReadDefinition(string path)
+        {
+            var executingAssembly = typeof(TestCaseFactory).GetTypeInfo().Assembly;
+            using (var definitionStream = executingAssembly.GetManifestResourceStream(path))
+            using (var definitionStringReader = new StreamReader(definitionStream))
+            {
+                var definitionString = definitionStringReader.ReadToEnd();
+                return BsonDocument.Parse(definitionString);
             }
         }
     }

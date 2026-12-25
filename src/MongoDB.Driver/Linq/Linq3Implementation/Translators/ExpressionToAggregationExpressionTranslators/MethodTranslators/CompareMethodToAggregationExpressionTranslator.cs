@@ -20,51 +20,50 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.ExtensionMethods;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class CompareMethodToAggregationExpressionTranslator
 {
-    internal static class CompareMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsStaticCompareMethod() || method.IsInstanceCompareToMethod() || method.IsOneOf(StringMethod.CompareOverloads))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
-
-            if (method.IsStaticCompareMethod() || method.IsInstanceCompareToMethod() || method.IsOneOf(StringMethod.CompareOverloads))
+            Expression value1Expression;
+            Expression value2Expression;
+            if (method.IsStatic)
             {
-                Expression value1Expression;
-                Expression value2Expression;
-                if (method.IsStatic)
-                {
-                    value1Expression = arguments[0];
-                    value2Expression = arguments[1];
-                }
-                else
-                {
-                    value1Expression = expression.Object;
-                    value2Expression = arguments[0];
-                }
-
-                var value1Translation = ExpressionToAggregationExpressionTranslator.Translate(context, value1Expression);
-                var value2Translation = ExpressionToAggregationExpressionTranslator.Translate(context, value2Expression);
-
-                AstExpression ast;
-                if (method.Is(StringMethod.CompareWithIgnoreCase))
-                {
-                    var ignoreCaseExpression = arguments[2];
-                    var ignoreCase = ignoreCaseExpression.GetConstantValue<bool>(containingExpression: expression);
-                    ast = ignoreCase
-                        ? AstExpression.StrCaseCmp(value1Translation.Ast, value2Translation.Ast)
-                        : AstExpression.Cmp(value1Translation.Ast, value2Translation.Ast);
-                }
-                else
-                {
-                    ast = AstExpression.Cmp(value1Translation.Ast, value2Translation.Ast);
-                }
-
-                return new TranslatedExpression(expression, ast, Int32Serializer.Instance);
+                value1Expression = arguments[0];
+                value2Expression = arguments[1];
+            }
+            else
+            {
+                value1Expression = expression.Object;
+                value2Expression = arguments[0];
             }
 
-            throw new ExpressionNotSupportedException(expression);
+            var value1Translation = ExpressionToAggregationExpressionTranslator.Translate(context, value1Expression);
+            var value2Translation = ExpressionToAggregationExpressionTranslator.Translate(context, value2Expression);
+
+            AstExpression ast;
+            if (method.Is(StringMethod.CompareWithIgnoreCase))
+            {
+                var ignoreCaseExpression = arguments[2];
+                var ignoreCase = ignoreCaseExpression.GetConstantValue<bool>(containingExpression: expression);
+                ast = ignoreCase
+                    ? AstExpression.StrCaseCmp(value1Translation.Ast, value2Translation.Ast)
+                    : AstExpression.Cmp(value1Translation.Ast, value2Translation.Ast);
+            }
+            else
+            {
+                ast = AstExpression.Cmp(value1Translation.Ast, value2Translation.Ast);
+            }
+
+            return new TranslatedExpression(expression, ast, Int32Serializer.Instance);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

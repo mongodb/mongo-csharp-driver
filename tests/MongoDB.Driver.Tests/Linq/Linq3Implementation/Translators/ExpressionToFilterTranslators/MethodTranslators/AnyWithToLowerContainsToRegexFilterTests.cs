@@ -19,80 +19,79 @@ using FluentAssertions;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators;
+
+// Regression test for CSHARP-4500.
+public class AnyWithToLowerContainsToRegexFilterTests : LinqIntegrationTest<AnyWithToLowerContainsToRegexFilterTests.ClassFixture>
 {
-    // Regression test for CSHARP-4500.
-    public class AnyWithToLowerContainsToRegexFilterTests : LinqIntegrationTest<AnyWithToLowerContainsToRegexFilterTests.ClassFixture>
+    public AnyWithToLowerContainsToRegexFilterTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public AnyWithToLowerContainsToRegexFilterTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void Where_should_work()
-        {
-            var collection = Fixture.Collection;
-            var input = "B";
+    [Fact]
+    public void Where_should_work()
+    {
+        var collection = Fixture.Collection;
+        var input = "B";
 
-            var queryable =
-                collection.AsQueryable()
-                .Where(x => x.List.Any(xx => xx.ToLower().Contains(input.ToLower())));
+        var queryable =
+            collection.AsQueryable()
+            .Where(x => x.List.Any(xx => xx.ToLower().Contains(input.ToLower())));
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $match : { List : /b/is } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $match : { List : /b/is } }");
 
-            var results = queryable.ToList();
-            results.Select(x => x.Id).Should().Equal(1);
-        }
+        var results = queryable.ToList();
+        results.Select(x => x.Id).Should().Equal(1);
+    }
 
-        [Fact]
-        public void Where_with_inner_not_should_work()
-        {
-            var collection = Fixture.Collection;
-            var input = "B";
+    [Fact]
+    public void Where_with_inner_not_should_work()
+    {
+        var collection = Fixture.Collection;
+        var input = "B";
 
-            var queryable =
-                collection.AsQueryable()
-                .Where(x => x.List.Any(xx => !xx.ToLower().Contains(input.ToLower())));
+        var queryable =
+            collection.AsQueryable()
+            .Where(x => x.List.Any(xx => !xx.ToLower().Contains(input.ToLower())));
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $match : { List : { $elemMatch : { $not : /b/is } } } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $match : { List : { $elemMatch : { $not : /b/is } } } }");
 
-            var results = queryable.ToList();
-            results.Select(x => x.Id).Should().Equal(1, 2);
-        }
+        var results = queryable.ToList();
+        results.Select(x => x.Id).Should().Equal(1, 2);
+    }
 
-        [Fact]
-        public void Where_with_outer_not_should_work()
-        {
-            var collection = Fixture.Collection;
-            var input = "B";
+    [Fact]
+    public void Where_with_outer_not_should_work()
+    {
+        var collection = Fixture.Collection;
+        var input = "B";
 
-            var queryable =
-                collection.AsQueryable()
-                .Where(x => !x.List.Any(xx => xx.ToLower().Contains(input.ToLower())));
+        var queryable =
+            collection.AsQueryable()
+            .Where(x => !x.List.Any(xx => xx.ToLower().Contains(input.ToLower())));
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $match : { List : { $not : /b/is } } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $match : { List : { $not : /b/is } } }");
 
-            var results = queryable.ToList();
-            results.Select(x => x.Id).Should().Equal(2);
-        }
+        var results = queryable.ToList();
+        results.Select(x => x.Id).Should().Equal(2);
+    }
 
-        public class C
-        {
-            public int Id { get; set; }
-            public List<string> List { get; set; }
-        }
+    public class C
+    {
+        public int Id { get; set; }
+        public List<string> List { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<C>
-        {
-            protected override IEnumerable<C> InitialData =>
-            [
-                new C { Id = 1, List = new List<string> { "abc", "def" } },
-                new C { Id = 2, List = new List<string> { "ghi", "jkl" } }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<C>
+    {
+        protected override IEnumerable<C> InitialData =>
+        [
+            new C { Id = 1, List = new List<string> { "abc", "def" } },
+            new C { Id = 2, List = new List<string> { "ghi", "jkl" } }
+        ];
     }
 }

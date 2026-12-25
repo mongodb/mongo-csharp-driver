@@ -20,122 +20,121 @@ using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Specifications.read_write_concern.tests
+namespace MongoDB.Driver.Tests.Specifications.read_write_concern.tests;
+
+public class DocumentTestRunner
 {
-    public class DocumentTestRunner
+    [Theory]
+    [ClassData(typeof(TestCaseFactory))]
+    public void RunTestDefinition(JsonDrivenTestCase testCase)
     {
-        [Theory]
-        [ClassData(typeof(TestCaseFactory))]
-        public void RunTestDefinition(JsonDrivenTestCase testCase)
+        var definition = testCase.Test;
+
+        JsonDrivenHelper.EnsureAllFieldsAreValid(definition, "description", "valid", "readConcern", "readConcernDocument", "isServerDefault", "writeConcern", "writeConcernDocument", "isAcknowledged");
+
+        BsonValue readConcernValue;
+        if (definition.TryGetValue("readConcern", out readConcernValue))
         {
-            var definition = testCase.Test;
-
-            JsonDrivenHelper.EnsureAllFieldsAreValid(definition, "description", "valid", "readConcern", "readConcernDocument", "isServerDefault", "writeConcern", "writeConcernDocument", "isAcknowledged");
-
-            BsonValue readConcernValue;
-            if (definition.TryGetValue("readConcern", out readConcernValue))
-            {
-                ValidateReadConcern(definition);
-            }
-
-            BsonValue writeConcernValue;
-            if (definition.TryGetValue("writeConcern", out writeConcernValue))
-            {
-                ValidateWriteConcern(definition);
-            }
+            ValidateReadConcern(definition);
         }
 
-        private void ValidateReadConcern(BsonDocument definition)
+        BsonValue writeConcernValue;
+        if (definition.TryGetValue("writeConcern", out writeConcernValue))
         {
-            Exception parseException = null;
-            ReadConcern readConcern = null;
-            try
-            {
-                readConcern = ReadConcern.FromBsonDocument((BsonDocument)definition["readConcern"]);
-            }
-            catch (Exception ex)
-            {
-                parseException = ex;
-            }
+            ValidateWriteConcern(definition);
+        }
+    }
 
-            if (parseException == null)
-            {
-                if (!(bool)definition["valid"])
-                {
-                    throw new AssertionException($"Should be invalid: {definition["readConcern"]}.");
-                }
-
-                var expectedDocument = (BsonDocument)definition["readConcernDocument"];
-                var document = readConcern.ToBsonDocument();
-                document.Should().Be(expectedDocument);
-
-                readConcern.IsServerDefault.Should().Be((bool)definition["isServerDefault"]);
-            }
-            else
-            {
-                if ((bool)definition["valid"])
-                {
-                    throw new AssertionException($"Should be valid: {definition["readConcern"]}.");
-                }
-            }
+    private void ValidateReadConcern(BsonDocument definition)
+    {
+        Exception parseException = null;
+        ReadConcern readConcern = null;
+        try
+        {
+            readConcern = ReadConcern.FromBsonDocument((BsonDocument)definition["readConcern"]);
+        }
+        catch (Exception ex)
+        {
+            parseException = ex;
         }
 
-        private void ValidateWriteConcern(BsonDocument definition)
+        if (parseException == null)
         {
-            Exception parseException = null;
-            WriteConcern writeConcern = null;
-            try
+            if (!(bool)definition["valid"])
             {
-                writeConcern = WriteConcern.FromBsonDocument(MassageWriteConcernDocument((BsonDocument)definition["writeConcern"]));
-            }
-            catch (Exception ex)
-            {
-                parseException = ex;
+                throw new AssertionException($"Should be invalid: {definition["readConcern"]}.");
             }
 
-            if (parseException == null)
-            {
-                if (!(bool)definition["valid"])
-                {
-                    throw new AssertionException($"Should be invalid: {definition["writeConcern"]}.");
-                }
+            var expectedDocument = (BsonDocument)definition["readConcernDocument"];
+            var document = readConcern.ToBsonDocument();
+            document.Should().Be(expectedDocument);
 
-                var expectedDocument = (BsonDocument)definition["writeConcernDocument"];
-                var document = writeConcern.ToBsonDocument();
-                document.Should().Be(expectedDocument);
-
-                writeConcern.IsServerDefault.Should().Be((bool)definition["isServerDefault"]);
-                writeConcern.IsAcknowledged.Should().Be((bool)definition["isAcknowledged"]);
-            }
-            else
+            readConcern.IsServerDefault.Should().Be((bool)definition["isServerDefault"]);
+        }
+        else
+        {
+            if ((bool)definition["valid"])
             {
-                if ((bool)definition["valid"])
-                {
-                    throw new AssertionException($"Should be valid: {definition["writeConcern"]}.");
-                }
+                throw new AssertionException($"Should be valid: {definition["readConcern"]}.");
             }
         }
+    }
 
-        private BsonDocument MassageWriteConcernDocument(BsonDocument writeConcern)
+    private void ValidateWriteConcern(BsonDocument definition)
+    {
+        Exception parseException = null;
+        WriteConcern writeConcern = null;
+        try
         {
-            if (writeConcern.Contains("wtimeoutMS"))
-            {
-                writeConcern["wtimeout"] = writeConcern["wtimeoutMS"];
-                writeConcern.Remove("wtimeoutMS");
-            }
-
-            if (writeConcern.Contains("journal"))
-            {
-                writeConcern["j"] = writeConcern["journal"];
-                writeConcern.Remove("journal");
-            }
-
-            return writeConcern;
+            writeConcern = WriteConcern.FromBsonDocument(MassageWriteConcernDocument((BsonDocument)definition["writeConcern"]));
+        }
+        catch (Exception ex)
+        {
+            parseException = ex;
         }
 
-        private class TestCaseFactory : JsonDrivenTestCaseFactory
+        if (parseException == null)
         {
-            protected override string PathPrefix => "MongoDB.Driver.Tests.Specifications.read_write_concern.tests.document.";
+            if (!(bool)definition["valid"])
+            {
+                throw new AssertionException($"Should be invalid: {definition["writeConcern"]}.");
+            }
+
+            var expectedDocument = (BsonDocument)definition["writeConcernDocument"];
+            var document = writeConcern.ToBsonDocument();
+            document.Should().Be(expectedDocument);
+
+            writeConcern.IsServerDefault.Should().Be((bool)definition["isServerDefault"]);
+            writeConcern.IsAcknowledged.Should().Be((bool)definition["isAcknowledged"]);
         }
+        else
+        {
+            if ((bool)definition["valid"])
+            {
+                throw new AssertionException($"Should be valid: {definition["writeConcern"]}.");
+            }
+        }
+    }
+
+    private BsonDocument MassageWriteConcernDocument(BsonDocument writeConcern)
+    {
+        if (writeConcern.Contains("wtimeoutMS"))
+        {
+            writeConcern["wtimeout"] = writeConcern["wtimeoutMS"];
+            writeConcern.Remove("wtimeoutMS");
+        }
+
+        if (writeConcern.Contains("journal"))
+        {
+            writeConcern["j"] = writeConcern["journal"];
+            writeConcern.Remove("journal");
+        }
+
+        return writeConcern;
+    }
+
+    private class TestCaseFactory : JsonDrivenTestCaseFactory
+    {
+        protected override string PathPrefix => "MongoDB.Driver.Tests.Specifications.read_write_concern.tests.document.";
     }
 }

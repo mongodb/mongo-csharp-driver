@@ -15,76 +15,57 @@
 
 using System;
 using System.Linq;
+using System.Runtime.InteropServices;
 using Xunit.Sdk;
 
-namespace MongoDB.Driver.TestHelpers
+namespace MongoDB.Driver.TestHelpers;
+
+public enum SupportedTargetFramework
 {
-    public enum SupportedTargetFramework
+    Net472,
+    Net60,
+    Net80,
+    Net100,
+    Net110
+}
+
+public class RequirePlatform
+{
+    #region static
+    public static RequirePlatform Check() => new();
+
+    public static SupportedTargetFramework GetCurrentTargetFramework() => TargetFramework.Moniker switch
     {
-        Net472,
-        Net60,
-        Net80,
-        Net100
-    }
+        "net472" => SupportedTargetFramework.Net472,
+        "net60" => SupportedTargetFramework.Net60,
+        "net80" => SupportedTargetFramework.Net80,
+        "net100" => SupportedTargetFramework.Net100,
+        _ => throw new InvalidOperationException($"Unable to determine current target framework: {TargetFramework.Moniker}.")
+    };
 
-    public enum SupportedOperatingSystem
+    #endregion
+
+    public RequirePlatform SkipWhen(OSPlatform operatingSystem, params SupportedTargetFramework[] targetFrameworks)
     {
-        Windows,
-        Linux,
-        MacOS
-    }
-
-    public class RequirePlatform
-    {
-        #region static
-        public static RequirePlatform Check() => new RequirePlatform();
-
-        public static SupportedOperatingSystem GetCurrentOperatingSystem()
+        if (RuntimeInformation.IsOSPlatform(operatingSystem))
         {
-#if WINDOWS
-            return SupportedOperatingSystem.Windows;
-#endif
-#if LINUX
-            return SupportedOperatingSystem.Linux;
-#endif
-#if MACOS
-            return SupportedOperatingSystem.MacOS;
-#endif
-
-            throw new InvalidOperationException($"Unable to determine current operating system.");
-        }
-
-        public static SupportedTargetFramework GetCurrentTargetFramework() => TargetFramework.Moniker switch
-        {
-            "net472" => SupportedTargetFramework.Net472,
-            "net60" => SupportedTargetFramework.Net60,
-            "net80" => SupportedTargetFramework.Net80,
-            "net100" => SupportedTargetFramework.Net100,
-            _ => throw new InvalidOperationException($"Unable to determine current target framework: {TargetFramework.Moniker}.")
-        };
-
-        #endregion
-
-        public RequirePlatform SkipWhen(SupportedOperatingSystem operatingSystem, params SupportedTargetFramework[] targetFrameworks)
-        {
-            var currentOperatingSystem = GetCurrentOperatingSystem();
             var currentTargetFramework = GetCurrentTargetFramework();
-            if (operatingSystem == currentOperatingSystem && ((targetFrameworks?.Length ?? 0) == 0 || targetFrameworks.Contains(currentTargetFramework)))
+            if ((targetFrameworks?.Length ?? 0) == 0 || targetFrameworks.Contains(currentTargetFramework))
             {
-                throw new SkipException($"Test skipped because it's not supported on {currentOperatingSystem} with {currentTargetFramework}.");
+                throw new SkipException($"Test skipped because it's not supported on {operatingSystem} with {currentTargetFramework}.");
             }
-
-            return this;
         }
 
-        public RequirePlatform SkipWhen(Func<bool> condition, SupportedOperatingSystem operatingSystem, params SupportedTargetFramework[] targetFrameworks)
+        return this;
+    }
+
+    public RequirePlatform SkipWhen(Func<bool> condition, OSPlatform operatingSystem, params SupportedTargetFramework[] targetFrameworks)
+    {
+        if (condition())
         {
-            if (condition())
-            {
-                SkipWhen(operatingSystem, targetFrameworks);
-            }
-
-            return this;
+            SkipWhen(operatingSystem, targetFrameworks);
         }
+
+        return this;
     }
 }

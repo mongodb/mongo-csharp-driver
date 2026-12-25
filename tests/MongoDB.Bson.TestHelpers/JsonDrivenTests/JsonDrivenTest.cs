@@ -18,143 +18,138 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MongoDB.Bson.TestHelpers.JsonDrivenTests
+namespace MongoDB.Bson.TestHelpers.JsonDrivenTests;
+
+public abstract class JsonDrivenTest
 {
-    public abstract class JsonDrivenTest
+    protected Exception _actualException;
+    protected BsonDocument _expectedException;
+    protected BsonValue _expectedResult;
+    protected Dictionary<string, object> _objectMap;
+
+    protected JsonDrivenTest(Dictionary<string, object> objectMap = null)
     {
-        // protected fields
-        protected Exception _actualException;
-        protected BsonDocument _expectedException;
-        protected BsonValue _expectedResult;
-        protected Dictionary<string, object> _objectMap;
+        _objectMap = objectMap;
+    }
 
-        // constructors
-        protected JsonDrivenTest(Dictionary<string, object> objectMap = null)
+    public virtual void Act(CancellationToken cancellationToken)
+    {
+        try
         {
-            _objectMap = objectMap;
+            CallMethod(cancellationToken);
+        }
+        catch (Exception exception)
+        {
+            _actualException = exception;
+        }
+    }
+
+    public virtual async Task ActAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await CallMethodAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception exception)
+        {
+            _actualException = exception;
+        }
+    }
+
+    public virtual void Arrange(BsonDocument document)
+    {
+        if (document.Contains("arguments"))
+        {
+            SetArguments(document["arguments"].AsBsonDocument);
         }
 
-        // public methods
-        public virtual void Act(CancellationToken cancellationToken)
+        if (document.TryGetElement("error", out var errorElement) && errorElement.Value.AsBoolean)
         {
-            try
-            {
-                CallMethod(cancellationToken);
-            }
-            catch (Exception exception)
-            {
-                _actualException = exception;
-            }
+            _expectedException = new BsonDocument(); // any exception will do
         }
 
-        public virtual async Task ActAsync(CancellationToken cancellationToken)
+        if (document.TryGetValue("result", out var result) || document.TryGetValue("results", out result))
         {
-            try
-            {
-                await CallMethodAsync(cancellationToken).ConfigureAwait(false);
-            }
-            catch (Exception exception)
-            {
-                _actualException = exception;
-            }
+            ParseExpectedResult(result);
         }
+    }
 
-        public virtual void Arrange(BsonDocument document)
-        {
-            if (document.Contains("arguments"))
-            {
-                SetArguments(document["arguments"].AsBsonDocument);
-            }
+    public virtual void Assert()
+    {
+        Assert(allowExtraFields: false);
+    }
 
-            if (document.TryGetElement("error", out var errorElement) && errorElement.Value.AsBoolean)
-            {
-                _expectedException = new BsonDocument(); // any exception will do
-            }
-
-            if (document.TryGetValue("result", out var result) || document.TryGetValue("results", out result))
-            {
-                ParseExpectedResult(result);
-            }
-        }
-
-        public virtual void Assert()
-        {
-            Assert(allowExtraFields: false);
-        }
-
-        public virtual void Assert(bool allowExtraFields)
-        {
-            if (_expectedException == null)
-            {
-                if (_actualException != null)
-                {
-                    throw new Exception("Unexpected exception was thrown.", _actualException);
-                }
-
-                if (_expectedResult != null)
-                {
-                    AssertResult(allowExtraFields);
-                }
-            }
-            else
-            {
-                if (_actualException == null)
-                {
-                    throw new Exception("Expected an exception but none was thrown.");
-                }
-                AssertException();
-            }
-        }
-
-        public void ThrowActualExceptionIfNotNull()
+    public virtual void Assert(bool allowExtraFields)
+    {
+        if (_expectedException == null)
         {
             if (_actualException != null)
             {
-                throw _actualException;
+                throw new Exception("Unexpected exception was thrown.", _actualException);
             }
-        }
 
-        // protected methods
-        protected virtual void AssertException()
-        {
-            throw new NotImplementedException();
-        }
-
-        protected virtual void AssertResult()
-        {
-            AssertResult(allowExtraFields: false);
-        }
-
-        protected virtual void AssertResult(bool allowExtraFields)
-        {
-        }
-
-        protected virtual void CallMethod(CancellationToken cancellationToken)
-        {
-            throw new NotImplementedException();
-        }
-
-        protected virtual Task CallMethodAsync(CancellationToken cancellationToken)
-        {
-            throw new NotImplementedException();
-        }
-
-        protected virtual void ParseExpectedResult(BsonValue value)
-        {
-            _expectedResult = value;
-        }
-
-        protected virtual void SetArgument(string name, BsonValue value)
-        {
-            throw new FormatException($"{GetType().Name} unexpected argument: \"{name}\".");
-        }
-
-        protected virtual void SetArguments(BsonDocument arguments)
-        {
-            foreach (var argument in arguments)
+            if (_expectedResult != null)
             {
-                SetArgument(argument.Name, argument.Value);
+                AssertResult(allowExtraFields);
             }
+        }
+        else
+        {
+            if (_actualException == null)
+            {
+                throw new Exception("Expected an exception but none was thrown.");
+            }
+            AssertException();
+        }
+    }
+
+    public void ThrowActualExceptionIfNotNull()
+    {
+        if (_actualException != null)
+        {
+            throw _actualException;
+        }
+    }
+
+    protected virtual void AssertException()
+    {
+        throw new NotImplementedException();
+    }
+
+    protected virtual void AssertResult()
+    {
+        AssertResult(allowExtraFields: false);
+    }
+
+    protected virtual void AssertResult(bool allowExtraFields)
+    {
+    }
+
+    protected virtual void CallMethod(CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
+
+    protected virtual Task CallMethodAsync(CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
+
+    protected virtual void ParseExpectedResult(BsonValue value)
+    {
+        _expectedResult = value;
+    }
+
+    protected virtual void SetArgument(string name, BsonValue value)
+    {
+        throw new FormatException($"{GetType().Name} unexpected argument: \"{name}\".");
+    }
+
+    protected virtual void SetArguments(BsonDocument arguments)
+    {
+        foreach (var argument in arguments)
+        {
+            SetArgument(argument.Name, argument.Value);
         }
     }
 }

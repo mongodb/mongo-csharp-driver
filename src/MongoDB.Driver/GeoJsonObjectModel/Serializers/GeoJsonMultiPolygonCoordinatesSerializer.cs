@@ -18,85 +18,80 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
+namespace MongoDB.Driver.GeoJsonObjectModel.Serializers;
+
+/// <summary>
+/// Represents a serializer for a GeoJsonMultiPolygonCoordinates value.
+/// </summary>
+/// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
+public class GeoJsonMultiPolygonCoordinatesSerializer<TCoordinates> : ClassSerializerBase<GeoJsonMultiPolygonCoordinates<TCoordinates>> where TCoordinates : GeoJsonCoordinates
 {
+    private readonly IBsonSerializer<GeoJsonPolygonCoordinates<TCoordinates>> _polygonCoordinatesSerializer;
+
     /// <summary>
-    /// Represents a serializer for a GeoJsonMultiPolygonCoordinates value.
+    /// Initializes a new instance of the <see cref="GeoJsonMultiPolygonCoordinatesSerializer{TCoordinates}"/> class.
     /// </summary>
-    /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
-    public class GeoJsonMultiPolygonCoordinatesSerializer<TCoordinates> : ClassSerializerBase<GeoJsonMultiPolygonCoordinates<TCoordinates>> where TCoordinates : GeoJsonCoordinates
+    public GeoJsonMultiPolygonCoordinatesSerializer()
+        : this(BsonSerializer.DefaultSerializationDomain)
     {
-        // private fields
-        private readonly IBsonSerializer<GeoJsonPolygonCoordinates<TCoordinates>> _polygonCoordinatesSerializer;
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJsonMultiPolygonCoordinatesSerializer{TCoordinates}"/> class.
-        /// </summary>
-        public GeoJsonMultiPolygonCoordinatesSerializer()
-            : this(BsonSerializer.DefaultSerializationDomain)
+    internal GeoJsonMultiPolygonCoordinatesSerializer(IBsonSerializationDomain serializationDomain)
+    {
+        _polygonCoordinatesSerializer = serializationDomain.SerializerRegistry.GetSerializer<GeoJsonPolygonCoordinates<TCoordinates>>();
+    }
+
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return
+            base.Equals(obj) &&
+            obj is GeoJsonMultiPolygonCoordinatesSerializer<TCoordinates> other &&
+            object.Equals(_polygonCoordinatesSerializer, other._polygonCoordinatesSerializer);
+    }
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => 0;
+
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>The value.</returns>
+    protected override GeoJsonMultiPolygonCoordinates<TCoordinates> DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var bsonReader = context.Reader;
+        var polygons = new List<GeoJsonPolygonCoordinates<TCoordinates>>();
+
+        bsonReader.ReadStartArray();
+        while (bsonReader.ReadBsonType() != BsonType.EndOfDocument)
         {
+            var polygon = _polygonCoordinatesSerializer.Deserialize(context);
+            polygons.Add(polygon);
         }
+        bsonReader.ReadEndArray();
 
-        internal GeoJsonMultiPolygonCoordinatesSerializer(IBsonSerializationDomain serializationDomain)
+        return new GeoJsonMultiPolygonCoordinates<TCoordinates>(polygons);
+    }
+
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The value.</param>
+    protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, GeoJsonMultiPolygonCoordinates<TCoordinates> value)
+    {
+        var bsonWriter = context.Writer;
+
+        bsonWriter.WriteStartArray();
+        foreach (var polygon in value.Polygons)
         {
-            _polygonCoordinatesSerializer = serializationDomain.SerializerRegistry.GetSerializer<GeoJsonPolygonCoordinates<TCoordinates>>();
+            _polygonCoordinatesSerializer.Serialize(context, polygon);
         }
-
-        // public methods
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
-        {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return
-                base.Equals(obj) &&
-                obj is GeoJsonMultiPolygonCoordinatesSerializer<TCoordinates> other &&
-                object.Equals(_polygonCoordinatesSerializer, other._polygonCoordinatesSerializer);
-        }
-
-        /// <inheritdoc/>
-        public override int GetHashCode() => 0;
-
-        // protected methods
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>The value.</returns>
-        protected override GeoJsonMultiPolygonCoordinates<TCoordinates> DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var bsonReader = context.Reader;
-            var polygons = new List<GeoJsonPolygonCoordinates<TCoordinates>>();
-
-            bsonReader.ReadStartArray();
-            while (bsonReader.ReadBsonType() != BsonType.EndOfDocument)
-            {
-                var polygon = _polygonCoordinatesSerializer.Deserialize(context);
-                polygons.Add(polygon);
-            }
-            bsonReader.ReadEndArray();
-
-            return new GeoJsonMultiPolygonCoordinates<TCoordinates>(polygons);
-        }
-
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The value.</param>
-        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, GeoJsonMultiPolygonCoordinates<TCoordinates> value)
-        {
-            var bsonWriter = context.Writer;
-
-            bsonWriter.WriteStartArray();
-            foreach (var polygon in value.Polygons)
-            {
-                _polygonCoordinatesSerializer.Serialize(context, polygon);
-            }
-            bsonWriter.WriteEndArray();
-        }
+        bsonWriter.WriteEndArray();
     }
 }

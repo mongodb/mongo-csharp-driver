@@ -17,27 +17,26 @@ using System.Linq;
 using FluentAssertions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators;
+
+// Regression test for CSHARP-4061.
+public class AggregateFluentToStringTests : Linq3IntegrationTest
 {
-    // Regression test for CSHARP-4061.
-    public class AggregateFluentToStringTests : Linq3IntegrationTest
+    [Fact]
+    public void AggregateFluent_ToString_should_return_expected_result()
     {
-        [Fact]
-        public void AggregateFluent_ToString_should_return_expected_result()
-        {
-            var collection = GetCollection<C>();
-            var subject = collection.Aggregate()
-                .Group(x => x.X, g => new { X = g.Key, Count = g.Count() });
+        var collection = GetCollection<C>();
+        var subject = collection.Aggregate()
+            .Group(x => x.X, g => new { X = g.Key, Count = g.Count() });
 
-            var result = subject.ToString();
+        var result = subject.ToString();
 
-            result.Should().Be("aggregate([{ \"$group\" : { \"_id\" : \"$X\", \"__agg0\" : { \"$sum\" : 1 } } }, { \"$project\" : { \"X\" : \"$_id\", \"Count\" : \"$__agg0\", \"_id\" : 0 } }])");
-        }
+        result.Should().Be("aggregate([{ \"$group\" : { \"_id\" : \"$X\", \"__agg0\" : { \"$sum\" : 1 } } }, { \"$project\" : { \"X\" : \"$_id\", \"Count\" : \"$__agg0\", \"_id\" : 0 } }])");
+    }
 
-        private class C
-        {
-            public int Id { get; set; }
-            public int X { get; set; }
-        }
+    private class C
+    {
+        public int Id { get; set; }
+        public int X { get; set; }
     }
 }

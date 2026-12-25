@@ -13,17 +13,16 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson
+namespace MongoDB.Bson;
+
+/// <summary>
+/// An interface implemented by objects that convert themselves to a BsonDocument.
+/// </summary>
+public interface IConvertibleToBsonDocument
 {
     /// <summary>
-    /// An interface implemented by objects that convert themselves to a BsonDocument.
+    /// Converts this object to a BsonDocument.
     /// </summary>
-    public interface IConvertibleToBsonDocument
-    {
-        /// <summary>
-        /// Converts this object to a BsonDocument.
-        /// </summary>
-        /// <returns>A BsonDocument.</returns>
-        BsonDocument ToBsonDocument();
-    }
+    /// <returns>A BsonDocument.</returns>
+    BsonDocument ToBsonDocument();
 }

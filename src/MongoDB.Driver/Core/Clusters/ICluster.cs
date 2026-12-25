@@ -21,54 +21,52 @@ using MongoDB.Driver.Core.Clusters.ServerSelectors;
 using MongoDB.Driver.Core.Configuration;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Clusters
+namespace MongoDB.Driver.Core.Clusters;
+
+/// <summary>
+/// Represents a MongoDB cluster.
+/// </summary>
+public interface ICluster : IDisposable
 {
     /// <summary>
-    /// Represents a MongoDB cluster.
+    /// Gets the cluster identifier.
     /// </summary>
-    public interface ICluster : IDisposable
-    {
-        // properties
-        /// <summary>
-        /// Gets the cluster identifier.
-        /// </summary>
-        /// <value>
-        /// The cluster identifier.
-        /// </value>
-        ClusterId ClusterId { get; }
+    /// <value>
+    /// The cluster identifier.
+    /// </value>
+    ClusterId ClusterId { get; }
 
-        /// <summary>
-        /// Gets the cluster description.
-        /// </summary>
-        /// <value>
-        /// The cluster description.
-        /// </value>
-        ClusterDescription Description { get; }
+    /// <summary>
+    /// Gets the cluster description.
+    /// </summary>
+    /// <value>
+    /// The cluster description.
+    /// </value>
+    ClusterDescription Description { get; }
 
-        /// <summary>
-        /// Gets the cluster settings.
-        /// </summary>
-        /// <value>
-        /// The cluster settings.
-        /// </value>
-        ClusterSettings Settings { get; }
-    }
+    /// <summary>
+    /// Gets the cluster settings.
+    /// </summary>
+    /// <value>
+    /// The cluster settings.
+    /// </value>
+    ClusterSettings Settings { get; }
+}
 
-    internal interface IClusterInternal : ICluster
-    {
-        IEnumerable<IClusterableServer> Servers { get; }
+internal interface IClusterInternal : ICluster
+{
+    IEnumerable<IClusterableServer> Servers { get; }
 
-        event EventHandler<ClusterDescriptionChangedEventArgs> DescriptionChanged;
+    event EventHandler<ClusterDescriptionChangedEventArgs> DescriptionChanged;
 
-        ICoreServerSession AcquireServerSession();
+    ICoreServerSession AcquireServerSession();
 
-        void AppendClientMetadata(LibraryInfo libraryInfo);
+    void AppendClientMetadata(LibraryInfo libraryInfo);
 
-        void Initialize();
+    void Initialize();
 
-        IServer SelectServer(OperationContext operationContext, IServerSelector selector);
-        Task<IServer> SelectServerAsync(OperationContext operationContext, IServerSelector selector);
+    IServer SelectServer(OperationContext operationContext, IServerSelector selector);
+    Task<IServer> SelectServerAsync(OperationContext operationContext, IServerSelector selector);
 
-        ICoreSessionHandle StartSession(CoreSessionOptions options = null);
-    }
+    ICoreSessionHandle StartSession(CoreSessionOptions options = null);
 }

@@ -19,31 +19,29 @@ using System.Linq;
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver.GeoJsonObjectModel.Serializers;
 
-namespace MongoDB.Driver.GeoJsonObjectModel
+namespace MongoDB.Driver.GeoJsonObjectModel;
+
+/// <summary>
+/// Represents the coordinates of a GeoJson linear ring.
+/// </summary>
+/// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
+[BsonSerializer(typeof(GeoJsonLinearRingCoordinatesSerializer<>))]
+public class GeoJsonLinearRingCoordinates<TCoordinates> : GeoJsonLineStringCoordinates<TCoordinates> where TCoordinates : GeoJsonCoordinates
 {
     /// <summary>
-    /// Represents the coordinates of a GeoJson linear ring.
+    /// Initializes a new instance of the <see cref="GeoJsonLinearRingCoordinates{TCoordinates}"/> class.
     /// </summary>
-    /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
-    [BsonSerializer(typeof(GeoJsonLinearRingCoordinatesSerializer<>))]
-    public class GeoJsonLinearRingCoordinates<TCoordinates> : GeoJsonLineStringCoordinates<TCoordinates> where TCoordinates : GeoJsonCoordinates
+    /// <param name="positions">The positions.</param>
+    public GeoJsonLinearRingCoordinates(IEnumerable<TCoordinates> positions)
+        : base(positions)
     {
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJsonLinearRingCoordinates{TCoordinates}"/> class.
-        /// </summary>
-        /// <param name="positions">The positions.</param>
-        public GeoJsonLinearRingCoordinates(IEnumerable<TCoordinates> positions)
-            : base(positions)
+        if (Positions.Count < 4)
         {
-            if (Positions.Count < 4)
-            {
-                throw new ArgumentException("A linear ring requires at least 4 positions.", "positions");
-            }
-            if (!Positions.First().Equals(Positions.Last()))
-            {
-                throw new ArgumentException("The first and last positions in a linear ring must be equal.", "positions");
-            }
+            throw new ArgumentException("A linear ring requires at least 4 positions.", "positions");
+        }
+        if (!Positions.First().Equals(Positions.Last()))
+        {
+            throw new ArgumentException("The first and last positions in a linear ring must be equal.", "positions");
         }
     }
 }

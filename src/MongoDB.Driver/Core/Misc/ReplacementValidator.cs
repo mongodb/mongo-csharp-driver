@@ -16,23 +16,22 @@
 using System;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Driver.Core.Misc;
+
+internal static class ReplacementValidator
 {
-    internal static class ReplacementValidator
+    // A replacement is always sent as the value of an update field ("u" for update commands, "update" for
+    // findAndModify), and unlike an inserted document it is not written at the root of a document, so the BSON
+    // writer will happily emit whatever type it is given. The server reads an array there as an aggregation
+    // pipeline, so a loosely typed collection (for example IMongoCollection<BsonValue>) would otherwise let a
+    // BsonArray of pipeline stages be passed as a "replacement" and executed as update operators. A scalar is
+    // rejected for the same reason: it is not a replacement, and it only produces a confusing server error.
+    public static void EnsureIsValidReplacement(object replacement, string paramName)
     {
-        // A replacement is always sent as the value of an update field ("u" for update commands, "update" for
-        // findAndModify), and unlike an inserted document it is not written at the root of a document, so the BSON
-        // writer will happily emit whatever type it is given. The server reads an array there as an aggregation
-        // pipeline, so a loosely typed collection (for example IMongoCollection<BsonValue>) would otherwise let a
-        // BsonArray of pipeline stages be passed as a "replacement" and executed as update operators. A scalar is
-        // rejected for the same reason: it is not a replacement, and it only produces a confusing server error.
-        public static void EnsureIsValidReplacement(object replacement, string paramName)
+        if (replacement is BsonValue bsonValue && bsonValue.BsonType != BsonType.Document)
         {
-            if (replacement is BsonValue bsonValue && bsonValue.BsonType != BsonType.Document)
-            {
-                var message = string.Format("A replacement must be a document, not a {0}.", bsonValue.BsonType);
-                throw new ArgumentException(message, paramName);
-            }
+            var message = string.Format("A replacement must be a document, not a {0}.", bsonValue.BsonType);
+            throw new ArgumentException(message, paramName);
         }
     }
 }

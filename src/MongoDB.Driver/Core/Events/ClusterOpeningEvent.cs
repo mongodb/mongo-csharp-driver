@@ -17,54 +17,52 @@ using System;
 using MongoDB.Driver.Core.Clusters;
 using MongoDB.Driver.Core.Configuration;
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Driver.Core.Events;
+
+/// <summary>
+/// Occurs before a cluster is opened.
+/// </summary>
+public struct ClusterOpeningEvent : IEvent
 {
+    private readonly ClusterId _clusterId;
+    private readonly ClusterSettings _clusterSettings;
+    private readonly DateTime _timestamp;
+
     /// <summary>
-    /// Occurs before a cluster is opened.
+    /// Initializes a new instance of the <see cref="ClusterOpeningEvent"/> struct.
     /// </summary>
-    public struct ClusterOpeningEvent : IEvent
+    /// <param name="clusterId">The cluster identifier.</param>
+    /// <param name="clusterSettings">The cluster settings.</param>
+    public ClusterOpeningEvent(ClusterId clusterId, ClusterSettings clusterSettings)
     {
-        private readonly ClusterId _clusterId;
-        private readonly ClusterSettings _clusterSettings;
-        private readonly DateTime _timestamp;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ClusterOpeningEvent"/> struct.
-        /// </summary>
-        /// <param name="clusterId">The cluster identifier.</param>
-        /// <param name="clusterSettings">The cluster settings.</param>
-        public ClusterOpeningEvent(ClusterId clusterId, ClusterSettings clusterSettings)
-        {
-            _clusterId = clusterId;
-            _clusterSettings = clusterSettings;
-            _timestamp = DateTime.UtcNow;
-        }
-
-        /// <summary>
-        /// Gets the cluster identifier.
-        /// </summary>
-        public ClusterId ClusterId
-        {
-            get { return _clusterId; }
-        }
-
-        /// <summary>
-        /// Gets the cluster settings.
-        /// </summary>
-        public ClusterSettings ClusterSettings
-        {
-            get { return _clusterSettings; }
-        }
-
-        /// <summary>
-        /// Gets the timestamp.
-        /// </summary>
-        public DateTime Timestamp
-        {
-            get { return _timestamp; }
-        }
-
-        // explicit interface implementations
-        EventType IEvent.Type => EventType.ClusterOpening;
+        _clusterId = clusterId;
+        _clusterSettings = clusterSettings;
+        _timestamp = DateTime.UtcNow;
     }
+
+    /// <summary>
+    /// Gets the cluster identifier.
+    /// </summary>
+    public ClusterId ClusterId
+    {
+        get { return _clusterId; }
+    }
+
+    /// <summary>
+    /// Gets the cluster settings.
+    /// </summary>
+    public ClusterSettings ClusterSettings
+    {
+        get { return _clusterSettings; }
+    }
+
+    /// <summary>
+    /// Gets the timestamp.
+    /// </summary>
+    public DateTime Timestamp
+    {
+        get { return _timestamp; }
+    }
+
+    EventType IEvent.Type => EventType.ClusterOpening;
 }

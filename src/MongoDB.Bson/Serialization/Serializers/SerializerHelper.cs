@@ -17,192 +17,183 @@ using System;
 using System.Linq;
 using MongoDB.Bson.IO;
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a helper for serializers.
+/// </summary>
+public class SerializerHelper
 {
+    private readonly long _extraMemberFlag;
+    private readonly Member[] _members;
+    private readonly long _requiredMemberFlags;
+    private readonly BsonTrie<long> _trie;
+
     /// <summary>
-    /// Represents a helper for serializers.
+    /// Initializes a new instance of the <see cref="SerializerHelper"/> class.
     /// </summary>
-    public class SerializerHelper
+    /// <param name="members">The members.</param>
+    public SerializerHelper(params Member[] members)
     {
-        // private fields
-        private readonly long _extraMemberFlag;
-        private readonly Member[] _members;
-        private readonly long _requiredMemberFlags;
-        private readonly BsonTrie<long> _trie;
-
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="SerializerHelper"/> class.
-        /// </summary>
-        /// <param name="members">The members.</param>
-        public SerializerHelper(params Member[] members)
+        if (members == null)
         {
-            if (members == null)
+            throw new ArgumentNullException("members");
+        }
+        if (members.Length > 64)
+        {
+            throw new ArgumentException("SerializerHelper supports a maximum of 64 members.", "members");
+        }
+
+        _members = members;
+        _trie = new BsonTrie<long>();
+
+        foreach (var member in members)
+        {
+            if (!member.IsOptional)
             {
-                throw new ArgumentNullException("members");
+                _requiredMemberFlags |= member.Flag;
             }
-            if (members.Length > 64)
+
+            if (member.ElementName == "*")
             {
-                throw new ArgumentException("SerializerHelper supports a maximum of 64 members.", "members");
+                _extraMemberFlag = member.Flag;
             }
-
-            _members = members;
-            _trie = new BsonTrie<long>();
-
-            foreach (var member in members)
+            else
             {
-                if (!member.IsOptional)
-                {
-                    _requiredMemberFlags |= member.Flag;
-                }
+                _trie.Add(member.ElementName, member.Flag);
+            }
+        }
+    }
 
-                if (member.ElementName == "*")
+    /// <summary>
+    /// Deserializes the members.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="memberHandler">The member handler.</param>
+    /// <returns>The found member flags.</returns>
+    public long DeserializeMembers(BsonDeserializationContext context, Action<string, long> memberHandler)
+    {
+        var reader = context.Reader;
+        var foundMemberFlags = 0L;
+
+        reader.ReadStartDocument();
+        var trieDecoder = new TrieNameDecoder<long>(_trie);
+        while (reader.ReadBsonType() != 0)
+        {
+            var elementName = reader.ReadName(trieDecoder);
+
+            long memberFlag;
+            if (trieDecoder.Found)
+            {
+                memberFlag = trieDecoder.Value;
+            }
+            else
+            {
+                if (_extraMemberFlag == 0)
                 {
-                    _extraMemberFlag = member.Flag;
+                    throw new BsonSerializationException(string.Format(
+                        "Invalid element: '{0}'.", elementName));
                 }
                 else
                 {
-                    _trie.Add(member.ElementName, member.Flag);
+                    memberFlag = _extraMemberFlag;
                 }
             }
+
+            memberHandler(elementName, memberFlag);
+            foundMemberFlags |= memberFlag;
+        }
+        reader.ReadEndDocument();
+
+        var missingRequiredMemberFlags = _requiredMemberFlags & ~foundMemberFlags;
+        if (missingRequiredMemberFlags != 0)
+        {
+            var missingRequiredMember = FindFirstMissingRequiredMember(missingRequiredMemberFlags);
+            throw new BsonSerializationException(string.Format(
+               "Missing element: '{0}'.", missingRequiredMember.ElementName));
         }
 
-        // public methods
+        return foundMemberFlags;
+    }
+
+    private Member FindFirstMissingRequiredMember(long missingRequiredMemberFlags)
+    {
+        foreach (var member in _members)
+        {
+            if ((member.Flag & missingRequiredMemberFlags) != 0)
+            {
+                return member;
+            }
+        }
+        throw new BsonInternalException();
+    }
+
+    /// <summary>
+    /// Represents information about a member.
+    /// </summary>
+    public class Member
+    {
+        private static readonly long[] s_validFlags = Enumerable.Range(0, 64).Select(i => 1L << i).ToArray();
+
+        private readonly string _elementName;
+        private readonly long _flag;
+        private readonly bool _isOptional;
+
+        // constuctors
         /// <summary>
-        /// Deserializes the members.
+        /// Initializes a new instance of the <see cref="Member" /> class.
         /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="memberHandler">The member handler.</param>
-        /// <returns>The found member flags.</returns>
-        public long DeserializeMembers(BsonDeserializationContext context, Action<string, long> memberHandler)
+        /// <param name="elementName">The name of the element.</param>
+        /// <param name="flag">The flag.</param>
+        /// <param name="isOptional">Whether the member is optional.</param>
+        public Member(
+            string elementName,
+            long flag,
+            bool isOptional = false)
         {
-            var reader = context.Reader;
-            var foundMemberFlags = 0L;
-
-            reader.ReadStartDocument();
-            var trieDecoder = new TrieNameDecoder<long>(_trie);
-            while (reader.ReadBsonType() != 0)
+            if (string.IsNullOrEmpty(elementName))
             {
-                var elementName = reader.ReadName(trieDecoder);
-
-                long memberFlag;
-                if (trieDecoder.Found)
-                {
-                    memberFlag = trieDecoder.Value;
-                }
-                else
-                {
-                    if (_extraMemberFlag == 0)
-                    {
-                        throw new BsonSerializationException(string.Format(
-                            "Invalid element: '{0}'.", elementName));
-                    }
-                    else
-                    {
-                        memberFlag = _extraMemberFlag;
-                    }
-                }
-
-                memberHandler(elementName, memberFlag);
-                foundMemberFlags |= memberFlag;
+                throw new ArgumentException(string.Format("Invalid element name: '{0}'.", elementName));
             }
-            reader.ReadEndDocument();
-
-            var missingRequiredMemberFlags = _requiredMemberFlags & ~foundMemberFlags;
-            if (missingRequiredMemberFlags != 0)
+            if (!s_validFlags.Contains(flag))
             {
-                var missingRequiredMember = FindFirstMissingRequiredMember(missingRequiredMemberFlags);
-                throw new BsonSerializationException(string.Format(
-                   "Missing element: '{0}'.", missingRequiredMember.ElementName));
+                throw new ArgumentException(string.Format("Invalid member flag: {0:x}.", flag));
             }
 
-            return foundMemberFlags;
+            _elementName = elementName;
+            _flag = flag;
+            _isOptional = isOptional;
         }
 
-        // private methods
-        private Member FindFirstMissingRequiredMember(long missingRequiredMemberFlags)
-        {
-            foreach (var member in _members)
-            {
-                if ((member.Flag & missingRequiredMemberFlags) != 0)
-                {
-                    return member;
-                }
-            }
-            throw new BsonInternalException();
-        }
-
-        // nested types
         /// <summary>
-        /// Represents information about a member.
+        /// Gets the flag.
         /// </summary>
-        public class Member
+        /// <value>
+        /// The flag.
+        /// </value>
+        public long Flag
         {
-            // private static fields
-            private static readonly long[] __validFlags = Enumerable.Range(0, 64).Select(i => 1L << i).ToArray();
+            get { return _flag; }
+        }
 
-            // private fields
-            private readonly string _elementName;
-            private readonly long _flag;
-            private readonly bool _isOptional;
+        /// <summary>
+        /// Gets the name of the element.
+        /// </summary>
+        /// <value>
+        /// The name of the element.
+        /// </value>
+        public string ElementName
+        {
+            get { return _elementName; }
+        }
 
-            // constuctors
-            /// <summary>
-            /// Initializes a new instance of the <see cref="Member" /> class.
-            /// </summary>
-            /// <param name="elementName">The name of the element.</param>
-            /// <param name="flag">The flag.</param>
-            /// <param name="isOptional">Whether the member is optional.</param>
-            public Member(
-                string elementName,
-                long flag,
-                bool isOptional = false)
-            {
-                if (string.IsNullOrEmpty(elementName))
-                {
-                    throw new ArgumentException(string.Format("Invalid element name: '{0}'.", elementName));
-                }
-                if (!__validFlags.Contains(flag))
-                {
-                    throw new ArgumentException(string.Format("Invalid member flag: {0:x}.", flag));
-                }
-
-                _elementName = elementName;
-                _flag = flag;
-                _isOptional = isOptional;
-            }
-
-            // public properties
-            /// <summary>
-            /// Gets the flag.
-            /// </summary>
-            /// <value>
-            /// The flag.
-            /// </value>
-            public long Flag
-            {
-                get { return _flag; }
-            }
-
-            /// <summary>
-            /// Gets the name of the element.
-            /// </summary>
-            /// <value>
-            /// The name of the element.
-            /// </value>
-            public string ElementName
-            {
-                get { return _elementName; }
-            }
-
-            /// <summary>
-            /// Gets a value indicating whether this member is optional.
-            /// </summary>
-            /// <value>Whether this member is optional.</value>
-            public bool IsOptional
-            {
-                get { return _isOptional; }
-            }
+        /// <summary>
+        /// Gets a value indicating whether this member is optional.
+        /// </summary>
+        /// <value>Whether this member is optional.</value>
+        public bool IsOptional
+        {
+            get { return _isOptional; }
         }
     }
 }

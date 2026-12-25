@@ -18,66 +18,61 @@ using System.Threading.Tasks;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Driver.Core.Bindings;
+
+internal sealed class ChannelChannelSource : IChannelSource
 {
-    internal sealed class ChannelChannelSource : IChannelSource
+    private readonly IChannelHandle _channel;
+    private bool _disposed;
+    private readonly IServer _server;
+
+    public ChannelChannelSource(IServer server, IChannelHandle channel)
     {
-        // fields
-        private readonly IChannelHandle _channel;
-        private bool _disposed;
-        private readonly IServer _server;
+        _server = Ensure.IsNotNull(server, nameof(server));
+        _channel = Ensure.IsNotNull(channel, nameof(channel));
+    }
 
-        // constructors
-        public ChannelChannelSource(IServer server, IChannelHandle channel)
+    public IServer Server
+    {
+        get { return _server; }
+    }
+
+    public ServerDescription ServerDescription
+    {
+        get { return _server.Description; }
+    }
+
+    public void Dispose()
+    {
+        if (!_disposed)
         {
-            _server = Ensure.IsNotNull(server, nameof(server));
-            _channel = Ensure.IsNotNull(channel, nameof(channel));
+            _channel.Dispose();
+            _disposed = true;
         }
+    }
 
-        // properties
-        public IServer Server
-        {
-            get { return _server; }
-        }
+    public IChannelHandle GetChannel(OperationContext operationContext)
+    {
+        ThrowIfDisposed();
+        return GetChannelHelper();
+    }
 
-        public ServerDescription ServerDescription
-        {
-            get { return _server.Description; }
-        }
+    public Task<IChannelHandle> GetChannelAsync(OperationContext operationContext)
+    {
+        ThrowIfDisposed();
+        return Task.FromResult(GetChannelHelper());
+    }
 
-        // methods
-        public void Dispose()
-        {
-            if (!_disposed)
-            {
-                _channel.Dispose();
-                _disposed = true;
-            }
-        }
+    private IChannelHandle GetChannelHelper()
+    {
+        return _channel.Fork();
+    }
 
-        public IChannelHandle GetChannel(OperationContext operationContext)
+    private void ThrowIfDisposed()
+    {
+        if (_disposed)
         {
-            ThrowIfDisposed();
-            return GetChannelHelper();
-        }
-
-        public Task<IChannelHandle> GetChannelAsync(OperationContext operationContext)
-        {
-            ThrowIfDisposed();
-            return Task.FromResult(GetChannelHelper());
-        }
-
-        private IChannelHandle GetChannelHelper()
-        {
-            return _channel.Fork();
-        }
-
-        private void ThrowIfDisposed()
-        {
-            if (_disposed)
-            {
-                throw new ObjectDisposedException(GetType().FullName);
-            }
+            throw new ObjectDisposedException(GetType().FullName);
         }
     }
 }

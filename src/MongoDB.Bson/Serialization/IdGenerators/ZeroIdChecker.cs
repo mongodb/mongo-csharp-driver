@@ -15,43 +15,40 @@
 
 using System;
 
-namespace MongoDB.Bson.Serialization.IdGenerators
+namespace MongoDB.Bson.Serialization.IdGenerators;
+
+/// <summary>
+/// Represents an Id generator that only checks that the Id is not all zeros.
+/// </summary>
+/// <typeparam name="T">The type of the Id.</typeparam>
+// TODO: is it worth trying to remove the dependency on IEquatable<T>?
+public class ZeroIdChecker<T> : IIdGenerator where T : struct, IEquatable<T>
 {
     /// <summary>
-    /// Represents an Id generator that only checks that the Id is not all zeros.
+    /// Initializes a new instance of the ZeroIdChecker class.
     /// </summary>
-    /// <typeparam name="T">The type of the Id.</typeparam>
-    // TODO: is it worth trying to remove the dependency on IEquatable<T>?
-    public class ZeroIdChecker<T> : IIdGenerator where T : struct, IEquatable<T>
+    public ZeroIdChecker()
     {
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the ZeroIdChecker class.
-        /// </summary>
-        public ZeroIdChecker()
-        {
-        }
+    }
 
-        // public methods
-        /// <summary>
-        /// Generates an Id for a document.
-        /// </summary>
-        /// <param name="container">The container of the document (will be a MongoCollection when called from the C# driver). </param>
-        /// <param name="document">The document.</param>
-        /// <returns>An Id.</returns>
-        public object GenerateId(object container, object document)
-        {
-            throw new InvalidOperationException("Id cannot be default value (all zeros).");
-        }
+    /// <summary>
+    /// Generates an Id for a document.
+    /// </summary>
+    /// <param name="container">The container of the document (will be a MongoCollection when called from the C# driver). </param>
+    /// <param name="document">The document.</param>
+    /// <returns>An Id.</returns>
+    public object GenerateId(object container, object document)
+    {
+        throw new InvalidOperationException("Id cannot be default value (all zeros).");
+    }
 
-        /// <summary>
-        /// Tests whether an Id is empty.
-        /// </summary>
-        /// <param name="id">The Id.</param>
-        /// <returns>True if the Id is empty.</returns>
-        public bool IsEmpty(object id)
-        {
-            return id == null || ((T)id).Equals(default(T));
-        }
+    /// <summary>
+    /// Tests whether an Id is empty.
+    /// </summary>
+    /// <param name="id">The Id.</param>
+    /// <returns>True if the Id is empty.</returns>
+    public bool IsEmpty(object id)
+    {
+        return id == null || ((T)id).Equals(default(T));
     }
 }

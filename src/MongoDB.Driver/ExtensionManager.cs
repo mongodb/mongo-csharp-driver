@@ -16,21 +16,20 @@
 using MongoDB.Driver.Authentication;
 using MongoDB.Driver.Encryption;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+internal sealed class ExtensionManager : IExtensionManager
 {
-    internal sealed class ExtensionManager : IExtensionManager
+    public ExtensionManager()
     {
-        public ExtensionManager()
-        {
-            SaslMechanisms = SaslMechanismRegistry.CreateDefaultInstance();
-            KmsProviders = KmsProviderRegistry.CreateDefaultInstance();
-            AutoEncryptionProvider = AutoEncryptionProviderRegistry.CreateDefaultInstance();
-        }
-
-        public ISaslMechanismRegistry SaslMechanisms { get; }
-
-        public IKmsProviderRegistry KmsProviders { get; }
-
-        public IAutoEncryptionProviderRegistry AutoEncryptionProvider { get; }
+        SaslMechanisms = SaslMechanismRegistry.CreateDefaultInstance();
+        KmsProviders = KmsProviderRegistry.CreateDefaultInstance();
+        AutoEncryptionProvider = AutoEncryptionProviderRegistry.CreateDefaultInstance();
     }
+
+    public ISaslMechanismRegistry SaslMechanisms { get; }
+
+    public IKmsProviderRegistry KmsProviders { get; }
+
+    public IAutoEncryptionProviderRegistry AutoEncryptionProvider { get; }
 }

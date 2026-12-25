@@ -18,53 +18,51 @@ using System.Linq;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Clusters.ServerSelectors
+namespace MongoDB.Driver.Core.Clusters.ServerSelectors;
+
+internal sealed class OperationsCountServerSelector : IServerSelector
 {
-    internal sealed class OperationsCountServerSelector : IServerSelector
+    private IReadOnlyList<IClusterableServer> _clusterableServers;
+
+    public OperationsCountServerSelector(IReadOnlyList<IClusterableServer> clusterableServers)
     {
-        private IReadOnlyList<IClusterableServer> _clusterableServers;
-
-        public OperationsCountServerSelector(IReadOnlyList<IClusterableServer> clusterableServers)
-        {
-            _clusterableServers = clusterableServers;
-        }
-
-        // methods
-        /// <inheritdoc/>
-        public IEnumerable<ServerDescription> SelectServers(ClusterDescription cluster, IEnumerable<ServerDescription> servers)
-        {
-            var list = servers.ToList();
-            switch (list.Count)
-            {
-                case 0:
-                case 1:
-                    return list;
-                default:
-                    {
-                        // Follow the "Power of Two Choices" approach
-                        // https://web.archive.org/web/20191212194243/https://www.nginx.com/blog/nginx-power-of-two-choices-load-balancing-algorithm/
-                        var index1 = ThreadStaticRandom.Next(list.Count);
-                        var index2 = (index1 + 1 + ThreadStaticRandom.Next(list.Count - 1)) % list.Count;
-
-                        var endpoint1 = list[index1].EndPoint;
-                        var endpoint2 = list[index2].EndPoint;
-                        var server1 = _clusterableServers.First(s => EndPointHelper.Equals(s.Description.EndPoint, endpoint1));
-                        var server2 = _clusterableServers.First(s => EndPointHelper.Equals(s.Description.EndPoint, endpoint2));
-
-                        var selectedServer = server1.OutstandingOperationsCount < server2.OutstandingOperationsCount ? server1 : server2;
-
-                        return new[] { selectedServer.Description };
-                    }
-            }
-        }
-
-        public void PopulateServers(IReadOnlyList<IClusterableServer> clusterableServers)
-        {
-            _clusterableServers = clusterableServers;
-        }
-
-        /// <inheritdoc/>
-        public override string ToString() =>
-            nameof(OperationsCountServerSelector);
+        _clusterableServers = clusterableServers;
     }
+
+    /// <inheritdoc/>
+    public IEnumerable<ServerDescription> SelectServers(ClusterDescription cluster, IEnumerable<ServerDescription> servers)
+    {
+        var list = servers.ToList();
+        switch (list.Count)
+        {
+            case 0:
+            case 1:
+                return list;
+            default:
+                {
+                    // Follow the "Power of Two Choices" approach
+                    // https://web.archive.org/web/20191212194243/https://www.nginx.com/blog/nginx-power-of-two-choices-load-balancing-algorithm/
+                    var index1 = ThreadStaticRandom.Next(list.Count);
+                    var index2 = (index1 + 1 + ThreadStaticRandom.Next(list.Count - 1)) % list.Count;
+
+                    var endpoint1 = list[index1].EndPoint;
+                    var endpoint2 = list[index2].EndPoint;
+                    var server1 = _clusterableServers.First(s => EndPointHelper.Equals(s.Description.EndPoint, endpoint1));
+                    var server2 = _clusterableServers.First(s => EndPointHelper.Equals(s.Description.EndPoint, endpoint2));
+
+                    var selectedServer = server1.OutstandingOperationsCount < server2.OutstandingOperationsCount ? server1 : server2;
+
+                    return new[] { selectedServer.Description };
+                }
+        }
+    }
+
+    public void PopulateServers(IReadOnlyList<IClusterableServer> clusterableServers)
+    {
+        _clusterableServers = clusterableServers;
+    }
+
+    /// <inheritdoc/>
+    public override string ToString() =>
+        nameof(OperationsCountServerSelector);
 }

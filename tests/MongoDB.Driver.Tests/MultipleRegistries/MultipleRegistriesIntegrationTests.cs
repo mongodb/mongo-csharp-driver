@@ -391,8 +391,6 @@ public class MultipleRegistriesIntegrationTests
         retrievedTyped.Name.Should().Be("Mario");
     }
 
-    // Helpers
-
     private static IMongoCollection<BsonDocument> GetUntypedCollection(IMongoClient client) =>
         client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName)
             .GetCollection<BsonDocument>(DriverTestConfiguration.CollectionNamespace.CollectionName);

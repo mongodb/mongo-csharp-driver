@@ -17,55 +17,51 @@ using System;
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver.GeoJsonObjectModel.Serializers;
 
-namespace MongoDB.Driver.GeoJsonObjectModel
+namespace MongoDB.Driver.GeoJsonObjectModel;
+
+/// <summary>
+/// Represents a GeoJson bounding box.
+/// </summary>
+/// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
+[BsonSerializer(typeof(GeoJsonBoundingBoxSerializer<>))]
+public class GeoJsonBoundingBox<TCoordinates> where TCoordinates : GeoJsonCoordinates
 {
+    private readonly TCoordinates _max;
+    private readonly TCoordinates _min;
+
     /// <summary>
-    /// Represents a GeoJson bounding box.
+    /// Initializes a new instance of the <see cref="GeoJsonBoundingBox{TCoordinates}"/> class.
     /// </summary>
-    /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
-    [BsonSerializer(typeof(GeoJsonBoundingBoxSerializer<>))]
-    public class GeoJsonBoundingBox<TCoordinates> where TCoordinates : GeoJsonCoordinates
+    /// <param name="min">The min.</param>
+    /// <param name="max">The max.</param>
+    public GeoJsonBoundingBox(TCoordinates min, TCoordinates max)
     {
-        // private fields
-        private readonly TCoordinates _max;
-        private readonly TCoordinates _min;
-
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJsonBoundingBox{TCoordinates}"/> class.
-        /// </summary>
-        /// <param name="min">The min.</param>
-        /// <param name="max">The max.</param>
-        public GeoJsonBoundingBox(TCoordinates min, TCoordinates max)
+        if (min == null)
         {
-            if (min == null)
-            {
-                throw new ArgumentNullException("min");
-            }
-            if (max == null)
-            {
-                throw new ArgumentNullException("max");
-            }
-
-            _min = min;
-            _max = max;
+            throw new ArgumentNullException("min");
+        }
+        if (max == null)
+        {
+            throw new ArgumentNullException("max");
         }
 
-        // public properties
-        /// <summary>
-        /// Gets the max.
-        /// </summary>
-        public TCoordinates Max
-        {
-            get { return _max; }
-        }
+        _min = min;
+        _max = max;
+    }
 
-        /// <summary>
-        /// Gets the min.
-        /// </summary>
-        public TCoordinates Min
-        {
-            get { return _min; }
-        }
+    /// <summary>
+    /// Gets the max.
+    /// </summary>
+    public TCoordinates Max
+    {
+        get { return _max; }
+    }
+
+    /// <summary>
+    /// Gets the min.
+    /// </summary>
+    public TCoordinates Min
+    {
+        get { return _min; }
     }
 }

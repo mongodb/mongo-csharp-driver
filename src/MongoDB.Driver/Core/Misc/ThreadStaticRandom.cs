@@ -15,25 +15,22 @@
 
 using System;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Driver.Core.Misc;
+
+internal static class ThreadStaticRandom
 {
-    internal static class ThreadStaticRandom
+    [ThreadStatic]
+    private static Random s_threadStaticRandom;
+
+    public static int Next(int maxValue)
     {
-        // static fields
-        [ThreadStatic]
-        private static Random __threadStaticRandom;
+        s_threadStaticRandom ??= new Random();
+        return s_threadStaticRandom.Next(maxValue);
+    }
 
-        // static methods
-        public static int Next(int maxValue)
-        {
-            __threadStaticRandom ??= new Random();
-            return __threadStaticRandom.Next(maxValue);
-        }
-
-        public static double NextDouble()
-        {
-            __threadStaticRandom ??= new Random();
-            return __threadStaticRandom.NextDouble();
-        }
+    public static double NextDouble()
+    {
+        s_threadStaticRandom ??= new Random();
+        return s_threadStaticRandom.NextDouble();
     }
 }

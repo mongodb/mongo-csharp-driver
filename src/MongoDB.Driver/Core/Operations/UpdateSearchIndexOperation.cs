@@ -23,134 +23,132 @@ using MongoDB.Driver.Core.Events;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+internal sealed class UpdateSearchIndexOperation : IWriteOperation<BsonDocument>, IRetryableWriteOperation<BsonDocument>
 {
-    internal sealed class UpdateSearchIndexOperation : IWriteOperation<BsonDocument>, IRetryableWriteOperation<BsonDocument>
+    private readonly CollectionNamespace _collectionNamespace;
+    private readonly BsonDocument _definition;
+    private bool _enableOverloadRetargeting;
+    private readonly string _indexName;
+    private int _maxAdaptiveRetries;
+    private readonly MessageEncoderSettings _messageEncoderSettings;
+    private bool _retryRequested;
+    private WriteConcern _writeConcern;
+
+    public UpdateSearchIndexOperation(
+        CollectionNamespace collectionNamespace,
+        string indexName,
+        BsonDocument definition,
+        MessageEncoderSettings messageEncoderSettings)
     {
-        // fields
-        private readonly CollectionNamespace _collectionNamespace;
-        private readonly BsonDocument _definition;
-        private bool _enableOverloadRetargeting;
-        private readonly string _indexName;
-        private int _maxAdaptiveRetries;
-        private readonly MessageEncoderSettings _messageEncoderSettings;
-        private bool _retryRequested;
-        private WriteConcern _writeConcern;
+        _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
+        _indexName = Ensure.IsNotNullOrEmpty(indexName, nameof(indexName));
+        _definition = Ensure.IsNotNull(definition, nameof(definition));
+        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings, nameof(messageEncoderSettings));
+    }
 
-        public UpdateSearchIndexOperation(
-            CollectionNamespace collectionNamespace,
-            string indexName,
-            BsonDocument definition,
-            MessageEncoderSettings messageEncoderSettings)
+    public WriteConcern WriteConcern
+    {
+        get { return _writeConcern; }
+        set { _writeConcern = value; }
+    }
+
+    public bool EnableOverloadRetargeting
+    {
+        get { return _enableOverloadRetargeting; }
+        set { _enableOverloadRetargeting = value; }
+    }
+
+    public bool IsOperationRetryable => false;
+
+    public int MaxAdaptiveRetries
+    {
+        get { return _maxAdaptiveRetries; }
+        set { _maxAdaptiveRetries = value; }
+    }
+
+    public bool RetryRequested
+    {
+        get { return _retryRequested; }
+        set { _retryRequested = value; }
+    }
+
+    public string OperationName => "updateSearchIndex";
+
+    public BsonDocument Execute(OperationContext operationContext, IWriteBinding binding)
+    {
+        using (BeginOperation())
         {
-            _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
-            _indexName = Ensure.IsNotNullOrEmpty(indexName, nameof(indexName));
-            _definition = Ensure.IsNotNull(definition, nameof(definition));
-            _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings, nameof(messageEncoderSettings));
+            return RetryableWriteOperationExecutor.Execute(operationContext, this, binding, retryRequested: RetryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting);
         }
+    }
 
-        public WriteConcern WriteConcern
+    public BsonDocument Execute(OperationContext operationContext, RetryableWriteContext context)
+    {
+        using (BeginOperation())
         {
-            get { return _writeConcern; }
-            set { _writeConcern = value; }
+            return RetryableWriteOperationExecutor.Execute(operationContext, this, context);
         }
+    }
 
-        public bool EnableOverloadRetargeting
+    public Task<BsonDocument> ExecuteAsync(OperationContext operationContext, IWriteBinding binding)
+    {
+        using (BeginOperation())
         {
-            get { return _enableOverloadRetargeting; }
-            set { _enableOverloadRetargeting = value; }
+            return RetryableWriteOperationExecutor.ExecuteAsync(operationContext, this, binding, retryRequested: RetryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting);
         }
+    }
 
-        public bool IsOperationRetryable => false;
-
-        public int MaxAdaptiveRetries
+    public Task<BsonDocument> ExecuteAsync(OperationContext operationContext, RetryableWriteContext context)
+    {
+        using (BeginOperation())
         {
-            get { return _maxAdaptiveRetries; }
-            set { _maxAdaptiveRetries = value; }
+            return RetryableWriteOperationExecutor.ExecuteAsync(operationContext, this, context);
         }
+    }
 
-        public bool RetryRequested
+    public BsonDocument ExecuteAttempt(OperationContext operationContext, RetryableWriteContext context, int attempt, long? transactionNumber)
+    {
+        var binding = context.Binding;
+        var channelSource = context.ChannelSource;
+        var channel = context.Channel;
+
+        using (var channelBinding = new ChannelReadWriteBinding(channelSource.Server, channel))
         {
-            get { return _retryRequested; }
-            set { _retryRequested = value; }
+            var operation = CreateOperation(operationContext, channel.ConnectionDescription, transactionNumber);
+            return operation.Execute(operationContext, channelBinding);
         }
+    }
 
-        public string OperationName => "updateSearchIndex";
+    public async Task<BsonDocument> ExecuteAttemptAsync(OperationContext operationContext, RetryableWriteContext context, int attempt, long? transactionNumber)
+    {
+        var binding = context.Binding;
+        var channelSource = context.ChannelSource;
+        var channel = context.Channel;
 
-        public BsonDocument Execute(OperationContext operationContext, IWriteBinding binding)
+        using (var channelBinding = new ChannelReadWriteBinding(channelSource.Server, channel))
         {
-            using (BeginOperation())
-            {
-                return RetryableWriteOperationExecutor.Execute(operationContext, this, binding, retryRequested: RetryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting);
-            }
+            var operation = CreateOperation(operationContext, channel.ConnectionDescription, transactionNumber);
+            return await operation.ExecuteAsync(operationContext, channelBinding).ConfigureAwait(false);
         }
+    }
 
-        public BsonDocument Execute(OperationContext operationContext, RetryableWriteContext context)
+    internal BsonDocument CreateCommand(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber)
+    {
+        return new BsonDocument
         {
-            using (BeginOperation())
-            {
-                return RetryableWriteOperationExecutor.Execute(operationContext, this, context);
-            }
-        }
+            { "updateSearchIndex", _collectionNamespace.CollectionName },
+            { "name", _indexName },
+            { "definition", _definition }
+        };
+    }
 
-        public Task<BsonDocument> ExecuteAsync(OperationContext operationContext, IWriteBinding binding)
-        {
-            using (BeginOperation())
-            {
-                return RetryableWriteOperationExecutor.ExecuteAsync(operationContext, this, binding, retryRequested: RetryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting);
-            }
-        }
+    private IDisposable BeginOperation() => EventContext.BeginOperation("updateSearchIndex");
 
-        public Task<BsonDocument> ExecuteAsync(OperationContext operationContext, RetryableWriteContext context)
-        {
-            using (BeginOperation())
-            {
-                return RetryableWriteOperationExecutor.ExecuteAsync(operationContext, this, context);
-            }
-        }
-
-        public BsonDocument ExecuteAttempt(OperationContext operationContext, RetryableWriteContext context, int attempt, long? transactionNumber)
-        {
-            var binding = context.Binding;
-            var channelSource = context.ChannelSource;
-            var channel = context.Channel;
-
-            using (var channelBinding = new ChannelReadWriteBinding(channelSource.Server, channel))
-            {
-                var operation = CreateOperation(operationContext, channel.ConnectionDescription, transactionNumber);
-                return operation.Execute(operationContext, channelBinding);
-            }
-        }
-
-        public async Task<BsonDocument> ExecuteAttemptAsync(OperationContext operationContext, RetryableWriteContext context, int attempt, long? transactionNumber)
-        {
-            var binding = context.Binding;
-            var channelSource = context.ChannelSource;
-            var channel = context.Channel;
-
-            using (var channelBinding = new ChannelReadWriteBinding(channelSource.Server, channel))
-            {
-                var operation = CreateOperation(operationContext, channel.ConnectionDescription, transactionNumber);
-                return await operation.ExecuteAsync(operationContext, channelBinding).ConfigureAwait(false);
-            }
-        }
-
-        internal BsonDocument CreateCommand(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber)
-        {
-            return new BsonDocument
-            {
-                { "updateSearchIndex", _collectionNamespace.CollectionName },
-                { "name", _indexName },
-                { "definition", _definition }
-            };
-        }
-
-        private IDisposable BeginOperation() => EventContext.BeginOperation("updateSearchIndex");
-
-        private WriteCommandOperation<BsonDocument> CreateOperation(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber)
-        {
-            var command = CreateCommand(operationContext, connectionDescription, transactionNumber);
-            return new WriteCommandOperation<BsonDocument>(_collectionNamespace.DatabaseNamespace, command, BsonDocumentSerializer.Instance, _messageEncoderSettings, OperationName);
-        }
+    private WriteCommandOperation<BsonDocument> CreateOperation(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber)
+    {
+        var command = CreateCommand(operationContext, connectionDescription, transactionNumber);
+        return new WriteCommandOperation<BsonDocument>(_collectionNamespace.DatabaseNamespace, command, BsonDocumentSerializer.Instance, _messageEncoderSettings, OperationName);
     }
 }

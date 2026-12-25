@@ -16,46 +16,41 @@
 using System;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Bson.Serialization.Attributes
+namespace MongoDB.Bson.Serialization.Attributes;
+
+/// <summary>
+/// Specifies the Guid representation to use with the GuidSerializer for this member.
+/// </summary>
+[AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
+public class BsonGuidRepresentationAttribute : BsonSerializationOptionsAttribute
 {
+    private readonly GuidRepresentation _guidRepresentation;
+
     /// <summary>
-    /// Specifies the Guid representation to use with the GuidSerializer for this member.
+    /// Initializes a new instance of the BsonGuidRepresentationAttribute class.
     /// </summary>
-    [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
-    public class BsonGuidRepresentationAttribute : BsonSerializationOptionsAttribute
+    /// <param name="guidRepresentation">The Guid representation.</param>
+    public BsonGuidRepresentationAttribute(GuidRepresentation guidRepresentation)
     {
-        // private fields
-        private readonly GuidRepresentation _guidRepresentation;
+        _guidRepresentation = guidRepresentation;
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the BsonGuidRepresentationAttribute class.
-        /// </summary>
-        /// <param name="guidRepresentation">The Guid representation.</param>
-        public BsonGuidRepresentationAttribute(GuidRepresentation guidRepresentation)
+    /// <summary>
+    /// Gets the Guid representation.
+    /// </summary>
+    public GuidRepresentation GuidRepresentation
+    {
+        get { return _guidRepresentation; }
+    }
+
+    /// <inheritdoc/>
+    protected override IBsonSerializer Apply(IBsonSerializer serializer)
+    {
+        if (serializer is GuidSerializer guidSerializer)
         {
-            _guidRepresentation = guidRepresentation;
+            return guidSerializer.WithGuidRepresentation(_guidRepresentation);
         }
 
-        // public properties
-        /// <summary>
-        /// Gets the Guid representation.
-        /// </summary>
-        public GuidRepresentation GuidRepresentation
-        {
-            get { return _guidRepresentation; }
-        }
-
-        // protected methods
-        /// <inheritdoc/>
-        protected override IBsonSerializer Apply(IBsonSerializer serializer)
-        {
-            if (serializer is GuidSerializer guidSerializer)
-            {
-                return guidSerializer.WithGuidRepresentation(_guidRepresentation);
-            }
-
-            return base.Apply(serializer);
-        }
+        return base.Apply(serializer);
     }
 }

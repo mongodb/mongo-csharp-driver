@@ -13,41 +13,36 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Driver.Core.Bindings;
+
+/// <summary>
+/// A handle to a core session that should not be disposed when the handle is disposed.
+/// </summary>
+/// <seealso cref="MongoDB.Driver.Core.Bindings.ICoreSessionHandle" />
+internal sealed class NonDisposingCoreSessionHandle : WrappingCoreSession, ICoreSessionHandle
 {
+    private readonly ICoreSession _wrapped;
+
     /// <summary>
-    /// A handle to a core session that should not be disposed when the handle is disposed.
+    /// Initializes a new instance of the <see cref="NonDisposingCoreSessionHandle" /> class.
     /// </summary>
-    /// <seealso cref="MongoDB.Driver.Core.Bindings.ICoreSessionHandle" />
-    internal sealed class NonDisposingCoreSessionHandle : WrappingCoreSession, ICoreSessionHandle
+    /// <param name="wrapped">The wrapped session.</param>
+    public NonDisposingCoreSessionHandle(ICoreSession wrapped)
+        : base(wrapped, ownsWrapped: false)
     {
-        // private fields
-        private readonly ICoreSession _wrapped;
+        _wrapped = wrapped;
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="NonDisposingCoreSessionHandle" /> class.
-        /// </summary>
-        /// <param name="wrapped">The wrapped session.</param>
-        public NonDisposingCoreSessionHandle(ICoreSession wrapped)
-            : base(wrapped, ownsWrapped: false)
-        {
-            _wrapped = wrapped;
-        }
+    /// <inheritdoc />
+    public ICoreSessionHandle Fork()
+    {
+        ThrowIfDisposed();
+        return new NonDisposingCoreSessionHandle(_wrapped);
+    }
 
-        // public methods
-        /// <inheritdoc />
-        public ICoreSessionHandle Fork()
-        {
-            ThrowIfDisposed();
-            return new NonDisposingCoreSessionHandle(_wrapped);
-        }
-
-        // protected methods
-        /// <inheritdoc />
-        protected override void Dispose(bool disposing)
-        {
-            base.Dispose(disposing);
-        }
+    /// <inheritdoc />
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
     }
 }

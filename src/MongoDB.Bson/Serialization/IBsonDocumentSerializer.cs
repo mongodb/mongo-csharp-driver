@@ -14,19 +14,18 @@
  */
 
 using System.Collections.Generic;
-namespace MongoDB.Bson.Serialization
+namespace MongoDB.Bson.Serialization;
+
+/// <summary>
+/// Contract for composite serializers that contain a number of named serializers.
+/// </summary>
+public interface IBsonDocumentSerializer : IBsonSerializer
 {
     /// <summary>
-    /// Contract for composite serializers that contain a number of named serializers.
+    /// Tries to get the serialization info for a member.
     /// </summary>
-    public interface IBsonDocumentSerializer : IBsonSerializer
-    {
-        /// <summary>
-        /// Tries to get the serialization info for a member.
-        /// </summary>
-        /// <param name="memberName">Name of the member.</param>
-        /// <param name="serializationInfo">The serialization information.</param>
-        /// <returns><c>true</c> if the serialization info exists; otherwise <c>false</c>.</returns>
-        bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo);
-    }
+    /// <param name="memberName">Name of the member.</param>
+    /// <param name="serializationInfo">The serialization information.</param>
+    /// <returns><c>true</c> if the serialization info exists; otherwise <c>false</c>.</returns>
+    bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo);
 }

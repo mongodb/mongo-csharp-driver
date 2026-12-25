@@ -22,319 +22,314 @@ using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+public class RenameCollectionOperationTests : OperationTestBase
 {
-    public class RenameCollectionOperationTests : OperationTestBase
+    private readonly CollectionNamespace _newCollectionNamespace;
+
+    public RenameCollectionOperationTests()
     {
-        // fields
-        private readonly CollectionNamespace _newCollectionNamespace;
+        _databaseNamespace = CoreTestConfiguration.GetDatabaseNamespaceForTestClass(typeof(RenameCollectionOperationTests));
+        _collectionNamespace = new CollectionNamespace(_databaseNamespace, "old");
+        _newCollectionNamespace = new CollectionNamespace(_databaseNamespace, "new");
+    }
 
-        // constructors
-        public RenameCollectionOperationTests()
+    [Fact]
+    public void CollectionNamespace_get_should_return_expected_result()
+    {
+        var subject = new RenameCollectionOperation(_collectionNamespace, _newCollectionNamespace, _messageEncoderSettings);
+
+        var result = subject.CollectionNamespace;
+
+        result.Should().BeSameAs(_collectionNamespace);
+    }
+
+    [Fact]
+    public void constructor_should_initialize_subject()
+    {
+        var subject = new RenameCollectionOperation(_collectionNamespace, _newCollectionNamespace, _messageEncoderSettings);
+
+        subject.CollectionNamespace.Should().BeSameAs(_collectionNamespace);
+        subject.NewCollectionNamespace.Should().BeSameAs(_newCollectionNamespace);
+        subject.MessageEncoderSettings.Should().BeSameAs(_messageEncoderSettings);
+        subject.DropTarget.Should().NotHaveValue();
+    }
+
+    [Fact]
+    public void constructor_should_throw_when_collectionNamespace_is_null()
+    {
+        var exception = Record.Exception(() => new RenameCollectionOperation(null, _newCollectionNamespace, _messageEncoderSettings));
+
+        exception.Should().BeOfType<ArgumentNullException>().Subject
+            .ParamName.Should().Be("collectionNamespace");
+    }
+
+    [Fact]
+    public void constructor_should_throw_when_newCollectionNamespace_is_null()
+    {
+        var exception = Record.Exception(() => new RenameCollectionOperation(_collectionNamespace, null, _messageEncoderSettings));
+
+        exception.Should().BeOfType<ArgumentNullException>().Subject
+            .ParamName.Should().Be("newCollectionNamespace");
+    }
+
+    [Fact]
+    public void CreateCommand_should_return_expected_result()
+    {
+        var subject = new RenameCollectionOperation(_collectionNamespace, _newCollectionNamespace, _messageEncoderSettings);
+        var expectedResult = new BsonDocument
         {
-            _databaseNamespace = CoreTestConfiguration.GetDatabaseNamespaceForTestClass(typeof(RenameCollectionOperationTests));
-            _collectionNamespace = new CollectionNamespace(_databaseNamespace, "old");
-            _newCollectionNamespace = new CollectionNamespace(_databaseNamespace, "new");
+            { "renameCollection", _collectionNamespace.FullName },
+            { "to", _newCollectionNamespace.FullName }
+        };
+        var session = OperationTestHelper.CreateSession();
+        var connectionDescription = OperationTestHelper.CreateConnectionDescription();
+
+        using var operationContext = new OperationContext(session);
+        var result = subject.CreateCommand(operationContext, connectionDescription, null);
+
+        result.Should().Be(expectedResult);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void CreateCommand_should_return_expected_result_when_dropTarget_is_provided(
+        [Values(false, true)]
+        bool dropTarget)
+    {
+        var subject = new RenameCollectionOperation(_collectionNamespace, _newCollectionNamespace, _messageEncoderSettings)
+        {
+            DropTarget = dropTarget
+        };
+        var expectedResult = new BsonDocument
+        {
+            { "renameCollection", _collectionNamespace.FullName },
+            { "to", _newCollectionNamespace.FullName },
+            { "dropTarget", dropTarget }
+        };
+        var session = OperationTestHelper.CreateSession();
+        var connectionDescription = OperationTestHelper.CreateConnectionDescription();
+
+        using var operationContext = new OperationContext(session);
+        var result = subject.CreateCommand(operationContext, connectionDescription, null);
+
+        result.Should().Be(expectedResult);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void CreateCommand_should_return_expected_result_when_WriteConcern_is_set(
+        [Values(null, 1, 2)] int? w,
+        [Values(null, 100)] int? wtimeout,
+        [Values(true, false)] bool hasOperationTimeout
+        )
+    {
+        var writeConcern = w.HasValue ? new WriteConcern(w.Value) : null;
+        if (wtimeout.HasValue)
+        {
+            writeConcern ??= WriteConcern.Acknowledged;
+            writeConcern = writeConcern.With(wTimeout: TimeSpan.FromMilliseconds(wtimeout.Value));
         }
 
-        // test methods
-        [Fact]
-        public void CollectionNamespace_get_should_return_expected_result()
+        var subject = new RenameCollectionOperation(_collectionNamespace, _newCollectionNamespace, _messageEncoderSettings)
         {
-            var subject = new RenameCollectionOperation(_collectionNamespace, _newCollectionNamespace, _messageEncoderSettings);
+            WriteConcern = writeConcern
+        };
+        var session = OperationTestHelper.CreateSession();
+        var connectionDescription = OperationTestHelper.CreateConnectionDescription();
 
-            var result = subject.CollectionNamespace;
+        using var operationContext = new OperationContext(session, hasOperationTimeout ? TimeSpan.FromSeconds(42) : null);
+        var result = subject.CreateCommand(operationContext, connectionDescription, null);
 
-            result.Should().BeSameAs(_collectionNamespace);
+        var expectedWriteConcern = writeConcern?.ToBsonDocument();
+        if (hasOperationTimeout)
+        {
+            expectedWriteConcern?.Remove("wtimeout");
         }
 
-        [Fact]
-        public void constructor_should_initialize_subject()
+        var expectedResult = new BsonDocument
         {
-            var subject = new RenameCollectionOperation(_collectionNamespace, _newCollectionNamespace, _messageEncoderSettings);
+            { "renameCollection", _collectionNamespace.FullName },
+            { "to", _newCollectionNamespace.FullName },
+            { "writeConcern", () => expectedWriteConcern, w.HasValue || (wtimeout.HasValue && !hasOperationTimeout) }
+        };
+        result.Should().Be(expectedResult);
+    }
 
-            subject.CollectionNamespace.Should().BeSameAs(_collectionNamespace);
-            subject.NewCollectionNamespace.Should().BeSameAs(_newCollectionNamespace);
-            subject.MessageEncoderSettings.Should().BeSameAs(_messageEncoderSettings);
-            subject.DropTarget.Should().NotHaveValue();
-        }
+    [Theory]
+    [ParameterAttributeData]
+    public void DropTarget_should_work(
+        [Values(false, true)]
+        bool dropTarget)
+    {
+        var subject = new RenameCollectionOperation(_collectionNamespace, _newCollectionNamespace, _messageEncoderSettings);
 
-        [Fact]
-        public void constructor_should_throw_when_collectionNamespace_is_null()
+        subject.DropTarget = dropTarget;
+        var result = subject.DropTarget;
+
+        result.Should().Be(dropTarget);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void Execute_should_return_expected_result(
+        [Values(false, true)]
+        bool async)
+    {
+        RequireServer.Check();
+        EnsureCollectionExists(_collectionNamespace, async);
+        EnsureCollectionDoesNotExist(_newCollectionNamespace, async);
+        var subject = new RenameCollectionOperation(_collectionNamespace, _newCollectionNamespace, _messageEncoderSettings);
+
+        var result = ExecuteOperation(subject, async);
+
+        result["ok"].ToBoolean().Should().BeTrue();
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void Execute_should_return_expected_result_when_dropTarget_is_true_and_newCollectionNamespace_exists(
+        [Values(false, true)]
+        bool async)
+    {
+        RequireServer.Check();
+        EnsureCollectionExists(_collectionNamespace, async);
+        EnsureCollectionExists(_newCollectionNamespace, async);
+        var subject = new RenameCollectionOperation(_collectionNamespace, _newCollectionNamespace, _messageEncoderSettings)
         {
-            var exception = Record.Exception(() => new RenameCollectionOperation(null, _newCollectionNamespace, _messageEncoderSettings));
+            DropTarget = true
+        };
 
-            exception.Should().BeOfType<ArgumentNullException>().Subject
-                .ParamName.Should().Be("collectionNamespace");
-        }
+        var result = ExecuteOperation(subject, async);
 
-        [Fact]
-        public void constructor_should_throw_when_newCollectionNamespace_is_null()
+        result["ok"].ToBoolean().Should().BeTrue();
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public async Task Execute_should_set_operation_name([Values(false, true)] bool async)
+    {
+        RequireServer.Check();
+        EnsureCollectionExists(_collectionNamespace, async);
+        EnsureCollectionDoesNotExist(_newCollectionNamespace, async);
+        var subject = new RenameCollectionOperation(_collectionNamespace, _newCollectionNamespace, _messageEncoderSettings);
+
+        await VerifyOperationNameIsSet(subject, async, "renameCollection");
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void Execute_should_throw_when_dropTarget_is_false_and_newCollectionNamespace_exists(
+        [Values(false, true)]
+        bool async)
+    {
+        RequireServer.Check();
+        var subject = new RenameCollectionOperation(_collectionNamespace, _newCollectionNamespace, _messageEncoderSettings)
         {
-            var exception = Record.Exception(() => new RenameCollectionOperation(_collectionNamespace, null, _messageEncoderSettings));
+            DropTarget = false
+        };
+        EnsureCollectionExists(_collectionNamespace, async);
+        EnsureCollectionExists(_newCollectionNamespace, async);
 
-            exception.Should().BeOfType<ArgumentNullException>().Subject
-                .ParamName.Should().Be("newCollectionNamespace");
-        }
+        Action action = () => ExecuteOperation(subject, async);
 
-        [Fact]
-        public void CreateCommand_should_return_expected_result()
+        action.ShouldThrow<MongoCommandException>();
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void Execute_should_throw_when_binding_is_null(
+        [Values(false, true)]
+        bool async)
+    {
+        var subject = new RenameCollectionOperation(_collectionNamespace, _newCollectionNamespace, _messageEncoderSettings);
+        using var session = OperationTestHelper.CreateSession();
+        using var operationContext = new OperationContext(session);
+
+        Action action = () => ExecuteOperation(operationContext, subject, null, async);
+
+        action.ShouldThrow<ArgumentNullException>().And.ParamName.Should().Be("binding");
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void Execute_should_throw_when_a_write_concern_error_occurs(
+        [Values(false, true)]
+        bool async)
+    {
+        RequireServer.Check().ClusterType(ClusterType.ReplicaSet);
+        EnsureCollectionExists(_collectionNamespace, async);
+        EnsureCollectionDoesNotExist(_newCollectionNamespace, async);
+        var subject = new RenameCollectionOperation(_collectionNamespace, _newCollectionNamespace, _messageEncoderSettings)
         {
-            var subject = new RenameCollectionOperation(_collectionNamespace, _newCollectionNamespace, _messageEncoderSettings);
-            var expectedResult = new BsonDocument
-            {
-                { "renameCollection", _collectionNamespace.FullName },
-                { "to", _newCollectionNamespace.FullName }
-            };
-            var session = OperationTestHelper.CreateSession();
-            var connectionDescription = OperationTestHelper.CreateConnectionDescription();
+            WriteConcern = new WriteConcern(9)
+        };
 
-            using var operationContext = new OperationContext(session);
-            var result = subject.CreateCommand(operationContext, connectionDescription, null);
+        var exception = Record.Exception(() => ExecuteOperation(subject, async));
 
-            result.Should().Be(expectedResult);
-        }
+        exception.Should().BeOfType<MongoWriteConcernException>();
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void CreateCommand_should_return_expected_result_when_dropTarget_is_provided(
-            [Values(false, true)]
-            bool dropTarget)
-        {
-            var subject = new RenameCollectionOperation(_collectionNamespace, _newCollectionNamespace, _messageEncoderSettings)
-            {
-                DropTarget = dropTarget
-            };
-            var expectedResult = new BsonDocument
-            {
-                { "renameCollection", _collectionNamespace.FullName },
-                { "to", _newCollectionNamespace.FullName },
-                { "dropTarget", dropTarget }
-            };
-            var session = OperationTestHelper.CreateSession();
-            var connectionDescription = OperationTestHelper.CreateConnectionDescription();
+    [Theory]
+    [ParameterAttributeData]
+    public void Execute_should_send_session_id_when_supported(
+        [Values(false, true)] bool async)
+    {
+        RequireServer.Check();
+        EnsureCollectionExists(_collectionNamespace, async);
+        EnsureCollectionDoesNotExist(_newCollectionNamespace, async);
+        var subject = new RenameCollectionOperation(_collectionNamespace, _newCollectionNamespace, _messageEncoderSettings);
 
-            using var operationContext = new OperationContext(session);
-            var result = subject.CreateCommand(operationContext, connectionDescription, null);
+        VerifySessionIdWasSentWhenSupported(subject, "renameCollection", async);
+    }
 
-            result.Should().Be(expectedResult);
-        }
+    [Fact]
+    public void MessageEncoderSettings_get_should_return_expected_result()
+    {
+        var subject = new RenameCollectionOperation(_collectionNamespace, _newCollectionNamespace, _messageEncoderSettings);
 
-        [Theory]
-        [ParameterAttributeData]
-        public void CreateCommand_should_return_expected_result_when_WriteConcern_is_set(
-            [Values(null, 1, 2)] int? w,
-            [Values(null, 100)] int? wtimeout,
-            [Values(true, false)] bool hasOperationTimeout
-            )
-        {
-            var writeConcern = w.HasValue ? new WriteConcern(w.Value) : null;
-            if (wtimeout.HasValue)
-            {
-                writeConcern ??= WriteConcern.Acknowledged;
-                writeConcern = writeConcern.With(wTimeout: TimeSpan.FromMilliseconds(wtimeout.Value));
-            }
+        var result = subject.MessageEncoderSettings;
 
-            var subject = new RenameCollectionOperation(_collectionNamespace, _newCollectionNamespace, _messageEncoderSettings)
-            {
-                WriteConcern = writeConcern
-            };
-            var session = OperationTestHelper.CreateSession();
-            var connectionDescription = OperationTestHelper.CreateConnectionDescription();
+        result.Should().BeSameAs(_messageEncoderSettings);
+    }
 
-            using var operationContext = new OperationContext(session, hasOperationTimeout ? TimeSpan.FromSeconds(42) : null);
-            var result = subject.CreateCommand(operationContext, connectionDescription, null);
+    [Fact]
+    public void NewCollectionNamespace_get_should_return_expected_result()
+    {
+        var subject = new RenameCollectionOperation(_collectionNamespace, _newCollectionNamespace, _messageEncoderSettings);
 
-            var expectedWriteConcern = writeConcern?.ToBsonDocument();
-            if (hasOperationTimeout)
-            {
-                expectedWriteConcern?.Remove("wtimeout");
-            }
+        var result = subject.NewCollectionNamespace;
 
-            var expectedResult = new BsonDocument
-            {
-                { "renameCollection", _collectionNamespace.FullName },
-                { "to", _newCollectionNamespace.FullName },
-                { "writeConcern", () => expectedWriteConcern, w.HasValue || (wtimeout.HasValue && !hasOperationTimeout) }
-            };
-            result.Should().Be(expectedResult);
-        }
+        result.Should().BeSameAs(_newCollectionNamespace);
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void DropTarget_should_work(
-            [Values(false, true)]
-            bool dropTarget)
-        {
-            var subject = new RenameCollectionOperation(_collectionNamespace, _newCollectionNamespace, _messageEncoderSettings);
+    [Theory]
+    [ParameterAttributeData]
+    public void WriteConcern_get_and_set_should_work(
+        [Values(null, 1, 2)]
+        int? w)
+    {
+        var subject = new RenameCollectionOperation(_collectionNamespace, _newCollectionNamespace, _messageEncoderSettings);
+        var value = w.HasValue ? new WriteConcern(w.Value) : null;
 
-            subject.DropTarget = dropTarget;
-            var result = subject.DropTarget;
+        subject.WriteConcern = value;
+        var result = subject.WriteConcern;
 
-            result.Should().Be(dropTarget);
-        }
+        result.Should().BeSameAs(value);
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void Execute_should_return_expected_result(
-            [Values(false, true)]
-            bool async)
-        {
-            RequireServer.Check();
-            EnsureCollectionExists(_collectionNamespace, async);
-            EnsureCollectionDoesNotExist(_newCollectionNamespace, async);
-            var subject = new RenameCollectionOperation(_collectionNamespace, _newCollectionNamespace, _messageEncoderSettings);
+    private void EnsureCollectionDoesNotExist(CollectionNamespace collectionNamespace, bool async)
+    {
+        var operation = new DropCollectionOperation(collectionNamespace, _messageEncoderSettings);
+        ExecuteOperation(operation, async);
+    }
 
-            var result = ExecuteOperation(subject, async);
-
-            result["ok"].ToBoolean().Should().BeTrue();
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Execute_should_return_expected_result_when_dropTarget_is_true_and_newCollectionNamespace_exists(
-            [Values(false, true)]
-            bool async)
-        {
-            RequireServer.Check();
-            EnsureCollectionExists(_collectionNamespace, async);
-            EnsureCollectionExists(_newCollectionNamespace, async);
-            var subject = new RenameCollectionOperation(_collectionNamespace, _newCollectionNamespace, _messageEncoderSettings)
-            {
-                DropTarget = true
-            };
-
-            var result = ExecuteOperation(subject, async);
-
-            result["ok"].ToBoolean().Should().BeTrue();
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public async Task Execute_should_set_operation_name([Values(false, true)] bool async)
-        {
-            RequireServer.Check();
-            EnsureCollectionExists(_collectionNamespace, async);
-            EnsureCollectionDoesNotExist(_newCollectionNamespace, async);
-            var subject = new RenameCollectionOperation(_collectionNamespace, _newCollectionNamespace, _messageEncoderSettings);
-
-            await VerifyOperationNameIsSet(subject, async, "renameCollection");
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Execute_should_throw_when_dropTarget_is_false_and_newCollectionNamespace_exists(
-            [Values(false, true)]
-            bool async)
-        {
-            RequireServer.Check();
-            var subject = new RenameCollectionOperation(_collectionNamespace, _newCollectionNamespace, _messageEncoderSettings)
-            {
-                DropTarget = false
-            };
-            EnsureCollectionExists(_collectionNamespace, async);
-            EnsureCollectionExists(_newCollectionNamespace, async);
-
-            Action action = () => ExecuteOperation(subject, async);
-
-            action.ShouldThrow<MongoCommandException>();
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Execute_should_throw_when_binding_is_null(
-            [Values(false, true)]
-            bool async)
-        {
-            var subject = new RenameCollectionOperation(_collectionNamespace, _newCollectionNamespace, _messageEncoderSettings);
-            using var session = OperationTestHelper.CreateSession();
-            using var operationContext = new OperationContext(session);
-
-            Action action = () => ExecuteOperation(operationContext, subject, null, async);
-
-            action.ShouldThrow<ArgumentNullException>().And.ParamName.Should().Be("binding");
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Execute_should_throw_when_a_write_concern_error_occurs(
-            [Values(false, true)]
-            bool async)
-        {
-            RequireServer.Check().ClusterType(ClusterType.ReplicaSet);
-            EnsureCollectionExists(_collectionNamespace, async);
-            EnsureCollectionDoesNotExist(_newCollectionNamespace, async);
-            var subject = new RenameCollectionOperation(_collectionNamespace, _newCollectionNamespace, _messageEncoderSettings)
-            {
-                WriteConcern = new WriteConcern(9)
-            };
-
-            var exception = Record.Exception(() => ExecuteOperation(subject, async));
-
-            exception.Should().BeOfType<MongoWriteConcernException>();
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Execute_should_send_session_id_when_supported(
-            [Values(false, true)] bool async)
-        {
-            RequireServer.Check();
-            EnsureCollectionExists(_collectionNamespace, async);
-            EnsureCollectionDoesNotExist(_newCollectionNamespace, async);
-            var subject = new RenameCollectionOperation(_collectionNamespace, _newCollectionNamespace, _messageEncoderSettings);
-
-            VerifySessionIdWasSentWhenSupported(subject, "renameCollection", async);
-        }
-
-        [Fact]
-        public void MessageEncoderSettings_get_should_return_expected_result()
-        {
-            var subject = new RenameCollectionOperation(_collectionNamespace, _newCollectionNamespace, _messageEncoderSettings);
-
-            var result = subject.MessageEncoderSettings;
-
-            result.Should().BeSameAs(_messageEncoderSettings);
-        }
-
-        [Fact]
-        public void NewCollectionNamespace_get_should_return_expected_result()
-        {
-            var subject = new RenameCollectionOperation(_collectionNamespace, _newCollectionNamespace, _messageEncoderSettings);
-
-            var result = subject.NewCollectionNamespace;
-
-            result.Should().BeSameAs(_newCollectionNamespace);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void WriteConcern_get_and_set_should_work(
-            [Values(null, 1, 2)]
-            int? w)
-        {
-            var subject = new RenameCollectionOperation(_collectionNamespace, _newCollectionNamespace, _messageEncoderSettings);
-            var value = w.HasValue ? new WriteConcern(w.Value) : null;
-
-            subject.WriteConcern = value;
-            var result = subject.WriteConcern;
-
-            result.Should().BeSameAs(value);
-        }
-
-        // helper methods
-        private void EnsureCollectionDoesNotExist(CollectionNamespace collectionNamespace, bool async)
-        {
-            var operation = new DropCollectionOperation(collectionNamespace, _messageEncoderSettings);
-            ExecuteOperation(operation, async);
-        }
-
-        private void EnsureCollectionExists(CollectionNamespace collectionNamespace, bool async)
-        {
-            var document = new BsonDocument("_id", ObjectId.GenerateNewId());
-            var insertRequests = new[] { new InsertRequest(document) };
-            var insertOperation = new BulkInsertOperation(collectionNamespace, insertRequests, _messageEncoderSettings);
-            ExecuteOperation(insertOperation, async);
-        }
+    private void EnsureCollectionExists(CollectionNamespace collectionNamespace, bool async)
+    {
+        var document = new BsonDocument("_id", ObjectId.GenerateNewId());
+        var insertRequests = new[] { new InsertRequest(document) };
+        var insertOperation = new BulkInsertOperation(collectionNamespace, insertRequests, _messageEncoderSettings);
+        ExecuteOperation(insertOperation, async);
     }
 }

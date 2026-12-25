@@ -17,62 +17,60 @@ using System;
 using MongoDB.Driver.Core.Clusters;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Driver.Core.Events;
+
+/// <summary>
+/// Occurs after a server is added to the cluster.
+/// </summary>
+public struct ClusterAddedServerEvent : IEvent
 {
+    private readonly TimeSpan _duration;
+    private readonly ServerId _serverId;
+    private readonly DateTime _timestamp;
+
     /// <summary>
-    /// Occurs after a server is added to the cluster.
+    /// Initializes a new instance of the <see cref="ClusterAddedServerEvent" /> struct.
     /// </summary>
-    public struct ClusterAddedServerEvent : IEvent
+    /// <param name="serverId">The server identifier.</param>
+    /// <param name="duration">The duration of time it took to add the server.</param>
+    public ClusterAddedServerEvent(ServerId serverId, TimeSpan duration)
     {
-        private readonly TimeSpan _duration;
-        private readonly ServerId _serverId;
-        private readonly DateTime _timestamp;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ClusterAddedServerEvent" /> struct.
-        /// </summary>
-        /// <param name="serverId">The server identifier.</param>
-        /// <param name="duration">The duration of time it took to add the server.</param>
-        public ClusterAddedServerEvent(ServerId serverId, TimeSpan duration)
-        {
-            _serverId = serverId;
-            _duration = duration;
-            _timestamp = DateTime.UtcNow;
-        }
-
-        /// <summary>
-        /// Gets the cluster identifier.
-        /// </summary>
-        public ClusterId ClusterId
-        {
-            get { return _serverId.ClusterId; }
-        }
-
-        /// <summary>
-        /// Gets the duration of time it took to add a server,
-        /// </summary>
-        public TimeSpan Duration
-        {
-            get { return _duration; }
-        }
-
-        /// <summary>
-        /// Gets the server identifier.
-        /// </summary>
-        public ServerId ServerId
-        {
-            get { return _serverId; }
-        }
-
-        /// <summary>
-        /// Gets the timestamp.
-        /// </summary>
-        public DateTime Timestamp
-        {
-            get { return _timestamp; }
-        }
-
-        // explicit interface implementations
-        EventType IEvent.Type => EventType.ClusterAddedServer;
+        _serverId = serverId;
+        _duration = duration;
+        _timestamp = DateTime.UtcNow;
     }
+
+    /// <summary>
+    /// Gets the cluster identifier.
+    /// </summary>
+    public ClusterId ClusterId
+    {
+        get { return _serverId.ClusterId; }
+    }
+
+    /// <summary>
+    /// Gets the duration of time it took to add a server,
+    /// </summary>
+    public TimeSpan Duration
+    {
+        get { return _duration; }
+    }
+
+    /// <summary>
+    /// Gets the server identifier.
+    /// </summary>
+    public ServerId ServerId
+    {
+        get { return _serverId; }
+    }
+
+    /// <summary>
+    /// Gets the timestamp.
+    /// </summary>
+    public DateTime Timestamp
+    {
+        get { return _timestamp; }
+    }
+
+    EventType IEvent.Type => EventType.ClusterAddedServer;
 }

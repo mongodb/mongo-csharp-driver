@@ -13,25 +13,24 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Core.WireProtocol
+namespace MongoDB.Driver.Core.WireProtocol;
+
+internal enum CommandResponseHandling
 {
-    internal enum CommandResponseHandling
-    {
-        /// <summary>
-        /// Return the response from the server.
-        /// </summary>
-        Return,
-        /// <summary>
-        /// Ignore the response from the server.
-        /// </summary>
-        Ignore,
-        /// <summary>
-        /// No response is expected from the server.
-        /// </summary>
-        NoResponseExpected,
-        /// <summary>
-        /// Multiple responses might be returned from the server (the ExhaustAllowed flag will be set).
-        /// </summary>
-        ExhaustAllowed
-    }
+    /// <summary>
+    /// Return the response from the server.
+    /// </summary>
+    Return,
+    /// <summary>
+    /// Ignore the response from the server.
+    /// </summary>
+    Ignore,
+    /// <summary>
+    /// No response is expected from the server.
+    /// </summary>
+    NoResponseExpected,
+    /// <summary>
+    /// Multiple responses might be returned from the server (the ExhaustAllowed flag will be set).
+    /// </summary>
+    ExhaustAllowed
 }

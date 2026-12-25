@@ -24,86 +24,83 @@ using MongoDB.Driver.Linq.Linq3Implementation.ExtensionMethods;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators;
+
+internal static class GetItemMethodToFilterFieldTranslator
 {
-    internal static class GetItemMethodToFilterFieldTranslator
+    public static TranslatedFilterField Translate(TranslationContext context, MethodCallExpression expression)
     {
-        // public static methods
-        public static TranslatedFilterField Translate(TranslationContext context, MethodCallExpression expression)
+        var fieldExpression = expression.Object;
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+        return Translate(context, expression, method, fieldExpression, arguments);
+    }
+
+    public static TranslatedFilterField Translate(TranslationContext context, Expression expression, MethodInfo method, Expression fieldExpression, ReadOnlyCollection<Expression> arguments)
+    {
+        if (BsonValueMethod.IsGetItemWithIntMethod(method))
         {
-            var fieldExpression = expression.Object;
-            var method = expression.Method;
-            var arguments = expression.Arguments;
-            return Translate(context, expression, method, fieldExpression, arguments);
+            return TranslateBsonValueGetItemWithInt(context, expression, fieldExpression, arguments[0]);
         }
 
-        public static TranslatedFilterField Translate(TranslationContext context, Expression expression, MethodInfo method, Expression fieldExpression, ReadOnlyCollection<Expression> arguments)
+        if (BsonValueMethod.IsGetItemWithStringMethod(method))
         {
-            if (BsonValueMethod.IsGetItemWithIntMethod(method))
-            {
-                return TranslateBsonValueGetItemWithInt(context, expression, fieldExpression, arguments[0]);
-            }
-
-            if (BsonValueMethod.IsGetItemWithStringMethod(method))
-            {
-                return TranslateBsonValueGetItemWithString(context, expression, fieldExpression, arguments[0]);
-            }
-
-            if (IListMethod.IsGetItemWithIntMethod(method))
-            {
-                return TranslateIListGetItemWithInt(context, expression, fieldExpression, arguments[0]);
-            }
-
-            if (DictionaryMethod.IsGetItemWithKeyMethod(method))
-            {
-                return TranslateDictionaryGetItemWithKey(context, expression, fieldExpression, arguments[0]);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            return TranslateBsonValueGetItemWithString(context, expression, fieldExpression, arguments[0]);
         }
 
-        // private static methods
-        private static TranslatedFilterField TranslateBsonValueGetItemWithInt(TranslationContext context, Expression expression, Expression fieldExpression, Expression indexExpression)
+        if (IListMethod.IsGetItemWithIntMethod(method))
         {
-            return ArrayIndexExpressionToFilterFieldTranslator.Translate(context, expression, fieldExpression, indexExpression);
+            return TranslateIListGetItemWithInt(context, expression, fieldExpression, arguments[0]);
         }
 
-        private static TranslatedFilterField TranslateBsonValueGetItemWithString(TranslationContext context, Expression expression, Expression fieldExpression, Expression keyExpression)
+        if (DictionaryMethod.IsGetItemWithKeyMethod(method))
         {
-            var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, fieldExpression);
-            var key = keyExpression.GetConstantValue<string>(containingExpression: expression);
-            return fieldTranslation.SubField(key, BsonValueSerializer.Instance);
+            return TranslateDictionaryGetItemWithKey(context, expression, fieldExpression, arguments[0]);
         }
 
-        private static TranslatedFilterField TranslateIListGetItemWithInt(TranslationContext context, Expression expression, Expression fieldExpression, Expression indexExpression)
+        throw new ExpressionNotSupportedException(expression);
+    }
+
+    private static TranslatedFilterField TranslateBsonValueGetItemWithInt(TranslationContext context, Expression expression, Expression fieldExpression, Expression indexExpression)
+    {
+        return ArrayIndexExpressionToFilterFieldTranslator.Translate(context, expression, fieldExpression, indexExpression);
+    }
+
+    private static TranslatedFilterField TranslateBsonValueGetItemWithString(TranslationContext context, Expression expression, Expression fieldExpression, Expression keyExpression)
+    {
+        var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, fieldExpression);
+        var key = keyExpression.GetConstantValue<string>(containingExpression: expression);
+        return fieldTranslation.SubField(key, BsonValueSerializer.Instance);
+    }
+
+    private static TranslatedFilterField TranslateIListGetItemWithInt(TranslationContext context, Expression expression, Expression fieldExpression, Expression indexExpression)
+    {
+        return ArrayIndexExpressionToFilterFieldTranslator.Translate(context, expression, fieldExpression, indexExpression);
+    }
+
+    private static TranslatedFilterField TranslateDictionaryGetItemWithKey(TranslationContext context, Expression expression, Expression fieldExpression, Expression keyExpression)
+    {
+        var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, fieldExpression);
+        var key = keyExpression.GetConstantValue<object>(containingExpression: expression);
+
+        if (!(fieldTranslation.Serializer is IBsonDictionarySerializer dictionarySerializer))
         {
-            return ArrayIndexExpressionToFilterFieldTranslator.Translate(context, expression, fieldExpression, indexExpression);
+            throw new ExpressionNotSupportedException(expression, because: $"dictionary serializer class {fieldTranslation.Serializer.GetType()} does not implement {nameof(IBsonDictionarySerializer)}");
+        }
+        if (dictionarySerializer.DictionaryRepresentation != DictionaryRepresentation.Document)
+        {
+            throw new ExpressionNotSupportedException(expression, because: "dictionary is not represented as a document");
         }
 
-        private static TranslatedFilterField TranslateDictionaryGetItemWithKey(TranslationContext context, Expression expression, Expression fieldExpression, Expression keyExpression)
+        var keySerializer = dictionarySerializer.KeySerializer;
+        var valueSerializer = dictionarySerializer.ValueSerializer;
+
+        var serializedKey = SerializationHelper.SerializeValue(keySerializer, key);
+        if (serializedKey is not BsonString)
         {
-            var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, fieldExpression);
-            var key = keyExpression.GetConstantValue<object>(containingExpression: expression);
-
-            if (!(fieldTranslation.Serializer is IBsonDictionarySerializer dictionarySerializer))
-            {
-                throw new ExpressionNotSupportedException(expression, because: $"dictionary serializer class {fieldTranslation.Serializer.GetType()} does not implement {nameof(IBsonDictionarySerializer)}");
-            }
-            if (dictionarySerializer.DictionaryRepresentation != DictionaryRepresentation.Document)
-            {
-                throw new ExpressionNotSupportedException(expression, because: "dictionary is not represented as a document");
-            }
-
-            var keySerializer = dictionarySerializer.KeySerializer;
-            var valueSerializer = dictionarySerializer.ValueSerializer;
-
-            var serializedKey = SerializationHelper.SerializeValue(keySerializer, key);
-            if (serializedKey is not BsonString)
-            {
-                throw new ExpressionNotSupportedException(expression, because: "key did not serialize as a string");
-            }
-
-            return fieldTranslation.SubField(serializedKey.AsString, valueSerializer);
+            throw new ExpressionNotSupportedException(expression, because: "key did not serialize as a string");
         }
+
+        return fieldTranslation.SubField(serializedKey.AsString, valueSerializer);
     }
 }

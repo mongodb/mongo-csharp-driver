@@ -17,94 +17,90 @@ using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Model for replacing a single document.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+public sealed class ReplaceOneModel<TDocument> : WriteModel<TDocument>
 {
+    private Collation _collation;
+    private readonly FilterDefinition<TDocument> _filter;
+    private BsonValue _hint;
+    private bool _isUpsert;
+    private readonly TDocument _replacement;
+    private SortDefinition<TDocument> _sort;
+
     /// <summary>
-    /// Model for replacing a single document.
+    /// Initializes a new instance of the <see cref="ReplaceOneModel{TDocument}"/> class.
     /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    public sealed class ReplaceOneModel<TDocument> : WriteModel<TDocument>
+    /// <param name="filter">The filter.</param>
+    /// <param name="replacement">The replacement.</param>
+    public ReplaceOneModel(FilterDefinition<TDocument> filter, TDocument replacement)
     {
-        // fields
-        private Collation _collation;
-        private readonly FilterDefinition<TDocument> _filter;
-        private BsonValue _hint;
-        private bool _isUpsert;
-        private readonly TDocument _replacement;
-        private SortDefinition<TDocument> _sort;
+        _filter = Ensure.IsNotNull(filter, nameof(filter));
+        ReplacementValidator.EnsureIsValidReplacement(replacement, nameof(replacement));
+        _replacement = replacement;
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ReplaceOneModel{TDocument}"/> class.
-        /// </summary>
-        /// <param name="filter">The filter.</param>
-        /// <param name="replacement">The replacement.</param>
-        public ReplaceOneModel(FilterDefinition<TDocument> filter, TDocument replacement)
-        {
-            _filter = Ensure.IsNotNull(filter, nameof(filter));
-            ReplacementValidator.EnsureIsValidReplacement(replacement, nameof(replacement));
-            _replacement = replacement;
-        }
+    /// <summary>
+    /// Gets or sets the collation.
+    /// </summary>
+    public Collation Collation
+    {
+        get { return _collation; }
+        set { _collation = value; }
+    }
 
-        // properties
-        /// <summary>
-        /// Gets or sets the collation.
-        /// </summary>
-        public Collation Collation
-        {
-            get { return _collation; }
-            set { _collation = value; }
-        }
+    /// <summary>
+    /// Gets the filter.
+    /// </summary>
+    public FilterDefinition<TDocument> Filter
+    {
+        get { return _filter; }
+    }
 
-        /// <summary>
-        /// Gets the filter.
-        /// </summary>
-        public FilterDefinition<TDocument> Filter
-        {
-            get { return _filter; }
-        }
+    /// <summary>
+    /// Gets or sets the hint.
+    /// </summary>
+    public BsonValue Hint
+    {
+        get { return _hint; }
+        set { _hint = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets the hint.
-        /// </summary>
-        public BsonValue Hint
-        {
-            get { return _hint; }
-            set { _hint = value; }
-        }
+    /// <summary>
+    /// Gets or sets a value indicating whether to insert the document if it doesn't already exist.
+    /// </summary>
+    public bool IsUpsert
+    {
+        get { return _isUpsert; }
+        set { _isUpsert = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets a value indicating whether to insert the document if it doesn't already exist.
-        /// </summary>
-        public bool IsUpsert
-        {
-            get { return _isUpsert; }
-            set { _isUpsert = value; }
-        }
+    /// <summary>
+    /// Gets the replacement.
+    /// </summary>
+    public TDocument Replacement
+    {
+        get { return _replacement; }
+    }
 
-        /// <summary>
-        /// Gets the replacement.
-        /// </summary>
-        public TDocument Replacement
-        {
-            get { return _replacement; }
-        }
+    /// <summary>
+    /// Gets or sets the sort definition.
+    /// </summary>
+    public SortDefinition<TDocument> Sort
+    {
+        get { return _sort; }
+        set { _sort = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets the sort definition.
-        /// </summary>
-        public SortDefinition<TDocument> Sort
-        {
-            get { return _sort; }
-            set { _sort = value; }
-        }
-
-        /// <summary>
-        /// Gets the type of the model.
-        /// </summary>
-        public override WriteModelType ModelType
-        {
-            get { return WriteModelType.ReplaceOne; }
-        }
+    /// <summary>
+    /// Gets the type of the model.
+    /// </summary>
+    public override WriteModelType ModelType
+    {
+        get { return WriteModelType.ReplaceOne; }
     }
 }

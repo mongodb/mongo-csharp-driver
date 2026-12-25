@@ -18,79 +18,75 @@ using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+internal class ChangeStreamDocumentCollectionNamespaceSerializer : SealedClassSerializerBase<CollectionNamespace>, IBsonDocumentSerializer
 {
-    internal class ChangeStreamDocumentCollectionNamespaceSerializer : SealedClassSerializerBase<CollectionNamespace>, IBsonDocumentSerializer
+    #region static
+    private static readonly ChangeStreamDocumentCollectionNamespaceSerializer s_instance = new ChangeStreamDocumentCollectionNamespaceSerializer();
+
+    public static ChangeStreamDocumentCollectionNamespaceSerializer Instance => s_instance;
+    #endregion
+
+    public override CollectionNamespace Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
     {
-        #region static
-        // private static fields
-        private static readonly ChangeStreamDocumentCollectionNamespaceSerializer __instance = new ChangeStreamDocumentCollectionNamespaceSerializer();
+        var reader = context.Reader;
+        string collectionName = null;
+        string databaseName = null;
 
-        // public static properties
-        public static ChangeStreamDocumentCollectionNamespaceSerializer Instance => __instance;
-        #endregion
+        reader.ReadStartDocument();
 
-        // public methods
-        public override CollectionNamespace Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+        while (reader.ReadBsonType() != 0)
         {
-            var reader = context.Reader;
-            string collectionName = null;
-            string databaseName = null;
+            var fieldName = reader.ReadName();
 
-            reader.ReadStartDocument();
-
-            while (reader.ReadBsonType() != 0)
+            switch (fieldName)
             {
-                var fieldName = reader.ReadName();
+                case "db" when reader.CurrentBsonType == BsonType.String:
+                    databaseName = reader.ReadString();
+                    break;
 
-                switch (fieldName)
-                {
-                    case "db" when reader.CurrentBsonType == BsonType.String:
-                        databaseName = reader.ReadString();
-                        break;
+                case "coll" when reader.CurrentBsonType == BsonType.String:
+                    collectionName = reader.ReadString();
+                    break;
 
-                    case "coll" when reader.CurrentBsonType == BsonType.String:
-                        collectionName = reader.ReadString();
-                        break;
-
-                    default:
-                        reader.SkipValue();
-                        break;
-                }
+                default:
+                    reader.SkipValue();
+                    break;
             }
-            reader.ReadEndDocument();
+        }
+        reader.ReadEndDocument();
 
-            if (!string.IsNullOrWhiteSpace(databaseName) && !string.IsNullOrWhiteSpace(collectionName))
-            {
-                var databaseNamespace = new DatabaseNamespace(databaseName);
-                return new CollectionNamespace(databaseNamespace, collectionName);
-            }
-
-            return null;
+        if (!string.IsNullOrWhiteSpace(databaseName) && !string.IsNullOrWhiteSpace(collectionName))
+        {
+            var databaseNamespace = new DatabaseNamespace(databaseName);
+            return new CollectionNamespace(databaseNamespace, collectionName);
         }
 
-        public bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo)
-        {
-            if (memberName == "CollectionName")
-            {
-                serializationInfo = new BsonSerializationInfo("coll", StringSerializer.Instance, typeof(string));
-                return true;
-            }
+        return null;
+    }
 
-            serializationInfo = null;
-            return false;
+    public bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo)
+    {
+        if (memberName == "CollectionName")
+        {
+            serializationInfo = new BsonSerializationInfo("coll", StringSerializer.Instance, typeof(string));
+            return true;
         }
 
-        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, CollectionNamespace value)
-        {
-            var writer = context.Writer;
+        serializationInfo = null;
+        return false;
+    }
 
-            writer.WriteStartDocument();
-            writer.WriteName("db");
-            writer.WriteString(value.DatabaseNamespace.DatabaseName);
-            writer.WriteName("coll");
-            writer.WriteString(value.CollectionName);
-            writer.WriteEndDocument();
-        }
+    protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, CollectionNamespace value)
+    {
+        var writer = context.Writer;
+
+        writer.WriteStartDocument();
+        writer.WriteName("db");
+        writer.WriteString(value.DatabaseNamespace.DatabaseName);
+        writer.WriteName("coll");
+        writer.WriteString(value.CollectionName);
+        writer.WriteEndDocument();
     }
 }

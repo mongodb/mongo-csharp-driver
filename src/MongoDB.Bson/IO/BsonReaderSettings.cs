@@ -15,82 +15,77 @@
 
 using System;
 
-namespace MongoDB.Bson.IO
+namespace MongoDB.Bson.IO;
+
+/// <summary>
+/// Represents settings for a BsonReader.
+/// </summary>
+public abstract class BsonReaderSettings
 {
+    private bool _isFrozen;
+
     /// <summary>
-    /// Represents settings for a BsonReader.
+    /// Initializes a new instance of the BsonReaderSettings class.
     /// </summary>
-    public abstract class BsonReaderSettings
+    protected BsonReaderSettings()
     {
-        // private fields
-        private bool _isFrozen;
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the BsonReaderSettings class.
-        /// </summary>
-        protected BsonReaderSettings()
-        {
-        }
+    /// <summary>
+    /// Gets whether the settings are frozen.
+    /// </summary>
+    public bool IsFrozen
+    {
+        get { return _isFrozen; }
+    }
 
-        /// <summary>
-        /// Gets whether the settings are frozen.
-        /// </summary>
-        public bool IsFrozen
-        {
-            get { return _isFrozen; }
-        }
+    /// <summary>
+    /// Creates a clone of the settings.
+    /// </summary>
+    /// <returns>A clone of the settings.</returns>
+    public BsonReaderSettings Clone()
+    {
+        return CloneImplementation();
+    }
 
-        // public methods
-        /// <summary>
-        /// Creates a clone of the settings.
-        /// </summary>
-        /// <returns>A clone of the settings.</returns>
-        public BsonReaderSettings Clone()
-        {
-            return CloneImplementation();
-        }
+    /// <summary>
+    /// Freezes the settings.
+    /// </summary>
+    /// <returns>The frozen settings.</returns>
+    public BsonReaderSettings Freeze()
+    {
+        _isFrozen = true;
+        return this;
+    }
 
-        /// <summary>
-        /// Freezes the settings.
-        /// </summary>
-        /// <returns>The frozen settings.</returns>
-        public BsonReaderSettings Freeze()
+    /// <summary>
+    /// Returns a frozen copy of the settings.
+    /// </summary>
+    /// <returns>A frozen copy of the settings.</returns>
+    public BsonReaderSettings FrozenCopy()
+    {
+        if (_isFrozen)
         {
-            _isFrozen = true;
             return this;
         }
-
-        /// <summary>
-        /// Returns a frozen copy of the settings.
-        /// </summary>
-        /// <returns>A frozen copy of the settings.</returns>
-        public BsonReaderSettings FrozenCopy()
+        else
         {
-            if (_isFrozen)
-            {
-                return this;
-            }
-            else
-            {
-                return Clone().Freeze();
-            }
+            return Clone().Freeze();
         }
+    }
 
-        // protected methods
-        /// <summary>
-        /// Creates a clone of the settings.
-        /// </summary>
-        /// <returns>A clone of the settings.</returns>
-        protected abstract BsonReaderSettings CloneImplementation();
+    /// <summary>
+    /// Creates a clone of the settings.
+    /// </summary>
+    /// <returns>A clone of the settings.</returns>
+    protected abstract BsonReaderSettings CloneImplementation();
 
-        /// <summary>
-        /// Throws an InvalidOperationException when an attempt is made to change a setting after the settings are frozen.
-        /// </summary>
-        protected void ThrowFrozenException()
-        {
-            var message = string.Format("{0} is frozen.", GetType().Name);
-            throw new InvalidOperationException(message);
-        }
+    /// <summary>
+    /// Throws an InvalidOperationException when an attempt is made to change a setting after the settings are frozen.
+    /// </summary>
+    protected void ThrowFrozenException()
+    {
+        var message = string.Format("{0} is frozen.", GetType().Name);
+        throw new InvalidOperationException(message);
     }
 }

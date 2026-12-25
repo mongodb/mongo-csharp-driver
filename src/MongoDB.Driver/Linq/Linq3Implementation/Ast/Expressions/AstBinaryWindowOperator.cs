@@ -15,24 +15,23 @@
 
 using System;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
-{
-    internal enum AstBinaryWindowOperator
-    {
-        CovariancePopulation,
-        CovarianceSample
-    }
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 
-    internal static class AstBinaryWindowOperatorExtensions
+internal enum AstBinaryWindowOperator
+{
+    CovariancePopulation,
+    CovarianceSample
+}
+
+internal static class AstBinaryWindowOperatorExtensions
+{
+    public static string Render(this AstBinaryWindowOperator @operator)
     {
-        public static string Render(this AstBinaryWindowOperator @operator)
+        return @operator switch
         {
-            return @operator switch
-            {
-                AstBinaryWindowOperator.CovariancePopulation => "$covariancePop",
-                AstBinaryWindowOperator.CovarianceSample => "$covarianceSamp",
-                _ => throw new InvalidOperationException($"Unexpected binary window operator: {@operator}.")
-            };
-        }
+            AstBinaryWindowOperator.CovariancePopulation => "$covariancePop",
+            AstBinaryWindowOperator.CovarianceSample => "$covarianceSamp",
+            _ => throw new InvalidOperationException($"Unexpected binary window operator: {@operator}.")
+        };
     }
 }

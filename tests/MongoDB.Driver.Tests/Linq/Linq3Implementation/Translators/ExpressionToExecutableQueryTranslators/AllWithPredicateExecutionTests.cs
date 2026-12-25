@@ -19,52 +19,51 @@ using FluentAssertions;
 using MongoDB.Driver.Linq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators;
+
+// Regression test for CSHARP-2134.
+public class AllWithPredicateExecutionTests : Linq3IntegrationTest
 {
-    // Regression test for CSHARP-2134.
-    public class AllWithPredicateExecutionTests : Linq3IntegrationTest
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public void All_with_predicate_should_work(bool includeNullId, bool expectedResult)
     {
-        [Theory]
-        [InlineData(false, true)]
-        [InlineData(true, false)]
-        public void All_with_predicate_should_work(bool includeNullId, bool expectedResult)
+        var collection = CreateCollection(includeNullId);
+        var queryable = collection.AsQueryable();
+
+        var result = queryable.All(x => x.Id != null); // AllAsync is not implemented
+
+        AssertStages(
+            queryable.GetLoggedStages(),
+            "{ $match : { _id : null } }",
+            "{ $limit : 1 }",
+            "{ $project : { _id : 0, _v : null } }");
+        result.Should().Be(expectedResult);
+    }
+
+    private IMongoCollection<C> CreateCollection(bool includeNullId)
+    {
+        var collection = GetCollection<C>("C");
+
+        var documents = new List<C>
         {
-            var collection = CreateCollection(includeNullId);
-            var queryable = collection.AsQueryable();
-
-            var result = queryable.All(x => x.Id != null); // AllAsync is not implemented
-
-            AssertStages(
-                queryable.GetLoggedStages(),
-                "{ $match : { _id : null } }",
-                "{ $limit : 1 }",
-                "{ $project : { _id : 0, _v : null } }");
-            result.Should().Be(expectedResult);
+            new C { Id = 1 },
+            new C { Id = 2 },
+            new C { Id = 3 }
+        };
+        if (includeNullId)
+        {
+            documents.Add(new C { Id = null });
         }
 
-        private IMongoCollection<C> CreateCollection(bool includeNullId)
-        {
-            var collection = GetCollection<C>("C");
+        CreateCollection(collection, documents);
 
-            var documents = new List<C>
-            {
-                new C { Id = 1 },
-                new C { Id = 2 },
-                new C { Id = 3 }
-            };
-            if (includeNullId)
-            {
-                documents.Add(new C { Id = null });
-            }
+        return collection;
+    }
 
-            CreateCollection(collection, documents);
-
-            return collection;
-        }
-
-        private class C
-        {
-            public int? Id { get; set; }
-        }
+    private class C
+    {
+        public int? Id { get; set; }
     }
 }

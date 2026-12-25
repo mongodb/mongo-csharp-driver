@@ -13,53 +13,48 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization.IdGenerators
+namespace MongoDB.Bson.Serialization.IdGenerators;
+
+/// <summary>
+/// Represents an Id generator for ObjectIds.
+/// </summary>
+public class ObjectIdGenerator : IIdGenerator
 {
+    private static readonly ObjectIdGenerator s_instance = new ObjectIdGenerator();
+
     /// <summary>
-    /// Represents an Id generator for ObjectIds.
+    /// Initializes a new instance of the ObjectIdGenerator class.
     /// </summary>
-    public class ObjectIdGenerator : IIdGenerator
+    public ObjectIdGenerator()
     {
-        // private static fields
-        private static readonly ObjectIdGenerator __instance = new ObjectIdGenerator();
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the ObjectIdGenerator class.
-        /// </summary>
-        public ObjectIdGenerator()
-        {
-        }
+    /// <summary>
+    /// Gets an instance of ObjectIdGenerator.
+    /// </summary>
+    public static ObjectIdGenerator Instance
+    {
+        get { return s_instance; }
+    }
 
-        // public static properties
-        /// <summary>
-        /// Gets an instance of ObjectIdGenerator.
-        /// </summary>
-        public static ObjectIdGenerator Instance
-        {
-            get { return __instance; }
-        }
+    /// <summary>
+    /// Generates an Id for a document.
+    /// </summary>
+    /// <param name="container">The container of the document (will be a MongoCollection when called from the C# driver). </param>
+    /// <param name="document">The document.</param>
+    /// <returns>An Id.</returns>
+    public object GenerateId(object container, object document)
+    {
+        return ObjectId.GenerateNewId();
+    }
 
-        // public methods
-        /// <summary>
-        /// Generates an Id for a document.
-        /// </summary>
-        /// <param name="container">The container of the document (will be a MongoCollection when called from the C# driver). </param>
-        /// <param name="document">The document.</param>
-        /// <returns>An Id.</returns>
-        public object GenerateId(object container, object document)
-        {
-            return ObjectId.GenerateNewId();
-        }
-
-        /// <summary>
-        /// Tests whether an Id is empty.
-        /// </summary>
-        /// <param name="id">The Id.</param>
-        /// <returns>True if the Id is empty.</returns>
-        public bool IsEmpty(object id)
-        {
-            return id == null || (ObjectId)id == ObjectId.Empty;
-        }
+    /// <summary>
+    /// Tests whether an Id is empty.
+    /// </summary>
+    /// <param name="id">The Id.</param>
+    /// <returns>True if the Id is empty.</returns>
+    public bool IsEmpty(object id)
+    {
+        return id == null || (ObjectId)id == ObjectId.Empty;
     }
 }

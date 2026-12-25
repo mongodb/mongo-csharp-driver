@@ -24,62 +24,61 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators;
+
+internal static class NewDictionaryExpressionToAggregationExpressionTranslator
 {
-    internal static class NewDictionaryExpressionToAggregationExpressionTranslator
+    public static bool CanTranslate(NewExpression expression)
+        => DictionaryConstructor.IsWithIEnumerableKeyValuePairConstructor(expression.Constructor);
+
+    public static TranslatedExpression Translate(TranslationContext context, NewExpression expression)
     {
-        public static bool CanTranslate(NewExpression expression)
-            => DictionaryConstructor.IsWithIEnumerableKeyValuePairConstructor(expression.Constructor);
+        var arguments = expression.Arguments;
 
-        public static TranslatedExpression Translate(TranslationContext context, NewExpression expression)
+        var collectionExpression = arguments[0];
+        var collectionTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, collectionExpression);
+        var itemSerializer = ArraySerializerHelper.GetItemSerializer(collectionTranslation.Serializer);
+
+        AstExpression collectionTranslationAst;
+
+        if (itemSerializer.IsKeyValuePairSerializer(out var keyElementName, out var valueElementName, out var keySerializer, out var valueSerializer))
         {
-            var arguments = expression.Arguments;
-
-            var collectionExpression = arguments[0];
-            var collectionTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, collectionExpression);
-            var itemSerializer = ArraySerializerHelper.GetItemSerializer(collectionTranslation.Serializer);
-
-            AstExpression collectionTranslationAst;
-
-            if (itemSerializer.IsKeyValuePairSerializer(out var keyElementName, out var valueElementName, out var keySerializer, out var valueSerializer))
+            if (keyElementName == "k" && valueElementName == "v")
             {
-                if (keyElementName == "k" && valueElementName == "v")
-                {
-                    collectionTranslationAst = collectionTranslation.Ast;
-                }
-                else
-                {
-                    // map keyElementName and valueElementName to "k" and "v"
-                    var pairVar = AstExpression.Var("pair");
-                    var computedDocumentAst = AstExpression.ComputedDocument([
-                        AstExpression.ComputedField("k", AstExpression.GetField(pairVar, keyElementName)),
-                        AstExpression.ComputedField("v", AstExpression.GetField(pairVar, valueElementName))
-                    ]);
-
-                    collectionTranslationAst = AstExpression.Map(collectionTranslation.Ast, pairVar, computedDocumentAst);
-                }
+                collectionTranslationAst = collectionTranslation.Ast;
             }
             else
             {
-                throw new ExpressionNotSupportedException(expression);
-            }
+                // map keyElementName and valueElementName to "k" and "v"
+                var pairVar = AstExpression.Var("pair");
+                var computedDocumentAst = AstExpression.ComputedDocument([
+                    AstExpression.ComputedField("k", AstExpression.GetField(pairVar, keyElementName)),
+                    AstExpression.ComputedField("v", AstExpression.GetField(pairVar, valueElementName))
+                ]);
 
-            if (keySerializer is not IRepresentationConfigurable { Representation: BsonType.String })
-            {
-                throw new ExpressionNotSupportedException(expression, because: "key does not serialize as a string");
+                collectionTranslationAst = AstExpression.Map(collectionTranslation.Ast, pairVar, computedDocumentAst);
             }
-
-            var ast = AstExpression.Unary(AstUnaryOperator.ArrayToObject, collectionTranslationAst);
-            var resultSerializer = CreateResultSerializer(keySerializer, valueSerializer);
-            return new TranslatedExpression(expression, ast, resultSerializer);
         }
-
-        private static IBsonSerializer CreateResultSerializer(IBsonSerializer keySerializer, IBsonSerializer valueSerializer)
+        else
         {
-            var dictionaryType = typeof(Dictionary<,>).MakeGenericType(keySerializer.ValueType, valueSerializer.ValueType);
-            var serializerType = typeof(DictionaryInterfaceImplementerSerializer<,,>).MakeGenericType(dictionaryType, keySerializer.ValueType, valueSerializer.ValueType);
-
-            return (IBsonSerializer)Activator.CreateInstance(serializerType, DictionaryRepresentation.Document, keySerializer, valueSerializer);
+            throw new ExpressionNotSupportedException(expression);
         }
+
+        if (keySerializer is not IRepresentationConfigurable { Representation: BsonType.String })
+        {
+            throw new ExpressionNotSupportedException(expression, because: "key does not serialize as a string");
+        }
+
+        var ast = AstExpression.Unary(AstUnaryOperator.ArrayToObject, collectionTranslationAst);
+        var resultSerializer = CreateResultSerializer(keySerializer, valueSerializer);
+        return new TranslatedExpression(expression, ast, resultSerializer);
+    }
+
+    private static IBsonSerializer CreateResultSerializer(IBsonSerializer keySerializer, IBsonSerializer valueSerializer)
+    {
+        var dictionaryType = typeof(Dictionary<,>).MakeGenericType(keySerializer.ValueType, valueSerializer.ValueType);
+        var serializerType = typeof(DictionaryInterfaceImplementerSerializer<,,>).MakeGenericType(dictionaryType, keySerializer.ValueType, valueSerializer.ValueType);
+
+        return (IBsonSerializer)Activator.CreateInstance(serializerType, DictionaryRepresentation.Document, keySerializer, valueSerializer);
     }
 }

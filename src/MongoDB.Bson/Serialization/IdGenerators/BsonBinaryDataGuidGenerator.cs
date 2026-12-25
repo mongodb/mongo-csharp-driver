@@ -16,131 +16,123 @@
 using System;
 using System.Linq;
 
-namespace MongoDB.Bson.Serialization.IdGenerators
+namespace MongoDB.Bson.Serialization.IdGenerators;
+
+/// <summary>
+/// Represents an Id generator for Guids stored in BsonBinaryData values.
+/// </summary>
+public class BsonBinaryDataGuidGenerator : IIdGenerator
 {
+    private static readonly BsonBinaryDataGuidGenerator s_csharpLegacyInstance = new BsonBinaryDataGuidGenerator(GuidRepresentation.CSharpLegacy);
+    private static readonly BsonBinaryDataGuidGenerator s_javaLegacyInstance = new BsonBinaryDataGuidGenerator(GuidRepresentation.JavaLegacy);
+    private static readonly BsonBinaryDataGuidGenerator s_pythonLegacyInstance = new BsonBinaryDataGuidGenerator(GuidRepresentation.PythonLegacy);
+    private static readonly BsonBinaryDataGuidGenerator s_standardInstance = new BsonBinaryDataGuidGenerator(GuidRepresentation.Standard);
+    private static readonly BsonBinaryDataGuidGenerator s_unspecifiedInstance = new BsonBinaryDataGuidGenerator(GuidRepresentation.Unspecified);
+    private static readonly byte[] s_emptyGuidBytes = Guid.Empty.ToByteArray();
+
+    private readonly GuidRepresentation _guidRepresentation;
+
     /// <summary>
-    /// Represents an Id generator for Guids stored in BsonBinaryData values.
+    /// Initializes a new instance of the BsonBinaryDataGuidGenerator class.
     /// </summary>
-    public class BsonBinaryDataGuidGenerator : IIdGenerator
+    /// <param name="guidRepresentation">The GuidRepresentation to use when generating new Id values.</param>
+    public BsonBinaryDataGuidGenerator(GuidRepresentation guidRepresentation)
     {
-        // private static fields
-        private static readonly BsonBinaryDataGuidGenerator __csharpLegacyInstance = new BsonBinaryDataGuidGenerator(GuidRepresentation.CSharpLegacy);
-        private static readonly BsonBinaryDataGuidGenerator __javaLegacyInstance = new BsonBinaryDataGuidGenerator(GuidRepresentation.JavaLegacy);
-        private static readonly BsonBinaryDataGuidGenerator __pythonLegacyInstance = new BsonBinaryDataGuidGenerator(GuidRepresentation.PythonLegacy);
-        private static readonly BsonBinaryDataGuidGenerator __standardInstance = new BsonBinaryDataGuidGenerator(GuidRepresentation.Standard);
-        private static readonly BsonBinaryDataGuidGenerator __unspecifiedInstance = new BsonBinaryDataGuidGenerator(GuidRepresentation.Unspecified);
-        private static readonly byte[] __emptyGuidBytes = Guid.Empty.ToByteArray();
+        _guidRepresentation = guidRepresentation;
+    }
 
-        // private fields
-        private readonly GuidRepresentation _guidRepresentation;
+    /// <summary>
+    /// Gets an instance of BsonBinaryDataGuidGenerator for CSharpLegacy GuidRepresentation.
+    /// </summary>
+    public static BsonBinaryDataGuidGenerator CSharpLegacyInstance
+    {
+        get { return s_csharpLegacyInstance; }
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the BsonBinaryDataGuidGenerator class.
-        /// </summary>
-        /// <param name="guidRepresentation">The GuidRepresentation to use when generating new Id values.</param>
-        public BsonBinaryDataGuidGenerator(GuidRepresentation guidRepresentation)
+    /// <summary>
+    /// Gets an instance of BsonBinaryDataGuidGenerator for JavaLegacy GuidRepresentation.
+    /// </summary>
+    public static BsonBinaryDataGuidGenerator JavaLegacyInstance
+    {
+        get { return s_javaLegacyInstance; }
+    }
+
+    /// <summary>
+    /// Gets an instance of BsonBinaryDataGuidGenerator for PythonLegacy GuidRepresentation.
+    /// </summary>
+    public static BsonBinaryDataGuidGenerator PythonLegacyInstance
+    {
+        get { return s_pythonLegacyInstance; }
+    }
+
+    /// <summary>
+    /// Gets an instance of BsonBinaryDataGuidGenerator for Standard GuidRepresentation.
+    /// </summary>
+    public static BsonBinaryDataGuidGenerator StandardInstance
+    {
+        get { return s_standardInstance; }
+    }
+
+    /// <summary>
+    /// Gets an instance of BsonBinaryDataGuidGenerator for Unspecifed GuidRepresentation.
+    /// </summary>
+    public static BsonBinaryDataGuidGenerator UnspecifedInstance
+    {
+        get { return s_unspecifiedInstance; }
+    }
+
+    /// <summary>
+    /// Gets the Guid representation.
+    /// </summary>
+    public GuidRepresentation GuidRepresentation => _guidRepresentation;
+
+    /// <summary>
+    /// Gets the instance of BsonBinaryDataGuidGenerator for a GuidRepresentation.
+    /// </summary>
+    /// <param name="guidRepresentation">The GuidRepresentation.</param>
+    /// <returns>The instance of BsonBinaryDataGuidGenerator for a GuidRepresentation.</returns>
+    public static BsonBinaryDataGuidGenerator GetInstance(GuidRepresentation guidRepresentation)
+    {
+        switch (guidRepresentation)
         {
-            _guidRepresentation = guidRepresentation;
+            case GuidRepresentation.CSharpLegacy: return s_csharpLegacyInstance;
+            case GuidRepresentation.JavaLegacy: return s_javaLegacyInstance;
+            case GuidRepresentation.PythonLegacy: return s_pythonLegacyInstance;
+            case GuidRepresentation.Standard: return s_standardInstance;
+            case GuidRepresentation.Unspecified: return s_unspecifiedInstance;
+            default: throw new ArgumentOutOfRangeException("guidRepresentation");
+        }
+    }
+
+    /// <summary>
+    /// Generates an Id for a document.
+    /// </summary>
+    /// <param name="container">The container of the document (will be a MongoCollection when called from the C# driver). </param>
+    /// <param name="document">The document.</param>
+    /// <returns>An Id.</returns>
+    public object GenerateId(object container, object document)
+    {
+        return new BsonBinaryData(Guid.NewGuid(), _guidRepresentation);
+    }
+
+    /// <summary>
+    /// Tests whether an Id is empty.
+    /// </summary>
+    /// <param name="id">The Id.</param>
+    /// <returns>True if the Id is empty.</returns>
+    public bool IsEmpty(object id)
+    {
+        if (id == null || ((BsonValue)id).IsBsonNull)
+        {
+            return true;
         }
 
-        // public static properties
-        /// <summary>
-        /// Gets an instance of BsonBinaryDataGuidGenerator for CSharpLegacy GuidRepresentation.
-        /// </summary>
-        public static BsonBinaryDataGuidGenerator CSharpLegacyInstance
+        var idBsonBinaryData = (BsonBinaryData)id;
+        var subType = idBsonBinaryData.SubType;
+        if (subType != BsonBinarySubType.UuidLegacy && subType != BsonBinarySubType.UuidStandard)
         {
-            get { return __csharpLegacyInstance; }
+            throw new ArgumentOutOfRangeException("id", "The binary sub type of the id value passed to the BsonBinaryDataGuidGenerator IsEmpty method is not UuidLegacy or UuidStandard.");
         }
-
-        /// <summary>
-        /// Gets an instance of BsonBinaryDataGuidGenerator for JavaLegacy GuidRepresentation.
-        /// </summary>
-        public static BsonBinaryDataGuidGenerator JavaLegacyInstance
-        {
-            get { return __javaLegacyInstance; }
-        }
-
-        /// <summary>
-        /// Gets an instance of BsonBinaryDataGuidGenerator for PythonLegacy GuidRepresentation.
-        /// </summary>
-        public static BsonBinaryDataGuidGenerator PythonLegacyInstance
-        {
-            get { return __pythonLegacyInstance; }
-        }
-
-        /// <summary>
-        /// Gets an instance of BsonBinaryDataGuidGenerator for Standard GuidRepresentation.
-        /// </summary>
-        public static BsonBinaryDataGuidGenerator StandardInstance
-        {
-            get { return __standardInstance; }
-        }
-
-        /// <summary>
-        /// Gets an instance of BsonBinaryDataGuidGenerator for Unspecifed GuidRepresentation.
-        /// </summary>
-        public static BsonBinaryDataGuidGenerator UnspecifedInstance
-        {
-            get { return __unspecifiedInstance; }
-        }
-
-        // public properties
-        /// <summary>
-        /// Gets the Guid representation.
-        /// </summary>
-        public GuidRepresentation GuidRepresentation => _guidRepresentation;
-
-        // public static methods
-        /// <summary>
-        /// Gets the instance of BsonBinaryDataGuidGenerator for a GuidRepresentation.
-        /// </summary>
-        /// <param name="guidRepresentation">The GuidRepresentation.</param>
-        /// <returns>The instance of BsonBinaryDataGuidGenerator for a GuidRepresentation.</returns>
-        public static BsonBinaryDataGuidGenerator GetInstance(GuidRepresentation guidRepresentation)
-        {
-            switch (guidRepresentation)
-            {
-                case GuidRepresentation.CSharpLegacy: return __csharpLegacyInstance;
-                case GuidRepresentation.JavaLegacy: return __javaLegacyInstance;
-                case GuidRepresentation.PythonLegacy: return __pythonLegacyInstance;
-                case GuidRepresentation.Standard: return __standardInstance;
-                case GuidRepresentation.Unspecified: return __unspecifiedInstance;
-                default: throw new ArgumentOutOfRangeException("guidRepresentation");
-            }
-        }
-
-        // public methods
-        /// <summary>
-        /// Generates an Id for a document.
-        /// </summary>
-        /// <param name="container">The container of the document (will be a MongoCollection when called from the C# driver). </param>
-        /// <param name="document">The document.</param>
-        /// <returns>An Id.</returns>
-        public object GenerateId(object container, object document)
-        {
-            return new BsonBinaryData(Guid.NewGuid(), _guidRepresentation);
-        }
-
-        /// <summary>
-        /// Tests whether an Id is empty.
-        /// </summary>
-        /// <param name="id">The Id.</param>
-        /// <returns>True if the Id is empty.</returns>
-        public bool IsEmpty(object id)
-        {
-            if (id == null || ((BsonValue)id).IsBsonNull)
-            {
-                return true;
-            }
-
-            var idBsonBinaryData = (BsonBinaryData)id;
-            var subType = idBsonBinaryData.SubType;
-            if (subType != BsonBinarySubType.UuidLegacy && subType != BsonBinarySubType.UuidStandard)
-            {
-                throw new ArgumentOutOfRangeException("id", "The binary sub type of the id value passed to the BsonBinaryDataGuidGenerator IsEmpty method is not UuidLegacy or UuidStandard.");
-            }
-            return idBsonBinaryData.Bytes.SequenceEqual(__emptyGuidBytes);
-        }
+        return idBsonBinaryData.Bytes.SequenceEqual(s_emptyGuidBytes);
     }
 }

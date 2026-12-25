@@ -16,54 +16,53 @@
 using System.Linq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
+
+// Regression test for CSHARP-4063.
+public class GroupByCountWithBoolPredicateTests : Linq3IntegrationTest
 {
-    // Regression test for CSHARP-4063.
-    public class GroupByCountWithBoolPredicateTests : Linq3IntegrationTest
+    [Fact]
+    public void GroupBy_with_bool_should_work()
     {
-        [Fact]
-        public void GroupBy_with_bool_should_work()
+        var collection = GetCollection<C>();
+        var subject = collection.AsQueryable();
+
+        var queryable = subject.GroupBy(
+            x => x.Id,
+            (k, g) => new { Value = g.Count(x => x.Bool) });
+
+        var stages = Translate(collection, queryable);
+        var expectedStages = new[]
         {
-            var collection = GetCollection<C>();
-            var subject = collection.AsQueryable();
+            "{ $group : { _id : '$_id', __agg0 : { $sum : { $cond : { if : '$Bool', then : 1, else : 0 } } } } }",
+            "{ $project : { Value : '$__agg0', _id : 0 } }"
+        };
+        AssertStages(stages, expectedStages);
+    }
 
-            var queryable = subject.GroupBy(
-                x => x.Id,
-                (k, g) => new { Value = g.Count(x => x.Bool) });
+    [Fact]
+    public void GroupBy_with_nullable_bool_should_work()
+    {
+        var collection = GetCollection<C>();
+        var subject = collection.AsQueryable();
 
-            var stages = Translate(collection, queryable);
-            var expectedStages = new[]
-            {
-                "{ $group : { _id : '$_id', __agg0 : { $sum : { $cond : { if : '$Bool', then : 1, else : 0 } } } } }",
-                "{ $project : { Value : '$__agg0', _id : 0 } }"
-            };
-            AssertStages(stages, expectedStages);
-        }
+        var queryable = subject.GroupBy(
+            x => x.Id,
+            (k, g) => new { Value = g.Count(x => x.NullableBool.HasValue && x.NullableBool.Value) });
 
-        [Fact]
-        public void GroupBy_with_nullable_bool_should_work()
+        var stages = Translate(collection, queryable);
+        var expectedStages = new[]
         {
-            var collection = GetCollection<C>();
-            var subject = collection.AsQueryable();
+            "{ $group : { _id : '$_id', __agg0 : { $sum : { $cond : { if : { $and : [{ $ne : ['$NullableBool', null] }, '$NullableBool'] }, then : 1, else : 0 } } } } }",
+            "{ $project : { Value : '$__agg0', _id : 0 } }"
+        };
+        AssertStages(stages, expectedStages);
+    }
 
-            var queryable = subject.GroupBy(
-                x => x.Id,
-                (k, g) => new { Value = g.Count(x => x.NullableBool.HasValue && x.NullableBool.Value) });
-
-            var stages = Translate(collection, queryable);
-            var expectedStages = new[]
-            {
-                "{ $group : { _id : '$_id', __agg0 : { $sum : { $cond : { if : { $and : [{ $ne : ['$NullableBool', null] }, '$NullableBool'] }, then : 1, else : 0 } } } } }",
-                "{ $project : { Value : '$__agg0', _id : 0 } }"
-            };
-            AssertStages(stages, expectedStages);
-        }
-
-        private class C
-        {
-            public int Id { get; set; }
-            public bool Bool { get; set; }
-            public bool? NullableBool { get; set; }
-        }
+    private class C
+    {
+        public int Id { get; set; }
+        public bool Bool { get; set; }
+        public bool? NullableBool { get; set; }
     }
 }

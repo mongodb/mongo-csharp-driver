@@ -19,79 +19,76 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.ExtensionMethods;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators;
+
+internal static class StringGetCharsComparisonExpressionToAggregationExpressionTranslator
 {
-    internal static class StringGetCharsComparisonExpressionToAggregationExpressionTranslator
+    public static bool CanTranslate(BinaryExpression expression, out MethodCallExpression getCharsExpression)
     {
-        // public static methods
-        public static bool CanTranslate(BinaryExpression expression, out MethodCallExpression getCharsExpression)
+        if (IsConvertGetCharsExpression(expression.Left, out getCharsExpression))
         {
-            if (IsConvertGetCharsExpression(expression.Left, out getCharsExpression))
-            {
-                return true;
-            }
-
-            getCharsExpression = null;
-            return false;
+            return true;
         }
 
-        public static TranslatedExpression Translate(TranslationContext context, BinaryExpression expression, MethodCallExpression getCharsExpression)
+        getCharsExpression = null;
+        return false;
+    }
+
+    public static TranslatedExpression Translate(TranslationContext context, BinaryExpression expression, MethodCallExpression getCharsExpression)
+    {
+        var method = getCharsExpression.Method;
+        var arguments = getCharsExpression.Arguments;
+
+        if (method.Is(StringMethod.GetChars))
         {
-            var method = getCharsExpression.Method;
-            var arguments = getCharsExpression.Arguments;
-
-            if (method.Is(StringMethod.GetChars))
-            {
-                var comparisonOperator = GetComparisonOperator(expression);
-                var objectExpression = getCharsExpression.Object;
-                var objectTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, objectExpression);
-                var indexExpression = arguments[0];
-                var indexTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, indexExpression);
-                var comparandExpression = expression.Right;
-                var c = (char)comparandExpression.GetConstantValue<int>(expression);
-                var comparand = new string(c, 1);
-                var ast = AstExpression.Comparison(
-                    comparisonOperator,
-                    AstExpression.SubstrCP(objectTranslation.Ast, indexTranslation.Ast, 1),
-                    comparand);
-                return new TranslatedExpression(expression, ast, new BooleanSerializer());
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            var comparisonOperator = GetComparisonOperator(expression);
+            var objectExpression = getCharsExpression.Object;
+            var objectTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, objectExpression);
+            var indexExpression = arguments[0];
+            var indexTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, indexExpression);
+            var comparandExpression = expression.Right;
+            var c = (char)comparandExpression.GetConstantValue<int>(expression);
+            var comparand = new string(c, 1);
+            var ast = AstExpression.Comparison(
+                comparisonOperator,
+                AstExpression.SubstrCP(objectTranslation.Ast, indexTranslation.Ast, 1),
+                comparand);
+            return new TranslatedExpression(expression, ast, new BooleanSerializer());
         }
 
-        // private static methods
-        private static bool IsConvertGetCharsExpression(Expression expression, out MethodCallExpression getCharsExpression)
-        {
-            if (expression is UnaryExpression unaryExpression &&
-                unaryExpression.NodeType == ExpressionType.Convert &&
-                unaryExpression.Type == typeof(int) &&
-                unaryExpression.Operand is MethodCallExpression operandMethodCallExpression &&
-                operandMethodCallExpression.Method.Is(StringMethod.GetChars))
-            {
-                getCharsExpression = operandMethodCallExpression;
-                return true;
-            }
+        throw new ExpressionNotSupportedException(expression);
+    }
 
-            getCharsExpression = null;
-            return false;
+    private static bool IsConvertGetCharsExpression(Expression expression, out MethodCallExpression getCharsExpression)
+    {
+        if (expression is UnaryExpression unaryExpression &&
+            unaryExpression.NodeType == ExpressionType.Convert &&
+            unaryExpression.Type == typeof(int) &&
+            unaryExpression.Operand is MethodCallExpression operandMethodCallExpression &&
+            operandMethodCallExpression.Method.Is(StringMethod.GetChars))
+        {
+            getCharsExpression = operandMethodCallExpression;
+            return true;
         }
 
-        private static AstBinaryOperator GetComparisonOperator(Expression expression)
-        {
-            var nodeType = expression.NodeType;
-            switch (nodeType)
-            {
-                case ExpressionType.Equal: return AstBinaryOperator.Eq;
-                case ExpressionType.NotEqual: return AstBinaryOperator.Ne;
-                case ExpressionType.LessThan: return AstBinaryOperator.Lt;
-                case ExpressionType.LessThanOrEqual: return AstBinaryOperator.Lte;
-                case ExpressionType.GreaterThan: return AstBinaryOperator.Gt;
-                case ExpressionType.GreaterThanOrEqual: return AstBinaryOperator.Gte;
-            }
+        getCharsExpression = null;
+        return false;
+    }
 
-            var message = $"Expression not supported: {nodeType} in {expression}.";
-            throw new ExpressionNotSupportedException(message);
+    private static AstBinaryOperator GetComparisonOperator(Expression expression)
+    {
+        var nodeType = expression.NodeType;
+        switch (nodeType)
+        {
+            case ExpressionType.Equal: return AstBinaryOperator.Eq;
+            case ExpressionType.NotEqual: return AstBinaryOperator.Ne;
+            case ExpressionType.LessThan: return AstBinaryOperator.Lt;
+            case ExpressionType.LessThanOrEqual: return AstBinaryOperator.Lte;
+            case ExpressionType.GreaterThan: return AstBinaryOperator.Gt;
+            case ExpressionType.GreaterThanOrEqual: return AstBinaryOperator.Gte;
         }
+
+        var message = $"Expression not supported: {nodeType} in {expression}.";
+        throw new ExpressionNotSupportedException(message);
     }
 }

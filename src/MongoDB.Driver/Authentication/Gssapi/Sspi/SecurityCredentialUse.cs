@@ -13,19 +13,18 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Authentication.Gssapi.Sspi
+namespace MongoDB.Driver.Authentication.Gssapi.Sspi;
+
+/// <summary>
+/// Flags for AcquireCredentialsHandle.
+/// </summary>
+/// <remarks>
+/// See the fCredentialUse at http://msdn.microsoft.com/en-us/library/windows/desktop/aa374712(v=vs.85).aspx.
+/// </remarks>
+internal enum SecurityCredentialUse
 {
     /// <summary>
-    /// Flags for AcquireCredentialsHandle.
+    /// SECPKG_CRED_OUTBOUND
     /// </summary>
-    /// <remarks>
-    /// See the fCredentialUse at http://msdn.microsoft.com/en-us/library/windows/desktop/aa374712(v=vs.85).aspx.
-    /// </remarks>
-    internal enum SecurityCredentialUse
-    {
-        /// <summary>
-        /// SECPKG_CRED_OUTBOUND
-        /// </summary>
-        Outbound = 0x2
-    }
+    Outbound = 0x2
 }

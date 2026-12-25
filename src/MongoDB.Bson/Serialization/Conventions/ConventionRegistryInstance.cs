@@ -16,137 +16,133 @@
 using System;
 using System.Collections.Generic;
 
-namespace MongoDB.Bson.Serialization.Conventions
+namespace MongoDB.Bson.Serialization.Conventions;
+
+internal class ConventionRegistryInstance : IConventionRegistry, IHasSerializationDomain
 {
-    internal class ConventionRegistryInstance : IConventionRegistry, IHasSerializationDomain
+    private readonly List<ConventionPackContainer> _conventionPacks = new();
+    private readonly object _lock = new();
+    private readonly IBsonSerializationDomain _serializationDomain;
+
+    internal ConventionRegistryInstance(IBsonSerializationDomain serializationDomain)
     {
-        private readonly List<ConventionPackContainer> _conventionPacks = new();
-        private readonly object _lock = new();
-        private readonly IBsonSerializationDomain _serializationDomain;
+        _serializationDomain = serializationDomain;
+        var defaultConventionPack = new DefaultConventionPack(serializationDomain);
 
-        //  constructors
-        internal ConventionRegistryInstance(IBsonSerializationDomain serializationDomain)
+        Register("__defaults__", defaultConventionPack, t => true);
+        Register("__attributes__", AttributeConventionPack.Instance, t => true);
+    }
+
+    IBsonSerializationDomain IHasSerializationDomain.SerializationDomain => _serializationDomain;
+
+    /// <summary>
+    /// Looks up the effective set of conventions that apply to a type.
+    /// </summary>
+    /// <param name="type">The type.</param>
+    /// <returns>The conventions for that type.</returns>
+    public IConventionPack Lookup(Type type)
+    {
+        if (type == null)
         {
-            _serializationDomain = serializationDomain;
-            var defaultConventionPack = new DefaultConventionPack(serializationDomain);
-
-            Register("__defaults__", defaultConventionPack, t => true);
-            Register("__attributes__", AttributeConventionPack.Instance, t => true);
+            throw new ArgumentNullException("type");
         }
 
-        IBsonSerializationDomain IHasSerializationDomain.SerializationDomain => _serializationDomain;
-
-        // public static methods
-        /// <summary>
-        /// Looks up the effective set of conventions that apply to a type.
-        /// </summary>
-        /// <param name="type">The type.</param>
-        /// <returns>The conventions for that type.</returns>
-        public IConventionPack Lookup(Type type)
+        lock (_lock)
         {
-            if (type == null)
-            {
-                throw new ArgumentNullException("type");
-            }
+            var pack = new ConventionPack(_serializationDomain);
 
-            lock (_lock)
+            // append any attribute packs (usually just one) at the end so attributes are processed last
+            var attributePacks = new List<IConventionPack>();
+            foreach (var container in _conventionPacks)
             {
-                var pack = new ConventionPack(_serializationDomain);
-
-                // append any attribute packs (usually just one) at the end so attributes are processed last
-                var attributePacks = new List<IConventionPack>();
-                foreach (var container in _conventionPacks)
+                if (container.Filter(type))
                 {
-                    if (container.Filter(type))
-                    {
 
-                        if (container.Name == "__attributes__")
-                        {
-                            attributePacks.Add(container.Pack);
-                        }
-                        else
-                        {
-                            pack.Append(container.Pack);
-                        }
+                    if (container.Name == "__attributes__")
+                    {
+                        attributePacks.Add(container.Pack);
+                    }
+                    else
+                    {
+                        pack.Append(container.Pack);
                     }
                 }
-
-                foreach (var attributePack in attributePacks)
-                {
-                    pack.Append(attributePack);
-                }
-
-                return pack;
             }
-        }
 
-        /// <summary>
-        /// Registers the conventions.
-        /// </summary>
-        /// <param name="name">The name.</param>
-        /// <param name="conventions">The conventions.</param>
-        /// <param name="filter">The filter.</param>
-        public void Register(string name, IConventionPack conventions, Func<Type, bool> filter)
+            foreach (var attributePack in attributePacks)
+            {
+                pack.Append(attributePack);
+            }
+
+            return pack;
+        }
+    }
+
+    /// <summary>
+    /// Registers the conventions.
+    /// </summary>
+    /// <param name="name">The name.</param>
+    /// <param name="conventions">The conventions.</param>
+    /// <param name="filter">The filter.</param>
+    public void Register(string name, IConventionPack conventions, Func<Type, bool> filter)
+    {
+        if (name == null)
         {
-            if (name == null)
-            {
-                throw new ArgumentNullException("name");
-            }
-
-            if (conventions == null)
-            {
-                throw new ArgumentNullException("conventions");
-            }
-
-            if (filter == null)
-            {
-                throw new ArgumentNullException("filter");
-            }
-
-            if (conventions is IHasSerializationDomain hasSerializationDomain && hasSerializationDomain.SerializationDomain != _serializationDomain)
-            {
-                throw new ArgumentException($"Expected convention pack to be for serialization domain {_serializationDomain.Name}, but was for serialization domain {hasSerializationDomain.SerializationDomain.Name}.");
-            }
-
-            lock (_lock)
-            {
-                var container = new ConventionPackContainer
-                {
-                    Filter = filter,
-                    Name = name,
-                    Pack = conventions
-                };
-
-                _conventionPacks.Add(container);
-            }
+            throw new ArgumentNullException("name");
         }
 
-        /// <summary>
-        /// Removes the conventions specified by the given name.
-        /// </summary>
-        /// <param name="name">The name.</param>
-        /// <remarks>Removing a convention allows the removal of the special __defaults__ conventions
-        /// and the __attributes__ conventions for those who want to completely customize the
-        /// experience.</remarks>
-        public void Remove(string name)
+        if (conventions == null)
         {
-            if (name == null)
-            {
-                throw new ArgumentNullException("name");
-            }
-
-            lock (_lock)
-            {
-                _conventionPacks.RemoveAll(x => x.Name == name);
-            }
+            throw new ArgumentNullException("conventions");
         }
 
-        // private class
-        private class ConventionPackContainer
+        if (filter == null)
         {
-            public Func<Type, bool> Filter;
-            public string Name;
-            public IConventionPack Pack;
+            throw new ArgumentNullException("filter");
         }
+
+        if (conventions is IHasSerializationDomain hasSerializationDomain && hasSerializationDomain.SerializationDomain != _serializationDomain)
+        {
+            throw new ArgumentException($"Expected convention pack to be for serialization domain {_serializationDomain.Name}, but was for serialization domain {hasSerializationDomain.SerializationDomain.Name}.");
+        }
+
+        lock (_lock)
+        {
+            var container = new ConventionPackContainer
+            {
+                Filter = filter,
+                Name = name,
+                Pack = conventions
+            };
+
+            _conventionPacks.Add(container);
+        }
+    }
+
+    /// <summary>
+    /// Removes the conventions specified by the given name.
+    /// </summary>
+    /// <param name="name">The name.</param>
+    /// <remarks>Removing a convention allows the removal of the special __defaults__ conventions
+    /// and the __attributes__ conventions for those who want to completely customize the
+    /// experience.</remarks>
+    public void Remove(string name)
+    {
+        if (name == null)
+        {
+            throw new ArgumentNullException("name");
+        }
+
+        lock (_lock)
+        {
+            _conventionPacks.RemoveAll(x => x.Name == name);
+        }
+    }
+
+    private class ConventionPackContainer
+    {
+        public Func<Type, bool> Filter;
+        public string Name;
+        public IConventionPack Pack;
     }
 }

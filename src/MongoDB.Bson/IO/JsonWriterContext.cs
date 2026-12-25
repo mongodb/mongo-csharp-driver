@@ -13,44 +13,40 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.IO
+namespace MongoDB.Bson.IO;
+
+internal class JsonWriterContext
 {
-    internal class JsonWriterContext
+    private readonly JsonWriterContext _parentContext;
+    private readonly ContextType _contextType;
+    private readonly string _indentation;
+    private bool _hasElements = false;
+
+    internal JsonWriterContext(JsonWriterContext parentContext, ContextType contextType, string indentChars)
     {
-        // private fields
-        private readonly JsonWriterContext _parentContext;
-        private readonly ContextType _contextType;
-        private readonly string _indentation;
-        private bool _hasElements = false;
+        _parentContext = parentContext;
+        _contextType = contextType;
+        _indentation = (parentContext == null) ? indentChars : parentContext.Indentation + indentChars;
+    }
 
-        // constructors
-        internal JsonWriterContext(JsonWriterContext parentContext, ContextType contextType, string indentChars)
-        {
-            _parentContext = parentContext;
-            _contextType = contextType;
-            _indentation = (parentContext == null) ? indentChars : parentContext.Indentation + indentChars;
-        }
+    internal JsonWriterContext ParentContext
+    {
+        get { return _parentContext; }
+    }
 
-        // internal properties
-        internal JsonWriterContext ParentContext
-        {
-            get { return _parentContext; }
-        }
+    internal ContextType ContextType
+    {
+        get { return _contextType; }
+    }
 
-        internal ContextType ContextType
-        {
-            get { return _contextType; }
-        }
+    internal string Indentation
+    {
+        get { return _indentation; }
+    }
 
-        internal string Indentation
-        {
-            get { return _indentation; }
-        }
-
-        internal bool HasElements
-        {
-            get { return _hasElements; }
-            set { _hasElements = value; }
-        }
+    internal bool HasElements
+    {
+        get { return _hasElements; }
+        set { _hasElements = value; }
     }
 }

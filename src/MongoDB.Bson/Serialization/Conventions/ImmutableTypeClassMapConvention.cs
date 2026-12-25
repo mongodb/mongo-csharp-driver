@@ -17,143 +17,141 @@ using System;
 using System.Linq;
 using System.Reflection;
 
-namespace MongoDB.Bson.Serialization.Conventions
+namespace MongoDB.Bson.Serialization.Conventions;
+
+/// <summary>
+/// Maps a fully immutable type. This will include anonymous types.
+/// </summary>
+public class ImmutableTypeClassMapConvention : ConventionBase, IClassMapConvention
 {
-    /// <summary>
-    /// Maps a fully immutable type. This will include anonymous types.
-    /// </summary>
-    public class ImmutableTypeClassMapConvention : ConventionBase, IClassMapConvention
+    /// <inheritdoc />
+    public void Apply(BsonClassMap classMap)
     {
-        /// <inheritdoc />
-        public void Apply(BsonClassMap classMap)
+        var typeInfo = classMap.ClassType.GetTypeInfo();
+
+        if (typeInfo.GetConstructor(Type.EmptyTypes) != null)
         {
-            var typeInfo = classMap.ClassType.GetTypeInfo();
+            return;
+        }
 
-            if (typeInfo.GetConstructor(Type.EmptyTypes) != null)
+        var propertyBindingFlags = BindingFlags.Public | BindingFlags.Instance;
+        var properties = typeInfo.GetProperties(propertyBindingFlags);
+        if (properties.Any(CanWrite))
+        {
+            return; // a type that has any writable properties is not immutable
+        }
+
+        var anyConstructorsWereFound = false;
+        var constructors = GetUsableConstructors(typeInfo);
+        foreach (var ctor in constructors)
+        {
+            if (ctor.IsPrivate)
             {
-                return;
+                continue; // do not consider private constructors
             }
 
-            var propertyBindingFlags = BindingFlags.Public | BindingFlags.Instance;
-            var properties = typeInfo.GetProperties(propertyBindingFlags);
-            if (properties.Any(CanWrite))
+            var parameters = ctor.GetParameters();
+
+            var matches = parameters
+                .GroupJoin(properties,
+                    parameter => parameter.Name,
+                    property => property.Name,
+                    (parameter, props) => new { Parameter = parameter, Properties = props },
+                    StringComparer.OrdinalIgnoreCase);
+
+            if (matches.Any(m => m.Properties.Count() != 1))
             {
-                return; // a type that has any writable properties is not immutable
+                continue;
             }
 
-            var anyConstructorsWereFound = false;
-            var constructors = GetUsableConstructors(typeInfo);
-            foreach (var ctor in constructors)
+            if (ctor.IsPublic && !typeInfo.IsAbstract)
             {
-                if (ctor.IsPrivate)
+                // we need to save constructorInfo only for public constructors in non abstract classes
+                classMap.MapConstructor(ctor);
+            }
+
+            anyConstructorsWereFound = true;
+        }
+
+        if (anyConstructorsWereFound)
+        {
+            // if any constructors were found by this convention
+            // then map all the properties from the ClassType inheritance level also
+            foreach (var property in properties)
+            {
+                if (property.DeclaringType != classMap.ClassType)
                 {
-                    continue; // do not consider private constructors
+                    continue;
                 }
-
-                var parameters = ctor.GetParameters();
-
-                var matches = parameters
-                    .GroupJoin(properties,
-                        parameter => parameter.Name,
-                        property => property.Name,
-                        (parameter, props) => new { Parameter = parameter, Properties = props },
-                        StringComparer.OrdinalIgnoreCase);
-
-                if (matches.Any(m => m.Properties.Count() != 1))
+                if (!PropertyMatchesSomeCreatorParameter(classMap, property))
                 {
                     continue;
                 }
 
-                if (ctor.IsPublic && !typeInfo.IsAbstract)
+                var memberMap = classMap.MapMember(property);
+                if (classMap.IsAnonymous)
                 {
-                    // we need to save constructorInfo only for public constructors in non abstract classes
-                    classMap.MapConstructor(ctor);
+                    var defaultValue = memberMap.DefaultValue;
+                    memberMap.SetDefaultValue(defaultValue);
                 }
-
-                anyConstructorsWereFound = true;
             }
+        }
+    }
 
-            if (anyConstructorsWereFound)
+    private bool CanWrite(PropertyInfo propertyInfo)
+    {
+        // CanWrite gets true even if a property has only a private setter
+        return propertyInfo.CanWrite && (propertyInfo.SetMethod?.IsPublic ?? false);
+    }
+
+    private ConstructorInfo[] GetUsableConstructors(TypeInfo typeInfo)
+    {
+        var constructorBindingFlags = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance;
+        return typeInfo.GetConstructors(constructorBindingFlags);
+    }
+
+    private bool PropertyMatchesSomeCreatorParameter(BsonClassMap classMap, PropertyInfo propertyInfo)
+    {
+        foreach (var creatorMap in classMap.CreatorMaps)
+        {
+            if (creatorMap.MemberInfo is ConstructorInfo constructorInfo)
             {
-                // if any constructors were found by this convention
-                // then map all the properties from the ClassType inheritance level also
-                foreach (var property in properties)
+                if (PropertyMatchesSomeConstructorParameter(constructorInfo))
                 {
-                    if (property.DeclaringType != classMap.ClassType)
-                    {
-                        continue;
-                    }
-                    if (!PropertyMatchesSomeCreatorParameter(classMap, property))
-                    {
-                        continue;
-                    }
-
-                    var memberMap = classMap.MapMember(property);
-                    if (classMap.IsAnonymous)
-                    {
-                        var defaultValue = memberMap.DefaultValue;
-                        memberMap.SetDefaultValue(defaultValue);
-                    }
+                    return true;
                 }
             }
         }
 
-        // private methods
-        private bool CanWrite(PropertyInfo propertyInfo)
+        // also map properties that match some constructor parameter that might be called by a derived class
+        var classTypeInfo = classMap.ClassType.GetTypeInfo();
+        var constructors = GetUsableConstructors(classTypeInfo);
+        foreach (var constructorInfo in constructors)
         {
-            // CanWrite gets true even if a property has only a private setter
-            return propertyInfo.CanWrite && (propertyInfo.SetMethod?.IsPublic ?? false);
-        }
-
-        private ConstructorInfo[] GetUsableConstructors(TypeInfo typeInfo)
-        {
-            var constructorBindingFlags = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance;
-            return typeInfo.GetConstructors(constructorBindingFlags);
-        }
-
-        private bool PropertyMatchesSomeCreatorParameter(BsonClassMap classMap, PropertyInfo propertyInfo)
-        {
-            foreach (var creatorMap in classMap.CreatorMaps)
+            if (classTypeInfo.IsAbstract ||
+                constructorInfo.IsFamily || // protected
+                constructorInfo.IsFamilyOrAssembly) // protected internal
             {
-                if (creatorMap.MemberInfo is ConstructorInfo constructorInfo)
+                if (PropertyMatchesSomeConstructorParameter(constructorInfo))
                 {
-                    if (PropertyMatchesSomeConstructorParameter(constructorInfo))
-                    {
-                        return true;
-                    }
+                    return true;
                 }
             }
+        }
 
-            // also map properties that match some constructor parameter that might be called by a derived class
-            var classTypeInfo = classMap.ClassType.GetTypeInfo();
-            var constructors = GetUsableConstructors(classTypeInfo);
-            foreach (var constructorInfo in constructors)
+        return false;
+
+        bool PropertyMatchesSomeConstructorParameter(ConstructorInfo constructorInfo)
+        {
+            foreach (var parameter in constructorInfo.GetParameters())
             {
-                if (classTypeInfo.IsAbstract ||
-                    constructorInfo.IsFamily || // protected
-                    constructorInfo.IsFamilyOrAssembly) // protected internal
+                if (string.Equals(propertyInfo.Name, parameter.Name, StringComparison.OrdinalIgnoreCase))
                 {
-                    if (PropertyMatchesSomeConstructorParameter(constructorInfo))
-                    {
-                        return true;
-                    }
+                    return true;
                 }
             }
 
             return false;
-
-            bool PropertyMatchesSomeConstructorParameter(ConstructorInfo constructorInfo)
-            {
-                foreach (var parameter in constructorInfo.GetParameters())
-                {
-                    if (string.Equals(propertyInfo.Name, parameter.Name, StringComparison.OrdinalIgnoreCase))
-                    {
-                        return true;
-                    }
-                }
-
-                return false;
-            }
         }
     }
 }

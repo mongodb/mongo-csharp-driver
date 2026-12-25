@@ -20,40 +20,39 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages;
+
+internal sealed class AstUnsetStage : AstStage
 {
-    internal sealed class AstUnsetStage : AstStage
+    private readonly IReadOnlyList<string> _fields;
+
+    public AstUnsetStage(IEnumerable<string> fields)
     {
-        private readonly IReadOnlyList<string> _fields;
+        _fields = Ensure.IsNotNull(fields, nameof(fields)).AsReadOnlyList();
+    }
 
-        public AstUnsetStage(IEnumerable<string> fields)
+    public IReadOnlyList<string> Fields => _fields;
+    public override AstNodeType NodeType => AstNodeType.UnsetStage;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitUnsetStage(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument("$unset", RenderFields());
+    }
+
+    private BsonValue RenderFields()
+    {
+        if (_fields.Count == 1)
         {
-            _fields = Ensure.IsNotNull(fields, nameof(fields)).AsReadOnlyList();
+            return _fields[0];
         }
-
-        public IReadOnlyList<string> Fields => _fields;
-        public override AstNodeType NodeType => AstNodeType.UnsetStage;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
+        else
         {
-            return visitor.VisitUnsetStage(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument("$unset", RenderFields());
-        }
-
-        private BsonValue RenderFields()
-        {
-            if (_fields.Count == 1)
-            {
-                return _fields[0];
-            }
-            else
-            {
-                return new BsonArray(_fields);
-            }
+            return new BsonArray(_fields);
         }
     }
 }

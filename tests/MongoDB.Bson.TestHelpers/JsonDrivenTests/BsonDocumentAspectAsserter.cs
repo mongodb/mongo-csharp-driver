@@ -15,14 +15,12 @@
 
 using FluentAssertions;
 
-namespace MongoDB.Bson.TestHelpers.JsonDrivenTests
+namespace MongoDB.Bson.TestHelpers.JsonDrivenTests;
+
+public class BsonDocumentAspectAsserter : AspectAsserter<BsonDocument>
 {
-    public class BsonDocumentAspectAsserter : AspectAsserter<BsonDocument>
+    protected override void AssertAspect(BsonDocument actualValue, string name, BsonValue expectedValue)
     {
-        // protected methods
-        protected override void AssertAspect(BsonDocument actualValue, string name, BsonValue expectedValue)
-        {
-            actualValue[name].Should().Be(expectedValue);
-        }
+        actualValue[name].Should().Be(expectedValue);
     }
 }

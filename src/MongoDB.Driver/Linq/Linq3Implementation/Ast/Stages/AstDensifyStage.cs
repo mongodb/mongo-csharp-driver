@@ -19,43 +19,42 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages;
+
+internal sealed class AstDensifyStage : AstStage
 {
-    internal sealed class AstDensifyStage : AstStage
+    private readonly string _fieldPath;
+    private readonly IReadOnlyList<string> _partitionByFieldPaths;
+    private readonly DensifyRange _range;
+
+    public AstDensifyStage(
+        string fieldPath,
+        DensifyRange range,
+        IEnumerable<string> partitionByFieldPaths = null)
     {
-        private readonly string _fieldPath;
-        private readonly IReadOnlyList<string> _partitionByFieldPaths;
-        private readonly DensifyRange _range;
+        _fieldPath = Ensure.IsNotNull(fieldPath, nameof(fieldPath));
+        _range = Ensure.IsNotNull(range, nameof(range));
+        _partitionByFieldPaths = partitionByFieldPaths?.AsReadOnlyList();
+    }
 
-        public AstDensifyStage(
-            string fieldPath,
-            DensifyRange range,
-            IEnumerable<string> partitionByFieldPaths = null)
+    public string FieldPath => _fieldPath;
+    public override AstNodeType NodeType => AstNodeType.DensifyStage;
+    public IReadOnlyList<string> PartitionByFieldPaths => _partitionByFieldPaths;
+    public DensifyRange Range => _range;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitDensifyStage(this);
+    }
+
+    public override BsonValue Render()
+    {
+        var renderedArguments = new BsonDocument
         {
-            _fieldPath = Ensure.IsNotNull(fieldPath, nameof(fieldPath));
-            _range = Ensure.IsNotNull(range, nameof(range));
-            _partitionByFieldPaths = partitionByFieldPaths?.AsReadOnlyList();
-        }
-
-        public string FieldPath => _fieldPath;
-        public override AstNodeType NodeType => AstNodeType.DensifyStage;
-        public IReadOnlyList<string> PartitionByFieldPaths => _partitionByFieldPaths;
-        public DensifyRange Range => _range;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitDensifyStage(this);
-        }
-
-        public override BsonValue Render()
-        {
-            var renderedArguments = new BsonDocument
-            {
-                { "field", _fieldPath },
-                { "partitionByFields", () => new BsonArray(_partitionByFieldPaths), _partitionByFieldPaths?.Count > 0 },
-                { "range", _range.Render() }
-            };
-            return new BsonDocument("$densify", renderedArguments);
-        }
+            { "field", _fieldPath },
+            { "partitionByFields", () => new BsonArray(_partitionByFieldPaths), _partitionByFieldPaths?.Count > 0 },
+            { "range", _range.Render() }
+        };
+        return new BsonDocument("$densify", renderedArguments);
     }
 }

@@ -16,69 +16,63 @@
 using System;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// A server session.
+/// </summary>
+/// <seealso cref="MongoDB.Driver.ICoreServerSession" />
+internal sealed class CoreServerSession : ICoreServerSession
 {
-    /// <summary>
-    /// A server session.
-    /// </summary>
-    /// <seealso cref="MongoDB.Driver.ICoreServerSession" />
-    internal sealed class CoreServerSession : ICoreServerSession
+    #region static
+    private static BsonDocument GenerateSessionId()
     {
-        #region static
-        // private static methods
-        private static BsonDocument GenerateSessionId()
-        {
-            var guid = Guid.NewGuid();
-            var id = new BsonBinaryData(guid, GuidRepresentation.Standard);
-            return new BsonDocument("id", id);
-        }
-        #endregion
+        var guid = Guid.NewGuid();
+        var id = new BsonBinaryData(guid, GuidRepresentation.Standard);
+        return new BsonDocument("id", id);
+    }
+    #endregion
 
-        // private fields
-        private readonly BsonDocument _id;
-        private bool _isDirty;
-        private DateTime? _lastUsedAt;
-        private long _transactionNumber;
+    private readonly BsonDocument _id;
+    private bool _isDirty;
+    private DateTime? _lastUsedAt;
+    private long _transactionNumber;
 
-        // constructors
-        public CoreServerSession()
-        {
-            _id = GenerateSessionId();
-            _transactionNumber = 0;
-        }
+    public CoreServerSession()
+    {
+        _id = GenerateSessionId();
+        _transactionNumber = 0;
+    }
 
-        // public properties
-        /// <inheritdoc />
-        public BsonDocument Id => _id;
+    /// <inheritdoc />
+    public BsonDocument Id => _id;
 
-        /// <inheritdoc />
-        public bool IsDirty => _isDirty;
+    /// <inheritdoc />
+    public bool IsDirty => _isDirty;
 
-        /// <inheritdoc />
-        public DateTime? LastUsedAt => _lastUsedAt;
+    /// <inheritdoc />
+    public DateTime? LastUsedAt => _lastUsedAt;
 
-        // public methods
-        /// <inheritdoc />
-        public long AdvanceTransactionNumber()
-        {
-            return ++_transactionNumber;
-        }
+    /// <inheritdoc />
+    public long AdvanceTransactionNumber()
+    {
+        return ++_transactionNumber;
+    }
 
-        /// <inheritdoc />
-        public void Dispose()
-        {
-        }
+    /// <inheritdoc />
+    public void Dispose()
+    {
+    }
 
-        /// <inheritdoc />
-        public void MarkDirty()
-        {
-            _isDirty = true;
-        }
+    /// <inheritdoc />
+    public void MarkDirty()
+    {
+        _isDirty = true;
+    }
 
-        /// <inheritdoc />
-        public void WasUsed()
-        {
-            _lastUsedAt = DateTime.UtcNow;
-        }
+    /// <inheritdoc />
+    public void WasUsed()
+    {
+        _lastUsedAt = DateTime.UtcNow;
     }
 }

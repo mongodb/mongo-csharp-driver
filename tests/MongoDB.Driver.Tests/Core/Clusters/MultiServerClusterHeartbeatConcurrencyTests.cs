@@ -37,297 +37,295 @@ using Moq;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace MongoDB.Driver.Core.Clusters
+namespace MongoDB.Driver.Core.Clusters;
+
+// Regression test for CSHARP-3302.
+public class MultiServerClusterHeartbeatConcurrencyTests : LoggableTestClass
 {
-    // Regression test for CSHARP-3302.
-    public class MultiServerClusterHeartbeatConcurrencyTests : LoggableTestClass
+    private static readonly ClusterId s_clusterId = new ClusterId();
+    private static readonly bool s_directConnection = false;
+    private static readonly EndPoint s_endPoint1 = new DnsEndPoint("localhost", 27017);
+    private static readonly EndPoint s_endPoint2 = new DnsEndPoint("localhost", 27018);
+    private static readonly TimeSpan s_heartbeatInterval = TimeSpan.FromMilliseconds(200);
+    private static readonly ServerId s_serverId1 = new ServerId(s_clusterId, s_endPoint1);
+    private static readonly ServerId s_serverId2 = new ServerId(s_clusterId, s_endPoint2);
+
+    public MultiServerClusterHeartbeatConcurrencyTests(ITestOutputHelper output) : base(output)
     {
-        private static readonly ClusterId __clusterId = new ClusterId();
-        private static readonly bool __directConnection = false;
-        private static readonly EndPoint __endPoint1 = new DnsEndPoint("localhost", 27017);
-        private static readonly EndPoint __endPoint2 = new DnsEndPoint("localhost", 27018);
-        private static readonly TimeSpan __heartbeatInterval = TimeSpan.FromMilliseconds(200);
-        private static readonly ServerId __serverId1 = new ServerId(__clusterId, __endPoint1);
-        private static readonly ServerId __serverId2 = new ServerId(__clusterId, __endPoint2);
+    }
 
-        public MultiServerClusterHeartbeatConcurrencyTests(ITestOutputHelper output) : base(output)
+    [Fact]
+    public async Task RapidHeartbeatTimerCallback_should_ignore_reentrant_calls()
+    {
+        var clusterSettings = new ClusterSettings(
+            serverSelectionTimeout: TimeSpan.FromSeconds(30),
+            endPoints: new[] { s_endPoint1 });
+
+        var allHeartbeatsReceived = new TaskCompletionSource<bool>();
+        const int heartbeatsExpectedMinCount = 3;
+        int heartbeatsCount = 0, isInHeartbeat = 0;
+        var calledReentrantly = false;
+
+        var serverDescription = new ServerDescription(
+            s_serverId1,
+            s_endPoint1,
+            type: ServerType.ReplicaSetPrimary,
+            state: ServerState.Disconnected,
+            replicaSetConfig: new ReplicaSetConfig(new[] { s_endPoint1 }, "rs", s_endPoint1, null));
+
+        var serverMock = new Mock<IClusterableServer>();
+        serverMock.Setup(s => s.ServerId).Returns(s_serverId1);
+        serverMock.Setup(s => s.EndPoint).Returns(s_endPoint1);
+        serverMock.Setup(s => s.IsInitialized).Returns(true);
+        serverMock.Setup(s => s.Description).Returns(serverDescription);
+        serverMock.Setup(s => s.RequestHeartbeat()).Callback(BlockHeartbeatRequested);
+
+        var serverFactoryMock = new Mock<IClusterableServerFactory>();
+        serverFactoryMock
+            .Setup(f => f.CreateServer(It.IsAny<ClusterType>(), It.IsAny<ClusterId>(), It.IsAny<IClusterClock>(), It.IsAny<EndPoint>()))
+            .Returns(serverMock.Object);
+
+        using (var cluster = new MultiServerCluster(clusterSettings, serverFactoryMock.Object, new EventCapturer(), LoggerFactory, new ClientMetadata(null, null)))
         {
+            cluster._rapidHeartbeatInterval(TimeSpan.FromMilliseconds(10));
+
+            ForceClusterId(cluster, s_clusterId);
+
+            cluster.Initialize();
+
+            // Trigger Cluster._rapidHeartbeatTimer
+            using var cancellationTokenSource = new CancellationTokenSource();
+            using var operationContext = new OperationContext(NoCoreSession.NewHandle(), Timeout.InfiniteTimeSpan, cancellationTokenSource.Token);
+            cluster.SelectServerAsync(operationContext, CreateWritableServerAndEndPointSelector(s_endPoint1))
+                .IgnoreExceptions();
+
+            // Wait for all heartbeats to complete
+            await Task.WhenAny(allHeartbeatsReceived.Task, Task.Delay(1000));
+
+            cancellationTokenSource.Cancel();
         }
 
-        [Fact]
-        public async Task RapidHeartbeatTimerCallback_should_ignore_reentrant_calls()
+        allHeartbeatsReceived.Task.Status.Should().Be(TaskStatus.RanToCompletion);
+        calledReentrantly.Should().Be(false);
+
+        void BlockHeartbeatRequested()
         {
-            var clusterSettings = new ClusterSettings(
-                serverSelectionTimeout: TimeSpan.FromSeconds(30),
-                endPoints: new[] { __endPoint1 });
+            // Validate BlockHeartbeatRequested is not running already
+            calledReentrantly |= Interlocked.Exchange(ref isInHeartbeat, 1) != 0;
 
-            var allHeartbeatsReceived = new TaskCompletionSource<bool>();
-            const int heartbeatsExpectedMinCount = 3;
-            int heartbeatsCount = 0, isInHeartbeat = 0;
-            var calledReentrantly = false;
+            // Block Cluster._rapidHeartbeatTimer timer
+            Thread.Sleep(40);
 
-            var serverDescription = new ServerDescription(
-                __serverId1,
-                __endPoint1,
-                type: ServerType.ReplicaSetPrimary,
-                state: ServerState.Disconnected,
-                replicaSetConfig: new ReplicaSetConfig(new[] { __endPoint1 }, "rs", __endPoint1, null));
+            Interlocked.Exchange(ref isInHeartbeat, 0);
 
-            var serverMock = new Mock<IClusterableServer>();
-            serverMock.Setup(s => s.ServerId).Returns(__serverId1);
-            serverMock.Setup(s => s.EndPoint).Returns(__endPoint1);
-            serverMock.Setup(s => s.IsInitialized).Returns(true);
-            serverMock.Setup(s => s.Description).Returns(serverDescription);
-            serverMock.Setup(s => s.RequestHeartbeat()).Callback(BlockHeartbeatRequested);
-
-            var serverFactoryMock = new Mock<IClusterableServerFactory>();
-            serverFactoryMock
-                .Setup(f => f.CreateServer(It.IsAny<ClusterType>(), It.IsAny<ClusterId>(), It.IsAny<IClusterClock>(), It.IsAny<EndPoint>()))
-                .Returns(serverMock.Object);
-
-            using (var cluster = new MultiServerCluster(clusterSettings, serverFactoryMock.Object, new EventCapturer(), LoggerFactory, new ClientMetadata(null, null)))
+            if (Interlocked.Increment(ref heartbeatsCount) == heartbeatsExpectedMinCount)
             {
-                cluster._rapidHeartbeatInterval(TimeSpan.FromMilliseconds(10));
-
-                ForceClusterId(cluster, __clusterId);
-
-                cluster.Initialize();
-
-                // Trigger Cluster._rapidHeartbeatTimer
-                using var cancellationTokenSource = new CancellationTokenSource();
-                using var operationContext = new OperationContext(NoCoreSession.NewHandle(), Timeout.InfiniteTimeSpan, cancellationTokenSource.Token);
-                cluster.SelectServerAsync(operationContext, CreateWritableServerAndEndPointSelector(__endPoint1))
-                    .IgnoreExceptions();
-
-                // Wait for all heartbeats to complete
-                await Task.WhenAny(allHeartbeatsReceived.Task, Task.Delay(1000));
-
-                cancellationTokenSource.Cancel();
-            }
-
-            allHeartbeatsReceived.Task.Status.Should().Be(TaskStatus.RanToCompletion);
-            calledReentrantly.Should().Be(false);
-
-            void BlockHeartbeatRequested()
-            {
-                // Validate BlockHeartbeatRequested is not running already
-                calledReentrantly |= Interlocked.Exchange(ref isInHeartbeat, 1) != 0;
-
-                // Block Cluster._rapidHeartbeatTimer timer
-                Thread.Sleep(40);
-
-                Interlocked.Exchange(ref isInHeartbeat, 0);
-
-                if (Interlocked.Increment(ref heartbeatsCount) == heartbeatsExpectedMinCount)
-                {
-                    allHeartbeatsReceived.SetResult(true);
-                }
+                allHeartbeatsReceived.SetResult(true);
             }
         }
+    }
 
-        [Fact(Timeout = 10000)]
-        public async Task Ensure_no_deadlock_after_primary_update()
+    [Fact(Timeout = 10000)]
+    public async Task Ensure_no_deadlock_after_primary_update()
+    {
+        // Force async execution, otherwise test timeout won't be respected
+        await Task.Yield();
+
+        var noLongerPrimaryEventStalled = new TaskCompletionSource<bool>();
+        var currentPrimaries = new HashSet<ServerId>() { s_serverId1 };
+
+        EndPoint initialSelectedEndpoint = null;
+        using (var cluster = CreateAndSetupCluster(currentPrimaries))
         {
-            // Force async execution, otherwise test timeout won't be respected
-            await Task.Yield();
+            ForceClusterId(cluster, s_clusterId);
 
-            var noLongerPrimaryEventStalled = new TaskCompletionSource<bool>();
-            var currentPrimaries = new HashSet<ServerId>() { __serverId1 };
-
-            EndPoint initialSelectedEndpoint = null;
-            using (var cluster = CreateAndSetupCluster(currentPrimaries))
+            cluster.Initialize();
+            foreach (var server in cluster._servers())
             {
-                ForceClusterId(cluster, __clusterId);
-
-                cluster.Initialize();
-                foreach (var server in cluster._servers())
-                {
-                    server.DescriptionChanged += ProcessServerDescriptionChanged;
-                }
-
-                using var operationContext = new OperationContext(NoCoreSession.NewHandle(), Timeout.InfiniteTimeSpan);
-                var selectedServer = cluster.SelectServer(operationContext, CreateWritableServerAndEndPointSelector(__endPoint1));
-                initialSelectedEndpoint = selectedServer.EndPoint;
-                initialSelectedEndpoint.Should().Be(__endPoint1);
-
-                // Change primary
-                currentPrimaries.Add(__serverId2);
-                selectedServer = cluster.SelectServer(operationContext, CreateWritableServerAndEndPointSelector(__endPoint2));
-                selectedServer.EndPoint.Should().Be(__endPoint2);
-
-                // Ensure stalling happened
-                await noLongerPrimaryEventStalled.Task;
+                server.DescriptionChanged += ProcessServerDescriptionChanged;
             }
 
-            void ProcessServerDescriptionChanged(object sender, ServerDescriptionChangedEventArgs e)
-            {
-                // Stall once for first primary
-                if (e.NewServerDescription.ReasonChanged == "InvalidatedBecause:NoLongerPrimary" && currentPrimaries.Remove(__serverId1))
-                {
-                    var server = (IServer)sender;
-                    server.EndPoint.Should().Be(__endPoint1);
+            using var operationContext = new OperationContext(NoCoreSession.NewHandle(), Timeout.InfiniteTimeSpan);
+            var selectedServer = cluster.SelectServer(operationContext, CreateWritableServerAndEndPointSelector(s_endPoint1));
+            initialSelectedEndpoint = selectedServer.EndPoint;
+            initialSelectedEndpoint.Should().Be(s_endPoint1);
 
-                    // Postpone Server.Invalidate invoke in MultiServerCluster.ProcessReplicaSetChange
-                    Thread.Sleep(1000);
+            // Change primary
+            currentPrimaries.Add(s_serverId2);
+            selectedServer = cluster.SelectServer(operationContext, CreateWritableServerAndEndPointSelector(s_endPoint2));
+            selectedServer.EndPoint.Should().Be(s_endPoint2);
 
-                    noLongerPrimaryEventStalled.SetResult(true);
-                }
-            }
+            // Ensure stalling happened
+            await noLongerPrimaryEventStalled.Task;
         }
 
-        // private methods
-        private IConnectionPoolFactory CreateAndSetupConnectionPoolFactory(params (ServerId ServerId, EndPoint Endpoint)[] serverInfoCollection)
+        void ProcessServerDescriptionChanged(object sender, ServerDescriptionChangedEventArgs e)
         {
-            var mockConnectionPoolFactory = new Mock<IConnectionPoolFactory>();
-
-            foreach (var serverInfo in serverInfoCollection)
+            // Stall once for first primary
+            if (e.NewServerDescription.ReasonChanged == "InvalidatedBecause:NoLongerPrimary" && currentPrimaries.Remove(s_serverId1))
             {
-                var mockConnectionPool = new Mock<IConnectionPool>();
-                SetupConnectionPoolFactory(mockConnectionPoolFactory, mockConnectionPool.Object, serverInfo.ServerId, serverInfo.Endpoint);
+                var server = (IServer)sender;
+                server.EndPoint.Should().Be(s_endPoint1);
 
-                var mockServerConnection = new Mock<IConnectionHandle>();
-                SetupConnection(mockServerConnection, serverInfo.ServerId);
+                // Postpone Server.Invalidate invoke in MultiServerCluster.ProcessReplicaSetChange
+                Thread.Sleep(1000);
 
-                SetupConnectionPool(mockConnectionPool, mockServerConnection.Object);
-            }
-
-            return mockConnectionPoolFactory.Object;
-
-            void SetupConnection(Mock<IConnectionHandle> mockConnectionHandle, ServerId serverId)
-            {
-                mockConnectionHandle.SetupGet(f => f.Settings).Returns(() => new ConnectionSettings());
-                mockConnectionHandle.SetupGet(c => c.ConnectionId).Returns(new ConnectionId(serverId));
-            }
-
-            void SetupConnectionPool(Mock<IConnectionPool> mockConnectionPool, IConnectionHandle connection)
-            {
-                mockConnectionPool
-                    .Setup(c => c.AcquireConnection(It.IsAny<OperationContext>()))
-                    .Returns(connection);
-                mockConnectionPool
-                    .Setup(c => c.AcquireConnectionAsync(It.IsAny<OperationContext>()))
-                    .Returns(Task.FromResult(connection));
-            }
-
-            void SetupConnectionPoolFactory(Mock<IConnectionPoolFactory> mockFactory, IConnectionPool connectionPool, ServerId serverId, EndPoint endPoint)
-            {
-                mockFactory.Setup(c => c.CreateConnectionPool(serverId, endPoint, It.IsAny<IConnectionExceptionHandler>())).Returns(connectionPool);
+                noLongerPrimaryEventStalled.SetResult(true);
             }
         }
+    }
 
-        private IConnectionFactory CreateAndSetupServerMonitorConnectionFactory(
-            HashSet<ServerId> primaries,
-            params (ServerId ServerId, EndPoint Endpoint)[] serverInfoCollection)
+    private IConnectionPoolFactory CreateAndSetupConnectionPoolFactory(params (ServerId ServerId, EndPoint Endpoint)[] serverInfoCollection)
+    {
+        var mockConnectionPoolFactory = new Mock<IConnectionPoolFactory>();
+
+        foreach (var serverInfo in serverInfoCollection)
         {
-            var mockConnectionFactory = new Mock<IConnectionFactory>();
-            mockConnectionFactory.Setup(f => f.ConnectionSettings).Returns(() => new ConnectionSettings());
+            var mockConnectionPool = new Mock<IConnectionPool>();
+            SetupConnectionPoolFactory(mockConnectionPoolFactory, mockConnectionPool.Object, serverInfo.ServerId, serverInfo.Endpoint);
 
-            foreach (var serverInfo in serverInfoCollection)
-            {
-                var mockServerMonitorConnection = new Mock<IConnection>();
-                SetupServerMonitorConnection(primaries, mockServerMonitorConnection, serverInfo.ServerId);
-                mockConnectionFactory
-                    .Setup(c => c.CreateConnection(serverInfo.ServerId, serverInfo.Endpoint))
-                    .Returns(mockServerMonitorConnection.Object);
-            }
+            var mockServerConnection = new Mock<IConnectionHandle>();
+            SetupConnection(mockServerConnection, serverInfo.ServerId);
 
-            return mockConnectionFactory.Object;
+            SetupConnectionPool(mockConnectionPool, mockServerConnection.Object);
         }
 
-        private MultiServerCluster CreateAndSetupCluster(HashSet<ServerId> primaries)
+        return mockConnectionPoolFactory.Object;
+
+        void SetupConnection(Mock<IConnectionHandle> mockConnectionHandle, ServerId serverId)
         {
-            (ServerId ServerId, EndPoint Endpoint)[] serverInfoCollection = new[]
-            {
-                (__serverId1, __endPoint1),
-                (__serverId2, __endPoint2),
-            };
-
-            var clusterSettings = new ClusterSettings(
-                serverSelectionTimeout: TimeSpan.FromSeconds(30),
-                endPoints: serverInfoCollection.Select(c => c.Endpoint).ToArray());
-
-            var serverMonitorSettings = new ServerMonitorSettings(
-                ConnectTimeout: TimeSpan.FromMilliseconds(20),
-                HeartbeatTimeout: TimeSpan.FromMilliseconds(10),
-                HeartbeatInterval: __heartbeatInterval);
-            var serverSettings = new ServerSettings(serverMonitorSettings.HeartbeatInterval);
-
-            var eventCapturer = new EventCapturer();
-            var connectionPoolFactory = CreateAndSetupConnectionPoolFactory(serverInfoCollection);
-            var serverMonitorConnectionFactory = CreateAndSetupServerMonitorConnectionFactory(primaries, serverInfoCollection);
-            var serverMonitorFactory = new ServerMonitorFactory(serverMonitorSettings, serverMonitorConnectionFactory, eventCapturer, serverApi: null, LoggerFactory);
-
-            var serverFactory = new ServerFactory(__directConnection, serverSettings, connectionPoolFactory, serverMonitorFactory, eventCapturer, serverApi: null, null);
-            return new MultiServerCluster(clusterSettings, serverFactory, eventCapturer, LoggerFactory, new ClientMetadata(null, null));
+            mockConnectionHandle.SetupGet(f => f.Settings).Returns(() => new ConnectionSettings());
+            mockConnectionHandle.SetupGet(c => c.ConnectionId).Returns(new ConnectionId(serverId));
         }
 
-        private IServerSelector CreateWritableServerAndEndPointSelector(EndPoint endPoint)
+        void SetupConnectionPool(Mock<IConnectionPool> mockConnectionPool, IConnectionHandle connection)
         {
-            IServerSelector endPointServerSelector = new EndPointServerSelector(endPoint);
-            return new CompositeServerSelector(
-                new[]
-                {
-                    WritableServerSelector.Instance,
-                    endPointServerSelector
-                });
+            mockConnectionPool
+                .Setup(c => c.AcquireConnection(It.IsAny<OperationContext>()))
+                .Returns(connection);
+            mockConnectionPool
+                .Setup(c => c.AcquireConnectionAsync(It.IsAny<OperationContext>()))
+                .Returns(Task.FromResult(connection));
         }
 
-        private void ForceClusterId(MultiServerCluster cluster, ClusterId clusterId)
+        void SetupConnectionPoolFactory(Mock<IConnectionPoolFactory> mockFactory, IConnectionPool connectionPool, ServerId serverId, EndPoint endPoint)
         {
-            Reflector.SetFieldValue(cluster, "_clusterId", clusterId);
-            Reflector.SetFieldValue(cluster, "_expirableClusterDescription", new Cluster.ExpirableClusterDescription(cluster, ClusterDescription.CreateInitial(clusterId, __directConnection)));
+            mockFactory.Setup(c => c.CreateConnectionPool(serverId, endPoint, It.IsAny<IConnectionExceptionHandler>())).Returns(connectionPool);
+        }
+    }
+
+    private IConnectionFactory CreateAndSetupServerMonitorConnectionFactory(
+        HashSet<ServerId> primaries,
+        params (ServerId ServerId, EndPoint Endpoint)[] serverInfoCollection)
+    {
+        var mockConnectionFactory = new Mock<IConnectionFactory>();
+        mockConnectionFactory.Setup(f => f.ConnectionSettings).Returns(() => new ConnectionSettings());
+
+        foreach (var serverInfo in serverInfoCollection)
+        {
+            var mockServerMonitorConnection = new Mock<IConnection>();
+            SetupServerMonitorConnection(primaries, mockServerMonitorConnection, serverInfo.ServerId);
+            mockConnectionFactory
+                .Setup(c => c.CreateConnection(serverInfo.ServerId, serverInfo.Endpoint))
+                .Returns(mockServerMonitorConnection.Object);
         }
 
-        private void SetupServerMonitorConnection(
-            HashSet<ServerId> primaries,
-            Mock<IConnection> mockConnection,
-            ServerId serverId)
+        return mockConnectionFactory.Object;
+    }
+
+    private MultiServerCluster CreateAndSetupCluster(HashSet<ServerId> primaries)
+    {
+        (ServerId ServerId, EndPoint Endpoint)[] serverInfoCollection = new[]
         {
-            var connectionId = new ConnectionId(serverId);
-            var baseDocument = new BsonDocument
+            (s_serverId1, s_endPoint1),
+            (s_serverId2, s_endPoint2),
+        };
+
+        var clusterSettings = new ClusterSettings(
+            serverSelectionTimeout: TimeSpan.FromSeconds(30),
+            endPoints: serverInfoCollection.Select(c => c.Endpoint).ToArray());
+
+        var serverMonitorSettings = new ServerMonitorSettings(
+            ConnectTimeout: TimeSpan.FromMilliseconds(20),
+            HeartbeatTimeout: TimeSpan.FromMilliseconds(10),
+            HeartbeatInterval: s_heartbeatInterval);
+        var serverSettings = new ServerSettings(serverMonitorSettings.HeartbeatInterval);
+
+        var eventCapturer = new EventCapturer();
+        var connectionPoolFactory = CreateAndSetupConnectionPoolFactory(serverInfoCollection);
+        var serverMonitorConnectionFactory = CreateAndSetupServerMonitorConnectionFactory(primaries, serverInfoCollection);
+        var serverMonitorFactory = new ServerMonitorFactory(serverMonitorSettings, serverMonitorConnectionFactory, eventCapturer, serverApi: null, LoggerFactory);
+
+        var serverFactory = new ServerFactory(s_directConnection, serverSettings, connectionPoolFactory, serverMonitorFactory, eventCapturer, serverApi: null, null);
+        return new MultiServerCluster(clusterSettings, serverFactory, eventCapturer, LoggerFactory, new ClientMetadata(null, null));
+    }
+
+    private IServerSelector CreateWritableServerAndEndPointSelector(EndPoint endPoint)
+    {
+        IServerSelector endPointServerSelector = new EndPointServerSelector(endPoint);
+        return new CompositeServerSelector(
+            new[]
             {
-                { "ok", 1 },
-                { "minWireVersion", WireVersion.Server42 },
-                { "maxWireVersion", WireVersion.Server44 },
-                { "setName", "rs" },
-                { "hosts", new BsonArray(new [] { "localhost:27017", "localhost:27018" })},
-                { "topologyVersion", new TopologyVersion(ObjectId.Empty, 1).ToBsonDocument(), false }
-            };
+                WritableServerSelector.Instance,
+                endPointServerSelector
+            });
+    }
 
-            var primaryDocument = (BsonDocument)baseDocument.DeepClone();
-            primaryDocument.Add("isWritablePrimary", true);
+    private void ForceClusterId(MultiServerCluster cluster, ClusterId clusterId)
+    {
+        Reflector.SetFieldValue(cluster, "_clusterId", clusterId);
+        Reflector.SetFieldValue(cluster, "_expirableClusterDescription", new Cluster.ExpirableClusterDescription(cluster, ClusterDescription.CreateInitial(clusterId, s_directConnection)));
+    }
 
-            var secondaryDocument = (BsonDocument)baseDocument.DeepClone();
-            secondaryDocument.Add("secondary", true);
+    private void SetupServerMonitorConnection(
+        HashSet<ServerId> primaries,
+        Mock<IConnection> mockConnection,
+        ServerId serverId)
+    {
+        var connectionId = new ConnectionId(serverId);
+        var baseDocument = new BsonDocument
+        {
+            { "ok", 1 },
+            { "minWireVersion", WireVersion.Server42 },
+            { "maxWireVersion", WireVersion.Server44 },
+            { "setName", "rs" },
+            { "hosts", new BsonArray(new [] { "localhost:27017", "localhost:27018" })},
+            { "topologyVersion", new TopologyVersion(ObjectId.Empty, 1).ToBsonDocument(), false }
+        };
 
-            mockConnection.SetupGet(c => c.ConnectionId).Returns(connectionId);
-            mockConnection.SetupGet(c => c.EndPoint).Returns(serverId.EndPoint);
-            mockConnection.SetupGet(f => f.Settings).Returns(() => new ConnectionSettings());
+        var primaryDocument = (BsonDocument)baseDocument.DeepClone();
+        primaryDocument.Add("isWritablePrimary", true);
 
-            mockConnection
-                .SetupGet(c => c.Description)
-                .Returns(GetConnectionDescription);
+        var secondaryDocument = (BsonDocument)baseDocument.DeepClone();
+        secondaryDocument.Add("secondary", true);
 
-            mockConnection.Setup(c => c.Open(It.IsAny<OperationContext>())); // no action is required
-            mockConnection
-                .Setup(c => c.ReceiveMessage(It.IsAny<OperationContext>(), It.IsAny<int>(), It.IsAny<MessageEncoderSettings>()))
-                .Returns(GetHelloResponse);
+        mockConnection.SetupGet(c => c.ConnectionId).Returns(connectionId);
+        mockConnection.SetupGet(c => c.EndPoint).Returns(serverId.EndPoint);
+        mockConnection.SetupGet(f => f.Settings).Returns(() => new ConnectionSettings());
 
-            ResponseCommandMessage GetHelloResponse()
-            {
-                var helloDocument = primaries.Contains(serverId) ? primaryDocument : secondaryDocument;
+        mockConnection
+            .SetupGet(c => c.Description)
+            .Returns(GetConnectionDescription);
 
-                return MessageHelper.BuildCommandResponse(new RawBsonDocument(helloDocument.ToBson()));
-            }
+        mockConnection.Setup(c => c.Open(It.IsAny<OperationContext>())); // no action is required
+        mockConnection
+            .Setup(c => c.ReceiveMessage(It.IsAny<OperationContext>(), It.IsAny<int>(), It.IsAny<MessageEncoderSettings>()))
+            .Returns(GetHelloResponse);
 
-            ConnectionDescription GetConnectionDescription()
-            {
-                var helloDocument = primaries.Contains(serverId) ? primaryDocument : secondaryDocument;
+        ResponseCommandMessage GetHelloResponse()
+        {
+            var helloDocument = primaries.Contains(serverId) ? primaryDocument : secondaryDocument;
 
-                return new ConnectionDescription(
-                    mockConnection.Object.ConnectionId,
-                    new HelloResult(helloDocument));
-            }
+            return MessageHelper.BuildCommandResponse(new RawBsonDocument(helloDocument.ToBson()));
+        }
+
+        ConnectionDescription GetConnectionDescription()
+        {
+            var helloDocument = primaries.Contains(serverId) ? primaryDocument : secondaryDocument;
+
+            return new ConnectionDescription(
+                mockConnection.Object.ConnectionId,
+                new HelloResult(helloDocument));
         }
     }
 }

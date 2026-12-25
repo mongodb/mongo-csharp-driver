@@ -16,21 +16,20 @@
 using System.Linq.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators
-{
-    internal static class NotExpressionToAggregationExpressionTranslator
-    {
-        public static TranslatedExpression Translate(TranslationContext context, UnaryExpression expression)
-        {
-            if (expression.NodeType == ExpressionType.Not)
-            {
-                // TODO: check operand representation
-                var operandTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, expression.Operand);
-                var ast = expression.Type == typeof(bool) ? AstExpression.Not(operandTranslation.Ast) : AstExpression.BitNot(operandTranslation.Ast);
-                return new TranslatedExpression(expression, ast, operandTranslation.Serializer);
-            }
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators;
 
-            throw new ExpressionNotSupportedException(expression);
+internal static class NotExpressionToAggregationExpressionTranslator
+{
+    public static TranslatedExpression Translate(TranslationContext context, UnaryExpression expression)
+    {
+        if (expression.NodeType == ExpressionType.Not)
+        {
+            // TODO: check operand representation
+            var operandTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, expression.Operand);
+            var ast = expression.Type == typeof(bool) ? AstExpression.Not(operandTranslation.Ast) : AstExpression.BitNot(operandTranslation.Ast);
+            return new TranslatedExpression(expression, ast, operandTranslation.Serializer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

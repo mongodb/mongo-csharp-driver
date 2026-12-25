@@ -13,17 +13,16 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization.Conventions
+namespace MongoDB.Bson.Serialization.Conventions;
+
+/// <summary>
+/// Represents a convention that applies to a BsonCreatorMap.
+/// </summary>
+public interface ICreatorMapConvention : IConvention
 {
     /// <summary>
-    /// Represents a convention that applies to a BsonCreatorMap.
+    /// Applies a modification to the creator map.
     /// </summary>
-    public interface ICreatorMapConvention : IConvention
-    {
-        /// <summary>
-        /// Applies a modification to the creator map.
-        /// </summary>
-        /// <param name="creatorMap">The creator map.</param>
-        void Apply(BsonCreatorMap creatorMap);
-    }
+    /// <param name="creatorMap">The creator map.</param>
+    void Apply(BsonCreatorMap creatorMap);
 }

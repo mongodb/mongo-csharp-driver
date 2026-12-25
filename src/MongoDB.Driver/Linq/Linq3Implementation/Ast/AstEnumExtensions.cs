@@ -17,20 +17,19 @@ using System;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast
-{
-    internal static class AstEnumExtensions
-    {
-        public static string Render(this BsonType type) => type.ToServerString();
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast;
 
-        public static string Render(this ByteOrder byteOrder)
+internal static class AstEnumExtensions
+{
+    public static string Render(this BsonType type) => type.ToServerString();
+
+    public static string Render(this ByteOrder byteOrder)
+    {
+        return byteOrder switch
         {
-            return byteOrder switch
-            {
-                ByteOrder.BigEndian => "big",
-                ByteOrder.LittleEndian => "little",
-                _ => throw new ArgumentException($"Unexpected {nameof(ByteOrder)}: {byteOrder}.", nameof(byteOrder))
-            };
-        }
+            ByteOrder.BigEndian => "big",
+            ByteOrder.LittleEndian => "little",
+            _ => throw new ArgumentException($"Unexpected {nameof(ByteOrder)}: {byteOrder}.", nameof(byteOrder))
+        };
     }
 }

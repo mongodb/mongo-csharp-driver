@@ -15,35 +15,31 @@
 
 using System;
 
-namespace MongoDB.Bson.Serialization
+namespace MongoDB.Bson.Serialization;
+
+/// <summary>
+/// Indicates the usage restrictions for the attribute.
+/// </summary>
+[AttributeUsage(AttributeTargets.Class, AllowMultiple = false, Inherited = true)]
+public class BsonMemberMapAttributeUsageAttribute : Attribute
 {
+    private bool _allowMultipleMembers;
+
     /// <summary>
-    /// Indicates the usage restrictions for the attribute.
+    /// Initializes a new instance of the <see cref="BsonMemberMapAttributeUsageAttribute" /> class.
     /// </summary>
-    [AttributeUsage(AttributeTargets.Class, AllowMultiple = false, Inherited = true)]
-    public class BsonMemberMapAttributeUsageAttribute : Attribute
+    public BsonMemberMapAttributeUsageAttribute()
     {
-        // private fields
-        private bool _allowMultipleMembers;
+        _allowMultipleMembers = true;
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BsonMemberMapAttributeUsageAttribute" /> class.
-        /// </summary>
-        public BsonMemberMapAttributeUsageAttribute()
-        {
-            _allowMultipleMembers = true;
-        }
-
-        // public properties
-        /// <summary>
-        /// Gets or sets a value indicating whether the attribute this attribute applies to is allowed to be applied
-        /// to more than one member.
-        /// </summary>
-        public bool AllowMultipleMembers
-        {
-            get { return _allowMultipleMembers; }
-            set { _allowMultipleMembers = value; }
-        }
+    /// <summary>
+    /// Gets or sets a value indicating whether the attribute this attribute applies to is allowed to be applied
+    /// to more than one member.
+    /// </summary>
+    public bool AllowMultipleMembers
+    {
+        get { return _allowMultipleMembers; }
+        set { _allowMultipleMembers = value; }
     }
 }

@@ -17,38 +17,37 @@ using System;
 using System.Linq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
+
+[Trait("Category", "Integration")]
+// Regression test for CSHARP-1486.
+public class GroupWithFirstAccumulatorTests
 {
-    [Trait("Category", "Integration")]
-    // Regression test for CSHARP-1486.
-    public class GroupWithFirstAccumulatorTests
+    [Fact]
+    public void Group_with_First_should_work()
     {
-        [Fact]
-        public void Group_with_First_should_work()
+        var client = DriverTestConfiguration.Client;
+        var database = client.GetDatabase("test");
+        var collection = database.GetCollection<C>("test");
+
+        var aggregate = collection.Aggregate()
+            .SortByDescending(x => x.CreatedDate)
+            .Group(x => x.Key, g => g.First());
+
+        var stages = Linq3TestHelpers.Translate(collection, aggregate);
+        var expectedStages = new[]
         {
-            var client = DriverTestConfiguration.Client;
-            var database = client.GetDatabase("test");
-            var collection = database.GetCollection<C>("test");
+            "{ $sort : { CreatedDate : -1 } }",
+            "{ $group : { _id : '$Key', __agg0 : { $first : '$$ROOT' } } }",
+            "{ $project : { _v : '$__agg0', _id : 0  } }"
+        };
+        Linq3TestHelpers.AssertStages(stages, expectedStages);
+    }
 
-            var aggregate = collection.Aggregate()
-                .SortByDescending(x => x.CreatedDate)
-                .Group(x => x.Key, g => g.First());
-
-            var stages = Linq3TestHelpers.Translate(collection, aggregate);
-            var expectedStages = new[]
-            {
-                "{ $sort : { CreatedDate : -1 } }",
-                "{ $group : { _id : '$Key', __agg0 : { $first : '$$ROOT' } } }",
-                "{ $project : { _v : '$__agg0', _id : 0  } }"
-            };
-            Linq3TestHelpers.AssertStages(stages, expectedStages);
-        }
-
-        private class C
-        {
-            public int Id { get; set; }
-            public DateTime CreatedDate { get; set; }
-            public string Key { get; set; }
-        }
+    private class C
+    {
+        public int Id { get; set; }
+        public DateTime CreatedDate { get; set; }
+        public string Key { get; set; }
     }
 }

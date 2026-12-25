@@ -16,109 +16,102 @@
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
+namespace MongoDB.Driver.GeoJsonObjectModel.Serializers;
+
+/// <summary>
+/// Represents a serializer for a GeoJsonPoint value.
+/// </summary>
+/// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
+public class GeoJsonPointSerializer<TCoordinates> : ClassSerializerBase<GeoJsonPoint<TCoordinates>> where TCoordinates : GeoJsonCoordinates
 {
-    /// <summary>
-    /// Represents a serializer for a GeoJsonPoint value.
-    /// </summary>
-    /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
-    public class GeoJsonPointSerializer<TCoordinates> : ClassSerializerBase<GeoJsonPoint<TCoordinates>> where TCoordinates : GeoJsonCoordinates
+    private static class Flags
     {
-        // private constants
-        private static class Flags
+        public const long Coordinates = 16;
+    }
+
+    private readonly IBsonSerializer<TCoordinates> _coordinatesSerializer;
+    private readonly GeoJsonObjectSerializerHelper<TCoordinates> _helper;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="GeoJsonPointSerializer{TCoordinates}"/> class.
+    /// </summary>
+    public GeoJsonPointSerializer()
+        : this(BsonSerializer.DefaultSerializationDomain)
+    {
+    }
+
+    internal GeoJsonPointSerializer(IBsonSerializationDomain serializationDomain)
+    {
+        _coordinatesSerializer = serializationDomain.SerializerRegistry.GetSerializer<TCoordinates>();
+        _helper = new GeoJsonObjectSerializerHelper<TCoordinates>
+        (
+            serializationDomain,
+            "Point",
+            new SerializerHelper.Member("coordinates", Flags.Coordinates)
+        );
+    }
+
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return
+            base.Equals(obj) &&
+            obj is GeoJsonPointSerializer<TCoordinates> other &&
+            object.Equals(_coordinatesSerializer, other._coordinatesSerializer);
+    }
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => 0;
+
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>The value.</returns>
+    protected override GeoJsonPoint<TCoordinates> DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var geoJsonObjectArgs = new GeoJsonObjectArgs<TCoordinates>();
+        TCoordinates coordinates = null;
+
+        _helper.DeserializeMembers(context, (elementName, flag) =>
         {
-            public const long Coordinates = 16;
-        }
-
-        // private fields
-        private readonly IBsonSerializer<TCoordinates> _coordinatesSerializer;
-        private readonly GeoJsonObjectSerializerHelper<TCoordinates> _helper;
-
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJsonPointSerializer{TCoordinates}"/> class.
-        /// </summary>
-        public GeoJsonPointSerializer()
-            : this(BsonSerializer.DefaultSerializationDomain)
-        {
-        }
-
-        internal GeoJsonPointSerializer(IBsonSerializationDomain serializationDomain)
-        {
-            _coordinatesSerializer = serializationDomain.SerializerRegistry.GetSerializer<TCoordinates>();
-            _helper = new GeoJsonObjectSerializerHelper<TCoordinates>
-            (
-                serializationDomain,
-                "Point",
-                new SerializerHelper.Member("coordinates", Flags.Coordinates)
-            );
-        }
-
-        // public methods
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
-        {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return
-                base.Equals(obj) &&
-                obj is GeoJsonPointSerializer<TCoordinates> other &&
-                object.Equals(_coordinatesSerializer, other._coordinatesSerializer);
-        }
-
-        /// <inheritdoc/>
-        public override int GetHashCode() => 0;
-
-        // protected methods
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>The value.</returns>
-        protected override GeoJsonPoint<TCoordinates> DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var geoJsonObjectArgs = new GeoJsonObjectArgs<TCoordinates>();
-            TCoordinates coordinates = null;
-
-            _helper.DeserializeMembers(context, (elementName, flag) =>
+            switch (flag)
             {
-                switch (flag)
-                {
-                    case Flags.Coordinates: coordinates = DeserializeCoordinates(context); break;
-                    default: _helper.DeserializeBaseMember(context, elementName, flag, geoJsonObjectArgs); break;
-                }
-            });
+                case Flags.Coordinates: coordinates = DeserializeCoordinates(context); break;
+                default: _helper.DeserializeBaseMember(context, elementName, flag, geoJsonObjectArgs); break;
+            }
+        });
 
-            return new GeoJsonPoint<TCoordinates>(geoJsonObjectArgs, coordinates);
-        }
+        return new GeoJsonPoint<TCoordinates>(geoJsonObjectArgs, coordinates);
+    }
 
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The value.</param>
-        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, GeoJsonPoint<TCoordinates> value)
-        {
-            _helper.SerializeMembers(context, value, SerializeDerivedMembers);
-        }
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The value.</param>
+    protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, GeoJsonPoint<TCoordinates> value)
+    {
+        _helper.SerializeMembers(context, value, SerializeDerivedMembers);
+    }
 
-        // private methods
-        private TCoordinates DeserializeCoordinates(BsonDeserializationContext context)
-        {
-            return _coordinatesSerializer.Deserialize(context);
-        }
+    private TCoordinates DeserializeCoordinates(BsonDeserializationContext context)
+    {
+        return _coordinatesSerializer.Deserialize(context);
+    }
 
-        private void SerializeCoordinates(BsonSerializationContext context, TCoordinates coordinates)
-        {
-            context.Writer.WriteName("coordinates");
-            _coordinatesSerializer.Serialize(context, coordinates);
-        }
+    private void SerializeCoordinates(BsonSerializationContext context, TCoordinates coordinates)
+    {
+        context.Writer.WriteName("coordinates");
+        _coordinatesSerializer.Serialize(context, coordinates);
+    }
 
-        private void SerializeDerivedMembers(BsonSerializationContext context, GeoJsonPoint<TCoordinates> value)
-        {
-            SerializeCoordinates(context, value.Coordinates);
-        }
+    private void SerializeDerivedMembers(BsonSerializationContext context, GeoJsonPoint<TCoordinates> value)
+    {
+        SerializeCoordinates(context, value.Coordinates);
     }
 }

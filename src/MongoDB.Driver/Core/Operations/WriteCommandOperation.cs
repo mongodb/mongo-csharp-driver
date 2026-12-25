@@ -21,51 +21,50 @@ using MongoDB.Driver.Core.Events;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+internal sealed class WriteCommandOperation<TCommandResult> : CommandOperationBase<TCommandResult>, IWriteOperation<TCommandResult>
 {
-    internal sealed class WriteCommandOperation<TCommandResult> : CommandOperationBase<TCommandResult>, IWriteOperation<TCommandResult>
+    private readonly BsonDocument _command;
+    private readonly string _operationName;
+    private ReadPreference _readPreference = ReadPreference.Primary;
+
+    public WriteCommandOperation(DatabaseNamespace databaseNamespace, BsonDocument command, IBsonSerializer<TCommandResult> resultSerializer, MessageEncoderSettings messageEncoderSettings, string operationName = null)
+        : base(databaseNamespace, resultSerializer, messageEncoderSettings)
     {
-        private readonly BsonDocument _command;
-        private readonly string _operationName;
-        private ReadPreference _readPreference = ReadPreference.Primary;
+        _command = Ensure.IsNotNull(command, nameof(command));
+        _operationName = operationName;
+    }
 
-        public WriteCommandOperation(DatabaseNamespace databaseNamespace, BsonDocument command, IBsonSerializer<TCommandResult> resultSerializer, MessageEncoderSettings messageEncoderSettings, string operationName = null)
-            : base(databaseNamespace, resultSerializer, messageEncoderSettings)
+    public BsonDocument Command => _command;
+
+    public string OperationName => _operationName;
+
+    public ReadPreference ReadPreference
+    {
+        get => _readPreference;
+        set => _readPreference = Ensure.IsNotNull(value, nameof(value));
+    }
+
+    public TCommandResult Execute(OperationContext operationContext, IWriteBinding binding)
+    {
+        Ensure.IsNotNull(binding, nameof(binding));
+
+        using (EventContext.BeginOperation())
+        using (var channelSource = binding.GetWriteChannelSource(operationContext))
         {
-            _command = Ensure.IsNotNull(command, nameof(command));
-            _operationName = operationName;
+            return ExecuteProtocol(operationContext, channelSource, _readPreference, _command);
         }
+    }
 
-        public BsonDocument Command => _command;
+    public async Task<TCommandResult> ExecuteAsync(OperationContext operationContext, IWriteBinding binding)
+    {
+        Ensure.IsNotNull(binding, nameof(binding));
 
-        public string OperationName => _operationName;
-
-        public ReadPreference ReadPreference
+        using (EventContext.BeginOperation())
+        using (var channelSource = await binding.GetWriteChannelSourceAsync(operationContext).ConfigureAwait(false))
         {
-            get => _readPreference;
-            set => _readPreference = Ensure.IsNotNull(value, nameof(value));
-        }
-
-        public TCommandResult Execute(OperationContext operationContext, IWriteBinding binding)
-        {
-            Ensure.IsNotNull(binding, nameof(binding));
-
-            using (EventContext.BeginOperation())
-            using (var channelSource = binding.GetWriteChannelSource(operationContext))
-            {
-                return ExecuteProtocol(operationContext, channelSource, _readPreference, _command);
-            }
-        }
-
-        public async Task<TCommandResult> ExecuteAsync(OperationContext operationContext, IWriteBinding binding)
-        {
-            Ensure.IsNotNull(binding, nameof(binding));
-
-            using (EventContext.BeginOperation())
-            using (var channelSource = await binding.GetWriteChannelSourceAsync(operationContext).ConfigureAwait(false))
-            {
-                return await ExecuteProtocolAsync(operationContext, channelSource, _readPreference, _command).ConfigureAwait(false);
-            }
+            return await ExecuteProtocolAsync(operationContext, channelSource, _readPreference, _command).ConfigureAwait(false);
         }
     }
 }

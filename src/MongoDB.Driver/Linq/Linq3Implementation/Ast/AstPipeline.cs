@@ -21,44 +21,43 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast;
+
+internal sealed class AstPipeline : AstNode
 {
-    internal sealed class AstPipeline : AstNode
+    #region static
+    private static readonly AstPipeline s_empty = new AstPipeline([]);
+
+    public static AstPipeline Empty => s_empty;
+    #endregion
+
+    private readonly IReadOnlyList<AstStage> _stages;
+
+    public AstPipeline(IEnumerable<AstStage> stages)
     {
-        #region static
-        private static readonly AstPipeline __empty = new AstPipeline([]);
+        _stages = Ensure.IsNotNull(stages, nameof(stages)).AsReadOnlyList();
+    }
 
-        public static AstPipeline Empty => __empty;
-        #endregion
+    public override AstNodeType NodeType => AstNodeType.Pipeline;
+    public IReadOnlyList<AstStage> Stages => _stages;
 
-        private readonly IReadOnlyList<AstStage> _stages;
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitPipeline(this);
+    }
 
-        public AstPipeline(IEnumerable<AstStage> stages)
+    public override BsonValue Render()
+    {
+        return new BsonArray(_stages.Select(s => s.Render()));
+    }
+
+    public AstPipeline Update(IEnumerable<AstStage> stages)
+    {
+        if (stages == _stages)
         {
-            _stages = Ensure.IsNotNull(stages, nameof(stages)).AsReadOnlyList();
+            return this;
         }
 
-        public override AstNodeType NodeType => AstNodeType.Pipeline;
-        public IReadOnlyList<AstStage> Stages => _stages;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitPipeline(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonArray(_stages.Select(s => s.Render()));
-        }
-
-        public AstPipeline Update(IEnumerable<AstStage> stages)
-        {
-            if (stages == _stages)
-            {
-                return this;
-            }
-
-            return new AstPipeline(stages);
-        }
+        return new AstPipeline(stages);
     }
 }

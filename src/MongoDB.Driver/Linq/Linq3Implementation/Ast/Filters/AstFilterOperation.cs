@@ -13,9 +13,8 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
+
+internal abstract class AstFilterOperation : AstNode
 {
-    internal abstract class AstFilterOperation : AstNode
-    {
-    }
 }

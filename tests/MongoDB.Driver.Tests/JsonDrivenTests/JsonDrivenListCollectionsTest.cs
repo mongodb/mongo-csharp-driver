@@ -19,66 +19,61 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+public sealed class JsonDrivenListCollectionsTest : JsonDrivenDatabaseTest
 {
-    public sealed class JsonDrivenListCollectionsTest : JsonDrivenDatabaseTest
+    private readonly ListCollectionsOptions _options = new ListCollectionsOptions();
+    private IClientSessionHandle _session;
+
+    public JsonDrivenListCollectionsTest(IMongoDatabase database, Dictionary<string, object> objectMap)
+        : base(database, objectMap)
     {
-        // private fields
-        private readonly ListCollectionsOptions _options = new ListCollectionsOptions();
-        private IClientSessionHandle _session;
+    }
 
-        // public constructors
-        public JsonDrivenListCollectionsTest(IMongoDatabase database, Dictionary<string, object> objectMap)
-            : base(database, objectMap)
+    public override void Arrange(BsonDocument document)
+    {
+        JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "command_name", "arguments", "result", "error");
+        base.Arrange(document);
+    }
+
+    protected override void AssertResult()
+    {
+    }
+
+    protected override void CallMethod(CancellationToken cancellationToken)
+    {
+        if (_session == null)
         {
+            var cursor = _database.ListCollections(_options, cancellationToken);
+        }
+        else
+        {
+            var cursor = _database.ListCollections(_session, _options, cancellationToken);
+        }
+    }
+
+    protected override async Task CallMethodAsync(CancellationToken cancellationToken)
+    {
+        if (_session == null)
+        {
+            var cursor = await _database.ListCollectionsAsync(_options, cancellationToken);
+        }
+        else
+        {
+            var cursor = await _database.ListCollectionsAsync(_session, _options, cancellationToken);
+        }
+    }
+
+    protected override void SetArgument(string name, BsonValue value)
+    {
+        switch (name)
+        {
+            case "session":
+                _session = (IClientSessionHandle)_objectMap[value.AsString];
+                return;
         }
 
-        // public methods
-        public override void Arrange(BsonDocument document)
-        {
-            JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "command_name", "arguments", "result", "error");
-            base.Arrange(document);
-        }
-
-        // protected methods
-        protected override void AssertResult()
-        {
-        }
-
-        protected override void CallMethod(CancellationToken cancellationToken)
-        {
-            if (_session == null)
-            {
-                var cursor = _database.ListCollections(_options, cancellationToken);
-            }
-            else
-            {
-                var cursor = _database.ListCollections(_session, _options, cancellationToken);
-            }
-        }
-
-        protected override async Task CallMethodAsync(CancellationToken cancellationToken)
-        {
-            if (_session == null)
-            {
-                var cursor = await _database.ListCollectionsAsync(_options, cancellationToken);
-            }
-            else
-            {
-                var cursor = await _database.ListCollectionsAsync(_session, _options, cancellationToken);
-            }
-        }
-
-        protected override void SetArgument(string name, BsonValue value)
-        {
-            switch (name)
-            {
-                case "session":
-                    _session = (IClientSessionHandle)_objectMap[value.AsString];
-                    return;
-            }
-
-            base.SetArgument(name, value);
-        }
+        base.SetArgument(name, value);
     }
 }

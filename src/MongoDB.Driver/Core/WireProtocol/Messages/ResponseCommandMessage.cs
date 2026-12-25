@@ -15,25 +15,21 @@
 
 using System.Collections.Generic;
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages
+namespace MongoDB.Driver.Core.WireProtocol.Messages;
+
+internal sealed class ResponseCommandMessage : CommandMessage
 {
-    internal sealed class ResponseCommandMessage : CommandMessage
+    private readonly int _responseTo;
+
+    public ResponseCommandMessage(
+        int requestId,
+        int responseTo,
+        IEnumerable<CommandMessageSection> sections,
+        bool moreToCome)
+        : base(requestId, sections, moreToCome)
     {
-        // fields
-        private readonly int _responseTo;
-
-        // constructors
-        public ResponseCommandMessage(
-            int requestId,
-            int responseTo,
-            IEnumerable<CommandMessageSection> sections,
-            bool moreToCome)
-            : base(requestId, sections, moreToCome)
-        {
-            _responseTo = responseTo;
-        }
-
-        // public properties
-        public int ResponseTo => _responseTo;
+        _responseTo = responseTo;
     }
+
+    public int ResponseTo => _responseTo;
 }

@@ -19,69 +19,68 @@ using System.Threading.Tasks;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Driver.Core.Bindings;
+
+internal sealed class ChannelReadBinding : IReadBinding
 {
-    internal sealed class ChannelReadBinding : IReadBinding
+    private readonly IChannelHandle _channel;
+    private bool _disposed;
+    private readonly ReadPreference _readPreference;
+    private readonly IServer _server;
+
+    public ChannelReadBinding(IServer server, IChannelHandle channel, ReadPreference readPreference)
     {
-        private readonly IChannelHandle _channel;
-        private bool _disposed;
-        private readonly ReadPreference _readPreference;
-        private readonly IServer _server;
+        _server = Ensure.IsNotNull(server, nameof(server));
+        _channel = Ensure.IsNotNull(channel, nameof(channel));
+        _readPreference = Ensure.IsNotNull(readPreference, nameof(readPreference));
+    }
 
-        public ChannelReadBinding(IServer server, IChannelHandle channel, ReadPreference readPreference)
+    public ReadPreference ReadPreference
+    {
+        get { return _readPreference; }
+    }
+
+    public void Dispose()
+    {
+        if (!_disposed)
         {
-            _server = Ensure.IsNotNull(server, nameof(server));
-            _channel = Ensure.IsNotNull(channel, nameof(channel));
-            _readPreference = Ensure.IsNotNull(readPreference, nameof(readPreference));
+            _channel.Dispose();
+            _disposed = true;
         }
+    }
 
-        public ReadPreference ReadPreference
-        {
-            get { return _readPreference; }
-        }
+    public IChannelSourceHandle GetReadChannelSource(OperationContext operationContext)
+    {
+        ThrowIfDisposed();
+        return GetReadChannelSourceHelper();
+    }
 
-        public void Dispose()
-        {
-            if (!_disposed)
-            {
-                _channel.Dispose();
-                _disposed = true;
-            }
-        }
+    public Task<IChannelSourceHandle> GetReadChannelSourceAsync(OperationContext operationContext)
+    {
+        ThrowIfDisposed();
+        return Task.FromResult<IChannelSourceHandle>(GetReadChannelSourceHelper());
+    }
 
-        public IChannelSourceHandle GetReadChannelSource(OperationContext operationContext)
-        {
-            ThrowIfDisposed();
-            return GetReadChannelSourceHelper();
-        }
+    public IChannelSourceHandle GetReadChannelSource(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers)
+    {
+        return GetReadChannelSource(operationContext);
+    }
 
-        public Task<IChannelSourceHandle> GetReadChannelSourceAsync(OperationContext operationContext)
-        {
-            ThrowIfDisposed();
-            return Task.FromResult<IChannelSourceHandle>(GetReadChannelSourceHelper());
-        }
+    public Task<IChannelSourceHandle> GetReadChannelSourceAsync(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers)
+    {
+        return GetReadChannelSourceAsync(operationContext);
+    }
 
-        public IChannelSourceHandle GetReadChannelSource(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers)
-        {
-            return GetReadChannelSource(operationContext);
-        }
+    private IChannelSourceHandle GetReadChannelSourceHelper()
+    {
+        return new ChannelSourceHandle(new ChannelChannelSource(_server, _channel.Fork()));
+    }
 
-        public Task<IChannelSourceHandle> GetReadChannelSourceAsync(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers)
+    private void ThrowIfDisposed()
+    {
+        if (_disposed)
         {
-            return GetReadChannelSourceAsync(operationContext);
-        }
-
-        private IChannelSourceHandle GetReadChannelSourceHelper()
-        {
-            return new ChannelSourceHandle(new ChannelChannelSource(_server, _channel.Fork()));
-        }
-
-        private void ThrowIfDisposed()
-        {
-            if (_disposed)
-            {
-                throw new ObjectDisposedException(GetType().FullName);
-            }
+            throw new ObjectDisposedException(GetType().FullName);
         }
     }
 }

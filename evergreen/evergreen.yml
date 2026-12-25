@@ -86,6 +86,7 @@ functions:
             export PATH="$DOTNET_ROOT:$MONGODB_BINARIES:$PATH"
             export DOTNET_ROOT="$DOTNET_ROOT"
             export PROJECT="${project}"
+            export CA_CERTIFICATE="$DRIVERS_TOOLS/.evergreen/x509gen/ca.pem"
           EOT
           # See what we've done
           cat expansion.yml
@@ -313,7 +314,6 @@ functions:
         working_dir: "mongo-csharp-driver"
         script: |
           ${PREPARE_SHELL}
-          OS=${OS} evergreen/add-ca-certs.sh
           AUTH="${AUTH}" SSL="${SSL}" \
           FRAMEWORK=${FRAMEWORK} \
           OS=${OS} \
@@ -349,8 +349,6 @@ functions:
         shell: "bash"
         script: |
           ${PREPARE_SHELL}
-          OS=${OS} \
-            evergreen/add-ca-certs.sh
           AUTH=${AUTH} \
           SSL=${SSL} \
           MONGODB_URI="${MONGODB_URI}" \
@@ -377,8 +375,6 @@ functions:
           export GCE_METADATA_HOST="localhost:5000"
           export AZURE_IMDS_MOCK_ENDPOINT="localhost:8080"
           ${PREPARE_SHELL}
-          OS=${OS} \
-            evergreen/add-ca-certs.sh
           AUTH=${AUTH} \
           SSL=${SSL} \
           MONGODB_URI="${MONGODB_URI}" \
@@ -398,8 +394,6 @@ functions:
         shell: "bash"
         script: |
           ${PREPARE_SHELL}
-          OS=${OS} \
-            evergreen/add-ca-certs.sh
           AUTH=${AUTH} \
           SSL=${SSL} \
           MONGODB_URI="${MONGODB_URI}" \
@@ -565,10 +559,6 @@ functions:
           - "FRAMEWORK"
         script: |
           ${PREPARE_SHELL}
-          if [ "${skip_EC2_auth_test}" = "true" ]; then
-            echo "This platform does not support the EC2 auth test, skipping..."
-            exit 0
-          fi
           DRIVERS_TOOLS=${DRIVERS_TOOLS} OS=${OS} ASSERT_NO_URI_CREDS=true evergreen/run-mongodb-aws-test.sh ec2
 
   run-aws-auth-test-with-aws-ECS-credentials:
@@ -594,6 +584,7 @@ functions:
           # Workaround. EG_TOOLS scripts for ECS assume that a folder with EG scripts in the driver is named ".evergreen"
           mkdir $SRC_DIRECTORY/.evergreen
           cp -r $SRC_DIRECTORY/evergreen/run-mongodb-aws-ecs-test.sh $SRC_DIRECTORY/.evergreen/run-mongodb-aws-ecs-test.sh
+          echo "${FRAMEWORK}" > $SRC_DIRECTORY/.evergreen/framework
 
           export PROJECT_DIRECTORY="$SRC_DIRECTORY"
           ${DRIVERS_TOOLS}/.evergreen/auth_aws/aws_setup.sh ecs
@@ -673,17 +664,15 @@ functions:
         working_dir: mongo-csharp-driver
         script: |
           ${PREPARE_SHELL}
-          OCSP_TLS_SHOULD_SUCCEED="${OCSP_TLS_SHOULD_SUCCEED}" \
-            OCSP_ALGORITHM=${OCSP_ALGORITHM} \
-            evergreen/add-ca-certs.sh
           set +o xtrace
           AUTH="${AUTH}" \
-            SSL="ssl" \
             TOPOLOGY="${TOPOLOGY}" \
             MONGODB_URI="${MONGODB_URI}" \
             FRAMEWORK=${FRAMEWORK} \
+            OS=${OS} \
             OCSP_TLS_SHOULD_SUCCEED="${OCSP_TLS_SHOULD_SUCCEED}" \
-              evergreen/run-tests.sh
+            OCSP_ALGORITHM=${OCSP_ALGORITHM} \
+              evergreen/run-ocsp-tests.sh
           echo "Skipping certificate removal..."
 
   run-ocsp-responder:
@@ -1014,8 +1003,6 @@ functions:
         script: |
           source ../secrets-export.sh
           ${PREPARE_SHELL}
-          OS=${OS} \
-            evergreen/add-ca-certs.sh
           P12_FRIENDLY_NAME="Drivers No-User Client Certificate" \
           P12_FILENAME="client_no_user.p12" \
           OUT_CLIENT_PASSWORD_VAR="MONGO_X509_CLIENT_NO_USER_CERTIFICATE_PASSWORD" \
@@ -1058,8 +1045,6 @@ functions:
         script: |
           export SOCKS5_PROXY_SERVERS_ENABLED=true
           ${PREPARE_SHELL}
-          OS=${OS} \
-            evergreen/add-ca-certs.sh
           SSL=${SSL} \
           MONGODB_URI="${MONGODB_URI}" \
           TOPOLOGY=${TOPOLOGY} \
@@ -1108,6 +1093,13 @@ tasks:
         - func: configure-framework
           vars:
             FRAMEWORK: net10.0
+        - func: run-unit-tests
+
+    - name: unit-tests-net110
+      commands:
+        - func: configure-framework
+          vars:
+            FRAMEWORK: net11.0
         - func: run-unit-tests
 
     - name: test-net472
@@ -1673,6 +1665,18 @@ tasks:
         - func: bootstrap-mongo-orchestration
         - func: run-smoke-tests
 
+    - name: test-smoke-tests-net110
+      depends_on:
+        - name: build-packages
+          variant: ".build-packages"
+      commands:
+        - func: download-packages
+        - func: configure-framework
+          vars:
+            FRAMEWORK: net11.0
+        - func: bootstrap-mongo-orchestration
+        - func: run-smoke-tests
+
     - name: test-csharp-spec-benchmarks
       commands:
         - func: bootstrap-mongo-orchestration
@@ -1881,8 +1885,8 @@ tasks:
         - func: download-packages
         - func: configure-framework
           vars:
-            DOTNET_SDK_VERSION: 10.0
-            RUNTIME_VERSIONS: 8.0,9.0,10.0
+            DOTNET_SDK_VERSION: 11.0
+            RUNTIME_VERSIONS: 8.0,9.0,10.0,11.0
         - func: bootstrap-mongo-orchestration
         - command: expansions.update
           params:
@@ -1905,6 +1909,7 @@ tasks:
               dotnet test "$FUNCTIONAL_TESTS_PROJECT_PATH" -c "Debug EF8" --results-directory "./artifacts/test-results/EF8" --logger "junit;LogFileName=TEST_{assembly}.xml;FailureBodyFormat=Verbose" --logger "console;verbosity=detailed"
               dotnet test "$FUNCTIONAL_TESTS_PROJECT_PATH" -c "Debug EF9" --results-directory "./artifacts/test-results/EF9" --logger "junit;LogFileName=TEST_{assembly}.xml;FailureBodyFormat=Verbose" --logger "console;verbosity=detailed"
               dotnet test "$FUNCTIONAL_TESTS_PROJECT_PATH" -c "Debug EF10" --results-directory "./artifacts/test-results/EF10" --logger "junit;LogFileName=TEST_{assembly}.xml;FailureBodyFormat=Verbose" --logger "console;verbosity=detailed"
+              dotnet test "$FUNCTIONAL_TESTS_PROJECT_PATH" -c "Debug EF11" --results-directory "./artifacts/test-results/EF11" --logger "junit;LogFileName=TEST_{assembly}.xml;FailureBodyFormat=Verbose" --logger "console;verbosity=detailed"
 
     - name: x509-auth-tests
       commands:
@@ -1970,32 +1975,23 @@ axes:
         display_name: "Ubuntu 22.04"
         variables:
           OS: "ubuntu-2204"
-          # drivers-evergreen-tools runs the ECS test only on Ubuntu 20.04 and 24.04
-          skip_ECS_auth_test: true
         run_on: ubuntu2204-small
       - id: "ubuntu-2404"
         display_name: "Ubuntu 24.04"
         variables:
           OS: "ubuntu-2404"
-          # drivers-evergreen-tools assigns the EC2 instance profile over IMDSv1, which this host rejects
-          skip_EC2_auth_test: true
         run_on: ubuntu2404-small
-      - id: "macos-14"
-        display_name: "macOS 14.00"
+      - id: "macos-15"
+        display_name: "macOS 15.00"
         variables:
-          OS: "macos-1400"
-          # drivers-evergreen-tools assigns the EC2 instance profile over IMDSv1, which this host rejects
-          skip_EC2_auth_test: true
+          OS: "macos-15"
           skip_ECS_auth_test: true
-        run_on: macos-14
-      - id: "macos-14-arm64"
-        display_name: "macOS 14.00 ARM"
+        run_on: macos-15-amd64
+      - id: "macos-15-arm64"
+        display_name: "macOS 15.00 ARM"
         variables:
-          OS: "macos-14-arm64"
-          skip_EC2_auth_test: true
-          skip_ECS_auth_test: true
-          skip_web_identity_auth_test: true
-        run_on: macos-14-arm64
+          OS: "macos-15-arm64"
+        run_on: macos-15-arm64
 
   - id: topology
     display_name: Topology
@@ -2415,6 +2411,7 @@ buildvariants:
     - name: unit-tests-net80
     - name: unit-tests-net60
     - name: unit-tests-net100
+    - name: unit-tests-net110
 
 - name: unit-tests-ubuntu
   display_name: Unit Tests on Ubuntu
@@ -2425,25 +2422,28 @@ buildvariants:
     - name: unit-tests-net80
     - name: unit-tests-net60
     - name: unit-tests-net100
+    - name: unit-tests-net110
 
 - name: unit-tests-macos
   display_name: Unit Tests on MacOs
-  run_on: macos-14
+  run_on: macos-15-amd64
   expansions:
-    OS: "macos-14"
+    OS: "macos-15"
   tasks:
     - name: unit-tests-net80
     - name: unit-tests-net60
     - name: unit-tests-net100
+    - name: unit-tests-net110
 
 - name: unit-tests-macos-arm
   display_name: Unit Tests on MacOs Arm
-  run_on: macos-14-arm64
+  run_on: macos-15-arm64
   expansions:
-    OS: "macos-14-arm64"
+    OS: "macos-15-arm64"
   tasks:
     - name: unit-tests-net60
     - name: unit-tests-net100
+    - name: unit-tests-net110
 
 - matrix_name: stable-api-tests
   matrix_spec: { version: ["5.0", "6.0", "7.0", "8.0", "9.0", "rapid", "latest"], topology: ["standalone", "sharded-cluster"], auth: "auth", ssl: "nossl", os: "windows-64" }
@@ -2466,8 +2466,8 @@ buildvariants:
     - name: test-net100
 
 - matrix_name: "secure-tests-macOS"
-  matrix_spec: { version: ["5.0", "6.0", "7.0", "8.0", "9.0", "rapid", "latest"], topology: "replicaset", auth: "auth", ssl: "ssl", os: ["macos-14", "macos-14-arm64"] }
-  exclude_spec: { version: "5.0", topology: "*", auth: "*", ssl: "*", os: "macos-14-arm64" }
+  matrix_spec: { version: ["5.0", "6.0", "7.0", "8.0", "9.0", "rapid", "latest"], topology: "replicaset", auth: "auth", ssl: "ssl", os: ["macos-15", "macos-15-arm64"] }
+  exclude_spec: { version: "5.0", topology: "*", auth: "*", ssl: "*", os: "macos-15-arm64" }
   display_name: "${version} ${topology} ${auth} ${ssl} ${os}"
   tags: ["tests-variant"]
   tasks:
@@ -2501,8 +2501,8 @@ buildvariants:
     - name: test-net100
 
 - matrix_name: "unsecure-tests-macOS"
-  matrix_spec: { version: ["5.0", "6.0", "7.0", "8.0", "9.0", "rapid", "latest"], topology: "replicaset", auth: "noauth", ssl: "nossl", os: ["macos-14", "macos-14-arm64"] }
-  exclude_spec: { version: "5.0", topology: "*", auth: "*", ssl: "*", os: "macos-14-arm64" }
+  matrix_spec: { version: ["5.0", "6.0", "7.0", "8.0", "9.0", "rapid", "latest"], topology: "replicaset", auth: "noauth", ssl: "nossl", os: ["macos-15", "macos-15-arm64"] }
+  exclude_spec: { version: "5.0", topology: "*", auth: "*", ssl: "*", os: "macos-15-arm64" }
   display_name: "${version} ${topology} ${auth} ${ssl} ${os}"
   tags: ["tests-variant"]
   tasks:
@@ -2536,8 +2536,8 @@ buildvariants:
     - name: test-net100
 
 - matrix_name: "tests-compression-macOS"
-  matrix_spec: { compressor : ["snappy", "zstandard"], auth: "noauth", ssl: "nossl", version: ["5.0", "6.0", "7.0", "8.0", "9.0", "rapid", "latest"], topology: "standalone", os: ["macos-14", "macos-14-arm64"] }
-  exclude_spec: { compressor : "*", auth: "*", ssl: "*", version: "5.0", topology: "*", os: "macos-14-arm64" }
+  matrix_spec: { compressor : ["snappy", "zstandard"], auth: "noauth", ssl: "nossl", version: ["5.0", "6.0", "7.0", "8.0", "9.0", "rapid", "latest"], topology: "standalone", os: ["macos-15", "macos-15-arm64"] }
+  exclude_spec: { compressor : "*", auth: "*", ssl: "*", version: "5.0", topology: "*", os: "macos-15-arm64" }
   display_name: "${version} ${compressor} ${topology} ${auth} ${ssl} ${os} "
   tags: ["tests-variant"]
   tasks:
@@ -2562,7 +2562,7 @@ buildvariants:
 
 # Auth tests
 - matrix_name: plain-auth-tests
-  matrix_spec: { os: ["windows-64", "ubuntu-2204", "macos-14", "macos-14-arm64"] }
+  matrix_spec: { os: ["windows-64", "ubuntu-2204", "macos-15", "macos-15-arm64"] }
   display_name: "PLAIN (LDAP) Auth Tests ${os}"
   tasks:
     - name: plain-auth-tests
@@ -2615,20 +2615,13 @@ buildvariants:
     - name: aws-auth-tests
 
 - matrix_name: aws-auth-tests-macos
-  matrix_spec: { version: "latest", topology: "standalone", os: "macos-14", framework: ["net60", "net100"] }
+  matrix_spec: { version: "latest", topology: "standalone", os: "macos-15", framework: ["net60", "net100"] }
   display_name: "MONGODB-AWS Auth test ${version} ${os} ${framework}"
   tasks:
     - name: aws-auth-tests
 
-- matrix_name: aws-auth-tests-ubuntu-2204
-  matrix_spec: { version: "latest", topology: "standalone", os: "ubuntu-2204", framework: "net100" }
-  display_name: "MONGODB-AWS Auth test ${version} ${os} ${framework}"
-  tasks:
-    - name: aws-auth-tests
-
-# run-mongodb-aws-ecs-test.sh pins net6.0 inside the ECS container, so this cell's framework must match it
 - matrix_name: aws-auth-tests-ubuntu-2404
-  matrix_spec: { version: "latest", topology: "standalone", os: "ubuntu-2404", framework: "net60" }
+  matrix_spec: { version: "latest", topology: "standalone", os: "ubuntu-2404", framework: ["net60", "net100"] }
   display_name: "MONGODB-AWS Auth test ${version} ${os} ${framework}"
   tasks:
     - name: aws-auth-tests
@@ -2655,7 +2648,7 @@ buildvariants:
     - name: test-gssapi-net100
 
 - matrix_name: "x509-tests"
-  matrix_spec: { os: ["ubuntu-2204", "macos-14", "windows-64"], ssl: ["ssl"], version: ["latest"], topology: ["standalone"] }
+  matrix_spec: { os: ["ubuntu-2204", "macos-15", "windows-64"], ssl: ["ssl"], version: ["latest"], topology: ["standalone"] }
   display_name: "X509 tests ${version} ${os}"
   tasks:
     - name: x509-auth-tests
@@ -2737,7 +2730,7 @@ buildvariants:
     - name: test-socks5-proxy-net100
 
 - matrix_name: "socks5-proxy-tests-macos"
-  matrix_spec: { os: "macos-14", ssl: ["nossl", "ssl"], version: ["latest"], topology: ["replicaset"] }
+  matrix_spec: { os: "macos-15", ssl: ["nossl", "ssl"], version: ["latest"], topology: ["replicaset"] }
   display_name: "Socks5 Proxy ${version} ${os} ${ssl}"
   tasks:
     - name: test-socks5-proxy-net60
@@ -2774,8 +2767,8 @@ buildvariants:
     - name: test-csfle-with-mongocryptd-net100
 
 - matrix_name: "csfle-with-mocked-kms-tests-macOS"
-  matrix_spec: { os: ["macos-14", "macos-14-arm64"], ssl: "nossl", version: ["4.4", "5.0", "6.0", "7.0", "8.0", "9.0", "rapid", "latest"], topology: ["replicaset"] }
-  exclude_spec: { os: "macos-14-arm64", ssl: "*", version: ["4.4", "5.0"], topology: "*" }
+  matrix_spec: { os: ["macos-15", "macos-15-arm64"], ssl: "nossl", version: ["4.4", "5.0", "6.0", "7.0", "8.0", "9.0", "rapid", "latest"], topology: ["replicaset"] }
+  exclude_spec: { os: "macos-15-arm64", ssl: "*", version: ["4.4", "5.0"], topology: "*" }
   display_name: "CSFLE Mocked KMS ${version} ${os}"
   tasks:
     - name: test-csfle-with-mocked-kms-tls-net60
@@ -2802,7 +2795,7 @@ buildvariants:
 # Smoke tests
 - matrix_name: "smoke-tests"
   matrix_spec:
-    os: ["macos-14", "windows-64"]
+    os: ["macos-15", "windows-64"]
     ssl: "nossl"
     version: ["5.0", "6.0", "7.0", "8.0", "9.0", "latest"]
     topology: ["replicaset"]
@@ -2813,8 +2806,9 @@ buildvariants:
     - name: test-smoke-tests-net60
     - name: test-smoke-tests-net80
     - name: test-smoke-tests-net100
+    - name: test-smoke-tests-net110
   rules:
-    - if: { version: "*", topology: "*", ssl: "*", os: ["macos-14"] }
+    - if: { version: "*", topology: "*", ssl: "*", os: ["macos-15"] }
       then:
         remove_tasks:
           - test-smoke-tests-net472 # net472 is supported on Windows only.
@@ -2831,6 +2825,7 @@ buildvariants:
     - name: test-smoke-tests-net60
     - name: test-smoke-tests-net80
     - name: test-smoke-tests-net100
+    - name: test-smoke-tests-net110
 
 - matrix_name: "smoke-tests-linux-2204"
   matrix_spec:
@@ -2844,6 +2839,7 @@ buildvariants:
     - name: test-smoke-tests-net60
     - name: test-smoke-tests-net80
     - name: test-smoke-tests-net100
+    - name: test-smoke-tests-net110
 
 # Package release variants
 - matrix_name: build-packages

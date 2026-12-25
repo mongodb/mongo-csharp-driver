@@ -15,122 +15,108 @@
 
 using System.Collections.Generic;
 
-namespace MongoDB.Driver.Core.Misc
-{
-    internal abstract class IndexMap
-    {
-        // private static fields
-        private static readonly IndexMap __identityMap = new RangeBased(0, 0, int.MaxValue);
+namespace MongoDB.Driver.Core.Misc;
 
-        // public static properties
-        public static IndexMap IdentityMap
+internal abstract class IndexMap
+{
+    private static readonly IndexMap s_identityMap = new RangeBased(0, 0, int.MaxValue);
+
+    public static IndexMap IdentityMap
+    {
+        get { return s_identityMap; }
+    }
+
+    public abstract bool IsIdentityMap { get; }
+
+    public abstract IndexMap Add(int index, int originalIndex);
+    public abstract int Map(int index);
+
+    public class RangeBased : IndexMap
+    {
+        private int _index;
+        private int _originalIndex;
+        private int _count;
+
+        public RangeBased()
         {
-            get { return __identityMap; }
         }
 
-        // public properties
-        public abstract bool IsIdentityMap { get; }
-
-        // public methods
-        public abstract IndexMap Add(int index, int originalIndex);
-        public abstract int Map(int index);
-
-        // nested classes
-        public class RangeBased : IndexMap
+        public RangeBased(int index, int originalIndex, int count)
         {
-            // private fields
-            private int _index;
-            private int _originalIndex;
-            private int _count;
+            _index = index;
+            _originalIndex = originalIndex;
+            _count = count;
+        }
 
-            // constructors
-            public RangeBased()
-            {
-            }
+        public override bool IsIdentityMap
+        {
+            get { return _index == _originalIndex; }
+        }
 
-            public RangeBased(int index, int originalIndex, int count)
+        public override IndexMap Add(int index, int originalIndex)
+        {
+            if (_count == 0)
             {
                 _index = index;
                 _originalIndex = originalIndex;
-                _count = count;
+                _count = 1;
+                return this;
             }
-
-            // public properties
-            public override bool IsIdentityMap
+            else if (index == _index + _count && originalIndex == _originalIndex + _count)
             {
-                get { return _index == _originalIndex; }
+                _count += 1;
+                return this;
             }
-
-            // public methods
-            public override IndexMap Add(int index, int originalIndex)
+            else
             {
-                if (_count == 0)
-                {
-                    _index = index;
-                    _originalIndex = originalIndex;
-                    _count = 1;
-                    return this;
-                }
-                else if (index == _index + _count && originalIndex == _originalIndex + _count)
-                {
-                    _count += 1;
-                    return this;
-                }
-                else
-                {
-                    var dictionaryMap = new DictionaryBased(_index, _originalIndex, _count);
-                    dictionaryMap.Add(index, originalIndex);
-                    return dictionaryMap;
-                }
-            }
-
-            public override int Map(int index)
-            {
-                var offset = index - _index;
-                if (offset < 0 || offset >= _count)
-                {
-                    throw new KeyNotFoundException();
-                }
-                return _originalIndex + offset;
+                var dictionaryMap = new DictionaryBased(_index, _originalIndex, _count);
+                dictionaryMap.Add(index, originalIndex);
+                return dictionaryMap;
             }
         }
 
-        public class DictionaryBased : IndexMap
+        public override int Map(int index)
         {
-            // private fields
-            private readonly Dictionary<int, int> _dictionary = new Dictionary<int, int>();
-
-            // constructors
-            public DictionaryBased()
+            var offset = index - _index;
+            if (offset < 0 || offset >= _count)
             {
+                throw new KeyNotFoundException();
             }
+            return _originalIndex + offset;
+        }
+    }
 
-            public DictionaryBased(int index, int originalIndex, int count)
-            {
-                var limit = index + count;
-                for (int i = index, o = originalIndex; i < limit; i++, o++)
-                {
-                    _dictionary.Add(i, o);
-                }
-            }
+    public class DictionaryBased : IndexMap
+    {
+        private readonly Dictionary<int, int> _dictionary = new Dictionary<int, int>();
 
-            // public properties
-            public override bool IsIdentityMap
-            {
-                get { return false; }
-            }
+        public DictionaryBased()
+        {
+        }
 
-            // public methods
-            public override IndexMap Add(int index, int originalIndex)
+        public DictionaryBased(int index, int originalIndex, int count)
+        {
+            var limit = index + count;
+            for (int i = index, o = originalIndex; i < limit; i++, o++)
             {
-                _dictionary.Add(index, originalIndex);
-                return this;
+                _dictionary.Add(i, o);
             }
+        }
 
-            public override int Map(int index)
-            {
-                return _dictionary[index];
-            }
+        public override bool IsIdentityMap
+        {
+            get { return false; }
+        }
+
+        public override IndexMap Add(int index, int originalIndex)
+        {
+            _dictionary.Add(index, originalIndex);
+            return this;
+        }
+
+        public override int Map(int index)
+        {
+            return _dictionary[index];
         }
     }
 }

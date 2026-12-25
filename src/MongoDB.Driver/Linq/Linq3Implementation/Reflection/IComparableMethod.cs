@@ -16,39 +16,37 @@
 using System;
 using System.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
+namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection;
+
+internal static class IComparableMethod
 {
-    internal static class IComparableMethod
+    public static bool IsCompareToMethod(MethodInfo method)
     {
-        // public static methods
-        public static bool IsCompareToMethod(MethodInfo method)
+        var parameters = method.GetParameters();
+
+        if (method.Name == "CompareTo" &&
+            method.IsPublic &&
+            !method.IsStatic &&
+            method.ReturnType == typeof(int) &&
+            parameters.Length == 1)
         {
-            var parameters = method.GetParameters();
+            var declaringType = method.DeclaringType;
+            var parameterType = parameters[0].ParameterType;
 
-            if (method.Name == "CompareTo" &&
-                method.IsPublic &&
-                !method.IsStatic &&
-                method.ReturnType == typeof(int) &&
-                parameters.Length == 1)
+            if (parameterType == typeof(object) || parameterType == declaringType)
             {
-                var declaringType = method.DeclaringType;
-                var parameterType = parameters[0].ParameterType;
-
-                if (parameterType == typeof(object) || parameterType == declaringType)
-                {
-                    return true;
-                }
-
-                if (declaringType.IsConstructedGenericType &&
-                    declaringType.GetGenericTypeDefinition() == typeof(IComparable<>) &&
-                    declaringType.GetGenericArguments()[0] is var valueType &&
-                    parameterType == valueType)
-                {
-                    return true;
-                }
+                return true;
             }
 
-            return false;
+            if (declaringType.IsConstructedGenericType &&
+                declaringType.GetGenericTypeDefinition() == typeof(IComparable<>) &&
+                declaringType.GetGenericArguments()[0] is var valueType &&
+                parameterType == valueType)
+            {
+                return true;
+            }
         }
+
+        return false;
     }
 }

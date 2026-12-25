@@ -19,26 +19,25 @@ using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver.Core.Helpers
-{
-    public static class RawBsonDocumentHelper
-    {
-        public static RawBsonDocument FromBsonDocument(BsonDocument document)
-        {
-            using (var memoryStream = new MemoryStream())
-            {
-                using (var bsonWriter = new BsonBinaryWriter(memoryStream, BsonBinaryWriterSettings.Defaults))
-                {
-                    var context = BsonSerializationContext.CreateRoot(bsonWriter);
-                    BsonDocumentSerializer.Instance.Serialize(context, document);
-                }
-                return new RawBsonDocument(memoryStream.ToArray());
-            }
-        }
+namespace MongoDB.Driver.Core.Helpers;
 
-        public static RawBsonDocument FromJson(string json)
+public static class RawBsonDocumentHelper
+{
+    public static RawBsonDocument FromBsonDocument(BsonDocument document)
+    {
+        using (var memoryStream = new MemoryStream())
         {
-            return FromBsonDocument(BsonDocument.Parse(json));
+            using (var bsonWriter = new BsonBinaryWriter(memoryStream, BsonBinaryWriterSettings.Defaults))
+            {
+                var context = BsonSerializationContext.CreateRoot(bsonWriter);
+                BsonDocumentSerializer.Instance.Serialize(context, document);
+            }
+            return new RawBsonDocument(memoryStream.ToArray());
         }
+    }
+
+    public static RawBsonDocument FromJson(string json)
+    {
+        return FromBsonDocument(BsonDocument.Parse(json));
     }
 }

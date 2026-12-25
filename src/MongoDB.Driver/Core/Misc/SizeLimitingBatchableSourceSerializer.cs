@@ -18,121 +18,117 @@ using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Driver.Core.Misc;
+
+/// <summary>
+/// A serializer for BatchableSource that serializes as much of the BatchableSource as fits in the max batch count and size.
+/// </summary>
+/// <typeparam name="TItem">The type of the items.</typeparam>
+public class SizeLimitingBatchableSourceSerializer<TItem> : SerializerBase<BatchableSource<TItem>>
 {
+    private readonly IElementNameValidator _itemElementNameValidator;
+    private readonly IBsonSerializer<TItem> _itemSerializer;
+    private readonly int _maxBatchCount;
+    private readonly int _maxBatchSize;
+    private readonly int _maxItemSize;
+
     /// <summary>
-    /// A serializer for BatchableSource that serializes as much of the BatchableSource as fits in the max batch count and size.
+    /// Initializes a new instance of the <see cref="SizeLimitingBatchableSourceSerializer{TItem}" /> class.
     /// </summary>
-    /// <typeparam name="TItem">The type of the items.</typeparam>
-    public class SizeLimitingBatchableSourceSerializer<TItem> : SerializerBase<BatchableSource<TItem>>
+    /// <param name="itemSerializer">The item serializer.</param>
+    /// <param name="itemElementNameValidator">The item element name validator.</param>
+    /// <param name="maxBatchCount">The maximum batch count.</param>
+    /// <param name="maxItemSize">The maximum size of a serialized item.</param>
+    /// <param name="maxBatchSize">The maximum size of the batch.</param>
+    public SizeLimitingBatchableSourceSerializer(
+        IBsonSerializer<TItem> itemSerializer,
+        IElementNameValidator itemElementNameValidator,
+        int maxBatchCount,
+        int maxItemSize,
+        int maxBatchSize)
     {
-        // private fields
-        private readonly IElementNameValidator _itemElementNameValidator;
-        private readonly IBsonSerializer<TItem> _itemSerializer;
-        private readonly int _maxBatchCount;
-        private readonly int _maxBatchSize;
-        private readonly int _maxItemSize;
+        _itemSerializer = Ensure.IsNotNull(itemSerializer, nameof(itemSerializer));
+        _itemElementNameValidator = Ensure.IsNotNull(itemElementNameValidator, nameof(itemElementNameValidator));
+        _maxBatchCount = Ensure.IsGreaterThanZero(maxBatchCount, nameof(maxBatchCount));
+        _maxItemSize = Ensure.IsGreaterThanZero(maxItemSize, nameof(maxItemSize));
+        _maxBatchSize = Ensure.IsGreaterThanZero(maxBatchSize, nameof(maxBatchSize));
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="SizeLimitingBatchableSourceSerializer{TItem}" /> class.
-        /// </summary>
-        /// <param name="itemSerializer">The item serializer.</param>
-        /// <param name="itemElementNameValidator">The item element name validator.</param>
-        /// <param name="maxBatchCount">The maximum batch count.</param>
-        /// <param name="maxItemSize">The maximum size of a serialized item.</param>
-        /// <param name="maxBatchSize">The maximum size of the batch.</param>
-        public SizeLimitingBatchableSourceSerializer(
-            IBsonSerializer<TItem> itemSerializer,
-            IElementNameValidator itemElementNameValidator,
-            int maxBatchCount,
-            int maxItemSize,
-            int maxBatchSize)
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return
+            base.Equals(obj) &&
+            obj is SizeLimitingBatchableSourceSerializer<TItem> other &&
+            object.Equals(_itemElementNameValidator, other._itemElementNameValidator) &&
+            object.Equals(_itemSerializer, other._itemSerializer) &&
+            _maxBatchCount.Equals(other._maxBatchCount) &&
+            _maxBatchSize.Equals(other._maxBatchSize) &&
+            _maxItemSize.Equals(other._maxItemSize);
+    }
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => 0;
+
+    /// <inheritdoc />
+    public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, BatchableSource<TItem> value)
+    {
+        Ensure.IsNotNull(value, nameof(value));
+
+        var writer = context.Writer;
+        while (writer is WrappingBsonWriter)
         {
-            _itemSerializer = Ensure.IsNotNull(itemSerializer, nameof(itemSerializer));
-            _itemElementNameValidator = Ensure.IsNotNull(itemElementNameValidator, nameof(itemElementNameValidator));
-            _maxBatchCount = Ensure.IsGreaterThanZero(maxBatchCount, nameof(maxBatchCount));
-            _maxItemSize = Ensure.IsGreaterThanZero(maxItemSize, nameof(maxItemSize));
-            _maxBatchSize = Ensure.IsGreaterThanZero(maxBatchSize, nameof(maxBatchSize));
+            writer = ((WrappingBsonWriter)writer).Wrapped;
         }
 
-        // public methods
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
+        var binaryWriter = writer as BsonBinaryWriter;
+        var startPosition = binaryWriter?.Position;
+
+        writer.PushSettings(s => { var bs = s as BsonBinaryWriterSettings; if (bs != null) { bs.MaxDocumentSize = _maxItemSize; } });
+        writer.PushElementNameValidator(_itemElementNameValidator);
+        try
         {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return
-                base.Equals(obj) &&
-                obj is SizeLimitingBatchableSourceSerializer<TItem> other &&
-                object.Equals(_itemElementNameValidator, other._itemElementNameValidator) &&
-                object.Equals(_itemSerializer, other._itemSerializer) &&
-                _maxBatchCount.Equals(other._maxBatchCount) &&
-                _maxBatchSize.Equals(other._maxBatchSize) &&
-                _maxItemSize.Equals(other._maxItemSize);
-        }
-
-        /// <inheritdoc/>
-        public override int GetHashCode() => 0;
-
-        /// <inheritdoc />
-        public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, BatchableSource<TItem> value)
-        {
-            Ensure.IsNotNull(value, nameof(value));
-
-            var writer = context.Writer;
-            while (writer is WrappingBsonWriter)
+            var batchCount = Math.Min(value.Count, _maxBatchCount);
+            if (batchCount != value.Count && !value.CanBeSplit)
             {
-                writer = ((WrappingBsonWriter)writer).Wrapped;
+                throw new ArgumentException("Batch is too large.");
             }
 
-            var binaryWriter = writer as BsonBinaryWriter;
-            var startPosition = binaryWriter?.Position;
-
-            writer.PushSettings(s => { var bs = s as BsonBinaryWriterSettings; if (bs != null) { bs.MaxDocumentSize = _maxItemSize; } });
-            writer.PushElementNameValidator(_itemElementNameValidator);
-            try
+            for (var i = 0; i < batchCount; i++)
             {
-                var batchCount = Math.Min(value.Count, _maxBatchCount);
-                if (batchCount != value.Count && !value.CanBeSplit)
+                var itemPosition = binaryWriter?.Position;
+
+                var item = value.Items[value.Offset + i];
+                _itemSerializer.Serialize(context, args, item);
+
+                // always process at least one item
+                if (i > 0)
                 {
-                    throw new ArgumentException("Batch is too large.");
-                }
-
-                for (var i = 0; i < batchCount; i++)
-                {
-                    var itemPosition = binaryWriter?.Position;
-
-                    var item = value.Items[value.Offset + i];
-                    _itemSerializer.Serialize(context, args, item);
-
-                    // always process at least one item
-                    if (i > 0)
+                    var batchSize = binaryWriter?.Position - startPosition;
+                    if (batchSize > _maxBatchSize)
                     {
-                        var batchSize = binaryWriter?.Position - startPosition;
-                        if (batchSize > _maxBatchSize)
+                        if (value.CanBeSplit)
                         {
-                            if (value.CanBeSplit)
-                            {
-                                binaryWriter.BaseStream.Position = itemPosition.Value; // remove the last item
-                                binaryWriter.BaseStream.SetLength(itemPosition.Value);
-                                value.SetProcessedCount(i);
-                                return;
-                            }
-                            else
-                            {
-                                throw new ArgumentException("Batch is too large.");
-                            }
+                            binaryWriter.BaseStream.Position = itemPosition.Value; // remove the last item
+                            binaryWriter.BaseStream.SetLength(itemPosition.Value);
+                            value.SetProcessedCount(i);
+                            return;
+                        }
+                        else
+                        {
+                            throw new ArgumentException("Batch is too large.");
                         }
                     }
                 }
-                value.SetProcessedCount(batchCount);
             }
-            finally
-            {
-                writer.PopElementNameValidator();
-                writer.PopSettings();
-            }
+            value.SetProcessedCount(batchCount);
+        }
+        finally
+        {
+            writer.PopElementNameValidator();
+            writer.PopSettings();
         }
     }
 }

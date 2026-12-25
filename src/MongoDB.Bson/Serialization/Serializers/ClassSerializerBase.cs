@@ -15,104 +15,101 @@
 
 using System;
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents an abstract base class for class serializers.
+/// </summary>
+/// <typeparam name="TValue">The type of the value.</typeparam>
+public abstract class ClassSerializerBase<TValue> : SerializerBase<TValue> where TValue : class
 {
     /// <summary>
-    /// Represents an abstract base class for class serializers.
+    /// Deserializes a value.
     /// </summary>
-    /// <typeparam name="TValue">The type of the value.</typeparam>
-    public abstract class ClassSerializerBase<TValue> : SerializerBase<TValue> where TValue : class
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    public override TValue Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
     {
-        // public methods
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        public override TValue Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+        var bsonReader = context.Reader;
+        if (bsonReader.GetCurrentBsonType() == BsonType.Null)
         {
-            var bsonReader = context.Reader;
-            if (bsonReader.GetCurrentBsonType() == BsonType.Null)
+            bsonReader.ReadNull();
+            return null;
+        }
+        else
+        {
+            var actualType = GetActualType(context);
+            if (actualType == typeof(TValue))
             {
-                bsonReader.ReadNull();
-                return null;
+                return DeserializeValue(context, args);
             }
             else
             {
-                var actualType = GetActualType(context);
-                if (actualType == typeof(TValue))
-                {
-                    return DeserializeValue(context, args);
-                }
-                else
-                {
-                    var actualTypeSerializer = this.LookupSerializerInSameDomain(actualType);
-                    return (TValue)actualTypeSerializer.Deserialize(context, args);
-                }
+                var actualTypeSerializer = this.LookupSerializerInSameDomain(actualType);
+                return (TValue)actualTypeSerializer.Deserialize(context, args);
             }
         }
+    }
 
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The value.</param>
-        public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, TValue value)
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The value.</param>
+    public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, TValue value)
+    {
+        if (value == null)
         {
-            if (value == null)
+            var bsonWriter = context.Writer;
+            bsonWriter.WriteNull();
+        }
+        else
+        {
+            var actualType = value.GetType();
+            if (actualType == typeof(TValue) || args.SerializeAsNominalType)
             {
-                var bsonWriter = context.Writer;
-                bsonWriter.WriteNull();
+                SerializeValue(context, args, value);
             }
             else
             {
-                var actualType = value.GetType();
-                if (actualType == typeof(TValue) || args.SerializeAsNominalType)
-                {
-                    SerializeValue(context, args, value);
-                }
-                else
-                {
-                    var actualTypeSerializer = this.LookupSerializerInSameDomain(actualType);
-                    actualTypeSerializer.Serialize(context, value);
-                }
+                var actualTypeSerializer = this.LookupSerializerInSameDomain(actualType);
+                actualTypeSerializer.Serialize(context, value);
             }
         }
+    }
 
-        // protected methods
-        /// <summary>
-        /// Deserializes a class.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        protected virtual TValue DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            throw CreateCannotBeDeserializedException();
-        }
+    /// <summary>
+    /// Deserializes a class.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    protected virtual TValue DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        throw CreateCannotBeDeserializedException();
+    }
 
-        /// <summary>
-        /// Gets the actual type.
-        /// </summary>
-        /// <param name="context">The context.</param>
-        /// <returns>The actual type.</returns>
-        protected virtual Type GetActualType(BsonDeserializationContext context)
-        {
-            var discriminatorConvention = this.GetDiscriminatorConvention();
-            return discriminatorConvention.GetActualType(context.Reader, typeof(TValue));
-        }
+    /// <summary>
+    /// Gets the actual type.
+    /// </summary>
+    /// <param name="context">The context.</param>
+    /// <returns>The actual type.</returns>
+    protected virtual Type GetActualType(BsonDeserializationContext context)
+    {
+        var discriminatorConvention = this.GetDiscriminatorConvention();
+        return discriminatorConvention.GetActualType(context.Reader, typeof(TValue));
+    }
 
-        /// <summary>
-        /// Serializes a value of type {TValue}.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The value.</param>
-        protected virtual void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, TValue value)
-        {
-            throw CreateCannotBeSerializedException();
-        }
+    /// <summary>
+    /// Serializes a value of type {TValue}.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The value.</param>
+    protected virtual void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, TValue value)
+    {
+        throw CreateCannotBeSerializedException();
     }
 }

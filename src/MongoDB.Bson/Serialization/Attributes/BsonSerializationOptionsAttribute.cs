@@ -15,54 +15,50 @@
 
 using System;
 
-namespace MongoDB.Bson.Serialization.Attributes
+namespace MongoDB.Bson.Serialization.Attributes;
+
+/// <summary>
+/// Abstract base class for serialization options attributes.
+/// </summary>
+public abstract class BsonSerializationOptionsAttribute : Attribute, IBsonMemberMapAttribute
 {
     /// <summary>
-    /// Abstract base class for serialization options attributes.
+    /// Initializes a new instance of the BsonSerializationOptionsAttribute class.
     /// </summary>
-    public abstract class BsonSerializationOptionsAttribute : Attribute, IBsonMemberMapAttribute
+    protected BsonSerializationOptionsAttribute()
     {
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the BsonSerializationOptionsAttribute class.
-        /// </summary>
-        protected BsonSerializationOptionsAttribute()
+    }
+
+    /// <summary>
+    /// Applies a modification to the member map.
+    /// </summary>
+    /// <param name="memberMap">The member map.</param>
+    public virtual void Apply(BsonMemberMap memberMap)
+    {
+        var serializer = memberMap.GetSerializer();
+        var reconfiguredSerializer = Apply(serializer);
+        memberMap.SetSerializer(reconfiguredSerializer);
+    }
+
+    /// <summary>
+    /// Reconfigures the specified serializer by applying this attribute to it.
+    /// </summary>
+    /// <param name="serializer">The serializer.</param>
+    /// <returns>A reconfigured serializer.</returns>
+    /// <exception cref="System.NotSupportedException"></exception>
+    protected virtual IBsonSerializer Apply(IBsonSerializer serializer)
+    {
+        // if none of the overrides applied the attribute to the serializer see if it can be applied to a child serializer
+        if (serializer is IChildSerializerConfigurable childSerializerConfigurable)
         {
+            var childSerializer = childSerializerConfigurable.ChildSerializer;
+            var reconfiguredChildSerializer = Apply(childSerializer);
+            return childSerializerConfigurable.WithChildSerializer(reconfiguredChildSerializer);
         }
 
-        // public methods
-        /// <summary>
-        /// Applies a modification to the member map.
-        /// </summary>
-        /// <param name="memberMap">The member map.</param>
-        public virtual void Apply(BsonMemberMap memberMap)
-        {
-            var serializer = memberMap.GetSerializer();
-            var reconfiguredSerializer = Apply(serializer);
-            memberMap.SetSerializer(reconfiguredSerializer);
-        }
-
-        // protected methods
-        /// <summary>
-        /// Reconfigures the specified serializer by applying this attribute to it.
-        /// </summary>
-        /// <param name="serializer">The serializer.</param>
-        /// <returns>A reconfigured serializer.</returns>
-        /// <exception cref="System.NotSupportedException"></exception>
-        protected virtual IBsonSerializer Apply(IBsonSerializer serializer)
-        {
-            // if none of the overrides applied the attribute to the serializer see if it can be applied to a child serializer
-            if (serializer is IChildSerializerConfigurable childSerializerConfigurable)
-            {
-                var childSerializer = childSerializerConfigurable.ChildSerializer;
-                var reconfiguredChildSerializer = Apply(childSerializer);
-                return childSerializerConfigurable.WithChildSerializer(reconfiguredChildSerializer);
-            }
-
-            var message =
-                $"A serializer of type '{BsonUtils.GetFriendlyTypeName(serializer.GetType())}' is not configurable" +
-                $" using an attribute of type '{BsonUtils.GetFriendlyTypeName(GetType())}'.";
-            throw new NotSupportedException(message);
-        }
+        var message =
+            $"A serializer of type '{BsonUtils.GetFriendlyTypeName(serializer.GetType())}' is not configurable" +
+            $" using an attribute of type '{BsonUtils.GetFriendlyTypeName(GetType())}'.";
+        throw new NotSupportedException(message);
     }
 }

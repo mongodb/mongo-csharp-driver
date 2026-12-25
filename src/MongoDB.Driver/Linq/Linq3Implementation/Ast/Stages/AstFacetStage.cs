@@ -21,79 +21,78 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages;
+
+internal sealed class AstFacetStageFacet : AstNode
 {
-    internal sealed class AstFacetStageFacet : AstNode
+    private readonly string _outputField;
+    private readonly AstPipeline _pipeline;
+
+    public AstFacetStageFacet(string outputField, AstPipeline pipeline)
     {
-        private readonly string _outputField;
-        private readonly AstPipeline _pipeline;
-
-        public AstFacetStageFacet(string outputField, AstPipeline pipeline)
-        {
-            _outputField = Ensure.IsNotNull(outputField, nameof(outputField));
-            _pipeline = Ensure.IsNotNull(pipeline, nameof(pipeline));
-        }
-
-        public override AstNodeType NodeType => AstNodeType.FacetStageFacet;
-        public string OutputField => _outputField;
-        public AstPipeline Pipeline => _pipeline;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitFacetStageFacet(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument(RenderAsElement());
-        }
-
-        public BsonElement RenderAsElement()
-        {
-            return new BsonElement(_outputField, _pipeline.Render());
-        }
-
-        public AstFacetStageFacet Update(AstPipeline pipeline)
-        {
-            if (pipeline == _pipeline)
-            {
-                return this;
-            }
-
-            return new AstFacetStageFacet(_outputField, pipeline);
-        }
+        _outputField = Ensure.IsNotNull(outputField, nameof(outputField));
+        _pipeline = Ensure.IsNotNull(pipeline, nameof(pipeline));
     }
 
-    internal sealed class AstFacetStage : AstStage
+    public override AstNodeType NodeType => AstNodeType.FacetStageFacet;
+    public string OutputField => _outputField;
+    public AstPipeline Pipeline => _pipeline;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
     {
-        private readonly IReadOnlyList<AstFacetStageFacet> _facets;
+        return visitor.VisitFacetStageFacet(this);
+    }
 
-        public AstFacetStage(IEnumerable<AstFacetStageFacet> facets)
+    public override BsonValue Render()
+    {
+        return new BsonDocument(RenderAsElement());
+    }
+
+    public BsonElement RenderAsElement()
+    {
+        return new BsonElement(_outputField, _pipeline.Render());
+    }
+
+    public AstFacetStageFacet Update(AstPipeline pipeline)
+    {
+        if (pipeline == _pipeline)
         {
-            _facets = Ensure.IsNotNull(facets, nameof(facets)).AsReadOnlyList();
+            return this;
         }
 
-        public IReadOnlyList<AstFacetStageFacet> Facets => _facets;
-        public override AstNodeType NodeType => AstNodeType.FacetStage;
+        return new AstFacetStageFacet(_outputField, pipeline);
+    }
+}
 
-        public override AstNode Accept(AstNodeVisitor visitor)
+internal sealed class AstFacetStage : AstStage
+{
+    private readonly IReadOnlyList<AstFacetStageFacet> _facets;
+
+    public AstFacetStage(IEnumerable<AstFacetStageFacet> facets)
+    {
+        _facets = Ensure.IsNotNull(facets, nameof(facets)).AsReadOnlyList();
+    }
+
+    public IReadOnlyList<AstFacetStageFacet> Facets => _facets;
+    public override AstNodeType NodeType => AstNodeType.FacetStage;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitFacetStage(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument("$facet", new BsonDocument(_facets.Select(f => f.RenderAsElement())));
+    }
+
+    public AstFacetStage Update(IEnumerable<AstFacetStageFacet> facets)
+    {
+        if (facets == _facets)
         {
-            return visitor.VisitFacetStage(this);
+            return this;
         }
 
-        public override BsonValue Render()
-        {
-            return new BsonDocument("$facet", new BsonDocument(_facets.Select(f => f.RenderAsElement())));
-        }
-
-        public AstFacetStage Update(IEnumerable<AstFacetStageFacet> facets)
-        {
-            if (facets == _facets)
-            {
-                return this;
-            }
-
-            return new AstFacetStage(facets);
-        }
+        return new AstFacetStage(facets);
     }
 }

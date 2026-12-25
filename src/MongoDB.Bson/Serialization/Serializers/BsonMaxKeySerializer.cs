@@ -13,58 +13,53 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for BsonMaxKeys.
+/// </summary>
+public sealed class BsonMaxKeySerializer : BsonValueSerializerBase<BsonMaxKey>
 {
+    private static readonly BsonMaxKeySerializer s_instance = new BsonMaxKeySerializer();
+
     /// <summary>
-    /// Represents a serializer for BsonMaxKeys.
+    /// Initializes a new instance of the BsonMaxKeySerializer class.
     /// </summary>
-    public sealed class BsonMaxKeySerializer : BsonValueSerializerBase<BsonMaxKey>
+    public BsonMaxKeySerializer()
+        : base(BsonType.MaxKey)
     {
-        // private static fields
-        private static readonly BsonMaxKeySerializer __instance = new BsonMaxKeySerializer();
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the BsonMaxKeySerializer class.
-        /// </summary>
-        public BsonMaxKeySerializer()
-            : base(BsonType.MaxKey)
-        {
-        }
+    /// <summary>
+    /// Gets an instance of the BsonMaxKeySerializer class.
+    /// </summary>
+    public static BsonMaxKeySerializer Instance
+    {
+        get { return s_instance; }
+    }
 
-        // public static properties
-        /// <summary>
-        /// Gets an instance of the BsonMaxKeySerializer class.
-        /// </summary>
-        public static BsonMaxKeySerializer Instance
-        {
-            get { return __instance; }
-        }
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    protected override BsonMaxKey DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var bsonReader = context.Reader;
+        bsonReader.ReadMaxKey();
+        return BsonMaxKey.Value;
+    }
 
-        // protected methods
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        protected override BsonMaxKey DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var bsonReader = context.Reader;
-            bsonReader.ReadMaxKey();
-            return BsonMaxKey.Value;
-        }
-
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The object.</param>
-        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, BsonMaxKey value)
-        {
-            var bsonWriter = context.Writer;
-            bsonWriter.WriteMaxKey();
-        }
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The object.</param>
+    protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, BsonMaxKey value)
+    {
+        var bsonWriter = context.Writer;
+        bsonWriter.WriteMaxKey();
     }
 }

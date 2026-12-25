@@ -16,24 +16,22 @@
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers;
 
-namespace FluentAssertions // use FluentAssertions namespace so that these extension methods are automatically available
+namespace FluentAssertions; // use FluentAssertions namespace so that these extension methods are automatically available
+
+public static class BsonAssertionExtensions
 {
-    public static class BsonAssertionExtensions
+    public static BsonArrayAssertions Should(this BsonArray actualValue)
     {
-        // static methods
-        public static BsonArrayAssertions Should(this BsonArray actualValue)
-        {
-            return new BsonArrayAssertions(actualValue);
-        }
+        return new BsonArrayAssertions(actualValue);
+    }
 
-        public static BsonDocumentAssertions Should(this BsonDocument actualValue)
-        {
-            return new BsonDocumentAssertions(actualValue);
-        }
+    public static BsonDocumentAssertions Should(this BsonDocument actualValue)
+    {
+        return new BsonDocumentAssertions(actualValue);
+    }
 
-        public static BsonValueAssertions Should(this BsonValue actualValue)
-        {
-            return new BsonValueAssertions(actualValue);
-        }
+    public static BsonValueAssertions Should(this BsonValue actualValue)
+    {
+        return new BsonValueAssertions(actualValue);
     }
 }

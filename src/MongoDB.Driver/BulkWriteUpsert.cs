@@ -18,78 +18,71 @@ using MongoDB.Bson;
 using MongoDB.Driver.Support;
 using MongoDB.Shared;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents the information about one Upsert.
+/// </summary>
+public class BulkWriteUpsert
 {
-    /// <summary>
-    /// Represents the information about one Upsert.
-    /// </summary>
-    public class BulkWriteUpsert
+    private readonly BsonValue _id;
+    private readonly int _index;
+
+    internal BulkWriteUpsert(
+        int index,
+        BsonValue id)
     {
-        // private fields
-        private readonly BsonValue _id;
-        private readonly int _index;
+        _index = index;
+        _id = id;
+    }
 
-        // constructors
-        internal BulkWriteUpsert(
-            int index,
-            BsonValue id)
+    /// <summary>
+    /// Gets the id.
+    /// </summary>
+    public BsonValue Id
+    {
+        get { return _id; }
+    }
+
+    /// <summary>
+    /// Gets the index.
+    /// </summary>
+    public int Index
+    {
+        get { return _index; }
+    }
+
+    /// <inheritdoc />
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null) || obj.GetType() != typeof(BulkWriteUpsert))
         {
-            _index = index;
-            _id = id;
+            return false;
         }
 
-        // public properties
-        /// <summary>
-        /// Gets the id.
-        /// </summary>
-        public BsonValue Id
-        {
-            get { return _id; }
-        }
+        var other = (BulkWriteUpsert)obj;
+        return
+            _index == other._index &&
+            _id.Equals(other._id);
+    }
 
-        /// <summary>
-        /// Gets the index.
-        /// </summary>
-        public int Index
-        {
-            get { return _index; }
-        }
+    /// <inheritdoc />
+    public override int GetHashCode()
+    {
+        return new Hasher()
+            .Hash(_index)
+            .Hash(_id)
+            .GetHashCode();
+    }
 
-        // public methods
-        /// <inheritdoc />
-        public override bool Equals(object obj)
-        {
-            if (object.ReferenceEquals(obj, null) || obj.GetType() != typeof(BulkWriteUpsert))
-            {
-                return false;
-            }
+    internal static BulkWriteUpsert FromCore(Core.Operations.BulkWriteOperationUpsert upsert)
+    {
+        return new BulkWriteUpsert(upsert.Index, upsert.Id);
+    }
 
-            var other = (BulkWriteUpsert)obj;
-            return
-                _index == other._index &&
-                _id.Equals(other._id);
-        }
-
-        /// <inheritdoc />
-        public override int GetHashCode()
-        {
-            return new Hasher()
-                .Hash(_index)
-                .Hash(_id)
-                .GetHashCode();
-        }
-
-        // internal static methods
-        internal static BulkWriteUpsert FromCore(Core.Operations.BulkWriteOperationUpsert upsert)
-        {
-            return new BulkWriteUpsert(upsert.Index, upsert.Id);
-        }
-
-        // internal methods
-        internal BulkWriteUpsert WithMappedIndex(IndexMap indexMap)
-        {
-            var mappedIndex = indexMap.Map(_index);
-            return (_index == mappedIndex) ? this : new BulkWriteUpsert(mappedIndex, _id);
-        }
+    internal BulkWriteUpsert WithMappedIndex(IndexMap indexMap)
+    {
+        var mappedIndex = indexMap.Map(_index);
+        return (_index == mappedIndex) ? this : new BulkWriteUpsert(mappedIndex, _id);
     }
 }

@@ -20,37 +20,36 @@ using MongoDB.Driver.Linq.Linq3Implementation.ExtensionMethods;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators;
+
+internal static class AllMatchingElementsMethodToFilterFieldTranslator
 {
-    internal static class AllMatchingElementsMethodToFilterFieldTranslator
+    public static TranslatedFilterField Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedFilterField Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.Is(MongoEnumerableMethod.AllMatchingElements))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var fieldExpression = arguments[0];
+            var fieldTranslation = ExpressionToFilterFieldTranslator.TranslateEnumerable(context, fieldExpression);
 
-            if (method.Is(MongoEnumerableMethod.AllMatchingElements))
+            var identifierExpression = arguments[1];
+            var identifier = identifierExpression.GetConstantValue<string>(containingExpression: expression);
+
+            if (identifier == "")
             {
-                var fieldExpression = arguments[0];
-                var fieldTranslation = ExpressionToFilterFieldTranslator.TranslateEnumerable(context, fieldExpression);
-
-                var identifierExpression = arguments[1];
-                var identifier = identifierExpression.GetConstantValue<string>(containingExpression: expression);
-
-                if (identifier == "")
-                {
-                    throw new ExpressionNotSupportedException(expression, because: "identifier cannot be an empty string.");
-                }
-
-                if (fieldTranslation.Serializer is IBsonArraySerializer arraySerializer &&
-                    arraySerializer.TryGetItemSerializationInfo(out var itemSerializationInfo))
-                {
-                    var itemSerializer = itemSerializationInfo.Serializer;
-                    return fieldTranslation.SubField($"$[{identifier}]", itemSerializer);
-                }
+                throw new ExpressionNotSupportedException(expression, because: "identifier cannot be an empty string.");
             }
 
-            throw new ExpressionNotSupportedException(expression);
+            if (fieldTranslation.Serializer is IBsonArraySerializer arraySerializer &&
+                arraySerializer.TryGetItemSerializationInfo(out var itemSerializationInfo))
+            {
+                var itemSerializer = itemSerializationInfo.Serializer;
+                return fieldTranslation.SubField($"$[{identifier}]", itemSerializer);
+            }
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

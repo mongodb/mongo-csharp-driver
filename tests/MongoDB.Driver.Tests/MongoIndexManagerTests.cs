@@ -20,99 +20,98 @@ using MongoDB.Driver.Core.Operations;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+[Trait("Category", "Integration")]
+public class MongoIndexManagerTests
 {
-    [Trait("Category", "Integration")]
-    public class MongoIndexManagerTests
+    [Theory]
+    [ParameterAttributeData]
+    public void List_should_return_expected_result(
+        [Values("{ singleIndex : 1 }", "{ compoundIndex1 : 1, compoundIndex2 : 1 }")] string key,
+        [Values(null, 3)] int? batchSize,
+        [Values(false, true)] bool unique,
+        [Values(null, false, true)] bool? hidden,
+        [Values(false, true)] bool async)
     {
-        [Theory]
-        [ParameterAttributeData]
-        public void List_should_return_expected_result(
-            [Values("{ singleIndex : 1 }", "{ compoundIndex1 : 1, compoundIndex2 : 1 }")] string key,
-            [Values(null, 3)] int? batchSize,
-            [Values(false, true)] bool unique,
-            [Values(null, false, true)] bool? hidden,
-            [Values(false, true)] bool async)
+        var indexKeyDocument = BsonDocument.Parse(key);
+        var collectionName = DriverTestConfiguration.CollectionNamespace.CollectionName;
+        var client = DriverTestConfiguration.Client;
+        var database = client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
+        database.DropCollection(collectionName);
+        var collection = database.GetCollection<BsonDocument>(collectionName);
+
+        var subject = collection.Indexes;
+        var isHiddenIndexSupported = Feature.HiddenIndex.IsSupported(CoreTestConfiguration.MaxWireVersion);
+
+        try
         {
-            var indexKeyDocument = BsonDocument.Parse(key);
-            var collectionName = DriverTestConfiguration.CollectionNamespace.CollectionName;
-            var client = DriverTestConfiguration.Client;
-            var database = client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
+            var indexOptions = new CreateIndexOptions() { Unique = unique };
+            if (isHiddenIndexSupported)
+            {
+                indexOptions.Hidden = hidden;
+            }
+
+            subject.CreateOne(
+                new CreateIndexModel<BsonDocument>(
+                    indexKeyDocument,
+                    indexOptions));
+
+            var listIndexesOptions = batchSize.HasValue ? new ListIndexesOptions { BatchSize = batchSize.Value } : null;
+
+            var indexesCursor =
+                async
+                    ? subject.ListAsync(options: listIndexesOptions).GetAwaiter().GetResult()
+                    : subject.List(options: listIndexesOptions);
+            if (batchSize.HasValue)
+            {
+                var asyncCursor = indexesCursor as AsyncCursor<BsonDocument>;
+                asyncCursor._batchSize().Should().Be(batchSize.Value);
+            }
+
+            var indexes = indexesCursor.ToList();
+
+            indexes.Count.Should().Be(2);
+            AssertIndex(collection.CollectionNamespace, indexes[0], "_id_");
+            var indexName = IndexNameHelper.GetIndexName(indexKeyDocument);
+            AssertIndex(collection.CollectionNamespace, indexes[1], indexName, expectedUnique: unique, expectedHidden: hidden);
+        }
+        finally
+        {
+            // make sure that index has been removed
             database.DropCollection(collectionName);
-            var collection = database.GetCollection<BsonDocument>(collectionName);
+        }
 
-            var subject = collection.Indexes;
-            var isHiddenIndexSupported = Feature.HiddenIndex.IsSupported(CoreTestConfiguration.MaxWireVersion);
+        void AssertIndex(CollectionNamespace collectionNamespace, BsonDocument index, string expectedName, bool expectedUnique = false, bool? expectedHidden = false)
+        {
+            index["name"].AsString.Should().Be(expectedName);
 
-            try
+            if (expectedUnique)
             {
-                var indexOptions = new CreateIndexOptions() { Unique = unique };
-                if (isHiddenIndexSupported)
-                {
-                    indexOptions.Hidden = hidden;
-                }
-
-                subject.CreateOne(
-                    new CreateIndexModel<BsonDocument>(
-                        indexKeyDocument,
-                        indexOptions));
-
-                var listIndexesOptions = batchSize.HasValue ? new ListIndexesOptions { BatchSize = batchSize.Value } : null;
-
-                var indexesCursor =
-                    async
-                        ? subject.ListAsync(options: listIndexesOptions).GetAwaiter().GetResult()
-                        : subject.List(options: listIndexesOptions);
-                if (batchSize.HasValue)
-                {
-                    var asyncCursor = indexesCursor as AsyncCursor<BsonDocument>;
-                    asyncCursor._batchSize().Should().Be(batchSize.Value);
-                }
-
-                var indexes = indexesCursor.ToList();
-
-                indexes.Count.Should().Be(2);
-                AssertIndex(collection.CollectionNamespace, indexes[0], "_id_");
-                var indexName = IndexNameHelper.GetIndexName(indexKeyDocument);
-                AssertIndex(collection.CollectionNamespace, indexes[1], indexName, expectedUnique: unique, expectedHidden: hidden);
+                index["unique"].AsBoolean.Should().BeTrue();
             }
-            finally
+            else
             {
-                // make sure that index has been removed
-                database.DropCollection(collectionName);
+                index.Contains("unique").Should().BeFalse();
             }
 
-            void AssertIndex(CollectionNamespace collectionNamespace, BsonDocument index, string expectedName, bool expectedUnique = false, bool? expectedHidden = false)
+            if (expectedHidden.GetValueOrDefault() && isHiddenIndexSupported)
             {
-                index["name"].AsString.Should().Be(expectedName);
+                index["hidden"].AsBoolean.Should().BeTrue();
+            }
+            else
+            {
+                index.Contains("hidden").Should().BeFalse();
+            }
 
-                if (expectedUnique)
-                {
-                    index["unique"].AsBoolean.Should().BeTrue();
-                }
-                else
-                {
-                    index.Contains("unique").Should().BeFalse();
-                }
-
-                if (expectedHidden.GetValueOrDefault() && isHiddenIndexSupported)
-                {
-                    index["hidden"].AsBoolean.Should().BeTrue();
-                }
-                else
-                {
-                    index.Contains("hidden").Should().BeFalse();
-                }
-
-                if (CoreTestConfiguration.ServerVersion < new SemanticVersion(4, 3, 0))
-                {
-                    index["ns"].AsString.Should().Be(collectionNamespace.ToString());
-                }
-                else
-                {
-                    // the server doesn't return ns anymore
-                    index.Contains("ns").Should().BeFalse();
-                }
+            if (CoreTestConfiguration.ServerVersion < new SemanticVersion(4, 3, 0))
+            {
+                index["ns"].AsString.Should().Be(collectionNamespace.ToString());
+            }
+            else
+            {
+                // the server doesn't return ns anymore
+                index.Contains("ns").Should().BeFalse();
             }
         }
     }

@@ -16,21 +16,20 @@
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace MongoDB.Driver.Authentication.AWS.CredentialsSources
+namespace MongoDB.Driver.Authentication.AWS.CredentialsSources;
+
+internal sealed class AWSInstanceCredentialsSource : IAWSCredentialsSource
 {
-    internal sealed class AWSInstanceCredentialsSource : IAWSCredentialsSource
+    private readonly AWSCredentials _credentials;
+
+    public AWSInstanceCredentialsSource(AWSCredentials credentials)
     {
-        private readonly AWSCredentials _credentials;
-
-        public AWSInstanceCredentialsSource(AWSCredentials credentials)
-        {
-            _credentials = credentials;
-        }
-
-        public AWSCredentials GetCredentials(CancellationToken cancellationToken)
-            => _credentials;
-
-        public Task<AWSCredentials> GetCredentialsAsync(CancellationToken cancellationToken)
-            => Task.FromResult(_credentials);
+        _credentials = credentials;
     }
+
+    public AWSCredentials GetCredentials(CancellationToken cancellationToken)
+        => _credentials;
+
+    public Task<AWSCredentials> GetCredentialsAsync(CancellationToken cancellationToken)
+        => Task.FromResult(_credentials);
 }

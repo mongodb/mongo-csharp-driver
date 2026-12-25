@@ -15,26 +15,25 @@
 
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Core.Operations
-{
-    internal static class WriteConcernHelper
-    {
-        public static BsonDocument GetEffectiveWriteConcern(OperationContext operationContext, WriteConcern writeConcern)
-        {
-            if (writeConcern != null)
-            {
-                if (operationContext.IsRootContextTimeoutConfigured())
-                {
-                    writeConcern = writeConcern.With(wTimeout: null);
-                }
+namespace MongoDB.Driver.Core.Operations;
 
-                if (!operationContext.Session.IsInTransaction && !writeConcern.IsServerDefault)
-                {
-                    return writeConcern.ToBsonDocument();
-                }
+internal static class WriteConcernHelper
+{
+    public static BsonDocument GetEffectiveWriteConcern(OperationContext operationContext, WriteConcern writeConcern)
+    {
+        if (writeConcern != null)
+        {
+            if (operationContext.IsRootContextTimeoutConfigured())
+            {
+                writeConcern = writeConcern.With(wTimeout: null);
             }
 
-            return null;
+            if (!operationContext.Session.IsInTransaction && !writeConcern.IsServerDefault)
+            {
+                return writeConcern.ToBsonDocument();
+            }
         }
+
+        return null;
     }
 }

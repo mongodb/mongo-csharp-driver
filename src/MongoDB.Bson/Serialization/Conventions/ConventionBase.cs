@@ -15,58 +15,53 @@
 
 using System;
 
-namespace MongoDB.Bson.Serialization.Conventions
+namespace MongoDB.Bson.Serialization.Conventions;
+
+/// <summary>
+/// Base class for a convention.
+/// </summary>
+public abstract class ConventionBase : IConvention
 {
+    private readonly string _name;
+
     /// <summary>
-    /// Base class for a convention.
+    /// Initializes a new instance of the ConventionBase class.
     /// </summary>
-    public abstract class ConventionBase : IConvention
+    protected ConventionBase()
     {
-        // private fields
-        private readonly string _name;
+        _name = GetName(GetType());
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the ConventionBase class.
-        /// </summary>
-        protected ConventionBase()
+    /// <summary>
+    /// Initializes a new instance of the ConventionBase class.
+    /// </summary>
+    /// <param name="name">The name of the convention.</param>
+    protected ConventionBase(string name)
+    {
+        if (name == null)
         {
-            _name = GetName(GetType());
+            throw new ArgumentNullException("name");
         }
 
-        /// <summary>
-        /// Initializes a new instance of the ConventionBase class.
-        /// </summary>
-        /// <param name="name">The name of the convention.</param>
-        protected ConventionBase(string name)
-        {
-            if (name == null)
-            {
-                throw new ArgumentNullException("name");
-            }
+        _name = name;
+    }
 
-            _name = name;
+    /// <summary>
+    /// Gets the name of the convention.
+    /// </summary>
+    public string Name
+    {
+        get { return _name; }
+    }
+
+    private static string GetName(Type type)
+    {
+        var name = type.Name;
+        if (name.EndsWith("Convention", StringComparison.Ordinal))
+        {
+            return name.Substring(0, name.Length - 10);
         }
 
-        // public properties
-        /// <summary>
-        /// Gets the name of the convention.
-        /// </summary>
-        public string Name
-        {
-            get { return _name; }
-        }
-
-        // private static methods
-        private static string GetName(Type type)
-        {
-            var name = type.Name;
-            if (name.EndsWith("Convention", StringComparison.Ordinal))
-            {
-                return name.Substring(0, name.Length - 10);
-            }
-
-            return name;
-        }
+        return name;
     }
 }

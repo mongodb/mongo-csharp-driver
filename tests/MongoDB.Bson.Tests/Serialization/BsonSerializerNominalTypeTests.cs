@@ -20,80 +20,78 @@ using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization
+namespace MongoDB.Bson.Tests.Serialization;
+
+public class BsonSerializerNominalTypeTests
 {
-    public class BsonSerializerNominalTypeTests
+    [Fact]
+    public void Serialize_generic_should_default_args_nominal_type_to_TNominalType()
     {
-        [Fact]
-        public void Serialize_generic_should_default_args_nominal_type_to_TNominalType()
+        var c = new C { X = 1 };
+
+        using (var stringWriter = new StringWriter())
+        using (var writer = new JsonWriter(stringWriter))
         {
-            var c = new C { X = 1 };
+            BsonSerializer.Serialize(writer, c);
+            var json = stringWriter.ToString();
 
-            using (var stringWriter = new StringWriter())
-            using (var writer = new JsonWriter(stringWriter))
-            {
-                BsonSerializer.Serialize(writer, c);
-                var json = stringWriter.ToString();
-
-                json.Should().Be("{ \"X\" : 1 }");
-            }
+            json.Should().Be("{ \"X\" : 1 }");
         }
+    }
 
-        [Fact]
-        public void Serialize_generic_should_throw_when_args_nominal_type_is_not_TNominalType()
+    [Fact]
+    public void Serialize_generic_should_throw_when_args_nominal_type_is_not_TNominalType()
+    {
+        var c = new C { X = 1 };
+
+        using (var stringWriter = new StringWriter())
+        using (var writer = new JsonWriter(stringWriter))
         {
-            var c = new C { X = 1 };
+            var args = new BsonSerializationArgs { NominalType = typeof(object) };
 
-            using (var stringWriter = new StringWriter())
-            using (var writer = new JsonWriter(stringWriter))
-            {
-                var args = new BsonSerializationArgs { NominalType = typeof(object) };
+            var exception = Record.Exception(() => BsonSerializer.Serialize(writer, c, args: args));
 
-                var exception = Record.Exception(() => BsonSerializer.Serialize(writer, c, args: args));
-
-                var e = exception.Should().BeOfType<ArgumentException>().Subject;
-                e.ParamName.Should().Be("args");
-                e.Message.Should().StartWith("args.NominalType must be equal to <TNominalType>."); ;
-            }
+            var e = exception.Should().BeOfType<ArgumentException>().Subject;
+            e.ParamName.Should().Be("args");
+            e.Message.Should().StartWith("args.NominalType must be equal to <TNominalType>."); ;
         }
+    }
 
-        [Fact]
-        public void Serialize_nongeneric_should_default_args_nominal_type_to_TNominalType()
+    [Fact]
+    public void Serialize_nongeneric_should_default_args_nominal_type_to_TNominalType()
+    {
+        var c = new C { X = 1 };
+
+        using (var stringWriter = new StringWriter())
+        using (var writer = new JsonWriter(stringWriter))
         {
-            var c = new C { X = 1 };
+            BsonSerializer.Serialize(writer, typeof(C), c);
+            var json = stringWriter.ToString();
 
-            using (var stringWriter = new StringWriter())
-            using (var writer = new JsonWriter(stringWriter))
-            {
-                BsonSerializer.Serialize(writer, typeof(C), c);
-                var json = stringWriter.ToString();
-
-                json.Should().Be("{ \"X\" : 1 }");
-            }
+            json.Should().Be("{ \"X\" : 1 }");
         }
+    }
 
-        [Fact]
-        public void Serialize_nongeneric_should_throw_when_args_nominal_type_is_not_TNominalType()
+    [Fact]
+    public void Serialize_nongeneric_should_throw_when_args_nominal_type_is_not_TNominalType()
+    {
+        var c = new C { X = 1 };
+
+        using (var stringWriter = new StringWriter())
+        using (var writer = new JsonWriter(stringWriter))
         {
-            var c = new C { X = 1 };
+            var args = new BsonSerializationArgs { NominalType = typeof(object) };
 
-            using (var stringWriter = new StringWriter())
-            using (var writer = new JsonWriter(stringWriter))
-            {
-                var args = new BsonSerializationArgs { NominalType = typeof(object) };
+            var exception = Record.Exception(() => BsonSerializer.Serialize(writer, typeof(C), c, args: args));
 
-                var exception = Record.Exception(() => BsonSerializer.Serialize(writer, typeof(C), c, args: args));
-
-                var e = exception.Should().BeOfType<ArgumentException>().Subject;
-                e.ParamName.Should().Be("args");
-                e.Message.Should().StartWith("args.NominalType must be equal to nominalType."); ;
-            }
+            var e = exception.Should().BeOfType<ArgumentException>().Subject;
+            e.ParamName.Should().Be("args");
+            e.Message.Should().StartWith("args.NominalType must be equal to nominalType."); ;
         }
+    }
 
-        // nested types
-        private class C
-        {
-            public int X { get; set; }
-        }
+    private class C
+    {
+        public int X { get; set; }
     }
 }

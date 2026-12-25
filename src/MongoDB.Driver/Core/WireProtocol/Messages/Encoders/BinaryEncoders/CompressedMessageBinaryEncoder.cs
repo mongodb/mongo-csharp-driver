@@ -19,113 +19,111 @@ using MongoDB.Bson.IO;
 using MongoDB.Driver.Compression;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders
+namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders;
+
+internal sealed class CompressedMessageBinaryEncoder : MessageBinaryEncoderBase, IMessageEncoder
 {
-    internal sealed class CompressedMessageBinaryEncoder : MessageBinaryEncoderBase, IMessageEncoder
+    private readonly ICompressorSource _compressorSource;
+    private readonly MessageEncoderSettings _encoderSettings;
+    private const int MessageHeaderLength = 16;
+
+    public CompressedMessageBinaryEncoder(
+        Stream stream,
+        ICompressorSource compressorSource,
+        MessageEncoderSettings encoderSettings)
+        : base(stream, encoderSettings)
     {
-        private readonly ICompressorSource _compressorSource;
-        private readonly MessageEncoderSettings _encoderSettings;
-        private const int MessageHeaderLength = 16;
+        _compressorSource = Ensure.IsNotNull(compressorSource, nameof(compressorSource));
+        _encoderSettings = encoderSettings; // can be null
+    }
 
-        public CompressedMessageBinaryEncoder(
-            Stream stream,
-            ICompressorSource compressorSource,
-            MessageEncoderSettings encoderSettings)
-            : base(stream, encoderSettings)
+    public CompressedMessage ReadMessage()
+    {
+        var reader = CreateBinaryReader();
+        var stream = reader.BsonStream;
+
+        var messageStartPosition = stream.Position;
+        var messageLength = stream.ReadInt32();
+        EnsureMessageLengthIsValid(messageLength);
+        var requestId = stream.ReadInt32();
+        var responseTo = stream.ReadInt32();
+        var opcode = (Opcode)stream.ReadInt32();
+        EnsureOpcodeIsValid(opcode);
+        var originalOpcode = (Opcode)stream.ReadInt32();
+        var uncompressedSize = stream.ReadInt32();
+        var compressorType = (CompressorType)stream.ReadByte();
+        var compressor = _compressorSource.Get(compressorType);
+
+        using (var uncompressedBuffer = new MultiChunkBuffer(new OutputBufferChunkSource(BsonChunkPool.Default)))
+        using (var uncompressedStream = new ByteBufferStream(uncompressedBuffer, ownsBuffer: false))
         {
-            _compressorSource = Ensure.IsNotNull(compressorSource, nameof(compressorSource));
-            _encoderSettings = encoderSettings; // can be null
+            uncompressedStream.WriteInt32(uncompressedSize + MessageHeaderLength);
+            uncompressedStream.WriteInt32(requestId);
+            uncompressedStream.WriteInt32(responseTo);
+            uncompressedStream.WriteInt32((int)originalOpcode);
+            compressor.Decompress(stream, uncompressedStream);
+            uncompressedStream.Position = 0;
+            uncompressedBuffer.MakeReadOnly();
+
+            var originalMessageEncoderFactory = new BinaryMessageEncoderFactory(uncompressedStream, _encoderSettings, _compressorSource);
+            var originalMessageEncoder = originalMessageEncoderFactory.GetCommandMessageEncoder();
+            var originalMessage = originalMessageEncoder.ReadMessage();
+
+            return new CompressedMessage(originalMessage, null, compressorType);
         }
+    }
 
-        public CompressedMessage ReadMessage()
+    public void WriteMessage(CompressedMessage message)
+    {
+        Ensure.IsNotNull(message, nameof(message));
+
+        var writer = CreateBinaryWriter();
+        var stream = writer.BsonStream;
+
+        var uncompressedMessageStream = message.OriginalMessageStream;
+        var uncompressedMessageLength = uncompressedMessageStream.ReadInt32();
+        var requestId = uncompressedMessageStream.ReadInt32();
+        var responseTo = uncompressedMessageStream.ReadInt32();
+        var originalOpcode = (Opcode)uncompressedMessageStream.ReadInt32();
+
+        var compressorType = message.CompressorType;
+        var compressor = _compressorSource.Get(compressorType);
+
+        var messageStartPosition = stream.Position;
+        stream.WriteInt32(0); // messageLength
+        stream.WriteInt32(requestId);
+        stream.WriteInt32(responseTo);
+        stream.WriteInt32((int)Opcode.Compressed);
+        stream.WriteInt32((int)originalOpcode);
+        stream.WriteInt32(uncompressedMessageLength - MessageHeaderLength); // uncompressedSize
+        stream.WriteByte((byte)compressorType);
+        compressor.Compress(uncompressedMessageStream, stream);
+        stream.BackpatchSize(messageStartPosition);
+    }
+
+    MongoDBMessage IMessageEncoder.ReadMessage()
+    {
+        return ReadMessage();
+    }
+
+    void IMessageEncoder.WriteMessage(MongoDBMessage message)
+    {
+        WriteMessage((CompressedMessage)message);
+    }
+
+    private void EnsureMessageLengthIsValid(int messageLength)
+    {
+        if (messageLength < 0)
         {
-            var reader = CreateBinaryReader();
-            var stream = reader.BsonStream;
-
-            var messageStartPosition = stream.Position;
-            var messageLength = stream.ReadInt32();
-            EnsureMessageLengthIsValid(messageLength);
-            var requestId = stream.ReadInt32();
-            var responseTo = stream.ReadInt32();
-            var opcode = (Opcode)stream.ReadInt32();
-            EnsureOpcodeIsValid(opcode);
-            var originalOpcode = (Opcode)stream.ReadInt32();
-            var uncompressedSize = stream.ReadInt32();
-            var compressorType = (CompressorType)stream.ReadByte();
-            var compressor = _compressorSource.Get(compressorType);
-
-            using (var uncompressedBuffer = new MultiChunkBuffer(new OutputBufferChunkSource(BsonChunkPool.Default)))
-            using (var uncompressedStream = new ByteBufferStream(uncompressedBuffer, ownsBuffer: false))
-            {
-                uncompressedStream.WriteInt32(uncompressedSize + MessageHeaderLength);
-                uncompressedStream.WriteInt32(requestId);
-                uncompressedStream.WriteInt32(responseTo);
-                uncompressedStream.WriteInt32((int)originalOpcode);
-                compressor.Decompress(stream, uncompressedStream);
-                uncompressedStream.Position = 0;
-                uncompressedBuffer.MakeReadOnly();
-
-                var originalMessageEncoderFactory = new BinaryMessageEncoderFactory(uncompressedStream, _encoderSettings, _compressorSource);
-                var originalMessageEncoder = originalMessageEncoderFactory.GetCommandMessageEncoder();
-                var originalMessage = originalMessageEncoder.ReadMessage();
-
-                return new CompressedMessage(originalMessage, null, compressorType);
-            }
+            throw new FormatException("Command message length is negative.");
         }
+    }
 
-        public void WriteMessage(CompressedMessage message)
+    private void EnsureOpcodeIsValid(Opcode opcode)
+    {
+        if (opcode != Opcode.Compressed)
         {
-            Ensure.IsNotNull(message, nameof(message));
-
-            var writer = CreateBinaryWriter();
-            var stream = writer.BsonStream;
-
-            var uncompressedMessageStream = message.OriginalMessageStream;
-            var uncompressedMessageLength = uncompressedMessageStream.ReadInt32();
-            var requestId = uncompressedMessageStream.ReadInt32();
-            var responseTo = uncompressedMessageStream.ReadInt32();
-            var originalOpcode = (Opcode)uncompressedMessageStream.ReadInt32();
-
-            var compressorType = message.CompressorType;
-            var compressor = _compressorSource.Get(compressorType);
-
-            var messageStartPosition = stream.Position;
-            stream.WriteInt32(0); // messageLength
-            stream.WriteInt32(requestId);
-            stream.WriteInt32(responseTo);
-            stream.WriteInt32((int)Opcode.Compressed);
-            stream.WriteInt32((int)originalOpcode);
-            stream.WriteInt32(uncompressedMessageLength - MessageHeaderLength); // uncompressedSize
-            stream.WriteByte((byte)compressorType);
-            compressor.Compress(uncompressedMessageStream, stream);
-            stream.BackpatchSize(messageStartPosition);
-        }
-
-        MongoDBMessage IMessageEncoder.ReadMessage()
-        {
-            return ReadMessage();
-        }
-
-        void IMessageEncoder.WriteMessage(MongoDBMessage message)
-        {
-            WriteMessage((CompressedMessage)message);
-        }
-
-        // private methods
-        private void EnsureMessageLengthIsValid(int messageLength)
-        {
-            if (messageLength < 0)
-            {
-                throw new FormatException("Command message length is negative.");
-            }
-        }
-
-        private void EnsureOpcodeIsValid(Opcode opcode)
-        {
-            if (opcode != Opcode.Compressed)
-            {
-                throw new FormatException("Command message opcode is not OP_COMPRESSED.");
-            }
+            throw new FormatException("Command message opcode is not OP_COMPRESSED.");
         }
     }
 }

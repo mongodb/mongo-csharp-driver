@@ -123,7 +123,6 @@ public class AcquiredConnectionTests : LoggableTestClass
         exception.Should().BeOfType<MongoConnectionException>("an operation whose connection was interrupted mid-receive by a pool clear should observe a connection error, not a raw ObjectDisposedException");
     }
 
-    // private methods
     private static Mock<Stream> CreateBlockingStream(TaskCompletionSource<int> readTcs, ManualResetEventSlim readStarted)
     {
         var mockStream = new Mock<Stream>();

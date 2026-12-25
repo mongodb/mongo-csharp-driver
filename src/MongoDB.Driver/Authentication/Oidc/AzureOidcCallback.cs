@@ -19,38 +19,37 @@ using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver.Authentication.Oidc
+namespace MongoDB.Driver.Authentication.Oidc;
+
+internal sealed class AzureOidcCallback : HttpRequestOidcCallback
 {
-    internal sealed class AzureOidcCallback : HttpRequestOidcCallback
+    private readonly string _tokenResource;
+
+    public AzureOidcCallback(string tokenResource)
     {
-        private readonly string _tokenResource;
+        _tokenResource = tokenResource;
+    }
 
-        public AzureOidcCallback(string tokenResource)
+    protected override (Uri Uri, (string Key, string Value)[] headers) GetHttpRequestParams(OidcCallbackParameters parameters)
+    {
+        var metadataUrl = $"http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&resource={Uri.EscapeDataString(_tokenResource)}";
+        if (!string.IsNullOrEmpty(parameters.UserName))
         {
-            _tokenResource = tokenResource;
+            metadataUrl += $"&client_id={Uri.EscapeDataString(parameters.UserName)}";
         }
 
-        protected override (Uri Uri, (string Key, string Value)[] headers) GetHttpRequestParams(OidcCallbackParameters parameters)
-        {
-            var metadataUrl = $"http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&resource={Uri.EscapeDataString(_tokenResource)}";
-            if (!string.IsNullOrEmpty(parameters.UserName))
-            {
-                metadataUrl += $"&client_id={Uri.EscapeDataString(parameters.UserName)}";
-            }
+        return (new Uri(metadataUrl), new[] { ("Accept", "application/json"), ("Metadata", "true") });
+    }
 
-            return (new Uri(metadataUrl), new[] { ("Accept", "application/json"), ("Metadata", "true") });
-        }
+    protected override OidcAccessToken ProcessHttpResponse(Stream responseStream)
+    {
+        using var responseReader = new StreamReader(responseStream);
+        using var jsonReader = new JsonReader(responseReader);
 
-        protected override OidcAccessToken ProcessHttpResponse(Stream responseStream)
-        {
-            using var responseReader = new StreamReader(responseStream);
-            using var jsonReader = new JsonReader(responseReader);
+        var context = BsonDeserializationContext.CreateRoot(jsonReader);
+        var document = BsonDocumentSerializer.Instance.Deserialize(context);
 
-            var context = BsonDeserializationContext.CreateRoot(jsonReader);
-            var document = BsonDocumentSerializer.Instance.Deserialize(context);
-
-            var accessToken = document.GetValue("access_token");
-            return new OidcAccessToken(accessToken.AsString, null);
-        }
+        var accessToken = document.GetValue("access_token");
+        return new OidcAccessToken(accessToken.AsString, null);
     }
 }

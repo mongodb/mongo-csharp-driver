@@ -21,271 +21,268 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Base class for implementors of <see cref="IMongoIndexManager{TDocument}"/>.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+public abstract class MongoIndexManagerBase<TDocument> : IMongoIndexManager<TDocument>
 {
-    /// <summary>
-    /// Base class for implementors of <see cref="IMongoIndexManager{TDocument}"/>.
-    /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    public abstract class MongoIndexManagerBase<TDocument> : IMongoIndexManager<TDocument>
+    /// <inheritdoc />
+    public abstract CollectionNamespace CollectionNamespace { get; }
+
+    /// <inheritdoc />
+    public abstract IBsonSerializer<TDocument> DocumentSerializer { get; }
+
+    /// <inheritdoc />
+    public abstract MongoCollectionSettings Settings { get; }
+
+    /// <inheritdoc />
+    public virtual string CreateOne(
+        CreateIndexModel<TDocument> model,
+        CreateOneIndexOptions options = null,
+        CancellationToken cancellationToken = default(CancellationToken))
     {
-        // public properties
-        /// <inheritdoc />
-        public abstract CollectionNamespace CollectionNamespace { get; }
+        var createManyIndexOptions = ToCreateManyIndexesOptions(options);
+        var result = CreateMany(new[] { model }, createManyIndexOptions, cancellationToken);
+        return result.Single();
+    }
 
-        /// <inheritdoc />
-        public abstract IBsonSerializer<TDocument> DocumentSerializer { get; }
+    /// <inheritdoc />
+    public virtual string CreateOne(
+        IClientSessionHandle session,
+        CreateIndexModel<TDocument> model,
+        CreateOneIndexOptions options = null,
+        CancellationToken cancellationToken = default(CancellationToken))
+    {
+        var createManyIndexOptions = ToCreateManyIndexesOptions(options);
+        var result = CreateMany(session, new[] { model }, createManyIndexOptions, cancellationToken);
+        return result.Single();
+    }
 
-        /// <inheritdoc />
-        public abstract MongoCollectionSettings Settings { get; }
+    /// <inheritdoc />
+    public virtual async Task<string> CreateOneAsync(
+        CreateIndexModel<TDocument> model,
+        CreateOneIndexOptions options = null,
+        CancellationToken cancellationToken = default(CancellationToken))
+    {
+        var createManyIndexOptions = ToCreateManyIndexesOptions(options);
+        var result = await CreateManyAsync(new[] { model }, createManyIndexOptions, cancellationToken).ConfigureAwait(false);
+        return result.Single();
+    }
 
-        // public methods
-        /// <inheritdoc />
-        public virtual string CreateOne(
-            CreateIndexModel<TDocument> model,
-            CreateOneIndexOptions options = null,
-            CancellationToken cancellationToken = default(CancellationToken))
+    /// <inheritdoc />
+    public virtual async Task<string> CreateOneAsync(
+        IClientSessionHandle session,
+        CreateIndexModel<TDocument> model,
+        CreateOneIndexOptions options = null,
+        CancellationToken cancellationToken = default(CancellationToken))
+    {
+        var createManyIndexOptions = ToCreateManyIndexesOptions(options);
+        var result = await CreateManyAsync(session, new[] { model }, createManyIndexOptions, cancellationToken).ConfigureAwait(false);
+        return result.Single();
+    }
+
+    /// <inheritdoc />
+    public virtual IEnumerable<string> CreateMany(IEnumerable<CreateIndexModel<TDocument>> models, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        throw new NotImplementedException();
+    }
+
+    /// <inheritdoc />
+    public virtual IEnumerable<string> CreateMany(
+        IEnumerable<CreateIndexModel<TDocument>> models,
+        CreateManyIndexesOptions options,
+        CancellationToken cancellationToken = default(CancellationToken))
+    {
+        throw new NotImplementedException();
+    }
+
+    /// <inheritdoc />
+    public virtual IEnumerable<string> CreateMany(IClientSessionHandle session, IEnumerable<CreateIndexModel<TDocument>> models, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        throw new NotImplementedException();
+    }
+
+    /// <inheritdoc />
+    public virtual IEnumerable<string> CreateMany(IClientSessionHandle session, IEnumerable<CreateIndexModel<TDocument>> models, CreateManyIndexesOptions options,
+        CancellationToken cancellationToken = default(CancellationToken))
+    {
+        throw new NotImplementedException();
+    }
+
+    /// <inheritdoc />
+    public virtual Task<IEnumerable<string>> CreateManyAsync(IEnumerable<CreateIndexModel<TDocument>> models, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        throw new NotImplementedException();
+    }
+
+    /// <inheritdoc />
+    public virtual Task<IEnumerable<string>> CreateManyAsync(IEnumerable<CreateIndexModel<TDocument>> models, CreateManyIndexesOptions options,
+        CancellationToken cancellationToken = default(CancellationToken))
+    {
+        throw new NotImplementedException();
+    }
+
+    /// <inheritdoc />
+    public virtual Task<IEnumerable<string>> CreateManyAsync(IClientSessionHandle session, IEnumerable<CreateIndexModel<TDocument>> models, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        throw new NotImplementedException();
+    }
+
+    /// <inheritdoc />
+    public virtual Task<IEnumerable<string>> CreateManyAsync(
+        IClientSessionHandle session,
+        IEnumerable<CreateIndexModel<TDocument>> models,
+        CreateManyIndexesOptions options,
+        CancellationToken cancellationToken = default(CancellationToken))
+    {
+        throw new NotImplementedException();
+    }
+
+    /// <inheritdoc />
+    public virtual void DropAll(DropIndexOptions options, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        throw new NotImplementedException();
+    }
+
+    /// <inheritdoc />
+    public virtual void DropAll(CancellationToken cancellationToken = default(CancellationToken))
+    {
+        throw new NotImplementedException();
+    }
+
+    /// <inheritdoc />
+    public virtual void DropAll(IClientSessionHandle session, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        throw new NotImplementedException();
+    }
+
+    /// <inheritdoc />
+    public virtual void DropAll(IClientSessionHandle session, DropIndexOptions options, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        throw new NotImplementedException();
+    }
+
+    /// <inheritdoc />
+    public virtual Task DropAllAsync(DropIndexOptions options, CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
+
+    /// <inheritdoc />
+    public abstract Task DropAllAsync(CancellationToken cancellationToken = default(CancellationToken));
+
+    /// <inheritdoc />
+    public virtual Task DropAllAsync(IClientSessionHandle session, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        throw new NotImplementedException();
+    }
+
+    /// <inheritdoc />
+    public virtual Task DropAllAsync(IClientSessionHandle session, DropIndexOptions options, CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
+
+    /// <inheritdoc />
+    public virtual void DropOne(string name, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        throw new NotImplementedException();
+    }
+
+    /// <inheritdoc />
+    public virtual void DropOne(string name, DropIndexOptions options, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        throw new NotImplementedException();
+    }
+
+    /// <inheritdoc />
+    public virtual void DropOne(IClientSessionHandle session, string name, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        throw new NotImplementedException();
+    }
+
+    /// <inheritdoc />
+    public virtual void DropOne(IClientSessionHandle session, string name, DropIndexOptions options, CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
+
+    /// <inheritdoc />
+    public abstract Task DropOneAsync(string name, CancellationToken cancellationToken = default(CancellationToken));
+
+    /// <inheritdoc />
+    public virtual Task DropOneAsync(string name, DropIndexOptions options, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        throw new NotImplementedException();
+    }
+
+    /// <inheritdoc />
+    public virtual Task DropOneAsync(IClientSessionHandle session, string name, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        throw new NotImplementedException();
+    }
+
+    /// <inheritdoc />
+    public virtual Task DropOneAsync(IClientSessionHandle session, string name, DropIndexOptions options, CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
+
+    /// <inheritdoc />
+    public virtual IAsyncCursor<BsonDocument> List(CancellationToken cancellationToken = default(CancellationToken))
+    {
+        throw new NotImplementedException();
+    }
+
+    /// <inheritdoc />
+    public virtual IAsyncCursor<BsonDocument> List(ListIndexesOptions options, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        throw new NotImplementedException();
+    }
+
+    /// <inheritdoc />
+    public virtual IAsyncCursor<BsonDocument> List(IClientSessionHandle session, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        throw new NotImplementedException();
+    }
+
+    /// <inheritdoc />
+    public virtual IAsyncCursor<BsonDocument> List(IClientSessionHandle session, ListIndexesOptions options, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        throw new NotImplementedException();
+    }
+
+    /// <inheritdoc />
+    public abstract Task<IAsyncCursor<BsonDocument>> ListAsync(CancellationToken cancellationToken = default(CancellationToken));
+
+    /// <inheritdoc />
+    public virtual Task<IAsyncCursor<BsonDocument>> ListAsync(ListIndexesOptions options, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        throw new NotImplementedException();
+    }
+
+    /// <inheritdoc />
+    public virtual Task<IAsyncCursor<BsonDocument>> ListAsync(IClientSessionHandle session, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        throw new NotImplementedException();
+    }
+
+    /// <inheritdoc />
+    public virtual Task<IAsyncCursor<BsonDocument>> ListAsync(IClientSessionHandle session, ListIndexesOptions options, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        throw new NotImplementedException();
+    }
+
+    private CreateManyIndexesOptions ToCreateManyIndexesOptions(CreateOneIndexOptions options)
+    {
+        return new CreateManyIndexesOptions
         {
-            var createManyIndexOptions = ToCreateManyIndexesOptions(options);
-            var result = CreateMany(new[] { model }, createManyIndexOptions, cancellationToken);
-            return result.Single();
-        }
-
-        /// <inheritdoc />
-        public virtual string CreateOne(
-            IClientSessionHandle session,
-            CreateIndexModel<TDocument> model,
-            CreateOneIndexOptions options = null,
-            CancellationToken cancellationToken = default(CancellationToken))
-        {
-            var createManyIndexOptions = ToCreateManyIndexesOptions(options);
-            var result = CreateMany(session, new[] { model }, createManyIndexOptions, cancellationToken);
-            return result.Single();
-        }
-
-        /// <inheritdoc />
-        public virtual async Task<string> CreateOneAsync(
-            CreateIndexModel<TDocument> model,
-            CreateOneIndexOptions options = null,
-            CancellationToken cancellationToken = default(CancellationToken))
-        {
-            var createManyIndexOptions = ToCreateManyIndexesOptions(options);
-            var result = await CreateManyAsync(new[] { model }, createManyIndexOptions, cancellationToken).ConfigureAwait(false);
-            return result.Single();
-        }
-
-        /// <inheritdoc />
-        public virtual async Task<string> CreateOneAsync(
-            IClientSessionHandle session,
-            CreateIndexModel<TDocument> model,
-            CreateOneIndexOptions options = null,
-            CancellationToken cancellationToken = default(CancellationToken))
-        {
-            var createManyIndexOptions = ToCreateManyIndexesOptions(options);
-            var result = await CreateManyAsync(session, new[] { model }, createManyIndexOptions, cancellationToken).ConfigureAwait(false);
-            return result.Single();
-        }
-
-        /// <inheritdoc />
-        public virtual IEnumerable<string> CreateMany(IEnumerable<CreateIndexModel<TDocument>> models, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <inheritdoc />
-        public virtual IEnumerable<string> CreateMany(
-            IEnumerable<CreateIndexModel<TDocument>> models,
-            CreateManyIndexesOptions options,
-            CancellationToken cancellationToken = default(CancellationToken))
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <inheritdoc />
-        public virtual IEnumerable<string> CreateMany(IClientSessionHandle session, IEnumerable<CreateIndexModel<TDocument>> models, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <inheritdoc />
-        public virtual IEnumerable<string> CreateMany(IClientSessionHandle session, IEnumerable<CreateIndexModel<TDocument>> models, CreateManyIndexesOptions options,
-            CancellationToken cancellationToken = default(CancellationToken))
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <inheritdoc />
-        public virtual Task<IEnumerable<string>> CreateManyAsync(IEnumerable<CreateIndexModel<TDocument>> models, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <inheritdoc />
-        public virtual Task<IEnumerable<string>> CreateManyAsync(IEnumerable<CreateIndexModel<TDocument>> models, CreateManyIndexesOptions options,
-            CancellationToken cancellationToken = default(CancellationToken))
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <inheritdoc />
-        public virtual Task<IEnumerable<string>> CreateManyAsync(IClientSessionHandle session, IEnumerable<CreateIndexModel<TDocument>> models, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <inheritdoc />
-        public virtual Task<IEnumerable<string>> CreateManyAsync(
-            IClientSessionHandle session,
-            IEnumerable<CreateIndexModel<TDocument>> models,
-            CreateManyIndexesOptions options,
-            CancellationToken cancellationToken = default(CancellationToken))
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <inheritdoc />
-        public virtual void DropAll(DropIndexOptions options, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <inheritdoc />
-        public virtual void DropAll(CancellationToken cancellationToken = default(CancellationToken))
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <inheritdoc />
-        public virtual void DropAll(IClientSessionHandle session, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <inheritdoc />
-        public virtual void DropAll(IClientSessionHandle session, DropIndexOptions options, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <inheritdoc />
-        public virtual Task DropAllAsync(DropIndexOptions options, CancellationToken cancellationToken)
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <inheritdoc />
-        public abstract Task DropAllAsync(CancellationToken cancellationToken = default(CancellationToken));
-
-        /// <inheritdoc />
-        public virtual Task DropAllAsync(IClientSessionHandle session, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <inheritdoc />
-        public virtual Task DropAllAsync(IClientSessionHandle session, DropIndexOptions options, CancellationToken cancellationToken)
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <inheritdoc />
-        public virtual void DropOne(string name, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <inheritdoc />
-        public virtual void DropOne(string name, DropIndexOptions options, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <inheritdoc />
-        public virtual void DropOne(IClientSessionHandle session, string name, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <inheritdoc />
-        public virtual void DropOne(IClientSessionHandle session, string name, DropIndexOptions options, CancellationToken cancellationToken)
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <inheritdoc />
-        public abstract Task DropOneAsync(string name, CancellationToken cancellationToken = default(CancellationToken));
-
-        /// <inheritdoc />
-        public virtual Task DropOneAsync(string name, DropIndexOptions options, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <inheritdoc />
-        public virtual Task DropOneAsync(IClientSessionHandle session, string name, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <inheritdoc />
-        public virtual Task DropOneAsync(IClientSessionHandle session, string name, DropIndexOptions options, CancellationToken cancellationToken)
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <inheritdoc />
-        public virtual IAsyncCursor<BsonDocument> List(CancellationToken cancellationToken = default(CancellationToken))
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <inheritdoc />
-        public virtual IAsyncCursor<BsonDocument> List(ListIndexesOptions options, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <inheritdoc />
-        public virtual IAsyncCursor<BsonDocument> List(IClientSessionHandle session, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <inheritdoc />
-        public virtual IAsyncCursor<BsonDocument> List(IClientSessionHandle session, ListIndexesOptions options, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <inheritdoc />
-        public abstract Task<IAsyncCursor<BsonDocument>> ListAsync(CancellationToken cancellationToken = default(CancellationToken));
-
-        /// <inheritdoc />
-        public virtual Task<IAsyncCursor<BsonDocument>> ListAsync(ListIndexesOptions options, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <inheritdoc />
-        public virtual Task<IAsyncCursor<BsonDocument>> ListAsync(IClientSessionHandle session, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <inheritdoc />
-        public virtual Task<IAsyncCursor<BsonDocument>> ListAsync(IClientSessionHandle session, ListIndexesOptions options, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            throw new NotImplementedException();
-        }
-
-        private CreateManyIndexesOptions ToCreateManyIndexesOptions(CreateOneIndexOptions options)
-        {
-            return new CreateManyIndexesOptions
-            {
-                CommitQuorum = options?.CommitQuorum,
-                MaxTime = options?.MaxTime,
-                Timeout = options?.Timeout,
-            };
-        }
+            CommitQuorum = options?.CommitQuorum,
+            MaxTime = options?.MaxTime,
+            Timeout = options?.Timeout,
+        };
     }
 }

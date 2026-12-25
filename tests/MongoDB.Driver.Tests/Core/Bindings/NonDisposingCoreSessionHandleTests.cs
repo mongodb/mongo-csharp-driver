@@ -18,54 +18,52 @@ using MongoDB.Bson.TestHelpers;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Driver.Core.Bindings;
+
+public class NonDisposingCoreSessionHandleTests
 {
-    public class NonDisposingCoreSessionHandleTests
+    [Fact]
+    public void constructor_should_initialize_instance()
     {
-        [Fact]
-        public void constructor_should_initialize_instance()
-        {
-            var wrapped = Mock.Of<ICoreSession>();
+        var wrapped = Mock.Of<ICoreSession>();
 
-            var result = new NonDisposingCoreSessionHandle(wrapped);
+        var result = new NonDisposingCoreSessionHandle(wrapped);
 
-            result._ownsWrapped().Should().BeFalse();
-            result._wrapped().Should().BeSameAs(wrapped);
-        }
-
-        [Fact]
-        public void Fork_should_return_expected_result()
-        {
-            var wrapped = Mock.Of<ICoreSession>();
-            var subject = CreateSubject(wrapped: wrapped);
-
-            var result = (NonDisposingCoreSessionHandle)subject.Fork();
-
-            result.Should().NotBeSameAs(subject);
-            result._wrapped().Should().BeSameAs(subject._wrapped());
-        }
-
-        [Fact]
-        public void Dispose_should_not_dispose_wrapped()
-        {
-            var wrapped = Mock.Of<ICoreSession>();
-            var subject = CreateSubject(wrapped: wrapped);
-
-            subject.Dispose();
-
-            Mock.Get(wrapped).Verify(m => m.Dispose(), Times.Never);
-        }
-
-        // private methods
-        private NonDisposingCoreSessionHandle CreateSubject(
-            ICoreSession wrapped)
-        {
-            return new NonDisposingCoreSessionHandle(wrapped);
-        }
+        result._ownsWrapped().Should().BeFalse();
+        result._wrapped().Should().BeSameAs(wrapped);
     }
 
-    internal static class NonDisposingCoreSessionHandleReflector
+    [Fact]
+    public void Fork_should_return_expected_result()
     {
-        public static ICoreSession _wrapped(this NonDisposingCoreSessionHandle obj) => (ICoreSession)Reflector.GetFieldValue(obj, nameof(_wrapped));
+        var wrapped = Mock.Of<ICoreSession>();
+        var subject = CreateSubject(wrapped: wrapped);
+
+        var result = (NonDisposingCoreSessionHandle)subject.Fork();
+
+        result.Should().NotBeSameAs(subject);
+        result._wrapped().Should().BeSameAs(subject._wrapped());
     }
+
+    [Fact]
+    public void Dispose_should_not_dispose_wrapped()
+    {
+        var wrapped = Mock.Of<ICoreSession>();
+        var subject = CreateSubject(wrapped: wrapped);
+
+        subject.Dispose();
+
+        Mock.Get(wrapped).Verify(m => m.Dispose(), Times.Never);
+    }
+
+    private NonDisposingCoreSessionHandle CreateSubject(
+        ICoreSession wrapped)
+    {
+        return new NonDisposingCoreSessionHandle(wrapped);
+    }
+}
+
+internal static class NonDisposingCoreSessionHandleReflector
+{
+    public static ICoreSession _wrapped(this NonDisposingCoreSessionHandle obj) => (ICoreSession)Reflector.GetFieldValue(obj, nameof(_wrapped));
 }

@@ -20,188 +20,185 @@ using System.Diagnostics;
 using System.IO;
 using MongoDB.Driver.Core.Events;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Driver.Encryption;
+
+internal class MongocryptdFactory
 {
-    internal class MongocryptdFactory
+    private readonly bool? _bypassQueryAnalysis;
+    private readonly IEventSubscriber _eventSubscriber;
+    private readonly IReadOnlyDictionary<string, object> _extraOptions;
+
+    public MongocryptdFactory(IReadOnlyDictionary<string, object> extraOptions, bool? bypassQueryAnalysis, IEventSubscriber eventSubscriber = null)
     {
-        private readonly bool? _bypassQueryAnalysis;
-        private readonly IEventSubscriber _eventSubscriber;
-        private readonly IReadOnlyDictionary<string, object> _extraOptions;
+        _bypassQueryAnalysis = bypassQueryAnalysis;
+        _eventSubscriber = eventSubscriber;
+        _extraOptions = extraOptions ?? new Dictionary<string, object>();
+    }
 
-        public MongocryptdFactory(IReadOnlyDictionary<string, object> extraOptions, bool? bypassQueryAnalysis, IEventSubscriber eventSubscriber = null)
+    public IMongoClient CreateMongocryptdClient()
+    {
+        var clientSettings = CreateMongocryptdClientSettings();
+
+        if (_eventSubscriber != null)
         {
-            _bypassQueryAnalysis = bypassQueryAnalysis;
-            _eventSubscriber = eventSubscriber;
-            _extraOptions = extraOptions ?? new Dictionary<string, object>();
+            clientSettings.ClusterConfigurator = c => c.Subscribe(_eventSubscriber);
         }
 
-        // public methods
-        public IMongoClient CreateMongocryptdClient()
-        {
-            var clientSettings = CreateMongocryptdClientSettings();
+        return new MongoClient(clientSettings);
+    }
 
-            if (_eventSubscriber != null)
+    public void SpawnMongocryptdProcessIfRequired()
+    {
+        if (ShouldMongocryptdBeSpawned(out var path, out var args))
+        {
+            StartProcess(path, args);
+        }
+    }
+
+    private MongoClientSettings CreateMongocryptdClientSettings()
+    {
+        var connectionString = CreateMongocryptdConnectionString();
+        var clientSettings = MongoClientSettings.FromConnectionString(connectionString);
+        clientSettings.ServerSelectionTimeout = TimeSpan.FromSeconds(10);
+        return clientSettings;
+    }
+
+    private string CreateMongocryptdConnectionString()
+    {
+        if (_extraOptions.TryGetValue("mongocryptdURI", out var connectionString))
+        {
+            return (string)connectionString;
+        }
+        else
+        {
+            return "mongodb://localhost:27020";
+        }
+    }
+
+    private bool ShouldMongocryptdBeSpawned(out string path, out string args)
+    {
+        path = null;
+        args = null;
+
+        // bypassAutoEncryption=true doesn't enable autoencryption
+        if (_bypassQueryAnalysis.GetValueOrDefault(defaultValue: false))
+        {
+            return false;
+        }
+
+        // csfle shared library option is not validated here as
+        // Mongocryptd invocation is libmongocrypt responsibility
+        if (!_extraOptions.TryGetValue("mongocryptdBypassSpawn", out var mongoCryptBypassSpawn)
+            || !(bool)mongoCryptBypassSpawn)
+        {
+            if (_extraOptions.TryGetValue("mongocryptdSpawnPath", out var objPath))
             {
-                clientSettings.ClusterConfigurator = c => c.Subscribe(_eventSubscriber);
-            }
-
-            return new MongoClient(clientSettings);
-        }
-
-        public void SpawnMongocryptdProcessIfRequired()
-        {
-            if (ShouldMongocryptdBeSpawned(out var path, out var args))
-            {
-                StartProcess(path, args);
-            }
-        }
-
-        // private methods
-        private MongoClientSettings CreateMongocryptdClientSettings()
-        {
-            var connectionString = CreateMongocryptdConnectionString();
-            var clientSettings = MongoClientSettings.FromConnectionString(connectionString);
-            clientSettings.ServerSelectionTimeout = TimeSpan.FromSeconds(10);
-            return clientSettings;
-        }
-
-        private string CreateMongocryptdConnectionString()
-        {
-            if (_extraOptions.TryGetValue("mongocryptdURI", out var connectionString))
-            {
-                return (string)connectionString;
+                path = (string)objPath;
             }
             else
             {
-                return "mongodb://localhost:27020";
+                path = string.Empty; // look at the PATH env variable
+            }
+
+            if (string.IsNullOrEmpty(path) || Directory.Exists(path))
+            {
+                string fileName = $"mongocryptd{GetMongocryptdExtension()}";
+                path = Path.Combine(path ?? "", fileName);
+            }
+
+            args = string.Empty;
+            if (_extraOptions.TryGetValue("mongocryptdSpawnArgs", out var mongocryptdSpawnArgs))
+            {
+                switch (mongocryptdSpawnArgs)
+                {
+                    case string str:
+                        args += str;
+                        break;
+                    case IEnumerable enumerable:
+                        foreach (var item in enumerable)
+                        {
+                            args += $"--{item.ToString().TrimStart(' ').TrimStart('-')} ";
+                        }
+                        break;
+                    default:
+                        throw new InvalidCastException($"Invalid type: {mongocryptdSpawnArgs.GetType().Name} of mongocryptdSpawnArgs option.");
+                }
+            }
+
+            args = args.Trim();
+            if (!args.Contains("idleShutdownTimeoutSecs"))
+            {
+                args += " --idleShutdownTimeoutSecs 60";
+            }
+
+            if (!args.Contains("logpath")) // disable logging by the mongocryptd process
+            {
+                args += $" --logpath {GetLogPath()}";
+
+                if (!args.Contains("logappend"))
+                {
+                    args += " --logappend";
+                }
+            }
+            args = args.Trim();
+
+            return true;
+        }
+
+        return false;
+
+        string GetMongocryptdExtension()
+        {
+            var currentOperatingSystem = OperatingSystemHelper.CurrentOperatingSystem;
+            switch (currentOperatingSystem)
+            {
+                case OperatingSystemPlatform.Windows:
+                    return ".exe";
+                case OperatingSystemPlatform.Linux:
+                case OperatingSystemPlatform.MacOS:
+                default:
+                    return "";
             }
         }
 
-        private bool ShouldMongocryptdBeSpawned(out string path, out string args)
+        string GetLogPath()
         {
-            path = null;
-            args = null;
-
-            // bypassAutoEncryption=true doesn't enable autoencryption
-            if (_bypassQueryAnalysis.GetValueOrDefault(defaultValue: false))
+            var currentOperatingSystem = OperatingSystemHelper.CurrentOperatingSystem;
+            switch (currentOperatingSystem)
             {
-                return false;
+                case OperatingSystemPlatform.Windows:
+                    // "nul" is the windows specific value
+                    return "nul";
+                // Unix - based platforms should use "/dev/null"
+                case OperatingSystemPlatform.Linux:
+                case OperatingSystemPlatform.MacOS:
+                default:
+                    return "/dev/null";
             }
+        }
+    }
 
-            // csfle shared library option is not validated here as
-            // Mongocryptd invocation is libmongocrypt responsibility
-            if (!_extraOptions.TryGetValue("mongocryptdBypassSpawn", out var mongoCryptBypassSpawn)
-                || !(bool)mongoCryptBypassSpawn)
+    private static void StartProcess(string path, string args)
+    {
+        try
+        {
+            using (var process = new Process())
             {
-                if (_extraOptions.TryGetValue("mongocryptdSpawnPath", out var objPath))
+                process.StartInfo.Arguments = args;
+                process.StartInfo.FileName = path;
+                process.StartInfo.CreateNoWindow = true;
+                process.StartInfo.UseShellExecute = false;
+
+                if (!process.Start())
                 {
-                    path = (string)objPath;
-                }
-                else
-                {
-                    path = string.Empty; // look at the PATH env variable
-                }
-
-                if (string.IsNullOrEmpty(path) || Directory.Exists(path))
-                {
-                    string fileName = $"mongocryptd{GetMongocryptdExtension()}";
-                    path = Path.Combine(path ?? "", fileName);
-                }
-
-                args = string.Empty;
-                if (_extraOptions.TryGetValue("mongocryptdSpawnArgs", out var mongocryptdSpawnArgs))
-                {
-                    switch (mongocryptdSpawnArgs)
-                    {
-                        case string str:
-                            args += str;
-                            break;
-                        case IEnumerable enumerable:
-                            foreach (var item in enumerable)
-                            {
-                                args += $"--{item.ToString().TrimStart(' ').TrimStart('-')} ";
-                            }
-                            break;
-                        default:
-                            throw new InvalidCastException($"Invalid type: {mongocryptdSpawnArgs.GetType().Name} of mongocryptdSpawnArgs option.");
-                    }
-                }
-
-                args = args.Trim();
-                if (!args.Contains("idleShutdownTimeoutSecs"))
-                {
-                    args += " --idleShutdownTimeoutSecs 60";
-                }
-
-                if (!args.Contains("logpath")) // disable logging by the mongocryptd process
-                {
-                    args += $" --logpath {GetLogPath()}";
-
-                    if (!args.Contains("logappend"))
-                    {
-                        args += " --logappend";
-                    }
-                }
-                args = args.Trim();
-
-                return true;
-            }
-
-            return false;
-
-            string GetMongocryptdExtension()
-            {
-                var currentOperatingSystem = OperatingSystemHelper.CurrentOperatingSystem;
-                switch (currentOperatingSystem)
-                {
-                    case OperatingSystemPlatform.Windows:
-                        return ".exe";
-                    case OperatingSystemPlatform.Linux:
-                    case OperatingSystemPlatform.MacOS:
-                    default:
-                        return "";
-                }
-            }
-
-            string GetLogPath()
-            {
-                var currentOperatingSystem = OperatingSystemHelper.CurrentOperatingSystem;
-                switch (currentOperatingSystem)
-                {
-                    case OperatingSystemPlatform.Windows:
-                        // "nul" is the windows specific value
-                        return "nul";
-                    // Unix - based platforms should use "/dev/null"
-                    case OperatingSystemPlatform.Linux:
-                    case OperatingSystemPlatform.MacOS:
-                    default:
-                        return "/dev/null";
+                    // skip it. This case can happen if no new process resource is started
+                    // (for example, if an existing process is reused)
                 }
             }
         }
-
-        private static void StartProcess(string path, string args)
+        catch (Exception ex)
         {
-            try
-            {
-                using (var process = new Process())
-                {
-                    process.StartInfo.Arguments = args;
-                    process.StartInfo.FileName = path;
-                    process.StartInfo.CreateNoWindow = true;
-                    process.StartInfo.UseShellExecute = false;
-
-                    if (!process.Start())
-                    {
-                        // skip it. This case can happen if no new process resource is started
-                        // (for example, if an existing process is reused)
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                throw new MongoClientException("Exception starting mongocryptd process. Is mongocryptd on the system path?", ex);
-            }
+            throw new MongoClientException("Exception starting mongocryptd process. Is mongocryptd on the system path?", ex);
         }
     }
 }

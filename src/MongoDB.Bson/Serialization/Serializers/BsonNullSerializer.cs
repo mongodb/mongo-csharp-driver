@@ -13,58 +13,53 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for BsonNulls.
+/// </summary>
+public sealed class BsonNullSerializer : BsonValueSerializerBase<BsonNull>
 {
+    private static readonly BsonNullSerializer s_instance = new BsonNullSerializer();
+
     /// <summary>
-    /// Represents a serializer for BsonNulls.
+    /// Initializes a new instance of the BsonNullSerializer class.
     /// </summary>
-    public sealed class BsonNullSerializer : BsonValueSerializerBase<BsonNull>
+    public BsonNullSerializer()
+        : base(BsonType.Null)
     {
-        // private static fields
-        private static readonly BsonNullSerializer __instance = new BsonNullSerializer();
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the BsonNullSerializer class.
-        /// </summary>
-        public BsonNullSerializer()
-            : base(BsonType.Null)
-        {
-        }
+    /// <summary>
+    /// Gets an instance of the BsonNullSerializer class.
+    /// </summary>
+    public static BsonNullSerializer Instance
+    {
+        get { return s_instance; }
+    }
 
-        // public static properties
-        /// <summary>
-        /// Gets an instance of the BsonNullSerializer class.
-        /// </summary>
-        public static BsonNullSerializer Instance
-        {
-            get { return __instance; }
-        }
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    protected override BsonNull DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var bsonReader = context.Reader;
+        bsonReader.ReadNull();
+        return BsonNull.Value;
+    }
 
-        // protected methods
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        protected override BsonNull DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var bsonReader = context.Reader;
-            bsonReader.ReadNull();
-            return BsonNull.Value;
-        }
-
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The object.</param>
-        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, BsonNull value)
-        {
-            var bsonWriter = context.Writer;
-            bsonWriter.WriteNull();
-        }
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The object.</param>
+    protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, BsonNull value)
+    {
+        var bsonWriter = context.Writer;
+        bsonWriter.WriteNull();
     }
 }

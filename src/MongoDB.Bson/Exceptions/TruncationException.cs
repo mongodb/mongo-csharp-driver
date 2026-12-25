@@ -15,39 +15,37 @@
 
 using System;
 
-namespace MongoDB.Bson
+namespace MongoDB.Bson;
+
+/// <summary>
+/// Represents a truncation exception.
+/// </summary>
+public class TruncationException : BsonException
 {
     /// <summary>
-    /// Represents a truncation exception.
+    /// Initializes a new instance of the TruncationException class.
     /// </summary>
-    public class TruncationException : BsonException
+    public TruncationException()
+        : this("Truncation resulted in data loss.")
     {
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the TruncationException class.
-        /// </summary>
-        public TruncationException()
-            : this("Truncation resulted in data loss.")
-        {
-        }
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the TruncationException class.
-        /// </summary>
-        /// <param name="message">The error message.</param>
-        public TruncationException(string message)
-            : base(message)
-        {
-        }
+    /// <summary>
+    /// Initializes a new instance of the TruncationException class.
+    /// </summary>
+    /// <param name="message">The error message.</param>
+    public TruncationException(string message)
+        : base(message)
+    {
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the TruncationException class.
-        /// </summary>
-        /// <param name="message">The error message.</param>
-        /// <param name="innerException">The inner exception.</param>
-        public TruncationException(string message, Exception innerException)
-            : base(message, innerException)
-        {
-        }
+    /// <summary>
+    /// Initializes a new instance of the TruncationException class.
+    /// </summary>
+    /// <param name="message">The error message.</param>
+    /// <param name="innerException">The inner exception.</param>
+    public TruncationException(string message, Exception innerException)
+        : base(message, innerException)
+    {
     }
 }

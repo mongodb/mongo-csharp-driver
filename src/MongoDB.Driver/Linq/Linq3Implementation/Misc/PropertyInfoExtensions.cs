@@ -15,57 +15,56 @@
 
 using System.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
+namespace MongoDB.Driver.Linq.Linq3Implementation.Misc;
+
+internal static class PropertyInfoExtensions
 {
-    internal static class PropertyInfoExtensions
+    public static bool Is(this PropertyInfo property, PropertyInfo comparand)
     {
-        public static bool Is(this PropertyInfo property, PropertyInfo comparand)
+        if (property == comparand)
         {
-            if (property == comparand)
+            return true;
+        }
+
+        var declaringType = property.DeclaringType;
+        if (declaringType.IsConstructedGenericType)
+        {
+            var typeDefinition = declaringType.GetGenericTypeDefinition();
+            var typeDefinitionProperty = typeDefinition.GetProperty(property.Name);
+            if (typeDefinitionProperty == comparand)
             {
                 return true;
             }
+        }
 
-            var declaringType = property.DeclaringType;
-            if (declaringType.IsConstructedGenericType)
+        return false;
+    }
+
+    public static bool IsOneOf(this PropertyInfo property, PropertyInfo comparand1, PropertyInfo comparand2)
+    {
+        return property.Is(comparand1) || property.Is(comparand2);
+    }
+
+    public static bool IsOneOf(this PropertyInfo property, PropertyInfo comparand1, PropertyInfo comparand2, PropertyInfo comparand3)
+    {
+        return property.Is(comparand1) || property.Is(comparand2) || property.Is(comparand3);
+    }
+
+    public static bool IsOneOf(this PropertyInfo property, PropertyInfo comparand1, PropertyInfo comparand2, PropertyInfo comparand3, PropertyInfo comparand4)
+    {
+        return property.Is(comparand1) || property.Is(comparand2) || property.Is(comparand3) || property.Is(comparand4);
+    }
+
+    public static bool IsOneOf(this PropertyInfo property, params PropertyInfo[] comparands)
+    {
+        for (var i = 0; i < comparands.Length; i++)
+        {
+            if (property.Is(comparands[i]))
             {
-                var typeDefinition = declaringType.GetGenericTypeDefinition();
-                var typeDefinitionProperty = typeDefinition.GetProperty(property.Name);
-                if (typeDefinitionProperty == comparand)
-                {
-                    return true;
-                }
+                return true;
             }
-
-            return false;
         }
 
-        public static bool IsOneOf(this PropertyInfo property, PropertyInfo comparand1, PropertyInfo comparand2)
-        {
-            return property.Is(comparand1) || property.Is(comparand2);
-        }
-
-        public static bool IsOneOf(this PropertyInfo property, PropertyInfo comparand1, PropertyInfo comparand2, PropertyInfo comparand3)
-        {
-            return property.Is(comparand1) || property.Is(comparand2) || property.Is(comparand3);
-        }
-
-        public static bool IsOneOf(this PropertyInfo property, PropertyInfo comparand1, PropertyInfo comparand2, PropertyInfo comparand3, PropertyInfo comparand4)
-        {
-            return property.Is(comparand1) || property.Is(comparand2) || property.Is(comparand3) || property.Is(comparand4);
-        }
-
-        public static bool IsOneOf(this PropertyInfo property, params PropertyInfo[] comparands)
-        {
-            for (var i = 0; i < comparands.Length; i++)
-            {
-                if (property.Is(comparands[i]))
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
+        return false;
     }
 }

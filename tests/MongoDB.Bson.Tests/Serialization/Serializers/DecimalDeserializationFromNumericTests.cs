@@ -16,38 +16,37 @@
 using MongoDB.Bson.Serialization;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Serializers
+namespace MongoDB.Bson.Tests.Serialization.Serializers;
+
+// Regression test for CSHARP-151.
+public class DecimalDeserializationFromNumericTests
 {
-    // Regression test for CSHARP-151.
-    public class DecimalDeserializationFromNumericTests
+    public class Doc
     {
-        public class Doc
-        {
-            public decimal Value { get; set; }
-        }
+        public decimal Value { get; set; }
+    }
 
-        [Fact]
-        public void TestDeserializeDouble()
-        {
-            var json = "{ 'Value' : 1.23 }".Replace("'", "\"");
-            var doc = BsonSerializer.Deserialize<Doc>(json);
-            Assert.Equal(1.23m, doc.Value);
-        }
+    [Fact]
+    public void TestDeserializeDouble()
+    {
+        var json = "{ 'Value' : 1.25 }".Replace("'", "\"");
+        var doc = BsonSerializer.Deserialize<Doc>(json);
+        Assert.Equal(1.25m, doc.Value);
+    }
 
-        [Fact]
-        public void TestDeserializeInt32()
-        {
-            var json = "{ 'Value' : 123 }".Replace("'", "\"");
-            var doc = BsonSerializer.Deserialize<Doc>(json);
-            Assert.Equal(123m, doc.Value);
-        }
+    [Fact]
+    public void TestDeserializeInt32()
+    {
+        var json = "{ 'Value' : 123 }".Replace("'", "\"");
+        var doc = BsonSerializer.Deserialize<Doc>(json);
+        Assert.Equal(123m, doc.Value);
+    }
 
-        [Fact]
-        public void TestDeserializeInt64()
-        {
-            var json = "{ 'Value' : 12345678900 }".Replace("'", "\"");
-            var doc = BsonSerializer.Deserialize<Doc>(json);
-            Assert.Equal(12345678900m, doc.Value);
-        }
+    [Fact]
+    public void TestDeserializeInt64()
+    {
+        var json = "{ 'Value' : 12345678900 }".Replace("'", "\"");
+        var doc = BsonSerializer.Deserialize<Doc>(json);
+        Assert.Equal(12345678900m, doc.Value);
     }
 }

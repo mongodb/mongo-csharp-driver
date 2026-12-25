@@ -18,58 +18,55 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Bindings;
 using MongoDB.Driver.Core.Operations;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Client session options.
+/// </summary>
+public class ClientSessionOptions
 {
     /// <summary>
-    /// Client session options.
+    /// When true or unspecified, an application will read its own writes and subsequent
+    /// reads will never observe an earlier version of the data.
     /// </summary>
-    public class ClientSessionOptions
+    public bool? CausalConsistency { get; set; }
+
+    /// <summary>
+    /// Gets or sets the default transaction options.
+    /// </summary>
+    /// <value>
+    /// The default transaction options.
+    /// </value>
+    public TransactionOptions DefaultTransactionOptions { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether snapshot reads are requested.
+    /// </summary>
+    /// <value>
+    ///   <c>true</c> if snapshot reads are requested; otherwise, <c>false</c>.
+    /// </value>
+    public bool Snapshot { get; set; }
+
+    /// <summary>
+    /// Gets or sets the snapshot time. If set, Snapshot must be true.
+    /// </summary>
+    /// <value> The snapshot time. </value>
+    public BsonTimestamp SnapshotTime { get; set; }
+
+    internal CoreSessionOptions ToCore(
+        bool isImplicit = false,
+        int maxAdaptiveRetries = RetryabilityHelper.OperationRetryBackpressureConstants.DefaultMaxRetries,
+        bool enableOverloadRetargeting = false)
     {
-        // public properties
-        /// <summary>
-        /// When true or unspecified, an application will read its own writes and subsequent
-        /// reads will never observe an earlier version of the data.
-        /// </summary>
-        public bool? CausalConsistency { get; set; }
+        var isCausallyConsistent = CausalConsistency ?? !Snapshot;
 
-        /// <summary>
-        /// Gets or sets the default transaction options.
-        /// </summary>
-        /// <value>
-        /// The default transaction options.
-        /// </value>
-        public TransactionOptions DefaultTransactionOptions { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether snapshot reads are requested.
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if snapshot reads are requested; otherwise, <c>false</c>.
-        /// </value>
-        public bool Snapshot { get; set; }
-
-        /// <summary>
-        /// Gets or sets the snapshot time. If set, Snapshot must be true.
-        /// </summary>
-        /// <value> The snapshot time. </value>
-        public BsonTimestamp SnapshotTime { get; set; }
-
-        // internal methods
-        internal CoreSessionOptions ToCore(
-            bool isImplicit = false,
-            int maxAdaptiveRetries = RetryabilityHelper.OperationRetryBackpressureConstants.DefaultMaxRetries,
-            bool enableOverloadRetargeting = false)
-        {
-            var isCausallyConsistent = CausalConsistency ?? !Snapshot;
-
-            return new CoreSessionOptions(
-                isCausallyConsistent: isCausallyConsistent,
-                isImplicit: isImplicit,
-                defaultTransactionOptions: DefaultTransactionOptions,
-                isSnapshot: Snapshot,
-                snapshotTime: SnapshotTime,
-                maxAdaptiveRetries: maxAdaptiveRetries,
-                enableOverloadRetargeting: enableOverloadRetargeting);
-        }
+        return new CoreSessionOptions(
+            isCausallyConsistent: isCausallyConsistent,
+            isImplicit: isImplicit,
+            defaultTransactionOptions: DefaultTransactionOptions,
+            isSnapshot: Snapshot,
+            snapshotTime: SnapshotTime,
+            maxAdaptiveRetries: maxAdaptiveRetries,
+            enableOverloadRetargeting: enableOverloadRetargeting);
     }
 }

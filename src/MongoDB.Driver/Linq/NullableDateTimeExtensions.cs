@@ -16,24 +16,23 @@
 using System;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq
+namespace MongoDB.Driver.Linq;
+
+/// <summary>
+/// This static class holds methods that can be used to express MongoDB specific operations in LINQ queries.
+/// </summary>
+public static class NullableDateTimeExtensions
 {
     /// <summary>
-    /// This static class holds methods that can be used to express MongoDB specific operations in LINQ queries.
+    /// Converts a NullableDateTime value to a string.
     /// </summary>
-    public static class NullableDateTimeExtensions
+    /// <param name="this">The NullableDateTime value.</param>
+    /// <param name="format">The format string (optional, can be null).</param>
+    /// <param name="timezone">The timezone to use in the returned string (optional, can be null).</param>
+    /// <param name="onNull">The string to return if the NullableDateTime value is null.</param>
+    /// <returns>The NullableDateTime value converted to a string.</returns>
+    public static string ToString(this DateTime? @this, string format, string timezone, string onNull)
     {
-        /// <summary>
-        /// Converts a NullableDateTime value to a string.
-        /// </summary>
-        /// <param name="this">The NullableDateTime value.</param>
-        /// <param name="format">The format string (optional, can be null).</param>
-        /// <param name="timezone">The timezone to use in the returned string (optional, can be null).</param>
-        /// <param name="onNull">The string to return if the NullableDateTime value is null.</param>
-        /// <returns>The NullableDateTime value converted to a string.</returns>
-        public static string ToString(this DateTime? @this, string format, string timezone, string onNull)
-        {
-            throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
-        }
+        throw CustomLinqExtensionMethodHelper.CreateNotSupportedException();
     }
 }

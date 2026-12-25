@@ -18,35 +18,30 @@ using System.Collections.Generic;
 using System.Threading;
 using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages
+namespace MongoDB.Driver.Core.WireProtocol.Messages;
+
+internal sealed class RequestCommandMessage : CommandMessage
 {
-    internal sealed class RequestCommandMessage : CommandMessage
+    private static int s_lastRequestId;
+
+    public static int GetNextRequestId()
     {
-        // static
-        private static int __lastRequestId;
-
-        // static methods
-        public static int GetNextRequestId()
-        {
-            return Interlocked.Increment(ref __lastRequestId);
-        }
-
-        // constructors
-        public RequestCommandMessage(
-            int requestId,
-            IEnumerable<CommandMessageSection> sections,
-            bool moreToCome)
-            : base(requestId, sections, moreToCome)
-        {
-        }
-
-        // public properties
-        public bool ExhaustAllowed { get; set; }
-
-        public Action<IMessageEncoderPostProcessor> PostWriteAction { get; set; }
-
-        public bool ResponseExpected => !MoreToCome;
-
-        public bool WasSent { get; set; }
+        return Interlocked.Increment(ref s_lastRequestId);
     }
+
+    public RequestCommandMessage(
+        int requestId,
+        IEnumerable<CommandMessageSection> sections,
+        bool moreToCome)
+        : base(requestId, sections, moreToCome)
+    {
+    }
+
+    public bool ExhaustAllowed { get; set; }
+
+    public Action<IMessageEncoderPostProcessor> PostWriteAction { get; set; }
+
+    public bool ResponseExpected => !MoreToCome;
+
+    public bool WasSent { get; set; }
 }

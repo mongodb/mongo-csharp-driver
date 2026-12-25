@@ -16,52 +16,47 @@
 using System;
 using System.Threading;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Driver.Core.Misc;
+
+internal sealed class ReferenceCounted<T> where T : class, IDisposable
 {
-    internal sealed class ReferenceCounted<T> where T : class, IDisposable
+    private readonly T _instance;
+    private readonly Action<T> _release;
+    private int _referenceCount;
+
+    public ReferenceCounted(T instance)
+        : this(instance, x => x.Dispose())
     {
-        // fields
-        private readonly T _instance;
-        private readonly Action<T> _release;
-        private int _referenceCount;
+    }
 
-        // constructors
-        public ReferenceCounted(T instance)
-            : this(instance, x => x.Dispose())
-        {
-        }
+    public ReferenceCounted(T instance, Action<T> release)
+    {
+        _instance = Ensure.IsNotNull(instance, nameof(instance));
+        _release = Ensure.IsNotNull(release, nameof(release));
+        _referenceCount = 1;
+    }
 
-        public ReferenceCounted(T instance, Action<T> release)
-        {
-            _instance = Ensure.IsNotNull(instance, nameof(instance));
-            _release = Ensure.IsNotNull(release, nameof(release));
-            _referenceCount = 1;
-        }
+    public int ReferenceCount
+    {
+        get { return Interlocked.CompareExchange(ref _referenceCount, 0, 0); }
+    }
 
-        // properties
-        public int ReferenceCount
-        {
-            get { return Interlocked.CompareExchange(ref _referenceCount, 0, 0); }
-        }
+    public T Instance
+    {
+        get { return _instance; }
+    }
 
-        public T Instance
+    public void DecrementReferenceCount()
+    {
+        var value = Interlocked.Decrement(ref _referenceCount);
+        if (value == 0)
         {
-            get { return _instance; }
+            _release(_instance);
         }
+    }
 
-        // methods
-        public void DecrementReferenceCount()
-        {
-            var value = Interlocked.Decrement(ref _referenceCount);
-            if (value == 0)
-            {
-                _release(_instance);
-            }
-        }
-
-        public void IncrementReferenceCount()
-        {
-            Interlocked.Increment(ref _referenceCount);
-        }
+    public void IncrementReferenceCount()
+    {
+        Interlocked.Increment(ref _referenceCount);
     }
 }

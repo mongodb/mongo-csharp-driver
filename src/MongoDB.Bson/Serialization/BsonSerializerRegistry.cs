@@ -17,218 +17,213 @@ using System;
 using System.Collections.Concurrent;
 using System.Reflection;
 
-namespace MongoDB.Bson.Serialization
+namespace MongoDB.Bson.Serialization;
+
+/// <summary>
+/// Default, global implementation of an <see cref="IBsonSerializerRegistry"/>.
+/// </summary>
+public sealed class BsonSerializerRegistry : IBsonSerializerRegistry, IHasSerializationDomain
 {
+    private readonly ConcurrentDictionary<Type, IBsonSerializer> _cache;
+    private readonly IBsonSerializationDomain _serializationDomain;
+    private readonly ConcurrentStack<IBsonSerializationProvider> _serializationProviders;
+    private readonly Func<Type, IBsonSerializer> _createSerializer;
+
     /// <summary>
-    /// Default, global implementation of an <see cref="IBsonSerializerRegistry"/>.
+    /// Initializes a new instance of the <see cref="BsonSerializerRegistry"/> class.
     /// </summary>
-    public sealed class BsonSerializerRegistry : IBsonSerializerRegistry, IHasSerializationDomain
+    public BsonSerializerRegistry()
+        : this(BsonSerializationDomain.Default)
     {
-        // private fields
-        private readonly ConcurrentDictionary<Type, IBsonSerializer> _cache;
-        private readonly IBsonSerializationDomain _serializationDomain;
-        private readonly ConcurrentStack<IBsonSerializationProvider> _serializationProviders;
-        private readonly Func<Type, IBsonSerializer> _createSerializer;
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BsonSerializerRegistry"/> class.
-        /// </summary>
-        public BsonSerializerRegistry()
-            : this(BsonSerializationDomain.Default)
+    internal BsonSerializerRegistry(IBsonSerializationDomain domain)
+    {
+        _serializationDomain = domain;
+        _cache = new ConcurrentDictionary<Type, IBsonSerializer>();
+        _serializationProviders = new ConcurrentStack<IBsonSerializationProvider>();
+        _createSerializer = CreateSerializer;
+    }
+
+    internal IBsonSerializationDomain SerializationDomain => _serializationDomain;
+
+    IBsonSerializationDomain IHasSerializationDomain.SerializationDomain => _serializationDomain;
+
+    /// <summary>
+    /// Gets the serializer for the specified <paramref name="type" />.
+    /// If none is already registered, the serialization providers will be used to create a serializer and it will be automatically registered.
+    /// </summary>
+    /// <param name="type">The type.</param>
+    /// <returns>
+    /// The serializer.
+    /// </returns>
+    public IBsonSerializer GetSerializer(Type type)
+    {
+        if (type == null)
         {
+            throw new ArgumentNullException("type");
+        }
+        var typeInfo = type.GetTypeInfo();
+        if (typeInfo.IsGenericType && typeInfo.ContainsGenericParameters)
+        {
+            var message = string.Format("Generic type {0} has unassigned type parameters.", BsonUtils.GetFriendlyTypeName(type));
+            throw new ArgumentException(message, "type");
         }
 
-        internal BsonSerializerRegistry(IBsonSerializationDomain domain)
+        return _cache.GetOrAdd(type, _createSerializer);
+    }
+
+    /// <summary>
+    /// Gets the serializer for the specified <typeparamref name="T" />.
+    /// If none is already registered, the serialization providers will be used to create a serializer and it will be automatically registered.
+    /// </summary>
+    /// <typeparam name="T">The value type of the serializer.</typeparam>
+    /// <returns>
+    /// The serializer.
+    /// </returns>
+    public IBsonSerializer<T> GetSerializer<T>()
+    {
+        return (IBsonSerializer<T>)GetSerializer(typeof(T));
+    }
+
+    /// <summary>
+    /// Registers the serializer.
+    /// </summary>
+    /// <param name="type">The type.</param>
+    /// <param name="serializer">The serializer.</param>
+    public void RegisterSerializer(Type type, IBsonSerializer serializer)
+    {
+        if (type == null)
         {
-            _serializationDomain = domain;
-            _cache = new ConcurrentDictionary<Type, IBsonSerializer>();
-            _serializationProviders = new ConcurrentStack<IBsonSerializationProvider>();
-            _createSerializer = CreateSerializer;
+            throw new ArgumentNullException("type");
+        }
+        if (serializer == null)
+        {
+            throw new ArgumentNullException("serializer");
+        }
+        EnsureRegisteringASerializerForThisTypeIsAllowed(type);
+        EnsureSerializerIsCompatibleWithType(serializer, type);
+        if (serializer is IHasSerializationDomain hasSerializationDomain && hasSerializationDomain.SerializationDomain != _serializationDomain)
+        {
+            throw new ArgumentException($"Expected serializer to be for serialization domain {_serializationDomain.Name} but was for serialization domain {hasSerializationDomain.SerializationDomain.Name}.");
         }
 
-        internal IBsonSerializationDomain SerializationDomain => _serializationDomain;
-
-        IBsonSerializationDomain IHasSerializationDomain.SerializationDomain => _serializationDomain;
-
-        // public methods
-        /// <summary>
-        /// Gets the serializer for the specified <paramref name="type" />.
-        /// If none is already registered, the serialization providers will be used to create a serializer and it will be automatically registered.
-        /// </summary>
-        /// <param name="type">The type.</param>
-        /// <returns>
-        /// The serializer.
-        /// </returns>
-        public IBsonSerializer GetSerializer(Type type)
+        if (!_cache.TryAdd(type, serializer))
         {
-            if (type == null)
-            {
-                throw new ArgumentNullException("type");
-            }
-            var typeInfo = type.GetTypeInfo();
-            if (typeInfo.IsGenericType && typeInfo.ContainsGenericParameters)
-            {
-                var message = string.Format("Generic type {0} has unassigned type parameters.", BsonUtils.GetFriendlyTypeName(type));
-                throw new ArgumentException(message, "type");
-            }
+            var message = string.Format("There is already a serializer registered for type {0}.", BsonUtils.GetFriendlyTypeName(type));
+            throw new BsonSerializationException(message);
+        }
+    }
 
-            return _cache.GetOrAdd(type, _createSerializer);
+    /// <summary>
+    /// Registers the serialization provider. This behaves like a stack, so the
+    /// last provider registered is the first provider consulted.
+    /// </summary>
+    /// <param name="serializationProvider">The serialization provider.</param>
+    public void RegisterSerializationProvider(IBsonSerializationProvider serializationProvider)
+    {
+        if (serializationProvider == null)
+        {
+            throw new ArgumentNullException("serializationProvider");
+        }
+        if (serializationProvider is IHasSerializationDomain hasSerializationDomain && hasSerializationDomain.SerializationDomain != _serializationDomain)
+        {
+            throw new ArgumentException($"Expected serialization provider to be for serialization domain {_serializationDomain.Name} but was for serialization domain {hasSerializationDomain.SerializationDomain.Name}.");
         }
 
-        /// <summary>
-        /// Gets the serializer for the specified <typeparamref name="T" />.
-        /// If none is already registered, the serialization providers will be used to create a serializer and it will be automatically registered.
-        /// </summary>
-        /// <typeparam name="T">The value type of the serializer.</typeparam>
-        /// <returns>
-        /// The serializer.
-        /// </returns>
-        public IBsonSerializer<T> GetSerializer<T>()
+        _serializationProviders.Push(serializationProvider);
+    }
+
+    /// <summary>
+    /// Tries to register the serializer.
+    /// </summary>
+    /// <param name="type">The type.</param>
+    /// <param name="serializer">The serializer.</param>
+    /// <returns>True if the serializer was registered on this call, false if the same serializer was already registered on a previous call, throws an exception if a different serializer was already registered.</returns>
+    public bool TryRegisterSerializer(Type type, IBsonSerializer serializer)
+    {
+        if (type == null)
         {
-            return (IBsonSerializer<T>)GetSerializer(typeof(T));
+            throw new ArgumentNullException(nameof(type));
+        }
+        if (serializer == null)
+        {
+            throw new ArgumentNullException(nameof(serializer));
+        }
+        EnsureRegisteringASerializerForThisTypeIsAllowed(type);
+        EnsureSerializerIsCompatibleWithType(serializer, type);
+        if (serializer is IHasSerializationDomain hasSerializationDomain && hasSerializationDomain.SerializationDomain != _serializationDomain)
+        {
+            throw new ArgumentException($"Expected serializer to be for serialization domain {_serializationDomain.Name} but was for serialization domain {hasSerializationDomain.SerializationDomain.Name}.");
         }
 
-        /// <summary>
-        /// Registers the serializer.
-        /// </summary>
-        /// <param name="type">The type.</param>
-        /// <param name="serializer">The serializer.</param>
-        public void RegisterSerializer(Type type, IBsonSerializer serializer)
+        if (_cache.TryAdd(type, serializer))
         {
-            if (type == null)
+            return true;
+        }
+        else
+        {
+            var existingSerializer = _cache[type];
+            if (!existingSerializer.Equals(serializer))
             {
-                throw new ArgumentNullException("type");
-            }
-            if (serializer == null)
-            {
-                throw new ArgumentNullException("serializer");
-            }
-            EnsureRegisteringASerializerForThisTypeIsAllowed(type);
-            EnsureSerializerIsCompatibleWithType(serializer, type);
-            if (serializer is IHasSerializationDomain hasSerializationDomain && hasSerializationDomain.SerializationDomain != _serializationDomain)
-            {
-                throw new ArgumentException($"Expected serializer to be for serialization domain {_serializationDomain.Name} but was for serialization domain {hasSerializationDomain.SerializationDomain.Name}.");
-            }
-
-            if (!_cache.TryAdd(type, serializer))
-            {
-                var message = string.Format("There is already a serializer registered for type {0}.", BsonUtils.GetFriendlyTypeName(type));
+                var message = $"There is already a different serializer registered for type {BsonUtils.GetFriendlyTypeName(type)}.";
                 throw new BsonSerializationException(message);
             }
+            return false;
         }
+    }
 
-        /// <summary>
-        /// Registers the serialization provider. This behaves like a stack, so the
-        /// last provider registered is the first provider consulted.
-        /// </summary>
-        /// <param name="serializationProvider">The serialization provider.</param>
-        public void RegisterSerializationProvider(IBsonSerializationProvider serializationProvider)
+    private IBsonSerializer CreateSerializer(Type type)
+    {
+        foreach (var serializationProvider in _serializationProviders)
         {
-            if (serializationProvider == null)
-            {
-                throw new ArgumentNullException("serializationProvider");
-            }
-            if (serializationProvider is IHasSerializationDomain hasSerializationDomain && hasSerializationDomain.SerializationDomain != _serializationDomain)
-            {
-                throw new ArgumentException($"Expected serialization provider to be for serialization domain {_serializationDomain.Name} but was for serialization domain {hasSerializationDomain.SerializationDomain.Name}.");
-            }
+            IBsonSerializer serializer;
 
-            _serializationProviders.Push(serializationProvider);
-        }
-
-        /// <summary>
-        /// Tries to register the serializer.
-        /// </summary>
-        /// <param name="type">The type.</param>
-        /// <param name="serializer">The serializer.</param>
-        /// <returns>True if the serializer was registered on this call, false if the same serializer was already registered on a previous call, throws an exception if a different serializer was already registered.</returns>
-        public bool TryRegisterSerializer(Type type, IBsonSerializer serializer)
-        {
-            if (type == null)
+            var registryAwareSerializationProvider = serializationProvider as IRegistryAwareBsonSerializationProvider;
+            if (registryAwareSerializationProvider != null)
             {
-                throw new ArgumentNullException(nameof(type));
-            }
-            if (serializer == null)
-            {
-                throw new ArgumentNullException(nameof(serializer));
-            }
-            EnsureRegisteringASerializerForThisTypeIsAllowed(type);
-            EnsureSerializerIsCompatibleWithType(serializer, type);
-            if (serializer is IHasSerializationDomain hasSerializationDomain && hasSerializationDomain.SerializationDomain != _serializationDomain)
-            {
-                throw new ArgumentException($"Expected serializer to be for serialization domain {_serializationDomain.Name} but was for serialization domain {hasSerializationDomain.SerializationDomain.Name}.");
-            }
-
-            if (_cache.TryAdd(type, serializer))
-            {
-                return true;
+                serializer = registryAwareSerializationProvider.GetSerializer(type, this);
             }
             else
             {
-                var existingSerializer = _cache[type];
-                if (!existingSerializer.Equals(serializer))
+                serializer = serializationProvider.GetSerializer(type);
+            }
+
+            if (serializer != null)
+            {
+                if (serializer is IHasSerializationDomain hasSerializationDomain && hasSerializationDomain.SerializationDomain != _serializationDomain)
                 {
-                    var message = $"There is already a different serializer registered for type {BsonUtils.GetFriendlyTypeName(type)}.";
-                    throw new BsonSerializationException(message);
+                    throw new ArgumentException($"Expected serializer to be for serialization domain {_serializationDomain.Name} but was for serialization domain {hasSerializationDomain.SerializationDomain.Name}.", "serializer");
                 }
-                return false;
+
+                return serializer;
             }
         }
 
-        // private methods
-        private IBsonSerializer CreateSerializer(Type type)
+        var message = string.Format("No serializer found for type {0}.", type.FullName);
+        throw new BsonSerializationException(message);
+    }
+
+    private void EnsureRegisteringASerializerForThisTypeIsAllowed(Type type)
+    {
+        var typeInfo = type.GetTypeInfo();
+        if (typeof(BsonValue).GetTypeInfo().IsAssignableFrom(type))
         {
-            foreach (var serializationProvider in _serializationProviders)
-            {
-                IBsonSerializer serializer;
-
-                var registryAwareSerializationProvider = serializationProvider as IRegistryAwareBsonSerializationProvider;
-                if (registryAwareSerializationProvider != null)
-                {
-                    serializer = registryAwareSerializationProvider.GetSerializer(type, this);
-                }
-                else
-                {
-                    serializer = serializationProvider.GetSerializer(type);
-                }
-
-                if (serializer != null)
-                {
-                    if (serializer is IHasSerializationDomain hasSerializationDomain && hasSerializationDomain.SerializationDomain != _serializationDomain)
-                    {
-                        throw new ArgumentException($"Expected serializer to be for serialization domain {_serializationDomain.Name} but was for serialization domain {hasSerializationDomain.SerializationDomain.Name}.", "serializer");
-                    }
-
-                    return serializer;
-                }
-            }
-
-            var message = string.Format("No serializer found for type {0}.", type.FullName);
+            var message = string.Format("A serializer cannot be registered for type {0} because it is a subclass of BsonValue.", BsonUtils.GetFriendlyTypeName(type));
             throw new BsonSerializationException(message);
         }
-
-        private void EnsureRegisteringASerializerForThisTypeIsAllowed(Type type)
+        if (typeInfo.IsGenericType && typeInfo.ContainsGenericParameters)
         {
-            var typeInfo = type.GetTypeInfo();
-            if (typeof(BsonValue).GetTypeInfo().IsAssignableFrom(type))
-            {
-                var message = string.Format("A serializer cannot be registered for type {0} because it is a subclass of BsonValue.", BsonUtils.GetFriendlyTypeName(type));
-                throw new BsonSerializationException(message);
-            }
-            if (typeInfo.IsGenericType && typeInfo.ContainsGenericParameters)
-            {
-                var message = string.Format("Generic type {0} has unassigned type parameters.", BsonUtils.GetFriendlyTypeName(type));
-                throw new ArgumentException(message, "type");
-            }
+            var message = string.Format("Generic type {0} has unassigned type parameters.", BsonUtils.GetFriendlyTypeName(type));
+            throw new ArgumentException(message, "type");
         }
+    }
 
-        private void EnsureSerializerIsCompatibleWithType(IBsonSerializer serializer, Type type)
+    private void EnsureSerializerIsCompatibleWithType(IBsonSerializer serializer, Type type)
+    {
+        if (!serializer.ValueType.IsAssignableFrom(type))
         {
-            if (!serializer.ValueType.IsAssignableFrom(type))
-            {
-                throw new ArgumentException($"A serializer for {BsonUtils.GetFriendlyTypeName(serializer.ValueType)} cannot be registered for type {BsonUtils.GetFriendlyTypeName(type)}.");
-            }
+            throw new ArgumentException($"A serializer for {BsonUtils.GetFriendlyTypeName(serializer.ValueType)} cannot be registered for type {BsonUtils.GetFriendlyTypeName(type)}.");
         }
     }
 }

@@ -20,142 +20,140 @@ using System.Security.Cryptography;
 using System.Text;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Authentication.AWS
+namespace MongoDB.Driver.Authentication.AWS;
+
+/// <summary>
+/// The AWS signature version 4.
+/// </summary>
+internal static class AWSSignatureVersion4
 {
     /// <summary>
-    /// The AWS signature version 4.
+    /// Creates authorization request.
     /// </summary>
-    internal static class AWSSignatureVersion4
+    /// <param name="dateTime">The date time.</param>
+    /// <param name="accessKeyId">The access key id.</param>
+    /// <param name="secretAccessKey">The secret access key.</param>
+    /// <param name="sessionToken">The session token.</param>
+    /// <param name="salt">The salt.</param>
+    /// <param name="host">The host.</param>
+    /// <param name="authorizationHeader">The authorization header.</param>
+    /// <param name="timestamp">The timestamp.</param>
+    public static void CreateAuthorizationRequest(
+        DateTime dateTime,
+        string accessKeyId,
+        string secretAccessKey,
+        string sessionToken,
+        byte[] salt,
+        string host,
+        out string authorizationHeader,
+        out string timestamp)
     {
-        /// <summary>
-        /// Creates authorization request.
-        /// </summary>
-        /// <param name="dateTime">The date time.</param>
-        /// <param name="accessKeyId">The access key id.</param>
-        /// <param name="secretAccessKey">The secret access key.</param>
-        /// <param name="sessionToken">The session token.</param>
-        /// <param name="salt">The salt.</param>
-        /// <param name="host">The host.</param>
-        /// <param name="authorizationHeader">The authorization header.</param>
-        /// <param name="timestamp">The timestamp.</param>
-        public static void CreateAuthorizationRequest(
-            DateTime dateTime,
-            string accessKeyId,
-            string secretAccessKey,
-            string sessionToken,
-            byte[] salt,
-            string host,
-            out string authorizationHeader,
-            out string timestamp)
+        var body = "Action=GetCallerIdentity&Version=2011-06-15";
+        var region = GetRegion(host);
+        var service = "sts";
+
+        timestamp = dateTime.ToString("yyyyMMddTHHmmssZ");
+
+        var datestamp = dateTime.ToString("yyyyMMdd");
+
+        var requestHeaders = GetRequestHeaders(
+            body: body,
+            contentType: "application/x-www-form-urlencoded",
+            host: host,
+            timestamp: timestamp,
+            sessionToken: sessionToken,
+            nonce: salt);
+
+        var canonicalHeaders = GetCanonicalHeaders(requestHeaders);
+        var signedHeaders = GetSignedHeaders(requestHeaders);
+
+        var canonicalRequest = string.Join("\n", "POST", "/", "", canonicalHeaders, "", signedHeaders, Hash(body));
+        var algorithm = "AWS4-HMAC-SHA256";
+        var credentialScope = $"{datestamp}/{region}/{service}/aws4_request";
+        var stringToSign = string.Join("\n", algorithm, timestamp, credentialScope, Hash(canonicalRequest));
+        var signature = GetSignature(stringToSign, secretAccessKey, datestamp, region, service);
+
+        authorizationHeader = $"{algorithm} Credential={accessKeyId}/{credentialScope}, SignedHeaders={signedHeaders}, Signature={signature}";
+    }
+
+    private static string GetCanonicalHeaders(SortedDictionary<string, string> requestHeaders)
+    {
+        return string.Join("\n", requestHeaders.Select(x => $"{x.Key.ToLowerInvariant()}:{x.Value}"));
+    }
+
+    private static string GetRegion(string host)
+    {
+        if (host == "sts.amazonaws.com")
         {
-            var body = "Action=GetCallerIdentity&Version=2011-06-15";
-            var region = GetRegion(host);
-            var service = "sts";
-
-            timestamp = dateTime.ToString("yyyyMMddTHHmmssZ");
-
-            var datestamp = dateTime.ToString("yyyyMMdd");
-
-            var requestHeaders = GetRequestHeaders(
-                body: body,
-                contentType: "application/x-www-form-urlencoded",
-                host: host,
-                timestamp: timestamp,
-                sessionToken: sessionToken,
-                nonce: salt);
-
-            var canonicalHeaders = GetCanonicalHeaders(requestHeaders);
-            var signedHeaders = GetSignedHeaders(requestHeaders);
-
-            var canonicalRequest = string.Join("\n", "POST", "/", "", canonicalHeaders, "", signedHeaders, Hash(body));
-            var algorithm = "AWS4-HMAC-SHA256";
-            var credentialScope = $"{datestamp}/{region}/{service}/aws4_request";
-            var stringToSign = string.Join("\n", algorithm, timestamp, credentialScope, Hash(canonicalRequest));
-            var signature = GetSignature(stringToSign, secretAccessKey, datestamp, region, service);
-
-            authorizationHeader = $"{algorithm} Credential={accessKeyId}/{credentialScope}, SignedHeaders={signedHeaders}, Signature={signature}";
-        }
-
-        //private static methods
-        private static string GetCanonicalHeaders(SortedDictionary<string, string> requestHeaders)
-        {
-            return string.Join("\n", requestHeaders.Select(x => $"{x.Key.ToLowerInvariant()}:{x.Value}"));
-        }
-
-        private static string GetRegion(string host)
-        {
-            if (host == "sts.amazonaws.com")
-            {
-                return "us-east-1";
-            }
-
-            var split = host.Split('.');
-            if (split.Count() > 1)
-            {
-                return split[1];
-            }
-
             return "us-east-1";
         }
 
-        private static SortedDictionary<string, string> GetRequestHeaders(
-            string body,
-            string contentType,
-            string host,
-            string timestamp,
-            string sessionToken,
-            byte[] nonce)
+        var split = host.Split('.');
+        if (split.Count() > 1)
         {
-            var requestHeaders = new SortedDictionary<string, string>
-            {
-                ["Content-Type"] = contentType,
-                ["Content-Length"] = body.Length.ToString(),
-                ["Host"] = host,
-                ["X-Amz-Date"] = timestamp,
-                ["X-MongoDB-GS2-CB-Flag"] = "n",
-                ["X-MongoDB-Server-Nonce"] = Convert.ToBase64String(nonce)
-            };
-            if (sessionToken != null)
-            {
-                requestHeaders["X-Amz-Security-Token"] = sessionToken;
-            }
-
-            return requestHeaders;
+            return split[1];
         }
 
-        private static string GetSignature(string stringToSign, string secretAccessKey, string date, string region, string service)
-        {
-            var aws4SecretAccessKeyBytes = Encoding.ASCII.GetBytes($"AWS4{secretAccessKey}");
-            var kDateBlock = Hmac256(aws4SecretAccessKeyBytes, Encoding.ASCII.GetBytes(date));
-            var kRegionBlock = Hmac256(kDateBlock, Encoding.ASCII.GetBytes(region));
-            var kServiceBlock = Hmac256(kRegionBlock, Encoding.ASCII.GetBytes(service));
-            var kSigningBlock = Hmac256(kServiceBlock, Encoding.ASCII.GetBytes("aws4_request"));
+        return "us-east-1";
+    }
 
-            return BsonUtils.ToHexString(Hmac256(kSigningBlock, Encoding.ASCII.GetBytes(stringToSign)));
+    private static SortedDictionary<string, string> GetRequestHeaders(
+        string body,
+        string contentType,
+        string host,
+        string timestamp,
+        string sessionToken,
+        byte[] nonce)
+    {
+        var requestHeaders = new SortedDictionary<string, string>
+        {
+            ["Content-Type"] = contentType,
+            ["Content-Length"] = body.Length.ToString(),
+            ["Host"] = host,
+            ["X-Amz-Date"] = timestamp,
+            ["X-MongoDB-GS2-CB-Flag"] = "n",
+            ["X-MongoDB-Server-Nonce"] = Convert.ToBase64String(nonce)
+        };
+        if (sessionToken != null)
+        {
+            requestHeaders["X-Amz-Security-Token"] = sessionToken;
         }
 
-        private static string GetSignedHeaders(SortedDictionary<string, string> requestHeaders)
+        return requestHeaders;
+    }
+
+    private static string GetSignature(string stringToSign, string secretAccessKey, string date, string region, string service)
+    {
+        var aws4SecretAccessKeyBytes = Encoding.ASCII.GetBytes($"AWS4{secretAccessKey}");
+        var kDateBlock = Hmac256(aws4SecretAccessKeyBytes, Encoding.ASCII.GetBytes(date));
+        var kRegionBlock = Hmac256(kDateBlock, Encoding.ASCII.GetBytes(region));
+        var kServiceBlock = Hmac256(kRegionBlock, Encoding.ASCII.GetBytes(service));
+        var kSigningBlock = Hmac256(kServiceBlock, Encoding.ASCII.GetBytes("aws4_request"));
+
+        return BsonUtils.ToHexString(Hmac256(kSigningBlock, Encoding.ASCII.GetBytes(stringToSign)));
+    }
+
+    private static string GetSignedHeaders(SortedDictionary<string, string> requestHeaders)
+    {
+        return string.Join(";", requestHeaders.Keys.Select(x => x.ToLowerInvariant()));
+    }
+
+    private static string Hash(string str)
+    {
+        byte[] bytes = Encoding.ASCII.GetBytes(str);
+        using (SHA256 algorithm = SHA256.Create())
         {
-            return string.Join(";", requestHeaders.Keys.Select(x => x.ToLowerInvariant()));
+            var hash = algorithm.ComputeHash(bytes);
+
+            return BsonUtils.ToHexString(hash);
         }
+    }
 
-        private static string Hash(string str)
+    private static byte[] Hmac256(byte[] keyBytes, byte[] bytes)
+    {
+        using (var hmac = new HMACSHA256(keyBytes))
         {
-            byte[] bytes = Encoding.ASCII.GetBytes(str);
-            using (SHA256 algorithm = SHA256.Create())
-            {
-                var hash = algorithm.ComputeHash(bytes);
-
-                return BsonUtils.ToHexString(hash);
-            }
-        }
-
-        private static byte[] Hmac256(byte[] keyBytes, byte[] bytes)
-        {
-            using (var hmac = new HMACSHA256(keyBytes))
-            {
-                return hmac.ComputeHash(bytes);
-            }
+            return hmac.ComputeHash(bytes);
         }
     }
 }

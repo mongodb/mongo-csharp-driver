@@ -18,61 +18,58 @@ using MongoDB.Driver.Core.Clusters;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents a MongoDB incompatible driver exception.
+/// </summary>
+public class MongoIncompatibleDriverException : MongoClientException
 {
-    /// <summary>
-    /// Represents a MongoDB incompatible driver exception.
-    /// </summary>
-    public class MongoIncompatibleDriverException : MongoClientException
+    #region static
+    internal static void ThrowIfNotSupported(ClusterDescription description)
     {
-        #region static
-        // static methods
-        internal static void ThrowIfNotSupported(ClusterDescription description)
-        {
-            var isIncompatible = description.Servers.Any(IsServerIncompatible);
+        var isIncompatible = description.Servers.Any(IsServerIncompatible);
 
-            if (isIncompatible)
-            {
-                throw new MongoIncompatibleDriverException(description);
-            }
+        if (isIncompatible)
+        {
+            throw new MongoIncompatibleDriverException(description);
+        }
+    }
+
+    private static string FormatMessage(ClusterDescription description)
+    {
+        var incompatibleServer = description.Servers.FirstOrDefault(IsServerIncompatible);
+
+        if (incompatibleServer == null)
+        {
+            return $"This version of the driver requires wire version {Cluster.SupportedWireVersionRange}";
         }
 
-        private static string FormatMessage(ClusterDescription description)
+        if (incompatibleServer.WireVersionRange.Max < Cluster.SupportedWireVersionRange.Min)
         {
-            var incompatibleServer = description.Servers.FirstOrDefault(IsServerIncompatible);
-
-            if (incompatibleServer == null)
-            {
-                return $"This version of the driver requires wire version {Cluster.SupportedWireVersionRange}";
-            }
-
-            if (incompatibleServer.WireVersionRange.Max < Cluster.SupportedWireVersionRange.Min)
-            {
-                return $"Server at {EndPointHelper.ToString(incompatibleServer.EndPoint)} reports wire version {incompatibleServer.WireVersionRange.Max},"
-                    + $" but this version of the driver requires at least {Cluster.SupportedWireVersionRange.Min} (MongoDB {Cluster.MinSupportedServerVersion}).";
-            }
-
-            return $"Server at {EndPointHelper.ToString(incompatibleServer.EndPoint)} requires wire version {incompatibleServer.WireVersionRange.Min},"
-                + $" but this version of the driver only supports up to {Cluster.SupportedWireVersionRange.Max}.";
+            return $"Server at {EndPointHelper.ToString(incompatibleServer.EndPoint)} reports wire version {incompatibleServer.WireVersionRange.Max},"
+                + $" but this version of the driver requires at least {Cluster.SupportedWireVersionRange.Min} (MongoDB {Cluster.MinSupportedServerVersion}).";
         }
 
-        private static bool IsServerIncompatible(ServerDescription description)
-        {
-            return
-                description.Type != ServerType.Unknown &&
-                description.WireVersionRange != null &&
-                !description.WireVersionRange.Overlaps(Cluster.SupportedWireVersionRange);
-        }
-        #endregion
+        return $"Server at {EndPointHelper.ToString(incompatibleServer.EndPoint)} requires wire version {incompatibleServer.WireVersionRange.Min},"
+            + $" but this version of the driver only supports up to {Cluster.SupportedWireVersionRange.Max}.";
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MongoIncompatibleDriverException"/> class.
-        /// </summary>
-        /// <param name="clusterDescription">The cluster description.</param>
-        public MongoIncompatibleDriverException(ClusterDescription clusterDescription)
-            : base(FormatMessage(clusterDescription), null)
-        {
-        }
+    private static bool IsServerIncompatible(ServerDescription description)
+    {
+        return
+            description.Type != ServerType.Unknown &&
+            description.WireVersionRange != null &&
+            !description.WireVersionRange.Overlaps(Cluster.SupportedWireVersionRange);
+    }
+    #endregion
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="MongoIncompatibleDriverException"/> class.
+    /// </summary>
+    /// <param name="clusterDescription">The cluster description.</param>
+    public MongoIncompatibleDriverException(ClusterDescription clusterDescription)
+        : base(FormatMessage(clusterDescription), null)
+    {
     }
 }

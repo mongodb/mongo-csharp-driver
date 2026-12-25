@@ -19,58 +19,53 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
+namespace MongoDB.Driver.Linq.Linq3Implementation.Misc;
+
+internal class Symbol
 {
-    internal class Symbol
+    private readonly AstExpression _ast;
+    private readonly bool _isCurrent;
+    private readonly string _name;
+    private readonly ParameterExpression _parameter;
+    private readonly IBsonSerializer _serializer;
+
+    public Symbol(ParameterExpression parameter, string name, AstExpression ast, IBsonSerializer serializer, bool isCurrent)
     {
-        // private fields
-        private readonly AstExpression _ast;
-        private readonly bool _isCurrent;
-        private readonly string _name;
-        private readonly ParameterExpression _parameter;
-        private readonly IBsonSerializer _serializer;
+        _parameter = Ensure.IsNotNull(parameter, nameof(parameter));
+        _name = Ensure.IsNotNullOrEmpty(name, nameof(name));
+        _ast = Ensure.IsNotNull(ast, nameof(ast));
+        _serializer = Ensure.IsNotNull(serializer, nameof(serializer));
+        _isCurrent = isCurrent;
 
-        // constructors
-        public Symbol(ParameterExpression parameter, string name, AstExpression ast, IBsonSerializer serializer, bool isCurrent)
+        if (_serializer.ValueType != _parameter.Type)
         {
-            _parameter = Ensure.IsNotNull(parameter, nameof(parameter));
-            _name = Ensure.IsNotNullOrEmpty(name, nameof(name));
-            _ast = Ensure.IsNotNull(ast, nameof(ast));
-            _serializer = Ensure.IsNotNull(serializer, nameof(serializer));
-            _isCurrent = isCurrent;
-
-            if (_serializer.ValueType != _parameter.Type)
-            {
-                throw new ArgumentException($"Value type {_serializer.ValueType} of serializer type {_serializer.GetType()} does not match parameter type {_parameter.Type}.");
-            }
+            throw new ArgumentException($"Value type {_serializer.ValueType} of serializer type {_serializer.GetType()} does not match parameter type {_parameter.Type}.");
         }
-
-        // public properties
-        public AstExpression Ast => _ast;
-        public bool IsCurrent => _isCurrent;
-        public string Name => _name;
-        public ParameterExpression Parameter => _parameter;
-        public IBsonSerializer Serializer => _serializer;
-        public AstVarExpression Var => (AstVarExpression)_ast;
-
-        // public methods
-        public Symbol AsNotCurrent()
-        {
-            if (_isCurrent)
-            {
-                if (_ast is AstVarExpression varExpression)
-                {
-                    return new Symbol(_parameter, _name, varExpression.AsNotCurrent(), _serializer, isCurrent: false);
-                }
-                else
-                {
-                    return new Symbol(_parameter, _name, _ast, _serializer, isCurrent: false);
-                }
-            }
-
-            return this;
-        }
-
-        public override string ToString() => _name;
     }
+
+    public AstExpression Ast => _ast;
+    public bool IsCurrent => _isCurrent;
+    public string Name => _name;
+    public ParameterExpression Parameter => _parameter;
+    public IBsonSerializer Serializer => _serializer;
+    public AstVarExpression Var => (AstVarExpression)_ast;
+
+    public Symbol AsNotCurrent()
+    {
+        if (_isCurrent)
+        {
+            if (_ast is AstVarExpression varExpression)
+            {
+                return new Symbol(_parameter, _name, varExpression.AsNotCurrent(), _serializer, isCurrent: false);
+            }
+            else
+            {
+                return new Symbol(_parameter, _name, _ast, _serializer, isCurrent: false);
+            }
+        }
+
+        return this;
+    }
+
+    public override string ToString() => _name;
 }

@@ -18,43 +18,42 @@ using FluentAssertions;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+public class EstimatedDocumentCountOptionsTests
 {
-    public class EstimatedDocumentCountOptionsTests
+    [Fact]
+    public void constructor_should_initialize_instance()
     {
-        [Fact]
-        public void constructor_should_initialize_instance()
-        {
-            var result = new EstimatedDocumentCountOptions();
+        var result = new EstimatedDocumentCountOptions();
 
-            result.Comment.Should().BeNull();
-            result.MaxTime.Should().NotHaveValue();
-        }
+        result.Comment.Should().BeNull();
+        result.MaxTime.Should().NotHaveValue();
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void MaxTime_get_should_return_expected_result(
-            [Values(null, 1, 2)] int? maxTimeSeconds)
-        {
-            var value = maxTimeSeconds.HasValue ? (TimeSpan?)TimeSpan.FromSeconds(maxTimeSeconds.Value) : null;
-            var subject = new EstimatedDocumentCountOptions { MaxTime = value };
+    [Theory]
+    [ParameterAttributeData]
+    public void MaxTime_get_should_return_expected_result(
+        [Values(null, 1, 2)] int? maxTimeSeconds)
+    {
+        var value = maxTimeSeconds.HasValue ? (TimeSpan?)TimeSpan.FromSeconds(maxTimeSeconds.Value) : null;
+        var subject = new EstimatedDocumentCountOptions { MaxTime = value };
 
-            var result = subject.MaxTime;
+        var result = subject.MaxTime;
 
-            result.Should().Be(value);
-        }
+        result.Should().Be(value);
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void MaxTime_set_should_have_expected_result(
-            [Values(null, 1, 2)] int? maxTimeSeconds)
-        {
-            var value = maxTimeSeconds.HasValue ? (TimeSpan?)TimeSpan.FromSeconds(maxTimeSeconds.Value) : null;
-            var subject = new EstimatedDocumentCountOptions();
+    [Theory]
+    [ParameterAttributeData]
+    public void MaxTime_set_should_have_expected_result(
+        [Values(null, 1, 2)] int? maxTimeSeconds)
+    {
+        var value = maxTimeSeconds.HasValue ? (TimeSpan?)TimeSpan.FromSeconds(maxTimeSeconds.Value) : null;
+        var subject = new EstimatedDocumentCountOptions();
 
-            subject.MaxTime = value;
+        subject.MaxTime = value;
 
-            subject.MaxTime.Should().Be(value);
-        }
+        subject.MaxTime.Should().Be(value);
     }
 }

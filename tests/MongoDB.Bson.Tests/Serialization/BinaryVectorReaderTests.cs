@@ -17,19 +17,18 @@ using FluentAssertions;
 using MongoDB.Bson.Serialization;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization
-{
-    public class BinaryVectorReaderTests
-    {
-        [Fact]
-        public void ReadBinaryVector_should_throw_on_type_mismatch_for_Int8()
-        {
-            byte[] vectorBsonData = [(byte)BinaryVectorDataType.Int8, 0, 1];
+namespace MongoDB.Bson.Tests.Serialization;
 
-            var exception = Record.Exception(() => BinaryVectorReader.ReadBinaryVector<byte>(vectorBsonData));
-            exception.Should().NotBeNull();
-            exception.Message.Should().Contain($"Expected {typeof(sbyte)}");
-            exception.Message.Should().Contain($"but found {typeof(byte)}");
-        }
+public class BinaryVectorReaderTests
+{
+    [Fact]
+    public void ReadBinaryVector_should_throw_on_type_mismatch_for_Int8()
+    {
+        byte[] vectorBsonData = [(byte)BinaryVectorDataType.Int8, 0, 1];
+
+        var exception = Record.Exception(() => BinaryVectorReader.ReadBinaryVector<byte>(vectorBsonData));
+        exception.Should().NotBeNull();
+        exception.Message.Should().Contain($"Expected {typeof(sbyte)}");
+        exception.Message.Should().Contain($"but found {typeof(byte)}");
     }
 }

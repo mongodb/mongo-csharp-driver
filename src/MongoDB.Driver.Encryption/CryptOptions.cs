@@ -18,52 +18,51 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Driver.Encryption;
+
+/// <summary>
+/// Options to configure mongocrypt with.
+/// </summary>
+internal class CryptOptions
 {
-    /// <summary>
-    /// Options to configure mongocrypt with.
-    /// </summary>
-    internal class CryptOptions
+    public bool BypassQueryAnalysis { get; }
+    public string CryptSharedLibPath { get; }
+    public string CryptSharedLibSearchPath { get; }
+    public long? KeyExpirationMs { get; }
+    public byte[] EncryptedFieldsMap { get; }
+    public bool IsCryptSharedLibRequired { get; }
+    public IReadOnlyList<KmsCredentials> KmsCredentials { get; }
+    public byte[] Schema { get; }
+
+    public CryptOptions(IEnumerable<KmsCredentials> credentials) : this(credentials, null)
     {
-        public bool BypassQueryAnalysis { get; }
-        public string CryptSharedLibPath { get; }
-        public string CryptSharedLibSearchPath { get; }
-        public long? KeyExpirationMs { get; }
-        public byte[] EncryptedFieldsMap { get; }
-        public bool IsCryptSharedLibRequired { get; }
-        public IReadOnlyList<KmsCredentials> KmsCredentials { get; }
-        public byte[] Schema { get; }
-
-        public CryptOptions(IEnumerable<KmsCredentials> credentials) : this(credentials, null)
-        {
-        }
-
-        public CryptOptions(
-            IEnumerable<KmsCredentials> credentials,
-            byte[] schema) : this(credentials, null, schema, false, null, null, false, null)
-        {
-        }
-
-        public CryptOptions(
-            IEnumerable<KmsCredentials> credentials,
-            byte[] encryptedFieldsMap,
-            byte[] schema,
-            bool bypassQueryAnalysis,
-            string cryptSharedLibPath,
-            string cryptSharedLibSearchPath,
-            bool isCryptSharedLibRequired,
-            long? keyExpirationMs)
-        {
-            BypassQueryAnalysis = bypassQueryAnalysis;
-            CryptSharedLibPath = cryptSharedLibPath;
-            CryptSharedLibSearchPath = cryptSharedLibSearchPath;
-            KeyExpirationMs = keyExpirationMs;
-            IsCryptSharedLibRequired = isCryptSharedLibRequired;
-            EncryptedFieldsMap = encryptedFieldsMap;
-            KmsCredentials = new ReadOnlyCollection<KmsCredentials>((credentials ?? throw new ArgumentNullException(nameof(credentials))).ToList());
-            Schema = schema;
-        }
-
-        // TODO: - add configurable logging support
     }
+
+    public CryptOptions(
+        IEnumerable<KmsCredentials> credentials,
+        byte[] schema) : this(credentials, null, schema, false, null, null, false, null)
+    {
+    }
+
+    public CryptOptions(
+        IEnumerable<KmsCredentials> credentials,
+        byte[] encryptedFieldsMap,
+        byte[] schema,
+        bool bypassQueryAnalysis,
+        string cryptSharedLibPath,
+        string cryptSharedLibSearchPath,
+        bool isCryptSharedLibRequired,
+        long? keyExpirationMs)
+    {
+        BypassQueryAnalysis = bypassQueryAnalysis;
+        CryptSharedLibPath = cryptSharedLibPath;
+        CryptSharedLibSearchPath = cryptSharedLibSearchPath;
+        KeyExpirationMs = keyExpirationMs;
+        IsCryptSharedLibRequired = isCryptSharedLibRequired;
+        EncryptedFieldsMap = encryptedFieldsMap;
+        KmsCredentials = new ReadOnlyCollection<KmsCredentials>((credentials ?? throw new ArgumentNullException(nameof(credentials))).ToList());
+        Schema = schema;
+    }
+
+    // TODO: - add configurable logging support
 }

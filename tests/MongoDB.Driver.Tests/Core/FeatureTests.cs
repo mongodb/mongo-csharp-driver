@@ -17,27 +17,26 @@ using FluentAssertions;
 using MongoDB.Driver.Core.Misc;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Tests
+namespace MongoDB.Driver.Core.Tests;
+
+public class FeatureTests
 {
-    public class FeatureTests
+    [Theory]
+    [InlineData(7, 8, 12, false)]
+    [InlineData(14, 8, 12, false)]
+    [InlineData(7, 0, 12, true)]
+    [InlineData(6, 5, 6, false)]
+    [InlineData(6, 6, 7, true)]
+    public void IsSupported_should_return_correct_result(
+        int maxSupportedWireVersion,
+        int featureIsAddedWireVersion,
+        int featureIsRemovedWireVersion,
+        bool isSupported)
     {
-        [Theory]
-        [InlineData(7, 8, 12, false)]
-        [InlineData(14, 8, 12, false)]
-        [InlineData(7, 0, 12, true)]
-        [InlineData(6, 5, 6, false)]
-        [InlineData(6, 6, 7, true)]
-        public void IsSupported_should_return_correct_result(
-            int maxSupportedWireVersion,
-            int featureIsAddedWireVersion,
-            int featureIsRemovedWireVersion,
-            bool isSupported)
-        {
-            var feature = new Feature("test", featureIsAddedWireVersion, featureIsRemovedWireVersion);
+        var feature = new Feature("test", featureIsAddedWireVersion, featureIsRemovedWireVersion);
 
-            var result = feature.IsSupported(maxSupportedWireVersion);
+        var result = feature.IsSupported(maxSupportedWireVersion);
 
-            result.Should().Be(isSupported);
-        }
+        result.Should().Be(isSupported);
     }
 }

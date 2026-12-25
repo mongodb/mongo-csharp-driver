@@ -13,12 +13,11 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders
-{
-    internal interface IMessageEncoder
-    {
-        MongoDBMessage ReadMessage();
+namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
 
-        void WriteMessage(MongoDBMessage message);
-    }
+internal interface IMessageEncoder
+{
+    MongoDBMessage ReadMessage();
+
+    void WriteMessage(MongoDBMessage message);
 }

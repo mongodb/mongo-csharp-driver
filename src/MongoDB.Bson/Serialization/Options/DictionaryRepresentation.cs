@@ -17,24 +17,23 @@ using System;
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Bson.Serialization.Options
+namespace MongoDB.Bson.Serialization.Options;
+
+/// <summary>
+/// Represents the representation to use for dictionaries.
+/// </summary>
+public enum DictionaryRepresentation
 {
     /// <summary>
-    /// Represents the representation to use for dictionaries.
+    /// Represent the dictionary as a Document.
     /// </summary>
-    public enum DictionaryRepresentation
-    {
-        /// <summary>
-        /// Represent the dictionary as a Document.
-        /// </summary>
-        Document,
-        /// <summary>
-        /// Represent the dictionary as an array of arrays.
-        /// </summary>
-        ArrayOfArrays,
-        /// <summary>
-        /// Represent the dictionary as an array of documents.
-        /// </summary>
-        ArrayOfDocuments
-    }
+    Document,
+    /// <summary>
+    /// Represent the dictionary as an array of arrays.
+    /// </summary>
+    ArrayOfArrays,
+    /// <summary>
+    /// Represent the dictionary as an array of documents.
+    /// </summary>
+    ArrayOfDocuments
 }

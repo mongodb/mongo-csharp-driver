@@ -18,29 +18,28 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+internal sealed class JsonDrivenAssertSessionNotDirtyTest : JsonDrivenTestRunnerTest
 {
-    internal sealed class JsonDrivenAssertSessionNotDirtyTest : JsonDrivenTestRunnerTest
+    public JsonDrivenAssertSessionNotDirtyTest(IJsonDrivenTestRunner testRunner, Dictionary<string, object> objectMap)
+        : base(testRunner, objectMap)
     {
-        public JsonDrivenAssertSessionNotDirtyTest(IJsonDrivenTestRunner testRunner, Dictionary<string, object> objectMap)
-            : base(testRunner, objectMap)
-        {
-        }
+    }
 
-        public override void Act(CancellationToken cancellationToken)
-        {
-            // do nothing
-        }
+    public override void Act(CancellationToken cancellationToken)
+    {
+        // do nothing
+    }
 
-        public override Task ActAsync(CancellationToken cancellationToken)
-        {
-            // do nothing
-            return Task.FromResult(true);
-        }
+    public override Task ActAsync(CancellationToken cancellationToken)
+    {
+        // do nothing
+        return Task.FromResult(true);
+    }
 
-        public override void Assert()
-        {
-            CoreSession.IsDirty.Should().BeFalse();
-        }
+    public override void Assert()
+    {
+        CoreSession.IsDirty.Should().BeFalse();
     }
 }

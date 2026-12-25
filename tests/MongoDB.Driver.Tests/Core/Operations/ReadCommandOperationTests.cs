@@ -29,210 +29,207 @@ using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+public class ReadCommandOperationTests : OperationTestBase
 {
-    public class ReadCommandOperationTests : OperationTestBase
+    [Fact]
+    public void constructor_should_initialize_instance()
     {
-        // public methods
-        [Fact]
-        public void constructor_should_initialize_instance()
+        var databaseNamespace = new DatabaseNamespace("databaseName");
+        var command = new BsonDocument("command", 1);
+        var resultSerializer = BsonDocumentSerializer.Instance;
+        var messageEncoderSettings = new MessageEncoderSettings();
+
+        var result = new ReadCommandOperation<BsonDocument>(databaseNamespace, command, resultSerializer, messageEncoderSettings);
+
+        result.Command.Should().BeSameAs(command);
+        result.DatabaseNamespace.Should().BeSameAs(databaseNamespace);
+        result.MessageEncoderSettings.Should().BeSameAs(messageEncoderSettings);
+        result.ResultSerializer.Should().BeSameAs(resultSerializer);
+        result.RetryRequested.Should().BeFalse();
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void RetryRequested_get_and_set_should_work(
+        [Values(false, true)] bool value)
+    {
+        var subject = CreateSubject<BsonDocument>();
+
+        subject.RetryRequested = value;
+        var result = subject.RetryRequested;
+
+        result.Should().Be(value);
+    }
+
+    [Theory]
+    [InlineData(ServerType.Standalone, ReadPreferenceMode.Primary, false)]
+    [InlineData(ServerType.Standalone, ReadPreferenceMode.Primary, true)]
+    [InlineData(ServerType.Standalone, ReadPreferenceMode.Secondary, false)]
+    [InlineData(ServerType.Standalone, ReadPreferenceMode.Secondary, true)]
+    [InlineData(ServerType.Standalone, ReadPreferenceMode.SecondaryPreferred, false)]
+    [InlineData(ServerType.Standalone, ReadPreferenceMode.SecondaryPreferred, true)]
+    [InlineData(ServerType.ShardRouter, ReadPreferenceMode.Primary, false)]
+    [InlineData(ServerType.ShardRouter, ReadPreferenceMode.Primary, true)]
+    [InlineData(ServerType.ShardRouter, ReadPreferenceMode.SecondaryPreferred, false)]
+    [InlineData(ServerType.ShardRouter, ReadPreferenceMode.SecondaryPreferred, true)]
+    public void Execute_should_call_channel_Command_with_unwrapped_command_when_wrapping_is_not_necessary(
+        ServerType serverType,
+        ReadPreferenceMode readPreferenceMode,
+        bool async)
+    {
+        var subject = CreateSubject<BsonDocument>();
+        var readPreference = new ReadPreference(readPreferenceMode);
+        var serverDescription = CreateServerDescription(serverType);
+        var mockChannel = CreateMockChannel();
+        var channelSource = CreateMockChannelSource(serverDescription, mockChannel.Object).Object;
+        var binding = CreateMockReadBinding(readPreference, channelSource).Object;
+        using var operationContext = new OperationContext(OperationTestHelper.CreateSession());
+
+        ExecuteOperation(operationContext, subject, binding, async);
+        if (async)
         {
-            var databaseNamespace = new DatabaseNamespace("databaseName");
-            var command = new BsonDocument("command", 1);
-            var resultSerializer = BsonDocumentSerializer.Instance;
-            var messageEncoderSettings = new MessageEncoderSettings();
-
-            var result = new ReadCommandOperation<BsonDocument>(databaseNamespace, command, resultSerializer, messageEncoderSettings);
-
-            result.Command.Should().BeSameAs(command);
-            result.DatabaseNamespace.Should().BeSameAs(databaseNamespace);
-            result.MessageEncoderSettings.Should().BeSameAs(messageEncoderSettings);
-            result.ResultSerializer.Should().BeSameAs(resultSerializer);
-            result.RetryRequested.Should().BeFalse();
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void RetryRequested_get_and_set_should_work(
-            [Values(false, true)] bool value)
-        {
-            var subject = CreateSubject<BsonDocument>();
-
-            subject.RetryRequested = value;
-            var result = subject.RetryRequested;
-
-            result.Should().Be(value);
-        }
-
-        [Theory]
-        [InlineData(ServerType.Standalone, ReadPreferenceMode.Primary, false)]
-        [InlineData(ServerType.Standalone, ReadPreferenceMode.Primary, true)]
-        [InlineData(ServerType.Standalone, ReadPreferenceMode.Secondary, false)]
-        [InlineData(ServerType.Standalone, ReadPreferenceMode.Secondary, true)]
-        [InlineData(ServerType.Standalone, ReadPreferenceMode.SecondaryPreferred, false)]
-        [InlineData(ServerType.Standalone, ReadPreferenceMode.SecondaryPreferred, true)]
-        [InlineData(ServerType.ShardRouter, ReadPreferenceMode.Primary, false)]
-        [InlineData(ServerType.ShardRouter, ReadPreferenceMode.Primary, true)]
-        [InlineData(ServerType.ShardRouter, ReadPreferenceMode.SecondaryPreferred, false)]
-        [InlineData(ServerType.ShardRouter, ReadPreferenceMode.SecondaryPreferred, true)]
-        public void Execute_should_call_channel_Command_with_unwrapped_command_when_wrapping_is_not_necessary(
-            ServerType serverType,
-            ReadPreferenceMode readPreferenceMode,
-            bool async)
-        {
-            var subject = CreateSubject<BsonDocument>();
-            var readPreference = new ReadPreference(readPreferenceMode);
-            var serverDescription = CreateServerDescription(serverType);
-            var mockChannel = CreateMockChannel();
-            var channelSource = CreateMockChannelSource(serverDescription, mockChannel.Object).Object;
-            var binding = CreateMockReadBinding(readPreference, channelSource).Object;
-            using var operationContext = new OperationContext(OperationTestHelper.CreateSession());
-
-            ExecuteOperation(operationContext, subject, binding, async);
-            if (async)
-            {
-                mockChannel.Verify(
-                    c => c.CommandAsync(
-                        It.IsAny<OperationContext>(),
-                        readPreference,
-                        subject.DatabaseNamespace,
-                        subject.Command,
-                        null, // commandPayloads
-                        null, // postWriteAction
-                        CommandResponseHandling.Return,
-                        subject.ResultSerializer,
-                        subject.MessageEncoderSettings),
-                    Times.Once);
-            }
-            else
-            {
-                mockChannel.Verify(
-                    c => c.Command(
-                        It.IsAny<OperationContext>(),
-                        readPreference,
-                        subject.DatabaseNamespace,
-                        subject.Command,
-                        null, // commandPayloads
-                        null, // postWriteAction
-                        CommandResponseHandling.Return,
-                        subject.ResultSerializer,
-                        subject.MessageEncoderSettings),
+            mockChannel.Verify(
+                c => c.CommandAsync(
+                    It.IsAny<OperationContext>(),
+                    readPreference,
+                    subject.DatabaseNamespace,
+                    subject.Command,
+                    null, // commandPayloads
+                    null, // postWriteAction
+                    CommandResponseHandling.Return,
+                    subject.ResultSerializer,
+                    subject.MessageEncoderSettings),
                 Times.Once);
-            }
         }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Execute_should_call_channel_Command_with_wrapped_command_when_readPreference_needs_wrapping(
-            [Values(false, true)] bool async)
+        else
         {
-            var subject = CreateSubject<BsonDocument>();
-            var readPreference = ReadPreference.Secondary;
-            var serverDescription = CreateServerDescription(ServerType.ShardRouter);
-            var mockChannel = CreateMockChannel();
-            var channelSource = CreateMockChannelSource(serverDescription, mockChannel.Object).Object;
-            var binding = CreateMockReadBinding(readPreference, channelSource).Object;
-            using var operationContext = new OperationContext(OperationTestHelper.CreateSession());
-
-            ExecuteOperation(operationContext, subject, binding, async);
-            if (async)
-            {
-                mockChannel.Verify(
-                    c => c.CommandAsync(
-                        It.IsAny<OperationContext>(),
-                        readPreference,
-                        subject.DatabaseNamespace,
-                        subject.Command,
-                        null, // commandPayloads
-                        null, // postWriteAction
-                        CommandResponseHandling.Return,
-                        subject.ResultSerializer,
-                        subject.MessageEncoderSettings),
-                    Times.Once);
-            }
-            else
-            {
-                mockChannel.Verify(
-                    c => c.Command(
-                        It.IsAny<OperationContext>(),
-                        readPreference,
-                        subject.DatabaseNamespace,
-                        subject.Command,
-                        null, // commandPayloads
-                        null, // postWriteAction
-                        CommandResponseHandling.Return,
-                        subject.ResultSerializer,
-                        subject.MessageEncoderSettings),
-                    Times.Once);
-            }
+            mockChannel.Verify(
+                c => c.Command(
+                    It.IsAny<OperationContext>(),
+                    readPreference,
+                    subject.DatabaseNamespace,
+                    subject.Command,
+                    null, // commandPayloads
+                    null, // postWriteAction
+                    CommandResponseHandling.Return,
+                    subject.ResultSerializer,
+                    subject.MessageEncoderSettings),
+            Times.Once);
         }
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void Execute_should_call_GetChannel_only_once([Values(false, true)] bool async)
+    [Theory]
+    [ParameterAttributeData]
+    public void Execute_should_call_channel_Command_with_wrapped_command_when_readPreference_needs_wrapping(
+        [Values(false, true)] bool async)
+    {
+        var subject = CreateSubject<BsonDocument>();
+        var readPreference = ReadPreference.Secondary;
+        var serverDescription = CreateServerDescription(ServerType.ShardRouter);
+        var mockChannel = CreateMockChannel();
+        var channelSource = CreateMockChannelSource(serverDescription, mockChannel.Object).Object;
+        var binding = CreateMockReadBinding(readPreference, channelSource).Object;
+        using var operationContext = new OperationContext(OperationTestHelper.CreateSession());
+
+        ExecuteOperation(operationContext, subject, binding, async);
+        if (async)
         {
-            var subject = CreateSubject<BsonDocument>();
-            var readPreference = ReadPreference.Primary;
-            var serverDescription = CreateServerDescription(ServerType.Standalone);
-            var mockChannel = CreateMockChannel();
-            var mockChannelSource = CreateMockChannelSource(serverDescription, mockChannel.Object);
-            var binding = CreateMockReadBinding(readPreference, mockChannelSource.Object).Object;
-            using var operationContext = new OperationContext(OperationTestHelper.CreateSession());
-
-            ExecuteOperation(operationContext, subject, binding, async);
-            if (async)
-            {
-                mockChannelSource.Verify(c => c.GetChannelAsync(It.IsAny<OperationContext>()), Times.Once);
-            }
-            else
-            {
-                mockChannelSource.Verify(c => c.GetChannel(It.IsAny<OperationContext>()), Times.Once);
-            }
+            mockChannel.Verify(
+                c => c.CommandAsync(
+                    It.IsAny<OperationContext>(),
+                    readPreference,
+                    subject.DatabaseNamespace,
+                    subject.Command,
+                    null, // commandPayloads
+                    null, // postWriteAction
+                    CommandResponseHandling.Return,
+                    subject.ResultSerializer,
+                    subject.MessageEncoderSettings),
+                Times.Once);
         }
-
-        // private methods
-        private Mock<IReadBinding> CreateMockReadBinding(ReadPreference readPreference, IChannelSourceHandle channelSource)
+        else
         {
-            var mockBinding = new Mock<IReadBinding>();
-            mockBinding.SetupGet(b => b.ReadPreference).Returns(readPreference);
-            mockBinding.Setup(b => b.GetReadChannelSource(It.IsAny<OperationContext>(), It.IsAny<IReadOnlyCollection<ServerDescription>>())).Returns(channelSource);
-            mockBinding.Setup(b => b.GetReadChannelSourceAsync(It.IsAny<OperationContext>(), It.IsAny<IReadOnlyCollection<ServerDescription>>())).Returns(Task.FromResult(channelSource));
-            return mockBinding;
+            mockChannel.Verify(
+                c => c.Command(
+                    It.IsAny<OperationContext>(),
+                    readPreference,
+                    subject.DatabaseNamespace,
+                    subject.Command,
+                    null, // commandPayloads
+                    null, // postWriteAction
+                    CommandResponseHandling.Return,
+                    subject.ResultSerializer,
+                    subject.MessageEncoderSettings),
+                Times.Once);
         }
+    }
 
-        private Mock<IChannelHandle> CreateMockChannel()
-        {
-            var mockChannel = new Mock<IChannelHandle>();
-            return mockChannel;
-        }
+    [Theory]
+    [ParameterAttributeData]
+    public void Execute_should_call_GetChannel_only_once([Values(false, true)] bool async)
+    {
+        var subject = CreateSubject<BsonDocument>();
+        var readPreference = ReadPreference.Primary;
+        var serverDescription = CreateServerDescription(ServerType.Standalone);
+        var mockChannel = CreateMockChannel();
+        var mockChannelSource = CreateMockChannelSource(serverDescription, mockChannel.Object);
+        var binding = CreateMockReadBinding(readPreference, mockChannelSource.Object).Object;
+        using var operationContext = new OperationContext(OperationTestHelper.CreateSession());
 
-        private Mock<IChannelSourceHandle> CreateMockChannelSource(ServerDescription serverDescription, IChannelHandle channel)
+        ExecuteOperation(operationContext, subject, binding, async);
+        if (async)
         {
-            var mockChannelSource = new Mock<IChannelSourceHandle>();
-            mockChannelSource.SetupGet(s => s.ServerDescription).Returns(serverDescription);
-            mockChannelSource.Setup(s => s.GetChannel(It.IsAny<OperationContext>())).Returns(channel);
-            mockChannelSource.Setup(s => s.GetChannelAsync(It.IsAny<OperationContext>())).Returns(Task.FromResult(channel));
-            return mockChannelSource;
+            mockChannelSource.Verify(c => c.GetChannelAsync(It.IsAny<OperationContext>()), Times.Once);
         }
+        else
+        {
+            mockChannelSource.Verify(c => c.GetChannel(It.IsAny<OperationContext>()), Times.Once);
+        }
+    }
 
-        private ServerDescription CreateServerDescription(ServerType serverType)
-        {
-            var clusterId = new ClusterId(1);
-            var endPoint = new DnsEndPoint("localhost", 27017);
-            var serverId = new ServerId(clusterId, endPoint);
-            return new ServerDescription(serverId, endPoint, type: serverType);
-        }
+    private Mock<IReadBinding> CreateMockReadBinding(ReadPreference readPreference, IChannelSourceHandle channelSource)
+    {
+        var mockBinding = new Mock<IReadBinding>();
+        mockBinding.SetupGet(b => b.ReadPreference).Returns(readPreference);
+        mockBinding.Setup(b => b.GetReadChannelSource(It.IsAny<OperationContext>(), It.IsAny<IReadOnlyCollection<ServerDescription>>())).Returns(channelSource);
+        mockBinding.Setup(b => b.GetReadChannelSourceAsync(It.IsAny<OperationContext>(), It.IsAny<IReadOnlyCollection<ServerDescription>>())).Returns(Task.FromResult(channelSource));
+        return mockBinding;
+    }
 
-        private ReadCommandOperation<TCommandResult> CreateSubject<TCommandResult>(
-            string databaseName = "databaseName",
-            BsonDocument command = null,
-            IBsonSerializer<TCommandResult> resultSerializer = null,
-            MessageEncoderSettings messageEncoderSettings = null)
-        {
-            var databaseNamespace = new DatabaseNamespace(databaseName);
-            command = command ?? new BsonDocument("command", 1);
-            resultSerializer = resultSerializer ?? BsonSerializer.LookupSerializer<TCommandResult>();
-            return new ReadCommandOperation<TCommandResult>(databaseNamespace, command, resultSerializer, messageEncoderSettings);
-        }
+    private Mock<IChannelHandle> CreateMockChannel()
+    {
+        var mockChannel = new Mock<IChannelHandle>();
+        return mockChannel;
+    }
+
+    private Mock<IChannelSourceHandle> CreateMockChannelSource(ServerDescription serverDescription, IChannelHandle channel)
+    {
+        var mockChannelSource = new Mock<IChannelSourceHandle>();
+        mockChannelSource.SetupGet(s => s.ServerDescription).Returns(serverDescription);
+        mockChannelSource.Setup(s => s.GetChannel(It.IsAny<OperationContext>())).Returns(channel);
+        mockChannelSource.Setup(s => s.GetChannelAsync(It.IsAny<OperationContext>())).Returns(Task.FromResult(channel));
+        return mockChannelSource;
+    }
+
+    private ServerDescription CreateServerDescription(ServerType serverType)
+    {
+        var clusterId = new ClusterId(1);
+        var endPoint = new DnsEndPoint("localhost", 27017);
+        var serverId = new ServerId(clusterId, endPoint);
+        return new ServerDescription(serverId, endPoint, type: serverType);
+    }
+
+    private ReadCommandOperation<TCommandResult> CreateSubject<TCommandResult>(
+        string databaseName = "databaseName",
+        BsonDocument command = null,
+        IBsonSerializer<TCommandResult> resultSerializer = null,
+        MessageEncoderSettings messageEncoderSettings = null)
+    {
+        var databaseNamespace = new DatabaseNamespace(databaseName);
+        command = command ?? new BsonDocument("command", 1);
+        resultSerializer = resultSerializer ?? BsonSerializer.LookupSerializer<TCommandResult>();
+        return new ReadCommandOperation<TCommandResult>(databaseNamespace, command, resultSerializer, messageEncoderSettings);
     }
 }

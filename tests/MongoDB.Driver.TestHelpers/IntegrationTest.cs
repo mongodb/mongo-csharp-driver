@@ -17,21 +17,20 @@ using System;
 using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+[Trait("Category", "Integration")]
+public abstract class IntegrationTest<TFixture> : IClassFixture<TFixture>
+    where TFixture : MongoDatabaseFixture
 {
-    [Trait("Category", "Integration")]
-    public abstract class IntegrationTest<TFixture> : IClassFixture<TFixture>
-        where TFixture : MongoDatabaseFixture
+    private readonly TFixture _fixture;
+
+    protected IntegrationTest(TFixture fixture, Action<RequireServer> requireServerCheck = null)
     {
-        private readonly TFixture _fixture;
-
-        protected IntegrationTest(TFixture fixture, Action<RequireServer> requireServerCheck = null)
-        {
-            _fixture = fixture;
-            requireServerCheck?.Invoke(RequireServer.Check());
-            _fixture.BeforeTestCase();
-        }
-
-        public TFixture Fixture => _fixture;
+        _fixture = fixture;
+        requireServerCheck?.Invoke(RequireServer.Check());
+        _fixture.BeforeTestCase();
     }
+
+    public TFixture Fixture => _fixture;
 }

@@ -18,47 +18,44 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+// Regression test for CSHARP-2622.
+[Trait("Category", "Integration")]
+public class OfTypeInsertOneGeneratesIdTests
 {
-    // Regression test for CSHARP-2622.
-    [Trait("Category", "Integration")]
-    public class OfTypeInsertOneGeneratesIdTests
+    [Fact]
+    public void InsertOne_to_oftype_collection_should_generate_id()
     {
-        // public methods
-        [Fact]
-        public void InsertOne_to_oftype_collection_should_generate_id()
-        {
-            var collectionNamespace = CoreTestConfiguration.GetCollectionNamespaceForTestClass(typeof(OfTypeInsertOneGeneratesIdTests));
-            var databaseName = collectionNamespace.DatabaseNamespace.DatabaseName;
-            var collectionName = collectionNamespace.CollectionName;
-            var client = DriverTestConfiguration.Client;
-            var database = client.GetDatabase(databaseName);
-            var collection = database.GetCollection<C>(collectionName);
-            var ofTypeCollection = collection.OfType<D>();
-            database.DropCollection(collectionName);
-            var document = new D { X = 1 };
+        var collectionNamespace = CoreTestConfiguration.GetCollectionNamespaceForTestClass(typeof(OfTypeInsertOneGeneratesIdTests));
+        var databaseName = collectionNamespace.DatabaseNamespace.DatabaseName;
+        var collectionName = collectionNamespace.CollectionName;
+        var client = DriverTestConfiguration.Client;
+        var database = client.GetDatabase(databaseName);
+        var collection = database.GetCollection<C>(collectionName);
+        var ofTypeCollection = collection.OfType<D>();
+        database.DropCollection(collectionName);
+        var document = new D { X = 1 };
 
-            ofTypeCollection.InsertOne(document);
+        ofTypeCollection.InsertOne(document);
 
-            var insertedDocuments = collection.FindSync("{}").ToList();
-            insertedDocuments.Count.Should().Be(1);
-            insertedDocuments[0].Should().BeOfType<D>();
-            var insertedDocument = (D)insertedDocuments[0];
-            insertedDocument.Id.Should().NotBe(ObjectId.Empty);
-            insertedDocument.X.Should().Be(1);
-        }
+        var insertedDocuments = collection.FindSync("{}").ToList();
+        insertedDocuments.Count.Should().Be(1);
+        insertedDocuments[0].Should().BeOfType<D>();
+        var insertedDocument = (D)insertedDocuments[0];
+        insertedDocument.Id.Should().NotBe(ObjectId.Empty);
+        insertedDocument.X.Should().Be(1);
+    }
 
-        // nested types
-        [BsonDiscriminator(RootClass = true)]
-        [BsonKnownTypes(typeof(D))]
-        public class C
-        {
-            public ObjectId Id { get; set; }
-        }
+    [BsonDiscriminator(RootClass = true)]
+    [BsonKnownTypes(typeof(D))]
+    public class C
+    {
+        public ObjectId Id { get; set; }
+    }
 
-        public class D : C
-        {
-            public int X { get; set; }
-        }
+    public class D : C
+    {
+        public int X { get; set; }
     }
 }

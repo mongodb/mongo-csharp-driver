@@ -19,192 +19,184 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Driver.Core.Bindings;
 
-namespace MongoDB.Driver.GridFS
+namespace MongoDB.Driver.GridFS;
+
+internal abstract class GridFSDownloadStreamBase<TFileId> : GridFSDownloadStream<TFileId>
 {
-    internal abstract class GridFSDownloadStreamBase<TFileId> : GridFSDownloadStream<TFileId>
+    private readonly IReadBinding _binding;
+    private readonly IGridFSBucket<TFileId> _bucket;
+    private bool _closed;
+    private bool _disposed;
+    private readonly GridFSFileInfo<TFileId> _fileInfo;
+
+    protected GridFSDownloadStreamBase(
+        IGridFSBucket<TFileId> bucket,
+        IReadBinding binding,
+        GridFSFileInfo<TFileId> fileInfo)
     {
-        // private fields
-        private readonly IReadBinding _binding;
-        private readonly IGridFSBucket<TFileId> _bucket;
-        private bool _closed;
-        private bool _disposed;
-        private readonly GridFSFileInfo<TFileId> _fileInfo;
+        _bucket = bucket;
+        _binding = binding;
+        _fileInfo = fileInfo;
+    }
 
-        // constructors
-        protected GridFSDownloadStreamBase(
-            IGridFSBucket<TFileId> bucket,
-            IReadBinding binding,
-            GridFSFileInfo<TFileId> fileInfo)
+    public override bool CanRead
+    {
+        get { return true; }
+    }
+
+    public override bool CanWrite
+    {
+        get { return false; }
+    }
+
+    public override GridFSFileInfo<TFileId> FileInfo
+    {
+        get { return _fileInfo; }
+    }
+
+    public override long Length
+    {
+        get { return _fileInfo.Length; }
+    }
+
+    protected IReadBinding Binding
+    {
+        get { return _binding; }
+    }
+
+    protected IGridFSBucket<TFileId> Bucket
+    {
+        get { return _bucket; }
+    }
+
+    public override void Close(CancellationToken cancellationToken)
+    {
+        try
         {
-            _bucket = bucket;
-            _binding = binding;
-            _fileInfo = fileInfo;
+            CloseIfNotAlreadyClosed(cancellationToken);
         }
-
-        // public properties
-        public override bool CanRead
+        finally
         {
-            get { return true; }
+            Dispose();
         }
+    }
 
-        public override bool CanWrite
+    public override async Task CloseAsync(CancellationToken cancellationToken = default(CancellationToken))
+    {
+        try
         {
-            get { return false; }
+            await CloseIfNotAlreadyClosedAsync(cancellationToken).ConfigureAwait(false);
         }
-
-        public override GridFSFileInfo<TFileId> FileInfo
+        finally
         {
-            get { return _fileInfo; }
+            Dispose();
         }
+    }
 
-        public override long Length
-        {
-            get { return _fileInfo.Length; }
-        }
+    public override void Flush()
+    {
+        // CSHARP-4377: Flush on read-only stream should be a NOP
+    }
 
-        // protected properties
-        protected IReadBinding Binding
-        {
-            get { return _binding; }
-        }
+    public override Task FlushAsync(CancellationToken cancellationToken)
+    {
+        // CSHARP-4377: Flush on read-only stream should be a NOP
+        return Task.CompletedTask;
+    }
 
-        protected IGridFSBucket<TFileId> Bucket
-        {
-            get { return _bucket; }
-        }
+    public override void SetLength(long value)
+    {
+        throw new NotSupportedException();
+    }
 
-        // public methods
-        public override void Close(CancellationToken cancellationToken)
+    public override void Write(byte[] buffer, int offset, int count)
+    {
+        throw new NotSupportedException();
+    }
+
+    public override Task WriteAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+    {
+        throw new NotSupportedException();
+    }
+
+    protected void CloseIfNotAlreadyClosedFromDispose(bool disposing)
+    {
+        if (disposing)
         {
             try
             {
-                CloseIfNotAlreadyClosed(cancellationToken);
+                CloseIfNotAlreadyClosed(CancellationToken.None);
             }
-            finally
+            catch
             {
-                Dispose();
+                // ignore exceptions when calling CloseIfNotAlreadyClosed from Dispose
             }
         }
+    }
 
-        public override async Task CloseAsync(CancellationToken cancellationToken = default(CancellationToken))
-        {
-            try
-            {
-                await CloseIfNotAlreadyClosedAsync(cancellationToken).ConfigureAwait(false);
-            }
-            finally
-            {
-                Dispose();
-            }
-        }
+    protected virtual void CloseImplementation(CancellationToken cancellationToken)
+    {
+        // override in subclass if there is anything to do
+    }
 
-        public override void Flush()
-        {
-            // CSHARP-4377: Flush on read-only stream should be a NOP
-        }
+    protected virtual Task CloseImplementationAsync(CancellationToken cancellationToken)
+    {
+        // override in subclass if there is anything to do
+        CloseImplementation(cancellationToken);
+        return Task.FromResult(true);
+    }
 
-        public override Task FlushAsync(CancellationToken cancellationToken)
-        {
-            // CSHARP-4377: Flush on read-only stream should be a NOP
-            return Task.CompletedTask;
-        }
+    protected override void Dispose(bool disposing)
+    {
+        CloseIfNotAlreadyClosedFromDispose(disposing);
 
-        public override void SetLength(long value)
-        {
-            throw new NotSupportedException();
-        }
-
-        public override void Write(byte[] buffer, int offset, int count)
-        {
-            throw new NotSupportedException();
-        }
-
-        public override Task WriteAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
-        {
-            throw new NotSupportedException();
-        }
-
-        // protected methods
-        protected void CloseIfNotAlreadyClosedFromDispose(bool disposing)
+        if (!_disposed)
         {
             if (disposing)
             {
-                try
-                {
-                    CloseIfNotAlreadyClosed(CancellationToken.None);
-                }
-                catch
-                {
-                    // ignore exceptions when calling CloseIfNotAlreadyClosed from Dispose
-                }
-            }
-        }
-
-        protected virtual void CloseImplementation(CancellationToken cancellationToken)
-        {
-            // override in subclass if there is anything to do
-        }
-
-        protected virtual Task CloseImplementationAsync(CancellationToken cancellationToken)
-        {
-            // override in subclass if there is anything to do
-            CloseImplementation(cancellationToken);
-            return Task.FromResult(true);
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            CloseIfNotAlreadyClosedFromDispose(disposing);
-
-            if (!_disposed)
-            {
-                if (disposing)
-                {
-                    _binding.Dispose();
-                }
-
-                _disposed = true;
+                _binding.Dispose();
             }
 
-            base.Dispose(disposing);
+            _disposed = true;
         }
 
-        protected virtual void ThrowIfDisposed()
+        base.Dispose(disposing);
+    }
+
+    protected virtual void ThrowIfDisposed()
+    {
+        if (_disposed)
         {
-            if (_disposed)
+            throw new ObjectDisposedException(GetType().Name);
+        }
+    }
+
+    private void CloseIfNotAlreadyClosed(CancellationToken cancellationToken)
+    {
+        if (!_closed)
+        {
+            try
             {
-                throw new ObjectDisposedException(GetType().Name);
+                CloseImplementation(cancellationToken);
+            }
+            finally
+            {
+                _closed = true;
             }
         }
+    }
 
-        // private methods
-        private void CloseIfNotAlreadyClosed(CancellationToken cancellationToken)
+    private async Task CloseIfNotAlreadyClosedAsync(CancellationToken cancellationToken)
+    {
+        if (!_closed)
         {
-            if (!_closed)
+            try
             {
-                try
-                {
-                    CloseImplementation(cancellationToken);
-                }
-                finally
-                {
-                    _closed = true;
-                }
+                await CloseImplementationAsync(cancellationToken).ConfigureAwait(false);
             }
-        }
-
-        private async Task CloseIfNotAlreadyClosedAsync(CancellationToken cancellationToken)
-        {
-            if (!_closed)
+            finally
             {
-                try
-                {
-                    await CloseImplementationAsync(cancellationToken).ConfigureAwait(false);
-                }
-                finally
-                {
-                    _closed = true;
-                }
+                _closed = true;
             }
         }
     }

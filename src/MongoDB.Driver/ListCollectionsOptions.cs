@@ -17,55 +17,52 @@ using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Options for a list collections operation.
+/// </summary>
+public sealed class ListCollectionsOptions
 {
+    private int? _batchSize;
+    private BsonValue _comment;
+    private FilterDefinition<BsonDocument> _filter;
+    private TimeSpan? _timeout;
+
     /// <summary>
-    /// Options for a list collections operation.
+    /// Gets or sets the batch size.
     /// </summary>
-    public sealed class ListCollectionsOptions
+    public int? BatchSize
     {
-        // fields
-        private int? _batchSize;
-        private BsonValue _comment;
-        private FilterDefinition<BsonDocument> _filter;
-        private TimeSpan? _timeout;
+        get { return _batchSize; }
+        set { _batchSize = value; }
+    }
 
-        // properties
-        /// <summary>
-        /// Gets or sets the batch size.
-        /// </summary>
-        public int? BatchSize
-        {
-            get { return _batchSize; }
-            set { _batchSize = value; }
-        }
+    /// <summary>
+    /// Gets or sets the comment.
+    /// </summary>
+    public BsonValue Comment
+    {
+        get { return _comment; }
+        set { _comment = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets the comment.
-        /// </summary>
-        public BsonValue Comment
-        {
-            get { return _comment; }
-            set { _comment = value; }
-        }
+    /// <summary>
+    /// Gets or sets the filter.
+    /// </summary>
+    public FilterDefinition<BsonDocument> Filter
+    {
+        get { return _filter; }
+        set { _filter = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets the filter.
-        /// </summary>
-        public FilterDefinition<BsonDocument> Filter
-        {
-            get { return _filter; }
-            set { _filter = value; }
-        }
-
-        /// <summary>
-        /// Gets or sets the operation timeout.
-        /// </summary>
-        // TODO: CSOT: Make it public when CSOT will be ready for GA
-        internal TimeSpan? Timeout
-        {
-            get => _timeout;
-            set => _timeout = Ensure.IsNullOrValidTimeout(value, nameof(Timeout));
-        }
+    /// <summary>
+    /// Gets or sets the operation timeout.
+    /// </summary>
+    // TODO: CSOT: Make it public when CSOT will be ready for GA
+    internal TimeSpan? Timeout
+    {
+        get => _timeout;
+        set => _timeout = Ensure.IsNullOrValidTimeout(value, nameof(Timeout));
     }
 }

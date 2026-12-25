@@ -17,78 +17,77 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Conventions;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Conventions
+namespace MongoDB.Bson.Tests.Serialization.Conventions;
+
+public class NamedIdConventionsTests
 {
-    public class NamedIdConventionsTests
+    private readonly NamedIdMemberConvention _subject;
+
+    public NamedIdConventionsTests()
     {
-        private readonly NamedIdMemberConvention _subject;
+        _subject = new NamedIdMemberConvention(new[] { "One", "Two" });
+    }
 
-        public NamedIdConventionsTests()
-        {
-            _subject = new NamedIdMemberConvention(new[] { "One", "Two" });
-        }
+    [Fact]
+    public void TestDoesNotMapIdWhenOneIsNotFound()
+    {
+        var classMap = new BsonClassMap<TestClass1>();
 
-        [Fact]
-        public void TestDoesNotMapIdWhenOneIsNotFound()
-        {
-            var classMap = new BsonClassMap<TestClass1>();
+        _subject.Apply(classMap);
 
-            _subject.Apply(classMap);
+        Assert.Null(classMap.IdMemberMap);
+    }
 
-            Assert.Null(classMap.IdMemberMap);
-        }
+    [Fact]
+    public void TestMapsIdWhenFirstNameExists()
+    {
+        var classMap = new BsonClassMap<TestClass2>();
 
-        [Fact]
-        public void TestMapsIdWhenFirstNameExists()
-        {
-            var classMap = new BsonClassMap<TestClass2>();
+        _subject.Apply(classMap);
 
-            _subject.Apply(classMap);
+        Assert.NotNull(classMap.IdMemberMap);
+    }
 
-            Assert.NotNull(classMap.IdMemberMap);
-        }
+    [Fact]
+    public void TestMapsIdWhenSecondNameExists()
+    {
+        var classMap = new BsonClassMap<TestClass3>();
 
-        [Fact]
-        public void TestMapsIdWhenSecondNameExists()
-        {
-            var classMap = new BsonClassMap<TestClass3>();
+        _subject.Apply(classMap);
 
-            _subject.Apply(classMap);
+        Assert.NotNull(classMap.IdMemberMap);
+    }
 
-            Assert.NotNull(classMap.IdMemberMap);
-        }
+    [Fact]
+    public void TestMapsIdWhenBothExist()
+    {
+        var classMap = new BsonClassMap<TestClass4>();
 
-        [Fact]
-        public void TestMapsIdWhenBothExist()
-        {
-            var classMap = new BsonClassMap<TestClass4>();
+        _subject.Apply(classMap);
 
-            _subject.Apply(classMap);
+        Assert.NotNull(classMap.IdMemberMap);
+        Assert.Equal("One", classMap.IdMemberMap.MemberName);
+    }
 
-            Assert.NotNull(classMap.IdMemberMap);
-            Assert.Equal("One", classMap.IdMemberMap.MemberName);
-        }
+    private class TestClass1
+    {
+        public int None { get; set; }
+    }
 
-        private class TestClass1
-        {
-            public int None { get; set; }
-        }
+    private class TestClass2
+    {
+        public int One { get; set; }
+    }
 
-        private class TestClass2
-        {
-            public int One { get; set; }
-        }
+    private class TestClass3
+    {
+        public int Two { get; set; }
+    }
 
-        private class TestClass3
-        {
-            public int Two { get; set; }
-        }
+    private class TestClass4
+    {
+        public int One { get; set; }
 
-        private class TestClass4
-        {
-            public int One { get; set; }
-
-            public int Two { get; set; }
-        }
+        public int Two { get; set; }
     }
 }

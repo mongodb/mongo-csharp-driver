@@ -19,762 +19,744 @@ using System.Collections.Generic;
 using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization.Options;
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for dictionaries.
+/// </summary>
+/// <typeparam name="TDictionary">The type of the dictionary.</typeparam>
+public abstract class DictionarySerializerBase<TDictionary> :
+    ClassSerializerBase<TDictionary>,
+    IBsonDocumentSerializer,
+    IBsonDictionarySerializer
+    where TDictionary : class, IDictionary
 {
-    /// <summary>
-    /// Represents a serializer for dictionaries.
-    /// </summary>
-    /// <typeparam name="TDictionary">The type of the dictionary.</typeparam>
-    public abstract class DictionarySerializerBase<TDictionary> :
-        ClassSerializerBase<TDictionary>,
-        IBsonDocumentSerializer,
-        IBsonDictionarySerializer
-        where TDictionary : class, IDictionary
+    private static class Flags
     {
-        // private constants
-        private static class Flags
+        public const long Key = 1;
+        public const long Value = 2;
+    }
+
+    private readonly DictionaryRepresentation _dictionaryRepresentation;
+    private readonly SerializerHelper _helper;
+    private readonly IBsonSerializer _keySerializer;
+    private readonly IBsonSerializer _valueSerializer;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="DictionarySerializerBase{TDictionary}"/> class.
+    /// </summary>
+    public DictionarySerializerBase()
+        : this(DictionaryRepresentation.Document)
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="DictionarySerializerBase{TDictionary}"/> class.
+    /// </summary>
+    /// <param name="dictionaryRepresentation">The dictionary representation.</param>
+    public DictionarySerializerBase(DictionaryRepresentation dictionaryRepresentation)
+        : this(BsonSerializationDomain.Default, dictionaryRepresentation)
+    {
+    }
+
+    internal DictionarySerializerBase(IBsonSerializationDomain serializationDomain, DictionaryRepresentation dictionaryRepresentation)
+        : this(dictionaryRepresentation, serializationDomain.LookupSerializer<object>(), serializationDomain.LookupSerializer<object>())
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="DictionarySerializerBase{TDictionary}"/> class.
+    /// </summary>
+    /// <param name="dictionaryRepresentation">The dictionary representation.</param>
+    /// <param name="keySerializer">The key serializer.</param>
+    /// <param name="valueSerializer">The value serializer.</param>
+    public DictionarySerializerBase(DictionaryRepresentation dictionaryRepresentation, IBsonSerializer keySerializer, IBsonSerializer valueSerializer)
+    {
+        _dictionaryRepresentation = dictionaryRepresentation;
+        _keySerializer = keySerializer;
+        _valueSerializer = valueSerializer;
+
+        _helper = new SerializerHelper
+        (
+            new SerializerHelper.Member("k", Flags.Key),
+            new SerializerHelper.Member("v", Flags.Value)
+        );
+    }
+
+    /// <summary>
+    /// Gets the dictionary representation.
+    /// </summary>
+    /// <value>
+    /// The dictionary representation.
+    /// </value>
+    public DictionaryRepresentation DictionaryRepresentation
+    {
+        get { return _dictionaryRepresentation; }
+    }
+
+    /// <summary>
+    /// Gets the key serializer.
+    /// </summary>
+    /// <value>
+    /// The key serializer.
+    /// </value>
+    public IBsonSerializer KeySerializer
+    {
+        get { return _keySerializer; }
+    }
+
+    /// <summary>
+    /// Gets the value serializer.
+    /// </summary>
+    /// <value>
+    /// The value serializer.
+    /// </value>
+    public IBsonSerializer ValueSerializer
+    {
+        get { return _valueSerializer; }
+    }
+
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return
+            base.Equals(obj) &&
+            obj is DictionarySerializerBase<TDictionary> other &&
+            _dictionaryRepresentation.Equals(other._dictionaryRepresentation) &&
+            object.Equals(_keySerializer, other._keySerializer) &&
+            object.Equals(_valueSerializer, other._valueSerializer);
+    }
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => 0;
+
+    /// <inheritdoc/>
+    public bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo)
+    {
+        if (_dictionaryRepresentation != DictionaryRepresentation.Document)
         {
-            public const long Key = 1;
-            public const long Value = 2;
+            serializationInfo = null;
+            return false;
         }
 
-        // private fields
-        private readonly DictionaryRepresentation _dictionaryRepresentation;
-        private readonly SerializerHelper _helper;
-        private readonly IBsonSerializer _keySerializer;
-        private readonly IBsonSerializer _valueSerializer;
+        serializationInfo = new BsonSerializationInfo(
+            memberName,
+            _valueSerializer,
+            _valueSerializer.ValueType);
+        return true;
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="DictionarySerializerBase{TDictionary}"/> class.
-        /// </summary>
-        public DictionarySerializerBase()
-            : this(DictionaryRepresentation.Document)
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    protected override TDictionary DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var bsonReader = context.Reader;
+        var bsonType = bsonReader.GetCurrentBsonType();
+        switch (bsonType)
         {
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="DictionarySerializerBase{TDictionary}"/> class.
-        /// </summary>
-        /// <param name="dictionaryRepresentation">The dictionary representation.</param>
-        public DictionarySerializerBase(DictionaryRepresentation dictionaryRepresentation)
-            : this(BsonSerializationDomain.Default, dictionaryRepresentation)
-        {
-        }
-
-        internal DictionarySerializerBase(IBsonSerializationDomain serializationDomain, DictionaryRepresentation dictionaryRepresentation)
-            : this(dictionaryRepresentation, serializationDomain.LookupSerializer<object>(), serializationDomain.LookupSerializer<object>())
-        {
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="DictionarySerializerBase{TDictionary}"/> class.
-        /// </summary>
-        /// <param name="dictionaryRepresentation">The dictionary representation.</param>
-        /// <param name="keySerializer">The key serializer.</param>
-        /// <param name="valueSerializer">The value serializer.</param>
-        public DictionarySerializerBase(DictionaryRepresentation dictionaryRepresentation, IBsonSerializer keySerializer, IBsonSerializer valueSerializer)
-        {
-            _dictionaryRepresentation = dictionaryRepresentation;
-            _keySerializer = keySerializer;
-            _valueSerializer = valueSerializer;
-
-            _helper = new SerializerHelper
-            (
-                new SerializerHelper.Member("k", Flags.Key),
-                new SerializerHelper.Member("v", Flags.Value)
-            );
-        }
-
-        // public properties
-        /// <summary>
-        /// Gets the dictionary representation.
-        /// </summary>
-        /// <value>
-        /// The dictionary representation.
-        /// </value>
-        public DictionaryRepresentation DictionaryRepresentation
-        {
-            get { return _dictionaryRepresentation; }
-        }
-
-        /// <summary>
-        /// Gets the key serializer.
-        /// </summary>
-        /// <value>
-        /// The key serializer.
-        /// </value>
-        public IBsonSerializer KeySerializer
-        {
-            get { return _keySerializer; }
-        }
-
-        /// <summary>
-        /// Gets the value serializer.
-        /// </summary>
-        /// <value>
-        /// The value serializer.
-        /// </value>
-        public IBsonSerializer ValueSerializer
-        {
-            get { return _valueSerializer; }
-        }
-
-        // public methods
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
-        {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return
-                base.Equals(obj) &&
-                obj is DictionarySerializerBase<TDictionary> other &&
-                _dictionaryRepresentation.Equals(other._dictionaryRepresentation) &&
-                object.Equals(_keySerializer, other._keySerializer) &&
-                object.Equals(_valueSerializer, other._valueSerializer);
-        }
-
-        /// <inheritdoc/>
-        public override int GetHashCode() => 0;
-
-        /// <inheritdoc/>
-        public bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo)
-        {
-            if (_dictionaryRepresentation != DictionaryRepresentation.Document)
-            {
-                serializationInfo = null;
-                return false;
-            }
-
-            serializationInfo = new BsonSerializationInfo(
-                memberName,
-                _valueSerializer,
-                _valueSerializer.ValueType);
-            return true;
-        }
-
-        // protected methods
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        protected override TDictionary DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var bsonReader = context.Reader;
-            var bsonType = bsonReader.GetCurrentBsonType();
-            switch (bsonType)
-            {
-                case BsonType.Array:
-                    return DeserializeArrayRepresentation(context);
-                case BsonType.Document:
-                    return DeserializeDocumentRepresentation(context);
-                default:
-                    throw CreateCannotDeserializeFromBsonTypeException(bsonType);
-            }
-        }
-
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The object.</param>
-        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, TDictionary value)
-        {
-            var bsonWriter = context.Writer;
-
-            switch (_dictionaryRepresentation)
-            {
-                case DictionaryRepresentation.Document:
-                    SerializeDocumentRepresentation(context, value);
-                    break;
-
-                case DictionaryRepresentation.ArrayOfArrays:
-                    SerializeArrayOfArraysRepresentation(context, value);
-                    break;
-
-                case DictionaryRepresentation.ArrayOfDocuments:
-                    SerializeArrayOfDocumentsRepresentation(context, value);
-                    break;
-
-                default:
-                    var message = string.Format("'{0}' is not a valid IDictionary representation.", _dictionaryRepresentation);
-                    throw new BsonSerializationException(message);
-            }
-        }
-
-        // protected methods
-        /// <summary>
-        /// Creates the instance.
-        /// </summary>
-        /// <returns>The instance.</returns>
-        protected abstract TDictionary CreateInstance();
-
-        // private methods
-        private TDictionary DeserializeArrayRepresentation(BsonDeserializationContext context)
-        {
-            var dictionary = CreateInstance();
-
-            var bsonReader = context.Reader;
-            bsonReader.ReadStartArray();
-            while (bsonReader.ReadBsonType() != BsonType.EndOfDocument)
-            {
-                object key;
-                object value;
-
-                var bsonType = bsonReader.GetCurrentBsonType();
-                switch (bsonType)
-                {
-                    case BsonType.Array:
-                        bsonReader.ReadStartArray();
-                        key = _keySerializer.Deserialize(context);
-                        value = _valueSerializer.Deserialize(context);
-                        bsonReader.ReadEndArray();
-                        break;
-
-                    case BsonType.Document:
-                        key = null;
-                        value = null;
-                        _helper.DeserializeMembers(context, (elementName, flag) =>
-                        {
-                            switch (flag)
-                            {
-                                case Flags.Key: key = _keySerializer.Deserialize(context); break;
-                                case Flags.Value: value = _valueSerializer.Deserialize(context); break;
-                            }
-                        });
-                        break;
-
-                    default:
-                        throw CreateCannotDeserializeFromBsonTypeException(bsonType);
-                }
-
-                dictionary.Add(key, value);
-            }
-            bsonReader.ReadEndArray();
-
-            return dictionary;
-        }
-
-        private TDictionary DeserializeDocumentRepresentation(BsonDeserializationContext context)
-        {
-            var dictionary = CreateInstance();
-            var bsonReader = context.Reader;
-            bsonReader.ReadStartDocument();
-            while (bsonReader.ReadBsonType() != BsonType.EndOfDocument)
-            {
-                var key = DeserializeKeyString(bsonReader.ReadName());
-                var value = _valueSerializer.Deserialize(context);
-                dictionary.Add(key, value);
-            }
-            bsonReader.ReadEndDocument();
-            return dictionary;
-        }
-
-        private object DeserializeKeyString(string keyString)
-        {
-            var keyDocument = new BsonDocument("k", keyString);
-            using (var keyReader = new BsonDocumentReader(keyDocument))
-            {
-                var context = BsonDeserializationContext.CreateRoot(keyReader);
-                keyReader.ReadStartDocument();
-                keyReader.ReadName("k");
-                var key = _keySerializer.Deserialize(context);
-                keyReader.ReadEndDocument();
-                return key;
-            }
-        }
-
-        private void SerializeArrayOfArraysRepresentation(BsonSerializationContext context, TDictionary value)
-        {
-            var bsonWriter = context.Writer;
-            bsonWriter.WriteStartArray();
-            foreach (DictionaryEntry dictionaryEntry in value)
-            {
-                bsonWriter.WriteStartArray();
-                _keySerializer.Serialize(context, dictionaryEntry.Key);
-                _valueSerializer.Serialize(context, dictionaryEntry.Value);
-                bsonWriter.WriteEndArray();
-            }
-            bsonWriter.WriteEndArray();
-        }
-
-        private void SerializeArrayOfDocumentsRepresentation(BsonSerializationContext context, TDictionary value)
-        {
-            var bsonWriter = context.Writer;
-            bsonWriter.WriteStartArray();
-            foreach (DictionaryEntry dictionaryEntry in value)
-            {
-                bsonWriter.WriteStartDocument();
-                bsonWriter.WriteName("k");
-                _keySerializer.Serialize(context, dictionaryEntry.Key);
-                bsonWriter.WriteName("v");
-                _valueSerializer.Serialize(context, dictionaryEntry.Value);
-                bsonWriter.WriteEndDocument();
-            }
-            bsonWriter.WriteEndArray();
-        }
-
-        private void SerializeDocumentRepresentation(BsonSerializationContext context, TDictionary value)
-        {
-            var bsonWriter = context.Writer;
-            bsonWriter.WriteStartDocument();
-            foreach (DictionaryEntry dictionaryEntry in value)
-            {
-                bsonWriter.WriteName(SerializeKeyString(dictionaryEntry.Key));
-                _valueSerializer.Serialize(context, dictionaryEntry.Value);
-            }
-            bsonWriter.WriteEndDocument();
-        }
-
-        private string SerializeKeyString(object key)
-        {
-            var keyDocument = new BsonDocument();
-            using (var keyWriter = new BsonDocumentWriter(keyDocument))
-            {
-                var context = BsonSerializationContext.CreateRoot(keyWriter);
-                keyWriter.WriteStartDocument();
-                keyWriter.WriteName("k");
-                _keySerializer.Serialize(context, key);
-                keyWriter.WriteEndDocument();
-            }
-
-            var keyValue = keyDocument["k"];
-            if (keyValue.BsonType != BsonType.String)
-            {
-                throw new BsonSerializationException("When using DictionaryRepresentation.Document key values must serialize as strings.");
-            }
-
-            return (string)keyValue;
+            case BsonType.Array:
+                return DeserializeArrayRepresentation(context);
+            case BsonType.Document:
+                return DeserializeDocumentRepresentation(context);
+            default:
+                throw CreateCannotDeserializeFromBsonTypeException(bsonType);
         }
     }
 
     /// <summary>
-    /// Represents a serializer for dictionaries.
+    /// Serializes a value.
     /// </summary>
-    /// <typeparam name="TDictionary">The type of the dictionary.</typeparam>
-    /// <typeparam name="TKey">The type of the keys.</typeparam>
-    /// <typeparam name="TValue">The type of the values.</typeparam>
-    public abstract class DictionarySerializerBase<TDictionary, TKey, TValue> :
-        ClassSerializerBase<TDictionary>,
-        IBsonArraySerializer,
-        IBsonDocumentSerializer,
-        IBsonDictionarySerializer
-        where TDictionary : class, IEnumerable<KeyValuePair<TKey, TValue>>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The object.</param>
+    protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, TDictionary value)
     {
-        // private constants
-        private static class Flags
+        var bsonWriter = context.Writer;
+
+        switch (_dictionaryRepresentation)
         {
-            public const long Key = 1;
-            public const long Value = 2;
+            case DictionaryRepresentation.Document:
+                SerializeDocumentRepresentation(context, value);
+                break;
+
+            case DictionaryRepresentation.ArrayOfArrays:
+                SerializeArrayOfArraysRepresentation(context, value);
+                break;
+
+            case DictionaryRepresentation.ArrayOfDocuments:
+                SerializeArrayOfDocumentsRepresentation(context, value);
+                break;
+
+            default:
+                var message = string.Format("'{0}' is not a valid IDictionary representation.", _dictionaryRepresentation);
+                throw new BsonSerializationException(message);
         }
+    }
 
-        // private fields
-        private readonly DictionaryRepresentation _dictionaryRepresentation;
-        private readonly SerializerHelper _helper;
-        private protected readonly Lazy<IBsonSerializer<TKey>> _lazyKeySerializer;
-        private protected readonly Lazy<IBsonSerializer<TValue>> _lazyValueSerializer;
+    /// <summary>
+    /// Creates the instance.
+    /// </summary>
+    /// <returns>The instance.</returns>
+    protected abstract TDictionary CreateInstance();
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="DictionarySerializerBase{TDictionary, TKey, TValue}"/> class.
-        /// </summary>
-        public DictionarySerializerBase()
-            : this(DictionaryRepresentation.Document)
+    private TDictionary DeserializeArrayRepresentation(BsonDeserializationContext context)
+    {
+        var dictionary = CreateInstance();
+
+        var bsonReader = context.Reader;
+        bsonReader.ReadStartArray();
+        while (bsonReader.ReadBsonType() != BsonType.EndOfDocument)
         {
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="DictionarySerializerBase{TDictionary, TKey, TValue}" /> class.
-        /// </summary>
-        /// <param name="dictionaryRepresentation">The dictionary representation.</param>
-        public DictionarySerializerBase(DictionaryRepresentation dictionaryRepresentation)
-            : this(BsonSerializationDomain.Default, dictionaryRepresentation)
-        {
-        }
-
-        internal DictionarySerializerBase(IBsonSerializationDomain serializationDomain, DictionaryRepresentation dictionaryRepresentation)
-            : this(dictionaryRepresentation, serializationDomain.SerializerRegistry)
-        {
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="DictionarySerializerBase{TDictionary, TKey, TValue}" /> class.
-        /// </summary>
-        /// <param name="dictionaryRepresentation">The dictionary representation.</param>
-        /// <param name="keySerializer">The key serializer.</param>
-        /// <param name="valueSerializer">The value serializer.</param>
-        public DictionarySerializerBase(DictionaryRepresentation dictionaryRepresentation, IBsonSerializer<TKey> keySerializer, IBsonSerializer<TValue> valueSerializer)
-            : this(
-                dictionaryRepresentation,
-                new Lazy<IBsonSerializer<TKey>>(() => keySerializer),
-                new Lazy<IBsonSerializer<TValue>>(() => valueSerializer))
-        {
-            if (keySerializer == null)
-            {
-                throw new ArgumentNullException("keySerializer");
-            }
-            if (valueSerializer == null)
-            {
-                throw new ArgumentNullException("valueSerializer");
-            }
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="DictionarySerializerBase{TDictionary, TKey, TValue}" /> class.
-        /// </summary>
-        /// <param name="dictionaryRepresentation">The dictionary representation.</param>
-        /// <param name="serializerRegistry">The serializer registry.</param>
-        public DictionarySerializerBase(DictionaryRepresentation dictionaryRepresentation, IBsonSerializerRegistry serializerRegistry)
-            : this(
-                dictionaryRepresentation,
-                new Lazy<IBsonSerializer<TKey>>(() => serializerRegistry.GetSerializer<TKey>()),
-                new Lazy<IBsonSerializer<TValue>>(() => serializerRegistry.GetSerializer<TValue>()))
-        {
-            if (serializerRegistry == null)
-            {
-                throw new ArgumentNullException("serializerRegistry");
-            }
-        }
-
-        private protected DictionarySerializerBase(
-            DictionaryRepresentation dictionaryRepresentation,
-            Lazy<IBsonSerializer<TKey>> lazyKeySerializer,
-            Lazy<IBsonSerializer<TValue>> lazyValueSerializer)
-        {
-            _dictionaryRepresentation = dictionaryRepresentation;
-            _lazyKeySerializer = lazyKeySerializer;
-            _lazyValueSerializer = lazyValueSerializer;
-
-            _helper = new SerializerHelper
-            (
-                new SerializerHelper.Member("k", Flags.Key),
-                new SerializerHelper.Member("v", Flags.Value)
-            );
-        }
-
-        // public properties
-        /// <summary>
-        /// Gets the dictionary representation.
-        /// </summary>
-        /// <value>
-        /// The dictionary representation.
-        /// </value>
-        public DictionaryRepresentation DictionaryRepresentation
-        {
-            get { return _dictionaryRepresentation; }
-        }
-
-        /// <summary>
-        /// Gets the key serializer.
-        /// </summary>
-        /// <value>
-        /// The key serializer.
-        /// </value>
-        public IBsonSerializer<TKey> KeySerializer
-        {
-            get { return _lazyKeySerializer.Value; }
-        }
-
-        /// <summary>
-        /// Gets the value serializer.
-        /// </summary>
-        /// <value>
-        /// The value serializer.
-        /// </value>
-        public IBsonSerializer<TValue> ValueSerializer
-        {
-            get { return _lazyValueSerializer.Value; }
-        }
-
-        // public methods
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
-        {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return
-                base.Equals(obj) &&
-                obj is DictionarySerializerBase<TDictionary, TKey, TValue> other &&
-                _dictionaryRepresentation.Equals(other._dictionaryRepresentation) &&
-                object.Equals(_lazyKeySerializer.Value, other._lazyKeySerializer.Value) &&
-                object.Equals(_lazyValueSerializer.Value, other._lazyValueSerializer.Value);
-        }
-
-        /// <inheritdoc/>
-        public override int GetHashCode() => 0;
-
-        /// <inheritdoc/>
-        public bool TryGetItemSerializationInfo(out BsonSerializationInfo serializationInfo)
-        {
-            if (_dictionaryRepresentation == DictionaryRepresentation.Document && !IsNumericType(typeof(TKey)))
-            {
-                serializationInfo = null;
-                return false;
-            }
-
-            var representation = _dictionaryRepresentation == DictionaryRepresentation.ArrayOfArrays
-                ? BsonType.Array
-                : BsonType.Document;
-            var keySerializer = _lazyKeySerializer.Value;
-            var valueSerializer = _lazyValueSerializer.Value;
-            var keyValuePairSerializer = new KeyValuePairSerializer<TKey, TValue>(representation, keySerializer, valueSerializer);
-
-            serializationInfo = new BsonSerializationInfo(null, keyValuePairSerializer, keyValuePairSerializer.ValueType);
-            return true;
-        }
-
-        private static bool IsNumericType(Type type)
-        {
-            return type == typeof(int) || type == typeof(long) ||
-                   type == typeof(short) || type == typeof(byte) ||
-                   type == typeof(uint) || type == typeof(ulong) ||
-                   type == typeof(ushort) || type == typeof(sbyte);
-        }
-
-        /// <inheritdoc/>
-        public bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo)
-        {
-            if (_dictionaryRepresentation != DictionaryRepresentation.Document)
-            {
-                serializationInfo = null;
-                return false;
-            }
-
-            serializationInfo = new BsonSerializationInfo(
-                memberName,
-                _lazyValueSerializer.Value,
-                _lazyValueSerializer.Value.ValueType);
-            return true;
-        }
-
-        // protected methods
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        protected override TDictionary DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var bsonReader = context.Reader;
+            object key;
+            object value;
 
             var bsonType = bsonReader.GetCurrentBsonType();
             switch (bsonType)
             {
                 case BsonType.Array:
-                    return DeserializeArrayRepresentation(context);
+                    bsonReader.ReadStartArray();
+                    key = _keySerializer.Deserialize(context);
+                    value = _valueSerializer.Deserialize(context);
+                    bsonReader.ReadEndArray();
+                    break;
+
                 case BsonType.Document:
-                    return DeserializeDocumentRepresentation(context);
+                    key = null;
+                    value = null;
+                    _helper.DeserializeMembers(context, (elementName, flag) =>
+                    {
+                        switch (flag)
+                        {
+                            case Flags.Key: key = _keySerializer.Deserialize(context); break;
+                            case Flags.Value: value = _valueSerializer.Deserialize(context); break;
+                        }
+                    });
+                    break;
+
                 default:
                     throw CreateCannotDeserializeFromBsonTypeException(bsonType);
             }
+
+            dictionary.Add(key, value);
+        }
+        bsonReader.ReadEndArray();
+
+        return dictionary;
+    }
+
+    private TDictionary DeserializeDocumentRepresentation(BsonDeserializationContext context)
+    {
+        var dictionary = CreateInstance();
+        var bsonReader = context.Reader;
+        bsonReader.ReadStartDocument();
+        while (bsonReader.ReadBsonType() != BsonType.EndOfDocument)
+        {
+            var key = DeserializeKeyString(bsonReader.ReadName());
+            var value = _valueSerializer.Deserialize(context);
+            dictionary.Add(key, value);
+        }
+        bsonReader.ReadEndDocument();
+        return dictionary;
+    }
+
+    private object DeserializeKeyString(string keyString)
+    {
+        var keyDocument = new BsonDocument("k", keyString);
+        using (var keyReader = new BsonDocumentReader(keyDocument))
+        {
+            var context = BsonDeserializationContext.CreateRoot(keyReader);
+            keyReader.ReadStartDocument();
+            keyReader.ReadName("k");
+            var key = _keySerializer.Deserialize(context);
+            keyReader.ReadEndDocument();
+            return key;
+        }
+    }
+
+    private void SerializeArrayOfArraysRepresentation(BsonSerializationContext context, TDictionary value)
+    {
+        var bsonWriter = context.Writer;
+        bsonWriter.WriteStartArray();
+        foreach (DictionaryEntry dictionaryEntry in value)
+        {
+            bsonWriter.WriteStartArray();
+            _keySerializer.Serialize(context, dictionaryEntry.Key);
+            _valueSerializer.Serialize(context, dictionaryEntry.Value);
+            bsonWriter.WriteEndArray();
+        }
+        bsonWriter.WriteEndArray();
+    }
+
+    private void SerializeArrayOfDocumentsRepresentation(BsonSerializationContext context, TDictionary value)
+    {
+        var bsonWriter = context.Writer;
+        bsonWriter.WriteStartArray();
+        foreach (DictionaryEntry dictionaryEntry in value)
+        {
+            bsonWriter.WriteStartDocument();
+            bsonWriter.WriteName("k");
+            _keySerializer.Serialize(context, dictionaryEntry.Key);
+            bsonWriter.WriteName("v");
+            _valueSerializer.Serialize(context, dictionaryEntry.Value);
+            bsonWriter.WriteEndDocument();
+        }
+        bsonWriter.WriteEndArray();
+    }
+
+    private void SerializeDocumentRepresentation(BsonSerializationContext context, TDictionary value)
+    {
+        var bsonWriter = context.Writer;
+        bsonWriter.WriteStartDocument();
+        foreach (DictionaryEntry dictionaryEntry in value)
+        {
+            bsonWriter.WriteName(SerializeKeyString(dictionaryEntry.Key));
+            _valueSerializer.Serialize(context, dictionaryEntry.Value);
+        }
+        bsonWriter.WriteEndDocument();
+    }
+
+    private string SerializeKeyString(object key)
+    {
+        var keyDocument = new BsonDocument();
+        using (var keyWriter = new BsonDocumentWriter(keyDocument))
+        {
+            var context = BsonSerializationContext.CreateRoot(keyWriter);
+            keyWriter.WriteStartDocument();
+            keyWriter.WriteName("k");
+            _keySerializer.Serialize(context, key);
+            keyWriter.WriteEndDocument();
         }
 
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The object.</param>
-        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, TDictionary value)
+        var keyValue = keyDocument["k"];
+        if (keyValue.BsonType != BsonType.String)
         {
-            var bsonWriter = context.Writer;
+            throw new BsonSerializationException("When using DictionaryRepresentation.Document key values must serialize as strings.");
+        }
 
-            switch (_dictionaryRepresentation)
+        return (string)keyValue;
+    }
+}
+
+/// <summary>
+/// Represents a serializer for dictionaries.
+/// </summary>
+/// <typeparam name="TDictionary">The type of the dictionary.</typeparam>
+/// <typeparam name="TKey">The type of the keys.</typeparam>
+/// <typeparam name="TValue">The type of the values.</typeparam>
+public abstract class DictionarySerializerBase<TDictionary, TKey, TValue> :
+    ClassSerializerBase<TDictionary>,
+    IBsonArraySerializer,
+    IBsonDocumentSerializer,
+    IBsonDictionarySerializer
+    where TDictionary : class, IEnumerable<KeyValuePair<TKey, TValue>>
+{
+    private static class Flags
+    {
+        public const long Key = 1;
+        public const long Value = 2;
+    }
+
+    private readonly DictionaryRepresentation _dictionaryRepresentation;
+    private readonly SerializerHelper _helper;
+    private protected readonly Lazy<IBsonSerializer<TKey>> _lazyKeySerializer;
+    private protected readonly Lazy<IBsonSerializer<TValue>> _lazyValueSerializer;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="DictionarySerializerBase{TDictionary, TKey, TValue}"/> class.
+    /// </summary>
+    public DictionarySerializerBase()
+        : this(DictionaryRepresentation.Document)
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="DictionarySerializerBase{TDictionary, TKey, TValue}" /> class.
+    /// </summary>
+    /// <param name="dictionaryRepresentation">The dictionary representation.</param>
+    public DictionarySerializerBase(DictionaryRepresentation dictionaryRepresentation)
+        : this(BsonSerializationDomain.Default, dictionaryRepresentation)
+    {
+    }
+
+    internal DictionarySerializerBase(IBsonSerializationDomain serializationDomain, DictionaryRepresentation dictionaryRepresentation)
+        : this(dictionaryRepresentation, serializationDomain.SerializerRegistry)
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="DictionarySerializerBase{TDictionary, TKey, TValue}" /> class.
+    /// </summary>
+    /// <param name="dictionaryRepresentation">The dictionary representation.</param>
+    /// <param name="keySerializer">The key serializer.</param>
+    /// <param name="valueSerializer">The value serializer.</param>
+    public DictionarySerializerBase(DictionaryRepresentation dictionaryRepresentation, IBsonSerializer<TKey> keySerializer, IBsonSerializer<TValue> valueSerializer)
+        : this(
+            dictionaryRepresentation,
+            new Lazy<IBsonSerializer<TKey>>(() => keySerializer),
+            new Lazy<IBsonSerializer<TValue>>(() => valueSerializer))
+    {
+        if (keySerializer == null)
+        {
+            throw new ArgumentNullException("keySerializer");
+        }
+        if (valueSerializer == null)
+        {
+            throw new ArgumentNullException("valueSerializer");
+        }
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="DictionarySerializerBase{TDictionary, TKey, TValue}" /> class.
+    /// </summary>
+    /// <param name="dictionaryRepresentation">The dictionary representation.</param>
+    /// <param name="serializerRegistry">The serializer registry.</param>
+    public DictionarySerializerBase(DictionaryRepresentation dictionaryRepresentation, IBsonSerializerRegistry serializerRegistry)
+        : this(
+            dictionaryRepresentation,
+            new Lazy<IBsonSerializer<TKey>>(() => serializerRegistry.GetSerializer<TKey>()),
+            new Lazy<IBsonSerializer<TValue>>(() => serializerRegistry.GetSerializer<TValue>()))
+    {
+        if (serializerRegistry == null)
+        {
+            throw new ArgumentNullException("serializerRegistry");
+        }
+    }
+
+    private protected DictionarySerializerBase(
+        DictionaryRepresentation dictionaryRepresentation,
+        Lazy<IBsonSerializer<TKey>> lazyKeySerializer,
+        Lazy<IBsonSerializer<TValue>> lazyValueSerializer)
+    {
+        _dictionaryRepresentation = dictionaryRepresentation;
+        _lazyKeySerializer = lazyKeySerializer;
+        _lazyValueSerializer = lazyValueSerializer;
+
+        _helper = new SerializerHelper
+        (
+            new SerializerHelper.Member("k", Flags.Key),
+            new SerializerHelper.Member("v", Flags.Value)
+        );
+    }
+
+    /// <summary>
+    /// Gets the dictionary representation.
+    /// </summary>
+    /// <value>
+    /// The dictionary representation.
+    /// </value>
+    public DictionaryRepresentation DictionaryRepresentation
+    {
+        get { return _dictionaryRepresentation; }
+    }
+
+    /// <summary>
+    /// Gets the key serializer.
+    /// </summary>
+    /// <value>
+    /// The key serializer.
+    /// </value>
+    public IBsonSerializer<TKey> KeySerializer
+    {
+        get { return _lazyKeySerializer.Value; }
+    }
+
+    /// <summary>
+    /// Gets the value serializer.
+    /// </summary>
+    /// <value>
+    /// The value serializer.
+    /// </value>
+    public IBsonSerializer<TValue> ValueSerializer
+    {
+        get { return _lazyValueSerializer.Value; }
+    }
+
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return
+            base.Equals(obj) &&
+            obj is DictionarySerializerBase<TDictionary, TKey, TValue> other &&
+            _dictionaryRepresentation.Equals(other._dictionaryRepresentation) &&
+            object.Equals(_lazyKeySerializer.Value, other._lazyKeySerializer.Value) &&
+            object.Equals(_lazyValueSerializer.Value, other._lazyValueSerializer.Value);
+    }
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => 0;
+
+    /// <inheritdoc/>
+    public bool TryGetItemSerializationInfo(out BsonSerializationInfo serializationInfo)
+    {
+        if (_dictionaryRepresentation == DictionaryRepresentation.Document && !IsNumericType(typeof(TKey)))
+        {
+            serializationInfo = null;
+            return false;
+        }
+
+        var representation = _dictionaryRepresentation == DictionaryRepresentation.ArrayOfArrays
+            ? BsonType.Array
+            : BsonType.Document;
+        var keySerializer = _lazyKeySerializer.Value;
+        var valueSerializer = _lazyValueSerializer.Value;
+        var keyValuePairSerializer = new KeyValuePairSerializer<TKey, TValue>(representation, keySerializer, valueSerializer);
+
+        serializationInfo = new BsonSerializationInfo(null, keyValuePairSerializer, keyValuePairSerializer.ValueType);
+        return true;
+    }
+
+    private static bool IsNumericType(Type type)
+    {
+        return type == typeof(int) || type == typeof(long) ||
+               type == typeof(short) || type == typeof(byte) ||
+               type == typeof(uint) || type == typeof(ulong) ||
+               type == typeof(ushort) || type == typeof(sbyte);
+    }
+
+    /// <inheritdoc/>
+    public bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo)
+    {
+        if (_dictionaryRepresentation != DictionaryRepresentation.Document)
+        {
+            serializationInfo = null;
+            return false;
+        }
+
+        serializationInfo = new BsonSerializationInfo(
+            memberName,
+            _lazyValueSerializer.Value,
+            _lazyValueSerializer.Value.ValueType);
+        return true;
+    }
+
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    protected override TDictionary DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var bsonReader = context.Reader;
+
+        var bsonType = bsonReader.GetCurrentBsonType();
+        switch (bsonType)
+        {
+            case BsonType.Array:
+                return DeserializeArrayRepresentation(context);
+            case BsonType.Document:
+                return DeserializeDocumentRepresentation(context);
+            default:
+                throw CreateCannotDeserializeFromBsonTypeException(bsonType);
+        }
+    }
+
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The object.</param>
+    protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, TDictionary value)
+    {
+        var bsonWriter = context.Writer;
+
+        switch (_dictionaryRepresentation)
+        {
+            case DictionaryRepresentation.Document:
+                SerializeDocumentRepresentation(context, value);
+                break;
+
+            case DictionaryRepresentation.ArrayOfArrays:
+                SerializeArrayOfArraysRepresentation(context, value);
+                break;
+
+            case DictionaryRepresentation.ArrayOfDocuments:
+                SerializeArrayOfDocumentsRepresentation(context, value);
+                break;
+
+            default:
+                var message = string.Format("'{0}' is not a valid IDictionary<{1}, {2}> representation.",
+                    _dictionaryRepresentation,
+                    BsonUtils.GetFriendlyTypeName(typeof(TKey)),
+                    BsonUtils.GetFriendlyTypeName(typeof(TValue)));
+                throw new BsonSerializationException(message);
+        }
+    }
+
+    /// <summary>
+    /// Creates an accumulator.
+    /// </summary>
+    /// <returns>The accumulator.</returns>
+    protected virtual ICollection<KeyValuePair<TKey, TValue>> CreateAccumulator()
+    {
+        throw new NotImplementedException();
+    }
+
+    /// <summary>
+    /// Finalizes an accumulator.
+    /// </summary>
+    /// <param name="accumulator">The accumulator to finalize</param>
+    /// <returns>The instance.</returns>
+    protected virtual TDictionary FinalizeAccumulator(ICollection<KeyValuePair<TKey, TValue>> accumulator)
+    {
+        return (TDictionary)accumulator;
+    }
+
+    private TDictionary DeserializeArrayRepresentation(BsonDeserializationContext context)
+    {
+
+        var accumulator = CreateAccumulator();
+        var bsonReader = context.Reader;
+        bsonReader.ReadStartArray();
+        while (bsonReader.ReadBsonType() != BsonType.EndOfDocument)
+        {
+            TKey key;
+            TValue value;
+
+            var bsonType = bsonReader.GetCurrentBsonType();
+            switch (bsonType)
             {
-                case DictionaryRepresentation.Document:
-                    SerializeDocumentRepresentation(context, value);
+                case BsonType.Array:
+                    bsonReader.ReadStartArray();
+                    key = _lazyKeySerializer.Value.Deserialize(context);
+                    value = _lazyValueSerializer.Value.Deserialize(context);
+                    bsonReader.ReadEndArray();
                     break;
 
-                case DictionaryRepresentation.ArrayOfArrays:
-                    SerializeArrayOfArraysRepresentation(context, value);
-                    break;
-
-                case DictionaryRepresentation.ArrayOfDocuments:
-                    SerializeArrayOfDocumentsRepresentation(context, value);
+                case BsonType.Document:
+                    key = default(TKey);
+                    value = default(TValue);
+                    _helper.DeserializeMembers(context, (elementName, flag) =>
+                    {
+                        switch (flag)
+                        {
+                            case Flags.Key: key = _lazyKeySerializer.Value.Deserialize(context); break;
+                            case Flags.Value: value = _lazyValueSerializer.Value.Deserialize(context); break;
+                        }
+                    });
                     break;
 
                 default:
-                    var message = string.Format("'{0}' is not a valid IDictionary<{1}, {2}> representation.",
-                        _dictionaryRepresentation,
-                        BsonUtils.GetFriendlyTypeName(typeof(TKey)),
-                        BsonUtils.GetFriendlyTypeName(typeof(TValue)));
-                    throw new BsonSerializationException(message);
+                    throw CreateCannotDeserializeFromBsonTypeException(bsonType);
             }
+
+            accumulator.Add(new KeyValuePair<TKey, TValue>(key, value));
         }
+        bsonReader.ReadEndArray();
 
-        // protected methods
-        /// <summary>
-        /// Creates an accumulator.
-        /// </summary>
-        /// <returns>The accumulator.</returns>
-        protected virtual ICollection<KeyValuePair<TKey, TValue>> CreateAccumulator()
+        return FinalizeAccumulator(accumulator);
+    }
+
+    private TDictionary DeserializeDocumentRepresentation(BsonDeserializationContext context)
+    {
+        var accumulator = CreateAccumulator();
+
+        var bsonReader = context.Reader;
+        bsonReader.ReadStartDocument();
+        while (bsonReader.ReadBsonType() != BsonType.EndOfDocument)
         {
-            throw new NotImplementedException();
+            var key = DeserializeKeyString(bsonReader.ReadName());
+            var value = _lazyValueSerializer.Value.Deserialize(context);
+            accumulator.Add(new KeyValuePair<TKey, TValue>(key, value));
         }
+        bsonReader.ReadEndDocument();
 
-        /// <summary>
-        /// Finalizes an accumulator.
-        /// </summary>
-        /// <param name="accumulator">The accumulator to finalize</param>
-        /// <returns>The instance.</returns>
-        protected virtual TDictionary FinalizeAccumulator(ICollection<KeyValuePair<TKey, TValue>> accumulator)
+        return FinalizeAccumulator(accumulator);
+    }
+
+    private TKey DeserializeKeyString(string keyString)
+    {
+        var keyDocument = new BsonDocument("k", keyString);
+        using (var keyReader = new BsonDocumentReader(keyDocument))
         {
-            return (TDictionary)accumulator;
+            var context = BsonDeserializationContext.CreateRoot(keyReader);
+            keyReader.ReadStartDocument();
+            keyReader.ReadName("k");
+            var key = _lazyKeySerializer.Value.Deserialize(context);
+            keyReader.ReadEndDocument();
+            return key;
         }
+    }
 
-        // private methods
-        private TDictionary DeserializeArrayRepresentation(BsonDeserializationContext context)
+    private void SerializeArrayOfArraysRepresentation(BsonSerializationContext context, TDictionary value)
+    {
+        var bsonWriter = context.Writer;
+        bsonWriter.WriteStartArray();
+        foreach (var keyValuePair in value)
         {
-
-            var accumulator = CreateAccumulator();
-            var bsonReader = context.Reader;
-            bsonReader.ReadStartArray();
-            while (bsonReader.ReadBsonType() != BsonType.EndOfDocument)
-            {
-                TKey key;
-                TValue value;
-
-                var bsonType = bsonReader.GetCurrentBsonType();
-                switch (bsonType)
-                {
-                    case BsonType.Array:
-                        bsonReader.ReadStartArray();
-                        key = _lazyKeySerializer.Value.Deserialize(context);
-                        value = _lazyValueSerializer.Value.Deserialize(context);
-                        bsonReader.ReadEndArray();
-                        break;
-
-                    case BsonType.Document:
-                        key = default(TKey);
-                        value = default(TValue);
-                        _helper.DeserializeMembers(context, (elementName, flag) =>
-                        {
-                            switch (flag)
-                            {
-                                case Flags.Key: key = _lazyKeySerializer.Value.Deserialize(context); break;
-                                case Flags.Value: value = _lazyValueSerializer.Value.Deserialize(context); break;
-                            }
-                        });
-                        break;
-
-                    default:
-                        throw CreateCannotDeserializeFromBsonTypeException(bsonType);
-                }
-
-                accumulator.Add(new KeyValuePair<TKey, TValue>(key, value));
-            }
-            bsonReader.ReadEndArray();
-
-            return FinalizeAccumulator(accumulator);
-        }
-
-        private TDictionary DeserializeDocumentRepresentation(BsonDeserializationContext context)
-        {
-            var accumulator = CreateAccumulator();
-
-            var bsonReader = context.Reader;
-            bsonReader.ReadStartDocument();
-            while (bsonReader.ReadBsonType() != BsonType.EndOfDocument)
-            {
-                var key = DeserializeKeyString(bsonReader.ReadName());
-                var value = _lazyValueSerializer.Value.Deserialize(context);
-                accumulator.Add(new KeyValuePair<TKey, TValue>(key, value));
-            }
-            bsonReader.ReadEndDocument();
-
-            return FinalizeAccumulator(accumulator);
-        }
-
-        private TKey DeserializeKeyString(string keyString)
-        {
-            var keyDocument = new BsonDocument("k", keyString);
-            using (var keyReader = new BsonDocumentReader(keyDocument))
-            {
-                var context = BsonDeserializationContext.CreateRoot(keyReader);
-                keyReader.ReadStartDocument();
-                keyReader.ReadName("k");
-                var key = _lazyKeySerializer.Value.Deserialize(context);
-                keyReader.ReadEndDocument();
-                return key;
-            }
-        }
-
-        private void SerializeArrayOfArraysRepresentation(BsonSerializationContext context, TDictionary value)
-        {
-            var bsonWriter = context.Writer;
             bsonWriter.WriteStartArray();
-            foreach (var keyValuePair in value)
-            {
-                bsonWriter.WriteStartArray();
-                _lazyKeySerializer.Value.Serialize(context, keyValuePair.Key);
-                _lazyValueSerializer.Value.Serialize(context, keyValuePair.Value);
-                bsonWriter.WriteEndArray();
-            }
+            _lazyKeySerializer.Value.Serialize(context, keyValuePair.Key);
+            _lazyValueSerializer.Value.Serialize(context, keyValuePair.Value);
             bsonWriter.WriteEndArray();
         }
+        bsonWriter.WriteEndArray();
+    }
 
-        private void SerializeArrayOfDocumentsRepresentation(BsonSerializationContext context, TDictionary value)
+    private void SerializeArrayOfDocumentsRepresentation(BsonSerializationContext context, TDictionary value)
+    {
+        var bsonWriter = context.Writer;
+        bsonWriter.WriteStartArray();
+        foreach (var keyValuePair in value)
         {
-            var bsonWriter = context.Writer;
-            bsonWriter.WriteStartArray();
-            foreach (var keyValuePair in value)
-            {
-                bsonWriter.WriteStartDocument();
-                bsonWriter.WriteName("k");
-                _lazyKeySerializer.Value.Serialize(context, keyValuePair.Key);
-                bsonWriter.WriteName("v");
-                _lazyValueSerializer.Value.Serialize(context, keyValuePair.Value);
-                bsonWriter.WriteEndDocument();
-            }
-            bsonWriter.WriteEndArray();
-        }
-
-        private void SerializeDocumentRepresentation(BsonSerializationContext context, TDictionary value)
-        {
-            var bsonWriter = context.Writer;
             bsonWriter.WriteStartDocument();
-            foreach (var keyValuePair in value)
-            {
-                bsonWriter.WriteName(SerializeKeyString(keyValuePair.Key));
-                _lazyValueSerializer.Value.Serialize(context, keyValuePair.Value);
-            }
+            bsonWriter.WriteName("k");
+            _lazyKeySerializer.Value.Serialize(context, keyValuePair.Key);
+            bsonWriter.WriteName("v");
+            _lazyValueSerializer.Value.Serialize(context, keyValuePair.Value);
             bsonWriter.WriteEndDocument();
         }
+        bsonWriter.WriteEndArray();
+    }
 
-        private string SerializeKeyString(TKey key)
+    private void SerializeDocumentRepresentation(BsonSerializationContext context, TDictionary value)
+    {
+        var bsonWriter = context.Writer;
+        bsonWriter.WriteStartDocument();
+        foreach (var keyValuePair in value)
         {
-            var keyDocument = new BsonDocument();
-            using (var keyWriter = new BsonDocumentWriter(keyDocument))
-            {
-                var context = BsonSerializationContext.CreateRoot(keyWriter);
-                keyWriter.WriteStartDocument();
-                keyWriter.WriteName("k");
-                _lazyKeySerializer.Value.Serialize(context, key);
-                keyWriter.WriteEndDocument();
-            }
+            bsonWriter.WriteName(SerializeKeyString(keyValuePair.Key));
+            _lazyValueSerializer.Value.Serialize(context, keyValuePair.Value);
+        }
+        bsonWriter.WriteEndDocument();
+    }
 
-            var keyValue = keyDocument["k"];
-            if (keyValue.BsonType != BsonType.String)
-            {
-                throw new BsonSerializationException("When using DictionaryRepresentation.Document key values must serialize as strings.");
-            }
-
-            return (string)keyValue;
+    private string SerializeKeyString(TKey key)
+    {
+        var keyDocument = new BsonDocument();
+        using (var keyWriter = new BsonDocumentWriter(keyDocument))
+        {
+            var context = BsonSerializationContext.CreateRoot(keyWriter);
+            keyWriter.WriteStartDocument();
+            keyWriter.WriteName("k");
+            _lazyKeySerializer.Value.Serialize(context, key);
+            keyWriter.WriteEndDocument();
         }
 
-        // explicit interface implementations
-        IBsonSerializer IBsonDictionarySerializer.KeySerializer
+        var keyValue = keyDocument["k"];
+        if (keyValue.BsonType != BsonType.String)
         {
-            get { return KeySerializer; }
+            throw new BsonSerializationException("When using DictionaryRepresentation.Document key values must serialize as strings.");
         }
 
-        IBsonSerializer IBsonDictionarySerializer.ValueSerializer
-        {
-            get { return ValueSerializer; }
-        }
+        return (string)keyValue;
+    }
+
+    IBsonSerializer IBsonDictionarySerializer.KeySerializer
+    {
+        get { return KeySerializer; }
+    }
+
+    IBsonSerializer IBsonDictionarySerializer.ValueSerializer
+    {
+        get { return ValueSerializer; }
     }
 }

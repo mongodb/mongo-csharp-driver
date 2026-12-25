@@ -21,179 +21,178 @@ using MongoDB.Driver.Linq;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators;
+
+public class LastMethodToExecutableQueryTranslator : LinqIntegrationTest<LastMethodToExecutableQueryTranslator.ClassFixture>
 {
-    public class LastMethodToExecutableQueryTranslator : LinqIntegrationTest<LastMethodToExecutableQueryTranslator.ClassFixture>
+    public LastMethodToExecutableQueryTranslator(ClassFixture fixture)
+        : base(fixture)
     {
-        public LastMethodToExecutableQueryTranslator(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void Last_should_work()
-        {
-            var collection = Fixture.Collection;
-            var queryable = collection.AsQueryable().OrderBy(t => t.Id);
+    [Fact]
+    public void Last_should_work()
+    {
+        var collection = Fixture.Collection;
+        var queryable = collection.AsQueryable().OrderBy(t => t.Id);
 
-            var result = queryable.Last();
-            var stages = queryable.GetMongoQueryProvider().LoggedStages;
+        var result = queryable.Last();
+        var stages = queryable.GetMongoQueryProvider().LoggedStages;
 
-            AssertStages(
-                stages,
-                "{ $sort : { _id : 1 } }",
-                "{ $group : { _id : null, _last : { $last : '$$ROOT' } } }",
-                "{ $replaceRoot : { newRoot : '$_last' } }");
+        AssertStages(
+            stages,
+            "{ $sort : { _id : 1 } }",
+            "{ $group : { _id : null, _last : { $last : '$$ROOT' } } }",
+            "{ $replaceRoot : { newRoot : '$_last' } }");
 
-            result.Id.Should().Be(3);
-        }
+        result.Id.Should().Be(3);
+    }
 
-        [Fact]
-        public void Last_with_no_matching_documents_should_throw()
-        {
-            var collection = Fixture.Collection;
-            var queryable = collection.AsQueryable().Where(t => t.Id > 5);
+    [Fact]
+    public void Last_with_no_matching_documents_should_throw()
+    {
+        var collection = Fixture.Collection;
+        var queryable = collection.AsQueryable().Where(t => t.Id > 5);
 
-            var exception = Record.Exception(() => queryable.Last());
-            var stages = queryable.GetMongoQueryProvider().LoggedStages;
+        var exception = Record.Exception(() => queryable.Last());
+        var stages = queryable.GetMongoQueryProvider().LoggedStages;
 
-            AssertStages(
-                stages,
-                "{ $match : { _id : { $gt : 5 } }}",
-                "{ $group : { _id : null, _last : { $last : '$$ROOT' } } }",
-                "{ $replaceRoot : { newRoot : '$_last' } }");
+        AssertStages(
+            stages,
+            "{ $match : { _id : { $gt : 5 } }}",
+            "{ $group : { _id : null, _last : { $last : '$$ROOT' } } }",
+            "{ $replaceRoot : { newRoot : '$_last' } }");
 
-            exception.Should().BeOfType<InvalidOperationException>();
-            exception.Message.Should().Contain("Sequence contains no elements");
-        }
+        exception.Should().BeOfType<InvalidOperationException>();
+        exception.Message.Should().Contain("Sequence contains no elements");
+    }
 
-        [Fact]
-        public void LastOrDefault_should_work()
-        {
-            var collection = Fixture.Collection;
-            var queryable = collection.AsQueryable().OrderBy(t => t.Id);
+    [Fact]
+    public void LastOrDefault_should_work()
+    {
+        var collection = Fixture.Collection;
+        var queryable = collection.AsQueryable().OrderBy(t => t.Id);
 
-            var result = queryable.LastOrDefault();
-            var stages = queryable.GetMongoQueryProvider().LoggedStages;
+        var result = queryable.LastOrDefault();
+        var stages = queryable.GetMongoQueryProvider().LoggedStages;
 
-            AssertStages(
-                stages,
-                "{ $sort : { _id : 1 } }",
-                "{ $group : { _id : null, _last : { $last : '$$ROOT' } } }",
-                "{ $replaceRoot : { newRoot : '$_last' } }");
+        AssertStages(
+            stages,
+            "{ $sort : { _id : 1 } }",
+            "{ $group : { _id : null, _last : { $last : '$$ROOT' } } }",
+            "{ $replaceRoot : { newRoot : '$_last' } }");
 
-            result.Should().NotBeNull();
-            result.Id.Should().Be(3);
-        }
+        result.Should().NotBeNull();
+        result.Id.Should().Be(3);
+    }
 
-        [Fact]
-        public void LastOrDefault_with_no_matching_documents_should_work()
-        {
-            var collection = Fixture.Collection;
-            var queryable = collection.AsQueryable().Where(t => t.Id > 5);
+    [Fact]
+    public void LastOrDefault_with_no_matching_documents_should_work()
+    {
+        var collection = Fixture.Collection;
+        var queryable = collection.AsQueryable().Where(t => t.Id > 5);
 
-            var result = queryable.LastOrDefault();
-            var stages = queryable.GetMongoQueryProvider().LoggedStages;
+        var result = queryable.LastOrDefault();
+        var stages = queryable.GetMongoQueryProvider().LoggedStages;
 
-            AssertStages(
-                stages,
-                "{ $match : { _id : { $gt : 5 } }}",
-                "{ $group : { _id : null, _last : { $last : '$$ROOT' } } }",
-                "{ $replaceRoot : { newRoot : '$_last' } }");
+        AssertStages(
+            stages,
+            "{ $match : { _id : { $gt : 5 } }}",
+            "{ $group : { _id : null, _last : { $last : '$$ROOT' } } }",
+            "{ $replaceRoot : { newRoot : '$_last' } }");
 
-            result.Should().BeNull();
-        }
+        result.Should().BeNull();
+    }
 
-        [Fact]
-        public void LastOrDefaultWithPredicate_should_work()
-        {
-            var collection = Fixture.Collection;
-            var queryable = collection.AsQueryable().OrderBy(t => t.Id);
+    [Fact]
+    public void LastOrDefaultWithPredicate_should_work()
+    {
+        var collection = Fixture.Collection;
+        var queryable = collection.AsQueryable().OrderBy(t => t.Id);
 
-            var result = queryable.LastOrDefault(t => t.Id > 1);
-            var stages = queryable.GetMongoQueryProvider().LoggedStages;
+        var result = queryable.LastOrDefault(t => t.Id > 1);
+        var stages = queryable.GetMongoQueryProvider().LoggedStages;
 
-            AssertStages(
-                stages,
-                "{ $sort : { _id : 1 } }",
-                "{ $match : { _id : { $gt : 1 } }}",
-                "{ $group : { _id : null, _last : { $last : '$$ROOT' } } }",
-                "{ $replaceRoot : { newRoot : '$_last' } }");
+        AssertStages(
+            stages,
+            "{ $sort : { _id : 1 } }",
+            "{ $match : { _id : { $gt : 1 } }}",
+            "{ $group : { _id : null, _last : { $last : '$$ROOT' } } }",
+            "{ $replaceRoot : { newRoot : '$_last' } }");
 
-            result.Should().NotBeNull();
-            result.Id.Should().Be(3);
-        }
+        result.Should().NotBeNull();
+        result.Id.Should().Be(3);
+    }
 
-        [Fact]
-        public void LastOrDefaultWithPredicate_with_no_matching_documents_should_work()
-        {
-            var collection = Fixture.Collection;
-            var queryable = collection.AsQueryable();
+    [Fact]
+    public void LastOrDefaultWithPredicate_with_no_matching_documents_should_work()
+    {
+        var collection = Fixture.Collection;
+        var queryable = collection.AsQueryable();
 
-            var result = queryable.LastOrDefault(t => t.Id > 4);
-            var stages = queryable.GetMongoQueryProvider().LoggedStages;
+        var result = queryable.LastOrDefault(t => t.Id > 4);
+        var stages = queryable.GetMongoQueryProvider().LoggedStages;
 
-            AssertStages(
-                stages,
-                "{ $match : { _id : { $gt : 4 } }}",
-                "{ $group : { _id : null, _last : { $last : '$$ROOT' } } }",
-                "{ $replaceRoot : { newRoot : '$_last' } }");
+        AssertStages(
+            stages,
+            "{ $match : { _id : { $gt : 4 } }}",
+            "{ $group : { _id : null, _last : { $last : '$$ROOT' } } }",
+            "{ $replaceRoot : { newRoot : '$_last' } }");
 
-            result.Should().BeNull();
-        }
+        result.Should().BeNull();
+    }
 
-        [Fact]
-        public void LastWithPredicate_should_work()
-        {
-            var collection = Fixture.Collection;
-            var queryable = collection.AsQueryable().OrderBy(t => t.Id);
+    [Fact]
+    public void LastWithPredicate_should_work()
+    {
+        var collection = Fixture.Collection;
+        var queryable = collection.AsQueryable().OrderBy(t => t.Id);
 
-            var result = queryable.Last(t => t.Id > 1);
-            var stages = queryable.GetMongoQueryProvider().LoggedStages;
+        var result = queryable.Last(t => t.Id > 1);
+        var stages = queryable.GetMongoQueryProvider().LoggedStages;
 
-            AssertStages(
-                stages,
-                "{ $sort : { _id : 1 } }",
-                "{ $match : { _id : { $gt : 1 } }}",
-                "{ $group : { _id : null, _last : { $last : '$$ROOT' } } }",
-                "{ $replaceRoot : { newRoot : '$_last' } }");
+        AssertStages(
+            stages,
+            "{ $sort : { _id : 1 } }",
+            "{ $match : { _id : { $gt : 1 } }}",
+            "{ $group : { _id : null, _last : { $last : '$$ROOT' } } }",
+            "{ $replaceRoot : { newRoot : '$_last' } }");
 
-            result.Id.Should().Be(3);
-        }
+        result.Id.Should().Be(3);
+    }
 
-        [Fact]
-        public void LastWithPredicate_with_no_matching_documents_should_throw()
-        {
-            var collection = Fixture.Collection;
-            var queryable = collection.AsQueryable();
+    [Fact]
+    public void LastWithPredicate_with_no_matching_documents_should_throw()
+    {
+        var collection = Fixture.Collection;
+        var queryable = collection.AsQueryable();
 
-            var exception = Record.Exception(() => queryable.Last(t => t.Id > 4));
-            var stages = queryable.GetMongoQueryProvider().LoggedStages;
+        var exception = Record.Exception(() => queryable.Last(t => t.Id > 4));
+        var stages = queryable.GetMongoQueryProvider().LoggedStages;
 
-            AssertStages(
-                stages,
-                "{ $match : { _id : { $gt : 4 } }}",
-                "{ $group : { _id : null, _last : { $last : '$$ROOT' } } }",
-                "{ $replaceRoot : { newRoot : '$_last' } }");
+        AssertStages(
+            stages,
+            "{ $match : { _id : { $gt : 4 } }}",
+            "{ $group : { _id : null, _last : { $last : '$$ROOT' } } }",
+            "{ $replaceRoot : { newRoot : '$_last' } }");
 
-            exception.Should().BeOfType<InvalidOperationException>();
-            exception.Message.Should().Contain("Sequence contains no elements");
-        }
+        exception.Should().BeOfType<InvalidOperationException>();
+        exception.Message.Should().Contain("Sequence contains no elements");
+    }
 
-        public class TestClass
-        {
-            public int Id { get; set; }
-            public string StringProperty { get; set; }
-        }
+    public class TestClass
+    {
+        public int Id { get; set; }
+        public string StringProperty { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<TestClass>
-        {
-            protected override IEnumerable<TestClass> InitialData { get; } =
-            [
-                new TestClass { Id = 1, StringProperty = "A" },
-                new TestClass { Id = 2, StringProperty = "B" },
-                new TestClass { Id = 3, StringProperty = "C" }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<TestClass>
+    {
+        protected override IEnumerable<TestClass> InitialData { get; } =
+        [
+            new TestClass { Id = 1, StringProperty = "A" },
+            new TestClass { Id = 2, StringProperty = "B" },
+            new TestClass { Id = 3, StringProperty = "C" }
+        ];
     }
 }

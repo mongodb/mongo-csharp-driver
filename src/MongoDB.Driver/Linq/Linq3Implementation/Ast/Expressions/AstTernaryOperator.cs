@@ -15,26 +15,25 @@
 
 using System;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
-{
-    internal enum AstTernaryOperator
-    {
-        Substr,
-        SubstrBytes,
-        SubstrCP
-    }
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 
-    internal static class AstTernaryOperatorExtensions
+internal enum AstTernaryOperator
+{
+    Substr,
+    SubstrBytes,
+    SubstrCP
+}
+
+internal static class AstTernaryOperatorExtensions
+{
+    public static string Render(this AstTernaryOperator @operator)
     {
-        public static string Render(this AstTernaryOperator @operator)
+        return @operator switch
         {
-            return @operator switch
-            {
-                AstTernaryOperator.Substr => "$substr",
-                AstTernaryOperator.SubstrBytes => "$substrBytes",
-                AstTernaryOperator.SubstrCP => "$substrCP",
-                _ => throw new InvalidOperationException($"Unexpected ternary operator: {@operator}.")
-            };
-        }
+            AstTernaryOperator.Substr => "$substr",
+            AstTernaryOperator.SubstrBytes => "$substrBytes",
+            AstTernaryOperator.SubstrCP => "$substrCP",
+            _ => throw new InvalidOperationException($"Unexpected ternary operator: {@operator}.")
+        };
     }
 }

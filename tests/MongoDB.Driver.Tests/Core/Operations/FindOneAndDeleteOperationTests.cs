@@ -26,548 +26,547 @@ using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+public class FindOneAndDeleteOperationTests : OperationTestBase
 {
-    public class FindOneAndDeleteOperationTests : OperationTestBase
+    private readonly BsonDocument _filter;
+    private readonly IBsonSerializer<BsonDocument> _findAndModifyValueDeserializer;
+
+    public FindOneAndDeleteOperationTests()
     {
-        private readonly BsonDocument _filter;
-        private readonly IBsonSerializer<BsonDocument> _findAndModifyValueDeserializer;
+        _filter = new BsonDocument("x", 1);
+        _findAndModifyValueDeserializer = new FindAndModifyValueDeserializer<BsonDocument>(BsonDocumentSerializer.Instance);
+    }
 
-        public FindOneAndDeleteOperationTests()
+    [Fact]
+    public void Constructor_should_throw_when_collectionNamespace_is_null()
+    {
+        var exception = Record.Exception(() => new FindOneAndDeleteOperation<BsonDocument>(null, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings));
+
+        var argumentNullException = exception.Should().BeOfType<ArgumentNullException>().Subject;
+        argumentNullException.ParamName.Should().Be("collectionNamespace");
+    }
+
+    [Fact]
+    public void Constructor_should_throw_when_filter_is_null()
+    {
+        var exception = Record.Exception(() => new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, null, BsonDocumentSerializer.Instance, _messageEncoderSettings));
+
+        var argumentNullException = exception.Should().BeOfType<ArgumentNullException>().Subject;
+        argumentNullException.ParamName.Should().Be("filter");
+    }
+
+    [Fact]
+    public void Constructor_should_throw_when_resultSerializer_is_null()
+    {
+        var exception = Record.Exception(() => new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, null, _messageEncoderSettings));
+
+        var argumentNullException = exception.Should().BeOfType<ArgumentNullException>().Subject;
+        argumentNullException.ParamName.Should().Be("resultSerializer");
+    }
+
+    [Fact]
+    public void Constructor_should_throw_when_messageEncoderSettings_is_null()
+    {
+        var exception = Record.Exception(() => new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, null));
+
+        var argumentNullException = exception.Should().BeOfType<ArgumentNullException>().Subject;
+        argumentNullException.ParamName.Should().Be("messageEncoderSettings");
+    }
+
+    [Fact]
+    public void Constructor_should_initialize_object()
+    {
+        var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings);
+
+        subject.CollectionNamespace.Should().BeSameAs(_collectionNamespace);
+        subject.Filter.Should().BeSameAs(_filter);
+        subject.ResultSerializer.Should().BeSameAs(BsonDocumentSerializer.Instance);
+        subject.MessageEncoderSettings.Should().BeSameAs(_messageEncoderSettings);
+
+        subject.Collation.Should().BeNull();
+        subject.Hint.Should().BeNull();
+        subject.MaxTime.Should().NotHaveValue();
+        subject.Projection.Should().BeNull();
+        subject.Sort.Should().BeNull();
+        subject.WriteConcern.Should().BeNull();
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void Collation_get_and_set_should_work(
+        [Values(null, "en_US", "fr_CA")]
+        string locale)
+    {
+        var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings);
+        var value = locale == null ? null : new Collation(locale);
+
+        subject.Collation = value;
+        var result = subject.Collation;
+
+        result.Should().BeSameAs(value);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void CreateCommand_should_return_expected_result_when_Hint_is_set(
+        [Values(null, "_id_")] string hintString)
+    {
+        var hint = (BsonValue)hintString;
+        var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings)
         {
-            _filter = new BsonDocument("x", 1);
-            _findAndModifyValueDeserializer = new FindAndModifyValueDeserializer<BsonDocument>(BsonDocumentSerializer.Instance);
+            Hint = hint
+        };
+        var connectionDescription = OperationTestHelper.CreateConnectionDescription(Feature.HintForFindAndModifyOperations.FirstSupportedWireVersion);
+        using var session = OperationTestHelper.CreateSession();
+        using var operationContext = new OperationContext(session);
+
+        var result = subject.CreateCommand(operationContext, connectionDescription, null);
+
+        var expectedResult = new BsonDocument
+        {
+            { "findAndModify", _collectionNamespace.CollectionName },
+            { "query", _filter },
+            { "remove", true },
+            { "hint", () => hint, hint != null }
+        };
+        result.Should().Be(expectedResult);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public async Task Execute_should_set_operation_name([Values(false, true)] bool async)
+    {
+        RequireServer.Check();
+
+        var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings);
+
+        await VerifyOperationNameIsSet(subject, async, "findAndModify");
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void Hint_get_and_set_should_work(
+        [Values(null, "_id_")] string hintString)
+    {
+        var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings);
+        var value = (BsonValue)hintString;
+
+        subject.Hint = value;
+        var result = subject.Hint;
+
+        result.Should().Be(value);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void Let_get_and_set_should_work(
+        [Values(null, "{ name : 'name' }")] string letString)
+    {
+        var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings);
+        var value = letString != null ? BsonDocument.Parse(letString) : null;
+
+        subject.Let = value;
+        var result = subject.Let;
+
+        result.Should().Be(value);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void MaxTime_get_and_set_should_work(
+        [Values(-10000, 0, 1, 10000, 99999)] long maxTimeTicks)
+    {
+        var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings);
+        var value = TimeSpan.FromTicks(maxTimeTicks);
+
+        subject.MaxTime = value;
+        var result = subject.MaxTime;
+
+        result.Should().Be(value);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void MaxTime_set_should_throw_when_value_is_invalid(
+        [Values(-10001, -9999, -1)] long maxTimeTicks)
+    {
+        var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings);
+        var value = TimeSpan.FromTicks(maxTimeTicks);
+
+        var exception = Record.Exception(() => subject.MaxTime = value);
+
+        var e = exception.Should().BeOfType<ArgumentOutOfRangeException>().Subject;
+        e.ParamName.Should().Be("value");
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void Projection_get_and_set_should_work(
+        [Values(null, "{ x : 1 }", "{ x :  2 }")]
+        string valueString)
+    {
+        var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings);
+        var value = valueString == null ? null : BsonDocument.Parse(valueString);
+
+        subject.Projection = value;
+        var result = subject.Projection;
+
+        result.Should().BeSameAs(value);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void Sort_get_and_set_should_work(
+        [Values(null, "{ x : 1 }", "{ y :  1 }")]
+        string valueString)
+    {
+        var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings);
+        var value = valueString == null ? null : BsonDocument.Parse(valueString);
+
+        subject.Sort = value;
+        var result = subject.Sort;
+
+        result.Should().BeSameAs(value);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void WriteConcern_get_and_set_should_work(
+        [Values(null, 1, 2)]
+        int? w)
+    {
+        var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings);
+        var value = w.HasValue ? new WriteConcern(w.Value) : null;
+
+        subject.WriteConcern = value;
+        var result = subject.WriteConcern;
+
+        result.Should().BeSameAs(value);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void CreateCommand_should_return_the_expected_result(
+        [Values(null, "{ name : 'name' }")] string let,
+        [Values(null, 10L)] long? transactionNumber)
+    {
+        var letDocument = let != null ? BsonDocument.Parse(let) : null;
+        var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings)
+        {
+            Let = letDocument
+        };
+        var connectionDescription = OperationTestHelper.CreateConnectionDescription();
+        using var session = OperationTestHelper.CreateSession();
+        using var operationContext = new OperationContext(session);
+
+        var result = subject.CreateCommand(operationContext, connectionDescription, transactionNumber);
+
+        var expectedResult = new BsonDocument
+        {
+            { "findAndModify", _collectionNamespace.CollectionName },
+            { "query", _filter },
+            { "remove", true },
+            { "txnNumber", () => transactionNumber, transactionNumber != null },
+            { "let", letDocument, letDocument != null }
+        };
+        result.Should().Be(expectedResult);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void CreateCommand_should_return_the_expected_result_when_Collation_is_set(
+        [Values(null, "en_US", "fr_CA")]
+        string locale)
+    {
+        var collation = locale == null ? null : new Collation(locale);
+        var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings)
+        {
+            Collation = collation
+        };
+        var connectionDescription = OperationTestHelper.CreateConnectionDescription();
+        using var session = OperationTestHelper.CreateSession();
+        using var operationContext = new OperationContext(session);
+
+        var result = subject.CreateCommand(operationContext, connectionDescription, null);
+
+        var expectedResult = new BsonDocument
+        {
+            { "findAndModify", _collectionNamespace.CollectionName },
+            { "query", _filter },
+            { "remove", true },
+            { "collation", () => collation.ToBsonDocument(), collation != null }
+        };
+        result.Should().Be(expectedResult);
+    }
+
+    [Theory]
+    [InlineData(-10000, 0)]
+    [InlineData(0, 0)]
+    [InlineData(1, 1)]
+    [InlineData(9999, 1)]
+    [InlineData(10000, 1)]
+    [InlineData(10001, 2)]
+    public void CreateCommand_should_return_expected_result_when_MaxTime_is_set(long maxTimeTicks, int expectedMaxTimeMS)
+    {
+        var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings)
+        {
+            MaxTime = TimeSpan.FromTicks(maxTimeTicks)
+        };
+        var connectionDescription = OperationTestHelper.CreateConnectionDescription();
+        using var session = OperationTestHelper.CreateSession();
+        using var operationContext = new OperationContext(session);
+
+        var result = subject.CreateCommand(operationContext, connectionDescription, null);
+
+        var expectedResult = new BsonDocument
+        {
+            { "findAndModify", _collectionNamespace.CollectionName },
+            { "query", _filter },
+            { "remove", true },
+            { "maxTimeMS", expectedMaxTimeMS }
+        };
+        result.Should().Be(expectedResult);
+        result["maxTimeMS"].BsonType.Should().Be(BsonType.Int32);
+    }
+
+    [Theory]
+    [InlineData(42)]
+    [InlineData(-1)]
+    public void CreateCommand_should_ignore_maxtime_if_timeout_specified(int timeoutMs)
+    {
+        var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings)
+        {
+            MaxTime = TimeSpan.FromTicks(10)
+        };
+        var connectionDescription = OperationTestHelper.CreateConnectionDescription();
+        using var operationContext = new OperationContext(OperationTestHelper.CreateSession(), timeout: TimeSpan.FromMilliseconds(timeoutMs));
+
+        var result = subject.CreateCommand(operationContext, connectionDescription, null);
+
+        result.Should().NotContain("maxTimeMS");
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void CreateCommand_should_return_the_expected_result_when_Projection_is_set(
+        [Values(null, "{ x : 1 }", "{ y : 1 }")]
+        string projectionString)
+    {
+        var projection = projectionString == null ? null : BsonDocument.Parse(projectionString);
+        var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings)
+        {
+            Projection = projection
+        };
+        var connectionDescription = OperationTestHelper.CreateConnectionDescription();
+        using var session = OperationTestHelper.CreateSession();
+        using var operationContext = new OperationContext(session);
+
+        var result = subject.CreateCommand(operationContext, connectionDescription, null);
+
+        var expectedResult = new BsonDocument
+        {
+            { "findAndModify", _collectionNamespace.CollectionName },
+            { "query", _filter },
+            { "remove", true },
+            { "fields", projection, projection != null }
+        };
+        result.Should().Be(expectedResult);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void CreateCommand_should_return_the_expected_result_when_Sort_is_set(
+        [Values(null, "{ x : 1 }", "{ y : 1 }")]
+        string sortString)
+    {
+        var sort = sortString == null ? null : BsonDocument.Parse(sortString);
+        var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings)
+        {
+            Sort = sort
+        };
+        var connectionDescription = OperationTestHelper.CreateConnectionDescription();
+        using var session = OperationTestHelper.CreateSession();
+        using var operationContext = new OperationContext(session);
+
+        var result = subject.CreateCommand(operationContext, connectionDescription, null);
+
+        var expectedResult = new BsonDocument
+        {
+            { "findAndModify", _collectionNamespace.CollectionName },
+            { "query", _filter },
+            { "remove", true },
+            { "sort", sort, sort != null }
+        };
+        result.Should().Be(expectedResult);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void CreateCommand_should_return_the_expected_result_when_WriteConcern_is_set(
+        [Values(null, 1, 2)] int? w,
+        [Values(null, 100)] int? wtimeout,
+        [Values(true, false)] bool hasOperationTimeout)
+    {
+        var writeConcern = w.HasValue ? new WriteConcern(w.Value) : null;
+        if (wtimeout.HasValue)
+        {
+            writeConcern ??= WriteConcern.Acknowledged;
+            writeConcern = writeConcern.With(wTimeout: TimeSpan.FromMilliseconds(wtimeout.Value));
         }
 
-        [Fact]
-        public void Constructor_should_throw_when_collectionNamespace_is_null()
+        var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings)
         {
-            var exception = Record.Exception(() => new FindOneAndDeleteOperation<BsonDocument>(null, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings));
+            WriteConcern = writeConcern
+        };
+        var connectionDescription = OperationTestHelper.CreateConnectionDescription();
+        using var operationContext = new OperationContext(OperationTestHelper.CreateSession(), timeout: hasOperationTimeout ? TimeSpan.FromSeconds(42) : null);
 
-            var argumentNullException = exception.Should().BeOfType<ArgumentNullException>().Subject;
-            argumentNullException.ParamName.Should().Be("collectionNamespace");
+        var result = subject.CreateCommand(operationContext, connectionDescription, null);
+
+        var expectedWriteConcern = writeConcern?.ToBsonDocument();
+        if (hasOperationTimeout)
+        {
+            expectedWriteConcern?.Remove("wtimeout");
         }
-
-        [Fact]
-        public void Constructor_should_throw_when_filter_is_null()
+        var expectedResult = new BsonDocument
         {
-            var exception = Record.Exception(() => new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, null, BsonDocumentSerializer.Instance, _messageEncoderSettings));
+            { "findAndModify", _collectionNamespace.CollectionName },
+            { "query", _filter },
+            { "remove", true },
+            { "writeConcern", () => expectedWriteConcern, w.HasValue || (wtimeout.HasValue && !hasOperationTimeout) }
+        };
+        result.Should().Be(expectedResult);
+    }
 
-            var argumentNullException = exception.Should().BeOfType<ArgumentNullException>().Subject;
-            argumentNullException.ParamName.Should().Be("filter");
-        }
+    [Theory]
+    [ParameterAttributeData]
+    public void Execute_should_throw_when_maxTime_is_exceeded(
+        [Values(false, true)] bool async)
+    {
+        RequireServer.Check().ClusterTypes(ClusterType.Standalone, ClusterType.ReplicaSet);
+        var filter = BsonDocument.Parse("{ x : 1 }");
+        var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, filter, _findAndModifyValueDeserializer, _messageEncoderSettings);
+        subject.MaxTime = TimeSpan.FromSeconds(9001);
 
-        [Fact]
-        public void Constructor_should_throw_when_resultSerializer_is_null()
+        using (var failPoint = FailPoint.ConfigureAlwaysOn(FailPointName.MaxTimeAlwaysTimeout))
         {
-            var exception = Record.Exception(() => new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, null, _messageEncoderSettings));
-
-            var argumentNullException = exception.Should().BeOfType<ArgumentNullException>().Subject;
-            argumentNullException.ParamName.Should().Be("resultSerializer");
-        }
-
-        [Fact]
-        public void Constructor_should_throw_when_messageEncoderSettings_is_null()
-        {
-            var exception = Record.Exception(() => new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, null));
-
-            var argumentNullException = exception.Should().BeOfType<ArgumentNullException>().Subject;
-            argumentNullException.ParamName.Should().Be("messageEncoderSettings");
-        }
-
-        [Fact]
-        public void Constructor_should_initialize_object()
-        {
-            var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings);
-
-            subject.CollectionNamespace.Should().BeSameAs(_collectionNamespace);
-            subject.Filter.Should().BeSameAs(_filter);
-            subject.ResultSerializer.Should().BeSameAs(BsonDocumentSerializer.Instance);
-            subject.MessageEncoderSettings.Should().BeSameAs(_messageEncoderSettings);
-
-            subject.Collation.Should().BeNull();
-            subject.Hint.Should().BeNull();
-            subject.MaxTime.Should().NotHaveValue();
-            subject.Projection.Should().BeNull();
-            subject.Sort.Should().BeNull();
-            subject.WriteConcern.Should().BeNull();
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Collation_get_and_set_should_work(
-            [Values(null, "en_US", "fr_CA")]
-            string locale)
-        {
-            var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings);
-            var value = locale == null ? null : new Collation(locale);
-
-            subject.Collation = value;
-            var result = subject.Collation;
-
-            result.Should().BeSameAs(value);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void CreateCommand_should_return_expected_result_when_Hint_is_set(
-            [Values(null, "_id_")] string hintString)
-        {
-            var hint = (BsonValue)hintString;
-            var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings)
-            {
-                Hint = hint
-            };
-            var connectionDescription = OperationTestHelper.CreateConnectionDescription(Feature.HintForFindAndModifyOperations.FirstSupportedWireVersion);
             using var session = OperationTestHelper.CreateSession();
             using var operationContext = new OperationContext(session);
 
-            var result = subject.CreateCommand(operationContext, connectionDescription, null);
+            var exception = Record.Exception(() => ExecuteOperation(operationContext, subject, failPoint.Binding, async));
 
-            var expectedResult = new BsonDocument
-            {
-                { "findAndModify", _collectionNamespace.CollectionName },
-                { "query", _filter },
-                { "remove", true },
-                { "hint", () => hint, hint != null }
-            };
-            result.Should().Be(expectedResult);
+            exception.Should().BeOfType<MongoExecutionTimeoutException>();
         }
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public async Task Execute_should_set_operation_name([Values(false, true)] bool async)
+    [Theory]
+    [ParameterAttributeData]
+    public void Execute_should_return_expected_result(
+        [Values(false, true)]
+        bool async)
+    {
+        RequireServer.Check();
+        EnsureTestData();
+        var filter = BsonDocument.Parse("{ x : 1 }");
+        var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, filter, _findAndModifyValueDeserializer, _messageEncoderSettings);
+
+        var result = ExecuteOperation(subject, async);
+
+        result.Should().Be("{ _id : 10, x : 1, y : 'a' }");
+        ReadAllFromCollection().Should().HaveCount(1);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void Execute_should_return_expected_result_when_Collation_is_set(
+        [Values(false, true)]
+        bool async)
+    {
+        RequireServer.Check();
+        EnsureTestData();
+        var filter = BsonDocument.Parse("{ y : 'a' }");
+        var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, filter, _findAndModifyValueDeserializer, _messageEncoderSettings)
         {
-            RequireServer.Check();
+            Collation = new Collation("en_US", caseLevel: false, strength: CollationStrength.Primary),
+            Sort = BsonDocument.Parse("{ _id : -1 }")
+        };
 
-            var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings);
+        var result = ExecuteOperation(subject, async);
 
-            await VerifyOperationNameIsSet(subject, async, "findAndModify");
-        }
+        result.Should().Be("{ _id : 11, x : 2, y : 'A' }");
+        ReadAllFromCollection().Should().HaveCount(1);
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void Hint_get_and_set_should_work(
-            [Values(null, "_id_")] string hintString)
+    [Theory]
+    [ParameterAttributeData]
+    public void Execute_should_return_expected_result_when_Let_is_set(
+        [Values(false, true)] bool async)
+    {
+        RequireServer.Check().VersionGreaterThanOrEqualTo("5.0.0");
+        EnsureTestData();
+        var filter = BsonDocument.Parse("{ '$expr' : { $eq : [ '$x', '$$expectedX' ] } }");
+        var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, filter, _findAndModifyValueDeserializer, _messageEncoderSettings)
         {
-            var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings);
-            var value = (BsonValue)hintString;
+            Let = new BsonDocument("expectedX", 1),
+            Sort = BsonDocument.Parse("{ _id : -1 }")
+        };
 
-            subject.Hint = value;
-            var result = subject.Hint;
+        var result = ExecuteOperation(subject, async);
 
-            result.Should().Be(value);
-        }
+        result.Should().Be("{ _id : 10, x : 1, y : 'a' }");
+        ReadAllFromCollection().Should().HaveCount(1);
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void Let_get_and_set_should_work(
-            [Values(null, "{ name : 'name' }")] string letString)
+    [Theory]
+    [ParameterAttributeData]
+    public void Execute_should_throw_when_there_is_a_write_concern_error(
+        [Values(false, true)] bool async)
+    {
+        RequireServer.Check().ClusterType(ClusterType.ReplicaSet);
+        EnsureTestData();
+        var filter = BsonDocument.Parse("{ x : 1 }");
+        var resultSerializer = new FindAndModifyValueDeserializer<BsonDocument>(BsonDocumentSerializer.Instance);
+        var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, filter, resultSerializer, _messageEncoderSettings)
         {
-            var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings);
-            var value = letString != null ? BsonDocument.Parse(letString) : null;
+            WriteConcern = new WriteConcern(9)
+        };
 
-            subject.Let = value;
-            var result = subject.Let;
+        var exception = Record.Exception(() => ExecuteOperation(subject, async));
 
-            result.Should().Be(value);
-        }
+        var writeConcernException = exception.Should().BeOfType<MongoWriteConcernException>().Subject;
+        var commandResult = writeConcernException.Result;
+        var result = commandResult["value"].AsBsonDocument;
+        result.Should().Be("{ _id : 10, x : 1, y : 'a' }");
+        ReadAllFromCollection().Should().HaveCount(1);
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void MaxTime_get_and_set_should_work(
-            [Values(-10000, 0, 1, 10000, 99999)] long maxTimeTicks)
-        {
-            var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings);
-            var value = TimeSpan.FromTicks(maxTimeTicks);
+    [Theory]
+    [ParameterAttributeData]
+    public void Execute_when_document_does_not_exist(
+        [Values(false, true)]
+        bool async)
+    {
+        RequireServer.Check();
+        EnsureTestData();
+        var subject = new FindOneAndDeleteOperation<BsonDocument>(
+            _collectionNamespace,
+            BsonDocument.Parse("{ x : 3 }"),
+            new FindAndModifyValueDeserializer<BsonDocument>(BsonDocumentSerializer.Instance),
+            _messageEncoderSettings);
 
-            subject.MaxTime = value;
-            var result = subject.MaxTime;
+        var result = ExecuteOperation(subject, async);
 
-            result.Should().Be(value);
-        }
+        result.Should().BeNull();
+        ReadAllFromCollection().Should().HaveCount(2);
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void MaxTime_set_should_throw_when_value_is_invalid(
-            [Values(-10001, -9999, -1)] long maxTimeTicks)
-        {
-            var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings);
-            var value = TimeSpan.FromTicks(maxTimeTicks);
-
-            var exception = Record.Exception(() => subject.MaxTime = value);
-
-            var e = exception.Should().BeOfType<ArgumentOutOfRangeException>().Subject;
-            e.ParamName.Should().Be("value");
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Projection_get_and_set_should_work(
-            [Values(null, "{ x : 1 }", "{ x :  2 }")]
-            string valueString)
-        {
-            var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings);
-            var value = valueString == null ? null : BsonDocument.Parse(valueString);
-
-            subject.Projection = value;
-            var result = subject.Projection;
-
-            result.Should().BeSameAs(value);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Sort_get_and_set_should_work(
-            [Values(null, "{ x : 1 }", "{ y :  1 }")]
-            string valueString)
-        {
-            var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings);
-            var value = valueString == null ? null : BsonDocument.Parse(valueString);
-
-            subject.Sort = value;
-            var result = subject.Sort;
-
-            result.Should().BeSameAs(value);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void WriteConcern_get_and_set_should_work(
-            [Values(null, 1, 2)]
-            int? w)
-        {
-            var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings);
-            var value = w.HasValue ? new WriteConcern(w.Value) : null;
-
-            subject.WriteConcern = value;
-            var result = subject.WriteConcern;
-
-            result.Should().BeSameAs(value);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void CreateCommand_should_return_the_expected_result(
-            [Values(null, "{ name : 'name' }")] string let,
-            [Values(null, 10L)] long? transactionNumber)
-        {
-            var letDocument = let != null ? BsonDocument.Parse(let) : null;
-            var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings)
-            {
-                Let = letDocument
-            };
-            var connectionDescription = OperationTestHelper.CreateConnectionDescription();
-            using var session = OperationTestHelper.CreateSession();
-            using var operationContext = new OperationContext(session);
-
-            var result = subject.CreateCommand(operationContext, connectionDescription, transactionNumber);
-
-            var expectedResult = new BsonDocument
-            {
-                { "findAndModify", _collectionNamespace.CollectionName },
-                { "query", _filter },
-                { "remove", true },
-                { "txnNumber", () => transactionNumber, transactionNumber != null },
-                { "let", letDocument, letDocument != null }
-            };
-            result.Should().Be(expectedResult);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void CreateCommand_should_return_the_expected_result_when_Collation_is_set(
-            [Values(null, "en_US", "fr_CA")]
-            string locale)
-        {
-            var collation = locale == null ? null : new Collation(locale);
-            var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings)
-            {
-                Collation = collation
-            };
-            var connectionDescription = OperationTestHelper.CreateConnectionDescription();
-            using var session = OperationTestHelper.CreateSession();
-            using var operationContext = new OperationContext(session);
-
-            var result = subject.CreateCommand(operationContext, connectionDescription, null);
-
-            var expectedResult = new BsonDocument
-            {
-                { "findAndModify", _collectionNamespace.CollectionName },
-                { "query", _filter },
-                { "remove", true },
-                { "collation", () => collation.ToBsonDocument(), collation != null }
-            };
-            result.Should().Be(expectedResult);
-        }
-
-        [Theory]
-        [InlineData(-10000, 0)]
-        [InlineData(0, 0)]
-        [InlineData(1, 1)]
-        [InlineData(9999, 1)]
-        [InlineData(10000, 1)]
-        [InlineData(10001, 2)]
-        public void CreateCommand_should_return_expected_result_when_MaxTime_is_set(long maxTimeTicks, int expectedMaxTimeMS)
-        {
-            var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings)
-            {
-                MaxTime = TimeSpan.FromTicks(maxTimeTicks)
-            };
-            var connectionDescription = OperationTestHelper.CreateConnectionDescription();
-            using var session = OperationTestHelper.CreateSession();
-            using var operationContext = new OperationContext(session);
-
-            var result = subject.CreateCommand(operationContext, connectionDescription, null);
-
-            var expectedResult = new BsonDocument
-            {
-                { "findAndModify", _collectionNamespace.CollectionName },
-                { "query", _filter },
-                { "remove", true },
-                { "maxTimeMS", expectedMaxTimeMS }
-            };
-            result.Should().Be(expectedResult);
-            result["maxTimeMS"].BsonType.Should().Be(BsonType.Int32);
-        }
-
-        [Theory]
-        [InlineData(42)]
-        [InlineData(-1)]
-        public void CreateCommand_should_ignore_maxtime_if_timeout_specified(int timeoutMs)
-        {
-            var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings)
-            {
-                MaxTime = TimeSpan.FromTicks(10)
-            };
-            var connectionDescription = OperationTestHelper.CreateConnectionDescription();
-            using var operationContext = new OperationContext(OperationTestHelper.CreateSession(), timeout: TimeSpan.FromMilliseconds(timeoutMs));
-
-            var result = subject.CreateCommand(operationContext, connectionDescription, null);
-
-            result.Should().NotContain("maxTimeMS");
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void CreateCommand_should_return_the_expected_result_when_Projection_is_set(
-            [Values(null, "{ x : 1 }", "{ y : 1 }")]
-            string projectionString)
-        {
-            var projection = projectionString == null ? null : BsonDocument.Parse(projectionString);
-            var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings)
-            {
-                Projection = projection
-            };
-            var connectionDescription = OperationTestHelper.CreateConnectionDescription();
-            using var session = OperationTestHelper.CreateSession();
-            using var operationContext = new OperationContext(session);
-
-            var result = subject.CreateCommand(operationContext, connectionDescription, null);
-
-            var expectedResult = new BsonDocument
-            {
-                { "findAndModify", _collectionNamespace.CollectionName },
-                { "query", _filter },
-                { "remove", true },
-                { "fields", projection, projection != null }
-            };
-            result.Should().Be(expectedResult);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void CreateCommand_should_return_the_expected_result_when_Sort_is_set(
-            [Values(null, "{ x : 1 }", "{ y : 1 }")]
-            string sortString)
-        {
-            var sort = sortString == null ? null : BsonDocument.Parse(sortString);
-            var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings)
-            {
-                Sort = sort
-            };
-            var connectionDescription = OperationTestHelper.CreateConnectionDescription();
-            using var session = OperationTestHelper.CreateSession();
-            using var operationContext = new OperationContext(session);
-
-            var result = subject.CreateCommand(operationContext, connectionDescription, null);
-
-            var expectedResult = new BsonDocument
-            {
-                { "findAndModify", _collectionNamespace.CollectionName },
-                { "query", _filter },
-                { "remove", true },
-                { "sort", sort, sort != null }
-            };
-            result.Should().Be(expectedResult);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void CreateCommand_should_return_the_expected_result_when_WriteConcern_is_set(
-            [Values(null, 1, 2)] int? w,
-            [Values(null, 100)] int? wtimeout,
-            [Values(true, false)] bool hasOperationTimeout)
-        {
-            var writeConcern = w.HasValue ? new WriteConcern(w.Value) : null;
-            if (wtimeout.HasValue)
-            {
-                writeConcern ??= WriteConcern.Acknowledged;
-                writeConcern = writeConcern.With(wTimeout: TimeSpan.FromMilliseconds(wtimeout.Value));
-            }
-
-            var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, _filter, BsonDocumentSerializer.Instance, _messageEncoderSettings)
-            {
-                WriteConcern = writeConcern
-            };
-            var connectionDescription = OperationTestHelper.CreateConnectionDescription();
-            using var operationContext = new OperationContext(OperationTestHelper.CreateSession(), timeout: hasOperationTimeout ? TimeSpan.FromSeconds(42) : null);
-
-            var result = subject.CreateCommand(operationContext, connectionDescription, null);
-
-            var expectedWriteConcern = writeConcern?.ToBsonDocument();
-            if (hasOperationTimeout)
-            {
-                expectedWriteConcern?.Remove("wtimeout");
-            }
-            var expectedResult = new BsonDocument
-            {
-                { "findAndModify", _collectionNamespace.CollectionName },
-                { "query", _filter },
-                { "remove", true },
-                { "writeConcern", () => expectedWriteConcern, w.HasValue || (wtimeout.HasValue && !hasOperationTimeout) }
-            };
-            result.Should().Be(expectedResult);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Execute_should_throw_when_maxTime_is_exceeded(
-            [Values(false, true)] bool async)
-        {
-            RequireServer.Check().ClusterTypes(ClusterType.Standalone, ClusterType.ReplicaSet);
-            var filter = BsonDocument.Parse("{ x : 1 }");
-            var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, filter, _findAndModifyValueDeserializer, _messageEncoderSettings);
-            subject.MaxTime = TimeSpan.FromSeconds(9001);
-
-            using (var failPoint = FailPoint.ConfigureAlwaysOn(FailPointName.MaxTimeAlwaysTimeout))
-            {
-                using var session = OperationTestHelper.CreateSession();
-                using var operationContext = new OperationContext(session);
-
-                var exception = Record.Exception(() => ExecuteOperation(operationContext, subject, failPoint.Binding, async));
-
-                exception.Should().BeOfType<MongoExecutionTimeoutException>();
-            }
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Execute_should_return_expected_result(
-            [Values(false, true)]
-            bool async)
-        {
-            RequireServer.Check();
-            EnsureTestData();
-            var filter = BsonDocument.Parse("{ x : 1 }");
-            var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, filter, _findAndModifyValueDeserializer, _messageEncoderSettings);
-
-            var result = ExecuteOperation(subject, async);
-
-            result.Should().Be("{ _id : 10, x : 1, y : 'a' }");
-            ReadAllFromCollection().Should().HaveCount(1);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Execute_should_return_expected_result_when_Collation_is_set(
-            [Values(false, true)]
-            bool async)
-        {
-            RequireServer.Check();
-            EnsureTestData();
-            var filter = BsonDocument.Parse("{ y : 'a' }");
-            var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, filter, _findAndModifyValueDeserializer, _messageEncoderSettings)
-            {
-                Collation = new Collation("en_US", caseLevel: false, strength: CollationStrength.Primary),
-                Sort = BsonDocument.Parse("{ _id : -1 }")
-            };
-
-            var result = ExecuteOperation(subject, async);
-
-            result.Should().Be("{ _id : 11, x : 2, y : 'A' }");
-            ReadAllFromCollection().Should().HaveCount(1);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Execute_should_return_expected_result_when_Let_is_set(
-            [Values(false, true)] bool async)
-        {
-            RequireServer.Check().VersionGreaterThanOrEqualTo("5.0.0");
-            EnsureTestData();
-            var filter = BsonDocument.Parse("{ '$expr' : { $eq : [ '$x', '$$expectedX' ] } }");
-            var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, filter, _findAndModifyValueDeserializer, _messageEncoderSettings)
-            {
-                Let = new BsonDocument("expectedX", 1),
-                Sort = BsonDocument.Parse("{ _id : -1 }")
-            };
-
-            var result = ExecuteOperation(subject, async);
-
-            result.Should().Be("{ _id : 10, x : 1, y : 'a' }");
-            ReadAllFromCollection().Should().HaveCount(1);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Execute_should_throw_when_there_is_a_write_concern_error(
-            [Values(false, true)] bool async)
-        {
-            RequireServer.Check().ClusterType(ClusterType.ReplicaSet);
-            EnsureTestData();
-            var filter = BsonDocument.Parse("{ x : 1 }");
-            var resultSerializer = new FindAndModifyValueDeserializer<BsonDocument>(BsonDocumentSerializer.Instance);
-            var subject = new FindOneAndDeleteOperation<BsonDocument>(_collectionNamespace, filter, resultSerializer, _messageEncoderSettings)
-            {
-                WriteConcern = new WriteConcern(9)
-            };
-
-            var exception = Record.Exception(() => ExecuteOperation(subject, async));
-
-            var writeConcernException = exception.Should().BeOfType<MongoWriteConcernException>().Subject;
-            var commandResult = writeConcernException.Result;
-            var result = commandResult["value"].AsBsonDocument;
-            result.Should().Be("{ _id : 10, x : 1, y : 'a' }");
-            ReadAllFromCollection().Should().HaveCount(1);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Execute_when_document_does_not_exist(
-            [Values(false, true)]
-            bool async)
-        {
-            RequireServer.Check();
-            EnsureTestData();
-            var subject = new FindOneAndDeleteOperation<BsonDocument>(
-                _collectionNamespace,
-                BsonDocument.Parse("{ x : 3 }"),
-                new FindAndModifyValueDeserializer<BsonDocument>(BsonDocumentSerializer.Instance),
-                _messageEncoderSettings);
-
-            var result = ExecuteOperation(subject, async);
-
-            result.Should().BeNull();
-            ReadAllFromCollection().Should().HaveCount(2);
-        }
-
-        private void EnsureTestData()
-        {
-            DropCollection();
-            Insert(
-                BsonDocument.Parse("{ _id : 10, x : 1, y : 'a' }"),
-                BsonDocument.Parse("{ _id : 11, x : 2, y : 'A' }"));
-        }
+    private void EnsureTestData()
+    {
+        DropCollection();
+        Insert(
+            BsonDocument.Parse("{ _id : 10, x : 1, y : 'a' }"),
+            BsonDocument.Parse("{ _id : 11, x : 2, y : 'A' }"));
     }
 }

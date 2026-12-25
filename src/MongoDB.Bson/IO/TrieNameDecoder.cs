@@ -15,90 +15,85 @@
 
 using System.Text;
 
-namespace MongoDB.Bson.IO
+namespace MongoDB.Bson.IO;
+
+/// <summary>
+/// Represents a Trie-based name decoder that also provides a value.
+/// </summary>
+/// <typeparam name="TValue">The type of the value.</typeparam>
+public class TrieNameDecoder<TValue> : INameDecoder
 {
+    private bool _found;
+    private readonly BsonTrie<TValue> _trie;
+    private TValue _value;
+
     /// <summary>
-    /// Represents a Trie-based name decoder that also provides a value.
+    /// Initializes a new instance of the <see cref="TrieNameDecoder{TValue}"/> class.
     /// </summary>
-    /// <typeparam name="TValue">The type of the value.</typeparam>
-    public class TrieNameDecoder<TValue> : INameDecoder
+    /// <param name="trie">The trie.</param>
+    public TrieNameDecoder(BsonTrie<TValue> trie)
     {
-        // private fields
-        private bool _found;
-        private readonly BsonTrie<TValue> _trie;
-        private TValue _value;
+        _trie = trie;
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="TrieNameDecoder{TValue}"/> class.
-        /// </summary>
-        /// <param name="trie">The trie.</param>
-        public TrieNameDecoder(BsonTrie<TValue> trie)
-        {
-            _trie = trie;
-        }
+    /// <summary>
+    /// Gets a value indicating whether this <see cref="TrieNameDecoder{TValue}"/> is found.
+    /// </summary>
+    /// <value>
+    ///   <c>true</c> if found; otherwise, <c>false</c>.
+    /// </value>
+    public bool Found
+    {
+        get { return _found; }
+    }
 
-        // public properties
-        /// <summary>
-        /// Gets a value indicating whether this <see cref="TrieNameDecoder{TValue}"/> is found.
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if found; otherwise, <c>false</c>.
-        /// </value>
-        public bool Found
-        {
-            get { return _found; }
-        }
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <value>
+    /// The value.
+    /// </value>
+    public TValue Value
+    {
+        get { return _value; }
+    }
 
-        /// <summary>
-        /// Gets the value.
-        /// </summary>
-        /// <value>
-        /// The value.
-        /// </value>
-        public TValue Value
+    /// <summary>
+    /// Reads the name.
+    /// </summary>
+    /// <param name="stream">The stream.</param>
+    /// <param name="encoding">The encoding.</param>
+    /// <returns>
+    /// The name.
+    /// </returns>
+    public string Decode(BsonStream stream, UTF8Encoding encoding)
+    {
+        BsonTrieNode<TValue> node;
+        var oldPosition = stream.Position;
+        if (_trie.TryGetNode(stream, out node))
         {
-            get { return _value; }
-        }
-
-        // public methods
-        /// <summary>
-        /// Reads the name.
-        /// </summary>
-        /// <param name="stream">The stream.</param>
-        /// <param name="encoding">The encoding.</param>
-        /// <returns>
-        /// The name.
-        /// </returns>
-        public string Decode(BsonStream stream, UTF8Encoding encoding)
-        {
-            BsonTrieNode<TValue> node;
-            var oldPosition = stream.Position;
-            if (_trie.TryGetNode(stream, out node))
+            if (node.HasValue)
             {
-                if (node.HasValue)
-                {
-                    _found = true;
-                    _value = node.Value;
-                    return node.ElementName;
-                }
-
-                stream.Position = oldPosition;
+                _found = true;
+                _value = node.Value;
+                return node.ElementName;
             }
 
-            _found = false;
-            _value = default;
-
-            return stream.ReadCString(encoding);
+            stream.Position = oldPosition;
         }
 
-        /// <summary>
-        /// Informs the decoder of an already decoded name (so the decoder can change state if necessary).
-        /// </summary>
-        /// <param name="name">The name.</param>
-        public void Inform(string name)
-        {
-            _found = _trie.TryGetValue(name, out _value);
-        }
+        _found = false;
+        _value = default;
+
+        return stream.ReadCString(encoding);
+    }
+
+    /// <summary>
+    /// Informs the decoder of an already decoded name (so the decoder can change state if necessary).
+    /// </summary>
+    /// <param name="name">The name.</param>
+    public void Inform(string name)
+    {
+        _found = _trie.TryGetValue(name, out _value);
     }
 }

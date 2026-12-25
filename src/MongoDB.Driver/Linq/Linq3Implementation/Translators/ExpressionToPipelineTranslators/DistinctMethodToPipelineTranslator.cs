@@ -21,31 +21,29 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
+
+internal static class DistinctMethodToPipelineTranslator
 {
-    internal static class DistinctMethodToPipelineTranslator
+    public static TranslatedPipeline Translate(TranslationContext context, MethodCallExpression expression)
     {
-        // public static methods
-        public static TranslatedPipeline Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.Is(QueryableMethod.Distinct))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var sourceExpression = arguments[0];
+            var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
+            ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method);
 
-            if (method.Is(QueryableMethod.Distinct))
-            {
-                var sourceExpression = arguments[0];
-                var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
-                ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method);
+            pipeline = pipeline.AddStages(
+                AstStage.Group(AstExpression.RootVar, Enumerable.Empty<AstAccumulatorField>()),
+                AstStage.ReplaceRoot(AstExpression.GetField(AstExpression.RootVar, "_id")),
+                pipeline.OutputSerializer);
 
-                pipeline = pipeline.AddStages(
-                    AstStage.Group(AstExpression.RootVar, Enumerable.Empty<AstAccumulatorField>()),
-                    AstStage.ReplaceRoot(AstExpression.GetField(AstExpression.RootVar, "_id")),
-                    pipeline.OutputSerializer);
-
-                return pipeline;
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            return pipeline;
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

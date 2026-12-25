@@ -16,28 +16,24 @@
 using System.Collections;
 using System.Collections.Generic;
 
-namespace MongoDB.Bson.TestHelpers.EqualityComparers
+namespace MongoDB.Bson.TestHelpers.EqualityComparers;
+
+public class GenericEqualityComparerAdapter<T> : IEqualityComparer<T>
 {
-    public class GenericEqualityComparerAdapter<T> : IEqualityComparer<T>
+    private readonly IEqualityComparer _nonGenericComparer;
+
+    public GenericEqualityComparerAdapter(IEqualityComparer nonGenericComparer)
     {
-        // fields
-        private readonly IEqualityComparer _nonGenericComparer;
+        _nonGenericComparer = nonGenericComparer;
+    }
 
-        // constructors
-        public GenericEqualityComparerAdapter(IEqualityComparer nonGenericComparer)
-        {
-            _nonGenericComparer = nonGenericComparer;
-        }
+    public bool Equals(T x, T y)
+    {
+        return _nonGenericComparer.Equals(x, y);
+    }
 
-        // methods
-        public bool Equals(T x, T y)
-        {
-            return _nonGenericComparer.Equals(x, y);
-        }
-
-        public int GetHashCode(T x)
-        {
-            return _nonGenericComparer.GetHashCode(x);
-        }
+    public int GetHashCode(T x)
+    {
+        return _nonGenericComparer.GetHashCode(x);
     }
 }

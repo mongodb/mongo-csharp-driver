@@ -17,16 +17,16 @@ namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
 internal static class TupleOrValueTupleMethod
 {
-    private static readonly IReadOnlyMethodInfoSet __createOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_createOverloads;
 
     static TupleOrValueTupleMethod()
     {
-        __createOverloads = MethodInfoSet.Create(
+        s_createOverloads = MethodInfoSet.Create(
         [
             TupleMethod.CreateOverloads,
             ValueTupleMethod.CreateOverloads
         ]);
     }
 
-    public static IReadOnlyMethodInfoSet CreateOverloads => __createOverloads;
+    public static IReadOnlyMethodInfoSet CreateOverloads => s_createOverloads;
 }

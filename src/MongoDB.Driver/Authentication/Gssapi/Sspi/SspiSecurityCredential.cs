@@ -20,91 +20,85 @@ using System.Security;
 using System.Runtime.CompilerServices;
 #endif
 
-namespace MongoDB.Driver.Authentication.Gssapi.Sspi
+namespace MongoDB.Driver.Authentication.Gssapi.Sspi;
+
+/// <summary>
+/// A wrapper around the SspiHandle structure specifically used as a credential handle.
+/// </summary>
+internal class SspiSecurityCredential : SafeHandle
 {
-    /// <summary>
-    /// A wrapper around the SspiHandle structure specifically used as a credential handle.
-    /// </summary>
-    internal class SspiSecurityCredential : SafeHandle
+    internal SspiHandle _sspiHandle;
+
+    public SspiSecurityCredential()
+        : base(IntPtr.Zero, true)
     {
-        // fields
-        internal SspiHandle _sspiHandle;
+        _sspiHandle = new SspiHandle();
+    }
 
-        // constructors
-        public SspiSecurityCredential()
-            : base(IntPtr.Zero, true)
-        {
-            _sspiHandle = new SspiHandle();
-        }
+    public override bool IsInvalid
+    {
+        get { return base.IsClosed || _sspiHandle.IsZero; }
+    }
 
-        // properties
-        public override bool IsInvalid
-        {
-            get { return base.IsClosed || _sspiHandle.IsZero; }
-        }
+    public static SspiSecurityCredential Acquire(SspiPackage package, string username, SecureString password)
+    {
+        long timestamp;
 
-        // public methods
-        public static SspiSecurityCredential Acquire(SspiPackage package, string username, SecureString password)
-        {
-            long timestamp;
-
-            var credential = new SspiSecurityCredential();
+        var credential = new SspiSecurityCredential();
 #if NET472
-            RuntimeHelpers.PrepareConstrainedRegions();
+        RuntimeHelpers.PrepareConstrainedRegions();
 #endif
-            try { }
-            finally
+        try { }
+        finally
+        {
+            uint result;
+            if (password == null)
             {
-                uint result;
-                if (password == null)
+                result = NativeMethods.AcquireCredentialsHandle(
+                    null,
+                    package.ToString(),
+                    SecurityCredentialUse.Outbound,
+                    IntPtr.Zero,
+                    IntPtr.Zero,
+                    0,
+                    IntPtr.Zero,
+                    ref credential._sspiHandle,
+                    out timestamp);
+            }
+            else
+            {
+                using (var authIdentity = new AuthIdentity(username, password))
                 {
+                    // TODO: make this secure by using SecurePassword
                     result = NativeMethods.AcquireCredentialsHandle(
                         null,
                         package.ToString(),
                         SecurityCredentialUse.Outbound,
                         IntPtr.Zero,
-                        IntPtr.Zero,
+                        authIdentity,
                         0,
                         IntPtr.Zero,
                         ref credential._sspiHandle,
                         out timestamp);
                 }
-                else
-                {
-                    using (var authIdentity = new AuthIdentity(username, password))
-                    {
-                        // TODO: make this secure by using SecurePassword
-                        result = NativeMethods.AcquireCredentialsHandle(
-                            null,
-                            package.ToString(),
-                            SecurityCredentialUse.Outbound,
-                            IntPtr.Zero,
-                            authIdentity,
-                            0,
-                            IntPtr.Zero,
-                            ref credential._sspiHandle,
-                            out timestamp);
-                    }
-                }
-                if (result != NativeMethods.SEC_E_OK)
-                {
-                    credential.SetHandleAsInvalid();
-                    throw NativeMethods.CreateException(result, "Unable to acquire credential.");
-                }
             }
-            return credential;
+            if (result != NativeMethods.SEC_E_OK)
+            {
+                credential.SetHandleAsInvalid();
+                throw NativeMethods.CreateException(result, "Unable to acquire credential.");
+            }
         }
+        return credential;
+    }
 
-        // protected methods
-        /// <summary>
-        /// When overridden in a derived class, executes the code required to free the handle.
-        /// </summary>
-        /// <returns>
-        /// true if the handle is released successfully; otherwise, in the event of a catastrophic failure, false. In this case, it generates a releaseHandleFailed MDA Managed Debugging Assistant.
-        /// </returns>
-        protected override bool ReleaseHandle()
-        {
-            return NativeMethods.FreeCredentialsHandle(ref _sspiHandle) == 0;
-        }
+    /// <summary>
+    /// When overridden in a derived class, executes the code required to free the handle.
+    /// </summary>
+    /// <returns>
+    /// true if the handle is released successfully; otherwise, in the event of a catastrophic failure, false. In this case, it generates a releaseHandleFailed MDA Managed Debugging Assistant.
+    /// </returns>
+    protected override bool ReleaseHandle()
+    {
+        return NativeMethods.FreeCredentialsHandle(ref _sspiHandle) == 0;
     }
 }

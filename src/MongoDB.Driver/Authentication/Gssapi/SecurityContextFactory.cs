@@ -19,54 +19,53 @@ using MongoDB.Driver.Authentication.Gssapi.Libgssapi;
 using MongoDB.Driver.Authentication.Gssapi.Sspi;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Authentication.Gssapi
+namespace MongoDB.Driver.Authentication.Gssapi;
+
+internal static class SecurityContextFactory
 {
-    internal static class SecurityContextFactory
+    public static ISecurityContext InitializeSecurityContext(string serviceName, string hostname, string realm, string authorizationId, SecureString password)
     {
-        public static ISecurityContext InitializeSecurityContext(string serviceName, string hostname, string realm, string authorizationId, SecureString password)
+        var operatingSystemPlatform = OperatingSystemHelper.CurrentOperatingSystem;
+        switch (operatingSystemPlatform)
         {
-            var operatingSystemPlatform = OperatingSystemHelper.CurrentOperatingSystem;
-            switch (operatingSystemPlatform)
-            {
-                case OperatingSystemPlatform.Windows:
+            case OperatingSystemPlatform.Windows:
+                {
+                    SspiSecurityCredential credential = null;
+                    try
                     {
-                        SspiSecurityCredential credential = null;
-                        try
+                        var servicePrincipalName = $"{serviceName}/{hostname}";
+                        if (!string.IsNullOrEmpty(realm))
                         {
-                            var servicePrincipalName = $"{serviceName}/{hostname}";
-                            if (!string.IsNullOrEmpty(realm))
-                            {
-                                servicePrincipalName += $"@{realm}";
-                            }
-                            credential = SspiSecurityCredential.Acquire(SspiPackage.Kerberos, authorizationId, password);
-                            return new SspiSecurityContext(servicePrincipalName, credential);
+                            servicePrincipalName += $"@{realm}";
                         }
-                        catch (Win32Exception)
-                        {
-                            credential?.Dispose();
-                            throw;
-                        }
+                        credential = SspiSecurityCredential.Acquire(SspiPackage.Kerberos, authorizationId, password);
+                        return new SspiSecurityContext(servicePrincipalName, credential);
                     }
-                case OperatingSystemPlatform.Linux:
+                    catch (Win32Exception)
                     {
-                        GssapiServicePrincipalName servicePrincipalName = null;
-                        GssapiSecurityCredential credential = null;
-                        try
-                        {
-                            servicePrincipalName = GssapiServicePrincipalName.Create(serviceName, hostname, realm);
-                            credential = GssapiSecurityCredential.Acquire(authorizationId, password);
-                            return new GssapiSecurityContext(servicePrincipalName, credential);
-                        }
-                        catch (LibgssapiException)
-                        {
-                            servicePrincipalName?.Dispose();
-                            credential?.Dispose();
-                            throw;
-                        }
+                        credential?.Dispose();
+                        throw;
                     }
-                default:
-                    throw new NotSupportedException($"GSSAPI is not supported on {operatingSystemPlatform}.");
-            }
+                }
+            case OperatingSystemPlatform.Linux:
+                {
+                    GssapiServicePrincipalName servicePrincipalName = null;
+                    GssapiSecurityCredential credential = null;
+                    try
+                    {
+                        servicePrincipalName = GssapiServicePrincipalName.Create(serviceName, hostname, realm);
+                        credential = GssapiSecurityCredential.Acquire(authorizationId, password);
+                        return new GssapiSecurityContext(servicePrincipalName, credential);
+                    }
+                    catch (LibgssapiException)
+                    {
+                        servicePrincipalName?.Dispose();
+                        credential?.Dispose();
+                        throw;
+                    }
+                }
+            default:
+                throw new NotSupportedException($"GSSAPI is not supported on {operatingSystemPlatform}.");
         }
     }
 }

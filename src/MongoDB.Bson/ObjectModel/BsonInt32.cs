@@ -17,384 +17,376 @@ using System;
 using MongoDB.Bson.IO;
 using MongoDB.Shared;
 
-namespace MongoDB.Bson
+namespace MongoDB.Bson;
+
+/// <summary>
+/// Represents a BSON int value.
+/// </summary>
+public class BsonInt32 : BsonValue, IComparable<BsonInt32>, IEquatable<BsonInt32>
 {
-    /// <summary>
-    /// Represents a BSON int value.
-    /// </summary>
-    public class BsonInt32 : BsonValue, IComparable<BsonInt32>, IEquatable<BsonInt32>
+    #region static
+    private const int MinPrecreatedValue = -100;
+    private const int MaxPrecreatedValue = 100;
+    private static readonly BsonInt32[] s_precreatedInstances = new BsonInt32[MaxPrecreatedValue - MinPrecreatedValue + 1];
+
+    static BsonInt32()
     {
-        #region static
-        private const int MinPrecreatedValue = -100;
-        private const int MaxPrecreatedValue = 100;
-        private static readonly BsonInt32[] __precreatedInstances = new BsonInt32[MaxPrecreatedValue - MinPrecreatedValue + 1];
-
-        static BsonInt32()
+        for (var i = MinPrecreatedValue; i <= MaxPrecreatedValue; i++)
         {
-            for (var i = MinPrecreatedValue; i <= MaxPrecreatedValue; i++)
-            {
-                var precreatedInstance = new BsonInt32(i);
-                var index = i - MinPrecreatedValue;
-                __precreatedInstances[index] = precreatedInstance;
-            }
+            var precreatedInstance = new BsonInt32(i);
+            var index = i - MinPrecreatedValue;
+            s_precreatedInstances[index] = precreatedInstance;
         }
-        #endregion
+    }
+    #endregion
 
-        // private fields
-        private readonly int _value;
+    private readonly int _value;
 
-        // constructors
-        /// <summary>
-        /// Creates a new instance of the BsonInt32 class.
-        /// </summary>
-        /// <param name="value">The value.</param>
-        public BsonInt32(int value)
+    /// <summary>
+    /// Creates a new instance of the BsonInt32 class.
+    /// </summary>
+    /// <param name="value">The value.</param>
+    public BsonInt32(int value)
+    {
+        _value = value;
+    }
+
+    /// <summary>
+    /// Gets the BsonType of this BsonValue.
+    /// </summary>
+    public override BsonType BsonType
+    {
+        get { return BsonType.Int32; }
+    }
+
+    /// <summary>
+    /// Gets the value of this BsonInt32.
+    /// </summary>
+    public int Value
+    {
+        get { return _value; }
+    }
+
+    /// <summary>
+    /// Converts an int to a BsonInt32.
+    /// </summary>
+    /// <param name="value">An int.</param>
+    /// <returns>A BsonInt32.</returns>
+    public static implicit operator BsonInt32(int value)
+    {
+        if (value >= MinPrecreatedValue && value <= MaxPrecreatedValue)
         {
-            _value = value;
+            var index = value - MinPrecreatedValue;
+            return s_precreatedInstances[index];
         }
+        return new BsonInt32(value);
+    }
 
-        // public properties
-        /// <summary>
-        /// Gets the BsonType of this BsonValue.
-        /// </summary>
-        public override BsonType BsonType
+    /// <summary>
+    /// Compares two BsonInt32 values.
+    /// </summary>
+    /// <param name="lhs">The first BsonInt32.</param>
+    /// <param name="rhs">The other BsonInt32.</param>
+    /// <returns>True if the two BsonInt32 values are not equal according to ==.</returns>
+    public static bool operator !=(BsonInt32 lhs, BsonInt32 rhs)
+    {
+        return !(lhs == rhs);
+    }
+
+    /// <summary>
+    /// Compares two BsonInt32 values.
+    /// </summary>
+    /// <param name="lhs">The first BsonInt32.</param>
+    /// <param name="rhs">The other BsonInt32.</param>
+    /// <returns>True if the two BsonInt32 values are equal according to ==.</returns>
+    public static bool operator ==(BsonInt32 lhs, BsonInt32 rhs)
+    {
+        if (object.ReferenceEquals(lhs, null)) { return object.ReferenceEquals(rhs, null); }
+        return lhs.OperatorEqualsImplementation(rhs);
+    }
+
+    /// <summary>
+    /// Creates a new BsonInt32.
+    /// </summary>
+    /// <param name="value">An object to be mapped to a BsonInt32.</param>
+    /// <returns>A BsonInt32 or null.</returns>
+    public static new BsonInt32 Create(object value)
+    {
+        if (value == null)
         {
-            get { return BsonType.Int32; }
-        }
-
-        /// <summary>
-        /// Gets the value of this BsonInt32.
-        /// </summary>
-        public int Value
-        {
-            get { return _value; }
-        }
-
-        // public operators
-        /// <summary>
-        /// Converts an int to a BsonInt32.
-        /// </summary>
-        /// <param name="value">An int.</param>
-        /// <returns>A BsonInt32.</returns>
-        public static implicit operator BsonInt32(int value)
-        {
-            if (value >= MinPrecreatedValue && value <= MaxPrecreatedValue)
-            {
-                var index = value - MinPrecreatedValue;
-                return __precreatedInstances[index];
-            }
-            return new BsonInt32(value);
-        }
-
-        /// <summary>
-        /// Compares two BsonInt32 values.
-        /// </summary>
-        /// <param name="lhs">The first BsonInt32.</param>
-        /// <param name="rhs">The other BsonInt32.</param>
-        /// <returns>True if the two BsonInt32 values are not equal according to ==.</returns>
-        public static bool operator !=(BsonInt32 lhs, BsonInt32 rhs)
-        {
-            return !(lhs == rhs);
-        }
-
-        /// <summary>
-        /// Compares two BsonInt32 values.
-        /// </summary>
-        /// <param name="lhs">The first BsonInt32.</param>
-        /// <param name="rhs">The other BsonInt32.</param>
-        /// <returns>True if the two BsonInt32 values are equal according to ==.</returns>
-        public static bool operator ==(BsonInt32 lhs, BsonInt32 rhs)
-        {
-            if (object.ReferenceEquals(lhs, null)) { return object.ReferenceEquals(rhs, null); }
-            return lhs.OperatorEqualsImplementation(rhs);
-        }
-
-        // public static methods
-        /// <summary>
-        /// Creates a new BsonInt32.
-        /// </summary>
-        /// <param name="value">An object to be mapped to a BsonInt32.</param>
-        /// <returns>A BsonInt32 or null.</returns>
-        public static new BsonInt32 Create(object value)
-        {
-            if (value == null)
-            {
-                throw new ArgumentNullException("value");
-            }
-
-            return (BsonInt32)BsonTypeMapper.MapToBsonValue(value, BsonType.Int32);
+            throw new ArgumentNullException("value");
         }
 
-        // public methods
-        /// <summary>
-        /// Compares this BsonInt32 to another BsonInt32.
-        /// </summary>
-        /// <param name="other">The other BsonInt32.</param>
-        /// <returns>A 32-bit signed integer that indicates whether this BsonInt32 is less than, equal to, or greather than the other.</returns>
-        public int CompareTo(BsonInt32 other)
+        return (BsonInt32)BsonTypeMapper.MapToBsonValue(value, BsonType.Int32);
+    }
+
+    /// <summary>
+    /// Compares this BsonInt32 to another BsonInt32.
+    /// </summary>
+    /// <param name="other">The other BsonInt32.</param>
+    /// <returns>A 32-bit signed integer that indicates whether this BsonInt32 is less than, equal to, or greather than the other.</returns>
+    public int CompareTo(BsonInt32 other)
+    {
+        if (other == null) { return 1; }
+        return _value.CompareTo(other._value);
+    }
+
+    /// <summary>
+    /// Compares the BsonInt32 to another BsonValue.
+    /// </summary>
+    /// <param name="other">The other BsonValue.</param>
+    /// <returns>A 32-bit signed integer that indicates whether this BsonInt32 is less than, equal to, or greather than the other BsonValue.</returns>
+    public override int CompareTo(BsonValue other)
+    {
+        if (other == null) { return 1; }
+
+        var otherInt32 = other as BsonInt32;
+        if (otherInt32 != null)
         {
-            if (other == null) { return 1; }
-            return _value.CompareTo(other._value);
+            return _value.CompareTo(otherInt32._value);
         }
 
-        /// <summary>
-        /// Compares the BsonInt32 to another BsonValue.
-        /// </summary>
-        /// <param name="other">The other BsonValue.</param>
-        /// <returns>A 32-bit signed integer that indicates whether this BsonInt32 is less than, equal to, or greather than the other BsonValue.</returns>
-        public override int CompareTo(BsonValue other)
+        var otherInt64 = other as BsonInt64;
+        if (otherInt64 != null)
         {
-            if (other == null) { return 1; }
-
-            var otherInt32 = other as BsonInt32;
-            if (otherInt32 != null)
-            {
-                return _value.CompareTo(otherInt32._value);
-            }
-
-            var otherInt64 = other as BsonInt64;
-            if (otherInt64 != null)
-            {
-                return ((long)_value).CompareTo(otherInt64.Value);
-            }
-
-            var otherDouble = other as BsonDouble;
-            if (otherDouble != null)
-            {
-                return ((double)_value).CompareTo(otherDouble.Value);
-            }
-
-            var otherDecimal128 = other as BsonDecimal128;
-            if (otherDecimal128 != null)
-            {
-                return ((Decimal128)_value).CompareTo(otherDecimal128.Value);
-            }
-
-            return CompareTypeTo(other);
+            return ((long)_value).CompareTo(otherInt64.Value);
         }
 
-        /// <summary>
-        /// Compares this BsonInt32 to another BsonInt32.
-        /// </summary>
-        /// <param name="rhs">The other BsonInt32.</param>
-        /// <returns>True if the two BsonInt32 values are equal.</returns>
-        public bool Equals(BsonInt32 rhs)
+        var otherDouble = other as BsonDouble;
+        if (otherDouble != null)
         {
-            if (object.ReferenceEquals(rhs, null) || GetType() != rhs.GetType()) { return false; }
-            return _value == rhs._value;
+            return ((double)_value).CompareTo(otherDouble.Value);
         }
 
-        /// <summary>
-        /// Compares this BsonInt32 to another object.
-        /// </summary>
-        /// <param name="obj">The other object.</param>
-        /// <returns>True if the other object is a BsonInt32 and equal to this one.</returns>
-        public override bool Equals(object obj)
+        var otherDecimal128 = other as BsonDecimal128;
+        if (otherDecimal128 != null)
         {
-            return Equals(obj as BsonInt32); // works even if obj is null or of a different type
+            return ((Decimal128)_value).CompareTo(otherDecimal128.Value);
         }
 
-        /// <summary>
-        /// Gets the hash code.
-        /// </summary>
-        /// <returns>The hash code.</returns>
-        public override int GetHashCode()
-        {
-            // see Effective Java by Joshua Bloch
-            int hash = 17;
-            hash = 37 * hash + Hasher.GetHashCode(BsonType);
-            hash = 37 * hash + _value.GetHashCode();
-            return hash;
-        }
+        return CompareTypeTo(other);
+    }
 
-        /// <summary>
-        /// Converts this BsonValue to a Boolean (using the JavaScript definition of truthiness).
-        /// </summary>
-        /// <returns>A Boolean.</returns>
-        public override bool ToBoolean()
-        {
-            return _value != 0;
-        }
+    /// <summary>
+    /// Compares this BsonInt32 to another BsonInt32.
+    /// </summary>
+    /// <param name="rhs">The other BsonInt32.</param>
+    /// <returns>True if the two BsonInt32 values are equal.</returns>
+    public bool Equals(BsonInt32 rhs)
+    {
+        if (object.ReferenceEquals(rhs, null) || GetType() != rhs.GetType()) { return false; }
+        return _value == rhs._value;
+    }
 
-        /// <inheritdoc/>
-        public override decimal ToDecimal()
-        {
-            return (decimal)_value;
-        }
+    /// <summary>
+    /// Compares this BsonInt32 to another object.
+    /// </summary>
+    /// <param name="obj">The other object.</param>
+    /// <returns>True if the other object is a BsonInt32 and equal to this one.</returns>
+    public override bool Equals(object obj)
+    {
+        return Equals(obj as BsonInt32); // works even if obj is null or of a different type
+    }
 
-        /// <inheritdoc/>
-        public override Decimal128 ToDecimal128()
-        {
-            return (Decimal128)_value;
-        }
+    /// <summary>
+    /// Gets the hash code.
+    /// </summary>
+    /// <returns>The hash code.</returns>
+    public override int GetHashCode()
+    {
+        // see Effective Java by Joshua Bloch
+        int hash = 17;
+        hash = 37 * hash + Hasher.GetHashCode(BsonType);
+        hash = 37 * hash + _value.GetHashCode();
+        return hash;
+    }
 
-        /// <summary>
-        /// Converts this BsonValue to a Double.
-        /// </summary>
-        /// <returns>A Double.</returns>
-        public override double ToDouble()
-        {
-            return (double)_value;
-        }
+    /// <summary>
+    /// Converts this BsonValue to a Boolean (using the JavaScript definition of truthiness).
+    /// </summary>
+    /// <returns>A Boolean.</returns>
+    public override bool ToBoolean()
+    {
+        return _value != 0;
+    }
 
-        /// <summary>
-        /// Converts this BsonValue to an Int32.
-        /// </summary>
-        /// <returns>An Int32.</returns>
-        public override int ToInt32()
-        {
-            return _value;
-        }
+    /// <inheritdoc/>
+    public override decimal ToDecimal()
+    {
+        return (decimal)_value;
+    }
 
-        /// <summary>
-        /// Converts this BsonValue to an Int64.
-        /// </summary>
-        /// <returns>An Int32.</returns>
-        public override long ToInt64()
-        {
-            return (long)_value;
-        }
+    /// <inheritdoc/>
+    public override Decimal128 ToDecimal128()
+    {
+        return (Decimal128)_value;
+    }
 
-        /// <summary>
-        /// Returns a string representation of the value.
-        /// </summary>
-        /// <returns>A string representation of the value.</returns>
-        public override string ToString()
-        {
-            return JsonConvert.ToString(_value);
-        }
+    /// <summary>
+    /// Converts this BsonValue to a Double.
+    /// </summary>
+    /// <returns>A Double.</returns>
+    public override double ToDouble()
+    {
+        return (double)_value;
+    }
 
-        // protected methods
-        /// <inheritdoc/>
-        protected override TypeCode IConvertibleGetTypeCodeImplementation()
-        {
-            return TypeCode.Int32;
-        }
+    /// <summary>
+    /// Converts this BsonValue to an Int32.
+    /// </summary>
+    /// <returns>An Int32.</returns>
+    public override int ToInt32()
+    {
+        return _value;
+    }
 
-        /// <inheritdoc/>
-        protected override bool IConvertibleToBooleanImplementation(IFormatProvider provider)
-        {
-            return Convert.ToBoolean(_value, provider);
-        }
+    /// <summary>
+    /// Converts this BsonValue to an Int64.
+    /// </summary>
+    /// <returns>An Int32.</returns>
+    public override long ToInt64()
+    {
+        return (long)_value;
+    }
 
-        /// <inheritdoc/>
-        protected override byte IConvertibleToByteImplementation(IFormatProvider provider)
-        {
-            return Convert.ToByte(_value, provider);
-        }
+    /// <summary>
+    /// Returns a string representation of the value.
+    /// </summary>
+    /// <returns>A string representation of the value.</returns>
+    public override string ToString()
+    {
+        return JsonConvert.ToString(_value);
+    }
 
-        /// <inheritdoc/>
-        protected override char IConvertibleToCharImplementation(IFormatProvider provider)
-        {
-            return Convert.ToChar(_value, provider);
-        }
+    /// <inheritdoc/>
+    protected override TypeCode IConvertibleGetTypeCodeImplementation()
+    {
+        return TypeCode.Int32;
+    }
 
-        /// <inheritdoc/>
-        protected override decimal IConvertibleToDecimalImplementation(IFormatProvider provider)
-        {
-            return Convert.ToDecimal(_value, provider);
-        }
+    /// <inheritdoc/>
+    protected override bool IConvertibleToBooleanImplementation(IFormatProvider provider)
+    {
+        return Convert.ToBoolean(_value, provider);
+    }
 
-        /// <inheritdoc/>
-        protected override double IConvertibleToDoubleImplementation(IFormatProvider provider)
-        {
-            return Convert.ToDouble(_value, provider);
-        }
+    /// <inheritdoc/>
+    protected override byte IConvertibleToByteImplementation(IFormatProvider provider)
+    {
+        return Convert.ToByte(_value, provider);
+    }
 
-        /// <inheritdoc/>
-        protected override short IConvertibleToInt16Implementation(IFormatProvider provider)
-        {
-            return Convert.ToInt16(_value, provider);
-        }
+    /// <inheritdoc/>
+    protected override char IConvertibleToCharImplementation(IFormatProvider provider)
+    {
+        return Convert.ToChar(_value, provider);
+    }
 
-        /// <inheritdoc/>
-        protected override int IConvertibleToInt32Implementation(IFormatProvider provider)
-        {
-            return _value;
-        }
+    /// <inheritdoc/>
+    protected override decimal IConvertibleToDecimalImplementation(IFormatProvider provider)
+    {
+        return Convert.ToDecimal(_value, provider);
+    }
 
-        /// <inheritdoc/>
-        protected override long IConvertibleToInt64Implementation(IFormatProvider provider)
-        {
-            return Convert.ToInt64(_value, provider);
-        }
+    /// <inheritdoc/>
+    protected override double IConvertibleToDoubleImplementation(IFormatProvider provider)
+    {
+        return Convert.ToDouble(_value, provider);
+    }
 
-        /// <inheritdoc/>
+    /// <inheritdoc/>
+    protected override short IConvertibleToInt16Implementation(IFormatProvider provider)
+    {
+        return Convert.ToInt16(_value, provider);
+    }
+
+    /// <inheritdoc/>
+    protected override int IConvertibleToInt32Implementation(IFormatProvider provider)
+    {
+        return _value;
+    }
+
+    /// <inheritdoc/>
+    protected override long IConvertibleToInt64Implementation(IFormatProvider provider)
+    {
+        return Convert.ToInt64(_value, provider);
+    }
+
+    /// <inheritdoc/>
 #pragma warning disable 3002
-        protected override sbyte IConvertibleToSByteImplementation(IFormatProvider provider)
-        {
-            return Convert.ToSByte(_value, provider);
-        }
+    protected override sbyte IConvertibleToSByteImplementation(IFormatProvider provider)
+    {
+        return Convert.ToSByte(_value, provider);
+    }
 #pragma warning restore
 
-        /// <inheritdoc/>
-        protected override float IConvertibleToSingleImplementation(IFormatProvider provider)
-        {
-            return Convert.ToSingle(_value, provider);
-        }
+    /// <inheritdoc/>
+    protected override float IConvertibleToSingleImplementation(IFormatProvider provider)
+    {
+        return Convert.ToSingle(_value, provider);
+    }
 
-        /// <inheritdoc/>
-        protected override string IConvertibleToStringImplementation(IFormatProvider provider)
-        {
-            return Convert.ToString(_value, provider);
-        }
+    /// <inheritdoc/>
+    protected override string IConvertibleToStringImplementation(IFormatProvider provider)
+    {
+        return Convert.ToString(_value, provider);
+    }
 
-        /// <inheritdoc/>
+    /// <inheritdoc/>
 #pragma warning disable 3002
-        protected override ushort IConvertibleToUInt16Implementation(IFormatProvider provider)
-        {
-            return Convert.ToUInt16(_value, provider);
-        }
+    protected override ushort IConvertibleToUInt16Implementation(IFormatProvider provider)
+    {
+        return Convert.ToUInt16(_value, provider);
+    }
 #pragma warning restore
 
-        /// <inheritdoc/>
+    /// <inheritdoc/>
 #pragma warning disable 3002
-        protected override uint IConvertibleToUInt32Implementation(IFormatProvider provider)
-        {
-            return Convert.ToUInt32(_value, provider);
-        }
+    protected override uint IConvertibleToUInt32Implementation(IFormatProvider provider)
+    {
+        return Convert.ToUInt32(_value, provider);
+    }
 #pragma warning restore
 
-        /// <inheritdoc/>
+    /// <inheritdoc/>
 #pragma warning disable 3002
-        protected override ulong IConvertibleToUInt64Implementation(IFormatProvider provider)
-        {
-            return Convert.ToUInt64(_value, provider);
-        }
+    protected override ulong IConvertibleToUInt64Implementation(IFormatProvider provider)
+    {
+        return Convert.ToUInt64(_value, provider);
+    }
 #pragma warning restore
 
-        /// <summary>
-        /// Compares this BsonInt32 against another BsonValue.
-        /// </summary>
-        /// <param name="rhs">The other BsonValue.</param>
-        /// <returns>True if this BsonInt32 and the other BsonValue are equal according to ==.</returns>
-        protected override bool OperatorEqualsImplementation(BsonValue rhs)
+    /// <summary>
+    /// Compares this BsonInt32 against another BsonValue.
+    /// </summary>
+    /// <param name="rhs">The other BsonValue.</param>
+    /// <returns>True if this BsonInt32 and the other BsonValue are equal according to ==.</returns>
+    protected override bool OperatorEqualsImplementation(BsonValue rhs)
+    {
+        var rhsInt32 = rhs as BsonInt32;
+        if (rhsInt32 != null)
         {
-            var rhsInt32 = rhs as BsonInt32;
-            if (rhsInt32 != null)
-            {
-                return _value == rhsInt32._value;
-            }
-
-            var rhsInt64 = rhs as BsonInt64;
-            if (rhsInt64 != null)
-            {
-                return (long)_value == rhsInt64.Value;
-            }
-
-            var rhsDouble = rhs as BsonDouble;
-            if (rhsDouble != null)
-            {
-                return (double)_value == rhsDouble.Value; // use == instead of Equals so NaN is handled correctly
-            }
-
-            var rhsDecimal128 = rhs as BsonDecimal128;
-            if (rhsDecimal128 != null)
-            {
-                return _value == (int)rhsDecimal128.Value; // use == instead of Equals so NaN is handled correctly
-            }
-
-            return Equals(rhs);
+            return _value == rhsInt32._value;
         }
+
+        var rhsInt64 = rhs as BsonInt64;
+        if (rhsInt64 != null)
+        {
+            return (long)_value == rhsInt64.Value;
+        }
+
+        var rhsDouble = rhs as BsonDouble;
+        if (rhsDouble != null)
+        {
+            return (double)_value == rhsDouble.Value; // use == instead of Equals so NaN is handled correctly
+        }
+
+        var rhsDecimal128 = rhs as BsonDecimal128;
+        if (rhsDecimal128 != null)
+        {
+            return _value == (int)rhsDecimal128.Value; // use == instead of Equals so NaN is handled correctly
+        }
+
+        return Equals(rhs);
     }
 }

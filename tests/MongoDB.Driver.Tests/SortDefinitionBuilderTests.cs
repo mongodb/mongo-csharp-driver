@@ -20,234 +20,233 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Attributes;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+public class SortDefinitionBuilderTests
 {
-    public class SortDefinitionBuilderTests
+    [Fact]
+    public void Ascending()
     {
-        [Fact]
-        public void Ascending()
-        {
-            var subject = CreateSubject<BsonDocument>();
+        var subject = CreateSubject<BsonDocument>();
 
-            Assert(subject.Ascending("a"), "{a: 1}");
-        }
+        Assert(subject.Ascending("a"), "{a: 1}");
+    }
 
-        [Fact]
-        public void Ascending_value()
-        {
-            var subject = CreateSubject<BsonDocument>();
+    [Fact]
+    public void Ascending_value()
+    {
+        var subject = CreateSubject<BsonDocument>();
 
-            Assert(subject.Ascending(), "1");
-        }
+        Assert(subject.Ascending(), "1");
+    }
 
-        [Fact]
-        public void Ascending_Typed()
-        {
-            var subject = CreateSubject<Person>();
+    [Fact]
+    public void Ascending_Typed()
+    {
+        var subject = CreateSubject<Person>();
 
-            Assert(subject.Ascending(x => x.FirstName), "{fn: 1}");
-            Assert(subject.Ascending("FirstName"), "{fn: 1}");
-        }
+        Assert(subject.Ascending(x => x.FirstName), "{fn: 1}");
+        Assert(subject.Ascending("FirstName"), "{fn: 1}");
+    }
 
-        [Fact]
-        public void Calling_render_on_value_based_sort_should_throw()
-        {
-            var subject = CreateSubject<BsonDocument>();
+    [Fact]
+    public void Calling_render_on_value_based_sort_should_throw()
+    {
+        var subject = CreateSubject<BsonDocument>();
 
-            var exception = Record.Exception(() => subject.Ascending().Render(new RenderArgs<BsonDocument>()));
+        var exception = Record.Exception(() => subject.Ascending().Render(new RenderArgs<BsonDocument>()));
 
-            exception.Should().BeOfType<InvalidOperationException>();
-        }
+        exception.Should().BeOfType<InvalidOperationException>();
+    }
 
-        [Fact]
-        public void Combine()
-        {
-            var subject = CreateSubject<BsonDocument>();
+    [Fact]
+    public void Combine()
+    {
+        var subject = CreateSubject<BsonDocument>();
 
-            var sort = subject.Combine(
-                "{a: 1, b: -1}",
-                subject.Descending("c"));
+        var sort = subject.Combine(
+            "{a: 1, b: -1}",
+            subject.Descending("c"));
 
-            Assert(sort, "{a: 1, b: -1, c: -1}");
-        }
+        Assert(sort, "{a: 1, b: -1, c: -1}");
+    }
 
-        [Fact]
-        public void Combine_with_repeated_fields()
-        {
-            var subject = CreateSubject<BsonDocument>();
+    [Fact]
+    public void Combine_with_repeated_fields()
+    {
+        var subject = CreateSubject<BsonDocument>();
 
-            var sort = subject.Combine(
-                "{a: 1, b: -1}",
-                subject.Descending("a"));
+        var sort = subject.Combine(
+            "{a: 1, b: -1}",
+            subject.Descending("a"));
 
-            Assert(sort, "{b: -1, a: -1}");
-        }
+        Assert(sort, "{b: -1, a: -1}");
+    }
 
-        [Fact]
-        public void Combine_with_repeated_fields_using_extension_methods()
-        {
-            var subject = CreateSubject<BsonDocument>();
+    [Fact]
+    public void Combine_with_repeated_fields_using_extension_methods()
+    {
+        var subject = CreateSubject<BsonDocument>();
 
-            var sort = subject.Ascending("a")
-                .Descending("b")
-                .Descending("a");
+        var sort = subject.Ascending("a")
+            .Descending("b")
+            .Descending("a");
 
-            Assert(sort, "{b: -1, a: -1}");
-        }
+        Assert(sort, "{b: -1, a: -1}");
+    }
 
-        [Fact]
-        public void Combine_with_value_based_sort_and_additional_sort_should_throw()
-        {
-            var subject = CreateSubject<BsonDocument>();
+    [Fact]
+    public void Combine_with_value_based_sort_and_additional_sort_should_throw()
+    {
+        var subject = CreateSubject<BsonDocument>();
 
-            var exception = Record.Exception(() => subject.Ascending().Descending("b"));
+        var exception = Record.Exception(() => subject.Ascending().Descending("b"));
 
-            exception.Should().BeOfType<InvalidOperationException>();
-        }
+        exception.Should().BeOfType<InvalidOperationException>();
+    }
 
-        [Fact]
-        public void Descending()
-        {
-            var subject = CreateSubject<BsonDocument>();
+    [Fact]
+    public void Descending()
+    {
+        var subject = CreateSubject<BsonDocument>();
 
-            Assert(subject.Descending("a"), "{a: -1}");
-        }
+        Assert(subject.Descending("a"), "{a: -1}");
+    }
 
-        [Fact]
-        public void Descending_value()
-        {
-            var subject = CreateSubject<BsonDocument>();
+    [Fact]
+    public void Descending_value()
+    {
+        var subject = CreateSubject<BsonDocument>();
 
-            Assert(subject.Descending(), "-1");
-        }
+        Assert(subject.Descending(), "-1");
+    }
 
-        [Fact]
-        public void Descending_Typed()
-        {
-            var subject = CreateSubject<Person>();
+    [Fact]
+    public void Descending_Typed()
+    {
+        var subject = CreateSubject<Person>();
 
-            Assert(subject.Descending(x => x.FirstName), "{fn: -1}");
-            Assert(subject.Descending("FirstName"), "{fn: -1}");
-        }
+        Assert(subject.Descending(x => x.FirstName), "{fn: -1}");
+        Assert(subject.Descending("FirstName"), "{fn: -1}");
+    }
 
-        [Fact]
-        public void MetaSearchScoreAscending()
-        {
-            var subject = CreateSubject<BsonDocument>();
+    [Fact]
+    public void MetaSearchScoreAscending()
+    {
+        var subject = CreateSubject<BsonDocument>();
 
-            Assert(subject.MetaSearchScoreAscending(), "{unused: {$meta: 'searchScore', order: 1}}");
-        }
+        Assert(subject.MetaSearchScoreAscending(), "{unused: {$meta: 'searchScore', order: 1}}");
+    }
 
-        [Fact]
-        public void MetaSearchScoreDescending()
-        {
-            var subject = CreateSubject<BsonDocument>();
+    [Fact]
+    public void MetaSearchScoreDescending()
+    {
+        var subject = CreateSubject<BsonDocument>();
 
-            Assert(subject.MetaSearchScoreDescending(), "{unused: {$meta: 'searchScore'}}");
-        }
+        Assert(subject.MetaSearchScoreDescending(), "{unused: {$meta: 'searchScore'}}");
+    }
 
-        [Fact]
-        public void MetaTextScore()
-        {
-            var subject = CreateSubject<BsonDocument>();
+    [Fact]
+    public void MetaTextScore()
+    {
+        var subject = CreateSubject<BsonDocument>();
 
-            Assert(subject.MetaTextScore("awesome"), "{awesome: {$meta: 'textScore'}}");
-        }
+        Assert(subject.MetaTextScore("awesome"), "{awesome: {$meta: 'textScore'}}");
+    }
 
-        [Fact]
-        public void Ascending_using_extension_methods()
-        {
-            var subject = CreateSubject<Person>();
+    [Fact]
+    public void Ascending_using_extension_methods()
+    {
+        var subject = CreateSubject<Person>();
 
-            var sort = subject.Descending("FirstName")
-                .Ascending("LastName");
+        var sort = subject.Descending("FirstName")
+            .Ascending("LastName");
 
-            Assert(sort, "{fn: -1, ln: 1}");
-        }
+        Assert(sort, "{fn: -1, ln: 1}");
+    }
 
-        [Fact]
-        public void Ascending_Typed_using_extension_methods()
-        {
-            var subject = CreateSubject<Person>();
+    [Fact]
+    public void Ascending_Typed_using_extension_methods()
+    {
+        var subject = CreateSubject<Person>();
 
-            var sort = subject.Descending("FirstName")
-                .Ascending(x => x.LastName);
+        var sort = subject.Descending("FirstName")
+            .Ascending(x => x.LastName);
 
-            Assert(sort, "{fn: -1, ln: 1}");
-        }
+        Assert(sort, "{fn: -1, ln: 1}");
+    }
 
-        [Fact]
-        public void Descending_using_extension_methods()
-        {
-            var subject = CreateSubject<Person>();
+    [Fact]
+    public void Descending_using_extension_methods()
+    {
+        var subject = CreateSubject<Person>();
 
-            var sort = subject.Ascending("FirstName")
-                .Descending("LastName");
+        var sort = subject.Ascending("FirstName")
+            .Descending("LastName");
 
-            Assert(sort, "{fn: 1, ln: -1}");
-        }
+        Assert(sort, "{fn: 1, ln: -1}");
+    }
 
-        [Fact]
-        public void Descending_Typed_using_extension_methods()
-        {
-            var subject = CreateSubject<Person>();
+    [Fact]
+    public void Descending_Typed_using_extension_methods()
+    {
+        var subject = CreateSubject<Person>();
 
-            var sort = subject.Ascending("FirstName")
-                .Descending(x => x.LastName);
+        var sort = subject.Ascending("FirstName")
+            .Descending(x => x.LastName);
 
-            Assert(sort, "{fn: 1, ln: -1}");
-        }
+        Assert(sort, "{fn: 1, ln: -1}");
+    }
 
-        [Fact]
-        public void MetaSearchScoreAscending_using_extension_methods()
-        {
-            var subject = CreateSubject<Person>();
+    [Fact]
+    public void MetaSearchScoreAscending_using_extension_methods()
+    {
+        var subject = CreateSubject<Person>();
 
-            var sort = subject.Descending("FirstName").MetaSearchScoreAscending();
+        var sort = subject.Descending("FirstName").MetaSearchScoreAscending();
 
-            Assert(sort, "{fn: -1, unused: {$meta: 'searchScore', order: 1}}");
-        }
+        Assert(sort, "{fn: -1, unused: {$meta: 'searchScore', order: 1}}");
+    }
 
-        [Fact]
-        public void MetaSearchScoreDescending_using_extension_methods()
-        {
-            var subject = CreateSubject<Person>();
+    [Fact]
+    public void MetaSearchScoreDescending_using_extension_methods()
+    {
+        var subject = CreateSubject<Person>();
 
-            var sort = subject.Descending("FirstName").MetaSearchScoreDescending();
+        var sort = subject.Descending("FirstName").MetaSearchScoreDescending();
 
-            Assert(sort, "{fn: -1, unused: {$meta: 'searchScore'}}");
-        }
+        Assert(sort, "{fn: -1, unused: {$meta: 'searchScore'}}");
+    }
 
-        [Fact]
-        public void MetaTextScore_using_extension_methods()
-        {
-            var subject = CreateSubject<Person>();
+    [Fact]
+    public void MetaTextScore_using_extension_methods()
+    {
+        var subject = CreateSubject<Person>();
 
-            var sort = subject.Ascending("FirstName").MetaTextScore("awesome");
+        var sort = subject.Ascending("FirstName").MetaTextScore("awesome");
 
-            Assert(sort, "{fn: 1, awesome: {$meta: 'textScore'}}");
-        }
+        Assert(sort, "{fn: 1, awesome: {$meta: 'textScore'}}");
+    }
 
-        private void Assert<TDocument>(SortDefinition<TDocument> sort, string expectedJson)
-        {
-            var documentSerializer = BsonSerializer.SerializerRegistry.GetSerializer<TDocument>();
-            var renderedSort = sort.RenderAsBsonValue(new(documentSerializer, BsonSerializer.SerializerRegistry));
+    private void Assert<TDocument>(SortDefinition<TDocument> sort, string expectedJson)
+    {
+        var documentSerializer = BsonSerializer.SerializerRegistry.GetSerializer<TDocument>();
+        var renderedSort = sort.RenderAsBsonValue(new(documentSerializer, BsonSerializer.SerializerRegistry));
 
-            renderedSort.Should().Be(expectedJson);
-        }
+        renderedSort.Should().Be(expectedJson);
+    }
 
-        private SortDefinitionBuilder<TDocument> CreateSubject<TDocument>()
-        {
-            return new SortDefinitionBuilder<TDocument>();
-        }
+    private SortDefinitionBuilder<TDocument> CreateSubject<TDocument>()
+    {
+        return new SortDefinitionBuilder<TDocument>();
+    }
 
-        private class Person
-        {
-            [BsonElement("fn")]
-            public string FirstName { get; set; }
+    private class Person
+    {
+        [BsonElement("fn")]
+        public string FirstName { get; set; }
 
-            [BsonElement("ln")]
-            public string LastName { get; set; }
-        }
+        [BsonElement("ln")]
+        public string LastName { get; set; }
     }
 }

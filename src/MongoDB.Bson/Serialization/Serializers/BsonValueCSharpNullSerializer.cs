@@ -15,220 +15,212 @@
 
 using MongoDB.Bson.IO;
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for a BsonValue that can round trip C# null.
+/// </summary>
+/// <typeparam name="TBsonValue">The type of the BsonValue.</typeparam>
+public class BsonValueCSharpNullSerializer<TBsonValue> : SerializerBase<TBsonValue> where TBsonValue : BsonValue
 {
+    private readonly IBsonSerializer<TBsonValue> _wrappedSerializer;
+
     /// <summary>
-    /// Represents a serializer for a BsonValue that can round trip C# null.
+    /// Initializes a new instance of the <see cref="BsonValueCSharpNullSerializer{TBsonValue}"/> class.
     /// </summary>
-    /// <typeparam name="TBsonValue">The type of the BsonValue.</typeparam>
-    public class BsonValueCSharpNullSerializer<TBsonValue> : SerializerBase<TBsonValue> where TBsonValue : BsonValue
+    /// <param name="wrappedSerializer">The wrapped serializer.</param>
+    public BsonValueCSharpNullSerializer(IBsonSerializer<TBsonValue> wrappedSerializer)
     {
-        // private fields
-        private readonly IBsonSerializer<TBsonValue> _wrappedSerializer;
+        _wrappedSerializer = wrappedSerializer;
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BsonValueCSharpNullSerializer{TBsonValue}"/> class.
-        /// </summary>
-        /// <param name="wrappedSerializer">The wrapped serializer.</param>
-        public BsonValueCSharpNullSerializer(IBsonSerializer<TBsonValue> wrappedSerializer)
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    public override TBsonValue Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var bsonReader = context.Reader;
+
+        var bsonType = bsonReader.GetCurrentBsonType();
+        if (bsonType == BsonType.Document && IsCSharpNullRepresentation(bsonReader))
         {
-            _wrappedSerializer = wrappedSerializer;
+            // if IsCSharpNullRepresentation returns true it will have consumed the document representing C# null
+            return null;
         }
 
-        // public methods
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        public override TBsonValue Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+        // handle BSON null for backward compatibility with existing data (new data would have _csharpnull)
+        if (bsonType == BsonType.Null && (args.NominalType != typeof(BsonValue) && args.NominalType != typeof(BsonNull)))
         {
-            var bsonReader = context.Reader;
-
-            var bsonType = bsonReader.GetCurrentBsonType();
-            if (bsonType == BsonType.Document && IsCSharpNullRepresentation(bsonReader))
-            {
-                // if IsCSharpNullRepresentation returns true it will have consumed the document representing C# null
-                return null;
-            }
-
-            // handle BSON null for backward compatibility with existing data (new data would have _csharpnull)
-            if (bsonType == BsonType.Null && (args.NominalType != typeof(BsonValue) && args.NominalType != typeof(BsonNull)))
-            {
-                bsonReader.ReadNull();
-                return null;
-            }
-
-            return _wrappedSerializer.Deserialize(context);
+            bsonReader.ReadNull();
+            return null;
         }
 
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
+        return _wrappedSerializer.Deserialize(context);
+    }
+
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return
+            base.Equals(obj) &&
+            obj is BsonValueCSharpNullSerializer<TBsonValue> other &&
+            object.Equals(_wrappedSerializer, other._wrappedSerializer);
+    }
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => 0;
+
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The object.</param>
+    public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, TBsonValue value)
+    {
+        if (value == null)
         {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return
-                base.Equals(obj) &&
-                obj is BsonValueCSharpNullSerializer<TBsonValue> other &&
-                object.Equals(_wrappedSerializer, other._wrappedSerializer);
+            var bsonWriter = context.Writer;
+            bsonWriter.WriteStartDocument();
+            bsonWriter.WriteBoolean("_csharpnull", true);
+            bsonWriter.WriteEndDocument();
         }
-
-        /// <inheritdoc/>
-        public override int GetHashCode() => 0;
-
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The object.</param>
-        public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, TBsonValue value)
+        else
         {
-            if (value == null)
-            {
-                var bsonWriter = context.Writer;
-                bsonWriter.WriteStartDocument();
-                bsonWriter.WriteBoolean("_csharpnull", true);
-                bsonWriter.WriteEndDocument();
-            }
-            else
-            {
-                _wrappedSerializer.Serialize(context, value);
-            }
+            _wrappedSerializer.Serialize(context, value);
         }
+    }
 
-        // private methods
-        private bool IsCSharpNullRepresentation(IBsonReader bsonReader)
+    private bool IsCSharpNullRepresentation(IBsonReader bsonReader)
+    {
+        var bookmark = bsonReader.GetBookmark();
+        bsonReader.ReadStartDocument();
+        var bsonType = bsonReader.ReadBsonType();
+        if (bsonType == BsonType.Boolean)
         {
-            var bookmark = bsonReader.GetBookmark();
-            bsonReader.ReadStartDocument();
-            var bsonType = bsonReader.ReadBsonType();
-            if (bsonType == BsonType.Boolean)
+            var name = bsonReader.ReadName();
+            if (name == "_csharpnull" || name == "$csharpnull")
             {
-                var name = bsonReader.ReadName();
-                if (name == "_csharpnull" || name == "$csharpnull")
+                var value = bsonReader.ReadBoolean();
+                if (value)
                 {
-                    var value = bsonReader.ReadBoolean();
-                    if (value)
+                    bsonType = bsonReader.ReadBsonType();
+                    if (bsonType == BsonType.EndOfDocument)
                     {
-                        bsonType = bsonReader.ReadBsonType();
-                        if (bsonType == BsonType.EndOfDocument)
-                        {
-                            bsonReader.ReadEndDocument();
-                            return true;
-                        }
+                        bsonReader.ReadEndDocument();
+                        return true;
                     }
                 }
             }
-
-            bsonReader.ReturnToBookmark(bookmark);
-            return false;
         }
+
+        bsonReader.ReturnToBookmark(bookmark);
+        return false;
+    }
+}
+
+/// <summary>
+/// Represents a serializer for a BsonValue that can round trip C# null and implements IBsonArraySerializer and IBsonDocumentSerializer.
+/// </summary>
+/// <typeparam name="TBsonValue">The type of the bson value.</typeparam>
+public sealed class BsonValueCSharpNullArrayAndDocumentSerializer<TBsonValue> : BsonValueCSharpNullSerializer<TBsonValue>, IBsonArraySerializer, IBsonDocumentSerializer
+    where TBsonValue : BsonValue
+{
+    /// <summary>
+    /// Initializes a new instance of the <see cref="BsonValueCSharpNullArrayAndDocumentSerializer{TBsonValue}"/> class.
+    /// </summary>
+    /// <param name="wrappedSerializer">The wrapped serializer.</param>
+    public BsonValueCSharpNullArrayAndDocumentSerializer(IBsonSerializer<TBsonValue> wrappedSerializer)
+        : base(wrappedSerializer)
+    {
     }
 
     /// <summary>
-    /// Represents a serializer for a BsonValue that can round trip C# null and implements IBsonArraySerializer and IBsonDocumentSerializer.
+    /// Tries to get the serialization info for the individual items of the array.
     /// </summary>
-    /// <typeparam name="TBsonValue">The type of the bson value.</typeparam>
-    public sealed class BsonValueCSharpNullArrayAndDocumentSerializer<TBsonValue> : BsonValueCSharpNullSerializer<TBsonValue>, IBsonArraySerializer, IBsonDocumentSerializer
-        where TBsonValue : BsonValue
+    /// <param name="serializationInfo">The serialization information.</param>
+    /// <returns>
+    /// The serialization info for the items.
+    /// </returns>
+    public bool TryGetItemSerializationInfo(out BsonSerializationInfo serializationInfo)
     {
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BsonValueCSharpNullArrayAndDocumentSerializer{TBsonValue}"/> class.
-        /// </summary>
-        /// <param name="wrappedSerializer">The wrapped serializer.</param>
-        public BsonValueCSharpNullArrayAndDocumentSerializer(IBsonSerializer<TBsonValue> wrappedSerializer)
-            : base(wrappedSerializer)
-        {
-        }
-
-        /// <summary>
-        /// Tries to get the serialization info for the individual items of the array.
-        /// </summary>
-        /// <param name="serializationInfo">The serialization information.</param>
-        /// <returns>
-        /// The serialization info for the items.
-        /// </returns>
-        public bool TryGetItemSerializationInfo(out BsonSerializationInfo serializationInfo)
-        {
-            return BsonValueSerializer.Instance.TryGetItemSerializationInfo(out serializationInfo);
-        }
-
-        /// <summary>
-        /// Tries to get the serialization info for a member.
-        /// </summary>
-        /// <param name="memberName">Name of the member.</param>
-        /// <param name="serializationInfo">The serialization information.</param>
-        /// <returns>
-        ///   <c>true</c> if the serialization info exists; otherwise <c>false</c>.
-        /// </returns>
-        public bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo)
-        {
-            return BsonValueSerializer.Instance.TryGetMemberSerializationInfo(memberName, out serializationInfo);
-        }
+        return BsonValueSerializer.Instance.TryGetItemSerializationInfo(out serializationInfo);
     }
 
     /// <summary>
-    /// Represents a serializer for a BsonValue that can round trip C# null and implements IBsonArraySerializer.
+    /// Tries to get the serialization info for a member.
     /// </summary>
-    /// <typeparam name="TBsonValue">The type of the bson value.</typeparam>
-    public sealed class BsonValueCSharpNullArraySerializer<TBsonValue> : BsonValueCSharpNullSerializer<TBsonValue>, IBsonArraySerializer
-         where TBsonValue : BsonValue
+    /// <param name="memberName">Name of the member.</param>
+    /// <param name="serializationInfo">The serialization information.</param>
+    /// <returns>
+    ///   <c>true</c> if the serialization info exists; otherwise <c>false</c>.
+    /// </returns>
+    public bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo)
     {
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BsonValueCSharpNullArraySerializer{TBsonValue}"/> class.
-        /// </summary>
-        /// <param name="wrappedSerializer">The wrapped serializer.</param>
-        public BsonValueCSharpNullArraySerializer(IBsonSerializer<TBsonValue> wrappedSerializer)
-            : base(wrappedSerializer)
-        {
-        }
+        return BsonValueSerializer.Instance.TryGetMemberSerializationInfo(memberName, out serializationInfo);
+    }
+}
 
-        /// <summary>
-        /// Tries to get the serialization info for the individual items of the array.
-        /// </summary>
-        /// <param name="serializationInfo">The serialization information.</param>
-        /// <returns>
-        ///   <c>true</c> if the serialization info exists; otherwise <c>false</c>.
-        /// </returns>
-        public bool TryGetItemSerializationInfo(out BsonSerializationInfo serializationInfo)
-        {
-            return BsonValueSerializer.Instance.TryGetItemSerializationInfo(out serializationInfo);
-        }
+/// <summary>
+/// Represents a serializer for a BsonValue that can round trip C# null and implements IBsonArraySerializer.
+/// </summary>
+/// <typeparam name="TBsonValue">The type of the bson value.</typeparam>
+public sealed class BsonValueCSharpNullArraySerializer<TBsonValue> : BsonValueCSharpNullSerializer<TBsonValue>, IBsonArraySerializer
+     where TBsonValue : BsonValue
+{
+    /// <summary>
+    /// Initializes a new instance of the <see cref="BsonValueCSharpNullArraySerializer{TBsonValue}"/> class.
+    /// </summary>
+    /// <param name="wrappedSerializer">The wrapped serializer.</param>
+    public BsonValueCSharpNullArraySerializer(IBsonSerializer<TBsonValue> wrappedSerializer)
+        : base(wrappedSerializer)
+    {
     }
 
     /// <summary>
-    /// Represents a serializer for a BsonValue that can round trip C# null and implements IBsonDocumentSerializer.
+    /// Tries to get the serialization info for the individual items of the array.
     /// </summary>
-    /// <typeparam name="TBsonValue">The type of the bson value.</typeparam>
-    public sealed class BsonValueCSharpNullDocumentSerializer<TBsonValue> : BsonValueCSharpNullSerializer<TBsonValue>, IBsonDocumentSerializer
-          where TBsonValue : BsonValue
+    /// <param name="serializationInfo">The serialization information.</param>
+    /// <returns>
+    ///   <c>true</c> if the serialization info exists; otherwise <c>false</c>.
+    /// </returns>
+    public bool TryGetItemSerializationInfo(out BsonSerializationInfo serializationInfo)
     {
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BsonValueCSharpNullDocumentSerializer{TBsonValue}"/> class.
-        /// </summary>
-        /// <param name="wrappedSerializer">The wrapped serializer.</param>
-        public BsonValueCSharpNullDocumentSerializer(IBsonSerializer<TBsonValue> wrappedSerializer)
-            : base(wrappedSerializer)
-        {
-        }
+        return BsonValueSerializer.Instance.TryGetItemSerializationInfo(out serializationInfo);
+    }
+}
 
-        /// <summary>
-        /// Tries to get the serialization info for a member.
-        /// </summary>
-        /// <param name="memberName">Name of the member.</param>
-        /// <param name="serializationInfo">The serialization information.</param>
-        /// <returns>
-        ///   <c>true</c> if the serialization info exists; otherwise <c>false</c>.
-        /// </returns>
-        public bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo)
-        {
-            return BsonValueSerializer.Instance.TryGetMemberSerializationInfo(memberName, out serializationInfo);
-        }
+/// <summary>
+/// Represents a serializer for a BsonValue that can round trip C# null and implements IBsonDocumentSerializer.
+/// </summary>
+/// <typeparam name="TBsonValue">The type of the bson value.</typeparam>
+public sealed class BsonValueCSharpNullDocumentSerializer<TBsonValue> : BsonValueCSharpNullSerializer<TBsonValue>, IBsonDocumentSerializer
+      where TBsonValue : BsonValue
+{
+    /// <summary>
+    /// Initializes a new instance of the <see cref="BsonValueCSharpNullDocumentSerializer{TBsonValue}"/> class.
+    /// </summary>
+    /// <param name="wrappedSerializer">The wrapped serializer.</param>
+    public BsonValueCSharpNullDocumentSerializer(IBsonSerializer<TBsonValue> wrappedSerializer)
+        : base(wrappedSerializer)
+    {
+    }
+
+    /// <summary>
+    /// Tries to get the serialization info for a member.
+    /// </summary>
+    /// <param name="memberName">Name of the member.</param>
+    /// <param name="serializationInfo">The serialization information.</param>
+    /// <returns>
+    ///   <c>true</c> if the serialization info exists; otherwise <c>false</c>.
+    /// </returns>
+    public bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo)
+    {
+        return BsonValueSerializer.Instance.TryGetMemberSerializationInfo(memberName, out serializationInfo);
     }
 }

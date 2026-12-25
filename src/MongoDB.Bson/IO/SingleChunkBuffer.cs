@@ -15,269 +15,263 @@
 
 using System;
 
-namespace MongoDB.Bson.IO
+namespace MongoDB.Bson.IO;
+
+/// <summary>
+/// An IByteBuffer that is backed by a single chunk.
+/// </summary>
+public sealed class SingleChunkBuffer : IByteBuffer
 {
+    private IBsonChunk _chunk;
+    private bool _disposed;
+    private bool _isReadOnly;
+    private int _length;
+
     /// <summary>
-    /// An IByteBuffer that is backed by a single chunk.
+    /// Initializes a new instance of the <see cref="SingleChunkBuffer"/> class.
     /// </summary>
-    public sealed class SingleChunkBuffer : IByteBuffer
+    /// <param name="chunk">The chuns.</param>
+    /// <param name="length">The length.</param>
+    /// <param name="isReadOnly">Whether the buffer is read only.</param>
+    public SingleChunkBuffer(IBsonChunk chunk, int length, bool isReadOnly = false)
     {
-        // private fields
-        private IBsonChunk _chunk;
-        private bool _disposed;
-        private bool _isReadOnly;
-        private int _length;
-
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="SingleChunkBuffer"/> class.
-        /// </summary>
-        /// <param name="chunk">The chuns.</param>
-        /// <param name="length">The length.</param>
-        /// <param name="isReadOnly">Whether the buffer is read only.</param>
-        public SingleChunkBuffer(IBsonChunk chunk, int length, bool isReadOnly = false)
+        if (chunk == null)
         {
-            if (chunk == null)
-            {
-                throw new ArgumentNullException("chunk");
-            }
-            if (length < 0 || length > chunk.Bytes.Count)
-            {
-                throw new ArgumentOutOfRangeException("length");
-            }
-
-            _chunk = chunk;
-            _length = length;
-            _isReadOnly = isReadOnly;
+            throw new ArgumentNullException("chunk");
+        }
+        if (length < 0 || length > chunk.Bytes.Count)
+        {
+            throw new ArgumentOutOfRangeException("length");
         }
 
-        // public properties
-        /// <inheritdoc/>
-        public int Capacity
-        {
-            get
-            {
-                ThrowIfDisposed();
-                return _isReadOnly ? _length : _chunk.Bytes.Count;
-            }
-        }
+        _chunk = chunk;
+        _length = length;
+        _isReadOnly = isReadOnly;
+    }
 
-        /// <inheritdoc/>
-        public bool IsReadOnly
-        {
-            get
-            {
-                ThrowIfDisposed();
-                return _isReadOnly;
-            }
-        }
-
-        /// <inheritdoc/>
-        public int Length
-        {
-            get
-            {
-                ThrowIfDisposed();
-                return _length;
-            }
-            set
-            {
-                ThrowIfDisposed();
-                if (value < 0 || value > _chunk.Bytes.Count)
-                {
-                    throw new ArgumentOutOfRangeException("value");
-                }
-                EnsureIsWritable();
-
-                _length = value;
-            }
-        }
-
-        // public methods
-        /// <inheritdoc/>
-        public ArraySegment<byte> AccessBackingBytes(int position)
+    /// <inheritdoc/>
+    public int Capacity
+    {
+        get
         {
             ThrowIfDisposed();
-            if (position < 0 || position > _length)
-            {
-                throw new ArgumentOutOfRangeException("position");
-            }
-
-            var segment = _chunk.Bytes;
-            return new ArraySegment<byte>(segment.Array, segment.Offset + position, _length - position);
+            return _isReadOnly ? _length : _chunk.Bytes.Count;
         }
+    }
 
-        /// <inheritdoc/>
-        public void Clear(int position, int count)
+    /// <inheritdoc/>
+    public bool IsReadOnly
+    {
+        get
         {
             ThrowIfDisposed();
-            if (position < 0 || position > _length)
+            return _isReadOnly;
+        }
+    }
+
+    /// <inheritdoc/>
+    public int Length
+    {
+        get
+        {
+            ThrowIfDisposed();
+            return _length;
+        }
+        set
+        {
+            ThrowIfDisposed();
+            if (value < 0 || value > _chunk.Bytes.Count)
             {
-                throw new ArgumentOutOfRangeException("position");
-            }
-            if (count < 0 || position + count > _length)
-            {
-                throw new ArgumentOutOfRangeException("count");
+                throw new ArgumentOutOfRangeException("value");
             }
             EnsureIsWritable();
 
-            var segment = _chunk.Bytes;
-            Array.Clear(segment.Array, segment.Offset + position, count);
+            _length = value;
+        }
+    }
+
+    /// <inheritdoc/>
+    public ArraySegment<byte> AccessBackingBytes(int position)
+    {
+        ThrowIfDisposed();
+        if (position < 0 || position > _length)
+        {
+            throw new ArgumentOutOfRangeException("position");
         }
 
-        /// <inheritdoc/>
-        public void Dispose()
+        var segment = _chunk.Bytes;
+        return new ArraySegment<byte>(segment.Array, segment.Offset + position, _length - position);
+    }
+
+    /// <inheritdoc/>
+    public void Clear(int position, int count)
+    {
+        ThrowIfDisposed();
+        if (position < 0 || position > _length)
         {
-            if (!_disposed)
-            {
-                _disposed = true;
-                _chunk.Dispose();
-                _chunk = null;
-            }
+            throw new ArgumentOutOfRangeException("position");
+        }
+        if (count < 0 || position + count > _length)
+        {
+            throw new ArgumentOutOfRangeException("count");
+        }
+        EnsureIsWritable();
+
+        var segment = _chunk.Bytes;
+        Array.Clear(segment.Array, segment.Offset + position, count);
+    }
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        if (!_disposed)
+        {
+            _disposed = true;
+            _chunk.Dispose();
+            _chunk = null;
+        }
+    }
+
+    /// <inheritdoc/>
+    public void EnsureCapacity(int minimumCapacity)
+    {
+        if (minimumCapacity < 0)
+        {
+            throw new ArgumentOutOfRangeException("minimumCapacity");
+        }
+        ThrowIfDisposed();
+        EnsureIsWritable();
+
+        if (_chunk.Bytes.Count < minimumCapacity)
+        {
+            throw new NotSupportedException("Capacity cannot be expanded for a SingleChunkBuffer.");
+        }
+    }
+
+    /// <inheritdoc/>
+    public byte GetByte(int position)
+    {
+        ThrowIfDisposed();
+        if (position < 0 || position > _length)
+        {
+            throw new ArgumentOutOfRangeException("position");
         }
 
-        /// <inheritdoc/>
-        public void EnsureCapacity(int minimumCapacity)
-        {
-            if (minimumCapacity < 0)
-            {
-                throw new ArgumentOutOfRangeException("minimumCapacity");
-            }
-            ThrowIfDisposed();
-            EnsureIsWritable();
+        var segment = _chunk.Bytes;
+        return segment.Array[segment.Offset + position];
+    }
 
-            if (_chunk.Bytes.Count < minimumCapacity)
-            {
-                throw new NotSupportedException("Capacity cannot be expanded for a SingleChunkBuffer.");
-            }
+    /// <inheritdoc/>
+    public void GetBytes(int position, byte[] destination, int offset, int count)
+    {
+        ThrowIfDisposed();
+        if (position < 0 || position > _length)
+        {
+            throw new ArgumentOutOfRangeException("position");
+        }
+        if (destination == null)
+        {
+            throw new ArgumentNullException("destination");
+        }
+        if (offset < 0 || offset > destination.Length)
+        {
+            throw new ArgumentOutOfRangeException("offset");
+        }
+        if (count < 0 || position + count > _length || offset + count > destination.Length)
+        {
+            throw new ArgumentOutOfRangeException("count");
         }
 
-        /// <inheritdoc/>
-        public byte GetByte(int position)
-        {
-            ThrowIfDisposed();
-            if (position < 0 || position > _length)
-            {
-                throw new ArgumentOutOfRangeException("position");
-            }
+        var segment = _chunk.Bytes;
+        Buffer.BlockCopy(segment.Array, segment.Offset + position, destination, offset, count);
+    }
 
-            var segment = _chunk.Bytes;
-            return segment.Array[segment.Offset + position];
+    /// <inheritdoc/>
+    public IByteBuffer GetSlice(int position, int length)
+    {
+        ThrowIfDisposed();
+        if (position < 0 || position > _length)
+        {
+            throw new ArgumentOutOfRangeException("position");
         }
-
-        /// <inheritdoc/>
-        public void GetBytes(int position, byte[] destination, int offset, int count)
+        if (length < 0 || position + length > _length)
         {
-            ThrowIfDisposed();
-            if (position < 0 || position > _length)
-            {
-                throw new ArgumentOutOfRangeException("position");
-            }
-            if (destination == null)
-            {
-                throw new ArgumentNullException("destination");
-            }
-            if (offset < 0 || offset > destination.Length)
-            {
-                throw new ArgumentOutOfRangeException("offset");
-            }
-            if (count < 0 || position + count > _length || offset + count > destination.Length)
-            {
-                throw new ArgumentOutOfRangeException("count");
-            }
-
-            var segment = _chunk.Bytes;
-            Buffer.BlockCopy(segment.Array, segment.Offset + position, destination, offset, count);
+            throw new ArgumentOutOfRangeException("length");
         }
+        EnsureIsReadOnly();
 
-        /// <inheritdoc/>
-        public IByteBuffer GetSlice(int position, int length)
+        var forkedBuffer = new SingleChunkBuffer(_chunk.Fork(), _length, isReadOnly: true);
+        return new ByteBufferSlice(forkedBuffer, position, length);
+    }
+
+    /// <inheritdoc/>
+    public void MakeReadOnly()
+    {
+        ThrowIfDisposed();
+        _isReadOnly = true;
+    }
+
+    /// <inheritdoc/>
+    public void SetByte(int position, byte value)
+    {
+        ThrowIfDisposed();
+        if (position < 0 || position > _length)
         {
-            ThrowIfDisposed();
-            if (position < 0 || position > _length)
-            {
-                throw new ArgumentOutOfRangeException("position");
-            }
-            if (length < 0 || position + length > _length)
-            {
-                throw new ArgumentOutOfRangeException("length");
-            }
-            EnsureIsReadOnly();
-
-            var forkedBuffer = new SingleChunkBuffer(_chunk.Fork(), _length, isReadOnly: true);
-            return new ByteBufferSlice(forkedBuffer, position, length);
+            throw new ArgumentOutOfRangeException("position");
         }
+        EnsureIsWritable();
 
-        /// <inheritdoc/>
-        public void MakeReadOnly()
+        var segment = _chunk.Bytes;
+        segment.Array[segment.Offset + position] = value;
+    }
+
+    /// <inheritdoc/>
+    public void SetBytes(int position, byte[] source, int offset, int count)
+    {
+        ThrowIfDisposed();
+        if (position < 0 || position > _length)
         {
-            ThrowIfDisposed();
-            _isReadOnly = true;
+            throw new ArgumentOutOfRangeException("position");
         }
-
-        /// <inheritdoc/>
-        public void SetByte(int position, byte value)
+        if (source == null)
         {
-            ThrowIfDisposed();
-            if (position < 0 || position > _length)
-            {
-                throw new ArgumentOutOfRangeException("position");
-            }
-            EnsureIsWritable();
-
-            var segment = _chunk.Bytes;
-            segment.Array[segment.Offset + position] = value;
+            throw new ArgumentNullException("source");
         }
-
-        /// <inheritdoc/>
-        public void SetBytes(int position, byte[] source, int offset, int count)
+        if (offset < 0 || offset > source.Length)
         {
-            ThrowIfDisposed();
-            if (position < 0 || position > _length)
-            {
-                throw new ArgumentOutOfRangeException("position");
-            }
-            if (source == null)
-            {
-                throw new ArgumentNullException("source");
-            }
-            if (offset < 0 || offset > source.Length)
-            {
-                throw new ArgumentOutOfRangeException("offset");
-            }
-            if (count < 0 || position + count > _length || offset + count > source.Length)
-            {
-                throw new ArgumentOutOfRangeException("count");
-            }
-            EnsureIsWritable();
-
-            var segment = _chunk.Bytes;
-            Buffer.BlockCopy(source, offset, segment.Array, segment.Offset + position, count);
+            throw new ArgumentOutOfRangeException("offset");
         }
-
-        // private methods
-        private void EnsureIsReadOnly()
+        if (count < 0 || position + count > _length || offset + count > source.Length)
         {
-            if (!_isReadOnly)
-            {
-                throw new InvalidOperationException("MultiChunkBuffer is not read only.");
-            }
+            throw new ArgumentOutOfRangeException("count");
         }
+        EnsureIsWritable();
 
-        private void EnsureIsWritable()
+        var segment = _chunk.Bytes;
+        Buffer.BlockCopy(source, offset, segment.Array, segment.Offset + position, count);
+    }
+
+    private void EnsureIsReadOnly()
+    {
+        if (!_isReadOnly)
         {
-            if (_isReadOnly)
-            {
-                throw new InvalidOperationException("MultiChunkBuffer is not writable.");
-            }
+            throw new InvalidOperationException("MultiChunkBuffer is not read only.");
         }
+    }
 
-        private void ThrowIfDisposed()
+    private void EnsureIsWritable()
+    {
+        if (_isReadOnly)
         {
-            if (_disposed)
-            {
-                throw new ObjectDisposedException(GetType().Name);
-            }
+            throw new InvalidOperationException("MultiChunkBuffer is not writable.");
+        }
+    }
+
+    private void ThrowIfDisposed()
+    {
+        if (_disposed)
+        {
+            throw new ObjectDisposedException(GetType().Name);
         }
     }
 }

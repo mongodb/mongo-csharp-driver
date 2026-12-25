@@ -13,71 +13,66 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for RawBsonDocuments.
+/// </summary>
+public sealed class RawBsonDocumentSerializer : BsonValueSerializerBase<RawBsonDocument>, IBsonDocumentSerializer
 {
+    private static readonly RawBsonDocumentSerializer s_instance = new RawBsonDocumentSerializer();
+
     /// <summary>
-    /// Represents a serializer for RawBsonDocuments.
+    /// Initializes a new instance of the <see cref="RawBsonDocumentSerializer"/> class.
     /// </summary>
-    public sealed class RawBsonDocumentSerializer : BsonValueSerializerBase<RawBsonDocument>, IBsonDocumentSerializer
+    public RawBsonDocumentSerializer()
+        : base(BsonType.Document)
     {
-        // private static fields
-        private static readonly RawBsonDocumentSerializer __instance = new RawBsonDocumentSerializer();
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="RawBsonDocumentSerializer"/> class.
-        /// </summary>
-        public RawBsonDocumentSerializer()
-            : base(BsonType.Document)
-        {
-        }
+    /// <summary>
+    /// Gets the instance.
+    /// </summary>
+    /// <value>
+    /// The instance.
+    /// </value>
+    public static RawBsonDocumentSerializer Instance
+    {
+        get { return s_instance; }
+    }
 
-        // public static properties
-        /// <summary>
-        /// Gets the instance.
-        /// </summary>
-        /// <value>
-        /// The instance.
-        /// </value>
-        public static RawBsonDocumentSerializer Instance
-        {
-            get { return __instance; }
-        }
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    protected override RawBsonDocument DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var bsonReader = context.Reader;
+        var slice = bsonReader.ReadRawBsonDocument();
+        return new RawBsonDocument(slice);
+    }
 
-        // protected methods
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        protected override RawBsonDocument DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var bsonReader = context.Reader;
-            var slice = bsonReader.ReadRawBsonDocument();
-            return new RawBsonDocument(slice);
-        }
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The object.</param>
+    protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, RawBsonDocument value)
+    {
+        var bsonWriter = context.Writer;
+        bsonWriter.WriteRawBsonDocument(value.Slice);
+    }
 
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The object.</param>
-        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, RawBsonDocument value)
-        {
-            var bsonWriter = context.Writer;
-            bsonWriter.WriteRawBsonDocument(value.Slice);
-        }
-
-        /// <inheritdoc/>
-        public bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo)
-        {
-            serializationInfo = new BsonSerializationInfo(
-                memberName,
-                BsonValueSerializer.Instance,
-                typeof(BsonValue));
-            return true;
-        }
+    /// <inheritdoc/>
+    public bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo)
+    {
+        serializationInfo = new BsonSerializationInfo(
+            memberName,
+            BsonValueSerializer.Instance,
+            typeof(BsonValue));
+        return true;
     }
 }

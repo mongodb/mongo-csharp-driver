@@ -17,83 +17,82 @@ using FluentAssertions;
 using MongoDB.Bson.Serialization.Serializers;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Serializers
+namespace MongoDB.Bson.Tests.Serialization.Serializers;
+
+public class SealedClassSerializerBaseTests
 {
-    public class SealedClassSerializerBaseTests
+    [Fact]
+    public void Equals_derived_should_return_false()
     {
-        [Fact]
-        public void Equals_derived_should_return_false()
-        {
-            var x = (SealedClassSerializerBase<SealedClass>)new ConcreteSealedClassSerializerBase<SealedClass>();
-            var y = new DerivedFromConcreteSealedClassSerializerBase<SealedClass>();
+        var x = (SealedClassSerializerBase<SealedClass>)new ConcreteSealedClassSerializerBase<SealedClass>();
+        var y = new DerivedFromConcreteSealedClassSerializerBase<SealedClass>();
 
-            var result = x.Equals(y);
+        var result = x.Equals(y);
 
-            result.Should().Be(false);
-        }
-
-        [Fact]
-        public void Equals_null_should_return_false()
-        {
-            var x = (SealedClassSerializerBase<SealedClass>)new ConcreteSealedClassSerializerBase<SealedClass>();
-
-            var result = x.Equals(null);
-
-            result.Should().Be(false);
-        }
-
-        [Fact]
-        public void Equals_object_should_return_false()
-        {
-            var x = (SealedClassSerializerBase<SealedClass>)new ConcreteSealedClassSerializerBase<SealedClass>();
-            var y = new object();
-
-            var result = x.Equals(y);
-
-            result.Should().Be(false);
-        }
-
-        [Fact]
-        public void Equals_self_should_return_true()
-        {
-            var x = (SealedClassSerializerBase<SealedClass>)new ConcreteSealedClassSerializerBase<SealedClass>();
-
-            var result = x.Equals(x);
-
-            result.Should().Be(true);
-        }
-
-        [Fact]
-        public void Equals_with_equal_fields_should_return_true()
-        {
-            var x = (SealedClassSerializerBase<SealedClass>)new ConcreteSealedClassSerializerBase<SealedClass>();
-            var y = (SealedClassSerializerBase<SealedClass>)new ConcreteSealedClassSerializerBase<SealedClass>();
-
-            var result = x.Equals(y);
-
-            result.Should().Be(true);
-        }
-
-        [Fact]
-        public void GetHashCode_should_return_zero()
-        {
-            var x = (SealedClassSerializerBase<SealedClass>)new ConcreteSealedClassSerializerBase<SealedClass>();
-
-            var result = x.GetHashCode();
-
-            result.Should().Be(0);
-        }
-
-        public class ConcreteSealedClassSerializerBase<TValue> : SealedClassSerializerBase<TValue>
-            where TValue : class
-        {
-        }
-
-        public class DerivedFromConcreteSealedClassSerializerBase<TValue> : ConcreteSealedClassSerializerBase<TValue>
-            where TValue : class
-        {
-        }
-
-        public sealed class SealedClass { }
+        result.Should().Be(false);
     }
+
+    [Fact]
+    public void Equals_null_should_return_false()
+    {
+        var x = (SealedClassSerializerBase<SealedClass>)new ConcreteSealedClassSerializerBase<SealedClass>();
+
+        var result = x.Equals(null);
+
+        result.Should().Be(false);
+    }
+
+    [Fact]
+    public void Equals_object_should_return_false()
+    {
+        var x = (SealedClassSerializerBase<SealedClass>)new ConcreteSealedClassSerializerBase<SealedClass>();
+        var y = new object();
+
+        var result = x.Equals(y);
+
+        result.Should().Be(false);
+    }
+
+    [Fact]
+    public void Equals_self_should_return_true()
+    {
+        var x = (SealedClassSerializerBase<SealedClass>)new ConcreteSealedClassSerializerBase<SealedClass>();
+
+        var result = x.Equals(x);
+
+        result.Should().Be(true);
+    }
+
+    [Fact]
+    public void Equals_with_equal_fields_should_return_true()
+    {
+        var x = (SealedClassSerializerBase<SealedClass>)new ConcreteSealedClassSerializerBase<SealedClass>();
+        var y = (SealedClassSerializerBase<SealedClass>)new ConcreteSealedClassSerializerBase<SealedClass>();
+
+        var result = x.Equals(y);
+
+        result.Should().Be(true);
+    }
+
+    [Fact]
+    public void GetHashCode_should_return_zero()
+    {
+        var x = (SealedClassSerializerBase<SealedClass>)new ConcreteSealedClassSerializerBase<SealedClass>();
+
+        var result = x.GetHashCode();
+
+        result.Should().Be(0);
+    }
+
+    public class ConcreteSealedClassSerializerBase<TValue> : SealedClassSerializerBase<TValue>
+        where TValue : class
+    {
+    }
+
+    public class DerivedFromConcreteSealedClassSerializerBase<TValue> : ConcreteSealedClassSerializerBase<TValue>
+        where TValue : class
+    {
+    }
+
+    public sealed class SealedClass { }
 }

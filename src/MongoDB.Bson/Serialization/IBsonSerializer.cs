@@ -15,60 +15,57 @@
 
 using System;
 
-namespace MongoDB.Bson.Serialization
+namespace MongoDB.Bson.Serialization;
+
+/// <summary>
+/// An interface implemented by a serializer.
+/// </summary>
+public interface IBsonSerializer
 {
     /// <summary>
-    /// An interface implemented by a serializer.
+    /// Gets the type of the value.
     /// </summary>
-    public interface IBsonSerializer
-    {
-        // properties
-        /// <summary>
-        /// Gets the type of the value.
-        /// </summary>
-        /// <value>
-        /// The type of the value.
-        /// </value>
-        Type ValueType { get; }
-
-        // methods
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        object Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args);
-
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The value.</param>
-        void Serialize(BsonSerializationContext context, BsonSerializationArgs args, object value);
-    }
+    /// <value>
+    /// The type of the value.
+    /// </value>
+    Type ValueType { get; }
 
     /// <summary>
-    /// An interface implemented by a serializer for values of type TValue.
+    /// Deserializes a value.
     /// </summary>
-    /// <typeparam name="TValue">The type that this serializer knows how to serialize.</typeparam>
-    public interface IBsonSerializer<TValue> : IBsonSerializer
-    {
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        new TValue Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args);
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    object Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args);
 
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The value.</param>
-        void Serialize(BsonSerializationContext context, BsonSerializationArgs args, TValue value);
-    }
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The value.</param>
+    void Serialize(BsonSerializationContext context, BsonSerializationArgs args, object value);
+}
+
+/// <summary>
+/// An interface implemented by a serializer for values of type TValue.
+/// </summary>
+/// <typeparam name="TValue">The type that this serializer knows how to serialize.</typeparam>
+public interface IBsonSerializer<TValue> : IBsonSerializer
+{
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    new TValue Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args);
+
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The value.</param>
+    void Serialize(BsonSerializationContext context, BsonSerializationArgs args, TValue value);
 }

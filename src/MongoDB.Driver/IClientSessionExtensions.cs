@@ -18,83 +18,82 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Extension methods for <see cref="IClientSession"/>.
+/// </summary>
+public static class IClientSessionExtensions
 {
     /// <summary>
-    /// Extension methods for <see cref="IClientSession"/>.
+    /// Gets the snapshot time for a snapshot session.
     /// </summary>
-    public static class IClientSessionExtensions
+    /// <param name="session">The client session handle.</param>
+    /// <returns>The snapshot time as a <see cref="BsonTimestamp"/>.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when the session is not a snapshot session.</exception>
+    public static BsonTimestamp GetSnapshotTime(this IClientSession session)
     {
-        /// <summary>
-        /// Gets the snapshot time for a snapshot session.
-        /// </summary>
-        /// <param name="session">The client session handle.</param>
-        /// <returns>The snapshot time as a <see cref="BsonTimestamp"/>.</returns>
-        /// <exception cref="InvalidOperationException">Thrown when the session is not a snapshot session.</exception>
-        public static BsonTimestamp GetSnapshotTime(this IClientSession session)
+        var clientSessionHandle = (ClientSessionHandle)session;
+        return clientSessionHandle.WrappedCoreSession.IsSnapshot ?
+            clientSessionHandle.SnapshotTime
+            : throw new InvalidOperationException("Cannot retrieve snapshot time from a non-snapshot session.");
+    }
+
+    // TODO: CSOT: Make the following methods public when CSOT will be ready for GA
+    // TODO: Merge these extension methods in IClientSession interface on major release
+    internal static void AbortTransaction(this IClientSession session, AbortTransactionOptions options, CancellationToken cancellationToken = default)
+    {
+        if (options?.Timeout == null || session.Options.DefaultTransactionOptions?.Timeout == options.Timeout)
         {
-            var clientSessionHandle = (ClientSessionHandle)session;
-            return clientSessionHandle.WrappedCoreSession.IsSnapshot ?
-                clientSessionHandle.SnapshotTime
-                : throw new InvalidOperationException("Cannot retrieve snapshot time from a non-snapshot session.");
+            session.AbortTransaction(cancellationToken);
+            return;
         }
 
-        // TODO: CSOT: Make the following methods public when CSOT will be ready for GA
-        // TODO: Merge these extension methods in IClientSession interface on major release
-        internal static void AbortTransaction(this IClientSession session, AbortTransactionOptions options, CancellationToken cancellationToken = default)
+        ((IClientSessionInternal)session).AbortTransaction(options, cancellationToken);
+    }
+
+    internal static Task AbortTransactionAsync(this IClientSession session, AbortTransactionOptions options, CancellationToken cancellationToken = default)
+    {
+        if (options?.Timeout == null || session.Options.DefaultTransactionOptions?.Timeout == options.Timeout)
         {
-            if (options?.Timeout == null || session.Options.DefaultTransactionOptions?.Timeout == options.Timeout)
+            return session.AbortTransactionAsync(cancellationToken);
+        }
+
+        return ((IClientSessionInternal)session).AbortTransactionAsync(options, cancellationToken);
+    }
+
+    internal static void CommitTransaction(this IClientSession session, CommitTransactionOptions options, CancellationToken cancellationToken = default)
+    {
+        if (options?.Timeout == null || session.Options.DefaultTransactionOptions?.Timeout == options.Timeout)
+        {
+            session.CommitTransaction(cancellationToken);
+            return;
+        }
+
+        ((IClientSessionInternal)session).CommitTransaction(options, cancellationToken);
+    }
+
+    internal static Task CommitTransactionAsync(this IClientSession session, CommitTransactionOptions options, CancellationToken cancellationToken = default)
+    {
+        if (options?.Timeout == null || session.Options.DefaultTransactionOptions?.Timeout == options.Timeout)
+        {
+            return session.CommitTransactionAsync(cancellationToken);
+        }
+
+        return ((IClientSessionInternal)session).CommitTransactionAsync(options, cancellationToken);
+    }
+
+    internal static ReadPreference GetEffectiveReadPreference(this IClientSession session, ReadPreference defaultReadPreference)
+    {
+        if (session.IsInTransaction)
+        {
+            var transactionReadPreference = session.WrappedCoreSession.CurrentTransaction.TransactionOptions?.ReadPreference;
+            if (transactionReadPreference != null)
             {
-                session.AbortTransaction(cancellationToken);
-                return;
+                return transactionReadPreference;
             }
-
-            ((IClientSessionInternal)session).AbortTransaction(options, cancellationToken);
         }
 
-        internal static Task AbortTransactionAsync(this IClientSession session, AbortTransactionOptions options, CancellationToken cancellationToken = default)
-        {
-            if (options?.Timeout == null || session.Options.DefaultTransactionOptions?.Timeout == options.Timeout)
-            {
-                return session.AbortTransactionAsync(cancellationToken);
-            }
-
-            return ((IClientSessionInternal)session).AbortTransactionAsync(options, cancellationToken);
-        }
-
-        internal static void CommitTransaction(this IClientSession session, CommitTransactionOptions options, CancellationToken cancellationToken = default)
-        {
-            if (options?.Timeout == null || session.Options.DefaultTransactionOptions?.Timeout == options.Timeout)
-            {
-                session.CommitTransaction(cancellationToken);
-                return;
-            }
-
-            ((IClientSessionInternal)session).CommitTransaction(options, cancellationToken);
-        }
-
-        internal static Task CommitTransactionAsync(this IClientSession session, CommitTransactionOptions options, CancellationToken cancellationToken = default)
-        {
-            if (options?.Timeout == null || session.Options.DefaultTransactionOptions?.Timeout == options.Timeout)
-            {
-                return session.CommitTransactionAsync(cancellationToken);
-            }
-
-            return ((IClientSessionInternal)session).CommitTransactionAsync(options, cancellationToken);
-        }
-
-        internal static ReadPreference GetEffectiveReadPreference(this IClientSession session, ReadPreference defaultReadPreference)
-        {
-            if (session.IsInTransaction)
-            {
-                var transactionReadPreference = session.WrappedCoreSession.CurrentTransaction.TransactionOptions?.ReadPreference;
-                if (transactionReadPreference != null)
-                {
-                    return transactionReadPreference;
-                }
-            }
-
-            return defaultReadPreference ?? ReadPreference.Primary;
-        }
+        return defaultReadPreference ?? ReadPreference.Primary;
     }
 }

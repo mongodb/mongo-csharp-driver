@@ -18,67 +18,63 @@ using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
+namespace MongoDB.Driver.GeoJsonObjectModel.Serializers;
+
+/// <summary>
+/// Represents a serializer for a GeoJsonGeometry value.
+/// </summary>
+/// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
+public class GeoJsonGeometrySerializer<TCoordinates> : ClassSerializerBase<GeoJsonGeometry<TCoordinates>>, IHasSerializationDomain where TCoordinates : GeoJsonCoordinates
 {
+    private readonly IBsonSerializationDomain _serializationDomain;
+
     /// <summary>
-    /// Represents a serializer for a GeoJsonGeometry value.
+    /// Initializes a new instance of the <see cref="GeoJsonGeometrySerializer{TCoordinates}"/> class.
     /// </summary>
-    /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
-    public class GeoJsonGeometrySerializer<TCoordinates> : ClassSerializerBase<GeoJsonGeometry<TCoordinates>>, IHasSerializationDomain where TCoordinates : GeoJsonCoordinates
+    public GeoJsonGeometrySerializer()
+        : this(BsonSerializer.DefaultSerializationDomain)
     {
-        // private fields
-        private readonly IBsonSerializationDomain _serializationDomain;
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJsonGeometrySerializer{TCoordinates}"/> class.
-        /// </summary>
-        public GeoJsonGeometrySerializer()
-            : this(BsonSerializer.DefaultSerializationDomain)
+    internal GeoJsonGeometrySerializer(IBsonSerializationDomain serializationDomain)
+    {
+        _serializationDomain = serializationDomain;
+    }
+
+    IBsonSerializationDomain IHasSerializationDomain.SerializationDomain => _serializationDomain;
+
+    /// <summary>
+    /// Gets the actual type.
+    /// </summary>
+    /// <param name="context">The context.</param>
+    /// <returns>The actual type.</returns>
+    protected override Type GetActualType(BsonDeserializationContext context)
+    {
+        var bsonReader = context.Reader;
+        var bookmark = bsonReader.GetBookmark();
+        bsonReader.ReadStartDocument();
+        if (bsonReader.FindElement("type"))
         {
-        }
+            var discriminator = bsonReader.ReadString();
+            bsonReader.ReturnToBookmark(bookmark);
 
-        internal GeoJsonGeometrySerializer(IBsonSerializationDomain serializationDomain)
-        {
-            _serializationDomain = serializationDomain;
-        }
-
-        IBsonSerializationDomain IHasSerializationDomain.SerializationDomain => _serializationDomain;
-
-        // protected methods
-        /// <summary>
-        /// Gets the actual type.
-        /// </summary>
-        /// <param name="context">The context.</param>
-        /// <returns>The actual type.</returns>
-        protected override Type GetActualType(BsonDeserializationContext context)
-        {
-            var bsonReader = context.Reader;
-            var bookmark = bsonReader.GetBookmark();
-            bsonReader.ReadStartDocument();
-            if (bsonReader.FindElement("type"))
+            switch (discriminator)
             {
-                var discriminator = bsonReader.ReadString();
-                bsonReader.ReturnToBookmark(bookmark);
-
-                switch (discriminator)
-                {
-                    case "GeometryCollection": return typeof(GeoJsonGeometryCollection<TCoordinates>);
-                    case "LineString": return typeof(GeoJsonLineString<TCoordinates>);
-                    case "MultiLineString": return typeof(GeoJsonMultiLineString<TCoordinates>);
-                    case "MultiPoint": return typeof(GeoJsonMultiPoint<TCoordinates>);
-                    case "MultiPolygon": return typeof(GeoJsonMultiPolygon<TCoordinates>);
-                    case "Point": return typeof(GeoJsonPoint<TCoordinates>);
-                    case "Polygon": return typeof(GeoJsonPolygon<TCoordinates>);
-                    default:
-                        var message = string.Format("The type field of the GeoJsonGeometry is not valid: '{0}'.", discriminator);
-                        throw new FormatException(message);
-                }
+                case "GeometryCollection": return typeof(GeoJsonGeometryCollection<TCoordinates>);
+                case "LineString": return typeof(GeoJsonLineString<TCoordinates>);
+                case "MultiLineString": return typeof(GeoJsonMultiLineString<TCoordinates>);
+                case "MultiPoint": return typeof(GeoJsonMultiPoint<TCoordinates>);
+                case "MultiPolygon": return typeof(GeoJsonMultiPolygon<TCoordinates>);
+                case "Point": return typeof(GeoJsonPoint<TCoordinates>);
+                case "Polygon": return typeof(GeoJsonPolygon<TCoordinates>);
+                default:
+                    var message = string.Format("The type field of the GeoJsonGeometry is not valid: '{0}'.", discriminator);
+                    throw new FormatException(message);
             }
-            else
-            {
-                throw new FormatException("GeoJsonGeometry object is missing the type field.");
-            }
+        }
+        else
+        {
+            throw new FormatException("GeoJsonGeometry object is missing the type field.");
         }
     }
 }

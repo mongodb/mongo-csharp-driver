@@ -17,53 +17,52 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+
+internal sealed class AstLTrimExpression : AstExpression
 {
-    internal sealed class AstLTrimExpression : AstExpression
+    private readonly AstExpression _chars;
+    private readonly AstExpression _input;
+
+    public AstLTrimExpression(
+        AstExpression input,
+        AstExpression chars = null)
     {
-        private readonly AstExpression _chars;
-        private readonly AstExpression _input;
+        _input = Ensure.IsNotNull(input, nameof(input));
+        _chars = chars;
+    }
 
-        public AstLTrimExpression(
-            AstExpression input,
-            AstExpression chars = null)
+    public AstExpression Chars => _chars;
+    public AstExpression Input => _input;
+    public override AstNodeType NodeType => AstNodeType.LTrimExpression;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitLTrimExpression(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument
         {
-            _input = Ensure.IsNotNull(input, nameof(input));
-            _chars = chars;
-        }
-
-        public AstExpression Chars => _chars;
-        public AstExpression Input => _input;
-        public override AstNodeType NodeType => AstNodeType.LTrimExpression;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitLTrimExpression(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument
-            {
-                { "$ltrim", new BsonDocument
-                    {
-                        { "input", _input.Render() },
-                        { "chars", () => _chars.Render(), _chars != null }
-                    }
+            { "$ltrim", new BsonDocument
+                {
+                    { "input", _input.Render() },
+                    { "chars", () => _chars.Render(), _chars != null }
                 }
-            };
-        }
-
-        public AstLTrimExpression Update(
-            AstExpression input,
-            AstExpression chars)
-        {
-            if (input == _input && chars == _chars)
-            {
-                return this;
             }
+        };
+    }
 
-            return new AstLTrimExpression(input, chars);
+    public AstLTrimExpression Update(
+        AstExpression input,
+        AstExpression chars)
+    {
+        if (input == _input && chars == _chars)
+        {
+            return this;
         }
+
+        return new AstLTrimExpression(input, chars);
     }
 }

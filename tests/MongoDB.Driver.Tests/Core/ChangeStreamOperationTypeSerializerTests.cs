@@ -20,180 +20,178 @@ using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using Xunit;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+public class ChangeStreamOperationTypeSerializerTests
 {
-    public class ChangeStreamOperationTypeSerializerTests
+    [Theory]
+    [InlineData("\"delete\"", ChangeStreamOperationType.Delete)]
+    [InlineData("\"insert\"", ChangeStreamOperationType.Insert)]
+    [InlineData("\"invalidate\"", ChangeStreamOperationType.Invalidate)]
+    [InlineData("\"replace\"", ChangeStreamOperationType.Replace)]
+    [InlineData("\"update\"", ChangeStreamOperationType.Update)]
+    [InlineData("\"rename\"", ChangeStreamOperationType.Rename)]
+    [InlineData("\"drop\"", ChangeStreamOperationType.Drop)]
+    [InlineData("\"dropDatabase\"", ChangeStreamOperationType.DropDatabase)]
+    [InlineData("\"createIndexes\"", ChangeStreamOperationType.CreateIndexes)]
+    [InlineData("\"dropIndexes\"", ChangeStreamOperationType.DropIndexes)]
+    [InlineData("\"modify\"", ChangeStreamOperationType.Modify)]
+    [InlineData("\"create\"", ChangeStreamOperationType.Create)]
+    [InlineData("\"shardCollection\"", ChangeStreamOperationType.ShardCollection)]
+    [InlineData("\"refineCollectionShardKey\"", ChangeStreamOperationType.RefineCollectionShardKey)]
+    [InlineData("\"reshardCollection\"", ChangeStreamOperationType.ReshardCollection)]
+    public void Deserialize_should_return_expected_result(string json, ChangeStreamOperationType expectedResult)
     {
-        [Theory]
-        [InlineData("\"delete\"", ChangeStreamOperationType.Delete)]
-        [InlineData("\"insert\"", ChangeStreamOperationType.Insert)]
-        [InlineData("\"invalidate\"", ChangeStreamOperationType.Invalidate)]
-        [InlineData("\"replace\"", ChangeStreamOperationType.Replace)]
-        [InlineData("\"update\"", ChangeStreamOperationType.Update)]
-        [InlineData("\"rename\"", ChangeStreamOperationType.Rename)]
-        [InlineData("\"drop\"", ChangeStreamOperationType.Drop)]
-        [InlineData("\"dropDatabase\"", ChangeStreamOperationType.DropDatabase)]
-        [InlineData("\"createIndexes\"", ChangeStreamOperationType.CreateIndexes)]
-        [InlineData("\"dropIndexes\"", ChangeStreamOperationType.DropIndexes)]
-        [InlineData("\"modify\"", ChangeStreamOperationType.Modify)]
-        [InlineData("\"create\"", ChangeStreamOperationType.Create)]
-        [InlineData("\"shardCollection\"", ChangeStreamOperationType.ShardCollection)]
-        [InlineData("\"refineCollectionShardKey\"", ChangeStreamOperationType.RefineCollectionShardKey)]
-        [InlineData("\"reshardCollection\"", ChangeStreamOperationType.ReshardCollection)]
-        public void Deserialize_should_return_expected_result(string json, ChangeStreamOperationType expectedResult)
+        var subject = CreateSubject();
+
+        ChangeStreamOperationType result;
+        using (var reader = new JsonReader(json))
         {
-            var subject = CreateSubject();
-
-            ChangeStreamOperationType result;
-            using (var reader = new JsonReader(json))
-            {
-                var context = BsonDeserializationContext.CreateRoot(reader);
-                result = subject.Deserialize(context);
-            }
-
-            result.Should().Be(expectedResult);
+            var context = BsonDeserializationContext.CreateRoot(reader);
+            result = subject.Deserialize(context);
         }
 
-        [Fact]
-        public void Deserialize_should_return_negative_one_when_input_is_invalid()
+        result.Should().Be(expectedResult);
+    }
+
+    [Fact]
+    public void Deserialize_should_return_negative_one_when_input_is_invalid()
+    {
+        var subject = CreateSubject();
+        var json = "\"invalid\"";
+
+        ChangeStreamOperationType result;
+        using (var reader = new JsonReader(json))
         {
-            var subject = CreateSubject();
-            var json = "\"invalid\"";
-
-            ChangeStreamOperationType result;
-            using (var reader = new JsonReader(json))
-            {
-                var context = BsonDeserializationContext.CreateRoot(reader);
-                result = subject.Deserialize(context);
-            }
-
-            result.Should().Be((ChangeStreamOperationType)(-1));
+            var context = BsonDeserializationContext.CreateRoot(reader);
+            result = subject.Deserialize(context);
         }
 
-        [Theory]
-        [InlineData(ChangeStreamOperationType.Delete, "\"delete\"")]
-        [InlineData(ChangeStreamOperationType.Insert, "\"insert\"")]
-        [InlineData(ChangeStreamOperationType.Invalidate, "\"invalidate\"")]
-        [InlineData(ChangeStreamOperationType.Replace, "\"replace\"")]
-        [InlineData(ChangeStreamOperationType.Update, "\"update\"")]
-        [InlineData(ChangeStreamOperationType.Rename, "\"rename\"")]
-        [InlineData(ChangeStreamOperationType.Drop, "\"drop\"")]
-        [InlineData(ChangeStreamOperationType.DropDatabase, "\"dropDatabase\"")]
-        [InlineData(ChangeStreamOperationType.CreateIndexes, "\"createIndexes\"")]
-        [InlineData(ChangeStreamOperationType.DropIndexes, "\"dropIndexes\"")]
-        [InlineData(ChangeStreamOperationType.Modify, "\"modify\"")]
-        [InlineData(ChangeStreamOperationType.Create, "\"create\"")]
-        [InlineData(ChangeStreamOperationType.ShardCollection, "\"shardCollection\"")]
-        [InlineData(ChangeStreamOperationType.RefineCollectionShardKey, "\"refineCollectionShardKey\"")]
-        [InlineData(ChangeStreamOperationType.ReshardCollection, "\"reshardCollection\"")]
-        public void Serialize_should_have_expected_result(ChangeStreamOperationType value, string expectedResult)
+        result.Should().Be((ChangeStreamOperationType)(-1));
+    }
+
+    [Theory]
+    [InlineData(ChangeStreamOperationType.Delete, "\"delete\"")]
+    [InlineData(ChangeStreamOperationType.Insert, "\"insert\"")]
+    [InlineData(ChangeStreamOperationType.Invalidate, "\"invalidate\"")]
+    [InlineData(ChangeStreamOperationType.Replace, "\"replace\"")]
+    [InlineData(ChangeStreamOperationType.Update, "\"update\"")]
+    [InlineData(ChangeStreamOperationType.Rename, "\"rename\"")]
+    [InlineData(ChangeStreamOperationType.Drop, "\"drop\"")]
+    [InlineData(ChangeStreamOperationType.DropDatabase, "\"dropDatabase\"")]
+    [InlineData(ChangeStreamOperationType.CreateIndexes, "\"createIndexes\"")]
+    [InlineData(ChangeStreamOperationType.DropIndexes, "\"dropIndexes\"")]
+    [InlineData(ChangeStreamOperationType.Modify, "\"modify\"")]
+    [InlineData(ChangeStreamOperationType.Create, "\"create\"")]
+    [InlineData(ChangeStreamOperationType.ShardCollection, "\"shardCollection\"")]
+    [InlineData(ChangeStreamOperationType.RefineCollectionShardKey, "\"refineCollectionShardKey\"")]
+    [InlineData(ChangeStreamOperationType.ReshardCollection, "\"reshardCollection\"")]
+    public void Serialize_should_have_expected_result(ChangeStreamOperationType value, string expectedResult)
+    {
+        var subject = CreateSubject();
+
+        string result;
+        using (var textWriter = new StringWriter())
+        using (var writer = new JsonWriter(textWriter))
         {
-            var subject = CreateSubject();
-
-            string result;
-            using (var textWriter = new StringWriter())
-            using (var writer = new JsonWriter(textWriter))
-            {
-                var context = BsonSerializationContext.CreateRoot(writer);
-                subject.Serialize(context, value);
-                result = textWriter.ToString();
-            }
-
-            result.Should().Be(expectedResult);
+            var context = BsonSerializationContext.CreateRoot(writer);
+            subject.Serialize(context, value);
+            result = textWriter.ToString();
         }
 
-        [Theory]
-        [InlineData(-1)]
-        [InlineData(15)]
-        public void Serialize_should_throw_when_value_is_invalid(int valueAsInt)
+        result.Should().Be(expectedResult);
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(15)]
+    public void Serialize_should_throw_when_value_is_invalid(int valueAsInt)
+    {
+        var subject = CreateSubject();
+        var value = (ChangeStreamOperationType)valueAsInt;
+
+        Exception exception;
+        using (var textWriter = new StringWriter())
+        using (var writer = new JsonWriter(textWriter))
         {
-            var subject = CreateSubject();
-            var value = (ChangeStreamOperationType)valueAsInt;
-
-            Exception exception;
-            using (var textWriter = new StringWriter())
-            using (var writer = new JsonWriter(textWriter))
-            {
-                var context = BsonSerializationContext.CreateRoot(writer);
-                exception = Record.Exception(() => subject.Serialize(context, value));
-            }
-
-            var argumentException = exception.Should().BeOfType<ArgumentException>().Subject;
-            argumentException.Message.Should().StartWith($"Invalid ChangeStreamOperationType: {value}.");
-            argumentException.ParamName.Should().Be("value");
+            var context = BsonSerializationContext.CreateRoot(writer);
+            exception = Record.Exception(() => subject.Serialize(context, value));
         }
 
-        [Fact]
-        public void Equals_derived_should_return_false()
-        {
-            var x = new ChangeStreamOperationTypeSerializer();
-            var y = new DerivedFromChangeStreamOperationTypeSerializer();
+        var argumentException = exception.Should().BeOfType<ArgumentException>().Subject;
+        argumentException.Message.Should().StartWith($"Invalid ChangeStreamOperationType: {value}.");
+        argumentException.ParamName.Should().Be("value");
+    }
 
-            var result = x.Equals(y);
+    [Fact]
+    public void Equals_derived_should_return_false()
+    {
+        var x = new ChangeStreamOperationTypeSerializer();
+        var y = new DerivedFromChangeStreamOperationTypeSerializer();
 
-            result.Should().Be(false);
-        }
+        var result = x.Equals(y);
 
-        [Fact]
-        public void Equals_null_should_return_false()
-        {
-            var x = new ChangeStreamOperationTypeSerializer();
+        result.Should().Be(false);
+    }
 
-            var result = x.Equals(null);
+    [Fact]
+    public void Equals_null_should_return_false()
+    {
+        var x = new ChangeStreamOperationTypeSerializer();
 
-            result.Should().Be(false);
-        }
+        var result = x.Equals(null);
 
-        [Fact]
-        public void Equals_object_should_return_false()
-        {
-            var x = new ChangeStreamOperationTypeSerializer();
-            var y = new object();
+        result.Should().Be(false);
+    }
 
-            var result = x.Equals(y);
+    [Fact]
+    public void Equals_object_should_return_false()
+    {
+        var x = new ChangeStreamOperationTypeSerializer();
+        var y = new object();
 
-            result.Should().Be(false);
-        }
+        var result = x.Equals(y);
 
-        [Fact]
-        public void Equals_self_should_return_true()
-        {
-            var x = new ChangeStreamOperationTypeSerializer();
+        result.Should().Be(false);
+    }
 
-            var result = x.Equals(x);
+    [Fact]
+    public void Equals_self_should_return_true()
+    {
+        var x = new ChangeStreamOperationTypeSerializer();
 
-            result.Should().Be(true);
-        }
+        var result = x.Equals(x);
 
-        [Fact]
-        public void Equals_with_equal_fields_should_return_true()
-        {
-            var x = new ChangeStreamOperationTypeSerializer();
-            var y = new ChangeStreamOperationTypeSerializer();
+        result.Should().Be(true);
+    }
 
-            var result = x.Equals(y);
+    [Fact]
+    public void Equals_with_equal_fields_should_return_true()
+    {
+        var x = new ChangeStreamOperationTypeSerializer();
+        var y = new ChangeStreamOperationTypeSerializer();
 
-            result.Should().Be(true);
-        }
+        var result = x.Equals(y);
 
-        [Fact]
-        public void GetHashCode_should_return_zero()
-        {
-            var x = new ChangeStreamOperationTypeSerializer();
+        result.Should().Be(true);
+    }
 
-            var result = x.GetHashCode();
+    [Fact]
+    public void GetHashCode_should_return_zero()
+    {
+        var x = new ChangeStreamOperationTypeSerializer();
 
-            result.Should().Be(0);
-        }
+        var result = x.GetHashCode();
 
-        public class DerivedFromChangeStreamOperationTypeSerializer : ChangeStreamOperationTypeSerializer
-        {
-        }
+        result.Should().Be(0);
+    }
 
-        // private methods
-        private ChangeStreamOperationTypeSerializer CreateSubject()
-        {
-            return new ChangeStreamOperationTypeSerializer();
-        }
+    public class DerivedFromChangeStreamOperationTypeSerializer : ChangeStreamOperationTypeSerializer
+    {
+    }
+
+    private ChangeStreamOperationTypeSerializer CreateSubject()
+    {
+        return new ChangeStreamOperationTypeSerializer();
     }
 }

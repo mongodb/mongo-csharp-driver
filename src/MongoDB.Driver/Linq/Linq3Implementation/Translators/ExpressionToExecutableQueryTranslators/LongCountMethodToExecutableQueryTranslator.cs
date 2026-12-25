@@ -25,64 +25,60 @@ using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutable
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators;
+
+internal static class LongCountMethodToExecutableQueryTranslator
 {
-    internal static class LongCountMethodToExecutableQueryTranslator
+    private static readonly IReadOnlyMethodInfoSet s_longCountOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_longCountWithPredicateOverloads;
+    private static readonly IExecutableQueryFinalizer<long, long> s_finalizer = new SingleOrDefaultFinalizer<long>();
+    private static readonly IBsonSerializer<long> s_wrappedInt64Serializer = new WrappedValueSerializer<long>("_v", new Int64Serializer());
+
+    static LongCountMethodToExecutableQueryTranslator()
     {
-        // private static fields
-        private static readonly IReadOnlyMethodInfoSet __longCountOverloads;
-        private static readonly IReadOnlyMethodInfoSet __longCountWithPredicateOverloads;
-        private static readonly IExecutableQueryFinalizer<long, long> _finalizer = new SingleOrDefaultFinalizer<long>();
-        private static readonly IBsonSerializer<long> __wrappedInt64Serializer = new WrappedValueSerializer<long>("_v", new Int64Serializer());
+        s_longCountOverloads = MethodInfoSet.Create(
+        [
+            QueryableMethod.LongCountOverloads,
+            MongoQueryableMethod.LongCountOverloads
+        ]);
 
-        // static constructor
-        static LongCountMethodToExecutableQueryTranslator()
+        s_longCountWithPredicateOverloads = MethodInfoSet.Create(
+        [
+            QueryableMethod.LongCountWithPredicate,
+            MongoQueryableMethod.LongCountWithPredicateAsync
+        ]);
+    }
+
+    public static ExecutableQuery<TDocument, long> Translate<TDocument>(MongoQueryProvider<TDocument> provider, TranslationContext context, MethodCallExpression expression)
+    {
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(s_longCountOverloads))
         {
-            __longCountOverloads = MethodInfoSet.Create(
-            [
-                QueryableMethod.LongCountOverloads,
-                MongoQueryableMethod.LongCountOverloads
-            ]);
+            var sourceExpression = arguments[0];
+            var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
 
-            __longCountWithPredicateOverloads = MethodInfoSet.Create(
-            [
-                QueryableMethod.LongCountWithPredicate,
-                MongoQueryableMethod.LongCountWithPredicateAsync
-            ]);
-        }
-
-        // public static methods
-        public static ExecutableQuery<TDocument, long> Translate<TDocument>(MongoQueryProvider<TDocument> provider, TranslationContext context, MethodCallExpression expression)
-        {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
-
-            if (method.IsOneOf(__longCountOverloads))
+            if (method.IsOneOf(s_longCountWithPredicateOverloads))
             {
-                var sourceExpression = arguments[0];
-                var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
-
-                if (method.IsOneOf(__longCountWithPredicateOverloads))
-                {
-                    var predicateLambda = ExpressionHelper.UnquoteLambda(arguments[1]);
-                    var predicateFilter = ExpressionToFilterTranslator.TranslateLambda(context, predicateLambda, parameterSerializer: pipeline.OutputSerializer, asRoot: true);
-
-                    pipeline = pipeline.AddStage(
-                        AstStage.Match(predicateFilter),
-                        pipeline.OutputSerializer);
-                }
+                var predicateLambda = ExpressionHelper.UnquoteLambda(arguments[1]);
+                var predicateFilter = ExpressionToFilterTranslator.TranslateLambda(context, predicateLambda, parameterSerializer: pipeline.OutputSerializer, asRoot: true);
 
                 pipeline = pipeline.AddStage(
-                    AstStage.Count("_v"),
-                    __wrappedInt64Serializer);
-
-                return ExecutableQuery.Create(
-                    provider,
-                    pipeline,
-                    _finalizer);
+                    AstStage.Match(predicateFilter),
+                    pipeline.OutputSerializer);
             }
 
-            throw new ExpressionNotSupportedException(expression);
+            pipeline = pipeline.AddStage(
+                AstStage.Count("_v"),
+                s_wrappedInt64Serializer);
+
+            return ExecutableQuery.Create(
+                provider,
+                pipeline,
+                s_finalizer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

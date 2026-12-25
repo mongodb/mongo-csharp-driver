@@ -17,82 +17,80 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Authentication.External
+namespace MongoDB.Driver.Authentication.External;
+
+internal interface ICredentialsCache<TCredentials> where TCredentials : IExternalCredentials
 {
-    internal interface ICredentialsCache<TCredentials> where TCredentials : IExternalCredentials
+    void Clear();
+}
+
+internal sealed class CacheableCredentialsProvider<TCredentials> : IExternalAuthenticationCredentialsProvider<TCredentials>, ICredentialsCache<TCredentials>
+    where TCredentials : IExternalCredentials
+{
+    private TCredentials _cachedCredentials;
+    private readonly IExternalAuthenticationCredentialsProvider<TCredentials> _provider;
+
+    public CacheableCredentialsProvider(IExternalAuthenticationCredentialsProvider<TCredentials> provider)
     {
-        void Clear();
+        _provider = Ensure.IsNotNull(provider, nameof(provider));
     }
 
-    internal sealed class CacheableCredentialsProvider<TCredentials> : IExternalAuthenticationCredentialsProvider<TCredentials>, ICredentialsCache<TCredentials>
-        where TCredentials : IExternalCredentials
+    public TCredentials Credentials => _cachedCredentials;
+
+    public TCredentials CreateCredentialsFromExternalSource(CancellationToken cancellationToken = default)
     {
-        private TCredentials _cachedCredentials;
-        private readonly IExternalAuthenticationCredentialsProvider<TCredentials> _provider;
-
-        public CacheableCredentialsProvider(IExternalAuthenticationCredentialsProvider<TCredentials> provider)
+        var cachedCredentials = _cachedCredentials;
+        if (IsValidCache(cachedCredentials))
         {
-            _provider = Ensure.IsNotNull(provider, nameof(provider));
+            return cachedCredentials;
         }
-
-        public TCredentials Credentials => _cachedCredentials;
-
-        public TCredentials CreateCredentialsFromExternalSource(CancellationToken cancellationToken = default)
+        else
         {
-            var cachedCredentials = _cachedCredentials;
-            if (IsValidCache(cachedCredentials))
+            Clear();
+            try
             {
+                cachedCredentials = _provider.CreateCredentialsFromExternalSource(cancellationToken);
+                if (cachedCredentials.Expiration.HasValue) // allows caching
+                {
+                    _cachedCredentials = cachedCredentials;
+                }
                 return cachedCredentials;
             }
-            else
+            catch
             {
                 Clear();
-                try
-                {
-                    cachedCredentials = _provider.CreateCredentialsFromExternalSource(cancellationToken);
-                    if (cachedCredentials.Expiration.HasValue) // allows caching
-                    {
-                        _cachedCredentials = cachedCredentials;
-                    }
-                    return cachedCredentials;
-                }
-                catch
-                {
-                    Clear();
-                    throw;
-                }
+                throw;
             }
         }
-
-        public async Task<TCredentials> CreateCredentialsFromExternalSourceAsync(CancellationToken cancellationToken = default)
-        {
-            var cachedCredentials = _cachedCredentials;
-            if (IsValidCache(cachedCredentials))
-            {
-                return cachedCredentials;
-            }
-            else
-            {
-                Clear();
-                try
-                {
-                    cachedCredentials = await _provider.CreateCredentialsFromExternalSourceAsync(cancellationToken).ConfigureAwait(false);
-                    if (cachedCredentials.Expiration.HasValue) // allows caching
-                    {
-                        _cachedCredentials = cachedCredentials;
-                    }
-                    return cachedCredentials;
-                }
-                catch
-                {
-                    Clear();
-                    throw;
-                }
-            }
-        }
-
-        // private methods
-        private bool IsValidCache(TCredentials credentials) => credentials != null && !credentials.ShouldBeRefreshed;
-        public void Clear() => _cachedCredentials = default;
     }
+
+    public async Task<TCredentials> CreateCredentialsFromExternalSourceAsync(CancellationToken cancellationToken = default)
+    {
+        var cachedCredentials = _cachedCredentials;
+        if (IsValidCache(cachedCredentials))
+        {
+            return cachedCredentials;
+        }
+        else
+        {
+            Clear();
+            try
+            {
+                cachedCredentials = await _provider.CreateCredentialsFromExternalSourceAsync(cancellationToken).ConfigureAwait(false);
+                if (cachedCredentials.Expiration.HasValue) // allows caching
+                {
+                    _cachedCredentials = cachedCredentials;
+                }
+                return cachedCredentials;
+            }
+            catch
+            {
+                Clear();
+                throw;
+            }
+        }
+    }
+
+    private bool IsValidCache(TCredentials credentials) => credentials != null && !credentials.ShouldBeRefreshed;
+    public void Clear() => _cachedCredentials = default;
 }

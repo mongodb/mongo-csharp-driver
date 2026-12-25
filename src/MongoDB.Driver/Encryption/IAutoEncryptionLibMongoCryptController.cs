@@ -16,17 +16,16 @@
 using System;
 using MongoDB.Driver.Core.WireProtocol;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Driver.Encryption;
+
+/// <summary>
+/// Represents an AutoCryptClientController.
+/// </summary>
+public interface IAutoEncryptionLibMongoCryptController : IBinaryCommandFieldEncryptor, IBinaryDocumentFieldDecryptor, IDisposable
 {
     /// <summary>
-    /// Represents an AutoCryptClientController.
+    /// Gets the crypt shared library version.
     /// </summary>
-    public interface IAutoEncryptionLibMongoCryptController : IBinaryCommandFieldEncryptor, IBinaryDocumentFieldDecryptor, IDisposable
-    {
-        /// <summary>
-        /// Gets the crypt shared library version.
-        /// </summary>
-        /// <returns>A crypt shared library version.</returns>
-        string CryptSharedLibraryVersion();
-    }
+    /// <returns>A crypt shared library version.</returns>
+    string CryptSharedLibraryVersion();
 }

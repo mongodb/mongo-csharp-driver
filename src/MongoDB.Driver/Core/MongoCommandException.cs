@@ -17,113 +17,109 @@ using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Connections;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents a MongoDB command exception.
+/// </summary>
+public class MongoCommandException : MongoServerException
 {
+    private readonly BsonDocument _command;
+    private readonly BsonDocument _result;
+
     /// <summary>
-    /// Represents a MongoDB command exception.
+    /// Initializes a new instance of the <see cref="MongoCommandException"/> class.
     /// </summary>
-    public class MongoCommandException : MongoServerException
+    /// <param name="connectionId">The connection identifier.</param>
+    /// <param name="message">The message.</param>
+    /// <param name="command">The command.</param>
+    public MongoCommandException(ConnectionId connectionId, string message, BsonDocument command)
+        : this(connectionId, message, command, null)
     {
-        // fields
-        private readonly BsonDocument _command;
-        private readonly BsonDocument _result;
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MongoCommandException"/> class.
-        /// </summary>
-        /// <param name="connectionId">The connection identifier.</param>
-        /// <param name="message">The message.</param>
-        /// <param name="command">The command.</param>
-        public MongoCommandException(ConnectionId connectionId, string message, BsonDocument command)
-            : this(connectionId, message, command, null)
-        {
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="MongoCommandException"/> class.
+    /// </summary>
+    /// <param name="connectionId">The connection identifier.</param>
+    /// <param name="message">The message.</param>
+    /// <param name="command">The command.</param>
+    /// <param name="result">The command result.</param>
+    public MongoCommandException(ConnectionId connectionId, string message, BsonDocument command, BsonDocument result)
+        : this(connectionId, message, command, result, innerException: null)
+    {
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MongoCommandException"/> class.
-        /// </summary>
-        /// <param name="connectionId">The connection identifier.</param>
-        /// <param name="message">The message.</param>
-        /// <param name="command">The command.</param>
-        /// <param name="result">The command result.</param>
-        public MongoCommandException(ConnectionId connectionId, string message, BsonDocument command, BsonDocument result)
-            : this(connectionId, message, command, result, innerException: null)
-        {
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="MongoCommandException"/> class.
+    /// </summary>
+    /// <param name="connectionId">The connection identifier.</param>
+    /// <param name="message">The message.</param>
+    /// <param name="command">The command.</param>
+    /// <param name="result">The command result.</param>
+    /// <param name="innerException">The inner exception.</param>
+    ///
+    public MongoCommandException(ConnectionId connectionId, string message, BsonDocument command, BsonDocument result, Exception innerException)
+        : base(connectionId, message, innerException)
+    {
+        _command = command; // can be null
+        _result = result; // can be null
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MongoCommandException"/> class.
-        /// </summary>
-        /// <param name="connectionId">The connection identifier.</param>
-        /// <param name="message">The message.</param>
-        /// <param name="command">The command.</param>
-        /// <param name="result">The command result.</param>
-        /// <param name="innerException">The inner exception.</param>
-        ///
-        public MongoCommandException(ConnectionId connectionId, string message, BsonDocument command, BsonDocument result, Exception innerException)
-            : base(connectionId, message, innerException)
-        {
-            _command = command; // can be null
-            _result = result; // can be null
+        AddErrorLabelsFromCommandResult(this, result);
+    }
 
-            AddErrorLabelsFromCommandResult(this, result);
-        }
+    /// <summary>
+    /// Gets the error code.
+    /// </summary>
+    /// <value>
+    /// The error code.
+    /// </value>
+    public int Code
+    {
+        get { return _result.GetValue("code", -1).ToInt32(); }
+    }
 
-        // properties
-        /// <summary>
-        /// Gets the error code.
-        /// </summary>
-        /// <value>
-        /// The error code.
-        /// </value>
-        public int Code
-        {
-            get { return _result.GetValue("code", -1).ToInt32(); }
-        }
+    /// <summary>
+    /// Gets the name of the error code.
+    /// </summary>
+    /// <value>
+    /// The name of the error code.
+    /// </value>
+    public string CodeName
+    {
+        get { return _result.GetValue("codeName", null)?.AsString; }
+    }
 
-        /// <summary>
-        /// Gets the name of the error code.
-        /// </summary>
-        /// <value>
-        /// The name of the error code.
-        /// </value>
-        public string CodeName
-        {
-            get { return _result.GetValue("codeName", null)?.AsString; }
-        }
+    /// <summary>
+    /// Gets the command.
+    /// </summary>
+    /// <value>
+    /// The command.
+    /// </value>
+    public BsonDocument Command
+    {
+        get { return _command; }
+    }
 
-        /// <summary>
-        /// Gets the command.
-        /// </summary>
-        /// <value>
-        /// The command.
-        /// </value>
-        public BsonDocument Command
-        {
-            get { return _command; }
-        }
+    /// <summary>
+    /// Gets the error message.
+    /// </summary>
+    /// <value>
+    /// The error message.
+    /// </value>
+    public string ErrorMessage
+    {
+        get { return _result.GetValue("errmsg", "Unknown error.").AsString; }
+    }
 
-        /// <summary>
-        /// Gets the error message.
-        /// </summary>
-        /// <value>
-        /// The error message.
-        /// </value>
-        public string ErrorMessage
-        {
-            get { return _result.GetValue("errmsg", "Unknown error.").AsString; }
-        }
-
-        /// <summary>
-        /// Gets the command result.
-        /// </summary>
-        /// <value>
-        /// The command result.
-        /// </value>
-        public BsonDocument Result
-        {
-            get { return _result; }
-        }
+    /// <summary>
+    /// Gets the command result.
+    /// </summary>
+    /// <value>
+    /// The command result.
+    /// </value>
+    public BsonDocument Result
+    {
+        get { return _result; }
     }
 }

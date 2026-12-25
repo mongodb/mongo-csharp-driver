@@ -17,113 +17,110 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 
-namespace MongoDB.Bson.Serialization.Conventions
+namespace MongoDB.Bson.Serialization.Conventions;
+
+/// <summary>
+/// A convention that uses the names of the creator parameters to find the matching members.
+/// </summary>
+public class NamedParameterCreatorMapConvention : ConventionBase, ICreatorMapConvention
 {
     /// <summary>
-    /// A convention that uses the names of the creator parameters to find the matching members.
+    /// Applies a modification to the creator map.
     /// </summary>
-    public class NamedParameterCreatorMapConvention : ConventionBase, ICreatorMapConvention
+    /// <param name="creatorMap">The creator map.</param>
+    public void Apply(BsonCreatorMap creatorMap)
     {
-        // public methods
-        /// <summary>
-        /// Applies a modification to the creator map.
-        /// </summary>
-        /// <param name="creatorMap">The creator map.</param>
-        public void Apply(BsonCreatorMap creatorMap)
+        if (creatorMap.Arguments == null)
         {
-            if (creatorMap.Arguments == null)
+            if (creatorMap.MemberInfo != null)
             {
-                if (creatorMap.MemberInfo != null)
+                var parameters = GetParameters(creatorMap.MemberInfo);
+                if (parameters != null)
                 {
-                    var parameters = GetParameters(creatorMap.MemberInfo);
-                    if (parameters != null)
+                    var arguments = new List<MemberInfo>();
+
+                    foreach (var parameter in parameters)
                     {
-                        var arguments = new List<MemberInfo>();
-
-                        foreach (var parameter in parameters)
+                        var argument = FindMatchingArgument(creatorMap.ClassMap.ClassType, parameter);
+                        if (argument == null)
                         {
-                            var argument = FindMatchingArgument(creatorMap.ClassMap.ClassType, parameter);
-                            if (argument == null)
-                            {
-                                return;
-                            }
-                            arguments.Add(argument);
+                            return;
                         }
-
-                        creatorMap.SetArguments(arguments);
+                        arguments.Add(argument);
                     }
+
+                    creatorMap.SetArguments(arguments);
                 }
             }
         }
+    }
 
-        // private methods
-        private MemberInfo FindMatchingArgument(Type classType, ParameterInfo parameter)
+    private MemberInfo FindMatchingArgument(Type classType, ParameterInfo parameter)
+    {
+        MemberInfo argument;
+        if ((argument = Match(classType, MemberTypes.Property, BindingFlags.Public, parameter)) != null)
         {
-            MemberInfo argument;
-            if ((argument = Match(classType, MemberTypes.Property, BindingFlags.Public, parameter)) != null)
-            {
-                return argument;
-            }
-            if ((argument = Match(classType, MemberTypes.Field, BindingFlags.Public, parameter)) != null)
-            {
-                return argument;
-            }
-            if ((argument = Match(classType, MemberTypes.Property, BindingFlags.NonPublic, parameter)) != null)
-            {
-                return argument;
-            }
-            if ((argument = Match(classType, MemberTypes.Field, BindingFlags.NonPublic, parameter)) != null)
-            {
-                return argument;
-            }
-            return null;
+            return argument;
+        }
+        if ((argument = Match(classType, MemberTypes.Field, BindingFlags.Public, parameter)) != null)
+        {
+            return argument;
+        }
+        if ((argument = Match(classType, MemberTypes.Property, BindingFlags.NonPublic, parameter)) != null)
+        {
+            return argument;
+        }
+        if ((argument = Match(classType, MemberTypes.Field, BindingFlags.NonPublic, parameter)) != null)
+        {
+            return argument;
+        }
+        return null;
+    }
+
+    private Type GetMemberType(MemberInfo memberInfo)
+    {
+        var fieldInfo = memberInfo as FieldInfo;
+        if (fieldInfo != null)
+        {
+            return fieldInfo.FieldType;
         }
 
-        private Type GetMemberType(MemberInfo memberInfo)
+        var propertyInfo = memberInfo as PropertyInfo;
+        if (propertyInfo != null)
         {
-            var fieldInfo = memberInfo as FieldInfo;
-            if (fieldInfo != null)
-            {
-                return fieldInfo.FieldType;
-            }
-
-            var propertyInfo = memberInfo as PropertyInfo;
-            if (propertyInfo != null)
-            {
-                return propertyInfo.PropertyType;
-            }
-
-            // should never happen
-            throw new BsonInternalException();
+            return propertyInfo.PropertyType;
         }
 
-        private IEnumerable<ParameterInfo> GetParameters(MemberInfo memberInfo)
+        // should never happen
+        throw new BsonInternalException();
+    }
+
+    private IEnumerable<ParameterInfo> GetParameters(MemberInfo memberInfo)
+    {
+        var constructorInfo = memberInfo as ConstructorInfo;
+        if (constructorInfo != null)
         {
-            var constructorInfo = memberInfo as ConstructorInfo;
-            if (constructorInfo != null)
-            {
-                return constructorInfo.GetParameters();
-            }
-
-            var methodInfo = memberInfo as MethodInfo;
-            if (methodInfo != null)
-            {
-                return methodInfo.GetParameters();
-            }
-
-            return null;
+            return constructorInfo.GetParameters();
         }
 
-        private MemberInfo Match(Type classType, MemberTypes memberType, BindingFlags visibility, ParameterInfo parameter)
+        var methodInfo = memberInfo as MethodInfo;
+        if (methodInfo != null)
         {
-            var classTypeInfo = classType.GetTypeInfo();
-            var bindingAttr = BindingFlags.IgnoreCase | BindingFlags.Instance;
-            var memberInfos = classTypeInfo.GetMember(parameter.Name, memberType, bindingAttr | visibility);
-            if (memberInfos.Length == 1 && GetMemberType(memberInfos[0]) == parameter.ParameterType)
-            {
-                return memberInfos[0];
-            }
-            return null;
+            return methodInfo.GetParameters();
         }
+
+        return null;
+    }
+
+    private MemberInfo Match(Type classType, MemberTypes memberType, BindingFlags visibility, ParameterInfo parameter)
+    {
+        var classTypeInfo = classType.GetTypeInfo();
+        var bindingAttr = BindingFlags.IgnoreCase | BindingFlags.Instance;
+        var memberInfos = classTypeInfo.GetMember(parameter.Name, memberType, bindingAttr | visibility);
+        if (memberInfos.Length == 1 && GetMemberType(memberInfos[0]) == parameter.ParameterType)
+        {
+            return memberInfos[0];
+        }
+        return null;
     }
 }

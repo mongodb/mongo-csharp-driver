@@ -26,218 +26,212 @@ using MongoDB.Driver.Linq;
 using MongoDB.Driver.Tests.Linq.Linq3Implementation;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+public class AggregateFluentBucketTests : Linq3IntegrationTest
 {
-    public class AggregateFluentBucketTests : Linq3IntegrationTest
+    #region static
+    private static readonly string s_collectionName;
+    private static readonly IMongoDatabase s_database;
+    private static readonly Lazy<bool> s_ensureTestData;
+
+    static AggregateFluentBucketTests()
     {
-        #region static
-        // private static fields
-        private static readonly string __collectionName;
-        private static readonly IMongoDatabase __database;
-        private static readonly Lazy<bool> __ensureTestData;
+        var databaseNamespace = DriverTestConfiguration.DatabaseNamespace;
+        s_database = DriverTestConfiguration.Client.GetDatabase(databaseNamespace.DatabaseName);
+        s_collectionName = "bucket";
+        s_ensureTestData = new Lazy<bool>(CreateTestData);
+    }
 
-        // static constructor
-        static AggregateFluentBucketTests()
-        {
-            var databaseNamespace = DriverTestConfiguration.DatabaseNamespace;
-            __database = DriverTestConfiguration.Client.GetDatabase(databaseNamespace.DatabaseName);
-            __collectionName = "bucket";
-            __ensureTestData = new Lazy<bool>(CreateTestData);
-        }
+    private static bool CreateTestData()
+    {
+        s_database.DropCollection(s_collectionName);
 
-        // private static methods
-        private static bool CreateTestData()
-        {
-            __database.DropCollection(__collectionName);
+        var collection = s_database.GetCollection<BsonDocument>(s_collectionName);
+        collection.InsertMany(new[]
+            {
+                BsonDocument.Parse("{ _id: 1, title: \"The Pillars of Society\", artist : \"Grosz\", year: 1926, tags: [ \"painting\", \"satire\", \"Expressionism\", \"caricature\" ] }"),
+                BsonDocument.Parse("{ _id: 2, title: \"Melancholy III\", \"artist\" : \"Munch\", year: 1902, tags: [ \"woodcut\", \"Expressionism\" ] }"),
+                BsonDocument.Parse("{ _id: 3, title: \"Dancer\", \"artist\" : \"Miro\", year: 1925, tags: [ \"oil\", \"Surrealism\", \"painting\" ] }"),
+                BsonDocument.Parse("{ _id: 4, title: \"The Great Wave off Kanagawa\", artist: \"Hokusai\", tags: [ \"woodblock\", \"ukiyo-e\" ] }")
+            });
 
-            var collection = __database.GetCollection<BsonDocument>(__collectionName);
-            collection.InsertMany(new[]
-                {
-                    BsonDocument.Parse("{ _id: 1, title: \"The Pillars of Society\", artist : \"Grosz\", year: 1926, tags: [ \"painting\", \"satire\", \"Expressionism\", \"caricature\" ] }"),
-                    BsonDocument.Parse("{ _id: 2, title: \"Melancholy III\", \"artist\" : \"Munch\", year: 1902, tags: [ \"woodcut\", \"Expressionism\" ] }"),
-                    BsonDocument.Parse("{ _id: 3, title: \"Dancer\", \"artist\" : \"Miro\", year: 1925, tags: [ \"oil\", \"Surrealism\", \"painting\" ] }"),
-                    BsonDocument.Parse("{ _id: 4, title: \"The Great Wave off Kanagawa\", artist: \"Hokusai\", tags: [ \"woodblock\", \"ukiyo-e\" ] }")
-                });
+        return true;
+    }
 
-            return true;
-        }
+    private static void EnsureTestData()
+    {
+        var _ = s_ensureTestData.Value;
+    }
 
-        private static void EnsureTestData()
-        {
-            var _ = __ensureTestData.Value;
-        }
+    #endregion
 
-        #endregion
+    [Fact]
+    public void Bucket_should_add_expected_stage()
+    {
+        var collection = s_database.GetCollection<BsonDocument>(s_collectionName);
+        var subject = collection.Aggregate();
+        var groupBy = (AggregateExpressionDefinition<BsonDocument, BsonValue>)"$year";
+        var boundaries = new BsonValue[] { 1900, 1920, 1950 };
+        var options = new AggregateBucketOptions<BsonValue> { DefaultBucket = (BsonValue)"Unknown" };
 
-        // public methods
-        [Fact]
-        public void Bucket_should_add_expected_stage()
-        {
-            var collection = __database.GetCollection<BsonDocument>(__collectionName);
-            var subject = collection.Aggregate();
-            var groupBy = (AggregateExpressionDefinition<BsonDocument, BsonValue>)"$year";
-            var boundaries = new BsonValue[] { 1900, 1920, 1950 };
-            var options = new AggregateBucketOptions<BsonValue> { DefaultBucket = (BsonValue)"Unknown" };
+        var result = subject.Bucket(groupBy, boundaries, options);
 
-            var result = subject.Bucket(groupBy, boundaries, options);
+        var stage = result.Stages.Single();
+        var renderedStage = stage.Render(BsonDocumentSerializer.Instance, BsonSerializer.SerializerRegistry);
+        renderedStage.Document.Should().Be("{ $bucket : { groupBy : \"$year\", boundaries : [ 1900, 1920, 1950 ], default : \"Unknown\" } }");
+    }
 
-            var stage = result.Stages.Single();
-            var renderedStage = stage.Render(BsonDocumentSerializer.Instance, BsonSerializer.SerializerRegistry);
-            renderedStage.Document.Should().Be("{ $bucket : { groupBy : \"$year\", boundaries : [ 1900, 1920, 1950 ], default : \"Unknown\" } }");
-        }
+    [Fact]
+    public void Bucket_should_return_expected_result()
+    {
+        RequireServer.Check();
+        EnsureTestData();
+        var collection = s_database.GetCollection<BsonDocument>(s_collectionName);
+        var subject = collection.Aggregate();
+        var groupBy = (AggregateExpressionDefinition<BsonDocument, BsonValue>)"$year";
+        var boundaries = new BsonValue[] { 1900, 1920, 1950 };
+        var options = new AggregateBucketOptions<BsonValue> { DefaultBucket = (BsonValue)"Unknown" };
 
-        [Fact]
-        public void Bucket_should_return_expected_result()
-        {
-            RequireServer.Check();
-            EnsureTestData();
-            var collection = __database.GetCollection<BsonDocument>(__collectionName);
-            var subject = collection.Aggregate();
-            var groupBy = (AggregateExpressionDefinition<BsonDocument, BsonValue>)"$year";
-            var boundaries = new BsonValue[] { 1900, 1920, 1950 };
-            var options = new AggregateBucketOptions<BsonValue> { DefaultBucket = (BsonValue)"Unknown" };
+        var result = subject.Bucket(groupBy, boundaries, options).ToList();
 
-            var result = subject.Bucket(groupBy, boundaries, options).ToList();
+        var comparer = AggregateBucketResultEqualityComparer<BsonValue>.Instance;
+        result.WithComparer(comparer).Should().Equal(
+            new AggregateBucketResult<BsonValue>(1900, 1),
+            new AggregateBucketResult<BsonValue>(1920, 2),
+            new AggregateBucketResult<BsonValue>("Unknown", 1));
+    }
 
-            var comparer = AggregateBucketResultEqualityComparer<BsonValue>.Instance;
-            result.WithComparer(comparer).Should().Equal(
-                new AggregateBucketResult<BsonValue>(1900, 1),
-                new AggregateBucketResult<BsonValue>(1920, 2),
-                new AggregateBucketResult<BsonValue>("Unknown", 1));
-        }
+    [Fact]
+    public void Bucket_with_output_should_add_expected_stage()
+    {
+        var collection = s_database.GetCollection<BsonDocument>(s_collectionName);
+        var subject = collection.Aggregate();
+        var groupBy = (AggregateExpressionDefinition<BsonDocument, BsonValue>)"$year";
+        var boundaries = new BsonValue[] { 1900, 1920, 1950 };
+        var output = (ProjectionDefinition<BsonDocument, BsonDocument>)"{ years : { $push : \"$year\" }, count : { $sum : 1 } }";
+        var options = new AggregateBucketOptions<BsonValue> { DefaultBucket = (BsonValue)"Unknown" };
 
-        [Fact]
-        public void Bucket_with_output_should_add_expected_stage()
-        {
-            var collection = __database.GetCollection<BsonDocument>(__collectionName);
-            var subject = collection.Aggregate();
-            var groupBy = (AggregateExpressionDefinition<BsonDocument, BsonValue>)"$year";
-            var boundaries = new BsonValue[] { 1900, 1920, 1950 };
-            var output = (ProjectionDefinition<BsonDocument, BsonDocument>)"{ years : { $push : \"$year\" }, count : { $sum : 1 } }";
-            var options = new AggregateBucketOptions<BsonValue> { DefaultBucket = (BsonValue)"Unknown" };
+        var result = subject.Bucket(groupBy, boundaries, output, options);
 
-            var result = subject.Bucket(groupBy, boundaries, output, options);
+        var stage = result.Stages.Single();
+        var renderedStage = stage.Render(BsonDocumentSerializer.Instance, BsonSerializer.SerializerRegistry);
+        renderedStage.Document.Should().Be("{ $bucket : { groupBy : \"$year\", boundaries : [ 1900, 1920, 1950 ], default : \"Unknown\", output : { years : { $push : \"$year\" }, count : { $sum : 1 } } } }");
+    }
 
-            var stage = result.Stages.Single();
-            var renderedStage = stage.Render(BsonDocumentSerializer.Instance, BsonSerializer.SerializerRegistry);
-            renderedStage.Document.Should().Be("{ $bucket : { groupBy : \"$year\", boundaries : [ 1900, 1920, 1950 ], default : \"Unknown\", output : { years : { $push : \"$year\" }, count : { $sum : 1 } } } }");
-        }
+    [Fact]
+    public void Bucket_with_output_should_return_expected_result()
+    {
+        RequireServer.Check();
+        EnsureTestData();
+        var collection = s_database.GetCollection<BsonDocument>(s_collectionName);
+        var subject = collection.Aggregate();
+        var groupBy = (AggregateExpressionDefinition<BsonDocument, BsonValue>)"$year";
+        var boundaries = new BsonValue[] { 1900, 1920, 1950 };
+        var output = (ProjectionDefinition<BsonDocument, BsonDocument>)"{ years : { $push : \"$year\" }, count : { $sum : 1 } }";
+        var options = new AggregateBucketOptions<BsonValue> { DefaultBucket = (BsonValue)"Unknown" };
 
-        [Fact]
-        public void Bucket_with_output_should_return_expected_result()
-        {
-            RequireServer.Check();
-            EnsureTestData();
-            var collection = __database.GetCollection<BsonDocument>(__collectionName);
-            var subject = collection.Aggregate();
-            var groupBy = (AggregateExpressionDefinition<BsonDocument, BsonValue>)"$year";
-            var boundaries = new BsonValue[] { 1900, 1920, 1950 };
-            var output = (ProjectionDefinition<BsonDocument, BsonDocument>)"{ years : { $push : \"$year\" }, count : { $sum : 1 } }";
-            var options = new AggregateBucketOptions<BsonValue> { DefaultBucket = (BsonValue)"Unknown" };
+        var result = subject.Bucket(groupBy, boundaries, output, options).ToList();
 
-            var result = subject.Bucket(groupBy, boundaries, output, options).ToList();
+        result.Should().Equal(
+            BsonDocument.Parse("{ _id : 1900, years : [ 1902 ], count : 1 }"),
+            BsonDocument.Parse("{ _id : 1920, years : [ 1926, 1925 ], count : 2 }"),
+            BsonDocument.Parse("{ _id : \"Unknown\", years : [ ], count : 1 }"));
+    }
 
-            result.Should().Equal(
-                BsonDocument.Parse("{ _id : 1900, years : [ 1902 ], count : 1 }"),
-                BsonDocument.Parse("{ _id : 1920, years : [ 1926, 1925 ], count : 2 }"),
-                BsonDocument.Parse("{ _id : \"Unknown\", years : [ ], count : 1 }"));
-        }
+    [Fact]
+    public void Bucket_typed_should_add_expected_stage()
+    {
+        var collection = s_database.GetCollection<Exhibit>(s_collectionName);
+        var subject = collection.Aggregate();
+        var boundaries = new BsonValue[] { 1900, 1920, 1950 };
+        var options = new AggregateBucketOptions<BsonValue> { DefaultBucket = (BsonValue)"Unknown" };
 
-        [Fact]
-        public void Bucket_typed_should_add_expected_stage()
-        {
-            var collection = __database.GetCollection<Exhibit>(__collectionName);
-            var subject = collection.Aggregate();
-            var boundaries = new BsonValue[] { 1900, 1920, 1950 };
-            var options = new AggregateBucketOptions<BsonValue> { DefaultBucket = (BsonValue)"Unknown" };
+        var result = subject.Bucket(x => x.Year, boundaries, options);
 
-            var result = subject.Bucket(x => x.Year, boundaries, options);
+        var stage = result.Stages.Single();
+        var serializerRegistry = BsonSerializer.SerializerRegistry;
+        var exhibitSerializer = serializerRegistry.GetSerializer<Exhibit>();
+        var renderedStage = stage.Render(exhibitSerializer, serializerRegistry);
+        renderedStage.Document.Should().Be("{ $bucket : { groupBy : \"$year\", boundaries : [ 1900, 1920, 1950 ], default : \"Unknown\" } }");
+    }
 
-            var stage = result.Stages.Single();
-            var serializerRegistry = BsonSerializer.SerializerRegistry;
-            var exhibitSerializer = serializerRegistry.GetSerializer<Exhibit>();
-            var renderedStage = stage.Render(exhibitSerializer, serializerRegistry);
-            renderedStage.Document.Should().Be("{ $bucket : { groupBy : \"$year\", boundaries : [ 1900, 1920, 1950 ], default : \"Unknown\" } }");
-        }
+    [Fact]
+    public void Bucket_typed_should_return_expected_result()
+    {
+        RequireServer.Check();
+        EnsureTestData();
+        var collection = s_database.GetCollection<Exhibit>(s_collectionName);
+        var subject = collection.Aggregate();
+        var boundaries = new BsonValue[] { 1900, 1920, 1950 };
+        var options = new AggregateBucketOptions<BsonValue> { DefaultBucket = (BsonValue)"Unknown" };
 
-        [Fact]
-        public void Bucket_typed_should_return_expected_result()
-        {
-            RequireServer.Check();
-            EnsureTestData();
-            var collection = __database.GetCollection<Exhibit>(__collectionName);
-            var subject = collection.Aggregate();
-            var boundaries = new BsonValue[] { 1900, 1920, 1950 };
-            var options = new AggregateBucketOptions<BsonValue> { DefaultBucket = (BsonValue)"Unknown" };
+        var result = subject.Bucket(x => x.Year, boundaries, options).ToList();
 
-            var result = subject.Bucket(x => x.Year, boundaries, options).ToList();
+        var comparer = AggregateBucketResultEqualityComparer<BsonValue>.Instance;
+        result.WithComparer(comparer).Should().Equal(
+            new AggregateBucketResult<BsonValue>(1900, 1),
+            new AggregateBucketResult<BsonValue>(1920, 2),
+            new AggregateBucketResult<BsonValue>("Unknown", 1));
+    }
 
-            var comparer = AggregateBucketResultEqualityComparer<BsonValue>.Instance;
-            result.WithComparer(comparer).Should().Equal(
-                new AggregateBucketResult<BsonValue>(1900, 1),
-                new AggregateBucketResult<BsonValue>(1920, 2),
-                new AggregateBucketResult<BsonValue>("Unknown", 1));
-        }
+    [Fact]
+    public void Bucket_typed_with_output_should_add_expected_stage()
+    {
+        var collection = GetCollection<Exhibit>(s_collectionName);
+        var subject = collection.Aggregate();
+        var boundaries = new BsonValue[] { 1900, 1920, 1950 };
+        var options = new AggregateBucketOptions<BsonValue> { DefaultBucket = (BsonValue)"Unknown" };
 
-        [Fact]
-        public void Bucket_typed_with_output_should_add_expected_stage()
-        {
-            var collection = GetCollection<Exhibit>(__collectionName);
-            var subject = collection.Aggregate();
-            var boundaries = new BsonValue[] { 1900, 1920, 1950 };
-            var options = new AggregateBucketOptions<BsonValue> { DefaultBucket = (BsonValue)"Unknown" };
+        var result = subject.Bucket(
+            e => e.Year,
+            boundaries,
+            g => new { Key = g.Key, Years = g.Select(e => e.Year), Count = g.Count() },
+            options);
 
-            var result = subject.Bucket(
+        var stage = result.Stages.Single();
+        var serializerRegistry = BsonSerializer.SerializerRegistry;
+        var exhibitSerializer = serializerRegistry.GetSerializer<Exhibit>();
+        var renderedStage = stage.Render(exhibitSerializer, serializerRegistry);
+        renderedStage.Documents.Should().HaveCount(2);
+        renderedStage.Documents[0].Should().Be("{ $bucket : { groupBy : '$year', boundaries : [ 1900, 1920, 1950 ], default : 'Unknown', output : { __agg0 : {$push : '$year' }, __agg1 : { $sum : 1 } } } }");
+        renderedStage.Documents[1].Should().Be("{ $project : { Key : '$_id', Years : '$__agg0', Count : '$__agg1', _id : 0 } }");
+    }
+
+    [Fact]
+    public void Bucket_typed_with_output_should_return_expected_result()
+    {
+        RequireServer.Check();
+        EnsureTestData();
+        var collection = GetCollection<Exhibit>(s_collectionName);
+        var subject = collection.Aggregate();
+        var boundaries = new BsonValue[] { 1900, 1920, 1950 };
+        var options = new AggregateBucketOptions<BsonValue> { DefaultBucket = (BsonValue)"Unknown" };
+
+        var result = subject
+            .Bucket(
                 e => e.Year,
                 boundaries,
                 g => new { Key = g.Key, Years = g.Select(e => e.Year), Count = g.Count() },
-                options);
+                options)
+            .ToList();
 
-            var stage = result.Stages.Single();
-            var serializerRegistry = BsonSerializer.SerializerRegistry;
-            var exhibitSerializer = serializerRegistry.GetSerializer<Exhibit>();
-            var renderedStage = stage.Render(exhibitSerializer, serializerRegistry);
-            renderedStage.Documents.Should().HaveCount(2);
-            renderedStage.Documents[0].Should().Be("{ $bucket : { groupBy : '$year', boundaries : [ 1900, 1920, 1950 ], default : 'Unknown', output : { __agg0 : {$push : '$year' }, __agg1 : { $sum : 1 } } } }");
-            renderedStage.Documents[1].Should().Be("{ $project : { Key : '$_id', Years : '$__agg0', Count : '$__agg1', _id : 0 } }");
-        }
+        result.Select(b => b.Key).Should().Equal(1900, 1920, "Unknown");
+        result[0].Years.Should().Equal(new[] { 1902 });
+        result[1].Years.Should().Equal(new[] { 1926, 1925 });
+        result[2].Years.Should().Equal(new int[0]);
+        result.Select(b => b.Count).Should().Equal(1, 2, 1);
+    }
 
-        [Fact]
-        public void Bucket_typed_with_output_should_return_expected_result()
-        {
-            RequireServer.Check();
-            EnsureTestData();
-            var collection = GetCollection<Exhibit>(__collectionName);
-            var subject = collection.Aggregate();
-            var boundaries = new BsonValue[] { 1900, 1920, 1950 };
-            var options = new AggregateBucketOptions<BsonValue> { DefaultBucket = (BsonValue)"Unknown" };
-
-            var result = subject
-                .Bucket(
-                    e => e.Year,
-                    boundaries,
-                    g => new { Key = g.Key, Years = g.Select(e => e.Year), Count = g.Count() },
-                    options)
-                .ToList();
-
-            result.Select(b => b.Key).Should().Equal(1900, 1920, "Unknown");
-            result[0].Years.Should().Equal(new[] { 1902 });
-            result[1].Years.Should().Equal(new[] { 1926, 1925 });
-            result[2].Years.Should().Equal(new int[0]);
-            result.Select(b => b.Count).Should().Equal(1, 2, 1);
-        }
-
-        // nested types
-        private class Exhibit
-        {
-            [BsonId]
-            public int Id { get; set; }
-            [BsonElement("title")]
-            public string Title { get; set; }
-            [BsonElement("year")]
-            public int Year { get; set; }
-            [BsonElement("tags")]
-            public string[] Tags { get; set; }
-        }
+    private class Exhibit
+    {
+        [BsonId]
+        public int Id { get; set; }
+        [BsonElement("title")]
+        public string Title { get; set; }
+        [BsonElement("year")]
+        public int Year { get; set; }
+        [BsonElement("tags")]
+        public string[] Tags { get; set; }
     }
 }

@@ -17,56 +17,49 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 
-namespace MongoDB.Bson.TestHelpers.EqualityComparers
+namespace MongoDB.Bson.TestHelpers.EqualityComparers;
+
+public class ReferenceEqualsEqualityComparer : IEqualityComparer
 {
-    public class ReferenceEqualsEqualityComparer : IEqualityComparer
+    #region static
+    private static readonly IEqualityComparer s_instance = new ReferenceEqualsEqualityComparer();
+
+    public static IEqualityComparer Instance
     {
-        #region static
-        // static fields
-        private static readonly IEqualityComparer __instance = new ReferenceEqualsEqualityComparer();
+        get { return s_instance; }
+    }
+    #endregion
 
-        // static properties
-        public static IEqualityComparer Instance
-        {
-            get { return __instance; }
-        }
-        #endregion
-
-        // methods
-        public new bool Equals(object x, object y)
-        {
-            return object.ReferenceEquals(x, y);
-        }
-
-        public int GetHashCode(object x)
-        {
-            return x.GetHashCode();
-        }
+    public new bool Equals(object x, object y)
+    {
+        return object.ReferenceEquals(x, y);
     }
 
-    public class ReferenceEqualsEqualityComparer<T> : IEqualityComparer<T>
-        where T : class, IEquatable<T>
+    public int GetHashCode(object x)
     {
-        #region static
-        // static fields
-        private static readonly IEqualityComparer<T> __instance = new ReferenceEqualsEqualityComparer<T>();
+        return x.GetHashCode();
+    }
+}
 
-        // static properties
-        public static IEqualityComparer<T> Instance
-        {
-            get { return __instance; }
-        }
-        #endregion
+public class ReferenceEqualsEqualityComparer<T> : IEqualityComparer<T>
+    where T : class, IEquatable<T>
+{
+    #region static
+    private static readonly IEqualityComparer<T> s_instance = new ReferenceEqualsEqualityComparer<T>();
 
-        // methods
-        public bool Equals(T x, T y)
-        {
-            return object.ReferenceEquals(x, y);
-        }
+    public static IEqualityComparer<T> Instance
+    {
+        get { return s_instance; }
+    }
+    #endregion
 
-        public int GetHashCode(T x)
-        {
-            return x.GetHashCode();
-        }
+    public bool Equals(T x, T y)
+    {
+        return object.ReferenceEquals(x, y);
+    }
+
+    public int GetHashCode(T x)
+    {
+        return x.GetHashCode();
     }
 }

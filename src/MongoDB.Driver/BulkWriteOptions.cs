@@ -17,74 +17,70 @@ using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Options for a bulk write operation.
+/// </summary>
+public sealed class BulkWriteOptions
 {
+    private bool? _bypassDocumentValidation;
+    private BsonValue _comment;
+    private bool _isOrdered;
+    private BsonDocument _let;
+    private TimeSpan? _timeout;
+
     /// <summary>
-    /// Options for a bulk write operation.
+    /// Initializes a new instance of the <see cref="BulkWriteOptions"/> class.
     /// </summary>
-    public sealed class BulkWriteOptions
+    public BulkWriteOptions()
     {
-        // fields
-        private bool? _bypassDocumentValidation;
-        private BsonValue _comment;
-        private bool _isOrdered;
-        private BsonDocument _let;
-        private TimeSpan? _timeout;
+        _isOrdered = true;
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BulkWriteOptions"/> class.
-        /// </summary>
-        public BulkWriteOptions()
-        {
-            _isOrdered = true;
-        }
+    /// <summary>
+    /// Gets or sets a value indicating whether to bypass document validation.
+    /// </summary>
+    public bool? BypassDocumentValidation
+    {
+        get { return _bypassDocumentValidation; }
+        set { _bypassDocumentValidation = value; }
+    }
 
-        // properties
-        /// <summary>
-        /// Gets or sets a value indicating whether to bypass document validation.
-        /// </summary>
-        public bool? BypassDocumentValidation
-        {
-            get { return _bypassDocumentValidation; }
-            set { _bypassDocumentValidation = value; }
-        }
+    /// <summary>
+    /// Gets or sets the comment.
+    /// </summary>
+    public BsonValue Comment
+    {
+        get { return _comment; }
+        set { _comment = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets the comment.
-        /// </summary>
-        public BsonValue Comment
-        {
-            get { return _comment; }
-            set { _comment = value; }
-        }
+    /// <summary>
+    /// Gets or sets a value indicating whether the requests are fulfilled in order.
+    /// </summary>
+    public bool IsOrdered
+    {
+        get { return _isOrdered; }
+        set { _isOrdered = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets a value indicating whether the requests are fulfilled in order.
-        /// </summary>
-        public bool IsOrdered
-        {
-            get { return _isOrdered; }
-            set { _isOrdered = value; }
-        }
+    /// <summary>
+    /// Gets or sets the let document.
+    /// </summary>
+    public BsonDocument Let
+    {
+        get { return _let; }
+        set { _let = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets the let document.
-        /// </summary>
-        public BsonDocument Let
-        {
-            get { return _let; }
-            set { _let = value; }
-        }
-
-        /// <summary>
-        /// Gets or sets the operation timeout.
-        /// </summary>
-        // TODO: CSOT: Make it public when CSOT will be ready for GA
-        internal TimeSpan? Timeout
-        {
-            get => _timeout;
-            set => _timeout = Ensure.IsNullOrValidTimeout(value, nameof(Timeout));
-        }
+    /// <summary>
+    /// Gets or sets the operation timeout.
+    /// </summary>
+    // TODO: CSOT: Make it public when CSOT will be ready for GA
+    internal TimeSpan? Timeout
+    {
+        get => _timeout;
+        set => _timeout = Ensure.IsNullOrValidTimeout(value, nameof(Timeout));
     }
 }

@@ -15,20 +15,16 @@
 
 using System.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
+namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection;
+
+internal static class LinqExtensionsMethod
 {
-    internal static class LinqExtensionsMethod
+    private static readonly MethodInfo s_inject;
+
+    static LinqExtensionsMethod()
     {
-        // private static fields
-        private static readonly MethodInfo __inject;
-
-        // static constructor
-        static LinqExtensionsMethod()
-        {
-            __inject = ReflectionInfo.Method((FilterDefinition<object> filter) => filter.Inject());
-        }
-
-        // public properties
-        public static MethodInfo Inject => __inject;
+        s_inject = ReflectionInfo.Method((FilterDefinition<object> filter) => filter.Inject());
     }
+
+    public static MethodInfo Inject => s_inject;
 }

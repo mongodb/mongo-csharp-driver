@@ -17,128 +17,127 @@ using System;
 using System.IO;
 using System.Runtime.InteropServices;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Driver.Encryption;
+
+/// <summary>
+/// A pointer and length pair the contains raw bytes to pass or retrieve from libmongocrypt.
+/// </summary>
+/// <seealso cref="System.IDisposable" />
+internal class Binary : IDisposable
 {
-    /// <summary>
-    /// A pointer and length pair the contains raw bytes to pass or retrieve from libmongocrypt.
-    /// </summary>
-    /// <seealso cref="System.IDisposable" />
-    internal class Binary : IDisposable
+    private static readonly byte[] s_empty = Array.Empty<byte>();
+
+    private readonly BinarySafeHandle _handle;
+
+    internal Binary()
     {
-        private static readonly byte[] __empty = Array.Empty<byte>();
-
-        private readonly BinarySafeHandle _handle;
-
-        internal Binary()
-        {
-            _handle = Library.mongocrypt_binary_new();
-        }
-
-        internal Binary(BinarySafeHandle handle)
-        {
-            _handle = handle;
-        }
-
-        /// <summary>
-        /// Gets the data.
-        /// </summary>
-        /// <value>
-        /// The data.
-        /// </value>
-        public IntPtr Data
-        {
-            get
-            {
-                if (!_handle.IsInvalid)
-                {
-                    return Marshal.ReadIntPtr(_handle.DangerousGetHandle());
-                }
-                return IntPtr.Zero;
-            }
-        }
-
-        /// <summary>
-        /// Gets the length.
-        /// </summary>
-        /// <value>
-        /// The length.
-        /// </value>
-        public uint Length
-        {
-            get
-            {
-                if (!_handle.IsInvalid)
-                {
-                    return (uint)Marshal.ReadInt32(_handle.DangerousGetHandle(), IntPtr.Size);
-                }
-                return 0;
-            }
-        }
-
-        internal BinarySafeHandle Handle => _handle;
-
-        /// <summary>
-        /// Converts to array.
-        /// </summary>
-        public byte[] ToArray()
-        {
-            if (Length > 0)
-            {
-                byte[] arr = new byte[Length];
-                Marshal.Copy(Data, arr, 0, arr.Length);
-                return arr;
-            }
-            else
-            {
-                return __empty;
-            }
-        }
-
-        /// <summary>
-        /// Write bytes into Data.
-        /// </summary>
-        public void WriteBytes(byte[] bytes)
-        {
-            // The length of the new bytes can be smaller than allocated memory
-            // because sometimes the allocated memory contains reserved blocks for future usage
-            if (bytes.Length <= Length)
-            {
-                Marshal.Copy(bytes, 0, Data, bytes.Length);
-            }
-            else
-            {
-                // this code path is not expected, but it's worth doing it to avoid silent saving of corrupted data
-                throw new InvalidDataException($"Incorrect bytes size {bytes.Length}. The bytes size must be less than or equal to {Length}.");
-            }
-        }
-
-        /// <summary>
-        /// Converts to string.
-        /// </summary>
-        /// <returns>
-        /// A <see cref="System.String" /> that represents this instance.
-        /// </returns>
-        public override string ToString()
-        {
-            return Marshal.PtrToStringAnsi(Data);
-        }
-
-        #region IDisposable
-        public void Dispose()
-        {
-            Dispose(true);
-            GC.SuppressFinalize(this);
-        }
-
-        protected virtual void Dispose(bool disposing)
-        {
-            // Adapted from: https://docs.microsoft.com/en-us/dotnet/api/system.runtime.interopservices.safehandle?view=netcore-3.0
-            if (_handle != null && !_handle.IsInvalid)
-            {
-                // Free the handle
-                _handle.Dispose();
-            }
-        }
-        #endregion
+        _handle = Library.mongocrypt_binary_new();
     }
+
+    internal Binary(BinarySafeHandle handle)
+    {
+        _handle = handle;
+    }
+
+    /// <summary>
+    /// Gets the data.
+    /// </summary>
+    /// <value>
+    /// The data.
+    /// </value>
+    public IntPtr Data
+    {
+        get
+        {
+            if (!_handle.IsInvalid)
+            {
+                return Marshal.ReadIntPtr(_handle.DangerousGetHandle());
+            }
+            return IntPtr.Zero;
+        }
+    }
+
+    /// <summary>
+    /// Gets the length.
+    /// </summary>
+    /// <value>
+    /// The length.
+    /// </value>
+    public uint Length
+    {
+        get
+        {
+            if (!_handle.IsInvalid)
+            {
+                return (uint)Marshal.ReadInt32(_handle.DangerousGetHandle(), IntPtr.Size);
+            }
+            return 0;
+        }
+    }
+
+    internal BinarySafeHandle Handle => _handle;
+
+    /// <summary>
+    /// Converts to array.
+    /// </summary>
+    public byte[] ToArray()
+    {
+        if (Length > 0)
+        {
+            byte[] arr = new byte[Length];
+            Marshal.Copy(Data, arr, 0, arr.Length);
+            return arr;
+        }
+        else
+        {
+            return s_empty;
+        }
+    }
+
+    /// <summary>
+    /// Write bytes into Data.
+    /// </summary>
+    public void WriteBytes(byte[] bytes)
+    {
+        // The length of the new bytes can be smaller than allocated memory
+        // because sometimes the allocated memory contains reserved blocks for future usage
+        if (bytes.Length <= Length)
+        {
+            Marshal.Copy(bytes, 0, Data, bytes.Length);
+        }
+        else
+        {
+            // this code path is not expected, but it's worth doing it to avoid silent saving of corrupted data
+            throw new InvalidDataException($"Incorrect bytes size {bytes.Length}. The bytes size must be less than or equal to {Length}.");
+        }
+    }
+
+    /// <summary>
+    /// Converts to string.
+    /// </summary>
+    /// <returns>
+    /// A <see cref="System.String" /> that represents this instance.
+    /// </returns>
+    public override string ToString()
+    {
+        return Marshal.PtrToStringAnsi(Data);
+    }
+
+    #region IDisposable
+    public void Dispose()
+    {
+        Dispose(true);
+        GC.SuppressFinalize(this);
+    }
+
+    protected virtual void Dispose(bool disposing)
+    {
+        // Adapted from: https://docs.microsoft.com/en-us/dotnet/api/system.runtime.interopservices.safehandle?view=netcore-3.0
+        if (_handle != null && !_handle.IsInvalid)
+        {
+            // Free the handle
+            _handle.Dispose();
+        }
+    }
+    #endregion
 }

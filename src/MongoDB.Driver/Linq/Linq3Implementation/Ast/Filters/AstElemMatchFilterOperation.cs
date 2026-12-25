@@ -18,40 +18,39 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
+
+internal sealed class AstElemMatchFilterOperation : AstFilterOperation
 {
-    internal sealed class AstElemMatchFilterOperation : AstFilterOperation
+    private readonly AstFilter _filter; // note: using "@<elem>" to represent the implied element values
+
+    public AstElemMatchFilterOperation(AstFilter filter)
     {
-        private readonly AstFilter _filter; // note: using "@<elem>" to represent the implied element values
+        Ensure.IsNotNull(filter, nameof(filter));
+        Ensure.That(!filter.UsesExpr, "$elemMatch does not support $expr filters.", nameof(filter));
+        _filter = filter;
+    }
 
-        public AstElemMatchFilterOperation(AstFilter filter)
+    public AstFilter Filter => _filter;
+    public override AstNodeType NodeType => AstNodeType.ElemMatchFilterOperation;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitElemMatchFilterOperation(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument("$elemMatch", _filter.Render());
+    }
+
+    public AstElemMatchFilterOperation Update(AstFilter filter)
+    {
+        if (filter == _filter)
         {
-            Ensure.IsNotNull(filter, nameof(filter));
-            Ensure.That(!filter.UsesExpr, "$elemMatch does not support $expr filters.", nameof(filter));
-            _filter = filter;
+            return this;
         }
 
-        public AstFilter Filter => _filter;
-        public override AstNodeType NodeType => AstNodeType.ElemMatchFilterOperation;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitElemMatchFilterOperation(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument("$elemMatch", _filter.Render());
-        }
-
-        public AstElemMatchFilterOperation Update(AstFilter filter)
-        {
-            if (filter == _filter)
-            {
-                return this;
-            }
-
-            return new AstElemMatchFilterOperation(filter);
-        }
+        return new AstElemMatchFilterOperation(filter);
     }
 }

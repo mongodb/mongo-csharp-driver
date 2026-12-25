@@ -17,42 +17,40 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver.GridFS
+namespace MongoDB.Driver.GridFS;
+
+/// <summary>
+/// Represents a serializer for GridFSFileInfo.
+/// </summary>
+public class GridFSFileInfoSerializer : BsonDocumentBackedClassSerializer<GridFSFileInfo>
 {
+    private static readonly GridFSFileInfoSerializer s_instance = new GridFSFileInfoSerializer();
+
     /// <summary>
-    /// Represents a serializer for GridFSFileInfo.
+    /// Gets the pre-created instance.
     /// </summary>
-    public class GridFSFileInfoSerializer : BsonDocumentBackedClassSerializer<GridFSFileInfo>
+    public static GridFSFileInfoSerializer Instance
     {
-        private static readonly GridFSFileInfoSerializer __instance = new GridFSFileInfoSerializer();
+        get { return s_instance; }
+    }
 
-        /// <summary>
-        /// Gets the pre-created instance.
-        /// </summary>
-        public static GridFSFileInfoSerializer Instance
-        {
-            get { return __instance; }
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="GridFSFileInfoSerializer" /> class.
+    /// </summary>
+    public GridFSFileInfoSerializer()
+    {
+        RegisterMember("ChunkSizeBytes", "chunkSize", new Int32Serializer());
+        RegisterMember("Filename", "filename", new StringSerializer());
+        RegisterMember("Id", "_id", ObjectIdSerializer.Instance);
+        RegisterMember("IdAsBsonValue", "_id", BsonValueSerializer.Instance);
+        RegisterMember("Length", "length", new Int64Serializer());
+        RegisterMember("Metadata", "metadata", BsonDocumentSerializer.Instance);
+        RegisterMember("UploadDateTime", "uploadDate", new DateTimeSerializer());
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GridFSFileInfoSerializer" /> class.
-        /// </summary>
-        public GridFSFileInfoSerializer()
-        {
-            RegisterMember("ChunkSizeBytes", "chunkSize", new Int32Serializer());
-            RegisterMember("Filename", "filename", new StringSerializer());
-            RegisterMember("Id", "_id", ObjectIdSerializer.Instance);
-            RegisterMember("IdAsBsonValue", "_id", BsonValueSerializer.Instance);
-            RegisterMember("Length", "length", new Int64Serializer());
-            RegisterMember("Metadata", "metadata", BsonDocumentSerializer.Instance);
-            RegisterMember("UploadDateTime", "uploadDate", new DateTimeSerializer());
-        }
-
-        // protected methods
-        /// <inheritdoc/>
-        protected override GridFSFileInfo CreateInstance(BsonDocument backingDocument)
-        {
-            return new GridFSFileInfo(backingDocument);
-        }
+    /// <inheritdoc/>
+    protected override GridFSFileInfo CreateInstance(BsonDocument backingDocument)
+    {
+        return new GridFSFileInfo(backingDocument);
     }
 }

@@ -17,67 +17,66 @@ using System;
 using System.Collections.Generic;
 using MongoDB.Driver.Core.Connections;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents a bulk write exception.
+/// </summary>
+public class ClientBulkWriteException : MongoServerException
 {
     /// <summary>
-    /// Represents a bulk write exception.
+    /// Initializes a new instance of the <see cref="ClientBulkWriteException"/> class.
     /// </summary>
-    public class ClientBulkWriteException : MongoServerException
+    /// <param name="connectionId">The connection identifier.</param>
+    /// <param name="message">The error message.</param>
+    /// <param name="writeErrors">Errors that occurred during the execution of individual write operations.</param>
+    /// <param name="partialResult">The results of any successful operations that were performed before the error was encountered.</param>
+    /// <param name="writeConcernErrors">Write concern errors that occurred while executing the bulk write.</param>
+    /// <param name="innerException">The inner exception.</param>
+    public ClientBulkWriteException(
+        ConnectionId connectionId,
+        string message,
+        IReadOnlyDictionary<int, WriteError> writeErrors,
+        ClientBulkWriteResult partialResult,
+        IReadOnlyList<MongoWriteConcernException> writeConcernErrors = null,
+        Exception innerException = null)
+        : base(connectionId, message, innerException)
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ClientBulkWriteException"/> class.
-        /// </summary>
-        /// <param name="connectionId">The connection identifier.</param>
-        /// <param name="message">The error message.</param>
-        /// <param name="writeErrors">Errors that occurred during the execution of individual write operations.</param>
-        /// <param name="partialResult">The results of any successful operations that were performed before the error was encountered.</param>
-        /// <param name="writeConcernErrors">Write concern errors that occurred while executing the bulk write.</param>
-        /// <param name="innerException">The inner exception.</param>
-        public ClientBulkWriteException(
-            ConnectionId connectionId,
-            string message,
-            IReadOnlyDictionary<int, WriteError> writeErrors,
-            ClientBulkWriteResult partialResult,
-            IReadOnlyList<MongoWriteConcernException> writeConcernErrors = null,
-            Exception innerException = null)
-            : base(connectionId, message, innerException)
-        {
-            WriteErrors = writeErrors;
-            PartialResult = partialResult;
-            WriteConcernErrors = writeConcernErrors;
+        WriteErrors = writeErrors;
+        PartialResult = partialResult;
+        WriteConcernErrors = writeConcernErrors;
 
-            if (innerException is MongoException innerMongoException)
+        if (innerException is MongoException innerMongoException)
+        {
+            foreach (var errorLabel in innerMongoException.ErrorLabels)
             {
-                foreach (var errorLabel in innerMongoException.ErrorLabels)
+                AddErrorLabel(errorLabel);
+            }
+        }
+
+        if (writeConcernErrors != null)
+        {
+            foreach (var writeConcernError in writeConcernErrors)
+            {
+                foreach (var errorLabel in writeConcernError.ErrorLabels)
                 {
                     AddErrorLabel(errorLabel);
                 }
             }
-
-            if (writeConcernErrors != null)
-            {
-                foreach (var writeConcernError in writeConcernErrors)
-                {
-                    foreach (var errorLabel in writeConcernError.ErrorLabels)
-                    {
-                        AddErrorLabel(errorLabel);
-                    }
-                }
-            }
         }
-
-        /// <summary>
-        /// The results of any successful operations that were performed before the error was encountered.
-        /// </summary>
-        public ClientBulkWriteResult PartialResult { get; init; }
-        /// <summary>
-        /// Write concern errors that occurred while executing the bulk write.
-        /// </summary>
-        public IReadOnlyList<MongoWriteConcernException> WriteConcernErrors { get; }
-
-        /// <summary>
-        /// Errors that occurred during the execution of individual write operations.
-        /// </summary>
-        public IReadOnlyDictionary<int, WriteError> WriteErrors { get; }
     }
+
+    /// <summary>
+    /// The results of any successful operations that were performed before the error was encountered.
+    /// </summary>
+    public ClientBulkWriteResult PartialResult { get; init; }
+    /// <summary>
+    /// Write concern errors that occurred while executing the bulk write.
+    /// </summary>
+    public IReadOnlyList<MongoWriteConcernException> WriteConcernErrors { get; }
+
+    /// <summary>
+    /// Errors that occurred during the execution of individual write operations.
+    /// </summary>
+    public IReadOnlyDictionary<int, WriteError> WriteErrors { get; }
 }

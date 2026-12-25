@@ -15,12 +15,11 @@
 
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Core.Operations
-{
-    internal interface IOperationClock
-    {
-        BsonTimestamp OperationTime { get; }
+namespace MongoDB.Driver.Core.Operations;
 
-        void AdvanceOperationTime(BsonTimestamp newOperationTime);
-    }
+internal interface IOperationClock
+{
+    BsonTimestamp OperationTime { get; }
+
+    void AdvanceOperationTime(BsonTimestamp newOperationTime);
 }

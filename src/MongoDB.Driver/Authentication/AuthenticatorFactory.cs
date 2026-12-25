@@ -16,20 +16,19 @@
 using System;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Authentication
+namespace MongoDB.Driver.Authentication;
+
+internal sealed class AuthenticatorFactory : IAuthenticatorFactory
 {
-    internal sealed class AuthenticatorFactory : IAuthenticatorFactory
+    private readonly Func<IAuthenticator> _authenticatorFactoryFunc;
+
+    public AuthenticatorFactory(Func<IAuthenticator> authenticatorFactoryFunc)
     {
-        private readonly Func<IAuthenticator> _authenticatorFactoryFunc;
+        _authenticatorFactoryFunc = Ensure.IsNotNull(authenticatorFactoryFunc, nameof(authenticatorFactoryFunc));
+    }
 
-        public AuthenticatorFactory(Func<IAuthenticator> authenticatorFactoryFunc)
-        {
-            _authenticatorFactoryFunc = Ensure.IsNotNull(authenticatorFactoryFunc, nameof(authenticatorFactoryFunc));
-        }
-
-        public IAuthenticator Create()
-        {
-            return _authenticatorFactoryFunc();
-        }
+    public IAuthenticator Create()
+    {
+        return _authenticatorFactoryFunc();
     }
 }

@@ -20,72 +20,67 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+public sealed class JsonDrivenInsertManyTest : JsonDrivenCollectionTest
 {
-    public sealed class JsonDrivenInsertManyTest : JsonDrivenCollectionTest
+    private List<BsonDocument> _documents;
+    private readonly InsertManyOptions _options = new InsertManyOptions();
+    private IClientSessionHandle _session;
+
+    public JsonDrivenInsertManyTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
+        : base(collection, objectMap)
     {
-        // private fields
-        private List<BsonDocument> _documents;
-        private readonly InsertManyOptions _options = new InsertManyOptions();
-        private IClientSessionHandle _session;
+    }
 
-        // public constructors
-        public JsonDrivenInsertManyTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
-            : base(collection, objectMap)
+    public override void Arrange(BsonDocument document)
+    {
+        JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "collectionOptions", "arguments", "result", "error");
+        base.Arrange(document);
+    }
+
+    protected override void AssertResult()
+    {
+        // test has a "result" but the InsertMany method returns void in the C# driver
+    }
+
+    protected override void CallMethod(CancellationToken cancellationToken)
+    {
+        if (_session == null)
         {
+            _collection.InsertMany(_documents, _options, cancellationToken);
+        }
+        else
+        {
+            _collection.InsertMany(_session, _documents, _options, cancellationToken);
+        }
+    }
+
+    protected override Task CallMethodAsync(CancellationToken cancellationToken)
+    {
+        if (_session == null)
+        {
+            return _collection.InsertManyAsync(_documents, _options, cancellationToken);
+        }
+        else
+        {
+            return _collection.InsertManyAsync(_session, _documents, _options, cancellationToken);
+        }
+    }
+
+    protected override void SetArgument(string name, BsonValue value)
+    {
+        switch (name)
+        {
+            case "documents":
+                _documents = value.AsBsonArray.Cast<BsonDocument>().ToList();
+                return;
+
+            case "session":
+                _session = (IClientSessionHandle)_objectMap[value.AsString];
+                return;
         }
 
-        // public methods
-        public override void Arrange(BsonDocument document)
-        {
-            JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "collectionOptions", "arguments", "result", "error");
-            base.Arrange(document);
-        }
-
-        // protected methods
-        protected override void AssertResult()
-        {
-            // test has a "result" but the InsertMany method returns void in the C# driver
-        }
-
-        protected override void CallMethod(CancellationToken cancellationToken)
-        {
-            if (_session == null)
-            {
-                _collection.InsertMany(_documents, _options, cancellationToken);
-            }
-            else
-            {
-                _collection.InsertMany(_session, _documents, _options, cancellationToken);
-            }
-        }
-
-        protected override Task CallMethodAsync(CancellationToken cancellationToken)
-        {
-            if (_session == null)
-            {
-                return _collection.InsertManyAsync(_documents, _options, cancellationToken);
-            }
-            else
-            {
-                return _collection.InsertManyAsync(_session, _documents, _options, cancellationToken);
-            }
-        }
-
-        protected override void SetArgument(string name, BsonValue value)
-        {
-            switch (name)
-            {
-                case "documents":
-                    _documents = value.AsBsonArray.Cast<BsonDocument>().ToList();
-                    return;
-
-                case "session":
-                    _session = (IClientSessionHandle)_objectMap[value.AsString];
-                    return;
-            }
-
-            base.SetArgument(name, value);
-        }
+        base.SetArgument(name, value);
     }
 }

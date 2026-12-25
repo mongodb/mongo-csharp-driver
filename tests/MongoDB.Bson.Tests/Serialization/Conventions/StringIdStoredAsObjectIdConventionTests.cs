@@ -21,98 +21,95 @@ using MongoDB.Bson.Serialization.Serializers;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Conventions
+namespace MongoDB.Bson.Tests.Serialization.Conventions;
+
+public class StringIdStoredAsObjectIdConventionTests
 {
-    public class StringIdStoredAsObjectIdConventionTests
+    private readonly IBsonSerializer _defaultInt32Serializer = BsonSerializer.LookupSerializer(typeof(int));
+    private readonly IBsonSerializer _defaultStringSerializer = BsonSerializer.LookupSerializer(typeof(string));
+
+    [Fact]
+    public void Apply_should_ignore_any_member_that_is_not_the_id()
     {
-        private readonly IBsonSerializer _defaultInt32Serializer = BsonSerializer.LookupSerializer(typeof(int));
-        private readonly IBsonSerializer _defaultStringSerializer = BsonSerializer.LookupSerializer(typeof(string));
+        var subject = CreateSubject();
+        var memberMap = GetMemberMap<TestClassWithStringId>("X");
 
-        [Fact]
-        public void Apply_should_ignore_any_member_that_is_not_the_id()
-        {
-            var subject = CreateSubject();
-            var memberMap = GetMemberMap<TestClassWithStringId>("X");
+        subject.Apply(memberMap);
 
-            subject.Apply(memberMap);
+        memberMap.GetSerializer().Should().BeSameAs(_defaultStringSerializer);
+        memberMap.IdGenerator.Should().BeNull();
+    }
 
-            memberMap.GetSerializer().Should().BeSameAs(_defaultStringSerializer);
-            memberMap.IdGenerator.Should().BeNull();
-        }
+    [Fact]
+    public void Apply_should_ignore_any_id_that_is_not_of_type_string()
+    {
+        var subject = CreateSubject();
+        var memberMap = GetIdMemberMap<TestClassWithIntId>();
 
-        [Fact]
-        public void Apply_should_ignore_any_id_that_is_not_of_type_string()
-        {
-            var subject = CreateSubject();
-            var memberMap = GetIdMemberMap<TestClassWithIntId>();
+        subject.Apply(memberMap);
 
-            subject.Apply(memberMap);
+        memberMap.GetSerializer().Should().BeSameAs(_defaultInt32Serializer);
+        memberMap.IdGenerator.Should().BeNull();
+    }
 
-            memberMap.GetSerializer().Should().BeSameAs(_defaultInt32Serializer);
-            memberMap.IdGenerator.Should().BeNull();
-        }
+    [Fact]
+    public void Apply_should_ignore_any_id_that_already_has_a_serializer_configured()
+    {
+        var subject = CreateSubject();
+        var memberMap = GetIdMemberMap<TestClassWithStringId>();
+        var serializer = new StringSerializer();
+        memberMap.SetSerializer(serializer);
 
-        [Fact]
-        public void Apply_should_ignore_any_id_that_already_has_a_serializer_configured()
-        {
-            var subject = CreateSubject();
-            var memberMap = GetIdMemberMap<TestClassWithStringId>();
-            var serializer = new StringSerializer();
-            memberMap.SetSerializer(serializer);
+        subject.Apply(memberMap);
 
-            subject.Apply(memberMap);
+        memberMap.GetSerializer().Should().BeSameAs(serializer);
+        memberMap.IdGenerator.Should().BeNull();
+    }
 
-            memberMap.GetSerializer().Should().BeSameAs(serializer);
-            memberMap.IdGenerator.Should().BeNull();
-        }
+    [Fact]
+    public void Apply_should_ignore_any_id_that_already_has_an_idGenerator_configured()
+    {
+        var subject = CreateSubject();
+        var memberMap = GetIdMemberMap<TestClassWithStringId>();
+        var idGenerator = Mock.Of<IIdGenerator>();
+        memberMap.SetIdGenerator(idGenerator);
 
-        [Fact]
-        public void Apply_should_ignore_any_id_that_already_has_an_idGenerator_configured()
-        {
-            var subject = CreateSubject();
-            var memberMap = GetIdMemberMap<TestClassWithStringId>();
-            var idGenerator = Mock.Of<IIdGenerator>();
-            memberMap.SetIdGenerator(idGenerator);
+        subject.Apply(memberMap);
 
-            subject.Apply(memberMap);
+        memberMap.GetSerializer().Should().BeSameAs(_defaultStringSerializer);
+        memberMap.IdGenerator.Should().BeSameAs(idGenerator);
+    }
 
-            memberMap.GetSerializer().Should().BeSameAs(_defaultStringSerializer);
-            memberMap.IdGenerator.Should().BeSameAs(idGenerator);
-        }
+    [Fact]
+    public void Apply_should_configure_id_serializer_and_idGenerator()
+    {
+        var subject = CreateSubject();
+        var memberMap = GetIdMemberMap<TestClassWithStringId>();
 
-        [Fact]
-        public void Apply_should_configure_id_serializer_and_idGenerator()
-        {
-            var subject = CreateSubject();
-            var memberMap = GetIdMemberMap<TestClassWithStringId>();
+        subject.Apply(memberMap);
 
-            subject.Apply(memberMap);
+        var stringSerializer = memberMap.GetSerializer().Should().BeOfType<StringSerializer>().Subject;
+        stringSerializer.Representation.Should().Be(BsonType.ObjectId);
+        memberMap.IdGenerator.Should().BeOfType<StringObjectIdGenerator>();
+    }
 
-            var stringSerializer = memberMap.GetSerializer().Should().BeOfType<StringSerializer>().Subject;
-            stringSerializer.Representation.Should().Be(BsonType.ObjectId);
-            memberMap.IdGenerator.Should().BeOfType<StringObjectIdGenerator>();
-        }
+    private StringIdStoredAsObjectIdConvention CreateSubject()
+        => new StringIdStoredAsObjectIdConvention();
 
-        // private methods
-        private StringIdStoredAsObjectIdConvention CreateSubject()
-            => new StringIdStoredAsObjectIdConvention();
+    private BsonMemberMap GetIdMemberMap<T>()
+        => GetMemberMap<T>("Id");
 
-        private BsonMemberMap GetIdMemberMap<T>()
-            => GetMemberMap<T>("Id");
+    private BsonMemberMap GetMemberMap<T>(string memberName)
+        => new BsonClassMap<T>(cm => cm.AutoMap()).GetMemberMap(memberName);
 
-        private BsonMemberMap GetMemberMap<T>(string memberName)
-            => new BsonClassMap<T>(cm => cm.AutoMap()).GetMemberMap(memberName);
+    private class TestClassWithIntId
+    {
+        public int Id { get; set; }
+    }
 
-        // nested types
-        private class TestClassWithIntId
-        {
-            public int Id { get; set; }
-        }
-
-        private class TestClassWithStringId
-        {
-            public string Id { get; set; }
-            public string X { get; set; }
-        }
+    private class TestClassWithStringId
+    {
+        public string Id { get; set; }
+        public string X { get; set; }
     }
 }

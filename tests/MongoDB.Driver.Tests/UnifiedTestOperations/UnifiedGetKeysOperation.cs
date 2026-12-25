@@ -20,65 +20,64 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Encryption;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public class UnifiedGetKeysOperation : IUnifiedEntityTestOperation
 {
-    public class UnifiedGetKeysOperation : IUnifiedEntityTestOperation
+    private readonly ClientEncryption _clientEncryption;
+
+    public UnifiedGetKeysOperation(ClientEncryption clientEncryption)
     {
-        private readonly ClientEncryption _clientEncryption;
+        _clientEncryption = Ensure.IsNotNull(clientEncryption, nameof(clientEncryption));
+    }
 
-        public UnifiedGetKeysOperation(ClientEncryption clientEncryption)
+    public OperationResult Execute(CancellationToken cancellationToken)
+    {
+        try
         {
-            _clientEncryption = Ensure.IsNotNull(clientEncryption, nameof(clientEncryption));
+            var result = _clientEncryption.GetKeys(cancellationToken);
+
+            return OperationResult.FromResult(new BsonArray(result));
         }
-
-        public OperationResult Execute(CancellationToken cancellationToken)
+        catch (Exception exception)
         {
-            try
-            {
-                var result = _clientEncryption.GetKeys(cancellationToken);
-
-                return OperationResult.FromResult(new BsonArray(result));
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
-        }
-
-        public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
-        {
-            try
-            {
-                var result = await _clientEncryption.GetKeysAsync(cancellationToken);
-
-                return OperationResult.FromResult(new BsonArray(result));
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
+            return OperationResult.FromException(exception);
         }
     }
 
-    public class UnifiedGetKeysOperationBuilder
+    public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
     {
-        private readonly UnifiedEntityMap _entityMap;
-
-        public UnifiedGetKeysOperationBuilder(UnifiedEntityMap entityMap)
+        try
         {
-            _entityMap = entityMap;
+            var result = await _clientEncryption.GetKeysAsync(cancellationToken);
+
+            return OperationResult.FromResult(new BsonArray(result));
+        }
+        catch (Exception exception)
+        {
+            return OperationResult.FromException(exception);
+        }
+    }
+}
+
+public class UnifiedGetKeysOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
+
+    public UnifiedGetKeysOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedGetKeysOperation Build(string targetSessionId, BsonDocument arguments)
+    {
+        var clientEncryption = _entityMap.ClientEncryptions[targetSessionId];
+
+        if (arguments != null)
+        {
+            throw new FormatException($"{nameof(UnifiedGetKeysOperation)} is not expected to contain arguments.");
         }
 
-        public UnifiedGetKeysOperation Build(string targetSessionId, BsonDocument arguments)
-        {
-            var clientEncryption = _entityMap.ClientEncryptions[targetSessionId];
-
-            if (arguments != null)
-            {
-                throw new FormatException($"{nameof(UnifiedGetKeysOperation)} is not expected to contain arguments.");
-            }
-
-            return new UnifiedGetKeysOperation(clientEncryption);
-        }
+        return new UnifiedGetKeysOperation(clientEncryption);
     }
 }

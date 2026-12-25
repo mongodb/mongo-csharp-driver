@@ -18,63 +18,62 @@ using FluentAssertions;
 using MongoDB.Driver.Core.Misc;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Driver.Core.Misc;
+
+public class ExponentiallyWeightedMovingAverageTests
 {
-    public class ExponentiallyWeightedMovingAverageTests
+    [Theory]
+    [InlineData(-0.001)]
+    [InlineData(-0.01)]
+    [InlineData(-0.1)]
+    [InlineData(-1)]
+    public void Constructor_should_throw_an_ArgumentOutOfRangeException_if_alpha_is_below_0(double alpha)
     {
-        [Theory]
-        [InlineData(-0.001)]
-        [InlineData(-0.01)]
-        [InlineData(-0.1)]
-        [InlineData(-1)]
-        public void Constructor_should_throw_an_ArgumentOutOfRangeException_if_alpha_is_below_0(double alpha)
-        {
-            Action act = () => new ExponentiallyWeightedMovingAverage(alpha);
+        Action act = () => new ExponentiallyWeightedMovingAverage(alpha);
 
-            act.ShouldThrow<ArgumentOutOfRangeException>();
+        act.ShouldThrow<ArgumentOutOfRangeException>();
+    }
+
+    [Theory]
+    [InlineData(1.001)]
+    [InlineData(1.01)]
+    [InlineData(1.1)]
+    [InlineData(2)]
+    public void Constructor_should_throw_an_ArgumentOutOfRangeException_if_alpha_is_above_1(double alpha)
+    {
+        Action act = () => new ExponentiallyWeightedMovingAverage(alpha);
+
+        act.ShouldThrow<ArgumentOutOfRangeException>();
+    }
+
+    [Theory]
+    [InlineData(0.2, new[] { 10 }, 10)]
+    [InlineData(0.2, new[] { 10, 20 }, 12)]
+    [InlineData(0.2, new[] { 10, 20, 12 }, 12)]
+    [InlineData(0.2, new[] { 10, 20, 12, 17 }, 13)]
+    public void Average_should_be_properly_computed(double alpha, int[] samples, double result)
+    {
+        var subject = new ExponentiallyWeightedMovingAverage(alpha);
+
+        foreach (var sample in samples)
+        {
+            subject.AddSample(TimeSpan.FromMilliseconds(sample));
         }
 
-        [Theory]
-        [InlineData(1.001)]
-        [InlineData(1.01)]
-        [InlineData(1.1)]
-        [InlineData(2)]
-        public void Constructor_should_throw_an_ArgumentOutOfRangeException_if_alpha_is_above_1(double alpha)
-        {
-            Action act = () => new ExponentiallyWeightedMovingAverage(alpha);
+        subject.Average.TotalMilliseconds.Should().Be(result);
+    }
 
-            act.ShouldThrow<ArgumentOutOfRangeException>();
-        }
+    [Fact]
+    public void Reset_should_clear_average()
+    {
+        var subject = new ExponentiallyWeightedMovingAverage(1);
 
-        [Theory]
-        [InlineData(0.2, new[] { 10 }, 10)]
-        [InlineData(0.2, new[] { 10, 20 }, 12)]
-        [InlineData(0.2, new[] { 10, 20, 12 }, 12)]
-        [InlineData(0.2, new[] { 10, 20, 12, 17 }, 13)]
-        public void Average_should_be_properly_computed(double alpha, int[] samples, double result)
-        {
-            var subject = new ExponentiallyWeightedMovingAverage(alpha);
+        subject.AddSample(TimeSpan.FromSeconds(10));
 
-            foreach (var sample in samples)
-            {
-                subject.AddSample(TimeSpan.FromMilliseconds(sample));
-            }
+        subject.Average.Should().NotBe(default);
 
-            subject.Average.TotalMilliseconds.Should().Be(result);
-        }
+        subject.Reset();
 
-        [Fact]
-        public void Reset_should_clear_average()
-        {
-            var subject = new ExponentiallyWeightedMovingAverage(1);
-
-            subject.AddSample(TimeSpan.FromSeconds(10));
-
-            subject.Average.Should().NotBe(default);
-
-            subject.Reset();
-
-            subject.Average.Should().Be(default);
-        }
+        subject.Average.Should().Be(default);
     }
 }

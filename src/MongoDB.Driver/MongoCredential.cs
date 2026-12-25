@@ -20,502 +20,492 @@ using System.Net;
 using System.Security;
 using MongoDB.Driver.Authentication;
 using MongoDB.Driver.Authentication.Oidc;
+using MongoDB.Driver.Authentication.Plain;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Shared;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Credential to access a MongoDB database.
+/// </summary>
+public class MongoCredential : IEquatable<MongoCredential>
 {
+    private readonly MongoIdentityEvidence _evidence;
+    private readonly MongoIdentity _identity;
+    private readonly string _mechanism;
+    private readonly Dictionary<string, object> _mechanismProperties;
+
     /// <summary>
-    /// Credential to access a MongoDB database.
+    /// Initializes a new instance of the <see cref="MongoCredential" /> class.
     /// </summary>
-    public class MongoCredential : IEquatable<MongoCredential>
+    /// <param name="mechanism">Mechanism to authenticate with.</param>
+    /// <param name="identity">The identity.</param>
+    /// <param name="evidence">The evidence.</param>
+    public MongoCredential(string mechanism, MongoIdentity identity, MongoIdentityEvidence evidence)
     {
-        // private fields
-        private readonly MongoIdentityEvidence _evidence;
-        private readonly MongoIdentity _identity;
-        private readonly string _mechanism;
-        private readonly Dictionary<string, object> _mechanismProperties;
-
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MongoCredential" /> class.
-        /// </summary>
-        /// <param name="mechanism">Mechanism to authenticate with.</param>
-        /// <param name="identity">The identity.</param>
-        /// <param name="evidence">The evidence.</param>
-        public MongoCredential(string mechanism, MongoIdentity identity, MongoIdentityEvidence evidence)
+        if (identity == null)
         {
-            if (identity == null)
-            {
-                throw new ArgumentNullException("identity");
-            }
-            if (evidence == null)
-            {
-                throw new ArgumentNullException("evidence");
-            }
-
-            _mechanism = mechanism;
-            _identity = identity;
-            _evidence = evidence;
-            _mechanismProperties = new Dictionary<string, object>();
+            throw new ArgumentNullException("identity");
+        }
+        if (evidence == null)
+        {
+            throw new ArgumentNullException("evidence");
         }
 
-        // public properties
-        /// <summary>
-        /// Gets the evidence.
-        /// </summary>
-        public MongoIdentityEvidence Evidence
+        _mechanism = mechanism;
+        _identity = identity;
+        _evidence = evidence;
+        _mechanismProperties = new Dictionary<string, object>();
+    }
+
+    /// <summary>
+    /// Gets the evidence.
+    /// </summary>
+    public MongoIdentityEvidence Evidence
+    {
+        get { return _evidence; }
+    }
+
+    /// <summary>
+    /// Gets the identity.
+    /// </summary>
+    public MongoIdentity Identity
+    {
+        get { return _identity; }
+    }
+
+    /// <summary>
+    /// Gets the mechanism to authenticate with.
+    /// </summary>
+    public string Mechanism
+    {
+        get { return _mechanism; }
+    }
+
+    /// <summary>
+    /// Gets the source.
+    /// </summary>
+    public string Source
+    {
+        get { return _identity.Source; }
+    }
+
+    /// <summary>
+    /// Gets the username.
+    /// </summary>
+    public string Username
+    {
+        get { return _identity.Username; }
+    }
+
+    /// <summary>
+    /// Compares two MongoCredentials.
+    /// </summary>
+    /// <param name="lhs">The first MongoCredential.</param>
+    /// <param name="rhs">The other MongoCredential.</param>
+    /// <returns>True if the two MongoCredentials are equal (or both null).</returns>
+    public static bool operator ==(MongoCredential lhs, MongoCredential rhs)
+    {
+        return object.Equals(lhs, rhs);
+    }
+
+    /// <summary>
+    /// Compares two MongoCredentials.
+    /// </summary>
+    /// <param name="lhs">The first MongoCredential.</param>
+    /// <param name="rhs">The other MongoCredential.</param>
+    /// <returns>True if the two MongoCredentials are not equal (or one is null and the other is not).</returns>
+    public static bool operator !=(MongoCredential lhs, MongoCredential rhs)
+    {
+        return !(lhs == rhs);
+    }
+
+    /// <summary>
+    /// Creates a default credential.
+    /// </summary>
+    /// <param name="databaseName">Name of the database.</param>
+    /// <param name="username">The username.</param>
+    /// <param name="password">The password.</param>
+    /// <returns>A default credential.</returns>
+    public static MongoCredential CreateCredential(string databaseName, string username, string password)
+    {
+        return FromComponents(
+            mechanism: null,
+            source: null,
+            databaseName,
+            username,
+            new PasswordEvidence(password));
+    }
+
+    /// <summary>
+    /// Creates a default credential.
+    /// Less secure when used in conjunction with SCRAM-SHA-256, due to the need to store the password in a managed
+    /// string in order to SaslPrep it.
+    /// </summary>
+    /// <param name="databaseName">Name of the database.</param>
+    /// <param name="username">The username.</param>
+    /// <param name="password">The password.</param>
+    /// <returns>A default credential.</returns>
+    public static MongoCredential CreateCredential(string databaseName, string username, SecureString password)
+    {
+        return FromComponents(
+            mechanism: null,
+            source: null,
+            databaseName,
+            username,
+            new PasswordEvidence(password));
+    }
+
+    /// <summary>
+    /// Creates a GSSAPI credential.
+    /// </summary>
+    /// <param name="username">The username.</param>
+    /// <returns>A credential for GSSAPI.</returns>
+    /// <remarks>This overload is used primarily on linux.</remarks>
+    public static MongoCredential CreateGssapiCredential(string username)
+    {
+        return FromComponents(
+            mechanism: "GSSAPI",
+            source: "$external",
+            databaseName: null,
+            username,
+            new ExternalEvidence());
+    }
+
+    /// <summary>
+    /// Creates a GSSAPI credential.
+    /// </summary>
+    /// <param name="username">The username.</param>
+    /// <param name="password">The password.</param>
+    /// <returns>A credential for GSSAPI.</returns>
+    public static MongoCredential CreateGssapiCredential(string username, string password)
+    {
+        return FromComponents(
+            mechanism: "GSSAPI",
+            source: "$external",
+            databaseName: null,
+            username,
+            new PasswordEvidence(password));
+    }
+
+    /// <summary>
+    /// Creates a GSSAPI credential.
+    /// </summary>
+    /// <param name="username">The username.</param>
+    /// <param name="password">The password.</param>
+    /// <returns>A credential for GSSAPI.</returns>
+    public static MongoCredential CreateGssapiCredential(string username, SecureString password)
+    {
+        return FromComponents(
+            mechanism: "GSSAPI",
+            source: "$external",
+            databaseName: null,
+            username,
+            new PasswordEvidence(password));
+    }
+
+    /// <summary>
+    /// Creates a credential used with MONGODB-OIDC.
+    /// </summary>
+    /// <param name="callback">The OIDC callback.</param>
+    /// <param name="principalName">The principal name.</param>
+    /// <returns>The OIDC credential.</returns>
+    public static MongoCredential CreateOidcCredential(IOidcCallback callback, string principalName = null)
+        => CreateRawOidcCredential(principalName)
+            .WithMechanismProperty(OidcConfiguration.CallbackMechanismPropertyName, callback);
+
+    /// <summary>
+    /// Creates a credential used with MONGODB-OIDC.
+    /// </summary>
+    /// <param name="environment">The built in environemnt.</param>
+    /// <param name="userName">User name.</param>
+    /// <returns>The OIDC credential.</returns>
+    public static MongoCredential CreateOidcCredential(string environment, string userName = null)
+        => CreateRawOidcCredential(userName)
+            .WithMechanismProperty(OidcConfiguration.EnvironmentMechanismPropertyName, environment);
+
+    /// <summary>
+    /// Creates a credential used with MONGODB-X509.
+    /// </summary>
+    /// <param name="username">The username.</param>
+    /// <returns>A credential for MONGODB-X509.</returns>
+    public static MongoCredential CreateMongoX509Credential(string username = null)
+    {
+        return FromComponents(
+            mechanism: "MONGODB-X509",
+            source: "$external",
+            databaseName: null,
+            username,
+            new ExternalEvidence());
+    }
+
+    /// <summary>
+    /// Creates a PLAIN credential.
+    /// </summary>
+    /// <param name="databaseName">Name of the database.</param>
+    /// <param name="username">The username.</param>
+    /// <param name="password">The password.</param>
+    /// <returns>A credential for PLAIN.</returns>
+    public static MongoCredential CreatePlainCredential(string databaseName, string username, string password)
+    {
+        return FromComponents(
+            mechanism: "PLAIN",
+            source: null,
+            databaseName,
+            username,
+            new PasswordEvidence(password));
+    }
+
+    /// <summary>
+    /// Creates a PLAIN credential.
+    /// </summary>
+    /// <param name="databaseName">Name of the database.</param>
+    /// <param name="username">The username.</param>
+    /// <param name="password">The password.</param>
+    /// <returns>A credential for PLAIN.</returns>
+    public static MongoCredential CreatePlainCredential(string databaseName, string username, SecureString password)
+    {
+        return FromComponents(
+            mechanism: "PLAIN",
+            source: null,
+            databaseName,
+            username,
+            new PasswordEvidence(password));
+    }
+
+    /// <summary>
+    /// Gets the mechanism property.
+    /// </summary>
+    /// <typeparam name="T">The type of the mechanism property.</typeparam>
+    /// <param name="key">The key.</param>
+    /// <param name="defaultValue">The default value.</param>
+    /// <returns>The mechanism property if one was set; otherwise the default value.</returns>
+    public T GetMechanismProperty<T>(string key, T defaultValue)
+    {
+        object value;
+        if (_mechanismProperties.TryGetValue(key, out value))
         {
-            get { return _evidence; }
+            return (T)value;
         }
 
-        /// <summary>
-        /// Gets the identity.
-        /// </summary>
-        public MongoIdentity Identity
+        return defaultValue;
+    }
+
+    /// <summary>
+    /// Compares this MongoCredential to another MongoCredential.
+    /// </summary>
+    /// <param name="rhs">The other credential.</param>
+    /// <returns>True if the two credentials are equal.</returns>
+    public bool Equals(MongoCredential rhs)
+    {
+        if (object.ReferenceEquals(rhs, null) || GetType() != rhs.GetType()) { return false; }
+        return _identity == rhs._identity &&
+            _evidence == rhs._evidence &&
+            _mechanism == rhs._mechanism &&
+            _mechanismProperties.OrderBy(x => x.Key).SequenceEqual(rhs._mechanismProperties.OrderBy(x => x.Key));
+    }
+
+    /// <summary>
+    /// Compares this MongoCredential to another MongoCredential.
+    /// </summary>
+    /// <param name="obj">The other credential.</param>
+    /// <returns>True if the two credentials are equal.</returns>
+    public override bool Equals(object obj)
+    {
+        return Equals(obj as MongoCredential); // works even if obj is null or of a different type
+    }
+
+    /// <summary>
+    /// Gets the hashcode for the credential.
+    /// </summary>
+    /// <returns>The hashcode.</returns>
+    public override int GetHashCode()
+    {
+        // see Effective Java by Joshua Bloch
+        return new Hasher()
+            .Hash(_identity)
+            .Hash(_evidence)
+            .Hash(_mechanism)
+            .HashStructElements(_mechanismProperties)
+            .GetHashCode();
+    }
+
+    /// <summary>
+    /// Returns a string representation of the credential.
+    /// </summary>
+    /// <returns>A string representation of the credential.</returns>
+    public override string ToString() => "MongoCredential";
+
+    /// <summary>
+    /// Creates a new MongoCredential with the specified mechanism property.
+    /// </summary>
+    /// <param name="key">The key.</param>
+    /// <param name="value">The value.</param>
+    /// <returns>A new MongoCredential with the specified mechanism property.</returns>
+    public MongoCredential WithMechanismProperty(string key, object value)
+    {
+        var copy = new MongoCredential(_mechanism, _identity, _evidence);
+        foreach (var pair in _mechanismProperties)
         {
-            get { return _identity; }
+            copy._mechanismProperties.Add(pair.Key, pair.Value);
+        }
+        copy._mechanismProperties[key] = value; // overwrite if it's already set
+        return copy;
+    }
+
+    internal IAuthenticator ToAuthenticator(IReadOnlyList<EndPoint> endPoints, ServerApi serverApi)
+    {
+        if (_mechanism == MongoDBX509Authenticator.MechanismName && _identity.Source == "$external" && _evidence is ExternalEvidence)
+        {
+            return new MongoDBX509Authenticator(_identity.Username, serverApi);
         }
 
-        /// <summary>
-        /// Gets the mechanism to authenticate with.
-        /// </summary>
-        public string Mechanism
+        if (_mechanism == null)
         {
-            get { return _mechanism; }
+            return new DefaultAuthenticator(_identity, _evidence, endPoints, serverApi);
         }
 
-        /// <summary>
-        /// Gets the source.
-        /// </summary>
-        public string Source
+        if (SaslAuthenticator.TryCreate(_mechanism, endPoints, _identity, _evidence, _mechanismProperties, serverApi, out var authenticator))
         {
-            get { return _identity.Source; }
+            return authenticator;
         }
 
-        /// <summary>
-        /// Gets the username.
-        /// </summary>
-        public string Username
+        throw new NotSupportedException("Unable to create an authenticator.");
+    }
+
+    internal static MongoCredential CreateRawOidcCredential(string userName)
+        => FromComponents(
+            mechanism: "MONGODB-OIDC",
+            source: "$external",
+            databaseName: null,
+            username: userName,
+            evidence: new ExternalEvidence());
+
+    internal static MongoCredential FromComponents(string mechanism, string source, string username, string password)
+    {
+        return FromComponents(mechanism, source, databaseName: null, username, password);
+    }
+
+    internal static MongoCredential FromComponents(string mechanism, string source, string databaseName, string username, string password)
+    {
+        var evidence = password == null ? (MongoIdentityEvidence)new ExternalEvidence() : new PasswordEvidence(password);
+        return FromComponents(mechanism, source, databaseName, username, evidence);
+    }
+
+    private static void EnsureNullOrExternalSource(string source)
+    {
+        if (source != null && source != "$external")
         {
-            get { return _identity.Username; }
+            throw new ArgumentException("The source must be $external.", nameof(source));
         }
+    }
 
-        // public operators
-        /// <summary>
-        /// Compares two MongoCredentials.
-        /// </summary>
-        /// <param name="lhs">The first MongoCredential.</param>
-        /// <param name="rhs">The other MongoCredential.</param>
-        /// <returns>True if the two MongoCredentials are equal (or both null).</returns>
-        public static bool operator ==(MongoCredential lhs, MongoCredential rhs)
+    private static MongoCredential FromComponents(string mechanism, string source, string databaseName, string username, MongoIdentityEvidence evidence)
+    {
+        var defaultedMechanism = (mechanism ?? "DEFAULT").Trim().ToUpperInvariant();
+        switch (defaultedMechanism)
         {
-            return object.Equals(lhs, rhs);
-        }
+            case "DEFAULT":
+            case "SCRAM-SHA-1":
+            case "SCRAM-SHA-256":
+                // it is allowed for a password to be an empty string, but not a username
+                source = source ?? databaseName ?? "admin";
+                if (evidence == null || !(evidence is PasswordEvidence))
+                {
+                    var message = "Credential must have a password.";
+                    throw new ArgumentException(message);
+                }
 
-        /// <summary>
-        /// Compares two MongoCredentials.
-        /// </summary>
-        /// <param name="lhs">The first MongoCredential.</param>
-        /// <param name="rhs">The other MongoCredential.</param>
-        /// <returns>True if the two MongoCredentials are not equal (or one is null and the other is not).</returns>
-        public static bool operator !=(MongoCredential lhs, MongoCredential rhs)
-        {
-            return !(lhs == rhs);
-        }
-
-        // public static methods
-        /// <summary>
-        /// Creates a default credential.
-        /// </summary>
-        /// <param name="databaseName">Name of the database.</param>
-        /// <param name="username">The username.</param>
-        /// <param name="password">The password.</param>
-        /// <returns>A default credential.</returns>
-        public static MongoCredential CreateCredential(string databaseName, string username, string password)
-        {
-            return FromComponents(
-                mechanism: null,
-                source: null,
-                databaseName,
-                username,
-                new PasswordEvidence(password));
-        }
-
-        /// <summary>
-        /// Creates a default credential.
-        /// Less secure when used in conjunction with SCRAM-SHA-256, due to the need to store the password in a managed
-        /// string in order to SaslPrep it.
-        /// </summary>
-        /// <param name="databaseName">Name of the database.</param>
-        /// <param name="username">The username.</param>
-        /// <param name="password">The password.</param>
-        /// <returns>A default credential.</returns>
-        public static MongoCredential CreateCredential(string databaseName, string username, SecureString password)
-        {
-            return FromComponents(
-                mechanism: null,
-                source: null,
-                databaseName,
-                username,
-                new PasswordEvidence(password));
-        }
-
-        /// <summary>
-        /// Creates a GSSAPI credential.
-        /// </summary>
-        /// <param name="username">The username.</param>
-        /// <returns>A credential for GSSAPI.</returns>
-        /// <remarks>This overload is used primarily on linux.</remarks>
-        public static MongoCredential CreateGssapiCredential(string username)
-        {
-            return FromComponents(
-                mechanism: "GSSAPI",
-                source: "$external",
-                databaseName: null,
-                username,
-                new ExternalEvidence());
-        }
-
-        /// <summary>
-        /// Creates a GSSAPI credential.
-        /// </summary>
-        /// <param name="username">The username.</param>
-        /// <param name="password">The password.</param>
-        /// <returns>A credential for GSSAPI.</returns>
-        public static MongoCredential CreateGssapiCredential(string username, string password)
-        {
-            return FromComponents(
-                mechanism: "GSSAPI",
-                source: "$external",
-                databaseName: null,
-                username,
-                new PasswordEvidence(password));
-        }
-
-        /// <summary>
-        /// Creates a GSSAPI credential.
-        /// </summary>
-        /// <param name="username">The username.</param>
-        /// <param name="password">The password.</param>
-        /// <returns>A credential for GSSAPI.</returns>
-        public static MongoCredential CreateGssapiCredential(string username, SecureString password)
-        {
-            return FromComponents(
-                mechanism: "GSSAPI",
-                source: "$external",
-                databaseName: null,
-                username,
-                new PasswordEvidence(password));
-        }
-
-        /// <summary>
-        /// Creates a credential used with MONGODB-OIDC.
-        /// </summary>
-        /// <param name="callback">The OIDC callback.</param>
-        /// <param name="principalName">The principal name.</param>
-        /// <returns>The OIDC credential.</returns>
-        public static MongoCredential CreateOidcCredential(IOidcCallback callback, string principalName = null)
-            => CreateRawOidcCredential(principalName)
-                .WithMechanismProperty(OidcConfiguration.CallbackMechanismPropertyName, callback);
-
-        /// <summary>
-        /// Creates a credential used with MONGODB-OIDC.
-        /// </summary>
-        /// <param name="environment">The built in environemnt.</param>
-        /// <param name="userName">User name.</param>
-        /// <returns>The OIDC credential.</returns>
-        public static MongoCredential CreateOidcCredential(string environment, string userName = null)
-            => CreateRawOidcCredential(userName)
-                .WithMechanismProperty(OidcConfiguration.EnvironmentMechanismPropertyName, environment);
-
-        /// <summary>
-        /// Creates a credential used with MONGODB-X509.
-        /// </summary>
-        /// <param name="username">The username.</param>
-        /// <returns>A credential for MONGODB-X509.</returns>
-        public static MongoCredential CreateMongoX509Credential(string username = null)
-        {
-            return FromComponents(
-                mechanism: "MONGODB-X509",
-                source: "$external",
-                databaseName: null,
-                username,
-                new ExternalEvidence());
-        }
-
-        /// <summary>
-        /// Creates a PLAIN credential.
-        /// </summary>
-        /// <param name="databaseName">Name of the database.</param>
-        /// <param name="username">The username.</param>
-        /// <param name="password">The password.</param>
-        /// <returns>A credential for PLAIN.</returns>
-        public static MongoCredential CreatePlainCredential(string databaseName, string username, string password)
-        {
-            return FromComponents(
-                mechanism: "PLAIN",
-                source: null,
-                databaseName,
-                username,
-                new PasswordEvidence(password));
-        }
-
-        /// <summary>
-        /// Creates a PLAIN credential.
-        /// </summary>
-        /// <param name="databaseName">Name of the database.</param>
-        /// <param name="username">The username.</param>
-        /// <param name="password">The password.</param>
-        /// <returns>A credential for PLAIN.</returns>
-        public static MongoCredential CreatePlainCredential(string databaseName, string username, SecureString password)
-        {
-            return FromComponents(
-                mechanism: "PLAIN",
-                source: null,
-                databaseName,
-                username,
-                new PasswordEvidence(password));
-        }
-
-        // public methods
-        /// <summary>
-        /// Gets the mechanism property.
-        /// </summary>
-        /// <typeparam name="T">The type of the mechanism property.</typeparam>
-        /// <param name="key">The key.</param>
-        /// <param name="defaultValue">The default value.</param>
-        /// <returns>The mechanism property if one was set; otherwise the default value.</returns>
-        public T GetMechanismProperty<T>(string key, T defaultValue)
-        {
-            object value;
-            if (_mechanismProperties.TryGetValue(key, out value))
-            {
-                return (T)value;
-            }
-
-            return defaultValue;
-        }
-
-        /// <summary>
-        /// Compares this MongoCredential to another MongoCredential.
-        /// </summary>
-        /// <param name="rhs">The other credential.</param>
-        /// <returns>True if the two credentials are equal.</returns>
-        public bool Equals(MongoCredential rhs)
-        {
-            if (object.ReferenceEquals(rhs, null) || GetType() != rhs.GetType()) { return false; }
-            return _identity == rhs._identity &&
-                _evidence == rhs._evidence &&
-                _mechanism == rhs._mechanism &&
-                _mechanismProperties.OrderBy(x => x.Key).SequenceEqual(rhs._mechanismProperties.OrderBy(x => x.Key));
-        }
-
-        /// <summary>
-        /// Compares this MongoCredential to another MongoCredential.
-        /// </summary>
-        /// <param name="obj">The other credential.</param>
-        /// <returns>True if the two credentials are equal.</returns>
-        public override bool Equals(object obj)
-        {
-            return Equals(obj as MongoCredential); // works even if obj is null or of a different type
-        }
-
-        /// <summary>
-        /// Gets the hashcode for the credential.
-        /// </summary>
-        /// <returns>The hashcode.</returns>
-        public override int GetHashCode()
-        {
-            // see Effective Java by Joshua Bloch
-            return new Hasher()
-                .Hash(_identity)
-                .Hash(_evidence)
-                .Hash(_mechanism)
-                .HashStructElements(_mechanismProperties)
-                .GetHashCode();
-        }
-
-        /// <summary>
-        /// Returns a string representation of the credential.
-        /// </summary>
-        /// <returns>A string representation of the credential.</returns>
-        public override string ToString()
-        {
-            return string.Format("{0}@{1}", _identity.Username, _identity.Source);
-        }
-
-        /// <summary>
-        /// Creates a new MongoCredential with the specified mechanism property.
-        /// </summary>
-        /// <param name="key">The key.</param>
-        /// <param name="value">The value.</param>
-        /// <returns>A new MongoCredential with the specified mechanism property.</returns>
-        public MongoCredential WithMechanismProperty(string key, object value)
-        {
-            var copy = new MongoCredential(_mechanism, _identity, _evidence);
-            foreach (var pair in _mechanismProperties)
-            {
-                copy._mechanismProperties.Add(pair.Key, pair.Value);
-            }
-            copy._mechanismProperties[key] = value; // overwrite if it's already set
-            return copy;
-        }
-
-        // internal methods
-        internal IAuthenticator ToAuthenticator(IReadOnlyList<EndPoint> endPoints, ServerApi serverApi)
-        {
-            if (_mechanism == MongoDBX509Authenticator.MechanismName && _identity.Source == "$external" && _evidence is ExternalEvidence)
-            {
-                return new MongoDBX509Authenticator(_identity.Username, serverApi);
-            }
-
-            if (_mechanism == null)
-            {
-                return new DefaultAuthenticator(_identity, _evidence, endPoints, serverApi);
-            }
-
-            if (SaslAuthenticator.TryCreate(_mechanism, endPoints, _identity, _evidence, _mechanismProperties, serverApi, out var authenticator))
-            {
-                return authenticator;
-            }
-
-            throw new NotSupportedException("Unable to create an authenticator.");
-        }
-
-        // internal static methods
-        internal static MongoCredential CreateRawOidcCredential(string userName)
-            => FromComponents(
-                mechanism: "MONGODB-OIDC",
-                source: "$external",
-                databaseName: null,
-                username: userName,
-                evidence: new ExternalEvidence());
-
-        internal static MongoCredential FromComponents(string mechanism, string source, string username, string password)
-        {
-            return FromComponents(mechanism, source, databaseName: null, username, password);
-        }
-
-        internal static MongoCredential FromComponents(string mechanism, string source, string databaseName, string username, string password)
-        {
-            var evidence = password == null ? (MongoIdentityEvidence)new ExternalEvidence() : new PasswordEvidence(password);
-            return FromComponents(mechanism, source, databaseName, username, evidence);
-        }
-
-        // private static methods
-        private static void EnsureNullOrExternalSource(string mechanism, string source)
-        {
-            if (source != null && source != "$external")
-            {
-                throw new ArgumentException($"A {mechanism} source must be $external.", nameof(source));
-            }
-        }
-
-        private static MongoCredential FromComponents(string mechanism, string source, string databaseName, string username, MongoIdentityEvidence evidence)
-        {
-            var defaultedMechanism = (mechanism ?? "DEFAULT").Trim().ToUpperInvariant();
-            switch (defaultedMechanism)
-            {
-                case "DEFAULT":
-                case "SCRAM-SHA-1":
-                case "SCRAM-SHA-256":
-                    // it is allowed for a password to be an empty string, but not a username
-                    source = source ?? databaseName ?? "admin";
-                    if (evidence == null || !(evidence is PasswordEvidence))
+                return new MongoCredential(
+                    mechanism,
+                    new MongoInternalIdentity(source, username),
+                    evidence);
+            case "MONGODB-AWS":
+                // MUST be "$external". Defaults to $external.
+                EnsureNullOrExternalSource(source);
+                if (username == null)
+                {
+                    if (evidence is PasswordEvidence)
                     {
-                        var message = string.Format("A {0} credential must have a password.", defaultedMechanism);
-                        throw new ArgumentException(message);
+                        throw new ArgumentException("A MONGODB-AWS credential must have an access key id.");
                     }
 
                     return new MongoCredential(
                         mechanism,
-                        new MongoInternalIdentity(source, username),
+                        new MongoExternalAwsIdentity(),
                         evidence);
-                case "MONGODB-AWS":
+                }
+                if (evidence == null || evidence is ExternalEvidence)
+                {
+                    throw new ArgumentException("A MONGODB-AWS credential must have a secret access key.");
+                }
+
+                return new MongoCredential(
+                    mechanism,
+                    new MongoExternalIdentity(username),
+                    evidence);
+            case "MONGODB-OIDC":
+                {
                     // MUST be "$external". Defaults to $external.
-                    EnsureNullOrExternalSource(mechanism, source);
-                    if (username == null)
-                    {
-                        if (evidence is PasswordEvidence)
-                        {
-                            throw new ArgumentException("A MONGODB-AWS credential must have an access key id.");
-                        }
+                    EnsureNullOrExternalSource(source);
 
-                        return new MongoCredential(
-                            mechanism,
-                            new MongoExternalAwsIdentity(),
-                            evidence);
-                    }
-                    if (evidence == null || evidence is ExternalEvidence)
+                    if (evidence is not ExternalEvidence)
                     {
-                        throw new ArgumentException("A MONGODB-AWS credential must have a secret access key.");
+                        throw new ArgumentException("MONGODB-OIDC does not support a password.");
                     }
 
+                    // Callback will be set in the following step via WithMechanismProperty calls
                     return new MongoCredential(
                         mechanism,
-                        new MongoExternalIdentity(username),
+                        new MongoOidcIdentity(username),
                         evidence);
-                case "MONGODB-OIDC":
-                    {
-                        // MUST be "$external". Defaults to $external.
-                        EnsureNullOrExternalSource(mechanism, source);
+                }
+            case "MONGODB-X509":
+                // MUST be "$external". Defaults to $external.
+                EnsureNullOrExternalSource(source);
+                if (evidence == null || !(evidence is ExternalEvidence))
+                {
+                    throw new ArgumentException("A MONGODB-X509 does not support a password.");
+                }
 
-                        if (evidence is not ExternalEvidence)
-                        {
-                            throw new ArgumentException("MONGODB-OIDC does not support a password.");
-                        }
+                return new MongoCredential(
+                    mechanism,
+                    new MongoX509Identity(username),
+                    evidence);
+            case "GSSAPI":
+                // MUST be "$external". Defaults to $external.
+                EnsureNullOrExternalSource(source);
 
-                        // Callback will be set in the following step via WithMechanismProperty calls
-                        return new MongoCredential(
-                            mechanism,
-                            new MongoOidcIdentity(username),
-                            evidence);
-                    }
-                case "MONGODB-X509":
-                    // MUST be "$external". Defaults to $external.
-                    EnsureNullOrExternalSource(mechanism, source);
-                    if (evidence == null || !(evidence is ExternalEvidence))
-                    {
-                        throw new ArgumentException("A MONGODB-X509 does not support a password.");
-                    }
+                return new MongoCredential(
+                    mechanism,
+                    new MongoExternalIdentity(username),
+                    evidence);
+            case "PLAIN":
+                source ??= databaseName ?? "$external";
+                if (evidence == null || evidence is not PasswordEvidence passwordEvidence)
+                {
+                    throw new ArgumentException("A PLAIN credential must have a password.");
+                }
 
-                    return new MongoCredential(
-                        mechanism,
-                        new MongoX509Identity(username),
-                        evidence);
-                case "GSSAPI":
-                    // MUST be "$external". Defaults to $external.
-                    EnsureNullOrExternalSource(mechanism, source);
+                PlainSaslMechanism.EnsureNoNulCharacters(username, passwordEvidence.ToInsecureString());
 
-                    return new MongoCredential(
-                        mechanism,
-                        new MongoExternalIdentity(username),
-                        evidence);
-                case "PLAIN":
-                    source = source ?? databaseName ?? "$external";
-                    if (evidence == null || !(evidence is PasswordEvidence))
-                    {
-                        throw new ArgumentException("A PLAIN credential must have a password.");
-                    }
+                MongoIdentity identity;
+                if (source == "$external")
+                {
+                    identity = new MongoExternalIdentity(username);
+                }
+                else
+                {
+                    identity = new MongoInternalIdentity(source, username);
+                }
 
-                    MongoIdentity identity;
-                    if (source == "$external")
-                    {
-                        identity = new MongoExternalIdentity(username);
-                    }
-                    else
-                    {
-                        identity = new MongoInternalIdentity(source, username);
-                    }
-
-                    return new MongoCredential(
-                        mechanism,
-                        identity,
-                        evidence);
-                default:
-                    throw new NotSupportedException(string.Format("Unsupported MongoAuthenticationMechanism {0}.", mechanism));
-            }
+                return new MongoCredential(
+                    mechanism,
+                    identity,
+                    passwordEvidence);
+            default:
+                throw new NotSupportedException("Unsupported MongoAuthenticationMechanism.");
         }
     }
 }

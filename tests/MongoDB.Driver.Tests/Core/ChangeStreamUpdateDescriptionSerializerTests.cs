@@ -22,183 +22,181 @@ using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using Xunit;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+public class ChangeStreamUpdateDescriptionSerializerTests
 {
-    public class ChangeStreamUpdateDescriptionSerializerTests
+    [Theory]
+    [InlineData("{ updatedFields : { f : 1 }, removedFields : [\"f\"] }")]
+    [InlineData("{ updatedFields : { f : 1 }, removedFields : [\"f\"], truncatedArrays : [ { field : \"arrayForSubdiff\", newSize : 2 } ] }")]
+    public void Deserialize_should_return_expected_result(
+        string json)
     {
-        [Theory]
-        [InlineData("{ updatedFields : { f : 1 }, removedFields : [\"f\"] }")]
-        [InlineData("{ updatedFields : { f : 1 }, removedFields : [\"f\"], truncatedArrays : [ { field : \"arrayForSubdiff\", newSize : 2 } ] }")]
-        public void Deserialize_should_return_expected_result(
-            string json)
+        var subject = CreateSubject();
+        var expectedResult = ParseUpdateDescription(json);
+
+        ChangeStreamUpdateDescription result;
+        using (var reader = new JsonReader(json))
         {
-            var subject = CreateSubject();
-            var expectedResult = ParseUpdateDescription(json);
-
-            ChangeStreamUpdateDescription result;
-            using (var reader = new JsonReader(json))
-            {
-                var context = BsonDeserializationContext.CreateRoot(reader);
-                result = subject.Deserialize(context);
-            }
-
-            result.Should().Be(expectedResult);
+            var context = BsonDeserializationContext.CreateRoot(reader);
+            result = subject.Deserialize(context);
         }
 
-        [Fact]
-        public void Deserialize_should_return_expected_result_when_value_is_null()
+        result.Should().Be(expectedResult);
+    }
+
+    [Fact]
+    public void Deserialize_should_return_expected_result_when_value_is_null()
+    {
+        var subject = CreateSubject();
+        var json = "null";
+
+        ChangeStreamUpdateDescription result;
+        using (var reader = new JsonReader(json))
         {
-            var subject = CreateSubject();
-            var json = "null";
-
-            ChangeStreamUpdateDescription result;
-            using (var reader = new JsonReader(json))
-            {
-                var context = BsonDeserializationContext.CreateRoot(reader);
-                result = subject.Deserialize(context);
-            }
-
-            result.Should().BeNull();
+            var context = BsonDeserializationContext.CreateRoot(reader);
+            result = subject.Deserialize(context);
         }
 
-        [Fact]
-        public void Deserialize_should_throw_when_an_invalid_field_is_present()
+        result.Should().BeNull();
+    }
+
+    [Fact]
+    public void Deserialize_should_throw_when_an_invalid_field_is_present()
+    {
+        var subject = CreateSubject();
+        var json = "{ x : 1 }";
+
+        Exception exception;
+        using (var reader = new JsonReader(json))
         {
-            var subject = CreateSubject();
-            var json = "{ x : 1 }";
-
-            Exception exception;
-            using (var reader = new JsonReader(json))
-            {
-                var context = BsonDeserializationContext.CreateRoot(reader);
-                exception = Record.Exception(() => subject.Deserialize(context));
-            }
-
-            var formatException = exception.Should().BeOfType<FormatException>().Subject;
-            formatException.Message.Should().Be("Invalid field name: \"x\".");
+            var context = BsonDeserializationContext.CreateRoot(reader);
+            exception = Record.Exception(() => subject.Deserialize(context));
         }
 
-        [Fact]
-        public void Serialize_should_have_expected_result()
+        var formatException = exception.Should().BeOfType<FormatException>().Subject;
+        formatException.Message.Should().Be("Invalid field name: \"x\".");
+    }
+
+    [Fact]
+    public void Serialize_should_have_expected_result()
+    {
+        var subject = CreateSubject();
+        var value = new ChangeStreamUpdateDescription(
+            new BsonDocument("f", 1),
+            new[] { "f" },
+            BsonArray.Create(new[] { BsonDocument.Parse("{ field : 'arrayForSubdiff', newSize : 2 }") }));
+        var expectedResult = "{ \"updatedFields\" : { \"f\" : 1 }, \"removedFields\" : [\"f\"], \"truncatedArrays\" : [{ \"field\" : \"arrayForSubdiff\", \"newSize\" : 2 }] }";
+
+        string result;
+        using (var textWriter = new StringWriter())
+        using (var writer = new JsonWriter(textWriter))
         {
-            var subject = CreateSubject();
-            var value = new ChangeStreamUpdateDescription(
-                new BsonDocument("f", 1),
-                new[] { "f" },
-                BsonArray.Create(new[] { BsonDocument.Parse("{ field : 'arrayForSubdiff', newSize : 2 }") }));
-            var expectedResult = "{ \"updatedFields\" : { \"f\" : 1 }, \"removedFields\" : [\"f\"], \"truncatedArrays\" : [{ \"field\" : \"arrayForSubdiff\", \"newSize\" : 2 }] }";
-
-            string result;
-            using (var textWriter = new StringWriter())
-            using (var writer = new JsonWriter(textWriter))
-            {
-                var context = BsonSerializationContext.CreateRoot(writer);
-                subject.Serialize(context, value);
-                result = textWriter.ToString();
-            }
-
-            result.Should().Be(expectedResult);
+            var context = BsonSerializationContext.CreateRoot(writer);
+            subject.Serialize(context, value);
+            result = textWriter.ToString();
         }
 
-        [Fact]
-        public void Serialize_should_have_expected_result_when_value_is_null()
+        result.Should().Be(expectedResult);
+    }
+
+    [Fact]
+    public void Serialize_should_have_expected_result_when_value_is_null()
+    {
+        var subject = CreateSubject();
+        ChangeStreamUpdateDescription value = null;
+
+        string result;
+        using (var textWriter = new StringWriter())
+        using (var writer = new JsonWriter(textWriter))
         {
-            var subject = CreateSubject();
-            ChangeStreamUpdateDescription value = null;
-
-            string result;
-            using (var textWriter = new StringWriter())
-            using (var writer = new JsonWriter(textWriter))
-            {
-                var context = BsonSerializationContext.CreateRoot(writer);
-                subject.Serialize(context, value);
-                result = textWriter.ToString();
-            }
-
-            result.Should().Be("null");
+            var context = BsonSerializationContext.CreateRoot(writer);
+            subject.Serialize(context, value);
+            result = textWriter.ToString();
         }
 
-        [Fact]
-        public void Equals_derived_should_return_false()
-        {
-            var x = new ChangeStreamUpdateDescriptionSerializer();
-            var y = new DerivedFromChangeStreamUpdateDescriptionSerializer();
+        result.Should().Be("null");
+    }
 
-            var result = x.Equals(y);
+    [Fact]
+    public void Equals_derived_should_return_false()
+    {
+        var x = new ChangeStreamUpdateDescriptionSerializer();
+        var y = new DerivedFromChangeStreamUpdateDescriptionSerializer();
 
-            result.Should().Be(false);
-        }
+        var result = x.Equals(y);
 
-        [Fact]
-        public void Equals_null_should_return_false()
-        {
-            var x = new ChangeStreamSplitEventSerializer();
+        result.Should().Be(false);
+    }
 
-            var result = x.Equals(null);
+    [Fact]
+    public void Equals_null_should_return_false()
+    {
+        var x = new ChangeStreamSplitEventSerializer();
 
-            result.Should().Be(false);
-        }
+        var result = x.Equals(null);
 
-        [Fact]
-        public void Equals_object_should_return_false()
-        {
-            var x = new ChangeStreamSplitEventSerializer();
-            var y = new object();
+        result.Should().Be(false);
+    }
 
-            var result = x.Equals(y);
+    [Fact]
+    public void Equals_object_should_return_false()
+    {
+        var x = new ChangeStreamSplitEventSerializer();
+        var y = new object();
 
-            result.Should().Be(false);
-        }
+        var result = x.Equals(y);
 
-        [Fact]
-        public void Equals_self_should_return_true()
-        {
-            var x = new ChangeStreamUpdateDescriptionSerializer();
+        result.Should().Be(false);
+    }
 
-            var result = x.Equals(x);
+    [Fact]
+    public void Equals_self_should_return_true()
+    {
+        var x = new ChangeStreamUpdateDescriptionSerializer();
 
-            result.Should().Be(true);
-        }
+        var result = x.Equals(x);
 
-        [Fact]
-        public void Equals_with_equal_fields_should_return_true()
-        {
-            var x = new ChangeStreamUpdateDescriptionSerializer();
-            var y = new ChangeStreamUpdateDescriptionSerializer();
+        result.Should().Be(true);
+    }
 
-            var result = x.Equals(y);
+    [Fact]
+    public void Equals_with_equal_fields_should_return_true()
+    {
+        var x = new ChangeStreamUpdateDescriptionSerializer();
+        var y = new ChangeStreamUpdateDescriptionSerializer();
 
-            result.Should().Be(true);
-        }
+        var result = x.Equals(y);
 
-        [Fact]
-        public void GetHashCode_should_return_zero()
-        {
-            var x = new ChangeStreamUpdateDescriptionSerializer();
+        result.Should().Be(true);
+    }
 
-            var result = x.GetHashCode();
+    [Fact]
+    public void GetHashCode_should_return_zero()
+    {
+        var x = new ChangeStreamUpdateDescriptionSerializer();
 
-            result.Should().Be(0);
-        }
+        var result = x.GetHashCode();
 
-        public class DerivedFromChangeStreamUpdateDescriptionSerializer : ChangeStreamUpdateDescriptionSerializer
-        {
-        }
+        result.Should().Be(0);
+    }
 
-        // private methods
-        private ChangeStreamUpdateDescriptionSerializer CreateSubject()
-        {
-            return new ChangeStreamUpdateDescriptionSerializer();
-        }
+    public class DerivedFromChangeStreamUpdateDescriptionSerializer : ChangeStreamUpdateDescriptionSerializer
+    {
+    }
 
-        private ChangeStreamUpdateDescription ParseUpdateDescription(string json)
-        {
-            var document = BsonDocument.Parse(json);
-            var updatedFields = document["updatedFields"].AsBsonDocument;
-            var removedFields = document["removedFields"].AsBsonArray.Select(f => f.AsString).ToArray();
-            var truncatedArrays = document.GetValue("truncatedArrays", null)?.AsBsonArray;
+    private ChangeStreamUpdateDescriptionSerializer CreateSubject()
+    {
+        return new ChangeStreamUpdateDescriptionSerializer();
+    }
 
-            return new ChangeStreamUpdateDescription(updatedFields, removedFields, truncatedArrays);
-        }
+    private ChangeStreamUpdateDescription ParseUpdateDescription(string json)
+    {
+        var document = BsonDocument.Parse(json);
+        var updatedFields = document["updatedFields"].AsBsonDocument;
+        var removedFields = document["removedFields"].AsBsonArray.Select(f => f.AsString).ToArray();
+        var truncatedArrays = document.GetValue("truncatedArrays", null)?.AsBsonArray;
+
+        return new ChangeStreamUpdateDescription(updatedFields, removedFields, truncatedArrays);
     }
 }

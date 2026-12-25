@@ -19,67 +19,62 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+public sealed class JsonDrivenDatabaseWatchTest : JsonDrivenDatabaseTest
 {
-    public sealed class JsonDrivenDatabaseWatchTest : JsonDrivenDatabaseTest
+    private readonly FilterDefinition<BsonDocument> _filter = new BsonDocument();
+    private readonly ChangeStreamOptions _options = new ChangeStreamOptions();
+    private IClientSessionHandle _session;
+
+    public JsonDrivenDatabaseWatchTest(IMongoDatabase database, Dictionary<string, object> objectMap)
+        : base(database, objectMap)
     {
-        // private fields
-        private readonly FilterDefinition<BsonDocument> _filter = new BsonDocument();
-        private readonly ChangeStreamOptions _options = new ChangeStreamOptions();
-        private IClientSessionHandle _session;
+    }
 
-        // public constructors
-        public JsonDrivenDatabaseWatchTest(IMongoDatabase database, Dictionary<string, object> objectMap)
-            : base(database, objectMap)
+    public override void Arrange(BsonDocument document)
+    {
+        JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "databaseOptions", "arguments", "result", "error");
+        base.Arrange(document);
+    }
+
+    protected override void AssertResult()
+    {
+    }
+
+    protected override void CallMethod(CancellationToken cancellationToken)
+    {
+        if (_session == null)
         {
+            _database.Watch(_options, cancellationToken);
+        }
+        else
+        {
+            _database.Watch(_session, _options, cancellationToken);
+        }
+    }
+
+    protected override async Task CallMethodAsync(CancellationToken cancellationToken)
+    {
+        if (_session == null)
+        {
+            await _database.WatchAsync(_options, cancellationToken).ConfigureAwait(false);
+        }
+        else
+        {
+            await _database.WatchAsync(_session, _options, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    protected override void SetArgument(string name, BsonValue value)
+    {
+        switch (name)
+        {
+            case "session":
+                _session = (IClientSessionHandle)_objectMap[value.AsString];
+                return;
         }
 
-        // public methods
-        public override void Arrange(BsonDocument document)
-        {
-            JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "databaseOptions", "arguments", "result", "error");
-            base.Arrange(document);
-        }
-
-        // protected methods
-        protected override void AssertResult()
-        {
-        }
-
-        protected override void CallMethod(CancellationToken cancellationToken)
-        {
-            if (_session == null)
-            {
-                _database.Watch(_options, cancellationToken);
-            }
-            else
-            {
-                _database.Watch(_session, _options, cancellationToken);
-            }
-        }
-
-        protected override async Task CallMethodAsync(CancellationToken cancellationToken)
-        {
-            if (_session == null)
-            {
-                await _database.WatchAsync(_options, cancellationToken).ConfigureAwait(false);
-            }
-            else
-            {
-                await _database.WatchAsync(_session, _options, cancellationToken).ConfigureAwait(false);
-            }
-        }
-
-        protected override void SetArgument(string name, BsonValue value)
-        {
-            switch (name)
-            {
-                case "session":
-                    _session = (IClientSessionHandle)_objectMap[value.AsString];
-                    return;
-            }
-
-            base.SetArgument(name, value);
-        }
+        base.SetArgument(name, value);
     }
 }

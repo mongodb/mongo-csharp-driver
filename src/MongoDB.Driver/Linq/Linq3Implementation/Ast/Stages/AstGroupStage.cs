@@ -21,46 +21,45 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages;
+
+internal sealed class AstGroupStage : AstStage
 {
-    internal sealed class AstGroupStage : AstStage
+    private readonly IReadOnlyList<AstAccumulatorField> _fields;
+    private readonly AstExpression _id;
+
+    public AstGroupStage(
+        AstExpression id,
+        IEnumerable<AstAccumulatorField> fields)
     {
-        private readonly IReadOnlyList<AstAccumulatorField> _fields;
-        private readonly AstExpression _id;
+        _id = Ensure.IsNotNull(id, nameof(id));
+        _fields = Ensure.IsNotNull(fields, nameof(fields)).AsReadOnlyList();
+        Ensure.That(!_fields.Any(f => f.Path == "_id"), "An accumulator field of a $group stage cannot be named \"_id\".", nameof(fields));
+    }
 
-        public AstGroupStage(
-            AstExpression id,
-            IEnumerable<AstAccumulatorField> fields)
+    public IReadOnlyList<AstAccumulatorField> Fields => _fields;
+    public AstExpression Id => _id;
+    public override AstNodeType NodeType => AstNodeType.GroupStage;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitGroupStage(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument("$group", new BsonDocument("_id", _id.Render()).AddRange(_fields.Select(f => f.RenderAsElement())));
+    }
+
+    public AstGroupStage Update(
+        AstExpression id,
+        IEnumerable<AstAccumulatorField> fields)
+    {
+        if (id == _id && fields == _fields)
         {
-            _id = Ensure.IsNotNull(id, nameof(id));
-            _fields = Ensure.IsNotNull(fields, nameof(fields)).AsReadOnlyList();
-            Ensure.That(!_fields.Any(f => f.Path == "_id"), "An accumulator field of a $group stage cannot be named \"_id\".", nameof(fields));
+            return this;
         }
 
-        public IReadOnlyList<AstAccumulatorField> Fields => _fields;
-        public AstExpression Id => _id;
-        public override AstNodeType NodeType => AstNodeType.GroupStage;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitGroupStage(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument("$group", new BsonDocument("_id", _id.Render()).AddRange(_fields.Select(f => f.RenderAsElement())));
-        }
-
-        public AstGroupStage Update(
-            AstExpression id,
-            IEnumerable<AstAccumulatorField> fields)
-        {
-            if (id == _id && fields == _fields)
-            {
-                return this;
-            }
-
-            return new AstGroupStage(id, fields);
-        }
+        return new AstGroupStage(id, fields);
     }
 }

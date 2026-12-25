@@ -18,81 +18,79 @@ using MongoDB.Driver.Core.Clusters;
 using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Driver.Core.Events;
+
+/// <summary>
+/// Occurs before a message is received.
+/// </summary>
+public struct ConnectionReceivingMessageEvent : IEvent
 {
+    private readonly ConnectionId _connectionId;
+    private readonly long? _operationId;
+    private readonly int _responseTo;
+    private readonly DateTime _timestamp;
+
     /// <summary>
-    /// Occurs before a message is received.
+    /// Initializes a new instance of the <see cref="ConnectionReceivingMessageEvent" /> struct.
     /// </summary>
-    public struct ConnectionReceivingMessageEvent : IEvent
+    /// <param name="connectionId">The connection identifier.</param>
+    /// <param name="responseTo">The id of the message we are receiving a response to.</param>
+    /// <param name="operationId">The operation identifier.</param>
+    public ConnectionReceivingMessageEvent(ConnectionId connectionId, int responseTo, long? operationId)
     {
-        private readonly ConnectionId _connectionId;
-        private readonly long? _operationId;
-        private readonly int _responseTo;
-        private readonly DateTime _timestamp;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ConnectionReceivingMessageEvent" /> struct.
-        /// </summary>
-        /// <param name="connectionId">The connection identifier.</param>
-        /// <param name="responseTo">The id of the message we are receiving a response to.</param>
-        /// <param name="operationId">The operation identifier.</param>
-        public ConnectionReceivingMessageEvent(ConnectionId connectionId, int responseTo, long? operationId)
-        {
-            _connectionId = connectionId;
-            _responseTo = responseTo;
-            _operationId = operationId;
-            _timestamp = DateTime.UtcNow;
-        }
-
-        /// <summary>
-        /// Gets the cluster identifier.
-        /// </summary>
-        public ClusterId ClusterId
-        {
-            get { return _connectionId.ServerId.ClusterId; }
-        }
-
-        /// <summary>
-        /// Gets the connection identifier.
-        /// </summary>
-        public ConnectionId ConnectionId
-        {
-            get { return _connectionId; }
-        }
-
-        /// <summary>
-        /// Gets the operation identifier.
-        /// </summary>
-        public long? OperationId
-        {
-            get { return _operationId; }
-        }
-
-        /// <summary>
-        /// Gets the id of the message we are receiving a response to.
-        /// </summary>
-        public int ResponseTo
-        {
-            get { return _responseTo; }
-        }
-
-        /// <summary>
-        /// Gets the server identifier.
-        /// </summary>
-        public ServerId ServerId
-        {
-            get { return _connectionId.ServerId; }
-        }
-
-        /// <summary>
-        /// Gets the timestamp.
-        /// </summary>
-        public DateTime Timestamp
-        {
-            get { return _timestamp; }
-        }
-
-        // explicit interface implementations
-        EventType IEvent.Type => EventType.ConnectionReceivingMessage;
+        _connectionId = connectionId;
+        _responseTo = responseTo;
+        _operationId = operationId;
+        _timestamp = DateTime.UtcNow;
     }
+
+    /// <summary>
+    /// Gets the cluster identifier.
+    /// </summary>
+    public ClusterId ClusterId
+    {
+        get { return _connectionId.ServerId.ClusterId; }
+    }
+
+    /// <summary>
+    /// Gets the connection identifier.
+    /// </summary>
+    public ConnectionId ConnectionId
+    {
+        get { return _connectionId; }
+    }
+
+    /// <summary>
+    /// Gets the operation identifier.
+    /// </summary>
+    public long? OperationId
+    {
+        get { return _operationId; }
+    }
+
+    /// <summary>
+    /// Gets the id of the message we are receiving a response to.
+    /// </summary>
+    public int ResponseTo
+    {
+        get { return _responseTo; }
+    }
+
+    /// <summary>
+    /// Gets the server identifier.
+    /// </summary>
+    public ServerId ServerId
+    {
+        get { return _connectionId.ServerId; }
+    }
+
+    /// <summary>
+    /// Gets the timestamp.
+    /// </summary>
+    public DateTime Timestamp
+    {
+        get { return _timestamp; }
+    }
+
+    EventType IEvent.Type => EventType.ConnectionReceivingMessage;
 }

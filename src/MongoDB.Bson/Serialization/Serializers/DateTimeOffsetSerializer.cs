@@ -16,201 +16,194 @@
 using System;
 using MongoDB.Bson.IO;
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for DateTimeOffsets.
+/// </summary>
+public sealed class DateTimeOffsetSerializer : StructSerializerBase<DateTimeOffset>, IRepresentationConfigurable<DateTimeOffsetSerializer>
 {
-    /// <summary>
-    /// Represents a serializer for DateTimeOffsets.
-    /// </summary>
-    public sealed class DateTimeOffsetSerializer : StructSerializerBase<DateTimeOffset>, IRepresentationConfigurable<DateTimeOffsetSerializer>
+    private static class Flags
     {
-        // private constants
-        private static class Flags
+        public const long DateTime = 1;
+        public const long Ticks = 2;
+        public const long Offset = 4;
+    }
+
+    private readonly SerializerHelper _helper;
+    private readonly BsonType _representation;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="DateTimeOffsetSerializer"/> class.
+    /// </summary>
+    public DateTimeOffsetSerializer()
+        : this(BsonType.Document)
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="DateTimeOffsetSerializer"/> class.
+    /// </summary>
+    /// <param name="representation">The representation.</param>
+    public DateTimeOffsetSerializer(BsonType representation)
+    {
+        switch (representation)
         {
-            public const long DateTime = 1;
-            public const long Ticks = 2;
-            public const long Offset = 4;
+            case BsonType.Array:
+            case BsonType.DateTime:
+            case BsonType.Document:
+            case BsonType.String:
+                break;
+
+            default:
+                var message = string.Format("{0} is not a valid representation for a DateTimeOffsetSerializer.", representation);
+                throw new ArgumentException(message);
         }
 
-        // private fields
-        private readonly SerializerHelper _helper;
-        private readonly BsonType _representation;
+        _representation = representation;
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="DateTimeOffsetSerializer"/> class.
-        /// </summary>
-        public DateTimeOffsetSerializer()
-            : this(BsonType.Document)
+        _helper = new SerializerHelper
+        (
+            new SerializerHelper.Member("DateTime", Flags.DateTime),
+            new SerializerHelper.Member("Ticks", Flags.Ticks),
+            new SerializerHelper.Member("Offset", Flags.Offset)
+        );
+    }
+
+    /// <summary>
+    /// Gets the representation.
+    /// </summary>
+    /// <value>
+    /// The representation.
+    /// </value>
+    public BsonType Representation
+    {
+        get { return _representation; }
+    }
+
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    public override DateTimeOffset Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var bsonReader = context.Reader;
+        long ticks;
+        TimeSpan offset;
+
+        BsonType bsonType = bsonReader.GetCurrentBsonType();
+        switch (bsonType)
         {
-        }
+            case BsonType.Array:
+                bsonReader.ReadStartArray();
+                ticks = Int64Serializer.Instance.Deserialize(context);
+                offset = TimeSpan.FromMinutes(Int32Serializer.Instance.Deserialize(context));
+                bsonReader.ReadEndArray();
+                return new DateTimeOffset(ticks, offset);
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="DateTimeOffsetSerializer"/> class.
-        /// </summary>
-        /// <param name="representation">The representation.</param>
-        public DateTimeOffsetSerializer(BsonType representation)
-        {
-            switch (representation)
-            {
-                case BsonType.Array:
-                case BsonType.DateTime:
-                case BsonType.Document:
-                case BsonType.String:
-                    break;
+            case BsonType.DateTime:
+                var millisecondsSinceEpoch = bsonReader.ReadDateTime();
+                return DateTimeOffset.FromUnixTimeMilliseconds(millisecondsSinceEpoch);
 
-                default:
-                    var message = string.Format("{0} is not a valid representation for a DateTimeOffsetSerializer.", representation);
-                    throw new ArgumentException(message);
-            }
-
-            _representation = representation;
-
-            _helper = new SerializerHelper
-            (
-                new SerializerHelper.Member("DateTime", Flags.DateTime),
-                new SerializerHelper.Member("Ticks", Flags.Ticks),
-                new SerializerHelper.Member("Offset", Flags.Offset)
-            );
-        }
-
-        // public properties
-        /// <summary>
-        /// Gets the representation.
-        /// </summary>
-        /// <value>
-        /// The representation.
-        /// </value>
-        public BsonType Representation
-        {
-            get { return _representation; }
-        }
-
-        // public methods
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        public override DateTimeOffset Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var bsonReader = context.Reader;
-            long ticks;
-            TimeSpan offset;
-
-            BsonType bsonType = bsonReader.GetCurrentBsonType();
-            switch (bsonType)
-            {
-                case BsonType.Array:
-                    bsonReader.ReadStartArray();
-                    ticks = Int64Serializer.Instance.Deserialize(context);
-                    offset = TimeSpan.FromMinutes(Int32Serializer.Instance.Deserialize(context));
-                    bsonReader.ReadEndArray();
-                    return new DateTimeOffset(ticks, offset);
-
-                case BsonType.DateTime:
-                    var millisecondsSinceEpoch = bsonReader.ReadDateTime();
-                    return DateTimeOffset.FromUnixTimeMilliseconds(millisecondsSinceEpoch);
-
-                case BsonType.Document:
-                    ticks = 0;
-                    offset = TimeSpan.Zero;
-                    _helper.DeserializeMembers(context, (elementName, flag) =>
+            case BsonType.Document:
+                ticks = 0;
+                offset = TimeSpan.Zero;
+                _helper.DeserializeMembers(context, (elementName, flag) =>
+                {
+                    switch (flag)
                     {
-                        switch (flag)
-                        {
-                            case Flags.DateTime: bsonReader.SkipValue(); break; // ignore value
-                            case Flags.Ticks: ticks = Int64Serializer.Instance.Deserialize(context); break;
-                            case Flags.Offset: offset = TimeSpan.FromMinutes(Int32Serializer.Instance.Deserialize(context)); break;
-                        }
-                    });
-                    return new DateTimeOffset(ticks, offset);
+                        case Flags.DateTime: bsonReader.SkipValue(); break; // ignore value
+                        case Flags.Ticks: ticks = Int64Serializer.Instance.Deserialize(context); break;
+                        case Flags.Offset: offset = TimeSpan.FromMinutes(Int32Serializer.Instance.Deserialize(context)); break;
+                    }
+                });
+                return new DateTimeOffset(ticks, offset);
 
-                case BsonType.String:
-                    return JsonConvert.ToDateTimeOffset(bsonReader.ReadString());
+            case BsonType.String:
+                return JsonConvert.ToDateTimeOffset(bsonReader.ReadString());
 
-                default:
-                    throw CreateCannotDeserializeFromBsonTypeException(bsonType);
-            }
+            default:
+                throw CreateCannotDeserializeFromBsonTypeException(bsonType);
         }
+    }
 
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return
+            base.Equals(obj) &&
+            obj is DateTimeOffsetSerializer other &&
+            _representation.Equals(other._representation);
+    }
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => 0;
+
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The object.</param>
+    public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, DateTimeOffset value)
+    {
+        var bsonWriter = context.Writer;
+
+        switch (_representation)
         {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return
-                base.Equals(obj) &&
-                obj is DateTimeOffsetSerializer other &&
-                _representation.Equals(other._representation);
+            case BsonType.Array:
+                bsonWriter.WriteStartArray();
+                bsonWriter.WriteInt64(value.Ticks);
+                bsonWriter.WriteInt32((int)value.Offset.TotalMinutes);
+                bsonWriter.WriteEndArray();
+                break;
+
+            case BsonType.DateTime:
+                var millisecondsSinceEpoch = value.ToUnixTimeMilliseconds();
+                bsonWriter.WriteDateTime(millisecondsSinceEpoch);
+                break;
+
+            case BsonType.Document:
+                bsonWriter.WriteStartDocument();
+                bsonWriter.WriteDateTime("DateTime", BsonUtils.ToMillisecondsSinceEpoch(value.UtcDateTime));
+                bsonWriter.WriteInt64("Ticks", value.Ticks);
+                bsonWriter.WriteInt32("Offset", (int)value.Offset.TotalMinutes);
+                bsonWriter.WriteEndDocument();
+                break;
+
+            case BsonType.String:
+                bsonWriter.WriteString(JsonConvert.ToString(value));
+                break;
+
+            default:
+                var message = string.Format("'{0}' is not a valid DateTimeOffset representation.", _representation);
+                throw new BsonSerializationException(message);
         }
+    }
 
-        /// <inheritdoc/>
-        public override int GetHashCode() => 0;
-
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The object.</param>
-        public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, DateTimeOffset value)
+    /// <summary>
+    /// Returns a serializer that has been reconfigured with the specified representation.
+    /// </summary>
+    /// <param name="representation">The representation.</param>
+    /// <returns>The reconfigured serializer.</returns>
+    public DateTimeOffsetSerializer WithRepresentation(BsonType representation)
+    {
+        if (representation == _representation)
         {
-            var bsonWriter = context.Writer;
-
-            switch (_representation)
-            {
-                case BsonType.Array:
-                    bsonWriter.WriteStartArray();
-                    bsonWriter.WriteInt64(value.Ticks);
-                    bsonWriter.WriteInt32((int)value.Offset.TotalMinutes);
-                    bsonWriter.WriteEndArray();
-                    break;
-
-                case BsonType.DateTime:
-                    var millisecondsSinceEpoch = value.ToUnixTimeMilliseconds();
-                    bsonWriter.WriteDateTime(millisecondsSinceEpoch);
-                    break;
-
-                case BsonType.Document:
-                    bsonWriter.WriteStartDocument();
-                    bsonWriter.WriteDateTime("DateTime", BsonUtils.ToMillisecondsSinceEpoch(value.UtcDateTime));
-                    bsonWriter.WriteInt64("Ticks", value.Ticks);
-                    bsonWriter.WriteInt32("Offset", (int)value.Offset.TotalMinutes);
-                    bsonWriter.WriteEndDocument();
-                    break;
-
-                case BsonType.String:
-                    bsonWriter.WriteString(JsonConvert.ToString(value));
-                    break;
-
-                default:
-                    var message = string.Format("'{0}' is not a valid DateTimeOffset representation.", _representation);
-                    throw new BsonSerializationException(message);
-            }
+            return this;
         }
-
-        /// <summary>
-        /// Returns a serializer that has been reconfigured with the specified representation.
-        /// </summary>
-        /// <param name="representation">The representation.</param>
-        /// <returns>The reconfigured serializer.</returns>
-        public DateTimeOffsetSerializer WithRepresentation(BsonType representation)
+        else
         {
-            if (representation == _representation)
-            {
-                return this;
-            }
-            else
-            {
-                return new DateTimeOffsetSerializer(representation);
-            }
+            return new DateTimeOffsetSerializer(representation);
         }
+    }
 
-        // explicit interface implementations
-        IBsonSerializer IRepresentationConfigurable.WithRepresentation(BsonType representation)
-        {
-            return WithRepresentation(representation);
-        }
+    IBsonSerializer IRepresentationConfigurable.WithRepresentation(BsonType representation)
+    {
+        return WithRepresentation(representation);
     }
 }

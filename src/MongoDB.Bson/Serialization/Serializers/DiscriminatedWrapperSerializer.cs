@@ -15,157 +15,152 @@
 
 using MongoDB.Bson.Serialization.Conventions;
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer that serializes values as a discriminator/value pair.
+/// </summary>
+/// <typeparam name="TValue">The type of the value.</typeparam>
+public sealed class DiscriminatedWrapperSerializer<TValue> : SerializerBase<TValue>, IHasSerializationDomain
 {
-    /// <summary>
-    /// Represents a serializer that serializes values as a discriminator/value pair.
-    /// </summary>
-    /// <typeparam name="TValue">The type of the value.</typeparam>
-    public sealed class DiscriminatedWrapperSerializer<TValue> : SerializerBase<TValue>, IHasSerializationDomain
+    private static class Flags
     {
-        // private constants
-        private static class Flags
+        public const long Discriminator = 1;
+        public const long Value = 2;
+        public const long Other = 4;
+    }
+
+    private readonly IDiscriminatorConvention _discriminatorConvention;
+    private readonly SerializerHelper _helper;
+    private readonly SerializerHelper _isPositionedHelper;
+    private readonly IBsonSerializationDomain _serializationDomain;
+    private readonly IBsonSerializer<TValue> _wrappedSerializer;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="DiscriminatedWrapperSerializer{TValue}" /> class.
+    /// </summary>
+    /// <param name="discriminatorConvention">The discriminator convention.</param>
+    /// <param name="wrappedSerializer">The wrapped serializer.</param>
+    public DiscriminatedWrapperSerializer(IDiscriminatorConvention discriminatorConvention, IBsonSerializer<TValue> wrappedSerializer)
+        : this(BsonSerializationDomain.Default, discriminatorConvention, wrappedSerializer)
+    {
+    }
+
+    internal DiscriminatedWrapperSerializer(IBsonSerializationDomain serializationDomain, IDiscriminatorConvention discriminatorConvention, IBsonSerializer<TValue> wrappedSerializer)
+    {
+        _serializationDomain = serializationDomain;
+        _discriminatorConvention = discriminatorConvention;
+        _wrappedSerializer = wrappedSerializer;
+
+        _helper = new SerializerHelper
+        (
+            new SerializerHelper.Member(discriminatorConvention.ElementName, Flags.Discriminator),
+            new SerializerHelper.Member("_v", Flags.Value)
+        );
+
+        _isPositionedHelper = new SerializerHelper
+        (
+            new SerializerHelper.Member(discriminatorConvention.ElementName, Flags.Discriminator, isOptional: true),
+            new SerializerHelper.Member("_v", Flags.Value, isOptional: true),
+            new SerializerHelper.Member("*", Flags.Other, isOptional: true)
+        );
+    }
+
+    IBsonSerializationDomain IHasSerializationDomain.SerializationDomain => _serializationDomain;
+
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    public override TValue Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var bsonReader = context.Reader;
+        var nominalType = args.NominalType;
+        var actualType = _discriminatorConvention.GetActualType(bsonReader, nominalType);
+        var serializer = _serializationDomain.LookupSerializer(actualType);
+
+        TValue value = default(TValue);
+        _helper.DeserializeMembers(context, (elementName, flag) =>
         {
-            public const long Discriminator = 1;
-            public const long Value = 2;
-            public const long Other = 4;
-        }
-
-        // private fields
-        private readonly IDiscriminatorConvention _discriminatorConvention;
-        private readonly SerializerHelper _helper;
-        private readonly SerializerHelper _isPositionedHelper;
-        private readonly IBsonSerializationDomain _serializationDomain;
-        private readonly IBsonSerializer<TValue> _wrappedSerializer;
-
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="DiscriminatedWrapperSerializer{TValue}" /> class.
-        /// </summary>
-        /// <param name="discriminatorConvention">The discriminator convention.</param>
-        /// <param name="wrappedSerializer">The wrapped serializer.</param>
-        public DiscriminatedWrapperSerializer(IDiscriminatorConvention discriminatorConvention, IBsonSerializer<TValue> wrappedSerializer)
-            : this(BsonSerializationDomain.Default, discriminatorConvention, wrappedSerializer)
-        {
-        }
-
-        internal DiscriminatedWrapperSerializer(IBsonSerializationDomain serializationDomain, IDiscriminatorConvention discriminatorConvention, IBsonSerializer<TValue> wrappedSerializer)
-        {
-            _serializationDomain = serializationDomain;
-            _discriminatorConvention = discriminatorConvention;
-            _wrappedSerializer = wrappedSerializer;
-
-            _helper = new SerializerHelper
-            (
-                new SerializerHelper.Member(discriminatorConvention.ElementName, Flags.Discriminator),
-                new SerializerHelper.Member("_v", Flags.Value)
-            );
-
-            _isPositionedHelper = new SerializerHelper
-            (
-                new SerializerHelper.Member(discriminatorConvention.ElementName, Flags.Discriminator, isOptional: true),
-                new SerializerHelper.Member("_v", Flags.Value, isOptional: true),
-                new SerializerHelper.Member("*", Flags.Other, isOptional: true)
-            );
-        }
-
-        IBsonSerializationDomain IHasSerializationDomain.SerializationDomain => _serializationDomain;
-
-        // public methods
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        public override TValue Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var bsonReader = context.Reader;
-            var nominalType = args.NominalType;
-            var actualType = _discriminatorConvention.GetActualType(bsonReader, nominalType);
-            var serializer = _serializationDomain.LookupSerializer(actualType);
-
-            TValue value = default(TValue);
-            _helper.DeserializeMembers(context, (elementName, flag) =>
+            switch (flag)
             {
-                switch (flag)
-                {
-                    case Flags.Discriminator:
-                        bsonReader.SkipValue();
-                        break;
-                    case Flags.Value:
-                        var valueDeserializationArgs = new BsonDeserializationArgs { NominalType = actualType };
-                        value = (TValue)serializer.Deserialize(context, valueDeserializationArgs);
-                        break;
-                }
+                case Flags.Discriminator:
+                    bsonReader.SkipValue();
+                    break;
+                case Flags.Value:
+                    var valueDeserializationArgs = new BsonDeserializationArgs { NominalType = actualType };
+                    value = (TValue)serializer.Deserialize(context, valueDeserializationArgs);
+                    break;
+            }
+        });
+
+        return value;
+    }
+
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return
+            base.Equals(obj) &&
+            obj is DiscriminatedWrapperSerializer<TValue> other &&
+            object.Equals(_discriminatorConvention, other._discriminatorConvention) &&
+            object.Equals(_wrappedSerializer, other._wrappedSerializer);
+    }
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => 0;
+
+    /// <summary>
+    /// Determines whether the reader is positioned at a discriminated wrapper.
+    /// </summary>
+    /// <param name="context">The context.</param>
+    /// <returns>True if the reader is positioned at a discriminated wrapper.</returns>
+    public bool IsPositionedAtDiscriminatedWrapper(BsonDeserializationContext context)
+    {
+        var bsonReader = context.Reader;
+        var bookmark = bsonReader.GetBookmark();
+
+        try
+        {
+            if (bsonReader.GetCurrentBsonType() != BsonType.Document) { return false; }
+            var foundFields = _isPositionedHelper.DeserializeMembers(context, (elementName, flag) =>
+            {
+                context.Reader.SkipValue();
             });
-
-            return value;
+            return foundFields == (Flags.Discriminator | Flags.Value);
         }
-
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
+        finally
         {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return
-                base.Equals(obj) &&
-                obj is DiscriminatedWrapperSerializer<TValue> other &&
-                object.Equals(_discriminatorConvention, other._discriminatorConvention) &&
-                object.Equals(_wrappedSerializer, other._wrappedSerializer);
+            bsonReader.ReturnToBookmark(bookmark);
         }
+    }
 
-        /// <inheritdoc/>
-        public override int GetHashCode() => 0;
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The value.</param>
+    public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, TValue value)
+    {
+        var bsonWriter = context.Writer;
+        var nominalType = args.NominalType;
+        var actualType = value.GetType();
+        var discriminator = _discriminatorConvention.GetDiscriminator(nominalType, actualType);
 
-        /// <summary>
-        /// Determines whether the reader is positioned at a discriminated wrapper.
-        /// </summary>
-        /// <param name="context">The context.</param>
-        /// <returns>True if the reader is positioned at a discriminated wrapper.</returns>
-        public bool IsPositionedAtDiscriminatedWrapper(BsonDeserializationContext context)
+        bsonWriter.WriteStartDocument();
+        if (discriminator != null)
         {
-            var bsonReader = context.Reader;
-            var bookmark = bsonReader.GetBookmark();
-
-            try
-            {
-                if (bsonReader.GetCurrentBsonType() != BsonType.Document) { return false; }
-                var foundFields = _isPositionedHelper.DeserializeMembers(context, (elementName, flag) =>
-                {
-                    context.Reader.SkipValue();
-                });
-                return foundFields == (Flags.Discriminator | Flags.Value);
-            }
-            finally
-            {
-                bsonReader.ReturnToBookmark(bookmark);
-            }
+            bsonWriter.WriteName(_discriminatorConvention.ElementName);
+            BsonValueSerializer.Instance.Serialize(context, discriminator);
         }
-
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The value.</param>
-        public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, TValue value)
-        {
-            var bsonWriter = context.Writer;
-            var nominalType = args.NominalType;
-            var actualType = value.GetType();
-            var discriminator = _discriminatorConvention.GetDiscriminator(nominalType, actualType);
-
-            bsonWriter.WriteStartDocument();
-            if (discriminator != null)
-            {
-                bsonWriter.WriteName(_discriminatorConvention.ElementName);
-                BsonValueSerializer.Instance.Serialize(context, discriminator);
-            }
-            bsonWriter.WriteName("_v");
-            args.NominalType = actualType;
-            _wrappedSerializer.Serialize(context, args, value);
-            bsonWriter.WriteEndDocument();
-        }
+        bsonWriter.WriteName("_v");
+        args.NominalType = actualType;
+        _wrappedSerializer.Serialize(context, args, value);
+        bsonWriter.WriteEndDocument();
     }
 }

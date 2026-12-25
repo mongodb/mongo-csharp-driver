@@ -24,146 +24,137 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation
+namespace MongoDB.Driver.Linq.Linq3Implementation;
+
+internal abstract class MongoQueryProvider : IMongoQueryProviderInternal
 {
-    internal abstract class MongoQueryProvider : IMongoQueryProviderInternal
+    protected readonly AggregateOptions _options;
+    protected readonly IClientSessionHandle _session;
+
+    protected MongoQueryProvider(
+        IClientSessionHandle session,
+        AggregateOptions options)
     {
-        // protected fields
-        protected readonly AggregateOptions _options;
-        protected readonly IClientSessionHandle _session;
-
-        // constructors
-        protected MongoQueryProvider(
-            IClientSessionHandle session,
-            AggregateOptions options)
-        {
-            _session = session;
-            _options = options;
-        }
-
-        // public properties
-        public abstract IMongoClient Client { get; }
-        public abstract CollectionNamespace CollectionNamespace { get; }
-        public abstract BsonDocument[] LoggedStages { get; }
-        public AggregateOptions Options => _options;
-        public abstract IBsonSerializer PipelineInputSerializer { get; }
-        public abstract IBsonSerializationDomain SerializationDomain { get; }
-        public IClientSessionHandle Session => _session;
-
-        // public methods
-        public abstract IQueryable CreateQuery(Expression expression);
-        public abstract IQueryable<TElement> CreateQuery<TElement>(Expression expression);
-        public abstract object Execute(Expression expression);
-        public abstract TResult Execute<TResult>(Expression expression);
-        public abstract Task<TResult> ExecuteAsync<TResult>(Expression expression, CancellationToken cancellationToken);
-        public abstract ExpressionTranslationOptions GetTranslationOptions();
+        _session = session;
+        _options = options;
     }
 
-    internal sealed class MongoQueryProvider<TDocument> : MongoQueryProvider, IHasSerializationDomain
+    public abstract IMongoClient Client { get; }
+    public abstract CollectionNamespace CollectionNamespace { get; }
+    public abstract BsonDocument[] LoggedStages { get; }
+    public AggregateOptions Options => _options;
+    public abstract IBsonSerializer PipelineInputSerializer { get; }
+    public abstract IBsonSerializationDomain SerializationDomain { get; }
+    public IClientSessionHandle Session => _session;
+
+    public abstract IQueryable CreateQuery(Expression expression);
+    public abstract IQueryable<TElement> CreateQuery<TElement>(Expression expression);
+    public abstract object Execute(Expression expression);
+    public abstract TResult Execute<TResult>(Expression expression);
+    public abstract Task<TResult> ExecuteAsync<TResult>(Expression expression, CancellationToken cancellationToken);
+    public abstract ExpressionTranslationOptions GetTranslationOptions();
+}
+
+internal sealed class MongoQueryProvider<TDocument> : MongoQueryProvider, IHasSerializationDomain
+{
+    private readonly IMongoCollection<TDocument> _collection;
+    private readonly IMongoDatabase _database;
+    private ExecutableQuery<TDocument> _executedQuery;
+    private readonly IBsonSerializer _pipelineInputSerializer;
+    private readonly IBsonSerializationDomain _serializationDomain;
+
+    public MongoQueryProvider(
+        IMongoCollection<TDocument> collection,
+        IClientSessionHandle session,
+        AggregateOptions options)
+        : base(session, options)
     {
-        // private fields
-        private readonly IMongoCollection<TDocument> _collection;
-        private readonly IMongoDatabase _database;
-        private ExecutableQuery<TDocument> _executedQuery;
-        private readonly IBsonSerializer _pipelineInputSerializer;
-        private readonly IBsonSerializationDomain _serializationDomain;
+        _collection = Ensure.IsNotNull(collection, nameof(collection));
+        _pipelineInputSerializer = collection.DocumentSerializer;
+        _serializationDomain = collection.Settings.SerializationDomain;
+    }
 
-        // constructors
-        public MongoQueryProvider(
-            IMongoCollection<TDocument> collection,
-            IClientSessionHandle session,
-            AggregateOptions options)
-            : base(session, options)
+    public MongoQueryProvider(
+        IMongoDatabase database,
+        IClientSessionHandle session,
+        AggregateOptions options)
+        : base(session, options)
+    {
+        _database = Ensure.IsNotNull(database, nameof(database));
+        _pipelineInputSerializer = NoPipelineInputSerializer.Instance;
+        _serializationDomain = _database.Settings.SerializationDomain;
+    }
+
+    internal MongoQueryProvider(
+        IBsonSerializationDomain serializationDomain,
+        IBsonSerializer pipelineInputSerializer,
+        IClientSessionHandle session,
+        AggregateOptions options)
+        : base(session, options)
+    {
+        _serializationDomain = Ensure.IsNotNull(serializationDomain, nameof(serializationDomain));
+        _pipelineInputSerializer = Ensure.IsNotNull(pipelineInputSerializer, nameof(pipelineInputSerializer));
+    }
+
+    public override IMongoClient Client => (_database ?? _collection?.Database)?.Client;
+    public IMongoCollection<TDocument> Collection => _collection;
+    public override CollectionNamespace CollectionNamespace => _collection == null ? null : _collection.CollectionNamespace;
+    public IMongoDatabase Database => _database;
+    public override BsonDocument[] LoggedStages => _executedQuery?.LoggedStages;
+    public override IBsonSerializer PipelineInputSerializer => _pipelineInputSerializer;
+    public override IBsonSerializationDomain SerializationDomain => _serializationDomain;
+
+    public override IQueryable CreateQuery(Expression expression)
+    {
+        if (!expression.Type.ImplementsIQueryable(out var outputType))
         {
-            _collection = Ensure.IsNotNull(collection, nameof(collection));
-            _pipelineInputSerializer = collection.DocumentSerializer;
-            _serializationDomain = collection.Settings.SerializationDomain;
+            throw new ExpressionNotSupportedException(expression, because: "expression type does not implement IQueryable");
         }
 
-        public MongoQueryProvider(
-            IMongoDatabase database,
-            IClientSessionHandle session,
-            AggregateOptions options)
-            : base(session, options)
-        {
-            _database = Ensure.IsNotNull(database, nameof(database));
-            _pipelineInputSerializer = NoPipelineInputSerializer.Instance;
-            _serializationDomain = _database.Settings.SerializationDomain;
-        }
+        var queryType = typeof(MongoQuery<,>).MakeGenericType(typeof(TDocument), outputType);
+        return (IQueryable)Activator.CreateInstance(queryType, new object[] { this, expression });
+    }
 
-        internal MongoQueryProvider(
-            IBsonSerializationDomain serializationDomain,
-            IBsonSerializer pipelineInputSerializer,
-            IClientSessionHandle session,
-            AggregateOptions options)
-            : base(session, options)
-        {
-            _serializationDomain = Ensure.IsNotNull(serializationDomain, nameof(serializationDomain));
-            _pipelineInputSerializer = Ensure.IsNotNull(pipelineInputSerializer, nameof(pipelineInputSerializer));
-        }
+    public override IQueryable<TOutput> CreateQuery<TOutput>(Expression expression)
+    {
+        return new MongoQuery<TDocument, TOutput>(this, expression);
+    }
 
-        // public properties
-        public override IMongoClient Client => (_database ?? _collection?.Database)?.Client;
-        public IMongoCollection<TDocument> Collection => _collection;
-        public override CollectionNamespace CollectionNamespace => _collection == null ? null : _collection.CollectionNamespace;
-        public IMongoDatabase Database => _database;
-        public override BsonDocument[] LoggedStages => _executedQuery?.LoggedStages;
-        public override IBsonSerializer PipelineInputSerializer => _pipelineInputSerializer;
-        public override IBsonSerializationDomain SerializationDomain => _serializationDomain;
+    public override object Execute(Expression expression)
+    {
+        throw new NotImplementedException();
+    }
 
-        // public methods
-        public override IQueryable CreateQuery(Expression expression)
-        {
-            if (!expression.Type.ImplementsIQueryable(out var outputType))
-            {
-                throw new ExpressionNotSupportedException(expression, because: "expression type does not implement IQueryable");
-            }
+    public override TResult Execute<TResult>(Expression expression)
+    {
+        var translationOptions = GetTranslationOptions();
+        var executableQuery = ExpressionToExecutableQueryTranslator.TranslateScalar<TDocument, TResult>(this, expression, translationOptions);
+        return Execute(executableQuery, CancellationToken.None);
+    }
 
-            var queryType = typeof(MongoQuery<,>).MakeGenericType(typeof(TDocument), outputType);
-            return (IQueryable)Activator.CreateInstance(queryType, new object[] { this, expression });
-        }
+    public TResult Execute<TResult>(ExecutableQuery<TDocument, TResult> executableQuery, CancellationToken cancellationToken)
+    {
+        _executedQuery = executableQuery;
+        return executableQuery.Execute(_session, cancellationToken);
+    }
 
-        public override IQueryable<TOutput> CreateQuery<TOutput>(Expression expression)
-        {
-            return new MongoQuery<TDocument, TOutput>(this, expression);
-        }
+    public override Task<TResult> ExecuteAsync<TResult>(Expression expression, CancellationToken cancellationToken)
+    {
+        var translationOptions = GetTranslationOptions();
+        var executableQuery = ExpressionToExecutableQueryTranslator.TranslateScalar<TDocument, TResult>(this, expression, translationOptions);
+        return ExecuteAsync(executableQuery, cancellationToken);
+    }
 
-        public override object Execute(Expression expression)
-        {
-            throw new NotImplementedException();
-        }
+    public Task<TResult> ExecuteAsync<TResult>(ExecutableQuery<TDocument, TResult> executableQuery, CancellationToken cancellationToken)
+    {
+        _executedQuery = executableQuery;
+        return executableQuery.ExecuteAsync(_session, cancellationToken);
+    }
 
-        public override TResult Execute<TResult>(Expression expression)
-        {
-            var translationOptions = GetTranslationOptions();
-            var executableQuery = ExpressionToExecutableQueryTranslator.TranslateScalar<TDocument, TResult>(this, expression, translationOptions);
-            return Execute(executableQuery, CancellationToken.None);
-        }
-
-        public TResult Execute<TResult>(ExecutableQuery<TDocument, TResult> executableQuery, CancellationToken cancellationToken)
-        {
-            _executedQuery = executableQuery;
-            return executableQuery.Execute(_session, cancellationToken);
-        }
-
-        public override Task<TResult> ExecuteAsync<TResult>(Expression expression, CancellationToken cancellationToken)
-        {
-            var translationOptions = GetTranslationOptions();
-            var executableQuery = ExpressionToExecutableQueryTranslator.TranslateScalar<TDocument, TResult>(this, expression, translationOptions);
-            return ExecuteAsync(executableQuery, cancellationToken);
-        }
-
-        public Task<TResult> ExecuteAsync<TResult>(ExecutableQuery<TDocument, TResult> executableQuery, CancellationToken cancellationToken)
-        {
-            _executedQuery = executableQuery;
-            return executableQuery.ExecuteAsync(_session, cancellationToken);
-        }
-
-        public override ExpressionTranslationOptions GetTranslationOptions()
-        {
-            var translationOptions = _options?.TranslationOptions;
-            var database = _database ?? _collection?.Database;
-            return translationOptions.AddMissingOptionsFrom(database?.Client.Settings.TranslationOptions);
-        }
+    public override ExpressionTranslationOptions GetTranslationOptions()
+    {
+        var translationOptions = _options?.TranslationOptions;
+        var database = _database ?? _collection?.Database;
+        return translationOptions.AddMissingOptionsFrom(database?.Client.Settings.TranslationOptions);
     }
 }

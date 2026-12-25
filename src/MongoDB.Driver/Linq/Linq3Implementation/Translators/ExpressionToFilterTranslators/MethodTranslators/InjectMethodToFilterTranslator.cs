@@ -24,57 +24,54 @@ using MongoDB.Driver.Linq.Linq3Implementation.ExtensionMethods;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators;
+
+internal static class InjectMethodToFilterTranslator
 {
-    internal static class InjectMethodToFilterTranslator
+    private static readonly MethodInfo s_renderFilterMethodInfo;
+
+    static InjectMethodToFilterTranslator()
     {
-        private static readonly MethodInfo __renderFilterMethodInfo;
-
-        static InjectMethodToFilterTranslator()
-        {
-            __renderFilterMethodInfo = typeof(InjectMethodToFilterTranslator).GetMethod(nameof(RenderFilter), BindingFlags.NonPublic | BindingFlags.Static);
-        }
-
-        // public static methods
-        public static AstFilter Translate(TranslationContext context, MethodCallExpression expression)
-        {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
-
-            if (method.Is(LinqExtensionsMethod.Inject))
-            {
-                var filterExpression = arguments[0];
-                var filterDefinition = filterExpression.GetConstantValue<object>(expression);
-                var filterDefinitionType = filterDefinition.GetType(); // we KNOW it's a FilterDefinition<TDocument> because of the Inject method signature
-                var filterDefinitionDocumentType = filterDefinitionType.GetGenericArguments()[0];
-
-                var rootSymbol = context.SymbolTable.Symbols.SingleOrDefault(s => s.Ast.IsRootVar());
-                if (rootSymbol == null)
-                {
-                    throw new ExpressionNotSupportedException(expression, because: "there is no current root symbol");
-                }
-                var documentSerializer = rootSymbol.Serializer;
-                if (filterDefinitionDocumentType != documentSerializer.ValueType)
-                {
-                    throw new ExpressionNotSupportedException(expression, because: $"FilterDefinition TDocument type: {filterDefinitionDocumentType} does not match document type {documentSerializer.ValueType} ");
-                }
-                var serializerRegistry = context.SerializationDomain.SerializerRegistry;
-
-                var renderFilterMethod = __renderFilterMethodInfo.MakeGenericMethod(filterDefinitionDocumentType);
-                var renderedFilter = (BsonDocument)renderFilterMethod.Invoke(null, new[] { filterDefinition, documentSerializer, serializerRegistry, context.TranslationOptions });
-
-                return AstFilter.Raw(renderedFilter);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
-        }
-
-        // private static methods
-        private static BsonDocument RenderFilter<TDocument>(
-            FilterDefinition<TDocument> filterDefinition,
-            IBsonSerializer<TDocument> documentSerializer,
-            IBsonSerializerRegistry serializerRegistry,
-            ExpressionTranslationOptions translationOptions) =>
-                filterDefinition.Render(new(documentSerializer, serializerRegistry, translationOptions: translationOptions));
+        s_renderFilterMethodInfo = typeof(InjectMethodToFilterTranslator).GetMethod(nameof(RenderFilter), BindingFlags.NonPublic | BindingFlags.Static);
     }
+
+    public static AstFilter Translate(TranslationContext context, MethodCallExpression expression)
+    {
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.Is(LinqExtensionsMethod.Inject))
+        {
+            var filterExpression = arguments[0];
+            var filterDefinition = filterExpression.GetConstantValue<object>(expression);
+            var filterDefinitionType = filterDefinition.GetType(); // we KNOW it's a FilterDefinition<TDocument> because of the Inject method signature
+            var filterDefinitionDocumentType = filterDefinitionType.GetGenericArguments()[0];
+
+            var rootSymbol = context.SymbolTable.Symbols.SingleOrDefault(s => s.Ast.IsRootVar());
+            if (rootSymbol == null)
+            {
+                throw new ExpressionNotSupportedException(expression, because: "there is no current root symbol");
+            }
+            var documentSerializer = rootSymbol.Serializer;
+            if (filterDefinitionDocumentType != documentSerializer.ValueType)
+            {
+                throw new ExpressionNotSupportedException(expression, because: $"FilterDefinition TDocument type: {filterDefinitionDocumentType} does not match document type {documentSerializer.ValueType} ");
+            }
+            var serializerRegistry = context.SerializationDomain.SerializerRegistry;
+
+            var renderFilterMethod = s_renderFilterMethodInfo.MakeGenericMethod(filterDefinitionDocumentType);
+            var renderedFilter = (BsonDocument)renderFilterMethod.Invoke(null, new[] { filterDefinition, documentSerializer, serializerRegistry, context.TranslationOptions });
+
+            return AstFilter.Raw(renderedFilter);
+        }
+
+        throw new ExpressionNotSupportedException(expression);
+    }
+
+    private static BsonDocument RenderFilter<TDocument>(
+        FilterDefinition<TDocument> filterDefinition,
+        IBsonSerializer<TDocument> documentSerializer,
+        IBsonSerializerRegistry serializerRegistry,
+        ExpressionTranslationOptions translationOptions) =>
+            filterDefinition.Render(new(documentSerializer, serializerRegistry, translationOptions: translationOptions));
 }

@@ -20,91 +20,90 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Encryption;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public sealed class UnifiedEncryptOperation : IUnifiedEntityTestOperation
 {
-    public sealed class UnifiedEncryptOperation : IUnifiedEntityTestOperation
+    private readonly ClientEncryption _clientEncryption;
+    private readonly BsonValue _value;
+    private readonly EncryptOptions _options;
+
+    public UnifiedEncryptOperation(ClientEncryption clientEncryption, BsonValue value, EncryptOptions options)
     {
-        private readonly ClientEncryption _clientEncryption;
-        private readonly BsonValue _value;
-        private readonly EncryptOptions _options;
+        _clientEncryption = Ensure.IsNotNull(clientEncryption, nameof(clientEncryption));
+        _value = value;
+        _options = options;
+    }
 
-        public UnifiedEncryptOperation(ClientEncryption clientEncryption, BsonValue value, EncryptOptions options)
+    public OperationResult Execute(CancellationToken cancellationToken)
+    {
+        try
         {
-            _clientEncryption = Ensure.IsNotNull(clientEncryption, nameof(clientEncryption));
-            _value = value;
-            _options = options;
+            var result = _clientEncryption.Encrypt(_value, _options, cancellationToken);
+
+            return OperationResult.FromResult(result);
         }
-
-        public OperationResult Execute(CancellationToken cancellationToken)
+        catch (Exception exception)
         {
-            try
-            {
-                var result = _clientEncryption.Encrypt(_value, _options, cancellationToken);
-
-                return OperationResult.FromResult(result);
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
-        }
-
-        public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
-        {
-            try
-            {
-                var result = await _clientEncryption.EncryptAsync(_value, _options, cancellationToken);
-
-                return OperationResult.FromResult(result);
-            }
-            catch (Exception exception)
-            {
-                return OperationResult.FromException(exception);
-            }
+            return OperationResult.FromException(exception);
         }
     }
 
-    public sealed class UnifiedEncryptOperationBuilder
+    public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
     {
-        private readonly UnifiedEntityMap _entityMap;
-
-        public UnifiedEncryptOperationBuilder(UnifiedEntityMap entityMap)
+        try
         {
-            _entityMap = entityMap;
+            var result = await _clientEncryption.EncryptAsync(_value, _options, cancellationToken);
+
+            return OperationResult.FromResult(result);
         }
-
-        public UnifiedEncryptOperation Build(string targetSessionId, BsonDocument arguments)
+        catch (Exception exception)
         {
-            var clientEncryption = _entityMap.ClientEncryptions[targetSessionId];
+            return OperationResult.FromException(exception);
+        }
+    }
+}
 
-            BsonValue value = null;
-            string keyAltName = null;
-            string algorithm = null;
+public sealed class UnifiedEncryptOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
 
-            foreach (var argument in arguments)
+    public UnifiedEncryptOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedEncryptOperation Build(string targetSessionId, BsonDocument arguments)
+    {
+        var clientEncryption = _entityMap.ClientEncryptions[targetSessionId];
+
+        BsonValue value = null;
+        string keyAltName = null;
+        string algorithm = null;
+
+        foreach (var argument in arguments)
+        {
+            switch (argument.Name)
             {
-                switch (argument.Name)
-                {
-                    case "value":
-                        value = argument.Value;
-                        break;
-                    case "opts":
-                        foreach (var option in argument.Value.AsBsonDocument)
+                case "value":
+                    value = argument.Value;
+                    break;
+                case "opts":
+                    foreach (var option in argument.Value.AsBsonDocument)
+                    {
+                        switch (option.Name)
                         {
-                            switch (option.Name)
-                            {
-                                case "keyAltName": keyAltName = option.Value.AsString; break;
-                                case "algorithm": algorithm = option.Value.AsString; break;
-                                default: throw new FormatException($"Invalid {nameof(EncryptOptions)} option argument name: '{option.Name}'.");
-                            }
+                            case "keyAltName": keyAltName = option.Value.AsString; break;
+                            case "algorithm": algorithm = option.Value.AsString; break;
+                            default: throw new FormatException($"Invalid {nameof(EncryptOptions)} option argument name: '{option.Name}'.");
                         }
-                        break;
-                    default:
-                        throw new FormatException($"Invalid {nameof(UnifiedEncryptOperation)} argument name: '{argument.Name}'.");
-                }
+                    }
+                    break;
+                default:
+                    throw new FormatException($"Invalid {nameof(UnifiedEncryptOperation)} argument name: '{argument.Name}'.");
             }
-
-            return new UnifiedEncryptOperation(clientEncryption, value, new EncryptOptions(algorithm, keyAltName));
         }
+
+        return new UnifiedEncryptOperation(clientEncryption, value, new EncryptOptions(algorithm, keyAltName));
     }
 }

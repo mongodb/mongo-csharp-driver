@@ -18,82 +18,81 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+internal class UnifiedCommitTransactionOperation : IUnifiedEntityTestOperation
 {
-    internal class UnifiedCommitTransactionOperation : IUnifiedEntityTestOperation
+    private readonly IClientSessionHandle _session;
+    private readonly CommitTransactionOptions _options;
+
+    public UnifiedCommitTransactionOperation(IClientSessionHandle session, CommitTransactionOptions options)
     {
-        private readonly IClientSessionHandle _session;
-        private readonly CommitTransactionOptions _options;
+        _session = session;
+        _options = options;
+    }
 
-        public UnifiedCommitTransactionOperation(IClientSessionHandle session, CommitTransactionOptions options)
+    public OperationResult Execute(CancellationToken cancellationToken)
+    {
+        try
         {
-            _session = session;
-            _options = options;
+            _session.CommitTransaction(_options, cancellationToken);
+            return OperationResult.Empty();
         }
-
-        public OperationResult Execute(CancellationToken cancellationToken)
+        catch (Exception ex)
         {
-            try
-            {
-                _session.CommitTransaction(_options, cancellationToken);
-                return OperationResult.Empty();
-            }
-            catch (Exception ex)
-            {
-                return OperationResult.FromException(ex);
-            }
-        }
-
-        public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
-        {
-            try
-            {
-                await _session.CommitTransactionAsync(_options, cancellationToken).ConfigureAwait(false);
-                return OperationResult.Empty();
-            }
-            catch (Exception ex)
-            {
-                return OperationResult.FromException(ex);
-            }
+            return OperationResult.FromException(ex);
         }
     }
 
-    public class UnifiedCommitTransactionOperationBuilder
+    public async Task<OperationResult> ExecuteAsync(CancellationToken cancellationToken)
     {
-        private readonly UnifiedEntityMap _entityMap;
-
-        public UnifiedCommitTransactionOperationBuilder(UnifiedEntityMap entityMap)
+        try
         {
-            _entityMap = entityMap;
+            await _session.CommitTransactionAsync(_options, cancellationToken).ConfigureAwait(false);
+            return OperationResult.Empty();
         }
-
-        internal UnifiedCommitTransactionOperation Build(string targetSessionId, BsonDocument arguments)
+        catch (Exception ex)
         {
-            var session = _entityMap.Sessions[targetSessionId];
-            TimeSpan? timeout = null;
+            return OperationResult.FromException(ex);
+        }
+    }
+}
 
-            if (arguments != null)
+public class UnifiedCommitTransactionOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
+
+    public UnifiedCommitTransactionOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    internal UnifiedCommitTransactionOperation Build(string targetSessionId, BsonDocument arguments)
+    {
+        var session = _entityMap.Sessions[targetSessionId];
+        TimeSpan? timeout = null;
+
+        if (arguments != null)
+        {
+            foreach (var argument in arguments)
             {
-                foreach (var argument in arguments)
+                switch (argument.Name)
                 {
-                    switch (argument.Name)
-                    {
-                        case "timeoutMS":
-                            timeout = UnifiedEntityMap.ParseTimeout(argument.Value);
-                            break;
-                        default:
-                            throw new FormatException($"Invalid CommitTransactionOperation argument name: '{argument.Name}'.");
-                    }
+                    case "timeoutMS":
+                        timeout = UnifiedEntityMap.ParseTimeout(argument.Value);
+                        break;
+                    default:
+                        throw new FormatException($"Invalid CommitTransactionOperation argument name: '{argument.Name}'.");
                 }
             }
-
-            CommitTransactionOptions options = null;
-            if (timeout.HasValue)
-            {
-                options = new CommitTransactionOptions(timeout);
-            }
-
-            return new UnifiedCommitTransactionOperation(session, options);
         }
+
+        CommitTransactionOptions options = null;
+        if (timeout.HasValue)
+        {
+            options = new CommitTransactionOptions(timeout);
+        }
+
+        return new UnifiedCommitTransactionOperation(session, options);
     }
 }

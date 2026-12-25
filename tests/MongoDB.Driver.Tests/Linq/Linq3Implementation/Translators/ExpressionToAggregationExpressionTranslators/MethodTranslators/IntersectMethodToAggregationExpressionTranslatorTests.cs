@@ -20,75 +20,74 @@ using MongoDB.Driver.TestHelpers;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+public class IntersectMethodToAggregationExpressionTranslatorTests : LinqIntegrationTest<IntersectMethodToAggregationExpressionTranslatorTests.ClassFixture>
 {
-    public class IntersectMethodToAggregationExpressionTranslatorTests : LinqIntegrationTest<IntersectMethodToAggregationExpressionTranslatorTests.ClassFixture>
+    public IntersectMethodToAggregationExpressionTranslatorTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public IntersectMethodToAggregationExpressionTranslatorTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void Enumerable_Intersect_should_work(
-            [Values(false, true)] bool withNestedAsQueryableSource2)
-        {
-            var collection = Fixture.Collection;
+    [Theory]
+    [ParameterAttributeData]
+    public void Enumerable_Intersect_should_work(
+        [Values(false, true)] bool withNestedAsQueryableSource2)
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = withNestedAsQueryableSource2 ?
-                collection.AsQueryable().Select(x => x.A.Intersect(x.B.AsQueryable())) :
-                collection.AsQueryable().Select(x => x.A.Intersect(x.B));
+        var queryable = withNestedAsQueryableSource2 ?
+            collection.AsQueryable().Select(x => x.A.Intersect(x.B.AsQueryable())) :
+            collection.AsQueryable().Select(x => x.A.Intersect(x.B));
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _v : { $setIntersection : ['$A', '$B'] }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _v : { $setIntersection : ['$A', '$B'] }, _id : 0 } }");
 
-            var results = queryable.ToList();
-            results.Should().HaveCount(4);
-            results[0].Should().Equal();
-            results[1].Should().Equal();
-            results[2].Should().Equal(1);
-            results[3].Should().Equal(1);
-        }
+        var results = queryable.ToList();
+        results.Should().HaveCount(4);
+        results[0].Should().Equal();
+        results[1].Should().Equal();
+        results[2].Should().Equal(1);
+        results[3].Should().Equal(1);
+    }
 
-        [Theory]
-        [ParameterAttributeData]
-        public void Queryable_Intersect_should_work(
-            [Values(false, true)] bool withNestedAsQueryableSource2)
-        {
-            var collection = Fixture.Collection;
+    [Theory]
+    [ParameterAttributeData]
+    public void Queryable_Intersect_should_work(
+        [Values(false, true)] bool withNestedAsQueryableSource2)
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = withNestedAsQueryableSource2 ?
-                collection.AsQueryable().Select(x => x.A.AsQueryable().Intersect(x.B.AsQueryable())) :
-                collection.AsQueryable().Select(x => x.A.AsQueryable().Intersect(x.B));
+        var queryable = withNestedAsQueryableSource2 ?
+            collection.AsQueryable().Select(x => x.A.AsQueryable().Intersect(x.B.AsQueryable())) :
+            collection.AsQueryable().Select(x => x.A.AsQueryable().Intersect(x.B));
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $project : { _v : { $setIntersection : ['$A', '$B'] }, _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $project : { _v : { $setIntersection : ['$A', '$B'] }, _id : 0 } }");
 
-            var results = queryable.ToList();
-            results.Should().HaveCount(4);
-            results[0].Should().Equal();
-            results[1].Should().Equal();
-            results[2].Should().Equal(1);
-            results[3].Should().Equal(1);
-        }
+        var results = queryable.ToList();
+        results.Should().HaveCount(4);
+        results[0].Should().Equal();
+        results[1].Should().Equal();
+        results[2].Should().Equal(1);
+        results[3].Should().Equal(1);
+    }
 
-        public class C
-        {
-            public int Id { get; set; }
-            public int[] A { get; set; }
-            public int[] B { get; set; }
-        }
+    public class C
+    {
+        public int Id { get; set; }
+        public int[] A { get; set; }
+        public int[] B { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<C>
-        {
-            protected override IEnumerable<C> InitialData =>
-            [
-                new C { Id = 0, A = new int[0], B = new int[0] },
-                new C { Id = 1, A = new int[0], B = new int[] { 1 } },
-                new C { Id = 2, A = new int[] { 1 }, B = new int[] { 1 } },
-                new C { Id = 3, A = new int[] { 1 }, B = new int[] { 1, 2 } }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<C>
+    {
+        protected override IEnumerable<C> InitialData =>
+        [
+            new C { Id = 0, A = new int[0], B = new int[0] },
+            new C { Id = 1, A = new int[0], B = new int[] { 1 } },
+            new C { Id = 2, A = new int[] { 1 }, B = new int[] { 1 } },
+            new C { Id = 3, A = new int[] { 1 }, B = new int[] { 1, 2 } }
+        ];
     }
 }

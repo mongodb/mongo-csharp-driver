@@ -19,114 +19,109 @@ using System.Linq;
 using System.Text;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents the details of a write concern error.
+/// </summary>
+public class WriteConcernError
 {
-    /// <summary>
-    /// Represents the details of a write concern error.
-    /// </summary>
-    public class WriteConcernError
+    private readonly int _code;
+    private readonly string _codeName;
+    private readonly BsonDocument _details;
+    private readonly IEnumerable<string> _errorLabels;
+    private readonly string _message;
+
+    internal WriteConcernError(
+        int code,
+        string codeName,
+        string message,
+        BsonDocument details,
+        IEnumerable<string> errorLabels)
     {
-        // private fields
-        private readonly int _code;
-        private readonly string _codeName;
-        private readonly BsonDocument _details;
-        private readonly IEnumerable<string> _errorLabels;
-        private readonly string _message;
+        _code = code;
+        _codeName = codeName;
+        _details = details;
+        _errorLabels = errorLabels;
+        _message = message;
+    }
 
-        // constructors
-        internal WriteConcernError(
-            int code,
-            string codeName,
-            string message,
-            BsonDocument details,
-            IEnumerable<string> errorLabels)
+    /// <summary>
+    /// Gets the error code.
+    /// </summary>
+    public int Code
+    {
+        get { return _code; }
+    }
+
+    /// <summary>
+    /// Gets the name of the error code.
+    /// </summary>
+    /// <value>
+    /// The name of the error code.
+    /// </value>
+    public string CodeName
+    {
+        get { return _codeName; }
+    }
+
+    /// <summary>
+    /// Gets the error information.
+    /// </summary>
+    public BsonDocument Details
+    {
+        get { return _details; }
+    }
+
+    /// <summary>
+    /// Gets the error labels.
+    /// </summary>
+    public IEnumerable<string> ErrorLabels
+    {
+        get { return _errorLabels; }
+    }
+
+    /// <summary>
+    /// Gets the error message.
+    /// </summary>
+    public string Message
+    {
+        get { return _message; }
+    }
+
+    /// <inheritdoc/>
+    public override string ToString()
+    {
+        var sb = new StringBuilder($"{{ Code : \"{_code}\"");
+        if (_codeName != null)
         {
-            _code = code;
-            _codeName = codeName;
-            _details = details;
-            _errorLabels = errorLabels;
-            _message = message;
+            sb.Append($", CodeName : \"{_codeName}\"");
         }
-
-        // public properties
-        /// <summary>
-        /// Gets the error code.
-        /// </summary>
-        public int Code
+        if (_message != null)
         {
-            get { return _code; }
+            sb.Append($", Message : \"{_message}\"");
         }
-
-        /// <summary>
-        /// Gets the name of the error code.
-        /// </summary>
-        /// <value>
-        /// The name of the error code.
-        /// </value>
-        public string CodeName
+        if (_details != null)
         {
-            get { return _codeName; }
+            sb.Append($", Details : \"{_details}\"");
         }
-
-        /// <summary>
-        /// Gets the error information.
-        /// </summary>
-        public BsonDocument Details
+        if (_errorLabels != null && _errorLabels.Any())
         {
-            get { return _details; }
-        }
-
-        /// <summary>
-        /// Gets the error labels.
-        /// </summary>
-        public IEnumerable<string> ErrorLabels
-        {
-            get { return _errorLabels; }
-        }
-
-        /// <summary>
-        /// Gets the error message.
-        /// </summary>
-        public string Message
-        {
-            get { return _message; }
-        }
-
-        /// <inheritdoc/>
-        public override string ToString()
-        {
-            var sb = new StringBuilder($"{{ Code : \"{_code}\"");
-            if (_codeName != null)
+            sb.Append(", ErrorLabels : [ ");
+            foreach (var errorLabel in _errorLabels)
             {
-                sb.Append($", CodeName : \"{_codeName}\"");
+                sb.Append($"\"{errorLabel}\", ");
             }
-            if (_message != null)
-            {
-                sb.Append($", Message : \"{_message}\"");
-            }
-            if (_details != null)
-            {
-                sb.Append($", Details : \"{_details}\"");
-            }
-            if (_errorLabels != null && _errorLabels.Any())
-            {
-                sb.Append(", ErrorLabels : [ ");
-                foreach (var errorLabel in _errorLabels)
-                {
-                    sb.Append($"\"{errorLabel}\", ");
-                }
-                sb.Remove(sb.Length - 2, 2);
-                sb.Append(" ]");
-            }
-            sb.Append(" }");
-
-            return sb.ToString();
+            sb.Remove(sb.Length - 2, 2);
+            sb.Append(" ]");
         }
+        sb.Append(" }");
 
-        // internal static methods
-        internal static WriteConcernError FromCore(Core.Operations.BulkWriteConcernError error)
-        {
-            return error == null ? null : new WriteConcernError(error.Code, error.CodeName, error.Message, error.Details, error.ErrorLabels);
-        }
+        return sb.ToString();
+    }
+
+    internal static WriteConcernError FromCore(Core.Operations.BulkWriteConcernError error)
+    {
+        return error == null ? null : new WriteConcernError(error.Code, error.CodeName, error.Message, error.Details, error.ErrorLabels);
     }
 }

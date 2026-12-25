@@ -16,34 +16,32 @@
 using FluentAssertions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
-{
-    public class TargetFrameworkTests
-    {
-        [Fact]
-        public void TargetFramework_should_be_valid()
-        {
-            var actualFramework = TargetFramework.Moniker;
-            var expectedFramework = GetExpectedTargetFramework();
-            actualFramework.Should().Be(expectedFramework);
-        }
+namespace MongoDB.Driver.Tests;
 
-        // private methods
-        private string GetExpectedTargetFramework()
-        {
-            // The driver ships an asset for every framework the tests target, so each test TFM
-            // resolves to the driver assembly built for that same TFM.
+public class TargetFrameworkTests
+{
+    [Fact]
+    public void TargetFramework_should_be_valid()
+    {
+        var actualFramework = TargetFramework.Moniker;
+        var expectedFramework = GetExpectedTargetFramework();
+        actualFramework.Should().Be(expectedFramework);
+    }
+
+    private string GetExpectedTargetFramework()
+    {
+        // The driver ships an asset for every framework the tests target, so each test TFM
+        // resolves to the driver assembly built for that same TFM.
 #if NET472
-            return "net472";
+        return "net472";
 #elif NET6_0
-            return "net60";
+        return "net60";
 #elif NET8_0
-            return "net80";
-#elif NET10_0
-            return "net100";
+        return "net80";
+#elif NET10_0_OR_GREATER
+        return "net100";
 #else
-            throw new System.InvalidOperationException($"Unexpected target framework: {TargetFramework.Moniker}.");
+        throw new System.InvalidOperationException($"Unexpected target framework: {TargetFramework.Moniker}.");
 #endif
-        }
     }
 }

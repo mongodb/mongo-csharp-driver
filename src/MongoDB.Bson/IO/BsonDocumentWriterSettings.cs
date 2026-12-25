@@ -15,63 +15,57 @@
 
 using System;
 
-namespace MongoDB.Bson.IO
+namespace MongoDB.Bson.IO;
+
+/// <summary>
+/// Represents settings for a BsonDocumentWriter.
+/// </summary>
+public class BsonDocumentWriterSettings : BsonWriterSettings
 {
+    private static BsonDocumentWriterSettings s_defaults = null; // delay creation to pick up the latest default values
+
     /// <summary>
-    /// Represents settings for a BsonDocumentWriter.
+    /// Initializes a new instance of the BsonDocumentWriterSettings class.
     /// </summary>
-    public class BsonDocumentWriterSettings : BsonWriterSettings
+    public BsonDocumentWriterSettings()
     {
-        // private static fields
-        private static BsonDocumentWriterSettings __defaults = null; // delay creation to pick up the latest default values
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the BsonDocumentWriterSettings class.
-        /// </summary>
-        public BsonDocumentWriterSettings()
+    /// <summary>
+    /// Gets or sets the default BsonDocumentWriter settings.
+    /// </summary>
+    public static BsonDocumentWriterSettings Defaults
+    {
+        get
         {
-        }
-
-        // public static properties
-        /// <summary>
-        /// Gets or sets the default BsonDocumentWriter settings.
-        /// </summary>
-        public static BsonDocumentWriterSettings Defaults
-        {
-            get
+            if (s_defaults == null)
             {
-                if (__defaults == null)
-                {
-                    __defaults = new BsonDocumentWriterSettings();
-                }
-                return __defaults;
+                s_defaults = new BsonDocumentWriterSettings();
             }
-            set { __defaults = value; }
+            return s_defaults;
         }
+        set { s_defaults = value; }
+    }
 
-        // public methods
-        /// <summary>
-        /// Creates a clone of the settings.
-        /// </summary>
-        /// <returns>A clone of the settings.</returns>
-        public new BsonDocumentWriterSettings Clone()
-        {
-            return (BsonDocumentWriterSettings)CloneImplementation();
-        }
+    /// <summary>
+    /// Creates a clone of the settings.
+    /// </summary>
+    /// <returns>A clone of the settings.</returns>
+    public new BsonDocumentWriterSettings Clone()
+    {
+        return (BsonDocumentWriterSettings)CloneImplementation();
+    }
 
-        // protected methods
-        /// <summary>
-        /// Creates a clone of the settings.
-        /// </summary>
-        /// <returns>A clone of the settings.</returns>
-        protected override BsonWriterSettings CloneImplementation()
+    /// <summary>
+    /// Creates a clone of the settings.
+    /// </summary>
+    /// <returns>A clone of the settings.</returns>
+    protected override BsonWriterSettings CloneImplementation()
+    {
+        var clone = new BsonDocumentWriterSettings
         {
-            var clone = new BsonDocumentWriterSettings
-            {
-                MaxSerializationDepth = MaxSerializationDepth
-            };
-            return clone;
-        }
+            MaxSerializationDepth = MaxSerializationDepth
+        };
+        return clone;
     }
 }

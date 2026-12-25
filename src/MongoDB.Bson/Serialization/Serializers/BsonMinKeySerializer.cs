@@ -13,58 +13,53 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for BsonMinKeys.
+/// </summary>
+public sealed class BsonMinKeySerializer : BsonValueSerializerBase<BsonMinKey>
 {
+    private static readonly BsonMinKeySerializer s_instance = new BsonMinKeySerializer();
+
     /// <summary>
-    /// Represents a serializer for BsonMinKeys.
+    /// Initializes a new instance of the BsonMinKeySerializer class.
     /// </summary>
-    public sealed class BsonMinKeySerializer : BsonValueSerializerBase<BsonMinKey>
+    public BsonMinKeySerializer()
+        : base(BsonType.MinKey)
     {
-        // private static fields
-        private static readonly BsonMinKeySerializer __instance = new BsonMinKeySerializer();
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the BsonMinKeySerializer class.
-        /// </summary>
-        public BsonMinKeySerializer()
-            : base(BsonType.MinKey)
-        {
-        }
+    /// <summary>
+    /// Gets an instance of the BsonMinKeySerializer class.
+    /// </summary>
+    public static BsonMinKeySerializer Instance
+    {
+        get { return s_instance; }
+    }
 
-        // public static properties
-        /// <summary>
-        /// Gets an instance of the BsonMinKeySerializer class.
-        /// </summary>
-        public static BsonMinKeySerializer Instance
-        {
-            get { return __instance; }
-        }
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    protected override BsonMinKey DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var bsonReader = context.Reader;
+        bsonReader.ReadMinKey();
+        return BsonMinKey.Value;
+    }
 
-        // protected methods
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        protected override BsonMinKey DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var bsonReader = context.Reader;
-            bsonReader.ReadMinKey();
-            return BsonMinKey.Value;
-        }
-
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The object.</param>
-        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, BsonMinKey value)
-        {
-            var bsonWriter = context.Writer;
-            bsonWriter.WriteMinKey();
-        }
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The object.</param>
+    protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, BsonMinKey value)
+    {
+        var bsonWriter = context.Writer;
+        bsonWriter.WriteMinKey();
     }
 }

@@ -18,85 +18,80 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
+namespace MongoDB.Driver.GeoJsonObjectModel.Serializers;
+
+/// <summary>
+/// Represents a serializer for a GeoJsonMultiLineStringCoordinates value.
+/// </summary>
+/// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
+public class GeoJsonMultiLineStringCoordinatesSerializer<TCoordinates> : ClassSerializerBase<GeoJsonMultiLineStringCoordinates<TCoordinates>> where TCoordinates : GeoJsonCoordinates
 {
+    private readonly IBsonSerializer<GeoJsonLineStringCoordinates<TCoordinates>> _lineStringCoordinatesSerializer;
+
     /// <summary>
-    /// Represents a serializer for a GeoJsonMultiLineStringCoordinates value.
+    /// Initializes a new instance of the <see cref="GeoJsonMultiLineStringCoordinatesSerializer{TCoordinates}"/> class.
     /// </summary>
-    /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
-    public class GeoJsonMultiLineStringCoordinatesSerializer<TCoordinates> : ClassSerializerBase<GeoJsonMultiLineStringCoordinates<TCoordinates>> where TCoordinates : GeoJsonCoordinates
+    public GeoJsonMultiLineStringCoordinatesSerializer()
+        : this(BsonSerializer.DefaultSerializationDomain)
     {
-        // private fields
-        private readonly IBsonSerializer<GeoJsonLineStringCoordinates<TCoordinates>> _lineStringCoordinatesSerializer;
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJsonMultiLineStringCoordinatesSerializer{TCoordinates}"/> class.
-        /// </summary>
-        public GeoJsonMultiLineStringCoordinatesSerializer()
-            : this(BsonSerializer.DefaultSerializationDomain)
+    internal GeoJsonMultiLineStringCoordinatesSerializer(IBsonSerializationDomain serializationDomain)
+    {
+        _lineStringCoordinatesSerializer = serializationDomain.SerializerRegistry.GetSerializer<GeoJsonLineStringCoordinates<TCoordinates>>();
+    }
+
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return
+            base.Equals(obj) &&
+            obj is GeoJsonMultiLineStringCoordinatesSerializer<TCoordinates> other &&
+            object.Equals(_lineStringCoordinatesSerializer, other._lineStringCoordinatesSerializer);
+    }
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => 0;
+
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>The value.</returns>
+    protected override GeoJsonMultiLineStringCoordinates<TCoordinates> DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var bsonReader = context.Reader;
+        var lineStrings = new List<GeoJsonLineStringCoordinates<TCoordinates>>();
+
+        bsonReader.ReadStartArray();
+        while (bsonReader.ReadBsonType() != BsonType.EndOfDocument)
         {
+            var lineString = _lineStringCoordinatesSerializer.Deserialize(context);
+            lineStrings.Add(lineString);
         }
+        bsonReader.ReadEndArray();
 
-        internal GeoJsonMultiLineStringCoordinatesSerializer(IBsonSerializationDomain serializationDomain)
+        return new GeoJsonMultiLineStringCoordinates<TCoordinates>(lineStrings);
+    }
+
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The value.</param>
+    protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, GeoJsonMultiLineStringCoordinates<TCoordinates> value)
+    {
+        var bsonWriter = context.Writer;
+
+        bsonWriter.WriteStartArray();
+        foreach (var lineString in value.LineStrings)
         {
-            _lineStringCoordinatesSerializer = serializationDomain.SerializerRegistry.GetSerializer<GeoJsonLineStringCoordinates<TCoordinates>>();
+            _lineStringCoordinatesSerializer.Serialize(context, lineString);
         }
-
-        // public methods
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
-        {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return
-                base.Equals(obj) &&
-                obj is GeoJsonMultiLineStringCoordinatesSerializer<TCoordinates> other &&
-                object.Equals(_lineStringCoordinatesSerializer, other._lineStringCoordinatesSerializer);
-        }
-
-        /// <inheritdoc/>
-        public override int GetHashCode() => 0;
-
-        // protected methods
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>The value.</returns>
-        protected override GeoJsonMultiLineStringCoordinates<TCoordinates> DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var bsonReader = context.Reader;
-            var lineStrings = new List<GeoJsonLineStringCoordinates<TCoordinates>>();
-
-            bsonReader.ReadStartArray();
-            while (bsonReader.ReadBsonType() != BsonType.EndOfDocument)
-            {
-                var lineString = _lineStringCoordinatesSerializer.Deserialize(context);
-                lineStrings.Add(lineString);
-            }
-            bsonReader.ReadEndArray();
-
-            return new GeoJsonMultiLineStringCoordinates<TCoordinates>(lineStrings);
-        }
-
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The value.</param>
-        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, GeoJsonMultiLineStringCoordinates<TCoordinates> value)
-        {
-            var bsonWriter = context.Writer;
-
-            bsonWriter.WriteStartArray();
-            foreach (var lineString in value.LineStrings)
-            {
-                _lineStringCoordinatesSerializer.Serialize(context, lineString);
-            }
-            bsonWriter.WriteEndArray();
-        }
+        bsonWriter.WriteEndArray();
     }
 }

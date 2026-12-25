@@ -17,31 +17,30 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
+
+internal sealed class AstComparisonFilterOperation : AstFilterOperation
 {
-    internal sealed class AstComparisonFilterOperation : AstFilterOperation
+    private readonly AstComparisonFilterOperator _operator;
+    private readonly BsonValue _value;
+
+    public AstComparisonFilterOperation(AstComparisonFilterOperator @operator, BsonValue value)
     {
-        private readonly AstComparisonFilterOperator _operator;
-        private readonly BsonValue _value;
+        _operator = @operator;
+        _value = Ensure.IsNotNull(value, nameof(value));
+    }
 
-        public AstComparisonFilterOperation(AstComparisonFilterOperator @operator, BsonValue value)
-        {
-            _operator = @operator;
-            _value = Ensure.IsNotNull(value, nameof(value));
-        }
+    public override AstNodeType NodeType => AstNodeType.ComparisonFilterOperation;
+    public AstComparisonFilterOperator Operator => _operator;
+    public BsonValue Value => _value;
 
-        public override AstNodeType NodeType => AstNodeType.ComparisonFilterOperation;
-        public AstComparisonFilterOperator Operator => _operator;
-        public BsonValue Value => _value;
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitComparisonFilterOperation(this);
+    }
 
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitComparisonFilterOperation(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument(_operator.Render(), _value);
-        }
+    public override BsonValue Render()
+    {
+        return new BsonDocument(_operator.Render(), _value);
     }
 }

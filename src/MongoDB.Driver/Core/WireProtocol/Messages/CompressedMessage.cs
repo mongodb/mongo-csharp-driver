@@ -18,29 +18,28 @@ using MongoDB.Driver.Compression;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages
+namespace MongoDB.Driver.Core.WireProtocol.Messages;
+
+internal sealed class CompressedMessage : MongoDBMessage
 {
-    internal sealed class CompressedMessage : MongoDBMessage
+    private readonly CompressorType _compressorType;
+    private readonly MongoDBMessage _originalMessage;
+    private readonly BsonStream _originalMessageStream;  // not owned by this class
+
+    public CompressedMessage(
+        MongoDBMessage originalMessage,
+        BsonStream originalMessageStream,
+        CompressorType compressorType)
     {
-        private readonly CompressorType _compressorType;
-        private readonly MongoDBMessage _originalMessage;
-        private readonly BsonStream _originalMessageStream;  // not owned by this class
-
-        public CompressedMessage(
-            MongoDBMessage originalMessage,
-            BsonStream originalMessageStream,
-            CompressorType compressorType)
-        {
-            _originalMessage = Ensure.IsNotNull(originalMessage, nameof(originalMessage));
-            _originalMessageStream = originalMessageStream;
-            _compressorType = compressorType;
-        }
-
-        public CompressorType CompressorType => _compressorType;
-        public MongoDBMessage OriginalMessage => _originalMessage;
-        public BsonStream OriginalMessageStream => _originalMessageStream;
-
-        public override IMessageEncoder GetEncoder(IMessageEncoderFactory encoderFactory) =>
-            encoderFactory.GetCompressedMessageEncoder();
+        _originalMessage = Ensure.IsNotNull(originalMessage, nameof(originalMessage));
+        _originalMessageStream = originalMessageStream;
+        _compressorType = compressorType;
     }
+
+    public CompressorType CompressorType => _compressorType;
+    public MongoDBMessage OriginalMessage => _originalMessage;
+    public BsonStream OriginalMessageStream => _originalMessageStream;
+
+    public override IMessageEncoder GetEncoder(IMessageEncoderFactory encoderFactory) =>
+        encoderFactory.GetCompressedMessageEncoder();
 }

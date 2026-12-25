@@ -19,177 +19,172 @@ using System.Linq;
 using System.Text;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// The result of an update operation.
+/// </summary>
+public abstract class ReplaceOneResult
 {
-    /// <summary>
-    /// The result of an update operation.
-    /// </summary>
-    public abstract class ReplaceOneResult
+    internal static ReplaceOneResult FromCore(BulkWriteResult result)
     {
-        // static
-        internal static ReplaceOneResult FromCore(BulkWriteResult result)
+        if (result.IsAcknowledged)
         {
-            if (result.IsAcknowledged)
-            {
-                var upsert = result.Upserts.Count == 1
-                    ? result.Upserts[0].Id
-                    : null;
-                var modifiedCount = result.IsModifiedCountAvailable
-                    ? (long?)result.ModifiedCount
-                    : null;
+            var upsert = result.Upserts.Count == 1
+                ? result.Upserts[0].Id
+                : null;
+            var modifiedCount = result.IsModifiedCountAvailable
+                ? (long?)result.ModifiedCount
+                : null;
 
-                return new Acknowledged(result.MatchedCount, modifiedCount, upsert);
-            }
-
-            return Unacknowledged.Instance;
+            return new Acknowledged(result.MatchedCount, modifiedCount, upsert);
         }
 
-        // properties
-        /// <summary>
-        /// Gets a value indicating whether the result is acknowledged.
-        /// </summary>
-        public abstract bool IsAcknowledged { get; }
+        return Unacknowledged.Instance;
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether the result is acknowledged.
+    /// </summary>
+    public abstract bool IsAcknowledged { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether the modified count is available.
+    /// </summary>
+    /// <remarks>
+    /// The available modified count.
+    /// </remarks>
+    public abstract bool IsModifiedCountAvailable { get; }
+
+    /// <summary>
+    /// Gets the matched count. If IsAcknowledged is false, this will throw an exception.
+    /// </summary>
+    public abstract long MatchedCount { get; }
+
+    /// <summary>
+    /// Gets the modified count. If IsAcknowledged is false, this will throw an exception.
+    /// </summary>
+    public abstract long ModifiedCount { get; }
+
+    /// <summary>
+    /// Gets the upserted id, if one exists. If IsAcknowledged is false, this will throw an exception.
+    /// </summary>
+    public abstract BsonValue UpsertedId { get; }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ReplaceOneResult"/> class.
+    /// </summary>
+    protected ReplaceOneResult()
+    {
+    }
+
+    /// <summary>
+    /// The result of an acknowledged update operation.
+    /// </summary>
+    public class Acknowledged : ReplaceOneResult
+    {
+        private readonly long _matchedCount;
+        private readonly long? _modifiedCount;
+        private readonly BsonValue _upsertedId;
 
         /// <summary>
-        /// Gets a value indicating whether the modified count is available.
+        /// Initializes a new instance of the <see cref="Acknowledged"/> class.
         /// </summary>
-        /// <remarks>
-        /// The available modified count.
-        /// </remarks>
-        public abstract bool IsModifiedCountAvailable { get; }
-
-        /// <summary>
-        /// Gets the matched count. If IsAcknowledged is false, this will throw an exception.
-        /// </summary>
-        public abstract long MatchedCount { get; }
-
-        /// <summary>
-        /// Gets the modified count. If IsAcknowledged is false, this will throw an exception.
-        /// </summary>
-        public abstract long ModifiedCount { get; }
-
-        /// <summary>
-        /// Gets the upserted id, if one exists. If IsAcknowledged is false, this will throw an exception.
-        /// </summary>
-        public abstract BsonValue UpsertedId { get; }
-
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ReplaceOneResult"/> class.
-        /// </summary>
-        protected ReplaceOneResult()
+        /// <param name="matchedCount">The matched count.</param>
+        /// <param name="modifiedCount">The modified count.</param>
+        /// <param name="upsertedId">The upserted id.</param>
+        public Acknowledged(long matchedCount, long? modifiedCount, BsonValue upsertedId)
         {
+            _matchedCount = matchedCount;
+            _modifiedCount = modifiedCount;
+            _upsertedId = upsertedId;
         }
 
-        // nested classes
-        /// <summary>
-        /// The result of an acknowledged update operation.
-        /// </summary>
-        public class Acknowledged : ReplaceOneResult
+        /// <inheritdoc/>
+        public override bool IsAcknowledged
         {
-            private readonly long _matchedCount;
-            private readonly long? _modifiedCount;
-            private readonly BsonValue _upsertedId;
+            get { return true; }
+        }
 
-            /// <summary>
-            /// Initializes a new instance of the <see cref="Acknowledged"/> class.
-            /// </summary>
-            /// <param name="matchedCount">The matched count.</param>
-            /// <param name="modifiedCount">The modified count.</param>
-            /// <param name="upsertedId">The upserted id.</param>
-            public Acknowledged(long matchedCount, long? modifiedCount, BsonValue upsertedId)
-            {
-                _matchedCount = matchedCount;
-                _modifiedCount = modifiedCount;
-                _upsertedId = upsertedId;
-            }
+        /// <inheritdoc/>
+        public override bool IsModifiedCountAvailable
+        {
+            get { return _modifiedCount.HasValue; }
+        }
 
-            /// <inheritdoc/>
-            public override bool IsAcknowledged
-            {
-                get { return true; }
-            }
+        /// <inheritdoc/>
+        public override long MatchedCount
+        {
+            get { return _matchedCount; }
+        }
 
-            /// <inheritdoc/>
-            public override bool IsModifiedCountAvailable
+        /// <inheritdoc/>
+        public override long ModifiedCount
+        {
+            get
             {
-                get { return _modifiedCount.HasValue; }
-            }
-
-            /// <inheritdoc/>
-            public override long MatchedCount
-            {
-                get { return _matchedCount; }
-            }
-
-            /// <inheritdoc/>
-            public override long ModifiedCount
-            {
-                get
+                if (!_modifiedCount.HasValue)
                 {
-                    if (!_modifiedCount.HasValue)
-                    {
-                        throw new NotSupportedException("ModifiedCount is not available.");
-                    }
-                    return _modifiedCount.Value;
+                    throw new NotSupportedException("ModifiedCount is not available.");
                 }
-            }
-
-            /// <inheritdoc/>
-            public override BsonValue UpsertedId
-            {
-                get { return _upsertedId; }
+                return _modifiedCount.Value;
             }
         }
 
-        /// <summary>
-        /// The result of an unacknowledged update operation.
-        /// </summary>
-        public class Unacknowledged : ReplaceOneResult
+        /// <inheritdoc/>
+        public override BsonValue UpsertedId
         {
-            private static readonly Unacknowledged __instance = new Unacknowledged();
+            get { return _upsertedId; }
+        }
+    }
 
-            /// <summary>
-            /// Gets the instance.
-            /// </summary>
-            public static Unacknowledged Instance
-            {
-                get { return __instance; }
-            }
+    /// <summary>
+    /// The result of an unacknowledged update operation.
+    /// </summary>
+    public class Unacknowledged : ReplaceOneResult
+    {
+        private static readonly Unacknowledged s_instance = new Unacknowledged();
 
-            private Unacknowledged()
-            {
-            }
+        /// <summary>
+        /// Gets the instance.
+        /// </summary>
+        public static Unacknowledged Instance
+        {
+            get { return s_instance; }
+        }
 
-            /// <inheritdoc/>
-            public override bool IsAcknowledged
-            {
-                get { return false; }
-            }
+        private Unacknowledged()
+        {
+        }
 
-            /// <inheritdoc/>
-            public override bool IsModifiedCountAvailable
-            {
-                get { return false; }
-            }
+        /// <inheritdoc/>
+        public override bool IsAcknowledged
+        {
+            get { return false; }
+        }
 
-            /// <inheritdoc/>
-            public override long MatchedCount
-            {
-                get { throw new NotSupportedException("Only acknowledged writes support the MatchedCount property."); }
-            }
+        /// <inheritdoc/>
+        public override bool IsModifiedCountAvailable
+        {
+            get { return false; }
+        }
 
-            /// <inheritdoc/>
-            public override long ModifiedCount
-            {
-                get { throw new NotSupportedException("Only acknowledged writes support the ModifiedCount property."); }
-            }
+        /// <inheritdoc/>
+        public override long MatchedCount
+        {
+            get { throw new NotSupportedException("Only acknowledged writes support the MatchedCount property."); }
+        }
 
-            /// <inheritdoc/>
-            public override BsonValue UpsertedId
-            {
-                get { throw new NotSupportedException("Only acknowledged writes support the UpsertedId property."); }
-            }
+        /// <inheritdoc/>
+        public override long ModifiedCount
+        {
+            get { throw new NotSupportedException("Only acknowledged writes support the ModifiedCount property."); }
+        }
+
+        /// <inheritdoc/>
+        public override BsonValue UpsertedId
+        {
+            get { throw new NotSupportedException("Only acknowledged writes support the UpsertedId property."); }
         }
     }
 }

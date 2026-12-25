@@ -19,106 +19,105 @@ using System.Threading.Tasks;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Driver.Core.Bindings;
+
+internal sealed class SingleServerReadWriteBinding : IReadWriteBinding
 {
-    internal sealed class SingleServerReadWriteBinding : IReadWriteBinding
+    private bool _disposed;
+    private readonly IServer _server;
+
+    public SingleServerReadWriteBinding(IServer server)
     {
-        private bool _disposed;
-        private readonly IServer _server;
+        _server = Ensure.IsNotNull(server, nameof(server));
+    }
 
-        public SingleServerReadWriteBinding(IServer server)
+    public ReadPreference ReadPreference
+    {
+        get { return ReadPreference.Primary; }
+    }
+
+    public void Dispose()
+    {
+        if (!_disposed)
         {
-            _server = Ensure.IsNotNull(server, nameof(server));
+            _disposed = true;
         }
+    }
 
-        public ReadPreference ReadPreference
-        {
-            get { return ReadPreference.Primary; }
-        }
+    public IChannelSourceHandle GetReadChannelSource(OperationContext operationContext)
+    {
+        ThrowIfDisposed();
+        return GetChannelSourceHelper();
+    }
 
-        public void Dispose()
-        {
-            if (!_disposed)
-            {
-                _disposed = true;
-            }
-        }
+    public Task<IChannelSourceHandle> GetReadChannelSourceAsync(OperationContext operationContext)
+    {
+        ThrowIfDisposed();
+        return Task.FromResult(GetChannelSourceHelper());
+    }
 
-        public IChannelSourceHandle GetReadChannelSource(OperationContext operationContext)
-        {
-            ThrowIfDisposed();
-            return GetChannelSourceHelper();
-        }
+    public IChannelSourceHandle GetReadChannelSource(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers)
+    {
+        return GetReadChannelSource(operationContext);
+    }
 
-        public Task<IChannelSourceHandle> GetReadChannelSourceAsync(OperationContext operationContext)
-        {
-            ThrowIfDisposed();
-            return Task.FromResult(GetChannelSourceHelper());
-        }
+    public Task<IChannelSourceHandle> GetReadChannelSourceAsync(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers)
+    {
+        return GetReadChannelSourceAsync(operationContext);
+    }
 
-        public IChannelSourceHandle GetReadChannelSource(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers)
-        {
-            return GetReadChannelSource(operationContext);
-        }
+    public IChannelSourceHandle GetWriteChannelSource(OperationContext operationContext)
+    {
+        ThrowIfDisposed();
+        return GetChannelSourceHelper();
+    }
 
-        public Task<IChannelSourceHandle> GetReadChannelSourceAsync(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers)
-        {
-            return GetReadChannelSourceAsync(operationContext);
-        }
+    public IChannelSourceHandle GetWriteChannelSource(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers)
+    {
+        return GetWriteChannelSource(operationContext);
+    }
 
-        public IChannelSourceHandle GetWriteChannelSource(OperationContext operationContext)
-        {
-            ThrowIfDisposed();
-            return GetChannelSourceHelper();
-        }
+    public IChannelSourceHandle GetWriteChannelSource(OperationContext operationContext, IMayUseSecondaryCriteria mayUseSecondary)
+    {
+        return GetWriteChannelSource(operationContext); // ignore mayUseSecondary
+    }
 
-        public IChannelSourceHandle GetWriteChannelSource(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers)
-        {
-            return GetWriteChannelSource(operationContext);
-        }
+    public IChannelSourceHandle GetWriteChannelSource(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers, IMayUseSecondaryCriteria mayUseSecondary)
+    {
+        return GetWriteChannelSource(operationContext, mayUseSecondary);
+    }
 
-        public IChannelSourceHandle GetWriteChannelSource(OperationContext operationContext, IMayUseSecondaryCriteria mayUseSecondary)
-        {
-            return GetWriteChannelSource(operationContext); // ignore mayUseSecondary
-        }
+    public Task<IChannelSourceHandle> GetWriteChannelSourceAsync(OperationContext operationContext)
+    {
+        ThrowIfDisposed();
+        return Task.FromResult(GetChannelSourceHelper());
+    }
 
-        public IChannelSourceHandle GetWriteChannelSource(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers, IMayUseSecondaryCriteria mayUseSecondary)
-        {
-            return GetWriteChannelSource(operationContext, mayUseSecondary);
-        }
+    public Task<IChannelSourceHandle> GetWriteChannelSourceAsync(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers)
+    {
+        return GetWriteChannelSourceAsync(operationContext);
+    }
 
-        public Task<IChannelSourceHandle> GetWriteChannelSourceAsync(OperationContext operationContext)
-        {
-            ThrowIfDisposed();
-            return Task.FromResult(GetChannelSourceHelper());
-        }
+    public Task<IChannelSourceHandle> GetWriteChannelSourceAsync(OperationContext operationContext, IMayUseSecondaryCriteria mayUseSecondary)
+    {
+        return GetWriteChannelSourceAsync(operationContext); // ignore mayUseSecondary
+    }
 
-        public Task<IChannelSourceHandle> GetWriteChannelSourceAsync(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers)
-        {
-            return GetWriteChannelSourceAsync(operationContext);
-        }
+    public Task<IChannelSourceHandle> GetWriteChannelSourceAsync(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers, IMayUseSecondaryCriteria mayUseSecondary)
+    {
+        return GetWriteChannelSourceAsync(operationContext, mayUseSecondary);
+    }
 
-        public Task<IChannelSourceHandle> GetWriteChannelSourceAsync(OperationContext operationContext, IMayUseSecondaryCriteria mayUseSecondary)
-        {
-            return GetWriteChannelSourceAsync(operationContext); // ignore mayUseSecondary
-        }
+    private IChannelSourceHandle GetChannelSourceHelper()
+    {
+        return new ChannelSourceHandle(new ServerChannelSource(_server));
+    }
 
-        public Task<IChannelSourceHandle> GetWriteChannelSourceAsync(OperationContext operationContext, IReadOnlyCollection<ServerDescription> deprioritizedServers, IMayUseSecondaryCriteria mayUseSecondary)
+    private void ThrowIfDisposed()
+    {
+        if (_disposed)
         {
-            return GetWriteChannelSourceAsync(operationContext, mayUseSecondary);
-        }
-
-        private IChannelSourceHandle GetChannelSourceHelper()
-        {
-            return new ChannelSourceHandle(new ServerChannelSource(_server));
-        }
-
-        private void ThrowIfDisposed()
-        {
-            if (_disposed)
-            {
-                throw new ObjectDisposedException(GetType().FullName);
-            }
+            throw new ObjectDisposedException(GetType().FullName);
         }
     }
 }

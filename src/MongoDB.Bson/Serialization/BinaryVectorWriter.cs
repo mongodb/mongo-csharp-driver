@@ -17,58 +17,57 @@ using System;
 using System.Runtime.InteropServices;
 using MongoDB.Bson.IO;
 
-namespace MongoDB.Bson.Serialization
-{
-    internal static class BinaryVectorWriter
-    {
-        public static byte[] WriteToBytes<TItem>(BinaryVector<TItem> binaryVector)
-            where TItem : struct
-        {
-            byte padding = 0;
-            if (binaryVector is BinaryVectorPackedBit binaryVectorPackedBit)
-            {
-                padding = binaryVectorPackedBit.Padding;
-            }
+namespace MongoDB.Bson.Serialization;
 
-            return WriteToBytes(binaryVector.Data.Span, binaryVector.DataType, padding);
+internal static class BinaryVectorWriter
+{
+    public static byte[] WriteToBytes<TItem>(BinaryVector<TItem> binaryVector)
+        where TItem : struct
+    {
+        byte padding = 0;
+        if (binaryVector is BinaryVectorPackedBit binaryVectorPackedBit)
+        {
+            padding = binaryVectorPackedBit.Padding;
         }
 
-        public static byte[] WriteToBytes<TItem>(ReadOnlySpan<TItem> vectorData, BinaryVectorDataType binaryVectorDataType, byte padding)
-            where TItem : struct
+        return WriteToBytes(binaryVector.Data.Span, binaryVector.DataType, padding);
+    }
+
+    public static byte[] WriteToBytes<TItem>(ReadOnlySpan<TItem> vectorData, BinaryVectorDataType binaryVectorDataType, byte padding)
+        where TItem : struct
+    {
+        switch (binaryVectorDataType)
         {
-            switch (binaryVectorDataType)
-            {
-                case BinaryVectorDataType.Float32:
-                    var length = vectorData.Length * 4;
-                    var result = new byte[2 + length];
-                    result[0] = (byte)binaryVectorDataType;
-                    result[1] = padding;
+            case BinaryVectorDataType.Float32:
+                var length = vectorData.Length * 4;
+                var result = new byte[2 + length];
+                result[0] = (byte)binaryVectorDataType;
+                result[1] = padding;
 
-                    var floatSpan = MemoryMarshal.Cast<TItem, float>(vectorData);
-                    var floatOutput = result.AsSpan(2);
+                var floatSpan = MemoryMarshal.Cast<TItem, float>(vectorData);
+                var floatOutput = result.AsSpan(2);
 
-                    if (BitConverter.IsLittleEndian)
+                if (BitConverter.IsLittleEndian)
+                {
+                    MemoryMarshal.Cast<float, byte>(floatSpan).CopyTo(floatOutput);
+                }
+                else
+                {
+                    for (int i = 0; i < floatSpan.Length; i++)
                     {
-                        MemoryMarshal.Cast<float, byte>(floatSpan).CopyTo(floatOutput);
+                        BinaryPrimitivesCompat.WriteSingleLittleEndian(floatOutput.Slice(i * 4, 4), floatSpan[i]);
                     }
-                    else
-                    {
-                        for (int i = 0; i < floatSpan.Length; i++)
-                        {
-                            BinaryPrimitivesCompat.WriteSingleLittleEndian(floatOutput.Slice(i * 4, 4), floatSpan[i]);
-                        }
-                    }
+                }
 
-                    return result;
+                return result;
 
-                case BinaryVectorDataType.Int8:
-                case BinaryVectorDataType.PackedBit:
-                    var vectorDataBytes = MemoryMarshal.Cast<TItem, byte>(vectorData);
-                    return [(byte)binaryVectorDataType, padding, .. vectorDataBytes];
+            case BinaryVectorDataType.Int8:
+            case BinaryVectorDataType.PackedBit:
+                var vectorDataBytes = MemoryMarshal.Cast<TItem, byte>(vectorData);
+                return [(byte)binaryVectorDataType, padding, .. vectorDataBytes];
 
-                default:
-                    throw new NotSupportedException($"Binary vector serialization is not supported for {binaryVectorDataType}.");
-            }
+            default:
+                throw new NotSupportedException($"Binary vector serialization is not supported for {binaryVectorDataType}.");
         }
     }
 }

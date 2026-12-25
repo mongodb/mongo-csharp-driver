@@ -16,97 +16,91 @@
 using System;
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Bson.IO
+namespace MongoDB.Bson.IO;
+
+/// <summary>
+/// Represents settings for a BsonWriter.
+/// </summary>
+public abstract class BsonWriterSettings
 {
+    private bool _isFrozen;
+    private int _maxSerializationDepth = BsonSerializationDomain.Default.BsonDefaults.MaxSerializationDepth;
+
     /// <summary>
-    /// Represents settings for a BsonWriter.
+    /// Initializes a new instance of the BsonWriterSettings class.
     /// </summary>
-    public abstract class BsonWriterSettings
+    protected BsonWriterSettings()
     {
-        // private fields
-        private bool _isFrozen;
-        private int _maxSerializationDepth = BsonSerializationDomain.Default.BsonDefaults.MaxSerializationDepth;
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the BsonWriterSettings class.
-        /// </summary>
-        protected BsonWriterSettings()
+    /// <summary>
+    /// Gets whether the settings are frozen.
+    /// </summary>
+    public bool IsFrozen
+    {
+        get { return _isFrozen; }
+    }
+
+    /// <summary>
+    /// Gets or sets the max serialization depth allowed (used to detect circular references).
+    /// </summary>
+    public int MaxSerializationDepth
+    {
+        get { return _maxSerializationDepth; }
+        set
         {
+            if (_isFrozen) { ThrowFrozenException(); }
+            _maxSerializationDepth = value;
         }
+    }
 
-        // public properties
-        /// <summary>
-        /// Gets whether the settings are frozen.
-        /// </summary>
-        public bool IsFrozen
-        {
-            get { return _isFrozen; }
-        }
+    /// <summary>
+    /// Creates a clone of the settings.
+    /// </summary>
+    /// <returns>A clone of the settings.</returns>
+    public BsonWriterSettings Clone()
+    {
+        return CloneImplementation();
+    }
 
-        /// <summary>
-        /// Gets or sets the max serialization depth allowed (used to detect circular references).
-        /// </summary>
-        public int MaxSerializationDepth
-        {
-            get { return _maxSerializationDepth; }
-            set
-            {
-                if (_isFrozen) { ThrowFrozenException(); }
-                _maxSerializationDepth = value;
-            }
-        }
+    /// <summary>
+    /// Freezes the settings.
+    /// </summary>
+    /// <returns>The frozen settings.</returns>
+    public BsonWriterSettings Freeze()
+    {
+        _isFrozen = true;
+        return this;
+    }
 
-        // public methods
-        /// <summary>
-        /// Creates a clone of the settings.
-        /// </summary>
-        /// <returns>A clone of the settings.</returns>
-        public BsonWriterSettings Clone()
+    /// <summary>
+    /// Returns a frozen copy of the settings.
+    /// </summary>
+    /// <returns>A frozen copy of the settings.</returns>
+    public BsonWriterSettings FrozenCopy()
+    {
+        if (_isFrozen)
         {
-            return CloneImplementation();
-        }
-
-        /// <summary>
-        /// Freezes the settings.
-        /// </summary>
-        /// <returns>The frozen settings.</returns>
-        public BsonWriterSettings Freeze()
-        {
-            _isFrozen = true;
             return this;
         }
-
-        /// <summary>
-        /// Returns a frozen copy of the settings.
-        /// </summary>
-        /// <returns>A frozen copy of the settings.</returns>
-        public BsonWriterSettings FrozenCopy()
+        else
         {
-            if (_isFrozen)
-            {
-                return this;
-            }
-            else
-            {
-                return Clone().Freeze();
-            }
+            return Clone().Freeze();
         }
+    }
 
-        // protected methods
-        /// <summary>
-        /// Creates a clone of the settings.
-        /// </summary>
-        /// <returns>A clone of the settings.</returns>
-        protected abstract BsonWriterSettings CloneImplementation();
+    /// <summary>
+    /// Creates a clone of the settings.
+    /// </summary>
+    /// <returns>A clone of the settings.</returns>
+    protected abstract BsonWriterSettings CloneImplementation();
 
-        /// <summary>
-        /// Throws an InvalidOperationException when an attempt is made to change a setting after the settings are frozen.
-        /// </summary>
-        protected void ThrowFrozenException()
-        {
-            var message = string.Format("{0} is frozen.", GetType().Name);
-            throw new InvalidOperationException(message);
-        }
+    /// <summary>
+    /// Throws an InvalidOperationException when an attempt is made to change a setting after the settings are frozen.
+    /// </summary>
+    protected void ThrowFrozenException()
+    {
+        var message = string.Format("{0} is frozen.", GetType().Name);
+        throw new InvalidOperationException(message);
     }
 }

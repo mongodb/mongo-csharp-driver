@@ -21,112 +21,106 @@ using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+public sealed class JsonDrivenUpdateManyTest : JsonDrivenCollectionTest
 {
-    public sealed class JsonDrivenUpdateManyTest : JsonDrivenCollectionTest
+    private FilterDefinition<BsonDocument> _filter;
+    private readonly UpdateOptions<BsonDocument> _options = new();
+    private UpdateResult _result;
+    private UpdateDefinition<BsonDocument> _update;
+    private IClientSessionHandle _session;
+
+    public JsonDrivenUpdateManyTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
+        : base(collection, objectMap)
     {
-        // private fields
-        private FilterDefinition<BsonDocument> _filter;
-        private readonly UpdateOptions<BsonDocument> _options = new();
-        private UpdateResult _result;
-        private UpdateDefinition<BsonDocument> _update;
-        private IClientSessionHandle _session;
+    }
 
-        // public constructors
-        public JsonDrivenUpdateManyTest(IMongoCollection<BsonDocument> collection, Dictionary<string, object> objectMap)
-            : base(collection, objectMap)
+    public override void Arrange(BsonDocument document)
+    {
+        JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "collectionOptions", "arguments", "result");
+        base.Arrange(document);
+    }
+
+    protected override void AssertResult()
+    {
+        foreach (var aspect in _expectedResult.AsBsonDocument)
         {
+            AssertResultAspect(aspect.Name, aspect.Value);
+        }
+    }
+
+    protected override void CallMethod(CancellationToken cancellationToken)
+    {
+        if (_session == null)
+        {
+            _result = _collection.UpdateMany(_filter, _update, _options, cancellationToken);
+        }
+        else
+        {
+            _result = _collection.UpdateMany(_session, _filter, _update, _options, cancellationToken);
+        }
+    }
+
+    protected override async Task CallMethodAsync(CancellationToken cancellationToken)
+    {
+        if (_session == null)
+        {
+            _result = await _collection.UpdateManyAsync(_filter, _update, _options, cancellationToken).ConfigureAwait(false);
+        }
+        else
+        {
+            _result = await _collection.UpdateManyAsync(_session, _filter, _update, _options, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    protected override void SetArgument(string name, BsonValue value)
+    {
+        switch (name)
+        {
+            case "filter":
+                _filter = new BsonDocumentFilterDefinition<BsonDocument>(value.AsBsonDocument);
+                return;
+
+            case "session":
+                _session = (IClientSessionHandle)_objectMap[value.AsString];
+                return;
+
+            case "update":
+                _update = new BsonDocumentUpdateDefinition<BsonDocument>(value.AsBsonDocument);
+                return;
+
+            case "upsert":
+                _options.IsUpsert = value.ToBoolean();
+                return;
         }
 
-        // public methods
-        public override void Arrange(BsonDocument document)
+        base.SetArgument(name, value);
+    }
+
+    private void AssertResultAspect(string name, BsonValue expectedValue)
+    {
+        switch (name)
         {
-            JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "collectionOptions", "arguments", "result");
-            base.Arrange(document);
-        }
+            case "matchedCount":
+                _result.MatchedCount.Should().Be(expectedValue.ToInt64());
+                break;
 
-        // protected methods
-        protected override void AssertResult()
-        {
-            foreach (var aspect in _expectedResult.AsBsonDocument)
-            {
-                AssertResultAspect(aspect.Name, aspect.Value);
-            }
-        }
+            case "modifiedCount":
+                _result.ModifiedCount.Should().Be(expectedValue.ToInt64());
+                break;
 
-        protected override void CallMethod(CancellationToken cancellationToken)
-        {
-            if (_session == null)
-            {
-                _result = _collection.UpdateMany(_filter, _update, _options, cancellationToken);
-            }
-            else
-            {
-                _result = _collection.UpdateMany(_session, _filter, _update, _options, cancellationToken);
-            }
-        }
+            case "upsertedCount":
+                var upsertedCount = _result.UpsertedId == null ? 0 : 1;
+                upsertedCount.Should().Be(expectedValue.ToInt32());
+                break;
 
-        protected override async Task CallMethodAsync(CancellationToken cancellationToken)
-        {
-            if (_session == null)
-            {
-                _result = await _collection.UpdateManyAsync(_filter, _update, _options, cancellationToken).ConfigureAwait(false);
-            }
-            else
-            {
-                _result = await _collection.UpdateManyAsync(_session, _filter, _update, _options, cancellationToken).ConfigureAwait(false);
-            }
-        }
+            case "upsertedId":
+                _result.UpsertedId.Should().Be(expectedValue);
+                break;
 
-        protected override void SetArgument(string name, BsonValue value)
-        {
-            switch (name)
-            {
-                case "filter":
-                    _filter = new BsonDocumentFilterDefinition<BsonDocument>(value.AsBsonDocument);
-                    return;
-
-                case "session":
-                    _session = (IClientSessionHandle)_objectMap[value.AsString];
-                    return;
-
-                case "update":
-                    _update = new BsonDocumentUpdateDefinition<BsonDocument>(value.AsBsonDocument);
-                    return;
-
-                case "upsert":
-                    _options.IsUpsert = value.ToBoolean();
-                    return;
-            }
-
-            base.SetArgument(name, value);
-        }
-
-        // private methods
-        private void AssertResultAspect(string name, BsonValue expectedValue)
-        {
-            switch (name)
-            {
-                case "matchedCount":
-                    _result.MatchedCount.Should().Be(expectedValue.ToInt64());
-                    break;
-
-                case "modifiedCount":
-                    _result.ModifiedCount.Should().Be(expectedValue.ToInt64());
-                    break;
-
-                case "upsertedCount":
-                    var upsertedCount = _result.UpsertedId == null ? 0 : 1;
-                    upsertedCount.Should().Be(expectedValue.ToInt32());
-                    break;
-
-                case "upsertedId":
-                    _result.UpsertedId.Should().Be(expectedValue);
-                    break;
-
-                default:
-                    throw new FormatException($"Invalid UpdateMany result aspect: {name}.");
-            }
+            default:
+                throw new FormatException($"Invalid UpdateMany result aspect: {name}.");
         }
     }
 }

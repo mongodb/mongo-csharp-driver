@@ -21,97 +21,96 @@ using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Bson.Serialization.Options;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization
+namespace MongoDB.Bson.Tests.Serialization;
+
+public class AnimalHierarchyWithAttributesTests
 {
-    public class AnimalHierarchyWithAttributesTests
+    [BsonDiscriminator(RootClass = true)]
+    [BsonKnownTypes(typeof(Bear), typeof(Cat))]
+    public abstract class Animal
     {
-        [BsonDiscriminator(RootClass = true)]
-        [BsonKnownTypes(typeof(Bear), typeof(Cat))]
-        public abstract class Animal
+        public ObjectId Id { get; set; }
+        public int Age { get; set; }
+        public string Name { get; set; }
+    }
+
+    public class Bear : Animal
+    {
+    }
+
+    [BsonKnownTypes(typeof(Tiger), typeof(Lion))]
+    public abstract class Cat : Animal
+    {
+    }
+
+    public class Tiger : Cat
+    {
+    }
+
+    public class Lion : Cat
+    {
+    }
+
+    [Fact]
+    public void TestDeserializeBear()
+    {
+        var document = new BsonDocument
         {
-            public ObjectId Id { get; set; }
-            public int Age { get; set; }
-            public string Name { get; set; }
-        }
+            { "_id", ObjectId.Empty },
+            { "_t", new BsonArray { "Animal", "Bear" } },
+            { "Age", 123 },
+            { "Name", "Panda Bear" }
+        };
 
-        public class Bear : Animal
+        var bson = document.ToBson();
+        var rehydrated = (Bear)BsonSerializer.Deserialize<Animal>(bson);
+        Assert.IsType<Bear>(rehydrated);
+
+        var json = rehydrated.ToJson<Animal>(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell }, args: new BsonSerializationArgs { SerializeIdFirst = true });
+        var expected = "{ '_id' : ObjectId('000000000000000000000000'), '_t' : ['Animal', 'Bear'], 'Age' : 123, 'Name' : 'Panda Bear' }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson<Animal>(args: new BsonSerializationArgs { SerializeIdFirst = true })));
+    }
+
+    [Fact]
+    public void TestDeserializeTiger()
+    {
+        var document = new BsonDocument
         {
-        }
+            { "_id", ObjectId.Empty },
+            { "_t", new BsonArray { "Animal", "Cat", "Tiger" } },
+            { "Age", 234 },
+            { "Name", "Striped Tiger" }
+        };
 
-        [BsonKnownTypes(typeof(Tiger), typeof(Lion))]
-        public abstract class Cat : Animal
+        var bson = document.ToBson();
+        var rehydrated = (Tiger)BsonSerializer.Deserialize<Animal>(bson);
+        Assert.IsType<Tiger>(rehydrated);
+
+        var json = rehydrated.ToJson<Animal>(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell }, args: new BsonSerializationArgs { SerializeIdFirst = true });
+        var expected = "{ '_id' : ObjectId('000000000000000000000000'), '_t' : ['Animal', 'Cat', 'Tiger'], 'Age' : 234, 'Name' : 'Striped Tiger' }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson<Animal>(args: new BsonSerializationArgs { SerializeIdFirst = true })));
+    }
+
+    [Fact]
+    public void TestDeserializeLion()
+    {
+        var document = new BsonDocument
         {
-        }
+            { "_id", ObjectId.Empty },
+            { "_t", new BsonArray { "Animal", "Cat", "Lion" } },
+            { "Age", 234 },
+            { "Name", "King Lion" }
+        };
 
-        public class Tiger : Cat
-        {
-        }
+        var bson = document.ToBson();
+        var rehydrated = (Lion)BsonSerializer.Deserialize<Animal>(bson);
+        Assert.IsType<Lion>(rehydrated);
 
-        public class Lion : Cat
-        {
-        }
-
-        [Fact]
-        public void TestDeserializeBear()
-        {
-            var document = new BsonDocument
-            {
-                { "_id", ObjectId.Empty },
-                { "_t", new BsonArray { "Animal", "Bear" } },
-                { "Age", 123 },
-                { "Name", "Panda Bear" }
-            };
-
-            var bson = document.ToBson();
-            var rehydrated = (Bear)BsonSerializer.Deserialize<Animal>(bson);
-            Assert.IsType<Bear>(rehydrated);
-
-            var json = rehydrated.ToJson<Animal>(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell }, args: new BsonSerializationArgs { SerializeIdFirst = true });
-            var expected = "{ '_id' : ObjectId('000000000000000000000000'), '_t' : ['Animal', 'Bear'], 'Age' : 123, 'Name' : 'Panda Bear' }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson<Animal>(args: new BsonSerializationArgs { SerializeIdFirst = true })));
-        }
-
-        [Fact]
-        public void TestDeserializeTiger()
-        {
-            var document = new BsonDocument
-            {
-                { "_id", ObjectId.Empty },
-                { "_t", new BsonArray { "Animal", "Cat", "Tiger" } },
-                { "Age", 234 },
-                { "Name", "Striped Tiger" }
-            };
-
-            var bson = document.ToBson();
-            var rehydrated = (Tiger)BsonSerializer.Deserialize<Animal>(bson);
-            Assert.IsType<Tiger>(rehydrated);
-
-            var json = rehydrated.ToJson<Animal>(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell }, args: new BsonSerializationArgs { SerializeIdFirst = true });
-            var expected = "{ '_id' : ObjectId('000000000000000000000000'), '_t' : ['Animal', 'Cat', 'Tiger'], 'Age' : 234, 'Name' : 'Striped Tiger' }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson<Animal>(args: new BsonSerializationArgs { SerializeIdFirst = true })));
-        }
-
-        [Fact]
-        public void TestDeserializeLion()
-        {
-            var document = new BsonDocument
-            {
-                { "_id", ObjectId.Empty },
-                { "_t", new BsonArray { "Animal", "Cat", "Lion" } },
-                { "Age", 234 },
-                { "Name", "King Lion" }
-            };
-
-            var bson = document.ToBson();
-            var rehydrated = (Lion)BsonSerializer.Deserialize<Animal>(bson);
-            Assert.IsType<Lion>(rehydrated);
-
-            var json = rehydrated.ToJson<Animal>(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell }, args: new BsonSerializationArgs { SerializeIdFirst = true });
-            var expected = "{ '_id' : ObjectId('000000000000000000000000'), '_t' : ['Animal', 'Cat', 'Lion'], 'Age' : 234, 'Name' : 'King Lion' }".Replace("'", "\"");
-            Assert.Equal(expected, json);
-            Assert.True(bson.SequenceEqual(rehydrated.ToBson<Animal>(args: new BsonSerializationArgs { SerializeIdFirst = true })));
-        }
+        var json = rehydrated.ToJson<Animal>(writerSettings: new JsonWriterSettings { OutputMode = JsonOutputMode.Shell }, args: new BsonSerializationArgs { SerializeIdFirst = true });
+        var expected = "{ '_id' : ObjectId('000000000000000000000000'), '_t' : ['Animal', 'Cat', 'Lion'], 'Age' : 234, 'Name' : 'King Lion' }".Replace("'", "\"");
+        Assert.Equal(expected, json);
+        Assert.True(bson.SequenceEqual(rehydrated.ToBson<Animal>(args: new BsonSerializationArgs { SerializeIdFirst = true })));
     }
 }

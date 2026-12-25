@@ -16,35 +16,34 @@
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+
+internal class AstWindow
 {
-    internal class AstWindow
+    private readonly BsonValue _lowerBoundary;
+    private readonly string _type;
+    private readonly string _unit;
+    private readonly BsonValue _upperBoundary;
+
+    public AstWindow(string type, BsonValue lowerBoundary, BsonValue upperBoundary, string unit)
     {
-        private readonly BsonValue _lowerBoundary;
-        private readonly string _type;
-        private readonly string _unit;
-        private readonly BsonValue _upperBoundary;
+        _type = Ensure.IsNotNull(type, nameof(type));
+        _lowerBoundary = Ensure.IsNotNull(lowerBoundary, nameof(lowerBoundary));
+        _upperBoundary = Ensure.IsNotNull(upperBoundary, nameof(upperBoundary));
+        _unit = unit; // optional
+    }
 
-        public AstWindow(string type, BsonValue lowerBoundary, BsonValue upperBoundary, string unit)
+    public BsonValue LowerBoundary => _lowerBoundary;
+    public string Type => _type;
+    public string Unit => _unit;
+    public BsonValue UpperBoundary => _upperBoundary;
+
+    public BsonDocument Render()
+    {
+        return new BsonDocument
         {
-            _type = Ensure.IsNotNull(type, nameof(type));
-            _lowerBoundary = Ensure.IsNotNull(lowerBoundary, nameof(lowerBoundary));
-            _upperBoundary = Ensure.IsNotNull(upperBoundary, nameof(upperBoundary));
-            _unit = unit; // optional
-        }
-
-        public BsonValue LowerBoundary => _lowerBoundary;
-        public string Type => _type;
-        public string Unit => _unit;
-        public BsonValue UpperBoundary => _upperBoundary;
-
-        public BsonDocument Render()
-        {
-            return new BsonDocument
-            {
-                { _type, new BsonArray { _lowerBoundary, _upperBoundary } },
-                { "unit", _unit, _unit != null }
-            };
-        }
+            { _type, new BsonArray { _lowerBoundary, _upperBoundary } },
+            { "unit", _unit, _unit != null }
+        };
     }
 }

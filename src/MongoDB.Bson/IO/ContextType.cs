@@ -13,32 +13,31 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.IO
+namespace MongoDB.Bson.IO;
+
+/// <summary>
+/// Used by BsonReaders and BsonWriters to represent the current context.
+/// </summary>
+public enum ContextType
 {
     /// <summary>
-    /// Used by BsonReaders and BsonWriters to represent the current context.
+    /// The top level of a BSON document.
     /// </summary>
-    public enum ContextType
-    {
-        /// <summary>
-        /// The top level of a BSON document.
-        /// </summary>
-        TopLevel,
-        /// <summary>
-        /// A (possibly embedded) BSON document.
-        /// </summary>
-        Document,
-        /// <summary>
-        /// A BSON array.
-        /// </summary>
-        Array,
-        /// <summary>
-        /// A JavaScriptWithScope BSON value.
-        /// </summary>
-        JavaScriptWithScope,
-        /// <summary>
-        /// The scope document of a JavaScriptWithScope BSON value.
-        /// </summary>
-        ScopeDocument
-    }
+    TopLevel,
+    /// <summary>
+    /// A (possibly embedded) BSON document.
+    /// </summary>
+    Document,
+    /// <summary>
+    /// A BSON array.
+    /// </summary>
+    Array,
+    /// <summary>
+    /// A JavaScriptWithScope BSON value.
+    /// </summary>
+    JavaScriptWithScope,
+    /// <summary>
+    /// The scope document of a JavaScriptWithScope BSON value.
+    /// </summary>
+    ScopeDocument
 }

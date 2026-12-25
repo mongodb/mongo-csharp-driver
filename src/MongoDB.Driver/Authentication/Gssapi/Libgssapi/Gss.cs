@@ -16,50 +16,49 @@
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 
-namespace MongoDB.Driver.Authentication.Gssapi.Libgssapi
+namespace MongoDB.Driver.Authentication.Gssapi.Libgssapi;
+
+internal static class Gss
 {
-    internal static class Gss
+    public static void ThrowIfError(uint majorStatus, uint minorStatus)
     {
-        public static void ThrowIfError(uint majorStatus, uint minorStatus)
+        var majorMessages = new List<string>();
+        var minorMessages = new List<string>();
+
+        if (majorStatus != (uint)GssStatus.GSS_S_COMPLETE && majorStatus != (uint)GssStatus.GSS_S_CONTINUE_NEEDED)
         {
-            var majorMessages = new List<string>();
-            var minorMessages = new List<string>();
-
-            if (majorStatus != (uint)GssStatus.GSS_S_COMPLETE && majorStatus != (uint)GssStatus.GSS_S_CONTINUE_NEEDED)
+            uint messageContext;
+            do
             {
-                uint messageContext;
-                do
+                using var outputBuffer = new GssOutputBuffer();
+                var localMajorStatus = NativeMethods.gss_display_status(out _, majorStatus, GssCode.GSS_C_GSS_CODE, in Oid.GSS_C_NO_OID, out messageContext, outputBuffer);
+                if (localMajorStatus != 0)
                 {
-                    using var outputBuffer = new GssOutputBuffer();
-                    var localMajorStatus = NativeMethods.gss_display_status(out _, majorStatus, GssCode.GSS_C_GSS_CODE, in Oid.GSS_C_NO_OID, out messageContext, outputBuffer);
-                    if (localMajorStatus != 0)
-                    {
-                        throw new LibgssapiException($"Error encountered while attempting to convert majorStatus to textual description. majorStatus: {majorStatus} minorStatus: {minorStatus}.");
-                    }
-                    majorMessages.Add(Marshal.PtrToStringAnsi(outputBuffer.Value));
-                } while (messageContext != 0);
-            }
+                    throw new LibgssapiException($"Error encountered while attempting to convert majorStatus to textual description. majorStatus: {majorStatus} minorStatus: {minorStatus}.");
+                }
+                majorMessages.Add(Marshal.PtrToStringAnsi(outputBuffer.Value));
+            } while (messageContext != 0);
+        }
 
-            if (minorStatus != 0)
+        if (minorStatus != 0)
+        {
+            uint messageContext;
+            do
             {
-                uint messageContext;
-                do
+                using var outputBuffer = new GssOutputBuffer();
+                var localMajorStatus = NativeMethods.gss_display_status(out _, minorStatus, GssCode.GSS_C_MECH_CODE, in Oid.GSS_C_NO_OID, out messageContext, outputBuffer);
+                if (localMajorStatus != 0)
                 {
-                    using var outputBuffer = new GssOutputBuffer();
-                    var localMajorStatus = NativeMethods.gss_display_status(out _, minorStatus, GssCode.GSS_C_MECH_CODE, in Oid.GSS_C_NO_OID, out messageContext, outputBuffer);
-                    if (localMajorStatus != 0)
-                    {
-                        throw new LibgssapiException($"Error encountered while attempting to convert minorStatus to textual description. majorStatus: {majorStatus} minorStatus: {minorStatus}.");
-                    }
-                    minorMessages.Add(Marshal.PtrToStringAnsi(outputBuffer.Value));
-                } while (messageContext != 0);
-            }
+                    throw new LibgssapiException($"Error encountered while attempting to convert minorStatus to textual description. majorStatus: {majorStatus} minorStatus: {minorStatus}.");
+                }
+                minorMessages.Add(Marshal.PtrToStringAnsi(outputBuffer.Value));
+            } while (messageContext != 0);
+        }
 
-            if (majorMessages.Count > 0 || minorMessages.Count > 0)
-            {
-                var message = $"Libgssapi failure - majorStatus: {string.Join("; ", majorMessages)}; minorStatus: {string.Join("; ", minorMessages)}";
-                throw new LibgssapiException(message);
-            }
+        if (majorMessages.Count > 0 || minorMessages.Count > 0)
+        {
+            var message = $"Libgssapi failure - majorStatus: {string.Join("; ", majorMessages)}; minorStatus: {string.Join("; ", minorMessages)}";
+            throw new LibgssapiException(message);
         }
     }
 }

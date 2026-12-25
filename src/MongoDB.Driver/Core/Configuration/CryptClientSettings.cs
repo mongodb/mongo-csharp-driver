@@ -18,131 +18,129 @@ using System.Collections.Generic;
 using MongoDB.Bson;
 using MongoDB.Driver.Encryption;
 
-namespace MongoDB.Driver.Core.Configuration
+namespace MongoDB.Driver.Core.Configuration;
+
+/// <summary>
+/// Represents settings for a crypt client.
+/// </summary>
+public sealed class CryptClientSettings
 {
     /// <summary>
-    /// Represents settings for a crypt client.
+    /// Gets a value indicating whether query analysis should be bypassed.
     /// </summary>
-    public sealed class CryptClientSettings
+    public bool? BypassQueryAnalysis { get; }
+
+    /// <summary>
+    /// Gets the crypt shared library path.
+    /// </summary>
+    public string CryptSharedLibPath { get; }
+
+    /// <summary>
+    /// Gets the crypt shared library search path.
+    /// </summary>
+    public string CryptSharedLibSearchPath { get; }
+
+    /// <summary>
+    /// Gets the data encryption key cache expiration time.
+    /// </summary>
+    public TimeSpan? KeyExpiration { get; }
+
+    /// <summary>
+    /// Gets the encrypted fields map.
+    /// </summary>
+    public IReadOnlyDictionary<string, BsonDocument> EncryptedFieldsMap { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether crypt shared library is required.
+    /// </summary>
+    public bool? IsCryptSharedLibRequired { get; }
+
+    /// <summary>
+    /// Gets the KMS providers.
+    /// </summary>
+    public IReadOnlyDictionary<string, IReadOnlyDictionary<string, object>> KmsProviders { get; }
+
+    /// <summary>
+    /// Gets the schema map.
+    /// </summary>
+    public IReadOnlyDictionary<string, BsonDocument> SchemaMap { get; }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="CryptClientSettings"/> class.
+    /// </summary>
+    /// <param name="bypassQueryAnalysis">The bypass query analysis.</param>
+    /// <param name="cryptSharedLibPath">The crypt shared library library path.</param>
+    /// <param name="cryptSharedLibSearchPath">The crypt shared library search path.</param>
+    /// <param name="encryptedFieldsMap">The encrypted fields map.</param>
+    /// <param name="isCryptSharedLibRequired">Value indicating whether crypt shared library is required.</param>
+    /// <param name="kmsProviders">The KMS providers.</param>
+    /// <param name="schemaMap">The schema map.</param>
+    public CryptClientSettings(
+        bool? bypassQueryAnalysis,
+        string cryptSharedLibPath,
+        string cryptSharedLibSearchPath,
+        IReadOnlyDictionary<string, BsonDocument> encryptedFieldsMap,
+        bool? isCryptSharedLibRequired,
+        IReadOnlyDictionary<string, IReadOnlyDictionary<string, object>> kmsProviders,
+        IReadOnlyDictionary<string, BsonDocument> schemaMap)
+        : this(bypassQueryAnalysis, cryptSharedLibPath, cryptSharedLibSearchPath, encryptedFieldsMap,
+            isCryptSharedLibRequired, kmsProviders, schemaMap, keyExpiration: null)
     {
-        /// <summary>
-        /// Gets a value indicating whether query analysis should be bypassed.
-        /// </summary>
-        public bool? BypassQueryAnalysis { get; }
+    }
 
-        /// <summary>
-        /// Gets the crypt shared library path.
-        /// </summary>
-        public string CryptSharedLibPath { get; }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="CryptClientSettings"/> class.
+    /// </summary>
+    /// <param name="bypassQueryAnalysis">The bypass query analysis.</param>
+    /// <param name="cryptSharedLibPath">The crypt shared library library path.</param>
+    /// <param name="cryptSharedLibSearchPath">The crypt shared library search path.</param>
+    /// <param name="encryptedFieldsMap">The encrypted fields map.</param>
+    /// <param name="isCryptSharedLibRequired">Value indicating whether crypt shared library is required.</param>
+    /// <param name="kmsProviders">The KMS providers.</param>
+    /// <param name="schemaMap">The schema map.</param>
+    /// <param name="keyExpiration">The data encryption key cache expiration time.</param>
+    public CryptClientSettings(
+        bool? bypassQueryAnalysis,
+        string cryptSharedLibPath,
+        string cryptSharedLibSearchPath,
+        IReadOnlyDictionary<string, BsonDocument> encryptedFieldsMap,
+        bool? isCryptSharedLibRequired,
+        IReadOnlyDictionary<string, IReadOnlyDictionary<string, object>> kmsProviders,
+        IReadOnlyDictionary<string, BsonDocument> schemaMap,
+        TimeSpan? keyExpiration)
+    {
+        BypassQueryAnalysis = bypassQueryAnalysis;
+        CryptSharedLibPath = cryptSharedLibPath;
+        CryptSharedLibSearchPath = cryptSharedLibSearchPath;
+        EncryptedFieldsMap = encryptedFieldsMap;
+        IsCryptSharedLibRequired = isCryptSharedLibRequired;
+        KmsProviders = kmsProviders;
+        SchemaMap = schemaMap;
+        KeyExpiration = keyExpiration;
+    }
 
-        /// <summary>
-        /// Gets the crypt shared library search path.
-        /// </summary>
-        public string CryptSharedLibSearchPath { get; }
+    /// <inheritdoc/>
+    public override int GetHashCode()
+    {
+        return base.GetHashCode();
+    }
 
-        /// <summary>
-        /// Gets the data encryption key cache expiration time.
-        /// </summary>
-        public TimeSpan? KeyExpiration { get; }
-
-        /// <summary>
-        /// Gets the encrypted fields map.
-        /// </summary>
-        public IReadOnlyDictionary<string, BsonDocument> EncryptedFieldsMap { get; }
-
-        /// <summary>
-        /// Gets a value indicating whether crypt shared library is required.
-        /// </summary>
-        public bool? IsCryptSharedLibRequired { get; }
-
-        /// <summary>
-        /// Gets the KMS providers.
-        /// </summary>
-        public IReadOnlyDictionary<string, IReadOnlyDictionary<string, object>> KmsProviders { get; }
-
-        /// <summary>
-        /// Gets the schema map.
-        /// </summary>
-        public IReadOnlyDictionary<string, BsonDocument> SchemaMap { get; }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="CryptClientSettings"/> class.
-        /// </summary>
-        /// <param name="bypassQueryAnalysis">The bypass query analysis.</param>
-        /// <param name="cryptSharedLibPath">The crypt shared library library path.</param>
-        /// <param name="cryptSharedLibSearchPath">The crypt shared library search path.</param>
-        /// <param name="encryptedFieldsMap">The encrypted fields map.</param>
-        /// <param name="isCryptSharedLibRequired">Value indicating whether crypt shared library is required.</param>
-        /// <param name="kmsProviders">The KMS providers.</param>
-        /// <param name="schemaMap">The schema map.</param>
-        public CryptClientSettings(
-            bool? bypassQueryAnalysis,
-            string cryptSharedLibPath,
-            string cryptSharedLibSearchPath,
-            IReadOnlyDictionary<string, BsonDocument> encryptedFieldsMap,
-            bool? isCryptSharedLibRequired,
-            IReadOnlyDictionary<string, IReadOnlyDictionary<string, object>> kmsProviders,
-            IReadOnlyDictionary<string, BsonDocument> schemaMap)
-            : this(bypassQueryAnalysis, cryptSharedLibPath, cryptSharedLibSearchPath, encryptedFieldsMap,
-                isCryptSharedLibRequired, kmsProviders, schemaMap, keyExpiration: null)
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        if (!(obj is CryptClientSettings rhs))
         {
+            return false;
         }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="CryptClientSettings"/> class.
-        /// </summary>
-        /// <param name="bypassQueryAnalysis">The bypass query analysis.</param>
-        /// <param name="cryptSharedLibPath">The crypt shared library library path.</param>
-        /// <param name="cryptSharedLibSearchPath">The crypt shared library search path.</param>
-        /// <param name="encryptedFieldsMap">The encrypted fields map.</param>
-        /// <param name="isCryptSharedLibRequired">Value indicating whether crypt shared library is required.</param>
-        /// <param name="kmsProviders">The KMS providers.</param>
-        /// <param name="schemaMap">The schema map.</param>
-        /// <param name="keyExpiration">The data encryption key cache expiration time.</param>
-        public CryptClientSettings(
-            bool? bypassQueryAnalysis,
-            string cryptSharedLibPath,
-            string cryptSharedLibSearchPath,
-            IReadOnlyDictionary<string, BsonDocument> encryptedFieldsMap,
-            bool? isCryptSharedLibRequired,
-            IReadOnlyDictionary<string, IReadOnlyDictionary<string, object>> kmsProviders,
-            IReadOnlyDictionary<string, BsonDocument> schemaMap,
-            TimeSpan? keyExpiration)
-        {
-            BypassQueryAnalysis = bypassQueryAnalysis;
-            CryptSharedLibPath = cryptSharedLibPath;
-            CryptSharedLibSearchPath = cryptSharedLibSearchPath;
-            EncryptedFieldsMap = encryptedFieldsMap;
-            IsCryptSharedLibRequired = isCryptSharedLibRequired;
-            KmsProviders = kmsProviders;
-            SchemaMap = schemaMap;
-            KeyExpiration = keyExpiration;
-        }
-
-        // methods
-        /// <inheritdoc/>
-        public override int GetHashCode()
-        {
-            return base.GetHashCode();
-        }
-
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
-        {
-            if (!(obj is CryptClientSettings rhs))
-            {
-                return false;
-            }
-
-            return
-                BypassQueryAnalysis == rhs.BypassQueryAnalysis && // fail fast
-                CryptSharedLibPath == rhs.CryptSharedLibPath &&
-                CryptSharedLibSearchPath == rhs.CryptSharedLibSearchPath &&
-                KeyExpiration == rhs.KeyExpiration &&
-                EncryptedFieldsMap.IsEquivalentTo(rhs.EncryptedFieldsMap, object.Equals) &&
-                IsCryptSharedLibRequired == rhs.IsCryptSharedLibRequired &&
-                KmsProvidersEqualityHelper.Equals(KmsProviders, rhs.KmsProviders) &&
-                SchemaMap.IsEquivalentTo(rhs.SchemaMap, object.Equals);
-        }
+        return
+            BypassQueryAnalysis == rhs.BypassQueryAnalysis && // fail fast
+            CryptSharedLibPath == rhs.CryptSharedLibPath &&
+            CryptSharedLibSearchPath == rhs.CryptSharedLibSearchPath &&
+            KeyExpiration == rhs.KeyExpiration &&
+            EncryptedFieldsMap.IsEquivalentTo(rhs.EncryptedFieldsMap, object.Equals) &&
+            IsCryptSharedLibRequired == rhs.IsCryptSharedLibRequired &&
+            KmsProvidersEqualityHelper.Equals(KmsProviders, rhs.KmsProviders) &&
+            SchemaMap.IsEquivalentTo(rhs.SchemaMap, object.Equals);
     }
 }

@@ -22,32 +22,30 @@ using MongoDB.Driver.Linq.Linq3Implementation.ExtensionMethods;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
+
+internal static class AsMethodToPipelineTranslator
 {
-    internal static class AsMethodToPipelineTranslator
+    public static TranslatedPipeline Translate(TranslationContext context, MethodCallExpression expression)
     {
-        // public static methods
-        public static TranslatedPipeline Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.Is(MongoQueryableMethod.As))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var sourceExpression = arguments[0];
+            var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
+            ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method);
 
-            if (method.Is(MongoQueryableMethod.As))
-            {
-                var sourceExpression = arguments[0];
-                var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
-                ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method);
+            var resultSerializerExpression = arguments[1];
+            var resultSerializer = resultSerializerExpression.GetConstantValue<IBsonSerializer>(expression);
+            var resultType = method.GetGenericArguments()[1];
+            var outputSerializer = resultSerializer ?? context.SerializationDomain.LookupSerializer(resultType);
 
-                var resultSerializerExpression = arguments[1];
-                var resultSerializer = resultSerializerExpression.GetConstantValue<IBsonSerializer>(expression);
-                var resultType = method.GetGenericArguments()[1];
-                var outputSerializer = resultSerializer ?? context.SerializationDomain.LookupSerializer(resultType);
-
-                pipeline = pipeline.WithNewOutputSerializer(outputSerializer);
-                return pipeline;
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            pipeline = pipeline.WithNewOutputSerializer(outputSerializer);
+            return pipeline;
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

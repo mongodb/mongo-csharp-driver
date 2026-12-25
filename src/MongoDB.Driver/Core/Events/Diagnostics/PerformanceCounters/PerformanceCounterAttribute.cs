@@ -17,39 +17,35 @@
 using System;
 using System.Diagnostics;
 
-namespace MongoDB.Driver.Core.Events.Diagnostics.PerformanceCounters
+namespace MongoDB.Driver.Core.Events.Diagnostics.PerformanceCounters;
+
+[AttributeUsage(AttributeTargets.Property)]
+internal class PerformanceCounterAttribute : Attribute
 {
-    [AttributeUsage(AttributeTargets.Property)]
-    internal class PerformanceCounterAttribute : Attribute
+    private readonly string _name;
+    private readonly string _help;
+    private readonly PerformanceCounterType _type;
+
+    public PerformanceCounterAttribute(string name, string help, PerformanceCounterType type)
     {
-        // private fields
-        private readonly string _name;
-        private readonly string _help;
-        private readonly PerformanceCounterType _type;
+        _name = name;
+        _help = help;
+        _type = type;
+    }
 
-        // constructors
-        public PerformanceCounterAttribute(string name, string help, PerformanceCounterType type)
-        {
-            _name = name;
-            _help = help;
-            _type = type;
-        }
+    public string Name
+    {
+        get { return _name; }
+    }
 
-        // public properties
-        public string Name
-        {
-            get { return _name; }
-        }
+    public string Help
+    {
+        get { return _help; }
+    }
 
-        public string Help
-        {
-            get { return _help; }
-        }
-
-        public PerformanceCounterType Type
-        {
-            get { return _type; }
-        }
+    public PerformanceCounterType Type
+    {
+        get { return _type; }
     }
 }
 #endif

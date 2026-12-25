@@ -15,160 +15,154 @@
 
 using System;
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for Chars.
+/// </summary>
+public sealed class CharSerializer : StructSerializerBase<char>, IRepresentationConfigurable<CharSerializer>
 {
+    #region static
+    private static readonly CharSerializer s_instance = new();
+
     /// <summary>
-    /// Represents a serializer for Chars.
+    /// Returns the default instance of CharSerializer.
     /// </summary>
-    public sealed class CharSerializer : StructSerializerBase<char>, IRepresentationConfigurable<CharSerializer>
+    public static CharSerializer Instance => s_instance;
+    #endregion
+
+    private readonly BsonType _representation;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="CharSerializer"/> class.
+    /// </summary>
+    public CharSerializer()
+        : this(BsonType.Int32)
     {
-        #region static
-        private static readonly CharSerializer __instance = new();
+    }
 
-        /// <summary>
-        /// Returns the default instance of CharSerializer.
-        /// </summary>
-        public static CharSerializer Instance => __instance;
-        #endregion
-
-        // private fields
-        private readonly BsonType _representation;
-
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="CharSerializer"/> class.
-        /// </summary>
-        public CharSerializer()
-            : this(BsonType.Int32)
+    /// <summary>
+    /// Initializes a new instance of the <see cref="CharSerializer"/> class.
+    /// </summary>
+    /// <param name="representation">The representation.</param>
+    public CharSerializer(BsonType representation)
+    {
+        switch (representation)
         {
+            case BsonType.Int32:
+            case BsonType.Int64:
+            case BsonType.String:
+                break;
+
+            default:
+                var message = string.Format("{0} is not a valid representation for a CharSerializer.", representation);
+                throw new ArgumentException(message);
         }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="CharSerializer"/> class.
-        /// </summary>
-        /// <param name="representation">The representation.</param>
-        public CharSerializer(BsonType representation)
+        _representation = representation;
+    }
+
+    /// <summary>
+    /// Gets the representation.
+    /// </summary>
+    /// <value>
+    /// The representation.
+    /// </value>
+    public BsonType Representation
+    {
+        get { return _representation; }
+    }
+
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    public override char Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var bsonReader = context.Reader;
+
+        BsonType bsonType = bsonReader.GetCurrentBsonType();
+        switch (bsonType)
         {
-            switch (representation)
-            {
-                case BsonType.Int32:
-                case BsonType.Int64:
-                case BsonType.String:
-                    break;
+            case BsonType.Int32:
+                return (char)bsonReader.ReadInt32();
 
-                default:
-                    var message = string.Format("{0} is not a valid representation for a CharSerializer.", representation);
-                    throw new ArgumentException(message);
-            }
+            case BsonType.Int64:
+                return (char)bsonReader.ReadInt64();
 
-            _representation = representation;
+            case BsonType.String:
+                return (char)bsonReader.ReadString()[0];
+
+            default:
+                throw CreateCannotDeserializeFromBsonTypeException(bsonType);
         }
+    }
 
-        // public properties
-        /// <summary>
-        /// Gets the representation.
-        /// </summary>
-        /// <value>
-        /// The representation.
-        /// </value>
-        public BsonType Representation
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return
+            base.Equals(obj) &&
+            obj is CharSerializer other &&
+            _representation.Equals(other._representation);
+    }
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => 0;
+
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The object.</param>
+    public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, char value)
+    {
+        var bsonWriter = context.Writer;
+
+        switch (_representation)
         {
-            get { return _representation; }
-        }
+            case BsonType.Int32:
+                bsonWriter.WriteInt32((int)value);
+                break;
 
-        // public methods
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        public override char Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+            case BsonType.Int64:
+                bsonWriter.WriteInt64((int)value);
+                break;
+
+            case BsonType.String:
+                bsonWriter.WriteString(new string(new[] { value }));
+                break;
+
+            default:
+                var message = string.Format("'{0}' is not a valid Char representation.", _representation);
+                throw new BsonSerializationException(message);
+        }
+    }
+
+    /// <summary>
+    /// Returns a serializer that has been reconfigured with the specified representation.
+    /// </summary>
+    /// <param name="representation">The representation.</param>
+    /// <returns>The reconfigured serializer.</returns>
+    public CharSerializer WithRepresentation(BsonType representation)
+    {
+        if (representation == _representation)
         {
-            var bsonReader = context.Reader;
-
-            BsonType bsonType = bsonReader.GetCurrentBsonType();
-            switch (bsonType)
-            {
-                case BsonType.Int32:
-                    return (char)bsonReader.ReadInt32();
-
-                case BsonType.Int64:
-                    return (char)bsonReader.ReadInt64();
-
-                case BsonType.String:
-                    return (char)bsonReader.ReadString()[0];
-
-                default:
-                    throw CreateCannotDeserializeFromBsonTypeException(bsonType);
-            }
+            return this;
         }
-
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
+        else
         {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return
-                base.Equals(obj) &&
-                obj is CharSerializer other &&
-                _representation.Equals(other._representation);
+            return new CharSerializer(representation);
         }
+    }
 
-        /// <inheritdoc/>
-        public override int GetHashCode() => 0;
-
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The object.</param>
-        public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, char value)
-        {
-            var bsonWriter = context.Writer;
-
-            switch (_representation)
-            {
-                case BsonType.Int32:
-                    bsonWriter.WriteInt32((int)value);
-                    break;
-
-                case BsonType.Int64:
-                    bsonWriter.WriteInt64((int)value);
-                    break;
-
-                case BsonType.String:
-                    bsonWriter.WriteString(new string(new[] { value }));
-                    break;
-
-                default:
-                    var message = string.Format("'{0}' is not a valid Char representation.", _representation);
-                    throw new BsonSerializationException(message);
-            }
-        }
-
-        /// <summary>
-        /// Returns a serializer that has been reconfigured with the specified representation.
-        /// </summary>
-        /// <param name="representation">The representation.</param>
-        /// <returns>The reconfigured serializer.</returns>
-        public CharSerializer WithRepresentation(BsonType representation)
-        {
-            if (representation == _representation)
-            {
-                return this;
-            }
-            else
-            {
-                return new CharSerializer(representation);
-            }
-        }
-
-        // explicit interface implementations
-        IBsonSerializer IRepresentationConfigurable.WithRepresentation(BsonType representation)
-        {
-            return WithRepresentation(representation);
-        }
+    IBsonSerializer IRepresentationConfigurable.WithRepresentation(BsonType representation)
+    {
+        return WithRepresentation(representation);
     }
 }

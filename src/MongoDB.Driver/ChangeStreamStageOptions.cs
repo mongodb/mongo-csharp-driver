@@ -15,78 +15,75 @@
 
 using MongoDB.Bson;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Options for a $changeStream stage.
+/// </summary>
+public class ChangeStreamStageOptions
 {
+    private bool? _allChangesForCluster;
+    private ChangeStreamFullDocumentOption _fullDocument = ChangeStreamFullDocumentOption.Default;
+    private BsonDocument _resumeAfter;
+    private BsonDocument _startAfter;
+    private BsonTimestamp _startAtOperationTime;
+
     /// <summary>
-    /// Options for a $changeStream stage.
+    /// Gets or sets whether to include all changes for an entire cluster in the change stream.
     /// </summary>
-    public class ChangeStreamStageOptions
+    /// <value>
+    /// Whether to include all changes for an entire cluster in the change stream.
+    /// </value>
+    public bool? AllChangesForCluster
     {
-        // private fields
-        private bool? _allChangesForCluster;
-        private ChangeStreamFullDocumentOption _fullDocument = ChangeStreamFullDocumentOption.Default;
-        private BsonDocument _resumeAfter;
-        private BsonDocument _startAfter;
-        private BsonTimestamp _startAtOperationTime;
+        get { return _allChangesForCluster; }
+        set { _allChangesForCluster = value; }
+    }
+    /// <summary>
+    /// Gets or sets the full document.
+    /// </summary>
+    /// <value>
+    /// The full document.
+    /// </value>
+    public ChangeStreamFullDocumentOption FullDocument
+    {
+        get { return _fullDocument; }
+        set { _fullDocument = value; }
+    }
 
-        // public properties
-        /// <summary>
-        /// Gets or sets whether to include all changes for an entire cluster in the change stream.
-        /// </summary>
-        /// <value>
-        /// Whether to include all changes for an entire cluster in the change stream.
-        /// </value>
-        public bool? AllChangesForCluster
-        {
-            get { return _allChangesForCluster; }
-            set { _allChangesForCluster = value; }
-        }
-        /// <summary>
-        /// Gets or sets the full document.
-        /// </summary>
-        /// <value>
-        /// The full document.
-        /// </value>
-        public ChangeStreamFullDocumentOption FullDocument
-        {
-            get { return _fullDocument; }
-            set { _fullDocument = value; }
-        }
+    /// <summary>
+    /// Gets or sets the resume after.
+    /// </summary>
+    /// <value>
+    /// The resume after.
+    /// </value>
+    public BsonDocument ResumeAfter
+    {
+        get { return _resumeAfter; }
+        set { _resumeAfter = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets the resume after.
-        /// </summary>
-        /// <value>
-        /// The resume after.
-        /// </value>
-        public BsonDocument ResumeAfter
-        {
-            get { return _resumeAfter; }
-            set { _resumeAfter = value; }
-        }
+    /// <summary>
+    /// Gets or sets the start after.
+    /// </summary>
+    /// <value>
+    /// The start after.
+    /// </value>
+    public BsonDocument StartAfter
+    {
+        get { return _startAfter; }
+        set { _startAfter = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets the start after.
-        /// </summary>
-        /// <value>
-        /// The start after.
-        /// </value>
-        public BsonDocument StartAfter
-        {
-            get { return _startAfter; }
-            set { _startAfter = value; }
-        }
-
-        /// <summary>
-        /// Gets or sets the start at operation time.
-        /// </summary>
-        /// <value>
-        /// The start at operation time.
-        /// </value>
-        public BsonTimestamp StartAtOperationTime
-        {
-            get { return _startAtOperationTime; }
-            set { _startAtOperationTime = value; }
-        }
+    /// <summary>
+    /// Gets or sets the start at operation time.
+    /// </summary>
+    /// <value>
+    /// The start at operation time.
+    /// </value>
+    public BsonTimestamp StartAtOperationTime
+    {
+        get { return _startAtOperationTime; }
+        set { _startAtOperationTime = value; }
     }
 }

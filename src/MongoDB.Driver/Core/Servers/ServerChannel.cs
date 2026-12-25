@@ -25,178 +25,172 @@ using MongoDB.Driver.Core.WireProtocol;
 using MongoDB.Driver.Core.WireProtocol.Messages;
 using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
 
-namespace MongoDB.Driver.Core.Servers
+namespace MongoDB.Driver.Core.Servers;
+
+internal sealed class ServerChannel : IChannelHandle
 {
-    internal sealed class ServerChannel : IChannelHandle
+    private readonly IConnectionHandle _connection;
+    private readonly IServer _server;
+    private readonly InterlockedInt32 _state;
+    private readonly bool _decrementOperationsCount;
+
+    public ServerChannel(IServer server, IConnectionHandle connection, bool decrementOperationsCount = true)
     {
-        // fields
-        private readonly IConnectionHandle _connection;
-        private readonly IServer _server;
-        private readonly InterlockedInt32 _state;
-        private readonly bool _decrementOperationsCount;
+        _server = server;
+        _connection = connection;
+        _state = new InterlockedInt32(ChannelState.Initial);
+        _decrementOperationsCount = decrementOperationsCount;
+    }
 
-        // constructors
-        public ServerChannel(IServer server, IConnectionHandle connection, bool decrementOperationsCount = true)
+    public IConnectionHandle Connection => _connection;
+
+    public ConnectionDescription ConnectionDescription => _connection.Description;
+
+    public TResult Command<TResult>(
+        OperationContext operationContext,
+        ReadPreference readPreference,
+        DatabaseNamespace databaseNamespace,
+        BsonDocument command,
+        IEnumerable<BatchableCommandMessageSection> commandPayloads,
+        Action<IMessageEncoderPostProcessor> postWriteAction,
+        CommandResponseHandling responseHandling,
+        IBsonSerializer<TResult> resultSerializer,
+        MessageEncoderSettings messageEncoderSettings)
+    {
+        var roundTripTime = TimeSpan.Zero;
+        if (_server is ISelectedServer selectedServer)
         {
-            _server = server;
-            _connection = connection;
-            _state = new InterlockedInt32(ChannelState.Initial);
-            _decrementOperationsCount = decrementOperationsCount;
+            roundTripTime = selectedServer.DescriptionWhenSelected.AverageRoundTripTime;
         }
 
-        // properties
-        public IConnectionHandle Connection => _connection;
-
-        public ConnectionDescription ConnectionDescription => _connection.Description;
-
-        // methods
-        public TResult Command<TResult>(
-            OperationContext operationContext,
-            ReadPreference readPreference,
-            DatabaseNamespace databaseNamespace,
-            BsonDocument command,
-            IEnumerable<BatchableCommandMessageSection> commandPayloads,
-            Action<IMessageEncoderPostProcessor> postWriteAction,
-            CommandResponseHandling responseHandling,
-            IBsonSerializer<TResult> resultSerializer,
-            MessageEncoderSettings messageEncoderSettings)
+        if (_server.ClusterClock == null)
         {
-            var roundTripTime = TimeSpan.Zero;
-            if (_server is ISelectedServer selectedServer)
-            {
-                roundTripTime = selectedServer.DescriptionWhenSelected.AverageRoundTripTime;
-            }
-
-            if (_server.ClusterClock == null)
-            {
-                throw new InvalidOperationException("ClusterClock should be not-null.");
-            }
-
-            var protocol = new CommandWireProtocol<TResult>(
-                operationContext.Session,
-                _server.ClusterClock,
-                readPreference,
-                databaseNamespace,
-                command,
-                commandPayloads,
-                postWriteAction,
-                responseHandling,
-                resultSerializer,
-                messageEncoderSettings,
-                _server.ServerApi,
-                roundTripTime);
-
-            return ExecuteProtocol(operationContext, protocol, operationContext.Session);
+            throw new InvalidOperationException("ClusterClock should be not-null.");
         }
 
-        public Task<TResult> CommandAsync<TResult>(
-            OperationContext operationContext,
-            ReadPreference readPreference,
-            DatabaseNamespace databaseNamespace,
-            BsonDocument command,
-            IEnumerable<BatchableCommandMessageSection> commandPayloads,
-            Action<IMessageEncoderPostProcessor> postWriteAction,
-            CommandResponseHandling responseHandling,
-            IBsonSerializer<TResult> resultSerializer,
-            MessageEncoderSettings messageEncoderSettings)
+        var protocol = new CommandWireProtocol<TResult>(
+            operationContext.Session,
+            _server.ClusterClock,
+            readPreference,
+            databaseNamespace,
+            command,
+            commandPayloads,
+            postWriteAction,
+            responseHandling,
+            resultSerializer,
+            messageEncoderSettings,
+            _server.ServerApi,
+            roundTripTime);
+
+        return ExecuteProtocol(operationContext, protocol, operationContext.Session);
+    }
+
+    public Task<TResult> CommandAsync<TResult>(
+        OperationContext operationContext,
+        ReadPreference readPreference,
+        DatabaseNamespace databaseNamespace,
+        BsonDocument command,
+        IEnumerable<BatchableCommandMessageSection> commandPayloads,
+        Action<IMessageEncoderPostProcessor> postWriteAction,
+        CommandResponseHandling responseHandling,
+        IBsonSerializer<TResult> resultSerializer,
+        MessageEncoderSettings messageEncoderSettings)
+    {
+        var roundTripTime = TimeSpan.Zero;
+        if (_server is ISelectedServer selectedServer)
         {
-            var roundTripTime = TimeSpan.Zero;
-            if (_server is ISelectedServer selectedServer)
-            {
-                roundTripTime = selectedServer.DescriptionWhenSelected.AverageRoundTripTime;
-            }
-
-            if (_server.ClusterClock == null)
-            {
-                throw new InvalidOperationException("ClusterClock should be not-null.");
-            }
-
-            var protocol = new CommandWireProtocol<TResult>(
-                operationContext.Session,
-                _server.ClusterClock,
-                readPreference,
-                databaseNamespace,
-                command,
-                commandPayloads,
-                postWriteAction,
-                responseHandling,
-                resultSerializer,
-                messageEncoderSettings,
-                _server.ServerApi,
-                roundTripTime);
-
-            return ExecuteProtocolAsync(operationContext, protocol, operationContext.Session);
+            roundTripTime = selectedServer.DescriptionWhenSelected.AverageRoundTripTime;
         }
 
-        public void Dispose()
+        if (_server.ClusterClock == null)
         {
-            if (_state.TryChange(ChannelState.Initial, ChannelState.Disposed))
-            {
-                if (_decrementOperationsCount)
-                {
-                    _server.DecrementOutstandingOperationsCount();
-                }
-
-                _connection.Dispose();
-            }
+            throw new InvalidOperationException("ClusterClock should be not-null.");
         }
 
-        private TResult ExecuteProtocol<TResult>(OperationContext operationContext, IWireProtocol<TResult> protocol, ICoreSession session)
-        {
-            try
-            {
-                return protocol.Execute(operationContext, _connection);
-            }
-            catch (Exception ex)
-            {
-                MarkSessionDirtyIfNeeded(session, ex);
-                _server.HandleChannelException(_connection, ex);
-                throw;
-            }
-        }
+        var protocol = new CommandWireProtocol<TResult>(
+            operationContext.Session,
+            _server.ClusterClock,
+            readPreference,
+            databaseNamespace,
+            command,
+            commandPayloads,
+            postWriteAction,
+            responseHandling,
+            resultSerializer,
+            messageEncoderSettings,
+            _server.ServerApi,
+            roundTripTime);
 
-        private async Task<TResult> ExecuteProtocolAsync<TResult>(OperationContext operationContext, IWireProtocol<TResult> protocol, ICoreSession session)
+        return ExecuteProtocolAsync(operationContext, protocol, operationContext.Session);
+    }
+
+    public void Dispose()
+    {
+        if (_state.TryChange(ChannelState.Initial, ChannelState.Disposed))
         {
-            try
+            if (_decrementOperationsCount)
             {
-                return await protocol.ExecuteAsync(operationContext, _connection).ConfigureAwait(false);
+                _server.DecrementOutstandingOperationsCount();
             }
-            catch (Exception ex)
-            {
-                MarkSessionDirtyIfNeeded(session, ex);
-                _server.HandleChannelException(_connection, ex);
-                throw;
-            }
-        }
 
-        public IChannelHandle Fork()
+            _connection.Dispose();
+        }
+    }
+
+    private TResult ExecuteProtocol<TResult>(OperationContext operationContext, IWireProtocol<TResult> protocol, ICoreSession session)
+    {
+        try
         {
-            ThrowIfDisposed();
-
-            return new ServerChannel(_server, _connection.Fork(), false);
+            return protocol.Execute(operationContext, _connection);
         }
-
-        private void MarkSessionDirtyIfNeeded(ICoreSession session, Exception ex)
+        catch (Exception ex)
         {
-            if (ex is MongoConnectionException)
-            {
-                session.MarkDirty();
-            }
+            MarkSessionDirtyIfNeeded(session, ex);
+            _server.HandleChannelException(_connection, ex);
+            throw;
         }
+    }
 
-        private void ThrowIfDisposed()
+    private async Task<TResult> ExecuteProtocolAsync<TResult>(OperationContext operationContext, IWireProtocol<TResult> protocol, ICoreSession session)
+    {
+        try
         {
-            if (_state.Value == ChannelState.Disposed)
-            {
-                throw new ObjectDisposedException(GetType().Name);
-            }
+            return await protocol.ExecuteAsync(operationContext, _connection).ConfigureAwait(false);
         }
+        catch (Exception ex)
+        {
+            MarkSessionDirtyIfNeeded(session, ex);
+            _server.HandleChannelException(_connection, ex);
+            throw;
+        }
+    }
 
-        // nested types
-        private static class ChannelState
+    public IChannelHandle Fork()
+    {
+        ThrowIfDisposed();
+
+        return new ServerChannel(_server, _connection.Fork(), false);
+    }
+
+    private void MarkSessionDirtyIfNeeded(ICoreSession session, Exception ex)
+    {
+        if (ex is MongoConnectionException)
         {
-            public const int Initial = 0;
-            public const int Disposed = 1;
+            session.MarkDirty();
         }
+    }
+
+    private void ThrowIfDisposed()
+    {
+        if (_state.Value == ChannelState.Disposed)
+        {
+            throw new ObjectDisposedException(GetType().Name);
+        }
+    }
+
+    private static class ChannelState
+    {
+        public const int Initial = 0;
+        public const int Disposed = 1;
     }
 }

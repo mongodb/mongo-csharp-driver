@@ -17,185 +17,178 @@ using System;
 using MongoDB.Bson.IO;
 using MongoDB.Shared;
 
-namespace MongoDB.Bson
+namespace MongoDB.Bson;
+
+/// <summary>
+/// Represents a BSON timestamp value.
+/// </summary>
+public class BsonTimestamp : BsonValue, IComparable<BsonTimestamp>, IEquatable<BsonTimestamp>
 {
+    private readonly long _value;
+
     /// <summary>
-    /// Represents a BSON timestamp value.
+    /// Initializes a new instance of the BsonTimestamp class.
     /// </summary>
-    public class BsonTimestamp : BsonValue, IComparable<BsonTimestamp>, IEquatable<BsonTimestamp>
+    /// <param name="value">The combined timestamp/increment value.</param>
+    public BsonTimestamp(long value)
     {
-        // private fields
-        private readonly long _value;
+        _value = value;
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the BsonTimestamp class.
-        /// </summary>
-        /// <param name="value">The combined timestamp/increment value.</param>
-        public BsonTimestamp(long value)
+    /// <summary>
+    /// Initializes a new instance of the BsonTimestamp class.
+    /// </summary>
+    /// <param name="timestamp">The timestamp.</param>
+    /// <param name="increment">The increment.</param>
+    public BsonTimestamp(int timestamp, int increment)
+    {
+        _value = (long)(((ulong)(uint)timestamp << 32) | (ulong)(uint)increment);
+    }
+
+    /// <summary>
+    /// Compares two BsonTimestamp values.
+    /// </summary>
+    /// <param name="lhs">The first BsonTimestamp.</param>
+    /// <param name="rhs">The other BsonTimestamp.</param>
+    /// <returns>True if the two BsonTimestamp values are not equal according to ==.</returns>
+    public static bool operator !=(BsonTimestamp lhs, BsonTimestamp rhs)
+    {
+        return !(lhs == rhs);
+    }
+
+    /// <summary>
+    /// Compares two BsonTimestamp values.
+    /// </summary>
+    /// <param name="lhs">The first BsonTimestamp.</param>
+    /// <param name="rhs">The other BsonTimestamp.</param>
+    /// <returns>True if the two BsonTimestamp values are equal according to ==.</returns>
+    public static bool operator ==(BsonTimestamp lhs, BsonTimestamp rhs)
+    {
+        if (object.ReferenceEquals(lhs, null)) { return object.ReferenceEquals(rhs, null); }
+        return lhs.Equals(rhs);
+    }
+
+    /// <summary>
+    /// Gets the BsonType of this BsonValue.
+    /// </summary>
+    public override BsonType BsonType
+    {
+        get { return BsonType.Timestamp; }
+    }
+
+    /// <summary>
+    /// Gets the value of this BsonTimestamp.
+    /// </summary>
+    public long Value
+    {
+        get { return _value; }
+    }
+
+    /// <summary>
+    /// Gets the increment.
+    /// </summary>
+    public int Increment
+    {
+        get { return (int)_value; }
+    }
+
+    /// <summary>
+    /// Gets the timestamp.
+    /// </summary>
+    public int Timestamp
+    {
+        get { return (int)(_value >> 32); }
+    }
+
+    /// <summary>
+    /// Creates a new BsonTimestamp.
+    /// </summary>
+    /// <param name="value">An object to be mapped to a BsonTimestamp.</param>
+    /// <returns>A BsonTimestamp or null.</returns>
+    public static new BsonTimestamp Create(object value)
+    {
+        if (value == null)
         {
-            _value = value;
+            throw new ArgumentNullException("value");
         }
 
-        /// <summary>
-        /// Initializes a new instance of the BsonTimestamp class.
-        /// </summary>
-        /// <param name="timestamp">The timestamp.</param>
-        /// <param name="increment">The increment.</param>
-        public BsonTimestamp(int timestamp, int increment)
-        {
-            _value = (long)(((ulong)(uint)timestamp << 32) | (ulong)(uint)increment);
-        }
+        return (BsonTimestamp)BsonTypeMapper.MapToBsonValue(value, BsonType.Timestamp);
+    }
 
-        // public operators
-        /// <summary>
-        /// Compares two BsonTimestamp values.
-        /// </summary>
-        /// <param name="lhs">The first BsonTimestamp.</param>
-        /// <param name="rhs">The other BsonTimestamp.</param>
-        /// <returns>True if the two BsonTimestamp values are not equal according to ==.</returns>
-        public static bool operator !=(BsonTimestamp lhs, BsonTimestamp rhs)
-        {
-            return !(lhs == rhs);
-        }
+    /// <summary>
+    /// Compares this BsonTimestamp to another BsonTimestamp.
+    /// </summary>
+    /// <param name="other">The other BsonTimestamp.</param>
+    /// <returns>A 32-bit signed integer that indicates whether this BsonTimestamp is less than, equal to, or greather than the other.</returns>
+    public int CompareTo(BsonTimestamp other)
+    {
+        if (other == null) { return 1; }
+        return _value.CompareTo(other._value);
+    }
 
-        /// <summary>
-        /// Compares two BsonTimestamp values.
-        /// </summary>
-        /// <param name="lhs">The first BsonTimestamp.</param>
-        /// <param name="rhs">The other BsonTimestamp.</param>
-        /// <returns>True if the two BsonTimestamp values are equal according to ==.</returns>
-        public static bool operator ==(BsonTimestamp lhs, BsonTimestamp rhs)
+    /// <summary>
+    /// Compares the BsonTimestamp to another BsonValue.
+    /// </summary>
+    /// <param name="other">The other BsonValue.</param>
+    /// <returns>A 32-bit signed integer that indicates whether this BsonTimestamp is less than, equal to, or greather than the other BsonValue.</returns>
+    public override int CompareTo(BsonValue other)
+    {
+        if (other == null) { return 1; }
+        var otherTimestamp = other as BsonTimestamp;
+        if (otherTimestamp != null)
         {
-            if (object.ReferenceEquals(lhs, null)) { return object.ReferenceEquals(rhs, null); }
-            return lhs.Equals(rhs);
+            return _value.CompareTo(otherTimestamp._value);
         }
-
-        // public properties
-        /// <summary>
-        /// Gets the BsonType of this BsonValue.
-        /// </summary>
-        public override BsonType BsonType
+        var otherDateTime = other as BsonDateTime;
+        if (otherDateTime != null)
         {
-            get { return BsonType.Timestamp; }
+            var seconds = (int)(otherDateTime.MillisecondsSinceEpoch / 1000);
+            var otherTimestampValue = ((long)seconds) << 32;
+            return _value.CompareTo(otherTimestampValue);
         }
+        return CompareTypeTo(other);
+    }
 
-        /// <summary>
-        /// Gets the value of this BsonTimestamp.
-        /// </summary>
-        public long Value
-        {
-            get { return _value; }
-        }
+    /// <summary>
+    /// Compares this BsonTimestamp to another BsonTimestamp.
+    /// </summary>
+    /// <param name="rhs">The other BsonTimestamp.</param>
+    /// <returns>True if the two BsonTimestamp values are equal.</returns>
+    public bool Equals(BsonTimestamp rhs)
+    {
+        if (object.ReferenceEquals(rhs, null) || GetType() != rhs.GetType()) { return false; }
+        return _value == rhs._value;
+    }
 
-        /// <summary>
-        /// Gets the increment.
-        /// </summary>
-        public int Increment
-        {
-            get { return (int)_value; }
-        }
+    /// <summary>
+    /// Compares this BsonTimestamp to another object.
+    /// </summary>
+    /// <param name="obj">The other object.</param>
+    /// <returns>True if the other object is a BsonTimestamp and equal to this one.</returns>
+    public override bool Equals(object obj)
+    {
+        return Equals(obj as BsonTimestamp); // works even if obj is null or of a different type
+    }
 
-        /// <summary>
-        /// Gets the timestamp.
-        /// </summary>
-        public int Timestamp
-        {
-            get { return (int)(_value >> 32); }
-        }
+    /// <summary>
+    /// Gets the hash code.
+    /// </summary>
+    /// <returns>The hash code.</returns>
+    public override int GetHashCode()
+    {
+        // see Effective Java by Joshua Bloch
+        int hash = 17;
+        hash = 37 * hash + Hasher.GetHashCode(BsonType);
+        hash = 37 * hash + _value.GetHashCode();
+        return hash;
+    }
 
-        // public static methods
-        /// <summary>
-        /// Creates a new BsonTimestamp.
-        /// </summary>
-        /// <param name="value">An object to be mapped to a BsonTimestamp.</param>
-        /// <returns>A BsonTimestamp or null.</returns>
-        public static new BsonTimestamp Create(object value)
-        {
-            if (value == null)
-            {
-                throw new ArgumentNullException("value");
-            }
-
-            return (BsonTimestamp)BsonTypeMapper.MapToBsonValue(value, BsonType.Timestamp);
-        }
-
-        // public methods
-        /// <summary>
-        /// Compares this BsonTimestamp to another BsonTimestamp.
-        /// </summary>
-        /// <param name="other">The other BsonTimestamp.</param>
-        /// <returns>A 32-bit signed integer that indicates whether this BsonTimestamp is less than, equal to, or greather than the other.</returns>
-        public int CompareTo(BsonTimestamp other)
-        {
-            if (other == null) { return 1; }
-            return _value.CompareTo(other._value);
-        }
-
-        /// <summary>
-        /// Compares the BsonTimestamp to another BsonValue.
-        /// </summary>
-        /// <param name="other">The other BsonValue.</param>
-        /// <returns>A 32-bit signed integer that indicates whether this BsonTimestamp is less than, equal to, or greather than the other BsonValue.</returns>
-        public override int CompareTo(BsonValue other)
-        {
-            if (other == null) { return 1; }
-            var otherTimestamp = other as BsonTimestamp;
-            if (otherTimestamp != null)
-            {
-                return _value.CompareTo(otherTimestamp._value);
-            }
-            var otherDateTime = other as BsonDateTime;
-            if (otherDateTime != null)
-            {
-                var seconds = (int)(otherDateTime.MillisecondsSinceEpoch / 1000);
-                var otherTimestampValue = ((long)seconds) << 32;
-                return _value.CompareTo(otherTimestampValue);
-            }
-            return CompareTypeTo(other);
-        }
-
-        /// <summary>
-        /// Compares this BsonTimestamp to another BsonTimestamp.
-        /// </summary>
-        /// <param name="rhs">The other BsonTimestamp.</param>
-        /// <returns>True if the two BsonTimestamp values are equal.</returns>
-        public bool Equals(BsonTimestamp rhs)
-        {
-            if (object.ReferenceEquals(rhs, null) || GetType() != rhs.GetType()) { return false; }
-            return _value == rhs._value;
-        }
-
-        /// <summary>
-        /// Compares this BsonTimestamp to another object.
-        /// </summary>
-        /// <param name="obj">The other object.</param>
-        /// <returns>True if the other object is a BsonTimestamp and equal to this one.</returns>
-        public override bool Equals(object obj)
-        {
-            return Equals(obj as BsonTimestamp); // works even if obj is null or of a different type
-        }
-
-        /// <summary>
-        /// Gets the hash code.
-        /// </summary>
-        /// <returns>The hash code.</returns>
-        public override int GetHashCode()
-        {
-            // see Effective Java by Joshua Bloch
-            int hash = 17;
-            hash = 37 * hash + Hasher.GetHashCode(BsonType);
-            hash = 37 * hash + _value.GetHashCode();
-            return hash;
-        }
-
-        /// <summary>
-        /// Returns a string representation of the value.
-        /// </summary>
-        /// <returns>A string representation of the value.</returns>
-        public override string ToString()
-        {
-            return JsonConvert.ToString(_value);
-        }
+    /// <summary>
+    /// Returns a string representation of the value.
+    /// </summary>
+    /// <returns>A string representation of the value.</returns>
+    public override string ToString()
+    {
+        return JsonConvert.ToString(_value);
     }
 }

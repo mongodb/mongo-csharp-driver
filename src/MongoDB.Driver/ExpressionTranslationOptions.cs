@@ -13,63 +13,62 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Options for controlling translation from .NET expression trees into MongoDB expressions.
+/// </summary>
+public sealed class ExpressionTranslationOptions
 {
     /// <summary>
-    /// Options for controlling translation from .NET expression trees into MongoDB expressions.
+    /// Gets or sets the server version to target when translating Expressions.
     /// </summary>
-    public sealed class ExpressionTranslationOptions
+    public ServerVersion? CompatibilityLevel { get; set; }
+
+    /// <summary>
+    /// Gets or sets whether client side projections are enabled.
+    /// </summary>
+    public bool? EnableClientSideProjections { get; set; }
+
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
     {
-        /// <summary>
-        /// Gets or sets the server version to target when translating Expressions.
-        /// </summary>
-        public ServerVersion? CompatibilityLevel { get; set; }
-
-        /// <summary>
-        /// Gets or sets whether client side projections are enabled.
-        /// </summary>
-        public bool? EnableClientSideProjections { get; set; }
-
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
-        {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return
-                GetType().Equals(obj.GetType()) &&
-                obj is ExpressionTranslationOptions other &&
-                CompatibilityLevel.Equals(other.CompatibilityLevel) &&
-                EnableClientSideProjections.Equals(other.EnableClientSideProjections);
-        }
-
-        /// <inheritdoc/>
-        public override int GetHashCode() => 0;
-
-        /// <inheritdoc/>
-        public override string ToString()
-        {
-            var compatibilityLevel = CompatibilityLevel.HasValue ? CompatibilityLevel.ToString() : "null";
-            var enableClientSideProjections = EnableClientSideProjections.HasValue ? EnableClientSideProjections.ToString() : "null";
-            return $"{{ CompatibilityLevel = {compatibilityLevel}, EnableClientSideProjections = {enableClientSideProjections} }}";
-        }
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return
+            GetType().Equals(obj.GetType()) &&
+            obj is ExpressionTranslationOptions other &&
+            CompatibilityLevel.Equals(other.CompatibilityLevel) &&
+            EnableClientSideProjections.Equals(other.EnableClientSideProjections);
     }
 
-    internal static class ExpressionTranslationOptionsExtensions
+    /// <inheritdoc/>
+    public override int GetHashCode() => 0;
+
+    /// <inheritdoc/>
+    public override string ToString()
     {
-        public static ExpressionTranslationOptions AddMissingOptionsFrom(this ExpressionTranslationOptions translationOptions, ExpressionTranslationOptions from)
+        var compatibilityLevel = CompatibilityLevel.HasValue ? CompatibilityLevel.ToString() : "null";
+        var enableClientSideProjections = EnableClientSideProjections.HasValue ? EnableClientSideProjections.ToString() : "null";
+        return $"{{ CompatibilityLevel = {compatibilityLevel}, EnableClientSideProjections = {enableClientSideProjections} }}";
+    }
+}
+
+internal static class ExpressionTranslationOptionsExtensions
+{
+    public static ExpressionTranslationOptions AddMissingOptionsFrom(this ExpressionTranslationOptions translationOptions, ExpressionTranslationOptions from)
+    {
+        if (translationOptions == null || from == null)
         {
-            if (translationOptions == null || from == null)
+            return translationOptions ?? from;
+        }
+        else
+        {
+            return new ExpressionTranslationOptions
             {
-                return translationOptions ?? from;
-            }
-            else
-            {
-                return new ExpressionTranslationOptions
-                {
-                    CompatibilityLevel = translationOptions.CompatibilityLevel ?? from.CompatibilityLevel,
-                    EnableClientSideProjections = translationOptions.EnableClientSideProjections ?? from.EnableClientSideProjections
-                };
-            }
+                CompatibilityLevel = translationOptions.CompatibilityLevel ?? from.CompatibilityLevel,
+                EnableClientSideProjections = translationOptions.EnableClientSideProjections ?? from.EnableClientSideProjections
+            };
         }
     }
 }

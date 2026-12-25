@@ -17,60 +17,57 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for a subclass of ReadOnlyCollection.
+/// </summary>
+/// <typeparam name="TValue">The type of the value.</typeparam>
+/// <typeparam name="TItem">The type of the item.</typeparam>
+public sealed class ReadOnlyCollectionSubclassSerializer<TValue, TItem> : EnumerableInterfaceImplementerSerializerBase<TValue, TItem> where TValue : ReadOnlyCollection<TItem>
 {
     /// <summary>
-    /// Represents a serializer for a subclass of ReadOnlyCollection.
+    /// Initializes a new instance of the <see cref="ReadOnlyCollectionSubclassSerializer{TValue, TItem}"/> class.
     /// </summary>
-    /// <typeparam name="TValue">The type of the value.</typeparam>
-    /// <typeparam name="TItem">The type of the item.</typeparam>
-    public sealed class ReadOnlyCollectionSubclassSerializer<TValue, TItem> : EnumerableInterfaceImplementerSerializerBase<TValue, TItem> where TValue : ReadOnlyCollection<TItem>
+    public ReadOnlyCollectionSubclassSerializer()
     {
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ReadOnlyCollectionSubclassSerializer{TValue, TItem}"/> class.
-        /// </summary>
-        public ReadOnlyCollectionSubclassSerializer()
-        {
-        }
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ReadOnlyCollectionSubclassSerializer{TValue, TItem}"/> class.
-        /// </summary>
-        /// <param name="itemSerializer">The item serializer.</param>
-        public ReadOnlyCollectionSubclassSerializer(IBsonSerializer<TItem> itemSerializer)
-            : base(itemSerializer)
-        {
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ReadOnlyCollectionSubclassSerializer{TValue, TItem}"/> class.
+    /// </summary>
+    /// <param name="itemSerializer">The item serializer.</param>
+    public ReadOnlyCollectionSubclassSerializer(IBsonSerializer<TItem> itemSerializer)
+        : base(itemSerializer)
+    {
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ReadOnlyCollectionSubclassSerializer{TValue, TItem}"/> class.
-        /// </summary>
-        /// <param name="serializerRegistry">The serializer registry.</param>
-        public ReadOnlyCollectionSubclassSerializer(IBsonSerializerRegistry serializerRegistry)
-            : base(serializerRegistry)
-        {
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ReadOnlyCollectionSubclassSerializer{TValue, TItem}"/> class.
+    /// </summary>
+    /// <param name="serializerRegistry">The serializer registry.</param>
+    public ReadOnlyCollectionSubclassSerializer(IBsonSerializerRegistry serializerRegistry)
+        : base(serializerRegistry)
+    {
+    }
 
-        // protected methods
-        /// <summary>
-        /// Creates the accumulator.
-        /// </summary>
-        /// <returns>The accumulator.</returns>
-        protected override object CreateAccumulator()
-        {
-            return new List<TItem>();
-        }
+    /// <summary>
+    /// Creates the accumulator.
+    /// </summary>
+    /// <returns>The accumulator.</returns>
+    protected override object CreateAccumulator()
+    {
+        return new List<TItem>();
+    }
 
-        /// <summary>
-        /// Finalizes the result.
-        /// </summary>
-        /// <param name="accumulator">The accumulator.</param>
-        /// <returns>The final result.</returns>
-        protected override TValue FinalizeResult(object accumulator)
-        {
-            // the subclass must have a constructor that takes an IList<T> to wrap
-            return (TValue)Activator.CreateInstance(typeof(TValue), accumulator);
-        }
+    /// <summary>
+    /// Finalizes the result.
+    /// </summary>
+    /// <param name="accumulator">The accumulator.</param>
+    /// <returns>The final result.</returns>
+    protected override TValue FinalizeResult(object accumulator)
+    {
+        // the subclass must have a constructor that takes an IList<T> to wrap
+        return (TValue)Activator.CreateInstance(typeof(TValue), accumulator);
     }
 }

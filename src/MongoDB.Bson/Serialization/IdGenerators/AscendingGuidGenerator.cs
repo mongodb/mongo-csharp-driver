@@ -17,100 +17,93 @@ using System;
 using System.Buffers.Binary;
 using System.Threading;
 
-namespace MongoDB.Bson.Serialization.IdGenerators
+namespace MongoDB.Bson.Serialization.IdGenerators;
+
+/// <summary>
+/// A GUID generator that generates GUIDs in ascending order. To enable
+/// an index to make use of the ascending nature make sure to use
+/// <see cref="GuidRepresentation.Standard">GuidRepresentation.Standard</see>
+/// as the storage representation.
+/// Internally the GUID is of the form
+/// 8 bytes: Ticks from DateTime.UtcNow.Ticks
+/// 5 bytes: Random value from ObjectId spec
+/// 3 bytes: increment
+/// </summary>
+public class AscendingGuidGenerator : IIdGenerator
 {
-    /// <summary>
-    /// A GUID generator that generates GUIDs in ascending order. To enable
-    /// an index to make use of the ascending nature make sure to use
-    /// <see cref="GuidRepresentation.Standard">GuidRepresentation.Standard</see>
-    /// as the storage representation.
-    /// Internally the GUID is of the form
-    /// 8 bytes: Ticks from DateTime.UtcNow.Ticks
-    /// 5 bytes: Random value from ObjectId spec
-    /// 3 bytes: increment
-    /// </summary>
-    public class AscendingGuidGenerator : IIdGenerator
+    private static readonly AscendingGuidGenerator s_instance = new AscendingGuidGenerator();
+    private static readonly byte[] s_random;
+    private static int s_increment;
+
+    static AscendingGuidGenerator()
     {
-        // private static fields
-        private static readonly AscendingGuidGenerator __instance = new AscendingGuidGenerator();
-        private static readonly byte[] __random;
-        private static int __increment;
+        var random = ObjectId.CalculateRandomValue();
+        var random8Bytes = new byte[8];
+        BinaryPrimitives.WriteInt64LittleEndian(random8Bytes, random);
+        s_random = new byte[5];
+        Array.Copy(random8Bytes, s_random, 5); // the 5 bytes we need are the first 5 bytes assuming little-endian
+    }
 
-        // static constructor
-        static AscendingGuidGenerator()
-        {
-            var random = ObjectId.CalculateRandomValue();
-            var random8Bytes = new byte[8];
-            BinaryPrimitives.WriteInt64LittleEndian(random8Bytes, random);
-            __random = new byte[5];
-            Array.Copy(random8Bytes, __random, 5); // the 5 bytes we need are the first 5 bytes assuming little-endian
-        }
+    /// <summary>
+    /// Gets an instance of AscendingGuidGenerator.
+    /// </summary>
+    public static AscendingGuidGenerator Instance
+    {
+        get { return s_instance; }
+    }
 
-        // public static properties
+    /// <summary>
+    /// Generates an ascending Guid for a document. Consecutive invocations
+    /// should generate Guids that are ascending from a MongoDB perspective
+    /// </summary>
+    /// <param name="container">The container of the document (will be a
+    /// MongoCollection when called from the driver). </param>
+    /// <param name="document">The document it was generated for.</param>
+    /// <returns>A Guid.</returns>
+    public object GenerateId(object container, object document)
+    {
+        var increment = Interlocked.Increment(ref s_increment) & 0x00ffffff;
+        return GenerateId(DateTime.UtcNow.Ticks, s_random, increment);
+    }
 
-        /// <summary>
-        /// Gets an instance of AscendingGuidGenerator.
-        /// </summary>
-        public static AscendingGuidGenerator Instance
-        {
-            get { return __instance; }
-        }
+    /// <summary>
+    /// Generates a Guid for a document. Note - this is purely used for
+    /// unit testing
+    /// </summary>
+    /// <param name="tickCount">The time portion of the Guid</param>
+    /// <param name="machineProcessId">A 5 byte array with the first 3 bytes
+    /// representing a machine id and the next 2 representing a process
+    /// id</param>
+    /// <param name="increment">The increment portion of the Guid. Used
+    /// to distinguish between 2 Guids that have the timestamp. Note
+    /// only the least significant 3 bytes are used.</param>
+    /// <returns>A Guid.</returns>
+    public object GenerateId(
+        long tickCount,
+        byte[] machineProcessId,
+        int increment)
+    {
+        if (machineProcessId == null) { throw new ArgumentNullException(nameof(machineProcessId)); }
+        if (machineProcessId.Length != 5) { throw new ArgumentException($"{nameof(machineProcessId)} argument must be exactly 5 bytes", nameof(machineProcessId)); }
+        var random5Bytes = machineProcessId; // changing the parameter name could be considered a breaking change
+        var a = (int)(tickCount >> 32);
+        var b = (short)(tickCount >> 16);
+        var c = (short)(tickCount);
+        var d = new byte[8];
+        Array.Copy(random5Bytes, d, 5);
+        d[5] = (byte)(increment >> 16);
+        d[6] = (byte)(increment >> 8);
+        d[7] = (byte)(increment);
+        return new Guid(a, b, c, d);
+    }
 
-        // public methods
-
-        /// <summary>
-        /// Generates an ascending Guid for a document. Consecutive invocations
-        /// should generate Guids that are ascending from a MongoDB perspective
-        /// </summary>
-        /// <param name="container">The container of the document (will be a
-        /// MongoCollection when called from the driver). </param>
-        /// <param name="document">The document it was generated for.</param>
-        /// <returns>A Guid.</returns>
-        public object GenerateId(object container, object document)
-        {
-            var increment = Interlocked.Increment(ref __increment) & 0x00ffffff;
-            return GenerateId(DateTime.UtcNow.Ticks, __random, increment);
-        }
-
-        /// <summary>
-        /// Generates a Guid for a document. Note - this is purely used for
-        /// unit testing
-        /// </summary>
-        /// <param name="tickCount">The time portion of the Guid</param>
-        /// <param name="machineProcessId">A 5 byte array with the first 3 bytes
-        /// representing a machine id and the next 2 representing a process
-        /// id</param>
-        /// <param name="increment">The increment portion of the Guid. Used
-        /// to distinguish between 2 Guids that have the timestamp. Note
-        /// only the least significant 3 bytes are used.</param>
-        /// <returns>A Guid.</returns>
-        public object GenerateId(
-            long tickCount,
-            byte[] machineProcessId,
-            int increment)
-        {
-            if (machineProcessId == null) { throw new ArgumentNullException(nameof(machineProcessId)); }
-            if (machineProcessId.Length != 5) { throw new ArgumentException($"{nameof(machineProcessId)} argument must be exactly 5 bytes", nameof(machineProcessId)); }
-            var random5Bytes = machineProcessId; // changing the parameter name could be considered a breaking change
-            var a = (int)(tickCount >> 32);
-            var b = (short)(tickCount >> 16);
-            var c = (short)(tickCount);
-            var d = new byte[8];
-            Array.Copy(random5Bytes, d, 5);
-            d[5] = (byte)(increment >> 16);
-            d[6] = (byte)(increment >> 8);
-            d[7] = (byte)(increment);
-            return new Guid(a, b, c, d);
-        }
-
-        /// <summary>
-        /// Tests whether an id is empty.
-        /// </summary>
-        /// <param name="id">The id to test.</param>
-        /// <returns>True if the Id is empty. False otherwise</returns>
-        public bool IsEmpty(object id)
-        {
-            return id == null || (Guid)id == Guid.Empty;
-        }
+    /// <summary>
+    /// Tests whether an id is empty.
+    /// </summary>
+    /// <param name="id">The id to test.</param>
+    /// <returns>True if the Id is empty. False otherwise</returns>
+    public bool IsEmpty(object id)
+    {
+        return id == null || (Guid)id == Guid.Empty;
     }
 }

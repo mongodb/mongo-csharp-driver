@@ -17,19 +17,18 @@ using System.Linq;
 using System.Security.Cryptography.X509Certificates;
 using MongoDB.Driver.Core.Configuration;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Driver.Encryption;
+
+internal static class LibmongocryptExtensionsMethods
 {
-    internal static class LibmongocryptExtensionsMethods
+    public static SslStreamSettings ToSslStreamSettings(this SslSettings sslSettings)
     {
-        public static SslStreamSettings ToSslStreamSettings(this SslSettings sslSettings)
-        {
-            var clientCertificates = sslSettings.ClientCertificateCollection != null ? (sslSettings.ClientCertificateCollection).Cast<X509Certificate>() : Enumerable.Empty<X509Certificate>();
-            return new SslStreamSettings(
-                checkCertificateRevocation: sslSettings.CheckCertificateRevocation,
-                clientCertificates: Optional.Create(clientCertificates),
-                clientCertificateSelectionCallback: sslSettings.ClientCertificateSelectionCallback,
-                enabledProtocols: sslSettings.EnabledSslProtocols,
-                serverCertificateValidationCallback: sslSettings.ServerCertificateValidationCallback);
-        }
+        var clientCertificates = sslSettings.ClientCertificateCollection != null ? (sslSettings.ClientCertificateCollection).Cast<X509Certificate>() : Enumerable.Empty<X509Certificate>();
+        return new SslStreamSettings(
+            checkCertificateRevocation: sslSettings.CheckCertificateRevocation,
+            clientCertificates: Optional.Create(clientCertificates),
+            clientCertificateSelectionCallback: sslSettings.ClientCertificateSelectionCallback,
+            enabledProtocols: sslSettings.EnabledSslProtocols,
+            serverCertificateValidationCallback: sslSettings.ServerCertificateValidationCallback);
     }
 }

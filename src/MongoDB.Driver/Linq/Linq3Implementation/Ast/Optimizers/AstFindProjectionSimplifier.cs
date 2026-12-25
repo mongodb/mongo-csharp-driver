@@ -16,22 +16,21 @@
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Optimizers
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Optimizers;
+
+internal class AstFindProjectionSimplifier : AstSimplifier
 {
-    internal class AstFindProjectionSimplifier : AstSimplifier
+    public override AstNode VisitProjectStageSetFieldSpecification(AstProjectStageSetFieldSpecification node)
     {
-        public override AstNode VisitProjectStageSetFieldSpecification(AstProjectStageSetFieldSpecification node)
+        node = (AstProjectStageSetFieldSpecification)base.VisitProjectStageSetFieldSpecification(node);
+
+        // { path : '$path' } => { path : 1 }
+        if (node.Value is AstFieldPathExpression fieldPathExpression &&
+            fieldPathExpression.Path == $"${node.Path}")
         {
-            node = (AstProjectStageSetFieldSpecification)base.VisitProjectStageSetFieldSpecification(node);
-
-            // { path : '$path' } => { path : 1 }
-            if (node.Value is AstFieldPathExpression fieldPathExpression &&
-                fieldPathExpression.Path == $"${node.Path}")
-            {
-                return AstProject.Include(node.Path);
-            }
-
-            return node;
+            return AstProject.Include(node.Path);
         }
+
+        return node;
     }
 }

@@ -18,44 +18,42 @@ using FluentAssertions;
 using FluentAssertions.Execution;
 using FluentAssertions.Primitives;
 
-namespace MongoDB.Bson.TestHelpers.EqualityComparers
+namespace MongoDB.Bson.TestHelpers.EqualityComparers;
+
+public static class ObjectAssertionsExtensions
 {
-    public static class ObjectAssertionsExtensions
+    public static AndConstraint<ObjectAssertions> BeUsing(this ObjectAssertions assertions, object expected, IEqualityComparer comparer, string because = "", params object[] reasonArgs)
     {
-        // static methods
-        public static AndConstraint<ObjectAssertions> BeUsing(this ObjectAssertions assertions, object expected, IEqualityComparer comparer, string because = "", params object[] reasonArgs)
-        {
-            Execute.Assertion
-                .BecauseOf(because, reasonArgs)
-                .ForCondition(comparer.Equals(assertions.Subject, expected))
-                .FailWith("Expected {context:object} to be {0}{reason}, but found {1}.", expected,
-                    assertions.Subject);
+        Execute.Assertion
+            .BecauseOf(because, reasonArgs)
+            .ForCondition(comparer.Equals(assertions.Subject, expected))
+            .FailWith("Expected {context:object} to be {0}{reason}, but found {1}.", expected,
+                assertions.Subject);
 
-            return new AndConstraint<ObjectAssertions>(assertions);
-        }
+        return new AndConstraint<ObjectAssertions>(assertions);
+    }
 
-        public static AndConstraint<ObjectAssertions> BeUsing(this ObjectAssertions assertions, object expected, IEqualityComparerSource source, string because = "", params object[] reasonArgs)
-        {
-            var actual = assertions.Subject;
-            var comparer = actual == null ? ReferenceEqualsEqualityComparer.Instance : source.GetComparer(actual.GetType());
-            return assertions.BeUsing(expected, comparer, because, reasonArgs);
-        }
+    public static AndConstraint<ObjectAssertions> BeUsing(this ObjectAssertions assertions, object expected, IEqualityComparerSource source, string because = "", params object[] reasonArgs)
+    {
+        var actual = assertions.Subject;
+        var comparer = actual == null ? ReferenceEqualsEqualityComparer.Instance : source.GetComparer(actual.GetType());
+        return assertions.BeUsing(expected, comparer, because, reasonArgs);
+    }
 
-        public static AndConstraint<ObjectAssertions> NotBeUsing(this ObjectAssertions assertions, object unexpected, IEqualityComparer comparer, string because = "", params object[] reasonArgs)
-        {
-            Execute.Assertion
-                .BecauseOf(because, reasonArgs)
-                .ForCondition(!comparer.Equals(assertions.Subject, unexpected))
-                .FailWith("Did not expect {context:object} to be equal to {0}{reason}.", unexpected);
+    public static AndConstraint<ObjectAssertions> NotBeUsing(this ObjectAssertions assertions, object unexpected, IEqualityComparer comparer, string because = "", params object[] reasonArgs)
+    {
+        Execute.Assertion
+            .BecauseOf(because, reasonArgs)
+            .ForCondition(!comparer.Equals(assertions.Subject, unexpected))
+            .FailWith("Did not expect {context:object} to be equal to {0}{reason}.", unexpected);
 
-            return new AndConstraint<ObjectAssertions>(assertions);
-        }
+        return new AndConstraint<ObjectAssertions>(assertions);
+    }
 
-        public static AndConstraint<ObjectAssertions> NotBeUsing(this ObjectAssertions assertions, object unexpected, IEqualityComparerSource source, string because = "", params object[] reasonArgs)
-        {
-            var actual = assertions.Subject;
-            var comparer = actual == null ? ReferenceEqualsEqualityComparer.Instance : source.GetComparer(actual.GetType());
-            return assertions.NotBeUsing(unexpected, comparer, because, reasonArgs);
-        }
+    public static AndConstraint<ObjectAssertions> NotBeUsing(this ObjectAssertions assertions, object unexpected, IEqualityComparerSource source, string because = "", params object[] reasonArgs)
+    {
+        var actual = assertions.Subject;
+        var comparer = actual == null ? ReferenceEqualsEqualityComparer.Instance : source.GetComparer(actual.GetType());
+        return assertions.NotBeUsing(unexpected, comparer, because, reasonArgs);
     }
 }

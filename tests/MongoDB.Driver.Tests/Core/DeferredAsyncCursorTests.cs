@@ -140,7 +140,6 @@ public class DeferredAsyncCursorTests
         exception.Should().BeOfType<ObjectDisposedException>();
     }
 
-    // private methods
     private DeferredAsyncCursor<BsonDocument> CreateSubject(Action disposeAction)
     {
         return new DeferredAsyncCursor<BsonDocument>(

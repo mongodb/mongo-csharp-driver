@@ -16,68 +16,67 @@
 using Microsoft.Extensions.Logging;
 using MongoDB.Driver.Core.Events;
 
-namespace MongoDB.Driver.Core.Logging
+namespace MongoDB.Driver.Core.Logging;
+
+internal static partial class StructuredLogTemplateProviders
 {
-    internal static partial class StructuredLogTemplateProviders
+    private static readonly string[] s_sdamCommonParams = new[]
     {
-        private static readonly string[] __sdamCommonParams = new[]
-        {
-            TopologyId,
-            DriverConnectionId,
-            ServerHost,
-            ServerPort,
-            ServerConnectionId,
-            Message,
-        };
+        TopologyId,
+        DriverConnectionId,
+        ServerHost,
+        ServerPort,
+        ServerConnectionId,
+        Message,
+    };
 
-        private static string SdamCommonParams(params string[] @params) => Concat(__sdamCommonParams, @params);
+    private static string SdamCommonParams(params string[] @params) => Concat(s_sdamCommonParams, @params);
 
-        private static void AddSdamTemplates()
-        {
-            AddTemplateProvider<ServerHeartbeatStartedEvent>(
-                LogLevel.Debug,
-                SdamCommonParams(Awaited),
-                (e, _) => GetParams(e.ConnectionId, "Server heartbeat started", e.Awaited));
+    private static void AddSdamTemplates()
+    {
+        AddTemplateProvider<ServerHeartbeatStartedEvent>(
+            LogLevel.Debug,
+            SdamCommonParams(Awaited),
+            (e, _) => GetParams(e.ConnectionId, "Server heartbeat started", e.Awaited));
 
-            AddTemplateProvider<ServerHeartbeatSucceededEvent>(
-                LogLevel.Debug,
-                SdamCommonParams(Awaited, DurationMS, Reply),
-                (e, o) => GetParams(e.ConnectionId, "Server heartbeat succeeded", e.Awaited, (long)e.Duration.TotalMilliseconds, DocumentToString(e.Reply, o)));
+        AddTemplateProvider<ServerHeartbeatSucceededEvent>(
+            LogLevel.Debug,
+            SdamCommonParams(Awaited, DurationMS, Reply),
+            (e, o) => GetParams(e.ConnectionId, "Server heartbeat succeeded", e.Awaited, (long)e.Duration.TotalMilliseconds, DocumentToString(e.Reply, o)));
 
-            AddTemplateProvider<ServerHeartbeatFailedEvent>(
-                LogLevel.Debug,
-                SdamCommonParams(Awaited, DurationMS, Failure),
-                (e, o) => GetParams(e.ConnectionId, "Server heartbeat failed", e.Awaited, (long)e.Duration.TotalMilliseconds, FormatCommandException(e.Exception, o)));
+        AddTemplateProvider<ServerHeartbeatFailedEvent>(
+            LogLevel.Debug,
+            SdamCommonParams(Awaited, DurationMS, Failure),
+            (e, o) => GetParams(e.ConnectionId, "Server heartbeat failed", e.Awaited, (long)e.Duration.TotalMilliseconds, FormatCommandException(e.Exception, o)));
 
-            AddTemplateProvider<SdamInformationEvent>(
-                LogLevel.Debug,
-                Concat(new[] { Message }),
-                (e, _) => new[] { e.Message });
+        AddTemplateProvider<SdamInformationEvent>(
+            LogLevel.Debug,
+            Concat(new[] { Message }),
+            (e, _) => new[] { e.Message });
 
-            AddTemplateProvider<ServerOpeningEvent>(
-                LogLevel.Debug,
-                CmapCommonParams(),
-                (e, _) => GetParams(e.ServerId, "Starting server monitoring"));
+        AddTemplateProvider<ServerOpeningEvent>(
+            LogLevel.Debug,
+            CmapCommonParams(),
+            (e, _) => GetParams(e.ServerId, "Starting server monitoring"));
 
-            AddTemplateProvider<ServerOpenedEvent>(
-                LogLevel.Debug,
-                CmapCommonParams(),
-                (e, _) => GetParams(e.ServerId, "Started server monitoring"));
+        AddTemplateProvider<ServerOpenedEvent>(
+            LogLevel.Debug,
+            CmapCommonParams(),
+            (e, _) => GetParams(e.ServerId, "Started server monitoring"));
 
-            AddTemplateProvider<ServerClosingEvent>(
-                LogLevel.Debug,
-                CmapCommonParams(),
-                (e, _) => GetParams(e.ServerId, "Stopping server monitoring"));
+        AddTemplateProvider<ServerClosingEvent>(
+            LogLevel.Debug,
+            CmapCommonParams(),
+            (e, _) => GetParams(e.ServerId, "Stopping server monitoring"));
 
-            AddTemplateProvider<ServerClosedEvent>(
-                LogLevel.Debug,
-                CmapCommonParams(),
-                (e, _) => GetParams(e.ServerId, "Stopped server monitoring"));
+        AddTemplateProvider<ServerClosedEvent>(
+            LogLevel.Debug,
+            CmapCommonParams(),
+            (e, _) => GetParams(e.ServerId, "Stopped server monitoring"));
 
-            AddTemplateProvider<ServerDescriptionChangedEvent>(
-                LogLevel.Trace,
-                CmapCommonParams(Description),
-                (e, _) => GetParams(e.ServerId, "Server description changed", e.NewDescription));
-        }
+        AddTemplateProvider<ServerDescriptionChangedEvent>(
+            LogLevel.Trace,
+            CmapCommonParams(Description),
+            (e, _) => GetParams(e.ServerId, "Server description changed", e.NewDescription));
     }
 }

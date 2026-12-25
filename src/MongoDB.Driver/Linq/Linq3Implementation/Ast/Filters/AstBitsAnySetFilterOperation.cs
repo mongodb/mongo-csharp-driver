@@ -17,28 +17,27 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
+
+internal sealed class AstBitsAnySetFilterOperation : AstFilterOperation
 {
-    internal sealed class AstBitsAnySetFilterOperation : AstFilterOperation
+    private readonly BsonValue _bitmask;
+
+    public AstBitsAnySetFilterOperation(BsonValue bitmask)
     {
-        private readonly BsonValue _bitmask;
+        _bitmask = Ensure.IsNotNull(bitmask, nameof(bitmask));
+    }
 
-        public AstBitsAnySetFilterOperation(BsonValue bitmask)
-        {
-            _bitmask = Ensure.IsNotNull(bitmask, nameof(bitmask));
-        }
+    public BsonValue Bitmask => _bitmask;
+    public override AstNodeType NodeType => AstNodeType.BitsAnySetFilterOperation;
 
-        public BsonValue Bitmask => _bitmask;
-        public override AstNodeType NodeType => AstNodeType.BitsAnySetFilterOperation;
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitBitsAnySetFilterOperation(this);
+    }
 
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitBitsAnySetFilterOperation(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument("$bitsAnySet", _bitmask);
-        }
+    public override BsonValue Render()
+    {
+        return new BsonDocument("$bitsAnySet", _bitmask);
     }
 }

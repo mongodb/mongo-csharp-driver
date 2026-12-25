@@ -22,150 +22,148 @@ using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Driver.Core.Bindings;
+
+public class ChannelChannelSourceTests
 {
-    public class ChannelChannelSourceTests
+    [Fact]
+    public void constructor_should_initialize_instance()
     {
-        [Fact]
-        public void constructor_should_initialize_instance()
-        {
-            var server = new Mock<IServer>().Object;
-            var channel = new Mock<IChannelHandle>().Object;
+        var server = new Mock<IServer>().Object;
+        var channel = new Mock<IChannelHandle>().Object;
 
-            var result = new ChannelChannelSource(server, channel);
+        var result = new ChannelChannelSource(server, channel);
 
-            result._channel().Should().BeSameAs(channel);
-            result._disposed().Should().BeFalse();
-            result.Server.Should().BeSameAs(server);
-        }
-
-        [Fact]
-        public void constructor_should_throw_when_server_is_null()
-        {
-            var channel = new Mock<IChannelHandle>().Object;
-
-            var exception = Record.Exception(() => new ChannelChannelSource(null, channel));
-
-            var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
-            e.ParamName.Should().Be("server");
-        }
-
-        [Fact]
-        public void constructor_should_throw_when_channel_is_null()
-        {
-            var server = new Mock<IServer>().Object;
-
-            var exception = Record.Exception(() => new ChannelChannelSource(server, null));
-
-            var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
-            e.ParamName.Should().Be("channel");
-        }
-
-        [Fact]
-        public void Server_should_return_expected_result()
-        {
-            var server = new Mock<IServer>().Object;
-            var subject = CreateSubject(server: server);
-
-            var result = subject.Server;
-
-            result.Should().BeSameAs(server);
-        }
-
-        [Fact]
-        public void ServerDescription_should_call_server()
-        {
-            var mockServer = new Mock<IServer>();
-            var subject = CreateSubject(server: mockServer.Object);
-
-            _ = subject.ServerDescription;
-
-            mockServer.VerifyGet(m => m.Description, Times.Once);
-        }
-
-        [Fact]
-        public void Dispose_should_have_expected_result()
-        {
-            var mockChannel = new Mock<IChannelHandle>();
-            var subject = CreateSubject(channel: mockChannel.Object);
-
-            subject.Dispose();
-
-            subject._disposed().Should().BeTrue();
-            mockChannel.Verify(m => m.Dispose(), Times.Once);
-        }
-
-        [Fact]
-        public void Dispose_can_be_called_more_than_once()
-        {
-            var mockChannel = new Mock<IChannelHandle>();
-            var subject = CreateSubject(channel: mockChannel.Object);
-
-            subject.Dispose();
-            subject.Dispose();
-
-            mockChannel.Verify(m => m.Dispose(), Times.Once);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public async Task GetChannel_should_return_expected_result(
-            [Values(false, true)] bool async)
-        {
-            var mockChannel = new Mock<IChannelHandle>();
-            var subject = CreateSubject(channel: mockChannel.Object);
-            var expectedResult = new Mock<IChannelHandle>().Object;
-            mockChannel.Setup(m => m.Fork()).Returns(expectedResult);
-
-            using var operationContext = new OperationContext(NoCoreSession.NewHandle());
-            var result = async ?
-                await subject.GetChannelAsync(operationContext) :
-                subject.GetChannel(operationContext);
-
-            result.Should().BeSameAs(expectedResult);
-            mockChannel.Verify(m => m.Fork(), Times.Once);
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public async Task GetChannel_should_throw_when_disposed(
-            [Values(false, true)] bool async)
-        {
-            var subject = CreateDisposedSubject();
-
-            using var operationContext = new OperationContext(NoCoreSession.NewHandle());
-            var exception = async ?
-                await Record.ExceptionAsync(() => subject.GetChannelAsync(operationContext)) :
-                Record.Exception(() => subject.GetChannel(operationContext));
-
-            var e = exception.Should().BeOfType<ObjectDisposedException>().Subject;
-            e.ObjectName.Should().Be(subject.GetType().FullName);
-        }
-
-        // private methods
-        private ChannelChannelSource CreateDisposedSubject()
-        {
-            var subject = CreateSubject();
-            subject.Dispose();
-            return subject;
-        }
-
-        private ChannelChannelSource CreateSubject(IServer server = null, IChannelHandle channel = null) =>
-            new(server ?? new Mock<IServer>().Object, channel ?? new Mock<IChannelHandle>().Object);
+        result._channel().Should().BeSameAs(channel);
+        result._disposed().Should().BeFalse();
+        result.Server.Should().BeSameAs(server);
     }
 
-    internal static class ChannelChannelSourceReflector
+    [Fact]
+    public void constructor_should_throw_when_server_is_null()
     {
-        public static IChannelHandle _channel(this ChannelChannelSource obj)
-        {
-            var fieldInfo = typeof(ChannelChannelSource).GetField("_channel", BindingFlags.NonPublic | BindingFlags.Instance);
-            return (IChannelHandle)fieldInfo.GetValue(obj);
-        }
+        var channel = new Mock<IChannelHandle>().Object;
 
-        public static bool _disposed(this ChannelChannelSource obj)
-        {
-            var fieldInfo = typeof(ChannelChannelSource).GetField("_disposed", BindingFlags.NonPublic | BindingFlags.Instance);
-            return (bool)fieldInfo.GetValue(obj);
-        }
+        var exception = Record.Exception(() => new ChannelChannelSource(null, channel));
+
+        var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
+        e.ParamName.Should().Be("server");
+    }
+
+    [Fact]
+    public void constructor_should_throw_when_channel_is_null()
+    {
+        var server = new Mock<IServer>().Object;
+
+        var exception = Record.Exception(() => new ChannelChannelSource(server, null));
+
+        var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
+        e.ParamName.Should().Be("channel");
+    }
+
+    [Fact]
+    public void Server_should_return_expected_result()
+    {
+        var server = new Mock<IServer>().Object;
+        var subject = CreateSubject(server: server);
+
+        var result = subject.Server;
+
+        result.Should().BeSameAs(server);
+    }
+
+    [Fact]
+    public void ServerDescription_should_call_server()
+    {
+        var mockServer = new Mock<IServer>();
+        var subject = CreateSubject(server: mockServer.Object);
+
+        _ = subject.ServerDescription;
+
+        mockServer.VerifyGet(m => m.Description, Times.Once);
+    }
+
+    [Fact]
+    public void Dispose_should_have_expected_result()
+    {
+        var mockChannel = new Mock<IChannelHandle>();
+        var subject = CreateSubject(channel: mockChannel.Object);
+
+        subject.Dispose();
+
+        subject._disposed().Should().BeTrue();
+        mockChannel.Verify(m => m.Dispose(), Times.Once);
+    }
+
+    [Fact]
+    public void Dispose_can_be_called_more_than_once()
+    {
+        var mockChannel = new Mock<IChannelHandle>();
+        var subject = CreateSubject(channel: mockChannel.Object);
+
+        subject.Dispose();
+        subject.Dispose();
+
+        mockChannel.Verify(m => m.Dispose(), Times.Once);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public async Task GetChannel_should_return_expected_result(
+        [Values(false, true)] bool async)
+    {
+        var mockChannel = new Mock<IChannelHandle>();
+        var subject = CreateSubject(channel: mockChannel.Object);
+        var expectedResult = new Mock<IChannelHandle>().Object;
+        mockChannel.Setup(m => m.Fork()).Returns(expectedResult);
+
+        using var operationContext = new OperationContext(NoCoreSession.NewHandle());
+        var result = async ?
+            await subject.GetChannelAsync(operationContext) :
+            subject.GetChannel(operationContext);
+
+        result.Should().BeSameAs(expectedResult);
+        mockChannel.Verify(m => m.Fork(), Times.Once);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public async Task GetChannel_should_throw_when_disposed(
+        [Values(false, true)] bool async)
+    {
+        var subject = CreateDisposedSubject();
+
+        using var operationContext = new OperationContext(NoCoreSession.NewHandle());
+        var exception = async ?
+            await Record.ExceptionAsync(() => subject.GetChannelAsync(operationContext)) :
+            Record.Exception(() => subject.GetChannel(operationContext));
+
+        var e = exception.Should().BeOfType<ObjectDisposedException>().Subject;
+        e.ObjectName.Should().Be(subject.GetType().FullName);
+    }
+
+    private ChannelChannelSource CreateDisposedSubject()
+    {
+        var subject = CreateSubject();
+        subject.Dispose();
+        return subject;
+    }
+
+    private ChannelChannelSource CreateSubject(IServer server = null, IChannelHandle channel = null) =>
+        new(server ?? new Mock<IServer>().Object, channel ?? new Mock<IChannelHandle>().Object);
+}
+
+internal static class ChannelChannelSourceReflector
+{
+    public static IChannelHandle _channel(this ChannelChannelSource obj)
+    {
+        var fieldInfo = typeof(ChannelChannelSource).GetField("_channel", BindingFlags.NonPublic | BindingFlags.Instance);
+        return (IChannelHandle)fieldInfo.GetValue(obj);
+    }
+
+    public static bool _disposed(this ChannelChannelSource obj)
+    {
+        var fieldInfo = typeof(ChannelChannelSource).GetField("_disposed", BindingFlags.NonPublic | BindingFlags.Instance);
+        return (bool)fieldInfo.GetValue(obj);
     }
 }

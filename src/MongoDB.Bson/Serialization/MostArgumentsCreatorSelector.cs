@@ -15,86 +15,82 @@
 
 using System.Collections.Generic;
 
-namespace MongoDB.Bson.Serialization
-{
-    internal class MostArgumentsCreatorSelector : ICreatorSelector
-    {
-        // public methods
-        public BsonCreatorMap SelectCreator(BsonClassMap classMap, Dictionary<string, object> values)
-        {
-            MatchData bestMatch = null;
+namespace MongoDB.Bson.Serialization;
 
-            foreach (var creatorMap in classMap.CreatorMaps)
+internal class MostArgumentsCreatorSelector : ICreatorSelector
+{
+    public BsonCreatorMap SelectCreator(BsonClassMap classMap, Dictionary<string, object> values)
+    {
+        MatchData bestMatch = null;
+
+        foreach (var creatorMap in classMap.CreatorMaps)
+        {
+            var match = Match(creatorMap, values);
+            if (match != null)
             {
-                var match = Match(creatorMap, values);
-                if (match != null)
+                if (bestMatch == null || IsBetterMatch(match, bestMatch))
                 {
-                    if (bestMatch == null || IsBetterMatch(match, bestMatch))
-                    {
-                        bestMatch = match;
-                    }
+                    bestMatch = match;
                 }
             }
-
-            return (bestMatch == null) ? null : bestMatch.CreatorMap;
         }
 
-        // private methods
-        private bool IsBetterMatch(MatchData lhs, MatchData rhs)
+        return (bestMatch == null) ? null : bestMatch.CreatorMap;
+    }
+
+    private bool IsBetterMatch(MatchData lhs, MatchData rhs)
+    {
+        if (lhs.ArgumentCount < rhs.ArgumentCount)
         {
-            if (lhs.ArgumentCount < rhs.ArgumentCount)
+            return false;
+        }
+        else if (lhs.ArgumentCount > rhs.ArgumentCount)
+        {
+            return true;
+        }
+        else if (lhs.DefaultValueCount < rhs.DefaultValueCount)
+        {
+            return false;
+        }
+        else if (lhs.DefaultValueCount > rhs.DefaultValueCount)
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
+
+    private MatchData Match(BsonCreatorMap creatorMap, Dictionary<string, object> values)
+    {
+        var argumentCount = 0;
+        var defaultValueCount = 0;
+
+        // a creator is a match if we have a value for each parameter (either a deserialized value or a default value)
+        foreach (var elementName in creatorMap.ElementNames)
+        {
+            if (values.ContainsKey(elementName))
             {
-                return false;
+                argumentCount++;
             }
-            else if (lhs.ArgumentCount > rhs.ArgumentCount)
+            else if (creatorMap.HasDefaultValue(elementName))
             {
-                return true;
-            }
-            else if (lhs.DefaultValueCount < rhs.DefaultValueCount)
-            {
-                return false;
-            }
-            else if (lhs.DefaultValueCount > rhs.DefaultValueCount)
-            {
-                return true;
+                defaultValueCount++;
             }
             else
             {
-                return false;
+                return null;
             }
         }
 
-        private MatchData Match(BsonCreatorMap creatorMap, Dictionary<string, object> values)
-        {
-            var argumentCount = 0;
-            var defaultValueCount = 0;
+        return new MatchData { CreatorMap = creatorMap, ArgumentCount = argumentCount, DefaultValueCount = defaultValueCount };
+    }
 
-            // a creator is a match if we have a value for each parameter (either a deserialized value or a default value)
-            foreach (var elementName in creatorMap.ElementNames)
-            {
-                if (values.ContainsKey(elementName))
-                {
-                    argumentCount++;
-                }
-                else if (creatorMap.HasDefaultValue(elementName))
-                {
-                    defaultValueCount++;
-                }
-                else
-                {
-                    return null;
-                }
-            }
-
-            return new MatchData { CreatorMap = creatorMap, ArgumentCount = argumentCount, DefaultValueCount = defaultValueCount };
-        }
-
-        // nested classes
-        private class MatchData
-        {
-            public BsonCreatorMap CreatorMap;
-            public int ArgumentCount;
-            public int DefaultValueCount;
-        }
+    private class MatchData
+    {
+        public BsonCreatorMap CreatorMap;
+        public int ArgumentCount;
+        public int DefaultValueCount;
     }
 }

@@ -15,31 +15,29 @@
 
 using System;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents a MongoDB configuration exception.
+/// </summary>
+public class MongoConfigurationException : MongoClientException
 {
     /// <summary>
-    /// Represents a MongoDB configuration exception.
+    /// Initializes a new instance of the <see cref="MongoConfigurationException"/> class.
     /// </summary>
-    public class MongoConfigurationException : MongoClientException
+    /// <param name="message">The error message.</param>
+    public MongoConfigurationException(string message)
+        : base(message)
     {
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MongoConfigurationException"/> class.
-        /// </summary>
-        /// <param name="message">The error message.</param>
-        public MongoConfigurationException(string message)
-            : base(message)
-        {
-        }
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MongoConfigurationException"/> class.
-        /// </summary>
-        /// <param name="message">The error message.</param>
-        /// <param name="innerException">The inner exception.</param>
-        public MongoConfigurationException(string message, Exception innerException)
-            : base(message, innerException)
-        {
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="MongoConfigurationException"/> class.
+    /// </summary>
+    /// <param name="message">The error message.</param>
+    /// <param name="innerException">The inner exception.</param>
+    public MongoConfigurationException(string message, Exception innerException)
+        : base(message, innerException)
+    {
     }
 }

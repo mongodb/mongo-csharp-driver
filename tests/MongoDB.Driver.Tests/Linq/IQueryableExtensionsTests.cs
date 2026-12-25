@@ -114,7 +114,6 @@ public class IQueryableExtensionsTests
         return collection;
     }
 
-    // nested types
     public class C
     {
         public int Id { get; set; }

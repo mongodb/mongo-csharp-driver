@@ -18,182 +18,168 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Base class for array filters.
+/// </summary>
+public abstract class ArrayFilterDefinition
 {
     /// <summary>
-    /// Base class for array filters.
+    /// Gets the type of an item.
     /// </summary>
-    public abstract class ArrayFilterDefinition
-    {
-        // public properties
-        /// <summary>
-        /// Gets the type of an item.
-        /// </summary>
-        /// <value>
-        /// The type of an item.
-        /// </value>
-        public abstract Type ItemType { get; }
+    /// <value>
+    /// The type of an item.
+    /// </value>
+    public abstract Type ItemType { get; }
 
-        // public methods
-        /// <summary>
-        /// Renders the array filter to a <see cref="BsonDocument" />.
-        /// </summary>
-        /// <param name="itemSerializer">The item serializer.</param>
-        /// <param name="serializerRegistry">The serializer registry.</param>
-        /// <returns>
-        /// A <see cref="BsonDocument" />.
-        /// </returns>
-        public abstract BsonDocument Render(IBsonSerializer itemSerializer, IBsonSerializerRegistry serializerRegistry);
+    /// <summary>
+    /// Renders the array filter to a <see cref="BsonDocument" />.
+    /// </summary>
+    /// <param name="itemSerializer">The item serializer.</param>
+    /// <param name="serializerRegistry">The serializer registry.</param>
+    /// <returns>
+    /// A <see cref="BsonDocument" />.
+    /// </returns>
+    public abstract BsonDocument Render(IBsonSerializer itemSerializer, IBsonSerializerRegistry serializerRegistry);
+}
+
+/// <summary>
+/// Base class for array filters.
+/// </summary>
+/// <typeparam name="TItem">The type of an item.</typeparam>
+public abstract class ArrayFilterDefinition<TItem> : ArrayFilterDefinition
+{
+    /// <inheritdoc />
+    public override Type ItemType => typeof(TItem);
+
+    /// <summary>
+    /// Performs an implicit conversion from <see cref="BsonDocument"/> to <see cref="ArrayFilterDefinition{TItem}"/>.
+    /// </summary>
+    /// <param name="document">The document.</param>
+    /// <returns>
+    /// The result of the conversion.
+    /// </returns>
+    public static implicit operator ArrayFilterDefinition<TItem>(BsonDocument document)
+    {
+        if (document == null)
+        {
+            return null;
+        }
+
+        return new BsonDocumentArrayFilterDefinition<TItem>(document);
     }
 
     /// <summary>
-    /// Base class for array filters.
+    /// Performs an implicit conversion from <see cref="System.String"/> to <see cref="ArrayFilterDefinition{TItem}"/>.
     /// </summary>
-    /// <typeparam name="TItem">The type of an item.</typeparam>
-    public abstract class ArrayFilterDefinition<TItem> : ArrayFilterDefinition
+    /// <param name="json">The JSON string.</param>
+    /// <returns>
+    /// The result of the conversion.
+    /// </returns>
+    public static implicit operator ArrayFilterDefinition<TItem>(string json)
     {
-        // public properties
-        /// <inheritdoc />
-        public override Type ItemType => typeof(TItem);
-
-        // implicit conversions
-        /// <summary>
-        /// Performs an implicit conversion from <see cref="BsonDocument"/> to <see cref="ArrayFilterDefinition{TItem}"/>.
-        /// </summary>
-        /// <param name="document">The document.</param>
-        /// <returns>
-        /// The result of the conversion.
-        /// </returns>
-        public static implicit operator ArrayFilterDefinition<TItem>(BsonDocument document)
+        if (json == null)
         {
-            if (document == null)
-            {
-                return null;
-            }
-
-            return new BsonDocumentArrayFilterDefinition<TItem>(document);
+            return null;
         }
 
-        /// <summary>
-        /// Performs an implicit conversion from <see cref="System.String"/> to <see cref="ArrayFilterDefinition{TItem}"/>.
-        /// </summary>
-        /// <param name="json">The JSON string.</param>
-        /// <returns>
-        /// The result of the conversion.
-        /// </returns>
-        public static implicit operator ArrayFilterDefinition<TItem>(string json)
-        {
-            if (json == null)
-            {
-                return null;
-            }
-
-            return new JsonArrayFilterDefinition<TItem>(json);
-        }
-
-        // public methods
-        /// <summary>
-        /// Renders the array filter to a <see cref="BsonDocument" />.
-        /// </summary>
-        /// <param name="itemSerializer">The item serializer.</param>
-        /// <param name="serializerRegistry">The serializer registry.</param>
-        /// <returns>
-        /// A <see cref="BsonDocument" />.
-        /// </returns>
-        public abstract BsonDocument Render(IBsonSerializer<TItem> itemSerializer, IBsonSerializerRegistry serializerRegistry);
+        return new JsonArrayFilterDefinition<TItem>(json);
     }
 
     /// <summary>
-    /// A <see cref="BsonDocument"/> based array filter.
+    /// Renders the array filter to a <see cref="BsonDocument" />.
     /// </summary>
-    /// <typeparam name="TItem">The type of an item.</typeparam>
-    public sealed class BsonDocumentArrayFilterDefinition<TItem> : ArrayFilterDefinition<TItem>
+    /// <param name="itemSerializer">The item serializer.</param>
+    /// <param name="serializerRegistry">The serializer registry.</param>
+    /// <returns>
+    /// A <see cref="BsonDocument" />.
+    /// </returns>
+    public abstract BsonDocument Render(IBsonSerializer<TItem> itemSerializer, IBsonSerializerRegistry serializerRegistry);
+}
+
+/// <summary>
+/// A <see cref="BsonDocument"/> based array filter.
+/// </summary>
+/// <typeparam name="TItem">The type of an item.</typeparam>
+public sealed class BsonDocumentArrayFilterDefinition<TItem> : ArrayFilterDefinition<TItem>
+{
+    private readonly BsonDocument _document;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="BsonDocumentArrayFilterDefinition{TItem}"/> class.
+    /// </summary>
+    /// <param name="document">The document.</param>
+    public BsonDocumentArrayFilterDefinition(BsonDocument document)
     {
-        // private fields
-        private readonly BsonDocument _document;
-
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BsonDocumentArrayFilterDefinition{TItem}"/> class.
-        /// </summary>
-        /// <param name="document">The document.</param>
-        public BsonDocumentArrayFilterDefinition(BsonDocument document)
-        {
-            _document = Ensure.IsNotNull(document, nameof(document));
-        }
-
-        // public properties
-        /// <summary>
-        /// Gets the document.
-        /// </summary>
-        /// <value>
-        /// The document.
-        /// </value>
-        public BsonDocument Document => _document;
-
-        // public methods
-        /// <inheritdoc />
-        public override BsonDocument Render(IBsonSerializer itemSerializer, IBsonSerializerRegistry serializerRegistry)
-        {
-            return Render((IBsonSerializer<TItem>)itemSerializer, serializerRegistry);
-        }
-
-        /// <inheritdoc />
-        public override BsonDocument Render(IBsonSerializer<TItem> itemSerializer, IBsonSerializerRegistry serializerRegistry)
-        {
-            return _document;
-        }
+        _document = Ensure.IsNotNull(document, nameof(document));
     }
 
     /// <summary>
-    /// A JSON <see cref="String"/> based array filter.
+    /// Gets the document.
     /// </summary>
-    /// <typeparam name="TItem">The type of an item.</typeparam>
-    public sealed class JsonArrayFilterDefinition<TItem> : ArrayFilterDefinition<TItem>
+    /// <value>
+    /// The document.
+    /// </value>
+    public BsonDocument Document => _document;
+
+    /// <inheritdoc />
+    public override BsonDocument Render(IBsonSerializer itemSerializer, IBsonSerializerRegistry serializerRegistry)
     {
-        // private fields
-        private readonly BsonDocument _document;
-        private readonly string _json;
+        return Render((IBsonSerializer<TItem>)itemSerializer, serializerRegistry);
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BsonDocumentArrayFilterDefinition{TItem}"/> class.
-        /// </summary>
-        /// <param name="json">The JSON string.</param>
-        public JsonArrayFilterDefinition(string json)
-        {
-            _json = Ensure.IsNotNull(json, nameof(json));
-            _document = BsonDocument.Parse(json);
-        }
+    /// <inheritdoc />
+    public override BsonDocument Render(IBsonSerializer<TItem> itemSerializer, IBsonSerializerRegistry serializerRegistry)
+    {
+        return _document;
+    }
+}
 
-        // public properties
-        /// <summary>
-        /// Gets the document.
-        /// </summary>
-        /// <value>
-        /// The document.
-        /// </value>
-        public BsonDocument Document => _document;
+/// <summary>
+/// A JSON <see cref="String"/> based array filter.
+/// </summary>
+/// <typeparam name="TItem">The type of an item.</typeparam>
+public sealed class JsonArrayFilterDefinition<TItem> : ArrayFilterDefinition<TItem>
+{
+    private readonly BsonDocument _document;
+    private readonly string _json;
 
-        /// <summary>
-        /// Gets the JSON string.
-        /// </summary>
-        /// <value>
-        /// The JSON string.
-        /// </value>
-        public string Json => _json;
+    /// <summary>
+    /// Initializes a new instance of the <see cref="BsonDocumentArrayFilterDefinition{TItem}"/> class.
+    /// </summary>
+    /// <param name="json">The JSON string.</param>
+    public JsonArrayFilterDefinition(string json)
+    {
+        _json = Ensure.IsNotNull(json, nameof(json));
+        _document = BsonDocument.Parse(json);
+    }
 
-        // public methods
-        /// <inheritdoc />
-        public override BsonDocument Render(IBsonSerializer itemSerializer, IBsonSerializerRegistry serializerRegistry)
-        {
-            return Render((IBsonSerializer<TItem>)itemSerializer, serializerRegistry);
-        }
+    /// <summary>
+    /// Gets the document.
+    /// </summary>
+    /// <value>
+    /// The document.
+    /// </value>
+    public BsonDocument Document => _document;
 
-        /// <inheritdoc />
-        public override BsonDocument Render(IBsonSerializer<TItem> itemSerializer, IBsonSerializerRegistry serializerRegistry)
-        {
-            return _document;
-        }
+    /// <summary>
+    /// Gets the JSON string.
+    /// </summary>
+    /// <value>
+    /// The JSON string.
+    /// </value>
+    public string Json => _json;
+
+    /// <inheritdoc />
+    public override BsonDocument Render(IBsonSerializer itemSerializer, IBsonSerializerRegistry serializerRegistry)
+    {
+        return Render((IBsonSerializer<TItem>)itemSerializer, serializerRegistry);
+    }
+
+    /// <inheritdoc />
+    public override BsonDocument Render(IBsonSerializer<TItem> itemSerializer, IBsonSerializerRegistry serializerRegistry)
+    {
+        return _document;
     }
 }

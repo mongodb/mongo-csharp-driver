@@ -19,35 +19,34 @@ using FluentAssertions;
 using MongoDB.Bson.Serialization;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+public class ExpressionProjectionDefinitionTests
 {
-    public class ExpressionProjectionDefinitionTests
+    [Theory]
+    [InlineData(true, "{ X : 1, Y : '$X', _id : 0 }")]
+    [InlineData(false, "{ X : '$X', Y: '$X', _id : 0 }")]
+    public void Projection_Render_should_respect_RenderToFind_parameter(bool renderForFind, string expectedProjection)
+        => AssertProjection(
+            x => new { X = x.X, Y = x.X },
+            renderForFind,
+            expectedProjection);
+
+    private void AssertProjection<TProjection>(
+        Expression<Func<C, TProjection>> expression,
+        bool renderForFind,
+        string expectedProjection)
     {
-        [Theory]
-        [InlineData(true, "{ X : 1, Y : '$X', _id : 0 }")]
-        [InlineData(false, "{ X : '$X', Y: '$X', _id : 0 }")]
-        public void Projection_Render_should_respect_RenderToFind_parameter(bool renderForFind, string expectedProjection)
-            => AssertProjection(
-                x => new { X = x.X, Y = x.X },
-                renderForFind,
-                expectedProjection);
+        var projection = new ExpressionProjectionDefinition<C, TProjection>(expression);
 
-        private void AssertProjection<TProjection>(
-            Expression<Func<C, TProjection>> expression,
-            bool renderForFind,
-            string expectedProjection)
-        {
-            var projection = new ExpressionProjectionDefinition<C, TProjection>(expression);
+        var renderedProjection = projection.Render(new(BsonSerializer.LookupSerializer<C>(), BsonSerializer.SerializerRegistry, renderForFind: renderForFind));
 
-            var renderedProjection = projection.Render(new(BsonSerializer.LookupSerializer<C>(), BsonSerializer.SerializerRegistry, renderForFind: renderForFind));
+        renderedProjection.Document.Should().BeEquivalentTo(expectedProjection);
+    }
 
-            renderedProjection.Document.Should().BeEquivalentTo(expectedProjection);
-        }
-
-        private class C
-        {
-            public int Id { get; set; }
-            public int X { get; set; }
-        }
+    private class C
+    {
+        public int Id { get; set; }
+        public int X { get; set; }
     }
 }

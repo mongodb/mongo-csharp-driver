@@ -13,24 +13,23 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents the document validation level.
+/// </summary>
+public enum DocumentValidationLevel
 {
     /// <summary>
-    /// Represents the document validation level.
+    /// Strict document validation.
     /// </summary>
-    public enum DocumentValidationLevel
-    {
-        /// <summary>
-        /// Strict document validation.
-        /// </summary>
-        Strict = 0, // the default
-        /// <summary>
-        /// Moderate document validation.
-        /// </summary>
-        Moderate,
-        /// <summary>
-        /// No document validation.
-        /// </summary>
-        Off
-    }
+    Strict = 0, // the default
+    /// <summary>
+    /// Moderate document validation.
+    /// </summary>
+    Moderate,
+    /// <summary>
+    /// No document validation.
+    /// </summary>
+    Off
 }

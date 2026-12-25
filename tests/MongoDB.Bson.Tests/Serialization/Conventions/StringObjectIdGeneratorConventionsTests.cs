@@ -20,68 +20,67 @@ using MongoDB.Bson.Serialization.IdGenerators;
 using MongoDB.Bson.Serialization.Serializers;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Conventions
+namespace MongoDB.Bson.Tests.Serialization.Conventions;
+
+public class StringObjectIdIdGeneratorConventionsTests
 {
-    public class StringObjectIdIdGeneratorConventionsTests
+    private readonly StringObjectIdIdGeneratorConvention _subject;
+
+    public StringObjectIdIdGeneratorConventionsTests()
     {
-        private readonly StringObjectIdIdGeneratorConvention _subject;
+        _subject = new StringObjectIdIdGeneratorConvention();
+    }
 
-        public StringObjectIdIdGeneratorConventionsTests()
+    [Fact]
+    public void TestDoesNotSetWhenNoIdExists()
+    {
+        var classMap = new BsonClassMap<TestClass>(cm =>
+        { });
+
+        _subject.PostProcess(classMap);
+    }
+
+    [Fact]
+    public void TestDoesNotSetWhenTypeIsntString()
+    {
+        var classMap = new BsonClassMap<TestClass>(cm =>
         {
-            _subject = new StringObjectIdIdGeneratorConvention();
-        }
+            cm.MapIdMember(x => x.OId);
+        });
 
-        [Fact]
-        public void TestDoesNotSetWhenNoIdExists()
+        _subject.PostProcess(classMap);
+        Assert.Null(classMap.IdMemberMap.IdGenerator);
+    }
+
+    [Fact]
+    public void TestDoesNotSetWhenStringIsNotRepresentedAsObjectId()
+    {
+        var classMap = new BsonClassMap<TestClass>(cm =>
         {
-            var classMap = new BsonClassMap<TestClass>(cm =>
-            { });
+            cm.MapIdMember(x => x.String);
+        });
 
-            _subject.PostProcess(classMap);
-        }
+        _subject.PostProcess(classMap);
+        Assert.Null(classMap.IdMemberMap.IdGenerator);
+    }
 
-        [Fact]
-        public void TestDoesNotSetWhenTypeIsntString()
+    [Fact]
+    public void TestSetsWhenIdIsStringAndRepresentedAsAnObjectId()
+    {
+        var classMap = new BsonClassMap<TestClass>(cm =>
         {
-            var classMap = new BsonClassMap<TestClass>(cm =>
-            {
-                cm.MapIdMember(x => x.OId);
-            });
+            cm.MapIdMember(x => x.String).SetSerializer(new StringSerializer(BsonType.ObjectId));
+        });
 
-            _subject.PostProcess(classMap);
-            Assert.Null(classMap.IdMemberMap.IdGenerator);
-        }
+        _subject.PostProcess(classMap);
+        Assert.NotNull(classMap.IdMemberMap.IdGenerator);
+        Assert.IsType<StringObjectIdGenerator>(classMap.IdMemberMap.IdGenerator);
+    }
 
-        [Fact]
-        public void TestDoesNotSetWhenStringIsNotRepresentedAsObjectId()
-        {
-            var classMap = new BsonClassMap<TestClass>(cm =>
-            {
-                cm.MapIdMember(x => x.String);
-            });
+    private class TestClass
+    {
+        public ObjectId OId { get; set; }
 
-            _subject.PostProcess(classMap);
-            Assert.Null(classMap.IdMemberMap.IdGenerator);
-        }
-
-        [Fact]
-        public void TestSetsWhenIdIsStringAndRepresentedAsAnObjectId()
-        {
-            var classMap = new BsonClassMap<TestClass>(cm =>
-            {
-                cm.MapIdMember(x => x.String).SetSerializer(new StringSerializer(BsonType.ObjectId));
-            });
-
-            _subject.PostProcess(classMap);
-            Assert.NotNull(classMap.IdMemberMap.IdGenerator);
-            Assert.IsType<StringObjectIdGenerator>(classMap.IdMemberMap.IdGenerator);
-        }
-
-        private class TestClass
-        {
-            public ObjectId OId { get; set; }
-
-            public string String { get; set; }
-        }
+        public string String { get; set; }
     }
 }

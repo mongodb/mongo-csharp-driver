@@ -16,18 +16,16 @@
 using System;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 
-namespace MongoDB.Driver.Core.TestHelpers.JsonDrivenTests
+namespace MongoDB.Driver.Core.TestHelpers.JsonDrivenTests;
+
+public static class EventAsserterFactory
 {
-    public static class EventAsserterFactory
+    public static AspectAsserter CreateAsserter(string name)
     {
-        // public static methods
-        public static AspectAsserter CreateAsserter(string name)
+        switch (name)
         {
-            switch (name)
-            {
-                case "command_started_event": return new CommandStartedEventAsserter();
-                default: throw new FormatException($"Invalid event asserter name: {name}.");
-            }
+            case "command_started_event": return new CommandStartedEventAsserter();
+            default: throw new FormatException($"Invalid event asserter name: {name}.");
         }
     }
 }

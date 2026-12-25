@@ -17,42 +17,41 @@ using System;
 using System.Collections.Generic;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.Servers
+namespace MongoDB.Driver.Core.Servers;
+
+public class ServerDescriptionWithSimilarLastUpdateTimestampEqualityComparer : IEqualityComparer<ServerDescription>
 {
-    public class ServerDescriptionWithSimilarLastUpdateTimestampEqualityComparer : IEqualityComparer<ServerDescription>
+    private static readonly IEqualityComparer<ServerDescription> s_instance = new ServerDescriptionWithSimilarLastUpdateTimestampEqualityComparer();
+
+    public static IEqualityComparer<ServerDescription> Instance => s_instance;
+
+    public bool Equals(ServerDescription x, ServerDescription y)
     {
-        private static readonly IEqualityComparer<ServerDescription> __instance = new ServerDescriptionWithSimilarLastUpdateTimestampEqualityComparer();
+        var lastUpdateTimestampDelta = Math.Abs((x.LastUpdateTimestamp - y.LastUpdateTimestamp).TotalMilliseconds);
+        var tolerance = 1000.0; // 1 second
+        return
+            x.AverageRoundTripTime.Equals(y.AverageRoundTripTime) &&
+            object.Equals(x.CanonicalEndPoint, y.CanonicalEndPoint) &&
+            object.Equals(x.ElectionId, y.ElectionId) &&
+            EndPointHelper.Equals(x.EndPoint, y.EndPoint) &&
+            object.Equals(x.HeartbeatException, y.HeartbeatException) &&
+            x.HeartbeatInterval.Equals(y.HeartbeatInterval) &&
+            lastUpdateTimestampDelta <= tolerance &&
+            x.LastWriteTimestamp.Equals(y.LastWriteTimestamp) &&
+            x.MaxBatchCount.Equals(y.MaxBatchCount) &&
+            x.MaxDocumentSize.Equals(y.MaxDocumentSize) &&
+            x.MaxMessageSize.Equals(y.MaxMessageSize) &&
+            x.MaxWireDocumentSize.Equals(y.MaxWireDocumentSize) &&
+            object.Equals(x.ReplicaSetConfig, y.ReplicaSetConfig) &&
+            x.ServerId.Equals(y.ServerId) &&
+            x.State.Equals(y.State) &&
+            object.Equals(x.Tags, y.Tags) &&
+            x.Type.Equals(y.Type) &&
+            object.Equals(x.WireVersionRange, y.WireVersionRange);
+    }
 
-        public static IEqualityComparer<ServerDescription> Instance => __instance;
-
-        public bool Equals(ServerDescription x, ServerDescription y)
-        {
-            var lastUpdateTimestampDelta = Math.Abs((x.LastUpdateTimestamp - y.LastUpdateTimestamp).TotalMilliseconds);
-            var tolerance = 1000.0; // 1 second
-            return
-                x.AverageRoundTripTime.Equals(y.AverageRoundTripTime) &&
-                object.Equals(x.CanonicalEndPoint, y.CanonicalEndPoint) &&
-                object.Equals(x.ElectionId, y.ElectionId) &&
-                EndPointHelper.Equals(x.EndPoint, y.EndPoint) &&
-                object.Equals(x.HeartbeatException, y.HeartbeatException) &&
-                x.HeartbeatInterval.Equals(y.HeartbeatInterval) &&
-                lastUpdateTimestampDelta <= tolerance &&
-                x.LastWriteTimestamp.Equals(y.LastWriteTimestamp) &&
-                x.MaxBatchCount.Equals(y.MaxBatchCount) &&
-                x.MaxDocumentSize.Equals(y.MaxDocumentSize) &&
-                x.MaxMessageSize.Equals(y.MaxMessageSize) &&
-                x.MaxWireDocumentSize.Equals(y.MaxWireDocumentSize) &&
-                object.Equals(x.ReplicaSetConfig, y.ReplicaSetConfig) &&
-                x.ServerId.Equals(y.ServerId) &&
-                x.State.Equals(y.State) &&
-                object.Equals(x.Tags, y.Tags) &&
-                x.Type.Equals(y.Type) &&
-                object.Equals(x.WireVersionRange, y.WireVersionRange);
-        }
-
-        public int GetHashCode(ServerDescription obj)
-        {
-            return 0;
-        }
+    public int GetHashCode(ServerDescription obj)
+    {
+        return 0;
     }
 }

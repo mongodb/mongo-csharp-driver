@@ -20,78 +20,77 @@ using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+internal sealed class FindOneAndDeleteOperation<TResult> : FindAndModifyOperationBase<TResult>
 {
-    internal sealed class FindOneAndDeleteOperation<TResult> : FindAndModifyOperationBase<TResult>
+    private readonly BsonDocument _filter;
+    private BsonValue _hint;
+    private BsonDocument _let;
+    private TimeSpan? _maxTime;
+    private BsonDocument _projection;
+    private BsonDocument _sort;
+
+    public FindOneAndDeleteOperation(CollectionNamespace collectionNamespace, BsonDocument filter, IBsonSerializer<TResult> resultSerializer, MessageEncoderSettings messageEncoderSettings)
+        : base(collectionNamespace, resultSerializer, messageEncoderSettings)
     {
-        private readonly BsonDocument _filter;
-        private BsonValue _hint;
-        private BsonDocument _let;
-        private TimeSpan? _maxTime;
-        private BsonDocument _projection;
-        private BsonDocument _sort;
+        _filter = Ensure.IsNotNull(filter, nameof(filter));
+    }
 
-        public FindOneAndDeleteOperation(CollectionNamespace collectionNamespace, BsonDocument filter, IBsonSerializer<TResult> resultSerializer, MessageEncoderSettings messageEncoderSettings)
-            : base(collectionNamespace, resultSerializer, messageEncoderSettings)
-        {
-            _filter = Ensure.IsNotNull(filter, nameof(filter));
-        }
+    public BsonDocument Filter
+    {
+        get { return _filter; }
+    }
 
-        public BsonDocument Filter
-        {
-            get { return _filter; }
-        }
+    public BsonValue Hint
+    {
+        get { return _hint; }
+        set { _hint = value; }
+    }
 
-        public BsonValue Hint
-        {
-            get { return _hint; }
-            set { _hint = value; }
-        }
+    public BsonDocument Let
+    {
+        get { return _let; }
+        set { _let = value; }
+    }
 
-        public BsonDocument Let
-        {
-            get { return _let; }
-            set { _let = value; }
-        }
+    public TimeSpan? MaxTime
+    {
+        get { return _maxTime; }
+        set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value, nameof(value)); }
+    }
 
-        public TimeSpan? MaxTime
-        {
-            get { return _maxTime; }
-            set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value, nameof(value)); }
-        }
+    public BsonDocument Projection
+    {
+        get { return _projection; }
+        set { _projection = value; }
+    }
 
-        public BsonDocument Projection
-        {
-            get { return _projection; }
-            set { _projection = value; }
-        }
+    public BsonDocument Sort
+    {
+        get { return _sort; }
+        set { _sort = value; }
+    }
 
-        public BsonDocument Sort
+    public override BsonDocument CreateCommand(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber)
+    {
+        var readConcern = ReadConcernHelper.GetReadConcernForWriteCommand(operationContext.Session, connectionDescription);
+        var writeConcern = WriteConcernHelper.GetEffectiveWriteConcern(operationContext, WriteConcern);
+        return new BsonDocument
         {
-            get { return _sort; }
-            set { _sort = value; }
-        }
-
-        public override BsonDocument CreateCommand(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber)
-        {
-            var readConcern = ReadConcernHelper.GetReadConcernForWriteCommand(operationContext.Session, connectionDescription);
-            var writeConcern = WriteConcernHelper.GetEffectiveWriteConcern(operationContext, WriteConcern);
-            return new BsonDocument
-            {
-                { "findAndModify", CollectionNamespace.CollectionName },
-                { "query", _filter },
-                { "remove", true },
-                { "sort", _sort, _sort != null },
-                { "fields", _projection, _projection != null },
-                { "maxTimeMS", () => MaxTimeHelper.ToMaxTimeMS(_maxTime.Value), _maxTime.HasValue && !operationContext.IsRootContextTimeoutConfigured() },
-                { "readConcern", readConcern, readConcern != null },
-                { "writeConcern", writeConcern, writeConcern != null },
-                { "collation", () => Collation.ToBsonDocument(), Collation != null },
-                { "comment", Comment, Comment != null },
-                { "hint", _hint, _hint != null },
-                { "txnNumber", () => transactionNumber, transactionNumber.HasValue },
-                { "let", _let, _let != null }
-            };
-        }
+            { "findAndModify", CollectionNamespace.CollectionName },
+            { "query", _filter },
+            { "remove", true },
+            { "sort", _sort, _sort != null },
+            { "fields", _projection, _projection != null },
+            { "maxTimeMS", () => MaxTimeHelper.ToMaxTimeMS(_maxTime.Value), _maxTime.HasValue && !operationContext.IsRootContextTimeoutConfigured() },
+            { "readConcern", readConcern, readConcern != null },
+            { "writeConcern", writeConcern, writeConcern != null },
+            { "collation", () => Collation.ToBsonDocument(), Collation != null },
+            { "comment", Comment, Comment != null },
+            { "hint", _hint, _hint != null },
+            { "txnNumber", () => transactionNumber, transactionNumber.HasValue },
+            { "let", _let, _let != null }
+        };
     }
 }

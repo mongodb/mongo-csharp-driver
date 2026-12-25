@@ -15,13 +15,12 @@
 
 using System;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+[Obsolete("Use Aggregation pipeline instead.")]
+internal enum MapReduceOutputMode
 {
-    [Obsolete("Use Aggregation pipeline instead.")]
-    internal enum MapReduceOutputMode
-    {
-        Replace = 0,
-        Merge,
-        Reduce
-    }
+    Replace = 0,
+    Merge,
+    Reduce
 }

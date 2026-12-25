@@ -13,17 +13,16 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization.Conventions
+namespace MongoDB.Bson.Serialization.Conventions;
+
+/// <summary>
+/// Represents a convention that applies to a BsonMemberMap.
+/// </summary>
+public interface IMemberMapConvention : IConvention
 {
     /// <summary>
-    /// Represents a convention that applies to a BsonMemberMap.
+    /// Applies a modification to the member map.
     /// </summary>
-    public interface IMemberMapConvention : IConvention
-    {
-        /// <summary>
-        /// Applies a modification to the member map.
-        /// </summary>
-        /// <param name="memberMap">The member map.</param>
-        void Apply(BsonMemberMap memberMap);
-    }
+    /// <param name="memberMap">The member map.</param>
+    void Apply(BsonMemberMap memberMap);
 }

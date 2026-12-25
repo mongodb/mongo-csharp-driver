@@ -13,55 +13,52 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for LazyBsonArrays.
+/// </summary>
+public sealed class LazyBsonArraySerializer : BsonValueSerializerBase<LazyBsonArray>
 {
     /// <summary>
-    /// Represents a serializer for LazyBsonArrays.
+    /// Initializes a new instance of the <see cref="LazyBsonArraySerializer"/> class.
     /// </summary>
-    public sealed class LazyBsonArraySerializer : BsonValueSerializerBase<LazyBsonArray>
+    public LazyBsonArraySerializer()
+        : base(BsonType.Array)
     {
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="LazyBsonArraySerializer"/> class.
-        /// </summary>
-        public LazyBsonArraySerializer()
-            : base(BsonType.Array)
+    }
+
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    protected override LazyBsonArray DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var bsonReader = context.Reader;
+        var slice = bsonReader.ReadRawBsonArray();
+        return new LazyBsonArray(slice);
+    }
+
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The object.</param>
+    protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, LazyBsonArray value)
+    {
+        var bsonWriter = context.Writer;
+
+        var slice = value.Slice;
+        if (slice == null)
         {
+            BsonArraySerializer.Instance.Serialize(context, value);
         }
-
-        // protected methods
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        protected override LazyBsonArray DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+        else
         {
-            var bsonReader = context.Reader;
-            var slice = bsonReader.ReadRawBsonArray();
-            return new LazyBsonArray(slice);
-        }
-
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The object.</param>
-        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, LazyBsonArray value)
-        {
-            var bsonWriter = context.Writer;
-
-            var slice = value.Slice;
-            if (slice == null)
-            {
-                BsonArraySerializer.Instance.Serialize(context, value);
-            }
-            else
-            {
-                bsonWriter.WriteRawBsonArray(slice);
-            }
+            bsonWriter.WriteRawBsonArray(slice);
         }
     }
 }

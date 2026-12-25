@@ -21,82 +21,77 @@ using System.Threading.Tasks;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Shared;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents a replica set member tag.
+/// </summary>
+public sealed class Tag : IEquatable<Tag>
 {
+    private readonly string _name;
+    private readonly string _value;
+
     /// <summary>
-    /// Represents a replica set member tag.
+    /// Initializes a new instance of the <see cref="Tag"/> class.
     /// </summary>
-    public sealed class Tag : IEquatable<Tag>
+    /// <param name="name">The name.</param>
+    /// <param name="value">The value.</param>
+    public Tag(string name, string value)
     {
-        // fields
-        private readonly string _name;
-        private readonly string _value;
+        _name = Ensure.IsNotNull(name, nameof(name));
+        _value = Ensure.IsNotNull(value, nameof(value));
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="Tag"/> class.
-        /// </summary>
-        /// <param name="name">The name.</param>
-        /// <param name="value">The value.</param>
-        public Tag(string name, string value)
-        {
-            _name = Ensure.IsNotNull(name, nameof(name));
-            _value = Ensure.IsNotNull(value, nameof(value));
-        }
+    /// <summary>
+    /// Gets the name.
+    /// </summary>
+    /// <value>
+    /// The name.
+    /// </value>
+    public string Name
+    {
+        get { return _name; }
+    }
 
-        // properties
-        /// <summary>
-        /// Gets the name.
-        /// </summary>
-        /// <value>
-        /// The name.
-        /// </value>
-        public string Name
-        {
-            get { return _name; }
-        }
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <value>
+    /// The value.
+    /// </value>
+    public string Value
+    {
+        get { return _value; }
+    }
 
-        /// <summary>
-        /// Gets the value.
-        /// </summary>
-        /// <value>
-        /// The value.
-        /// </value>
-        public string Value
-        {
-            get { return _value; }
-        }
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        return Equals(obj as Tag);
+    }
 
-        // methods
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
+    /// <inheritdoc/>
+    public bool Equals(Tag other)
+    {
+        if (other == null)
         {
-            return Equals(obj as Tag);
+            return false;
         }
+        return _name == other._name && _value == other._value;
+    }
 
-        /// <inheritdoc/>
-        public bool Equals(Tag other)
-        {
-            if (other == null)
-            {
-                return false;
-            }
-            return _name == other._name && _value == other._value;
-        }
+    /// <inheritdoc/>
+    public override int GetHashCode()
+    {
+        return new Hasher()
+            .Hash(_name)
+            .Hash(_value)
+            .GetHashCode();
+    }
 
-        /// <inheritdoc/>
-        public override int GetHashCode()
-        {
-            return new Hasher()
-                .Hash(_name)
-                .Hash(_value)
-                .GetHashCode();
-        }
-
-        /// <inheritdoc/>
-        public override string ToString()
-        {
-            return string.Format("{0} : {1}", _name, _value);
-        }
+    /// <inheritdoc/>
+    public override string ToString()
+    {
+        return string.Format("{0} : {1}", _name, _value);
     }
 }

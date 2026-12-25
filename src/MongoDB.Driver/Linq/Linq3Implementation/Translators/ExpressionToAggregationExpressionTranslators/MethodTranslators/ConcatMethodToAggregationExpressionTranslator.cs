@@ -15,23 +15,22 @@
 
 using System.Linq.Expressions;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class ConcatMethodToAggregationExpressionTranslator
 {
-    internal static class ConcatMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        if (EnumerableConcatMethodToAggregationExpressionTranslator.CanTranslate(expression))
         {
-            if (EnumerableConcatMethodToAggregationExpressionTranslator.CanTranslate(expression))
-            {
-                return EnumerableConcatMethodToAggregationExpressionTranslator.Translate(context, expression);
-            }
-
-            if (StringConcatMethodToAggregationExpressionTranslator.CanTranslate(expression, out var method, out var arguments))
-            {
-                return StringConcatMethodToAggregationExpressionTranslator.Translate(context, expression, method, arguments);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            return EnumerableConcatMethodToAggregationExpressionTranslator.Translate(context, expression);
         }
+
+        if (StringConcatMethodToAggregationExpressionTranslator.CanTranslate(expression, out var method, out var arguments))
+        {
+            return StringConcatMethodToAggregationExpressionTranslator.Translate(context, expression, method, arguments);
+        }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

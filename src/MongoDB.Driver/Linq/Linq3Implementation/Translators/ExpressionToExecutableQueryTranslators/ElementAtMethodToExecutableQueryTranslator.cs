@@ -21,39 +21,36 @@ using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators.Finalizers;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators;
+
+internal static class ElementAtMethodToExecutableQueryTranslator<TOutput>
 {
-    internal static class ElementAtMethodToExecutableQueryTranslator<TOutput>
+    private static readonly IExecutableQueryFinalizer<TOutput, TOutput> s_finalizer = new SingleFinalizer<TOutput>();
+
+    public static ExecutableQuery<TDocument, TOutput> Translate<TDocument>(MongoQueryProvider<TDocument> provider, TranslationContext context, MethodCallExpression expression)
     {
-        // private static fields
-        private static readonly IExecutableQueryFinalizer<TOutput, TOutput> __finalizer = new SingleFinalizer<TOutput>();
+        var method = expression.Method;
+        var arguments = expression.Arguments;
 
-        // public static methods
-        public static ExecutableQuery<TDocument, TOutput> Translate<TDocument>(MongoQueryProvider<TDocument> provider, TranslationContext context, MethodCallExpression expression)
+        if (method.Is(QueryableMethod.ElementAt))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var sourceExpression = arguments[0];
+            var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
 
-            if (method.Is(QueryableMethod.ElementAt))
-            {
-                var sourceExpression = arguments[0];
-                var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
+            var indexExpression = arguments[1];
+            var indexValue = indexExpression.GetConstantValue<int>(containingExpression: expression);
 
-                var indexExpression = arguments[1];
-                var indexValue = indexExpression.GetConstantValue<int>(containingExpression: expression);
+            pipeline = pipeline.AddStages(
+                AstStage.Skip(indexValue),
+                AstStage.Limit(1),
+                pipeline.OutputSerializer);
 
-                pipeline = pipeline.AddStages(
-                    AstStage.Skip(indexValue),
-                    AstStage.Limit(1),
-                    pipeline.OutputSerializer);
-
-                return ExecutableQuery.Create(
-                    provider,
-                    pipeline,
-                    __finalizer);
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            return ExecutableQuery.Create(
+                provider,
+                pipeline,
+                s_finalizer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

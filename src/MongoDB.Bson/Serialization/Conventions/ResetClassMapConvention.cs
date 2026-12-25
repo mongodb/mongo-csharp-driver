@@ -13,21 +13,19 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization.Conventions
+namespace MongoDB.Bson.Serialization.Conventions;
+
+/// <summary>
+/// A convention that resets a class map (resetting any changes that earlier conventions may have applied).
+/// </summary>
+public class ResetClassMapConvention : ConventionBase, IClassMapConvention
 {
     /// <summary>
-    /// A convention that resets a class map (resetting any changes that earlier conventions may have applied).
+    /// Applies a modification to the class map.
     /// </summary>
-    public class ResetClassMapConvention : ConventionBase, IClassMapConvention
+    /// <param name="classMap">The class map.</param>
+    public void Apply(BsonClassMap classMap)
     {
-        // public methods
-        /// <summary>
-        /// Applies a modification to the class map.
-        /// </summary>
-        /// <param name="classMap">The class map.</param>
-        public void Apply(BsonClassMap classMap)
-        {
-            classMap.Reset();
-        }
+        classMap.Reset();
     }
 }

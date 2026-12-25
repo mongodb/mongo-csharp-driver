@@ -20,91 +20,90 @@ using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Driver.Core.Operations;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Tests.Operations
+namespace MongoDB.Driver.Core.Tests.Operations;
+
+public class FindAndModifyValueDeserializerTests
 {
-    public class FindAndModifyValueDeserializerTests
+    [Fact]
+    public void Equals_derived_should_return_false()
     {
-        [Fact]
-        public void Equals_derived_should_return_false()
+        var x = new FindAndModifyValueDeserializer<int>(Int32Serializer.Instance);
+        var y = new DerivedFromFindAndModifyValueDeserializer<int>(Int32Serializer.Instance);
+
+        var result = x.Equals(y);
+
+        result.Should().Be(false);
+    }
+
+    [Fact]
+    public void Equals_null_should_return_false()
+    {
+        var x = new FindAndModifyValueDeserializer<int>(Int32Serializer.Instance);
+
+        var result = x.Equals(null);
+
+        result.Should().Be(false);
+    }
+
+    [Fact]
+    public void Equals_object_should_return_false()
+    {
+        var x = new FindAndModifyValueDeserializer<int>(Int32Serializer.Instance);
+        var y = new object();
+
+        var result = x.Equals(y);
+
+        result.Should().Be(false);
+    }
+
+    [Fact]
+    public void Equals_self_should_return_true()
+    {
+        var x = new FindAndModifyValueDeserializer<int>(Int32Serializer.Instance);
+
+        var result = x.Equals(x);
+
+        result.Should().Be(true);
+    }
+
+    [Fact]
+    public void Equals_with_equal_fields_should_return_true()
+    {
+        var x = new FindAndModifyValueDeserializer<int>(Int32Serializer.Instance);
+        var y = new FindAndModifyValueDeserializer<int>(Int32Serializer.Instance);
+
+        var result = x.Equals(y);
+
+        result.Should().Be(true);
+    }
+
+    [Fact]
+    public void Equals_with_not_equal_field_should_return_false()
+    {
+        var resultSerializer1 = new Int32Serializer(BsonType.Int32);
+        var resultSerializer2 = new Int32Serializer(BsonType.String);
+        var x = new FindAndModifyValueDeserializer<int>(resultSerializer1);
+        var y = new FindAndModifyValueDeserializer<int>(resultSerializer2);
+
+        var result = x.Equals(y);
+
+        result.Should().Be(false);
+    }
+
+    [Fact]
+    public void GetHashCode_should_return_zero()
+    {
+        var x = new FindAndModifyValueDeserializer<int>(Int32Serializer.Instance);
+
+        var result = x.GetHashCode();
+
+        result.Should().Be(0);
+    }
+
+    internal class DerivedFromFindAndModifyValueDeserializer<TResult> : FindAndModifyValueDeserializer<TResult>
+    {
+        public DerivedFromFindAndModifyValueDeserializer(IBsonSerializer<TResult> valueSerializer) : base(valueSerializer)
         {
-            var x = new FindAndModifyValueDeserializer<int>(Int32Serializer.Instance);
-            var y = new DerivedFromFindAndModifyValueDeserializer<int>(Int32Serializer.Instance);
-
-            var result = x.Equals(y);
-
-            result.Should().Be(false);
-        }
-
-        [Fact]
-        public void Equals_null_should_return_false()
-        {
-            var x = new FindAndModifyValueDeserializer<int>(Int32Serializer.Instance);
-
-            var result = x.Equals(null);
-
-            result.Should().Be(false);
-        }
-
-        [Fact]
-        public void Equals_object_should_return_false()
-        {
-            var x = new FindAndModifyValueDeserializer<int>(Int32Serializer.Instance);
-            var y = new object();
-
-            var result = x.Equals(y);
-
-            result.Should().Be(false);
-        }
-
-        [Fact]
-        public void Equals_self_should_return_true()
-        {
-            var x = new FindAndModifyValueDeserializer<int>(Int32Serializer.Instance);
-
-            var result = x.Equals(x);
-
-            result.Should().Be(true);
-        }
-
-        [Fact]
-        public void Equals_with_equal_fields_should_return_true()
-        {
-            var x = new FindAndModifyValueDeserializer<int>(Int32Serializer.Instance);
-            var y = new FindAndModifyValueDeserializer<int>(Int32Serializer.Instance);
-
-            var result = x.Equals(y);
-
-            result.Should().Be(true);
-        }
-
-        [Fact]
-        public void Equals_with_not_equal_field_should_return_false()
-        {
-            var resultSerializer1 = new Int32Serializer(BsonType.Int32);
-            var resultSerializer2 = new Int32Serializer(BsonType.String);
-            var x = new FindAndModifyValueDeserializer<int>(resultSerializer1);
-            var y = new FindAndModifyValueDeserializer<int>(resultSerializer2);
-
-            var result = x.Equals(y);
-
-            result.Should().Be(false);
-        }
-
-        [Fact]
-        public void GetHashCode_should_return_zero()
-        {
-            var x = new FindAndModifyValueDeserializer<int>(Int32Serializer.Instance);
-
-            var result = x.GetHashCode();
-
-            result.Should().Be(0);
-        }
-
-        internal class DerivedFromFindAndModifyValueDeserializer<TResult> : FindAndModifyValueDeserializer<TResult>
-        {
-            public DerivedFromFindAndModifyValueDeserializer(IBsonSerializer<TResult> valueSerializer) : base(valueSerializer)
-            {
-            }
         }
     }
 }

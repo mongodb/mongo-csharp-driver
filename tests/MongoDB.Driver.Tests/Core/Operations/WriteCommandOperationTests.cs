@@ -29,119 +29,116 @@ using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+public class WriteCommandOperationTests : OperationTestBase
 {
-    public class WriteCommandOperationTests : OperationTestBase
+    [Fact]
+    public void constructor_should_initialize_instance()
     {
-        // public methods
-        [Fact]
-        public void constructor_should_initialize_instance()
+        var databaseNamespace = new DatabaseNamespace("databaseName");
+        var command = new BsonDocument("command", 1);
+        var resultSerializer = BsonDocumentSerializer.Instance;
+        var messageEncoderSettings = new MessageEncoderSettings();
+        var operationName = "testOperation";
+
+        var result = new WriteCommandOperation<BsonDocument>(databaseNamespace, command, resultSerializer, messageEncoderSettings, operationName);
+
+        result.Command.Should().BeSameAs(command);
+        result.DatabaseNamespace.Should().BeSameAs(databaseNamespace);
+        result.MessageEncoderSettings.Should().BeSameAs(messageEncoderSettings);
+        result.OperationName.Should().Be(operationName);
+        result.ResultSerializer.Should().BeSameAs(resultSerializer);
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public void Execute_should_call_channel_Command_with_unwrapped_command_when_wrapping_is_not_necessary(
+        [Values(false, true)] bool async)
+    {
+        var subject = CreateSubject<BsonDocument>();
+        var serverDescription = CreateServerDescription(ServerType.Standalone);
+        var mockChannel = CreateMockChannel();
+        var channelSource = CreateMockChannelSource(serverDescription, mockChannel.Object).Object;
+        var binding = CreateMockWriteBinding(channelSource).Object;
+        using var session = NoCoreSession.NewHandle();
+        using var operationContext = new OperationContext(session);
+
+        ExecuteOperation(operationContext, subject, binding, async);
+        if (async)
         {
-            var databaseNamespace = new DatabaseNamespace("databaseName");
-            var command = new BsonDocument("command", 1);
-            var resultSerializer = BsonDocumentSerializer.Instance;
-            var messageEncoderSettings = new MessageEncoderSettings();
-            var operationName = "testOperation";
-
-            var result = new WriteCommandOperation<BsonDocument>(databaseNamespace, command, resultSerializer, messageEncoderSettings, operationName);
-
-            result.Command.Should().BeSameAs(command);
-            result.DatabaseNamespace.Should().BeSameAs(databaseNamespace);
-            result.MessageEncoderSettings.Should().BeSameAs(messageEncoderSettings);
-            result.OperationName.Should().Be(operationName);
-            result.ResultSerializer.Should().BeSameAs(resultSerializer);
+            mockChannel.Verify(
+                c => c.CommandAsync(
+                    It.IsAny<OperationContext>(),
+                    ReadPreference.Primary,
+                    subject.DatabaseNamespace,
+                    subject.Command,
+                    null, // commandPayloads
+                    null, // postWriteAction
+                    CommandResponseHandling.Return,
+                    subject.ResultSerializer,
+                    subject.MessageEncoderSettings),
+                Times.Once);
         }
-
-        [Theory]
-        [ParameterAttributeData]
-        public void Execute_should_call_channel_Command_with_unwrapped_command_when_wrapping_is_not_necessary(
-            [Values(false, true)] bool async)
+        else
         {
-            var subject = CreateSubject<BsonDocument>();
-            var serverDescription = CreateServerDescription(ServerType.Standalone);
-            var mockChannel = CreateMockChannel();
-            var channelSource = CreateMockChannelSource(serverDescription, mockChannel.Object).Object;
-            var binding = CreateMockWriteBinding(channelSource).Object;
-            using var session = NoCoreSession.NewHandle();
-            using var operationContext = new OperationContext(session);
-
-            ExecuteOperation(operationContext, subject, binding, async);
-            if (async)
-            {
-                mockChannel.Verify(
-                    c => c.CommandAsync(
-                        It.IsAny<OperationContext>(),
-                        ReadPreference.Primary,
-                        subject.DatabaseNamespace,
-                        subject.Command,
-                        null, // commandPayloads
-                        null, // postWriteAction
-                        CommandResponseHandling.Return,
-                        subject.ResultSerializer,
-                        subject.MessageEncoderSettings),
-                    Times.Once);
-            }
-            else
-            {
-                mockChannel.Verify(
-                    c => c.Command(
-                        It.IsAny<OperationContext>(),
-                        ReadPreference.Primary,
-                        subject.DatabaseNamespace,
-                        subject.Command,
-                        null, // commandPayloads
-                        null, // postWriteAction
-                        CommandResponseHandling.Return,
-                        subject.ResultSerializer,
-                        subject.MessageEncoderSettings),
-                    Times.Once);
-            }
+            mockChannel.Verify(
+                c => c.Command(
+                    It.IsAny<OperationContext>(),
+                    ReadPreference.Primary,
+                    subject.DatabaseNamespace,
+                    subject.Command,
+                    null, // commandPayloads
+                    null, // postWriteAction
+                    CommandResponseHandling.Return,
+                    subject.ResultSerializer,
+                    subject.MessageEncoderSettings),
+                Times.Once);
         }
+    }
 
-        // private methods
-        private Mock<IWriteBinding> CreateMockWriteBinding(IChannelSourceHandle channelSource)
-        {
-            var mockBinding = new Mock<IWriteBinding>();
-            mockBinding.Setup(b => b.GetWriteChannelSource(It.IsAny<OperationContext>())).Returns(channelSource);
-            mockBinding.Setup(b => b.GetWriteChannelSourceAsync(It.IsAny<OperationContext>())).Returns(Task.FromResult(channelSource));
-            mockBinding.Setup(b => b.GetWriteChannelSource(It.IsAny<OperationContext>(), It.IsAny<IReadOnlyCollection<ServerDescription>>())).Returns(channelSource);
-            mockBinding.Setup(b => b.GetWriteChannelSourceAsync(It.IsAny<OperationContext>(), It.IsAny<IReadOnlyCollection<ServerDescription>>())).Returns(Task.FromResult(channelSource));
-            return mockBinding;
-        }
+    private Mock<IWriteBinding> CreateMockWriteBinding(IChannelSourceHandle channelSource)
+    {
+        var mockBinding = new Mock<IWriteBinding>();
+        mockBinding.Setup(b => b.GetWriteChannelSource(It.IsAny<OperationContext>())).Returns(channelSource);
+        mockBinding.Setup(b => b.GetWriteChannelSourceAsync(It.IsAny<OperationContext>())).Returns(Task.FromResult(channelSource));
+        mockBinding.Setup(b => b.GetWriteChannelSource(It.IsAny<OperationContext>(), It.IsAny<IReadOnlyCollection<ServerDescription>>())).Returns(channelSource);
+        mockBinding.Setup(b => b.GetWriteChannelSourceAsync(It.IsAny<OperationContext>(), It.IsAny<IReadOnlyCollection<ServerDescription>>())).Returns(Task.FromResult(channelSource));
+        return mockBinding;
+    }
 
-        private Mock<IChannelHandle> CreateMockChannel()
-        {
-            var mockChannel = new Mock<IChannelHandle>();
-            return mockChannel;
-        }
+    private Mock<IChannelHandle> CreateMockChannel()
+    {
+        var mockChannel = new Mock<IChannelHandle>();
+        return mockChannel;
+    }
 
-        private Mock<IChannelSourceHandle> CreateMockChannelSource(ServerDescription serverDescription, IChannelHandle channel)
-        {
-            var mockChannelSource = new Mock<IChannelSourceHandle>();
-            mockChannelSource.SetupGet(s => s.ServerDescription).Returns(serverDescription);
-            mockChannelSource.Setup(s => s.GetChannel(It.IsAny<OperationContext>())).Returns(channel);
-            mockChannelSource.Setup(s => s.GetChannelAsync(It.IsAny<OperationContext>())).Returns(Task.FromResult(channel));
-            return mockChannelSource;
-        }
+    private Mock<IChannelSourceHandle> CreateMockChannelSource(ServerDescription serverDescription, IChannelHandle channel)
+    {
+        var mockChannelSource = new Mock<IChannelSourceHandle>();
+        mockChannelSource.SetupGet(s => s.ServerDescription).Returns(serverDescription);
+        mockChannelSource.Setup(s => s.GetChannel(It.IsAny<OperationContext>())).Returns(channel);
+        mockChannelSource.Setup(s => s.GetChannelAsync(It.IsAny<OperationContext>())).Returns(Task.FromResult(channel));
+        return mockChannelSource;
+    }
 
-        private ServerDescription CreateServerDescription(ServerType serverType)
-        {
-            var clusterId = new ClusterId(1);
-            var endPoint = new DnsEndPoint("localhost", 27017);
-            var serverId = new ServerId(clusterId, endPoint);
-            return new ServerDescription(serverId, endPoint, type: serverType);
-        }
+    private ServerDescription CreateServerDescription(ServerType serverType)
+    {
+        var clusterId = new ClusterId(1);
+        var endPoint = new DnsEndPoint("localhost", 27017);
+        var serverId = new ServerId(clusterId, endPoint);
+        return new ServerDescription(serverId, endPoint, type: serverType);
+    }
 
-        private WriteCommandOperation<TCommandResult> CreateSubject<TCommandResult>(
-            string databaseName = "databaseName",
-            BsonDocument command = null,
-            IBsonSerializer<TCommandResult> resultSerializer = null,
-            MessageEncoderSettings messageEncoderSettings = null)
-        {
-            var databaseNamespace = new DatabaseNamespace(databaseName);
-            command = command ?? new BsonDocument("command", 1);
-            resultSerializer = resultSerializer ?? BsonSerializer.LookupSerializer<TCommandResult>();
-            return new WriteCommandOperation<TCommandResult>(databaseNamespace, command, resultSerializer, messageEncoderSettings);
-        }
+    private WriteCommandOperation<TCommandResult> CreateSubject<TCommandResult>(
+        string databaseName = "databaseName",
+        BsonDocument command = null,
+        IBsonSerializer<TCommandResult> resultSerializer = null,
+        MessageEncoderSettings messageEncoderSettings = null)
+    {
+        var databaseNamespace = new DatabaseNamespace(databaseName);
+        command = command ?? new BsonDocument("command", 1);
+        resultSerializer = resultSerializer ?? BsonSerializer.LookupSerializer<TCommandResult>();
+        return new WriteCommandOperation<TCommandResult>(databaseNamespace, command, resultSerializer, messageEncoderSettings);
     }
 }

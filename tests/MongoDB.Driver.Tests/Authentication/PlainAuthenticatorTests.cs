@@ -32,155 +32,206 @@ using MongoDB.Driver.Core.TestHelpers;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Authentication
+namespace MongoDB.Driver.Tests.Authentication;
+
+public class PlainAuthenticatorTests
 {
-    public class PlainAuthenticatorTests
+    private const string TestUserName = "user";
+    private const string TestUserSource = "source";
+    private const string TestUserPassword = "pencil";
+
+    private static readonly ClusterId s_clusterId = new ClusterId();
+    private static readonly ServerId s_serverId = new ServerId(s_clusterId, new DnsEndPoint("localhost", 27017));
+    private static readonly ConnectionDescription s_descriptionCommandWireProtocol = new ConnectionDescription(
+        new ConnectionId(s_serverId),
+        new HelloResult(
+            new BsonDocument("ok", 1)
+            .Add(OppressiveLanguageConstants.LegacyHelloResponseIsWritablePrimaryFieldName, 1)
+            .Add("maxWireVersion", WireVersion.Server47)));
+
+    [Theory]
+    [ParameterAttributeData]
+    public async Task Authenticate_should_throw_an_AuthenticationException_when_authentication_fails(
+        [Values(false, true)]
+        bool async)
     {
-        private const string TestUserName = "user";
-        private const string TestUserSource = "source";
-        private const string TestUserPassword = "pencil";
+        var subject = CreatePlainSaslAuthenticator(null);
 
-        private static readonly ClusterId __clusterId = new ClusterId();
-        private static readonly ServerId __serverId = new ServerId(__clusterId, new DnsEndPoint("localhost", 27017));
-        private static readonly ConnectionDescription __descriptionCommandWireProtocol = new ConnectionDescription(
-            new ConnectionId(__serverId),
-            new HelloResult(
-                new BsonDocument("ok", 1)
-                .Add(OppressiveLanguageConstants.LegacyHelloResponseIsWritablePrimaryFieldName, 1)
-                .Add("maxWireVersion", WireVersion.Server47)));
+        var response = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson("{ }"));
+        var connection = new MockConnection(s_serverId);
+        connection.EnqueueCommandResponseMessage(response);
+        connection.Description = s_descriptionCommandWireProtocol;
 
-        [Theory]
-        [ParameterAttributeData]
-        public async Task Authenticate_should_throw_an_AuthenticationException_when_authentication_fails(
-            [Values(false, true)]
-            bool async)
+        using var operationContext = new OperationContext(NoCoreSession.NewHandle());
+        var exception = async ?
+            await Record.ExceptionAsync(() => subject.AuthenticateAsync(operationContext, connection, s_descriptionCommandWireProtocol)) :
+            Record.Exception(() => subject.Authenticate(operationContext, connection, s_descriptionCommandWireProtocol));
+
+        exception.Should().BeOfType<MongoAuthenticationException>();
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public async Task Authenticate_should_not_throw_when_authentication_succeeds(
+        [Values(false, true)]
+        bool async)
+    {
+        var subject = CreatePlainSaslAuthenticator(null);
+
+        var saslStartResponse = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson("{conversationId: 0, payload: BinData(0,\"\"), done: true, ok: 1}"));
+
+        var connection = new MockConnection(s_serverId);
+        connection.EnqueueCommandResponseMessage(saslStartResponse);
+        connection.Description = s_descriptionCommandWireProtocol;
+
+        using var operationContext = new OperationContext(NoCoreSession.NewHandle());
+        if (async)
         {
-            var subject = CreatePlainSaslAuthenticator(null);
-
-            var response = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson("{ }"));
-            var connection = new MockConnection(__serverId);
-            connection.EnqueueCommandResponseMessage(response);
-            connection.Description = __descriptionCommandWireProtocol;
-
-            using var operationContext = new OperationContext(NoCoreSession.NewHandle());
-            var exception = async ?
-                await Record.ExceptionAsync(() => subject.AuthenticateAsync(operationContext, connection, __descriptionCommandWireProtocol)) :
-                Record.Exception(() => subject.Authenticate(operationContext, connection, __descriptionCommandWireProtocol));
-
-            exception.Should().BeOfType<MongoAuthenticationException>();
+            await subject.AuthenticateAsync(operationContext, connection, s_descriptionCommandWireProtocol);
+        }
+        else
+        {
+            subject.Authenticate(operationContext, connection, s_descriptionCommandWireProtocol);
         }
 
-        [Theory]
-        [ParameterAttributeData]
-        public async Task Authenticate_should_not_throw_when_authentication_succeeds(
-            [Values(false, true)]
-            bool async)
+        SpinWait.SpinUntil(() => connection.GetSentMessages().Count >= 1, TimeSpan.FromSeconds(5)).Should().BeTrue();
+
+        var sentMessages = connection.GetSentMessages();
+        sentMessages.Count.Should().Be(1);
+
+        MessageHelper.ToCommandPayload(sentMessages[0]).Should().Be("{ saslStart : 1, mechanism : 'PLAIN', payload : new BinData(0, 'AHVzZXIAcGVuY2ls'), $db : 'source' }");
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public async Task Authenticate_should_send_serverApi_with_command_wire_protocol(
+        [Values(false, true)] bool useServerApi,
+        [Values(false, true)] bool async)
+    {
+        var serverApi = useServerApi ? new ServerApi(ServerApiVersion.V1, true, true) : null;
+
+        var subject = CreatePlainSaslAuthenticator(serverApi);
+
+        var connection = new MockConnection(s_serverId);
+        var saslStartResponse = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson("{ conversationId : 0, payload : BinData(0,\"\"), done : true, ok : 1 }"));
+        connection.EnqueueCommandResponseMessage(saslStartResponse);
+        connection.Description = s_descriptionCommandWireProtocol;
+
+        using var operationContext = new OperationContext(NoCoreSession.NewHandle());
+        if (async)
         {
-            var subject = CreatePlainSaslAuthenticator(null);
-
-            var saslStartResponse = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson("{conversationId: 0, payload: BinData(0,\"\"), done: true, ok: 1}"));
-
-            var connection = new MockConnection(__serverId);
-            connection.EnqueueCommandResponseMessage(saslStartResponse);
-            connection.Description = __descriptionCommandWireProtocol;
-
-            using var operationContext = new OperationContext(NoCoreSession.NewHandle());
-            if (async)
-            {
-                await subject.AuthenticateAsync(operationContext, connection, __descriptionCommandWireProtocol);
-            }
-            else
-            {
-                subject.Authenticate(operationContext, connection, __descriptionCommandWireProtocol);
-            }
-
-            SpinWait.SpinUntil(() => connection.GetSentMessages().Count >= 1, TimeSpan.FromSeconds(5)).Should().BeTrue();
-
-            var sentMessages = connection.GetSentMessages();
-            sentMessages.Count.Should().Be(1);
-
-            MessageHelper.ToCommandPayload(sentMessages[0]).Should().Be("{ saslStart : 1, mechanism : 'PLAIN', payload : new BinData(0, 'AHVzZXIAcGVuY2ls'), $db : 'source' }");
+            await subject.AuthenticateAsync(operationContext, connection, s_descriptionCommandWireProtocol);
+        }
+        else
+        {
+            subject.Authenticate(operationContext, connection, s_descriptionCommandWireProtocol);
         }
 
-        [Theory]
-        [ParameterAttributeData]
-        public async Task Authenticate_should_send_serverApi_with_command_wire_protocol(
-            [Values(false, true)] bool useServerApi,
-            [Values(false, true)] bool async)
+        SpinWait.SpinUntil(() => connection.GetSentMessages().Count >= 1, TimeSpan.FromSeconds(5)).Should().BeTrue();
+
+        var sentMessages = connection.GetSentMessages();
+        sentMessages.Count.Should().Be(1);
+
+        var expectedServerApiString = useServerApi ? ", apiVersion : '1', apiStrict : true, apiDeprecationErrors : true" : "";
+        MessageHelper.ToCommandPayload(sentMessages[0]).Should().Be($"{{ saslStart : 1, mechanism : 'PLAIN', payload : new BinData(0, 'AHVzZXIAcGVuY2ls'), $db : 'source'{expectedServerApiString} }}");
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public async Task Authenticate_with_loadBalancedConnection_should_use_command_wire_protocol(
+        [Values(false, true)] bool async)
+    {
+        var subject = CreatePlainSaslAuthenticator(null);
+
+        var connection = new MockConnection(s_serverId, new ConnectionSettings(loadBalanced: true), null);
+        var saslStartResponse = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson("{ conversationId : 0, payload : BinData(0,\"\"), done : true, ok : 1 }"));
+        connection.EnqueueCommandResponseMessage(saslStartResponse);
+        connection.Description = null;
+
+        using var operationContext = new OperationContext(NoCoreSession.NewHandle());
+        if (async)
         {
-            var serverApi = useServerApi ? new ServerApi(ServerApiVersion.V1, true, true) : null;
-
-            var subject = CreatePlainSaslAuthenticator(serverApi);
-
-            var connection = new MockConnection(__serverId);
-            var saslStartResponse = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson("{ conversationId : 0, payload : BinData(0,\"\"), done : true, ok : 1 }"));
-            connection.EnqueueCommandResponseMessage(saslStartResponse);
-            connection.Description = __descriptionCommandWireProtocol;
-
-            using var operationContext = new OperationContext(NoCoreSession.NewHandle());
-            if (async)
-            {
-                await subject.AuthenticateAsync(operationContext, connection, __descriptionCommandWireProtocol);
-            }
-            else
-            {
-                subject.Authenticate(operationContext, connection, __descriptionCommandWireProtocol);
-            }
-
-            SpinWait.SpinUntil(() => connection.GetSentMessages().Count >= 1, TimeSpan.FromSeconds(5)).Should().BeTrue();
-
-            var sentMessages = connection.GetSentMessages();
-            sentMessages.Count.Should().Be(1);
-
-            var expectedServerApiString = useServerApi ? ", apiVersion : '1', apiStrict : true, apiDeprecationErrors : true" : "";
-            MessageHelper.ToCommandPayload(sentMessages[0]).Should().Be($"{{ saslStart : 1, mechanism : 'PLAIN', payload : new BinData(0, 'AHVzZXIAcGVuY2ls'), $db : 'source'{expectedServerApiString} }}");
+            await subject.AuthenticateAsync(operationContext, connection, s_descriptionCommandWireProtocol);
+        }
+        else
+        {
+            subject.Authenticate(operationContext, connection, s_descriptionCommandWireProtocol);
         }
 
-        [Theory]
-        [ParameterAttributeData]
-        public async Task Authenticate_with_loadBalancedConnection_should_use_command_wire_protocol(
-            [Values(false, true)] bool async)
+        SpinWait.SpinUntil(() => connection.GetSentMessages().Count >= 1, TimeSpan.FromSeconds(5)).Should().BeTrue();
+
+        var sentMessages = connection.GetSentMessages();
+        sentMessages.Count.Should().Be(1);
+
+        var expectedEndString = ", $readPreference : { mode : 'primaryPreferred' }";
+        MessageHelper.ToCommandPayload(sentMessages[0]).Should().Be($"{{ saslStart : 1, mechanism : 'PLAIN', payload : new BinData(0, 'AHVzZXIAcGVuY2ls'), $db : 'source'{expectedEndString} }}");
+    }
+
+    [Theory]
+    [InlineData("us\0er", "pencil")]
+    [InlineData("\0user", "pencil")]
+    [InlineData("user", "pen\0cil")]
+    [InlineData("user", "pencil\0")]
+    public void Create_should_throw_when_username_or_password_contains_nul(string username, string password)
+    {
+        var saslContext = new SaslContext
         {
-            var subject = CreatePlainSaslAuthenticator(null);
+            EndPoint = s_serverId.EndPoint,
+            ClusterEndPoints = [s_serverId.EndPoint],
+            Identity = new MongoExternalIdentity(TestUserSource, username),
+            IdentityEvidence = new PasswordEvidence(password),
+            Mechanism = "PLAIN",
+            MechanismProperties = null,
+        };
 
-            var connection = new MockConnection(__serverId, new ConnectionSettings(loadBalanced: true), null);
-            var saslStartResponse = MessageHelper.BuildCommandResponse(RawBsonDocumentHelper.FromJson("{ conversationId : 0, payload : BinData(0,\"\"), done : true, ok : 1 }"));
-            connection.EnqueueCommandResponseMessage(saslStartResponse);
-            connection.Description = null;
+        var exception = Record.Exception(() => PlainSaslMechanism.Create(saslContext));
 
-            using var operationContext = new OperationContext(NoCoreSession.NewHandle());
-            if (async)
-            {
-                await subject.AuthenticateAsync(operationContext, connection, __descriptionCommandWireProtocol);
-            }
-            else
-            {
-                subject.Authenticate(operationContext, connection, __descriptionCommandWireProtocol);
-            }
+        exception.Should().BeOfType<ArgumentException>().Which.Message.Should().Contain("PLAIN authentication username/password cannot contain NUL characters.");
+    }
 
-            SpinWait.SpinUntil(() => connection.GetSentMessages().Count >= 1, TimeSpan.FromSeconds(5)).Should().BeTrue();
-
-            var sentMessages = connection.GetSentMessages();
-            sentMessages.Count.Should().Be(1);
-
-            var expectedEndString = ", $readPreference : { mode : 'primaryPreferred' }";
-            MessageHelper.ToCommandPayload(sentMessages[0]).Should().Be($"{{ saslStart : 1, mechanism : 'PLAIN', payload : new BinData(0, 'AHVzZXIAcGVuY2ls'), $db : 'source'{expectedEndString} }}");
-        }
-
-        private static IAuthenticator CreatePlainSaslAuthenticator(ServerApi serverApi)
+    // Prose test "Driver rejects a PLAIN authentication credential with NUL character":
+    // credentials configured in code (not in a connection string) must be rejected driver-side.
+    [Theory]
+    [InlineData("user\0name", "password")]
+    [InlineData("username", "pass\0word")]
+    [InlineData("user\0name", "password")]
+    [InlineData("username", "\0")]
+    [InlineData("\0", "password")]
+    public void MongoCredential_CreatePlainCredential_containing_nul_should_throw(string username, string password)
+    {
+        var exception = Record.Exception(() => new MongoClientSettings
         {
-            var saslContext = new SaslContext
-            {
-                EndPoint = __serverId.EndPoint,
-                ClusterEndPoints = [__serverId.EndPoint],
-                Identity = new MongoExternalIdentity(TestUserSource, TestUserName),
-                IdentityEvidence = new PasswordEvidence(TestUserPassword),
-                Mechanism = "PLAIN",
-                MechanismProperties = null,
-            };
+            Credential = MongoCredential.CreatePlainCredential("$external", username, password)
+        });
 
-            var awsSaslMechanism = PlainSaslMechanism.Create(saslContext);
-            return new SaslAuthenticator(awsSaslMechanism, serverApi);
-        }
+        exception.Should().BeOfType<ArgumentException>().Which.Message.Should().Contain("PLAIN authentication username/password cannot contain NUL characters.");
+    }
+
+    [Theory]
+    [InlineData("user\0name", "password")]
+    [InlineData("username", "pass\0word")]
+    public void MongoCredential_CreatePlainCredential_with_SecureString_password_containing_nul_should_throw(string username, string password)
+    {
+        var securePassword = SecureStringHelper.ToSecureString(password);
+
+        var exception = Record.Exception(() => MongoCredential.CreatePlainCredential("$external", username, securePassword));
+
+        exception.Should().BeOfType<ArgumentException>().Which.Message.Should().Contain("PLAIN authentication username/password cannot contain NUL characters.");
+    }
+
+    private static IAuthenticator CreatePlainSaslAuthenticator(ServerApi serverApi)
+    {
+        var saslContext = new SaslContext
+        {
+            EndPoint = s_serverId.EndPoint,
+            ClusterEndPoints = [s_serverId.EndPoint],
+            Identity = new MongoExternalIdentity(TestUserSource, TestUserName),
+            IdentityEvidence = new PasswordEvidence(TestUserPassword),
+            Mechanism = "PLAIN",
+            MechanismProperties = null,
+        };
+
+        var awsSaslMechanism = PlainSaslMechanism.Create(saslContext);
+        return new SaslAuthenticator(awsSaslMechanism, serverApi);
     }
 }

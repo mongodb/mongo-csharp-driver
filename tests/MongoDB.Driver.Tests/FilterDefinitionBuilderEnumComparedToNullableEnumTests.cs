@@ -17,198 +17,197 @@ using FluentAssertions;
 using MongoDB.Bson.Serialization;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+public class FilterDefinitionBuilderEnumComparedToNullableEnumTests
 {
-    public class FilterDefinitionBuilderEnumComparedToNullableEnumTests
+    private static readonly RenderArgs<C> s_args = new(BsonSerializer.SerializerRegistry.GetSerializer<C>(), BsonSerializer.SerializerRegistry);
+    private static readonly FilterDefinitionBuilder<C> s_subject = Builders<C>.Filter;
+
+    public enum E { A, B }
+
+    public class C
     {
-        private static readonly RenderArgs<C> __args = new(BsonSerializer.SerializerRegistry.GetSerializer<C>(), BsonSerializer.SerializerRegistry);
-        private static readonly FilterDefinitionBuilder<C> __subject = Builders<C>.Filter;
+        public E E { get; set; }
+    }
 
-        public enum E { A, B }
+    [Theory]
+    [InlineData(E.A, "{ E : 0 }")]
+    [InlineData(null, "{ E : null }")]
+    public void Eq_with_field_name_should_render_correctly(E? value, string expectedFilter)
+    {
+        var filter = s_subject.Eq("E", value);
 
-        public class C
-        {
-            public E E { get; set; }
-        }
+        filter.Render(s_args).Should().Be(expectedFilter);
+    }
 
-        [Theory]
-        [InlineData(E.A, "{ E : 0 }")]
-        [InlineData(null, "{ E : null }")]
-        public void Eq_with_field_name_should_render_correctly(E? value, string expectedFilter)
-        {
-            var filter = __subject.Eq("E", value);
+    [Theory]
+    [InlineData(E.A, "{ E : 0 }")]
+    [InlineData(null, "{ E : null }")]
+    public void Eq_with_lambda_should_render_correctly(E? value, string expectedFilter)
+    {
+        var filter = s_subject.Eq(x => x.E, value);
 
-            filter.Render(__args).Should().Be(expectedFilter);
-        }
+        filter.Render(s_args).Should().Be(expectedFilter);
+    }
 
-        [Theory]
-        [InlineData(E.A, "{ E : 0 }")]
-        [InlineData(null, "{ E : null }")]
-        public void Eq_with_lambda_should_render_correctly(E? value, string expectedFilter)
-        {
-            var filter = __subject.Eq(x => x.E, value);
+    [Theory]
+    [InlineData(E.A, "{ E : { $gt : 0 } }")]
+    [InlineData(null, "{ E : { $gt : null } }")]
+    public void Gt_with_field_name_should_render_correctly(E? value, string expectedFilter)
+    {
+        var filter = s_subject.Gt("E", value);
 
-            filter.Render(__args).Should().Be(expectedFilter);
-        }
+        filter.Render(s_args).Should().Be(expectedFilter);
+    }
 
-        [Theory]
-        [InlineData(E.A, "{ E : { $gt : 0 } }")]
-        [InlineData(null, "{ E : { $gt : null } }")]
-        public void Gt_with_field_name_should_render_correctly(E? value, string expectedFilter)
-        {
-            var filter = __subject.Gt("E", value);
+    [Theory]
+    [InlineData(E.A, "{ E : { $gt : 0 } }")]
+    [InlineData(null, "{ E : { $gt : null } }")]
+    public void Gt_with_lambda_should_render_correctly(E? value, string expectedFilter)
+    {
+        var filter = s_subject.Gt(x => x.E, value);
 
-            filter.Render(__args).Should().Be(expectedFilter);
-        }
+        filter.Render(s_args).Should().Be(expectedFilter);
+    }
 
-        [Theory]
-        [InlineData(E.A, "{ E : { $gt : 0 } }")]
-        [InlineData(null, "{ E : { $gt : null } }")]
-        public void Gt_with_lambda_should_render_correctly(E? value, string expectedFilter)
-        {
-            var filter = __subject.Gt(x => x.E, value);
+    [Theory]
+    [InlineData(E.A, "{ E : { $gte : 0 } }")]
+    [InlineData(null, "{ E : { $gte : null } }")]
+    public void Gte_with_field_name_should_render_correctly(E? value, string expectedFilter)
+    {
+        var filter = s_subject.Gte("E", value);
 
-            filter.Render(__args).Should().Be(expectedFilter);
-        }
+        filter.Render(s_args).Should().Be(expectedFilter);
+    }
 
-        [Theory]
-        [InlineData(E.A, "{ E : { $gte : 0 } }")]
-        [InlineData(null, "{ E : { $gte : null } }")]
-        public void Gte_with_field_name_should_render_correctly(E? value, string expectedFilter)
-        {
-            var filter = __subject.Gte("E", value);
+    [Theory]
+    [InlineData(E.A, "{ E : { $gte : 0 } }")]
+    [InlineData(null, "{ E : { $gte : null } }")]
+    public void Gte_with_lambda_should_render_correctly(E? value, string expectedFilter)
+    {
+        var filter = s_subject.Gte(x => x.E, value);
 
-            filter.Render(__args).Should().Be(expectedFilter);
-        }
+        filter.Render(s_args).Should().Be(expectedFilter);
+    }
 
-        [Theory]
-        [InlineData(E.A, "{ E : { $gte : 0 } }")]
-        [InlineData(null, "{ E : { $gte : null } }")]
-        public void Gte_with_lambda_should_render_correctly(E? value, string expectedFilter)
-        {
-            var filter = __subject.Gte(x => x.E, value);
+    [Theory]
+    [InlineData(E.A, "{ E : { $lt : 0 } }")]
+    [InlineData(null, "{ E : { $lt : null } }")]
+    public void Lt_with_field_name_should_render_correctly(E? value, string expectedFilter)
+    {
+        var filter = s_subject.Lt("E", value);
 
-            filter.Render(__args).Should().Be(expectedFilter);
-        }
+        filter.Render(s_args).Should().Be(expectedFilter);
+    }
 
-        [Theory]
-        [InlineData(E.A, "{ E : { $lt : 0 } }")]
-        [InlineData(null, "{ E : { $lt : null } }")]
-        public void Lt_with_field_name_should_render_correctly(E? value, string expectedFilter)
-        {
-            var filter = __subject.Lt("E", value);
+    [Theory]
+    [InlineData(E.A, "{ E : { $lt : 0 } }")]
+    [InlineData(null, "{ E : { $lt : null } }")]
+    public void Lt_with_lambda_should_render_correctly(E? value, string expectedFilter)
+    {
+        var filter = s_subject.Lt(x => x.E, value);
 
-            filter.Render(__args).Should().Be(expectedFilter);
-        }
+        filter.Render(s_args).Should().Be(expectedFilter);
+    }
 
-        [Theory]
-        [InlineData(E.A, "{ E : { $lt : 0 } }")]
-        [InlineData(null, "{ E : { $lt : null } }")]
-        public void Lt_with_lambda_should_render_correctly(E? value, string expectedFilter)
-        {
-            var filter = __subject.Lt(x => x.E, value);
+    [Theory]
+    [InlineData(E.A, "{ E : { $lte : 0 } }")]
+    [InlineData(null, "{ E : { $lte : null } }")]
+    public void Lte_with_field_name_should_render_correctly(E? value, string expectedFilter)
+    {
+        var filter = s_subject.Lte("E", value);
 
-            filter.Render(__args).Should().Be(expectedFilter);
-        }
+        filter.Render(s_args).Should().Be(expectedFilter);
+    }
 
-        [Theory]
-        [InlineData(E.A, "{ E : { $lte : 0 } }")]
-        [InlineData(null, "{ E : { $lte : null } }")]
-        public void Lte_with_field_name_should_render_correctly(E? value, string expectedFilter)
-        {
-            var filter = __subject.Lte("E", value);
+    [Theory]
+    [InlineData(E.A, "{ E : { $lte : 0 } }")]
+    [InlineData(null, "{ E : { $lte : null } }")]
+    public void Lte_with_lambda_should_render_correctly(E? value, string expectedFilter)
+    {
+        var filter = s_subject.Lte(x => x.E, value);
 
-            filter.Render(__args).Should().Be(expectedFilter);
-        }
+        filter.Render(s_args).Should().Be(expectedFilter);
+    }
 
-        [Theory]
-        [InlineData(E.A, "{ E : { $lte : 0 } }")]
-        [InlineData(null, "{ E : { $lte : null } }")]
-        public void Lte_with_lambda_should_render_correctly(E? value, string expectedFilter)
-        {
-            var filter = __subject.Lte(x => x.E, value);
+    [Theory]
+    [InlineData(E.A, "{ E : { $ne : 0 } }")]
+    [InlineData(null, "{ E : { $ne : null } }")]
+    public void Ne_with_field_name_should_render_correctly(E? value, string expectedFilter)
+    {
+        var filter = s_subject.Ne("E", value);
 
-            filter.Render(__args).Should().Be(expectedFilter);
-        }
+        filter.Render(s_args).Should().Be(expectedFilter);
+    }
 
-        [Theory]
-        [InlineData(E.A, "{ E : { $ne : 0 } }")]
-        [InlineData(null, "{ E : { $ne : null } }")]
-        public void Ne_with_field_name_should_render_correctly(E? value, string expectedFilter)
-        {
-            var filter = __subject.Ne("E", value);
+    [Theory]
+    [InlineData(E.A, "{ E : { $ne : 0 } }")]
+    [InlineData(null, "{ E : { $ne : null } }")]
+    public void Ne_with_lambda_should_render_correctly(E? value, string expectedFilter)
+    {
+        var filter = s_subject.Ne(x => x.E, value);
 
-            filter.Render(__args).Should().Be(expectedFilter);
-        }
+        filter.Render(s_args).Should().Be(expectedFilter);
+    }
 
-        [Theory]
-        [InlineData(E.A, "{ E : { $ne : 0 } }")]
-        [InlineData(null, "{ E : { $ne : null } }")]
-        public void Ne_with_lambda_should_render_correctly(E? value, string expectedFilter)
-        {
-            var filter = __subject.Ne(x => x.E, value);
+    [Theory]
+    [InlineData(E.A, "{ E : 0 }")]
+    [InlineData(null, "{ E : null }")]
+    public void Where_operator_equals_should_render_correctly(E? value, string expectedFilter)
+    {
+        var filter = s_subject.Where(x => x.E == value);
 
-            filter.Render(__args).Should().Be(expectedFilter);
-        }
+        filter.Render(s_args).Should().Be(expectedFilter);
+    }
 
-        [Theory]
-        [InlineData(E.A, "{ E : 0 }")]
-        [InlineData(null, "{ E : null }")]
-        public void Where_operator_equals_should_render_correctly(E? value, string expectedFilter)
-        {
-            var filter = __subject.Where(x => x.E == value);
+    [Theory]
+    [InlineData(E.A, "{ E : { $gt : 0 } }")]
+    [InlineData(null, "{ E : { $gt : null } }")]
+    public void Where_operator_greater_than_should_render_correctly(E? value, string expectedFilter)
+    {
+        var filter = s_subject.Where(x => x.E > value);
 
-            filter.Render(__args).Should().Be(expectedFilter);
-        }
+        filter.Render(s_args).Should().Be(expectedFilter);
+    }
 
-        [Theory]
-        [InlineData(E.A, "{ E : { $gt : 0 } }")]
-        [InlineData(null, "{ E : { $gt : null } }")]
-        public void Where_operator_greater_than_should_render_correctly(E? value, string expectedFilter)
-        {
-            var filter = __subject.Where(x => x.E > value);
+    [Theory]
+    [InlineData(E.A, "{ E : { $gte : 0 } }")]
+    [InlineData(null, "{ E : { $gte : null } }")]
+    public void Where_operator_greater_than_or_equal_should_render_correctly(E? value, string expectedFilter)
+    {
+        var filter = s_subject.Where(x => x.E >= value);
 
-            filter.Render(__args).Should().Be(expectedFilter);
-        }
+        filter.Render(s_args).Should().Be(expectedFilter);
+    }
 
-        [Theory]
-        [InlineData(E.A, "{ E : { $gte : 0 } }")]
-        [InlineData(null, "{ E : { $gte : null } }")]
-        public void Where_operator_greater_than_or_equal_should_render_correctly(E? value, string expectedFilter)
-        {
-            var filter = __subject.Where(x => x.E >= value);
+    [Theory]
+    [InlineData(E.A, "{ E : { $lt : 0 } }")]
+    [InlineData(null, "{ E : { $lt : null } }")]
+    public void Where_operator_less_than_should_render_correctly(E? value, string expectedFilter)
+    {
+        var filter = s_subject.Where(x => x.E < value);
 
-            filter.Render(__args).Should().Be(expectedFilter);
-        }
+        filter.Render(s_args).Should().Be(expectedFilter);
+    }
 
-        [Theory]
-        [InlineData(E.A, "{ E : { $lt : 0 } }")]
-        [InlineData(null, "{ E : { $lt : null } }")]
-        public void Where_operator_less_than_should_render_correctly(E? value, string expectedFilter)
-        {
-            var filter = __subject.Where(x => x.E < value);
+    [Theory]
+    [InlineData(E.A, "{ E : { $lte : 0 } }")]
+    [InlineData(null, "{ E : { $lte : null } }")]
+    public void Where_operator_less_than_or_equal_should_render_correctly(E? value, string expectedFilter)
+    {
+        var filter = s_subject.Where(x => x.E <= value);
 
-            filter.Render(__args).Should().Be(expectedFilter);
-        }
+        filter.Render(s_args).Should().Be(expectedFilter);
+    }
 
-        [Theory]
-        [InlineData(E.A, "{ E : { $lte : 0 } }")]
-        [InlineData(null, "{ E : { $lte : null } }")]
-        public void Where_operator_less_than_or_equal_should_render_correctly(E? value, string expectedFilter)
-        {
-            var filter = __subject.Where(x => x.E <= value);
+    [Theory]
+    [InlineData(E.A, "{ E : { $ne : 0 } }")]
+    [InlineData(null, "{ E : { $ne : null } }")]
+    public void Where_operator_not_equal_should_render_correctly(E? value, string expectedFilter)
+    {
+        var filter = s_subject.Where(x => x.E != value);
 
-            filter.Render(__args).Should().Be(expectedFilter);
-        }
-
-        [Theory]
-        [InlineData(E.A, "{ E : { $ne : 0 } }")]
-        [InlineData(null, "{ E : { $ne : null } }")]
-        public void Where_operator_not_equal_should_render_correctly(E? value, string expectedFilter)
-        {
-            var filter = __subject.Where(x => x.E != value);
-
-            filter.Render(__args).Should().Be(expectedFilter);
-        }
+        filter.Render(s_args).Should().Be(expectedFilter);
     }
 }

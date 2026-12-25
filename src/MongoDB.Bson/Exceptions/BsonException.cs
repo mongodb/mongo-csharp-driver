@@ -15,49 +15,47 @@
 
 using System;
 
-namespace MongoDB.Bson
+namespace MongoDB.Bson;
+
+/// <summary>
+/// Represents a BSON exception.
+/// </summary>
+public class BsonException : Exception
 {
     /// <summary>
-    /// Represents a BSON exception.
+    /// Initializes a new instance of the BsonException class.
     /// </summary>
-    public class BsonException : Exception
+    public BsonException()
+        : base()
     {
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the BsonException class.
-        /// </summary>
-        public BsonException()
-            : base()
-        {
-        }
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the BsonException class.
-        /// </summary>
-        /// <param name="message">The error message.</param>
-        public BsonException(string message)
-            : base(message)
-        {
-        }
+    /// <summary>
+    /// Initializes a new instance of the BsonException class.
+    /// </summary>
+    /// <param name="message">The error message.</param>
+    public BsonException(string message)
+        : base(message)
+    {
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the BsonException class.
-        /// </summary>
-        /// <param name="message">The error message.</param>
-        /// <param name="innerException">The inner exception.</param>
-        public BsonException(string message, Exception innerException)
-            : base(message, innerException)
-        {
-        }
+    /// <summary>
+    /// Initializes a new instance of the BsonException class.
+    /// </summary>
+    /// <param name="message">The error message.</param>
+    /// <param name="innerException">The inner exception.</param>
+    public BsonException(string message, Exception innerException)
+        : base(message, innerException)
+    {
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the BsonException class.
-        /// </summary>
-        /// <param name="format">The error message format string.</param>
-        /// <param name="args">One or more args for the error message.</param>
-        public BsonException(string format, params object[] args)
-            : base(string.Format(format, args))
-        {
-        }
+    /// <summary>
+    /// Initializes a new instance of the BsonException class.
+    /// </summary>
+    /// <param name="format">The error message format string.</param>
+    /// <param name="args">One or more args for the error message.</param>
+    public BsonException(string format, params object[] args)
+        : base(string.Format(format, args))
+    {
     }
 }

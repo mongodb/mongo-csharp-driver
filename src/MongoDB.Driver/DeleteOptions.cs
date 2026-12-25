@@ -17,65 +17,62 @@ using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Options for the Delete methods.
+/// </summary>
+public sealed class DeleteOptions
 {
+    private Collation _collation;
+    private BsonValue _comment;
+    private BsonValue _hint;
+    private BsonDocument _let;
+    private TimeSpan? _timeout;
+
     /// <summary>
-    /// Options for the Delete methods.
+    /// Gets or sets the collation.
     /// </summary>
-    public sealed class DeleteOptions
+    public Collation Collation
     {
-        // fields
-        private Collation _collation;
-        private BsonValue _comment;
-        private BsonValue _hint;
-        private BsonDocument _let;
-        private TimeSpan? _timeout;
+        get { return _collation; }
+        set { _collation = value; }
+    }
 
-        // properties
-        /// <summary>
-        /// Gets or sets the collation.
-        /// </summary>
-        public Collation Collation
-        {
-            get { return _collation; }
-            set { _collation = value; }
-        }
+    /// <summary>
+    /// Gets or sets the comment.
+    /// </summary>
+    public BsonValue Comment
+    {
+        get { return _comment; }
+        set { _comment = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets the comment.
-        /// </summary>
-        public BsonValue Comment
-        {
-            get { return _comment; }
-            set { _comment = value; }
-        }
+    /// <summary>
+    /// Gets or sets the hint.
+    /// </summary>
+    public BsonValue Hint
+    {
+        get { return _hint; }
+        set { _hint = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets the hint.
-        /// </summary>
-        public BsonValue Hint
-        {
-            get { return _hint; }
-            set { _hint = value; }
-        }
+    /// <summary>
+    /// Gets or sets the let document.
+    /// </summary>
+    public BsonDocument Let
+    {
+        get { return _let; }
+        set { _let = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets the let document.
-        /// </summary>
-        public BsonDocument Let
-        {
-            get { return _let; }
-            set { _let = value; }
-        }
-
-        /// <summary>
-        /// Gets or sets the operation timeout.
-        /// </summary>
-        // TODO: CSOT: Make it public when CSOT will be ready for GA
-        internal TimeSpan? Timeout
-        {
-            get => _timeout;
-            set => _timeout = Ensure.IsNullOrValidTimeout(value, nameof(Timeout));
-        }
+    /// <summary>
+    /// Gets or sets the operation timeout.
+    /// </summary>
+    // TODO: CSOT: Make it public when CSOT will be ready for GA
+    internal TimeSpan? Timeout
+    {
+        get => _timeout;
+        set => _timeout = Ensure.IsNullOrValidTimeout(value, nameof(Timeout));
     }
 }

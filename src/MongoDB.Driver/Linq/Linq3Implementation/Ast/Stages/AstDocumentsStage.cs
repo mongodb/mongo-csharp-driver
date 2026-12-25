@@ -18,38 +18,37 @@ using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Visitors;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Stages;
+
+internal sealed class AstDocumentsStage : AstStage
 {
-    internal sealed class AstDocumentsStage : AstStage
+    private readonly AstExpression _documents;
+
+    public AstDocumentsStage(AstExpression documents)
     {
-        private readonly AstExpression _documents;
+        _documents = Ensure.IsNotNull(documents, nameof(documents));
+    }
 
-        public AstDocumentsStage(AstExpression documents)
+    public new AstExpression Documents => _documents;
+    public override AstNodeType NodeType => AstNodeType.DocumentsStage;
+
+    public override AstNode Accept(AstNodeVisitor visitor)
+    {
+        return visitor.VisitDocumentsStage(this);
+    }
+
+    public override BsonValue Render()
+    {
+        return new BsonDocument("$documents", _documents.Render());
+    }
+
+    public AstDocumentsStage Update(AstExpression documents)
+    {
+        if (documents == _documents)
         {
-            _documents = Ensure.IsNotNull(documents, nameof(documents));
+            return this;
         }
 
-        public new AstExpression Documents => _documents;
-        public override AstNodeType NodeType => AstNodeType.DocumentsStage;
-
-        public override AstNode Accept(AstNodeVisitor visitor)
-        {
-            return visitor.VisitDocumentsStage(this);
-        }
-
-        public override BsonValue Render()
-        {
-            return new BsonDocument("$documents", _documents.Render());
-        }
-
-        public AstDocumentsStage Update(AstExpression documents)
-        {
-            if (documents == _documents)
-            {
-                return this;
-            }
-
-            return new AstDocumentsStage(documents);
-        }
+        return new AstDocumentsStage(documents);
     }
 }

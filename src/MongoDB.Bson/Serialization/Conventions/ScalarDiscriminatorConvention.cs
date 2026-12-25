@@ -16,55 +16,52 @@
 using System;
 using System.Collections.Concurrent;
 
-namespace MongoDB.Bson.Serialization.Conventions
+namespace MongoDB.Bson.Serialization.Conventions;
+
+/// <summary>
+/// Represents a discriminator convention where the discriminator is provided by the class map of the actual type.
+/// </summary>
+public class ScalarDiscriminatorConvention : StandardDiscriminatorConvention, IScalarDiscriminatorConvention
 {
+    private readonly ConcurrentDictionary<Type, BsonValue[]> _cachedTypeAndSubTypeDiscriminators = new();
+
     /// <summary>
-    /// Represents a discriminator convention where the discriminator is provided by the class map of the actual type.
+    /// Initializes a new instance of the ScalarDiscriminatorConvention class.
     /// </summary>
-    public class ScalarDiscriminatorConvention : StandardDiscriminatorConvention, IScalarDiscriminatorConvention
+    /// <param name="elementName">The element name.</param>
+    public ScalarDiscriminatorConvention(string elementName)
+        : this(BsonSerializationDomain.Default, elementName)
     {
-        private readonly ConcurrentDictionary<Type, BsonValue[]> _cachedTypeAndSubTypeDiscriminators = new();
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the ScalarDiscriminatorConvention class.
-        /// </summary>
-        /// <param name="elementName">The element name.</param>
-        public ScalarDiscriminatorConvention(string elementName)
-            : this(BsonSerializationDomain.Default, elementName)
-        {
-        }
+    internal ScalarDiscriminatorConvention(IBsonSerializationDomain serializationDomain, string elementName)
+        : base(serializationDomain, elementName)
+    {
+    }
 
-        internal ScalarDiscriminatorConvention(IBsonSerializationDomain serializationDomain, string elementName)
-            : base(serializationDomain, elementName)
+    /// <summary>
+    /// Gets the discriminator value for an actual type.
+    /// </summary>
+    /// <param name="nominalType">The nominal type.</param>
+    /// <param name="actualType">The actual type.</param>
+    /// <returns>The discriminator value.</returns>
+    public override BsonValue GetDiscriminator(Type nominalType, Type actualType)
+    {
+        // TODO: this isn't quite right, not all classes are serialized using a class map serializer
+        var classMap = _serializationDomain.ClassMapRegistry.LookupClassMap(actualType);
+        if (actualType != nominalType || classMap.DiscriminatorIsRequired)
         {
+            return classMap.Discriminator;
         }
+        else
+        {
+            return null;
+        }
+    }
 
-        // public methods
-        /// <summary>
-        /// Gets the discriminator value for an actual type.
-        /// </summary>
-        /// <param name="nominalType">The nominal type.</param>
-        /// <param name="actualType">The actual type.</param>
-        /// <returns>The discriminator value.</returns>
-        public override BsonValue GetDiscriminator(Type nominalType, Type actualType)
-        {
-            // TODO: this isn't quite right, not all classes are serialized using a class map serializer
-            var classMap = _serializationDomain.ClassMapRegistry.LookupClassMap(actualType);
-            if (actualType != nominalType || classMap.DiscriminatorIsRequired)
-            {
-                return classMap.Discriminator;
-            }
-            else
-            {
-                return null;
-            }
-        }
-
-        /// <inheritdoc/>
-        public BsonValue[] GetDiscriminatorsForTypeAndSubTypes(Type type)
-        {
-            return _cachedTypeAndSubTypeDiscriminators.GetOrAdd(type, _serializationDomain.GetDiscriminatorsForTypeAndSubTypes);
-        }
+    /// <inheritdoc/>
+    public BsonValue[] GetDiscriminatorsForTypeAndSubTypes(Type type)
+    {
+        return _cachedTypeAndSubTypeDiscriminators.GetOrAdd(type, _serializationDomain.GetDiscriminatorsForTypeAndSubTypes);
     }
 }

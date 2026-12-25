@@ -19,24 +19,22 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators;
+
+internal static class IsNullOrWhiteSpaceMethodToFilterTranslator
 {
-    internal static class IsNullOrWhiteSpaceMethodToFilterTranslator
+    public static AstFilter Translate(TranslationContext context, MethodCallExpression expression)
     {
-        // public static methods
-        public static AstFilter Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.Is(StringMethod.IsNullOrWhiteSpace))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
-
-            if (method.Is(StringMethod.IsNullOrWhiteSpace))
-            {
-                var fieldExpression = arguments[0];
-                var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, fieldExpression);
-                return AstFilter.In(fieldTranslation.Ast, new BsonValue[] { BsonNull.Value, BsonRegularExpression.Create(@"^\s*$") });
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            var fieldExpression = arguments[0];
+            var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, fieldExpression);
+            return AstFilter.In(fieldTranslation.Ast, new BsonValue[] { BsonNull.Value, BsonRegularExpression.Create(@"^\s*$") });
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

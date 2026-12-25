@@ -63,7 +63,7 @@ Files: `OidcSaslMechanism.cs`, `OidcConfiguration.cs`, `OidcCredentials.cs`, `IO
 Two production flows, selected by the `ENVIRONMENT` mechanism property on `MongoCredential`:
 
 - **Callback** — `ENVIRONMENT` unset; user supplies `IOidcCallback`. For custom integrations (CI tokens, vault, etc.).
-- **Environment** — `ENVIRONMENT` set to one of the values in the private `__supportedEnvironments` set in `OidcConfiguration`: `test`, `azure` (IMDS), `gcp` (metadata service), `k8s` (mounted token). The `test` value is for the spec test harness; `azure`/`gcp`/`k8s` are the real cloud paths. (The set is `private static readonly` — there is no public `SupportedEnvironments` member to grep for.)
+- **Environment** — `ENVIRONMENT` set to one of the values in the private `s_supportedEnvironments` set in `OidcConfiguration`: `test`, `azure` (IMDS), `gcp` (metadata service), `k8s` (mounted token). The `test` value is for the spec test harness; `azure`/`gcp`/`k8s` are the real cloud paths. (The set is `private static readonly` — there is no public `SupportedEnvironments` member to grep for.)
 
 The `OIDC_ENV` environment variable is read **only by the test suite** to pick which environment-flow to exercise — see `tests/MongoDB.Driver.Tests/Specifications/auth/OidcAuthenticationProseTests.cs` (the `OidcEnvironmentName` constant) and `tests/MongoDB.Driver.Tests/UnifiedTestOperations/UnifiedEntityMap.cs`. Production code reads the `ENVIRONMENT` mechanism property.
 
@@ -74,6 +74,8 @@ Mid-operation token expiry: `TryHandleAuthenticationException` can refresh and r
 ### PLAIN (`Plain/`)
 
 `PlainSaslMechanism.cs`, `PlainSaslStep.cs`. Single round-trip: base64-encoded `\0username\0password` per RFC 4616. Used for LDAP-backed deployments. **TLS is mandatory** — PLAIN over plaintext is a credential leak. No speculative auth.
+
+**NUL characters are forbidden** in the username and password (NUL is the RFC 4616 field delimiter, so allowing it would let a caller smuggle extra fields into the payload — identity smuggling; DRIVERS-3599 / CSHARP-6221). `PlainSaslMechanism.EnsureNoNulCharacters` throws `ArgumentException` with the spec-mandated message "PLAIN authentication username/password cannot contain NUL characters." It is called from the PLAIN case of `MongoCredential.FromComponents` (so code-configured credentials, `CreatePlainCredential`, and connection strings all fail fast at credential creation) and again from `PlainSaslMechanism.Create` as defense in depth. Use the ordinal `Contains("\0")` / `IndexOf('\0')`, never the culture-sensitive `IndexOf("\0")`.
 
 ### AWS IAM (separate project: `src/MongoDB.Driver.Authentication.AWS/`)
 

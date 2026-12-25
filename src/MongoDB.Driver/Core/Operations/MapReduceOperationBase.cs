@@ -19,198 +19,193 @@ using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+/// <summary>
+/// Represents a base class for map-reduce operations.
+/// </summary>
+[Obsolete("Use Aggregation pipeline instead.")]
+internal abstract class MapReduceOperationBase
 {
+    private Collation _collation;
+    private readonly CollectionNamespace _collectionNamespace;
+    private BsonDocument _filter;
+    private BsonJavaScript _finalizeFunction;
+    private long? _limit;
+    private readonly BsonJavaScript _mapFunction;
+    private TimeSpan? _maxTime;
+    private readonly MessageEncoderSettings _messageEncoderSettings;
+    private readonly BsonJavaScript _reduceFunction;
+    private BsonDocument _scope;
+    private BsonDocument _sort;
+
     /// <summary>
-    /// Represents a base class for map-reduce operations.
+    /// Initializes a new instance of the <see cref="MapReduceOperationBase"/> class.
     /// </summary>
-    [Obsolete("Use Aggregation pipeline instead.")]
-    internal abstract class MapReduceOperationBase
+    /// <param name="collectionNamespace">The collection namespace.</param>
+    /// <param name="mapFunction">The map function.</param>
+    /// <param name="reduceFunction">The reduce function.</param>
+    /// <param name="messageEncoderSettings">The message encoder settings.</param>
+    protected MapReduceOperationBase(CollectionNamespace collectionNamespace, BsonJavaScript mapFunction, BsonJavaScript reduceFunction, MessageEncoderSettings messageEncoderSettings)
     {
-        // fields
-        private Collation _collation;
-        private readonly CollectionNamespace _collectionNamespace;
-        private BsonDocument _filter;
-        private BsonJavaScript _finalizeFunction;
-        private long? _limit;
-        private readonly BsonJavaScript _mapFunction;
-        private TimeSpan? _maxTime;
-        private readonly MessageEncoderSettings _messageEncoderSettings;
-        private readonly BsonJavaScript _reduceFunction;
-        private BsonDocument _scope;
-        private BsonDocument _sort;
-
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MapReduceOperationBase"/> class.
-        /// </summary>
-        /// <param name="collectionNamespace">The collection namespace.</param>
-        /// <param name="mapFunction">The map function.</param>
-        /// <param name="reduceFunction">The reduce function.</param>
-        /// <param name="messageEncoderSettings">The message encoder settings.</param>
-        protected MapReduceOperationBase(CollectionNamespace collectionNamespace, BsonJavaScript mapFunction, BsonJavaScript reduceFunction, MessageEncoderSettings messageEncoderSettings)
-        {
-            _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
-            _mapFunction = Ensure.IsNotNull(mapFunction, nameof(mapFunction));
-            _reduceFunction = Ensure.IsNotNull(reduceFunction, nameof(reduceFunction));
-            _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings, nameof(messageEncoderSettings));
-        }
-
-        // properties
-        /// <summary>
-        /// Gets or sets the collation.
-        /// </summary>
-        /// <value>
-        /// The collation.
-        /// </value>
-        public Collation Collation
-        {
-            get { return _collation; }
-            set { _collation = value; }
-        }
-
-        /// <summary>
-        /// Gets the collection namespace.
-        /// </summary>
-        /// <value>
-        /// The collection namespace.
-        /// </value>
-        public CollectionNamespace CollectionNamespace
-        {
-            get { return _collectionNamespace; }
-        }
-
-        /// <summary>
-        /// Gets or sets the filter.
-        /// </summary>
-        /// <value>
-        /// The filter.
-        /// </value>
-        public BsonDocument Filter
-        {
-            get { return _filter; }
-            set { _filter = value; }
-        }
-
-        /// <summary>
-        /// Gets or sets the finalize function.
-        /// </summary>
-        /// <value>
-        /// The finalize function.
-        /// </value>
-        public BsonJavaScript FinalizeFunction
-        {
-            get { return _finalizeFunction; }
-            set { _finalizeFunction = value; }
-        }
-
-        /// <summary>
-        /// Gets or sets the maximum number of documents to pass to the map function.
-        /// </summary>
-        /// <value>
-        /// The maximum number of documents to pass to the map function.
-        /// </value>
-        public long? Limit
-        {
-            get { return _limit; }
-            set { _limit = value; }
-        }
-
-        /// <summary>
-        /// Gets the map function.
-        /// </summary>
-        /// <value>
-        /// The map function.
-        /// </value>
-        public BsonJavaScript MapFunction
-        {
-            get { return _mapFunction; }
-        }
-
-        /// <summary>
-        /// Gets or sets the maximum time the server should spend on this operation.
-        /// </summary>
-        /// <value>
-        /// The maximum time the server should spend on this operation.
-        /// </value>
-        public TimeSpan? MaxTime
-        {
-            get { return _maxTime; }
-            set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value, nameof(value)); }
-        }
-
-        /// <summary>
-        /// Gets the message encoder settings.
-        /// </summary>
-        /// <value>
-        /// The message encoder settings.
-        /// </value>
-        public MessageEncoderSettings MessageEncoderSettings
-        {
-            get { return _messageEncoderSettings; }
-        }
-
-        /// <summary>
-        /// Gets the reduce function.
-        /// </summary>
-        /// <value>
-        /// The reduce function.
-        /// </value>
-        public BsonJavaScript ReduceFunction
-        {
-            get { return _reduceFunction; }
-        }
-
-        /// <summary>
-        /// Gets or sets the scope document.
-        /// </summary>
-        /// <remarks>
-        /// The scode document defines global variables that are accessible from the map, reduce and finalize functions.
-        /// </remarks>
-        /// <value>
-        /// The scope document.
-        /// </value>
-        public BsonDocument Scope
-        {
-            get { return _scope; }
-            set { _scope = value; }
-        }
-
-        /// <summary>
-        /// Gets or sets the sort specification.
-        /// </summary>
-        /// <value>
-        /// The sort specification.
-        /// </value>
-        public BsonDocument Sort
-        {
-            get { return _sort; }
-            set { _sort = value; }
-        }
-
-        // methods
-        protected internal virtual BsonDocument CreateCommand(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber = null)
-        {
-            return new BsonDocument
-            {
-                { "mapReduce", _collectionNamespace.CollectionName },
-                { "map", _mapFunction },
-                { "reduce", _reduceFunction },
-                { "out" , CreateOutputOptions() },
-                { "query", _filter, _filter != null },
-                { "sort", _sort, _sort != null },
-                { "limit", () => _limit.Value, _limit.HasValue },
-                { "finalize", _finalizeFunction, _finalizeFunction != null },
-                { "scope", _scope, _scope != null },
-                { "maxTimeMS", () => MaxTimeHelper.ToMaxTimeMS(_maxTime.Value), _maxTime.HasValue && !operationContext.IsRootContextTimeoutConfigured() },
-                { "collation", () => _collation.ToBsonDocument(), _collation != null }
-            };
-        }
-
-        /// <summary>
-        /// Creates the output options.
-        /// </summary>
-        /// <returns>The output options.</returns>
-        protected abstract BsonDocument CreateOutputOptions();
+        _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
+        _mapFunction = Ensure.IsNotNull(mapFunction, nameof(mapFunction));
+        _reduceFunction = Ensure.IsNotNull(reduceFunction, nameof(reduceFunction));
+        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings, nameof(messageEncoderSettings));
     }
+
+    /// <summary>
+    /// Gets or sets the collation.
+    /// </summary>
+    /// <value>
+    /// The collation.
+    /// </value>
+    public Collation Collation
+    {
+        get { return _collation; }
+        set { _collation = value; }
+    }
+
+    /// <summary>
+    /// Gets the collection namespace.
+    /// </summary>
+    /// <value>
+    /// The collection namespace.
+    /// </value>
+    public CollectionNamespace CollectionNamespace
+    {
+        get { return _collectionNamespace; }
+    }
+
+    /// <summary>
+    /// Gets or sets the filter.
+    /// </summary>
+    /// <value>
+    /// The filter.
+    /// </value>
+    public BsonDocument Filter
+    {
+        get { return _filter; }
+        set { _filter = value; }
+    }
+
+    /// <summary>
+    /// Gets or sets the finalize function.
+    /// </summary>
+    /// <value>
+    /// The finalize function.
+    /// </value>
+    public BsonJavaScript FinalizeFunction
+    {
+        get { return _finalizeFunction; }
+        set { _finalizeFunction = value; }
+    }
+
+    /// <summary>
+    /// Gets or sets the maximum number of documents to pass to the map function.
+    /// </summary>
+    /// <value>
+    /// The maximum number of documents to pass to the map function.
+    /// </value>
+    public long? Limit
+    {
+        get { return _limit; }
+        set { _limit = value; }
+    }
+
+    /// <summary>
+    /// Gets the map function.
+    /// </summary>
+    /// <value>
+    /// The map function.
+    /// </value>
+    public BsonJavaScript MapFunction
+    {
+        get { return _mapFunction; }
+    }
+
+    /// <summary>
+    /// Gets or sets the maximum time the server should spend on this operation.
+    /// </summary>
+    /// <value>
+    /// The maximum time the server should spend on this operation.
+    /// </value>
+    public TimeSpan? MaxTime
+    {
+        get { return _maxTime; }
+        set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value, nameof(value)); }
+    }
+
+    /// <summary>
+    /// Gets the message encoder settings.
+    /// </summary>
+    /// <value>
+    /// The message encoder settings.
+    /// </value>
+    public MessageEncoderSettings MessageEncoderSettings
+    {
+        get { return _messageEncoderSettings; }
+    }
+
+    /// <summary>
+    /// Gets the reduce function.
+    /// </summary>
+    /// <value>
+    /// The reduce function.
+    /// </value>
+    public BsonJavaScript ReduceFunction
+    {
+        get { return _reduceFunction; }
+    }
+
+    /// <summary>
+    /// Gets or sets the scope document.
+    /// </summary>
+    /// <remarks>
+    /// The scode document defines global variables that are accessible from the map, reduce and finalize functions.
+    /// </remarks>
+    /// <value>
+    /// The scope document.
+    /// </value>
+    public BsonDocument Scope
+    {
+        get { return _scope; }
+        set { _scope = value; }
+    }
+
+    /// <summary>
+    /// Gets or sets the sort specification.
+    /// </summary>
+    /// <value>
+    /// The sort specification.
+    /// </value>
+    public BsonDocument Sort
+    {
+        get { return _sort; }
+        set { _sort = value; }
+    }
+
+    protected internal virtual BsonDocument CreateCommand(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber = null)
+    {
+        return new BsonDocument
+        {
+            { "mapReduce", _collectionNamespace.CollectionName },
+            { "map", _mapFunction },
+            { "reduce", _reduceFunction },
+            { "out" , CreateOutputOptions() },
+            { "query", _filter, _filter != null },
+            { "sort", _sort, _sort != null },
+            { "limit", () => _limit.Value, _limit.HasValue },
+            { "finalize", _finalizeFunction, _finalizeFunction != null },
+            { "scope", _scope, _scope != null },
+            { "maxTimeMS", () => MaxTimeHelper.ToMaxTimeMS(_maxTime.Value), _maxTime.HasValue && !operationContext.IsRootContextTimeoutConfigured() },
+            { "collation", () => _collation.ToBsonDocument(), _collation != null }
+        };
+    }
+
+    /// <summary>
+    /// Creates the output options.
+    /// </summary>
+    /// <returns>The output options.</returns>
+    protected abstract BsonDocument CreateOutputOptions();
 }

@@ -18,44 +18,43 @@ using System.Linq;
 using Xunit.Abstractions;
 using Xunit.Sdk;
 
-namespace MongoDB.TestHelpers.XunitExtensions.TimeoutEnforcing
+namespace MongoDB.TestHelpers.XunitExtensions.TimeoutEnforcing;
+
+internal sealed class SkippableTestMessageBus : IMessageBus
 {
-    internal sealed class SkippableTestMessageBus : IMessageBus
+    private static readonly string s_skippableExceptionName = typeof(SkipException).FullName;
+
+    private readonly IMessageBus _messageBus;
+    private int _skippedCount;
+
+    public SkippableTestMessageBus(IMessageBus messageBus)
     {
-        private static readonly string __skippableExceptionName = typeof(SkipException).FullName;
-
-        private readonly IMessageBus _messageBus;
-        private int _skippedCount;
-
-        public SkippableTestMessageBus(IMessageBus messageBus)
+        if (messageBus == null)
         {
-            if (messageBus == null)
-            {
-                throw new ArgumentNullException(nameof(messageBus));
-            }
-
-            _messageBus = messageBus;
+            throw new ArgumentNullException(nameof(messageBus));
         }
 
-        public int SkippedCount => _skippedCount;
+        _messageBus = messageBus;
+    }
 
-        public void Dispose()
+    public int SkippedCount => _skippedCount;
+
+    public void Dispose()
+    {
+        _messageBus.Dispose();
+    }
+
+    /// <inheritdoc />
+    public bool QueueMessage(IMessageSinkMessage message)
+    {
+        var failed = message as TestFailed;
+        if (message is TestFailed testFailed &&
+            testFailed.ExceptionTypes.FirstOrDefault() == s_skippableExceptionName)
         {
-            _messageBus.Dispose();
+            _skippedCount++;
+            return _messageBus.QueueMessage(new TestSkipped(failed.Test, failed.Messages[0]));
         }
 
-        /// <inheritdoc />
-        public bool QueueMessage(IMessageSinkMessage message)
-        {
-            var failed = message as TestFailed;
-            if (message is TestFailed testFailed &&
-                testFailed.ExceptionTypes.FirstOrDefault() == __skippableExceptionName)
-            {
-                _skippedCount++;
-                return _messageBus.QueueMessage(new TestSkipped(failed.Test, failed.Messages[0]));
-            }
-
-            return _messageBus.QueueMessage(message);
-        }
+        return _messageBus.QueueMessage(message);
     }
 }

@@ -18,103 +18,98 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// The result of a delete operation.
+/// </summary>
+public abstract class DeleteResult
 {
-    /// <summary>
-    /// The result of a delete operation.
-    /// </summary>
-    public abstract class DeleteResult
+    internal static DeleteResult FromCore(BulkWriteResult result)
     {
-        // static
-        internal static DeleteResult FromCore(BulkWriteResult result)
+        if (result.IsAcknowledged)
         {
-            if (result.IsAcknowledged)
-            {
-                return new Acknowledged(result.DeletedCount);
-            }
-
-            return Unacknowledged.Instance;
+            return new Acknowledged(result.DeletedCount);
         }
 
-        // properties
-        /// <summary>
-        /// Gets the deleted count. If IsAcknowledged is false, this will throw an exception.
-        /// </summary>
-        public abstract long DeletedCount { get; }
+        return Unacknowledged.Instance;
+    }
+
+    /// <summary>
+    /// Gets the deleted count. If IsAcknowledged is false, this will throw an exception.
+    /// </summary>
+    public abstract long DeletedCount { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether the result is acknowledged.
+    /// </summary>
+    public abstract bool IsAcknowledged { get; }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="DeleteResult"/> class.
+    /// </summary>
+    protected DeleteResult()
+    {
+    }
+
+    /// <summary>
+    /// The result of an acknowledged delete operation.
+    /// </summary>
+    public class Acknowledged : DeleteResult
+    {
+        private readonly long _deletedCount;
 
         /// <summary>
-        /// Gets a value indicating whether the result is acknowledged.
+        /// Initializes a new instance of the <see cref="Acknowledged"/> class.
         /// </summary>
-        public abstract bool IsAcknowledged { get; }
+        /// <param name="deletedCount">The deleted count.</param>
+        public Acknowledged(long deletedCount)
+        {
+            _deletedCount = deletedCount;
+        }
 
-        // constructors
+        /// <inheritdoc/>
+        public override long DeletedCount
+        {
+            get { return _deletedCount; }
+        }
+
+        /// <inheritdoc/>
+        public override bool IsAcknowledged
+        {
+            get { return true; }
+        }
+    }
+
+    /// <summary>
+    /// The result of an unacknowledged delete operation.
+    /// </summary>
+    public class Unacknowledged : DeleteResult
+    {
+        private static readonly Unacknowledged s_instance = new Unacknowledged();
+
         /// <summary>
-        /// Initializes a new instance of the <see cref="DeleteResult"/> class.
+        /// Gets the instance.
         /// </summary>
-        protected DeleteResult()
+        public static Unacknowledged Instance
+        {
+            get { return s_instance; }
+        }
+
+        private Unacknowledged()
         {
         }
 
-        // nested classes
-        /// <summary>
-        /// The result of an acknowledged delete operation.
-        /// </summary>
-        public class Acknowledged : DeleteResult
+        /// <inheritdoc/>
+        public override long DeletedCount
         {
-            private readonly long _deletedCount;
-
-            /// <summary>
-            /// Initializes a new instance of the <see cref="Acknowledged"/> class.
-            /// </summary>
-            /// <param name="deletedCount">The deleted count.</param>
-            public Acknowledged(long deletedCount)
-            {
-                _deletedCount = deletedCount;
-            }
-
-            /// <inheritdoc/>
-            public override long DeletedCount
-            {
-                get { return _deletedCount; }
-            }
-
-            /// <inheritdoc/>
-            public override bool IsAcknowledged
-            {
-                get { return true; }
-            }
+            get { throw new NotSupportedException("Only acknowledged writes support the DeletedCount property."); }
         }
 
-        /// <summary>
-        /// The result of an unacknowledged delete operation.
-        /// </summary>
-        public class Unacknowledged : DeleteResult
+        /// <inheritdoc/>
+        public override bool IsAcknowledged
         {
-            private static readonly Unacknowledged __instance = new Unacknowledged();
-
-            /// <summary>
-            /// Gets the instance.
-            /// </summary>
-            public static Unacknowledged Instance
-            {
-                get { return __instance; }
-            }
-
-            private Unacknowledged()
-            {
-            }
-
-            /// <inheritdoc/>
-            public override long DeletedCount
-            {
-                get { throw new NotSupportedException("Only acknowledged writes support the DeletedCount property."); }
-            }
-
-            /// <inheritdoc/>
-            public override bool IsAcknowledged
-            {
-                get { return false; }
-            }
+            get { return false; }
         }
     }
 }

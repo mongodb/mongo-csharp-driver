@@ -13,58 +13,53 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for BsonUndefineds.
+/// </summary>
+public sealed class BsonUndefinedSerializer : BsonValueSerializerBase<BsonUndefined>
 {
+    private static readonly BsonUndefinedSerializer s_instance = new BsonUndefinedSerializer();
+
     /// <summary>
-    /// Represents a serializer for BsonUndefineds.
+    /// Initializes a new instance of the BsonUndefinedSerializer class.
     /// </summary>
-    public sealed class BsonUndefinedSerializer : BsonValueSerializerBase<BsonUndefined>
+    public BsonUndefinedSerializer()
+        : base(BsonType.Undefined)
     {
-        // private static fields
-        private static readonly BsonUndefinedSerializer __instance = new BsonUndefinedSerializer();
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the BsonUndefinedSerializer class.
-        /// </summary>
-        public BsonUndefinedSerializer()
-            : base(BsonType.Undefined)
-        {
-        }
+    /// <summary>
+    /// Gets an instance of the BsonUndefinedSerializer class.
+    /// </summary>
+    public static BsonUndefinedSerializer Instance
+    {
+        get { return s_instance; }
+    }
 
-        // public static properties
-        /// <summary>
-        /// Gets an instance of the BsonUndefinedSerializer class.
-        /// </summary>
-        public static BsonUndefinedSerializer Instance
-        {
-            get { return __instance; }
-        }
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    protected override BsonUndefined DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var bsonReader = context.Reader;
+        bsonReader.ReadUndefined();
+        return BsonUndefined.Value;
+    }
 
-        // protected methods
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        protected override BsonUndefined DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var bsonReader = context.Reader;
-            bsonReader.ReadUndefined();
-            return BsonUndefined.Value;
-        }
-
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The object.</param>
-        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, BsonUndefined value)
-        {
-            var bsonWriter = context.Writer;
-            bsonWriter.WriteUndefined();
-        }
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The object.</param>
+    protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, BsonUndefined value)
+    {
+        var bsonWriter = context.Writer;
+        bsonWriter.WriteUndefined();
     }
 }

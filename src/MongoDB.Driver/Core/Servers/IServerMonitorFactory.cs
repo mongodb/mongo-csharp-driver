@@ -15,10 +15,9 @@
 
 using System.Net;
 
-namespace MongoDB.Driver.Core.Servers
+namespace MongoDB.Driver.Core.Servers;
+
+internal interface IServerMonitorFactory
 {
-    internal interface IServerMonitorFactory
-    {
-        IServerMonitor Create(ServerId serverId, EndPoint endPoint);
-    }
+    IServerMonitor Create(ServerId serverId, EndPoint endPoint);
 }

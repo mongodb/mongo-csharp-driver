@@ -22,196 +22,194 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.TestHelpers.XunitExtensions;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public class UnifiedLoopOperation : IUnifiedOperationWithCreateAndRunOperationCallback
 {
-    public class UnifiedLoopOperation : IUnifiedOperationWithCreateAndRunOperationCallback
+    private readonly UnifiedEntityMap _entityMap;
+    private readonly BsonArray _errorDescriptionDocuments;
+    private readonly BsonArray _failureDescriptionDocuments;
+    private readonly BsonArray _loopOperations;
+    private readonly string _storeErrorsAsEntity;
+    private readonly string _storeFailuresAsEntity;
+    private readonly string _storeIterationsAsEntity;
+    private readonly string _storeSuccessesAsEntity;
+    private readonly CancellationToken _loopCancellationToken;
+
+    public UnifiedLoopOperation(
+        UnifiedEntityMap entityMap,
+        BsonArray loopOperations,
+        string storeErrorsAsEntity,
+        string storeFailuresAsEntity,
+        string storeIterationsAsEntity,
+        string storeSuccessesAsEntity,
+        CancellationToken loopCancellationToken)
     {
-        private readonly UnifiedEntityMap _entityMap;
-        private readonly BsonArray _errorDescriptionDocuments;
-        private readonly BsonArray _failureDescriptionDocuments;
-        private readonly BsonArray _loopOperations;
-        private readonly string _storeErrorsAsEntity;
-        private readonly string _storeFailuresAsEntity;
-        private readonly string _storeIterationsAsEntity;
-        private readonly string _storeSuccessesAsEntity;
-        private readonly CancellationToken _loopCancellationToken;
+        _entityMap = Ensure.IsNotNull(entityMap, nameof(entityMap));
+        _errorDescriptionDocuments = new BsonArray();
+        _failureDescriptionDocuments = new BsonArray();
+        _loopOperations = Ensure.IsNotNull(loopOperations, nameof(loopOperations));
+        _storeErrorsAsEntity = storeErrorsAsEntity; // can be null
+        _storeFailuresAsEntity = storeFailuresAsEntity; // can be null
+        _storeIterationsAsEntity = storeIterationsAsEntity; // can be null
+        _storeSuccessesAsEntity = storeSuccessesAsEntity; // can be null
+        _loopCancellationToken = loopCancellationToken;
+    }
 
-        public UnifiedLoopOperation(
-            UnifiedEntityMap entityMap,
-            BsonArray loopOperations,
-            string storeErrorsAsEntity,
-            string storeFailuresAsEntity,
-            string storeIterationsAsEntity,
-            string storeSuccessesAsEntity,
-            CancellationToken loopCancellationToken)
+    public OperationResult Execute(Func<BsonDocument, bool, CancellationToken, OperationResult> createAndRunOperationCallback, CancellationToken cancellationToken)
+        => Execute(createAndRunOperationCallback, async: false, cancellationToken);
+
+    public Task<OperationResult> ExecuteAsync(Func<BsonDocument, bool, CancellationToken, OperationResult> createAndRunOperationCallback, CancellationToken cancellationToken)
+        => Task.FromResult(Execute(createAndRunOperationCallback, async: true, cancellationToken));
+
+    private BsonDocument CreateDocumentFromException(Exception ex) =>
+        new BsonDocument
         {
-            _entityMap = Ensure.IsNotNull(entityMap, nameof(entityMap));
-            _errorDescriptionDocuments = new BsonArray();
-            _failureDescriptionDocuments = new BsonArray();
-            _loopOperations = Ensure.IsNotNull(loopOperations, nameof(loopOperations));
-            _storeErrorsAsEntity = storeErrorsAsEntity; // can be null
-            _storeFailuresAsEntity = storeFailuresAsEntity; // can be null
-            _storeIterationsAsEntity = storeIterationsAsEntity; // can be null
-            _storeSuccessesAsEntity = storeSuccessesAsEntity; // can be null
-            _loopCancellationToken = loopCancellationToken;
-        }
+            { "error", ex.ToString() },
+            { "time", BsonUtils.ToSecondsSinceEpoch(DateTime.UtcNow) }
+        };
 
-        public OperationResult Execute(Func<BsonDocument, bool, CancellationToken, OperationResult> createAndRunOperationCallback, CancellationToken cancellationToken)
-            => Execute(createAndRunOperationCallback, async: false, cancellationToken);
-
-        public Task<OperationResult> ExecuteAsync(Func<BsonDocument, bool, CancellationToken, OperationResult> createAndRunOperationCallback, CancellationToken cancellationToken)
-            => Task.FromResult(Execute(createAndRunOperationCallback, async: true, cancellationToken));
-
-        // private methods
-        private BsonDocument CreateDocumentFromException(Exception ex) =>
-            new BsonDocument
-            {
-                { "error", ex.ToString() },
-                { "time", BsonUtils.ToSecondsSinceEpoch(DateTime.UtcNow) }
-            };
-
-        private OperationResult Execute(Func<BsonDocument, bool, CancellationToken, OperationResult> createAndRunOperationCallback, bool async, CancellationToken cancellationToken)
+    private OperationResult Execute(Func<BsonDocument, bool, CancellationToken, OperationResult> createAndRunOperationCallback, bool async, CancellationToken cancellationToken)
+    {
+        int iterationCount = 0;
+        int successCount = 0;
+        while (!_loopCancellationToken.IsCancellationRequested)
         {
-            int iterationCount = 0;
-            int successCount = 0;
-            while (!_loopCancellationToken.IsCancellationRequested)
+            // Use DeepClone because further operations can mutate the passed input documents
+            // due to auto adding _id from the server response
+            foreach (var operation in _loopOperations.Select(o => o.DeepClone().AsBsonDocument))
             {
-                // Use DeepClone because further operations can mutate the passed input documents
-                // due to auto adding _id from the server response
-                foreach (var operation in _loopOperations.Select(o => o.DeepClone().AsBsonDocument))
+                try
                 {
-                    try
+                    createAndRunOperationCallback(operation, async, cancellationToken);
+                    successCount++;
+                }
+                catch (Exception ex)
+                {
+                    if (!TryHandleException(ex))
                     {
-                        createAndRunOperationCallback(operation, async, cancellationToken);
-                        successCount++;
+                        throw;
                     }
-                    catch (Exception ex)
-                    {
-                        if (!TryHandleException(ex))
-                        {
-                            throw;
-                        }
-                        break;
-                    }
+                    break;
                 }
-                iterationCount++;
             }
-
-            HandleResults(iterationCount, successCount);
-            return OperationResult.Empty();
+            iterationCount++;
         }
 
-        private void HandleResults(long iterationCount, long successCount)
+        HandleResults(iterationCount, successCount);
+        return OperationResult.Empty();
+    }
+
+    private void HandleResults(long iterationCount, long successCount)
+    {
+        if (_storeSuccessesAsEntity != null)
         {
-            if (_storeSuccessesAsEntity != null)
-            {
-                _entityMap.SuccessCounts.Add(_storeSuccessesAsEntity, successCount);
-            }
-
-            if (_storeIterationsAsEntity != null)
-            {
-                _entityMap.IterationCounts.Add(_storeIterationsAsEntity, iterationCount);
-            }
-
-            if (_storeFailuresAsEntity != null)
-            {
-                _entityMap.FailureDocuments.Add(_storeFailuresAsEntity, _failureDescriptionDocuments);
-            }
-
-            if (_storeErrorsAsEntity != null)
-            {
-                _entityMap.ErrorDocuments.Add(_storeErrorsAsEntity, _errorDescriptionDocuments);
-            }
+            _entityMap.SuccessCounts.Add(_storeSuccessesAsEntity, successCount);
         }
 
-        private bool TryHandleException(Exception ex)
+        if (_storeIterationsAsEntity != null)
         {
-            if (ex is AssertionException)
-            {
-                if (_storeFailuresAsEntity != null)
-                {
-                    _failureDescriptionDocuments.Add(CreateDocumentFromException(ex));
-                }
-                else if (_storeErrorsAsEntity != null)
-                {
-                    _errorDescriptionDocuments.Add(CreateDocumentFromException(ex));
-                }
-                else
-                {
-                    return false;
-                }
-            }
-            else
-            {
-                if (_storeErrorsAsEntity != null)
-                {
-                    _errorDescriptionDocuments.Add(CreateDocumentFromException(ex));
-                }
-                else if (_storeFailuresAsEntity != null)
-                {
-                    _failureDescriptionDocuments.Add(CreateDocumentFromException(ex));
-                }
-                else
-                {
-                    return false;
-                }
-            }
+            _entityMap.IterationCounts.Add(_storeIterationsAsEntity, iterationCount);
+        }
 
-            return true;
+        if (_storeFailuresAsEntity != null)
+        {
+            _entityMap.FailureDocuments.Add(_storeFailuresAsEntity, _failureDescriptionDocuments);
+        }
+
+        if (_storeErrorsAsEntity != null)
+        {
+            _entityMap.ErrorDocuments.Add(_storeErrorsAsEntity, _errorDescriptionDocuments);
         }
     }
 
-    public class UnifiedLoopOperationBuilder
+    private bool TryHandleException(Exception ex)
     {
-        private readonly UnifiedEntityMap _entityMap;
-        private readonly CancellationToken _loopCancellationToken;
-
-        public UnifiedLoopOperationBuilder(UnifiedEntityMap entityMap, Dictionary<string, object> additionalArgs)
+        if (ex is AssertionException)
         {
-            _entityMap = entityMap;
-            _loopCancellationToken = (CancellationToken)Ensure.IsNotNull(additionalArgs, nameof(additionalArgs))["UnifiedLoopOperationCancellationToken"];
-        }
-
-        public UnifiedLoopOperation Build(BsonDocument arguments)
-        {
-            BsonArray operations = null;
-            string storeErrorsAsEntity = null;
-            string storeFailuresAsEntity = null;
-            string storeIterationsAsEntity = null;
-            string storeSuccessesAsEntity = null;
-
-            foreach (var argument in arguments)
+            if (_storeFailuresAsEntity != null)
             {
-                switch (argument.Name)
-                {
-                    case "operations":
-                        operations = argument.Value.AsBsonArray;
-                        break;
-                    case "storeErrorsAsEntity":
-                        storeErrorsAsEntity = argument.Value.AsString;
-                        break;
-                    case "storeFailuresAsEntity":
-                        storeFailuresAsEntity = argument.Value.AsString;
-                        break;
-                    case "storeIterationsAsEntity":
-                        storeIterationsAsEntity = argument.Value.AsString;
-                        break;
-                    case "storeSuccessesAsEntity":
-                        storeSuccessesAsEntity = argument.Value.AsString;
-                        break;
-                    default:
-                        throw new FormatException($"Invalid {nameof(UnifiedLoopOperation)} argument name: '{argument.Name}'.");
-                }
+                _failureDescriptionDocuments.Add(CreateDocumentFromException(ex));
             }
-
-            return new UnifiedLoopOperation(
-                _entityMap,
-                operations,
-                storeErrorsAsEntity,
-                storeFailuresAsEntity,
-                storeIterationsAsEntity,
-                storeSuccessesAsEntity,
-                _loopCancellationToken);
+            else if (_storeErrorsAsEntity != null)
+            {
+                _errorDescriptionDocuments.Add(CreateDocumentFromException(ex));
+            }
+            else
+            {
+                return false;
+            }
         }
+        else
+        {
+            if (_storeErrorsAsEntity != null)
+            {
+                _errorDescriptionDocuments.Add(CreateDocumentFromException(ex));
+            }
+            else if (_storeFailuresAsEntity != null)
+            {
+                _failureDescriptionDocuments.Add(CreateDocumentFromException(ex));
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+}
+
+public class UnifiedLoopOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
+    private readonly CancellationToken _loopCancellationToken;
+
+    public UnifiedLoopOperationBuilder(UnifiedEntityMap entityMap, Dictionary<string, object> additionalArgs)
+    {
+        _entityMap = entityMap;
+        _loopCancellationToken = (CancellationToken)Ensure.IsNotNull(additionalArgs, nameof(additionalArgs))["UnifiedLoopOperationCancellationToken"];
+    }
+
+    public UnifiedLoopOperation Build(BsonDocument arguments)
+    {
+        BsonArray operations = null;
+        string storeErrorsAsEntity = null;
+        string storeFailuresAsEntity = null;
+        string storeIterationsAsEntity = null;
+        string storeSuccessesAsEntity = null;
+
+        foreach (var argument in arguments)
+        {
+            switch (argument.Name)
+            {
+                case "operations":
+                    operations = argument.Value.AsBsonArray;
+                    break;
+                case "storeErrorsAsEntity":
+                    storeErrorsAsEntity = argument.Value.AsString;
+                    break;
+                case "storeFailuresAsEntity":
+                    storeFailuresAsEntity = argument.Value.AsString;
+                    break;
+                case "storeIterationsAsEntity":
+                    storeIterationsAsEntity = argument.Value.AsString;
+                    break;
+                case "storeSuccessesAsEntity":
+                    storeSuccessesAsEntity = argument.Value.AsString;
+                    break;
+                default:
+                    throw new FormatException($"Invalid {nameof(UnifiedLoopOperation)} argument name: '{argument.Name}'.");
+            }
+        }
+
+        return new UnifiedLoopOperation(
+            _entityMap,
+            operations,
+            storeErrorsAsEntity,
+            storeFailuresAsEntity,
+            storeIterationsAsEntity,
+            storeSuccessesAsEntity,
+            _loopCancellationToken);
     }
 }

@@ -16,57 +16,52 @@
 using System;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages
+namespace MongoDB.Driver.Core.WireProtocol.Messages;
+
+internal readonly struct CommandMessageDisposer : IDisposable
 {
-    internal readonly struct CommandMessageDisposer : IDisposable
+    private readonly CommandMessage _message;
+
+    public CommandMessageDisposer(CommandMessage message)
     {
-        // private fields
-        private readonly CommandMessage _message;
+        _message = message;
+    }
 
-        // constructors
-        public CommandMessageDisposer(CommandMessage message)
+    public readonly void Dispose()
+    {
+        if (_message is not null)
         {
-            _message = message;
-        }
-
-        // public methods
-        public readonly void Dispose()
-        {
-            if (_message is not null)
+            foreach (var section in _message.Sections)
             {
-                foreach (var section in _message.Sections)
-                {
-                    DisposeSection(section);
-                }
+                DisposeSection(section);
             }
         }
+    }
 
-        // private methods
-        private static void DisposeSection(CommandMessageSection section)
+    private static void DisposeSection(CommandMessageSection section)
+    {
+        switch (section.PayloadType)
         {
-            switch (section.PayloadType)
-            {
-                case PayloadType.Type0:
-                    DisposeType0Section((Type0CommandMessageSection<RawBsonDocument>)section);
-                    break;
+            case PayloadType.Type0:
+                DisposeType0Section((Type0CommandMessageSection<RawBsonDocument>)section);
+                break;
 
-                case PayloadType.Type1:
-                    DisposeType1Section((Type1CommandMessageSection<RawBsonDocument>)section);
-                    break;
-            }
+            case PayloadType.Type1:
+                DisposeType1Section((Type1CommandMessageSection<RawBsonDocument>)section);
+                break;
         }
+    }
 
-        private static void DisposeType0Section(Type0CommandMessageSection<RawBsonDocument> section)
-        {
-            section.Document.Dispose();
-        }
+    private static void DisposeType0Section(Type0CommandMessageSection<RawBsonDocument> section)
+    {
+        section.Document.Dispose();
+    }
 
-        private static void DisposeType1Section(Type1CommandMessageSection<RawBsonDocument> section)
+    private static void DisposeType1Section(Type1CommandMessageSection<RawBsonDocument> section)
+    {
+        foreach (var document in section.Documents.GetBatchItems())
         {
-            foreach (var document in section.Documents.GetBatchItems())
-            {
-                document.Dispose();
-            }
+            document.Dispose();
         }
     }
 }

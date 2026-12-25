@@ -16,16 +16,15 @@
 using System.Linq.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators;
+
+internal static class IndexExpressionToFilterFieldTranslator
 {
-    internal static class IndexExpressionToFilterFieldTranslator
+    public static TranslatedFilterField Translate(TranslationContext context, IndexExpression expression)
     {
-        public static TranslatedFilterField Translate(TranslationContext context, IndexExpression expression)
-        {
-            var fieldExpression = expression.Object;
-            var method = expression.Indexer.GetMethod;
-            var arguments = expression.Arguments;
-            return GetItemMethodToFilterFieldTranslator.Translate(context, expression, method, fieldExpression, arguments);
-        }
+        var fieldExpression = expression.Object;
+        var method = expression.Indexer.GetMethod;
+        var arguments = expression.Arguments;
+        return GetItemMethodToFilterFieldTranslator.Translate(context, expression, method, fieldExpression, arguments);
     }
 }

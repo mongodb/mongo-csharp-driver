@@ -18,49 +18,47 @@ using System.Security.Cryptography;
 using System.Text;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Various static utility methods.
+/// </summary>
+public static class MongoUtils
 {
     /// <summary>
-    /// Various static utility methods.
+    /// Gets the MD5 hash of a string.
     /// </summary>
-    public static class MongoUtils
+    /// <param name="text">The string to get the MD5 hash of.</param>
+    /// <returns>The MD5 hash.</returns>
+    public static string Hash(string text)
     {
-        // public static methods
-        /// <summary>
-        /// Gets the MD5 hash of a string.
-        /// </summary>
-        /// <param name="text">The string to get the MD5 hash of.</param>
-        /// <returns>The MD5 hash.</returns>
-        public static string Hash(string text)
+        using (var md5 = MD5.Create())
         {
-            using (var md5 = MD5.Create())
-            {
-                var hash = md5.ComputeHash(Encoding.UTF8.GetBytes(text));
-                return BsonUtils.ToHexString(hash);
-            }
+            var hash = md5.ComputeHash(Encoding.UTF8.GetBytes(text));
+            return BsonUtils.ToHexString(hash);
         }
-
-        /// <summary>
-        /// Creates a TimeSpan from microseconds.
-        /// </summary>
-        /// <param name="microseconds">The microseconds.</param>
-        /// <returns>The TimeSpan.</returns>
-        public static TimeSpan TimeSpanFromMicroseconds(long microseconds)
-        {
-            return TimeSpan.FromTicks(microseconds * 10); // there are 10 ticks in a microsecond
-        }
-
-        /// <summary>
-        /// Converts a string to camel case by lower casing the first letter (only the first letter is modified).
-        /// </summary>
-        /// <param name="value">The string to camel case.</param>
-        /// <returns>The camel cased string.</returns>
-        public static string ToCamelCase(string value)
-        {
-            return value.Length == 0 ? "" : value.Substring(0, 1).ToLower() + value.Substring(1);
-        }
-
-        internal static string ToCamelCase<TEnum>(this TEnum @enum) where TEnum : Enum =>
-           ToCamelCase(@enum.ToString());
     }
+
+    /// <summary>
+    /// Creates a TimeSpan from microseconds.
+    /// </summary>
+    /// <param name="microseconds">The microseconds.</param>
+    /// <returns>The TimeSpan.</returns>
+    public static TimeSpan TimeSpanFromMicroseconds(long microseconds)
+    {
+        return TimeSpan.FromTicks(microseconds * 10); // there are 10 ticks in a microsecond
+    }
+
+    /// <summary>
+    /// Converts a string to camel case by lower casing the first letter (only the first letter is modified).
+    /// </summary>
+    /// <param name="value">The string to camel case.</param>
+    /// <returns>The camel cased string.</returns>
+    public static string ToCamelCase(string value)
+    {
+        return value.Length == 0 ? "" : value.Substring(0, 1).ToLower() + value.Substring(1);
+    }
+
+    internal static string ToCamelCase<TEnum>(this TEnum @enum) where TEnum : Enum =>
+       ToCamelCase(@enum.ToString());
 }

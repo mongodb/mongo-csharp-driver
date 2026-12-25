@@ -18,54 +18,50 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 
-namespace MongoDB.Bson.TestHelpers.EqualityComparers
+namespace MongoDB.Bson.TestHelpers.EqualityComparers;
+
+public class EnumerableEqualityComparerFactory : IEqualityComparerFactory
 {
-    public class EnumerableEqualityComparerFactory : IEqualityComparerFactory
+    private readonly IEqualityComparerFactory _next;
+
+    public EnumerableEqualityComparerFactory(IEqualityComparerFactory next)
     {
-        // fields
-        private readonly IEqualityComparerFactory _next;
+        _next = next;
+    }
 
-        // constructors
-        public EnumerableEqualityComparerFactory(IEqualityComparerFactory next)
+    public IEqualityComparer CreateComparer(Type valueType, IEqualityComparerSource source)
+    {
+        foreach (var implementedInterface in valueType.GetTypeInfo().GetInterfaces())
         {
-            _next = next;
-        }
-
-        // methods
-        public IEqualityComparer CreateComparer(Type valueType, IEqualityComparerSource source)
-        {
-            foreach (var implementedInterface in valueType.GetTypeInfo().GetInterfaces())
+            if (implementedInterface == typeof(IEnumerable))
             {
-                if (implementedInterface == typeof(IEnumerable))
-                {
-                    return new EnumerableEqualityComparer(source);
-                }
+                return new EnumerableEqualityComparer(source);
             }
-
-            return _next.CreateComparer(valueType, source);
         }
 
-        public IEqualityComparer<T> CreateComparer<T>(IEqualityComparerSource source)
+        return _next.CreateComparer(valueType, source);
+    }
+
+    public IEqualityComparer<T> CreateComparer<T>(IEqualityComparerSource source)
+    {
+        var valueType = typeof(T);
+        foreach (var implementedInterface in valueType.GetInterfaces())
         {
-            var valueType = typeof(T);
-            foreach (var implementedInterface in valueType.GetInterfaces())
+            if (IsGenericIEnumerableInterface(implementedInterface))
             {
-                if (IsGenericIEnumerableInterface(implementedInterface))
-                {
-                    var itemType = implementedInterface.GetGenericArguments()[0];
-                    var genericComparerType = typeof(EnumerableEqualityComparer<,>).MakeGenericType(new[] { valueType, itemType });
-                    var genericComparerConstructor = genericComparerType.GetConstructor(new[] { typeof(IEqualityComparerSource) });
-                    var genericComparer = (IEqualityComparer<T>)genericComparerConstructor.Invoke(new object[] { source });
-                    return genericComparer;
-                }
+                var itemType = implementedInterface.GetGenericArguments()[0];
+                var genericComparerType = typeof(EnumerableEqualityComparer<,>).MakeGenericType(new[] { valueType, itemType });
+                var genericComparerConstructor = genericComparerType.GetConstructor(new[] { typeof(IEqualityComparerSource) });
+                var genericComparer = (IEqualityComparer<T>)genericComparerConstructor.Invoke(new object[] { source });
+                return genericComparer;
             }
-
-            return _next.CreateComparer<T>(source);
         }
 
-        private bool IsGenericIEnumerableInterface(Type implementedInterface)
-        {
-            return implementedInterface.IsConstructedGenericType && implementedInterface.GetGenericTypeDefinition() == typeof(IEnumerable<>);
-        }
+        return _next.CreateComparer<T>(source);
+    }
+
+    private bool IsGenericIEnumerableInterface(Type implementedInterface)
+    {
+        return implementedInterface.IsConstructedGenericType && implementedInterface.GetGenericTypeDefinition() == typeof(IEnumerable<>);
     }
 }

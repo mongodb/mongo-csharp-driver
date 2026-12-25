@@ -17,57 +17,52 @@ using System;
 using MongoDB.Bson.Serialization.Options;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Bson.Serialization.Attributes
-{
+namespace MongoDB.Bson.Serialization.Attributes;
+
 #if NET6_0_OR_GREATER
+/// <summary>
+/// Specifies the external representation and related options for a DateOnly field or property.
+/// </summary>
+[AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
+public class BsonDateOnlyOptionsAttribute : BsonSerializationOptionsAttribute
+{
+    private readonly BsonType _representation;
+    private readonly DateOnlyDocumentFormat _documentFormat;
+
     /// <summary>
-    /// Specifies the external representation and related options for a DateOnly field or property.
+    /// Initializes a new instance of the BsonDateOnlyOptionsAttribute class.
     /// </summary>
-    [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
-    public class BsonDateOnlyOptionsAttribute : BsonSerializationOptionsAttribute
+    /// <param name="representation">The external representation.</param>
+    /// <param name="documentDocumentFormat">The format to use with document representation.</param>
+    public BsonDateOnlyOptionsAttribute(BsonType representation, DateOnlyDocumentFormat documentDocumentFormat = DateOnlyDocumentFormat.DateTimeTicks)
     {
-        // private fields
-        private readonly BsonType _representation;
-        private readonly DateOnlyDocumentFormat _documentFormat;
-
-        // constructors
-
-        /// <summary>
-        /// Initializes a new instance of the BsonDateOnlyOptionsAttribute class.
-        /// </summary>
-        /// <param name="representation">The external representation.</param>
-        /// <param name="documentDocumentFormat">The format to use with document representation.</param>
-        public BsonDateOnlyOptionsAttribute(BsonType representation, DateOnlyDocumentFormat documentDocumentFormat = DateOnlyDocumentFormat.DateTimeTicks)
-        {
-            _representation = representation;
-            _documentFormat = documentDocumentFormat;
-        }
-
-        // public properties
-        /// <summary>
-        /// Gets the external representation.
-        /// </summary>
-        public BsonType Representation => _representation;
-
-        /// <summary>
-        /// Gets the document format.
-        /// </summary>
-        public DateOnlyDocumentFormat DocumentFormat => _documentFormat;
-
-        /// <summary>
-        /// Reconfigures the specified serializer by applying this attribute to it.
-        /// </summary>
-        /// <param name="serializer">The serializer.</param>
-        /// <returns>A reconfigured serializer.</returns>
-        protected override IBsonSerializer Apply(IBsonSerializer serializer)
-        {
-            if (serializer is DateOnlySerializer dateOnlySerializer)
-            {
-                return dateOnlySerializer.WithRepresentation(_representation, _documentFormat);
-            }
-
-            return base.Apply(serializer);
-        }
+        _representation = representation;
+        _documentFormat = documentDocumentFormat;
     }
-#endif
+
+    /// <summary>
+    /// Gets the external representation.
+    /// </summary>
+    public BsonType Representation => _representation;
+
+    /// <summary>
+    /// Gets the document format.
+    /// </summary>
+    public DateOnlyDocumentFormat DocumentFormat => _documentFormat;
+
+    /// <summary>
+    /// Reconfigures the specified serializer by applying this attribute to it.
+    /// </summary>
+    /// <param name="serializer">The serializer.</param>
+    /// <returns>A reconfigured serializer.</returns>
+    protected override IBsonSerializer Apply(IBsonSerializer serializer)
+    {
+        if (serializer is DateOnlySerializer dateOnlySerializer)
+        {
+            return dateOnlySerializer.WithRepresentation(_representation, _documentFormat);
+        }
+
+        return base.Apply(serializer);
+    }
 }
+#endif

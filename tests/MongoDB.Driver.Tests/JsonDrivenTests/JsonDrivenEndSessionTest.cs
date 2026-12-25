@@ -19,38 +19,34 @@ using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+public sealed class JsonDrivenEndSessionTest : JsonDrivenSessionTest
 {
-    public sealed class JsonDrivenEndSessionTest : JsonDrivenSessionTest
+    public JsonDrivenEndSessionTest(Dictionary<string, object> objectMap)
+        : base(objectMap)
     {
-        // public constructors
-        public JsonDrivenEndSessionTest(Dictionary<string, object> objectMap)
-            : base(objectMap)
-        {
-        }
+    }
 
-        // public methods
-        public override void Arrange(BsonDocument document)
-        {
-            JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object");
-            base.Arrange(document);
-        }
+    public override void Arrange(BsonDocument document)
+    {
+        JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object");
+        base.Arrange(document);
+    }
 
-        // protected methods
-        protected override void AssertResult()
-        {
-            // do nothing
-        }
+    protected override void AssertResult()
+    {
+        // do nothing
+    }
 
-        protected override void CallMethod(CancellationToken cancellationToken)
-        {
-            _session.Dispose();
-        }
+    protected override void CallMethod(CancellationToken cancellationToken)
+    {
+        _session.Dispose();
+    }
 
-        protected override Task CallMethodAsync(CancellationToken cancellationToken)
-        {
-            _session.Dispose();
-            return Task.FromResult(true);
-        }
+    protected override Task CallMethodAsync(CancellationToken cancellationToken)
+    {
+        _session.Dispose();
+        return Task.FromResult(true);
     }
 }

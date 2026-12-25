@@ -16,109 +16,102 @@
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
+namespace MongoDB.Driver.GeoJsonObjectModel.Serializers;
+
+/// <summary>
+/// Represents a serializer for a GeoJsonMultiPoint value.
+/// </summary>
+/// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
+public class GeoJsonMultiPointSerializer<TCoordinates> : ClassSerializerBase<GeoJsonMultiPoint<TCoordinates>> where TCoordinates : GeoJsonCoordinates
 {
-    /// <summary>
-    /// Represents a serializer for a GeoJsonMultiPoint value.
-    /// </summary>
-    /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
-    public class GeoJsonMultiPointSerializer<TCoordinates> : ClassSerializerBase<GeoJsonMultiPoint<TCoordinates>> where TCoordinates : GeoJsonCoordinates
+    private static class Flags
     {
-        // private constants
-        private static class Flags
+        public const long Coordinates = 16;
+    }
+
+    private readonly IBsonSerializer<GeoJsonMultiPointCoordinates<TCoordinates>> _coordinatesSerializer;
+    private readonly GeoJsonObjectSerializerHelper<TCoordinates> _helper;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="GeoJsonMultiPointSerializer{TCoordinates}"/> class.
+    /// </summary>
+    public GeoJsonMultiPointSerializer()
+        : this(BsonSerializer.DefaultSerializationDomain)
+    {
+    }
+
+    internal GeoJsonMultiPointSerializer(IBsonSerializationDomain serializationDomain)
+    {
+        _coordinatesSerializer = serializationDomain.SerializerRegistry.GetSerializer<GeoJsonMultiPointCoordinates<TCoordinates>>();
+        _helper = new GeoJsonObjectSerializerHelper<TCoordinates>
+        (
+            serializationDomain,
+            "MultiPoint",
+            new SerializerHelper.Member("coordinates", Flags.Coordinates)
+        );
+    }
+
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return
+            base.Equals(obj) &&
+            obj is GeoJsonMultiPointSerializer<TCoordinates> other &&
+            object.Equals(_coordinatesSerializer, other._coordinatesSerializer);
+    }
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => 0;
+
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>The value.</returns>
+    protected override GeoJsonMultiPoint<TCoordinates> DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var geoJsonObjectArgs = new GeoJsonObjectArgs<TCoordinates>();
+        GeoJsonMultiPointCoordinates<TCoordinates> coordinates = null;
+
+        _helper.DeserializeMembers(context, (elementName, flag) =>
         {
-            public const long Coordinates = 16;
-        }
-
-        // private fields
-        private readonly IBsonSerializer<GeoJsonMultiPointCoordinates<TCoordinates>> _coordinatesSerializer;
-        private readonly GeoJsonObjectSerializerHelper<TCoordinates> _helper;
-
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJsonMultiPointSerializer{TCoordinates}"/> class.
-        /// </summary>
-        public GeoJsonMultiPointSerializer()
-            : this(BsonSerializer.DefaultSerializationDomain)
-        {
-        }
-
-        internal GeoJsonMultiPointSerializer(IBsonSerializationDomain serializationDomain)
-        {
-            _coordinatesSerializer = serializationDomain.SerializerRegistry.GetSerializer<GeoJsonMultiPointCoordinates<TCoordinates>>();
-            _helper = new GeoJsonObjectSerializerHelper<TCoordinates>
-            (
-                serializationDomain,
-                "MultiPoint",
-                new SerializerHelper.Member("coordinates", Flags.Coordinates)
-            );
-        }
-
-        // public methods
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
-        {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return
-                base.Equals(obj) &&
-                obj is GeoJsonMultiPointSerializer<TCoordinates> other &&
-                object.Equals(_coordinatesSerializer, other._coordinatesSerializer);
-        }
-
-        /// <inheritdoc/>
-        public override int GetHashCode() => 0;
-
-        // protected methods
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>The value.</returns>
-        protected override GeoJsonMultiPoint<TCoordinates> DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var geoJsonObjectArgs = new GeoJsonObjectArgs<TCoordinates>();
-            GeoJsonMultiPointCoordinates<TCoordinates> coordinates = null;
-
-            _helper.DeserializeMembers(context, (elementName, flag) =>
+            switch (flag)
             {
-                switch (flag)
-                {
-                    case Flags.Coordinates: coordinates = DeserializeCoordinates(context); break;
-                    default: _helper.DeserializeBaseMember(context, elementName, flag, geoJsonObjectArgs); break;
-                }
-            });
+                case Flags.Coordinates: coordinates = DeserializeCoordinates(context); break;
+                default: _helper.DeserializeBaseMember(context, elementName, flag, geoJsonObjectArgs); break;
+            }
+        });
 
-            return new GeoJsonMultiPoint<TCoordinates>(geoJsonObjectArgs, coordinates);
-        }
+        return new GeoJsonMultiPoint<TCoordinates>(geoJsonObjectArgs, coordinates);
+    }
 
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The value.</param>
-        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, GeoJsonMultiPoint<TCoordinates> value)
-        {
-            _helper.SerializeMembers(context, value, SerializeDerivedMembers);
-        }
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The value.</param>
+    protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, GeoJsonMultiPoint<TCoordinates> value)
+    {
+        _helper.SerializeMembers(context, value, SerializeDerivedMembers);
+    }
 
-        // private methods
-        private GeoJsonMultiPointCoordinates<TCoordinates> DeserializeCoordinates(BsonDeserializationContext context)
-        {
-            return _coordinatesSerializer.Deserialize(context);
-        }
+    private GeoJsonMultiPointCoordinates<TCoordinates> DeserializeCoordinates(BsonDeserializationContext context)
+    {
+        return _coordinatesSerializer.Deserialize(context);
+    }
 
-        private void SerializeCoordinates(BsonSerializationContext context, GeoJsonMultiPointCoordinates<TCoordinates> coordinates)
-        {
-            context.Writer.WriteName("coordinates");
-            _coordinatesSerializer.Serialize(context, coordinates);
-        }
+    private void SerializeCoordinates(BsonSerializationContext context, GeoJsonMultiPointCoordinates<TCoordinates> coordinates)
+    {
+        context.Writer.WriteName("coordinates");
+        _coordinatesSerializer.Serialize(context, coordinates);
+    }
 
-        private void SerializeDerivedMembers(BsonSerializationContext context, GeoJsonMultiPoint<TCoordinates> value)
-        {
-            SerializeCoordinates(context, value.Coordinates);
-        }
+    private void SerializeDerivedMembers(BsonSerializationContext context, GeoJsonMultiPoint<TCoordinates> value)
+    {
+        SerializeCoordinates(context, value.Coordinates);
     }
 }

@@ -25,146 +25,139 @@ using MongoDB.Driver.Core.Events;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+/// <summary>
+/// Represents a create search indexes operation.
+/// </summary>
+internal sealed class CreateSearchIndexesOperation : IWriteOperation<BsonDocument>, IRetryableWriteOperation<BsonDocument>
 {
+    private readonly CollectionNamespace _collectionNamespace;
+    private bool _enableOverloadRetargeting;
+    private int _maxAdaptiveRetries;
+    private readonly MessageEncoderSettings _messageEncoderSettings;
+    private readonly IEnumerable<CreateSearchIndexRequest> _requests;
+    private bool _retryRequested;
+    private WriteConcern _writeConcern;
+
     /// <summary>
-    /// Represents a create search indexes operation.
+    /// Initializes a new instance of the <see cref="CreateIndexesOperation"/> class.
     /// </summary>
-    internal sealed class CreateSearchIndexesOperation : IWriteOperation<BsonDocument>, IRetryableWriteOperation<BsonDocument>
+    /// <param name="collectionNamespace">The collection namespace.</param>
+    /// <param name="requests">The requests.</param>
+    /// <param name="messageEncoderSettings">The message encoder settings.</param>
+    public CreateSearchIndexesOperation(
+        CollectionNamespace collectionNamespace,
+        IEnumerable<CreateSearchIndexRequest> requests,
+        MessageEncoderSettings messageEncoderSettings)
     {
-        // fields
-        private readonly CollectionNamespace _collectionNamespace;
-        private bool _enableOverloadRetargeting;
-        private int _maxAdaptiveRetries;
-        private readonly MessageEncoderSettings _messageEncoderSettings;
-        private readonly IEnumerable<CreateSearchIndexRequest> _requests;
-        private bool _retryRequested;
-        private WriteConcern _writeConcern;
+        _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
+        _requests = Ensure.IsNotNull(requests, nameof(requests)).ToArray();
+        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings, nameof(messageEncoderSettings));
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="CreateIndexesOperation"/> class.
-        /// </summary>
-        /// <param name="collectionNamespace">The collection namespace.</param>
-        /// <param name="requests">The requests.</param>
-        /// <param name="messageEncoderSettings">The message encoder settings.</param>
-        public CreateSearchIndexesOperation(
-            CollectionNamespace collectionNamespace,
-            IEnumerable<CreateSearchIndexRequest> requests,
-            MessageEncoderSettings messageEncoderSettings)
+    public string OperationName => "createSearchIndexes";
+
+    public WriteConcern WriteConcern
+    {
+        get { return _writeConcern; }
+        set { _writeConcern = value; }
+    }
+
+    public bool EnableOverloadRetargeting
+    {
+        get { return _enableOverloadRetargeting; }
+        set { _enableOverloadRetargeting = value; }
+    }
+
+    public bool IsOperationRetryable => false;
+
+    public int MaxAdaptiveRetries
+    {
+        get { return _maxAdaptiveRetries; }
+        set { _maxAdaptiveRetries = value; }
+    }
+
+    public bool RetryRequested
+    {
+        get { return _retryRequested; }
+        set { _retryRequested = value; }
+    }
+
+    /// <inheritdoc/>
+    public BsonDocument Execute(OperationContext operationContext, IWriteBinding binding)
+    {
+        using (BeginOperation())
         {
-            _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
-            _requests = Ensure.IsNotNull(requests, nameof(requests)).ToArray();
-            _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings, nameof(messageEncoderSettings));
+            return RetryableWriteOperationExecutor.Execute(operationContext, this, binding, retryRequested: RetryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting);
         }
+    }
 
-        // public properties
-        public string OperationName => "createSearchIndexes";
-
-        // properties
-        public WriteConcern WriteConcern
+    /// <inheritdoc/>
+    public BsonDocument Execute(OperationContext operationContext, RetryableWriteContext context)
+    {
+        using (BeginOperation())
         {
-            get { return _writeConcern; }
-            set { _writeConcern = value; }
+            return RetryableWriteOperationExecutor.Execute(operationContext, this, context);
         }
+    }
 
-        public bool EnableOverloadRetargeting
+    /// <inheritdoc/>
+    public Task<BsonDocument> ExecuteAsync(OperationContext operationContext, IWriteBinding binding)
+    {
+        using (BeginOperation())
         {
-            get { return _enableOverloadRetargeting; }
-            set { _enableOverloadRetargeting = value; }
+            return RetryableWriteOperationExecutor.ExecuteAsync(operationContext, this, binding, retryRequested: RetryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting);
         }
+    }
 
-        public bool IsOperationRetryable => false;
-
-        public int MaxAdaptiveRetries
+    /// <inheritdoc/>
+    public Task<BsonDocument> ExecuteAsync(OperationContext operationContext, RetryableWriteContext context)
+    {
+        using (BeginOperation())
         {
-            get { return _maxAdaptiveRetries; }
-            set { _maxAdaptiveRetries = value; }
+            return RetryableWriteOperationExecutor.ExecuteAsync(operationContext, this, context);
         }
+    }
 
-        public bool RetryRequested
+    public BsonDocument ExecuteAttempt(OperationContext operationContext, RetryableWriteContext context, int attempt, long? transactionNumber)
+    {
+        var channelSource = context.ChannelSource;
+        var channel = context.Channel;
+
+        using (var channelBinding = new ChannelReadWriteBinding(channelSource.Server, channel))
         {
-            get { return _retryRequested; }
-            set { _retryRequested = value; }
+            var operation = CreateOperation(operationContext, channel.ConnectionDescription, transactionNumber);
+            return operation.Execute(operationContext, channelBinding);
         }
+    }
 
-        // public methods
-        /// <inheritdoc/>
-        public BsonDocument Execute(OperationContext operationContext, IWriteBinding binding)
+    public async Task<BsonDocument> ExecuteAttemptAsync(OperationContext operationContext, RetryableWriteContext context, int attempt, long? transactionNumber)
+    {
+        var channelSource = context.ChannelSource;
+        var channel = context.Channel;
+
+        using (var channelBinding = new ChannelReadWriteBinding(channelSource.Server, channel))
         {
-            using (BeginOperation())
-            {
-                return RetryableWriteOperationExecutor.Execute(operationContext, this, binding, retryRequested: RetryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting);
-            }
+            var operation = CreateOperation(operationContext, channel.ConnectionDescription, transactionNumber);
+            return await operation.ExecuteAsync(operationContext, channelBinding).ConfigureAwait(false);
         }
+    }
 
-        /// <inheritdoc/>
-        public BsonDocument Execute(OperationContext operationContext, RetryableWriteContext context)
+    internal BsonDocument CreateCommand(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber)
+    {
+        return new BsonDocument
         {
-            using (BeginOperation())
-            {
-                return RetryableWriteOperationExecutor.Execute(operationContext, this, context);
-            }
-        }
+            { "createSearchIndexes", _collectionNamespace.CollectionName },
+            { "indexes", new BsonArray(_requests.Select(request => request.CreateIndexDocument())) }
+        };
+    }
 
-        /// <inheritdoc/>
-        public Task<BsonDocument> ExecuteAsync(OperationContext operationContext, IWriteBinding binding)
-        {
-            using (BeginOperation())
-            {
-                return RetryableWriteOperationExecutor.ExecuteAsync(operationContext, this, binding, retryRequested: RetryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting);
-            }
-        }
+    private IDisposable BeginOperation() => EventContext.BeginOperation("createSearchIndexes");
 
-        /// <inheritdoc/>
-        public Task<BsonDocument> ExecuteAsync(OperationContext operationContext, RetryableWriteContext context)
-        {
-            using (BeginOperation())
-            {
-                return RetryableWriteOperationExecutor.ExecuteAsync(operationContext, this, context);
-            }
-        }
-
-        public BsonDocument ExecuteAttempt(OperationContext operationContext, RetryableWriteContext context, int attempt, long? transactionNumber)
-        {
-            var channelSource = context.ChannelSource;
-            var channel = context.Channel;
-
-            using (var channelBinding = new ChannelReadWriteBinding(channelSource.Server, channel))
-            {
-                var operation = CreateOperation(operationContext, channel.ConnectionDescription, transactionNumber);
-                return operation.Execute(operationContext, channelBinding);
-            }
-        }
-
-        public async Task<BsonDocument> ExecuteAttemptAsync(OperationContext operationContext, RetryableWriteContext context, int attempt, long? transactionNumber)
-        {
-            var channelSource = context.ChannelSource;
-            var channel = context.Channel;
-
-            using (var channelBinding = new ChannelReadWriteBinding(channelSource.Server, channel))
-            {
-                var operation = CreateOperation(operationContext, channel.ConnectionDescription, transactionNumber);
-                return await operation.ExecuteAsync(operationContext, channelBinding).ConfigureAwait(false);
-            }
-        }
-
-        internal BsonDocument CreateCommand(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber)
-        {
-            return new BsonDocument
-            {
-                { "createSearchIndexes", _collectionNamespace.CollectionName },
-                { "indexes", new BsonArray(_requests.Select(request => request.CreateIndexDocument())) }
-            };
-        }
-
-        // private methods
-        private IDisposable BeginOperation() => EventContext.BeginOperation("createSearchIndexes");
-
-        private WriteCommandOperation<BsonDocument> CreateOperation(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber)
-        {
-            var command = CreateCommand(operationContext, connectionDescription, transactionNumber);
-            return new WriteCommandOperation<BsonDocument>(_collectionNamespace.DatabaseNamespace, command, BsonDocumentSerializer.Instance, _messageEncoderSettings);
-        }
+    private WriteCommandOperation<BsonDocument> CreateOperation(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber)
+    {
+        var command = CreateCommand(operationContext, connectionDescription, transactionNumber);
+        return new WriteCommandOperation<BsonDocument>(_collectionNamespace.DatabaseNamespace, command, BsonDocumentSerializer.Instance, _messageEncoderSettings);
     }
 }

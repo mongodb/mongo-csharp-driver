@@ -17,41 +17,40 @@ using System;
 using System.Collections.Generic;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Driver.Encryption;
+
+internal static class KmsProvidersHelper
 {
-    internal static class KmsProvidersHelper
+    public static void EnsureKmsProvidersAreValid(IReadOnlyDictionary<string, IReadOnlyDictionary<string, object>> kmsProviders)
     {
-        public static void EnsureKmsProvidersAreValid(IReadOnlyDictionary<string, IReadOnlyDictionary<string, object>> kmsProviders)
+        foreach (var kmsProvider in kmsProviders)
         {
-            foreach (var kmsProvider in kmsProviders)
+            foreach (var option in Ensure.IsNotNull(kmsProvider.Value, nameof(kmsProvider)))
             {
-                foreach (var option in Ensure.IsNotNull(kmsProvider.Value, nameof(kmsProvider)))
+                var optionValue = Ensure.IsNotNull(option.Value, "kmsProviderOption");
+                var isValid = optionValue is byte[] || optionValue is string;
+                if (!isValid)
                 {
-                    var optionValue = Ensure.IsNotNull(option.Value, "kmsProviderOption");
-                    var isValid = optionValue is byte[] || optionValue is string;
-                    if (!isValid)
-                    {
-                        throw new ArgumentException($"Invalid kms provider option type: {optionValue.GetType().Name}.");
-                    }
+                    throw new ArgumentException($"Invalid kms provider option type: {optionValue.GetType().Name}.");
                 }
             }
         }
+    }
 
-        public static void EnsureKmsProvidersTlsSettingsAreValid(IReadOnlyDictionary<string, SslSettings> kmsProviderTlsSettings)
+    public static void EnsureKmsProvidersTlsSettingsAreValid(IReadOnlyDictionary<string, SslSettings> kmsProviderTlsSettings)
+    {
+        if (kmsProviderTlsSettings == null)
         {
-            if (kmsProviderTlsSettings == null)
-            {
-                return;
-            }
+            return;
+        }
 
-            foreach (var kmsProviderTlsSetting in kmsProviderTlsSettings)
-            {
-                var kmsProviderTlsSettingValue = Ensure.IsNotNull(kmsProviderTlsSetting.Value, nameof(kmsProviderTlsSetting.Value));
+        foreach (var kmsProviderTlsSetting in kmsProviderTlsSettings)
+        {
+            var kmsProviderTlsSettingValue = Ensure.IsNotNull(kmsProviderTlsSetting.Value, nameof(kmsProviderTlsSetting.Value));
 
-                if (kmsProviderTlsSettingValue.ServerCertificateValidationCallback != null) // tlsInsecure
-                {
-                    throw new ArgumentException("Insecure TLS options prohibited.");
-                }
+            if (kmsProviderTlsSettingValue.ServerCertificateValidationCallback != null) // tlsInsecure
+            {
+                throw new ArgumentException("Insecure TLS options prohibited.");
             }
         }
     }

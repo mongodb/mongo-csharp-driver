@@ -20,96 +20,94 @@ using MongoDB.Bson.Serialization.Options;
 using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class ContainsValueMethodToAggregationExpressionTranslator
 {
-    internal static class ContainsValueMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        // public methods
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (IsContainsValueMethod(method))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var dictionaryExpression = expression.Object;
+            var valueExpression = arguments[0];
 
-            if (IsContainsValueMethod(method))
+            var dictionaryTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, dictionaryExpression);
+            var dictionarySerializer = GetDictionarySerializer(expression, dictionaryTranslation);
+            var dictionaryRepresentation = dictionarySerializer.DictionaryRepresentation;
+
+            var valueTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, valueExpression);
+            var (valueBinding, valueAst) = AstExpression.UseVarIfNotSimple("value", valueTranslation.Ast);
+
+            AstExpression ast;
+            switch (dictionaryRepresentation)
             {
-                var dictionaryExpression = expression.Object;
-                var valueExpression = arguments[0];
+                case DictionaryRepresentation.Document:
+                    ast = AstExpression.Let(
+                        var: valueBinding,
+                        @in: AstExpression.Reduce(
+                            input: AstExpression.ObjectToArray(dictionaryTranslation.Ast),
+                            initialValue: false,
+                            @in: AstExpression.Cond(
+                                @if: AstExpression.Var("value"),
+                                @then: true,
+                                @else: AstExpression.Eq(AstExpression.GetField(AstExpression.Var("this"), "v"), valueAst))));
+                    break;
 
-                var dictionaryTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, dictionaryExpression);
-                var dictionarySerializer = GetDictionarySerializer(expression, dictionaryTranslation);
-                var dictionaryRepresentation = dictionarySerializer.DictionaryRepresentation;
+                case DictionaryRepresentation.ArrayOfArrays:
+                    ast = AstExpression.Let(
+                        var: valueBinding,
+                        @in: AstExpression.Reduce(
+                            input: dictionaryTranslation.Ast,
+                            initialValue: false,
+                            @in: AstExpression.Cond(
+                                @if: AstExpression.Var("value"),
+                                @then: true,
+                                @else: AstExpression.Eq(AstExpression.ArrayElemAt(AstExpression.Var("this"), 1), valueAst))));
+                    break;
 
-                var valueTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, valueExpression);
-                var (valueBinding, valueAst) = AstExpression.UseVarIfNotSimple("value", valueTranslation.Ast);
+                case DictionaryRepresentation.ArrayOfDocuments:
+                    ast = AstExpression.Let(
+                        var: valueBinding,
+                        @in: AstExpression.Reduce(
+                            input: dictionaryTranslation.Ast,
+                            initialValue: false,
+                            @in: AstExpression.Cond(
+                                @if: AstExpression.Var("value"),
+                                @then: true,
+                                @else: AstExpression.Eq(AstExpression.GetField(AstExpression.Var("this"), "v"), valueAst))));
+                    break;
 
-                AstExpression ast;
-                switch (dictionaryRepresentation)
-                {
-                    case DictionaryRepresentation.Document:
-                        ast = AstExpression.Let(
-                            var: valueBinding,
-                            @in: AstExpression.Reduce(
-                                input: AstExpression.ObjectToArray(dictionaryTranslation.Ast),
-                                initialValue: false,
-                                @in: AstExpression.Cond(
-                                    @if: AstExpression.Var("value"),
-                                    @then: true,
-                                    @else: AstExpression.Eq(AstExpression.GetField(AstExpression.Var("this"), "v"), valueAst))));
-                        break;
-
-                    case DictionaryRepresentation.ArrayOfArrays:
-                        ast = AstExpression.Let(
-                            var: valueBinding,
-                            @in: AstExpression.Reduce(
-                                input: dictionaryTranslation.Ast,
-                                initialValue: false,
-                                @in: AstExpression.Cond(
-                                    @if: AstExpression.Var("value"),
-                                    @then: true,
-                                    @else: AstExpression.Eq(AstExpression.ArrayElemAt(AstExpression.Var("this"), 1), valueAst))));
-                        break;
-
-                    case DictionaryRepresentation.ArrayOfDocuments:
-                        ast = AstExpression.Let(
-                            var: valueBinding,
-                            @in: AstExpression.Reduce(
-                                input: dictionaryTranslation.Ast,
-                                initialValue: false,
-                                @in: AstExpression.Cond(
-                                    @if: AstExpression.Var("value"),
-                                    @then: true,
-                                    @else: AstExpression.Eq(AstExpression.GetField(AstExpression.Var("this"), "v"), valueAst))));
-                        break;
-
-                    default:
-                        throw new ExpressionNotSupportedException(expression, because: $"ContainsValue is not supported when DictionaryRepresentation is: {dictionaryRepresentation}");
-                }
-
-                return new TranslatedExpression(expression, ast, BooleanSerializer.Instance);
+                default:
+                    throw new ExpressionNotSupportedException(expression, because: $"ContainsValue is not supported when DictionaryRepresentation is: {dictionaryRepresentation}");
             }
 
-            throw new ExpressionNotSupportedException(expression);
+            return new TranslatedExpression(expression, ast, BooleanSerializer.Instance);
         }
 
-        private static IBsonDictionarySerializer GetDictionarySerializer(Expression expression, TranslatedExpression dictionaryTranslation)
+        throw new ExpressionNotSupportedException(expression);
+    }
+
+    private static IBsonDictionarySerializer GetDictionarySerializer(Expression expression, TranslatedExpression dictionaryTranslation)
+    {
+        if (dictionaryTranslation.Serializer is IBsonDictionarySerializer dictionarySerializer)
         {
-            if (dictionaryTranslation.Serializer is IBsonDictionarySerializer dictionarySerializer)
-            {
-                return dictionarySerializer;
-            }
-
-            throw new ExpressionNotSupportedException(expression, because: $"class {dictionaryTranslation.Serializer.GetType().FullName} does not implement the IBsonDictionarySerializer interface");
+            return dictionarySerializer;
         }
 
-        private static bool IsContainsValueMethod(MethodInfo method)
-        {
-            return
-                !method.IsStatic &&
-                method.IsPublic &&
-                method.ReturnType == typeof(bool) &&
-                method.Name == "ContainsValue" &&
-                method.GetParameters() is var parameters &&
-                parameters.Length == 1;
-        }
+        throw new ExpressionNotSupportedException(expression, because: $"class {dictionaryTranslation.Serializer.GetType().FullName} does not implement the IBsonDictionarySerializer interface");
+    }
+
+    private static bool IsContainsValueMethod(MethodInfo method)
+    {
+        return
+            !method.IsStatic &&
+            method.IsPublic &&
+            method.ReturnType == typeof(bool) &&
+            method.Name == "ContainsValue" &&
+            method.GetParameters() is var parameters &&
+            parameters.Length == 1;
     }
 }

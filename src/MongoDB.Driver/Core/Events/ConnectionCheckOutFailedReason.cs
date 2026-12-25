@@ -13,26 +13,25 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Driver.Core.Events;
+
+/// <summary>
+/// Represents the reason an attempt to check out a connection failed.
+/// </summary>
+public enum ConnectionCheckOutFailedReason
 {
     /// <summary>
-    /// Represents the reason an attempt to check out a connection failed.
+    /// The connection pool is closed.
     /// </summary>
-    public enum ConnectionCheckOutFailedReason
-    {
-        /// <summary>
-        /// The connection pool is closed.
-        /// </summary>
-        PoolClosed,
+    PoolClosed,
 
-        /// <summary>
-        /// Timeout waiting for a connection to become available.
-        /// </summary>
-        Timeout,
+    /// <summary>
+    /// Timeout waiting for a connection to become available.
+    /// </summary>
+    Timeout,
 
-        /// <summary>
-        /// Connection error while opening a new connection.
-        /// </summary>
-        ConnectionError
-    }
+    /// <summary>
+    /// Connection error while opening a new connection.
+    /// </summary>
+    ConnectionError
 }

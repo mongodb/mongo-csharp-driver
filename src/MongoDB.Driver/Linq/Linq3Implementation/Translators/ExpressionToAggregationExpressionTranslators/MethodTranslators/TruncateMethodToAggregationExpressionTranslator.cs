@@ -20,66 +20,65 @@ using MongoDB.Driver.Linq.Linq3Implementation.ExtensionMethods;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class TruncateMethodToAggregationExpressionTranslator
 {
-    internal static class TruncateMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(DateTimeMethod.Truncate, DateTimeMethod.TruncateWithBinSize, DateTimeMethod.TruncateWithBinSizeAndTimezone))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var dateExpression = arguments[0];
+            var dateTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, dateExpression);
 
-            if (method.IsOneOf(DateTimeMethod.Truncate, DateTimeMethod.TruncateWithBinSize, DateTimeMethod.TruncateWithBinSizeAndTimezone))
+            var unitExpression = arguments[1];
+            var unitConstant = unitExpression.GetConstantValue<DateTimeUnit>(expression);
+            AstExpression unit = unitConstant.Unit;
+            AstExpression startOfWeek;
+            if (unitConstant is WeekWithStartOfWeekDayTimeUnit unitConstantWithStartOfWeek)
             {
-                var dateExpression = arguments[0];
-                var dateTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, dateExpression);
-
-                var unitExpression = arguments[1];
-                var unitConstant = unitExpression.GetConstantValue<DateTimeUnit>(expression);
-                AstExpression unit = unitConstant.Unit;
-                AstExpression startOfWeek;
-                if (unitConstant is WeekWithStartOfWeekDayTimeUnit unitConstantWithStartOfWeek)
-                {
-                    startOfWeek = unitConstantWithStartOfWeek.StartOfWeek;
-                }
-                else
-                {
-                    startOfWeek = null;
-                }
-
-                AstExpression binSize = null;
-                if (method.IsOneOf(DateTimeMethod.TruncateWithBinSize, DateTimeMethod.TruncateWithBinSizeAndTimezone))
-                {
-                    var binSizeExpression = arguments[2];
-                    var binSizeTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, binSizeExpression);
-                    binSize = ConvertHelper.RemoveWideningConvert(binSizeTranslation);
-                }
-
-                AstExpression timezone = null;
-                if (method.Is(DateTimeMethod.TruncateWithBinSizeAndTimezone))
-                {
-                    var timezoneExpression = arguments[3];
-                    var timezoneTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, timezoneExpression);
-                    timezone = timezoneTranslation.Ast;
-                }
-
-                var ast = AstExpression.DateTrunc(dateTranslation.Ast, unit, binSize, timezone, startOfWeek);
-                var serializer = DateTimeSerializer.UtcInstance;
-                return new TranslatedExpression(expression, ast, serializer);
+                startOfWeek = unitConstantWithStartOfWeek.StartOfWeek;
+            }
+            else
+            {
+                startOfWeek = null;
             }
 
-            if (method.IsOneOf(MathMethod.TruncateDecimal, MathMethod.TruncateDouble))
+            AstExpression binSize = null;
+            if (method.IsOneOf(DateTimeMethod.TruncateWithBinSize, DateTimeMethod.TruncateWithBinSizeAndTimezone))
             {
-                var argumentExpression = arguments[0];
-                var argumentTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, argumentExpression);
-                SerializationHelper.EnsureRepresentationIsNumeric(expression, argumentExpression, argumentTranslation);
-
-                var argumentAst = ConvertHelper.RemoveWideningConvert(argumentTranslation);
-                var ast = AstExpression.Trunc(argumentAst);
-                return new TranslatedExpression(expression, ast, argumentTranslation.Serializer);
+                var binSizeExpression = arguments[2];
+                var binSizeTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, binSizeExpression);
+                binSize = ConvertHelper.RemoveWideningConvert(binSizeTranslation);
             }
 
-            throw new ExpressionNotSupportedException(expression);
+            AstExpression timezone = null;
+            if (method.Is(DateTimeMethod.TruncateWithBinSizeAndTimezone))
+            {
+                var timezoneExpression = arguments[3];
+                var timezoneTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, timezoneExpression);
+                timezone = timezoneTranslation.Ast;
+            }
+
+            var ast = AstExpression.DateTrunc(dateTranslation.Ast, unit, binSize, timezone, startOfWeek);
+            var serializer = DateTimeSerializer.UtcInstance;
+            return new TranslatedExpression(expression, ast, serializer);
         }
+
+        if (method.IsOneOf(MathMethod.TruncateDecimal, MathMethod.TruncateDouble))
+        {
+            var argumentExpression = arguments[0];
+            var argumentTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, argumentExpression);
+            SerializationHelper.EnsureRepresentationIsNumeric(expression, argumentExpression, argumentTranslation);
+
+            var argumentAst = ConvertHelper.RemoveWideningConvert(argumentTranslation);
+            var ast = AstExpression.Trunc(argumentAst);
+            return new TranslatedExpression(expression, ast, argumentTranslation.Serializer);
+        }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

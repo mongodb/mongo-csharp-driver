@@ -17,47 +17,46 @@ using System.Threading;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.Clusters
+namespace MongoDB.Driver.Core.Clusters;
+
+internal sealed class ClusterClock : IClusterClock
 {
-    internal sealed class ClusterClock : IClusterClock
+    #region static
+
+    public static BsonDocument GreaterClusterTime(BsonDocument x, BsonDocument y)
     {
-        #region static
-
-        public static BsonDocument GreaterClusterTime(BsonDocument x, BsonDocument y)
+        if (x == null)
         {
-            if (x == null)
-            {
-                return y;
-            }
-            else if (y == null)
-            {
-                return x;
-            }
-            else
-            {
-                var xTimestamp = x["clusterTime"].AsBsonTimestamp;
-                var yTimestamp = y["clusterTime"].AsBsonTimestamp;
-                return xTimestamp > yTimestamp ? x : y;
-            }
+            return y;
         }
-
-        #endregion
-
-        private BsonDocument _clusterTime;
-
-        public BsonDocument ClusterTime => _clusterTime;
-
-        public void AdvanceClusterTime(BsonDocument newClusterTime)
+        else if (y == null)
         {
-            Ensure.IsNotNull(newClusterTime, nameof(newClusterTime));
-
-            BsonDocument currentClusterTime;
-            BsonDocument newValue;
-            do
-            {
-                currentClusterTime = _clusterTime;
-                newValue = GreaterClusterTime(currentClusterTime, newClusterTime);
-            } while (!ReferenceEquals(Interlocked.CompareExchange(ref _clusterTime, newValue, currentClusterTime), currentClusterTime));
+            return x;
         }
+        else
+        {
+            var xTimestamp = x["clusterTime"].AsBsonTimestamp;
+            var yTimestamp = y["clusterTime"].AsBsonTimestamp;
+            return xTimestamp > yTimestamp ? x : y;
+        }
+    }
+
+    #endregion
+
+    private BsonDocument _clusterTime;
+
+    public BsonDocument ClusterTime => _clusterTime;
+
+    public void AdvanceClusterTime(BsonDocument newClusterTime)
+    {
+        Ensure.IsNotNull(newClusterTime, nameof(newClusterTime));
+
+        BsonDocument currentClusterTime;
+        BsonDocument newValue;
+        do
+        {
+            currentClusterTime = _clusterTime;
+            newValue = GreaterClusterTime(currentClusterTime, newClusterTime);
+        } while (!ReferenceEquals(Interlocked.CompareExchange(ref _clusterTime, newValue, currentClusterTime), currentClusterTime));
     }
 }

@@ -13,11 +13,10 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders
+namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders;
+
+internal enum Opcode
 {
-    internal enum Opcode
-    {
-        Compressed = 2012,
-        OpMsg = 2013
-    }
+    Compressed = 2012,
+    OpMsg = 2013
 }

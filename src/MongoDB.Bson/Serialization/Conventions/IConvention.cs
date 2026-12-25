@@ -13,16 +13,15 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization.Conventions
+namespace MongoDB.Bson.Serialization.Conventions;
+
+/// <summary>
+/// Represents a convention.
+/// </summary>
+public interface IConvention
 {
     /// <summary>
-    /// Represents a convention.
+    /// Gets the name of the convention.
     /// </summary>
-    public interface IConvention
-    {
-        /// <summary>
-        /// Gets the name of the convention.
-        /// </summary>
-        string Name { get; }
-    }
+    string Name { get; }
 }

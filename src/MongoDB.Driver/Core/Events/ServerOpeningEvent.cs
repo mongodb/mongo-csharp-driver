@@ -18,62 +18,60 @@ using MongoDB.Driver.Core.Clusters;
 using MongoDB.Driver.Core.Configuration;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Driver.Core.Events;
+
+/// <summary>
+/// Occurs before a server is opened.
+/// </summary>
+public struct ServerOpeningEvent : IEvent
 {
+    private readonly ServerId _serverId;
+    private readonly ServerSettings _serverSettings;
+    private readonly DateTime _timestamp;
+
     /// <summary>
-    /// Occurs before a server is opened.
+    /// Initializes a new instance of the <see cref="ServerOpeningEvent"/> struct.
     /// </summary>
-    public struct ServerOpeningEvent : IEvent
+    /// <param name="serverId">The server identifier.</param>
+    /// <param name="serverSettings">The server settings.</param>
+    public ServerOpeningEvent(ServerId serverId, ServerSettings serverSettings)
     {
-        private readonly ServerId _serverId;
-        private readonly ServerSettings _serverSettings;
-        private readonly DateTime _timestamp;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ServerOpeningEvent"/> struct.
-        /// </summary>
-        /// <param name="serverId">The server identifier.</param>
-        /// <param name="serverSettings">The server settings.</param>
-        public ServerOpeningEvent(ServerId serverId, ServerSettings serverSettings)
-        {
-            _serverId = serverId;
-            _serverSettings = serverSettings;
-            _timestamp = DateTime.UtcNow;
-        }
-
-        /// <summary>
-        /// Gets the cluster identifier.
-        /// </summary>
-        public ClusterId ClusterId
-        {
-            get { return _serverId.ClusterId; }
-        }
-
-        /// <summary>
-        /// Gets the server identifier.
-        /// </summary>
-        public ServerId ServerId
-        {
-            get { return _serverId; }
-        }
-
-        /// <summary>
-        /// Gets the server settings.
-        /// </summary>
-        public ServerSettings ServerSettings
-        {
-            get { return _serverSettings; }
-        }
-
-        /// <summary>
-        /// Gets the timestamp.
-        /// </summary>
-        public DateTime Timestamp
-        {
-            get { return _timestamp; }
-        }
-
-        // explicit interface implementations
-        EventType IEvent.Type => EventType.ServerOpening;
+        _serverId = serverId;
+        _serverSettings = serverSettings;
+        _timestamp = DateTime.UtcNow;
     }
+
+    /// <summary>
+    /// Gets the cluster identifier.
+    /// </summary>
+    public ClusterId ClusterId
+    {
+        get { return _serverId.ClusterId; }
+    }
+
+    /// <summary>
+    /// Gets the server identifier.
+    /// </summary>
+    public ServerId ServerId
+    {
+        get { return _serverId; }
+    }
+
+    /// <summary>
+    /// Gets the server settings.
+    /// </summary>
+    public ServerSettings ServerSettings
+    {
+        get { return _serverSettings; }
+    }
+
+    /// <summary>
+    /// Gets the timestamp.
+    /// </summary>
+    public DateTime Timestamp
+    {
+        get { return _timestamp; }
+    }
+
+    EventType IEvent.Type => EventType.ServerOpening;
 }

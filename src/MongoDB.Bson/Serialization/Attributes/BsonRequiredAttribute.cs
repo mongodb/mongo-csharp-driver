@@ -15,22 +15,20 @@
 
 using System;
 
-namespace MongoDB.Bson.Serialization.Attributes
+namespace MongoDB.Bson.Serialization.Attributes;
+
+/// <summary>
+/// Indicates that a field or property is required.
+/// </summary>
+[AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
+public class BsonRequiredAttribute : Attribute, IBsonMemberMapAttribute
 {
     /// <summary>
-    /// Indicates that a field or property is required.
+    /// Applies a modification to the member map.
     /// </summary>
-    [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
-    public class BsonRequiredAttribute : Attribute, IBsonMemberMapAttribute
+    /// <param name="memberMap">The member map.</param>
+    public void Apply(BsonMemberMap memberMap)
     {
-        // public methods
-        /// <summary>
-        /// Applies a modification to the member map.
-        /// </summary>
-        /// <param name="memberMap">The member map.</param>
-        public void Apply(BsonMemberMap memberMap)
-        {
-            memberMap.SetIsRequired(true);
-        }
+        memberMap.SetIsRequired(true);
     }
 }

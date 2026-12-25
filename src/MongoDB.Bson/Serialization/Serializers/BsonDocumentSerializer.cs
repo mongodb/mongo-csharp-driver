@@ -17,188 +17,183 @@ using System;
 using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization.IdGenerators;
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for BsonDocuments.
+/// </summary>
+public sealed class BsonDocumentSerializer : BsonValueSerializerBase<BsonDocument>, IBsonDocumentSerializer, IBsonIdProvider
 {
+    private static readonly BsonDocumentSerializer s_instance = new BsonDocumentSerializer();
+
     /// <summary>
-    /// Represents a serializer for BsonDocuments.
+    /// Initializes a new instance of the BsonDocumentSerializer class.
     /// </summary>
-    public sealed class BsonDocumentSerializer : BsonValueSerializerBase<BsonDocument>, IBsonDocumentSerializer, IBsonIdProvider
+    public BsonDocumentSerializer()
+        : base(BsonType.Document)
     {
-        // private static fields
-        private static readonly BsonDocumentSerializer __instance = new BsonDocumentSerializer();
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the BsonDocumentSerializer class.
-        /// </summary>
-        public BsonDocumentSerializer()
-            : base(BsonType.Document)
+    /// <summary>
+    /// Gets an instance of the BsonDocumentSerializer class.
+    /// </summary>
+    public static BsonDocumentSerializer Instance
+    {
+        get { return s_instance; }
+    }
+
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    protected override BsonDocument DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var bsonReader = context.Reader;
+
+        bsonReader.ReadStartDocument();
+        var document = new BsonDocument(allowDuplicateNames: context.AllowDuplicateElementNames);
+        while (bsonReader.ReadBsonType() != BsonType.EndOfDocument)
         {
+            var name = bsonReader.ReadName();
+            var value = BsonValueSerializer.Instance.Deserialize(context);
+            document.Add(name, value);
         }
+        bsonReader.ReadEndDocument();
 
-        // public static properties
-        /// <summary>
-        /// Gets an instance of the BsonDocumentSerializer class.
-        /// </summary>
-        public static BsonDocumentSerializer Instance
+        return document;
+    }
+
+    /// <summary>
+    /// Gets the document Id.
+    /// </summary>
+    /// <param name="document">The document.</param>
+    /// <param name="id">The Id.</param>
+    /// <param name="idNominalType">The nominal type of the Id.</param>
+    /// <param name="idGenerator">The IdGenerator for the Id type.</param>
+    /// <returns>True if the document has an Id.</returns>
+    public bool GetDocumentId(
+        object document,
+        out object id,
+        out Type idNominalType,
+        out IIdGenerator idGenerator)
+    {
+        var bsonDocument = (BsonDocument)document;
+
+        BsonValue idBsonValue;
+        if (bsonDocument.TryGetValue("_id", out idBsonValue))
         {
-            get { return __instance; }
-        }
+            id = idBsonValue;
+            //DOMAIN-API BsonDocumentSerializer is domain-agnostic; id-generator lookup always uses Default. Phase 2: decide whether to make it domain-aware.
+            idGenerator = BsonSerializationDomain.Default.LookupIdGenerator(id.GetType());
 
-        // protected methods
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        protected override BsonDocument DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var bsonReader = context.Reader;
-
-            bsonReader.ReadStartDocument();
-            var document = new BsonDocument(allowDuplicateNames: context.AllowDuplicateElementNames);
-            while (bsonReader.ReadBsonType() != BsonType.EndOfDocument)
+            if (idGenerator == null)
             {
-                var name = bsonReader.ReadName();
-                var value = BsonValueSerializer.Instance.Deserialize(context);
-                document.Add(name, value);
-            }
-            bsonReader.ReadEndDocument();
-
-            return document;
-        }
-
-        /// <summary>
-        /// Gets the document Id.
-        /// </summary>
-        /// <param name="document">The document.</param>
-        /// <param name="id">The Id.</param>
-        /// <param name="idNominalType">The nominal type of the Id.</param>
-        /// <param name="idGenerator">The IdGenerator for the Id type.</param>
-        /// <returns>True if the document has an Id.</returns>
-        public bool GetDocumentId(
-            object document,
-            out object id,
-            out Type idNominalType,
-            out IIdGenerator idGenerator)
-        {
-            var bsonDocument = (BsonDocument)document;
-
-            BsonValue idBsonValue;
-            if (bsonDocument.TryGetValue("_id", out idBsonValue))
-            {
-                id = idBsonValue;
-                //DOMAIN-API BsonDocumentSerializer is domain-agnostic; id-generator lookup always uses Default. Phase 2: decide whether to make it domain-aware.
-                idGenerator = BsonSerializationDomain.Default.LookupIdGenerator(id.GetType());
-
-                if (idGenerator == null)
+                var idBinaryData = id as BsonBinaryData;
+                if (idBinaryData != null && (idBinaryData.SubType == BsonBinarySubType.UuidStandard))
                 {
-                    var idBinaryData = id as BsonBinaryData;
-                    if (idBinaryData != null && (idBinaryData.SubType == BsonBinarySubType.UuidStandard))
-                    {
-                        idGenerator = BsonBinaryDataGuidGenerator.GetInstance(GuidRepresentation.Standard);
-                    }
+                    idGenerator = BsonBinaryDataGuidGenerator.GetInstance(GuidRepresentation.Standard);
                 }
             }
-            else
-            {
-                id = null;
-                idGenerator = BsonObjectIdGenerator.Instance;
-            }
-
-            idNominalType = typeof(BsonValue);
-            return true;
+        }
+        else
+        {
+            id = null;
+            idGenerator = BsonObjectIdGenerator.Instance;
         }
 
-        /// <summary>
-        /// Tries to get the serialization info for a member.
-        /// </summary>
-        /// <param name="memberName">Name of the member.</param>
-        /// <param name="serializationInfo">The serialization information.</param>
-        /// <returns>
-        ///   <c>true</c> if the serialization info exists; otherwise <c>false</c>.
-        /// </returns>
-        public bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo)
+        idNominalType = typeof(BsonValue);
+        return true;
+    }
+
+    /// <summary>
+    /// Tries to get the serialization info for a member.
+    /// </summary>
+    /// <param name="memberName">Name of the member.</param>
+    /// <param name="serializationInfo">The serialization information.</param>
+    /// <returns>
+    ///   <c>true</c> if the serialization info exists; otherwise <c>false</c>.
+    /// </returns>
+    public bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo)
+    {
+        serializationInfo = new BsonSerializationInfo(
+            memberName,
+            BsonValueSerializer.Instance,
+            typeof(BsonValue));
+        return true;
+    }
+
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The object.</param>
+    protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, BsonDocument value)
+    {
+        var bsonWriter = context.Writer;
+        bsonWriter.WriteStartDocument();
+
+        var alreadySerializedIndex = -1;
+        if (args.SerializeIdFirst)
         {
-            serializationInfo = new BsonSerializationInfo(
-                memberName,
-                BsonValueSerializer.Instance,
-                typeof(BsonValue));
-            return true;
-        }
-
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The object.</param>
-        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, BsonDocument value)
-        {
-            var bsonWriter = context.Writer;
-            bsonWriter.WriteStartDocument();
-
-            var alreadySerializedIndex = -1;
-            if (args.SerializeIdFirst)
-            {
-                var idIndex = value.IndexOfName("_id");
-                if (idIndex != -1)
-                {
-                    bsonWriter.WriteName("_id");
-                    BsonValueSerializer.Instance.Serialize(context, value[idIndex]);
-                    alreadySerializedIndex = idIndex;
-                }
-            }
-
-            var elementCount = value.ElementCount;
-            for (var index = 0; index < elementCount; index++)
-            {
-                if (index == alreadySerializedIndex)
-                {
-                    continue;
-                }
-
-                var element = value.GetElement(index);
-                bsonWriter.WriteName(element.Name);
-                BsonValueSerializer.Instance.Serialize(context, element.Value);
-            }
-
-            bsonWriter.WriteEndDocument();
-        }
-
-        /// <summary>
-        /// Sets the document Id.
-        /// </summary>
-        /// <param name="document">The document.</param>
-        /// <param name="id">The Id.</param>
-        public void SetDocumentId(object document, object id)
-        {
-            if (document == null)
-            {
-                throw new ArgumentNullException("document");
-            }
-            if (id == null)
-            {
-                throw new ArgumentNullException("id");
-            }
-
-            var bsonDocument = (BsonDocument)document;
-            var idBsonValue = id as BsonValue;
-            if (idBsonValue == null)
-            {
-                idBsonValue = BsonValue.Create(id); // be helpful and provide automatic conversion to BsonValue if necessary
-            }
-
-            var idIndex = bsonDocument.IndexOfName("_id");
+            var idIndex = value.IndexOfName("_id");
             if (idIndex != -1)
             {
-                bsonDocument[idIndex] = idBsonValue;
+                bsonWriter.WriteName("_id");
+                BsonValueSerializer.Instance.Serialize(context, value[idIndex]);
+                alreadySerializedIndex = idIndex;
             }
-            else
+        }
+
+        var elementCount = value.ElementCount;
+        for (var index = 0; index < elementCount; index++)
+        {
+            if (index == alreadySerializedIndex)
             {
-                bsonDocument.InsertAt(0, new BsonElement("_id", idBsonValue));
+                continue;
             }
+
+            var element = value.GetElement(index);
+            bsonWriter.WriteName(element.Name);
+            BsonValueSerializer.Instance.Serialize(context, element.Value);
+        }
+
+        bsonWriter.WriteEndDocument();
+    }
+
+    /// <summary>
+    /// Sets the document Id.
+    /// </summary>
+    /// <param name="document">The document.</param>
+    /// <param name="id">The Id.</param>
+    public void SetDocumentId(object document, object id)
+    {
+        if (document == null)
+        {
+            throw new ArgumentNullException("document");
+        }
+        if (id == null)
+        {
+            throw new ArgumentNullException("id");
+        }
+
+        var bsonDocument = (BsonDocument)document;
+        var idBsonValue = id as BsonValue;
+        if (idBsonValue == null)
+        {
+            idBsonValue = BsonValue.Create(id); // be helpful and provide automatic conversion to BsonValue if necessary
+        }
+
+        var idIndex = bsonDocument.IndexOfName("_id");
+        if (idIndex != -1)
+        {
+            bsonDocument[idIndex] = idBsonValue;
+        }
+        else
+        {
+            bsonDocument.InsertAt(0, new BsonElement("_id", idBsonValue));
         }
     }
 }

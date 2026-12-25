@@ -24,55 +24,54 @@ using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ExpressionTranslators;
+
+internal static class GetTypeComparisonExpressionToFilterTranslator
 {
-    internal static class GetTypeComparisonExpressionToFilterTranslator
+    // caller is responsible for ensuring constant is on the right
+    public static bool CanTranslate(
+        Expression leftExpression,
+        AstComparisonFilterOperator comparisonOperator,
+        Expression rightExpression)
     {
-        // caller is responsible for ensuring constant is on the right
-        public static bool CanTranslate(
-            Expression leftExpression,
-            AstComparisonFilterOperator comparisonOperator,
-            Expression rightExpression)
-        {
-            return
-                leftExpression is MethodCallExpression methodCallExpression &&
-                methodCallExpression.Method.Is(ObjectMethod.GetType) &&
-                (comparisonOperator == AstComparisonFilterOperator.Eq || comparisonOperator == AstComparisonFilterOperator.Ne) &&
-                rightExpression is ConstantExpression;
-        }
+        return
+            leftExpression is MethodCallExpression methodCallExpression &&
+            methodCallExpression.Method.Is(ObjectMethod.GetType) &&
+            (comparisonOperator == AstComparisonFilterOperator.Eq || comparisonOperator == AstComparisonFilterOperator.Ne) &&
+            rightExpression is ConstantExpression;
+    }
 
-        public static AstFilter Translate(
-            TranslationContext context,
-            BinaryExpression expression,
-            MethodCallExpression getTypeExpression,
-            AstComparisonFilterOperator comparisonOperator,
-            Expression typeConstantExpression)
+    public static AstFilter Translate(
+        TranslationContext context,
+        BinaryExpression expression,
+        MethodCallExpression getTypeExpression,
+        AstComparisonFilterOperator comparisonOperator,
+        Expression typeConstantExpression)
+    {
+        if (CanTranslate(getTypeExpression, comparisonOperator, typeConstantExpression))
         {
-            if (CanTranslate(getTypeExpression, comparisonOperator, typeConstantExpression))
+            var fieldExpression = getTypeExpression.Object;
+            var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, fieldExpression);
+            var nominalType = fieldTranslation.Serializer.ValueType;
+            var actualType = typeConstantExpression.GetConstantValue<Type>(expression);
+
+            var discriminatorConvention = fieldTranslation.Serializer.GetDiscriminatorConvention();
+            var discriminatorField = fieldTranslation.Ast.SubField(discriminatorConvention.ElementName);
+
+            var filter = discriminatorConvention switch
             {
-                var fieldExpression = getTypeExpression.Object;
-                var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, fieldExpression);
-                var nominalType = fieldTranslation.Serializer.ValueType;
-                var actualType = typeConstantExpression.GetConstantValue<Type>(expression);
+                IHierarchicalDiscriminatorConvention hierarchicalDiscriminatorConvention => DiscriminatorAstFilter.TypeEquals(discriminatorField, hierarchicalDiscriminatorConvention, nominalType, actualType),
+                _ => DiscriminatorAstFilter.TypeEquals(discriminatorField, discriminatorConvention, nominalType, actualType),
+            };
 
-                var discriminatorConvention = fieldTranslation.Serializer.GetDiscriminatorConvention();
-                var discriminatorField = fieldTranslation.Ast.SubField(discriminatorConvention.ElementName);
-
-                var filter = discriminatorConvention switch
-                {
-                    IHierarchicalDiscriminatorConvention hierarchicalDiscriminatorConvention => DiscriminatorAstFilter.TypeEquals(discriminatorField, hierarchicalDiscriminatorConvention, nominalType, actualType),
-                    _ => DiscriminatorAstFilter.TypeEquals(discriminatorField, discriminatorConvention, nominalType, actualType),
-                };
-
-                return comparisonOperator switch
-                {
-                    AstComparisonFilterOperator.Eq => filter,
-                    AstComparisonFilterOperator.Ne => AstFilter.Not(filter),
-                    _ => throw new ExpressionNotSupportedException(expression, because: $"comparison operator {comparisonOperator} is not supported")
-                };
-            }
-
-            throw new ExpressionNotSupportedException(expression);
+            return comparisonOperator switch
+            {
+                AstComparisonFilterOperator.Eq => filter,
+                AstComparisonFilterOperator.Ne => AstFilter.Not(filter),
+                _ => throw new ExpressionNotSupportedException(expression, because: $"comparison operator {comparisonOperator} is not supported")
+            };
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

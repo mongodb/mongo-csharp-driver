@@ -18,43 +18,39 @@ using System.Linq;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Clusters.ServerSelectors
+namespace MongoDB.Driver.Core.Clusters.ServerSelectors;
+
+/// <summary>
+/// Represents a selector that selects servers based on multiple partial selectors
+/// </summary>
+public sealed class CompositeServerSelector : IServerSelector
 {
+    private readonly IReadOnlyList<IServerSelector> _selectors;
+
     /// <summary>
-    /// Represents a selector that selects servers based on multiple partial selectors
+    /// Initializes a new instance of the <see cref="CompositeServerSelector"/> class.
     /// </summary>
-    public sealed class CompositeServerSelector : IServerSelector
+    /// <param name="selectors">The selectors.</param>
+    public CompositeServerSelector(IEnumerable<IServerSelector> selectors)
     {
-        // fields
-        private readonly IReadOnlyList<IServerSelector> _selectors;
+        Ensure.IsNotNull(selectors, nameof(selectors));
+        _selectors = selectors.ToList();
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="CompositeServerSelector"/> class.
-        /// </summary>
-        /// <param name="selectors">The selectors.</param>
-        public CompositeServerSelector(IEnumerable<IServerSelector> selectors)
+    /// <inheritdoc/>
+    public IEnumerable<ServerDescription> SelectServers(ClusterDescription cluster, IEnumerable<ServerDescription> servers)
+    {
+        var selectedServers = servers;
+        foreach (var selector in _selectors)
         {
-            Ensure.IsNotNull(selectors, nameof(selectors));
-            _selectors = selectors.ToList();
+            selectedServers = selector.SelectServers(cluster, selectedServers);
         }
+        return selectedServers;
+    }
 
-        // methods
-        /// <inheritdoc/>
-        public IEnumerable<ServerDescription> SelectServers(ClusterDescription cluster, IEnumerable<ServerDescription> servers)
-        {
-            var selectedServers = servers;
-            foreach (var selector in _selectors)
-            {
-                selectedServers = selector.SelectServers(cluster, selectedServers);
-            }
-            return selectedServers;
-        }
-
-        /// <inheritdoc/>
-        public override string ToString()
-        {
-            return string.Format("CompositeServerSelector{{ Selectors = {0} }}", string.Join(", ", _selectors.Select(x => x.ToString())));
-        }
+    /// <inheritdoc/>
+    public override string ToString()
+    {
+        return string.Format("CompositeServerSelector{{ Selectors = {0} }}", string.Join(", ", _selectors.Select(x => x.ToString())));
     }
 }

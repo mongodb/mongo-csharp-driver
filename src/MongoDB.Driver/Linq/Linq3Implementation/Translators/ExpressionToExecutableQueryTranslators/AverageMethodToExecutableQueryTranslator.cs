@@ -29,88 +29,84 @@ using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregatio
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators.Finalizers;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators;
+
+internal static class AverageMethodToExecutableQueryTranslator<TOutput>
 {
-    internal static class AverageMethodToExecutableQueryTranslator<TOutput>
+    private static readonly IReadOnlyMethodInfoSet s_averageOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_averageWithSelectorOverloads;
+    private static readonly IExecutableQueryFinalizer<TOutput, TOutput> s_singleFinalizer = new SingleFinalizer<TOutput>();
+    private static readonly IExecutableQueryFinalizer<TOutput, TOutput> s_singleOrDefaultFinalizer = new SingleOrDefaultFinalizer<TOutput>();
+
+    static AverageMethodToExecutableQueryTranslator()
     {
-        // private static fields
-        private static readonly IReadOnlyMethodInfoSet __averageOverloads;
-        private static readonly IReadOnlyMethodInfoSet __averageWithSelectorOverloads;
-        private static readonly IExecutableQueryFinalizer<TOutput, TOutput> __singleFinalizer = new SingleFinalizer<TOutput>();
-        private static readonly IExecutableQueryFinalizer<TOutput, TOutput> __singleOrDefaultFinalizer = new SingleOrDefaultFinalizer<TOutput>();
+        s_averageOverloads = MethodInfoSet.Create(
+        [
+            QueryableMethod.AverageOverloads,
+            MongoQueryableMethod.AverageOverloads
+        ]);
 
-        // static constructor
-        static AverageMethodToExecutableQueryTranslator()
+        s_averageWithSelectorOverloads = MethodInfoSet.Create(
+        [
+            QueryableMethod.AverageWithSelectorOverloads,
+            MongoQueryableMethod.AverageWithSelectorOverloads
+       ]);
+    }
+
+    public static ExecutableQuery<TDocument, TOutput> Translate<TDocument>(MongoQueryProvider<TDocument> provider, TranslationContext context, MethodCallExpression expression)
+    {
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(s_averageOverloads))
         {
-            __averageOverloads = MethodInfoSet.Create(
-            [
-                QueryableMethod.AverageOverloads,
-                MongoQueryableMethod.AverageOverloads
-            ]);
+            var sourceExpression = arguments[0];
+            var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
+            ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method);
 
-            __averageWithSelectorOverloads = MethodInfoSet.Create(
-            [
-                QueryableMethod.AverageWithSelectorOverloads,
-                MongoQueryableMethod.AverageWithSelectorOverloads
-           ]);
-        }
-
-        // public static methods
-        public static ExecutableQuery<TDocument, TOutput> Translate<TDocument>(MongoQueryProvider<TDocument> provider, TranslationContext context, MethodCallExpression expression)
-        {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
-
-            if (method.IsOneOf(__averageOverloads))
+            var sourceSerializer = pipeline.OutputSerializer;
+            AstExpression valueExpression;
+            if (method.IsOneOf(s_averageWithSelectorOverloads))
             {
-                var sourceExpression = arguments[0];
-                var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
-                ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method);
-
-                var sourceSerializer = pipeline.OutputSerializer;
-                AstExpression valueExpression;
-                if (method.IsOneOf(__averageWithSelectorOverloads))
-                {
-                    var selectorLambda = ExpressionHelper.UnquoteLambda(arguments[1]);
-                    var selectorTranslation = ExpressionToAggregationExpressionTranslator.TranslateLambdaBody(context, selectorLambda, sourceSerializer, asRoot: true);
-                    valueExpression = selectorTranslation.Ast;
-                }
-                else
-                {
-                    Ensure.That(sourceSerializer is IWrappedValueSerializer, "Expected sourceSerializer to be an IWrappedValueSerializer.", nameof(sourceSerializer));
-                    valueExpression = AstExpression.GetField(AstExpression.RootVar, "_v");
-                }
-
-                IBsonSerializer outputValueSerializer = expression.GetResultType() switch
-                {
-                    Type t when t == typeof(int) => Int32Serializer.Instance,
-                    Type t when t == typeof(long) => Int64Serializer.Instance,
-                    Type t when t == typeof(float) => SingleSerializer.Instance,
-                    Type t when t == typeof(double) => DoubleSerializer.Instance,
-                    Type t when t == typeof(decimal) => DecimalSerializer.Instance,
-                    Type { IsConstructedGenericType: true } t when t.GetGenericTypeDefinition() == typeof(Nullable<>) => (IBsonSerializer)Activator.CreateInstance(typeof(NullableSerializer<>).MakeGenericType(t.GenericTypeArguments[0])),
-                    _ => throw new ExpressionNotSupportedException(expression)
-                };
-                var outputWrappedValueSerializer = WrappedValueSerializer.Create("_v", outputValueSerializer);
-
-                pipeline = pipeline.AddStages(
-                    AstStage.Group(
-                        id: BsonNull.Value,
-                        fields: AstExpression.AccumulatorField("_v", AstUnaryAccumulatorOperator.Avg, valueExpression)),
-                    AstStage.Project(AstProject.ExcludeId()),
-                    outputWrappedValueSerializer);
-
-                var returnType = expression.Type;
-
-                return ExecutableQuery.Create(
-                    provider,
-                    pipeline,
-                    returnType.IsNullable() // Note: numeric types are never reference types
-                        ? __singleOrDefaultFinalizer
-                        : __singleFinalizer);
+                var selectorLambda = ExpressionHelper.UnquoteLambda(arguments[1]);
+                var selectorTranslation = ExpressionToAggregationExpressionTranslator.TranslateLambdaBody(context, selectorLambda, sourceSerializer, asRoot: true);
+                valueExpression = selectorTranslation.Ast;
+            }
+            else
+            {
+                Ensure.That(sourceSerializer is IWrappedValueSerializer, "Expected sourceSerializer to be an IWrappedValueSerializer.", nameof(sourceSerializer));
+                valueExpression = AstExpression.GetField(AstExpression.RootVar, "_v");
             }
 
-            throw new ExpressionNotSupportedException(expression);
+            IBsonSerializer outputValueSerializer = expression.GetResultType() switch
+            {
+                Type t when t == typeof(int) => Int32Serializer.Instance,
+                Type t when t == typeof(long) => Int64Serializer.Instance,
+                Type t when t == typeof(float) => SingleSerializer.Instance,
+                Type t when t == typeof(double) => DoubleSerializer.Instance,
+                Type t when t == typeof(decimal) => DecimalSerializer.Instance,
+                Type { IsConstructedGenericType: true } t when t.GetGenericTypeDefinition() == typeof(Nullable<>) => (IBsonSerializer)Activator.CreateInstance(typeof(NullableSerializer<>).MakeGenericType(t.GenericTypeArguments[0])),
+                _ => throw new ExpressionNotSupportedException(expression)
+            };
+            var outputWrappedValueSerializer = WrappedValueSerializer.Create("_v", outputValueSerializer);
+
+            pipeline = pipeline.AddStages(
+                AstStage.Group(
+                    id: BsonNull.Value,
+                    fields: AstExpression.AccumulatorField("_v", AstUnaryAccumulatorOperator.Avg, valueExpression)),
+                AstStage.Project(AstProject.ExcludeId()),
+                outputWrappedValueSerializer);
+
+            var returnType = expression.Type;
+
+            return ExecutableQuery.Create(
+                provider,
+                pipeline,
+                returnType.IsNullable() // Note: numeric types are never reference types
+                    ? s_singleOrDefaultFinalizer
+                    : s_singleFinalizer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

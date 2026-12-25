@@ -21,235 +21,234 @@ using MongoDB.Bson.Serialization.Serializers;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization
+namespace MongoDB.Bson.Tests.Serialization;
+
+public class BsonSerializerRegistryTests
 {
-    public class BsonSerializerRegistryTests
+    [Fact]
+    public void RegisterSerializer_should_work()
     {
-        [Fact]
-        public void RegisterSerializer_should_work()
-        {
-            var subject = new BsonSerializerRegistry();
-            var serializer = new ObjectSerializer();
+        var subject = new BsonSerializerRegistry();
+        var serializer = new ObjectSerializer();
 
-            subject.RegisterSerializer(typeof(object), serializer);
+        subject.RegisterSerializer(typeof(object), serializer);
 
-            subject.GetSerializer(typeof(object)).Should().BeSameAs(serializer);
-        }
+        subject.GetSerializer(typeof(object)).Should().BeSameAs(serializer);
+    }
 
-        [Fact]
-        public void RegisterSerializer_should_throw_when_type_is_null()
-        {
-            var subject = new BsonSerializerRegistry();
-            var serializer = new ObjectSerializer();
+    [Fact]
+    public void RegisterSerializer_should_throw_when_type_is_null()
+    {
+        var subject = new BsonSerializerRegistry();
+        var serializer = new ObjectSerializer();
 
-            var exception = Record.Exception(() => subject.RegisterSerializer(type: null, serializer));
+        var exception = Record.Exception(() => subject.RegisterSerializer(type: null, serializer));
 
-            var argumentNullException = exception.Should().BeOfType<ArgumentNullException>().Subject;
-            argumentNullException.ParamName.Should().Be("type");
-        }
+        var argumentNullException = exception.Should().BeOfType<ArgumentNullException>().Subject;
+        argumentNullException.ParamName.Should().Be("type");
+    }
 
-        [Fact]
-        public void RegisterSerializer_should_throw_when_type_is_BsonValue()
-        {
-            var subject = new BsonSerializerRegistry();
-            var serializer = BsonValueSerializer.Instance;
+    [Fact]
+    public void RegisterSerializer_should_throw_when_type_is_BsonValue()
+    {
+        var subject = new BsonSerializerRegistry();
+        var serializer = BsonValueSerializer.Instance;
 
-            var exception = Record.Exception(() => subject.RegisterSerializer(typeof(BsonValue), serializer));
+        var exception = Record.Exception(() => subject.RegisterSerializer(typeof(BsonValue), serializer));
 
-            exception.Should().BeOfType<BsonSerializationException>();
-            exception.Message.Should().Contain("A serializer cannot be registered for type BsonValue because it is a subclass of BsonValue");
-        }
+        exception.Should().BeOfType<BsonSerializationException>();
+        exception.Message.Should().Contain("A serializer cannot be registered for type BsonValue because it is a subclass of BsonValue");
+    }
 
-        [Fact]
-        public void RegisterSerializer_should_throw_when_type_is_not_closed_generic_type()
-        {
-            var subject = new BsonSerializerRegistry();
-            var serializer = Mock.Of<IBsonSerializer<object>>();
+    [Fact]
+    public void RegisterSerializer_should_throw_when_type_is_not_closed_generic_type()
+    {
+        var subject = new BsonSerializerRegistry();
+        var serializer = Mock.Of<IBsonSerializer<object>>();
 
-            var exception = Record.Exception(() => subject.RegisterSerializer(typeof(List<>), serializer));
+        var exception = Record.Exception(() => subject.RegisterSerializer(typeof(List<>), serializer));
 
-            var argumentException = exception.Should().BeOfType<ArgumentException>().Subject;
-            argumentException.ParamName.Should().Be("type");
-            argumentException.Message.Should().Contain("Generic type List<T> has unassigned type parameters");
-        }
+        var argumentException = exception.Should().BeOfType<ArgumentException>().Subject;
+        argumentException.ParamName.Should().Be("type");
+        argumentException.Message.Should().Contain("Generic type List<T> has unassigned type parameters");
+    }
 
-        [Fact]
-        public void RegisterSerializer_should_throw_when_serializer_is_null()
-        {
-            var subject = new BsonSerializerRegistry();
+    [Fact]
+    public void RegisterSerializer_should_throw_when_serializer_is_null()
+    {
+        var subject = new BsonSerializerRegistry();
 
-            var exception = Record.Exception(() => subject.RegisterSerializer(typeof(object), serializer: null));
+        var exception = Record.Exception(() => subject.RegisterSerializer(typeof(object), serializer: null));
 
-            var argumentNullException = exception.Should().BeOfType<ArgumentNullException>().Subject;
-            argumentNullException.ParamName.Should().Be("serializer");
-        }
+        var argumentNullException = exception.Should().BeOfType<ArgumentNullException>().Subject;
+        argumentNullException.ParamName.Should().Be("serializer");
+    }
 
-        [Fact]
-        public void RegisterSerializer_should_throw_when_serializer_is_already_registered()
-        {
-            var subject = new BsonSerializerRegistry();
-            var serializer = new ObjectSerializer();
+    [Fact]
+    public void RegisterSerializer_should_throw_when_serializer_is_already_registered()
+    {
+        var subject = new BsonSerializerRegistry();
+        var serializer = new ObjectSerializer();
 
-            subject.RegisterSerializer(typeof(object), serializer);
-            var exception = Record.Exception(() => subject.RegisterSerializer(typeof(object), serializer));
+        subject.RegisterSerializer(typeof(object), serializer);
+        var exception = Record.Exception(() => subject.RegisterSerializer(typeof(object), serializer));
 
-            exception.Should().BeOfType<BsonSerializationException>();
-            exception.Message.Should().Contain("There is already a serializer registered for type Object");
-        }
+        exception.Should().BeOfType<BsonSerializationException>();
+        exception.Message.Should().Contain("There is already a serializer registered for type Object");
+    }
 
-        [Fact]
-        public void RegisterSerializer_should_throw_when_type_and_serializer_do_not_match()
-        {
-            var subject = new BsonSerializerRegistry();
-            var intSerializer = new Int32Serializer();
+    [Fact]
+    public void RegisterSerializer_should_throw_when_type_and_serializer_do_not_match()
+    {
+        var subject = new BsonSerializerRegistry();
+        var intSerializer = new Int32Serializer();
 
-            var exception = Record.Exception(() => subject.RegisterSerializer(typeof(long), intSerializer));
+        var exception = Record.Exception(() => subject.RegisterSerializer(typeof(long), intSerializer));
 
-            exception.Should().BeOfType<ArgumentException>();
-            exception.Message.Should().Be("A serializer for Int32 cannot be registered for type Int64.");
-        }
+        exception.Should().BeOfType<ArgumentException>();
+        exception.Message.Should().Be("A serializer for Int32 cannot be registered for type Int64.");
+    }
 
-        [Fact]
-        public void TryRegisterSerializer_should_throw_when_type_and_serializer_do_not_match()
-        {
-            var subject = new BsonSerializerRegistry();
-            var intSerializer = new Int32Serializer();
+    [Fact]
+    public void TryRegisterSerializer_should_throw_when_type_and_serializer_do_not_match()
+    {
+        var subject = new BsonSerializerRegistry();
+        var intSerializer = new Int32Serializer();
 
-            var tryException = Record.Exception(() => subject.TryRegisterSerializer(typeof(long), intSerializer));
+        var tryException = Record.Exception(() => subject.TryRegisterSerializer(typeof(long), intSerializer));
 
-            tryException.Should().BeOfType<ArgumentException>();
-            tryException.Message.Should().Be("A serializer for Int32 cannot be registered for type Int64.");
-        }
+        tryException.Should().BeOfType<ArgumentException>();
+        tryException.Message.Should().Be("A serializer for Int32 cannot be registered for type Int64.");
+    }
 
-        [Fact]
-        public void RegisterSerializer_should_allow_serializer_for_base_type()
-        {
-            var subject = new BsonSerializerRegistry();
-            var serializer = new PeopleSerializer();
+    [Fact]
+    public void RegisterSerializer_should_allow_serializer_for_base_type()
+    {
+        var subject = new BsonSerializerRegistry();
+        var serializer = new PeopleSerializer();
 
-            var exception = Record.Exception(() => subject.RegisterSerializer(typeof(List<Person>), serializer));
-            exception.Should().BeNull();
+        var exception = Record.Exception(() => subject.RegisterSerializer(typeof(List<Person>), serializer));
+        exception.Should().BeNull();
 
-            subject.GetSerializer(typeof(List<Person>)).Should().BeSameAs(serializer);
-        }
+        subject.GetSerializer(typeof(List<Person>)).Should().BeSameAs(serializer);
+    }
 
-        [Fact]
-        public void TryRegisterSerializer_should_allow_serializer_for_base_type()
-        {
-            var subject = new BsonSerializerRegistry();
-            var serializer = new PeopleSerializer();
+    [Fact]
+    public void TryRegisterSerializer_should_allow_serializer_for_base_type()
+    {
+        var subject = new BsonSerializerRegistry();
+        var serializer = new PeopleSerializer();
 
-            var result = subject.TryRegisterSerializer(typeof(List<Person>), serializer);
-            result.Should().BeTrue();
+        var result = subject.TryRegisterSerializer(typeof(List<Person>), serializer);
+        result.Should().BeTrue();
 
-            subject.GetSerializer(typeof(List<Person>)).Should().BeSameAs(serializer);
-        }
+        subject.GetSerializer(typeof(List<Person>)).Should().BeSameAs(serializer);
+    }
 
-        [Fact]
-        public void TryRegisterSerializer_should_return_true_when_serializer_is_not_already_registered()
-        {
-            var subject = new BsonSerializerRegistry();
-            var serializer = new ObjectSerializer();
+    [Fact]
+    public void TryRegisterSerializer_should_return_true_when_serializer_is_not_already_registered()
+    {
+        var subject = new BsonSerializerRegistry();
+        var serializer = new ObjectSerializer();
 
-            var result = subject.TryRegisterSerializer(typeof(object), serializer);
+        var result = subject.TryRegisterSerializer(typeof(object), serializer);
 
-            result.Should().BeTrue();
-            subject.GetSerializer(typeof(object)).Should().BeSameAs(serializer);
-        }
+        result.Should().BeTrue();
+        subject.GetSerializer(typeof(object)).Should().BeSameAs(serializer);
+    }
 
-        [Fact]
-        public void TryRegisterSerializer_should_return_false_when_equivalent_serializer_is_already_registered()
-        {
-            var subject = new BsonSerializerRegistry();
-            var serializer1 = new ObjectSerializer(ObjectSerializer.DefaultAllowedTypes);
-            var serializer2 = new ObjectSerializer(ObjectSerializer.DefaultAllowedTypes);
+    [Fact]
+    public void TryRegisterSerializer_should_return_false_when_equivalent_serializer_is_already_registered()
+    {
+        var subject = new BsonSerializerRegistry();
+        var serializer1 = new ObjectSerializer(ObjectSerializer.DefaultAllowedTypes);
+        var serializer2 = new ObjectSerializer(ObjectSerializer.DefaultAllowedTypes);
 
-            var result1 = subject.TryRegisterSerializer(typeof(object), serializer1);
-            var result2 = subject.TryRegisterSerializer(typeof(object), serializer2);
+        var result1 = subject.TryRegisterSerializer(typeof(object), serializer1);
+        var result2 = subject.TryRegisterSerializer(typeof(object), serializer2);
 
-            result1.Should().BeTrue();
-            result2.Should().BeFalse();
-            subject.GetSerializer(typeof(object)).Should().BeSameAs(serializer1);
-            subject.GetSerializer(typeof(object)).Should().NotBeSameAs(serializer2);
-        }
+        result1.Should().BeTrue();
+        result2.Should().BeFalse();
+        subject.GetSerializer(typeof(object)).Should().BeSameAs(serializer1);
+        subject.GetSerializer(typeof(object)).Should().NotBeSameAs(serializer2);
+    }
 
-        [Fact]
-        public void TryRegisterSerializer_should_throw_when_type_is_null()
-        {
-            var subject = new BsonSerializerRegistry();
-            var serializer = new ObjectSerializer();
+    [Fact]
+    public void TryRegisterSerializer_should_throw_when_type_is_null()
+    {
+        var subject = new BsonSerializerRegistry();
+        var serializer = new ObjectSerializer();
 
-            var exception = Record.Exception(() => subject.TryRegisterSerializer(type: null, serializer));
+        var exception = Record.Exception(() => subject.TryRegisterSerializer(type: null, serializer));
 
-            var argumentNullException = exception.Should().BeOfType<ArgumentNullException>().Subject;
-            argumentNullException.ParamName.Should().Be("type");
-        }
+        var argumentNullException = exception.Should().BeOfType<ArgumentNullException>().Subject;
+        argumentNullException.ParamName.Should().Be("type");
+    }
 
-        [Fact]
-        public void TryRegisterSerializer_should_throw_when_type_is_BsonValue()
-        {
-            var subject = new BsonSerializerRegistry();
-            var serializer = BsonValueSerializer.Instance;
+    [Fact]
+    public void TryRegisterSerializer_should_throw_when_type_is_BsonValue()
+    {
+        var subject = new BsonSerializerRegistry();
+        var serializer = BsonValueSerializer.Instance;
 
-            var exception = Record.Exception(() => subject.TryRegisterSerializer(typeof(BsonValue), serializer));
+        var exception = Record.Exception(() => subject.TryRegisterSerializer(typeof(BsonValue), serializer));
 
-            exception.Should().BeOfType<BsonSerializationException>();
-            exception.Message.Should().Contain("A serializer cannot be registered for type BsonValue because it is a subclass of BsonValue");
-        }
+        exception.Should().BeOfType<BsonSerializationException>();
+        exception.Message.Should().Contain("A serializer cannot be registered for type BsonValue because it is a subclass of BsonValue");
+    }
 
-        [Fact]
-        public void TryRegisterSerializer_should_throw_when_type_is_not_closed_generic_type()
-        {
-            var subject = new BsonSerializerRegistry();
-            var serializer = Mock.Of<IBsonSerializer<object>>();
+    [Fact]
+    public void TryRegisterSerializer_should_throw_when_type_is_not_closed_generic_type()
+    {
+        var subject = new BsonSerializerRegistry();
+        var serializer = Mock.Of<IBsonSerializer<object>>();
 
-            var exception = Record.Exception(() => subject.TryRegisterSerializer(typeof(List<>), serializer));
+        var exception = Record.Exception(() => subject.TryRegisterSerializer(typeof(List<>), serializer));
 
-            var argumentException = exception.Should().BeOfType<ArgumentException>().Subject;
-            argumentException.ParamName.Should().Be("type");
-            argumentException.Message.Should().Contain("Generic type List<T> has unassigned type parameters");
-        }
+        var argumentException = exception.Should().BeOfType<ArgumentException>().Subject;
+        argumentException.ParamName.Should().Be("type");
+        argumentException.Message.Should().Contain("Generic type List<T> has unassigned type parameters");
+    }
 
-        [Fact]
-        public void TryRegisterSerializer_should_throw_when_serializer_is_null()
-        {
-            var subject = new BsonSerializerRegistry();
+    [Fact]
+    public void TryRegisterSerializer_should_throw_when_serializer_is_null()
+    {
+        var subject = new BsonSerializerRegistry();
 
-            var exception = Record.Exception(() => subject.TryRegisterSerializer(typeof(object), serializer: null));
+        var exception = Record.Exception(() => subject.TryRegisterSerializer(typeof(object), serializer: null));
 
-            var argumentNullException = exception.Should().BeOfType<ArgumentNullException>().Subject;
-            argumentNullException.ParamName.Should().Be("serializer");
-        }
+        var argumentNullException = exception.Should().BeOfType<ArgumentNullException>().Subject;
+        argumentNullException.ParamName.Should().Be("serializer");
+    }
 
-        [Fact]
-        public void TryRegisterSerializer_should_throw_when_different_serializer_is_already_registered()
-        {
-            var subject = new BsonSerializerRegistry();
-            var serializer1 = new ObjectSerializer(ObjectSerializer.DefaultAllowedTypes);
-            var serializer2 = new ObjectSerializer(ObjectSerializer.AllAllowedTypes);
+    [Fact]
+    public void TryRegisterSerializer_should_throw_when_different_serializer_is_already_registered()
+    {
+        var subject = new BsonSerializerRegistry();
+        var serializer1 = new ObjectSerializer(ObjectSerializer.DefaultAllowedTypes);
+        var serializer2 = new ObjectSerializer(ObjectSerializer.AllAllowedTypes);
 
-            var result1 = subject.TryRegisterSerializer(typeof(object), serializer1);
-            var exception = Record.Exception(() => subject.TryRegisterSerializer(typeof(object), serializer2));
+        var result1 = subject.TryRegisterSerializer(typeof(object), serializer1);
+        var exception = Record.Exception(() => subject.TryRegisterSerializer(typeof(object), serializer2));
 
-            result1.Should().BeTrue();
-            subject.GetSerializer(typeof(object)).Should().BeSameAs(serializer1);
-            subject.GetSerializer(typeof(object)).Should().NotBeSameAs(serializer2);
-            exception.Should().BeOfType<BsonSerializationException>();
-            exception.Message.Should().Contain("There is already a different serializer registered for type Object");
-        }
+        result1.Should().BeTrue();
+        subject.GetSerializer(typeof(object)).Should().BeSameAs(serializer1);
+        subject.GetSerializer(typeof(object)).Should().NotBeSameAs(serializer2);
+        exception.Should().BeOfType<BsonSerializationException>();
+        exception.Message.Should().Contain("There is already a different serializer registered for type Object");
+    }
 
-        private class Person
-        {
-            public string Name { get; set; }
-        }
+    private class Person
+    {
+        public string Name { get; set; }
+    }
 
-        private class PeopleSerializer : SerializerBase<IEnumerable<Person>>
-        {
-            public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, IEnumerable<Person> value)
-                => throw new NotImplementedException();
+    private class PeopleSerializer : SerializerBase<IEnumerable<Person>>
+    {
+        public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, IEnumerable<Person> value)
+            => throw new NotImplementedException();
 
-            public override IEnumerable<Person> Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
-                => throw new NotImplementedException();
-        }
+        public override IEnumerable<Person> Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+            => throw new NotImplementedException();
     }
 }

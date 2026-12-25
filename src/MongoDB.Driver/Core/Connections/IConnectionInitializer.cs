@@ -17,25 +17,24 @@ using System.Threading.Tasks;
 using MongoDB.Driver.Authentication;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.Connections
+namespace MongoDB.Driver.Core.Connections;
+
+internal sealed class ConnectionInitializerContext
 {
-    internal sealed class ConnectionInitializerContext
+    public ConnectionInitializerContext(ConnectionDescription description, IAuthenticator authenticator)
     {
-        public ConnectionInitializerContext(ConnectionDescription description, IAuthenticator authenticator)
-        {
-            Description = Ensure.IsNotNull(description, nameof(description));
-            Authenticator = authenticator;
-        }
-
-        public IAuthenticator Authenticator { get; }
-        public ConnectionDescription Description { get; }
+        Description = Ensure.IsNotNull(description, nameof(description));
+        Authenticator = authenticator;
     }
 
-    internal interface IConnectionInitializer
-    {
-        ConnectionInitializerContext Authenticate(OperationContext operationContext, IConnection connection, ConnectionInitializerContext connectionInitializerContext);
-        Task<ConnectionInitializerContext> AuthenticateAsync(OperationContext operationContext, IConnection connection, ConnectionInitializerContext connectionInitializerContext);
-        ConnectionInitializerContext SendHello(OperationContext operationContext, IConnection connection);
-        Task<ConnectionInitializerContext> SendHelloAsync(OperationContext operationContext, IConnection connection);
-    }
+    public IAuthenticator Authenticator { get; }
+    public ConnectionDescription Description { get; }
+}
+
+internal interface IConnectionInitializer
+{
+    ConnectionInitializerContext Authenticate(OperationContext operationContext, IConnection connection, ConnectionInitializerContext connectionInitializerContext);
+    Task<ConnectionInitializerContext> AuthenticateAsync(OperationContext operationContext, IConnection connection, ConnectionInitializerContext connectionInitializerContext);
+    ConnectionInitializerContext SendHello(OperationContext operationContext, IConnection connection);
+    Task<ConnectionInitializerContext> SendHelloAsync(OperationContext operationContext, IConnection connection);
 }

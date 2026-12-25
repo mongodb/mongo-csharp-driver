@@ -18,64 +18,63 @@ using System.Linq;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+internal static class QueryHelper
 {
-    internal static class QueryHelper
+    public static BsonDocument CreateReadPreferenceDocument(ServerType serverType, ReadPreference readPreference, out bool secondaryOk)
     {
-        public static BsonDocument CreateReadPreferenceDocument(ServerType serverType, ReadPreference readPreference, out bool secondaryOk)
+        secondaryOk = readPreference != null && readPreference.ReadPreferenceMode != ReadPreferenceMode.Primary;
+
+        if (serverType != ServerType.ShardRouter || readPreference == null)
         {
-            secondaryOk = readPreference != null && readPreference.ReadPreferenceMode != ReadPreferenceMode.Primary;
+            return null;
+        }
 
-            if (serverType != ServerType.ShardRouter || readPreference == null)
-            {
+        // simple ReadPreferences of Primary and SecondaryPreferred are encoded in the secondaryOk bit
+        switch (readPreference.ReadPreferenceMode)
+        {
+            case ReadPreferenceMode.Primary:
                 return null;
-            }
 
-            // simple ReadPreferences of Primary and SecondaryPreferred are encoded in the secondaryOk bit
-            switch (readPreference.ReadPreferenceMode)
-            {
-                case ReadPreferenceMode.Primary:
+            case ReadPreferenceMode.SecondaryPreferred:
+                var hasTagSets = readPreference.TagSets != null && readPreference.TagSets.Count > 0;
+#pragma warning disable CS0618 // Type or member is obsolete
+                if (!hasTagSets && !readPreference.MaxStaleness.HasValue && readPreference.Hedge == null)
+#pragma warning restore CS0618 // Type or member is obsolete
+                {
                     return null;
-
-                case ReadPreferenceMode.SecondaryPreferred:
-                    var hasTagSets = readPreference.TagSets != null && readPreference.TagSets.Count > 0;
-#pragma warning disable CS0618 // Type or member is obsolete
-                    if (!hasTagSets && !readPreference.MaxStaleness.HasValue && readPreference.Hedge == null)
-#pragma warning restore CS0618 // Type or member is obsolete
-                    {
-                        return null;
-                    }
-                    break;
-            }
-
-            return CreateReadPreferenceDocument(readPreference);
+                }
+                break;
         }
 
-        public static BsonDocument CreateReadPreferenceDocument(ReadPreference readPreference)
+        return CreateReadPreferenceDocument(readPreference);
+    }
+
+    public static BsonDocument CreateReadPreferenceDocument(ReadPreference readPreference)
+    {
+        if (readPreference == null)
         {
-            if (readPreference == null)
-            {
-                return null;
-            }
-
-            BsonArray tagSets = null;
-            if (readPreference.TagSets != null && readPreference.TagSets.Count > 0)
-            {
-                tagSets = new BsonArray(readPreference.TagSets.Select(ts => new BsonDocument(ts.Tags.Select(t => new BsonElement(t.Name, t.Value)))));
-            }
-
-            var modeString = readPreference.ReadPreferenceMode.ToString();
-            modeString = Char.ToLowerInvariant(modeString[0]) + modeString.Substring(1);
-
-            return new BsonDocument
-            {
-                { "mode", modeString },
-                { "tags", tagSets, tagSets != null },
-                { "maxStalenessSeconds", () => (int)readPreference.MaxStaleness.Value.TotalSeconds, readPreference.MaxStaleness.HasValue },
-#pragma warning disable CS0618 // Type or member is obsolete
-                { "hedge", () => readPreference.Hedge.ToBsonDocument(), readPreference.Hedge != null }
-#pragma warning restore CS0618 // Type or member is obsolete
-            };
+            return null;
         }
+
+        BsonArray tagSets = null;
+        if (readPreference.TagSets != null && readPreference.TagSets.Count > 0)
+        {
+            tagSets = new BsonArray(readPreference.TagSets.Select(ts => new BsonDocument(ts.Tags.Select(t => new BsonElement(t.Name, t.Value)))));
+        }
+
+        var modeString = readPreference.ReadPreferenceMode.ToString();
+        modeString = Char.ToLowerInvariant(modeString[0]) + modeString.Substring(1);
+
+        return new BsonDocument
+        {
+            { "mode", modeString },
+            { "tags", tagSets, tagSets != null },
+            { "maxStalenessSeconds", () => (int)readPreference.MaxStaleness.Value.TotalSeconds, readPreference.MaxStaleness.HasValue },
+#pragma warning disable CS0618 // Type or member is obsolete
+            { "hedge", () => readPreference.Hedge.ToBsonDocument(), readPreference.Hedge != null }
+#pragma warning restore CS0618 // Type or member is obsolete
+        };
     }
 }

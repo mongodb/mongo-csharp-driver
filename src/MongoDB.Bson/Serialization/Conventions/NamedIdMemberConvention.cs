@@ -19,120 +19,116 @@ using System.Linq;
 using System.Reflection;
 using MongoDB.Bson.Serialization.Attributes;
 
-namespace MongoDB.Bson.Serialization.Conventions
+namespace MongoDB.Bson.Serialization.Conventions;
+
+/// <summary>
+/// A convention that finds the id member by name.
+/// </summary>
+public class NamedIdMemberConvention : ConventionBase, IClassMapConvention
 {
+    private readonly IEnumerable<string> _names;
+    private readonly MemberTypes _memberTypes;
+    private readonly BindingFlags _bindingFlags;
+
     /// <summary>
-    /// A convention that finds the id member by name.
+    /// Initializes a new instance of the <see cref="NamedIdMemberConvention" /> class.
     /// </summary>
-    public class NamedIdMemberConvention : ConventionBase, IClassMapConvention
+    /// <param name="names">The names.</param>
+    public NamedIdMemberConvention(params string[] names)
+        : this((IEnumerable<string>)names)
+    { }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="NamedIdMemberConvention" /> class.
+    /// </summary>
+    /// <param name="names">The names.</param>
+    public NamedIdMemberConvention(IEnumerable<string> names)
+        : this(names, BindingFlags.Instance | BindingFlags.Public)
+    { }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="NamedIdMemberConvention" /> class.
+    /// </summary>
+    /// <param name="names">The names.</param>
+    /// <param name="memberTypes">The member types.</param>
+    public NamedIdMemberConvention(IEnumerable<string> names, MemberTypes memberTypes)
+        : this(names, memberTypes, BindingFlags.Instance | BindingFlags.Public)
+    { }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="NamedIdMemberConvention" /> class.
+    /// </summary>
+    /// <param name="names">The names.</param>
+    /// <param name="bindingFlags">The binding flags.</param>
+    public NamedIdMemberConvention(IEnumerable<string> names, BindingFlags bindingFlags)
+        : this(names, MemberTypes.Field | MemberTypes.Property, bindingFlags)
+    { }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="NamedIdMemberConvention" /> class.
+    /// </summary>
+    /// <param name="names">The names.</param>
+    /// <param name="memberTypes">The member types.</param>
+    /// <param name="bindingFlags">The binding flags.</param>
+    /// <exception cref="System.ArgumentNullException"></exception>
+    public NamedIdMemberConvention(IEnumerable<string> names, MemberTypes memberTypes, BindingFlags bindingFlags)
     {
-        // private fields
-        private readonly IEnumerable<string> _names;
-        private readonly MemberTypes _memberTypes;
-        private readonly BindingFlags _bindingFlags;
-
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="NamedIdMemberConvention" /> class.
-        /// </summary>
-        /// <param name="names">The names.</param>
-        public NamedIdMemberConvention(params string[] names)
-            : this((IEnumerable<string>)names)
-        { }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="NamedIdMemberConvention" /> class.
-        /// </summary>
-        /// <param name="names">The names.</param>
-        public NamedIdMemberConvention(IEnumerable<string> names)
-            : this(names, BindingFlags.Instance | BindingFlags.Public)
-        { }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="NamedIdMemberConvention" /> class.
-        /// </summary>
-        /// <param name="names">The names.</param>
-        /// <param name="memberTypes">The member types.</param>
-        public NamedIdMemberConvention(IEnumerable<string> names, MemberTypes memberTypes)
-            : this(names, memberTypes, BindingFlags.Instance | BindingFlags.Public)
-        { }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="NamedIdMemberConvention" /> class.
-        /// </summary>
-        /// <param name="names">The names.</param>
-        /// <param name="bindingFlags">The binding flags.</param>
-        public NamedIdMemberConvention(IEnumerable<string> names, BindingFlags bindingFlags)
-            : this(names, MemberTypes.Field | MemberTypes.Property, bindingFlags)
-        { }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="NamedIdMemberConvention" /> class.
-        /// </summary>
-        /// <param name="names">The names.</param>
-        /// <param name="memberTypes">The member types.</param>
-        /// <param name="bindingFlags">The binding flags.</param>
-        /// <exception cref="System.ArgumentNullException"></exception>
-        public NamedIdMemberConvention(IEnumerable<string> names, MemberTypes memberTypes, BindingFlags bindingFlags)
+        if (names == null)
         {
-            if (names == null)
-            {
-                throw new ArgumentNullException("names");
-            }
-
-            _names = names;
-            _memberTypes = memberTypes;
-            _bindingFlags = bindingFlags | BindingFlags.DeclaredOnly;
+            throw new ArgumentNullException("names");
         }
 
-        // public methods
-        /// <summary>
-        /// Applies a modification to the class map.
-        /// </summary>
-        /// <param name="classMap">The class map.</param>
-        public void Apply(BsonClassMap classMap)
-        {
-            var classTypeInfo = classMap.ClassType.GetTypeInfo();
-            foreach (var name in _names)
-            {
-                var member = classTypeInfo.GetMember(name, _memberTypes, _bindingFlags).SingleOrDefault();
+        _names = names;
+        _memberTypes = memberTypes;
+        _bindingFlags = bindingFlags | BindingFlags.DeclaredOnly;
+    }
 
-                if (member != null)
+    /// <summary>
+    /// Applies a modification to the class map.
+    /// </summary>
+    /// <param name="classMap">The class map.</param>
+    public void Apply(BsonClassMap classMap)
+    {
+        var classTypeInfo = classMap.ClassType.GetTypeInfo();
+        foreach (var name in _names)
+        {
+            var member = classTypeInfo.GetMember(name, _memberTypes, _bindingFlags).SingleOrDefault();
+
+            if (member != null)
+            {
+                if (IsValidIdMember(classMap, member))
                 {
-                    if (IsValidIdMember(classMap, member))
-                    {
-                        classMap.MapIdMember(member);
-                        return;
-                    }
+                    classMap.MapIdMember(member);
+                    return;
                 }
             }
         }
+    }
 
-        private bool IsValidIdMember(BsonClassMap classMap, MemberInfo member)
+    private bool IsValidIdMember(BsonClassMap classMap, MemberInfo member)
+    {
+        if (member is PropertyInfo)
         {
-            if (member is PropertyInfo)
-            {
-                var getMethodInfo = ((PropertyInfo)member).GetMethod;
-                if (getMethodInfo == null ||
-                    getMethodInfo.IsVirtual &&
-                    getMethodInfo.GetBaseDefinition().DeclaringType != classMap.ClassType)
-                {
-                    return false;
-                }
-            }
-
-            var bsonElement = member.GetCustomAttribute<BsonElementAttribute>();
-            if (bsonElement != null && !string.IsNullOrEmpty(bsonElement.ElementName) && bsonElement.ElementName != "_id")
+            var getMethodInfo = ((PropertyInfo)member).GetMethod;
+            if (getMethodInfo == null ||
+                getMethodInfo.IsVirtual &&
+                getMethodInfo.GetBaseDefinition().DeclaringType != classMap.ClassType)
             {
                 return false;
             }
-
-            var existingMemberMap = classMap.DeclaredMemberMaps.FirstOrDefault(m => m.MemberInfo == member);
-            if (existingMemberMap != null && !string.IsNullOrEmpty(existingMemberMap.ElementName) && existingMemberMap.ElementName != member.Name && existingMemberMap.ElementName != "_id")
-            {
-                return false;
-            }
-            return true;
         }
+
+        var bsonElement = member.GetCustomAttribute<BsonElementAttribute>();
+        if (bsonElement != null && !string.IsNullOrEmpty(bsonElement.ElementName) && bsonElement.ElementName != "_id")
+        {
+            return false;
+        }
+
+        var existingMemberMap = classMap.DeclaredMemberMaps.FirstOrDefault(m => m.MemberInfo == member);
+        if (existingMemberMap != null && !string.IsNullOrEmpty(existingMemberMap.ElementName) && existingMemberMap.ElementName != member.Name && existingMemberMap.ElementName != "_id")
+        {
+            return false;
+        }
+        return true;
     }
 }

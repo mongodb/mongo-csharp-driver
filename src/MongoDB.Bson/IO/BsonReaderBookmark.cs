@@ -13,55 +13,51 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.IO
+namespace MongoDB.Bson.IO;
+
+/// <summary>
+/// Represents a bookmark that can be used to return a reader to the current position and state.
+/// </summary>
+public abstract class BsonReaderBookmark
 {
+    private readonly BsonReaderState _state;
+    private readonly BsonType _currentBsonType;
+    private readonly string _currentName;
+
     /// <summary>
-    /// Represents a bookmark that can be used to return a reader to the current position and state.
+    /// Initializes a new instance of the BsonReaderBookmark class.
     /// </summary>
-    public abstract class BsonReaderBookmark
+    /// <param name="state">The state of the reader.</param>
+    /// <param name="currentBsonType">The current BSON type.</param>
+    /// <param name="currentName">The name of the current element.</param>
+    protected BsonReaderBookmark(BsonReaderState state, BsonType currentBsonType, string currentName)
     {
-        // private fields
-        private readonly BsonReaderState _state;
-        private readonly BsonType _currentBsonType;
-        private readonly string _currentName;
+        _state = state;
+        _currentBsonType = currentBsonType;
+        _currentName = currentName;
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the BsonReaderBookmark class.
-        /// </summary>
-        /// <param name="state">The state of the reader.</param>
-        /// <param name="currentBsonType">The current BSON type.</param>
-        /// <param name="currentName">The name of the current element.</param>
-        protected BsonReaderBookmark(BsonReaderState state, BsonType currentBsonType, string currentName)
-        {
-            _state = state;
-            _currentBsonType = currentBsonType;
-            _currentName = currentName;
-        }
+    /// <summary>
+    /// Gets the current state of the reader.
+    /// </summary>
+    public BsonReaderState State
+    {
+        get { return _state; }
+    }
 
-        // public properties
-        /// <summary>
-        /// Gets the current state of the reader.
-        /// </summary>
-        public BsonReaderState State
-        {
-            get { return _state; }
-        }
+    /// <summary>
+    /// Gets the current BsonType;
+    /// </summary>
+    public BsonType CurrentBsonType
+    {
+        get { return _currentBsonType; }
+    }
 
-        /// <summary>
-        /// Gets the current BsonType;
-        /// </summary>
-        public BsonType CurrentBsonType
-        {
-            get { return _currentBsonType; }
-        }
-
-        /// <summary>
-        /// Gets the name of the current element.
-        /// </summary>
-        public string CurrentName
-        {
-            get { return _currentName; }
-        }
+    /// <summary>
+    /// Gets the name of the current element.
+    /// </summary>
+    public string CurrentName
+    {
+        get { return _currentName; }
     }
 }

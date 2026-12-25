@@ -15,27 +15,26 @@
 
 using System;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Driver.Encryption;
+
+/// <summary>
+/// Kms Provider Registry.
+/// </summary>
+public interface IKmsProviderRegistry
 {
     /// <summary>
-    /// Kms Provider Registry.
+    /// Registers new Kms Provider.
     /// </summary>
-    public interface IKmsProviderRegistry
-    {
-        /// <summary>
-        /// Registers new Kms Provider.
-        /// </summary>
-        /// <param name="kmsProviderName">Kms Provider Name.</param>
-        /// <param name="factory">Factory method.</param>
-        void Register(string kmsProviderName, Func<IKmsProvider> factory);
+    /// <param name="kmsProviderName">Kms Provider Name.</param>
+    /// <param name="factory">Factory method.</param>
+    void Register(string kmsProviderName, Func<IKmsProvider> factory);
 
-        /// <summary>
-        /// Creates KMS provider if possible.
-        /// </summary>
-        /// <param name="providerName">The requested provider name.</param>
-        /// <param name="provider">When this method succeeds contains the created provider, otherwise <value>null</value>.</param>
-        /// <returns><value>true</value> if the requested provider was created, otherwise <value>false</value>.</returns>
-        bool TryCreate(string providerName, out IKmsProvider provider);
-    }
+    /// <summary>
+    /// Creates KMS provider if possible.
+    /// </summary>
+    /// <param name="providerName">The requested provider name.</param>
+    /// <param name="provider">When this method succeeds contains the created provider, otherwise <value>null</value>.</param>
+    /// <returns><value>true</value> if the requested provider was created, otherwise <value>false</value>.</returns>
+    bool TryCreate(string providerName, out IKmsProvider provider);
 }
 

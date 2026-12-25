@@ -17,22 +17,21 @@ using FluentAssertions;
 using MongoDB.Bson.Serialization;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization
+namespace MongoDB.Bson.Tests.Serialization;
+
+// Regression test for CSHARP-4675.
+public class SafeContentElementIgnoredTests
 {
-    // Regression test for CSHARP-4675.
-    public class SafeContentElementIgnoredTests
+    public class A
     {
-        public class A
-        {
-            public int X { get; set; }
-        }
+        public int X { get; set; }
+    }
 
-        [Fact]
-        public void SafeContent_element_should_be_ignored()
-        {
-            var subject = BsonSerializer.Deserialize<A>("{ X : 1, \"__safeContent__\": [] }");
+    [Fact]
+    public void SafeContent_element_should_be_ignored()
+    {
+        var subject = BsonSerializer.Deserialize<A>("{ X : 1, \"__safeContent__\": [] }");
 
-            subject.X.Should().Be(1);
-        }
+        subject.X.Should().Be(1);
     }
 }

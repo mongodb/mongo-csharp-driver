@@ -17,63 +17,61 @@ using System.Text;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+internal static class IndexNameHelper
 {
-    internal static class IndexNameHelper
+    public static string GetIndexName(BsonDocument keys)
     {
-        // static methods
-        public static string GetIndexName(BsonDocument keys)
+        Ensure.IsNotNull(keys, nameof(keys));
+        var sb = new StringBuilder();
+
+        foreach (var element in keys)
         {
-            Ensure.IsNotNull(keys, nameof(keys));
-            var sb = new StringBuilder();
-
-            foreach (var element in keys)
+            var value = element.Value;
+            string direction;
+            switch (value.BsonType)
             {
-                var value = element.Value;
-                string direction;
-                switch (value.BsonType)
-                {
-                    case BsonType.Double:
-                    case BsonType.Int32:
-                    case BsonType.Int64:
-                        direction = value.ToInt32().ToString();
-                        break;
-                    case BsonType.String:
-                        direction = value.ToString().Replace(' ', '_');
-                        break;
-                    default:
-                        direction = "x";
-                        break;
-                }
+                case BsonType.Double:
+                case BsonType.Int32:
+                case BsonType.Int64:
+                    direction = value.ToInt32().ToString();
+                    break;
+                case BsonType.String:
+                    direction = value.ToString().Replace(' ', '_');
+                    break;
+                default:
+                    direction = "x";
+                    break;
+            }
 
-                if (sb.Length > 0)
-                {
-                    sb.Append("_");
-                }
-                sb.Append(element.Name.Replace(' ', '_'));
+            if (sb.Length > 0)
+            {
                 sb.Append("_");
-                sb.Append(direction);
             }
-
-            return sb.ToString();
+            sb.Append(element.Name.Replace(' ', '_'));
+            sb.Append("_");
+            sb.Append(direction);
         }
 
-        public static string GetIndexName(string[] keyNames)
+        return sb.ToString();
+    }
+
+    public static string GetIndexName(string[] keyNames)
+    {
+        Ensure.IsNotNull(keyNames, nameof(keyNames));
+        var sb = new StringBuilder();
+
+        foreach (var name in keyNames)
         {
-            Ensure.IsNotNull(keyNames, nameof(keyNames));
-            var sb = new StringBuilder();
-
-            foreach (var name in keyNames)
+            if (sb.Length > 0)
             {
-                if (sb.Length > 0)
-                {
-                    sb.Append("_");
-                }
-                sb.Append(name.Replace(' ', '_'));
-                sb.Append("_1");
+                sb.Append("_");
             }
-
-            return sb.ToString();
+            sb.Append(name.Replace(' ', '_'));
+            sb.Append("_1");
         }
+
+        return sb.ToString();
     }
 }

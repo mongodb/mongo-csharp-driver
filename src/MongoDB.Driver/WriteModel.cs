@@ -19,183 +19,178 @@ using System.Linq;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Operations;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Base class for a write model.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+public abstract class WriteModel<TDocument>
 {
-    /// <summary>
-    /// Base class for a write model.
-    /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    public abstract class WriteModel<TDocument>
+    // These static methods are only called from the Legacy
+    // API, so there is type safety in how they got allowed
+    // into the system, meaning that even though
+    // some things below seem unsafe, they are in a roundabout
+    // way. In addition, we know that there will always
+    // be one level of BsonDocumentWrapper for everything, even
+    // when the type is already a BsonDocument :(.
+
+    // NOTE: we need to consider that these static methods
+    // can be potentially called from outside of the Legacy code
+    internal static WriteModel<TDocument> FromCore(WriteRequest request)
     {
-        // static methods
-        // These static methods are only called from the Legacy
-        // API, so there is type safety in how they got allowed
-        // into the system, meaning that even though
-        // some things below seem unsafe, they are in a roundabout
-        // way. In addition, we know that there will always
-        // be one level of BsonDocumentWrapper for everything, even
-        // when the type is already a BsonDocument :(.
-
-        // NOTE: we need to consider that these static methods
-        // can be potentially called from outside of the Legacy code
-        internal static WriteModel<TDocument> FromCore(WriteRequest request)
+        switch (request.RequestType)
         {
-            switch (request.RequestType)
-            {
-                case WriteRequestType.Delete:
-                    return ConvertDeleteRequest((DeleteRequest)request);
-                case WriteRequestType.Insert:
-                    return ConvertInsertRequest((InsertRequest)request);
-                case WriteRequestType.Update:
-                    return ConvertUpdateRequest((UpdateRequest)request);
-                default:
-                    throw new NotSupportedException();
-            }
+            case WriteRequestType.Delete:
+                return ConvertDeleteRequest((DeleteRequest)request);
+            case WriteRequestType.Insert:
+                return ConvertInsertRequest((InsertRequest)request);
+            case WriteRequestType.Update:
+                return ConvertUpdateRequest((UpdateRequest)request);
+            default:
+                throw new NotSupportedException();
         }
+    }
 
-        private static WriteModel<TDocument> ConvertDeleteRequest(DeleteRequest request)
+    private static WriteModel<TDocument> ConvertDeleteRequest(DeleteRequest request)
+    {
+        if (request.Limit == 1)
         {
-            if (request.Limit == 1)
-            {
-                return new DeleteOneModel<TDocument>(UnwrapFilter(request.Filter))
-                {
-                    Collation = request.Collation,
-                    Hint = request.Hint
-                };
-            }
-
-            return new DeleteManyModel<TDocument>(UnwrapFilter(request.Filter))
+            return new DeleteOneModel<TDocument>(UnwrapFilter(request.Filter))
             {
                 Collation = request.Collation,
                 Hint = request.Hint
             };
         }
 
-        private static WriteModel<TDocument> ConvertInsertRequest(InsertRequest request)
+        return new DeleteManyModel<TDocument>(UnwrapFilter(request.Filter))
         {
-            var document = (TDocument)Unwrap(request.Document);
-            return new InsertOneModel<TDocument>(document);
-        }
+            Collation = request.Collation,
+            Hint = request.Hint
+        };
+    }
 
-        private static WriteModel<TDocument> ConvertUpdateRequest(UpdateRequest request)
+    private static WriteModel<TDocument> ConvertInsertRequest(InsertRequest request)
+    {
+        var document = (TDocument)Unwrap(request.Document);
+        return new InsertOneModel<TDocument>(document);
+    }
+
+    private static WriteModel<TDocument> ConvertUpdateRequest(UpdateRequest request)
+    {
+        if (request.IsMulti)
         {
-            if (request.IsMulti)
+            return new UpdateManyModel<TDocument>(UnwrapFilter(request.Filter), UnwrapUpdate(request.Update))
             {
-                return new UpdateManyModel<TDocument>(UnwrapFilter(request.Filter), UnwrapUpdate(request.Update))
-                {
-                    ArrayFilters = request.ArrayFilters == null ? null : new List<ArrayFilterDefinition>(request.ArrayFilters.Select(f => new BsonDocumentArrayFilterDefinition<BsonValue>(f))),
-                    Collation = request.Collation,
-                    Hint = request.Hint,
-                    IsUpsert = request.IsUpsert
-                };
-            }
-
-            if (!IsReplaceOneUpdate(request.Update))
-            {
-                return new UpdateOneModel<TDocument>(UnwrapFilter(request.Filter), UnwrapUpdate(request.Update))
-                {
-                    ArrayFilters = request.ArrayFilters == null ? null : new List<ArrayFilterDefinition>(request.ArrayFilters.Select(f => new BsonDocumentArrayFilterDefinition<BsonValue>(f))),
-                    Collation = request.Collation,
-                    Hint = request.Hint,
-                    IsUpsert = request.IsUpsert
-                };
-            }
-
-            return ConvertToReplaceOne(request);
-        }
-
-        private static WriteModel<TDocument> ConvertToReplaceOne(UpdateRequest request)
-        {
-            var document = (TDocument)Unwrap(request.Update.AsBsonDocument);
-            if (request.ArrayFilters != null)
-            {
-                throw new ArgumentException("ReplaceOne does not support arrayFilters.", nameof(request));
-            }
-
-            return new ReplaceOneModel<TDocument>(UnwrapFilter(request.Filter), document)
-            {
+                ArrayFilters = request.ArrayFilters == null ? null : new List<ArrayFilterDefinition>(request.ArrayFilters.Select(f => new BsonDocumentArrayFilterDefinition<BsonValue>(f))),
                 Collation = request.Collation,
                 Hint = request.Hint,
                 IsUpsert = request.IsUpsert
             };
         }
 
-        private static bool IsReplaceOneUpdate(BsonValue update)
+        if (!IsReplaceOneUpdate(request.Update))
         {
-            if (update is BsonDocument updateDocument)
+            return new UpdateOneModel<TDocument>(UnwrapFilter(request.Filter), UnwrapUpdate(request.Update))
             {
-                var firstElementName = updateDocument.GetElement(0).Name;
-                return !firstElementName.StartsWith("$", StringComparison.Ordinal);
-            }
+                ArrayFilters = request.ArrayFilters == null ? null : new List<ArrayFilterDefinition>(request.ArrayFilters.Select(f => new BsonDocumentArrayFilterDefinition<BsonValue>(f))),
+                Collation = request.Collation,
+                Hint = request.Hint,
+                IsUpsert = request.IsUpsert
+            };
+        }
 
-            if (update is BsonArray)
+        return ConvertToReplaceOne(request);
+    }
+
+    private static WriteModel<TDocument> ConvertToReplaceOne(UpdateRequest request)
+    {
+        var document = (TDocument)Unwrap(request.Update.AsBsonDocument);
+        if (request.ArrayFilters != null)
+        {
+            throw new ArgumentException("ReplaceOne does not support arrayFilters.", nameof(request));
+        }
+
+        return new ReplaceOneModel<TDocument>(UnwrapFilter(request.Filter), document)
+        {
+            Collation = request.Collation,
+            Hint = request.Hint,
+            IsUpsert = request.IsUpsert
+        };
+    }
+
+    private static bool IsReplaceOneUpdate(BsonValue update)
+    {
+        if (update is BsonDocument updateDocument)
+        {
+            var firstElementName = updateDocument.GetElement(0).Name;
+            return !firstElementName.StartsWith("$", StringComparison.Ordinal);
+        }
+
+        if (update is BsonArray)
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    private static FilterDefinition<TDocument> UnwrapFilter(BsonDocument filter)
+    {
+        var wrapper = filter as BsonDocumentWrapper;
+        if (wrapper != null)
+        {
+            if (wrapper.Wrapped is BsonDocument)
             {
-                return false;
+                return new BsonDocumentFilterDefinition<TDocument>((BsonDocument)wrapper.Wrapped);
             }
-
-            return true;
+            return new ObjectFilterDefinition<TDocument>(wrapper.Wrapped);
         }
 
-        private static FilterDefinition<TDocument> UnwrapFilter(BsonDocument filter)
+        return new BsonDocumentFilterDefinition<TDocument>(filter);
+    }
+
+    private static UpdateDefinition<TDocument> UnwrapUpdate(BsonValue update)
+    {
+        var wrapper = update as BsonDocumentWrapper;
+        if (wrapper != null)
         {
-            var wrapper = filter as BsonDocumentWrapper;
-            if (wrapper != null)
+            if (wrapper.Wrapped is BsonDocument)
             {
-                if (wrapper.Wrapped is BsonDocument)
-                {
-                    return new BsonDocumentFilterDefinition<TDocument>((BsonDocument)wrapper.Wrapped);
-                }
-                return new ObjectFilterDefinition<TDocument>(wrapper.Wrapped);
+                return new BsonDocumentUpdateDefinition<TDocument>((BsonDocument)wrapper.Wrapped);
             }
-
-            return new BsonDocumentFilterDefinition<TDocument>(filter);
+            return new ObjectUpdateDefinition<TDocument>(wrapper.Wrapped);
         }
 
-        private static UpdateDefinition<TDocument> UnwrapUpdate(BsonValue update)
+        if (update is BsonArray stages)
         {
-            var wrapper = update as BsonDocumentWrapper;
-            if (wrapper != null)
-            {
-                if (wrapper.Wrapped is BsonDocument)
-                {
-                    return new BsonDocumentUpdateDefinition<TDocument>((BsonDocument)wrapper.Wrapped);
-                }
-                return new ObjectUpdateDefinition<TDocument>(wrapper.Wrapped);
-            }
-
-            if (update is BsonArray stages)
-            {
-                var pipeline = new BsonDocumentStagePipelineDefinition<TDocument, TDocument>(stages.Cast<BsonDocument>());
-                return new PipelineUpdateDefinition<TDocument>(pipeline);
-            }
-
-            return new BsonDocumentUpdateDefinition<TDocument>((BsonDocument)update);
+            var pipeline = new BsonDocumentStagePipelineDefinition<TDocument, TDocument>(stages.Cast<BsonDocument>());
+            return new PipelineUpdateDefinition<TDocument>(pipeline);
         }
 
-        private static object Unwrap(BsonDocument wrapper)
-        {
-            return ((BsonDocumentWrapper)wrapper).Wrapped;
-        }
+        return new BsonDocumentUpdateDefinition<TDocument>((BsonDocument)update);
+    }
 
-        // constructors
-        // only MongoDB can define new write models.
-        internal WriteModel()
-        {
-        }
+    private static object Unwrap(BsonDocument wrapper)
+    {
+        return ((BsonDocumentWrapper)wrapper).Wrapped;
+    }
 
-        // properties
-        /// <summary>
-        /// Gets the type of the model.
-        /// </summary>
-        public abstract WriteModelType ModelType { get; }
+    // only MongoDB can define new write models.
+    internal WriteModel()
+    {
+    }
 
-        // public methods
-        /// <summary>
-        /// Validate model.
-        /// </summary>
-        public virtual void ThrowIfNotValid()
-        {
-            // do nothing by default
-        }
+    /// <summary>
+    /// Gets the type of the model.
+    /// </summary>
+    public abstract WriteModelType ModelType { get; }
+
+    /// <summary>
+    /// Validate model.
+    /// </summary>
+    public virtual void ThrowIfNotValid()
+    {
+        // do nothing by default
     }
 }

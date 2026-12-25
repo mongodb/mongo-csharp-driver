@@ -18,136 +18,129 @@ using System.Linq;
 using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Bson.Serialization.Conventions
+namespace MongoDB.Bson.Serialization.Conventions;
+
+/// <summary>
+/// Represents the standard discriminator conventions (see ScalarDiscriminatorConvention and HierarchicalDiscriminatorConvention).
+/// </summary>
+public abstract class StandardDiscriminatorConvention : IDiscriminatorConvention
 {
+    private static readonly ScalarDiscriminatorConvention s_scalar = new ScalarDiscriminatorConvention("_t");
+    private static readonly HierarchicalDiscriminatorConvention s_hierarchical = new HierarchicalDiscriminatorConvention("_t");
+
+    private readonly string _elementName;
+    private protected readonly IBsonSerializationDomain _serializationDomain;
+
     /// <summary>
-    /// Represents the standard discriminator conventions (see ScalarDiscriminatorConvention and HierarchicalDiscriminatorConvention).
+    /// Initializes a new instance of the StandardDiscriminatorConvention class.
     /// </summary>
-    public abstract class StandardDiscriminatorConvention : IDiscriminatorConvention
+    /// <param name="elementName">The element name.</param>
+    protected StandardDiscriminatorConvention(string elementName)
+        : this(BsonSerializationDomain.Default, elementName)
     {
-        // private static fields
-        private static readonly ScalarDiscriminatorConvention __scalar = new ScalarDiscriminatorConvention("_t");
-        private static readonly HierarchicalDiscriminatorConvention __hierarchical = new HierarchicalDiscriminatorConvention("_t");
-
-        // private fields
-        private readonly string _elementName;
-        private protected readonly IBsonSerializationDomain _serializationDomain;
-
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the StandardDiscriminatorConvention class.
-        /// </summary>
-        /// <param name="elementName">The element name.</param>
-        protected StandardDiscriminatorConvention(string elementName)
-            : this(BsonSerializationDomain.Default, elementName)
-        {
-        }
-
-        private protected StandardDiscriminatorConvention(IBsonSerializationDomain serializationDomain, string elementName)
-        {
-            if (serializationDomain == null)
-            {
-                throw new ArgumentException("Serialization domain cannot be null.", nameof(serializationDomain));
-            }
-            if (string.IsNullOrEmpty(elementName))
-            {
-                throw new ArgumentException("Discriminator element name name cannot be null or empty.", nameof(elementName));
-            }
-            if (elementName.IndexOf('\0') != -1)
-            {
-                throw new ArgumentException("Discriminator element name cannot contain nulls.", nameof(elementName));
-            }
-
-            _serializationDomain = serializationDomain;
-            _elementName = elementName;
-        }
-
-        // public static properties
-        /// <summary>
-        /// Gets an instance of the ScalarDiscriminatorConvention.
-        /// </summary>
-        public static ScalarDiscriminatorConvention Scalar
-        {
-            get { return __scalar; }
-        }
-
-        /// <summary>
-        /// Gets an instance of the HierarchicalDiscriminatorConvention.
-        /// </summary>
-        public static HierarchicalDiscriminatorConvention Hierarchical
-        {
-            get { return __hierarchical; }
-        }
-
-        // public properties
-        /// <summary>
-        /// Gets the discriminator element name.
-        /// </summary>
-        public string ElementName
-        {
-            get { return _elementName; }
-        }
-
-        // public methods
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
-        {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return
-                GetType().Equals(obj.GetType()) &&
-                obj is StandardDiscriminatorConvention other &&
-                object.Equals(_elementName, other._elementName);
-        }
-
-        /// <summary>
-        /// Gets the actual type of an object by reading the discriminator from a BsonReader.
-        /// </summary>
-        /// <param name="bsonReader">The reader.</param>
-        /// <param name="nominalType">The nominal type.</param>
-        /// <returns>The actual type.</returns>
-        public Type GetActualType(IBsonReader bsonReader, Type nominalType)
-        {
-            // the BsonReader is sitting at the value whose actual type needs to be found
-            var bsonType = bsonReader.GetCurrentBsonType();
-            if (bsonType == BsonType.Document)
-            {
-                // ensure KnownTypes of nominalType are registered (so IsTypeDiscriminated returns correct answer)
-                _serializationDomain.EnsureKnownTypesAreRegistered(nominalType);
-
-                // we can skip looking for a discriminator if nominalType has no discriminated sub types
-                if (_serializationDomain.IsTypeDiscriminated(nominalType))
-                {
-                    var bookmark = bsonReader.GetBookmark();
-                    bsonReader.ReadStartDocument();
-                    var actualType = nominalType;
-                    if (bsonReader.FindElement(_elementName))
-                    {
-                        var context = BsonDeserializationContext.CreateRoot(bsonReader);
-                        var discriminator = BsonValueSerializer.Instance.Deserialize(context);
-                        if (discriminator.IsBsonArray)
-                        {
-                            discriminator = discriminator.AsBsonArray.Last(); // last item is leaf class discriminator
-                        }
-                        actualType = _serializationDomain.LookupActualType(nominalType, discriminator);
-                    }
-                    bsonReader.ReturnToBookmark(bookmark);
-                    return actualType;
-                }
-            }
-
-            return nominalType;
-        }
-
-        /// <summary>
-        /// Gets the discriminator value for an actual type.
-        /// </summary>
-        /// <param name="nominalType">The nominal type.</param>
-        /// <param name="actualType">The actual type.</param>
-        /// <returns>The discriminator value.</returns>
-        public abstract BsonValue GetDiscriminator(Type nominalType, Type actualType);
-
-        /// <inheritdoc/>
-        public override int GetHashCode() => 0;
     }
+
+    private protected StandardDiscriminatorConvention(IBsonSerializationDomain serializationDomain, string elementName)
+    {
+        if (serializationDomain == null)
+        {
+            throw new ArgumentException("Serialization domain cannot be null.", nameof(serializationDomain));
+        }
+        if (string.IsNullOrEmpty(elementName))
+        {
+            throw new ArgumentException("Discriminator element name name cannot be null or empty.", nameof(elementName));
+        }
+        if (elementName.IndexOf('\0') != -1)
+        {
+            throw new ArgumentException("Discriminator element name cannot contain nulls.", nameof(elementName));
+        }
+
+        _serializationDomain = serializationDomain;
+        _elementName = elementName;
+    }
+
+    /// <summary>
+    /// Gets an instance of the ScalarDiscriminatorConvention.
+    /// </summary>
+    public static ScalarDiscriminatorConvention Scalar
+    {
+        get { return s_scalar; }
+    }
+
+    /// <summary>
+    /// Gets an instance of the HierarchicalDiscriminatorConvention.
+    /// </summary>
+    public static HierarchicalDiscriminatorConvention Hierarchical
+    {
+        get { return s_hierarchical; }
+    }
+
+    /// <summary>
+    /// Gets the discriminator element name.
+    /// </summary>
+    public string ElementName
+    {
+        get { return _elementName; }
+    }
+
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return
+            GetType().Equals(obj.GetType()) &&
+            obj is StandardDiscriminatorConvention other &&
+            object.Equals(_elementName, other._elementName);
+    }
+
+    /// <summary>
+    /// Gets the actual type of an object by reading the discriminator from a BsonReader.
+    /// </summary>
+    /// <param name="bsonReader">The reader.</param>
+    /// <param name="nominalType">The nominal type.</param>
+    /// <returns>The actual type.</returns>
+    public Type GetActualType(IBsonReader bsonReader, Type nominalType)
+    {
+        // the BsonReader is sitting at the value whose actual type needs to be found
+        var bsonType = bsonReader.GetCurrentBsonType();
+        if (bsonType == BsonType.Document)
+        {
+            // ensure KnownTypes of nominalType are registered (so IsTypeDiscriminated returns correct answer)
+            _serializationDomain.EnsureKnownTypesAreRegistered(nominalType);
+
+            // we can skip looking for a discriminator if nominalType has no discriminated sub types
+            if (_serializationDomain.IsTypeDiscriminated(nominalType))
+            {
+                var bookmark = bsonReader.GetBookmark();
+                bsonReader.ReadStartDocument();
+                var actualType = nominalType;
+                if (bsonReader.FindElement(_elementName))
+                {
+                    var context = BsonDeserializationContext.CreateRoot(bsonReader);
+                    var discriminator = BsonValueSerializer.Instance.Deserialize(context);
+                    if (discriminator.IsBsonArray)
+                    {
+                        discriminator = discriminator.AsBsonArray.Last(); // last item is leaf class discriminator
+                    }
+                    actualType = _serializationDomain.LookupActualType(nominalType, discriminator);
+                }
+                bsonReader.ReturnToBookmark(bookmark);
+                return actualType;
+            }
+        }
+
+        return nominalType;
+    }
+
+    /// <summary>
+    /// Gets the discriminator value for an actual type.
+    /// </summary>
+    /// <param name="nominalType">The nominal type.</param>
+    /// <param name="actualType">The actual type.</param>
+    /// <returns>The discriminator value.</returns>
+    public abstract BsonValue GetDiscriminator(Type nominalType, Type actualType);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => 0;
 }

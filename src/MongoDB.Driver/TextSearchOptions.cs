@@ -13,44 +13,41 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents text search options.
+/// </summary>
+public class TextSearchOptions
 {
+    private bool? _caseSensitive;
+    private bool? _diacriticSensitive;
+    private string _language;
+
     /// <summary>
-    /// Represents text search options.
+    /// Gets or sets whether a text search should be case sensitive.
     /// </summary>
-    public class TextSearchOptions
+    public bool? CaseSensitive
     {
-        // private fields
-        private bool? _caseSensitive;
-        private bool? _diacriticSensitive;
-        private string _language;
+        get { return _caseSensitive; }
+        set { _caseSensitive = value; }
+    }
 
-        // public properties
-        /// <summary>
-        /// Gets or sets whether a text search should be case sensitive.
-        /// </summary>
-        public bool? CaseSensitive
-        {
-            get { return _caseSensitive; }
-            set { _caseSensitive = value; }
-        }
+    /// <summary>
+    /// Gets or sets whether a text search should be diacritic sensitive.
+    /// </summary>
+    public bool? DiacriticSensitive
+    {
+        get { return _diacriticSensitive; }
+        set { _diacriticSensitive = value; }
+    }
 
-        /// <summary>
-        /// Gets or sets whether a text search should be diacritic sensitive.
-        /// </summary>
-        public bool? DiacriticSensitive
-        {
-            get { return _diacriticSensitive; }
-            set { _diacriticSensitive = value; }
-        }
-
-        /// <summary>
-        /// Gets or sets the language for a text search.
-        /// </summary>
-        public string Language
-        {
-            get { return _language; }
-            set { _language = value; }
-        }
+    /// <summary>
+    /// Gets or sets the language for a text search.
+    /// </summary>
+    public string Language
+    {
+        get { return _language; }
+        set { _language = value; }
     }
 }

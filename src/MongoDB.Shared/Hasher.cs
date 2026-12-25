@@ -17,95 +17,90 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 
-namespace MongoDB.Shared
+namespace MongoDB.Shared;
+
+internal class Hasher
 {
-    internal class Hasher
+    #region static
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static int GetHashCode<T>(T obj) => EqualityComparer<T>.Default.GetHashCode(obj);
+
+    #endregion
+
+    private int _hashCode;
+
+    public Hasher()
     {
-        #region static
+        _hashCode = 17;
+    }
 
-        // public static methods
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int GetHashCode<T>(T obj) => EqualityComparer<T>.Default.GetHashCode(obj);
+    public Hasher(int seed)
+    {
+        _hashCode = seed;
+    }
 
-        #endregion
+    public override int GetHashCode()
+    {
+        return _hashCode;
+    }
 
-        // private fields
-        private int _hashCode;
+    // this overload added to avoid boxing
+    public Hasher Hash(bool obj)
+    {
+        _hashCode = 37 * _hashCode + obj.GetHashCode();
+        return this;
+    }
 
-        // constructors
-        public Hasher()
+    // this overload added to avoid boxing
+    public Hasher Hash(int obj)
+    {
+        _hashCode = 37 * _hashCode + obj.GetHashCode();
+        return this;
+    }
+
+    // this overload added to avoid boxing
+    public Hasher Hash(long obj)
+    {
+        _hashCode = 37 * _hashCode + obj.GetHashCode();
+        return this;
+    }
+
+    // this overload added to avoid boxing
+    public Hasher Hash<T>(Nullable<T> obj) where T : struct
+    {
+        _hashCode = 37 * _hashCode + ((obj == null) ? -1 : obj.Value.GetHashCode());
+        return this;
+    }
+
+    public Hasher Hash(object obj)
+    {
+        _hashCode = 37 * _hashCode + ((obj == null) ? -1 : obj.GetHashCode());
+        return this;
+    }
+
+    public Hasher HashElements<T>(IEnumerable<T> sequence)
+    {
+        if (sequence == null)
         {
-            _hashCode = 17;
+            _hashCode = 37 * _hashCode + -1;
         }
-
-        public Hasher(int seed)
-        {
-            _hashCode = seed;
-        }
-
-        // public methods
-        public override int GetHashCode()
-        {
-            return _hashCode;
-        }
-
-        // this overload added to avoid boxing
-        public Hasher Hash(bool obj)
-        {
-            _hashCode = 37 * _hashCode + obj.GetHashCode();
-            return this;
-        }
-
-        // this overload added to avoid boxing
-        public Hasher Hash(int obj)
-        {
-            _hashCode = 37 * _hashCode + obj.GetHashCode();
-            return this;
-        }
-
-        // this overload added to avoid boxing
-        public Hasher Hash(long obj)
-        {
-            _hashCode = 37 * _hashCode + obj.GetHashCode();
-            return this;
-        }
-
-        // this overload added to avoid boxing
-        public Hasher Hash<T>(Nullable<T> obj) where T : struct
-        {
-            _hashCode = 37 * _hashCode + ((obj == null) ? -1 : obj.Value.GetHashCode());
-            return this;
-        }
-
-        public Hasher Hash(object obj)
-        {
-            _hashCode = 37 * _hashCode + ((obj == null) ? -1 : obj.GetHashCode());
-            return this;
-        }
-
-        public Hasher HashElements<T>(IEnumerable<T> sequence)
-        {
-            if (sequence == null)
-            {
-                _hashCode = 37 * _hashCode + -1;
-            }
-            else
-            {
-                foreach (var value in sequence)
-                {
-                    _hashCode = 37 * _hashCode + (value == null ? -1 : GetHashCode(value));
-                }
-            }
-            return this;
-        }
-
-        public Hasher HashStructElements<T>(IEnumerable<T> sequence) where T : struct
+        else
         {
             foreach (var value in sequence)
             {
-                _hashCode = 37 * _hashCode + value.GetHashCode();
+                _hashCode = 37 * _hashCode + (value == null ? -1 : GetHashCode(value));
             }
-            return this;
         }
+        return this;
+    }
+
+    public Hasher HashStructElements<T>(IEnumerable<T> sequence) where T : struct
+    {
+        foreach (var value in sequence)
+        {
+            _hashCode = 37 * _hashCode + value.GetHashCode();
+        }
+        return this;
     }
 }

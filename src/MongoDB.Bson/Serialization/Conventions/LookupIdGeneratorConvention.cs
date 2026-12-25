@@ -16,47 +16,45 @@
 using System;
 using System.Reflection;
 
-namespace MongoDB.Bson.Serialization.Conventions
+namespace MongoDB.Bson.Serialization.Conventions;
+
+/// <summary>
+/// A convention that looks up an id generator for the id member.
+/// </summary>
+public class LookupIdGeneratorConvention : ConventionBase, IPostProcessingConvention, IHasSerializationDomain
 {
+    private readonly IBsonSerializationDomain _serializationDomain;
+
     /// <summary>
-    /// A convention that looks up an id generator for the id member.
+    ///
     /// </summary>
-    public class LookupIdGeneratorConvention : ConventionBase, IPostProcessingConvention, IHasSerializationDomain
+    public LookupIdGeneratorConvention()
+        : this(BsonSerializationDomain.Default)
     {
-        private readonly IBsonSerializationDomain _serializationDomain;
+    }
 
-        /// <summary>
-        ///
-        /// </summary>
-        public LookupIdGeneratorConvention()
-            : this(BsonSerializationDomain.Default)
+    internal LookupIdGeneratorConvention(IBsonSerializationDomain serializationDomain)
+    {
+        _serializationDomain = serializationDomain;
+    }
+
+    IBsonSerializationDomain IHasSerializationDomain.SerializationDomain => _serializationDomain;
+
+    /// <summary>
+    /// Applies a post processing modification to the class map.
+    /// </summary>
+    /// <param name="classMap">The class map.</param>
+    public void PostProcess(BsonClassMap classMap)
+    {
+        var idMemberMap = classMap.IdMemberMap;
+        if (idMemberMap != null)
         {
-        }
-
-        internal LookupIdGeneratorConvention(IBsonSerializationDomain serializationDomain)
-        {
-            _serializationDomain = serializationDomain;
-        }
-
-        IBsonSerializationDomain IHasSerializationDomain.SerializationDomain => _serializationDomain;
-
-        // public methods
-        /// <summary>
-        /// Applies a post processing modification to the class map.
-        /// </summary>
-        /// <param name="classMap">The class map.</param>
-        public void PostProcess(BsonClassMap classMap)
-        {
-            var idMemberMap = classMap.IdMemberMap;
-            if (idMemberMap != null)
+            if (idMemberMap.IdGenerator == null)
             {
-                if (idMemberMap.IdGenerator == null)
+                var idGenerator = _serializationDomain.LookupIdGenerator(idMemberMap.MemberType);
+                if (idGenerator != null)
                 {
-                    var idGenerator = _serializationDomain.LookupIdGenerator(idMemberMap.MemberType);
-                    if (idGenerator != null)
-                    {
-                        idMemberMap.SetIdGenerator(idGenerator);
-                    }
+                    idMemberMap.SetIdGenerator(idGenerator);
                 }
             }
         }

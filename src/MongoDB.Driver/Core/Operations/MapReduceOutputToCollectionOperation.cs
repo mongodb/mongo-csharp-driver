@@ -23,233 +23,228 @@ using MongoDB.Driver.Core.Events;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+/// <summary>
+/// Represents a map-reduce operation that outputs its results to a collection.
+/// </summary>
+[Obsolete("Use Aggregation pipeline instead.")]
+internal sealed class MapReduceOutputToCollectionOperation : MapReduceOperationBase, IWriteOperation<BsonDocument>, IRetryableWriteOperation<BsonDocument>
 {
+    private bool? _bypassDocumentValidation;
+    private bool _enableOverloadRetargeting;
+    private int _maxAdaptiveRetries;
+    private bool _retryRequested;
+    private readonly CollectionNamespace _outputCollectionNamespace;
+    private MapReduceOutputMode _outputMode;
+    private WriteConcern _writeConcern;
+
     /// <summary>
-    /// Represents a map-reduce operation that outputs its results to a collection.
+    /// Initializes a new instance of the <see cref="MapReduceOutputToCollectionOperation"/> class.
     /// </summary>
-    [Obsolete("Use Aggregation pipeline instead.")]
-    internal sealed class MapReduceOutputToCollectionOperation : MapReduceOperationBase, IWriteOperation<BsonDocument>, IRetryableWriteOperation<BsonDocument>
+    /// <param name="collectionNamespace">The collection namespace.</param>
+    /// <param name="outputCollectionNamespace">The output collection namespace.</param>
+    /// <param name="mapFunction">The map function.</param>
+    /// <param name="reduceFunction">The reduce function.</param>
+    /// <param name="messageEncoderSettings">The message encoder settings.</param>
+    public MapReduceOutputToCollectionOperation(
+        CollectionNamespace collectionNamespace,
+        CollectionNamespace outputCollectionNamespace,
+        BsonJavaScript mapFunction,
+        BsonJavaScript reduceFunction,
+        MessageEncoderSettings messageEncoderSettings)
+        : base(
+            collectionNamespace,
+            mapFunction,
+            reduceFunction,
+            messageEncoderSettings)
     {
-        // fields
-        private bool? _bypassDocumentValidation;
-        private bool _enableOverloadRetargeting;
-        private int _maxAdaptiveRetries;
-        private bool _retryRequested;
-        private readonly CollectionNamespace _outputCollectionNamespace;
-        private MapReduceOutputMode _outputMode;
-        private WriteConcern _writeConcern;
+        _outputCollectionNamespace = Ensure.IsNotNull(outputCollectionNamespace, nameof(outputCollectionNamespace));
+        _outputMode = MapReduceOutputMode.Replace;
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MapReduceOutputToCollectionOperation"/> class.
-        /// </summary>
-        /// <param name="collectionNamespace">The collection namespace.</param>
-        /// <param name="outputCollectionNamespace">The output collection namespace.</param>
-        /// <param name="mapFunction">The map function.</param>
-        /// <param name="reduceFunction">The reduce function.</param>
-        /// <param name="messageEncoderSettings">The message encoder settings.</param>
-        public MapReduceOutputToCollectionOperation(
-            CollectionNamespace collectionNamespace,
-            CollectionNamespace outputCollectionNamespace,
-            BsonJavaScript mapFunction,
-            BsonJavaScript reduceFunction,
-            MessageEncoderSettings messageEncoderSettings)
-            : base(
-                collectionNamespace,
-                mapFunction,
-                reduceFunction,
-                messageEncoderSettings)
+    /// <summary>
+    /// Gets or sets a value indicating whether to bypass document validation.
+    /// </summary>
+    /// <value>
+    /// A value indicating whether to bypass document validation.
+    /// </value>
+    public bool? BypassDocumentValidation
+    {
+        get { return _bypassDocumentValidation; }
+        set { _bypassDocumentValidation = value; }
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether overload retargeting is enabled.
+    /// </summary>
+    public bool EnableOverloadRetargeting
+    {
+        get { return _enableOverloadRetargeting; }
+        set { _enableOverloadRetargeting = value; }
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether the operation is retryable.
+    /// </summary>
+    public bool IsOperationRetryable => false;
+
+    /// <summary>
+    /// Gets or sets the maximum number of adaptive retries.
+    /// </summary>
+    public int MaxAdaptiveRetries
+    {
+        get { return _maxAdaptiveRetries; }
+        set { _maxAdaptiveRetries = value; }
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether a retry was requested.
+    /// </summary>
+    /// <value>
+    /// A value indicating whether a retry was requested.
+    /// </value>
+    public bool RetryRequested
+    {
+        get { return _retryRequested; }
+        set { _retryRequested = value; }
+    }
+
+    /// <summary>
+    /// Gets the name of the operation.
+    /// </summary>
+    public string OperationName => "mapReduce";
+
+    /// <summary>
+    /// Gets the output collection namespace.
+    /// </summary>
+    /// <value>
+    /// The output collection namespace.
+    /// </value>
+    public CollectionNamespace OutputCollectionNamespace
+    {
+        get { return _outputCollectionNamespace; }
+    }
+
+    /// <summary>
+    /// Gets or sets the output mode.
+    /// </summary>
+    /// <value>
+    /// The output mode.
+    /// </value>
+    public MapReduceOutputMode OutputMode
+    {
+        get { return _outputMode; }
+        set { _outputMode = value; }
+    }
+
+    /// <summary>
+    /// Gets or sets the write concern.
+    /// </summary>
+    /// <value>
+    /// The write concern.
+    /// </value>
+    public WriteConcern WriteConcern
+    {
+        get { return _writeConcern; }
+        set { _writeConcern = value; }
+    }
+
+    /// <inheritdoc/>
+    protected internal override BsonDocument CreateCommand(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber = null)
+    {
+        var command = base.CreateCommand(operationContext, connectionDescription, transactionNumber);
+
+        if (_bypassDocumentValidation.HasValue)
         {
-            _outputCollectionNamespace = Ensure.IsNotNull(outputCollectionNamespace, nameof(outputCollectionNamespace));
-            _outputMode = MapReduceOutputMode.Replace;
+            command.Add("bypassDocumentValidation", _bypassDocumentValidation.Value);
         }
-
-        // properties
-        /// <summary>
-        /// Gets or sets a value indicating whether to bypass document validation.
-        /// </summary>
-        /// <value>
-        /// A value indicating whether to bypass document validation.
-        /// </value>
-        public bool? BypassDocumentValidation
+        var writeConcern = WriteConcernHelper.GetEffectiveWriteConcern(operationContext, _writeConcern);
+        if (writeConcern != null)
         {
-            get { return _bypassDocumentValidation; }
-            set { _bypassDocumentValidation = value; }
+            command.Add("writeConcern", writeConcern.ToBsonDocument());
         }
+        return command;
+    }
 
-        /// <summary>
-        /// Gets or sets a value indicating whether overload retargeting is enabled.
-        /// </summary>
-        public bool EnableOverloadRetargeting
+    /// <inheritdoc/>
+    protected override BsonDocument CreateOutputOptions()
+    {
+        var action = _outputMode.ToString().ToLowerInvariant();
+        return new BsonDocument
         {
-            get { return _enableOverloadRetargeting; }
-            set { _enableOverloadRetargeting = value; }
-        }
+            { action, _outputCollectionNamespace.CollectionName },
+            { "db", _outputCollectionNamespace.DatabaseNamespace.DatabaseName }
+        };
+    }
 
-        /// <summary>
-        /// Gets a value indicating whether the operation is retryable.
-        /// </summary>
-        public bool IsOperationRetryable => false;
-
-        /// <summary>
-        /// Gets or sets the maximum number of adaptive retries.
-        /// </summary>
-        public int MaxAdaptiveRetries
+    /// <inheritdoc/>
+    public BsonDocument Execute(OperationContext operationContext, IWriteBinding binding)
+    {
+        using (BeginOperation())
         {
-            get { return _maxAdaptiveRetries; }
-            set { _maxAdaptiveRetries = value; }
+            return RetryableWriteOperationExecutor.Execute(operationContext, this, binding, retryRequested: RetryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting);
         }
+    }
 
-        /// <summary>
-        /// Gets or sets a value indicating whether a retry was requested.
-        /// </summary>
-        /// <value>
-        /// A value indicating whether a retry was requested.
-        /// </value>
-        public bool RetryRequested
+    /// <inheritdoc/>
+    public Task<BsonDocument> ExecuteAsync(OperationContext operationContext, IWriteBinding binding)
+    {
+        using (BeginOperation())
         {
-            get { return _retryRequested; }
-            set { _retryRequested = value; }
+            return RetryableWriteOperationExecutor.ExecuteAsync(operationContext, this, binding, retryRequested: RetryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting);
         }
+    }
 
-        /// <summary>
-        /// Gets the name of the operation.
-        /// </summary>
-        public string OperationName => "mapReduce";
-
-        /// <summary>
-        /// Gets the output collection namespace.
-        /// </summary>
-        /// <value>
-        /// The output collection namespace.
-        /// </value>
-        public CollectionNamespace OutputCollectionNamespace
+    /// <inheritdoc/>
+    public BsonDocument Execute(OperationContext operationContext, RetryableWriteContext context)
+    {
+        using (BeginOperation())
         {
-            get { return _outputCollectionNamespace; }
+            return RetryableWriteOperationExecutor.Execute(operationContext, this, context);
         }
+    }
 
-        /// <summary>
-        /// Gets or sets the output mode.
-        /// </summary>
-        /// <value>
-        /// The output mode.
-        /// </value>
-        public MapReduceOutputMode OutputMode
+    /// <inheritdoc/>
+    public Task<BsonDocument> ExecuteAsync(OperationContext operationContext, RetryableWriteContext context)
+    {
+        using (BeginOperation())
         {
-            get { return _outputMode; }
-            set { _outputMode = value; }
+            return RetryableWriteOperationExecutor.ExecuteAsync(operationContext, this, context);
         }
+    }
 
-        /// <summary>
-        /// Gets or sets the write concern.
-        /// </summary>
-        /// <value>
-        /// The write concern.
-        /// </value>
-        public WriteConcern WriteConcern
+    /// <inheritdoc/>
+    public BsonDocument ExecuteAttempt(OperationContext operationContext, RetryableWriteContext context, int attempt, long? transactionNumber)
+    {
+        var channelSource = context.ChannelSource;
+        var channel = context.Channel;
+
+        using (var channelBinding = new ChannelReadWriteBinding(channelSource.Server, channel))
         {
-            get { return _writeConcern; }
-            set { _writeConcern = value; }
+            var operation = CreateOperation(operationContext, channel.ConnectionDescription, transactionNumber);
+            return operation.Execute(operationContext, channelBinding);
         }
+    }
 
-        // methods
-        /// <inheritdoc/>
-        protected internal override BsonDocument CreateCommand(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber = null)
+    /// <inheritdoc/>
+    public async Task<BsonDocument> ExecuteAttemptAsync(OperationContext operationContext, RetryableWriteContext context, int attempt, long? transactionNumber)
+    {
+        var channelSource = context.ChannelSource;
+        var channel = context.Channel;
+
+        using (var channelBinding = new ChannelReadWriteBinding(channelSource.Server, channel))
         {
-            var command = base.CreateCommand(operationContext, connectionDescription, transactionNumber);
-
-            if (_bypassDocumentValidation.HasValue)
-            {
-                command.Add("bypassDocumentValidation", _bypassDocumentValidation.Value);
-            }
-            var writeConcern = WriteConcernHelper.GetEffectiveWriteConcern(operationContext, _writeConcern);
-            if (writeConcern != null)
-            {
-                command.Add("writeConcern", writeConcern.ToBsonDocument());
-            }
-            return command;
+            var operation = CreateOperation(operationContext, channel.ConnectionDescription, transactionNumber);
+            return await operation.ExecuteAsync(operationContext, channelBinding).ConfigureAwait(false);
         }
+    }
 
-        /// <inheritdoc/>
-        protected override BsonDocument CreateOutputOptions()
-        {
-            var action = _outputMode.ToString().ToLowerInvariant();
-            return new BsonDocument
-            {
-                { action, _outputCollectionNamespace.CollectionName },
-                { "db", _outputCollectionNamespace.DatabaseNamespace.DatabaseName }
-            };
-        }
+    private IDisposable BeginOperation() => EventContext.BeginOperation("mapReduce");
 
-        /// <inheritdoc/>
-        public BsonDocument Execute(OperationContext operationContext, IWriteBinding binding)
-        {
-            using (BeginOperation())
-            {
-                return RetryableWriteOperationExecutor.Execute(operationContext, this, binding, retryRequested: RetryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting);
-            }
-        }
-
-        /// <inheritdoc/>
-        public Task<BsonDocument> ExecuteAsync(OperationContext operationContext, IWriteBinding binding)
-        {
-            using (BeginOperation())
-            {
-                return RetryableWriteOperationExecutor.ExecuteAsync(operationContext, this, binding, retryRequested: RetryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting);
-            }
-        }
-
-        /// <inheritdoc/>
-        public BsonDocument Execute(OperationContext operationContext, RetryableWriteContext context)
-        {
-            using (BeginOperation())
-            {
-                return RetryableWriteOperationExecutor.Execute(operationContext, this, context);
-            }
-        }
-
-        /// <inheritdoc/>
-        public Task<BsonDocument> ExecuteAsync(OperationContext operationContext, RetryableWriteContext context)
-        {
-            using (BeginOperation())
-            {
-                return RetryableWriteOperationExecutor.ExecuteAsync(operationContext, this, context);
-            }
-        }
-
-        /// <inheritdoc/>
-        public BsonDocument ExecuteAttempt(OperationContext operationContext, RetryableWriteContext context, int attempt, long? transactionNumber)
-        {
-            var channelSource = context.ChannelSource;
-            var channel = context.Channel;
-
-            using (var channelBinding = new ChannelReadWriteBinding(channelSource.Server, channel))
-            {
-                var operation = CreateOperation(operationContext, channel.ConnectionDescription, transactionNumber);
-                return operation.Execute(operationContext, channelBinding);
-            }
-        }
-
-        /// <inheritdoc/>
-        public async Task<BsonDocument> ExecuteAttemptAsync(OperationContext operationContext, RetryableWriteContext context, int attempt, long? transactionNumber)
-        {
-            var channelSource = context.ChannelSource;
-            var channel = context.Channel;
-
-            using (var channelBinding = new ChannelReadWriteBinding(channelSource.Server, channel))
-            {
-                var operation = CreateOperation(operationContext, channel.ConnectionDescription, transactionNumber);
-                return await operation.ExecuteAsync(operationContext, channelBinding).ConfigureAwait(false);
-            }
-        }
-
-        private IDisposable BeginOperation() => EventContext.BeginOperation("mapReduce");
-
-        private WriteCommandOperation<BsonDocument> CreateOperation(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber)
-        {
-            var command = CreateCommand(operationContext, connectionDescription, transactionNumber);
-            return new WriteCommandOperation<BsonDocument>(CollectionNamespace.DatabaseNamespace, command, BsonDocumentSerializer.Instance, MessageEncoderSettings, OperationName);
-        }
+    private WriteCommandOperation<BsonDocument> CreateOperation(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber)
+    {
+        var command = CreateCommand(operationContext, connectionDescription, transactionNumber);
+        return new WriteCommandOperation<BsonDocument>(CollectionNamespace.DatabaseNamespace, command, BsonDocumentSerializer.Instance, MessageEncoderSettings, OperationName);
     }
 }

@@ -17,21 +17,19 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 
-namespace MongoDB.Bson.TestHelpers.EqualityComparers
-{
-    public class FieldsEqualityComparerFactory : IEqualityComparerFactory
-    {
-        // methods
-        public IEqualityComparer CreateComparer(Type valueType, IEqualityComparerSource source)
-        {
-            return new FieldsEqualityComparer(source);
-        }
+namespace MongoDB.Bson.TestHelpers.EqualityComparers;
 
-        public IEqualityComparer<T> CreateComparer<T>(IEqualityComparerSource source)
-        {
-            var nonGenericComparer = new FieldsEqualityComparer(source);
-            var genericComparer = new GenericEqualityComparerAdapter<T>(nonGenericComparer);
-            return genericComparer;
-        }
+public class FieldsEqualityComparerFactory : IEqualityComparerFactory
+{
+    public IEqualityComparer CreateComparer(Type valueType, IEqualityComparerSource source)
+    {
+        return new FieldsEqualityComparer(source);
+    }
+
+    public IEqualityComparer<T> CreateComparer<T>(IEqualityComparerSource source)
+    {
+        var nonGenericComparer = new FieldsEqualityComparer(source);
+        var genericComparer = new GenericEqualityComparerAdapter<T>(nonGenericComparer);
+        return genericComparer;
     }
 }

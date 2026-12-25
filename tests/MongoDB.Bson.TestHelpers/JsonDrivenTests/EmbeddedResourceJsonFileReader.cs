@@ -22,54 +22,52 @@ using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Bson.TestHelpers.JsonDrivenTests
+namespace MongoDB.Bson.TestHelpers.JsonDrivenTests;
+
+public abstract class EmbeddedResourceJsonFileReader
 {
-    public abstract class EmbeddedResourceJsonFileReader
+    protected virtual Assembly Assembly => GetType().GetTypeInfo().Assembly;
+
+    protected virtual string PathPrefix { get; } = null;
+    protected virtual string[] PathPrefixes { get; } = null;
+
+    protected virtual BsonDocument ReadJsonDocument(string path)
     {
-        // protected properties
-        protected virtual Assembly Assembly => GetType().GetTypeInfo().Assembly;
-
-        protected virtual string PathPrefix { get; } = null;
-        protected virtual string[] PathPrefixes { get; } = null;
-
-        protected virtual BsonDocument ReadJsonDocument(string path)
+        var jsonReaderSettings = new JsonReaderSettings();
+        using (var stream = Assembly.GetManifestResourceStream(path))
+        using (var streamReader = new StreamReader(stream))
+        using (var jsonReader = new JsonReader(streamReader, jsonReaderSettings))
         {
-            var jsonReaderSettings = new JsonReaderSettings();
-            using (var stream = Assembly.GetManifestResourceStream(path))
-            using (var streamReader = new StreamReader(stream))
-            using (var jsonReader = new JsonReader(streamReader, jsonReaderSettings))
-            {
-                var context = BsonDeserializationContext.CreateRoot(jsonReader);
-                var document = BsonDocumentSerializer.Instance.Deserialize(context);
-                document.InsertAt(0, new BsonElement("_path", path));
-                return document;
-            }
+            var context = BsonDeserializationContext.CreateRoot(jsonReader);
+            var document = BsonDocumentSerializer.Instance.Deserialize(context);
+            document.InsertAt(0, new BsonElement("_path", path));
+            return document;
+        }
+    }
+
+    protected virtual IEnumerable<BsonDocument> ReadJsonDocuments()
+    {
+        return
+            Assembly.GetManifestResourceNames()
+                .Where(ShouldReadJsonDocument)
+                .Select(ReadJsonDocument);
+    }
+
+    protected virtual bool ShouldReadJsonDocument(string path)
+    {
+        var prefixes = GetPathPrefixes();
+        return prefixes.Any(path.StartsWith) && path.EndsWith(".json");
+    }
+
+    private string[] GetPathPrefixes()
+    {
+        var prefixes = !string.IsNullOrEmpty(PathPrefix) ? new[] { PathPrefix } : PathPrefixes;
+
+        if (prefixes == null || prefixes.Length == 0)
+        {
+            throw new NotImplementedException("At least one path prefix must be specified.");
         }
 
-        protected virtual IEnumerable<BsonDocument> ReadJsonDocuments()
-        {
-            return
-                Assembly.GetManifestResourceNames()
-                    .Where(ShouldReadJsonDocument)
-                    .Select(ReadJsonDocument);
-        }
-
-        protected virtual bool ShouldReadJsonDocument(string path)
-        {
-            var prefixes = GetPathPrefixes();
-            return prefixes.Any(path.StartsWith) && path.EndsWith(".json");
-        }
-
-        private string[] GetPathPrefixes()
-        {
-            var prefixes = !string.IsNullOrEmpty(PathPrefix) ? new[] { PathPrefix } : PathPrefixes;
-
-            if (prefixes == null || prefixes.Length == 0)
-            {
-                throw new NotImplementedException("At least one path prefix must be specified.");
-            }
-
-            return prefixes;
-        }
+        return prefixes;
     }
 }

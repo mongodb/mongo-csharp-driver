@@ -62,7 +62,6 @@ internal sealed class BsonSerializationDomain : IBsonSerializationDomain, IDispo
     }
     #endregion
 
-    // private fields
     private IBsonDefaults _bsonDefaults;
     private readonly ReaderWriterLockSlim _configLock = new(LockRecursionPolicy.SupportsRecursion);
     private IBsonClassMapRegistry _classMapRegistry;
@@ -76,7 +75,6 @@ internal sealed class BsonSerializationDomain : IBsonSerializationDomain, IDispo
     // ConcurrentDictionary<Type, object> is being used as a concurrent set of Type. The values will always be null.
     private readonly ConcurrentDictionary<Type, object> _typesWithRegisteredKnownTypes = new();
 
-    // constructor
     private BsonSerializationDomain(string name = null)
     {
         Name = name ?? "CUSTOM";
@@ -84,7 +82,6 @@ internal sealed class BsonSerializationDomain : IBsonSerializationDomain, IDispo
 
     public string Name { get; }
 
-    // public properties
     /// <summary>
     /// Gets the serializer registry.
     /// </summary>
@@ -107,7 +104,6 @@ internal sealed class BsonSerializationDomain : IBsonSerializationDomain, IDispo
 
     public bool UseZeroIdCheckerEnabled => UseZeroIdChecker;
 
-    // internal properties
     public ReaderWriterLockSlim ConfigLock
     {
         get { return _configLock; }
@@ -836,7 +832,6 @@ internal sealed class BsonSerializationDomain : IBsonSerializationDomain, IDispo
         return TryRegisterSerializer(typeof(T), serializer);
     }
 
-    // internal methods
     public void EnsureKnownTypesAreRegistered(Type nominalType)
     {
         if (_typesWithRegisteredKnownTypes.ContainsKey(nominalType))
@@ -858,9 +853,9 @@ internal sealed class BsonSerializationDomain : IBsonSerializationDomain, IDispo
                     LookupSerializer(nominalType);
                 }
 
-                // NOTE: The nominalType MUST be added to __typesWithRegisteredKnownTypes after all registration
+                // NOTE: The nominalType MUST be added to _typesWithRegisteredKnownTypes after all registration
                 //       work is done to ensure that other threads don't access a partially registered nominalType
-                //       when performing the initial check above outside the __config lock.
+                //       when performing the initial check above outside the _configLock.
                 _typesWithRegisteredKnownTypes[nominalType] = null;
             }
         }
@@ -875,7 +870,6 @@ internal sealed class BsonSerializationDomain : IBsonSerializationDomain, IDispo
         _configLock.Dispose();
     }
 
-    // private methods
     internal void Initialize()
     {
         _serializerRegistry = new BsonSerializerRegistry(this);

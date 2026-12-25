@@ -17,170 +17,164 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Driver.Core.Misc;
+
+/// <summary>
+/// Represents a batch of items that can be split if not all items can be processed at once.
+/// </summary>
+/// <typeparam name="T">The type of the items.</typeparam>
+public sealed class BatchableSource<T> : IBatchableSource<T>
 {
-    /// <summary>
-    /// Represents a batch of items that can be split if not all items can be processed at once.
-    /// </summary>
-    /// <typeparam name="T">The type of the items.</typeparam>
-    public sealed class BatchableSource<T> : IBatchableSource<T>
+    #region static
+    private static IReadOnlyList<T> EnumeratorToList(IEnumerator<T> enumerator)
     {
-        #region static
-        // private static methods
-        private static IReadOnlyList<T> EnumeratorToList(IEnumerator<T> enumerator)
+        var list = new List<T>();
+        while (enumerator.MoveNext())
         {
-            var list = new List<T>();
-            while (enumerator.MoveNext())
-            {
-                list.Add(enumerator.Current);
-            }
-            return list;
+            list.Add(enumerator.Current);
         }
-        #endregion
+        return list;
+    }
+    #endregion
 
-        // fields
-        private readonly bool _canBeSplit;
-        private int _count;
-        private readonly IReadOnlyList<T> _items;
-        private int _offset;
-        private int _processedCount;
+    private readonly bool _canBeSplit;
+    private int _count;
+    private readonly IReadOnlyList<T> _items;
+    private int _offset;
+    private int _processedCount;
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BatchableSource{T}" /> class.
-        /// </summary>
-        /// <param name="items">The items.</param>
-        /// <param name="canBeSplit">if set to <c>true</c> the batch can be split.</param>
-        public BatchableSource(IReadOnlyList<T> items, bool canBeSplit = false)
-            : this(Ensure.IsNotNull(items, nameof(items)), 0, items.Count, canBeSplit)
+    /// <summary>
+    /// Initializes a new instance of the <see cref="BatchableSource{T}" /> class.
+    /// </summary>
+    /// <param name="items">The items.</param>
+    /// <param name="canBeSplit">if set to <c>true</c> the batch can be split.</param>
+    public BatchableSource(IReadOnlyList<T> items, bool canBeSplit = false)
+        : this(Ensure.IsNotNull(items, nameof(items)), 0, items.Count, canBeSplit)
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="BatchableSource{T}"/> class.
+    /// </summary>
+    /// <param name="items">The items.</param>
+    /// <param name="offset">The offset.</param>
+    /// <param name="count">The count.</param>
+    /// <param name="canBeSplit">if set to <c>true</c> the batch can be split.</param>
+    public BatchableSource(IReadOnlyList<T> items, int offset, int count, bool canBeSplit)
+    {
+        _items = Ensure.IsNotNull(items, nameof(items));
+        _offset = Ensure.IsBetween(offset, 0, items.Count, nameof(offset));
+        _count = Ensure.IsBetween(count, 0, items.Count - offset, nameof(count));
+        _canBeSplit = canBeSplit;
+        _processedCount = 0;
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether all items were processed.
+    /// </summary>
+    /// <value>
+    ///   <c>true</c> if all items were processed; otherwise, <c>false</c>.
+    /// </value>
+    public bool AllItemsWereProcessed => _processedCount == _count;
+
+    /// <summary>
+    /// Gets a value indicating whether the batch can be split.
+    /// </summary>
+    /// <value>
+    ///   <c>true</c> if the batch can be split; otherwise, <c>false</c>.
+    /// </value>
+    public bool CanBeSplit => _canBeSplit;
+
+    /// <summary>
+    /// Gets the count.
+    /// </summary>
+    /// <value>
+    /// The count.
+    /// </value>
+    public int Count
+    {
+        get { return _count; }
+    }
+
+    /// <summary>
+    /// Gets the items.
+    /// </summary>
+    /// <value>
+    /// The items.
+    /// </value>
+    public IReadOnlyList<T> Items => _items;
+
+    /// <summary>
+    /// Gets the offset.
+    /// </summary>
+    /// <value>
+    /// The offset.
+    /// </value>
+    public int Offset => _offset;
+
+    /// <summary>
+    /// Gets the count of processed items. Equal to zero until SetProcessedCount has been called.
+    /// </summary>
+    /// <value>
+    /// The count of processed items.
+    /// </value>
+    public int ProcessedCount => _processedCount;
+
+    /// <summary>
+    /// Advances past the processed items.
+    /// </summary>
+    public void AdvancePastProcessedItems()
+    {
+        _offset = _offset + _processedCount;
+        _count = _count - _processedCount;
+        _processedCount = 0;
+    }
+
+    /// <summary>
+    /// Gets the items in the batch.
+    /// </summary>
+    /// <returns>
+    /// The items in the batch.
+    /// </returns>
+    public IReadOnlyList<T> GetBatchItems()
+    {
+        return _items.Skip(_offset).Take(_count).ToList();
+    }
+
+    /// <summary>
+    /// Gets the items that were processed.
+    /// </summary>
+    /// <returns>
+    /// The items that were processed.
+    /// </returns>
+    public IReadOnlyList<T> GetProcessedItems()
+    {
+        return _items.Skip(_offset).Take(_processedCount).ToList();
+    }
+
+    /// <summary>
+    /// Gets the items that were not processed.
+    /// </summary>
+    /// <returns>
+    /// The items that were not processed.
+    /// </returns>
+    public IReadOnlyList<T> GetUnprocessedItems()
+    {
+        return _items.Skip(_offset + _processedCount).Take(_count - _processedCount).ToList();
+    }
+
+    /// <summary>
+    /// Sets the processed count.
+    /// </summary>
+    /// <param name="value">The value.</param>
+    public void SetProcessedCount(int value)
+    {
+        Ensure.IsBetween(value, 0, _count, nameof(value));
+        if (value != _count && !_canBeSplit)
         {
+            throw new InvalidOperationException("The batch cannot be split.");
         }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BatchableSource{T}"/> class.
-        /// </summary>
-        /// <param name="items">The items.</param>
-        /// <param name="offset">The offset.</param>
-        /// <param name="count">The count.</param>
-        /// <param name="canBeSplit">if set to <c>true</c> the batch can be split.</param>
-        public BatchableSource(IReadOnlyList<T> items, int offset, int count, bool canBeSplit)
-        {
-            _items = Ensure.IsNotNull(items, nameof(items));
-            _offset = Ensure.IsBetween(offset, 0, items.Count, nameof(offset));
-            _count = Ensure.IsBetween(count, 0, items.Count - offset, nameof(count));
-            _canBeSplit = canBeSplit;
-            _processedCount = 0;
-        }
-
-        // public properties
-        /// <summary>
-        /// Gets a value indicating whether all items were processed.
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if all items were processed; otherwise, <c>false</c>.
-        /// </value>
-        public bool AllItemsWereProcessed => _processedCount == _count;
-
-        /// <summary>
-        /// Gets a value indicating whether the batch can be split.
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if the batch can be split; otherwise, <c>false</c>.
-        /// </value>
-        public bool CanBeSplit => _canBeSplit;
-
-        /// <summary>
-        /// Gets the count.
-        /// </summary>
-        /// <value>
-        /// The count.
-        /// </value>
-        public int Count
-        {
-            get { return _count; }
-        }
-
-        /// <summary>
-        /// Gets the items.
-        /// </summary>
-        /// <value>
-        /// The items.
-        /// </value>
-        public IReadOnlyList<T> Items => _items;
-
-        /// <summary>
-        /// Gets the offset.
-        /// </summary>
-        /// <value>
-        /// The offset.
-        /// </value>
-        public int Offset => _offset;
-
-        /// <summary>
-        /// Gets the count of processed items. Equal to zero until SetProcessedCount has been called.
-        /// </summary>
-        /// <value>
-        /// The count of processed items.
-        /// </value>
-        public int ProcessedCount => _processedCount;
-
-        // public methods
-        /// <summary>
-        /// Advances past the processed items.
-        /// </summary>
-        public void AdvancePastProcessedItems()
-        {
-            _offset = _offset + _processedCount;
-            _count = _count - _processedCount;
-            _processedCount = 0;
-        }
-
-        /// <summary>
-        /// Gets the items in the batch.
-        /// </summary>
-        /// <returns>
-        /// The items in the batch.
-        /// </returns>
-        public IReadOnlyList<T> GetBatchItems()
-        {
-            return _items.Skip(_offset).Take(_count).ToList();
-        }
-
-        /// <summary>
-        /// Gets the items that were processed.
-        /// </summary>
-        /// <returns>
-        /// The items that were processed.
-        /// </returns>
-        public IReadOnlyList<T> GetProcessedItems()
-        {
-            return _items.Skip(_offset).Take(_processedCount).ToList();
-        }
-
-        /// <summary>
-        /// Gets the items that were not processed.
-        /// </summary>
-        /// <returns>
-        /// The items that were not processed.
-        /// </returns>
-        public IReadOnlyList<T> GetUnprocessedItems()
-        {
-            return _items.Skip(_offset + _processedCount).Take(_count - _processedCount).ToList();
-        }
-
-        /// <summary>
-        /// Sets the processed count.
-        /// </summary>
-        /// <param name="value">The value.</param>
-        public void SetProcessedCount(int value)
-        {
-            Ensure.IsBetween(value, 0, _count, nameof(value));
-            if (value != _count && !_canBeSplit)
-            {
-                throw new InvalidOperationException("The batch cannot be split.");
-            }
-
-            _processedCount = value;
-        }
+        _processedCount = value;
     }
 }

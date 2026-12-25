@@ -20,82 +20,80 @@ using MongoDB.Bson;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+public class ServerSessionTests
 {
-    public class ServerSessionTests
+    [Fact]
+    public void constructor_should_initialize_instance()
     {
-        [Fact]
-        public void constructor_should_initialize_instance()
-        {
-            var coreServerSession = new Mock<ICoreServerSession>().Object;
+        var coreServerSession = new Mock<ICoreServerSession>().Object;
 
-            var result = new ServerSession(coreServerSession);
+        var result = new ServerSession(coreServerSession);
 
-            result._coreServerSession().Should().BeSameAs(coreServerSession);
-        }
-
-        [Fact]
-        public void constructor_should_throw_when_coreServerSession_is_null()
-        {
-            var exception = Record.Exception(() => new ServerSession(null));
-
-            var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
-            e.ParamName.Should().Be("coreServerSession");
-        }
-
-        [Fact]
-        public void Id_should_call_coreServerSession_Id()
-        {
-            Mock<ICoreServerSession> mockCoreServerSession;
-            var subject = CreateSubject(out mockCoreServerSession);
-            var id = new BsonDocument("id", 1);
-            mockCoreServerSession.SetupGet(m => m.Id).Returns(id);
-
-            var result = subject.Id;
-
-            result.Should().BeSameAs(id);
-            mockCoreServerSession.VerifyGet(m => m.Id, Times.Once);
-        }
-
-        [Fact]
-        public void LastUsedAt_should_call_coreServerSession_LastUsedAt()
-        {
-            Mock<ICoreServerSession> mockCoreServerSession;
-            var subject = CreateSubject(out mockCoreServerSession);
-            var lastUsedAt = DateTime.UtcNow;
-            mockCoreServerSession.SetupGet(m => m.LastUsedAt).Returns(lastUsedAt);
-
-            var result = subject.LastUsedAt;
-
-            result.Should().Be(lastUsedAt);
-            mockCoreServerSession.VerifyGet(m => m.LastUsedAt, Times.Once);
-        }
-
-        [Fact]
-        public void Dispose_should_not_call_coreServerSession_Dispose()
-        {
-            Mock<ICoreServerSession> mockCoreServerSession;
-            var subject = CreateSubject(out mockCoreServerSession);
-
-            subject.Dispose();
-
-            mockCoreServerSession.Verify(m => m.Dispose(), Times.Never);
-        }
-
-        // private methods
-        private ServerSession CreateSubject(out Mock<ICoreServerSession> mockCoreServerSession)
-        {
-            mockCoreServerSession = new Mock<ICoreServerSession>();
-            return new ServerSession(mockCoreServerSession.Object);
-        }
+        result._coreServerSession().Should().BeSameAs(coreServerSession);
     }
 
-    internal static class ServerSessionReflector
+    [Fact]
+    public void constructor_should_throw_when_coreServerSession_is_null()
     {
-        public static ICoreServerSession _coreServerSession(this ServerSession obj)
-        {
-            var fieldInfo = typeof(ServerSession).GetField("_coreServerSession", BindingFlags.NonPublic | BindingFlags.Instance);
-            return (ICoreServerSession)fieldInfo.GetValue(obj);
-        }
+        var exception = Record.Exception(() => new ServerSession(null));
+
+        var e = exception.Should().BeOfType<ArgumentNullException>().Subject;
+        e.ParamName.Should().Be("coreServerSession");
+    }
+
+    [Fact]
+    public void Id_should_call_coreServerSession_Id()
+    {
+        Mock<ICoreServerSession> mockCoreServerSession;
+        var subject = CreateSubject(out mockCoreServerSession);
+        var id = new BsonDocument("id", 1);
+        mockCoreServerSession.SetupGet(m => m.Id).Returns(id);
+
+        var result = subject.Id;
+
+        result.Should().BeSameAs(id);
+        mockCoreServerSession.VerifyGet(m => m.Id, Times.Once);
+    }
+
+    [Fact]
+    public void LastUsedAt_should_call_coreServerSession_LastUsedAt()
+    {
+        Mock<ICoreServerSession> mockCoreServerSession;
+        var subject = CreateSubject(out mockCoreServerSession);
+        var lastUsedAt = DateTime.UtcNow;
+        mockCoreServerSession.SetupGet(m => m.LastUsedAt).Returns(lastUsedAt);
+
+        var result = subject.LastUsedAt;
+
+        result.Should().Be(lastUsedAt);
+        mockCoreServerSession.VerifyGet(m => m.LastUsedAt, Times.Once);
+    }
+
+    [Fact]
+    public void Dispose_should_not_call_coreServerSession_Dispose()
+    {
+        Mock<ICoreServerSession> mockCoreServerSession;
+        var subject = CreateSubject(out mockCoreServerSession);
+
+        subject.Dispose();
+
+        mockCoreServerSession.Verify(m => m.Dispose(), Times.Never);
+    }
+
+    private ServerSession CreateSubject(out Mock<ICoreServerSession> mockCoreServerSession)
+    {
+        mockCoreServerSession = new Mock<ICoreServerSession>();
+        return new ServerSession(mockCoreServerSession.Object);
+    }
+}
+
+internal static class ServerSessionReflector
+{
+    public static ICoreServerSession _coreServerSession(this ServerSession obj)
+    {
+        var fieldInfo = typeof(ServerSession).GetField("_coreServerSession", BindingFlags.NonPublic | BindingFlags.Instance);
+        return (ICoreServerSession)fieldInfo.GetValue(obj);
     }
 }

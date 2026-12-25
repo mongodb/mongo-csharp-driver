@@ -21,65 +21,63 @@ using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public sealed class UnifiedRunOnThreadOperation : IUnifiedOperationWithCreateAndRunOperationCallback
 {
-    public sealed class UnifiedRunOnThreadOperation : IUnifiedOperationWithCreateAndRunOperationCallback
+    private readonly Dictionary<string, Task> _threads;
+    private readonly BsonDocument _operation;
+    private readonly string _threadKey;
+
+    public UnifiedRunOnThreadOperation(Dictionary<string, Task> threads, string threadKey, BsonDocument operation)
     {
-        private readonly Dictionary<string, Task> _threads;
-        private readonly BsonDocument _operation;
-        private readonly string _threadKey;
-
-        public UnifiedRunOnThreadOperation(Dictionary<string, Task> threads, string threadKey, BsonDocument operation)
-        {
-            _operation = Ensure.IsNotNull(operation, nameof(operation));
-            _threads = Ensure.IsNotNull(threads, nameof(threads));
-            _threadKey = Ensure.IsNotNull(threadKey, nameof(threadKey));
-        }
-
-        public OperationResult Execute(Func<BsonDocument, bool, CancellationToken, OperationResult> createAndRunOperationCallback, CancellationToken cancellationToken)
-            => AssignTask(createAndRunOperationCallback, async: false, cancellationToken);
-
-        public Task<OperationResult> ExecuteAsync(Func<BsonDocument, bool, CancellationToken, OperationResult> createAndRunOperationCallback, CancellationToken cancellationToken)
-            => Task.FromResult(AssignTask(createAndRunOperationCallback, async: true, cancellationToken));
-
-        // private methods
-        private OperationResult AssignTask(Func<BsonDocument, bool, CancellationToken, OperationResult> action, bool async, CancellationToken cancellationToken)
-        {
-            _threads[_threadKey] = TasksUtils.CreateTaskOnOwnThread(() => action(_operation, async, cancellationToken), cancellationToken);
-            return OperationResult.Empty();
-        }
+        _operation = Ensure.IsNotNull(operation, nameof(operation));
+        _threads = Ensure.IsNotNull(threads, nameof(threads));
+        _threadKey = Ensure.IsNotNull(threadKey, nameof(threadKey));
     }
 
-    public sealed class UnifiedRunOnThreadOperationBuilder
+    public OperationResult Execute(Func<BsonDocument, bool, CancellationToken, OperationResult> createAndRunOperationCallback, CancellationToken cancellationToken)
+        => AssignTask(createAndRunOperationCallback, async: false, cancellationToken);
+
+    public Task<OperationResult> ExecuteAsync(Func<BsonDocument, bool, CancellationToken, OperationResult> createAndRunOperationCallback, CancellationToken cancellationToken)
+        => Task.FromResult(AssignTask(createAndRunOperationCallback, async: true, cancellationToken));
+
+    private OperationResult AssignTask(Func<BsonDocument, bool, CancellationToken, OperationResult> action, bool async, CancellationToken cancellationToken)
     {
-        private readonly UnifiedEntityMap _entityMap;
+        _threads[_threadKey] = TasksUtils.CreateTaskOnOwnThread(() => action(_operation, async, cancellationToken), cancellationToken);
+        return OperationResult.Empty();
+    }
+}
 
-        public UnifiedRunOnThreadOperationBuilder(UnifiedEntityMap entityMap)
-        {
-            _entityMap = entityMap;
-        }
+public sealed class UnifiedRunOnThreadOperationBuilder
+{
+    private readonly UnifiedEntityMap _entityMap;
 
-        public UnifiedRunOnThreadOperation Build(BsonDocument arguments)
+    public UnifiedRunOnThreadOperationBuilder(UnifiedEntityMap entityMap)
+    {
+        _entityMap = entityMap;
+    }
+
+    public UnifiedRunOnThreadOperation Build(BsonDocument arguments)
+    {
+        BsonDocument operation = null;
+        string threadKey = null;
+        foreach (var argument in arguments)
         {
-            BsonDocument operation = null;
-            string threadKey = null;
-            foreach (var argument in arguments)
+            switch (argument.Name)
             {
-                switch (argument.Name)
-                {
-                    case "thread":
-                        threadKey = argument.Value.AsString;
-                        Ensure.That(_entityMap.Threads.ContainsKey(threadKey), $"Unexpected thread: {threadKey}.");
-                        break;
-                    case "operation":
-                        operation = argument.Value.AsBsonDocument;
-                        break;
-                    default:
-                        throw new FormatException($"Invalid {nameof(UnifiedRunOnThreadOperation)} argument name: '{argument.Name}'.");
-                }
+                case "thread":
+                    threadKey = argument.Value.AsString;
+                    Ensure.That(_entityMap.Threads.ContainsKey(threadKey), $"Unexpected thread: {threadKey}.");
+                    break;
+                case "operation":
+                    operation = argument.Value.AsBsonDocument;
+                    break;
+                default:
+                    throw new FormatException($"Invalid {nameof(UnifiedRunOnThreadOperation)} argument name: '{argument.Name}'.");
             }
-
-            return new UnifiedRunOnThreadOperation(_entityMap.Threads, threadKey, operation);
         }
+
+        return new UnifiedRunOnThreadOperation(_entityMap.Threads, threadKey, operation);
     }
 }

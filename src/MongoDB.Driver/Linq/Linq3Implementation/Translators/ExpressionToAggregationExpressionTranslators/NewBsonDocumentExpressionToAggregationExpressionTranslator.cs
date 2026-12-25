@@ -23,93 +23,92 @@ using MongoDB.Driver.Linq.Linq3Implementation.ExtensionMethods;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators;
+
+internal static class NewBsonDocumentExpressionToAggregationExpressionTranslator
 {
-    internal static class NewBsonDocumentExpressionToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, NewExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, NewExpression expression)
+        return Translate(context, expression, newExpression: expression, initializers: Array.Empty<(Expression, Expression)>());
+    }
+
+    public static TranslatedExpression Translate(TranslationContext context, ListInitExpression expression)
+    {
+        var initializers = new List<(Expression, Expression)>();
+        foreach (var initializer in expression.Initializers)
         {
-            return Translate(context, expression, newExpression: expression, initializers: Array.Empty<(Expression, Expression)>());
+            if (!initializer.AddMethod.Is(BsonDocumentMethod.AddWithNameAndValue))
+            {
+                throw new ExpressionNotSupportedException(expression, because: "it uses an unsupported Add method");
+            }
+
+            var nameExpression = initializer.Arguments[0];
+            var valueExpresssion = initializer.Arguments[1];
+
+            initializers.Add((nameExpression, valueExpresssion));
         }
 
-        public static TranslatedExpression Translate(TranslationContext context, ListInitExpression expression)
+        return Translate(context, expression, expression.NewExpression, initializers);
+    }
+
+    public static TranslatedExpression Translate(TranslationContext context, MemberInitExpression expression)
+    {
+        if (expression.Bindings.Count > 0)
         {
-            var initializers = new List<(Expression, Expression)>();
-            foreach (var initializer in expression.Initializers)
-            {
-                if (!initializer.AddMethod.Is(BsonDocumentMethod.AddWithNameAndValue))
-                {
-                    throw new ExpressionNotSupportedException(expression, because: "it uses an unsupported Add method");
-                }
-
-                var nameExpression = initializer.Arguments[0];
-                var valueExpresssion = initializer.Arguments[1];
-
-                initializers.Add((nameExpression, valueExpresssion));
-            }
-
-            return Translate(context, expression, expression.NewExpression, initializers);
+            throw new ExpressionNotSupportedException(expression, because: "it uses an unsupported initializer syntax");
         }
 
-        public static TranslatedExpression Translate(TranslationContext context, MemberInitExpression expression)
-        {
-            if (expression.Bindings.Count > 0)
-            {
-                throw new ExpressionNotSupportedException(expression, because: "it uses an unsupported initializer syntax");
-            }
+        return Translate(context, expression, expression.NewExpression, initializers: Array.Empty<(Expression, Expression)>());
+    }
 
-            return Translate(context, expression, expression.NewExpression, initializers: Array.Empty<(Expression, Expression)>());
+    private static TranslatedExpression Translate(
+        TranslationContext context,
+        Expression expression,
+        NewExpression newExpression,
+        IEnumerable<(Expression FieldName, Expression Value)> initializers)
+    {
+        var computedFields = new List<AstComputedField>();
+
+        if (newExpression != null)
+        {
+            var constructorInfo = newExpression.Constructor;
+            if (constructorInfo.Is(BsonDocumentConstructor.WithNoParameters))
+            {
+                // nothing to do
+            }
+            else if (constructorInfo.Is(BsonDocumentConstructor.WithNameAndValue))
+            {
+                var arguments = newExpression.Arguments;
+                var nameExpression = arguments[0];
+                var valueExpresssion = arguments[1];
+                computedFields.Add(CreateComputedField(context, expression, nameExpression, valueExpresssion));
+            }
+            else
+            {
+                throw new ExpressionNotSupportedException(newExpression, expression, because: "it uses an unsupported constructor");
+            }
         }
 
-        private static TranslatedExpression Translate(
-            TranslationContext context,
-            Expression expression,
-            NewExpression newExpression,
-            IEnumerable<(Expression FieldName, Expression Value)> initializers)
+        foreach (var (nameExpression, valueExpression) in initializers)
         {
-            var computedFields = new List<AstComputedField>();
+            computedFields.Add(CreateComputedField(context, expression, nameExpression, valueExpression));
+        }
 
-            if (newExpression != null)
+        var ast = AstExpression.ComputedDocument(computedFields);
+        return new TranslatedExpression(expression, ast, BsonDocumentSerializer.Instance);
+
+        static AstComputedField CreateComputedField(TranslationContext context, Expression expression, Expression fieldNameExpression, Expression valueExpression)
+        {
+            var fieldName = fieldNameExpression.GetConstantValue<string>(expression);
+            if (!AstFieldName.IsSafe(fieldName))
             {
-                var constructorInfo = newExpression.Constructor;
-                if (constructorInfo.Is(BsonDocumentConstructor.WithNoParameters))
-                {
-                    // nothing to do
-                }
-                else if (constructorInfo.Is(BsonDocumentConstructor.WithNameAndValue))
-                {
-                    var arguments = newExpression.Arguments;
-                    var nameExpression = arguments[0];
-                    var valueExpresssion = arguments[1];
-                    computedFields.Add(CreateComputedField(context, expression, nameExpression, valueExpresssion));
-                }
-                else
-                {
-                    throw new ExpressionNotSupportedException(newExpression, expression, because: "it uses an unsupported constructor");
-                }
+                // the field name is emitted as is, so a name the server would reinterpret as an operator or as a
+                // path to a nested field is rejected rather than allowed to alter the meaning of the expression
+                throw new ExpressionNotSupportedException(expression, because: $"field name \"{fieldName}\" is not valid: it must not be empty, start with \"$\" or contain \".\"");
             }
 
-            foreach (var (nameExpression, valueExpression) in initializers)
-            {
-                computedFields.Add(CreateComputedField(context, expression, nameExpression, valueExpression));
-            }
-
-            var ast = AstExpression.ComputedDocument(computedFields);
-            return new TranslatedExpression(expression, ast, BsonDocumentSerializer.Instance);
-
-            static AstComputedField CreateComputedField(TranslationContext context, Expression expression, Expression fieldNameExpression, Expression valueExpression)
-            {
-                var fieldName = fieldNameExpression.GetConstantValue<string>(expression);
-                if (!AstFieldName.IsSafe(fieldName))
-                {
-                    // the field name is emitted as is, so a name the server would reinterpret as an operator or as a
-                    // path to a nested field is rejected rather than allowed to alter the meaning of the expression
-                    throw new ExpressionNotSupportedException(expression, because: $"field name \"{fieldName}\" is not valid: it must not be empty, start with \"$\" or contain \".\"");
-                }
-
-                var valueTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, valueExpression);
-                return AstExpression.ComputedField(fieldName, valueTranslation.Ast);
-            }
+            var valueTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, valueExpression);
+            return AstExpression.ComputedField(fieldName, valueTranslation.Ast);
         }
     }
 }

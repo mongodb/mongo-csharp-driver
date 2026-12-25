@@ -17,154 +17,190 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 
-namespace MongoDB.Bson.IO
+namespace MongoDB.Bson.IO;
+
+/// <summary>
+/// Represents a pool of chunks.
+/// </summary>
+public sealed class BsonChunkPool : IBsonChunkSource
 {
+    #region static
+    private static BsonChunkPool s_default = new BsonChunkPool(8192, 64 * 1024); // 512MiB of 64KiB chunks
+
     /// <summary>
-    /// Represents a pool of chunks.
+    /// Gets or sets the default chunk pool.
     /// </summary>
-    public sealed class BsonChunkPool : IBsonChunkSource
+    /// <value>
+    /// The default chunk pool.
+    /// </value>
+    public static BsonChunkPool Default
     {
-        #region static
-        // static fields
-        private static BsonChunkPool __default = new BsonChunkPool(8192, 64 * 1024); // 512MiB of 64KiB chunks
-
-        // static properties
-        /// <summary>
-        /// Gets or sets the default chunk pool.
-        /// </summary>
-        /// <value>
-        /// The default chunk pool.
-        /// </value>
-        public static BsonChunkPool Default
+        get { return s_default; }
+        set
         {
-            get { return __default; }
-            set
+            if (value == null)
             {
-                if (value == null)
+                throw new ArgumentNullException("value");
+            }
+            s_default = value;
+        }
+    }
+    #endregion
+
+    private Stack<ReferenceCountedChunk> _chunks = new Stack<ReferenceCountedChunk>();
+    private readonly int _chunkSize;
+    private bool _disposed;
+    private readonly object _lock = new object();
+    private readonly int _maxChunkCount;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="BsonChunkPool"/> class.
+    /// </summary>
+    /// <param name="maxChunkCount">The maximum number of chunks to keep in the pool.</param>
+    /// <param name="chunkSize">The size of each chunk.</param>
+    public BsonChunkPool(int maxChunkCount, int chunkSize)
+    {
+        if (maxChunkCount < 0)
+        {
+            throw new ArgumentOutOfRangeException("maxChunkCount");
+        }
+        if (chunkSize <= 0)
+        {
+            throw new ArgumentOutOfRangeException("chunkSize");
+        }
+
+        _maxChunkCount = maxChunkCount;
+        _chunkSize = chunkSize;
+    }
+
+    /// <summary>
+    /// Gets the chunk size.
+    /// </summary>
+    /// <value>
+    /// The chunk size.
+    /// </value>
+    public int ChunkSize
+    {
+        get { return _chunkSize; }
+    }
+
+    /// <summary>
+    /// Gets the maximum size of the pool.
+    /// </summary>
+    /// <value>
+    /// The maximum size of the pool.
+    /// </value>
+    public int MaxChunkCount
+    {
+        get { return _maxChunkCount; }
+    }
+
+    /// <summary>
+    /// Gets the size of the pool.
+    /// </summary>
+    /// <value>
+    /// The size of the pool.
+    /// </value>
+    public int ChunkCount
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return _chunks.Count;
+            }
+        }
+    }
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        if (!_disposed)
+        {
+            _disposed = true;
+            _chunks = null;
+        }
+    }
+
+    /// <inheritdoc/>
+    public IBsonChunk GetChunk(int requestedSize)
+    {
+        ThrowIfDisposed();
+
+        ReferenceCountedChunk referenceCountedChunk = null;
+        lock (_lock)
+        {
+            if (_chunks.Count > 0)
+            {
+                referenceCountedChunk = _chunks.Pop();
+            }
+        }
+
+        if (referenceCountedChunk == null)
+        {
+            var chunk = new byte[_chunkSize];
+            referenceCountedChunk = new ReferenceCountedChunk(chunk, this);
+        }
+
+        return new DisposableChunk(referenceCountedChunk);
+    }
+
+    private void ReleaseChunk(ReferenceCountedChunk chunk)
+    {
+        if (!_disposed)
+        {
+            lock (_lock)
+            {
+                if (_chunks.Count < _maxChunkCount)
                 {
-                    throw new ArgumentNullException("value");
+                    _chunks.Push(chunk);
                 }
-                __default = value;
+                // otherwise just let it get garbage collected
             }
         }
-        #endregion
+    }
 
-        // private fields
-        private Stack<ReferenceCountedChunk> _chunks = new Stack<ReferenceCountedChunk>();
-        private readonly int _chunkSize;
+    private void ThrowIfDisposed()
+    {
+        if (_disposed)
+        {
+            throw new ObjectDisposedException(GetType().Name);
+        }
+    }
+
+    private sealed class DisposableChunk : IBsonChunk
+    {
         private bool _disposed;
-        private readonly object _lock = new object();
-        private readonly int _maxChunkCount;
+        private readonly ReferenceCountedChunk _referenceCountedChunk;
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="BsonChunkPool"/> class.
-        /// </summary>
-        /// <param name="maxChunkCount">The maximum number of chunks to keep in the pool.</param>
-        /// <param name="chunkSize">The size of each chunk.</param>
-        public BsonChunkPool(int maxChunkCount, int chunkSize)
+        public DisposableChunk(ReferenceCountedChunk referenceCountedChunk)
         {
-            if (maxChunkCount < 0)
-            {
-                throw new ArgumentOutOfRangeException("maxChunkCount");
-            }
-            if (chunkSize <= 0)
-            {
-                throw new ArgumentOutOfRangeException("chunkSize");
-            }
-
-            _maxChunkCount = maxChunkCount;
-            _chunkSize = chunkSize;
+            _referenceCountedChunk = referenceCountedChunk;
+            _referenceCountedChunk.IncrementReferenceCount();
         }
 
-        // public properties
-        /// <summary>
-        /// Gets the chunk size.
-        /// </summary>
-        /// <value>
-        /// The chunk size.
-        /// </value>
-        public int ChunkSize
-        {
-            get { return _chunkSize; }
-        }
-
-        /// <summary>
-        /// Gets the maximum size of the pool.
-        /// </summary>
-        /// <value>
-        /// The maximum size of the pool.
-        /// </value>
-        public int MaxChunkCount
-        {
-            get { return _maxChunkCount; }
-        }
-
-        /// <summary>
-        /// Gets the size of the pool.
-        /// </summary>
-        /// <value>
-        /// The size of the pool.
-        /// </value>
-        public int ChunkCount
+        public ArraySegment<byte> Bytes
         {
             get
             {
-                lock (_lock)
-                {
-                    return _chunks.Count;
-                }
+                ThrowIfDisposed();
+                return new ArraySegment<byte>(_referenceCountedChunk.Chunk);
             }
         }
 
-        // public methods
-        /// <inheritdoc/>
         public void Dispose()
         {
             if (!_disposed)
             {
                 _disposed = true;
-                _chunks = null;
+                _referenceCountedChunk.DecrementReferenceCount();
             }
         }
 
-        /// <inheritdoc/>
-        public IBsonChunk GetChunk(int requestedSize)
+        public IBsonChunk Fork()
         {
             ThrowIfDisposed();
-
-            ReferenceCountedChunk referenceCountedChunk = null;
-            lock (_lock)
-            {
-                if (_chunks.Count > 0)
-                {
-                    referenceCountedChunk = _chunks.Pop();
-                }
-            }
-
-            if (referenceCountedChunk == null)
-            {
-                var chunk = new byte[_chunkSize];
-                referenceCountedChunk = new ReferenceCountedChunk(chunk, this);
-            }
-
-            return new DisposableChunk(referenceCountedChunk);
-        }
-
-        // private methods
-        private void ReleaseChunk(ReferenceCountedChunk chunk)
-        {
-            if (!_disposed)
-            {
-                lock (_lock)
-                {
-                    if (_chunks.Count < _maxChunkCount)
-                    {
-                        _chunks.Push(chunk);
-                    }
-                    // otherwise just let it get garbage collected
-                }
-            }
+            return new DisposableChunk(_referenceCountedChunk);
         }
 
         private void ThrowIfDisposed()
@@ -174,86 +210,36 @@ namespace MongoDB.Bson.IO
                 throw new ObjectDisposedException(GetType().Name);
             }
         }
+    }
 
-        // nested types
-        private sealed class DisposableChunk : IBsonChunk
+    private sealed class ReferenceCountedChunk
+    {
+        private readonly byte[] _chunk;
+        private readonly BsonChunkPool _pool;
+        private int _referenceCount;
+
+        public ReferenceCountedChunk(byte[] chunk, BsonChunkPool pool)
         {
-            // fields
-            private bool _disposed;
-            private readonly ReferenceCountedChunk _referenceCountedChunk;
+            _chunk = chunk;
+            _pool = pool;
+        }
 
-            // constructors
-            public DisposableChunk(ReferenceCountedChunk referenceCountedChunk)
-            {
-                _referenceCountedChunk = referenceCountedChunk;
-                _referenceCountedChunk.IncrementReferenceCount();
-            }
+        public byte[] Chunk
+        {
+            get { return _chunk; }
+        }
 
-            // properties
-            public ArraySegment<byte> Bytes
+        public void DecrementReferenceCount()
+        {
+            if (Interlocked.Decrement(ref _referenceCount) == 0)
             {
-                get
-                {
-                    ThrowIfDisposed();
-                    return new ArraySegment<byte>(_referenceCountedChunk.Chunk);
-                }
-            }
-
-            // methods
-            public void Dispose()
-            {
-                if (!_disposed)
-                {
-                    _disposed = true;
-                    _referenceCountedChunk.DecrementReferenceCount();
-                }
-            }
-
-            public IBsonChunk Fork()
-            {
-                ThrowIfDisposed();
-                return new DisposableChunk(_referenceCountedChunk);
-            }
-
-            // private methods
-            private void ThrowIfDisposed()
-            {
-                if (_disposed)
-                {
-                    throw new ObjectDisposedException(GetType().Name);
-                }
+                _pool.ReleaseChunk(this);
             }
         }
 
-        private sealed class ReferenceCountedChunk
+        public void IncrementReferenceCount()
         {
-            private readonly byte[] _chunk;
-            private readonly BsonChunkPool _pool;
-            private int _referenceCount;
-
-            public ReferenceCountedChunk(byte[] chunk, BsonChunkPool pool)
-            {
-                _chunk = chunk;
-                _pool = pool;
-            }
-
-            public byte[] Chunk
-            {
-                get { return _chunk; }
-            }
-
-            public void DecrementReferenceCount()
-            {
-                if (Interlocked.Decrement(ref _referenceCount) == 0)
-                {
-                    _pool.ReleaseChunk(this);
-                }
-            }
-
-            public void IncrementReferenceCount()
-            {
-                Interlocked.Increment(ref _referenceCount);
-            }
+            Interlocked.Increment(ref _referenceCount);
         }
     }
 }

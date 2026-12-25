@@ -23,96 +23,92 @@ using MongoDB.Driver.Core.Logging;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Clusters
+namespace MongoDB.Driver.Core.Clusters;
+
+internal sealed class ClusterFactory : IClusterFactory
 {
-    internal sealed class ClusterFactory : IClusterFactory
+    private readonly ClientMetadata _clientMetadata;
+    private readonly IEventSubscriber _eventSubscriber;
+    private readonly ILoggerFactory _loggerFactory;
+    private readonly IClusterableServerFactory _serverFactory;
+    private readonly ClusterSettings _settings;
+
+    public ClusterFactory(ClusterSettings settings, IClusterableServerFactory serverFactory, IEventSubscriber eventSubscriber, ILoggerFactory loggerFactory, ClientMetadata clientMetadata)
     {
-        // fields
-        private readonly ClientMetadata _clientMetadata;
-        private readonly IEventSubscriber _eventSubscriber;
-        private readonly ILoggerFactory _loggerFactory;
-        private readonly IClusterableServerFactory _serverFactory;
-        private readonly ClusterSettings _settings;
+        _settings = Ensure.IsNotNull(settings, nameof(settings));
+        _serverFactory = Ensure.IsNotNull(serverFactory, nameof(serverFactory));
+        _eventSubscriber = Ensure.IsNotNull(eventSubscriber, nameof(eventSubscriber));
+        _loggerFactory = loggerFactory;
+        _clientMetadata = Ensure.IsNotNull(clientMetadata, nameof(clientMetadata));
+    }
 
-        // constructors
-        public ClusterFactory(ClusterSettings settings, IClusterableServerFactory serverFactory, IEventSubscriber eventSubscriber, ILoggerFactory loggerFactory, ClientMetadata clientMetadata)
+    public IClusterInternal CreateCluster()
+    {
+        var settings = _settings;
+
+        ProcessClusterEnvironment(settings);
+
+        if (settings.LoadBalanced)
         {
-            _settings = Ensure.IsNotNull(settings, nameof(settings));
-            _serverFactory = Ensure.IsNotNull(serverFactory, nameof(serverFactory));
-            _eventSubscriber = Ensure.IsNotNull(eventSubscriber, nameof(eventSubscriber));
-            _loggerFactory = loggerFactory;
-            _clientMetadata = Ensure.IsNotNull(clientMetadata, nameof(clientMetadata));
+            return CreateLoadBalancedCluster(settings);
+        }
+        else if (settings.DirectConnection)
+        {
+            return CreateSingleServerCluster(settings);
+        }
+        else
+        {
+            return CreateMultiServerCluster(settings);
+        }
+    }
+
+    private MultiServerCluster CreateMultiServerCluster(ClusterSettings settings)
+    {
+        return new MultiServerCluster(settings, _serverFactory, _eventSubscriber, _loggerFactory, clientMetadata: _clientMetadata);
+    }
+
+    private SingleServerCluster CreateSingleServerCluster(ClusterSettings settings)
+    {
+        return new SingleServerCluster(settings, _serverFactory, _eventSubscriber, _loggerFactory, _clientMetadata);
+    }
+
+    private LoadBalancedCluster CreateLoadBalancedCluster(ClusterSettings setting)
+    {
+        return new LoadBalancedCluster(setting, _serverFactory, _eventSubscriber, _loggerFactory, _clientMetadata);
+    }
+
+    private void ProcessClusterEnvironment(ClusterSettings settings)
+    {
+        if (_loggerFactory == null)
+        {
+            return;
         }
 
-        // methods
-        public IClusterInternal CreateCluster()
+        foreach (var (host, _) in settings.EndPoints.Select(EndPointHelper.GetHostAndPort))
         {
-            var settings = _settings;
-
-            ProcessClusterEnvironment(settings);
-
-            if (settings.LoadBalanced)
-            {
-                return CreateLoadBalancedCluster(settings);
-            }
-            else if (settings.DirectConnection)
-            {
-                return CreateSingleServerCluster(settings);
-            }
-            else
-            {
-                return CreateMultiServerCluster(settings);
-            }
-        }
-
-        private MultiServerCluster CreateMultiServerCluster(ClusterSettings settings)
-        {
-            return new MultiServerCluster(settings, _serverFactory, _eventSubscriber, _loggerFactory, clientMetadata: _clientMetadata);
-        }
-
-        private SingleServerCluster CreateSingleServerCluster(ClusterSettings settings)
-        {
-            return new SingleServerCluster(settings, _serverFactory, _eventSubscriber, _loggerFactory, _clientMetadata);
-        }
-
-        private LoadBalancedCluster CreateLoadBalancedCluster(ClusterSettings setting)
-        {
-            return new LoadBalancedCluster(setting, _serverFactory, _eventSubscriber, _loggerFactory, _clientMetadata);
-        }
-
-        private void ProcessClusterEnvironment(ClusterSettings settings)
-        {
-            if (_loggerFactory == null)
+            if (LogIfCosmosDB(host) || LogIfDocumentDB(host))
             {
                 return;
             }
+        }
 
-            foreach (var (host, _) in settings.EndPoints.Select(EndPointHelper.GetHostAndPort))
+        bool LogIfCosmosDB(string host) =>
+            LogIfExternalEnvironment(host, "CosmosDB", "https://www.mongodb.com/supportability/cosmosdb", ".cosmos.azure.com");
+
+        bool LogIfDocumentDB(string host) =>
+            LogIfExternalEnvironment(host, "DocumentDB", "https://www.mongodb.com/supportability/documentdb", ".docdb.amazonaws.com", ".docdb-elastic.amazonaws.com");
+
+        bool LogIfExternalEnvironment(string host, string environment, string documentationUrl, params string[] suffixes)
+        {
+            if (suffixes.Any(s => host.EndsWith(s, StringComparison.InvariantCultureIgnoreCase)))
             {
-                if (LogIfCosmosDB(host) || LogIfDocumentDB(host))
-                {
-                    return;
-                }
+                var logger = _loggerFactory.CreateLogger<LogCategories.Client>();
+                logger?.LogInformation("You appear to be connected to a {environment} cluster. For more information regarding feature compatibility and support please visit {url}", environment, documentationUrl);
+
+                return true;
             }
 
-            bool LogIfCosmosDB(string host) =>
-                LogIfExternalEnvironment(host, "CosmosDB", "https://www.mongodb.com/supportability/cosmosdb", ".cosmos.azure.com");
-
-            bool LogIfDocumentDB(string host) =>
-                LogIfExternalEnvironment(host, "DocumentDB", "https://www.mongodb.com/supportability/documentdb", ".docdb.amazonaws.com", ".docdb-elastic.amazonaws.com");
-
-            bool LogIfExternalEnvironment(string host, string environment, string documentationUrl, params string[] suffixes)
-            {
-                if (suffixes.Any(s => host.EndsWith(s, StringComparison.InvariantCultureIgnoreCase)))
-                {
-                    var logger = _loggerFactory.CreateLogger<LogCategories.Client>();
-                    logger?.LogInformation("You appear to be connected to a {environment} cluster. For more information regarding feature compatibility and support please visit {url}", environment, documentationUrl);
-
-                    return true;
-                }
-
-                return false;
-            }
+            return false;
         }
     }
 }

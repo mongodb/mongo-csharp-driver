@@ -15,47 +15,43 @@
 
 using System;
 
-namespace MongoDB.Bson
+namespace MongoDB.Bson;
+
+/// <summary>
+/// A static class containing BSON constants.
+/// </summary>
+public static class BsonConstants
 {
-    /// <summary>
-    /// A static class containing BSON constants.
-    /// </summary>
-    public static class BsonConstants
+    private static readonly long s_dateTimeMaxValueMillisecondsSinceEpoch;
+    private static readonly long s_dateTimeMinValueMillisecondsSinceEpoch;
+    private static readonly DateTime s_unixEpoch;
+
+    static BsonConstants()
     {
-        // private static fields
-        private static readonly long __dateTimeMaxValueMillisecondsSinceEpoch;
-        private static readonly long __dateTimeMinValueMillisecondsSinceEpoch;
-        private static readonly DateTime __unixEpoch;
-
-        // static constructor
-        static BsonConstants()
-        {
-            // unixEpoch has to be initialized first
-            __unixEpoch = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-            __dateTimeMaxValueMillisecondsSinceEpoch = (DateTime.MaxValue - __unixEpoch).Ticks / 10000;
-            __dateTimeMinValueMillisecondsSinceEpoch = (DateTime.MinValue - __unixEpoch).Ticks / 10000;
-        }
-
-        // public static properties
-        /// <summary>
-        /// Gets the number of milliseconds since the Unix epoch for DateTime.MaxValue.
-        /// </summary>
-        public static long DateTimeMaxValueMillisecondsSinceEpoch
-        {
-            get { return __dateTimeMaxValueMillisecondsSinceEpoch; }
-        }
-
-        /// <summary>
-        /// Gets the number of milliseconds since the Unix epoch for DateTime.MinValue.
-        /// </summary>
-        public static long DateTimeMinValueMillisecondsSinceEpoch
-        {
-            get { return __dateTimeMinValueMillisecondsSinceEpoch; }
-        }
-
-        /// <summary>
-        /// Gets the Unix Epoch for BSON DateTimes (1970-01-01).
-        /// </summary>
-        public static DateTime UnixEpoch { get { return __unixEpoch; } }
+        // unixEpoch has to be initialized first
+        s_unixEpoch = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        s_dateTimeMaxValueMillisecondsSinceEpoch = (DateTime.MaxValue - s_unixEpoch).Ticks / 10000;
+        s_dateTimeMinValueMillisecondsSinceEpoch = (DateTime.MinValue - s_unixEpoch).Ticks / 10000;
     }
+
+    /// <summary>
+    /// Gets the number of milliseconds since the Unix epoch for DateTime.MaxValue.
+    /// </summary>
+    public static long DateTimeMaxValueMillisecondsSinceEpoch
+    {
+        get { return s_dateTimeMaxValueMillisecondsSinceEpoch; }
+    }
+
+    /// <summary>
+    /// Gets the number of milliseconds since the Unix epoch for DateTime.MinValue.
+    /// </summary>
+    public static long DateTimeMinValueMillisecondsSinceEpoch
+    {
+        get { return s_dateTimeMinValueMillisecondsSinceEpoch; }
+    }
+
+    /// <summary>
+    /// Gets the Unix Epoch for BSON DateTimes (1970-01-01).
+    /// </summary>
+    public static DateTime UnixEpoch { get { return s_unixEpoch; } }
 }

@@ -15,25 +15,24 @@
 
 using System;
 
-namespace MongoDB.Driver.Encryption
+namespace MongoDB.Driver.Encryption;
+
+/// <summary>
+/// AutoEncryption Provider Registry.
+/// </summary>
+public interface IAutoEncryptionProviderRegistry
 {
     /// <summary>
-    /// AutoEncryption Provider Registry.
+    /// Registers new AutoEncryption Provider.
     /// </summary>
-    public interface IAutoEncryptionProviderRegistry
-    {
-        /// <summary>
-        /// Registers new AutoEncryption Provider.
-        /// </summary>
-        /// <param name="factory">Factory method.</param>
-        void Register(Func<IMongoClient, AutoEncryptionOptions, IAutoEncryptionLibMongoCryptController> factory);
+    /// <param name="factory">Factory method.</param>
+    void Register(Func<IMongoClient, AutoEncryptionOptions, IAutoEncryptionLibMongoCryptController> factory);
 
-        /// <summary>
-        /// Creates an IAutoCryptClientController.
-        /// </summary>
-        /// <param name="client">The client.</param>
-        /// <param name="autoEncryptionOptions">The AutoEncryptionOptions.</param>
-        /// <returns>The IAutoCryptClientController.</returns>
-        IAutoEncryptionLibMongoCryptController CreateAutoCryptClientController(IMongoClient client, AutoEncryptionOptions autoEncryptionOptions);
-    }
+    /// <summary>
+    /// Creates an IAutoCryptClientController.
+    /// </summary>
+    /// <param name="client">The client.</param>
+    /// <param name="autoEncryptionOptions">The AutoEncryptionOptions.</param>
+    /// <returns>The IAutoCryptClientController.</returns>
+    IAutoEncryptionLibMongoCryptController CreateAutoCryptClientController(IMongoClient client, AutoEncryptionOptions autoEncryptionOptions);
 }

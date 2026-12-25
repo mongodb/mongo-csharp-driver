@@ -19,48 +19,47 @@ using FluentAssertions;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
+
+// Regression test for CSHARP-3197.
+public class ConsecutiveSelectProjectionStagesTests : LinqIntegrationTest<ConsecutiveSelectProjectionStagesTests.ClassFixture>
 {
-    // Regression test for CSHARP-3197.
-    public class ConsecutiveSelectProjectionStagesTests : LinqIntegrationTest<ConsecutiveSelectProjectionStagesTests.ClassFixture>
+    public ConsecutiveSelectProjectionStagesTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public ConsecutiveSelectProjectionStagesTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void Select_select_should_work()
-        {
-            var collection = Fixture.Collection;
+    [Fact]
+    public void Select_select_should_work()
+    {
+        var collection = Fixture.Collection;
 
-            var queryable = collection
-                .AsQueryable()
-                .Select(i => new { A = i.Age })
-                .Select(i => new { B = i.A });
+        var queryable = collection
+            .AsQueryable()
+            .Select(i => new { A = i.Age })
+            .Select(i => new { B = i.A });
 
-            var stages = Translate(collection, queryable);
-            AssertStages(
-                stages,
-                "{ $project : { A : '$Age', _id : 0 } }",
-                "{ $project : { B : '$A', _id : 0 } }");
+        var stages = Translate(collection, queryable);
+        AssertStages(
+            stages,
+            "{ $project : { A : '$Age', _id : 0 } }",
+            "{ $project : { B : '$A', _id : 0 } }");
 
-            var result = queryable.Single();
-            result.Should().Be(new { B = 42 });
-        }
+        var result = queryable.Single();
+        result.Should().Be(new { B = 42 });
+    }
 
-        public class Person
-        {
-            public int Id { get; set; }
-            public int Age { get; set; }
-        }
+    public class Person
+    {
+        public int Id { get; set; }
+        public int Age { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<Person>
-        {
-            protected override IEnumerable<Person> InitialData =>
-            [
-                new Person { Id = 1, Age = 42 }
-            ];
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<Person>
+    {
+        protected override IEnumerable<Person> InitialData =>
+        [
+            new Person { Id = 1, Age = 42 }
+        ];
     }
 }

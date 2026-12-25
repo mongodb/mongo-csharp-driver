@@ -15,31 +15,29 @@
 
 using System;
 
-namespace MongoDB.Driver.GridFS
+namespace MongoDB.Driver.GridFS;
+
+/// <summary>
+/// Represents a GridFS exception.
+/// </summary>
+public class GridFSException : MongoException
 {
     /// <summary>
-    /// Represents a GridFS exception.
+    /// Initializes a new instance of the <see cref="GridFSException"/> class.
     /// </summary>
-    public class GridFSException : MongoException
+    /// <param name="message">The error message.</param>
+    public GridFSException(string message)
+        : base(message)
     {
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GridFSException"/> class.
-        /// </summary>
-        /// <param name="message">The error message.</param>
-        public GridFSException(string message)
-            : base(message)
-        {
-        }
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GridFSException"/> class.
-        /// </summary>
-        /// <param name="message">The error message.</param>
-        /// <param name="innerException">The inner exception.</param>
-        public GridFSException(string message, Exception innerException)
-            : base(message, innerException)
-        {
-        }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="GridFSException"/> class.
+    /// </summary>
+    /// <param name="message">The error message.</param>
+    /// <param name="innerException">The inner exception.</param>
+    public GridFSException(string message, Exception innerException)
+        : base(message, innerException)
+    {
     }
 }

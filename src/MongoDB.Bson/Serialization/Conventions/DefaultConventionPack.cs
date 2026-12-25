@@ -15,54 +15,48 @@
 
 using System.Collections.Generic;
 
-namespace MongoDB.Bson.Serialization.Conventions
+namespace MongoDB.Bson.Serialization.Conventions;
+
+/// <summary>
+/// Convention pack of defaults.
+/// </summary>
+public class DefaultConventionPack : IConventionPack
 {
+    private static readonly IConventionPack s_defaultConventionPack = new DefaultConventionPack(BsonSerializationDomain.Default);
+
+    private readonly IEnumerable<IConvention> _conventions;
+
     /// <summary>
-    /// Convention pack of defaults.
+    /// Initializes a new instance of the <see cref="DefaultConventionPack" /> class.
     /// </summary>
-    public class DefaultConventionPack : IConventionPack
+    internal DefaultConventionPack(IBsonSerializationDomain serializationDomain)
     {
-        // private static fields
-        private static readonly IConventionPack __defaultConventionPack = new DefaultConventionPack(BsonSerializationDomain.Default);
-
-        // private fields
-        private readonly IEnumerable<IConvention> _conventions;
-
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="DefaultConventionPack" /> class.
-        /// </summary>
-        internal DefaultConventionPack(IBsonSerializationDomain serializationDomain)
+        _conventions = new List<IConvention>
         {
-            _conventions = new List<IConvention>
-            {
-                new ReadWriteMemberFinderConvention(),
-                new NamedIdMemberConvention(new [] { "Id", "id", "_id" }),
-                new NamedExtraElementsMemberConvention(new [] { "ExtraElements" }),
-                new IgnoreExtraElementsConvention(false),
-                new ImmutableTypeClassMapConvention(),
-                new NamedParameterCreatorMapConvention(),
-                new StringObjectIdIdGeneratorConvention(), // should be before LookupIdGeneratorConvention
-                new LookupIdGeneratorConvention(serializationDomain)
-            };
-        }
+            new ReadWriteMemberFinderConvention(),
+            new NamedIdMemberConvention(new [] { "Id", "id", "_id" }),
+            new NamedExtraElementsMemberConvention(new [] { "ExtraElements" }),
+            new IgnoreExtraElementsConvention(false),
+            new ImmutableTypeClassMapConvention(),
+            new NamedParameterCreatorMapConvention(),
+            new StringObjectIdIdGeneratorConvention(), // should be before LookupIdGeneratorConvention
+            new LookupIdGeneratorConvention(serializationDomain)
+        };
+    }
 
-        // public static properties
-        /// <summary>
-        /// Gets the instance.
-        /// </summary>
-        public static IConventionPack Instance
-        {
-            get { return __defaultConventionPack; }
-        }
+    /// <summary>
+    /// Gets the instance.
+    /// </summary>
+    public static IConventionPack Instance
+    {
+        get { return s_defaultConventionPack; }
+    }
 
-        // public properties
-        /// <summary>
-        /// Gets the conventions.
-        /// </summary>
-        public IEnumerable<IConvention> Conventions
-        {
-            get { return _conventions; }
-        }
+    /// <summary>
+    /// Gets the conventions.
+    /// </summary>
+    public IEnumerable<IConvention> Conventions
+    {
+        get { return _conventions; }
     }
 }

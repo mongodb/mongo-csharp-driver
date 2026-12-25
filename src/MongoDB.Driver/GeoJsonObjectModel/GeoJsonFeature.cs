@@ -17,78 +17,74 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver.GeoJsonObjectModel.Serializers;
 
-namespace MongoDB.Driver.GeoJsonObjectModel
+namespace MongoDB.Driver.GeoJsonObjectModel;
+
+/// <summary>
+/// Represents a GeoJson Feature object.
+/// </summary>
+/// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
+[BsonSerializer(typeof(GeoJsonFeatureSerializer<>))]
+public class GeoJsonFeature<TCoordinates> : GeoJsonObject<TCoordinates> where TCoordinates : GeoJsonCoordinates
 {
+    private readonly GeoJsonGeometry<TCoordinates> _geometry;
+    private readonly BsonValue _id;
+    private readonly BsonDocument _properties;
+
     /// <summary>
-    /// Represents a GeoJson Feature object.
+    /// Initializes a new instance of the <see cref="GeoJsonFeature{TCoordinates}"/> class.
     /// </summary>
-    /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
-    [BsonSerializer(typeof(GeoJsonFeatureSerializer<>))]
-    public class GeoJsonFeature<TCoordinates> : GeoJsonObject<TCoordinates> where TCoordinates : GeoJsonCoordinates
+    /// <param name="geometry">The geometry.</param>
+    public GeoJsonFeature(GeoJsonGeometry<TCoordinates> geometry)
+        : this(null, geometry)
     {
-        // private fields
-        private readonly GeoJsonGeometry<TCoordinates> _geometry;
-        private readonly BsonValue _id;
-        private readonly BsonDocument _properties;
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJsonFeature{TCoordinates}"/> class.
-        /// </summary>
-        /// <param name="geometry">The geometry.</param>
-        public GeoJsonFeature(GeoJsonGeometry<TCoordinates> geometry)
-            : this(null, geometry)
+    /// <summary>
+    /// Initializes a new instance of the <see cref="GeoJsonFeature{TCoordinates}"/> class.
+    /// </summary>
+    /// <param name="args">The additional args.</param>
+    /// <param name="geometry">The geometry.</param>
+    public GeoJsonFeature(GeoJsonFeatureArgs<TCoordinates> args, GeoJsonGeometry<TCoordinates> geometry)
+        : base(args)
+    {
+        _geometry = geometry;
+
+        if (args != null)
         {
+            _id = args.Id;
+            _properties = args.Properties;
         }
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJsonFeature{TCoordinates}"/> class.
-        /// </summary>
-        /// <param name="args">The additional args.</param>
-        /// <param name="geometry">The geometry.</param>
-        public GeoJsonFeature(GeoJsonFeatureArgs<TCoordinates> args, GeoJsonGeometry<TCoordinates> geometry)
-            : base(args)
-        {
-            _geometry = geometry;
+    /// <summary>
+    /// Gets the geometry.
+    /// </summary>
+    public GeoJsonGeometry<TCoordinates> Geometry
+    {
+        get { return _geometry; }
+    }
 
-            if (args != null)
-            {
-                _id = args.Id;
-                _properties = args.Properties;
-            }
-        }
+    /// <summary>
+    /// Gets the id.
+    /// </summary>
+    public BsonValue Id
+    {
+        get { return _id; }
+    }
 
-        // public properties
-        /// <summary>
-        /// Gets the geometry.
-        /// </summary>
-        public GeoJsonGeometry<TCoordinates> Geometry
-        {
-            get { return _geometry; }
-        }
+    /// <summary>
+    /// Gets the properties.
+    /// </summary>
+    public BsonDocument Properties
+    {
+        get { return _properties; }
+    }
 
-        /// <summary>
-        /// Gets the id.
-        /// </summary>
-        public BsonValue Id
-        {
-            get { return _id; }
-        }
-
-        /// <summary>
-        /// Gets the properties.
-        /// </summary>
-        public BsonDocument Properties
-        {
-            get { return _properties; }
-        }
-
-        /// <summary>
-        /// Gets the type of the GeoJson object.
-        /// </summary>
-        public override GeoJsonObjectType Type
-        {
-            get { return GeoJsonObjectType.Feature; }
-        }
+    /// <summary>
+    /// Gets the type of the GeoJson object.
+    /// </summary>
+    public override GeoJsonObjectType Type
+    {
+        get { return GeoJsonObjectType.Feature; }
     }
 }

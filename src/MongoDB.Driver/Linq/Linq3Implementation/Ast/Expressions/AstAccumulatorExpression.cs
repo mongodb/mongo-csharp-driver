@@ -13,9 +13,8 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions
+namespace MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
+
+internal abstract class AstAccumulatorExpression : AstExpression
 {
-    internal abstract class AstAccumulatorExpression : AstExpression
-    {
-    }
 }

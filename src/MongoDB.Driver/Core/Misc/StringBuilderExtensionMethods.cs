@@ -16,28 +16,27 @@
 using System;
 using System.Text;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Driver.Core.Misc;
+
+internal static class StringBuilderExtensionMethods
 {
-    internal static class StringBuilderExtensionMethods
+    public static StringBuilder AppendIf(this StringBuilder sb, bool condition, string value)
     {
-        public static StringBuilder AppendIf(this StringBuilder sb, bool condition, string value)
+        if (condition)
         {
-            if (condition)
-            {
-                return sb.Append(value);
-            }
-
-            return sb;
+            return sb.Append(value);
         }
 
-        public static StringBuilder AppendFormatIf(this StringBuilder sb, bool condition, string format, params object[] args)
-        {
-            if (condition)
-            {
-                return sb.AppendFormat(format, args);
-            }
+        return sb;
+    }
 
-            return sb;
+    public static StringBuilder AppendFormatIf(this StringBuilder sb, bool condition, string format, params object[] args)
+    {
+        if (condition)
+        {
+            return sb.AppendFormat(format, args);
         }
+
+        return sb;
     }
 }

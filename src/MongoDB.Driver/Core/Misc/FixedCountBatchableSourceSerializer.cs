@@ -17,69 +17,65 @@ using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver.Core.Misc
+namespace MongoDB.Driver.Core.Misc;
+
+/// <summary>
+/// A serializer for BatchableSource that serializes a fixed count of items.
+/// </summary>
+/// <typeparam name="TItem">The type of the items.</typeparam>
+public class FixedCountBatchableSourceSerializer<TItem> : SerializerBase<BatchableSource<TItem>>
 {
+    private readonly int _count;
+    private readonly IElementNameValidator _itemElementNameValidator;
+    private readonly IBsonSerializer<TItem> _itemSerializer;
+
     /// <summary>
-    /// A serializer for BatchableSource that serializes a fixed count of items.
+    /// Initializes a new instance of the <see cref="FixedCountBatchableSourceSerializer{TITem}" /> class.
     /// </summary>
-    /// <typeparam name="TItem">The type of the items.</typeparam>
-    public class FixedCountBatchableSourceSerializer<TItem> : SerializerBase<BatchableSource<TItem>>
+    /// <param name="itemSerializer">The item serializer.</param>
+    /// <param name="itemElementNameValidator">The item element name validator.</param>
+    /// <param name="count">The count.</param>
+    public FixedCountBatchableSourceSerializer(IBsonSerializer<TItem> itemSerializer, IElementNameValidator itemElementNameValidator, int count)
     {
-        // private fields
-        private readonly int _count;
-        private readonly IElementNameValidator _itemElementNameValidator;
-        private readonly IBsonSerializer<TItem> _itemSerializer;
+        _itemSerializer = Ensure.IsNotNull(itemSerializer, nameof(itemSerializer));
+        _itemElementNameValidator = Ensure.IsNotNull(itemElementNameValidator, nameof(itemElementNameValidator));
+        _count = Ensure.IsBetween(count, 0, int.MaxValue, nameof(count));
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="FixedCountBatchableSourceSerializer{TITem}" /> class.
-        /// </summary>
-        /// <param name="itemSerializer">The item serializer.</param>
-        /// <param name="itemElementNameValidator">The item element name validator.</param>
-        /// <param name="count">The count.</param>
-        public FixedCountBatchableSourceSerializer(IBsonSerializer<TItem> itemSerializer, IElementNameValidator itemElementNameValidator, int count)
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return
+            base.Equals(obj) &&
+            obj is FixedCountBatchableSourceSerializer<TItem> other &&
+            _count.Equals(other._count) &&
+            object.Equals(_itemElementNameValidator, other._itemElementNameValidator) &&
+            object.Equals(_itemSerializer, other._itemSerializer);
+    }
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => 0;
+
+    /// <inheritdoc />
+    public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, BatchableSource<TItem> value)
+    {
+        Ensure.IsNotNull(value, nameof(value));
+        var writer = context.Writer;
+
+        writer.PushElementNameValidator(_itemElementNameValidator);
+        try
         {
-            _itemSerializer = Ensure.IsNotNull(itemSerializer, nameof(itemSerializer));
-            _itemElementNameValidator = Ensure.IsNotNull(itemElementNameValidator, nameof(itemElementNameValidator));
-            _count = Ensure.IsBetween(count, 0, int.MaxValue, nameof(count));
-        }
-
-        // public methods
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
-        {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return
-                base.Equals(obj) &&
-                obj is FixedCountBatchableSourceSerializer<TItem> other &&
-                _count.Equals(other._count) &&
-                object.Equals(_itemElementNameValidator, other._itemElementNameValidator) &&
-                object.Equals(_itemSerializer, other._itemSerializer);
-        }
-
-        /// <inheritdoc/>
-        public override int GetHashCode() => 0;
-
-        /// <inheritdoc />
-        public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, BatchableSource<TItem> value)
-        {
-            Ensure.IsNotNull(value, nameof(value));
-            var writer = context.Writer;
-
-            writer.PushElementNameValidator(_itemElementNameValidator);
-            try
+            for (var i = 0; i < _count; i++)
             {
-                for (var i = 0; i < _count; i++)
-                {
-                    var item = value.Items[value.Offset + i];
-                    _itemSerializer.Serialize(context, item);
-                }
+                var item = value.Items[value.Offset + i];
+                _itemSerializer.Serialize(context, item);
             }
-            finally
-            {
-                writer.PopElementNameValidator();
-            }
+        }
+        finally
+        {
+            writer.PopElementNameValidator();
         }
     }
 }

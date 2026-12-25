@@ -28,134 +28,131 @@ using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+[Trait("Category", "Integration")]
+public class AsyncCursorTests
 {
-    [Trait("Category", "Integration")]
-    public class AsyncCursorTests
+    [Theory]
+    [ParameterAttributeData]
+    public void Cursor_should_not_throw_exception_after_double_close([Values(false, true)] bool async)
     {
-        //public methods
-        [Theory]
-        [ParameterAttributeData]
-        public void Cursor_should_not_throw_exception_after_double_close([Values(false, true)] bool async)
+        RequireServer.Check();
+
+        string testCollectionName = "test";
+        string testDatabaseName = "test";
+        var client = DriverTestConfiguration.Client;
+        DropCollection(client, testDatabaseName, testCollectionName);
+        var collection = client.GetDatabase(testDatabaseName).GetCollection<BsonDocument>(testCollectionName);
+        collection.InsertOne(new BsonDocument("key", "value1"));
+        collection.InsertOne(new BsonDocument("key", "value2"));
+
+        var cursor = collection.Find(FilterDefinition<BsonDocument>.Empty, new FindOptions { BatchSize = 1 }).ToCursor().As<AsyncCursor<BsonDocument>>();
+        if (async)
         {
-            RequireServer.Check();
-
-            string testCollectionName = "test";
-            string testDatabaseName = "test";
-            var client = DriverTestConfiguration.Client;
-            DropCollection(client, testDatabaseName, testCollectionName);
-            var collection = client.GetDatabase(testDatabaseName).GetCollection<BsonDocument>(testCollectionName);
-            collection.InsertOne(new BsonDocument("key", "value1"));
-            collection.InsertOne(new BsonDocument("key", "value2"));
-
-            var cursor = collection.Find(FilterDefinition<BsonDocument>.Empty, new FindOptions { BatchSize = 1 }).ToCursor().As<AsyncCursor<BsonDocument>>();
-            if (async)
-            {
-                cursor.CloseAsync().Wait();
-                cursor.CloseAsync().Wait();
-            }
-            else
-            {
-                cursor.Close();
-                cursor.Close();
-            }
+            cursor.CloseAsync().Wait();
+            cursor.CloseAsync().Wait();
         }
-
-        [Fact]
-        public void KillCursor_should_actually_work()
+        else
         {
-            RequireServer.Check();
-            var eventCapturer = new EventCapturer().Capture<CommandSucceededEvent>(x => x.CommandName.Equals("killCursors"));
-            using (var client = DriverTestConfiguration.CreateMongoClient(eventCapturer))
-            {
-                IAsyncCursor<BsonDocument> cursor;
-                var database = client.GetDatabase("test");
-                var collection = database.GetCollection<BsonDocument>(GetType().Name);
-                var documents = new List<BsonDocument>();
-                for (int i = 0; i < 1000; i++)
-                {
-                    documents.Add(new BsonDocument("x", i));
-                }
-
-                collection.InsertMany(documents);
-                cursor = collection.FindSync("{}");
-                cursor.MoveNext();
-
-                var cursorId = ((AsyncCursor<BsonDocument>)cursor)._cursorId();
-                cursorId.Should().NotBe(0);
-                cursor.Dispose();
-
-                var desiredResult = BsonDocument.Parse($"{{ \"cursorsKilled\" : [{cursorId}], \"cursorsNotFound\" : [], " +
-                    $"\"cursorsAlive\" : [], \"cursorsUnknown\" : [], \"ok\" : 1.0 }}");
-                var result = ((CommandSucceededEvent)eventCapturer.Events[0]).Reply;
-                result.IsSameOrEqualTo(desiredResult);
-            }
+            cursor.Close();
+            cursor.Close();
         }
+    }
 
-        [Fact]
-        public void Tailable_cursor_should_be_able_to_be_cancelled_from_a_different_thread_with_expected_result()
+    [Fact]
+    public void KillCursor_should_actually_work()
+    {
+        RequireServer.Check();
+        var eventCapturer = new EventCapturer().Capture<CommandSucceededEvent>(x => x.CommandName.Equals("killCursors"));
+        using (var client = DriverTestConfiguration.CreateMongoClient(eventCapturer))
         {
-            RequireServer.Check();
-
-            string testCollectionName = "test";
-            string testDatabaseName = "test";
-
-            var client = DriverTestConfiguration.Client;
-            var database = client.GetDatabase(testDatabaseName);
-            var collection = database.GetCollection<BsonDocument>(testCollectionName);
-
-            DropCollection(client, testDatabaseName, testCollectionName);
-            var createCollectionOptions = new CreateCollectionOptions()
+            IAsyncCursor<BsonDocument> cursor;
+            var database = client.GetDatabase("test");
+            var collection = database.GetCollection<BsonDocument>(GetType().Name);
+            var documents = new List<BsonDocument>();
+            for (int i = 0; i < 1000; i++)
             {
-                Capped = true,
-                MaxSize = 1000
+                documents.Add(new BsonDocument("x", i));
+            }
+
+            collection.InsertMany(documents);
+            cursor = collection.FindSync("{}");
+            cursor.MoveNext();
+
+            var cursorId = ((AsyncCursor<BsonDocument>)cursor)._cursorId();
+            cursorId.Should().NotBe(0);
+            cursor.Dispose();
+
+            var desiredResult = BsonDocument.Parse($"{{ \"cursorsKilled\" : [{cursorId}], \"cursorsNotFound\" : [], " +
+                $"\"cursorsAlive\" : [], \"cursorsUnknown\" : [], \"ok\" : 1.0 }}");
+            var result = ((CommandSucceededEvent)eventCapturer.Events[0]).Reply;
+            result.IsSameOrEqualTo(desiredResult);
+        }
+    }
+
+    [Fact]
+    public void Tailable_cursor_should_be_able_to_be_cancelled_from_a_different_thread_with_expected_result()
+    {
+        RequireServer.Check();
+
+        string testCollectionName = "test";
+        string testDatabaseName = "test";
+
+        var client = DriverTestConfiguration.Client;
+        var database = client.GetDatabase(testDatabaseName);
+        var collection = database.GetCollection<BsonDocument>(testCollectionName);
+
+        DropCollection(client, testDatabaseName, testCollectionName);
+        var createCollectionOptions = new CreateCollectionOptions()
+        {
+            Capped = true,
+            MaxSize = 1000
+        };
+        database.CreateCollection(testCollectionName, createCollectionOptions);
+        collection.InsertOne(new BsonDocument()); // tailable cursors don't work on an empty collection
+
+        using (var cancellationTokenSource = new CancellationTokenSource())
+        {
+            var findOptions = new FindOptions<BsonDocument>()
+            {
+                BatchSize = 1,
+                CursorType = CursorType.TailableAwait
             };
-            database.CreateCollection(testCollectionName, createCollectionOptions);
-            collection.InsertOne(new BsonDocument()); // tailable cursors don't work on an empty collection
+            var cursor = collection.FindSync(FilterDefinition<BsonDocument>.Empty, findOptions);
+            var enumerator = cursor.ToEnumerable(cancellationTokenSource.Token).GetEnumerator();
 
-            using (var cancellationTokenSource = new CancellationTokenSource())
+            var semaphore = new SemaphoreSlim(0);
+            var thread = new Thread(() =>
             {
-                var findOptions = new FindOptions<BsonDocument>()
+                semaphore.Wait();
+                cancellationTokenSource.Cancel();
+            });
+            thread.Start();
+
+            var exception = Record.Exception((Action)(() =>
+            {
+                while (true)
                 {
-                    BatchSize = 1,
-                    CursorType = CursorType.TailableAwait
-                };
-                var cursor = collection.FindSync(FilterDefinition<BsonDocument>.Empty, findOptions);
-                var enumerator = cursor.ToEnumerable(cancellationTokenSource.Token).GetEnumerator();
+                    _ = enumerator.MoveNext();
+                    semaphore.Release(1);
+                }
+            }));
 
-                var semaphore = new SemaphoreSlim(0);
-                var thread = new Thread(() =>
-                {
-                    semaphore.Wait();
-                    cancellationTokenSource.Cancel();
-                });
-                thread.Start();
-
-                var exception = Record.Exception((Action)(() =>
-                {
-                    while (true)
-                    {
-                        _ = enumerator.MoveNext();
-                        semaphore.Release(1);
-                    }
-                }));
-
-                exception.Should().BeAssignableTo<OperationCanceledException>();
-            }
-        }
-
-        //private methods
-        private void DropCollection(IMongoClient client, string databaseName, string collectionName)
-        {
-            client.GetDatabase(databaseName).DropCollection(collectionName);
+            exception.Should().BeAssignableTo<OperationCanceledException>();
         }
     }
 
-    internal static class AsyncCursorReflector
+    private void DropCollection(IMongoClient client, string databaseName, string collectionName)
     {
-        public static int? _batchSize(this AsyncCursor<BsonDocument> obj) => (int?)Reflector.GetFieldValue(obj, nameof(_batchSize));
-
-        public static long _cursorId(this AsyncCursor<BsonDocument> obj) =>
-            (long)Reflector.GetFieldValue(obj, nameof(_cursorId));
+        client.GetDatabase(databaseName).DropCollection(collectionName);
     }
+}
+
+internal static class AsyncCursorReflector
+{
+    public static int? _batchSize(this AsyncCursor<BsonDocument> obj) => (int?)Reflector.GetFieldValue(obj, nameof(_batchSize));
+
+    public static long _cursorId(this AsyncCursor<BsonDocument> obj) =>
+        (long)Reflector.GetFieldValue(obj, nameof(_cursorId));
 }

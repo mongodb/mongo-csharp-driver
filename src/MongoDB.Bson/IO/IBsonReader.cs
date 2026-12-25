@@ -15,245 +15,242 @@
 
 using System;
 
-namespace MongoDB.Bson.IO
+namespace MongoDB.Bson.IO;
+
+/// <summary>
+/// Represents a BSON reader.
+/// </summary>
+public interface IBsonReader : IDisposable
 {
     /// <summary>
-    /// Represents a BSON reader.
+    /// Gets the current BsonType.
     /// </summary>
-    public interface IBsonReader : IDisposable
-    {
-        // properties
-        /// <summary>
-        /// Gets the current BsonType.
-        /// </summary>
-        BsonType CurrentBsonType { get; }
+    BsonType CurrentBsonType { get; }
 
-        /// <summary>
-        /// Gets the current state of the reader.
-        /// </summary>
-        BsonReaderState State { get; }
+    /// <summary>
+    /// Gets the current state of the reader.
+    /// </summary>
+    BsonReaderState State { get; }
 
-        // methods
-        /// <summary>
-        /// Closes the reader.
-        /// </summary>
-        void Close();
+    /// <summary>
+    /// Closes the reader.
+    /// </summary>
+    void Close();
 
-        /// <summary>
-        /// Gets a bookmark to the reader's current position and state.
-        /// </summary>
-        /// <returns>A bookmark.</returns>
-        BsonReaderBookmark GetBookmark();
+    /// <summary>
+    /// Gets a bookmark to the reader's current position and state.
+    /// </summary>
+    /// <returns>A bookmark.</returns>
+    BsonReaderBookmark GetBookmark();
 
-        /// <summary>
-        /// Gets the current BsonType (calls ReadBsonType if necessary).
-        /// </summary>
-        /// <returns>The current BsonType.</returns>
-        BsonType GetCurrentBsonType();
+    /// <summary>
+    /// Gets the current BsonType (calls ReadBsonType if necessary).
+    /// </summary>
+    /// <returns>The current BsonType.</returns>
+    BsonType GetCurrentBsonType();
 
-        /// <summary>
-        /// Determines whether this reader is at end of file.
-        /// </summary>
-        /// <returns>
-        /// Whether this reader is at end of file.
-        /// </returns>
-        bool IsAtEndOfFile();
+    /// <summary>
+    /// Determines whether this reader is at end of file.
+    /// </summary>
+    /// <returns>
+    /// Whether this reader is at end of file.
+    /// </returns>
+    bool IsAtEndOfFile();
 
-        /// <summary>
-        /// Pops the settings.
-        /// </summary>
-        void PopSettings();
+    /// <summary>
+    /// Pops the settings.
+    /// </summary>
+    void PopSettings();
 
-        /// <summary>
-        /// Pushes new settings for the reader.
-        /// </summary>
-        /// <param name="configurator">The settings configurator.</param>
-        void PushSettings(Action<BsonReaderSettings> configurator);
+    /// <summary>
+    /// Pushes new settings for the reader.
+    /// </summary>
+    /// <param name="configurator">The settings configurator.</param>
+    void PushSettings(Action<BsonReaderSettings> configurator);
 
-        /// <summary>
-        /// Reads BSON binary data from the reader.
-        /// </summary>
-        /// <returns>A BsonBinaryData.</returns>
-        BsonBinaryData ReadBinaryData();
+    /// <summary>
+    /// Reads BSON binary data from the reader.
+    /// </summary>
+    /// <returns>A BsonBinaryData.</returns>
+    BsonBinaryData ReadBinaryData();
 
-        /// <summary>
-        /// Reads a BSON boolean from the reader.
-        /// </summary>
-        /// <returns>A Boolean.</returns>
-        bool ReadBoolean();
+    /// <summary>
+    /// Reads a BSON boolean from the reader.
+    /// </summary>
+    /// <returns>A Boolean.</returns>
+    bool ReadBoolean();
 
-        /// <summary>
-        /// Reads a BsonType from the reader.
-        /// </summary>
-        /// <returns>A BsonType.</returns>
-        BsonType ReadBsonType();
+    /// <summary>
+    /// Reads a BsonType from the reader.
+    /// </summary>
+    /// <returns>A BsonType.</returns>
+    BsonType ReadBsonType();
 
-        /// <summary>
-        /// Reads BSON binary data from the reader.
-        /// </summary>
-        /// <returns>A byte array.</returns>
-        byte[] ReadBytes();
+    /// <summary>
+    /// Reads BSON binary data from the reader.
+    /// </summary>
+    /// <returns>A byte array.</returns>
+    byte[] ReadBytes();
 
-        /// <summary>
-        /// Reads a BSON DateTime from the reader.
-        /// </summary>
-        /// <returns>The number of milliseconds since the Unix epoch.</returns>
-        long ReadDateTime();
+    /// <summary>
+    /// Reads a BSON DateTime from the reader.
+    /// </summary>
+    /// <returns>The number of milliseconds since the Unix epoch.</returns>
+    long ReadDateTime();
 
-        /// <summary>
-        /// Reads a BSON Decimal128 from the reader.
-        /// </summary>
-        /// <returns>A <see cref="Decimal128" />.</returns>
-        Decimal128 ReadDecimal128();
+    /// <summary>
+    /// Reads a BSON Decimal128 from the reader.
+    /// </summary>
+    /// <returns>A <see cref="Decimal128" />.</returns>
+    Decimal128 ReadDecimal128();
 
-        /// <summary>
-        /// Reads a BSON Double from the reader.
-        /// </summary>
-        /// <returns>A Double.</returns>
-        double ReadDouble();
+    /// <summary>
+    /// Reads a BSON Double from the reader.
+    /// </summary>
+    /// <returns>A Double.</returns>
+    double ReadDouble();
 
-        /// <summary>
-        /// Reads the end of a BSON array from the reader.
-        /// </summary>
-        void ReadEndArray();
+    /// <summary>
+    /// Reads the end of a BSON array from the reader.
+    /// </summary>
+    void ReadEndArray();
 
-        /// <summary>
-        /// Reads the end of a BSON document from the reader.
-        /// </summary>
-        void ReadEndDocument();
+    /// <summary>
+    /// Reads the end of a BSON document from the reader.
+    /// </summary>
+    void ReadEndDocument();
 
-        /// <summary>
-        /// Reads a Guid from the reader.
-        /// </summary>
-        /// <returns>A Guid.</returns>
-        Guid ReadGuid();
+    /// <summary>
+    /// Reads a Guid from the reader.
+    /// </summary>
+    /// <returns>A Guid.</returns>
+    Guid ReadGuid();
 
-        /// <summary>
-        /// Reads a Guid with the specified representation from the reader.
-        /// </summary>
-        /// <param name="guidRepresentation">The Guid representation.</param>
-        /// <returns>A Guid.</returns>
-        Guid ReadGuid(GuidRepresentation guidRepresentation);
+    /// <summary>
+    /// Reads a Guid with the specified representation from the reader.
+    /// </summary>
+    /// <param name="guidRepresentation">The Guid representation.</param>
+    /// <returns>A Guid.</returns>
+    Guid ReadGuid(GuidRepresentation guidRepresentation);
 
-        /// <summary>
-        /// Reads a BSON Int32 from the reader.
-        /// </summary>
-        /// <returns>An Int32.</returns>
-        int ReadInt32();
+    /// <summary>
+    /// Reads a BSON Int32 from the reader.
+    /// </summary>
+    /// <returns>An Int32.</returns>
+    int ReadInt32();
 
-        /// <summary>
-        /// Reads a BSON Int64 from the reader.
-        /// </summary>
-        /// <returns>An Int64.</returns>
-        long ReadInt64();
+    /// <summary>
+    /// Reads a BSON Int64 from the reader.
+    /// </summary>
+    /// <returns>An Int64.</returns>
+    long ReadInt64();
 
-        /// <summary>
-        /// Reads a BSON JavaScript from the reader.
-        /// </summary>
-        /// <returns>A string.</returns>
-        string ReadJavaScript();
+    /// <summary>
+    /// Reads a BSON JavaScript from the reader.
+    /// </summary>
+    /// <returns>A string.</returns>
+    string ReadJavaScript();
 
-        /// <summary>
-        /// Reads a BSON JavaScript with scope from the reader (call ReadStartDocument next to read the scope).
-        /// </summary>
-        /// <returns>A string.</returns>
-        string ReadJavaScriptWithScope();
+    /// <summary>
+    /// Reads a BSON JavaScript with scope from the reader (call ReadStartDocument next to read the scope).
+    /// </summary>
+    /// <returns>A string.</returns>
+    string ReadJavaScriptWithScope();
 
-        /// <summary>
-        /// Reads a BSON MaxKey from the reader.
-        /// </summary>
-        void ReadMaxKey();
+    /// <summary>
+    /// Reads a BSON MaxKey from the reader.
+    /// </summary>
+    void ReadMaxKey();
 
-        /// <summary>
-        /// Reads a BSON MinKey from the reader.
-        /// </summary>
-        void ReadMinKey();
+    /// <summary>
+    /// Reads a BSON MinKey from the reader.
+    /// </summary>
+    void ReadMinKey();
 
-        /// <summary>
-        /// Reads the name of an element from the reader (using the provided name decoder).
-        /// </summary>
-        /// <param name="nameDecoder">The name decoder.</param>
-        /// <returns>
-        /// The name of the element.
-        /// </returns>
-        string ReadName(INameDecoder nameDecoder);
+    /// <summary>
+    /// Reads the name of an element from the reader (using the provided name decoder).
+    /// </summary>
+    /// <param name="nameDecoder">The name decoder.</param>
+    /// <returns>
+    /// The name of the element.
+    /// </returns>
+    string ReadName(INameDecoder nameDecoder);
 
-        /// <summary>
-        /// Reads a BSON null from the reader.
-        /// </summary>
-        void ReadNull();
+    /// <summary>
+    /// Reads a BSON null from the reader.
+    /// </summary>
+    void ReadNull();
 
-        /// <summary>
-        /// Reads a BSON ObjectId from the reader.
-        /// </summary>
-        /// <returns>An ObjectId.</returns>
-        ObjectId ReadObjectId();
+    /// <summary>
+    /// Reads a BSON ObjectId from the reader.
+    /// </summary>
+    /// <returns>An ObjectId.</returns>
+    ObjectId ReadObjectId();
 
-        /// <summary>
-        /// Reads a raw BSON array.
-        /// </summary>
-        /// <returns>The raw BSON array.</returns>
-        IByteBuffer ReadRawBsonArray();
+    /// <summary>
+    /// Reads a raw BSON array.
+    /// </summary>
+    /// <returns>The raw BSON array.</returns>
+    IByteBuffer ReadRawBsonArray();
 
-        /// <summary>
-        /// Reads a raw BSON document.
-        /// </summary>
-        /// <returns>The raw BSON document.</returns>
-        IByteBuffer ReadRawBsonDocument();
+    /// <summary>
+    /// Reads a raw BSON document.
+    /// </summary>
+    /// <returns>The raw BSON document.</returns>
+    IByteBuffer ReadRawBsonDocument();
 
-        /// <summary>
-        /// Reads a BSON regular expression from the reader.
-        /// </summary>
-        /// <returns>A BsonRegularExpression.</returns>
-        BsonRegularExpression ReadRegularExpression();
+    /// <summary>
+    /// Reads a BSON regular expression from the reader.
+    /// </summary>
+    /// <returns>A BsonRegularExpression.</returns>
+    BsonRegularExpression ReadRegularExpression();
 
-        /// <summary>
-        /// Reads the start of a BSON array.
-        /// </summary>
-        void ReadStartArray();
+    /// <summary>
+    /// Reads the start of a BSON array.
+    /// </summary>
+    void ReadStartArray();
 
-        /// <summary>
-        /// Reads the start of a BSON document.
-        /// </summary>
-        void ReadStartDocument();
+    /// <summary>
+    /// Reads the start of a BSON document.
+    /// </summary>
+    void ReadStartDocument();
 
-        /// <summary>
-        /// Reads a BSON string from the reader.
-        /// </summary>
-        /// <returns>A String.</returns>
-        string ReadString();
+    /// <summary>
+    /// Reads a BSON string from the reader.
+    /// </summary>
+    /// <returns>A String.</returns>
+    string ReadString();
 
-        /// <summary>
-        /// Reads a BSON symbol from the reader.
-        /// </summary>
-        /// <returns>A string.</returns>
-        string ReadSymbol();
+    /// <summary>
+    /// Reads a BSON symbol from the reader.
+    /// </summary>
+    /// <returns>A string.</returns>
+    string ReadSymbol();
 
-        /// <summary>
-        /// Reads a BSON timestamp from the reader.
-        /// </summary>
-        /// <returns>The combined timestamp/increment.</returns>
-        long ReadTimestamp();
+    /// <summary>
+    /// Reads a BSON timestamp from the reader.
+    /// </summary>
+    /// <returns>The combined timestamp/increment.</returns>
+    long ReadTimestamp();
 
-        /// <summary>
-        /// Reads a BSON undefined from the reader.
-        /// </summary>
-        void ReadUndefined();
+    /// <summary>
+    /// Reads a BSON undefined from the reader.
+    /// </summary>
+    void ReadUndefined();
 
-        /// <summary>
-        /// Returns the reader to previously bookmarked position and state.
-        /// </summary>
-        /// <param name="bookmark">The bookmark.</param>
-        void ReturnToBookmark(BsonReaderBookmark bookmark);
+    /// <summary>
+    /// Returns the reader to previously bookmarked position and state.
+    /// </summary>
+    /// <param name="bookmark">The bookmark.</param>
+    void ReturnToBookmark(BsonReaderBookmark bookmark);
 
-        /// <summary>
-        /// Skips the name (reader must be positioned on a name).
-        /// </summary>
-        void SkipName();
+    /// <summary>
+    /// Skips the name (reader must be positioned on a name).
+    /// </summary>
+    void SkipName();
 
-        /// <summary>
-        /// Skips the value (reader must be positioned on a value).
-        /// </summary>
-        void SkipValue();
-    }
+    /// <summary>
+    /// Skips the value (reader must be positioned on a value).
+    /// </summary>
+    void SkipValue();
 }

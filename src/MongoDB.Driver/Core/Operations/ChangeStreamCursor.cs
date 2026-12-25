@@ -23,279 +23,273 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Driver.Core.Bindings;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+/// <summary>
+/// A change stream cursor.
+/// </summary>
+/// <typeparam name="TDocument">The type of the output documents.</typeparam>
+/// <seealso cref="MongoDB.Driver.IAsyncCursor{TOutput}" />
+internal sealed class ChangeStreamCursor<TDocument> : IChangeStreamCursor<TDocument>
 {
+    private readonly IReadBinding _binding;
+    private readonly IChangeStreamOperation<TDocument> _changeStreamOperation;
+    private IEnumerable<TDocument> _current;
+    private IAsyncCursor<RawBsonDocument> _cursor;
+    private bool _disposed;
+    private BsonDocument _documentResumeToken;
+    private readonly IBsonSerializer<TDocument> _documentSerializer;
+    private readonly BsonTimestamp _initialOperationTime;
+    private readonly ICoreSessionHandle _session;
+    private BsonDocument _postBatchResumeToken;
+    private readonly BsonDocument _initialResumeAfter;
+    private readonly BsonDocument _initialStartAfter;
+    private readonly BsonTimestamp _initialStartAtOperationTime;
+    private readonly int _maxWireVersion;
+
+    /// <inheritdoc />
+    public IEnumerable<TDocument> Current => _current;
+
     /// <summary>
-    /// A change stream cursor.
+    /// Initializes a new instance of the <see cref="ChangeStreamCursor{TDocument}" /> class.
     /// </summary>
-    /// <typeparam name="TDocument">The type of the output documents.</typeparam>
-    /// <seealso cref="MongoDB.Driver.IAsyncCursor{TOutput}" />
-    internal sealed class ChangeStreamCursor<TDocument> : IChangeStreamCursor<TDocument>
+    /// <param name="cursor">The cursor.</param>
+    /// <param name="documentSerializer">The document serializer.</param>
+    /// <param name="binding">The binding.</param>
+    /// <param name="session">The session.</param>
+    /// <param name="changeStreamOperation">The change stream operation.</param>
+    /// <param name="aggregatePostBatchResumeToken">The post batch resume token from an aggregate command.</param>
+    /// <param name="initialOperationTime">The initial operation time.</param>
+    /// <param name="initialStartAfter">The start after value.</param>
+    /// <param name="initialResumeAfter">The resume after value.</param>
+    /// <param name="initialStartAtOperationTime">The start at operation time value.</param>
+    /// <param name="maxWireVersion">The maximum wire version.</param>
+    public ChangeStreamCursor(
+        IAsyncCursor<RawBsonDocument> cursor,
+        IBsonSerializer<TDocument> documentSerializer,
+        IReadBinding binding,
+        ICoreSessionHandle session,
+        IChangeStreamOperation<TDocument> changeStreamOperation,
+        BsonDocument aggregatePostBatchResumeToken,
+        BsonTimestamp initialOperationTime,
+        BsonDocument initialStartAfter,
+        BsonDocument initialResumeAfter,
+        BsonTimestamp initialStartAtOperationTime,
+        int maxWireVersion)
     {
-        // private fields
-        private readonly IReadBinding _binding;
-        private readonly IChangeStreamOperation<TDocument> _changeStreamOperation;
-        private IEnumerable<TDocument> _current;
-        private IAsyncCursor<RawBsonDocument> _cursor;
-        private bool _disposed;
-        private BsonDocument _documentResumeToken;
-        private readonly IBsonSerializer<TDocument> _documentSerializer;
-        private readonly BsonTimestamp _initialOperationTime;
-        private readonly ICoreSessionHandle _session;
-        private BsonDocument _postBatchResumeToken;
-        private readonly BsonDocument _initialResumeAfter;
-        private readonly BsonDocument _initialStartAfter;
-        private readonly BsonTimestamp _initialStartAtOperationTime;
-        private readonly int _maxWireVersion;
+        _cursor = Ensure.IsNotNull(cursor, nameof(cursor));
+        _documentSerializer = Ensure.IsNotNull(documentSerializer, nameof(documentSerializer));
+        _binding = Ensure.IsNotNull(binding, nameof(binding));
+        _changeStreamOperation = Ensure.IsNotNull(changeStreamOperation, nameof(changeStreamOperation));
+        _session = Ensure.IsNotNull(session, nameof(session));
+        _postBatchResumeToken = aggregatePostBatchResumeToken;
+        _initialOperationTime = initialOperationTime;
 
-        // public properties
-        /// <inheritdoc />
-        public IEnumerable<TDocument> Current => _current;
+        _initialStartAfter = initialStartAfter;
+        _initialResumeAfter = initialResumeAfter;
+        _initialStartAtOperationTime = initialStartAtOperationTime;
+        _maxWireVersion = Ensure.IsGreaterThanOrEqualToZero(maxWireVersion, nameof(maxWireVersion));
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ChangeStreamCursor{TDocument}" /> class.
-        /// </summary>
-        /// <param name="cursor">The cursor.</param>
-        /// <param name="documentSerializer">The document serializer.</param>
-        /// <param name="binding">The binding.</param>
-        /// <param name="session">The session.</param>
-        /// <param name="changeStreamOperation">The change stream operation.</param>
-        /// <param name="aggregatePostBatchResumeToken">The post batch resume token from an aggregate command.</param>
-        /// <param name="initialOperationTime">The initial operation time.</param>
-        /// <param name="initialStartAfter">The start after value.</param>
-        /// <param name="initialResumeAfter">The resume after value.</param>
-        /// <param name="initialStartAtOperationTime">The start at operation time value.</param>
-        /// <param name="maxWireVersion">The maximum wire version.</param>
-        public ChangeStreamCursor(
-            IAsyncCursor<RawBsonDocument> cursor,
-            IBsonSerializer<TDocument> documentSerializer,
-            IReadBinding binding,
-            ICoreSessionHandle session,
-            IChangeStreamOperation<TDocument> changeStreamOperation,
-            BsonDocument aggregatePostBatchResumeToken,
-            BsonTimestamp initialOperationTime,
-            BsonDocument initialStartAfter,
-            BsonDocument initialResumeAfter,
-            BsonTimestamp initialStartAtOperationTime,
-            int maxWireVersion)
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        if (!_disposed)
         {
-            _cursor = Ensure.IsNotNull(cursor, nameof(cursor));
-            _documentSerializer = Ensure.IsNotNull(documentSerializer, nameof(documentSerializer));
-            _binding = Ensure.IsNotNull(binding, nameof(binding));
-            _changeStreamOperation = Ensure.IsNotNull(changeStreamOperation, nameof(changeStreamOperation));
-            _session = Ensure.IsNotNull(session, nameof(session));
-            _postBatchResumeToken = aggregatePostBatchResumeToken;
-            _initialOperationTime = initialOperationTime;
-
-            _initialStartAfter = initialStartAfter;
-            _initialResumeAfter = initialResumeAfter;
-            _initialStartAtOperationTime = initialStartAtOperationTime;
-            _maxWireVersion = Ensure.IsGreaterThanOrEqualToZero(maxWireVersion, nameof(maxWireVersion));
+            _disposed = true;
+            _cursor.Dispose();
+            _binding.Dispose();
+            _session.Dispose();
         }
+    }
 
-        // public methods
-        /// <inheritdoc />
-        public void Dispose()
+    /// <inheritdoc/>
+    public async ValueTask DisposeAsync()
+    {
+        if (!_disposed)
         {
-            if (!_disposed)
+            _disposed = true;
+            await _cursor.DisposeAsync().ConfigureAwait(false);
+            _binding.Dispose();
+            _session.Dispose();
+        }
+    }
+
+    /// <inheritdoc/>
+    public BsonDocument GetResumeToken()
+    {
+        return
+            _postBatchResumeToken ??
+            _documentResumeToken ??
+            _initialStartAfter ??
+            _initialResumeAfter;
+    }
+
+    /// <inheritdoc/>
+    public bool MoveNext(CancellationToken cancellationToken = default(CancellationToken))
+    {
+        bool hasMore;
+        while (true)
+        {
+            try
             {
-                _disposed = true;
+                hasMore = _cursor.MoveNext(cancellationToken);
+                break;
+            }
+            catch (Exception ex) when (RetryabilityHelper.IsResumableChangeStreamException(ex, _maxWireVersion))
+            {
+                var newCursor = Resume(cancellationToken);
                 _cursor.Dispose();
-                _binding.Dispose();
-                _session.Dispose();
+                _cursor = newCursor;
             }
         }
 
-        /// <inheritdoc/>
-        public async ValueTask DisposeAsync()
+        ProcessBatch(hasMore);
+        return hasMore;
+    }
+
+    /// <inheritdoc/>
+    public async Task<bool> MoveNextAsync(CancellationToken cancellationToken = default(CancellationToken))
+    {
+        bool hasMore;
+        while (true)
         {
-            if (!_disposed)
+            try
             {
-                _disposed = true;
+                hasMore = await _cursor.MoveNextAsync(cancellationToken).ConfigureAwait(false);
+                break;
+            }
+            catch (Exception ex) when (RetryabilityHelper.IsResumableChangeStreamException(ex, _maxWireVersion))
+            {
+                var newCursor = await ResumeAsync(cancellationToken).ConfigureAwait(false);
                 await _cursor.DisposeAsync().ConfigureAwait(false);
-                _binding.Dispose();
-                _session.Dispose();
+                _cursor = newCursor;
             }
         }
 
-        /// <inheritdoc/>
-        public BsonDocument GetResumeToken()
+        ProcessBatch(hasMore);
+        return hasMore;
+    }
+
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2202:Do not dispose objects multiple times")]
+    private TDocument DeserializeDocument(RawBsonDocument rawDocument)
+    {
+        using (var stream = new ByteBufferStream(rawDocument.Slice, ownsBuffer: false))
+        using (var reader = new BsonBinaryReader(stream))
         {
-            return
-                _postBatchResumeToken ??
-                _documentResumeToken ??
-                _initialStartAfter ??
-                _initialResumeAfter;
+            var context = BsonDeserializationContext.CreateRoot(reader);
+            return _documentSerializer.Deserialize(context);
+        }
+    }
+
+    private IEnumerable<TDocument> DeserializeDocuments(IEnumerable<RawBsonDocument> rawDocuments)
+    {
+        var documents = new List<TDocument>();
+        RawBsonDocument lastRawDocument = null;
+
+        _postBatchResumeToken = ((ICursorBatchInfo)_cursor).PostBatchResumeToken;
+
+        foreach (var rawDocument in rawDocuments)
+        {
+            if (!rawDocument.Contains("_id"))
+            {
+                throw new MongoClientException("Cannot provide resume functionality when the resume token is missing.");
+            }
+
+            var document = DeserializeDocument(rawDocument);
+            documents.Add(document);
+
+            lastRawDocument = rawDocument;
         }
 
-        /// <inheritdoc/>
-        public bool MoveNext(CancellationToken cancellationToken = default(CancellationToken))
+        if (lastRawDocument != null)
         {
-            bool hasMore;
-            while (true)
-            {
-                try
-                {
-                    hasMore = _cursor.MoveNext(cancellationToken);
-                    break;
-                }
-                catch (Exception ex) when (RetryabilityHelper.IsResumableChangeStreamException(ex, _maxWireVersion))
-                {
-                    var newCursor = Resume(cancellationToken);
-                    _cursor.Dispose();
-                    _cursor = newCursor;
-                }
-            }
-
-            ProcessBatch(hasMore);
-            return hasMore;
+            _documentResumeToken = lastRawDocument["_id"].DeepClone().AsBsonDocument;
         }
 
-        /// <inheritdoc/>
-        public async Task<bool> MoveNextAsync(CancellationToken cancellationToken = default(CancellationToken))
-        {
-            bool hasMore;
-            while (true)
-            {
-                try
-                {
-                    hasMore = await _cursor.MoveNextAsync(cancellationToken).ConfigureAwait(false);
-                    break;
-                }
-                catch (Exception ex) when (RetryabilityHelper.IsResumableChangeStreamException(ex, _maxWireVersion))
-                {
-                    var newCursor = await ResumeAsync(cancellationToken).ConfigureAwait(false);
-                    await _cursor.DisposeAsync().ConfigureAwait(false);
-                    _cursor = newCursor;
-                }
-            }
+        return documents;
+    }
 
-            ProcessBatch(hasMore);
-            return hasMore;
+    private ResumeValues GetResumeValues()
+    {
+        if (_postBatchResumeToken != null)
+        {
+            return new ResumeValues { ResumeAfter = _postBatchResumeToken };
         }
 
-        // private methods
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2202:Do not dispose objects multiple times")]
-        private TDocument DeserializeDocument(RawBsonDocument rawDocument)
+        if (_documentResumeToken != null)
         {
-            using (var stream = new ByteBufferStream(rawDocument.Slice, ownsBuffer: false))
-            using (var reader = new BsonBinaryReader(stream))
-            {
-                var context = BsonDeserializationContext.CreateRoot(reader);
-                return _documentSerializer.Deserialize(context);
-            }
+            return new ResumeValues { ResumeAfter = _documentResumeToken };
         }
 
-        private IEnumerable<TDocument> DeserializeDocuments(IEnumerable<RawBsonDocument> rawDocuments)
+        if (_initialStartAfter != null)
         {
-            var documents = new List<TDocument>();
-            RawBsonDocument lastRawDocument = null;
-
-            _postBatchResumeToken = ((ICursorBatchInfo)_cursor).PostBatchResumeToken;
-
-            foreach (var rawDocument in rawDocuments)
-            {
-                if (!rawDocument.Contains("_id"))
-                {
-                    throw new MongoClientException("Cannot provide resume functionality when the resume token is missing.");
-                }
-
-                var document = DeserializeDocument(rawDocument);
-                documents.Add(document);
-
-                lastRawDocument = rawDocument;
-            }
-
-            if (lastRawDocument != null)
-            {
-                _documentResumeToken = lastRawDocument["_id"].DeepClone().AsBsonDocument;
-            }
-
-            return documents;
+            return new ResumeValues { ResumeAfter = _initialStartAfter };
         }
 
-        private ResumeValues GetResumeValues()
+        if (_initialResumeAfter != null)
         {
-            if (_postBatchResumeToken != null)
-            {
-                return new ResumeValues { ResumeAfter = _postBatchResumeToken };
-            }
-
-            if (_documentResumeToken != null)
-            {
-                return new ResumeValues { ResumeAfter = _documentResumeToken };
-            }
-
-            if (_initialStartAfter != null)
-            {
-                return new ResumeValues { ResumeAfter = _initialStartAfter };
-            }
-
-            if (_initialResumeAfter != null)
-            {
-                return new ResumeValues { ResumeAfter = _initialResumeAfter };
-            }
-
-            if (_initialStartAtOperationTime != null || _initialOperationTime != null)
-            {
-                return new ResumeValues { StartAtOperationTime = _initialStartAtOperationTime ?? _initialOperationTime };
-            }
-
-            return new ResumeValues { ResumeAfter = _initialResumeAfter, StartAfter = _initialStartAfter, StartAtOperationTime = _initialStartAtOperationTime };
+            return new ResumeValues { ResumeAfter = _initialResumeAfter };
         }
 
-        private void ProcessBatch(bool hasMore)
+        if (_initialStartAtOperationTime != null || _initialOperationTime != null)
         {
-            if (hasMore)
+            return new ResumeValues { StartAtOperationTime = _initialStartAtOperationTime ?? _initialOperationTime };
+        }
+
+        return new ResumeValues { ResumeAfter = _initialResumeAfter, StartAfter = _initialStartAfter, StartAtOperationTime = _initialStartAtOperationTime };
+    }
+
+    private void ProcessBatch(bool hasMore)
+    {
+        if (hasMore)
+        {
+            try
             {
-                try
+                _current = DeserializeDocuments(_cursor.Current);
+            }
+            finally
+            {
+                foreach (var rawDocument in _cursor.Current)
                 {
-                    _current = DeserializeDocuments(_cursor.Current);
-                }
-                finally
-                {
-                    foreach (var rawDocument in _cursor.Current)
-                    {
-                        rawDocument.Dispose();
-                    }
+                    rawDocument.Dispose();
                 }
             }
-            else
-            {
-                _current = null;
-            }
         }
-
-        private void ReconfigureOperationResumeValues()
+        else
         {
-            var resumeValues = GetResumeValues();
-            _changeStreamOperation.ResumeAfter = resumeValues.ResumeAfter;
-            _changeStreamOperation.StartAfter = resumeValues.StartAfter;
-            _changeStreamOperation.StartAtOperationTime = resumeValues.StartAtOperationTime;
+            _current = null;
         }
+    }
 
-        private IAsyncCursor<RawBsonDocument> Resume(CancellationToken cancellationToken)
-        {
-            ReconfigureOperationResumeValues();
-            // TODO: CSOT implement proper way to obtain the operationContext
-            using var operationContext = new OperationContext(_session, null, cancellationToken);
-            return _changeStreamOperation.Resume(operationContext, _binding);
-        }
+    private void ReconfigureOperationResumeValues()
+    {
+        var resumeValues = GetResumeValues();
+        _changeStreamOperation.ResumeAfter = resumeValues.ResumeAfter;
+        _changeStreamOperation.StartAfter = resumeValues.StartAfter;
+        _changeStreamOperation.StartAtOperationTime = resumeValues.StartAtOperationTime;
+    }
 
-        private async Task<IAsyncCursor<RawBsonDocument>> ResumeAsync(CancellationToken cancellationToken)
-        {
-            ReconfigureOperationResumeValues();
-            // TODO: CSOT implement proper way to obtain the operationContext
-            using var operationContext = new OperationContext(_session, null, cancellationToken);
-            return await _changeStreamOperation.ResumeAsync(operationContext, _binding).ConfigureAwait(false);
-        }
+    private IAsyncCursor<RawBsonDocument> Resume(CancellationToken cancellationToken)
+    {
+        ReconfigureOperationResumeValues();
+        // TODO: CSOT implement proper way to obtain the operationContext
+        using var operationContext = new OperationContext(_session, null, cancellationToken);
+        return _changeStreamOperation.Resume(operationContext, _binding);
+    }
 
-        internal struct ResumeValues
-        {
-            public BsonDocument ResumeAfter { get; set; }
-            public BsonDocument StartAfter { get; set; }
-            public BsonTimestamp StartAtOperationTime { get; set; }
-        }
+    private async Task<IAsyncCursor<RawBsonDocument>> ResumeAsync(CancellationToken cancellationToken)
+    {
+        ReconfigureOperationResumeValues();
+        // TODO: CSOT implement proper way to obtain the operationContext
+        using var operationContext = new OperationContext(_session, null, cancellationToken);
+        return await _changeStreamOperation.ResumeAsync(operationContext, _binding).ConfigureAwait(false);
+    }
+
+    internal struct ResumeValues
+    {
+        public BsonDocument ResumeAfter { get; set; }
+        public BsonDocument StartAfter { get; set; }
+        public BsonTimestamp StartAtOperationTime { get; set; }
     }
 }

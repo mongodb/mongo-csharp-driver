@@ -17,65 +17,63 @@ using System;
 using MongoDB.Driver.Core.Clusters;
 using MongoDB.Driver.Core.Configuration;
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Driver.Core.Events;
+
+/// <summary>
+/// Occurs after a cluster is opened.
+/// </summary>
+public struct ClusterOpenedEvent : IEvent
 {
+    private readonly ClusterId _clusterId;
+    private readonly ClusterSettings _clusterSettings;
+    private readonly TimeSpan _duration;
+    private readonly DateTime _timestamp;
+
     /// <summary>
-    /// Occurs after a cluster is opened.
+    /// Initializes a new instance of the <see cref="ClusterOpenedEvent"/> struct.
     /// </summary>
-    public struct ClusterOpenedEvent : IEvent
+    /// <param name="clusterId">The cluster identifier.</param>
+    /// <param name="clusterSettings">The cluster settings.</param>
+    /// <param name="duration">The duration of time it took to open the cluster.</param>
+    public ClusterOpenedEvent(ClusterId clusterId, ClusterSettings clusterSettings, TimeSpan duration)
     {
-        private readonly ClusterId _clusterId;
-        private readonly ClusterSettings _clusterSettings;
-        private readonly TimeSpan _duration;
-        private readonly DateTime _timestamp;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ClusterOpenedEvent"/> struct.
-        /// </summary>
-        /// <param name="clusterId">The cluster identifier.</param>
-        /// <param name="clusterSettings">The cluster settings.</param>
-        /// <param name="duration">The duration of time it took to open the cluster.</param>
-        public ClusterOpenedEvent(ClusterId clusterId, ClusterSettings clusterSettings, TimeSpan duration)
-        {
-            _clusterId = clusterId;
-            _clusterSettings = clusterSettings;
-            _duration = duration;
-            _timestamp = DateTime.UtcNow;
-        }
-
-        /// <summary>
-        /// Gets the cluster identifier.
-        /// </summary>
-        public ClusterId ClusterId
-        {
-            get { return _clusterId; }
-        }
-
-        /// <summary>
-        /// Gets the cluster settings.
-        /// </summary>
-        public ClusterSettings ClusterSettings
-        {
-            get { return _clusterSettings; }
-        }
-
-        /// <summary>
-        /// Gets the duration of time it took to open the cluster.
-        /// </summary>
-        public TimeSpan Duration
-        {
-            get { return _duration; }
-        }
-
-        /// <summary>
-        /// Gets the timestamp.
-        /// </summary>
-        public DateTime Timestamp
-        {
-            get { return _timestamp; }
-        }
-
-        // explicit interface implementations
-        EventType IEvent.Type => EventType.ClusterOpened;
+        _clusterId = clusterId;
+        _clusterSettings = clusterSettings;
+        _duration = duration;
+        _timestamp = DateTime.UtcNow;
     }
+
+    /// <summary>
+    /// Gets the cluster identifier.
+    /// </summary>
+    public ClusterId ClusterId
+    {
+        get { return _clusterId; }
+    }
+
+    /// <summary>
+    /// Gets the cluster settings.
+    /// </summary>
+    public ClusterSettings ClusterSettings
+    {
+        get { return _clusterSettings; }
+    }
+
+    /// <summary>
+    /// Gets the duration of time it took to open the cluster.
+    /// </summary>
+    public TimeSpan Duration
+    {
+        get { return _duration; }
+    }
+
+    /// <summary>
+    /// Gets the timestamp.
+    /// </summary>
+    public DateTime Timestamp
+    {
+        get { return _timestamp; }
+    }
+
+    EventType IEvent.Type => EventType.ClusterOpened;
 }

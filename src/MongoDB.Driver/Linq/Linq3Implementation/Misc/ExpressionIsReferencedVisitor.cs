@@ -16,45 +16,44 @@
 using System.Linq.Expressions;
 using ExpressionVisitor = System.Linq.Expressions.ExpressionVisitor;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Misc
+namespace MongoDB.Driver.Linq.Linq3Implementation.Misc;
+
+internal class ExpressionIsReferencedVisitor : ExpressionVisitor
 {
-    internal class ExpressionIsReferencedVisitor : ExpressionVisitor
+    #region static
+    public static bool IsReferenced(Expression node, Expression expression)
     {
-        #region static
-        public static bool IsReferenced(Expression node, Expression expression)
+        var visitor = new ExpressionIsReferencedVisitor(expression);
+        visitor.Visit(node);
+        return visitor.ExpressionIsReferenced;
+    }
+    #endregion
+
+    private readonly Expression _expression;
+    private bool _expressionIsReferenced;
+
+    public ExpressionIsReferencedVisitor(Expression expression)
+    {
+        _expression = expression;
+    }
+
+    public bool ExpressionIsReferenced => _expressionIsReferenced;
+
+    public override Expression Visit(Expression node)
+    {
+        // once we know the expression is referenced we can short circuit any further visiting
+        if (_expressionIsReferenced)
         {
-            var visitor = new ExpressionIsReferencedVisitor(expression);
-            visitor.Visit(node);
-            return visitor.ExpressionIsReferenced;
+            return node;
         }
-        #endregion
-
-        private readonly Expression _expression;
-        private bool _expressionIsReferenced;
-
-        public ExpressionIsReferencedVisitor(Expression expression)
+        else if (node == _expression)
         {
-            _expression = expression;
+            _expressionIsReferenced = true;
+            return node;
         }
-
-        public bool ExpressionIsReferenced => _expressionIsReferenced;
-
-        public override Expression Visit(Expression node)
+        else
         {
-            // once we know the expression is referenced we can short circuit any further visiting
-            if (_expressionIsReferenced)
-            {
-                return node;
-            }
-            else if (node == _expression)
-            {
-                _expressionIsReferenced = true;
-                return node;
-            }
-            else
-            {
-                return base.Visit(node);
-            }
+            return base.Visit(node);
         }
     }
 }

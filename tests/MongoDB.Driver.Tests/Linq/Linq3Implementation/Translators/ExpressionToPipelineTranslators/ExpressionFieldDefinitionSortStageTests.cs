@@ -18,37 +18,36 @@ using MongoDB.Bson;
 using MongoDB.Driver.TestHelpers;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators
+namespace MongoDB.Driver.Tests.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
+
+// Regression test for CSHARP-4499.
+public class ExpressionFieldDefinitionSortStageTests : LinqIntegrationTest<ExpressionFieldDefinitionSortStageTests.ClassFixture>
 {
-    // Regression test for CSHARP-4499.
-    public class ExpressionFieldDefinitionSortStageTests : LinqIntegrationTest<ExpressionFieldDefinitionSortStageTests.ClassFixture>
+    public ExpressionFieldDefinitionSortStageTests(ClassFixture fixture)
+        : base(fixture)
     {
-        public ExpressionFieldDefinitionSortStageTests(ClassFixture fixture)
-            : base(fixture)
-        {
-        }
+    }
 
-        [Fact]
-        public void ExpressionFieldDefinition_should_work()
-        {
-            var collection = Fixture.Collection;
-            var fieldDefinition = new ExpressionFieldDefinition<ConcreteClass, object>(x => x.InternalId);
+    [Fact]
+    public void ExpressionFieldDefinition_should_work()
+    {
+        var collection = Fixture.Collection;
+        var fieldDefinition = new ExpressionFieldDefinition<ConcreteClass, object>(x => x.InternalId);
 
-            var queryable = collection.Aggregate()
-                .Sort(Builders<ConcreteClass>.Sort.Ascending(fieldDefinition));
+        var queryable = collection.Aggregate()
+            .Sort(Builders<ConcreteClass>.Sort.Ascending(fieldDefinition));
 
-            var stages = Translate(collection, queryable);
-            AssertStages(stages, "{ $sort : { InternalId : 1 } }");
-        }
+        var stages = Translate(collection, queryable);
+        AssertStages(stages, "{ $sort : { InternalId : 1 } }");
+    }
 
-        public class ConcreteClass
-        {
-            public ObjectId InternalId { get; set; }
-        }
+    public class ConcreteClass
+    {
+        public ObjectId InternalId { get; set; }
+    }
 
-        public sealed class ClassFixture : MongoCollectionFixture<ConcreteClass>
-        {
-            protected override IEnumerable<ConcreteClass> InitialData => null;
-        }
+    public sealed class ClassFixture : MongoCollectionFixture<ConcreteClass>
+    {
+        protected override IEnumerable<ConcreteClass> InitialData => null;
     }
 }

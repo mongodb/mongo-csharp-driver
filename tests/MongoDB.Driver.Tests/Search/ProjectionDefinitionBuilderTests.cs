@@ -19,88 +19,87 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Attributes;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Search
+namespace MongoDB.Driver.Tests.Search;
+
+public class ProjectionDefinitionBuilderTests
 {
-    public class ProjectionDefinitionBuilderTests
+    [Fact]
+    public void MetaSearchHighlights()
     {
-        [Fact]
-        public void MetaSearchHighlights()
-        {
-            var subject = CreateSubject<BsonDocument>();
-            AssertRendered(subject.MetaSearchHighlights("a"), "{ a: { $meta: 'searchHighlights' } }");
+        var subject = CreateSubject<BsonDocument>();
+        AssertRendered(subject.MetaSearchHighlights("a"), "{ a: { $meta: 'searchHighlights' } }");
 
-            var subjectTyped = CreateSubject<SimplestPerson>();
-            AssertRendered(subjectTyped.MetaSearchHighlights(p => p.MetaField), "{ mf : { $meta: 'searchHighlights' } }");
-        }
+        var subjectTyped = CreateSubject<SimplestPerson>();
+        AssertRendered(subjectTyped.MetaSearchHighlights(p => p.MetaField), "{ mf : { $meta: 'searchHighlights' } }");
+    }
 
-        [Fact]
-        public void MetaSearchScore()
-        {
-            var subject = CreateSubject<BsonDocument>();
-            AssertRendered(subject.MetaSearchScore("a"), "{ a : { $meta: 'searchScore' } }");
+    [Fact]
+    public void MetaSearchScore()
+    {
+        var subject = CreateSubject<BsonDocument>();
+        AssertRendered(subject.MetaSearchScore("a"), "{ a : { $meta: 'searchScore' } }");
 
-            var subjectTyped = CreateSubject<SimplestPerson>();
-            AssertRendered(subjectTyped.MetaSearchScore(p => p.MetaField), "{ mf : { $meta: 'searchScore' } }");
-        }
+        var subjectTyped = CreateSubject<SimplestPerson>();
+        AssertRendered(subjectTyped.MetaSearchScore(p => p.MetaField), "{ mf : { $meta: 'searchScore' } }");
+    }
 
-        [Fact]
-        public void MetaSearchScoreDetails()
-        {
-            var subject = CreateSubject<BsonDocument>();
-            AssertRendered(subject.MetaSearchScoreDetails("a"), "{ a : { $meta: 'searchScoreDetails' } }");
+    [Fact]
+    public void MetaSearchScoreDetails()
+    {
+        var subject = CreateSubject<BsonDocument>();
+        AssertRendered(subject.MetaSearchScoreDetails("a"), "{ a : { $meta: 'searchScoreDetails' } }");
 
-            var subjectTyped = CreateSubject<SimplestPerson>();
-            AssertRendered(subjectTyped.MetaSearchScoreDetails(p => p.MetaField), "{ mf : { $meta: 'searchScoreDetails' } }");
-        }
+        var subjectTyped = CreateSubject<SimplestPerson>();
+        AssertRendered(subjectTyped.MetaSearchScoreDetails(p => p.MetaField), "{ mf : { $meta: 'searchScoreDetails' } }");
+    }
 
-        [Fact]
-        public void MetaSearchSequenceToken()
-        {
-            var subject = CreateSubject<BsonDocument>();
-            AssertRendered(subject.MetaSearchSequenceToken("a"), "{ a : { $meta: 'searchSequenceToken' } }");
+    [Fact]
+    public void MetaSearchSequenceToken()
+    {
+        var subject = CreateSubject<BsonDocument>();
+        AssertRendered(subject.MetaSearchSequenceToken("a"), "{ a : { $meta: 'searchSequenceToken' } }");
 
-            var subjectTyped = CreateSubject<SimplestPerson>();
-            AssertRendered(subjectTyped.MetaSearchSequenceToken(p => p.MetaField), "{ mf : { $meta: 'searchSequenceToken' } }");
-        }
+        var subjectTyped = CreateSubject<SimplestPerson>();
+        AssertRendered(subjectTyped.MetaSearchSequenceToken(p => p.MetaField), "{ mf : { $meta: 'searchSequenceToken' } }");
+    }
 
-        [Fact]
-        public void MetaVectorSearchScore()
-        {
-            var subject = CreateSubject<BsonDocument>();
-            AssertRendered(subject.MetaVectorSearchScore("a"), "{ a : { $meta: 'vectorSearchScore' } }");
+    [Fact]
+    public void MetaVectorSearchScore()
+    {
+        var subject = CreateSubject<BsonDocument>();
+        AssertRendered(subject.MetaVectorSearchScore("a"), "{ a : { $meta: 'vectorSearchScore' } }");
 
-            var subjectTyped = CreateSubject<SimplestPerson>();
-            AssertRendered(subjectTyped.MetaVectorSearchScore(p => p.MetaField), "{ mf : { $meta: 'vectorSearchScore' } }");
-        }
+        var subjectTyped = CreateSubject<SimplestPerson>();
+        AssertRendered(subjectTyped.MetaVectorSearchScore(p => p.MetaField), "{ mf : { $meta: 'vectorSearchScore' } }");
+    }
 
-        [Fact]
-        public void SearchMeta()
-        {
-            var subject = CreateSubject<BsonDocument>();
-            AssertRendered(subject.SearchMeta("a"), "{ a: '$$SEARCH_META' }");
+    [Fact]
+    public void SearchMeta()
+    {
+        var subject = CreateSubject<BsonDocument>();
+        AssertRendered(subject.SearchMeta("a"), "{ a: '$$SEARCH_META' }");
 
-            var subjectTyped = CreateSubject<SimplestPerson>();
-            AssertRendered(subjectTyped.SearchMeta(p => p.MetaField), "{ mf: '$$SEARCH_META' }");
-        }
+        var subjectTyped = CreateSubject<SimplestPerson>();
+        AssertRendered(subjectTyped.SearchMeta(p => p.MetaField), "{ mf: '$$SEARCH_META' }");
+    }
 
-        private void AssertRendered<TDocument>(ProjectionDefinition<TDocument> projection, string expected) =>
-            AssertRendered(projection, BsonDocument.Parse(expected));
+    private void AssertRendered<TDocument>(ProjectionDefinition<TDocument> projection, string expected) =>
+        AssertRendered(projection, BsonDocument.Parse(expected));
 
-        private void AssertRendered<TDocument>(ProjectionDefinition<TDocument> projection, BsonDocument expected)
-        {
-            var documentSerializer = BsonSerializer.SerializerRegistry.GetSerializer<TDocument>();
-            var renderedProjection = projection.Render(new(documentSerializer, BsonSerializer.SerializerRegistry));
+    private void AssertRendered<TDocument>(ProjectionDefinition<TDocument> projection, BsonDocument expected)
+    {
+        var documentSerializer = BsonSerializer.SerializerRegistry.GetSerializer<TDocument>();
+        var renderedProjection = projection.Render(new(documentSerializer, BsonSerializer.SerializerRegistry));
 
-            renderedProjection.Should().BeEquivalentTo(expected);
-        }
+        renderedProjection.Should().BeEquivalentTo(expected);
+    }
 
-        private ProjectionDefinitionBuilder<TDocument> CreateSubject<TDocument>() =>
-            new ProjectionDefinitionBuilder<TDocument>();
+    private ProjectionDefinitionBuilder<TDocument> CreateSubject<TDocument>() =>
+        new ProjectionDefinitionBuilder<TDocument>();
 
-        public class SimplestPerson
-        {
-            [BsonElement("mf")]
-            public string MetaField { get; set; }
-        }
+    public class SimplestPerson
+    {
+        [BsonElement("mf")]
+        public string MetaField { get; set; }
     }
 }

@@ -18,216 +18,207 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for a class that implements IEnumerable.
+/// </summary>
+/// <typeparam name="TValue">The type of the value.</typeparam>
+public sealed class EnumerableInterfaceImplementerSerializer<TValue> :
+    EnumerableInterfaceImplementerSerializerBase<TValue>,
+    IChildSerializerConfigurable
+        where TValue : IEnumerable, new()
 {
     /// <summary>
-    /// Represents a serializer for a class that implements IEnumerable.
+    /// Initializes a new instance of the <see cref="EnumerableInterfaceImplementerSerializer{TValue}"/> class.
     /// </summary>
-    /// <typeparam name="TValue">The type of the value.</typeparam>
-    public sealed class EnumerableInterfaceImplementerSerializer<TValue> :
-        EnumerableInterfaceImplementerSerializerBase<TValue>,
-        IChildSerializerConfigurable
-            where TValue : IEnumerable, new()
+    public EnumerableInterfaceImplementerSerializer()
     {
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="EnumerableInterfaceImplementerSerializer{TValue}"/> class.
-        /// </summary>
-        public EnumerableInterfaceImplementerSerializer()
-        {
-        }
+    }
 
-        internal EnumerableInterfaceImplementerSerializer(IBsonSerializationDomain serializationDomain)
-            : base(serializationDomain)
-        {
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="EnumerableInterfaceImplementerSerializer{TValue}"/> class.
-        /// </summary>
-        /// <param name="itemSerializer">The item serializer.</param>
-        public EnumerableInterfaceImplementerSerializer(IBsonSerializer itemSerializer)
-            : base(itemSerializer)
-        {
-        }
-
-        internal EnumerableInterfaceImplementerSerializer(IBsonSerializationDomain serializationDomain, IBsonSerializer itemSerializer)
-            : base(serializationDomain, itemSerializer)
-        {
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="EnumerableInterfaceImplementerSerializer{TValue}" /> class.
-        /// </summary>
-        /// <param name="serializerRegistry">The serializer registry.</param>
-        public EnumerableInterfaceImplementerSerializer(IBsonSerializerRegistry serializerRegistry)
-            : base(serializerRegistry)
-        {
-        }
-
-        // public methods
-        /// <summary>
-        /// Returns a serializer that has been reconfigured with the specified item serializer.
-        /// </summary>
-        /// <param name="itemSerializer">The item serializer.</param>
-        /// <returns>The reconfigured serializer.</returns>
-        public EnumerableInterfaceImplementerSerializer<TValue> WithItemSerializer(IBsonSerializer itemSerializer)
-        {
-            return new EnumerableInterfaceImplementerSerializer<TValue>(_serializationDomain, itemSerializer);
-        }
-
-        // protected methods
-        /// <summary>
-        /// Creates the accumulator.
-        /// </summary>
-        /// <returns>The accumulator.</returns>
-        protected override object CreateAccumulator()
-        {
-            return new TValue();
-        }
-
-        // explicit interface implementations
-        IBsonSerializer IChildSerializerConfigurable.ChildSerializer
-        {
-            get { return ItemSerializer; }
-        }
-
-        IBsonSerializer IChildSerializerConfigurable.WithChildSerializer(IBsonSerializer childSerializer)
-        {
-            return WithItemSerializer(childSerializer);
-        }
+    internal EnumerableInterfaceImplementerSerializer(IBsonSerializationDomain serializationDomain)
+        : base(serializationDomain)
+    {
     }
 
     /// <summary>
-    /// Represents a serializer for a class that implementes <see cref="IEnumerable{TItem}"/>.
+    /// Initializes a new instance of the <see cref="EnumerableInterfaceImplementerSerializer{TValue}"/> class.
     /// </summary>
-    /// <typeparam name="TValue">The type of the value.</typeparam>
-    /// <typeparam name="TItem">The type of the item.</typeparam>
-    public sealed class EnumerableInterfaceImplementerSerializer<TValue, TItem> :
-        EnumerableInterfaceImplementerSerializerBase<TValue, TItem>,
-        IChildSerializerConfigurable
-            where TValue : IEnumerable<TItem>
+    /// <param name="itemSerializer">The item serializer.</param>
+    public EnumerableInterfaceImplementerSerializer(IBsonSerializer itemSerializer)
+        : base(itemSerializer)
     {
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="EnumerableInterfaceImplementerSerializer{TValue, TItem}"/> class.
-        /// </summary>
-        public EnumerableInterfaceImplementerSerializer()
+    }
+
+    internal EnumerableInterfaceImplementerSerializer(IBsonSerializationDomain serializationDomain, IBsonSerializer itemSerializer)
+        : base(serializationDomain, itemSerializer)
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="EnumerableInterfaceImplementerSerializer{TValue}" /> class.
+    /// </summary>
+    /// <param name="serializerRegistry">The serializer registry.</param>
+    public EnumerableInterfaceImplementerSerializer(IBsonSerializerRegistry serializerRegistry)
+        : base(serializerRegistry)
+    {
+    }
+
+    /// <summary>
+    /// Returns a serializer that has been reconfigured with the specified item serializer.
+    /// </summary>
+    /// <param name="itemSerializer">The item serializer.</param>
+    /// <returns>The reconfigured serializer.</returns>
+    public EnumerableInterfaceImplementerSerializer<TValue> WithItemSerializer(IBsonSerializer itemSerializer)
+    {
+        return new EnumerableInterfaceImplementerSerializer<TValue>(_serializationDomain, itemSerializer);
+    }
+
+    /// <summary>
+    /// Creates the accumulator.
+    /// </summary>
+    /// <returns>The accumulator.</returns>
+    protected override object CreateAccumulator()
+    {
+        return new TValue();
+    }
+
+    IBsonSerializer IChildSerializerConfigurable.ChildSerializer
+    {
+        get { return ItemSerializer; }
+    }
+
+    IBsonSerializer IChildSerializerConfigurable.WithChildSerializer(IBsonSerializer childSerializer)
+    {
+        return WithItemSerializer(childSerializer);
+    }
+}
+
+/// <summary>
+/// Represents a serializer for a class that implementes <see cref="IEnumerable{TItem}"/>.
+/// </summary>
+/// <typeparam name="TValue">The type of the value.</typeparam>
+/// <typeparam name="TItem">The type of the item.</typeparam>
+public sealed class EnumerableInterfaceImplementerSerializer<TValue, TItem> :
+    EnumerableInterfaceImplementerSerializerBase<TValue, TItem>,
+    IChildSerializerConfigurable
+        where TValue : IEnumerable<TItem>
+{
+    /// <summary>
+    /// Initializes a new instance of the <see cref="EnumerableInterfaceImplementerSerializer{TValue, TItem}"/> class.
+    /// </summary>
+    public EnumerableInterfaceImplementerSerializer()
+    {
+    }
+
+    internal EnumerableInterfaceImplementerSerializer(IBsonSerializationDomain serializationDomain)
+        : base(serializationDomain)
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="EnumerableInterfaceImplementerSerializer{TValue, TItem}"/> class.
+    /// </summary>
+    /// <param name="itemSerializer">The item serializer.</param>
+    public EnumerableInterfaceImplementerSerializer(IBsonSerializer<TItem> itemSerializer)
+        : base(itemSerializer)
+    {
+    }
+
+    internal EnumerableInterfaceImplementerSerializer(IBsonSerializationDomain serializationDomain, IBsonSerializer<TItem> itemSerializer)
+        : base(serializationDomain, itemSerializer)
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="EnumerableInterfaceImplementerSerializer{TValue, TItem}" /> class.
+    /// </summary>
+    /// <param name="serializerRegistry">The serializer registry.</param>
+    public EnumerableInterfaceImplementerSerializer(IBsonSerializerRegistry serializerRegistry)
+        : base(serializerRegistry)
+    {
+    }
+
+    /// <summary>
+    /// Returns a serializer that has been reconfigured with the specified item serializer.
+    /// </summary>
+    /// <param name="itemSerializer">The item serializer.</param>
+    /// <returns>The reconfigured serializer.</returns>
+    public EnumerableInterfaceImplementerSerializer<TValue, TItem> WithItemSerializer(IBsonSerializer<TItem> itemSerializer)
+    {
+        return new EnumerableInterfaceImplementerSerializer<TValue, TItem>(_serializationDomain, itemSerializer);
+    }
+
+    /// <summary>
+    /// Creates the accumulator.
+    /// </summary>
+    /// <returns>The accumulator.</returns>
+    protected override object CreateAccumulator()
+    {
+        return new List<TItem>();
+    }
+
+    /// <summary>
+    /// Finalizes the result.
+    /// </summary>
+    /// <param name="accumulator">The accumulator.</param>
+    /// <returns>The final result.</returns>
+    protected override TValue FinalizeResult(object accumulator)
+    {
+        // find and call a constructor that we can pass the accumulator to
+        var accumulatorCtor = FindSingleArgumentConstructor(accumulator.GetType());
+        if (accumulatorCtor != null)
         {
+            return (TValue)accumulatorCtor.Invoke(new object[] { accumulator });
         }
 
-        internal EnumerableInterfaceImplementerSerializer(IBsonSerializationDomain serializationDomain)
-            : base(serializationDomain)
+        // otherwise try to find a no-argument constructor and an Add method
+        var valueTypeInfo = typeof(TValue).GetTypeInfo();
+        var noArgumentConstructorInfo = valueTypeInfo.GetConstructor(Type.EmptyTypes);
+        var addMethodInfo = valueTypeInfo.GetMethod("Add", new Type[] { typeof(TItem) });
+        if (noArgumentConstructorInfo != null && addMethodInfo != null)
         {
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="EnumerableInterfaceImplementerSerializer{TValue, TItem}"/> class.
-        /// </summary>
-        /// <param name="itemSerializer">The item serializer.</param>
-        public EnumerableInterfaceImplementerSerializer(IBsonSerializer<TItem> itemSerializer)
-            : base(itemSerializer)
-        {
-        }
-
-        internal EnumerableInterfaceImplementerSerializer(IBsonSerializationDomain serializationDomain, IBsonSerializer<TItem> itemSerializer)
-            : base(serializationDomain, itemSerializer)
-        {
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="EnumerableInterfaceImplementerSerializer{TValue, TItem}" /> class.
-        /// </summary>
-        /// <param name="serializerRegistry">The serializer registry.</param>
-        public EnumerableInterfaceImplementerSerializer(IBsonSerializerRegistry serializerRegistry)
-            : base(serializerRegistry)
-        {
-        }
-
-        // public methods
-        /// <summary>
-        /// Returns a serializer that has been reconfigured with the specified item serializer.
-        /// </summary>
-        /// <param name="itemSerializer">The item serializer.</param>
-        /// <returns>The reconfigured serializer.</returns>
-        public EnumerableInterfaceImplementerSerializer<TValue, TItem> WithItemSerializer(IBsonSerializer<TItem> itemSerializer)
-        {
-            return new EnumerableInterfaceImplementerSerializer<TValue, TItem>(_serializationDomain, itemSerializer);
-        }
-
-        // protected methods
-        /// <summary>
-        /// Creates the accumulator.
-        /// </summary>
-        /// <returns>The accumulator.</returns>
-        protected override object CreateAccumulator()
-        {
-            return new List<TItem>();
-        }
-
-        /// <summary>
-        /// Finalizes the result.
-        /// </summary>
-        /// <param name="accumulator">The accumulator.</param>
-        /// <returns>The final result.</returns>
-        protected override TValue FinalizeResult(object accumulator)
-        {
-            // find and call a constructor that we can pass the accumulator to
-            var accumulatorCtor = FindSingleArgumentConstructor(accumulator.GetType());
-            if (accumulatorCtor != null)
+            var value = (TValue)noArgumentConstructorInfo.Invoke(null);
+            foreach (var item in (IEnumerable<TItem>)accumulator)
             {
-                return (TValue)accumulatorCtor.Invoke(new object[] { accumulator });
+                addMethodInfo.Invoke(value, new object[] { item });
             }
-
-            // otherwise try to find a no-argument constructor and an Add method
-            var valueTypeInfo = typeof(TValue).GetTypeInfo();
-            var noArgumentConstructorInfo = valueTypeInfo.GetConstructor(Type.EmptyTypes);
-            var addMethodInfo = valueTypeInfo.GetMethod("Add", new Type[] { typeof(TItem) });
-            if (noArgumentConstructorInfo != null && addMethodInfo != null)
-            {
-                var value = (TValue)noArgumentConstructorInfo.Invoke(null);
-                foreach (var item in (IEnumerable<TItem>)accumulator)
-                {
-                    addMethodInfo.Invoke(value, new object[] { item });
-                }
-                return value;
-            }
-
-            // last resort: find a constructor that accepts a HashSet<TItem> (e.g. ReadOnlySet<T>(ISet<T>))
-            // Note: collapses duplicate elements, which is correct for set-shaped targets.
-            var setCtor = FindSingleArgumentConstructor(typeof(HashSet<TItem>));
-            if (setCtor != null)
-            {
-                var hashSet = new HashSet<TItem>((IEnumerable<TItem>)accumulator);
-                return (TValue)setCtor.Invoke(new object[] { hashSet });
-            }
-
-            var message = string.Format("Type '{0}' does not have a suitable constructor or Add method.", typeof(TValue).FullName);
-            throw new BsonSerializationException(message);
+            return value;
         }
 
-        private static ConstructorInfo FindSingleArgumentConstructor(Type argumentType)
+        // last resort: find a constructor that accepts a HashSet<TItem> (e.g. ReadOnlySet<T>(ISet<T>))
+        // Note: collapses duplicate elements, which is correct for set-shaped targets.
+        var setCtor = FindSingleArgumentConstructor(typeof(HashSet<TItem>));
+        if (setCtor != null)
         {
-            foreach (var constructorInfo in typeof(TValue).GetTypeInfo().GetConstructors())
+            var hashSet = new HashSet<TItem>((IEnumerable<TItem>)accumulator);
+            return (TValue)setCtor.Invoke(new object[] { hashSet });
+        }
+
+        var message = string.Format("Type '{0}' does not have a suitable constructor or Add method.", typeof(TValue).FullName);
+        throw new BsonSerializationException(message);
+    }
+
+    private static ConstructorInfo FindSingleArgumentConstructor(Type argumentType)
+    {
+        foreach (var constructorInfo in typeof(TValue).GetTypeInfo().GetConstructors())
+        {
+            var parameterInfos = constructorInfo.GetParameters();
+            if (parameterInfos.Length == 1 && parameterInfos[0].ParameterType.GetTypeInfo().IsAssignableFrom(argumentType))
             {
-                var parameterInfos = constructorInfo.GetParameters();
-                if (parameterInfos.Length == 1 && parameterInfos[0].ParameterType.GetTypeInfo().IsAssignableFrom(argumentType))
-                {
-                    return constructorInfo;
-                }
+                return constructorInfo;
             }
-            return null;
         }
+        return null;
+    }
 
-        // explicit interface implementations
-        IBsonSerializer IChildSerializerConfigurable.ChildSerializer
-        {
-            get { return ItemSerializer; }
-        }
+    IBsonSerializer IChildSerializerConfigurable.ChildSerializer
+    {
+        get { return ItemSerializer; }
+    }
 
-        IBsonSerializer IChildSerializerConfigurable.WithChildSerializer(IBsonSerializer childSerializer)
-        {
-            return WithItemSerializer((IBsonSerializer<TItem>)childSerializer);
-        }
+    IBsonSerializer IChildSerializerConfigurable.WithChildSerializer(IBsonSerializer childSerializer)
+    {
+        return WithItemSerializer((IBsonSerializer<TItem>)childSerializer);
     }
 }

@@ -19,62 +19,59 @@ using FluentAssertions;
 using MongoDB.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders
+namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders;
+
+public class MessageBinaryEncoderBaseTests
 {
-    public class MessageBinaryEncoderBaseTests
+    [Theory]
+    [ParameterAttributeData]
+    public void MaxMessageSize_should_return_expected_result(
+        [Values(null, 1, 2)] int? maxMessageSize)
     {
-        [Theory]
-        [ParameterAttributeData]
-        public void MaxMessageSize_should_return_expected_result(
-            [Values(null, 1, 2)] int? maxMessageSize)
-        {
-            var encoderSettings = new MessageEncoderSettings();
-            encoderSettings.Add(MessageEncoderSettingsName.MaxMessageSize, maxMessageSize);
-            var subject = CreateSubject(encoderSettings: encoderSettings);
+        var encoderSettings = new MessageEncoderSettings();
+        encoderSettings.Add(MessageEncoderSettingsName.MaxMessageSize, maxMessageSize);
+        var subject = CreateSubject(encoderSettings: encoderSettings);
 
-            var result = subject.MaxMessageSize();
+        var result = subject.MaxMessageSize();
 
-            result.Should().Be(maxMessageSize);
-        }
-
-        // private methods
-        private MessageBinaryEncoderBase CreateSubject(
-            Stream stream = null,
-            MessageEncoderSettings encoderSettings = null)
-        {
-            stream = stream ?? new MemoryStream();
-            encoderSettings = encoderSettings ?? new MessageEncoderSettings();
-            return new FakeMessageBinaryEncoder(stream, encoderSettings);
-        }
-
-        // nested types
-        private class FakeMessageBinaryEncoder : MessageBinaryEncoderBase
-        {
-            public FakeMessageBinaryEncoder(Stream stream, MessageEncoderSettings encoderSettings)
-                : base(stream, encoderSettings)
-            {
-            }
-        }
+        result.Should().Be(maxMessageSize);
     }
 
-    internal static class MessageBinaryEncoderBaseReflector
+    private MessageBinaryEncoderBase CreateSubject(
+        Stream stream = null,
+        MessageEncoderSettings encoderSettings = null)
     {
-        public static MessageEncoderSettings _encoderSettings(this MessageBinaryEncoderBase obj)
-        {
-            var fieldInfo = typeof(MessageBinaryEncoderBase).GetField("_encoderSettings", BindingFlags.NonPublic | BindingFlags.Instance);
-            return (MessageEncoderSettings)fieldInfo.GetValue(obj);
-        }
+        stream = stream ?? new MemoryStream();
+        encoderSettings = encoderSettings ?? new MessageEncoderSettings();
+        return new FakeMessageBinaryEncoder(stream, encoderSettings);
+    }
 
-        public static Stream _stream(this MessageBinaryEncoderBase obj)
+    private class FakeMessageBinaryEncoder : MessageBinaryEncoderBase
+    {
+        public FakeMessageBinaryEncoder(Stream stream, MessageEncoderSettings encoderSettings)
+            : base(stream, encoderSettings)
         {
-            var fieldInfo = typeof(MessageBinaryEncoderBase).GetField("_stream", BindingFlags.NonPublic | BindingFlags.Instance);
-            return (Stream)fieldInfo.GetValue(obj);
         }
+    }
+}
 
-        public static int? MaxMessageSize(this MessageBinaryEncoderBase obj)
-        {
-            var propertyInfo = typeof(MessageBinaryEncoderBase).GetProperty("MaxMessageSize", BindingFlags.NonPublic | BindingFlags.Instance);
-            return (int?)propertyInfo.GetValue(obj);
-        }
+internal static class MessageBinaryEncoderBaseReflector
+{
+    public static MessageEncoderSettings _encoderSettings(this MessageBinaryEncoderBase obj)
+    {
+        var fieldInfo = typeof(MessageBinaryEncoderBase).GetField("_encoderSettings", BindingFlags.NonPublic | BindingFlags.Instance);
+        return (MessageEncoderSettings)fieldInfo.GetValue(obj);
+    }
+
+    public static Stream _stream(this MessageBinaryEncoderBase obj)
+    {
+        var fieldInfo = typeof(MessageBinaryEncoderBase).GetField("_stream", BindingFlags.NonPublic | BindingFlags.Instance);
+        return (Stream)fieldInfo.GetValue(obj);
+    }
+
+    public static int? MaxMessageSize(this MessageBinaryEncoderBase obj)
+    {
+        var propertyInfo = typeof(MessageBinaryEncoderBase).GetProperty("MaxMessageSize", BindingFlags.NonPublic | BindingFlags.Instance);
+        return (int?)propertyInfo.GetValue(obj);
     }
 }

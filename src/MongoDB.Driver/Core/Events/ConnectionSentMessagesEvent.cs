@@ -18,122 +18,120 @@ using MongoDB.Driver.Core.Clusters;
 using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Driver.Core.Events;
+
+/// <summary>
+/// Occurs after a message has been sent.
+/// </summary>
+public struct ConnectionSentMessagesEvent : IEvent
 {
+    private readonly ConnectionId _connectionId;
+    private readonly TimeSpan _networkDuration;
+    private readonly TimeSpan _serializationDuration;
+    private readonly int _length;
+    private readonly long? _operationId;
+    private readonly int _requestId;
+    private readonly DateTime _timestamp;
+
     /// <summary>
-    /// Occurs after a message has been sent.
+    /// Initializes a new instance of the <see cref="ConnectionSentMessagesEvent" /> struct.
     /// </summary>
-    public struct ConnectionSentMessagesEvent : IEvent
+    /// <param name="connectionId">The connection identifier.</param>
+    /// <param name="requestId">The request id.</param>
+    /// <param name="length">The length.</param>
+    /// <param name="networkDuration">The duration of time spent on the network.</param>
+    /// <param name="serializationDuration">The duration of time spent serializing the messages.</param>
+    /// <param name="operationId">The operation identifier.</param>
+    public ConnectionSentMessagesEvent(ConnectionId connectionId, int requestId, int length, TimeSpan networkDuration, TimeSpan serializationDuration, long? operationId)
     {
-        private readonly ConnectionId _connectionId;
-        private readonly TimeSpan _networkDuration;
-        private readonly TimeSpan _serializationDuration;
-        private readonly int _length;
-        private readonly long? _operationId;
-        private readonly int _requestId;
-        private readonly DateTime _timestamp;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ConnectionSentMessagesEvent" /> struct.
-        /// </summary>
-        /// <param name="connectionId">The connection identifier.</param>
-        /// <param name="requestId">The request id.</param>
-        /// <param name="length">The length.</param>
-        /// <param name="networkDuration">The duration of time spent on the network.</param>
-        /// <param name="serializationDuration">The duration of time spent serializing the messages.</param>
-        /// <param name="operationId">The operation identifier.</param>
-        public ConnectionSentMessagesEvent(ConnectionId connectionId, int requestId, int length, TimeSpan networkDuration, TimeSpan serializationDuration, long? operationId)
-        {
-            _connectionId = connectionId;
-            _requestId = requestId;
-            _length = length;
-            _networkDuration = networkDuration;
-            _serializationDuration = serializationDuration;
-            _operationId = operationId;
-            _timestamp = DateTime.UtcNow;
-        }
-
-        /// <summary>
-        /// Gets the cluster identifier.
-        /// </summary>
-        public ClusterId ClusterId
-        {
-            get { return _connectionId.ServerId.ClusterId; }
-        }
-
-        /// <summary>
-        /// Gets the connection identifier.
-        /// </summary>
-        public ConnectionId ConnectionId
-        {
-            get { return _connectionId; }
-        }
-
-        /// <summary>
-        /// Gets the duration of time it took to send the message.
-        /// </summary>
-        public TimeSpan Duration
-        {
-            get { return _networkDuration + _serializationDuration; }
-        }
-
-        /// <summary>
-        /// Gets the duration of time spent on the network.
-        /// </summary>
-        public TimeSpan NetworkDuration
-        {
-            get { return _networkDuration; }
-        }
-
-        /// <summary>
-        /// Gets the operation identifier.
-        /// </summary>
-        public long? OperationId
-        {
-            get { return _operationId; }
-        }
-
-        /// <summary>
-        /// Gets the duration of time spent serializing the messages.
-        /// </summary>
-        public TimeSpan SerializationDuration
-        {
-            get { return _serializationDuration; }
-        }
-
-        /// <summary>
-        /// Gets the combined length of the messages.
-        /// </summary>
-        public int Length
-        {
-            get { return _length; }
-        }
-
-        /// <summary>
-        /// Gets the request id.
-        /// </summary>
-        public int RequestId
-        {
-            get { return _requestId; }
-        }
-
-        /// <summary>
-        /// Gets the server identifier.
-        /// </summary>
-        public ServerId ServerId
-        {
-            get { return _connectionId.ServerId; }
-        }
-
-        /// <summary>
-        /// Gets the timestamp.
-        /// </summary>
-        public DateTime Timestamp
-        {
-            get { return _timestamp; }
-        }
-
-        // explicit interface implementations
-        EventType IEvent.Type => EventType.ConnectionSentMessages;
+        _connectionId = connectionId;
+        _requestId = requestId;
+        _length = length;
+        _networkDuration = networkDuration;
+        _serializationDuration = serializationDuration;
+        _operationId = operationId;
+        _timestamp = DateTime.UtcNow;
     }
+
+    /// <summary>
+    /// Gets the cluster identifier.
+    /// </summary>
+    public ClusterId ClusterId
+    {
+        get { return _connectionId.ServerId.ClusterId; }
+    }
+
+    /// <summary>
+    /// Gets the connection identifier.
+    /// </summary>
+    public ConnectionId ConnectionId
+    {
+        get { return _connectionId; }
+    }
+
+    /// <summary>
+    /// Gets the duration of time it took to send the message.
+    /// </summary>
+    public TimeSpan Duration
+    {
+        get { return _networkDuration + _serializationDuration; }
+    }
+
+    /// <summary>
+    /// Gets the duration of time spent on the network.
+    /// </summary>
+    public TimeSpan NetworkDuration
+    {
+        get { return _networkDuration; }
+    }
+
+    /// <summary>
+    /// Gets the operation identifier.
+    /// </summary>
+    public long? OperationId
+    {
+        get { return _operationId; }
+    }
+
+    /// <summary>
+    /// Gets the duration of time spent serializing the messages.
+    /// </summary>
+    public TimeSpan SerializationDuration
+    {
+        get { return _serializationDuration; }
+    }
+
+    /// <summary>
+    /// Gets the combined length of the messages.
+    /// </summary>
+    public int Length
+    {
+        get { return _length; }
+    }
+
+    /// <summary>
+    /// Gets the request id.
+    /// </summary>
+    public int RequestId
+    {
+        get { return _requestId; }
+    }
+
+    /// <summary>
+    /// Gets the server identifier.
+    /// </summary>
+    public ServerId ServerId
+    {
+        get { return _connectionId.ServerId; }
+    }
+
+    /// <summary>
+    /// Gets the timestamp.
+    /// </summary>
+    public DateTime Timestamp
+    {
+        get { return _timestamp; }
+    }
+
+    EventType IEvent.Type => EventType.ConnectionSentMessages;
 }

@@ -16,197 +16,191 @@
 using System;
 using System.Globalization;
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for SBytes.
+/// </summary>
+[CLSCompliant(false)]
+public sealed class SByteSerializer : StructSerializerBase<sbyte>, IRepresentationConfigurable<SByteSerializer>
 {
+    #region static
+    private static readonly SByteSerializer s_instance = new();
+
     /// <summary>
-    /// Represents a serializer for SBytes.
+    /// Gets a cached instance of an SByteSerializer;
     /// </summary>
-    [CLSCompliant(false)]
-    public sealed class SByteSerializer : StructSerializerBase<sbyte>, IRepresentationConfigurable<SByteSerializer>
+    public static SByteSerializer Instance => s_instance;
+    #endregion
+
+    private readonly BsonType _representation;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="SByteSerializer"/> class.
+    /// </summary>
+    public SByteSerializer()
+        : this(BsonType.Int32)
     {
-        #region static
-        private static readonly SByteSerializer __instance = new();
+    }
 
-        /// <summary>
-        /// Gets a cached instance of an SByteSerializer;
-        /// </summary>
-        public static SByteSerializer Instance => __instance;
-        #endregion
-
-        // private fields
-        private readonly BsonType _representation;
-
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="SByteSerializer"/> class.
-        /// </summary>
-        public SByteSerializer()
-            : this(BsonType.Int32)
+    /// <summary>
+    /// Initializes a new instance of the <see cref="SByteSerializer"/> class.
+    /// </summary>
+    /// <param name="representation">The representation.</param>
+    public SByteSerializer(BsonType representation)
+    {
+        switch (representation)
         {
+            case BsonType.Binary:
+            case BsonType.Int32:
+            case BsonType.Int64:
+            case BsonType.String:
+                break;
+
+            default:
+                var message = string.Format("{0} is not a valid representation for an SByteSerializer.", representation);
+                throw new ArgumentException(message);
         }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="SByteSerializer"/> class.
-        /// </summary>
-        /// <param name="representation">The representation.</param>
-        public SByteSerializer(BsonType representation)
+        _representation = representation;
+    }
+
+    /// <summary>
+    /// Gets the representation.
+    /// </summary>
+    /// <value>
+    /// The representation.
+    /// </value>
+    public BsonType Representation
+    {
+        get { return _representation; }
+    }
+
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    public override sbyte Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var bsonReader = context.Reader;
+        sbyte value;
+        var lostData = false;
+
+        var bsonType = bsonReader.GetCurrentBsonType();
+        switch (bsonType)
         {
-            switch (representation)
-            {
-                case BsonType.Binary:
-                case BsonType.Int32:
-                case BsonType.Int64:
-                case BsonType.String:
-                    break;
+            case BsonType.Binary:
+                var bytes = bsonReader.ReadBytes();
+                if (bytes.Length != 1)
+                {
+                    throw new FormatException("Binary data for SByte must be exactly one byte long.");
+                }
+                value = (sbyte)bytes[0];
+                break;
 
-                default:
-                    var message = string.Format("{0} is not a valid representation for an SByteSerializer.", representation);
-                    throw new ArgumentException(message);
-            }
+            case BsonType.Int32:
+                var int32Value = bsonReader.ReadInt32();
+                value = (sbyte)int32Value;
+                lostData = (int)value != int32Value;
+                break;
 
-            _representation = representation;
+            case BsonType.Int64:
+                var int64Value = bsonReader.ReadInt64();
+                value = (sbyte)int64Value;
+                lostData = (int)value != int64Value;
+                break;
+
+            case BsonType.String:
+                var s = bsonReader.ReadString();
+                if (s.Length == 1)
+                {
+                    s = "0" + s;
+                }
+                value = (sbyte)byte.Parse(s, NumberStyles.HexNumber);
+                break;
+
+            default:
+                throw CreateCannotDeserializeFromBsonTypeException(bsonType);
         }
 
-        // public properties
-        /// <summary>
-        /// Gets the representation.
-        /// </summary>
-        /// <value>
-        /// The representation.
-        /// </value>
-        public BsonType Representation
+        if (lostData)
         {
-            get { return _representation; }
+            var message = string.Format("Data loss occurred when trying to convert from {0} to SByte.", bsonType);
+            throw new FormatException(message);
         }
 
-        // public methods
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        public override sbyte Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+        return value;
+    }
+
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return
+            base.Equals(obj) &&
+            obj is SByteSerializer other &&
+            _representation.Equals(other._representation);
+    }
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => 0;
+
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The object.</param>
+    public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, sbyte value)
+    {
+        var bsonWriter = context.Writer;
+
+        switch (_representation)
         {
-            var bsonReader = context.Reader;
-            sbyte value;
-            var lostData = false;
+            case BsonType.Binary:
+                bsonWriter.WriteBytes(new byte[] { (byte)value });
+                break;
 
-            var bsonType = bsonReader.GetCurrentBsonType();
-            switch (bsonType)
-            {
-                case BsonType.Binary:
-                    var bytes = bsonReader.ReadBytes();
-                    if (bytes.Length != 1)
-                    {
-                        throw new FormatException("Binary data for SByte must be exactly one byte long.");
-                    }
-                    value = (sbyte)bytes[0];
-                    break;
+            case BsonType.Int32:
+                bsonWriter.WriteInt32(value);
+                break;
 
-                case BsonType.Int32:
-                    var int32Value = bsonReader.ReadInt32();
-                    value = (sbyte)int32Value;
-                    lostData = (int)value != int32Value;
-                    break;
+            case BsonType.Int64:
+                bsonWriter.WriteInt64(value);
+                break;
 
-                case BsonType.Int64:
-                    var int64Value = bsonReader.ReadInt64();
-                    value = (sbyte)int64Value;
-                    lostData = (int)value != int64Value;
-                    break;
+            case BsonType.String:
+                bsonWriter.WriteString(string.Format("{0:x2}", (byte)value));
+                break;
 
-                case BsonType.String:
-                    var s = bsonReader.ReadString();
-                    if (s.Length == 1)
-                    {
-                        s = "0" + s;
-                    }
-                    value = (sbyte)byte.Parse(s, NumberStyles.HexNumber);
-                    break;
-
-                default:
-                    throw CreateCannotDeserializeFromBsonTypeException(bsonType);
-            }
-
-            if (lostData)
-            {
-                var message = string.Format("Data loss occurred when trying to convert from {0} to SByte.", bsonType);
-                throw new FormatException(message);
-            }
-
-            return value;
+            default:
+                var message = string.Format("'{0}' is not a valid SByte representation.", _representation);
+                throw new BsonSerializationException(message);
         }
+    }
 
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
+    /// <summary>
+    /// Returns a serializer that has been reconfigured with the specified representation.
+    /// </summary>
+    /// <param name="representation">The representation.</param>
+    /// <returns>The reconfigured serializer.</returns>
+    public SByteSerializer WithRepresentation(BsonType representation)
+    {
+        if (representation == _representation)
         {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return
-                base.Equals(obj) &&
-                obj is SByteSerializer other &&
-                _representation.Equals(other._representation);
+            return this;
         }
-
-        /// <inheritdoc/>
-        public override int GetHashCode() => 0;
-
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The object.</param>
-        public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, sbyte value)
+        else
         {
-            var bsonWriter = context.Writer;
-
-            switch (_representation)
-            {
-                case BsonType.Binary:
-                    bsonWriter.WriteBytes(new byte[] { (byte)value });
-                    break;
-
-                case BsonType.Int32:
-                    bsonWriter.WriteInt32(value);
-                    break;
-
-                case BsonType.Int64:
-                    bsonWriter.WriteInt64(value);
-                    break;
-
-                case BsonType.String:
-                    bsonWriter.WriteString(string.Format("{0:x2}", (byte)value));
-                    break;
-
-                default:
-                    var message = string.Format("'{0}' is not a valid SByte representation.", _representation);
-                    throw new BsonSerializationException(message);
-            }
+            return new SByteSerializer(representation);
         }
+    }
 
-        /// <summary>
-        /// Returns a serializer that has been reconfigured with the specified representation.
-        /// </summary>
-        /// <param name="representation">The representation.</param>
-        /// <returns>The reconfigured serializer.</returns>
-        public SByteSerializer WithRepresentation(BsonType representation)
-        {
-            if (representation == _representation)
-            {
-                return this;
-            }
-            else
-            {
-                return new SByteSerializer(representation);
-            }
-        }
-
-        // explicit interface implementations
-        IBsonSerializer IRepresentationConfigurable.WithRepresentation(BsonType representation)
-        {
-            return WithRepresentation(representation);
-        }
+    IBsonSerializer IRepresentationConfigurable.WithRepresentation(BsonType representation)
+    {
+        return WithRepresentation(representation);
     }
 }

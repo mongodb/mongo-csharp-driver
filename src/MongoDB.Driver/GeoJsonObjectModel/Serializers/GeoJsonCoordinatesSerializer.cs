@@ -17,22 +17,20 @@ using System;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver.GeoJsonObjectModel.Serializers
+namespace MongoDB.Driver.GeoJsonObjectModel.Serializers;
+
+/// <summary>
+/// Represents a serializer for a GeoJsonCoordinates value.
+/// </summary>
+public class GeoJsonCoordinatesSerializer : ClassSerializerBase<GeoJsonCoordinates>
 {
     /// <summary>
-    /// Represents a serializer for a GeoJsonCoordinates value.
+    /// Gets the actual type.
     /// </summary>
-    public class GeoJsonCoordinatesSerializer : ClassSerializerBase<GeoJsonCoordinates>
+    /// <param name="context">The context.</param>
+    /// <returns>The actual type.</returns>
+    protected override Type GetActualType(BsonDeserializationContext context)
     {
-        // protected methods
-        /// <summary>
-        /// Gets the actual type.
-        /// </summary>
-        /// <param name="context">The context.</param>
-        /// <returns>The actual type.</returns>
-        protected override Type GetActualType(BsonDeserializationContext context)
-        {
-            throw new NotSupportedException("There is no way to determine the actual type of a GeoJsonCoordinates. Use a concrete subclass instead.");
-        }
+        throw new NotSupportedException("There is no way to determine the actual type of a GeoJsonCoordinates. Use a concrete subclass instead.");
     }
 }

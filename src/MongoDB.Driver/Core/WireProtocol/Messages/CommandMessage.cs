@@ -19,77 +19,71 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages
+namespace MongoDB.Driver.Core.WireProtocol.Messages;
+
+internal abstract class CommandMessage : MongoDBMessage
 {
-    internal abstract class CommandMessage : MongoDBMessage
+    private static readonly HashSet<string> s_messagesNotToBeCompressed = new HashSet<string>
     {
-        // static
-        private static readonly HashSet<string> __messagesNotToBeCompressed = new HashSet<string>
+        "hello",
+        OppressiveLanguageConstants.LegacyHelloCommandName,
+        "saslStart",
+        "saslContinue",
+        "getnonce",
+        "authenticate",
+        "createUser",
+        "updateUser",
+        "copydbsaslstart",
+        "copydb"
+    };
+
+    private bool _moreToCome;
+    private readonly int _requestId;
+    private readonly List<CommandMessageSection> _sections;
+
+    protected CommandMessage(
+        int requestId,
+        IEnumerable<CommandMessageSection> sections,
+        bool moreToCome)
+    {
+        _requestId = requestId;
+        _sections = Ensure.IsNotNull(sections, nameof(sections)).ToList();
+        _moreToCome = moreToCome;
+
+        if (_sections.Count(s => s.PayloadType == PayloadType.Type0) != 1)
         {
-            "hello",
-            OppressiveLanguageConstants.LegacyHelloCommandName,
-            "saslStart",
-            "saslContinue",
-            "getnonce",
-            "authenticate",
-            "createUser",
-            "updateUser",
-            "copydbsaslstart",
-            "copydb"
-        };
+            throw new System.ArgumentException("There must be exactly one type 0 payload.", nameof(sections));
+        }
+    }
 
-        // fields
-        private bool _moreToCome;
-        private readonly int _requestId;
-        private readonly List<CommandMessageSection> _sections;
-
-        // constructors
-        protected CommandMessage(
-            int requestId,
-            IEnumerable<CommandMessageSection> sections,
-            bool moreToCome)
+    public override bool MayBeCompressed
+    {
+        get
         {
-            _requestId = requestId;
-            _sections = Ensure.IsNotNull(sections, nameof(sections)).ToList();
-            _moreToCome = moreToCome;
+            var type0Section = _sections.OfType<Type0CommandMessageSection>().Single();
+            var command = (BsonDocument)type0Section.Document; // could be a RawBsonDocument but that's OK
+            var commandName = command.GetElement(0).Name;
 
-            if (_sections.Count(s => s.PayloadType == PayloadType.Type0) != 1)
+            if (s_messagesNotToBeCompressed.Contains(commandName))
             {
-                throw new System.ArgumentException("There must be exactly one type 0 payload.", nameof(sections));
+                return false;
             }
+
+            return true;
         }
+    }
 
-        // public properties
-        public override bool MayBeCompressed
-        {
-            get
-            {
-                var type0Section = _sections.OfType<Type0CommandMessageSection>().Single();
-                var command = (BsonDocument)type0Section.Document; // could be a RawBsonDocument but that's OK
-                var commandName = command.GetElement(0).Name;
+    public bool MoreToCome
+    {
+        get { return _moreToCome; }
+        set { _moreToCome = value; }
+    }
 
-                if (__messagesNotToBeCompressed.Contains(commandName))
-                {
-                    return false;
-                }
+    public int RequestId => _requestId;
+    public IReadOnlyList<CommandMessageSection> Sections => _sections;
 
-                return true;
-            }
-        }
-
-        public bool MoreToCome
-        {
-            get { return _moreToCome; }
-            set { _moreToCome = value; }
-        }
-
-        public int RequestId => _requestId;
-        public IReadOnlyList<CommandMessageSection> Sections => _sections;
-
-        // public methods
-        public override IMessageEncoder GetEncoder(IMessageEncoderFactory encoderFactory)
-        {
-            return encoderFactory.GetCommandMessageEncoder();
-        }
+    public override IMessageEncoder GetEncoder(IMessageEncoderFactory encoderFactory)
+    {
+        return encoderFactory.GetCommandMessageEncoder();
     }
 }

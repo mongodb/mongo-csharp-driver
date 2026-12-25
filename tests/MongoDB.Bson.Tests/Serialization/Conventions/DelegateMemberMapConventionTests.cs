@@ -17,28 +17,27 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Conventions;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Conventions
+namespace MongoDB.Bson.Tests.Serialization.Conventions;
+
+public class DelegateMemberMapConventionTests
 {
-    public class DelegateMemberMapConventionTests
+    private class TestClass
     {
-        private class TestClass
-        {
-            public string FirstName { get; set; }
-        }
+        public string FirstName { get; set; }
+    }
 
-        [Fact]
-        public void Test()
-        {
-            var convention = new DelegateMemberMapConvention("test", m => m.SetElementName("blah"));
+    [Fact]
+    public void Test()
+    {
+        var convention = new DelegateMemberMapConvention("test", m => m.SetElementName("blah"));
 
-            Assert.Equal("test", convention.Name);
+        Assert.Equal("test", convention.Name);
 
-            var classMap = new BsonClassMap<TestClass>();
-            var member = classMap.MapMember(x => x.FirstName);
+        var classMap = new BsonClassMap<TestClass>();
+        var member = classMap.MapMember(x => x.FirstName);
 
-            convention.Apply(member);
+        convention.Apply(member);
 
-            Assert.Equal("blah", member.ElementName);
-        }
+        Assert.Equal("blah", member.ElementName);
     }
 }

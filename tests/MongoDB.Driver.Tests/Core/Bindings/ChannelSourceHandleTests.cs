@@ -22,125 +22,123 @@ using MongoDB.TestHelpers.XunitExtensions;
 using Moq;
 using Xunit;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Driver.Core.Bindings;
+
+public class ChannelSourceHandleTests
 {
-    public class ChannelSourceHandleTests
+    private readonly Mock<IChannelSource> _mockChannelSource;
+
+    public ChannelSourceHandleTests()
     {
-        private readonly Mock<IChannelSource> _mockChannelSource;
+        _mockChannelSource = new Mock<IChannelSource>();
+    }
 
-        public ChannelSourceHandleTests()
+    [Fact]
+    public void Constructor_should_throw_if_channelSource_is_null()
+    {
+        Action act = () => new ChannelSourceHandle(null);
+
+        act.ShouldThrow<ArgumentNullException>();
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public async Task GetChannel_should_throw_if_disposed(
+        [Values(false, true)]
+        bool async)
+    {
+        var subject = new ChannelSourceHandle(_mockChannelSource.Object);
+        subject.Dispose();
+
+        using var operationContext = new OperationContext(NoCoreSession.NewHandle());
+        var exception = async ?
+            await Record.ExceptionAsync(() => subject.GetChannelAsync(operationContext)) :
+            Record.Exception(() => subject.GetChannel(operationContext));
+
+        exception.Should().BeOfType<ObjectDisposedException>();
+    }
+
+    [Theory]
+    [ParameterAttributeData]
+    public async Task GetChannel_should_delegate_to_reference(
+        [Values(false, true)]
+        bool async)
+    {
+        var subject = new ChannelSourceHandle(_mockChannelSource.Object);
+        using var operationContext = new OperationContext(NoCoreSession.NewHandle());
+        if (async)
         {
-            _mockChannelSource = new Mock<IChannelSource>();
+            await subject.GetChannelAsync(operationContext);
+
+            _mockChannelSource.Verify(s => s.GetChannelAsync(It.IsAny<OperationContext>()), Times.Once);
         }
-
-        [Fact]
-        public void Constructor_should_throw_if_channelSource_is_null()
+        else
         {
-            Action act = () => new ChannelSourceHandle(null);
+            subject.GetChannel(operationContext);
 
-            act.ShouldThrow<ArgumentNullException>();
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public async Task GetChannel_should_throw_if_disposed(
-            [Values(false, true)]
-            bool async)
-        {
-            var subject = new ChannelSourceHandle(_mockChannelSource.Object);
-            subject.Dispose();
-
-            using var operationContext = new OperationContext(NoCoreSession.NewHandle());
-            var exception = async ?
-                await Record.ExceptionAsync(() => subject.GetChannelAsync(operationContext)) :
-                Record.Exception(() => subject.GetChannel(operationContext));
-
-            exception.Should().BeOfType<ObjectDisposedException>();
-        }
-
-        [Theory]
-        [ParameterAttributeData]
-        public async Task GetChannel_should_delegate_to_reference(
-            [Values(false, true)]
-            bool async)
-        {
-            var subject = new ChannelSourceHandle(_mockChannelSource.Object);
-            using var operationContext = new OperationContext(NoCoreSession.NewHandle());
-            if (async)
-            {
-                await subject.GetChannelAsync(operationContext);
-
-                _mockChannelSource.Verify(s => s.GetChannelAsync(It.IsAny<OperationContext>()), Times.Once);
-            }
-            else
-            {
-                subject.GetChannel(operationContext);
-
-                _mockChannelSource.Verify(s => s.GetChannel(It.IsAny<OperationContext>()), Times.Once);
-            }
-        }
-
-        [Fact]
-        public void Fork_should_throw_if_disposed()
-        {
-            var subject = new ChannelSourceHandle(_mockChannelSource.Object);
-            subject.Dispose();
-
-            Action act = () => subject.Fork();
-
-            act.ShouldThrow<ObjectDisposedException>();
-        }
-
-        [Fact]
-        public void Disposing_of_handle_after_fork_should_not_dispose_of_channelSource()
-        {
-            var subject = new ChannelSourceHandle(_mockChannelSource.Object);
-
-            var forked = subject.Fork();
-
-            subject.Dispose();
-
-            _mockChannelSource.Verify(s => s.Dispose(), Times.Never);
-
-            forked.Dispose();
-
-            _mockChannelSource.Verify(s => s.Dispose(), Times.Once);
-        }
-
-        [Fact]
-        public void Disposing_of_fork_before_disposing_of_subject_hould_not_dispose_of_channelSource()
-        {
-            var subject = new ChannelSourceHandle(_mockChannelSource.Object);
-
-            var forked = subject.Fork();
-
-            forked.Dispose();
-
-            _mockChannelSource.Verify(s => s.Dispose(), Times.Never);
-
-            subject.Dispose();
-
-            _mockChannelSource.Verify(s => s.Dispose(), Times.Once);
-        }
-
-        [Fact]
-        public void Disposing_of_last_handle_should_dispose_of_connectioSource()
-        {
-            var subject = new ChannelSourceHandle(_mockChannelSource.Object);
-
-            var forked = subject.Fork();
-
-            subject.Dispose();
-            forked.Dispose();
-
-            _mockChannelSource.Verify(s => s.Dispose(), Times.Once);
+            _mockChannelSource.Verify(s => s.GetChannel(It.IsAny<OperationContext>()), Times.Once);
         }
     }
 
-    internal static class ChannelSourceHandleReflector
+    [Fact]
+    public void Fork_should_throw_if_disposed()
     {
-        // private fields
-        public static bool _disposed(this ChannelSourceHandle obj) => (bool)Reflector.GetFieldValue(obj, nameof(_disposed));
-        public static ReferenceCounted<IChannelSource> _reference(this ChannelSourceHandle obj) => (ReferenceCounted<IChannelSource>)Reflector.GetFieldValue(obj, nameof(_reference));
+        var subject = new ChannelSourceHandle(_mockChannelSource.Object);
+        subject.Dispose();
+
+        Action act = () => subject.Fork();
+
+        act.ShouldThrow<ObjectDisposedException>();
     }
+
+    [Fact]
+    public void Disposing_of_handle_after_fork_should_not_dispose_of_channelSource()
+    {
+        var subject = new ChannelSourceHandle(_mockChannelSource.Object);
+
+        var forked = subject.Fork();
+
+        subject.Dispose();
+
+        _mockChannelSource.Verify(s => s.Dispose(), Times.Never);
+
+        forked.Dispose();
+
+        _mockChannelSource.Verify(s => s.Dispose(), Times.Once);
+    }
+
+    [Fact]
+    public void Disposing_of_fork_before_disposing_of_subject_hould_not_dispose_of_channelSource()
+    {
+        var subject = new ChannelSourceHandle(_mockChannelSource.Object);
+
+        var forked = subject.Fork();
+
+        forked.Dispose();
+
+        _mockChannelSource.Verify(s => s.Dispose(), Times.Never);
+
+        subject.Dispose();
+
+        _mockChannelSource.Verify(s => s.Dispose(), Times.Once);
+    }
+
+    [Fact]
+    public void Disposing_of_last_handle_should_dispose_of_connectioSource()
+    {
+        var subject = new ChannelSourceHandle(_mockChannelSource.Object);
+
+        var forked = subject.Fork();
+
+        subject.Dispose();
+        forked.Dispose();
+
+        _mockChannelSource.Verify(s => s.Dispose(), Times.Once);
+    }
+}
+
+internal static class ChannelSourceHandleReflector
+{
+    public static bool _disposed(this ChannelSourceHandle obj) => (bool)Reflector.GetFieldValue(obj, nameof(_disposed));
+    public static ReferenceCounted<IChannelSource> _reference(this ChannelSourceHandle obj) => (ReferenceCounted<IChannelSource>)Reflector.GetFieldValue(obj, nameof(_reference));
 }

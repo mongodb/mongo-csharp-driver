@@ -20,28 +20,26 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators;
+
+internal static class IsMatchMethodToFilterTranslator
 {
-    internal static class IsMatchMethodToFilterTranslator
+    public static AstFilter Translate(TranslationContext context, MethodCallExpression expression)
     {
-        // public static methods
-        public static AstFilter Translate(TranslationContext context, MethodCallExpression expression)
+        if (RegexMethod.IsIsMatchMethod(expression, out var fieldExpression, out var regex))
         {
-            if (RegexMethod.IsIsMatchMethod(expression, out var fieldExpression, out var regex))
+            var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, fieldExpression);
+            var regularExpression = new BsonRegularExpression(regex);
+
+            if (fieldTranslation.Serializer is IRepresentationConfigurable representationConfigurable &&
+                representationConfigurable.Representation != BsonType.String)
             {
-                var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, fieldExpression);
-                var regularExpression = new BsonRegularExpression(regex);
-
-                if (fieldTranslation.Serializer is IRepresentationConfigurable representationConfigurable &&
-                    representationConfigurable.Representation != BsonType.String)
-                {
-                    throw new ExpressionNotSupportedException(fieldExpression, expression, because: $"field \"{fieldTranslation.Ast.Path}\" is not represented as a string");
-                }
-
-                return AstFilter.Regex(fieldTranslation.Ast, regularExpression.Pattern, regularExpression.Options);
+                throw new ExpressionNotSupportedException(fieldExpression, expression, because: $"field \"{fieldTranslation.Ast.Path}\" is not represented as a string");
             }
 
-            throw new ExpressionNotSupportedException(expression);
+            return AstFilter.Regex(fieldTranslation.Ast, regularExpression.Pattern, regularExpression.Options);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

@@ -17,53 +17,49 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// A definition of a single field to be set.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+public abstract class SetFieldDefinition<TDocument>
 {
     /// <summary>
-    /// A definition of a single field to be set.
+    /// Renders the SetFieldDefinition.
     /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    public abstract class SetFieldDefinition<TDocument>
-    {
-        /// <summary>
-        /// Renders the SetFieldDefinition.
-        /// </summary>
-        /// <param name="args">The render arguments.</param>
-        /// <returns>The rendered SetFieldDefinition.</returns>
-        public abstract BsonElement Render(RenderArgs<TDocument> args);
-    }
+    /// <param name="args">The render arguments.</param>
+    /// <returns>The rendered SetFieldDefinition.</returns>
+    public abstract BsonElement Render(RenderArgs<TDocument> args);
+}
+
+/// <summary>
+/// A SetFieldDefinition that uses a field and a a constant to define the field to be set.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+/// <typeparam name="TField">The type of the field.</typeparam>
+public sealed class ConstantSetFieldDefinition<TDocument, TField> : SetFieldDefinition<TDocument>
+{
+    private readonly FieldDefinition<TDocument, TField> _field;
+    private readonly TField _value;
 
     /// <summary>
-    /// A SetFieldDefinition that uses a field and a a constant to define the field to be set.
+    /// Initializes an instance of ConstantSetFieldDefinition.
     /// </summary>
-    /// <typeparam name="TDocument">The type of the document.</typeparam>
-    /// <typeparam name="TField">The type of the field.</typeparam>
-    public sealed class ConstantSetFieldDefinition<TDocument, TField> : SetFieldDefinition<TDocument>
+    /// <param name="field">The field.</param>
+    /// <param name="value">The value.</param>
+    public ConstantSetFieldDefinition(FieldDefinition<TDocument, TField> field, TField value)
     {
-        // private fields
-        private readonly FieldDefinition<TDocument, TField> _field;
-        private readonly TField _value;
+        _field = Ensure.IsNotNull(field, nameof(field));
+        _value = value;
+    }
 
-        // public constructors
-        /// <summary>
-        /// Initializes an instance of ConstantSetFieldDefinition.
-        /// </summary>
-        /// <param name="field">The field.</param>
-        /// <param name="value">The value.</param>
-        public ConstantSetFieldDefinition(FieldDefinition<TDocument, TField> field, TField value)
-        {
-            _field = Ensure.IsNotNull(field, nameof(field));
-            _value = value;
-        }
+    /// <inheritdoc/>
+    public override BsonElement Render(RenderArgs<TDocument> args)
+    {
+        var renderedField = _field.Render(args);
+        var serializedValue = SerializationHelper.SerializeValue(renderedField.ValueSerializer, _value);
 
-        // public methods
-        /// <inheritdoc/>
-        public override BsonElement Render(RenderArgs<TDocument> args)
-        {
-            var renderedField = _field.Render(args);
-            var serializedValue = SerializationHelper.SerializeValue(renderedField.ValueSerializer, _value);
-
-            return new BsonElement(renderedField.FieldName, serializedValue);
-        }
+        return new BsonElement(renderedField.FieldName, serializedValue);
     }
 }

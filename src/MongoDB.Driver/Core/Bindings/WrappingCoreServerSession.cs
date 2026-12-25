@@ -17,106 +17,100 @@ using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+internal abstract class WrappingCoreServerSession : ICoreServerSession
 {
-    internal abstract class WrappingCoreServerSession : ICoreServerSession
+    protected bool _disposed;
+    private readonly bool _ownsWrapped;
+    private readonly ICoreServerSession _wrapped;
+
+    public WrappingCoreServerSession(ICoreServerSession wrapped, bool ownsWrapped)
     {
-        // private fields
-        protected bool _disposed;
-        private readonly bool _ownsWrapped;
-        private readonly ICoreServerSession _wrapped;
+        _wrapped = Ensure.IsNotNull(wrapped, nameof(wrapped));
+        _ownsWrapped = ownsWrapped;
+    }
 
-        // constructors
-        public WrappingCoreServerSession(ICoreServerSession wrapped, bool ownsWrapped)
-        {
-            _wrapped = Ensure.IsNotNull(wrapped, nameof(wrapped));
-            _ownsWrapped = ownsWrapped;
-        }
-
-        // public properties
-        public BsonDocument Id
-        {
-            get
-            {
-                ThrowIfDisposed();
-                return _wrapped.Id;
-            }
-        }
-
-        public bool IsDirty
-        {
-            get
-            {
-                ThrowIfDisposed();
-                return _wrapped.IsDirty;
-            }
-        }
-
-        public DateTime? LastUsedAt
-        {
-            get
-            {
-                ThrowIfDisposed();
-                return _wrapped.LastUsedAt;
-            }
-        }
-
-        public ICoreServerSession Wrapped
-        {
-            get
-            {
-                ThrowIfDisposed();
-                return _wrapped;
-            }
-        }
-
-        // public methods
-        public long AdvanceTransactionNumber()
+    public BsonDocument Id
+    {
+        get
         {
             ThrowIfDisposed();
-            return _wrapped.AdvanceTransactionNumber();
+            return _wrapped.Id;
         }
+    }
 
-        public void Dispose()
-        {
-            Dispose(true);
-            GC.SuppressFinalize(this);
-        }
-
-        public void MarkDirty()
+    public bool IsDirty
+    {
+        get
         {
             ThrowIfDisposed();
-            _wrapped.MarkDirty();
+            return _wrapped.IsDirty;
         }
+    }
 
-        public void WasUsed()
+    public DateTime? LastUsedAt
+    {
+        get
         {
             ThrowIfDisposed();
-            _wrapped.WasUsed();
+            return _wrapped.LastUsedAt;
         }
+    }
 
-        // protected methods
-        protected virtual void Dispose(bool disposing)
+    public ICoreServerSession Wrapped
+    {
+        get
         {
-            if (!_disposed)
+            ThrowIfDisposed();
+            return _wrapped;
+        }
+    }
+
+    public long AdvanceTransactionNumber()
+    {
+        ThrowIfDisposed();
+        return _wrapped.AdvanceTransactionNumber();
+    }
+
+    public void Dispose()
+    {
+        Dispose(true);
+        GC.SuppressFinalize(this);
+    }
+
+    public void MarkDirty()
+    {
+        ThrowIfDisposed();
+        _wrapped.MarkDirty();
+    }
+
+    public void WasUsed()
+    {
+        ThrowIfDisposed();
+        _wrapped.WasUsed();
+    }
+
+    protected virtual void Dispose(bool disposing)
+    {
+        if (!_disposed)
+        {
+            if (disposing)
             {
-                if (disposing)
+                if (_ownsWrapped)
                 {
-                    if (_ownsWrapped)
-                    {
-                        _wrapped.Dispose();
-                    }
+                    _wrapped.Dispose();
                 }
-                _disposed = true;
             }
+            _disposed = true;
         }
+    }
 
-        protected void ThrowIfDisposed()
+    protected void ThrowIfDisposed()
+    {
+        if (_disposed)
         {
-            if (_disposed)
-            {
-                throw new ObjectDisposedException(GetType().FullName);
-            }
+            throw new ObjectDisposedException(GetType().FullName);
         }
     }
 }

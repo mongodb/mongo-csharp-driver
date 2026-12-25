@@ -13,66 +13,61 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents a setting that may or may not have been set.
+/// </summary>
+/// <typeparam name="T">The type of the value.</typeparam>
+public struct Setting<T>
 {
+    private T _value;
+    private bool _hasBeenSet;
+
     /// <summary>
-    /// Represents a setting that may or may not have been set.
+    /// Gets the value of the setting.
     /// </summary>
-    /// <typeparam name="T">The type of the value.</typeparam>
-    public struct Setting<T>
+    public T Value
     {
-        // private fields
-        private T _value;
-        private bool _hasBeenSet;
-
-        // public properties
-        /// <summary>
-        /// Gets the value of the setting.
-        /// </summary>
-        public T Value
+        get { return _value; }
+        set
         {
-            get { return _value; }
-            set
-            {
-                _value = value;
-                _hasBeenSet = true;
-            }
+            _value = value;
+            _hasBeenSet = true;
         }
+    }
 
-        /// <summary>
-        /// Gets a value indicating whether the setting has been set.
-        /// </summary>
-        public bool HasBeenSet
-        {
-            get { return _hasBeenSet; }
-        }
+    /// <summary>
+    /// Gets a value indicating whether the setting has been set.
+    /// </summary>
+    public bool HasBeenSet
+    {
+        get { return _hasBeenSet; }
+    }
 
-        // public methods
-        /// <summary>
-        /// Resets the setting to the unset state.
-        /// </summary>
-        public void Reset()
-        {
-            _value = default(T);
-            _hasBeenSet = false;
-        }
+    /// <summary>
+    /// Resets the setting to the unset state.
+    /// </summary>
+    public void Reset()
+    {
+        _value = default(T);
+        _hasBeenSet = false;
+    }
 
-        /// <summary>
-        /// Gets a canonical string representation for this setting.
-        /// </summary>
-        /// <returns>A canonical string representation for this setting.</returns>
-        public override string ToString()
-        {
-            return _hasBeenSet ? ((_value == null) ? "null" : _value.ToString()) : "default";
-        }
+    /// <summary>
+    /// Gets a canonical string representation for this setting.
+    /// </summary>
+    /// <returns>A canonical string representation for this setting.</returns>
+    public override string ToString()
+    {
+        return _hasBeenSet ? ((_value == null) ? "null" : _value.ToString()) : "default";
+    }
 
-        // internal methods
-        internal Setting<T> Clone()
-        {
-            var clone = new Setting<T>();
-            clone._value = _value;
-            clone._hasBeenSet = _hasBeenSet;
-            return clone;
-        }
+    internal Setting<T> Clone()
+    {
+        var clone = new Setting<T>();
+        clone._value = _value;
+        clone._hasBeenSet = _hasBeenSet;
+        return clone;
     }
 }

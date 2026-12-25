@@ -15,63 +15,58 @@
 
 using System;
 
-namespace MongoDB.Bson.Serialization.Attributes
+namespace MongoDB.Bson.Serialization.Attributes;
+
+/// <summary>
+/// Specifies whether extra elements should be ignored when this class is deserialized.
+/// </summary>
+[AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct)]
+public class BsonIgnoreExtraElementsAttribute : Attribute, IBsonClassMapAttribute
 {
+    private readonly bool _ignoreExtraElements;
+    private bool _inherited;
+
     /// <summary>
-    /// Specifies whether extra elements should be ignored when this class is deserialized.
+    /// Initializes a new instance of the BsonIgnoreExtraElementsAttribute class.
     /// </summary>
-    [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct)]
-    public class BsonIgnoreExtraElementsAttribute : Attribute, IBsonClassMapAttribute
+    public BsonIgnoreExtraElementsAttribute()
+        : this(true)
     {
-        // private fields
-        private readonly bool _ignoreExtraElements;
-        private bool _inherited;
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the BsonIgnoreExtraElementsAttribute class.
-        /// </summary>
-        public BsonIgnoreExtraElementsAttribute()
-            : this(true)
-        {
-        }
+    /// <summary>
+    /// Initializes a new instance of the BsonIgnoreExtraElementsAttribute class.
+    /// </summary>
+    /// <param name="ignoreExtraElements">Whether extra elements should be ignored when this class is deserialized.</param>
+    public BsonIgnoreExtraElementsAttribute(bool ignoreExtraElements)
+    {
+        _ignoreExtraElements = ignoreExtraElements;
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the BsonIgnoreExtraElementsAttribute class.
-        /// </summary>
-        /// <param name="ignoreExtraElements">Whether extra elements should be ignored when this class is deserialized.</param>
-        public BsonIgnoreExtraElementsAttribute(bool ignoreExtraElements)
-        {
-            _ignoreExtraElements = ignoreExtraElements;
-        }
+    /// <summary>
+    /// Gets whether extra elements should be ignored when this class is deserialized.
+    /// </summary>
+    public bool IgnoreExtraElements
+    {
+        get { return _ignoreExtraElements; }
+    }
 
-        // public properties
-        /// <summary>
-        /// Gets whether extra elements should be ignored when this class is deserialized.
-        /// </summary>
-        public bool IgnoreExtraElements
-        {
-            get { return _ignoreExtraElements; }
-        }
+    /// <summary>
+    /// Gets whether extra elements should also be ignored when any class derived from this one is deserialized.
+    /// </summary>
+    public bool Inherited
+    {
+        get { return _inherited; }
+        set { _inherited = value; }
+    }
 
-        /// <summary>
-        /// Gets whether extra elements should also be ignored when any class derived from this one is deserialized.
-        /// </summary>
-        public bool Inherited
-        {
-            get { return _inherited; }
-            set { _inherited = value; }
-        }
-
-        // public methods
-        /// <summary>
-        /// Applies a modification to the class map.
-        /// </summary>
-        /// <param name="classMap">The class map.</param>
-        public void Apply(BsonClassMap classMap)
-        {
-            classMap.SetIgnoreExtraElements(_ignoreExtraElements);
-            classMap.SetIgnoreExtraElementsIsInherited(_inherited);
-        }
+    /// <summary>
+    /// Applies a modification to the class map.
+    /// </summary>
+    /// <param name="classMap">The class map.</param>
+    public void Apply(BsonClassMap classMap)
+    {
+        classMap.SetIgnoreExtraElements(_ignoreExtraElements);
+        classMap.SetIgnoreExtraElementsIsInherited(_inherited);
     }
 }

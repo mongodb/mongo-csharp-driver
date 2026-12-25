@@ -20,49 +20,48 @@ using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Serializers;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
+
+internal static class AppendOrPrependMethodToAggregationExpressionTranslator
 {
-    internal static class AppendOrPrependMethodToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static TranslatedExpression Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(EnumerableOrQueryableMethod.AppendOrPrepend))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var sourceExpression = arguments[0];
+            var elementExpression = arguments[1];
 
-            if (method.IsOneOf(EnumerableOrQueryableMethod.AppendOrPrepend))
+            var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
+            NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
+            var itemSerializer = ArraySerializerHelper.GetItemSerializer(sourceTranslation.Serializer);
+
+            TranslatedExpression elementTranslation;
+            if (elementExpression is ConstantExpression elementConstantExpression)
             {
-                var sourceExpression = arguments[0];
-                var elementExpression = arguments[1];
-
-                var sourceTranslation = ExpressionToAggregationExpressionTranslator.TranslateEnumerable(context, sourceExpression);
-                NestedAsQueryableHelper.EnsureQueryableMethodHasNestedAsQueryableSource(expression, sourceTranslation);
-                var itemSerializer = ArraySerializerHelper.GetItemSerializer(sourceTranslation.Serializer);
-
-                TranslatedExpression elementTranslation;
-                if (elementExpression is ConstantExpression elementConstantExpression)
+                var value = elementConstantExpression.Value;
+                var serializedValue = SerializationHelper.SerializeValue(itemSerializer, value);
+                elementTranslation = new TranslatedExpression(elementExpression, AstExpression.Constant(serializedValue), itemSerializer);
+            }
+            else
+            {
+                elementTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, elementExpression);
+                if (!elementTranslation.Serializer.Equals(itemSerializer))
                 {
-                    var value = elementConstantExpression.Value;
-                    var serializedValue = SerializationHelper.SerializeValue(itemSerializer, value);
-                    elementTranslation = new TranslatedExpression(elementExpression, AstExpression.Constant(serializedValue), itemSerializer);
+                    throw new ExpressionNotSupportedException(expression, because: "argument serializers are not compatible");
                 }
-                else
-                {
-                    elementTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, elementExpression);
-                    if (!elementTranslation.Serializer.Equals(itemSerializer))
-                    {
-                        throw new ExpressionNotSupportedException(expression, because: "argument serializers are not compatible");
-                    }
-                }
-
-                var ast = method.IsOneOf(EnumerableOrQueryableMethod.Append) ?
-                    AstExpression.ConcatArrays(sourceTranslation.Ast, AstExpression.ComputedArray(elementTranslation.Ast)) :
-                    AstExpression.ConcatArrays(AstExpression.ComputedArray(elementTranslation.Ast), sourceTranslation.Ast);
-                var serializer = NestedAsQueryableSerializer.CreateIEnumerableOrNestedAsQueryableSerializer(expression.Type, itemSerializer);
-
-                return new TranslatedExpression(expression, ast, serializer);
             }
 
-            throw new ExpressionNotSupportedException(expression);
+            var ast = method.IsOneOf(EnumerableOrQueryableMethod.Append) ?
+                AstExpression.ConcatArrays(sourceTranslation.Ast, AstExpression.ComputedArray(elementTranslation.Ast)) :
+                AstExpression.ConcatArrays(AstExpression.ComputedArray(elementTranslation.Ast), sourceTranslation.Ast);
+            var serializer = NestedAsQueryableSerializer.CreateIEnumerableOrNestedAsQueryableSerializer(expression.Type, itemSerializer);
+
+            return new TranslatedExpression(expression, ast, serializer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

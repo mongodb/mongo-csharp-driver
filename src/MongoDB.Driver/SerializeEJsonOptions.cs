@@ -13,54 +13,53 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents the options parameter for <see cref="Mql.SerializeEJson{TInput, TOutput}(TInput, SerializeEJsonOptions{TOutput})"/>.
+/// </summary>
+public abstract class SerializeEJsonOptions
 {
+    private bool? _relaxed;
+
     /// <summary>
-    /// Represents the options parameter for <see cref="Mql.SerializeEJson{TInput, TOutput}(TInput, SerializeEJsonOptions{TOutput})"/>.
+    /// The relaxed parameter. When true, produces relaxed Extended JSON format. When false, produces canonical format. The server defaults to true when this is not specified.
     /// </summary>
-    public abstract class SerializeEJsonOptions
+    public bool? Relaxed
     {
-        private bool? _relaxed;
-
-        /// <summary>
-        /// The relaxed parameter. When true, produces relaxed Extended JSON format. When false, produces canonical format. The server defaults to true when this is not specified.
-        /// </summary>
-        public bool? Relaxed
-        {
-            get => _relaxed;
-            set => _relaxed = value;
-        }
-
-        internal abstract bool OnErrorWasSet(out object onError);
+        get => _relaxed;
+        set => _relaxed = value;
     }
 
+    internal abstract bool OnErrorWasSet(out object onError);
+}
+
+/// <summary>
+/// Represents the options parameter for <see cref="Mql.SerializeEJson{TInput, TOutput}(TInput, SerializeEJsonOptions{TOutput})"/>.
+/// This class allows setting 'onError'.
+/// </summary>
+/// <typeparam name="TOutput">The type of 'onError'.</typeparam>
+public class SerializeEJsonOptions<TOutput> : SerializeEJsonOptions
+{
+    private TOutput _onError;
+    private bool _onErrorWasSet;
+
     /// <summary>
-    /// Represents the options parameter for <see cref="Mql.SerializeEJson{TInput, TOutput}(TInput, SerializeEJsonOptions{TOutput})"/>.
-    /// This class allows setting 'onError'.
+    /// The onError parameter.
     /// </summary>
-    /// <typeparam name="TOutput">The type of 'onError'.</typeparam>
-    public class SerializeEJsonOptions<TOutput> : SerializeEJsonOptions
+    public TOutput OnError
     {
-        private TOutput _onError;
-        private bool _onErrorWasSet;
-
-        /// <summary>
-        /// The onError parameter.
-        /// </summary>
-        public TOutput OnError
+        get => _onError;
+        set
         {
-            get => _onError;
-            set
-            {
-                _onError = value;
-                _onErrorWasSet = true;
-            }
+            _onError = value;
+            _onErrorWasSet = true;
         }
+    }
 
-        internal override bool OnErrorWasSet(out object onError)
-        {
-            onError = _onError;
-            return _onErrorWasSet;
-        }
+    internal override bool OnErrorWasSet(out object onError)
+    {
+        onError = _onError;
+        return _onErrorWasSet;
     }
 }

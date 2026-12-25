@@ -16,39 +16,36 @@
 using System;
 using MongoDB.Bson;
 
-namespace MongoDB.Driver.Core.Bindings
+namespace MongoDB.Driver.Core.Bindings;
+
+internal class NoCoreServerSession : ICoreServerSession
 {
-    internal class NoCoreServerSession : ICoreServerSession
+    #region static
+    private static readonly ICoreServerSession s_instance = new NoCoreServerSession();
+
+    public static ICoreServerSession Instance => s_instance;
+    #endregion
+
+    public BsonDocument Id => null;
+
+    public bool IsDirty => false;
+
+    public DateTime? LastUsedAt => null;
+
+    public long AdvanceTransactionNumber()
     {
-        #region static
-        // private static fields
-        private static readonly ICoreServerSession __instance = new NoCoreServerSession();
+        return -1;
+    }
 
-        // public static properties
-        public static ICoreServerSession Instance => __instance;
-        #endregion
+    public void Dispose()
+    {
+    }
 
-        public BsonDocument Id => null;
+    public void MarkDirty()
+    {
+    }
 
-        public bool IsDirty => false;
-
-        public DateTime? LastUsedAt => null;
-
-        public long AdvanceTransactionNumber()
-        {
-            return -1;
-        }
-
-        public void Dispose()
-        {
-        }
-
-        public void MarkDirty()
-        {
-        }
-
-        public void WasUsed()
-        {
-        }
+    public void WasUsed()
+    {
     }
 }

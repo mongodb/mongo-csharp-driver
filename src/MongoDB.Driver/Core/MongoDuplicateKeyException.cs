@@ -15,22 +15,21 @@
 
 using MongoDB.Driver.Core.Connections;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents a MongoDB duplicate key exception.
+/// </summary>
+public class MongoDuplicateKeyException : MongoWriteConcernException
 {
     /// <summary>
-    /// Represents a MongoDB duplicate key exception.
+    /// Initializes a new instance of the <see cref="MongoDuplicateKeyException" /> class.
     /// </summary>
-    public class MongoDuplicateKeyException : MongoWriteConcernException
+    /// <param name="connectionId">The connection identifier.</param>
+    /// <param name="message">The error message.</param>
+    /// <param name="commandResult">The command result.</param>
+    public MongoDuplicateKeyException(ConnectionId connectionId, string message, WriteConcernResult commandResult)
+        : base(connectionId, message, commandResult)
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MongoDuplicateKeyException" /> class.
-        /// </summary>
-        /// <param name="connectionId">The connection identifier.</param>
-        /// <param name="message">The error message.</param>
-        /// <param name="commandResult">The command result.</param>
-        public MongoDuplicateKeyException(ConnectionId connectionId, string message, WriteConcernResult commandResult)
-            : base(connectionId, message, commandResult)
-        {
-        }
     }
 }

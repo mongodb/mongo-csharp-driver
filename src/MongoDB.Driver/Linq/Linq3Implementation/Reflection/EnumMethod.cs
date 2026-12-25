@@ -16,20 +16,16 @@
 using System;
 using System.Reflection;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection
+namespace MongoDB.Driver.Linq.Linq3Implementation.Reflection;
+
+internal static class EnumMethod
 {
-    internal static class EnumMethod
+    private static readonly MethodInfo s_hasFlag;
+
+    static EnumMethod()
     {
-        // private static fields
-        private static readonly MethodInfo __hasFlag;
-
-        // static constructor
-        static EnumMethod()
-        {
-            __hasFlag = ReflectionInfo.Method((Enum e, Enum flag) => e.HasFlag(flag));
-        }
-
-        // public properties
-        public static MethodInfo HasFlag => __hasFlag;
+        s_hasFlag = ReflectionInfo.Method((Enum e, Enum flag) => e.HasFlag(flag));
     }
+
+    public static MethodInfo HasFlag => s_hasFlag;
 }

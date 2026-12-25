@@ -13,10 +13,9 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Tests.UnifiedTestOperations
+namespace MongoDB.Driver.Tests.UnifiedTestOperations;
+
+public interface IUnifiedSpecialTestOperation : IUnifiedTestOperation
 {
-    public interface IUnifiedSpecialTestOperation : IUnifiedTestOperation
-    {
-        void Execute();
-    }
+    void Execute();
 }

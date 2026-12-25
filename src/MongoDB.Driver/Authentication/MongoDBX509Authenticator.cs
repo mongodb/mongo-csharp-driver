@@ -21,106 +21,105 @@ using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.WireProtocol;
 
-namespace MongoDB.Driver.Authentication
+namespace MongoDB.Driver.Authentication;
+
+internal sealed class MongoDBX509Authenticator : IAuthenticator
 {
-    internal sealed class MongoDBX509Authenticator : IAuthenticator
+    public static string MechanismName
     {
-        public static string MechanismName
+        get { return "MONGODB-X509"; }
+    }
+
+    private readonly string _username;
+    private readonly ServerApi _serverApi;
+
+    public MongoDBX509Authenticator(string username, ServerApi serverApi)
+    {
+        _username = Ensure.IsNullOrNotEmpty(username, nameof(username));
+        _serverApi = serverApi; // can be null
+    }
+
+    public string Name
+    {
+        get { return MechanismName; }
+    }
+
+    public void Authenticate(OperationContext operationContext, IConnection connection, ConnectionDescription description)
+    {
+        Ensure.IsNotNull(connection, nameof(connection));
+        Ensure.IsNotNull(description, nameof(description));
+
+        if (description.HelloResult.SpeculativeAuthenticate != null)
         {
-            get { return "MONGODB-X509"; }
+            return;
         }
 
-        private readonly string _username;
-        private readonly ServerApi _serverApi;
-
-        public MongoDBX509Authenticator(string username, ServerApi serverApi)
+        try
         {
-            _username = Ensure.IsNullOrNotEmpty(username, nameof(username));
-            _serverApi = serverApi; // can be null
+            var protocol = CreateAuthenticateProtocol();
+            protocol.Execute(operationContext, connection);
+        }
+        catch (MongoCommandException ex)
+        {
+            throw CreateException(connection, ex);
+        }
+    }
+
+    public async Task AuthenticateAsync(OperationContext operationContext, IConnection connection, ConnectionDescription description)
+    {
+        Ensure.IsNotNull(connection, nameof(connection));
+        Ensure.IsNotNull(description, nameof(description));
+
+        if (description.HelloResult.SpeculativeAuthenticate != null)
+        {
+            return;
         }
 
-        public string Name
+        try
         {
-            get { return MechanismName; }
+            var protocol = CreateAuthenticateProtocol();
+            await protocol.ExecuteAsync(operationContext, connection).ConfigureAwait(false);
         }
-
-        public void Authenticate(OperationContext operationContext, IConnection connection, ConnectionDescription description)
+        catch (MongoCommandException ex)
         {
-            Ensure.IsNotNull(connection, nameof(connection));
-            Ensure.IsNotNull(description, nameof(description));
-
-            if (description.HelloResult.SpeculativeAuthenticate != null)
-            {
-                return;
-            }
-
-            try
-            {
-                var protocol = CreateAuthenticateProtocol();
-                protocol.Execute(operationContext, connection);
-            }
-            catch (MongoCommandException ex)
-            {
-                throw CreateException(connection, ex);
-            }
+            throw CreateException(connection, ex);
         }
+    }
 
-        public async Task AuthenticateAsync(OperationContext operationContext, IConnection connection, ConnectionDescription description)
+    public BsonDocument CustomizeInitialHelloCommand(OperationContext operationContext, BsonDocument helloCommand)
+    {
+        helloCommand.Add("speculativeAuthenticate", CreateAuthenticateCommand());
+        return helloCommand;
+    }
+
+    private BsonDocument CreateAuthenticateCommand()
+    {
+        return new BsonDocument
         {
-            Ensure.IsNotNull(connection, nameof(connection));
-            Ensure.IsNotNull(description, nameof(description));
+            { "authenticate", 1 },
+            { "mechanism", Name },
+            { "user", _username, _username != null }
+        };
+    }
 
-            if (description.HelloResult.SpeculativeAuthenticate != null)
-            {
-                return;
-            }
+    private CommandWireProtocol<BsonDocument> CreateAuthenticateProtocol()
+    {
+        var command = CreateAuthenticateCommand();
 
-            try
-            {
-                var protocol = CreateAuthenticateProtocol();
-                await protocol.ExecuteAsync(operationContext, connection).ConfigureAwait(false);
-            }
-            catch (MongoCommandException ex)
-            {
-                throw CreateException(connection, ex);
-            }
-        }
+        var protocol = new CommandWireProtocol<BsonDocument>(
+            databaseNamespace: new DatabaseNamespace("$external"),
+            command: command,
+            secondaryOk: true,
+            resultSerializer: BsonDocumentSerializer.Instance,
+            messageEncoderSettings: null,
+            serverApi: _serverApi);
 
-        public BsonDocument CustomizeInitialHelloCommand(OperationContext operationContext, BsonDocument helloCommand)
-        {
-            helloCommand.Add("speculativeAuthenticate", CreateAuthenticateCommand());
-            return helloCommand;
-        }
+        return protocol;
+    }
 
-        private BsonDocument CreateAuthenticateCommand()
-        {
-            return new BsonDocument
-            {
-                { "authenticate", 1 },
-                { "mechanism", Name },
-                { "user", _username, _username != null }
-            };
-        }
-
-        private CommandWireProtocol<BsonDocument> CreateAuthenticateProtocol()
-        {
-            var command = CreateAuthenticateCommand();
-
-            var protocol = new CommandWireProtocol<BsonDocument>(
-                databaseNamespace: new DatabaseNamespace("$external"),
-                command: command,
-                secondaryOk: true,
-                resultSerializer: BsonDocumentSerializer.Instance,
-                messageEncoderSettings: null,
-                serverApi: _serverApi);
-
-            return protocol;
-        }
-
-        private MongoAuthenticationException CreateException(IConnection connection, Exception ex)
-        {
-            var message = $"Unable to authenticate username '{_username}' using protocol '{Name}'.";
-            return new MongoAuthenticationException(connection.ConnectionId, message, ex);
-        }
+    private MongoAuthenticationException CreateException(IConnection connection, Exception ex)
+    {
+        var message = $"Unable to authenticate using protocol '{Name}'.";
+        return new MongoAuthenticationException(connection.ConnectionId, message, ex);
     }
 }

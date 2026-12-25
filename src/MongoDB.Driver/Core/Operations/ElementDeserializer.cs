@@ -18,68 +18,64 @@ using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+/// <summary>
+/// Represents a deserializer that deserializes the selected element and skips any others.
+/// </summary>
+/// <typeparam name="TValue">The type of the value.</typeparam>
+internal class ElementDeserializer<TValue> : SerializerBase<TValue>
 {
-    /// <summary>
-    /// Represents a deserializer that deserializes the selected element and skips any others.
-    /// </summary>
-    /// <typeparam name="TValue">The type of the value.</typeparam>
-    internal class ElementDeserializer<TValue> : SerializerBase<TValue>
+    private readonly bool _deserializeNull;
+    private readonly string _elementName;
+    private readonly IBsonSerializer<TValue> _valueSerializer;
+
+    public ElementDeserializer(string elementName, IBsonSerializer<TValue> valueSerializer)
+        : this(elementName, valueSerializer, true)
     {
-        // private fields
-        private readonly bool _deserializeNull;
-        private readonly string _elementName;
-        private readonly IBsonSerializer<TValue> _valueSerializer;
-
-        // constructors
-        public ElementDeserializer(string elementName, IBsonSerializer<TValue> valueSerializer)
-            : this(elementName, valueSerializer, true)
-        {
-        }
-
-        public ElementDeserializer(string elementName, IBsonSerializer<TValue> valueSerializer, bool deserializeNull)
-        {
-            _elementName = elementName;
-            _valueSerializer = valueSerializer;
-            _deserializeNull = deserializeNull;
-        }
-
-        // methods
-        public override TValue Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            TValue value = default(TValue);
-
-            var reader = context.Reader;
-            reader.ReadStartDocument();
-            while (reader.ReadBsonType() != 0)
-            {
-                var elementName = reader.ReadName();
-                if (elementName == _elementName && (reader.CurrentBsonType != BsonType.Null || _deserializeNull))
-                {
-                    value = _valueSerializer.Deserialize(context);
-                }
-                else
-                {
-                    reader.SkipValue();
-                }
-            }
-            reader.ReadEndDocument();
-
-            return value;
-        }
-
-        public override bool Equals(object obj)
-        {
-            if (object.ReferenceEquals(obj, null)) { return false; }
-            if (object.ReferenceEquals(this, obj)) { return true; }
-            return
-                base.Equals(obj) &&
-                obj is ElementDeserializer<TValue> other &&
-                _deserializeNull.Equals(other._deserializeNull) &&
-                object.Equals(_elementName, other._elementName) &&
-                object.Equals(_valueSerializer, other._valueSerializer);
-        }
-
-        public override int GetHashCode() => 0;
     }
+
+    public ElementDeserializer(string elementName, IBsonSerializer<TValue> valueSerializer, bool deserializeNull)
+    {
+        _elementName = elementName;
+        _valueSerializer = valueSerializer;
+        _deserializeNull = deserializeNull;
+    }
+
+    public override TValue Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        TValue value = default(TValue);
+
+        var reader = context.Reader;
+        reader.ReadStartDocument();
+        while (reader.ReadBsonType() != 0)
+        {
+            var elementName = reader.ReadName();
+            if (elementName == _elementName && (reader.CurrentBsonType != BsonType.Null || _deserializeNull))
+            {
+                value = _valueSerializer.Deserialize(context);
+            }
+            else
+            {
+                reader.SkipValue();
+            }
+        }
+        reader.ReadEndDocument();
+
+        return value;
+    }
+
+    public override bool Equals(object obj)
+    {
+        if (object.ReferenceEquals(obj, null)) { return false; }
+        if (object.ReferenceEquals(this, obj)) { return true; }
+        return
+            base.Equals(obj) &&
+            obj is ElementDeserializer<TValue> other &&
+            _deserializeNull.Equals(other._deserializeNull) &&
+            object.Equals(_elementName, other._elementName) &&
+            object.Equals(_valueSerializer, other._valueSerializer);
+    }
+
+    public override int GetHashCode() => 0;
 }

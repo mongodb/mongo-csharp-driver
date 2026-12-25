@@ -18,49 +18,48 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Bson.IO;
 
-namespace MongoDB.Driver.Authentication.ScramSha
+namespace MongoDB.Driver.Authentication.ScramSha;
+
+internal sealed class ScramShaLastSaslStep : ISaslStep
 {
-    internal sealed class ScramShaLastSaslStep : ISaslStep
+    private readonly byte[] _serverSignature64;
+
+    public ScramShaLastSaslStep(byte[] serverSignature64)
     {
-        private readonly byte[] _serverSignature64;
+        _serverSignature64 = serverSignature64;
+    }
 
-        public ScramShaLastSaslStep(byte[] serverSignature64)
+    public (byte[] BytesToSendToServer, ISaslStep NextStep) Execute(
+        SaslConversation conversation,
+        byte[] bytesReceivedFromServer,
+        CancellationToken cancellationToken)
+    {
+        var encoding = Utf8Encodings.Strict;
+        var map = SaslMapParser.Parse(encoding.GetString(bytesReceivedFromServer));
+        var serverSignature = Convert.FromBase64String(map['v']);
+
+        if (!ConstantTimeEquals(_serverSignature64, serverSignature))
         {
-            _serverSignature64 = serverSignature64;
+            throw new MongoAuthenticationException(conversation.ConnectionId, message: "Server signature was invalid.");
         }
 
-        public (byte[] BytesToSendToServer, ISaslStep NextStep) Execute(
-            SaslConversation conversation,
-            byte[] bytesReceivedFromServer,
-            CancellationToken cancellationToken)
+        return (Array.Empty<byte>(), null);
+    }
+
+    public Task<(byte[] BytesToSendToServer, ISaslStep NextStep)> ExecuteAsync(
+        SaslConversation conversation,
+        byte[] bytesReceivedFromServer,
+        CancellationToken cancellationToken)
+        => Task.FromResult(Execute(conversation, bytesReceivedFromServer, cancellationToken));
+
+    private bool ConstantTimeEquals(byte[] a, byte[] b)
+    {
+        var diff = a.Length ^ b.Length;
+        for (var i = 0; i < a.Length && i < b.Length; i++)
         {
-            var encoding = Utf8Encodings.Strict;
-            var map = SaslMapParser.Parse(encoding.GetString(bytesReceivedFromServer));
-            var serverSignature = Convert.FromBase64String(map['v']);
-
-            if (!ConstantTimeEquals(_serverSignature64, serverSignature))
-            {
-                throw new MongoAuthenticationException(conversation.ConnectionId, message: "Server signature was invalid.");
-            }
-
-            return (Array.Empty<byte>(), null);
+            diff |= a[i] ^ b[i];
         }
 
-        public Task<(byte[] BytesToSendToServer, ISaslStep NextStep)> ExecuteAsync(
-            SaslConversation conversation,
-            byte[] bytesReceivedFromServer,
-            CancellationToken cancellationToken)
-            => Task.FromResult(Execute(conversation, bytesReceivedFromServer, cancellationToken));
-
-        private bool ConstantTimeEquals(byte[] a, byte[] b)
-        {
-            var diff = a.Length ^ b.Length;
-            for (var i = 0; i < a.Length && i < b.Length; i++)
-            {
-                diff |= a[i] ^ b[i];
-            }
-
-            return diff == 0;
-        }
+        return diff == 0;
     }
 }

@@ -15,53 +15,49 @@
 
 using System.Text;
 
-namespace MongoDB.Bson.IO
+namespace MongoDB.Bson.IO;
+
+/// <summary>
+/// Represents a class that has some helper methods for decoding UTF8 strings.
+/// </summary>
+public static class Utf8Helper
 {
-    /// <summary>
-    /// Represents a class that has some helper methods for decoding UTF8 strings.
-    /// </summary>
-    public static class Utf8Helper
+    private static readonly string[] s_asciiStringTable = new string[128];
+
+    static Utf8Helper()
     {
-        // private static fields
-        private static readonly string[] __asciiStringTable = new string[128];
-
-        // static constructor
-        static Utf8Helper()
+        for (int i = 0; i < s_asciiStringTable.Length; ++i)
         {
-            for (int i = 0; i < __asciiStringTable.Length; ++i)
-            {
-                __asciiStringTable[i] = new string((char)i, 1);
-            }
+            s_asciiStringTable[i] = new string((char)i, 1);
+        }
+    }
+
+    /// <summary>
+    /// Decodes a UTF8 string.
+    /// </summary>
+    /// <param name="bytes">The bytes.</param>
+    /// <param name="index">The index.</param>
+    /// <param name="count">The count.</param>
+    /// <param name="encoding">The encoding.</param>
+    /// <returns>The decoded string.</returns>
+    public static string DecodeUtf8String(byte[] bytes, int index, int count, UTF8Encoding encoding)
+    {
+        switch (count)
+        {
+            // special case empty strings
+            case 0:
+                return "";
+
+            // special case single character strings
+            case 1:
+                var byte1 = (int)bytes[index];
+                if (byte1 < s_asciiStringTable.Length)
+                {
+                    return s_asciiStringTable[byte1];
+                }
+                break;
         }
 
-        // public static methods
-        /// <summary>
-        /// Decodes a UTF8 string.
-        /// </summary>
-        /// <param name="bytes">The bytes.</param>
-        /// <param name="index">The index.</param>
-        /// <param name="count">The count.</param>
-        /// <param name="encoding">The encoding.</param>
-        /// <returns>The decoded string.</returns>
-        public static string DecodeUtf8String(byte[] bytes, int index, int count, UTF8Encoding encoding)
-        {
-            switch (count)
-            {
-                // special case empty strings
-                case 0:
-                    return "";
-
-                // special case single character strings
-                case 1:
-                    var byte1 = (int)bytes[index];
-                    if (byte1 < __asciiStringTable.Length)
-                    {
-                        return __asciiStringTable[byte1];
-                    }
-                    break;
-            }
-
-            return encoding.GetString(bytes, index, count);
-        }
+        return encoding.GetString(bytes, index, count);
     }
 }

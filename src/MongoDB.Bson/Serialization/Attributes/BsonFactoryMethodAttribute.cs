@@ -15,53 +15,48 @@
 
 using System;
 
-namespace MongoDB.Bson.Serialization.Attributes
+namespace MongoDB.Bson.Serialization.Attributes;
+
+/// <summary>
+/// Specifies that this factory method should be used for creator-based deserialization.
+/// </summary>
+[AttributeUsage(AttributeTargets.Method)]
+public class BsonFactoryMethodAttribute : Attribute, IBsonCreatorMapAttribute
 {
+    private readonly string[] _argumentNames;
+
     /// <summary>
-    /// Specifies that this factory method should be used for creator-based deserialization.
+    /// Initializes a new instance of the BsonFactoryMethodAttribute class.
     /// </summary>
-    [AttributeUsage(AttributeTargets.Method)]
-    public class BsonFactoryMethodAttribute : Attribute, IBsonCreatorMapAttribute
+    public BsonFactoryMethodAttribute()
+    { }
+
+    /// <summary>
+    /// Initializes a new instance of the BsonFactoryMethodAttribute class.
+    /// </summary>
+    /// <param name="argumentNames">The names of the members that the creator argument values come from.</param>
+    public BsonFactoryMethodAttribute(params string[] argumentNames)
     {
-        // private fields
-        private readonly string[] _argumentNames;
+        _argumentNames = argumentNames;
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the BsonFactoryMethodAttribute class.
-        /// </summary>
-        public BsonFactoryMethodAttribute()
-        { }
+    /// <summary>
+    /// Gets the names of the members that the creator arguments values come from.
+    /// </summary>
+    public string[] ArgumentNames
+    {
+        get { return _argumentNames; }
+    }
 
-        /// <summary>
-        /// Initializes a new instance of the BsonFactoryMethodAttribute class.
-        /// </summary>
-        /// <param name="argumentNames">The names of the members that the creator argument values come from.</param>
-        public BsonFactoryMethodAttribute(params string[] argumentNames)
+    /// <summary>
+    /// Applies a modification to the creator map.
+    /// </summary>
+    /// <param name="creatorMap">The creator map.</param>
+    public void Apply(BsonCreatorMap creatorMap)
+    {
+        if (_argumentNames != null)
         {
-            _argumentNames = argumentNames;
-        }
-
-        // public properties
-        /// <summary>
-        /// Gets the names of the members that the creator arguments values come from.
-        /// </summary>
-        public string[] ArgumentNames
-        {
-            get { return _argumentNames; }
-        }
-
-        // public methods
-        /// <summary>
-        /// Applies a modification to the creator map.
-        /// </summary>
-        /// <param name="creatorMap">The creator map.</param>
-        public void Apply(BsonCreatorMap creatorMap)
-        {
-            if (_argumentNames != null)
-            {
-                creatorMap.SetArguments(_argumentNames);
-            }
+            creatorMap.SetArguments(_argumentNames);
         }
     }
 }

@@ -26,208 +26,243 @@ using MongoDB.Driver.Core.Configuration;
 using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Servers;
 using MongoDB.Driver.Encryption;
+using MongoDB.Driver.TestHelpers;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+/// <summary>
+/// A static class to handle online test configuration.
+/// </summary>
+public static class DriverTestConfiguration
 {
-    /// <summary>
-    /// A static class to handle online test configuration.
-    /// </summary>
-    public static class DriverTestConfiguration
+    private static readonly Lazy<IMongoClient> s_client;
+    private static readonly Lazy<IMongoClient> s_clientWithMultipleShardRouters;
+    private static readonly CollectionNamespace s_collectionNamespace;
+    private static readonly DatabaseNamespace s_databaseNamespace;
+    private static readonly Lazy<IReadOnlyList<IMongoClient>> s_directClientsToShardRouters;
+
+    static DriverTestConfiguration()
     {
-        // private static fields
-        private static readonly Lazy<IMongoClient> __client;
-        private static readonly Lazy<IMongoClient> __clientWithMultipleShardRouters;
-        private static readonly CollectionNamespace __collectionNamespace;
-        private static readonly DatabaseNamespace __databaseNamespace;
-        private static readonly Lazy<IReadOnlyList<IMongoClient>> __directClientsToShardRouters;
+        s_client = new Lazy<IMongoClient>(() => CreateMongoClient(), isThreadSafe: true);
+        s_clientWithMultipleShardRouters = new Lazy<IMongoClient>(() => CreateMongoClient(useMultipleShardRouters: true), true);
+        s_databaseNamespace = CoreTestConfiguration.DatabaseNamespace;
+        s_directClientsToShardRouters = new Lazy<IReadOnlyList<IMongoClient>>(
+            () => CreateDirectClientsToHostsInConnectionString(CoreTestConfiguration.ConnectionStringWithMultipleShardRouters).ToList().AsReadOnly(),
+            isThreadSafe: true);
+        s_collectionNamespace = new CollectionNamespace(s_databaseNamespace, "testcollection");
 
-        // static constructor
-        static DriverTestConfiguration()
+        MongoClientSettings.Extensions.AddAWSAuthentication();
+        MongoClientSettings.Extensions.AddAutoEncryption();
+    }
+
+    /// <summary>
+    /// Gets the test client.
+    /// </summary>
+    public static IMongoClient Client
+    {
+        get { return s_client.Value; }
+    }
+
+    /// <summary>
+    /// Gets the test client with multiple shard routers.
+    /// </summary>
+    public static IMongoClient ClientWithMultipleShardRouters
+    {
+        get { return s_clientWithMultipleShardRouters.Value; }
+    }
+
+    /// <summary>
+    /// Sequence of clients that connect directly to the shard routers
+    /// </summary>
+    public static IReadOnlyList<IMongoClient> DirectClientsToShardRouters
+    {
+        get => s_directClientsToShardRouters.Value;
+    }
+
+    /// <summary>
+    /// Gets the collection namespace.
+    /// </summary>
+    /// <value>
+    /// The collection namespace.
+    /// </value>
+    public static CollectionNamespace CollectionNamespace
+    {
+        get { return s_collectionNamespace; }
+    }
+
+    /// <summary>
+    /// Gets the database namespace.
+    /// </summary>
+    /// <value>
+    /// The database namespace.
+    /// </value>
+    public static DatabaseNamespace DatabaseNamespace
+    {
+        get { return s_databaseNamespace; }
+    }
+
+    public static IEnumerable<IMongoClient> CreateDirectClientsToServersInClientSettings(MongoClientSettings settings)
+    {
+        foreach (var server in settings.Servers)
         {
-            __client = new Lazy<IMongoClient>(() => CreateMongoClient(), isThreadSafe: true);
-            __clientWithMultipleShardRouters = new Lazy<IMongoClient>(() => CreateMongoClient(useMultipleShardRouters: true), true);
-            __databaseNamespace = CoreTestConfiguration.DatabaseNamespace;
-            __directClientsToShardRouters = new Lazy<IReadOnlyList<IMongoClient>>(
-                () => CreateDirectClientsToHostsInConnectionString(CoreTestConfiguration.ConnectionStringWithMultipleShardRouters).ToList().AsReadOnly(),
-                isThreadSafe: true);
-            __collectionNamespace = new CollectionNamespace(__databaseNamespace, "testcollection");
+            var singleServerSettings = settings.Clone();
+            singleServerSettings.Server = server;
+            ConfigureServerCertificateValidation(singleServerSettings);
+            yield return new MongoClient(singleServerSettings);
+        }
+    }
 
-            MongoClientSettings.Extensions.AddAWSAuthentication();
-            MongoClientSettings.Extensions.AddAutoEncryption();
+    public static IEnumerable<IMongoClient> CreateDirectClientsToHostsInConnectionString(ConnectionString connectionString)
+    {
+        return CreateDirectClientsToServersInClientSettings(MongoClientSettings.FromConnectionString(connectionString.ToUnredactedString()));
+    }
+
+    public static IMongoClient CreateMongoClient(LoggingSettings loggingSettings) =>
+        CreateMongoClient((MongoClientSettings s) => { s.LoggingSettings = loggingSettings; });
+
+    public static IMongoClient CreateMongoClient(Action<ClusterBuilder> clusterConfigurator) =>
+        CreateMongoClient((MongoClientSettings s) => s.ClusterConfigurator = clusterConfigurator);
+
+    public static IMongoClient CreateMongoClient(
+        Action<MongoClientSettings> clientSettingsConfigurator = null,
+        bool useMultipleShardRouters = false,
+        bool waitForAllServersToBeConnected = false)
+    {
+        var clusterType = CoreTestConfiguration.Cluster.Description.Type;
+        if (clusterType != ClusterType.Sharded && clusterType != ClusterType.LoadBalanced)
+        {
+            // This option has no effect for non-sharded/load balanced topologies.
+            useMultipleShardRouters = false;
         }
 
-        // public static properties
-        /// <summary>
-        /// Gets the test client.
-        /// </summary>
-        public static IMongoClient Client
+        var connectionString = useMultipleShardRouters
+            ? CoreTestConfiguration.UnredactedConnectionStringWithMultipleShardRouters
+            : CoreTestConfiguration.UnredactedConnectionString;
+        var clientSettings = MongoClientSettings.FromUrl(new MongoUrl(connectionString));
+        clientSettings.ServerApi = CoreTestConfiguration.ServerApi;
+        clientSettings.TranslationOptions = GetTranslationOptions();
+        clientSettings.ClusterSource = DisposingClusterSource.Instance;
+
+        EnsureUniqueCluster(clientSettings);
+        clientSettingsConfigurator?.Invoke(clientSettings);
+
+        if (clientSettings.Credential?.Mechanism == OidcSaslMechanism.MechanismName)
         {
-            get { return __client.Value; }
+            OidcCallbackAdapterCachingFactory.Instance.Reset();
         }
 
-        /// <summary>
-        /// Gets the test client with multiple shard routers.
-        /// </summary>
-        public static IMongoClient ClientWithMultipleShardRouters
+        ConfigureServerCertificateValidation(clientSettings);
+
+        var client = new MongoClient(clientSettings);
+        if (waitForAllServersToBeConnected)
         {
-            get { return __clientWithMultipleShardRouters.Value; }
+            WaitForAllServersToBeConnected(client.GetClusterInternal());
         }
 
-        /// <summary>
-        /// Sequence of clients that connect directly to the shard routers
-        /// </summary>
-        public static IReadOnlyList<IMongoClient> DirectClientsToShardRouters
-        {
-            get => __directClientsToShardRouters.Value;
-        }
+        return client;
+    }
 
-        /// <summary>
-        /// Gets the collection namespace.
-        /// </summary>
-        /// <value>
-        /// The collection namespace.
-        /// </value>
-        public static CollectionNamespace CollectionNamespace
-        {
-            get { return __collectionNamespace; }
-        }
-
-        /// <summary>
-        /// Gets the database namespace.
-        /// </summary>
-        /// <value>
-        /// The database namespace.
-        /// </value>
-        public static DatabaseNamespace DatabaseNamespace
-        {
-            get { return __databaseNamespace; }
-        }
-
-        // public static methods
-        public static IEnumerable<IMongoClient> CreateDirectClientsToServersInClientSettings(MongoClientSettings settings)
-        {
-            foreach (var server in settings.Servers)
+    public static IMongoClient CreateMongoClient(EventCapturer capturer, LoggingSettings loggingSettings = null) =>
+        CreateMongoClient((ClusterBuilder c) =>
             {
-                var singleServerSettings = settings.Clone();
-                singleServerSettings.Server = server;
-                yield return new MongoClient(singleServerSettings);
-            }
-        }
+                c.Subscribe(capturer);
+                c.ConfigureLoggingSettings(_ => loggingSettings);
+            });
 
-        public static IEnumerable<IMongoClient> CreateDirectClientsToHostsInConnectionString(ConnectionString connectionString)
+    public static IMongoClient CreateMongoClient(MongoClientSettings settings)
+    {
+        EnsureUniqueCluster(settings);
+        settings.ClusterSource = DisposingClusterSource.Instance;
+        ConfigureServerCertificateValidation(settings);
+
+        return new MongoClient(settings);
+    }
+
+    public static MongoClientSettings GetClientSettings()
+    {
+        var connectionString = CoreTestConfiguration.UnredactedConnectionString;
+        var clientSettings = MongoClientSettings.FromUrl(new MongoUrl(connectionString));
+
+        var serverSelectionTimeoutString = Environment.GetEnvironmentVariable("MONGO_SERVER_SELECTION_TIMEOUT_MS");
+        if (serverSelectionTimeoutString == null)
         {
-            return CreateDirectClientsToServersInClientSettings(MongoClientSettings.FromConnectionString(connectionString.ToString()));
+            serverSelectionTimeoutString = "30000";
         }
 
-        public static IMongoClient CreateMongoClient(LoggingSettings loggingSettings) =>
-            CreateMongoClient((MongoClientSettings s) => { s.LoggingSettings = loggingSettings; });
-
-        public static IMongoClient CreateMongoClient(Action<ClusterBuilder> clusterConfigurator) =>
-            CreateMongoClient((MongoClientSettings s) => s.ClusterConfigurator = clusterConfigurator);
-
-        public static IMongoClient CreateMongoClient(
-            Action<MongoClientSettings> clientSettingsConfigurator = null,
-            bool useMultipleShardRouters = false,
-            bool waitForAllServersToBeConnected = false)
+        if (System.Diagnostics.Debugger.IsAttached)
         {
-            var clusterType = CoreTestConfiguration.Cluster.Description.Type;
-            if (clusterType != ClusterType.Sharded && clusterType != ClusterType.LoadBalanced)
-            {
-                // This option has no effect for non-sharded/load balanced topologies.
-                useMultipleShardRouters = false;
-            }
-
-            var connectionString = useMultipleShardRouters
-                ? CoreTestConfiguration.ConnectionStringWithMultipleShardRouters.ToString()
-                : CoreTestConfiguration.ConnectionString.ToString();
-            var clientSettings = MongoClientSettings.FromUrl(new MongoUrl(connectionString));
-            clientSettings.ServerApi = CoreTestConfiguration.ServerApi;
-            clientSettings.TranslationOptions = GetTranslationOptions();
-            clientSettings.ClusterSource = DisposingClusterSource.Instance;
-
-            EnsureUniqueCluster(clientSettings);
-            clientSettingsConfigurator?.Invoke(clientSettings);
-
-            if (clientSettings.Credential?.Mechanism == OidcSaslMechanism.MechanismName)
-            {
-                OidcCallbackAdapterCachingFactory.Instance.Reset();
-            }
-
-            var client = new MongoClient(clientSettings);
-            if (waitForAllServersToBeConnected)
-            {
-                WaitForAllServersToBeConnected(client.GetClusterInternal());
-            }
-
-            return client;
+            clientSettings.HeartbeatTimeout = TimeSpan.FromDays(1);
+            clientSettings.ServerMonitoringMode = ServerMonitoringMode.Poll;
         }
 
-        public static IMongoClient CreateMongoClient(EventCapturer capturer, LoggingSettings loggingSettings = null) =>
-            CreateMongoClient((ClusterBuilder c) =>
-                {
-                    c.Subscribe(capturer);
-                    c.ConfigureLoggingSettings(_ => loggingSettings);
-                });
+        clientSettings.ServerSelectionTimeout = TimeSpan.FromMilliseconds(int.Parse(serverSelectionTimeoutString));
+        clientSettings.ClusterConfigurator = cb => CoreTestConfiguration.ConfigureLogging(cb);
+        clientSettings.ServerApi = CoreTestConfiguration.ServerApi;
+        clientSettings.TranslationOptions = GetTranslationOptions();
+        clientSettings.ClusterSource = DisposingClusterSource.Instance;
+        ConfigureServerCertificateValidation(clientSettings);
 
-        public static IMongoClient CreateMongoClient(MongoClientSettings settings)
+        return clientSettings;
+    }
+
+    public static ConnectionDescription GetConnectionDescription()
+    {
+        var cluster = Client.GetClusterInternal();
+        using (var binding = new ReadWriteBindingHandle(new WritableServerBinding(cluster)))
+        using (var operationContext = new OperationContext(NoCoreSession.NewHandle()))
+        using (var channelSource = binding.GetWriteChannelSource(operationContext))
+        using (var channel = channelSource.GetChannel(operationContext))
         {
-            EnsureUniqueCluster(settings);
-            settings.ClusterSource = DisposingClusterSource.Instance;
-
-            return new MongoClient(settings);
+            return channel.ConnectionDescription;
         }
+    }
 
-        public static MongoClientSettings GetClientSettings()
+    public static ExpressionTranslationOptions GetTranslationOptions()
+    {
+        var compatibilityLevel = CoreTestConfiguration.MaxWireVersion.ToServerVersion();
+        return new ExpressionTranslationOptions
         {
-            var connectionString = CoreTestConfiguration.ConnectionString.ToString();
-            var clientSettings = MongoClientSettings.FromUrl(new MongoUrl(connectionString));
+            CompatibilityLevel = compatibilityLevel
+        };
+    }
 
-            var serverSelectionTimeoutString = Environment.GetEnvironmentVariable("MONGO_SERVER_SELECTION_TIMEOUT_MS");
-            if (serverSelectionTimeoutString == null)
-            {
-                serverSelectionTimeoutString = "30000";
-            }
-
-            if (System.Diagnostics.Debugger.IsAttached)
-            {
-                clientSettings.HeartbeatTimeout = TimeSpan.FromDays(1);
-                clientSettings.ServerMonitoringMode = ServerMonitoringMode.Poll;
-            }
-
-            clientSettings.ServerSelectionTimeout = TimeSpan.FromMilliseconds(int.Parse(serverSelectionTimeoutString));
-            clientSettings.ClusterConfigurator = cb => CoreTestConfiguration.ConfigureLogging(cb);
-            clientSettings.ServerApi = CoreTestConfiguration.ServerApi;
-            clientSettings.TranslationOptions = GetTranslationOptions();
-            clientSettings.ClusterSource = DisposingClusterSource.Instance;
-
-            return clientSettings;
-        }
-
-        public static ConnectionDescription GetConnectionDescription()
+    // Returns true if any server reports an RS member type (Primary, Secondary, Arbiter,
+    // Other, or Ghost). Callers that need specifically a data-bearing member should use
+    // GetReplicaSetNumberOfDataBearingMembers instead.
+    internal static bool IsReplicaSet(IClusterInternal cluster)
+    {
+        var serverIsKnown = SpinWait.SpinUntil(
+            () => cluster.Description.Servers.Any(s => s.Type != ServerType.Unknown),
+            TimeSpan.FromSeconds(10));
+        if (!serverIsKnown)
         {
-            var cluster = Client.GetClusterInternal();
-            using (var binding = new ReadWriteBindingHandle(new WritableServerBinding(cluster)))
-            using (var operationContext = new OperationContext(NoCoreSession.NewHandle()))
-            using (var channelSource = binding.GetWriteChannelSource(operationContext))
-            using (var channel = channelSource.GetChannel(operationContext))
-            {
-                return channel.ConnectionDescription;
-            }
+            throw new InvalidOperationException($"Unable to determine cluster type: {cluster.Description}.");
         }
+        return cluster.Description.Servers.Any(s => s.Type.IsReplicaSetMember());
+    }
 
-        public static ExpressionTranslationOptions GetTranslationOptions()
+    internal static int GetReplicaSetNumberOfDataBearingMembers(IClusterInternal cluster)
+    {
+        if (!IsReplicaSet(cluster))
         {
-            var compatibilityLevel = CoreTestConfiguration.MaxWireVersion.ToServerVersion();
-            return new ExpressionTranslationOptions
-            {
-                CompatibilityLevel = compatibilityLevel
-            };
+            throw new InvalidOperationException($"Cluster is not a replica set: {cluster.Description}.");
         }
 
-        // Returns true if any server reports an RS member type (Primary, Secondary, Arbiter,
-        // Other, or Ghost). Callers that need specifically a data-bearing member should use
-        // GetReplicaSetNumberOfDataBearingMembers instead.
-        internal static bool IsReplicaSet(IClusterInternal cluster)
+        WaitForAllServersToBeConnected(cluster);
+        // Under a directConnect the description only includes the single node being targeted,
+        // so this count reflects only that server. RequireServer.ReplicaSetDataBearingMembers(2)
+        // therefore correctly skips tests that need multiple members when connected directly.
+        return cluster.Description.Servers.Count(s => s.IsDataBearing);
+    }
+
+    // Returns the effective cluster type. For direct connections Description.Type is always
+    // Standalone regardless of the actual server type, so the server's reported type is used
+    // instead. Throws (rather than skips) if the type cannot be determined: an undeterminable
+    // topology is an environment failure, not a "this topology isn't applicable" skip.
+    internal static ClusterType GetActualClusterType(IClusterInternal cluster)
+    {
+        var description = cluster.Description;
+        if (description.DirectConnection)
         {
             var serverIsKnown = SpinWait.SpinUntil(
                 () => cluster.Description.Servers.Any(s => s.Type != ServerType.Unknown),
@@ -236,83 +271,68 @@ namespace MongoDB.Driver.Tests
             {
                 throw new InvalidOperationException($"Unable to determine cluster type: {cluster.Description}.");
             }
-            return cluster.Description.Servers.Any(s => s.Type.IsReplicaSetMember());
+            return cluster.Description.Servers.First(s => s.Type != ServerType.Unknown).Type.ToClusterType();
         }
-
-        internal static int GetReplicaSetNumberOfDataBearingMembers(IClusterInternal cluster)
+        // For non-direct connections the cluster machinery resolves Description.Type before tests
+        // run, but spin briefly here as well so early-startup invocations don't race against the
+        // initial SDAM rounds.
+        var typeIsKnown = SpinWait.SpinUntil(
+            () => cluster.Description.Type != ClusterType.Unknown,
+            TimeSpan.FromSeconds(10));
+        if (!typeIsKnown)
         {
-            if (!IsReplicaSet(cluster))
-            {
-                throw new InvalidOperationException($"Cluster is not a replica set: {cluster.Description}.");
-            }
-
-            WaitForAllServersToBeConnected(cluster);
-            // Under a directConnect the description only includes the single node being targeted,
-            // so this count reflects only that server. RequireServer.ReplicaSetDataBearingMembers(2)
-            // therefore correctly skips tests that need multiple members when connected directly.
-            return cluster.Description.Servers.Count(s => s.IsDataBearing);
+            throw new InvalidOperationException($"Unable to determine cluster type: {cluster.Description}.");
         }
+        return cluster.Description.Type;
+    }
 
-        // Returns the effective cluster type. For direct connections Description.Type is always
-        // Standalone regardless of the actual server type, so the server's reported type is used
-        // instead. Throws (rather than skips) if the type cannot be determined: an undeterminable
-        // topology is an environment failure, not a "this topology isn't applicable" skip.
-        internal static ClusterType GetActualClusterType(IClusterInternal cluster)
+    internal static bool IsSingleNodeReplicaSet(IClusterInternal cluster)
+    {
+        // IsReplicaSet spins until at least one server type is known (throwing if it never
+        // resolves), so a transient empty / all-Unknown snapshot is never mistaken for "not a
+        // replica set".
+        if (!IsReplicaSet(cluster))
         {
-            var description = cluster.Description;
-            if (description.DirectConnection)
-            {
-                var serverIsKnown = SpinWait.SpinUntil(
-                    () => cluster.Description.Servers.Any(s => s.Type != ServerType.Unknown),
-                    TimeSpan.FromSeconds(10));
-                if (!serverIsKnown)
-                {
-                    throw new InvalidOperationException($"Unable to determine cluster type: {cluster.Description}.");
-                }
-                return cluster.Description.Servers.First(s => s.Type != ServerType.Unknown).Type.ToClusterType();
-            }
-            // For non-direct connections the cluster machinery resolves Description.Type before tests
-            // run, but spin briefly here as well so early-startup invocations don't race against the
-            // initial SDAM rounds.
-            var typeIsKnown = SpinWait.SpinUntil(
-                () => cluster.Description.Type != ClusterType.Unknown,
-                TimeSpan.FromSeconds(10));
-            if (!typeIsKnown)
-            {
-                throw new InvalidOperationException($"Unable to determine cluster type: {cluster.Description}.");
-            }
-            return cluster.Description.Type;
+            return false;
+        }
+        // Matches both a directConnection to a single RS member and a non-directConnection
+        // single-node RS.
+        var servers = cluster.Description.Servers;
+        return servers.Count == 1 && servers[0].Type.IsReplicaSetMember();
+    }
+
+    internal static void WaitForAllServersToBeConnected(IClusterInternal cluster)
+    {
+        var allServersAreConnected = SpinWait.SpinUntil(() => cluster.Description.Servers.All(s => s.State == ServerState.Connected), TimeSpan.FromSeconds(10));
+        if (!allServersAreConnected)
+        {
+            throw new InvalidOperationException($"Unable to connect to all members of the cluster: {cluster.Description}.");
+        }
+    }
+
+    // Trusts the evergreen test CA without installing it into the OS trust store.
+    // A callback that a test has already set explicitly is preserved, and AllowInsecureTls keeps its own behavior.
+    private static void ConfigureServerCertificateValidation(MongoClientSettings settings)
+    {
+        if (!TestServerCertificateValidator.IsConfigured)
+        {
+            return;
         }
 
-        internal static bool IsSingleNodeReplicaSet(IClusterInternal cluster)
+        if (settings.UseTls && !settings.AllowInsecureTls)
         {
-            // IsReplicaSet spins until at least one server type is known (throwing if it never
-            // resolves), so a transient empty / all-Unknown snapshot is never mistaken for "not a
-            // replica set".
-            if (!IsReplicaSet(cluster))
-            {
-                return false;
-            }
-            // Matches both a directConnection to a single RS member and a non-directConnection
-            // single-node RS.
-            var servers = cluster.Description.Servers;
-            return servers.Count == 1 && servers[0].Type.IsReplicaSetMember();
+            settings.SslSettings ??= new SslSettings();
+            settings.SslSettings.ServerCertificateValidationCallback ??= TestServerCertificateValidator.Validate;
         }
 
-        internal static void WaitForAllServersToBeConnected(IClusterInternal cluster)
-        {
-            var allServersAreConnected = SpinWait.SpinUntil(() => cluster.Description.Servers.All(s => s.State == ServerState.Connected), TimeSpan.FromSeconds(10));
-            if (!allServersAreConnected)
-            {
-                throw new InvalidOperationException($"Unable to connect to all members of the cluster: {cluster.Description}.");
-            }
-        }
+        // KMS connections of auto encryption are independent of the cluster TLS settings.
+        TestServerCertificateValidator.ConfigureKmsTls(settings.AutoEncryptionOptions);
+    }
 
-        private static void EnsureUniqueCluster(MongoClientSettings settings)
-        {
-            // make the settings unique (as far as the ClusterKey is concerned) by instantiating a new ClusterConfigurator
-            var configurator = settings.ClusterConfigurator;
-            settings.ClusterConfigurator = b => { configurator?.Invoke(b); };
-        }
+    private static void EnsureUniqueCluster(MongoClientSettings settings)
+    {
+        // make the settings unique (as far as the ClusterKey is concerned) by instantiating a new ClusterConfigurator
+        var configurator = settings.ClusterConfigurator;
+        settings.ClusterConfigurator = b => { configurator?.Invoke(b); };
     }
 }

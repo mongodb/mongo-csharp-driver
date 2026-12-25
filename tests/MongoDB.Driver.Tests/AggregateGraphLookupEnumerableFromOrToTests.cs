@@ -19,223 +19,219 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.TestHelpers.XunitExtensions;
 using Xunit;
 
-namespace MongoDB.Driver.Tests
+namespace MongoDB.Driver.Tests;
+
+[Trait("Category", "Integration")]
+public class AggregateGraphLookupEnumerableFromOrToTests
 {
-    [Trait("Category", "Integration")]
-    public class AggregateGraphLookupEnumerableFromOrToTests
+    [Fact]
+    public void GraphLookup_with_many_to_one_parameters_should_return_expected_result()
     {
-        // public methods
-        [Fact]
-        public void GraphLookup_with_many_to_one_parameters_should_return_expected_result()
+        RequireServer.Check();
+        var database = GetDatabase();
+        var collectionName = "collectionManyToOne";
+        EnsureTestDataManyToOne(database, collectionName);
+        var expectedResult = new ManyToOneResult[]
         {
-            RequireServer.Check();
-            var database = GetDatabase();
-            var collectionName = "collectionManyToOne";
-            EnsureTestDataManyToOne(database, collectionName);
-            var expectedResult = new ManyToOneResult[]
+            new ManyToOneResult
             {
-                new ManyToOneResult
-                {
-                    Id = 1,
-                    From = new int[] { 2, 3 },
-                    To = 1,
-                    Matches = new List<ManyToOne> { new ManyToOne { Id = 2, From = new[] { 3, 4 }, To = 2 } }
-                },
-                new ManyToOneResult
-                {
-                    Id = 2,
-                    From = new[] { 3, 4 },
-                    To = 2,
-                    Matches = new List<ManyToOne>()
-                }
-            };
-            var collection = database.GetCollection<ManyToOne>(collectionName);
-
-            var result = collection
-                .Aggregate()
-                .GraphLookup(
-                    from: collection,
-                    connectFromField: x => x.From,
-                    connectToField: x => x.To,
-                    startWith: x => x.From,
-                    @as: (ManyToOneResult x) => x.Matches)
-                .ToList();
-
-            result.Count.Should().Be(2);
-            result[0].ToBsonDocument().Should().Be(expectedResult[0].ToBsonDocument());
-            result[1].ToBsonDocument().Should().Be(expectedResult[1].ToBsonDocument());
-        }
-
-        [Fact]
-        public void GraphLookup_with_one_to_many_parameters_should_return_expected_result()
-        {
-            RequireServer.Check();
-            var database = GetDatabase();
-            var collectionName = "collectionOneToMany";
-            EnsureTestDataOneToMany(database, collectionName);
-            var expectedResult = new OneToManyResult[]
+                Id = 1,
+                From = new int[] { 2, 3 },
+                To = 1,
+                Matches = new List<ManyToOne> { new ManyToOne { Id = 2, From = new[] { 3, 4 }, To = 2 } }
+            },
+            new ManyToOneResult
             {
-                new OneToManyResult
-                {
-                    Id = 1,
-                    From = 1,
-                    To = new[] { 2, 3 },
-                    Matches = new List<OneToMany>()
-                },
-                new OneToManyResult
-                {
-                    Id = 2,
-                    From = 2,
-                    To = new[] { 3, 4 },
-                    Matches = new List<OneToMany> { new OneToMany { Id = 1, From = 1, To = new[] { 2, 3 } } }
-                }
-            };
-            var collection = database.GetCollection<OneToMany>(collectionName);
+                Id = 2,
+                From = new[] { 3, 4 },
+                To = 2,
+                Matches = new List<ManyToOne>()
+            }
+        };
+        var collection = database.GetCollection<ManyToOne>(collectionName);
 
-            var result = collection
-                .Aggregate()
-                .GraphLookup(
-                    from: collection,
-                    connectFromField: x => x.From,
-                    connectToField: x => x.To,
-                    startWith: x => x.From,
-                    @as: (OneToManyResult x) => x.Matches)
-                .ToList();
+        var result = collection
+            .Aggregate()
+            .GraphLookup(
+                from: collection,
+                connectFromField: x => x.From,
+                connectToField: x => x.To,
+                startWith: x => x.From,
+                @as: (ManyToOneResult x) => x.Matches)
+            .ToList();
 
-            result.Count.Should().Be(2);
-            result[0].ToBsonDocument().Should().Be(expectedResult[0].ToBsonDocument());
-            result[1].ToBsonDocument().Should().Be(expectedResult[1].ToBsonDocument());
-        }
+        result.Count.Should().Be(2);
+        result[0].ToBsonDocument().Should().Be(expectedResult[0].ToBsonDocument());
+        result[1].ToBsonDocument().Should().Be(expectedResult[1].ToBsonDocument());
+    }
 
-        [Fact]
-        public void GraphLookup_with_one_to_one_parameters_should_return_expected_result()
+    [Fact]
+    public void GraphLookup_with_one_to_many_parameters_should_return_expected_result()
+    {
+        RequireServer.Check();
+        var database = GetDatabase();
+        var collectionName = "collectionOneToMany";
+        EnsureTestDataOneToMany(database, collectionName);
+        var expectedResult = new OneToManyResult[]
         {
-            RequireServer.Check();
-            var database = GetDatabase();
-            var collectionName = "collectionOneToOne";
-            EnsureTestDataOneToOne(database, collectionName);
-            var expectedResult = new OneToOneResult[]
+            new OneToManyResult
             {
-                new OneToOneResult
-                {
-                    Id = 1,
-                    From = 1,
-                    To = 2,
-                    Matches = new List<OneToOne>()
-                },
-                new OneToOneResult
-                {
-                    Id = 2,
-                    From = 2,
-                    To = 3,
-                    Matches = new List<OneToOne> { new OneToOne { Id = 1, From = 1, To = 2 } }
-                }
-            };
-            var collection = database.GetCollection<OneToOne>(collectionName);
-
-            var result = collection
-                .Aggregate()
-                .GraphLookup(
-                    from: collection,
-                    connectFromField: x => x.From,
-                    connectToField: x => x.To,
-                    startWith: x => x.From,
-                    @as: (OneToOneResult x) => x.Matches)
-                .ToList();
-
-            result.Count.Should().Be(2);
-            result[0].ToBsonDocument().Should().Be(expectedResult[0].ToBsonDocument());
-            result[1].ToBsonDocument().Should().Be(expectedResult[1].ToBsonDocument());
-        }
-
-        // private methods
-        private void EnsureTestDataOneToOne(IMongoDatabase database, string collectionName)
-        {
-            database.DropCollection(collectionName);
-            var collection = database.GetCollection<OneToOne>(collectionName);
-            var documents = new OneToOne[]
+                Id = 1,
+                From = 1,
+                To = new[] { 2, 3 },
+                Matches = new List<OneToMany>()
+            },
+            new OneToManyResult
             {
-                new OneToOne { Id = 1, From = 1, To = 2 },
-                new OneToOne { Id = 2, From = 2, To = 3 },
-            };
-            collection.InsertMany(documents);
-        }
+                Id = 2,
+                From = 2,
+                To = new[] { 3, 4 },
+                Matches = new List<OneToMany> { new OneToMany { Id = 1, From = 1, To = new[] { 2, 3 } } }
+            }
+        };
+        var collection = database.GetCollection<OneToMany>(collectionName);
 
-        private void EnsureTestDataOneToMany(IMongoDatabase database, string collectionName)
+        var result = collection
+            .Aggregate()
+            .GraphLookup(
+                from: collection,
+                connectFromField: x => x.From,
+                connectToField: x => x.To,
+                startWith: x => x.From,
+                @as: (OneToManyResult x) => x.Matches)
+            .ToList();
+
+        result.Count.Should().Be(2);
+        result[0].ToBsonDocument().Should().Be(expectedResult[0].ToBsonDocument());
+        result[1].ToBsonDocument().Should().Be(expectedResult[1].ToBsonDocument());
+    }
+
+    [Fact]
+    public void GraphLookup_with_one_to_one_parameters_should_return_expected_result()
+    {
+        RequireServer.Check();
+        var database = GetDatabase();
+        var collectionName = "collectionOneToOne";
+        EnsureTestDataOneToOne(database, collectionName);
+        var expectedResult = new OneToOneResult[]
         {
-            database.DropCollection(collectionName);
-            var collection = database.GetCollection<OneToMany>(collectionName);
-            var documents = new OneToMany[]
+            new OneToOneResult
             {
-                new OneToMany { Id = 1, From = 1, To = new[] { 2, 3 } },
-                new OneToMany { Id = 2, From = 2, To = new[] { 3, 4 } },
-            };
-            collection.InsertMany(documents);
-        }
-
-        private void EnsureTestDataManyToOne(IMongoDatabase database, string collectionName)
-        {
-            database.DropCollection(collectionName);
-            var collection = database.GetCollection<ManyToOne>(collectionName);
-            var documents = new ManyToOne[]
+                Id = 1,
+                From = 1,
+                To = 2,
+                Matches = new List<OneToOne>()
+            },
+            new OneToOneResult
             {
-                new ManyToOne { Id = 1, From = new[] { 2, 3 }, To = 1 },
-                new ManyToOne { Id = 2, From = new[] { 3, 4 }, To = 2 },
-            };
-            collection.InsertMany(documents);
-        }
+                Id = 2,
+                From = 2,
+                To = 3,
+                Matches = new List<OneToOne> { new OneToOne { Id = 1, From = 1, To = 2 } }
+            }
+        };
+        var collection = database.GetCollection<OneToOne>(collectionName);
 
-        private IMongoDatabase GetDatabase()
-        {
-            var client = DriverTestConfiguration.Client;
-            var databaseName = CoreTestConfiguration.DatabaseNamespace.DatabaseName;
-            return client.GetDatabase(databaseName);
-        }
+        var result = collection
+            .Aggregate()
+            .GraphLookup(
+                from: collection,
+                connectFromField: x => x.From,
+                connectToField: x => x.To,
+                startWith: x => x.From,
+                @as: (OneToOneResult x) => x.Matches)
+            .ToList();
 
-        // nested types
-        private class ManyToOne
-        {
-            public int Id { get; set; }
-            public IEnumerable<int> From { get; set; }
-            public int To { get; set; }
-        }
+        result.Count.Should().Be(2);
+        result[0].ToBsonDocument().Should().Be(expectedResult[0].ToBsonDocument());
+        result[1].ToBsonDocument().Should().Be(expectedResult[1].ToBsonDocument());
+    }
 
-        private class ManyToOneResult
+    private void EnsureTestDataOneToOne(IMongoDatabase database, string collectionName)
+    {
+        database.DropCollection(collectionName);
+        var collection = database.GetCollection<OneToOne>(collectionName);
+        var documents = new OneToOne[]
         {
-            public int Id { get; set; }
-            public IEnumerable<int> From { get; set; }
-            public int To { get; set; }
-            public List<ManyToOne> Matches { get; set; }
-        }
+            new OneToOne { Id = 1, From = 1, To = 2 },
+            new OneToOne { Id = 2, From = 2, To = 3 },
+        };
+        collection.InsertMany(documents);
+    }
 
-        private class OneToMany
+    private void EnsureTestDataOneToMany(IMongoDatabase database, string collectionName)
+    {
+        database.DropCollection(collectionName);
+        var collection = database.GetCollection<OneToMany>(collectionName);
+        var documents = new OneToMany[]
         {
-            public int Id { get; set; }
-            public int From { get; set; }
-            public IEnumerable<int> To { get; set; }
-        }
+            new OneToMany { Id = 1, From = 1, To = new[] { 2, 3 } },
+            new OneToMany { Id = 2, From = 2, To = new[] { 3, 4 } },
+        };
+        collection.InsertMany(documents);
+    }
 
-        private class OneToManyResult
+    private void EnsureTestDataManyToOne(IMongoDatabase database, string collectionName)
+    {
+        database.DropCollection(collectionName);
+        var collection = database.GetCollection<ManyToOne>(collectionName);
+        var documents = new ManyToOne[]
         {
-            public int Id { get; set; }
-            public int From { get; set; }
-            public IEnumerable<int> To { get; set; }
-            public List<OneToMany> Matches { get; set; }
-        }
+            new ManyToOne { Id = 1, From = new[] { 2, 3 }, To = 1 },
+            new ManyToOne { Id = 2, From = new[] { 3, 4 }, To = 2 },
+        };
+        collection.InsertMany(documents);
+    }
 
-        private class OneToOne
-        {
-            public int Id { get; set; }
-            public int From { get; set; }
-            public int To { get; set; }
-        }
+    private IMongoDatabase GetDatabase()
+    {
+        var client = DriverTestConfiguration.Client;
+        var databaseName = CoreTestConfiguration.DatabaseNamespace.DatabaseName;
+        return client.GetDatabase(databaseName);
+    }
 
-        private class OneToOneResult
-        {
-            public int Id { get; set; }
-            public int From { get; set; }
-            public int To { get; set; }
-            public List<OneToOne> Matches { get; set; }
-        }
+    private class ManyToOne
+    {
+        public int Id { get; set; }
+        public IEnumerable<int> From { get; set; }
+        public int To { get; set; }
+    }
+
+    private class ManyToOneResult
+    {
+        public int Id { get; set; }
+        public IEnumerable<int> From { get; set; }
+        public int To { get; set; }
+        public List<ManyToOne> Matches { get; set; }
+    }
+
+    private class OneToMany
+    {
+        public int Id { get; set; }
+        public int From { get; set; }
+        public IEnumerable<int> To { get; set; }
+    }
+
+    private class OneToManyResult
+    {
+        public int Id { get; set; }
+        public int From { get; set; }
+        public IEnumerable<int> To { get; set; }
+        public List<OneToMany> Matches { get; set; }
+    }
+
+    private class OneToOne
+    {
+        public int Id { get; set; }
+        public int From { get; set; }
+        public int To { get; set; }
+    }
+
+    private class OneToOneResult
+    {
+        public int Id { get; set; }
+        public int From { get; set; }
+        public int To { get; set; }
+        public List<OneToOne> Matches { get; set; }
     }
 }

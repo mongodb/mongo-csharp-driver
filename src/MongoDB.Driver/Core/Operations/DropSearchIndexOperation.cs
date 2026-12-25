@@ -23,163 +23,157 @@ using MongoDB.Driver.Core.Events;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+/// <summary>
+/// Represents a drop index operation.
+/// </summary>
+internal sealed class DropSearchIndexOperation : IWriteOperation<BsonDocument>, IRetryableWriteOperation<BsonDocument>
 {
+    private readonly CollectionNamespace _collectionNamespace;
+    private bool _enableOverloadRetargeting;
+    private readonly string _indexName;
+    private int _maxAdaptiveRetries;
+    private readonly MessageEncoderSettings _messageEncoderSettings;
+    private bool _retryRequested;
+    private WriteConcern _writeConcern;
+
     /// <summary>
-    /// Represents a drop index operation.
+    /// Initializes a new instance of the <see cref="DropIndexOperation"/> class.
     /// </summary>
-    internal sealed class DropSearchIndexOperation : IWriteOperation<BsonDocument>, IRetryableWriteOperation<BsonDocument>
+    /// <param name="collectionNamespace">The collection namespace.</param>
+    /// <param name="indexName">The name of the index.</param>
+    /// <param name="messageEncoderSettings">The message encoder settings.</param>
+    public DropSearchIndexOperation(
+        CollectionNamespace collectionNamespace,
+        string indexName,
+        MessageEncoderSettings messageEncoderSettings)
     {
-        // fields
-        private readonly CollectionNamespace _collectionNamespace;
-        private bool _enableOverloadRetargeting;
-        private readonly string _indexName;
-        private int _maxAdaptiveRetries;
-        private readonly MessageEncoderSettings _messageEncoderSettings;
-        private bool _retryRequested;
-        private WriteConcern _writeConcern;
-
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="DropIndexOperation"/> class.
-        /// </summary>
-        /// <param name="collectionNamespace">The collection namespace.</param>
-        /// <param name="indexName">The name of the index.</param>
-        /// <param name="messageEncoderSettings">The message encoder settings.</param>
-        public DropSearchIndexOperation(
-            CollectionNamespace collectionNamespace,
-            string indexName,
-            MessageEncoderSettings messageEncoderSettings)
-        {
-            _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
-            _indexName = Ensure.IsNotNullOrEmpty(indexName, nameof(indexName));
-            _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings, nameof(messageEncoderSettings));
-        }
-
-        // public properties
-        public string OperationName => "dropSearchIndex";
-
-        // properties
-        public WriteConcern WriteConcern
-        {
-            get { return _writeConcern; }
-            set { _writeConcern = value; }
-        }
-
-        public bool EnableOverloadRetargeting
-        {
-            get { return _enableOverloadRetargeting; }
-            set { _enableOverloadRetargeting = value; }
-        }
-
-        public bool IsOperationRetryable => false;
-
-        public int MaxAdaptiveRetries
-        {
-            get { return _maxAdaptiveRetries; }
-            set { _maxAdaptiveRetries = value; }
-        }
-
-        public bool RetryRequested
-        {
-            get { return _retryRequested; }
-            set { _retryRequested = value; }
-        }
-
-        // methods
-        /// <inheritdoc/>
-        public BsonDocument Execute(OperationContext operationContext, IWriteBinding binding)
-        {
-            using (BeginOperation())
-            {
-                return RetryableWriteOperationExecutor.Execute(operationContext, this, binding, retryRequested: RetryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting);
-            }
-        }
-
-        /// <inheritdoc/>
-        public BsonDocument Execute(OperationContext operationContext, RetryableWriteContext context)
-        {
-            using (BeginOperation())
-            {
-                return RetryableWriteOperationExecutor.Execute(operationContext, this, context);
-            }
-        }
-
-        /// <inheritdoc/>
-        public Task<BsonDocument> ExecuteAsync(OperationContext operationContext, IWriteBinding binding)
-        {
-            using (BeginOperation())
-            {
-                return RetryableWriteOperationExecutor.ExecuteAsync(operationContext, this, binding, retryRequested: RetryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting);
-            }
-        }
-
-        /// <inheritdoc/>
-        public Task<BsonDocument> ExecuteAsync(OperationContext operationContext, RetryableWriteContext context)
-        {
-            using (BeginOperation())
-            {
-                return RetryableWriteOperationExecutor.ExecuteAsync(operationContext, this, context);
-            }
-        }
-
-        public BsonDocument ExecuteAttempt(OperationContext operationContext, RetryableWriteContext context, int attempt, long? transactionNumber)
-        {
-            var channelSource = context.ChannelSource;
-            var channel = context.Channel;
-
-            using (var channelBinding = new ChannelReadWriteBinding(channelSource.Server, channel))
-            {
-                var operation = CreateOperation(operationContext, channel.ConnectionDescription, transactionNumber);
-                try
-                {
-                    return operation.Execute(operationContext, channelBinding);
-                }
-                catch (MongoCommandException ex) when (ShouldIgnoreException(ex))
-                {
-                    return ex.Result;
-                }
-            }
-        }
-
-        public async Task<BsonDocument> ExecuteAttemptAsync(OperationContext operationContext, RetryableWriteContext context, int attempt, long? transactionNumber)
-        {
-            var channelSource = context.ChannelSource;
-            var channel = context.Channel;
-
-            using (var channelBinding = new ChannelReadWriteBinding(channelSource.Server, channel))
-            {
-                var operation = CreateOperation(operationContext, channel.ConnectionDescription, transactionNumber);
-                try
-                {
-                    return await operation.ExecuteAsync(operationContext, channelBinding).ConfigureAwait(false);
-                }
-                catch (MongoCommandException ex) when (ShouldIgnoreException(ex))
-                {
-                    return ex.Result;
-                }
-            }
-        }
-
-        internal BsonDocument CreateCommand(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber)
-        {
-            return new BsonDocument
-            {
-                { "dropSearchIndex", _collectionNamespace.CollectionName },
-                { "name", _indexName }
-            };
-        }
-
-        private IDisposable BeginOperation() => EventContext.BeginOperation(OperationName);
-
-        private WriteCommandOperation<BsonDocument> CreateOperation(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber)
-        {
-            var command = CreateCommand(operationContext, connectionDescription, transactionNumber);
-            return new WriteCommandOperation<BsonDocument>(_collectionNamespace.DatabaseNamespace, command, BsonDocumentSerializer.Instance, _messageEncoderSettings);
-        }
-
-        private bool ShouldIgnoreException(MongoCommandException ex) =>
-            ex?.Code == (int)ServerErrorCode.NamespaceNotFound ||
-            ex?.ErrorMessage == "ns not found";
+        _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
+        _indexName = Ensure.IsNotNullOrEmpty(indexName, nameof(indexName));
+        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings, nameof(messageEncoderSettings));
     }
+
+    public string OperationName => "dropSearchIndex";
+
+    public WriteConcern WriteConcern
+    {
+        get { return _writeConcern; }
+        set { _writeConcern = value; }
+    }
+
+    public bool EnableOverloadRetargeting
+    {
+        get { return _enableOverloadRetargeting; }
+        set { _enableOverloadRetargeting = value; }
+    }
+
+    public bool IsOperationRetryable => false;
+
+    public int MaxAdaptiveRetries
+    {
+        get { return _maxAdaptiveRetries; }
+        set { _maxAdaptiveRetries = value; }
+    }
+
+    public bool RetryRequested
+    {
+        get { return _retryRequested; }
+        set { _retryRequested = value; }
+    }
+
+    /// <inheritdoc/>
+    public BsonDocument Execute(OperationContext operationContext, IWriteBinding binding)
+    {
+        using (BeginOperation())
+        {
+            return RetryableWriteOperationExecutor.Execute(operationContext, this, binding, retryRequested: RetryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting);
+        }
+    }
+
+    /// <inheritdoc/>
+    public BsonDocument Execute(OperationContext operationContext, RetryableWriteContext context)
+    {
+        using (BeginOperation())
+        {
+            return RetryableWriteOperationExecutor.Execute(operationContext, this, context);
+        }
+    }
+
+    /// <inheritdoc/>
+    public Task<BsonDocument> ExecuteAsync(OperationContext operationContext, IWriteBinding binding)
+    {
+        using (BeginOperation())
+        {
+            return RetryableWriteOperationExecutor.ExecuteAsync(operationContext, this, binding, retryRequested: RetryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting);
+        }
+    }
+
+    /// <inheritdoc/>
+    public Task<BsonDocument> ExecuteAsync(OperationContext operationContext, RetryableWriteContext context)
+    {
+        using (BeginOperation())
+        {
+            return RetryableWriteOperationExecutor.ExecuteAsync(operationContext, this, context);
+        }
+    }
+
+    public BsonDocument ExecuteAttempt(OperationContext operationContext, RetryableWriteContext context, int attempt, long? transactionNumber)
+    {
+        var channelSource = context.ChannelSource;
+        var channel = context.Channel;
+
+        using (var channelBinding = new ChannelReadWriteBinding(channelSource.Server, channel))
+        {
+            var operation = CreateOperation(operationContext, channel.ConnectionDescription, transactionNumber);
+            try
+            {
+                return operation.Execute(operationContext, channelBinding);
+            }
+            catch (MongoCommandException ex) when (ShouldIgnoreException(ex))
+            {
+                return ex.Result;
+            }
+        }
+    }
+
+    public async Task<BsonDocument> ExecuteAttemptAsync(OperationContext operationContext, RetryableWriteContext context, int attempt, long? transactionNumber)
+    {
+        var channelSource = context.ChannelSource;
+        var channel = context.Channel;
+
+        using (var channelBinding = new ChannelReadWriteBinding(channelSource.Server, channel))
+        {
+            var operation = CreateOperation(operationContext, channel.ConnectionDescription, transactionNumber);
+            try
+            {
+                return await operation.ExecuteAsync(operationContext, channelBinding).ConfigureAwait(false);
+            }
+            catch (MongoCommandException ex) when (ShouldIgnoreException(ex))
+            {
+                return ex.Result;
+            }
+        }
+    }
+
+    internal BsonDocument CreateCommand(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber)
+    {
+        return new BsonDocument
+        {
+            { "dropSearchIndex", _collectionNamespace.CollectionName },
+            { "name", _indexName }
+        };
+    }
+
+    private IDisposable BeginOperation() => EventContext.BeginOperation(OperationName);
+
+    private WriteCommandOperation<BsonDocument> CreateOperation(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber)
+    {
+        var command = CreateCommand(operationContext, connectionDescription, transactionNumber);
+        return new WriteCommandOperation<BsonDocument>(_collectionNamespace.DatabaseNamespace, command, BsonDocumentSerializer.Instance, _messageEncoderSettings);
+    }
+
+    private bool ShouldIgnoreException(MongoCommandException ex) =>
+        ex?.Code == (int)ServerErrorCode.NamespaceNotFound ||
+        ex?.ErrorMessage == "ns not found";
 }

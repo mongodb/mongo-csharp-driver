@@ -15,11 +15,10 @@
 
 using System;
 
-namespace MongoDB.Driver.Authentication.External
+namespace MongoDB.Driver.Authentication.External;
+
+internal interface IExternalCredentials
 {
-    internal interface IExternalCredentials
-    {
-        DateTime? Expiration { get; }
-        bool ShouldBeRefreshed { get; }
-    }
+    DateTime? Expiration { get; }
+    bool ShouldBeRefreshed { get; }
 }

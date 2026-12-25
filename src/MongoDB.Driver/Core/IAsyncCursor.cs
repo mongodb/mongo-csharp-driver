@@ -22,453 +22,451 @@ using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.Operations;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents an asynchronous cursor.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+public interface IAsyncCursor<out TDocument> : IDisposable, IAsyncDisposable
 {
     /// <summary>
-    /// Represents an asynchronous cursor.
+    /// Gets the current batch of documents.
+    /// </summary>
+    /// <value>
+    /// The current batch of documents.
+    /// </value>
+    IEnumerable<TDocument> Current { get; }
+
+    /// <summary>
+    /// Moves to the next batch of documents.
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>Whether any more documents are available.</returns>
+    bool MoveNext(CancellationToken cancellationToken = default(CancellationToken));
+
+    /// <summary>
+    /// Moves to the next batch of documents.
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A Task whose result indicates whether any more documents are available.</returns>
+    Task<bool> MoveNextAsync(CancellationToken cancellationToken = default(CancellationToken));
+}
+
+/// <summary>
+/// Represents an asynchronous cursor for change stream.
+/// </summary>
+/// <typeparam name="TDocument">The type of the document.</typeparam>
+public interface IChangeStreamCursor<out TDocument> : IAsyncCursor<TDocument>
+{
+    /// <summary>
+    /// Gets the resume token.
+    /// </summary>
+    /// <returns>
+    /// The resume token.
+    /// </returns>
+    BsonDocument GetResumeToken();
+}
+
+internal interface ICursorBatchInfo
+{
+    /// <summary>
+    /// Gets the post batch resume token.
+    /// </summary>
+    /// <value>
+    /// The post batch resume token.
+    /// </value>
+    BsonDocument PostBatchResumeToken { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether the first batch was empty or not.
+    /// </summary>
+    /// <value>
+    ///   <c>true</c> if the first batch was empty; otherwise, <c>false</c>.
+    /// </value>
+    bool WasFirstBatchEmpty { get; }
+}
+
+/// <summary>
+/// Represents extension methods for IAsyncCursor.
+/// </summary>
+public static class IAsyncCursorExtensions
+{
+    /// <summary>
+    /// Determines whether the cursor contains any documents.
     /// </summary>
     /// <typeparam name="TDocument">The type of the document.</typeparam>
-    public interface IAsyncCursor<out TDocument> : IDisposable, IAsyncDisposable
+    /// <param name="cursor">The cursor.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>True if the cursor contains any documents.</returns>
+    public static bool Any<TDocument>(this IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken = default(CancellationToken))
     {
-        /// <summary>
-        /// Gets the current batch of documents.
-        /// </summary>
-        /// <value>
-        /// The current batch of documents.
-        /// </value>
-        IEnumerable<TDocument> Current { get; }
+        Ensure.IsNotNull(cursor, nameof(cursor));
 
-        /// <summary>
-        /// Moves to the next batch of documents.
-        /// </summary>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>Whether any more documents are available.</returns>
-        bool MoveNext(CancellationToken cancellationToken = default(CancellationToken));
-
-        /// <summary>
-        /// Moves to the next batch of documents.
-        /// </summary>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>A Task whose result indicates whether any more documents are available.</returns>
-        Task<bool> MoveNextAsync(CancellationToken cancellationToken = default(CancellationToken));
+        using (cursor)
+        {
+            var batch = GetFirstBatch(cursor, cancellationToken);
+            return batch.Any();
+        }
     }
 
     /// <summary>
-    /// Represents an asynchronous cursor for change stream.
+    /// Determines whether the cursor contains any documents.
     /// </summary>
     /// <typeparam name="TDocument">The type of the document.</typeparam>
-    public interface IChangeStreamCursor<out TDocument> : IAsyncCursor<TDocument>
+    /// <param name="cursor">The cursor.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A Task whose result is true if the cursor contains any documents.</returns>
+    public static async Task<bool> AnyAsync<TDocument>(this IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken = default(CancellationToken))
     {
-        /// <summary>
-        /// Gets the resume token.
-        /// </summary>
-        /// <returns>
-        /// The resume token.
-        /// </returns>
-        BsonDocument GetResumeToken();
-    }
+        Ensure.IsNotNull(cursor, nameof(cursor));
 
-    internal interface ICursorBatchInfo
-    {
-        /// <summary>
-        /// Gets the post batch resume token.
-        /// </summary>
-        /// <value>
-        /// The post batch resume token.
-        /// </value>
-        BsonDocument PostBatchResumeToken { get; }
-
-        /// <summary>
-        /// Gets a value indicating whether the first batch was empty or not.
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if the first batch was empty; otherwise, <c>false</c>.
-        /// </value>
-        bool WasFirstBatchEmpty { get; }
+        await using (cursor.ConfigureAwait(false))
+        {
+            var batch = await GetFirstBatchAsync(cursor, cancellationToken).ConfigureAwait(false);
+            return batch.Any();
+        }
     }
 
     /// <summary>
-    /// Represents extension methods for IAsyncCursor.
+    /// Returns the first document of a cursor.
     /// </summary>
-    public static class IAsyncCursorExtensions
+    /// <typeparam name="TDocument">The type of the document.</typeparam>
+    /// <param name="cursor">The cursor.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The first document.</returns>
+    public static TDocument First<TDocument>(this IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken = default(CancellationToken))
     {
-        /// <summary>
-        /// Determines whether the cursor contains any documents.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="cursor">The cursor.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>True if the cursor contains any documents.</returns>
-        public static bool Any<TDocument>(this IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            Ensure.IsNotNull(cursor, nameof(cursor));
+        Ensure.IsNotNull(cursor, nameof(cursor));
 
-            using (cursor)
-            {
-                var batch = GetFirstBatch(cursor, cancellationToken);
-                return batch.Any();
-            }
+        using (cursor)
+        {
+            var batch = GetFirstBatch(cursor, cancellationToken);
+            return batch.First();
         }
+    }
 
-        /// <summary>
-        /// Determines whether the cursor contains any documents.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="cursor">The cursor.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>A Task whose result is true if the cursor contains any documents.</returns>
-        public static async Task<bool> AnyAsync<TDocument>(this IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken = default(CancellationToken))
+    /// <summary>
+    /// Returns the first document of a cursor.
+    /// </summary>
+    /// <typeparam name="TDocument">The type of the document.</typeparam>
+    /// <param name="cursor">The cursor.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A Task whose result is the first document.</returns>
+    public static async Task<TDocument> FirstAsync<TDocument>(this IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        Ensure.IsNotNull(cursor, nameof(cursor));
+
+        await using (cursor.ConfigureAwait(false))
         {
-            Ensure.IsNotNull(cursor, nameof(cursor));
-
-            await using (cursor.ConfigureAwait(false))
-            {
-                var batch = await GetFirstBatchAsync(cursor, cancellationToken).ConfigureAwait(false);
-                return batch.Any();
-            }
+            var batch = await GetFirstBatchAsync(cursor, cancellationToken).ConfigureAwait(false);
+            return batch.First();
         }
+    }
 
-        /// <summary>
-        /// Returns the first document of a cursor.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="cursor">The cursor.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>The first document.</returns>
-        public static TDocument First<TDocument>(this IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken = default(CancellationToken))
+    /// <summary>
+    /// Returns the first document of a cursor, or a default value if the cursor contains no documents.
+    /// </summary>
+    /// <typeparam name="TDocument">The type of the document.</typeparam>
+    /// <param name="cursor">The cursor.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The first document of the cursor, or a default value if the cursor contains no documents.</returns>
+    public static TDocument FirstOrDefault<TDocument>(this IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        Ensure.IsNotNull(cursor, nameof(cursor));
+
+        using (cursor)
         {
-            Ensure.IsNotNull(cursor, nameof(cursor));
-
-            using (cursor)
-            {
-                var batch = GetFirstBatch(cursor, cancellationToken);
-                return batch.First();
-            }
+            var batch = GetFirstBatch(cursor, cancellationToken);
+            return batch.FirstOrDefault();
         }
+    }
 
-        /// <summary>
-        /// Returns the first document of a cursor.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="cursor">The cursor.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>A Task whose result is the first document.</returns>
-        public static async Task<TDocument> FirstAsync<TDocument>(this IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken = default(CancellationToken))
+    /// <summary>
+    /// Returns the first document of the cursor, or a default value if the cursor contains no documents.
+    /// </summary>
+    /// <typeparam name="TDocument">The type of the document.</typeparam>
+    /// <param name="cursor">The cursor.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task whose result is the first document of the cursor, or a default value if the cursor contains no documents.</returns>
+    public static async Task<TDocument> FirstOrDefaultAsync<TDocument>(this IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        Ensure.IsNotNull(cursor, nameof(cursor));
+
+        await using (cursor.ConfigureAwait(false))
         {
-            Ensure.IsNotNull(cursor, nameof(cursor));
-
-            await using (cursor.ConfigureAwait(false))
-            {
-                var batch = await GetFirstBatchAsync(cursor, cancellationToken).ConfigureAwait(false);
-                return batch.First();
-            }
+            var batch = await GetFirstBatchAsync(cursor, cancellationToken).ConfigureAwait(false);
+            return batch.FirstOrDefault();
         }
+    }
 
-        /// <summary>
-        /// Returns the first document of a cursor, or a default value if the cursor contains no documents.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="cursor">The cursor.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>The first document of the cursor, or a default value if the cursor contains no documents.</returns>
-        public static TDocument FirstOrDefault<TDocument>(this IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken = default(CancellationToken))
+    /// <summary>
+    /// Calls a delegate for each document returned by the cursor.
+    /// </summary>
+    /// <typeparam name="TDocument">The type of the document.</typeparam>
+    /// <param name="source">The source.</param>
+    /// <param name="processor">The processor.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A Task that completes when all the documents have been processed.</returns>
+    public static Task ForEachAsync<TDocument>(this IAsyncCursor<TDocument> source, Func<TDocument, Task> processor, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        return ForEachAsync(source, processor == null ? null : (doc, _) => processor(doc), cancellationToken);
+    }
+
+    /// <summary>
+    /// Calls a delegate for each document returned by the cursor.
+    /// </summary>
+    /// <typeparam name="TDocument">The type of the document.</typeparam>
+    /// <param name="source">The source.</param>
+    /// <param name="processor">The processor.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A Task that completes when all the documents have been processed.</returns>
+    public static async Task ForEachAsync<TDocument>(this IAsyncCursor<TDocument> source, Func<TDocument, int, Task> processor, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        Ensure.IsNotNull(source, nameof(source));
+
+        // yes, we are taking ownership... assumption being that they've
+        // exhausted the thing and don't need it anymore.
+        await using (source.ConfigureAwait(false))
         {
-            Ensure.IsNotNull(cursor, nameof(cursor));
+            // validated inside the await using so that the cursor we took ownership of is disposed even for an invalid processor
+            Ensure.IsNotNull(processor, nameof(processor));
 
-            using (cursor)
+            var index = 0;
+            while (await source.MoveNextAsync(cancellationToken).ConfigureAwait(false))
             {
-                var batch = GetFirstBatch(cursor, cancellationToken);
-                return batch.FirstOrDefault();
-            }
-        }
-
-        /// <summary>
-        /// Returns the first document of the cursor, or a default value if the cursor contains no documents.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="cursor">The cursor.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>A task whose result is the first document of the cursor, or a default value if the cursor contains no documents.</returns>
-        public static async Task<TDocument> FirstOrDefaultAsync<TDocument>(this IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            Ensure.IsNotNull(cursor, nameof(cursor));
-
-            await using (cursor.ConfigureAwait(false))
-            {
-                var batch = await GetFirstBatchAsync(cursor, cancellationToken).ConfigureAwait(false);
-                return batch.FirstOrDefault();
-            }
-        }
-
-        /// <summary>
-        /// Calls a delegate for each document returned by the cursor.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="source">The source.</param>
-        /// <param name="processor">The processor.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>A Task that completes when all the documents have been processed.</returns>
-        public static Task ForEachAsync<TDocument>(this IAsyncCursor<TDocument> source, Func<TDocument, Task> processor, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            return ForEachAsync(source, processor == null ? null : (doc, _) => processor(doc), cancellationToken);
-        }
-
-        /// <summary>
-        /// Calls a delegate for each document returned by the cursor.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="source">The source.</param>
-        /// <param name="processor">The processor.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>A Task that completes when all the documents have been processed.</returns>
-        public static async Task ForEachAsync<TDocument>(this IAsyncCursor<TDocument> source, Func<TDocument, int, Task> processor, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            Ensure.IsNotNull(source, nameof(source));
-
-            // yes, we are taking ownership... assumption being that they've
-            // exhausted the thing and don't need it anymore.
-            await using (source.ConfigureAwait(false))
-            {
-                // validated inside the await using so that the cursor we took ownership of is disposed even for an invalid processor
-                Ensure.IsNotNull(processor, nameof(processor));
-
-                var index = 0;
-                while (await source.MoveNextAsync(cancellationToken).ConfigureAwait(false))
+                foreach (var document in source.Current)
                 {
-                    foreach (var document in source.Current)
-                    {
-                        await processor(document, index++).ConfigureAwait(false);
-                        cancellationToken.ThrowIfCancellationRequested();
-                    }
-                }
-            }
-        }
-
-        /// <summary>
-        /// Calls a delegate for each document returned by the cursor.
-        /// </summary>
-        /// <remarks>
-        /// If your delegate is going to take a long time to execute or is going to block
-        /// consider using a different overload of ForEachAsync that uses a delegate that
-        /// returns a Task instead.
-        /// </remarks>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="source">The source.</param>
-        /// <param name="processor">The processor.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>A Task that completes when all the documents have been processed.</returns>
-        public static Task ForEachAsync<TDocument>(this IAsyncCursor<TDocument> source, Action<TDocument> processor, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            return ForEachAsync(source, processor == null ? null : (doc, _) => processor(doc), cancellationToken);
-        }
-
-        /// <summary>
-        /// Calls a delegate for each document returned by the cursor.
-        /// </summary>
-        /// <remarks>
-        /// If your delegate is going to take a long time to execute or is going to block
-        /// consider using a different overload of ForEachAsync that uses a delegate that
-        /// returns a Task instead.
-        /// </remarks>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="source">The source.</param>
-        /// <param name="processor">The processor.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>A Task that completes when all the documents have been processed.</returns>
-        public static async Task ForEachAsync<TDocument>(this IAsyncCursor<TDocument> source, Action<TDocument, int> processor, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            Ensure.IsNotNull(source, nameof(source));
-
-            // yes, we are taking ownership... assumption being that they've
-            // exhausted the thing and don't need it anymore.
-            await using (source.ConfigureAwait(false))
-            {
-                Ensure.IsNotNull(processor, nameof(processor));
-
-                var index = 0;
-                while (await source.MoveNextAsync(cancellationToken).ConfigureAwait(false))
-                {
-                    foreach (var document in source.Current)
-                    {
-                        processor(document, index++);
-                        cancellationToken.ThrowIfCancellationRequested();
-                    }
-                }
-            }
-        }
-
-        /// <summary>
-        /// Returns the only document of a cursor. This method throws an exception if the cursor does not contain exactly one document.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="cursor">The cursor.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>The only document of a cursor.</returns>
-        public static TDocument Single<TDocument>(this IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            Ensure.IsNotNull(cursor, nameof(cursor));
-
-            using (cursor)
-            {
-                var batch = GetFirstBatch(cursor, cancellationToken);
-                return batch.Single();
-            }
-        }
-
-        /// <summary>
-        /// Returns the only document of a cursor. This method throws an exception if the cursor does not contain exactly one document.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="cursor">The cursor.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>A Task whose result is the only document of a cursor.</returns>
-        public static async Task<TDocument> SingleAsync<TDocument>(this IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            Ensure.IsNotNull(cursor, nameof(cursor));
-
-            await using (cursor.ConfigureAwait(false))
-            {
-                var batch = await GetFirstBatchAsync(cursor, cancellationToken).ConfigureAwait(false);
-                return batch.Single();
-            }
-        }
-
-        /// <summary>
-        /// Returns the only document of a cursor, or a default value if the cursor contains no documents.
-        /// This method throws an exception if the cursor contains more than one document.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="cursor">The cursor.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>The only document of a cursor, or a default value if the cursor contains no documents.</returns>
-        public static TDocument SingleOrDefault<TDocument>(this IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            Ensure.IsNotNull(cursor, nameof(cursor));
-
-            using (cursor)
-            {
-                var batch = GetFirstBatch(cursor, cancellationToken);
-                return batch.SingleOrDefault();
-            }
-        }
-
-        /// <summary>
-        /// Returns the only document of a cursor, or a default value if the cursor contains no documents.
-        /// This method throws an exception if the cursor contains more than one document.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="cursor">The cursor.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>A Task whose result is the only document of a cursor, or a default value if the cursor contains no documents.</returns>
-        public static async Task<TDocument> SingleOrDefaultAsync<TDocument>(this IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            Ensure.IsNotNull(cursor, nameof(cursor));
-
-            await using (cursor.ConfigureAwait(false))
-            {
-                var batch = await GetFirstBatchAsync(cursor, cancellationToken).ConfigureAwait(false);
-                return batch.SingleOrDefault();
-            }
-        }
-
-        /// <summary>
-        /// Wraps a cursor in an IEnumerable that can be enumerated one time.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="cursor">The cursor.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>An IEnumerable</returns>
-        public static IEnumerable<TDocument> ToEnumerable<TDocument>(this IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            return new AsyncCursorEnumerableOneTimeAdapter<TDocument>(cursor, cancellationToken);
-        }
-
-        /// <summary>
-        /// Wraps a cursor in an IAsyncEnumerable that can be enumerated one time.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="cursor">The cursor.</param>
-        /// <returns>An IAsyncEnumerable.</returns>
-        public static IAsyncEnumerable<TDocument> ToAsyncEnumerable<TDocument>(this IAsyncCursor<TDocument> cursor)
-        {
-            return new AsyncCursorEnumerableOneTimeAdapter<TDocument>(cursor, CancellationToken.None);
-        }
-
-        /// <summary>
-        /// Returns a list containing all the documents returned by a cursor.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="source">The source.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>The list of documents.</returns>
-        public static List<TDocument> ToList<TDocument>(this IAsyncCursor<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
-        {
-            Ensure.IsNotNull(source, nameof(source));
-
-            var list = new List<TDocument>();
-
-            // yes, we are taking ownership... assumption being that they've
-            // exhausted the thing and don't need it anymore.
-            using (source)
-            {
-                while (source.MoveNext(cancellationToken))
-                {
-                    list.AddRange(source.Current);
+                    await processor(document, index++).ConfigureAwait(false);
                     cancellationToken.ThrowIfCancellationRequested();
                 }
             }
-            return list;
         }
+    }
 
-        /// <summary>
-        /// Returns a list containing all the documents returned by a cursor.
-        /// </summary>
-        /// <typeparam name="TDocument">The type of the document.</typeparam>
-        /// <param name="source">The source.</param>
-        /// <param name="cancellationToken">The cancellation token.</param>
-        /// <returns>A Task whose value is the list of documents.</returns>
-        public static async Task<List<TDocument>> ToListAsync<TDocument>(this IAsyncCursor<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
+    /// <summary>
+    /// Calls a delegate for each document returned by the cursor.
+    /// </summary>
+    /// <remarks>
+    /// If your delegate is going to take a long time to execute or is going to block
+    /// consider using a different overload of ForEachAsync that uses a delegate that
+    /// returns a Task instead.
+    /// </remarks>
+    /// <typeparam name="TDocument">The type of the document.</typeparam>
+    /// <param name="source">The source.</param>
+    /// <param name="processor">The processor.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A Task that completes when all the documents have been processed.</returns>
+    public static Task ForEachAsync<TDocument>(this IAsyncCursor<TDocument> source, Action<TDocument> processor, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        return ForEachAsync(source, processor == null ? null : (doc, _) => processor(doc), cancellationToken);
+    }
+
+    /// <summary>
+    /// Calls a delegate for each document returned by the cursor.
+    /// </summary>
+    /// <remarks>
+    /// If your delegate is going to take a long time to execute or is going to block
+    /// consider using a different overload of ForEachAsync that uses a delegate that
+    /// returns a Task instead.
+    /// </remarks>
+    /// <typeparam name="TDocument">The type of the document.</typeparam>
+    /// <param name="source">The source.</param>
+    /// <param name="processor">The processor.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A Task that completes when all the documents have been processed.</returns>
+    public static async Task ForEachAsync<TDocument>(this IAsyncCursor<TDocument> source, Action<TDocument, int> processor, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        Ensure.IsNotNull(source, nameof(source));
+
+        // yes, we are taking ownership... assumption being that they've
+        // exhausted the thing and don't need it anymore.
+        await using (source.ConfigureAwait(false))
         {
-            Ensure.IsNotNull(source, nameof(source));
+            Ensure.IsNotNull(processor, nameof(processor));
 
-            var list = new List<TDocument>();
-
-            // yes, we are taking ownership... assumption being that they've
-            // exhausted the thing and don't need it anymore.
-            await using (source.ConfigureAwait(false))
+            var index = 0;
+            while (await source.MoveNextAsync(cancellationToken).ConfigureAwait(false))
             {
-                while (await source.MoveNextAsync(cancellationToken).ConfigureAwait(false))
+                foreach (var document in source.Current)
                 {
-                    list.AddRange(source.Current);
+                    processor(document, index++);
                     cancellationToken.ThrowIfCancellationRequested();
                 }
             }
-            return list;
         }
+    }
 
-        // private methods
-        private static IEnumerable<TDocument> GetFirstBatch<TDocument>(IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken)
+    /// <summary>
+    /// Returns the only document of a cursor. This method throws an exception if the cursor does not contain exactly one document.
+    /// </summary>
+    /// <typeparam name="TDocument">The type of the document.</typeparam>
+    /// <param name="cursor">The cursor.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The only document of a cursor.</returns>
+    public static TDocument Single<TDocument>(this IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        Ensure.IsNotNull(cursor, nameof(cursor));
+
+        using (cursor)
         {
-            if (cursor.MoveNext(cancellationToken))
+            var batch = GetFirstBatch(cursor, cancellationToken);
+            return batch.Single();
+        }
+    }
+
+    /// <summary>
+    /// Returns the only document of a cursor. This method throws an exception if the cursor does not contain exactly one document.
+    /// </summary>
+    /// <typeparam name="TDocument">The type of the document.</typeparam>
+    /// <param name="cursor">The cursor.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A Task whose result is the only document of a cursor.</returns>
+    public static async Task<TDocument> SingleAsync<TDocument>(this IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        Ensure.IsNotNull(cursor, nameof(cursor));
+
+        await using (cursor.ConfigureAwait(false))
+        {
+            var batch = await GetFirstBatchAsync(cursor, cancellationToken).ConfigureAwait(false);
+            return batch.Single();
+        }
+    }
+
+    /// <summary>
+    /// Returns the only document of a cursor, or a default value if the cursor contains no documents.
+    /// This method throws an exception if the cursor contains more than one document.
+    /// </summary>
+    /// <typeparam name="TDocument">The type of the document.</typeparam>
+    /// <param name="cursor">The cursor.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The only document of a cursor, or a default value if the cursor contains no documents.</returns>
+    public static TDocument SingleOrDefault<TDocument>(this IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        Ensure.IsNotNull(cursor, nameof(cursor));
+
+        using (cursor)
+        {
+            var batch = GetFirstBatch(cursor, cancellationToken);
+            return batch.SingleOrDefault();
+        }
+    }
+
+    /// <summary>
+    /// Returns the only document of a cursor, or a default value if the cursor contains no documents.
+    /// This method throws an exception if the cursor contains more than one document.
+    /// </summary>
+    /// <typeparam name="TDocument">The type of the document.</typeparam>
+    /// <param name="cursor">The cursor.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A Task whose result is the only document of a cursor, or a default value if the cursor contains no documents.</returns>
+    public static async Task<TDocument> SingleOrDefaultAsync<TDocument>(this IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        Ensure.IsNotNull(cursor, nameof(cursor));
+
+        await using (cursor.ConfigureAwait(false))
+        {
+            var batch = await GetFirstBatchAsync(cursor, cancellationToken).ConfigureAwait(false);
+            return batch.SingleOrDefault();
+        }
+    }
+
+    /// <summary>
+    /// Wraps a cursor in an IEnumerable that can be enumerated one time.
+    /// </summary>
+    /// <typeparam name="TDocument">The type of the document.</typeparam>
+    /// <param name="cursor">The cursor.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>An IEnumerable</returns>
+    public static IEnumerable<TDocument> ToEnumerable<TDocument>(this IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        return new AsyncCursorEnumerableOneTimeAdapter<TDocument>(cursor, cancellationToken);
+    }
+
+    /// <summary>
+    /// Wraps a cursor in an IAsyncEnumerable that can be enumerated one time.
+    /// </summary>
+    /// <typeparam name="TDocument">The type of the document.</typeparam>
+    /// <param name="cursor">The cursor.</param>
+    /// <returns>An IAsyncEnumerable.</returns>
+    public static IAsyncEnumerable<TDocument> ToAsyncEnumerable<TDocument>(this IAsyncCursor<TDocument> cursor)
+    {
+        return new AsyncCursorEnumerableOneTimeAdapter<TDocument>(cursor, CancellationToken.None);
+    }
+
+    /// <summary>
+    /// Returns a list containing all the documents returned by a cursor.
+    /// </summary>
+    /// <typeparam name="TDocument">The type of the document.</typeparam>
+    /// <param name="source">The source.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The list of documents.</returns>
+    public static List<TDocument> ToList<TDocument>(this IAsyncCursor<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        Ensure.IsNotNull(source, nameof(source));
+
+        var list = new List<TDocument>();
+
+        // yes, we are taking ownership... assumption being that they've
+        // exhausted the thing and don't need it anymore.
+        using (source)
+        {
+            while (source.MoveNext(cancellationToken))
             {
-                return cursor.Current;
-            }
-            else
-            {
-                return Enumerable.Empty<TDocument>();
+                list.AddRange(source.Current);
+                cancellationToken.ThrowIfCancellationRequested();
             }
         }
+        return list;
+    }
 
-        private static async Task<IEnumerable<TDocument>> GetFirstBatchAsync<TDocument>(IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken)
+    /// <summary>
+    /// Returns a list containing all the documents returned by a cursor.
+    /// </summary>
+    /// <typeparam name="TDocument">The type of the document.</typeparam>
+    /// <param name="source">The source.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A Task whose value is the list of documents.</returns>
+    public static async Task<List<TDocument>> ToListAsync<TDocument>(this IAsyncCursor<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
+    {
+        Ensure.IsNotNull(source, nameof(source));
+
+        var list = new List<TDocument>();
+
+        // yes, we are taking ownership... assumption being that they've
+        // exhausted the thing and don't need it anymore.
+        await using (source.ConfigureAwait(false))
         {
-            if (await cursor.MoveNextAsync(cancellationToken).ConfigureAwait(false))
+            while (await source.MoveNextAsync(cancellationToken).ConfigureAwait(false))
             {
-                return cursor.Current;
+                list.AddRange(source.Current);
+                cancellationToken.ThrowIfCancellationRequested();
             }
-            else
-            {
-                return Enumerable.Empty<TDocument>();
-            }
+        }
+        return list;
+    }
+
+    private static IEnumerable<TDocument> GetFirstBatch<TDocument>(IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken)
+    {
+        if (cursor.MoveNext(cancellationToken))
+        {
+            return cursor.Current;
+        }
+        else
+        {
+            return Enumerable.Empty<TDocument>();
+        }
+    }
+
+    private static async Task<IEnumerable<TDocument>> GetFirstBatchAsync<TDocument>(IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken)
+    {
+        if (await cursor.MoveNextAsync(cancellationToken).ConfigureAwait(false))
+        {
+            return cursor.Current;
+        }
+        else
+        {
+            return Enumerable.Empty<TDocument>();
         }
     }
 }

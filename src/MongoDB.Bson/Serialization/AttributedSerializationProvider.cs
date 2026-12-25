@@ -18,36 +18,35 @@ using System.Linq;
 using System.Reflection;
 using MongoDB.Bson.Serialization.Attributes;
 
-namespace MongoDB.Bson.Serialization
+namespace MongoDB.Bson.Serialization;
+
+/// <summary>
+/// Provides serializers based on an attribute.
+/// </summary>
+public class AttributedSerializationProvider : BsonSerializationProviderBase
 {
-    /// <summary>
-    /// Provides serializers based on an attribute.
-    /// </summary>
-    public class AttributedSerializationProvider : BsonSerializationProviderBase
+    /// <inheritdoc/>
+    public override IBsonSerializer GetSerializer(Type type, IBsonSerializerRegistry serializerRegistry)
     {
-        /// <inheritdoc/>
-        public override IBsonSerializer GetSerializer(Type type, IBsonSerializerRegistry serializerRegistry)
+        if (type == null)
         {
-            if (type == null)
-            {
-                throw new ArgumentNullException("type");
-            }
-            var typeInfo = type.GetTypeInfo();
-            if (typeInfo.IsGenericType && typeInfo.ContainsGenericParameters)
-            {
-                var message = string.Format("Generic type {0} has unassigned type parameters.", BsonUtils.GetFriendlyTypeName(type));
-                throw new ArgumentException(message, "type");
-            }
-
-            var serializerAttributes = typeInfo.GetCustomAttributes<BsonSerializerAttribute>(false).ToArray();
-            if (serializerAttributes.Length == 1)
-            {
-                var serializerAttribute = (BsonSerializerAttribute)serializerAttributes[0];
-                var domain = (serializerRegistry as IHasSerializationDomain)?.SerializationDomain ?? BsonSerializationDomain.Default;
-                return serializerAttribute.CreateSerializer(type, domain);
-            }
-
-            return null;
+            throw new ArgumentNullException("type");
         }
+        var typeInfo = type.GetTypeInfo();
+        if (typeInfo.IsGenericType && typeInfo.ContainsGenericParameters)
+        {
+            var message = string.Format("Generic type {0} has unassigned type parameters.", BsonUtils.GetFriendlyTypeName(type));
+            throw new ArgumentException(message, "type");
+        }
+
+        var serializerAttributes = typeInfo.GetCustomAttributes<BsonSerializerAttribute>(false).ToArray();
+        if (serializerAttributes.Length == 1)
+        {
+            var serializerAttribute = (BsonSerializerAttribute)serializerAttributes[0];
+            var domain = (serializerRegistry as IHasSerializationDomain)?.SerializationDomain ?? BsonSerializationDomain.Default;
+            return serializerAttribute.CreateSerializer(type, domain);
+        }
+
+        return null;
     }
 }

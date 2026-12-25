@@ -18,109 +18,103 @@ using System.Linq;
 using MongoDB.Driver.Core.Bindings;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Clusters.ServerSelectors
+namespace MongoDB.Driver.Core.Clusters.ServerSelectors;
+
+/// <summary>
+/// Represents a server selector that selects writable servers.
+/// </summary>
+internal sealed class WritableServerSelector : IServerSelector
 {
+    #region static
+    private static readonly WritableServerSelector s_instance = new WritableServerSelector();
+
     /// <summary>
-    /// Represents a server selector that selects writable servers.
+    /// Gets a WritableServerSelector.
     /// </summary>
-    internal sealed class WritableServerSelector : IServerSelector
+    /// <value>
+    /// A server selector.
+    /// </value>
+    public static WritableServerSelector Instance
     {
-        #region static
-        // static fields
-        private static readonly WritableServerSelector __instance = new WritableServerSelector();
+        get { return s_instance; }
+    }
+    #endregion
 
-        // static properties
-        /// <summary>
-        /// Gets a WritableServerSelector.
-        /// </summary>
-        /// <value>
-        /// A server selector.
-        /// </value>
-        public static WritableServerSelector Instance
+    private readonly IMayUseSecondaryCriteria _mayUseSecondary;
+
+    /// <summary>
+    /// Initializes an instance of the WritableServerSelector class.
+    /// </summary>
+    public WritableServerSelector()
+    {
+    }
+
+    /// <summary>
+    /// Initializes an instance of the WritableServerSelector class.
+    /// </summary>
+    /// <param name="mayUseSecondary">The may use secondary criteria.</param>
+    public WritableServerSelector(IMayUseSecondaryCriteria mayUseSecondary)
+    {
+        _mayUseSecondary = mayUseSecondary; // can be null
+    }
+
+    /// <summary>
+    /// Returns the may use secondary criteria.
+    /// </summary>
+    public IMayUseSecondaryCriteria MayUseSecondary => _mayUseSecondary;
+
+    /// <inheritdoc/>
+    public IEnumerable<ServerDescription> SelectServers(ClusterDescription cluster, IEnumerable<ServerDescription> servers)
+    {
+        if (cluster.DirectConnection)
         {
-            get { return __instance; }
-        }
-        #endregion
-
-        // constructors
-        private readonly IMayUseSecondaryCriteria _mayUseSecondary;
-
-        /// <summary>
-        /// Initializes an instance of the WritableServerSelector class.
-        /// </summary>
-        public WritableServerSelector()
-        {
-        }
-
-        /// <summary>
-        /// Initializes an instance of the WritableServerSelector class.
-        /// </summary>
-        /// <param name="mayUseSecondary">The may use secondary criteria.</param>
-        public WritableServerSelector(IMayUseSecondaryCriteria mayUseSecondary)
-        {
-            _mayUseSecondary = mayUseSecondary; // can be null
-        }
-
-        // properties
-        /// <summary>
-        /// Returns the may use secondary criteria.
-        /// </summary>
-        public IMayUseSecondaryCriteria MayUseSecondary => _mayUseSecondary;
-
-        // methods
-        /// <inheritdoc/>
-        public IEnumerable<ServerDescription> SelectServers(ClusterDescription cluster, IEnumerable<ServerDescription> servers)
-        {
-            if (cluster.DirectConnection)
-            {
-                return servers;
-            }
-
-            var serversList = servers.ToList(); // avoid multiple enumeration
-            if (CanUseSecondaries(cluster, serversList))
-            {
-                _mayUseSecondary.EffectiveReadPreference = _mayUseSecondary.ReadPreference;
-                var readPreferenceSelector = new ReadPreferenceServerSelector(_mayUseSecondary.ReadPreference);
-                return readPreferenceSelector.SelectServers(cluster, serversList);
-            }
-
-            if (_mayUseSecondary != null)
-            {
-                _mayUseSecondary.EffectiveReadPreference = ReadPreference.Primary; // fallback to primary
-            }
-            return serversList.Where(x => x.Type.IsWritable());
+            return servers;
         }
 
-        /// <inheritdoc/>
-        public override string ToString()
+        var serversList = servers.ToList(); // avoid multiple enumeration
+        if (CanUseSecondaries(cluster, serversList))
         {
-            return "WritableServerSelector";
+            _mayUseSecondary.EffectiveReadPreference = _mayUseSecondary.ReadPreference;
+            var readPreferenceSelector = new ReadPreferenceServerSelector(_mayUseSecondary.ReadPreference);
+            return readPreferenceSelector.SelectServers(cluster, serversList);
         }
 
-        private bool CanUseSecondaries(ClusterDescription cluster, List<ServerDescription> servers)
+        if (_mayUseSecondary != null)
         {
-            if (_mayUseSecondary?.ReadPreference == null)
-            {
-                return false;
-            }
+            _mayUseSecondary.EffectiveReadPreference = ReadPreference.Primary; // fallback to primary
+        }
+        return serversList.Where(x => x.Type.IsWritable());
+    }
 
-            switch (cluster.Type)
-            {
-                case ClusterType.ReplicaSet:
-                case ClusterType.Sharded:
-                    if (servers.Count == 0)
-                    {
-                        return true;
-                    }
+    /// <inheritdoc/>
+    public override string ToString()
+    {
+        return "WritableServerSelector";
+    }
 
-                    return servers.All(s => _mayUseSecondary.CanUseSecondary(s));
+    private bool CanUseSecondaries(ClusterDescription cluster, List<ServerDescription> servers)
+    {
+        if (_mayUseSecondary?.ReadPreference == null)
+        {
+            return false;
+        }
 
-                case ClusterType.LoadBalanced:
+        switch (cluster.Type)
+        {
+            case ClusterType.ReplicaSet:
+            case ClusterType.Sharded:
+                if (servers.Count == 0)
+                {
                     return true;
+                }
 
-                default:
-                    return false;
-            }
+                return servers.All(s => _mayUseSecondary.CanUseSecondary(s));
+
+            case ClusterType.LoadBalanced:
+                return true;
+
+            default:
+                return false;
         }
     }
 }

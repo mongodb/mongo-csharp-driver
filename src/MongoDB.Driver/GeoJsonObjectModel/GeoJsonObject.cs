@@ -17,63 +17,59 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver.GeoJsonObjectModel.Serializers;
 
-namespace MongoDB.Driver.GeoJsonObjectModel
+namespace MongoDB.Driver.GeoJsonObjectModel;
+
+/// <summary>
+/// Represents a GeoJson object (see subclasses).
+/// </summary>
+/// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
+[BsonSerializer(typeof(GeoJsonObjectSerializer<>))]
+public abstract class GeoJsonObject<TCoordinates> where TCoordinates : GeoJsonCoordinates
 {
+    private readonly GeoJsonBoundingBox<TCoordinates> _boundingBox;
+    private readonly GeoJsonCoordinateReferenceSystem _coordinateReferenceSystem;
+    private readonly BsonDocument _extraMembers;
+
     /// <summary>
-    /// Represents a GeoJson object (see subclasses).
+    /// Initializes a new instance of the <see cref="GeoJsonObject{TCoordinates}"/> class.
     /// </summary>
-    /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
-    [BsonSerializer(typeof(GeoJsonObjectSerializer<>))]
-    public abstract class GeoJsonObject<TCoordinates> where TCoordinates : GeoJsonCoordinates
+    /// <param name="args">The additional args.</param>
+    protected GeoJsonObject(GeoJsonObjectArgs<TCoordinates> args)
     {
-        // private fields
-        private readonly GeoJsonBoundingBox<TCoordinates> _boundingBox;
-        private readonly GeoJsonCoordinateReferenceSystem _coordinateReferenceSystem;
-        private readonly BsonDocument _extraMembers;
-
-        // constructor
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJsonObject{TCoordinates}"/> class.
-        /// </summary>
-        /// <param name="args">The additional args.</param>
-        protected GeoJsonObject(GeoJsonObjectArgs<TCoordinates> args)
+        if (args != null)
         {
-            if (args != null)
-            {
-                _boundingBox = args.BoundingBox;
-                _coordinateReferenceSystem = args.CoordinateReferenceSystem;
-                _extraMembers = args.ExtraMembers;
-            }
+            _boundingBox = args.BoundingBox;
+            _coordinateReferenceSystem = args.CoordinateReferenceSystem;
+            _extraMembers = args.ExtraMembers;
         }
-
-        // public properties
-        /// <summary>
-        /// Gets the bounding box.
-        /// </summary>
-        public GeoJsonBoundingBox<TCoordinates> BoundingBox
-        {
-            get { return _boundingBox; }
-        }
-
-        /// <summary>
-        /// Gets the coordinate reference system.
-        /// </summary>
-        public GeoJsonCoordinateReferenceSystem CoordinateReferenceSystem
-        {
-            get { return _coordinateReferenceSystem; }
-        }
-
-        /// <summary>
-        /// Gets the extra members.
-        /// </summary>
-        public BsonDocument ExtraMembers
-        {
-            get { return _extraMembers; }
-        }
-
-        /// <summary>
-        /// Gets the type of the GeoJson object.
-        /// </summary>
-        public abstract GeoJsonObjectType Type { get; }
     }
+
+    /// <summary>
+    /// Gets the bounding box.
+    /// </summary>
+    public GeoJsonBoundingBox<TCoordinates> BoundingBox
+    {
+        get { return _boundingBox; }
+    }
+
+    /// <summary>
+    /// Gets the coordinate reference system.
+    /// </summary>
+    public GeoJsonCoordinateReferenceSystem CoordinateReferenceSystem
+    {
+        get { return _coordinateReferenceSystem; }
+    }
+
+    /// <summary>
+    /// Gets the extra members.
+    /// </summary>
+    public BsonDocument ExtraMembers
+    {
+        get { return _extraMembers; }
+    }
+
+    /// <summary>
+    /// Gets the type of the GeoJson object.
+    /// </summary>
+    public abstract GeoJsonObjectType Type { get; }
 }

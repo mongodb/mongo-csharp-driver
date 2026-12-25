@@ -17,56 +17,54 @@ using System.Collections.Generic;
 using System.Dynamic;
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Bson
+namespace MongoDB.Bson;
+
+/// <summary>
+/// A static helper class containing BSON defaults.
+/// </summary>
+public static class BsonDefaults
 {
+    /* DOMAIN-API DynamicSerializers are used by ExpandoObjectSerializer to create a SerializationContext for ObjectSerializers. We need to remove those from the public API maybe..?
+     And from the BsonDefaults too.
+     */
+
     /// <summary>
-    /// A static helper class containing BSON defaults.
+    /// Gets or sets the dynamic array serializer.
     /// </summary>
-    public static class BsonDefaults
+    public static IBsonSerializer DynamicArraySerializer
     {
-        /* DOMAIN-API DynamicSerializers are used by ExpandoObjectSerializer to create a SerializationContext for ObjectSerializers. We need to remove those from the public API maybe..?
-         And from the BsonDefaults too.
-         */
+        get => BsonSerializationDomain.Default.BsonDefaults.DynamicArraySerializer;
+        set => BsonSerializationDomain.Default.BsonDefaults.DynamicArraySerializer = value;
+    }
 
-        // public static properties
-        /// <summary>
-        /// Gets or sets the dynamic array serializer.
-        /// </summary>
-        public static IBsonSerializer DynamicArraySerializer
-        {
-            get => BsonSerializationDomain.Default.BsonDefaults.DynamicArraySerializer;
-            set => BsonSerializationDomain.Default.BsonDefaults.DynamicArraySerializer = value;
-        }
+    /// <summary>
+    /// Gets or sets the dynamic document serializer.
+    /// </summary>
+    public static IBsonSerializer DynamicDocumentSerializer
+    {
+        get => BsonSerializationDomain.Default.BsonDefaults.DynamicDocumentSerializer;
+        set => BsonSerializationDomain.Default.BsonDefaults.DynamicDocumentSerializer = value;
+    }
 
-        /// <summary>
-        /// Gets or sets the dynamic document serializer.
-        /// </summary>
-        public static IBsonSerializer DynamicDocumentSerializer
-        {
-            get => BsonSerializationDomain.Default.BsonDefaults.DynamicDocumentSerializer;
-            set => BsonSerializationDomain.Default.BsonDefaults.DynamicDocumentSerializer = value;
-        }
+    /* DOMAIN-API MaxDocumentSize should probably be removed from the public API too, as it should come from the server.
+     * MaxSerializationDepth is useful. Does it make sense to keep it global...?
+     */
 
-        /* DOMAIN-API MaxDocumentSize should probably be removed from the public API too, as it should come from the server.
-         * MaxSerializationDepth is useful. Does it make sense to keep it global...?
-         */
+    /// <summary>
+    /// Gets or sets the default max document size. The default is <see cref="int.MaxValue"/>.
+    /// </summary>
+    public static int MaxDocumentSize
+    {
+        get => BsonSerializationDomain.Default.BsonDefaults.MaxDocumentSize;
+        set => BsonSerializationDomain.Default.BsonDefaults.MaxDocumentSize = value;
+    }
 
-        /// <summary>
-        /// Gets or sets the default max document size. The default is <see cref="int.MaxValue"/>.
-        /// </summary>
-        public static int MaxDocumentSize
-        {
-            get => BsonSerializationDomain.Default.BsonDefaults.MaxDocumentSize;
-            set => BsonSerializationDomain.Default.BsonDefaults.MaxDocumentSize = value;
-        }
-
-        /// <summary>
-        /// Gets or sets the default max serialization depth (used to detect circular references during serialization). The default is 100.
-        /// </summary>
-        public static int MaxSerializationDepth
-        {
-            get => BsonSerializationDomain.Default.BsonDefaults.MaxSerializationDepth;
-            set => BsonSerializationDomain.Default.BsonDefaults.MaxSerializationDepth = value;
-        }
+    /// <summary>
+    /// Gets or sets the default max serialization depth (used to detect circular references during serialization). The default is 100.
+    /// </summary>
+    public static int MaxSerializationDepth
+    {
+        get => BsonSerializationDomain.Default.BsonDefaults.MaxSerializationDepth;
+        set => BsonSerializationDomain.Default.BsonDefaults.MaxSerializationDepth = value;
     }
 }

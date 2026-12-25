@@ -20,136 +20,130 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+internal sealed class AsyncCursorEnumerator<TDocument> : IEnumerator<TDocument>, IAsyncEnumerator<TDocument>
 {
-    internal sealed class AsyncCursorEnumerator<TDocument> : IEnumerator<TDocument>, IAsyncEnumerator<TDocument>
+    private IEnumerator<TDocument> _batchEnumerator;
+    private readonly CancellationToken _cancellationToken;
+    private readonly IAsyncCursor<TDocument> _cursor;
+    private bool _disposed;
+    private bool _finished;
+    private bool _started;
+
+    public AsyncCursorEnumerator(IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken)
     {
-        // private fields
-        private IEnumerator<TDocument> _batchEnumerator;
-        private readonly CancellationToken _cancellationToken;
-        private readonly IAsyncCursor<TDocument> _cursor;
-        private bool _disposed;
-        private bool _finished;
-        private bool _started;
+        _cursor = Ensure.IsNotNull(cursor, nameof(cursor));
+        _cancellationToken = cancellationToken;
+    }
 
-        // constructors
-        public AsyncCursorEnumerator(IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken)
-        {
-            _cursor = Ensure.IsNotNull(cursor, nameof(cursor));
-            _cancellationToken = cancellationToken;
-        }
-
-        // public properties
-        public TDocument Current
-        {
-            get
-            {
-                ThrowIfDisposed();
-                if (!_started)
-                {
-                    throw new InvalidOperationException("Enumeration has not started. Call MoveNext.");
-                }
-                if (_finished)
-                {
-                    throw new InvalidOperationException("Enumeration already finished.");
-                }
-                return _batchEnumerator.Current;
-            }
-        }
-
-        object IEnumerator.Current
-        {
-            get { return Current; }
-        }
-
-        // public properties
-        public void Dispose()
-        {
-            if (!_disposed)
-            {
-                _disposed = true;
-                _batchEnumerator?.Dispose();
-                _batchEnumerator = null;
-                _cursor.Dispose();
-            }
-        }
-
-        public async ValueTask DisposeAsync()
-        {
-            if (!_disposed)
-            {
-                _disposed = true;
-                _batchEnumerator?.Dispose();
-                _batchEnumerator = null;
-                await _cursor.DisposeAsync().ConfigureAwait(false);
-            }
-        }
-
-        public bool MoveNext()
+    public TDocument Current
+    {
+        get
         {
             ThrowIfDisposed();
-            _started = true;
+            if (!_started)
+            {
+                throw new InvalidOperationException("Enumeration has not started. Call MoveNext.");
+            }
+            if (_finished)
+            {
+                throw new InvalidOperationException("Enumeration already finished.");
+            }
+            return _batchEnumerator.Current;
+        }
+    }
 
-            if (_batchEnumerator != null && _batchEnumerator.MoveNext())
+    object IEnumerator.Current
+    {
+        get { return Current; }
+    }
+
+    public void Dispose()
+    {
+        if (!_disposed)
+        {
+            _disposed = true;
+            _batchEnumerator?.Dispose();
+            _batchEnumerator = null;
+            _cursor.Dispose();
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (!_disposed)
+        {
+            _disposed = true;
+            _batchEnumerator?.Dispose();
+            _batchEnumerator = null;
+            await _cursor.DisposeAsync().ConfigureAwait(false);
+        }
+    }
+
+    public bool MoveNext()
+    {
+        ThrowIfDisposed();
+        _started = true;
+
+        if (_batchEnumerator != null && _batchEnumerator.MoveNext())
+        {
+            return true;
+        }
+
+        while (_cursor.MoveNext(_cancellationToken))
+        {
+            _batchEnumerator?.Dispose();
+            _batchEnumerator = _cursor.Current.GetEnumerator();
+            if (_batchEnumerator.MoveNext())
             {
                 return true;
             }
-
-            while (_cursor.MoveNext(_cancellationToken))
-            {
-                _batchEnumerator?.Dispose();
-                _batchEnumerator = _cursor.Current.GetEnumerator();
-                if (_batchEnumerator.MoveNext())
-                {
-                    return true;
-                }
-            }
-
-            _batchEnumerator?.Dispose();
-            _batchEnumerator = null;
-            _finished = true;
-            return false;
         }
 
-        public async ValueTask<bool> MoveNextAsync()
-        {
-            ThrowIfDisposed();
-            _started = true;
+        _batchEnumerator?.Dispose();
+        _batchEnumerator = null;
+        _finished = true;
+        return false;
+    }
 
-            if (_batchEnumerator != null && _batchEnumerator.MoveNext())
+    public async ValueTask<bool> MoveNextAsync()
+    {
+        ThrowIfDisposed();
+        _started = true;
+
+        if (_batchEnumerator != null && _batchEnumerator.MoveNext())
+        {
+            return true;
+        }
+
+        while (await _cursor.MoveNextAsync(_cancellationToken).ConfigureAwait(false))
+        {
+            _batchEnumerator?.Dispose();
+            _batchEnumerator = _cursor.Current.GetEnumerator();
+            if (_batchEnumerator.MoveNext())
             {
                 return true;
             }
-
-            while (await _cursor.MoveNextAsync(_cancellationToken).ConfigureAwait(false))
-            {
-                _batchEnumerator?.Dispose();
-                _batchEnumerator = _cursor.Current.GetEnumerator();
-                if (_batchEnumerator.MoveNext())
-                {
-                    return true;
-                }
-            }
-
-            _batchEnumerator?.Dispose();
-            _batchEnumerator = null;
-            _finished = true;
-            return false;
         }
 
-        public void Reset()
-        {
-            ThrowIfDisposed();
-            throw new NotSupportedException();
-        }
+        _batchEnumerator?.Dispose();
+        _batchEnumerator = null;
+        _finished = true;
+        return false;
+    }
 
-        // private methods
-        private void ThrowIfDisposed()
+    public void Reset()
+    {
+        ThrowIfDisposed();
+        throw new NotSupportedException();
+    }
+
+    private void ThrowIfDisposed()
+    {
+        if (_disposed)
         {
-            if (_disposed)
-            {
-                throw new ObjectDisposedException(GetType().Name);
-            }
+            throw new ObjectDisposedException(GetType().Name);
         }
     }
 }

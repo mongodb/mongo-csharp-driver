@@ -36,7 +36,7 @@ public class BulkWriteMixedOpsBenchmark
     private readonly List<WriteModel<BsonDocument>> _collectionBulkWriteMixedOpsModels = [];
     private readonly List<WriteModel<SmallDocPoco>> _collectionBulkWriteMixedOpsPocoModels = [];
 
-    private static readonly string[] __collectionNamespaces = Enumerable.Range(0, 10)
+    private static readonly string[] s_collectionNamespaces = Enumerable.Range(0, 10)
         .Select(i => $"{MongoConfiguration.PerfTestDatabaseName}.{MongoConfiguration.PerfTestCollectionName}_{i}")
         .ToArray();
 
@@ -51,7 +51,7 @@ public class BulkWriteMixedOpsBenchmark
         var smallDocument = ReadExtendedJson("single_and_multi_document/small_doc.json");
         for (var i = 0; i < 10000; i++)
         {
-            var collectionName = __collectionNamespaces[i % __collectionNamespaces.Length];
+            var collectionName = s_collectionNamespaces[i % s_collectionNamespaces.Length];
 
             _clientBulkWriteMixedOpsModels.Add(new BulkWriteInsertOneModel<BsonDocument>(collectionName, smallDocument.DeepClone().AsBsonDocument));
             _clientBulkWriteMixedOpsModels.Add(new BulkWriteReplaceOneModel<BsonDocument>(collectionName, FilterDefinition<BsonDocument>.Empty, smallDocument.DeepClone().AsBsonDocument));
@@ -77,7 +77,7 @@ public class BulkWriteMixedOpsBenchmark
         _client.DropDatabase(MongoConfiguration.PerfTestDatabaseName);
 
         _database = _client.GetDatabase(MongoConfiguration.PerfTestDatabaseName);
-        foreach (var collectionName in __collectionNamespaces)
+        foreach (var collectionName in s_collectionNamespaces)
         {
             _database.CreateCollection(collectionName.Split('.')[1]);
         }

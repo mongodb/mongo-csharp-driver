@@ -22,142 +22,136 @@ using FluentAssertions;
 using MongoDB.Bson;
 using MongoDB.Bson.TestHelpers.JsonDrivenTests;
 
-namespace MongoDB.Driver.Tests.JsonDrivenTests
+namespace MongoDB.Driver.Tests.JsonDrivenTests;
+
+internal sealed class JsonDrivenWithTransactionTest : JsonDrivenSessionTest
 {
-    internal sealed class JsonDrivenWithTransactionTest : JsonDrivenSessionTest
+    private Func<IClientSessionHandle, CancellationToken, BsonDocument> _callback = null;
+    private Func<IClientSessionHandle, CancellationToken, Task<BsonDocument>> _callbackAsync = null;
+    private readonly JsonDrivenTestFactory _jsonDrivenTestFactory;
+    private BsonDocument _result;
+    private TransactionOptions _transactionOptions = null;
+
+    public JsonDrivenWithTransactionTest(JsonDrivenTestFactory jsonDrivenTestFactory, Dictionary<string, object> objectMap)
+        : base(objectMap)
     {
-        // private fields
-        private Func<IClientSessionHandle, CancellationToken, BsonDocument> _callback = null;
-        private Func<IClientSessionHandle, CancellationToken, Task<BsonDocument>> _callbackAsync = null;
-        private readonly JsonDrivenTestFactory _jsonDrivenTestFactory;
-        private BsonDocument _result;
-        private TransactionOptions _transactionOptions = null;
+        _jsonDrivenTestFactory = jsonDrivenTestFactory;
+    }
 
-        // public constructors
-        public JsonDrivenWithTransactionTest(JsonDrivenTestFactory jsonDrivenTestFactory, Dictionary<string, object> objectMap)
-            : base(objectMap)
+    public override void Arrange(BsonDocument document)
+    {
+        JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "arguments", "result");
+
+        base.Arrange(document);
+    }
+
+    protected override void AssertResult()
+    {
+        _result.Should().ShouldBeEquivalentTo(_expectedResult.AsBsonDocument);
+    }
+
+    protected override void CallMethod(CancellationToken cancellationToken)
+    {
+        _result = _session.WithTransaction(_callback, _transactionOptions, cancellationToken);
+    }
+
+    protected override async Task CallMethodAsync(CancellationToken cancellationToken)
+    {
+        _result = await _session.WithTransactionAsync(_callbackAsync, _transactionOptions, cancellationToken).ConfigureAwait(false);
+    }
+
+    protected override void SetArgument(string name, BsonValue value)
+    {
+        switch (name)
         {
-            _jsonDrivenTestFactory = jsonDrivenTestFactory;
-        }
-
-        // public methods
-        public override void Arrange(BsonDocument document)
-        {
-            JsonDrivenHelper.EnsureAllFieldsAreValid(document, "name", "object", "arguments", "result");
-
-            base.Arrange(document);
-        }
-
-        // protected methods
-        protected override void AssertResult()
-        {
-            _result.Should().ShouldBeEquivalentTo(_expectedResult.AsBsonDocument);
-        }
-
-        protected override void CallMethod(CancellationToken cancellationToken)
-        {
-            _result = _session.WithTransaction(_callback, _transactionOptions, cancellationToken);
-        }
-
-        protected override async Task CallMethodAsync(CancellationToken cancellationToken)
-        {
-            _result = await _session.WithTransactionAsync(_callbackAsync, _transactionOptions, cancellationToken).ConfigureAwait(false);
-        }
-
-        protected override void SetArgument(string name, BsonValue value)
-        {
-            switch (name)
-            {
-                case "options":
-                    _transactionOptions = ParseTransactionOptions(value.AsBsonDocument);
-                    return;
-                case "callback":
-                    {
-                        var valueDocument = value.AsBsonDocument;
-                        JsonDrivenHelper.EnsureAllFieldsAreValid(valueDocument, "operations");
-                        var operations = valueDocument["operations"].AsBsonArray;
-                        _callback = ParseCallback(operations);
-                        _callbackAsync = ParseCallbackAsync(operations);
-                    }
-                    return;
-            }
-
-            base.SetArgument(name, value);
-        }
-
-        // private methods
-        private TransactionOptions ParseTransactionOptions(BsonDocument document)
-        {
-            JsonDrivenHelper.EnsureAllFieldsAreValid(document, "readConcern", "readPreference", "writeConcern", "maxCommitTimeMS");
-
-            var options = new TransactionOptions();
-            if (document.Contains("readConcern"))
-            {
-                options = options.With(readConcern: ReadConcern.FromBsonDocument(document["readConcern"].AsBsonDocument));
-            }
-
-            if (document.Contains("readPreference"))
-            {
-                options = options.With(readPreference: ReadPreference.FromBsonDocument(document["readPreference"].AsBsonDocument));
-            }
-
-            if (document.Contains("writeConcern"))
-            {
-                options = options.With(writeConcern: WriteConcern.FromBsonDocument(document["writeConcern"].AsBsonDocument));
-            }
-
-            if (document.Contains("maxCommitTimeMS"))
-            {
-                options = options.With(maxCommitTime: TimeSpan.FromMilliseconds(document["maxCommitTimeMS"].ToInt32()));
-            }
-
-            return options;
-        }
-
-        private Func<IClientSessionHandle, CancellationToken, BsonDocument> ParseCallback(BsonArray operations)
-        {
-            return (session, cancellationToken) =>
-            {
-                session.Should().BeSameAs(_session);
-
-                var tests = ParseCallbackOperations(operations); // each invocation of the callback needs a new copy of the tests
-                foreach (var test in tests)
+            case "options":
+                _transactionOptions = ParseTransactionOptions(value.AsBsonDocument);
+                return;
+            case "callback":
                 {
-                    test.Act(cancellationToken); // uses the session from the JSON file which usually is the same as the one passed to the callback
-                    test.ThrowActualExceptionIfNotNull();
+                    var valueDocument = value.AsBsonDocument;
+                    JsonDrivenHelper.EnsureAllFieldsAreValid(valueDocument, "operations");
+                    var operations = valueDocument["operations"].AsBsonArray;
+                    _callback = ParseCallback(operations);
+                    _callbackAsync = ParseCallbackAsync(operations);
                 }
-                return null;
-            };
+                return;
         }
 
-        private Func<IClientSessionHandle, CancellationToken, Task<BsonDocument>> ParseCallbackAsync(BsonArray operations)
-        {
-            return async (session, cancellationToken) =>
-            {
-                session.Should().BeSameAs(_session);
+        base.SetArgument(name, value);
+    }
 
-                var tests = ParseCallbackOperations(operations); // each invocation of the callback needs a new copy of the tests
-                foreach (var test in tests)
-                {
-                    await test.ActAsync(cancellationToken).ConfigureAwait(false); // uses the session from the JSON file which usually is the same as the one passed to the callback
-                    test.ThrowActualExceptionIfNotNull();
-                }
-                return null;
-            };
+    private TransactionOptions ParseTransactionOptions(BsonDocument document)
+    {
+        JsonDrivenHelper.EnsureAllFieldsAreValid(document, "readConcern", "readPreference", "writeConcern", "maxCommitTimeMS");
+
+        var options = new TransactionOptions();
+        if (document.Contains("readConcern"))
+        {
+            options = options.With(readConcern: ReadConcern.FromBsonDocument(document["readConcern"].AsBsonDocument));
         }
 
-        private List<JsonDrivenTest> ParseCallbackOperations(BsonArray operations)
+        if (document.Contains("readPreference"))
         {
-            var tests = new List<JsonDrivenTest>();
-            foreach (var operation in operations.Cast<BsonDocument>())
+            options = options.With(readPreference: ReadPreference.FromBsonDocument(document["readPreference"].AsBsonDocument));
+        }
+
+        if (document.Contains("writeConcern"))
+        {
+            options = options.With(writeConcern: WriteConcern.FromBsonDocument(document["writeConcern"].AsBsonDocument));
+        }
+
+        if (document.Contains("maxCommitTimeMS"))
+        {
+            options = options.With(maxCommitTime: TimeSpan.FromMilliseconds(document["maxCommitTimeMS"].ToInt32()));
+        }
+
+        return options;
+    }
+
+    private Func<IClientSessionHandle, CancellationToken, BsonDocument> ParseCallback(BsonArray operations)
+    {
+        return (session, cancellationToken) =>
+        {
+            session.Should().BeSameAs(_session);
+
+            var tests = ParseCallbackOperations(operations); // each invocation of the callback needs a new copy of the tests
+            foreach (var test in tests)
             {
-                var methodName = operation["name"].AsString;
-                var @object = operation["object"].AsString;
-                var test = _jsonDrivenTestFactory.CreateTest(@object, methodName);
-                test.Arrange(operation);
-                tests.Add(test);
+                test.Act(cancellationToken); // uses the session from the JSON file which usually is the same as the one passed to the callback
+                test.ThrowActualExceptionIfNotNull();
             }
-            return tests;
+            return null;
+        };
+    }
+
+    private Func<IClientSessionHandle, CancellationToken, Task<BsonDocument>> ParseCallbackAsync(BsonArray operations)
+    {
+        return async (session, cancellationToken) =>
+        {
+            session.Should().BeSameAs(_session);
+
+            var tests = ParseCallbackOperations(operations); // each invocation of the callback needs a new copy of the tests
+            foreach (var test in tests)
+            {
+                await test.ActAsync(cancellationToken).ConfigureAwait(false); // uses the session from the JSON file which usually is the same as the one passed to the callback
+                test.ThrowActualExceptionIfNotNull();
+            }
+            return null;
+        };
+    }
+
+    private List<JsonDrivenTest> ParseCallbackOperations(BsonArray operations)
+    {
+        var tests = new List<JsonDrivenTest>();
+        foreach (var operation in operations.Cast<BsonDocument>())
+        {
+            var methodName = operation["name"].AsString;
+            var @object = operation["object"].AsString;
+            var test = _jsonDrivenTestFactory.CreateTest(@object, methodName);
+            test.Arrange(operation);
+            tests.Add(test);
         }
+        return tests;
     }
 }

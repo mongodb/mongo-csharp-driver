@@ -24,60 +24,58 @@ using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Reflection;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators;
+
+internal static class StringInOrNinMethodToFilterTranslator
 {
-    internal static class StringInOrNinMethodToFilterTranslator
+    private static readonly IReadOnlyMethodInfoSet s_translatableOverloads = MethodInfoSet.Create(
+    [
+        StringMethod.AnyStringInOverloads,
+        StringMethod.AnyStringNinOverloads,
+        StringMethod.StringInOverloads,
+        StringMethod.StringNinOverloads
+    ]);
+
+    public static AstFilter Translate(TranslationContext context, MethodCallExpression expression)
     {
-        private static readonly IReadOnlyMethodInfoSet __translatableOverloads = MethodInfoSet.Create(
-        [
-            StringMethod.AnyStringInOverloads,
-            StringMethod.AnyStringNinOverloads,
-            StringMethod.StringInOverloads,
-            StringMethod.StringNinOverloads
-        ]);
+        var method = expression.Method;
+        var arguments = expression.Arguments;
 
-        // public static methods
-        public static AstFilter Translate(TranslationContext context, MethodCallExpression expression)
+        if (method.IsOneOf(s_translatableOverloads))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var fieldExpression = arguments[0];
+            var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, fieldExpression);
 
-            if (method.IsOneOf(__translatableOverloads))
+            var valuesExpression = arguments[1];
+            if (valuesExpression is ConstantExpression constantValuesExpression)
             {
-                var fieldExpression = arguments[0];
-                var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, fieldExpression);
+                var serializedValues = new List<BsonValue>();
 
-                var valuesExpression = arguments[1];
-                if (valuesExpression is ConstantExpression constantValuesExpression)
+                var values = ((IEnumerable<StringOrRegularExpression>)constantValuesExpression.Value).ToList();
+                var stringSerializer = StringSerializer.Instance;
+                var regularExpressionSerializer = BsonRegularExpressionSerializer.Instance;
+                foreach (var value in values)
                 {
-                    var serializedValues = new List<BsonValue>();
-
-                    var values = ((IEnumerable<StringOrRegularExpression>)constantValuesExpression.Value).ToList();
-                    var stringSerializer = StringSerializer.Instance;
-                    var regularExpressionSerializer = BsonRegularExpressionSerializer.Instance;
-                    foreach (var value in values)
+                    BsonValue serializedValue;
+                    if (value?.Type == typeof(BsonRegularExpression))
                     {
-                        BsonValue serializedValue;
-                        if (value?.Type == typeof(BsonRegularExpression))
-                        {
-                            var regularExpression = value.RegularExpression;
-                            serializedValue = SerializationHelper.SerializeValue(regularExpressionSerializer, regularExpression);
-                        }
-                        else
-                        {
-                            var @string = value?.String;
-                            serializedValue = SerializationHelper.SerializeValue(stringSerializer, @string);
-                        }
-                        serializedValues.Add(serializedValue);
+                        var regularExpression = value.RegularExpression;
+                        serializedValue = SerializationHelper.SerializeValue(regularExpressionSerializer, regularExpression);
                     }
-
-                    return method.IsOneOf(StringMethod.AnyStringInOverloads, StringMethod.StringInOverloads) ?
-                        AstFilter.In(fieldTranslation.Ast, serializedValues) :
-                        AstFilter.Nin(fieldTranslation.Ast, serializedValues);
+                    else
+                    {
+                        var @string = value?.String;
+                        serializedValue = SerializationHelper.SerializeValue(stringSerializer, @string);
+                    }
+                    serializedValues.Add(serializedValue);
                 }
-            }
 
-            throw new ExpressionNotSupportedException(expression);
+                return method.IsOneOf(StringMethod.AnyStringInOverloads, StringMethod.StringInOverloads) ?
+                    AstFilter.In(fieldTranslation.Ast, serializedValues) :
+                    AstFilter.Nin(fieldTranslation.Ast, serializedValues);
+            }
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

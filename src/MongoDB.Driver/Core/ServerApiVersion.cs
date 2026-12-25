@@ -17,86 +17,79 @@ using System;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Shared;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents a server API version.
+/// </summary>
+public sealed class ServerApiVersion : IEquatable<ServerApiVersion>
 {
+    #region static
+    private static readonly ServerApiVersion s_v1 = new ServerApiVersion("1");
+
     /// <summary>
-    /// Represents a server API version.
+    /// Gets an instance of server API version 1.
     /// </summary>
-    public sealed class ServerApiVersion : IEquatable<ServerApiVersion>
+    public static ServerApiVersion V1 => s_v1;
+    #endregion
+
+    private readonly string _versionString;
+
+    internal ServerApiVersion(string versionString)
     {
-        #region static
-        // static fields
-        private static readonly ServerApiVersion __v1 = new ServerApiVersion("1");
+        _versionString = Ensure.IsNotNull(versionString, nameof(versionString));
+    }
 
-        // static properties
-        /// <summary>
-        /// Gets an instance of server API version 1.
-        /// </summary>
-        public static ServerApiVersion V1 => __v1;
-        #endregion
+    /// <summary>
+    /// Returns true if the two values are not equal.
+    /// </summary>
+    /// <param name="lhs">The left hand side.</param>
+    /// <param name="rhs">The right hand side</param>
+    /// <returns>True if the two values are not equal.</returns>
+    public static bool operator !=(ServerApiVersion lhs, ServerApiVersion rhs)
+    {
+        return !(lhs == rhs);
+    }
 
-        // private fields
-        private readonly string _versionString;
+    /// <summary>
+    /// Returns true if the two values are equal.
+    /// </summary>
+    /// <param name="lhs">The left hand side.</param>
+    /// <param name="rhs">The right hand side</param>
+    /// <returns>True if the two values are equal.</returns>
+    public static bool operator ==(ServerApiVersion lhs, ServerApiVersion rhs)
+    {
+        return object.Equals(lhs, rhs);
+    }
 
-        // constructors
-        internal ServerApiVersion(string versionString)
+    /// <inheritdoc/>
+    public bool Equals(ServerApiVersion other)
+    {
+        if (other == null)
         {
-            _versionString = Ensure.IsNotNull(versionString, nameof(versionString));
+            return false;
         }
 
-        // operators
-        /// <summary>
-        /// Returns true if the two values are not equal.
-        /// </summary>
-        /// <param name="lhs">The left hand side.</param>
-        /// <param name="rhs">The right hand side</param>
-        /// <returns>True if the two values are not equal.</returns>
-        public static bool operator !=(ServerApiVersion lhs, ServerApiVersion rhs)
-        {
-            return !(lhs == rhs);
-        }
+        return _versionString == other._versionString;
+    }
 
-        /// <summary>
-        /// Returns true if the two values are equal.
-        /// </summary>
-        /// <param name="lhs">The left hand side.</param>
-        /// <param name="rhs">The right hand side</param>
-        /// <returns>True if the two values are equal.</returns>
-        public static bool operator ==(ServerApiVersion lhs, ServerApiVersion rhs)
-        {
-            return object.Equals(lhs, rhs);
-        }
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        return Equals(obj as ServerApiVersion);
+    }
 
-        // methods
-        /// <inheritdoc/>
-        public bool Equals(ServerApiVersion other)
-        {
-            if (other == null)
-            {
-                return false;
-            }
+    /// <inheritdoc/>
+    public override int GetHashCode()
+    {
+        return new Hasher()
+            .Hash(_versionString)
+            .GetHashCode();
+    }
 
-            return _versionString == other._versionString;
-        }
-
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
-        {
-            return Equals(obj as ServerApiVersion);
-        }
-
-        /// <inheritdoc/>
-        public override int GetHashCode()
-        {
-            return new Hasher()
-                .Hash(_versionString)
-                .GetHashCode();
-        }
-
-        /// <inheritdoc/>
-        public override string ToString()
-        {
-            return _versionString;
-        }
+    /// <inheritdoc/>
+    public override string ToString()
+    {
+        return _versionString;
     }
 }

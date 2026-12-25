@@ -17,65 +17,60 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Change stream pre and post images options.
+/// </summary>
+public sealed class ChangeStreamPreAndPostImagesOptions : BsonDocumentBackedClass
 {
     /// <summary>
-    /// Change stream pre and post images options.
+    /// Initializes a new instance of the <see cref="ChangeStreamPreAndPostImagesOptions"/> class.
     /// </summary>
-    public sealed class ChangeStreamPreAndPostImagesOptions : BsonDocumentBackedClass
+    public ChangeStreamPreAndPostImagesOptions()
+        : base(ChangeStreamPreAndPostImagesOptionsSerializer.Instance)
     {
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ChangeStreamPreAndPostImagesOptions"/> class.
-        /// </summary>
-        public ChangeStreamPreAndPostImagesOptions()
-            : base(ChangeStreamPreAndPostImagesOptionsSerializer.Instance)
-        {
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ChangeStreamPreAndPostImagesOptions"/> class.
-        /// </summary>
-        /// <param name="bsonDocument">The backing document.</param>
-        public ChangeStreamPreAndPostImagesOptions(BsonDocument bsonDocument)
-            : base(bsonDocument, ChangeStreamPreAndPostImagesOptionsSerializer.Instance)
-        {
-        }
-
-        // public properties
-        /// <summary>
-        /// Gets the backing document.
-        /// </summary>
-        public new BsonDocument BackingDocument => base.BackingDocument;
-
-        /// <summary>
-        /// Gets or sets a value indicating whether ChangeStreamPreAndPostImages is enabled.
-        /// </summary>
-        public bool Enabled
-        {
-            get
-            {
-                return GetValue(nameof(Enabled), false);
-            }
-            set
-            {
-                SetValue(nameof(Enabled), value);
-            }
-        }
     }
 
-    internal sealed class ChangeStreamPreAndPostImagesOptionsSerializer : BsonDocumentBackedClassSerializer<ChangeStreamPreAndPostImagesOptions>
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ChangeStreamPreAndPostImagesOptions"/> class.
+    /// </summary>
+    /// <param name="bsonDocument">The backing document.</param>
+    public ChangeStreamPreAndPostImagesOptions(BsonDocument bsonDocument)
+        : base(bsonDocument, ChangeStreamPreAndPostImagesOptionsSerializer.Instance)
     {
-        public static ChangeStreamPreAndPostImagesOptionsSerializer Instance { get; } = new ChangeStreamPreAndPostImagesOptionsSerializer();
-
-        // constructors
-        public ChangeStreamPreAndPostImagesOptionsSerializer()
-        {
-            RegisterMember("Enabled", "enabled", new BooleanSerializer());
-        }
-
-        // protected methods
-        protected override ChangeStreamPreAndPostImagesOptions CreateInstance(BsonDocument backingDocument) =>
-            new ChangeStreamPreAndPostImagesOptions(backingDocument);
     }
+
+    /// <summary>
+    /// Gets the backing document.
+    /// </summary>
+    public new BsonDocument BackingDocument => base.BackingDocument;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether ChangeStreamPreAndPostImages is enabled.
+    /// </summary>
+    public bool Enabled
+    {
+        get
+        {
+            return GetValue(nameof(Enabled), false);
+        }
+        set
+        {
+            SetValue(nameof(Enabled), value);
+        }
+    }
+}
+
+internal sealed class ChangeStreamPreAndPostImagesOptionsSerializer : BsonDocumentBackedClassSerializer<ChangeStreamPreAndPostImagesOptions>
+{
+    public static ChangeStreamPreAndPostImagesOptionsSerializer Instance { get; } = new ChangeStreamPreAndPostImagesOptionsSerializer();
+
+    public ChangeStreamPreAndPostImagesOptionsSerializer()
+    {
+        RegisterMember("Enabled", "enabled", new BooleanSerializer());
+    }
+
+    protected override ChangeStreamPreAndPostImagesOptions CreateInstance(BsonDocument backingDocument) =>
+        new ChangeStreamPreAndPostImagesOptions(backingDocument);
 }

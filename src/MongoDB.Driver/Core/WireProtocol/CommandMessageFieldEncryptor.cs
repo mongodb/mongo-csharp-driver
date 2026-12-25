@@ -25,162 +25,157 @@ using MongoDB.Driver.Core.WireProtocol.Messages;
 using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
 using MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders;
 
-namespace MongoDB.Driver.Core.WireProtocol
+namespace MongoDB.Driver.Core.WireProtocol;
+
+internal sealed class CommandMessageFieldEncryptor
 {
-    internal sealed class CommandMessageFieldEncryptor
+    private readonly byte[] _buffer = new byte[1024];
+    private readonly IBinaryCommandFieldEncryptor _commandFieldEncryptor;
+    private readonly MessageEncoderSettings _messageEncoderSettings;
+
+    public CommandMessageFieldEncryptor(IBinaryCommandFieldEncryptor commandFieldEncryptor, MessageEncoderSettings messageEncoderSettings)
     {
-        // private fields
-        private readonly byte[] _buffer = new byte[1024];
-        private readonly IBinaryCommandFieldEncryptor _commandFieldEncryptor;
-        private readonly MessageEncoderSettings _messageEncoderSettings;
+        _commandFieldEncryptor = commandFieldEncryptor;
+        _messageEncoderSettings = messageEncoderSettings;
+    }
 
-        // constructors
-        public CommandMessageFieldEncryptor(IBinaryCommandFieldEncryptor commandFieldEncryptor, MessageEncoderSettings messageEncoderSettings)
-        {
-            _commandFieldEncryptor = commandFieldEncryptor;
-            _messageEncoderSettings = messageEncoderSettings;
-        }
+    public RequestCommandMessage EncryptFields(string databaseName, RequestCommandMessage unencryptedRequestMessage, CancellationToken cancellationToken)
+    {
+        var unencryptedCommandBytes = GetUnencryptedCommandBytes(unencryptedRequestMessage);
+        var encryptedCommandBytes = _commandFieldEncryptor.EncryptFields(databaseName, unencryptedCommandBytes, cancellationToken);
+        return CreateEncryptedRequestMessage(unencryptedRequestMessage, encryptedCommandBytes);
+    }
 
-        // public static methods
-        public RequestCommandMessage EncryptFields(string databaseName, RequestCommandMessage unencryptedRequestMessage, CancellationToken cancellationToken)
-        {
-            var unencryptedCommandBytes = GetUnencryptedCommandBytes(unencryptedRequestMessage);
-            var encryptedCommandBytes = _commandFieldEncryptor.EncryptFields(databaseName, unencryptedCommandBytes, cancellationToken);
-            return CreateEncryptedRequestMessage(unencryptedRequestMessage, encryptedCommandBytes);
-        }
+    public async Task<RequestCommandMessage> EncryptFieldsAsync(string databaseName, RequestCommandMessage unencryptedRequestMessage, CancellationToken cancellationToken)
+    {
+        var unencryptedCommandBytes = GetUnencryptedCommandBytes(unencryptedRequestMessage);
+        var encryptedCommandBytes = await _commandFieldEncryptor.EncryptFieldsAsync(databaseName, unencryptedCommandBytes, cancellationToken).ConfigureAwait(false);
+        return CreateEncryptedRequestMessage(unencryptedRequestMessage, encryptedCommandBytes);
+    }
 
-        public async Task<RequestCommandMessage> EncryptFieldsAsync(string databaseName, RequestCommandMessage unencryptedRequestMessage, CancellationToken cancellationToken)
+    private byte[] CombineCommandMessageSectionsIntoSingleDocument(Stream stream)
+    {
+        using (var inputStream = new BsonStreamAdapter(stream, ownsStream: false))
+        using (var memoryStream = new MemoryStream())
+        using (var outputStream = new BsonStreamAdapter(memoryStream, ownsStream: false))
         {
-            var unencryptedCommandBytes = GetUnencryptedCommandBytes(unencryptedRequestMessage);
-            var encryptedCommandBytes = await _commandFieldEncryptor.EncryptFieldsAsync(databaseName, unencryptedCommandBytes, cancellationToken).ConfigureAwait(false);
-            return CreateEncryptedRequestMessage(unencryptedRequestMessage, encryptedCommandBytes);
-        }
-
-        // private static methods
-        private byte[] CombineCommandMessageSectionsIntoSingleDocument(Stream stream)
-        {
-            using (var inputStream = new BsonStreamAdapter(stream, ownsStream: false))
-            using (var memoryStream = new MemoryStream())
-            using (var outputStream = new BsonStreamAdapter(memoryStream, ownsStream: false))
+            var messageStartPosition = inputStream.Position;
+            var messageLength = inputStream.ReadInt32();
+            var messageEndPosition = messageStartPosition + messageLength;
+            var requestId = inputStream.ReadInt32();
+            var responseTo = inputStream.ReadInt32();
+            var opcode = inputStream.ReadInt32();
+            var flags = (OpMsgFlags)inputStream.ReadInt32();
+            if (flags.HasFlag(OpMsgFlags.ChecksumPresent))
             {
-                var messageStartPosition = inputStream.Position;
-                var messageLength = inputStream.ReadInt32();
-                var messageEndPosition = messageStartPosition + messageLength;
-                var requestId = inputStream.ReadInt32();
-                var responseTo = inputStream.ReadInt32();
-                var opcode = inputStream.ReadInt32();
-                var flags = (OpMsgFlags)inputStream.ReadInt32();
-                if (flags.HasFlag(OpMsgFlags.ChecksumPresent))
-                {
-                    messageEndPosition -= 4; // ignore checksum
-                }
-
-                CopyType0Section(inputStream, outputStream);
-                outputStream.Position -= 1;
-                while (inputStream.Position < messageEndPosition)
-                {
-                    CopyType1Section(inputStream, outputStream);
-                }
-                outputStream.WriteByte(0);
-                outputStream.BackpatchSize(0);
-
-                return memoryStream.ToArray();
-            }
-        }
-
-        private void CopyBsonDocument(BsonStream inputStream, BsonStream outputStream)
-        {
-            var documentLength = inputStream.ReadInt32();
-            inputStream.Position -= 4;
-            CopyBytes(inputStream, outputStream, documentLength);
-        }
-
-        private void CopyBytes(BsonStream inputStream, BsonStream outputStream, int count)
-        {
-            while (count > 0)
-            {
-                var chunkSize = Math.Min(count, _buffer.Length);
-                inputStream.ReadBytes(_buffer, 0, chunkSize);
-                outputStream.WriteBytes(_buffer, 0, chunkSize);
-                count -= chunkSize;
-            }
-        }
-
-        private void CopyType0Section(BsonStream inputStream, BsonStream outputStream)
-        {
-            var payloadType = (PayloadType)inputStream.ReadByte();
-            if (payloadType != PayloadType.Type0)
-            {
-                throw new FormatException("Expected first section to be of type 0.");
+                messageEndPosition -= 4; // ignore checksum
             }
 
-            CopyBsonDocument(inputStream, outputStream);
-        }
-
-        private void CopyType1Section(BsonStream inputStream, BsonStream outputStream)
-        {
-            var payloadType = (PayloadType)inputStream.ReadByte();
-            if (payloadType != PayloadType.Type1)
+            CopyType0Section(inputStream, outputStream);
+            outputStream.Position -= 1;
+            while (inputStream.Position < messageEndPosition)
             {
-                throw new FormatException("Expected subsequent sections to be of type 1.");
-            }
-
-            var sectionStartPosition = inputStream.Position;
-            var sectionSize = inputStream.ReadInt32();
-            var sectionEndPosition = sectionStartPosition + sectionSize;
-            var identifier = inputStream.ReadCString(Utf8Encodings.Lenient);
-
-            outputStream.WriteByte((byte)BsonType.Array);
-            outputStream.WriteCString(identifier);
-            var arrayStartPosition = outputStream.Position;
-            outputStream.WriteInt32(0); // array length will be backpatched
-            var index = 0;
-            while (inputStream.Position < sectionEndPosition)
-            {
-                outputStream.WriteByte((byte)BsonType.Document);
-                outputStream.WriteCString(index.ToString());
-                CopyBsonDocument(inputStream, outputStream);
-                index++;
+                CopyType1Section(inputStream, outputStream);
             }
             outputStream.WriteByte(0);
-            outputStream.BackpatchSize(arrayStartPosition);
-        }
+            outputStream.BackpatchSize(0);
 
-        private RequestCommandMessage CreateEncryptedRequestMessage(RequestCommandMessage unencryptedRequestMessage, byte[] encryptedDocumentBytes)
+            return memoryStream.ToArray();
+        }
+    }
+
+    private void CopyBsonDocument(BsonStream inputStream, BsonStream outputStream)
+    {
+        var documentLength = inputStream.ReadInt32();
+        inputStream.Position -= 4;
+        CopyBytes(inputStream, outputStream, documentLength);
+    }
+
+    private void CopyBytes(BsonStream inputStream, BsonStream outputStream, int count)
+    {
+        while (count > 0)
         {
-            var unencryptedType0Section = unencryptedRequestMessage.Sections.OfType<Type0CommandMessageSection>().Single();
-
-            var encryptedDocument = new RawBsonDocument(encryptedDocumentBytes);
-            var encryptedSections = new[] { new Type0CommandMessageSection<RawBsonDocument>(
-                encryptedDocument,
-                RawBsonDocumentSerializer.Instance,
-                unencryptedType0Section.DatabaseNamespace,
-                unencryptedType0Section.SessionId,
-                unencryptedType0Section.TransactionNumber) };
-            return new RequestCommandMessage(
-                unencryptedRequestMessage.RequestId,
-                encryptedSections,
-                unencryptedRequestMessage.MoreToCome);
+            var chunkSize = Math.Min(count, _buffer.Length);
+            inputStream.ReadBytes(_buffer, 0, chunkSize);
+            outputStream.WriteBytes(_buffer, 0, chunkSize);
+            count -= chunkSize;
         }
+    }
 
-        private byte[] GetUnencryptedCommandBytes(RequestCommandMessage unencryptedRequestMessage)
+    private void CopyType0Section(BsonStream inputStream, BsonStream outputStream)
+    {
+        var payloadType = (PayloadType)inputStream.ReadByte();
+        if (payloadType != PayloadType.Type0)
         {
-            using (var stream = new MemoryStream())
-            {
-                WriteUnencryptedRequestMessageToStream(stream, unencryptedRequestMessage);
-                stream.Position = 0;
-                return CombineCommandMessageSectionsIntoSingleDocument(stream);
-            }
+            throw new FormatException("Expected first section to be of type 0.");
         }
 
-        private void WriteUnencryptedRequestMessageToStream(
-            Stream stream,
-            RequestCommandMessage unencryptedRequestMessage)
+        CopyBsonDocument(inputStream, outputStream);
+    }
+
+    private void CopyType1Section(BsonStream inputStream, BsonStream outputStream)
+    {
+        var payloadType = (PayloadType)inputStream.ReadByte();
+        if (payloadType != PayloadType.Type1)
         {
-            var clonedMessageEncoderSettings = _messageEncoderSettings.Clone();
-            var encoderFactory = new BinaryMessageEncoderFactory(stream, clonedMessageEncoderSettings, compressorSource: null);
-            var encoder = encoderFactory.GetCommandMessageEncoder();
-            encoder.WriteMessage(unencryptedRequestMessage);
+            throw new FormatException("Expected subsequent sections to be of type 1.");
         }
+
+        var sectionStartPosition = inputStream.Position;
+        var sectionSize = inputStream.ReadInt32();
+        var sectionEndPosition = sectionStartPosition + sectionSize;
+        var identifier = inputStream.ReadCString(Utf8Encodings.Lenient);
+
+        outputStream.WriteByte((byte)BsonType.Array);
+        outputStream.WriteCString(identifier);
+        var arrayStartPosition = outputStream.Position;
+        outputStream.WriteInt32(0); // array length will be backpatched
+        var index = 0;
+        while (inputStream.Position < sectionEndPosition)
+        {
+            outputStream.WriteByte((byte)BsonType.Document);
+            outputStream.WriteCString(index.ToString());
+            CopyBsonDocument(inputStream, outputStream);
+            index++;
+        }
+        outputStream.WriteByte(0);
+        outputStream.BackpatchSize(arrayStartPosition);
+    }
+
+    private RequestCommandMessage CreateEncryptedRequestMessage(RequestCommandMessage unencryptedRequestMessage, byte[] encryptedDocumentBytes)
+    {
+        var unencryptedType0Section = unencryptedRequestMessage.Sections.OfType<Type0CommandMessageSection>().Single();
+
+        var encryptedDocument = new RawBsonDocument(encryptedDocumentBytes);
+        var encryptedSections = new[] { new Type0CommandMessageSection<RawBsonDocument>(
+            encryptedDocument,
+            RawBsonDocumentSerializer.Instance,
+            unencryptedType0Section.DatabaseNamespace,
+            unencryptedType0Section.SessionId,
+            unencryptedType0Section.TransactionNumber) };
+        return new RequestCommandMessage(
+            unencryptedRequestMessage.RequestId,
+            encryptedSections,
+            unencryptedRequestMessage.MoreToCome);
+    }
+
+    private byte[] GetUnencryptedCommandBytes(RequestCommandMessage unencryptedRequestMessage)
+    {
+        using (var stream = new MemoryStream())
+        {
+            WriteUnencryptedRequestMessageToStream(stream, unencryptedRequestMessage);
+            stream.Position = 0;
+            return CombineCommandMessageSectionsIntoSingleDocument(stream);
+        }
+    }
+
+    private void WriteUnencryptedRequestMessageToStream(
+        Stream stream,
+        RequestCommandMessage unencryptedRequestMessage)
+    {
+        var clonedMessageEncoderSettings = _messageEncoderSettings.Clone();
+        var encoderFactory = new BinaryMessageEncoderFactory(stream, clonedMessageEncoderSettings, compressorSource: null);
+        var encoder = encoderFactory.GetCommandMessageEncoder();
+        encoder.WriteMessage(unencryptedRequestMessage);
     }
 }

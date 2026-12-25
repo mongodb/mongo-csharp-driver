@@ -17,57 +17,56 @@ using System.Collections.Generic;
 using System.Dynamic;
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Bson
+namespace MongoDB.Bson;
+
+internal class BsonDefaultsRegistry : IBsonDefaults
 {
-    internal class BsonDefaultsRegistry : IBsonDefaults
+    private readonly IBsonSerializationDomain _serializationDomain;
+    private bool _dynamicArraySerializerWasSet;
+    private IBsonSerializer _dynamicArraySerializer;
+    private bool _dynamicDocumentSerializerWasSet;
+    private IBsonSerializer _dynamicDocumentSerializer;
+
+    public BsonDefaultsRegistry(IBsonSerializationDomain serializationDomain)
     {
-        private readonly IBsonSerializationDomain _serializationDomain;
-        private bool _dynamicArraySerializerWasSet;
-        private IBsonSerializer _dynamicArraySerializer;
-        private bool _dynamicDocumentSerializerWasSet;
-        private IBsonSerializer _dynamicDocumentSerializer;
-
-        public BsonDefaultsRegistry(IBsonSerializationDomain serializationDomain)
-        {
-            _serializationDomain = serializationDomain;
-        }
-
-        public IBsonSerializer DynamicArraySerializer
-        {
-            get
-            {
-                if (!_dynamicArraySerializerWasSet && _dynamicArraySerializer == null)
-                {
-                    _dynamicArraySerializer = _serializationDomain.LookupSerializer<List<object>>();
-                }
-                return _dynamicArraySerializer;
-            }
-            set
-            {
-                _dynamicArraySerializerWasSet = true;
-                _dynamicArraySerializer = value;
-            }
-        }
-
-        public IBsonSerializer DynamicDocumentSerializer
-        {
-            get
-            {
-                if (!_dynamicDocumentSerializerWasSet && _dynamicDocumentSerializer == null)
-                {
-                    _dynamicDocumentSerializer = _serializationDomain.LookupSerializer<ExpandoObject>();
-                }
-                return _dynamicDocumentSerializer;
-            }
-            set
-            {
-                _dynamicDocumentSerializerWasSet = true;
-                _dynamicDocumentSerializer = value;
-            }
-        }
-
-        public int MaxDocumentSize { get; set; } = int.MaxValue;
-
-        public int MaxSerializationDepth { get; set; } = 100;
+        _serializationDomain = serializationDomain;
     }
+
+    public IBsonSerializer DynamicArraySerializer
+    {
+        get
+        {
+            if (!_dynamicArraySerializerWasSet && _dynamicArraySerializer == null)
+            {
+                _dynamicArraySerializer = _serializationDomain.LookupSerializer<List<object>>();
+            }
+            return _dynamicArraySerializer;
+        }
+        set
+        {
+            _dynamicArraySerializerWasSet = true;
+            _dynamicArraySerializer = value;
+        }
+    }
+
+    public IBsonSerializer DynamicDocumentSerializer
+    {
+        get
+        {
+            if (!_dynamicDocumentSerializerWasSet && _dynamicDocumentSerializer == null)
+            {
+                _dynamicDocumentSerializer = _serializationDomain.LookupSerializer<ExpandoObject>();
+            }
+            return _dynamicDocumentSerializer;
+        }
+        set
+        {
+            _dynamicDocumentSerializerWasSet = true;
+            _dynamicDocumentSerializer = value;
+        }
+    }
+
+    public int MaxDocumentSize { get; set; } = int.MaxValue;
+
+    public int MaxSerializationDepth { get; set; } = 100;
 }

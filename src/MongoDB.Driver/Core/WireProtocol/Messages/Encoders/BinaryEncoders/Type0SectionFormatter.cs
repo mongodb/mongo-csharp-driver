@@ -16,15 +16,14 @@
 using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders
+namespace MongoDB.Driver.Core.WireProtocol.Messages.Encoders.BinaryEncoders;
+
+internal sealed class Type0SectionFormatter : ICommandMessageSectionFormatter<Type0CommandMessageSection>
 {
-    internal sealed class Type0SectionFormatter : ICommandMessageSectionFormatter<Type0CommandMessageSection>
+    public void FormatSection(Type0CommandMessageSection section, IBsonWriter writer)
     {
-        public void FormatSection(Type0CommandMessageSection section, IBsonWriter writer)
-        {
-            var serializer = section.DocumentSerializer;
-            var context = BsonSerializationContext.CreateRoot(writer);
-            serializer.Serialize(context, section.Document);
-        }
+        var serializer = section.DocumentSerializer;
+        var context = BsonSerializationContext.CreateRoot(writer);
+        serializer.Serialize(context, section.Document);
     }
 }

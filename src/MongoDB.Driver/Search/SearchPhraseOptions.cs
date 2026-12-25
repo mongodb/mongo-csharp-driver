@@ -13,26 +13,25 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Driver.Search
+namespace MongoDB.Driver.Search;
+
+/// <summary>
+/// Options for atlas search phrase operator.
+/// </summary>
+public sealed class SearchPhraseOptions<TDocument>
 {
     /// <summary>
-    /// Options for atlas search phrase operator.
+    /// The score modifier.
     /// </summary>
-    public sealed class SearchPhraseOptions<TDocument>
-    {
-        /// <summary>
-        /// The score modifier.
-        /// </summary>
-        public SearchScoreDefinition<TDocument> Score { get; set; }
+    public SearchScoreDefinition<TDocument> Score { get; set; }
 
-        /// <summary>
-        /// The allowable distance between words in the query phrase.
-        /// </summary>
-        public int? Slop { get; set; }
+    /// <summary>
+    /// The allowable distance between words in the query phrase.
+    /// </summary>
+    public int? Slop { get; set; }
 
-        /// <summary>
-        /// The name of the synonym mapping definition in the index definition. Value can't be an empty string (e.g. "").
-        /// </summary>
-        public string Synonyms { get; set; }
-    }
+    /// <summary>
+    /// The name of the synonym mapping definition in the index definition. Value can't be an empty string (e.g. "").
+    /// </summary>
+    public string Synonyms { get; set; }
 }

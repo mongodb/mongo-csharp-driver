@@ -17,51 +17,49 @@ using System;
 using MongoDB.Driver.Core.Clusters;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Events
+namespace MongoDB.Driver.Core.Events;
+
+/// <summary>
+/// Occurs before the pool is closed.
+/// </summary>
+public struct ConnectionPoolClosingEvent : IEvent
 {
+    private readonly ServerId _serverId;
+    private readonly DateTime _timestamp;
+
     /// <summary>
-    /// Occurs before the pool is closed.
+    /// Initializes a new instance of the <see cref="ConnectionPoolClosingEvent"/> struct.
     /// </summary>
-    public struct ConnectionPoolClosingEvent : IEvent
+    /// <param name="serverId">The server identifier.</param>
+    public ConnectionPoolClosingEvent(ServerId serverId)
     {
-        private readonly ServerId _serverId;
-        private readonly DateTime _timestamp;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ConnectionPoolClosingEvent"/> struct.
-        /// </summary>
-        /// <param name="serverId">The server identifier.</param>
-        public ConnectionPoolClosingEvent(ServerId serverId)
-        {
-            _serverId = serverId;
-            _timestamp = DateTime.UtcNow;
-        }
-
-        /// <summary>
-        /// Gets the cluster identifier.
-        /// </summary>
-        public ClusterId ClusterId
-        {
-            get { return _serverId.ClusterId; }
-        }
-
-        /// <summary>
-        /// Gets the server identifier.
-        /// </summary>
-        public ServerId ServerId
-        {
-            get { return _serverId; }
-        }
-
-        /// <summary>
-        /// Gets the timestamp.
-        /// </summary>
-        public DateTime Timestamp
-        {
-            get { return _timestamp; }
-        }
-
-        // explicit interface implementations
-        EventType IEvent.Type => EventType.ConnectionPoolClosing;
+        _serverId = serverId;
+        _timestamp = DateTime.UtcNow;
     }
+
+    /// <summary>
+    /// Gets the cluster identifier.
+    /// </summary>
+    public ClusterId ClusterId
+    {
+        get { return _serverId.ClusterId; }
+    }
+
+    /// <summary>
+    /// Gets the server identifier.
+    /// </summary>
+    public ServerId ServerId
+    {
+        get { return _serverId; }
+    }
+
+    /// <summary>
+    /// Gets the timestamp.
+    /// </summary>
+    public DateTime Timestamp
+    {
+        get { return _timestamp; }
+    }
+
+    EventType IEvent.Type => EventType.ConnectionPoolClosing;
 }

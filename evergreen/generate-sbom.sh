@@ -114,9 +114,12 @@ echo "libmongocrypt version: ${LIBMONGOCRYPT_VERSION}"
 
 LIBMONGOCRYPT_PURL="pkg:github/mongodb/libmongocrypt@${LIBMONGOCRYPT_VERSION}"
 
-# The four driver packages are in-solution projects, so they are not components in the SBOM and
-# every dependency hangs off the root component. libmongocrypt is attached to the root the same
-# way, since a dependency entry whose ref is not a known component makes the SBOM invalid.
+# The four driver packages are in-solution projects, so they are not components in the SBOM.
+# cyclonedx-dotnet links the root component to only some of their direct dependencies, leaving the
+# rest, and their subtrees, with no dependency path from the root. A component that no other
+# component depends on is a direct dependency of one of the projects, so every such component is
+# attached to the root, which makes every component reachable from it. libmongocrypt is added the
+# same way, since a dependency entry whose ref is not a known component makes the SBOM invalid.
 tmp=$(mktemp)
 jq \
   --arg purl  "$LIBMONGOCRYPT_PURL" \
@@ -130,7 +133,9 @@ jq \
     "version": $ver,
     "purl": $purl
   }]
-  | .dependencies |= map(if .ref == $root then .dependsOn += [$purl] else . end)' sbom.cdx.json > "$tmp"
+  | (reduce .dependencies[] as $d ({}; reduce ($d.dependsOn // [])[] as $c (.; .[$c] = true))) as $hasReferrer
+  | [.components[]."bom-ref" | select($hasReferrer[.] | not)] as $direct
+  | .dependencies |= map(if .ref == $root then .dependsOn = ((.dependsOn // []) + $direct | unique) else . end)' sbom.cdx.json > "$tmp"
 mv "$tmp" sbom.cdx.json
 
 echo -e "\n================================="

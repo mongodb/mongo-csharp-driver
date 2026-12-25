@@ -16,25 +16,21 @@
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+internal sealed class DeleteRequest : WriteRequest
 {
-    internal sealed class DeleteRequest : WriteRequest
+    public DeleteRequest(BsonDocument filter)
+        : base(WriteRequestType.Delete)
     {
-        // constructors
-        public DeleteRequest(BsonDocument filter)
-            : base(WriteRequestType.Delete)
-        {
-            Filter = Ensure.IsNotNull(filter, nameof(filter));
-            Limit = 1;
-        }
-
-        // properties
-        public Collation Collation { get; init; }
-        public BsonDocument Filter { get; init; }
-        public BsonValue Hint { get; init; }
-        public int Limit { get; init; }
-
-        // public methods
-        public override bool IsRetryable() => Limit != 0;
+        Filter = Ensure.IsNotNull(filter, nameof(filter));
+        Limit = 1;
     }
+
+    public Collation Collation { get; init; }
+    public BsonDocument Filter { get; init; }
+    public BsonValue Hint { get; init; }
+    public int Limit { get; init; }
+
+    public override bool IsRetryable() => Limit != 0;
 }

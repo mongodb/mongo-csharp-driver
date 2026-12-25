@@ -17,27 +17,26 @@ using System;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Contains extensions methods for <see cref="BinaryVector{TItem}"/>
+/// </summary>
+public static class BinaryVectorDriverExtensions
 {
     /// <summary>
-    /// Contains extensions methods for <see cref="BinaryVector{TItem}"/>
+    /// Converts <see cref="BinaryVector{TItem}"/> to <see cref="BsonBinaryData"/>.
     /// </summary>
-    public static class BinaryVectorDriverExtensions
-    {
-        /// <summary>
-        /// Converts <see cref="BinaryVector{TItem}"/> to <see cref="BsonBinaryData"/>.
-        /// </summary>
-        /// <typeparam name="TItem"></typeparam>
-        /// <param name="binaryVector">The binary vector.</param>
-        /// <returns>A <see cref="BsonBinaryData"/> instance.</returns>
-        public static QueryVector ToQueryVector<TItem>(this BinaryVector<TItem> binaryVector)
-            where TItem : struct =>
-            binaryVector switch
-            {
-                BinaryVectorFloat32 binaryVectorFloat32 => new(binaryVectorFloat32.ToBsonBinaryData()),
-                BinaryVectorInt8 binaryVectorInt8 => new(binaryVectorInt8.ToBsonBinaryData()),
-                BinaryVectorPackedBit binaryVectorPackedBit => new(binaryVectorPackedBit.ToBsonBinaryData()),
-                _ => throw new InvalidOperationException($"Invalid binary vector type {binaryVector?.GetType()}")
-            };
-    }
+    /// <typeparam name="TItem"></typeparam>
+    /// <param name="binaryVector">The binary vector.</param>
+    /// <returns>A <see cref="BsonBinaryData"/> instance.</returns>
+    public static QueryVector ToQueryVector<TItem>(this BinaryVector<TItem> binaryVector)
+        where TItem : struct =>
+        binaryVector switch
+        {
+            BinaryVectorFloat32 binaryVectorFloat32 => new(binaryVectorFloat32.ToBsonBinaryData()),
+            BinaryVectorInt8 binaryVectorInt8 => new(binaryVectorInt8.ToBsonBinaryData()),
+            BinaryVectorPackedBit binaryVectorPackedBit => new(binaryVectorPackedBit.ToBsonBinaryData()),
+            _ => throw new InvalidOperationException($"Invalid binary vector type {binaryVector?.GetType()}")
+        };
 }

@@ -14,6 +14,19 @@ on:
 permissions:
   contents: write
   pull-requests: write
+env:
+  # Reduces an SBOM to its dependency content for comparison. Drops the version, serial number,
+  # timestamp and the root component's own ref, which change on every generation.
+  SBOM_CONTENT_FILTER: |
+    .metadata.component."bom-ref" as $root
+    | {
+        components: (.components | sort_by(."bom-ref")),
+        dependencies: (
+          [.dependencies[]
+            | {ref: (if .ref == $root then "ROOT" else .ref end), dependsOn: ((.dependsOn // []) | sort)}]
+          | sort_by(.ref)
+        )
+      }
 jobs:
   sbom:
     name: Generate SBOM and Create PR
@@ -32,8 +45,8 @@ jobs:
           dotnet-version: "8.0"
       - name: Stash existing SBOM
         run: |
-          # Strip nondeterministic fields before diffing
-          jq 'del(.metadata.timestamp, .version)' sbom.json > ${{ runner.temp }}/sbom.existing.json
+          # Reduce to dependency content before diffing
+          jq -S "$SBOM_CONTENT_FILTER" sbom.json > ${{ runner.temp }}/sbom.existing.json
       - name: Generate SBOM
         run: bash evergreen/generate-sbom.sh
         env:
@@ -50,7 +63,7 @@ jobs:
       - name: Check for SBOM changes
         id: sbom_diff
         run: |
-          jq 'del(.metadata.timestamp, .version)' sbom.json > ${{ runner.temp }}/sbom.generated.json
+          jq -S "$SBOM_CONTENT_FILTER" sbom.json > ${{ runner.temp }}/sbom.generated.json
           RESULT=$(diff --brief ${{ runner.temp }}/sbom.existing.json ${{ runner.temp }}/sbom.generated.json || true)
           echo "result=$RESULT" | tee -a $GITHUB_OUTPUT
       - name: Open Pull Request if SBOM has changed

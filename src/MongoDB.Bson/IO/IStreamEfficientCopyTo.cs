@@ -15,17 +15,16 @@
 
 using System.IO;
 
-namespace MongoDB.Bson.IO
+namespace MongoDB.Bson.IO;
+
+/// <summary>
+/// Represents the effective CopyTo method.
+/// </summary>
+public interface IStreamEfficientCopyTo
 {
     /// <summary>
-    /// Represents the effective CopyTo method.
+    /// Copy the current stream to the destination without making unnecessary copies of the bytes.
     /// </summary>
-    public interface IStreamEfficientCopyTo
-    {
-        /// <summary>
-        /// Copy the current stream to the destination without making unnecessary copies of the bytes.
-        /// </summary>
-        /// <param name="destination">The destination stream.</param>
-        void EfficientCopyTo(Stream destination);
-    }
+    /// <param name="destination">The destination stream.</param>
+    void EfficientCopyTo(Stream destination);
 }

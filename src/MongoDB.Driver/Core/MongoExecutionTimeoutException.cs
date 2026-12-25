@@ -17,80 +17,77 @@ using System;
 using MongoDB.Bson;
 using MongoDB.Driver.Core.Connections;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Represents a MongoDB execution timeout exception.
+/// </summary>
+public class MongoExecutionTimeoutException : MongoServerException
 {
+    private readonly BsonDocument _result;
+
     /// <summary>
-    /// Represents a MongoDB execution timeout exception.
+    /// Initializes a new instance of the <see cref="MongoExecutionTimeoutException"/> class.
     /// </summary>
-    public class MongoExecutionTimeoutException : MongoServerException
+    /// <param name="connectionId">The connection identifier.</param>
+    /// <param name="message">The error message.</param>
+    public MongoExecutionTimeoutException(ConnectionId connectionId, string message)
+        : base(connectionId, message)
     {
-        private readonly BsonDocument _result;
-
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MongoExecutionTimeoutException"/> class.
-        /// </summary>
-        /// <param name="connectionId">The connection identifier.</param>
-        /// <param name="message">The error message.</param>
-        public MongoExecutionTimeoutException(ConnectionId connectionId, string message)
-            : base(connectionId, message)
-        {
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MongoExecutionTimeoutException"/> class.
-        /// </summary>
-        /// <param name="connectionId">The connection identifier.</param>
-        /// <param name="message">The error message.</param>
-        /// <param name="innerException">The inner exception.</param>
-        public MongoExecutionTimeoutException(ConnectionId connectionId, string message, Exception innerException)
-            : base(connectionId, message, innerException)
-        {
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MongoExecutionTimeoutException"/> class.
-        /// </summary>
-        /// <param name="connectionId">The connection identifier.</param>
-        /// <param name="message">The error message.</param>
-        /// <param name="result">The command result.</param>
-        public MongoExecutionTimeoutException(ConnectionId connectionId, string message, BsonDocument result)
-            : this(connectionId, message, null, result)
-        {
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MongoExecutionTimeoutException"/> class.
-        /// </summary>
-        /// <param name="connectionId">The connection identifier.</param>
-        /// <param name="message">The error message.</param>
-        /// <param name="innerException">The inner exception.</param>
-        /// <param name="result">The command result.</param>
-        public MongoExecutionTimeoutException(ConnectionId connectionId, string message, Exception innerException, BsonDocument result)
-            : base(connectionId, message, innerException)
-        {
-            _result = result;
-            AddErrorLabelsFromCommandResult(this, result);
-        }
-
-        // properties
-        /// <summary>
-        /// Gets the error code.
-        /// </summary>
-        /// <value>
-        /// The error code.
-        /// </value>
-        public int Code =>
-            _result != null && _result.TryGetValue("code", out var code)
-                ? code.ToInt32()
-                : -1;
-
-        /// <summary>
-        /// Gets the name of the error code.
-        /// </summary>
-        /// <value>
-        /// The name of the error code.
-        /// </value>
-        public string CodeName => _result?.GetValue("codeName", null)?.AsString;
     }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="MongoExecutionTimeoutException"/> class.
+    /// </summary>
+    /// <param name="connectionId">The connection identifier.</param>
+    /// <param name="message">The error message.</param>
+    /// <param name="innerException">The inner exception.</param>
+    public MongoExecutionTimeoutException(ConnectionId connectionId, string message, Exception innerException)
+        : base(connectionId, message, innerException)
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="MongoExecutionTimeoutException"/> class.
+    /// </summary>
+    /// <param name="connectionId">The connection identifier.</param>
+    /// <param name="message">The error message.</param>
+    /// <param name="result">The command result.</param>
+    public MongoExecutionTimeoutException(ConnectionId connectionId, string message, BsonDocument result)
+        : this(connectionId, message, null, result)
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="MongoExecutionTimeoutException"/> class.
+    /// </summary>
+    /// <param name="connectionId">The connection identifier.</param>
+    /// <param name="message">The error message.</param>
+    /// <param name="innerException">The inner exception.</param>
+    /// <param name="result">The command result.</param>
+    public MongoExecutionTimeoutException(ConnectionId connectionId, string message, Exception innerException, BsonDocument result)
+        : base(connectionId, message, innerException)
+    {
+        _result = result;
+        AddErrorLabelsFromCommandResult(this, result);
+    }
+
+    /// <summary>
+    /// Gets the error code.
+    /// </summary>
+    /// <value>
+    /// The error code.
+    /// </value>
+    public int Code =>
+        _result != null && _result.TryGetValue("code", out var code)
+            ? code.ToInt32()
+            : -1;
+
+    /// <summary>
+    /// Gets the name of the error code.
+    /// </summary>
+    /// <value>
+    /// The name of the error code.
+    /// </value>
+    public string CodeName => _result?.GetValue("codeName", null)?.AsString;
 }

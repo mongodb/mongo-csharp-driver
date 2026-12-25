@@ -16,17 +16,15 @@
 using System.Linq.Expressions;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators.MethodTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators;
+
+internal static class IndexExpressionToAggregationExpressionTranslator
 {
-    internal static class IndexExpressionToAggregationExpressionTranslator
+    public static TranslatedExpression Translate(TranslationContext context, IndexExpression expression)
     {
-        // public static methods
-        public static TranslatedExpression Translate(TranslationContext context, IndexExpression expression)
-        {
-            var sourceExpression = expression.Object;
-            var method = expression.Indexer.GetMethod;
-            var arguments = expression.Arguments;
-            return GetItemMethodToAggregationExpressionTranslator.Translate(context, expression, method, sourceExpression, arguments);
-        }
+        var sourceExpression = expression.Object;
+        var method = expression.Indexer.GetMethod;
+        var arguments = expression.Arguments;
+        return GetItemMethodToAggregationExpressionTranslator.Translate(context, expression, method, sourceExpression, arguments);
     }
 }

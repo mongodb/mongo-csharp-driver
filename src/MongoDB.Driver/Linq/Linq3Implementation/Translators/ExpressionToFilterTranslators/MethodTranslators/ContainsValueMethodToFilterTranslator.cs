@@ -21,64 +21,63 @@ using MongoDB.Driver.Linq.Linq3Implementation.Ast.Filters;
 using MongoDB.Driver.Linq.Linq3Implementation.Misc;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.ToFilterFieldTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators.MethodTranslators;
+
+internal static class ContainsValueMethodToFilterTranslator
 {
-    internal static class ContainsValueMethodToFilterTranslator
+    public static AstFilter Translate(TranslationContext context, MethodCallExpression expression)
     {
-        public static AstFilter Translate(TranslationContext context, MethodCallExpression expression)
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (IsContainsValueMethod(method))
         {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
+            var fieldExpression = expression.Object;
+            var valueExpression = arguments[0];
 
-            if (IsContainsValueMethod(method))
+            var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, fieldExpression);
+            var dictionarySerializer = GetDictionarySerializer(expression, fieldTranslation);
+            var dictionaryRepresentation = dictionarySerializer.DictionaryRepresentation;
+            var valueSerializer = dictionarySerializer.ValueSerializer;
+
+            if (valueExpression is ConstantExpression constantValueExpression)
             {
-                var fieldExpression = expression.Object;
-                var valueExpression = arguments[0];
+                var valueField = AstFilter.Field("v");
+                var value = constantValueExpression.Value;
+                var serializedValue = SerializationHelper.SerializeValue(valueSerializer, value);
 
-                var fieldTranslation = ExpressionToFilterFieldTranslator.Translate(context, fieldExpression);
-                var dictionarySerializer = GetDictionarySerializer(expression, fieldTranslation);
-                var dictionaryRepresentation = dictionarySerializer.DictionaryRepresentation;
-                var valueSerializer = dictionarySerializer.ValueSerializer;
-
-                if (valueExpression is ConstantExpression constantValueExpression)
+                switch (dictionaryRepresentation)
                 {
-                    var valueField = AstFilter.Field("v");
-                    var value = constantValueExpression.Value;
-                    var serializedValue = SerializationHelper.SerializeValue(valueSerializer, value);
+                    case DictionaryRepresentation.ArrayOfDocuments:
+                        return AstFilter.ElemMatch(fieldTranslation.Ast, AstFilter.Eq(valueField, serializedValue));
 
-                    switch (dictionaryRepresentation)
-                    {
-                        case DictionaryRepresentation.ArrayOfDocuments:
-                            return AstFilter.ElemMatch(fieldTranslation.Ast, AstFilter.Eq(valueField, serializedValue));
-
-                        default:
-                            throw new ExpressionNotSupportedException(expression, because: $"ContainsValue is not supported when DictionaryRepresentation is: {dictionaryRepresentation}");
-                    }
+                    default:
+                        throw new ExpressionNotSupportedException(expression, because: $"ContainsValue is not supported when DictionaryRepresentation is: {dictionaryRepresentation}");
                 }
             }
-
-            throw new ExpressionNotSupportedException(expression);
         }
 
-        private static IBsonDictionarySerializer GetDictionarySerializer(Expression expression, TranslatedFilterField fieldTranslation)
+        throw new ExpressionNotSupportedException(expression);
+    }
+
+    private static IBsonDictionarySerializer GetDictionarySerializer(Expression expression, TranslatedFilterField fieldTranslation)
+    {
+        if (fieldTranslation.Serializer is IBsonDictionarySerializer dictionarySerializer)
         {
-            if (fieldTranslation.Serializer is IBsonDictionarySerializer dictionarySerializer)
-            {
-                return dictionarySerializer;
-            }
-
-            throw new ExpressionNotSupportedException(expression, because: $"class {fieldTranslation.Serializer.GetType().FullName} does not implement the IBsonDictionarySerializer interface");
+            return dictionarySerializer;
         }
 
-        private static bool IsContainsValueMethod(MethodInfo method)
-        {
-            return
-                !method.IsStatic &&
-                method.IsPublic &&
-                method.ReturnType == typeof(bool) &&
-                method.Name == "ContainsValue" &&
-                method.GetParameters() is var parameters &&
-                parameters.Length == 1;
-        }
+        throw new ExpressionNotSupportedException(expression, because: $"class {fieldTranslation.Serializer.GetType().FullName} does not implement the IBsonDictionarySerializer interface");
+    }
+
+    private static bool IsContainsValueMethod(MethodInfo method)
+    {
+        return
+            !method.IsStatic &&
+            method.IsPublic &&
+            method.ReturnType == typeof(bool) &&
+            method.Name == "ContainsValue" &&
+            method.GetParameters() is var parameters &&
+            parameters.Length == 1;
     }
 }

@@ -19,29 +19,28 @@ using System.Runtime.Serialization.Formatters.Binary;
 using FluentAssertions;
 using Xunit;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+public class MongoInternalExceptionTests
 {
-    public class MongoInternalExceptionTests
+    private readonly Exception _innerException = new Exception("inner");
+    private readonly string _message = "message";
+
+    [Fact]
+    public void constructor_should_initialize_subject()
     {
-        private readonly Exception _innerException = new Exception("inner");
-        private readonly string _message = "message";
+        var subject = new MongoInternalException(_message);
 
-        [Fact]
-        public void constructor_should_initialize_subject()
-        {
-            var subject = new MongoInternalException(_message);
+        subject.InnerException.Should().BeNull();
+        subject.Message.Should().BeSameAs(_message);
+    }
 
-            subject.InnerException.Should().BeNull();
-            subject.Message.Should().BeSameAs(_message);
-        }
+    [Fact]
+    public void constructor_with_innerException_should_initialize_subject()
+    {
+        var subject = new MongoInternalException(_message, _innerException);
 
-        [Fact]
-        public void constructor_with_innerException_should_initialize_subject()
-        {
-            var subject = new MongoInternalException(_message, _innerException);
-
-            subject.InnerException.Should().BeSameAs(_innerException);
-            subject.Message.Should().BeSameAs(_message);
-        }
+        subject.InnerException.Should().BeSameAs(_innerException);
+        subject.Message.Should().BeSameAs(_message);
     }
 }

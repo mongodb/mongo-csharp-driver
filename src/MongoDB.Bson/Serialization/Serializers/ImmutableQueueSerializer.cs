@@ -17,38 +17,37 @@
 using System.Collections.Generic;
 using System.Collections.Immutable;
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for ImmutableQueues.
+/// </summary>
+/// <typeparam name="T">The type of element stored by the collection.</typeparam>
+public class ImmutableQueueSerializer<T>: EnumerableInterfaceImplementerSerializerBase<ImmutableQueue<T>, T>
 {
     /// <summary>
-    /// Represents a serializer for ImmutableQueues.
+    /// Initializes a new instance of the <see cref="ImmutableQueueSerializer{T}"/> class.
     /// </summary>
-    /// <typeparam name="T">The type of element stored by the collection.</typeparam>
-    public class ImmutableQueueSerializer<T>: EnumerableInterfaceImplementerSerializerBase<ImmutableQueue<T>, T>
+    public ImmutableQueueSerializer()
+        : this(BsonSerializationDomain.Default)
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ImmutableQueueSerializer{T}"/> class.
-        /// </summary>
-        public ImmutableQueueSerializer()
-            : this(BsonSerializationDomain.Default)
-        {
-        }
+    }
 
-        internal ImmutableQueueSerializer(IBsonSerializationDomain serializationDomain)
-            : base(serializationDomain)
-        {
-        }
+    internal ImmutableQueueSerializer(IBsonSerializationDomain serializationDomain)
+        : base(serializationDomain)
+    {
+    }
 
-        /// <inheritdoc/>
-        protected override object CreateAccumulator()
-        {
-            return new List<T>();
-        }
+    /// <inheritdoc/>
+    protected override object CreateAccumulator()
+    {
+        return new List<T>();
+    }
 
-        /// <inheritdoc/>
-        protected override ImmutableQueue<T> FinalizeResult(object accumulator)
-        {
-            return ImmutableQueue.CreateRange((List<T>)accumulator);
-        }
+    /// <inheritdoc/>
+    protected override ImmutableQueue<T> FinalizeResult(object accumulator)
+    {
+        return ImmutableQueue.CreateRange((List<T>)accumulator);
     }
 }
 #endif

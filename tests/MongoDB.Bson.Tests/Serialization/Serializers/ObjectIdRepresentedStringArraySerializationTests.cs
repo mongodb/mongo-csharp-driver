@@ -18,32 +18,31 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Attributes;
 using Xunit;
 
-namespace MongoDB.Bson.Tests.Serialization.Serializers
+namespace MongoDB.Bson.Tests.Serialization.Serializers;
+
+// Regression test for CSHARP-479.
+public class ObjectIdRepresentedStringArraySerializationTests
 {
-    // Regression test for CSHARP-479.
-    public class ObjectIdRepresentedStringArraySerializationTests
+    public class Test
     {
-        public class Test
-        {
-            [BsonRepresentation(BsonType.ObjectId)]
-            public string[] OtherIds { get; set; }
-        }
+        [BsonRepresentation(BsonType.ObjectId)]
+        public string[] OtherIds { get; set; }
+    }
 
-        [Fact]
-        public void TestRoundTripping()
-        {
-            var id1 = ObjectId.GenerateNewId().ToString();
-            var id2 = ObjectId.GenerateNewId().ToString();
+    [Fact]
+    public void TestRoundTripping()
+    {
+        var id1 = ObjectId.GenerateNewId().ToString();
+        var id2 = ObjectId.GenerateNewId().ToString();
 
-            var test = new Test();
-            test.OtherIds = new string[] { id1, id2 };
+        var test = new Test();
+        test.OtherIds = new string[] { id1, id2 };
 
-            var bson = test.ToBson();
-            var rehydrated = BsonSerializer.Deserialize<Test>(bson);
+        var bson = test.ToBson();
+        var rehydrated = BsonSerializer.Deserialize<Test>(bson);
 
-            Assert.Equal(rehydrated.OtherIds[0], test.OtherIds[0]);
-            Assert.Equal(rehydrated.OtherIds[1], test.OtherIds[1]);
+        Assert.Equal(rehydrated.OtherIds[0], test.OtherIds[0]);
+        Assert.Equal(rehydrated.OtherIds[1], test.OtherIds[1]);
 
-        }
     }
 }

@@ -19,40 +19,39 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Driver.Linq.Linq3Implementation.Ast.Expressions;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToAggregationExpressionTranslators;
+
+internal static class NewKeyValuePairExpressionToAggregationExpressionTranslator
 {
-    internal static class NewKeyValuePairExpressionToAggregationExpressionTranslator
+    public static bool CanTranslate(NewExpression expression)
+        => expression.Type.IsConstructedGenericType && expression.Type.GetGenericTypeDefinition() == typeof(KeyValuePair<,>);
+
+    public static TranslatedExpression Translate(TranslationContext context, NewExpression expression)
     {
-        public static bool CanTranslate(NewExpression expression)
-            => expression.Type.IsConstructedGenericType && expression.Type.GetGenericTypeDefinition() == typeof(KeyValuePair<,>);
+        var arguments = expression.Arguments;
+        var keyExpression = arguments[0];
+        var valueExpression = arguments[1];
+        return Translate(context, expression, keyExpression, valueExpression);
+    }
 
-        public static TranslatedExpression Translate(TranslationContext context, NewExpression expression)
-        {
-            var arguments = expression.Arguments;
-            var keyExpression = arguments[0];
-            var valueExpression = arguments[1];
-            return Translate(context, expression, keyExpression, valueExpression);
-        }
+    public static TranslatedExpression Translate(
+        TranslationContext context,
+        Expression expression,
+        Expression keyExpression,
+        Expression valueExpression)
+    {
+        var keyTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, keyExpression);
+        var valueTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, valueExpression);
 
-        public static TranslatedExpression Translate(
-            TranslationContext context,
-            Expression expression,
-            Expression keyExpression,
-            Expression valueExpression)
-        {
-            var keyTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, keyExpression);
-            var valueTranslation = ExpressionToAggregationExpressionTranslator.Translate(context, valueExpression);
+        var ast = AstExpression.ComputedDocument([
+            AstExpression.ComputedField("k", keyTranslation.Ast),
+            AstExpression.ComputedField("v", valueTranslation.Ast)
+        ]);
 
-            var ast = AstExpression.ComputedDocument([
-                AstExpression.ComputedField("k", keyTranslation.Ast),
-                AstExpression.ComputedField("v", valueTranslation.Ast)
-            ]);
+        var keySerializer = keyTranslation.Serializer;
+        var valueSerializer = valueTranslation.Serializer;
+        var keyValuePairSerializer = KeyValuePairSerializer.Create(BsonType.Document, keySerializer, valueSerializer);
 
-            var keySerializer = keyTranslation.Serializer;
-            var valueSerializer = valueTranslation.Serializer;
-            var keyValuePairSerializer = KeyValuePairSerializer.Create(BsonType.Document, keySerializer, valueSerializer);
-
-            return new TranslatedExpression(expression, ast, keyValuePairSerializer);
-        }
+        return new TranslatedExpression(expression, ast, keyValuePairSerializer);
     }
 }

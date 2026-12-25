@@ -16,37 +16,33 @@
 using System.Collections.Generic;
 using FluentAssertions;
 
-namespace MongoDB.Bson.TestHelpers.JsonDrivenTests
+namespace MongoDB.Bson.TestHelpers.JsonDrivenTests;
+
+public abstract class AspectAsserter
 {
-    public abstract class AspectAsserter
-    {
-        // public methods
-        public abstract void AssertAspects(object actualValue, BsonDocument aspects);
+    public abstract void AssertAspects(object actualValue, BsonDocument aspects);
 
-        public virtual void ConfigurePlaceholders(KeyValuePair<string, BsonValue>[] placeholders)
+    public virtual void ConfigurePlaceholders(KeyValuePair<string, BsonValue>[] placeholders)
+    {
+        // do nothing by default
+    }
+}
+
+public abstract class AspectAsserter<TActual> : AspectAsserter
+{
+    public override void AssertAspects(object actualValue, BsonDocument aspects)
+    {
+        actualValue.Should().BeOfType<TActual>();
+        AssertAspects((TActual)actualValue, aspects);
+    }
+
+    public void AssertAspects(TActual actualValue, BsonDocument aspects)
+    {
+        foreach (var aspect in aspects)
         {
-            // do nothing by default
+            AssertAspect(actualValue, aspect.Name, aspect.Value);
         }
     }
 
-    public abstract class AspectAsserter<TActual> : AspectAsserter
-    {
-        // public methods
-        public override void AssertAspects(object actualValue, BsonDocument aspects)
-        {
-            actualValue.Should().BeOfType<TActual>();
-            AssertAspects((TActual)actualValue, aspects);
-        }
-
-        public void AssertAspects(TActual actualValue, BsonDocument aspects)
-        {
-            foreach (var aspect in aspects)
-            {
-                AssertAspect(actualValue, aspect.Name, aspect.Value);
-            }
-        }
-
-        // protected methods
-        protected abstract void AssertAspect(TActual actualValue, string name, BsonValue expectedValue);
-    }
+    protected abstract void AssertAspect(TActual actualValue, string name, BsonValue expectedValue);
 }

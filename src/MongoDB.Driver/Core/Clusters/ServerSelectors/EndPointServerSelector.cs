@@ -19,42 +19,38 @@ using System.Net;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.Servers;
 
-namespace MongoDB.Driver.Core.Clusters.ServerSelectors
+namespace MongoDB.Driver.Core.Clusters.ServerSelectors;
+
+/// <summary>
+/// Represents a selector that selects servers based on an end point.
+/// </summary>
+public class EndPointServerSelector : IServerSelector
 {
+    private readonly EndPoint _endPoint;
+
     /// <summary>
-    /// Represents a selector that selects servers based on an end point.
+    /// Initializes a new instance of the <see cref="EndPointServerSelector"/> class.
     /// </summary>
-    public class EndPointServerSelector : IServerSelector
+    /// <param name="endPoint">The end point.</param>
+    public EndPointServerSelector(EndPoint endPoint)
     {
-        // fields
-        private readonly EndPoint _endPoint;
+        _endPoint = Ensure.IsNotNull(endPoint, nameof(endPoint));
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="EndPointServerSelector"/> class.
-        /// </summary>
-        /// <param name="endPoint">The end point.</param>
-        public EndPointServerSelector(EndPoint endPoint)
-        {
-            _endPoint = Ensure.IsNotNull(endPoint, nameof(endPoint));
-        }
+    /// <summary>
+    /// Gets the endpoint associated with the server selector.
+    /// </summary>
+    public EndPoint EndPoint => _endPoint;
 
-        /// <summary>
-        /// Gets the endpoint associated with the server selector.
-        /// </summary>
-        public EndPoint EndPoint => _endPoint;
+    /// <inheritdoc/>
+    public IEnumerable<ServerDescription> SelectServers(ClusterDescription cluster, IEnumerable<ServerDescription> servers)
+    {
+        return servers.Where(server => EndPointHelper.Equals(server.EndPoint, _endPoint));
+    }
 
-        // methods
-        /// <inheritdoc/>
-        public IEnumerable<ServerDescription> SelectServers(ClusterDescription cluster, IEnumerable<ServerDescription> servers)
-        {
-            return servers.Where(server => EndPointHelper.Equals(server.EndPoint, _endPoint));
-        }
-
-        /// <inheritdoc/>
-        public override string ToString()
-        {
-            return string.Format("EndPointServerSelector{{ EndPoint = {0} }}", EndPointHelper.ToString(_endPoint));
-        }
+    /// <inheritdoc/>
+    public override string ToString()
+    {
+        return string.Format("EndPointServerSelector{{ EndPoint = {0} }}", EndPointHelper.ToString(_endPoint));
     }
 }

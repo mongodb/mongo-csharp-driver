@@ -21,63 +21,62 @@ using System.Threading.Tasks;
 using Xunit.Abstractions;
 using Xunit.Sdk;
 
-namespace MongoDB.TestHelpers.XunitExtensions.TimeoutEnforcing
+namespace MongoDB.TestHelpers.XunitExtensions.TimeoutEnforcing;
+
+[DebuggerStepThrough]
+internal sealed class TimeoutEnforcingXunitTestAssemblyRunner : XunitTestAssemblyRunner
 {
-    [DebuggerStepThrough]
-    internal sealed class TimeoutEnforcingXunitTestAssemblyRunner : XunitTestAssemblyRunner
+    private readonly IXunitTestCase _unobservedExceptionTrackingTestCase;
+
+    public TimeoutEnforcingXunitTestAssemblyRunner(
+        ITestAssembly testAssembly,
+        IEnumerable<IXunitTestCase> testCases,
+        IMessageSink diagnosticMessageSink,
+        IMessageSink executionMessageSink,
+        ITestFrameworkExecutionOptions executionOptions)
+        : base(
+            testAssembly,
+            testCases.Where(t => !IsUnobservedExceptionTrackingTestCase(t)),
+            diagnosticMessageSink,
+            executionMessageSink,
+            executionOptions)
     {
-        private readonly IXunitTestCase _unobservedExceptionTrackingTestCase;
-
-        public TimeoutEnforcingXunitTestAssemblyRunner(
-            ITestAssembly testAssembly,
-            IEnumerable<IXunitTestCase> testCases,
-            IMessageSink diagnosticMessageSink,
-            IMessageSink executionMessageSink,
-            ITestFrameworkExecutionOptions executionOptions)
-            : base(
-                testAssembly,
-                testCases.Where(t => !IsUnobservedExceptionTrackingTestCase(t)),
-                diagnosticMessageSink,
-                executionMessageSink,
-                executionOptions)
-        {
-            _unobservedExceptionTrackingTestCase = testCases.FirstOrDefault(IsUnobservedExceptionTrackingTestCase);
-        }
-
-        protected override Task<RunSummary> RunTestCollectionAsync(
-            IMessageBus messageBus,
-            ITestCollection testCollection,
-            IEnumerable<IXunitTestCase> testCases,
-            CancellationTokenSource cancellationTokenSource)
-        {
-            return new TimeoutEnforcingXunitTestCollectionRunner(testCollection, testCases, DiagnosticMessageSink, messageBus, TestCaseOrderer, new ExceptionAggregator(Aggregator), cancellationTokenSource).RunAsync();
-        }
-
-        protected override async Task<RunSummary> RunTestCollectionsAsync(IMessageBus messageBus, CancellationTokenSource cancellationTokenSource)
-        {
-            var baseSummary = await base.RunTestCollectionsAsync(messageBus, cancellationTokenSource);
-
-            if (_unobservedExceptionTrackingTestCase == null)
-            {
-                return baseSummary;
-            }
-
-            var unobservedExceptionTestCaseRunSummary = await RunTestCollectionAsync(
-                messageBus,
-                _unobservedExceptionTrackingTestCase.TestMethod.TestClass.TestCollection,
-                [_unobservedExceptionTrackingTestCase],
-                cancellationTokenSource);
-
-            return new RunSummary
-            {
-                Total = baseSummary.Total + unobservedExceptionTestCaseRunSummary.Total,
-                Failed = baseSummary.Failed + unobservedExceptionTestCaseRunSummary.Failed,
-                Skipped = baseSummary.Skipped + unobservedExceptionTestCaseRunSummary.Skipped,
-                Time = baseSummary.Time + unobservedExceptionTestCaseRunSummary.Time
-            };
-        }
-
-        private static bool IsUnobservedExceptionTrackingTestCase(IXunitTestCase testCase)
-            => testCase.Traits.TryGetValue("Category", out var categories) && categories.Contains("UnobservedExceptionTracking");
+        _unobservedExceptionTrackingTestCase = testCases.FirstOrDefault(IsUnobservedExceptionTrackingTestCase);
     }
+
+    protected override Task<RunSummary> RunTestCollectionAsync(
+        IMessageBus messageBus,
+        ITestCollection testCollection,
+        IEnumerable<IXunitTestCase> testCases,
+        CancellationTokenSource cancellationTokenSource)
+    {
+        return new TimeoutEnforcingXunitTestCollectionRunner(testCollection, testCases, DiagnosticMessageSink, messageBus, TestCaseOrderer, new ExceptionAggregator(Aggregator), cancellationTokenSource).RunAsync();
+    }
+
+    protected override async Task<RunSummary> RunTestCollectionsAsync(IMessageBus messageBus, CancellationTokenSource cancellationTokenSource)
+    {
+        var baseSummary = await base.RunTestCollectionsAsync(messageBus, cancellationTokenSource);
+
+        if (_unobservedExceptionTrackingTestCase == null)
+        {
+            return baseSummary;
+        }
+
+        var unobservedExceptionTestCaseRunSummary = await RunTestCollectionAsync(
+            messageBus,
+            _unobservedExceptionTrackingTestCase.TestMethod.TestClass.TestCollection,
+            [_unobservedExceptionTrackingTestCase],
+            cancellationTokenSource);
+
+        return new RunSummary
+        {
+            Total = baseSummary.Total + unobservedExceptionTestCaseRunSummary.Total,
+            Failed = baseSummary.Failed + unobservedExceptionTestCaseRunSummary.Failed,
+            Skipped = baseSummary.Skipped + unobservedExceptionTestCaseRunSummary.Skipped,
+            Time = baseSummary.Time + unobservedExceptionTestCaseRunSummary.Time
+        };
+    }
+
+    private static bool IsUnobservedExceptionTrackingTestCase(IXunitTestCase testCase)
+        => testCase.Traits.TryGetValue("Category", out var categories) && categories.Contains("UnobservedExceptionTracking");
 }

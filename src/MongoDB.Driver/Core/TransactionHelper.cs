@@ -16,39 +16,38 @@
 using System;
 using MongoDB.Driver.Core.Bindings;
 
-namespace MongoDB.Driver.Core
+namespace MongoDB.Driver.Core;
+
+internal static class TransactionHelper
 {
-    internal static class TransactionHelper
+    internal static void UnpinServerIfNeededOnCommandException(ICoreSession session, Exception exception)
     {
-        internal static void UnpinServerIfNeededOnCommandException(ICoreSession session, Exception exception)
+        if (session.IsInTransaction && ShouldUnpinServerOnCommandException(exception))
         {
-            if (session.IsInTransaction && ShouldUnpinServerOnCommandException(exception))
-            {
-                session.CurrentTransaction.UnpinAll();
-            }
+            session.CurrentTransaction.UnpinAll();
         }
+    }
 
-        internal static void UnpinServerIfNeededOnRetryableCommitException(CoreTransaction transaction, Exception exception)
+    internal static void UnpinServerIfNeededOnRetryableCommitException(CoreTransaction transaction, Exception exception)
+    {
+        if (ShouldUnpinServerOnRetryableCommitException(exception))
         {
-            if (ShouldUnpinServerOnRetryableCommitException(exception))
-            {
-                transaction.UnpinAll();
-            }
+            transaction.UnpinAll();
         }
+    }
 
-        private static bool ShouldUnpinServerOnCommandException(Exception exception)
-        {
-            return
-                exception is MongoException mongoException &&
-                (mongoException.HasErrorLabel("TransientTransactionError") ||
-                 mongoException.HasErrorLabel("UnknownTransactionCommitResult"));
-        }
+    private static bool ShouldUnpinServerOnCommandException(Exception exception)
+    {
+        return
+            exception is MongoException mongoException &&
+            (mongoException.HasErrorLabel("TransientTransactionError") ||
+             mongoException.HasErrorLabel("UnknownTransactionCommitResult"));
+    }
 
-        private static bool ShouldUnpinServerOnRetryableCommitException(Exception exception)
-        {
-            return
-                exception is MongoException mongoException &&
-                mongoException.HasErrorLabel("UnknownTransactionCommitResult");
-        }
+    private static bool ShouldUnpinServerOnRetryableCommitException(Exception exception)
+    {
+        return
+            exception is MongoException mongoException &&
+            mongoException.HasErrorLabel("UnknownTransactionCommitResult");
     }
 }

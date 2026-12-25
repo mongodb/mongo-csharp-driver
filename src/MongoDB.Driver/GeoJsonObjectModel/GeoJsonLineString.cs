@@ -17,59 +17,55 @@ using System;
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver.GeoJsonObjectModel.Serializers;
 
-namespace MongoDB.Driver.GeoJsonObjectModel
+namespace MongoDB.Driver.GeoJsonObjectModel;
+
+/// <summary>
+/// Represents a GeoJson LineString object.
+/// </summary>
+/// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
+[BsonSerializer(typeof(GeoJsonLineStringSerializer<>))]
+public class GeoJsonLineString<TCoordinates> : GeoJsonGeometry<TCoordinates> where TCoordinates : GeoJsonCoordinates
 {
+    private readonly GeoJsonLineStringCoordinates<TCoordinates> _coordinates;
+
     /// <summary>
-    /// Represents a GeoJson LineString object.
+    /// Initializes a new instance of the <see cref="GeoJsonLineString{TCoordinates}"/> class.
     /// </summary>
-    /// <typeparam name="TCoordinates">The type of the coordinates.</typeparam>
-    [BsonSerializer(typeof(GeoJsonLineStringSerializer<>))]
-    public class GeoJsonLineString<TCoordinates> : GeoJsonGeometry<TCoordinates> where TCoordinates : GeoJsonCoordinates
+    /// <param name="coordinates">The coordinates.</param>
+    public GeoJsonLineString(GeoJsonLineStringCoordinates<TCoordinates> coordinates)
+        : this(null, coordinates)
     {
-        // private fields
-        private readonly GeoJsonLineStringCoordinates<TCoordinates> _coordinates;
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJsonLineString{TCoordinates}"/> class.
-        /// </summary>
-        /// <param name="coordinates">The coordinates.</param>
-        public GeoJsonLineString(GeoJsonLineStringCoordinates<TCoordinates> coordinates)
-            : this(null, coordinates)
+    /// <summary>
+    /// Initializes a new instance of the <see cref="GeoJsonLineString{TCoordinates}"/> class.
+    /// </summary>
+    /// <param name="args">The additional args.</param>
+    /// <param name="coordinates">The coordinates.</param>
+    public GeoJsonLineString(GeoJsonObjectArgs<TCoordinates> args, GeoJsonLineStringCoordinates<TCoordinates> coordinates)
+        : base(args)
+    {
+        if (coordinates == null)
         {
+            throw new ArgumentNullException("coordinates");
         }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJsonLineString{TCoordinates}"/> class.
-        /// </summary>
-        /// <param name="args">The additional args.</param>
-        /// <param name="coordinates">The coordinates.</param>
-        public GeoJsonLineString(GeoJsonObjectArgs<TCoordinates> args, GeoJsonLineStringCoordinates<TCoordinates> coordinates)
-            : base(args)
-        {
-            if (coordinates == null)
-            {
-                throw new ArgumentNullException("coordinates");
-            }
+        _coordinates = coordinates;
+    }
 
-            _coordinates = coordinates;
-        }
+    /// <summary>
+    /// Gets the coordinates.
+    /// </summary>
+    public GeoJsonLineStringCoordinates<TCoordinates> Coordinates
+    {
+        get { return _coordinates; }
+    }
 
-        // public properties
-        /// <summary>
-        /// Gets the coordinates.
-        /// </summary>
-        public GeoJsonLineStringCoordinates<TCoordinates> Coordinates
-        {
-            get { return _coordinates; }
-        }
-
-        /// <summary>
-        /// Gets the type of the GeoJson object.
-        /// </summary>
-        public override GeoJsonObjectType Type
-        {
-            get { return GeoJsonObjectType.LineString; }
-        }
+    /// <summary>
+    /// Gets the type of the GeoJson object.
+    /// </summary>
+    public override GeoJsonObjectType Type
+    {
+        get { return GeoJsonObjectType.LineString; }
     }
 }

@@ -16,27 +16,26 @@
 using MongoDB.Driver.Authentication;
 using MongoDB.Driver.Encryption;
 
-namespace MongoDB.Driver
+namespace MongoDB.Driver;
+
+/// <summary>
+/// Extension Manager provides a way to configure extensions for the driver.
+/// </summary>
+public interface IExtensionManager
 {
     /// <summary>
-    /// Extension Manager provides a way to configure extensions for the driver.
+    /// Sasl Mechanisms Registry.
     /// </summary>
-    public interface IExtensionManager
-    {
-        /// <summary>
-        /// Sasl Mechanisms Registry.
-        /// </summary>
-        ISaslMechanismRegistry SaslMechanisms { get; }
+    ISaslMechanismRegistry SaslMechanisms { get; }
 
-        /// <summary>
-        /// Kms Providers Registry.
-        /// </summary>
-        IKmsProviderRegistry KmsProviders { get; }
+    /// <summary>
+    /// Kms Providers Registry.
+    /// </summary>
+    IKmsProviderRegistry KmsProviders { get; }
 
-        /// <summary>
-        /// AutoEncryption Provider Registry.
-        /// </summary>
-        IAutoEncryptionProviderRegistry AutoEncryptionProvider { get; }
-    }
+    /// <summary>
+    /// AutoEncryption Provider Registry.
+    /// </summary>
+    IAutoEncryptionProviderRegistry AutoEncryptionProvider { get; }
 }
 

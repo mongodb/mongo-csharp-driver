@@ -21,115 +21,113 @@ using MongoDB.Driver.Linq.Linq3Implementation;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators;
 using Xunit;
 
-namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests
+namespace MongoDB.Driver.Tests.Linq.Linq3ImplementationWithLinq2Tests;
+
+[Trait("Category", "Integration")]
+public class MongoQueryableEnumComparedToEnumWithStringRepresentationTests
 {
-    [Trait("Category", "Integration")]
-    public class MongoQueryableEnumComparedToEnumWithStringRepresentationTests
+    private static readonly IMongoClient s_client;
+    private static readonly IMongoCollection<C> s_collection;
+    private static readonly IMongoDatabase s_database;
+
+    static MongoQueryableEnumComparedToEnumWithStringRepresentationTests()
     {
-        private static readonly IMongoClient __client;
-        private static readonly IMongoCollection<C> __collection;
-        private static readonly IMongoDatabase __database;
+        s_client = DriverTestConfiguration.Client;
+        s_database = s_client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
+        s_collection = s_database.GetCollection<C>(DriverTestConfiguration.CollectionNamespace.CollectionName);
+    }
 
-        static MongoQueryableEnumComparedToEnumWithStringRepresentationTests()
-        {
-            __client = DriverTestConfiguration.Client;
-            __database = __client.GetDatabase(DriverTestConfiguration.DatabaseNamespace.DatabaseName);
-            __collection = __database.GetCollection<C>(DriverTestConfiguration.CollectionNamespace.CollectionName);
-        }
+    public enum E { A, B };
 
-        public enum E { A, B };
+    public class C
+    {
+        [BsonRepresentation(BsonType.String)]
+        public E E { get; set; }
+    }
 
-        public class C
-        {
-            [BsonRepresentation(BsonType.String)]
-            public E E { get; set; }
-        }
+    [Theory]
+    [InlineData(E.A, "{ \"E\" : \"A\" }")]
+    [InlineData(E.B, "{ \"E\" : \"B\" }")]
+    public void Where_operator_equal_should_render_correctly(E value, string expectedFilter)
+    {
+        var subject = s_collection.AsQueryable();
 
-        [Theory]
-        [InlineData(E.A, "{ \"E\" : \"A\" }")]
-        [InlineData(E.B, "{ \"E\" : \"B\" }")]
-        public void Where_operator_equal_should_render_correctly(E value, string expectedFilter)
-        {
-            var subject = __collection.AsQueryable();
+        var queryable = subject.Where(x => x.E == value);
 
-            var queryable = subject.Where(x => x.E == value);
+        AssertFilter(queryable, expectedFilter);
+    }
 
-            AssertFilter(queryable, expectedFilter);
-        }
+    [Theory]
+    [InlineData(E.A, "{ \"E\" : { \"$gt\" : \"A\" } }")]
+    [InlineData(E.B, "{ \"E\" : { \"$gt\" : \"B\" } }")]
+    public void Where_operator_greater_than_should_render_correctly(E value, string expectedFilter)
+    {
+        var subject = s_collection.AsQueryable();
 
-        [Theory]
-        [InlineData(E.A, "{ \"E\" : { \"$gt\" : \"A\" } }")]
-        [InlineData(E.B, "{ \"E\" : { \"$gt\" : \"B\" } }")]
-        public void Where_operator_greater_than_should_render_correctly(E value, string expectedFilter)
-        {
-            var subject = __collection.AsQueryable();
+        var queryable = subject.Where(x => x.E > value);
 
-            var queryable = subject.Where(x => x.E > value);
+        AssertFilter(queryable, expectedFilter);
+    }
 
-            AssertFilter(queryable, expectedFilter);
-        }
+    [Theory]
+    [InlineData(E.A, "{ \"E\" : { \"$gte\" : \"A\" } }")]
+    [InlineData(E.B, "{ \"E\" : { \"$gte\" : \"B\" } }")]
+    public void Where_operator_greater_than_or_equal_should_render_correctly(E value, string expectedFilter)
+    {
+        var subject = s_collection.AsQueryable();
 
-        [Theory]
-        [InlineData(E.A, "{ \"E\" : { \"$gte\" : \"A\" } }")]
-        [InlineData(E.B, "{ \"E\" : { \"$gte\" : \"B\" } }")]
-        public void Where_operator_greater_than_or_equal_should_render_correctly(E value, string expectedFilter)
-        {
-            var subject = __collection.AsQueryable();
+        var queryable = subject.Where(x => x.E >= value);
 
-            var queryable = subject.Where(x => x.E >= value);
+        AssertFilter(queryable, expectedFilter);
+    }
 
-            AssertFilter(queryable, expectedFilter);
-        }
+    [Theory]
+    [InlineData(E.A, "{ \"E\" : { \"$lt\" : \"A\" } }")]
+    [InlineData(E.B, "{ \"E\" : { \"$lt\" : \"B\" } }")]
+    public void Where_operator_less_than_should_render_correctly(E value, string expectedFilter)
+    {
+        var subject = s_collection.AsQueryable();
 
-        [Theory]
-        [InlineData(E.A, "{ \"E\" : { \"$lt\" : \"A\" } }")]
-        [InlineData(E.B, "{ \"E\" : { \"$lt\" : \"B\" } }")]
-        public void Where_operator_less_than_should_render_correctly(E value, string expectedFilter)
-        {
-            var subject = __collection.AsQueryable();
+        var queryable = subject.Where(x => x.E < value);
 
-            var queryable = subject.Where(x => x.E < value);
+        AssertFilter(queryable, expectedFilter);
+    }
 
-            AssertFilter(queryable, expectedFilter);
-        }
+    [Theory]
+    [InlineData(E.A, "{ \"E\" : { \"$lte\" : \"A\" } }")]
+    [InlineData(E.B, "{ \"E\" : { \"$lte\" : \"B\" } }")]
+    public void Where_operator_less_than_or_equal_should_render_correctly(E value, string expectedFilter)
+    {
+        var subject = s_collection.AsQueryable();
 
-        [Theory]
-        [InlineData(E.A, "{ \"E\" : { \"$lte\" : \"A\" } }")]
-        [InlineData(E.B, "{ \"E\" : { \"$lte\" : \"B\" } }")]
-        public void Where_operator_less_than_or_equal_should_render_correctly(E value, string expectedFilter)
-        {
-            var subject = __collection.AsQueryable();
+        var queryable = subject.Where(x => x.E <= value);
 
-            var queryable = subject.Where(x => x.E <= value);
+        AssertFilter(queryable, expectedFilter);
+    }
 
-            AssertFilter(queryable, expectedFilter);
-        }
+    [Theory]
+    [InlineData(E.A, "{ \"E\" : { \"$ne\" : \"A\" } }")]
+    [InlineData(E.B, "{ \"E\" : { \"$ne\" : \"B\" } }")]
+    public void Where_operator_not_equal_should_render_correctly(E value, string expectedFilter)
+    {
+        var subject = s_collection.AsQueryable();
 
-        [Theory]
-        [InlineData(E.A, "{ \"E\" : { \"$ne\" : \"A\" } }")]
-        [InlineData(E.B, "{ \"E\" : { \"$ne\" : \"B\" } }")]
-        public void Where_operator_not_equal_should_render_correctly(E value, string expectedFilter)
-        {
-            var subject = __collection.AsQueryable();
+        var queryable = subject.Where(x => x.E != value);
 
-            var queryable = subject.Where(x => x.E != value);
+        AssertFilter(queryable, expectedFilter);
+    }
 
-            AssertFilter(queryable, expectedFilter);
-        }
+    private void AssertFilter<T>(IQueryable<T> queryable, string expectedFilter)
+    {
+        var stages = Translate(queryable);
+        stages.Should().HaveCount(1);
+        stages[0].Should().Be($"{{ \"$match\" : {expectedFilter} }}");
+    }
 
-        // private methods
-        private void AssertFilter<T>(IQueryable<T> queryable, string expectedFilter)
-        {
-            var stages = Translate(queryable);
-            stages.Should().HaveCount(1);
-            stages[0].Should().Be($"{{ \"$match\" : {expectedFilter} }}");
-        }
-
-        private BsonDocument[] Translate<T>(IQueryable<T> queryable)
-        {
-            var provider = (MongoQueryProvider<T>)queryable.Provider;
-            var executableQuery = ExpressionToExecutableQueryTranslator.Translate<T, T>(provider, queryable.Expression, translationOptions: null);
-            return executableQuery.Pipeline.Ast.Stages.Select(s => (BsonDocument)s.Render()).ToArray();
-        }
+    private BsonDocument[] Translate<T>(IQueryable<T> queryable)
+    {
+        var provider = (MongoQueryProvider<T>)queryable.Provider;
+        var executableQuery = ExpressionToExecutableQueryTranslator.Translate<T, T>(provider, queryable.Expression, translationOptions: null);
+        return executableQuery.Pipeline.Ast.Stages.Select(s => (BsonDocument)s.Render()).ToArray();
     }
 }

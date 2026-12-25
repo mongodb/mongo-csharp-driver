@@ -17,60 +17,56 @@ using System.Collections.ObjectModel;
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Driver.GeoJsonObjectModel.Serializers;
 
-namespace MongoDB.Driver.GeoJsonObjectModel
+namespace MongoDB.Driver.GeoJsonObjectModel;
+
+/// <summary>
+/// Represents a GeoJson 3D position (x, y, z).
+/// </summary>
+[BsonSerializer(typeof(GeoJson3DCoordinatesSerializer))]
+public class GeoJson3DCoordinates : GeoJsonCoordinates
 {
+    private readonly ReadOnlyCollection<double> _values;
+
     /// <summary>
-    /// Represents a GeoJson 3D position (x, y, z).
+    /// Initializes a new instance of the <see cref="GeoJson3DCoordinates"/> class.
     /// </summary>
-    [BsonSerializer(typeof(GeoJson3DCoordinatesSerializer))]
-    public class GeoJson3DCoordinates : GeoJsonCoordinates
+    /// <param name="x">The x coordinate.</param>
+    /// <param name="y">The y coordinate.</param>
+    /// <param name="z">The z coordinate.</param>
+    public GeoJson3DCoordinates(double x, double y, double z)
     {
-        // private fields
-        private readonly ReadOnlyCollection<double> _values;
+        _values = new ReadOnlyCollection<double>(new[] { x, y, z });
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GeoJson3DCoordinates"/> class.
-        /// </summary>
-        /// <param name="x">The x coordinate.</param>
-        /// <param name="y">The y coordinate.</param>
-        /// <param name="z">The z coordinate.</param>
-        public GeoJson3DCoordinates(double x, double y, double z)
-        {
-            _values = new ReadOnlyCollection<double>(new[] { x, y, z });
-        }
+    /// <summary>
+    /// Gets the coordinate values.
+    /// </summary>
+    public override ReadOnlyCollection<double> Values
+    {
+        get { return _values; }
+    }
 
-        // public properties
-        /// <summary>
-        /// Gets the coordinate values.
-        /// </summary>
-        public override ReadOnlyCollection<double> Values
-        {
-            get { return _values; }
-        }
+    /// <summary>
+    /// Gets the X coordinate.
+    /// </summary>
+    public double X
+    {
+        get { return _values[0]; }
+    }
 
-        /// <summary>
-        /// Gets the X coordinate.
-        /// </summary>
-        public double X
-        {
-            get { return _values[0]; }
-        }
+    /// <summary>
+    /// Gets the Y coordinate.
+    /// </summary>
+    public double Y
+    {
+        get { return _values[1]; }
+    }
 
-        /// <summary>
-        /// Gets the Y coordinate.
-        /// </summary>
-        public double Y
-        {
-            get { return _values[1]; }
-        }
-
-        /// <summary>
-        /// Gets the Z coordinate.
-        /// </summary>
-        public double Z
-        {
-            get { return _values[2]; }
-        }
+    /// <summary>
+    /// Gets the Z coordinate.
+    /// </summary>
+    public double Z
+    {
+        get { return _values[2]; }
     }
 }

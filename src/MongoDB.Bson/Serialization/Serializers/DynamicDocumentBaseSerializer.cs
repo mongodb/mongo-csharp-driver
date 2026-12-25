@@ -18,146 +18,140 @@ using System.Dynamic;
 using System.Linq.Expressions;
 using MongoDB.Bson.IO;
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Base serializer for dynamic types.
+/// </summary>
+/// <typeparam name="T">The dynamic type.</typeparam>
+public abstract class DynamicDocumentBaseSerializer<T> : SerializerBase<T>, IHasSerializationDomain
+    where T : class, IDynamicMetaObjectProvider
 {
+    private IBsonSerializer<object> _objectSerializer;
+    private readonly IBsonSerializationDomain _serializationDomain;
+
     /// <summary>
-    /// Base serializer for dynamic types.
+    /// Initializes a new instance of the <see cref="DynamicDocumentBaseSerializer{T}"/> class.
     /// </summary>
-    /// <typeparam name="T">The dynamic type.</typeparam>
-    public abstract class DynamicDocumentBaseSerializer<T> : SerializerBase<T>, IHasSerializationDomain
-        where T : class, IDynamicMetaObjectProvider
+    protected DynamicDocumentBaseSerializer()
+        : this(BsonSerializationDomain.Default)
     {
-        // private fields
-        private IBsonSerializer<object> _objectSerializer;
-        private readonly IBsonSerializationDomain _serializationDomain;
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="DynamicDocumentBaseSerializer{T}"/> class.
-        /// </summary>
-        protected DynamicDocumentBaseSerializer()
-            : this(BsonSerializationDomain.Default)
+    internal DynamicDocumentBaseSerializer(IBsonSerializationDomain serializationDomain)
+    {
+        _serializationDomain = serializationDomain;
+    }
+
+    IBsonSerializationDomain IHasSerializationDomain.SerializationDomain => _serializationDomain;
+
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    public override T Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var bsonReader = context.Reader;
+
+        var bsonType = bsonReader.GetCurrentBsonType();
+        string message;
+        switch (bsonType)
         {
-        }
-
-        internal DynamicDocumentBaseSerializer(IBsonSerializationDomain serializationDomain)
-        {
-            _serializationDomain = serializationDomain;
-        }
-
-        IBsonSerializationDomain IHasSerializationDomain.SerializationDomain => _serializationDomain;
-
-        // public methods
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        public override T Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var bsonReader = context.Reader;
-
-            var bsonType = bsonReader.GetCurrentBsonType();
-            string message;
-            switch (bsonType)
-            {
-                case BsonType.Document:
-                    var dynamicContext = context.With(ConfigureDeserializationContext);
-                    bsonReader.ReadStartDocument();
-                    var document = CreateDocument();
-                    while (bsonReader.ReadBsonType() != BsonType.EndOfDocument)
-                    {
-                        var name = bsonReader.ReadName();
-                        var value = GetObjectSerializer().Deserialize(dynamicContext);
-                        SetValueForMember(document, name, value);
-                    }
-                    bsonReader.ReadEndDocument();
-                    return document;
-
-                case BsonType.Null:
-                    bsonReader.ReadNull();
-                    return null;
-
-                default:
-                    message = string.Format("Cannot deserialize a '{0}' from BsonType '{1}'.", BsonUtils.GetFriendlyTypeName(typeof(T)), bsonType);
-                    throw new FormatException(message);
-            }
-        }
-
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The object.</param>
-        public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, T value)
-        {
-            var bsonWriter = context.Writer;
-
-            if (value == null)
-            {
-                bsonWriter.WriteNull();
-                return;
-            }
-
-            var metaObject = value.GetMetaObject(Expression.Constant(value));
-            var memberNames = metaObject.GetDynamicMemberNames();
-            var dynamicContext = context.With(ConfigureSerializationContext);
-
-            bsonWriter.WriteStartDocument();
-            foreach (var memberName in memberNames)
-            {
-                object memberValue;
-                if (TryGetValueForMember(value, memberName, out memberValue))
+            case BsonType.Document:
+                var dynamicContext = context.With(ConfigureDeserializationContext);
+                bsonReader.ReadStartDocument();
+                var document = CreateDocument();
+                while (bsonReader.ReadBsonType() != BsonType.EndOfDocument)
                 {
-                    bsonWriter.WriteName(memberName);
-                    GetObjectSerializer().Serialize(dynamicContext, memberValue);
+                    var name = bsonReader.ReadName();
+                    var value = GetObjectSerializer().Deserialize(dynamicContext);
+                    SetValueForMember(document, name, value);
                 }
-            }
-            bsonWriter.WriteEndDocument();
+                bsonReader.ReadEndDocument();
+                return document;
+
+            case BsonType.Null:
+                bsonReader.ReadNull();
+                return null;
+
+            default:
+                message = string.Format("Cannot deserialize a '{0}' from BsonType '{1}'.", BsonUtils.GetFriendlyTypeName(typeof(T)), bsonType);
+                throw new FormatException(message);
         }
+    }
 
-        // protected methods
-        /// <summary>
-        /// Configures the deserialization context.
-        /// </summary>
-        /// <param name="builder">The builder.</param>
-        protected abstract void ConfigureDeserializationContext(BsonDeserializationContext.Builder builder);
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The object.</param>
+    public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, T value)
+    {
+        var bsonWriter = context.Writer;
 
-        /// <summary>
-        /// Configures the serialization context.
-        /// </summary>
-        /// <param name="builder">The builder.</param>
-        protected abstract void ConfigureSerializationContext(BsonSerializationContext.Builder builder);
-
-        /// <summary>
-        /// Creates the document.
-        /// </summary>
-        /// <returns>A <typeparamref name="T"/></returns>
-        protected abstract T CreateDocument();
-
-        /// <summary>
-        /// Sets the value for the member.
-        /// </summary>
-        /// <param name="document">The document.</param>
-        /// <param name="memberName">Name of the member.</param>
-        /// <param name="value">The value.</param>
-        protected abstract void SetValueForMember(T document, string memberName, object value);
-
-        /// <summary>
-        /// Tries to get the value for a member.  Returns true if the member should be serialized.
-        /// </summary>
-        /// <param name="document">The document.</param>
-        /// <param name="memberName">Name of the member.</param>
-        /// <param name="value">The value.</param>
-        /// <returns><c>true</c> if the member should be serialized; otherwise <c>false</c>.</returns>
-        protected abstract bool TryGetValueForMember(T document, string memberName, out object value);
-
-        //private methods
-        private IBsonSerializer<object> GetObjectSerializer()
+        if (value == null)
         {
-            return _objectSerializer ??= _serializationDomain.LookupSerializer<object>();
+            bsonWriter.WriteNull();
+            return;
         }
+
+        var metaObject = value.GetMetaObject(Expression.Constant(value));
+        var memberNames = metaObject.GetDynamicMemberNames();
+        var dynamicContext = context.With(ConfigureSerializationContext);
+
+        bsonWriter.WriteStartDocument();
+        foreach (var memberName in memberNames)
+        {
+            object memberValue;
+            if (TryGetValueForMember(value, memberName, out memberValue))
+            {
+                bsonWriter.WriteName(memberName);
+                GetObjectSerializer().Serialize(dynamicContext, memberValue);
+            }
+        }
+        bsonWriter.WriteEndDocument();
+    }
+
+    /// <summary>
+    /// Configures the deserialization context.
+    /// </summary>
+    /// <param name="builder">The builder.</param>
+    protected abstract void ConfigureDeserializationContext(BsonDeserializationContext.Builder builder);
+
+    /// <summary>
+    /// Configures the serialization context.
+    /// </summary>
+    /// <param name="builder">The builder.</param>
+    protected abstract void ConfigureSerializationContext(BsonSerializationContext.Builder builder);
+
+    /// <summary>
+    /// Creates the document.
+    /// </summary>
+    /// <returns>A <typeparamref name="T"/></returns>
+    protected abstract T CreateDocument();
+
+    /// <summary>
+    /// Sets the value for the member.
+    /// </summary>
+    /// <param name="document">The document.</param>
+    /// <param name="memberName">Name of the member.</param>
+    /// <param name="value">The value.</param>
+    protected abstract void SetValueForMember(T document, string memberName, object value);
+
+    /// <summary>
+    /// Tries to get the value for a member.  Returns true if the member should be serialized.
+    /// </summary>
+    /// <param name="document">The document.</param>
+    /// <param name="memberName">Name of the member.</param>
+    /// <param name="value">The value.</param>
+    /// <returns><c>true</c> if the member should be serialized; otherwise <c>false</c>.</returns>
+    protected abstract bool TryGetValueForMember(T document, string memberName, out object value);
+
+    private IBsonSerializer<object> GetObjectSerializer()
+    {
+        return _objectSerializer ??= _serializationDomain.LookupSerializer<object>();
     }
 }

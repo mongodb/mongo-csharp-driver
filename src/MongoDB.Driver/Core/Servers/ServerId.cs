@@ -19,86 +19,81 @@ using MongoDB.Driver.Core.Clusters;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Shared;
 
-namespace MongoDB.Driver.Core.Servers
+namespace MongoDB.Driver.Core.Servers;
+
+/// <summary>
+/// Represents a server identifier.
+/// </summary>
+public sealed class ServerId : IEquatable<ServerId>
 {
+    private readonly ClusterId _clusterId;
+    private readonly EndPoint _endPoint;
+    private readonly int _hashCode;
+
     /// <summary>
-    /// Represents a server identifier.
+    /// Initializes a new instance of the <see cref="ServerId"/> class.
     /// </summary>
-    public sealed class ServerId : IEquatable<ServerId>
+    /// <param name="clusterId">The cluster identifier.</param>
+    /// <param name="endPoint">The end point.</param>
+    public ServerId(ClusterId clusterId, EndPoint endPoint)
     {
-        // fields
-        private readonly ClusterId _clusterId;
-        private readonly EndPoint _endPoint;
-        private readonly int _hashCode;
+        _clusterId = Ensure.IsNotNull(clusterId, nameof(clusterId));
+        _endPoint = Ensure.IsNotNull(endPoint, nameof(endPoint));
+        _hashCode = new Hasher()
+            .Hash(_clusterId)
+            .Hash(_endPoint)
+            .GetHashCode();
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ServerId"/> class.
-        /// </summary>
-        /// <param name="clusterId">The cluster identifier.</param>
-        /// <param name="endPoint">The end point.</param>
-        public ServerId(ClusterId clusterId, EndPoint endPoint)
-        {
-            _clusterId = Ensure.IsNotNull(clusterId, nameof(clusterId));
-            _endPoint = Ensure.IsNotNull(endPoint, nameof(endPoint));
-            _hashCode = new Hasher()
-                .Hash(_clusterId)
-                .Hash(_endPoint)
-                .GetHashCode();
-        }
+    /// <summary>
+    /// Gets the cluster identifier.
+    /// </summary>
+    /// <value>
+    /// The cluster identifier.
+    /// </value>
+    public ClusterId ClusterId
+    {
+        get { return _clusterId; }
+    }
 
-        // properties
-        /// <summary>
-        /// Gets the cluster identifier.
-        /// </summary>
-        /// <value>
-        /// The cluster identifier.
-        /// </value>
-        public ClusterId ClusterId
-        {
-            get { return _clusterId; }
-        }
+    /// <summary>
+    /// Gets the end point.
+    /// </summary>
+    /// <value>
+    /// The end point.
+    /// </value>
+    public EndPoint EndPoint
+    {
+        get { return _endPoint; }
+    }
 
-        /// <summary>
-        /// Gets the end point.
-        /// </summary>
-        /// <value>
-        /// The end point.
-        /// </value>
-        public EndPoint EndPoint
+    /// <inheritdoc/>
+    public bool Equals(ServerId other)
+    {
+        if (other == null)
         {
-            get { return _endPoint; }
+            return false;
         }
+        return
+            _clusterId.Equals(other._clusterId) &&
+            EndPointHelper.Equals(_endPoint, other._endPoint);
+    }
 
-        // methods
-        /// <inheritdoc/>
-        public bool Equals(ServerId other)
-        {
-            if (other == null)
-            {
-                return false;
-            }
-            return
-                _clusterId.Equals(other._clusterId) &&
-                EndPointHelper.Equals(_endPoint, other._endPoint);
-        }
+    /// <inheritdoc/>
+    public override bool Equals(object obj)
+    {
+        return Equals(obj as ServerId);
+    }
 
-        /// <inheritdoc/>
-        public override bool Equals(object obj)
-        {
-            return Equals(obj as ServerId);
-        }
+    /// <inheritdoc/>
+    public override int GetHashCode()
+    {
+        return _hashCode;
+    }
 
-        /// <inheritdoc/>
-        public override int GetHashCode()
-        {
-            return _hashCode;
-        }
-
-        /// <inheritdoc/>
-        public override string ToString()
-        {
-            return string.Format("{{ ClusterId : {0}, EndPoint : \"{1}\" }}", _clusterId, _endPoint);
-        }
+    /// <inheritdoc/>
+    public override string ToString()
+    {
+        return string.Format("{{ ClusterId : {0}, EndPoint : \"{1}\" }}", _clusterId, _endPoint);
     }
 }

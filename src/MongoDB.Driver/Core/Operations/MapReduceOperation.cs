@@ -23,127 +23,122 @@ using MongoDB.Driver.Core.Connections;
 using MongoDB.Driver.Core.Misc;
 using MongoDB.Driver.Core.WireProtocol.Messages.Encoders;
 
-namespace MongoDB.Driver.Core.Operations
+namespace MongoDB.Driver.Core.Operations;
+
+/// <summary>
+/// Represents a map-reduce operation.
+/// </summary>
+/// <typeparam name="TResult">The type of the result.</typeparam>
+[Obsolete("Use Aggregation pipeline instead.")]
+internal sealed class MapReduceOperation<TResult> : MapReduceOperationBase, IReadOperation<IAsyncCursor<TResult>>
 {
+    private ReadConcern _readConcern = ReadConcern.Default;
+    private readonly IBsonSerializer<TResult> _resultSerializer;
+
     /// <summary>
-    /// Represents a map-reduce operation.
+    /// Initializes a new instance of the <see cref="MapReduceOperation{TResult}"/> class.
     /// </summary>
-    /// <typeparam name="TResult">The type of the result.</typeparam>
-    [Obsolete("Use Aggregation pipeline instead.")]
-    internal sealed class MapReduceOperation<TResult> : MapReduceOperationBase, IReadOperation<IAsyncCursor<TResult>>
+    /// <param name="collectionNamespace">The collection namespace.</param>
+    /// <param name="mapFunction">The map function.</param>
+    /// <param name="reduceFunction">The reduce function.</param>
+    /// <param name="resultSerializer">The result serializer.</param>
+    /// <param name="messageEncoderSettings">The message encoder settings.</param>
+    public MapReduceOperation(CollectionNamespace collectionNamespace, BsonJavaScript mapFunction, BsonJavaScript reduceFunction, IBsonSerializer<TResult> resultSerializer, MessageEncoderSettings messageEncoderSettings)
+        : base(
+            collectionNamespace,
+            mapFunction,
+            reduceFunction,
+            messageEncoderSettings)
     {
-        // fields
-        private ReadConcern _readConcern = ReadConcern.Default;
-        private readonly IBsonSerializer<TResult> _resultSerializer;
+        _resultSerializer = Ensure.IsNotNull(resultSerializer, nameof(resultSerializer));
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the <see cref="MapReduceOperation{TResult}"/> class.
-        /// </summary>
-        /// <param name="collectionNamespace">The collection namespace.</param>
-        /// <param name="mapFunction">The map function.</param>
-        /// <param name="reduceFunction">The reduce function.</param>
-        /// <param name="resultSerializer">The result serializer.</param>
-        /// <param name="messageEncoderSettings">The message encoder settings.</param>
-        public MapReduceOperation(CollectionNamespace collectionNamespace, BsonJavaScript mapFunction, BsonJavaScript reduceFunction, IBsonSerializer<TResult> resultSerializer, MessageEncoderSettings messageEncoderSettings)
-            : base(
-                collectionNamespace,
-                mapFunction,
-                reduceFunction,
-                messageEncoderSettings)
+    /// <summary>
+    /// Gets or sets the read concern.
+    /// </summary>
+    /// <value>
+    /// The read concern.
+    /// </value>
+    public ReadConcern ReadConcern
+    {
+        get { return _readConcern; }
+        set { _readConcern = Ensure.IsNotNull(value, nameof(value)); }
+    }
+
+    /// <summary>
+    /// Gets the result serializer.
+    /// </summary>
+    /// <value>
+    /// The result serializer.
+    /// </value>
+    public IBsonSerializer<TResult> ResultSerializer
+    {
+        get { return _resultSerializer; }
+    }
+
+    /// <summary>
+    /// Gets the name of the operation.
+    /// </summary>
+    public string OperationName => "mapReduce";
+
+    /// <inheritdoc/>
+    protected override BsonDocument CreateOutputOptions()
+    {
+        return new BsonDocument("inline", 1);
+    }
+
+    /// <inheritdoc/>
+    public IAsyncCursor<TResult> Execute(OperationContext operationContext, IReadBinding binding)
+    {
+        Ensure.IsNotNull(binding, nameof(binding));
+
+        using (var channelSource = binding.GetReadChannelSource(operationContext))
+        using (var channel = channelSource.GetChannel(operationContext))
+        using (var channelBinding = new ChannelReadBinding(channelSource.Server, channel, binding.ReadPreference))
         {
-            _resultSerializer = Ensure.IsNotNull(resultSerializer, nameof(resultSerializer));
+            var operation = CreateOperation(operationContext, channel.ConnectionDescription);
+            var result = operation.Execute(operationContext, channelBinding);
+            return new SingleBatchAsyncCursor<TResult>(result);
+        }
+    }
+
+    /// <inheritdoc/>
+    public async Task<IAsyncCursor<TResult>> ExecuteAsync(OperationContext operationContext, IReadBinding binding)
+    {
+        Ensure.IsNotNull(binding, nameof(binding));
+
+        using (var channelSource = await binding.GetReadChannelSourceAsync(operationContext).ConfigureAwait(false))
+        using (var channel = await channelSource.GetChannelAsync(operationContext).ConfigureAwait(false))
+        using (var channelBinding = new ChannelReadBinding(channelSource.Server, channel, binding.ReadPreference))
+        {
+            var operation = CreateOperation(operationContext, channel.ConnectionDescription);
+            var result = await operation.ExecuteAsync(operationContext, channelBinding).ConfigureAwait(false);
+            return new SingleBatchAsyncCursor<TResult>(result);
+        }
+    }
+
+    /// <inheritdoc/>
+    protected internal override BsonDocument CreateCommand(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber = null)
+    {
+        var command = base.CreateCommand(operationContext, connectionDescription);
+
+        var readConcern = ReadConcernHelper.GetReadConcernForCommand(operationContext.Session, connectionDescription, _readConcern);
+        if (readConcern != null)
+        {
+            command.Add("readConcern", readConcern);
         }
 
-        // properties
-        /// <summary>
-        /// Gets or sets the read concern.
-        /// </summary>
-        /// <value>
-        /// The read concern.
-        /// </value>
-        public ReadConcern ReadConcern
+        return command;
+    }
+
+    private ReadCommandOperation<TResult[]> CreateOperation(OperationContext operationContext, ConnectionDescription connectionDescription)
+    {
+        var command = CreateCommand(operationContext, connectionDescription);
+        var resultArraySerializer = new ArraySerializer<TResult>(_resultSerializer);
+        var resultSerializer = new ElementDeserializer<TResult[]>("results", resultArraySerializer);
+        return new ReadCommandOperation<TResult[]>(CollectionNamespace.DatabaseNamespace, command, resultSerializer, MessageEncoderSettings, OperationName)
         {
-            get { return _readConcern; }
-            set { _readConcern = Ensure.IsNotNull(value, nameof(value)); }
-        }
-
-        /// <summary>
-        /// Gets the result serializer.
-        /// </summary>
-        /// <value>
-        /// The result serializer.
-        /// </value>
-        public IBsonSerializer<TResult> ResultSerializer
-        {
-            get { return _resultSerializer; }
-        }
-
-        /// <summary>
-        /// Gets the name of the operation.
-        /// </summary>
-        public string OperationName => "mapReduce";
-
-        // methods
-        /// <inheritdoc/>
-        protected override BsonDocument CreateOutputOptions()
-        {
-            return new BsonDocument("inline", 1);
-        }
-
-        /// <inheritdoc/>
-        public IAsyncCursor<TResult> Execute(OperationContext operationContext, IReadBinding binding)
-        {
-            Ensure.IsNotNull(binding, nameof(binding));
-
-            using (var channelSource = binding.GetReadChannelSource(operationContext))
-            using (var channel = channelSource.GetChannel(operationContext))
-            using (var channelBinding = new ChannelReadBinding(channelSource.Server, channel, binding.ReadPreference))
-            {
-                var operation = CreateOperation(operationContext, channel.ConnectionDescription);
-                var result = operation.Execute(operationContext, channelBinding);
-                return new SingleBatchAsyncCursor<TResult>(result);
-            }
-        }
-
-        /// <inheritdoc/>
-        public async Task<IAsyncCursor<TResult>> ExecuteAsync(OperationContext operationContext, IReadBinding binding)
-        {
-            Ensure.IsNotNull(binding, nameof(binding));
-
-            using (var channelSource = await binding.GetReadChannelSourceAsync(operationContext).ConfigureAwait(false))
-            using (var channel = await channelSource.GetChannelAsync(operationContext).ConfigureAwait(false))
-            using (var channelBinding = new ChannelReadBinding(channelSource.Server, channel, binding.ReadPreference))
-            {
-                var operation = CreateOperation(operationContext, channel.ConnectionDescription);
-                var result = await operation.ExecuteAsync(operationContext, channelBinding).ConfigureAwait(false);
-                return new SingleBatchAsyncCursor<TResult>(result);
-            }
-        }
-
-        /// <inheritdoc/>
-        protected internal override BsonDocument CreateCommand(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber = null)
-        {
-            var command = base.CreateCommand(operationContext, connectionDescription);
-
-            var readConcern = ReadConcernHelper.GetReadConcernForCommand(operationContext.Session, connectionDescription, _readConcern);
-            if (readConcern != null)
-            {
-                command.Add("readConcern", readConcern);
-            }
-
-            return command;
-        }
-
-        private ReadCommandOperation<TResult[]> CreateOperation(OperationContext operationContext, ConnectionDescription connectionDescription)
-        {
-            var command = CreateCommand(operationContext, connectionDescription);
-            var resultArraySerializer = new ArraySerializer<TResult>(_resultSerializer);
-            var resultSerializer = new ElementDeserializer<TResult[]>("results", resultArraySerializer);
-            return new ReadCommandOperation<TResult[]>(CollectionNamespace.DatabaseNamespace, command, resultSerializer, MessageEncoderSettings, OperationName)
-            {
-                RetryRequested = false,
-            };
-        }
+            RetryRequested = false,
+        };
     }
 }

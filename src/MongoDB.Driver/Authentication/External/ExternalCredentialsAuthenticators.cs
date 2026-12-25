@@ -16,34 +16,32 @@
 using System;
 using MongoDB.Driver.Core.Misc;
 
-namespace MongoDB.Driver.Authentication.External
+namespace MongoDB.Driver.Authentication.External;
+
+internal sealed class ExternalCredentialsAuthenticators
 {
-    internal sealed class ExternalCredentialsAuthenticators
+    #region static
+    private static readonly Lazy<ExternalCredentialsAuthenticators> s_instance = new Lazy<ExternalCredentialsAuthenticators>(() => new ExternalCredentialsAuthenticators(), isThreadSafe: true);
+    public static ExternalCredentialsAuthenticators Instance => s_instance.Value;
+    #endregion
+
+    private readonly IHttpClientWrapper _httpClientWrapper;
+    private readonly Lazy<IExternalAuthenticationCredentialsProvider<AzureCredentials>> _azureExternalAuthenticationCredentialsProvider;
+    private readonly Lazy<IExternalAuthenticationCredentialsProvider<GcpCredentials>> _gcpExternalAuthenticationCredentialsProvider;
+
+    internal ExternalCredentialsAuthenticators() : this(new HttpClientWrapper())
     {
-        #region static
-        private static readonly Lazy<ExternalCredentialsAuthenticators> __instance = new Lazy<ExternalCredentialsAuthenticators>(() => new ExternalCredentialsAuthenticators(), isThreadSafe: true);
-        // public static
-        public static ExternalCredentialsAuthenticators Instance => __instance.Value;
-        #endregion
-
-        private readonly IHttpClientWrapper _httpClientWrapper;
-        private readonly Lazy<IExternalAuthenticationCredentialsProvider<AzureCredentials>> _azureExternalAuthenticationCredentialsProvider;
-        private readonly Lazy<IExternalAuthenticationCredentialsProvider<GcpCredentials>> _gcpExternalAuthenticationCredentialsProvider;
-
-        internal ExternalCredentialsAuthenticators() : this(new HttpClientWrapper())
-        {
-        }
-
-        internal ExternalCredentialsAuthenticators(IHttpClientWrapper httpClientWrapper)
-        {
-            _httpClientWrapper = Ensure.IsNotNull(httpClientWrapper, nameof(httpClientWrapper));
-            _azureExternalAuthenticationCredentialsProvider = new Lazy<IExternalAuthenticationCredentialsProvider<AzureCredentials>>(() => new CacheableCredentialsProvider<AzureCredentials>(new AzureAuthenticationCredentialsProvider(_httpClientWrapper)), isThreadSafe: true);
-            _gcpExternalAuthenticationCredentialsProvider = new Lazy<IExternalAuthenticationCredentialsProvider<GcpCredentials>>(() => new GcpAuthenticationCredentialsProvider(_httpClientWrapper), isThreadSafe: true);
-        }
-
-        public IExternalAuthenticationCredentialsProvider<AzureCredentials> Azure => _azureExternalAuthenticationCredentialsProvider.Value;
-        public IExternalAuthenticationCredentialsProvider<GcpCredentials> Gcp => _gcpExternalAuthenticationCredentialsProvider.Value;
-
-        internal IHttpClientWrapper HttpClientWrapper => _httpClientWrapper;
     }
+
+    internal ExternalCredentialsAuthenticators(IHttpClientWrapper httpClientWrapper)
+    {
+        _httpClientWrapper = Ensure.IsNotNull(httpClientWrapper, nameof(httpClientWrapper));
+        _azureExternalAuthenticationCredentialsProvider = new Lazy<IExternalAuthenticationCredentialsProvider<AzureCredentials>>(() => new CacheableCredentialsProvider<AzureCredentials>(new AzureAuthenticationCredentialsProvider(_httpClientWrapper)), isThreadSafe: true);
+        _gcpExternalAuthenticationCredentialsProvider = new Lazy<IExternalAuthenticationCredentialsProvider<GcpCredentials>>(() => new GcpAuthenticationCredentialsProvider(_httpClientWrapper), isThreadSafe: true);
+    }
+
+    public IExternalAuthenticationCredentialsProvider<AzureCredentials> Azure => _azureExternalAuthenticationCredentialsProvider.Value;
+    public IExternalAuthenticationCredentialsProvider<GcpCredentials> Gcp => _gcpExternalAuthenticationCredentialsProvider.Value;
+
+    internal IHttpClientWrapper HttpClientWrapper => _httpClientWrapper;
 }

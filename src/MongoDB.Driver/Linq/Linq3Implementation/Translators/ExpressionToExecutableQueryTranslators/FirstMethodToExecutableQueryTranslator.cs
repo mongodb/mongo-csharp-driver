@@ -22,68 +22,64 @@ using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutable
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToFilterTranslators;
 using MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToPipelineTranslators;
 
-namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators
+namespace MongoDB.Driver.Linq.Linq3Implementation.Translators.ExpressionToExecutableQueryTranslators;
+
+internal static class FirstMethodToExecutableQueryTranslator<TOutput>
 {
-    internal static class FirstMethodToExecutableQueryTranslator<TOutput>
+    private static readonly IExecutableQueryFinalizer<TOutput, TOutput> s_firstFinalizer = new FirstFinalizer<TOutput>();
+    private static readonly IReadOnlyMethodInfoSet s_firstOverloads;
+    private static readonly IReadOnlyMethodInfoSet s_firstWithPredicateOverloads;
+    private static readonly IExecutableQueryFinalizer<TOutput, TOutput> s_firstOrDefaultFinalizer = new FirstOrDefaultFinalizer<TOutput>();
+
+    static FirstMethodToExecutableQueryTranslator()
     {
-        // private static fields
-        private static readonly IExecutableQueryFinalizer<TOutput, TOutput> __firstFinalizer = new FirstFinalizer<TOutput>();
-        private static readonly IReadOnlyMethodInfoSet __firstOverloads;
-        private static readonly IReadOnlyMethodInfoSet __firstWithPredicateOverloads;
-        private static readonly IExecutableQueryFinalizer<TOutput, TOutput> __firstOrDefaultFinalizer = new FirstOrDefaultFinalizer<TOutput>();
+        s_firstOverloads = MethodInfoSet.Create(
+        [
+            QueryableMethod.FirstOverloads,
+            MongoQueryableMethod.FirstOverloads
+        ]);
 
-        // static constructor
-        static FirstMethodToExecutableQueryTranslator()
+        s_firstWithPredicateOverloads = MethodInfoSet.Create(
+        [
+            QueryableMethod.FirstWithPredicateOverloads,
+            MongoQueryableMethod.FirstWithPredicateOverloads
+        ]);
+    }
+
+    public static ExecutableQuery<TDocument, TOutput> Translate<TDocument>(MongoQueryProvider<TDocument> provider, TranslationContext context, MethodCallExpression expression)
+    {
+        var method = expression.Method;
+        var arguments = expression.Arguments;
+
+        if (method.IsOneOf(s_firstOverloads))
         {
-            __firstOverloads = MethodInfoSet.Create(
-            [
-                QueryableMethod.FirstOverloads,
-                MongoQueryableMethod.FirstOverloads
-            ]);
+            var sourceExpression = arguments[0];
+            var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
 
-            __firstWithPredicateOverloads = MethodInfoSet.Create(
-            [
-                QueryableMethod.FirstWithPredicateOverloads,
-                MongoQueryableMethod.FirstWithPredicateOverloads
-            ]);
-        }
-
-        // public static methods
-        public static ExecutableQuery<TDocument, TOutput> Translate<TDocument>(MongoQueryProvider<TDocument> provider, TranslationContext context, MethodCallExpression expression)
-        {
-            var method = expression.Method;
-            var arguments = expression.Arguments;
-
-            if (method.IsOneOf(__firstOverloads))
+            if (method.IsOneOf(s_firstWithPredicateOverloads))
             {
-                var sourceExpression = arguments[0];
-                var pipeline = ExpressionToPipelineTranslator.Translate(context, sourceExpression);
+                ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method, "with a predicate");
 
-                if (method.IsOneOf(__firstWithPredicateOverloads))
-                {
-                    ClientSideProjectionHelper.ThrowIfClientSideProjection(expression, pipeline, method, "with a predicate");
-
-                    var predicateLambda = ExpressionHelper.UnquoteLambda(arguments[1]);
-                    var predicateFilter = ExpressionToFilterTranslator.TranslateLambda(context, predicateLambda, parameterSerializer: pipeline.OutputSerializer, asRoot: true);
-
-                    pipeline = pipeline.AddStage(
-                        AstStage.Match(predicateFilter),
-                        pipeline.OutputSerializer);
-                }
+                var predicateLambda = ExpressionHelper.UnquoteLambda(arguments[1]);
+                var predicateFilter = ExpressionToFilterTranslator.TranslateLambda(context, predicateLambda, parameterSerializer: pipeline.OutputSerializer, asRoot: true);
 
                 pipeline = pipeline.AddStage(
-                    AstStage.Limit(1),
+                    AstStage.Match(predicateFilter),
                     pipeline.OutputSerializer);
-
-                var finalizer = method.Name == "FirstOrDefault" ? __firstOrDefaultFinalizer : __firstFinalizer;
-
-                return ExecutableQuery.Create(
-                    provider,
-                    pipeline,
-                    finalizer);
             }
 
-            throw new ExpressionNotSupportedException(expression);
+            pipeline = pipeline.AddStage(
+                AstStage.Limit(1),
+                pipeline.OutputSerializer);
+
+            var finalizer = method.Name == "FirstOrDefault" ? s_firstOrDefaultFinalizer : s_firstFinalizer;
+
+            return ExecutableQuery.Create(
+                provider,
+                pipeline,
+                finalizer);
         }
+
+        throw new ExpressionNotSupportedException(expression);
     }
 }

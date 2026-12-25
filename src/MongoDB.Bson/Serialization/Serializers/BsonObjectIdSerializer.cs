@@ -13,57 +13,52 @@
  * limitations under the License.
  */
 
-namespace MongoDB.Bson.Serialization.Serializers
+namespace MongoDB.Bson.Serialization.Serializers;
+
+/// <summary>
+/// Represents a serializer for BsonObjectIds.
+/// </summary>
+public sealed class BsonObjectIdSerializer : BsonValueSerializerBase<BsonObjectId>
 {
+    private static readonly BsonObjectIdSerializer s_instance = new BsonObjectIdSerializer();
+
     /// <summary>
-    /// Represents a serializer for BsonObjectIds.
+    /// Initializes a new instance of the BsonObjectIdSerializer class.
     /// </summary>
-    public sealed class BsonObjectIdSerializer : BsonValueSerializerBase<BsonObjectId>
+    public BsonObjectIdSerializer()
+        : base(BsonType.ObjectId)
     {
-        // private static fields
-        private static readonly BsonObjectIdSerializer __instance = new BsonObjectIdSerializer();
+    }
 
-        // constructors
-        /// <summary>
-        /// Initializes a new instance of the BsonObjectIdSerializer class.
-        /// </summary>
-        public BsonObjectIdSerializer()
-            : base(BsonType.ObjectId)
-        {
-        }
+    /// <summary>
+    /// Gets an instance of the BsonObjectIdSerializer class.
+    /// </summary>
+    public static BsonObjectIdSerializer Instance
+    {
+        get { return s_instance; }
+    }
 
-        // public static properties
-        /// <summary>
-        /// Gets an instance of the BsonObjectIdSerializer class.
-        /// </summary>
-        public static BsonObjectIdSerializer Instance
-        {
-            get { return __instance; }
-        }
+    /// <summary>
+    /// Deserializes a value.
+    /// </summary>
+    /// <param name="context">The deserialization context.</param>
+    /// <param name="args">The deserialization args.</param>
+    /// <returns>A deserialized value.</returns>
+    protected override BsonObjectId DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+    {
+        var bsonReader = context.Reader;
+        return new BsonObjectId(bsonReader.ReadObjectId());
+    }
 
-        // protected methods
-        /// <summary>
-        /// Deserializes a value.
-        /// </summary>
-        /// <param name="context">The deserialization context.</param>
-        /// <param name="args">The deserialization args.</param>
-        /// <returns>A deserialized value.</returns>
-        protected override BsonObjectId DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
-        {
-            var bsonReader = context.Reader;
-            return new BsonObjectId(bsonReader.ReadObjectId());
-        }
-
-        /// <summary>
-        /// Serializes a value.
-        /// </summary>
-        /// <param name="context">The serialization context.</param>
-        /// <param name="args">The serialization args.</param>
-        /// <param name="value">The object.</param>
-        protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, BsonObjectId value)
-        {
-            var bsonWriter = context.Writer;
-            bsonWriter.WriteObjectId(value.Value);
-        }
+    /// <summary>
+    /// Serializes a value.
+    /// </summary>
+    /// <param name="context">The serialization context.</param>
+    /// <param name="args">The serialization args.</param>
+    /// <param name="value">The object.</param>
+    protected override void SerializeValue(BsonSerializationContext context, BsonSerializationArgs args, BsonObjectId value)
+    {
+        var bsonWriter = context.Writer;
+        bsonWriter.WriteObjectId(value.Value);
     }
 }
