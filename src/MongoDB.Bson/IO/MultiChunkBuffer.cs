@@ -28,7 +28,6 @@ public sealed class MultiChunkBuffer : IByteBuffer
     private int _capacity;
     private int _chunkIndex;
     private List<IBsonChunk> _chunks;
-    private readonly IBsonChunkSource _chunkSource;
     private bool _disposed;
     private bool _isReadOnly;
     private int _length;
@@ -47,7 +46,7 @@ public sealed class MultiChunkBuffer : IByteBuffer
         }
 
         _chunks = new List<IBsonChunk>();
-        _chunkSource = chunkSource;
+        ChunkSource = chunkSource;
         _length = 0;
         _positions = new List<int> { 0 };
     }
@@ -103,10 +102,7 @@ public sealed class MultiChunkBuffer : IByteBuffer
     /// <value>
     /// The chunk source.
     /// </value>
-    public IBsonChunkSource ChunkSource
-    {
-        get { return _chunkSource; }
-    }
+    public IBsonChunkSource ChunkSource { get; }
 
     /// <inheritdoc/>
     public bool IsReadOnly
@@ -397,14 +393,14 @@ public sealed class MultiChunkBuffer : IByteBuffer
 
     private void ExpandCapacity(int minimumCapacity)
     {
-        if (_chunkSource == null)
+        if (ChunkSource == null)
         {
             throw new InvalidOperationException("Capacity cannot be expanded because this buffer was created without specifying a chunk source.");
         }
 
         while (_capacity < minimumCapacity)
         {
-            var chunk = _chunkSource.GetChunk(minimumCapacity);
+            var chunk = ChunkSource.GetChunk(minimumCapacity);
             _chunks.Add(chunk);
             var newCapacity = (long)_capacity + (long)chunk.Bytes.Count;
             if (newCapacity > int.MaxValue)

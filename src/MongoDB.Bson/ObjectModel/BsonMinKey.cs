@@ -23,8 +23,6 @@ namespace MongoDB.Bson;
 /// </summary>
 public class BsonMinKey : BsonValue, IComparable<BsonMinKey>, IEquatable<BsonMinKey>
 {
-    private static readonly BsonMinKey s_value = new BsonMinKey();
-
     // private so only the singleton instance can be created
     private BsonMinKey()
     {
@@ -56,7 +54,7 @@ public class BsonMinKey : BsonValue, IComparable<BsonMinKey>, IEquatable<BsonMin
     /// <summary>
     /// Gets the singleton instance of BsonMinKey.
     /// </summary>
-    public static BsonMinKey Value { get { return s_value; } }
+    public static BsonMinKey Value { get; } = new BsonMinKey();
 
     /// <summary>
     /// Gets the BsonType of this BsonValue.

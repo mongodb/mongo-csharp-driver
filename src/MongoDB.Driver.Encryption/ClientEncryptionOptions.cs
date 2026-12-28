@@ -24,13 +24,6 @@ namespace MongoDB.Driver.Encryption;
 /// </summary>
 public sealed class ClientEncryptionOptions
 {
-    private TimeSpan? _keyExpiration;
-    private readonly IKmsConnector _kmsConnector;
-    private readonly IMongoClient _keyVaultClient;
-    private readonly CollectionNamespace _keyVaultNamespace;
-    private readonly IReadOnlyDictionary<string, IReadOnlyDictionary<string, object>> _kmsProviders;
-    private readonly IReadOnlyDictionary<string, SslSettings> _tlsOptions;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="ClientEncryptionOptions"/> class.
     /// </summary>
@@ -57,21 +50,21 @@ public sealed class ClientEncryptionOptions
         Optional<IKmsConnector> kmsConnector = default,
         Optional<TimeSpan?> keyExpiration = default)
     {
-        _keyVaultClient = Ensure.IsNotNull(keyVaultClient, nameof(keyVaultClient));
-        _keyVaultNamespace = Ensure.IsNotNull(keyVaultNamespace, nameof(keyVaultNamespace));
-        _kmsProviders = Ensure.IsNotNull(kmsProviders, nameof(kmsProviders));
-        _tlsOptions = tlsOptions.WithDefault(new Dictionary<string, SslSettings>());
-        _kmsConnector = kmsConnector.WithDefault(null);
-        _keyExpiration = keyExpiration.WithDefault(null);
+        KeyVaultClient = Ensure.IsNotNull(keyVaultClient, nameof(keyVaultClient));
+        KeyVaultNamespace = Ensure.IsNotNull(keyVaultNamespace, nameof(keyVaultNamespace));
+        KmsProviders = Ensure.IsNotNull(kmsProviders, nameof(kmsProviders));
+        TlsOptions = tlsOptions.WithDefault(new Dictionary<string, SslSettings>());
+        KmsConnector = kmsConnector.WithDefault(null);
+        KeyExpiration = keyExpiration.WithDefault(null);
 
-        EnsureKmsProvidersAreValid(_kmsProviders);
-        EnsureKmsProvidersTlsSettingsAreValid(_tlsOptions);
+        EnsureKmsProvidersAreValid(KmsProviders);
+        EnsureKmsProvidersTlsSettingsAreValid(TlsOptions);
     }
 
     /// <summary>
     /// Gets the data encryption key cache expiration time.
     /// </summary>
-    public TimeSpan? KeyExpiration => _keyExpiration;
+    public TimeSpan? KeyExpiration { get; private set; }
 
     /// <summary>
     /// Gets the KMS connector used to open connections to KMS hosts.
@@ -79,7 +72,7 @@ public sealed class ClientEncryptionOptions
     /// <value>
     /// The KMS connector used to open connections to KMS hosts.
     /// </value>
-    public IKmsConnector KmsConnector => _kmsConnector;
+    public IKmsConnector KmsConnector { get; }
 
     /// <summary>
     /// Gets the key vault client.
@@ -87,7 +80,7 @@ public sealed class ClientEncryptionOptions
     /// <value>
     /// The key vault client.
     /// </value>
-    public IMongoClient KeyVaultClient => _keyVaultClient;
+    public IMongoClient KeyVaultClient { get; }
 
     /// <summary>
     /// Gets the key vault namespace.
@@ -95,7 +88,7 @@ public sealed class ClientEncryptionOptions
     /// <value>
     /// The key vault namespace.
     /// </value>
-    public CollectionNamespace KeyVaultNamespace => _keyVaultNamespace;
+    public CollectionNamespace KeyVaultNamespace { get; }
 
     /// <summary>
     /// Gets the KMS providers.
@@ -103,7 +96,7 @@ public sealed class ClientEncryptionOptions
     /// <value>
     /// The KMS providers.
     /// </value>
-    public IReadOnlyDictionary<string, IReadOnlyDictionary<string, object>> KmsProviders => _kmsProviders;
+    public IReadOnlyDictionary<string, IReadOnlyDictionary<string, object>> KmsProviders { get; }
 
     /// <summary>
     /// Gets the tls options.
@@ -111,7 +104,7 @@ public sealed class ClientEncryptionOptions
     /// <value>
     /// The tls options.
     /// </value>
-    public IReadOnlyDictionary<string, SslSettings> TlsOptions => _tlsOptions;
+    public IReadOnlyDictionary<string, SslSettings> TlsOptions { get; }
 
     /// <summary>
     /// Returns a new ClientEncryptionOptions instance with some settings changed.
@@ -130,12 +123,12 @@ public sealed class ClientEncryptionOptions
         Optional<IKmsConnector> kmsConnector = default)
     {
         return new ClientEncryptionOptions(
-            keyVaultClient: keyVaultClient.WithDefault(_keyVaultClient),
-            keyVaultNamespace: keyVaultNamespace.WithDefault(_keyVaultNamespace),
-            kmsProviders: kmsProviders.WithDefault(_kmsProviders),
-            tlsOptions: Optional.Create(tlsOptions.WithDefault(_tlsOptions)),
-            kmsConnector: Optional.Create(kmsConnector.WithDefault(_kmsConnector)),
-            keyExpiration: _keyExpiration);
+            keyVaultClient: keyVaultClient.WithDefault(KeyVaultClient),
+            keyVaultNamespace: keyVaultNamespace.WithDefault(KeyVaultNamespace),
+            kmsProviders: kmsProviders.WithDefault(KmsProviders),
+            tlsOptions: Optional.Create(tlsOptions.WithDefault(TlsOptions)),
+            kmsConnector: Optional.Create(kmsConnector.WithDefault(KmsConnector)),
+            keyExpiration: KeyExpiration);
     }
 
     /// <summary>
@@ -145,7 +138,7 @@ public sealed class ClientEncryptionOptions
     /// <param name="keyExpiration">The data encryption key cache expiration time.</param>
     public void SetKeyExpiration(TimeSpan? keyExpiration)
     {
-        _keyExpiration = keyExpiration;
+        KeyExpiration = keyExpiration;
     }
 
     private static void EnsureKmsProvidersAreValid(IReadOnlyDictionary<string, IReadOnlyDictionary<string, object>> kmsProviders)

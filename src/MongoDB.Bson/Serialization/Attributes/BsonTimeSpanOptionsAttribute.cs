@@ -25,16 +25,13 @@ namespace MongoDB.Bson.Serialization.Attributes;
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
 public class BsonTimeSpanOptionsAttribute : BsonSerializationOptionsAttribute
 {
-    private readonly BsonType _representation;
-    private TimeSpanUnits _units;
-
     /// <summary>
     /// Initializes a new instance of the BsonTimeSpanOptionsAttribute class.
     /// </summary>
     /// <param name="representation">The external representation.</param>
     public BsonTimeSpanOptionsAttribute(BsonType representation)
     {
-        _representation = representation;
+        Representation = representation;
     }
 
     /// <summary>
@@ -44,26 +41,19 @@ public class BsonTimeSpanOptionsAttribute : BsonSerializationOptionsAttribute
     /// <param name="units">The TimeSpanUnits.</param>
     public BsonTimeSpanOptionsAttribute(BsonType representation, TimeSpanUnits units)
     {
-        _representation = representation;
-        _units = units;
+        Representation = representation;
+        Units = units;
     }
 
     /// <summary>
     /// Gets the external representation.
     /// </summary>
-    public BsonType Representation
-    {
-        get { return _representation; }
-    }
+    public BsonType Representation { get; }
 
     /// <summary>
     /// Gets or sets the TimeSpanUnits.
     /// </summary>
-    public TimeSpanUnits Units
-    {
-        get { return _units; }
-        set { _units = value; }
-    }
+    public TimeSpanUnits Units { get; set; }
 
     /// <summary>
     /// Reconfigures the specified serializer by applying this attribute to it.
@@ -75,7 +65,7 @@ public class BsonTimeSpanOptionsAttribute : BsonSerializationOptionsAttribute
         var timeSpanSerializer = serializer as TimeSpanSerializer;
         if (timeSpanSerializer != null)
         {
-            return timeSpanSerializer.WithRepresentation(_representation, _units);
+            return timeSpanSerializer.WithRepresentation(Representation, Units);
         }
 
         return base.Apply(serializer);

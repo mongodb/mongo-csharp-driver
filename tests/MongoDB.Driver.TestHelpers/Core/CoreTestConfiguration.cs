@@ -46,12 +46,10 @@ public static class CoreTestConfiguration
     private static readonly Lazy<DatabaseNamespace> s_databaseNamespace = new Lazy<DatabaseNamespace>(GetDatabaseNamespace, isThreadSafe: true);
     private static readonly Lazy<TimeSpan> s_defaultServerSelectionTimeout = new Lazy<TimeSpan>(GetDefaultServerSelectionTimeout, isThreadSafe: true);
     private static readonly Lazy<int> s_maxWireVersion = new Lazy<int>(GetMaxWireVersion, isThreadSafe: true);
-    private static readonly MessageEncoderSettings s_messageEncoderSettings = new MessageEncoderSettings();
     private static readonly Lazy<int> s_numberOfMongoses = new Lazy<int>(GetNumberOfMongoses, isThreadSafe: true);
     private static readonly Lazy<ServerApi> s_serverApi = new Lazy<ServerApi>(GetServerApi, isThreadSafe: true);
     private static readonly Lazy<SemanticVersion> s_serverVersion = new Lazy<SemanticVersion>(GetServerVersion, isThreadSafe: true);
     private static readonly Lazy<string> s_storageEngine = new Lazy<string>(GetStorageEngine, isThreadSafe: true);
-    private static TraceSource s_traceSource;
 
     internal static IClusterInternal Cluster
     {
@@ -94,10 +92,7 @@ public static class CoreTestConfiguration
         }
     }
 
-    internal static MessageEncoderSettings MessageEncoderSettings
-    {
-        get { return s_messageEncoderSettings; }
-    }
+    internal static MessageEncoderSettings MessageEncoderSettings { get; } = new MessageEncoderSettings();
 
     public static int NumberOfMongoses => s_numberOfMongoses.Value;
 
@@ -117,10 +112,7 @@ public static class CoreTestConfiguration
 
     public static string StorageEngine => s_storageEngine.Value;
 
-    public static TraceSource TraceSource
-    {
-        get { return s_traceSource; }
-    }
+    public static TraceSource TraceSource { get; private set; }
 
     public static ClusterBuilder ConfigureCluster()
     {
@@ -195,12 +187,12 @@ public static class CoreTestConfiguration
             return builder;
         }
 
-        s_traceSource = new TraceSource("mongodb-tests", defaultLevel);
-        s_traceSource.Listeners.Clear(); // remove the default listener
+        TraceSource = new TraceSource("mongodb-tests", defaultLevel);
+        TraceSource.Listeners.Clear(); // remove the default listener
         var listener = new TextWriterTraceListener(Console.Out);
         listener.TraceOutputOptions = TraceOptions.DateTime;
-        s_traceSource.Listeners.Add(listener);
-        return builder.TraceWith(s_traceSource);
+        TraceSource.Listeners.Add(listener);
+        return builder.TraceWith(TraceSource);
     }
 
     internal static IClusterInternal CreateCluster()
@@ -226,17 +218,17 @@ public static class CoreTestConfiguration
         {
             var anyExpectedServer = e.NewClusterDescription.Servers.Any(
                 description => allowDataBearingServers ? description.IsDataBearing : description.Type.IsWritable());
-            if (s_traceSource != null)
+            if (TraceSource != null)
             {
-                s_traceSource.TraceEvent(TraceEventType.Information, 0, $"CreateCluster: DescriptionChanged event handler called.");
-                s_traceSource.TraceEvent(TraceEventType.Information, 0, $"CreateCluster: any{expectedServerKey}Server = {anyExpectedServer}.");
-                s_traceSource.TraceEvent(TraceEventType.Information, 0, $"CreateCluster: new description: {e.NewClusterDescription.ToString()}.");
+                TraceSource.TraceEvent(TraceEventType.Information, 0, $"CreateCluster: DescriptionChanged event handler called.");
+                TraceSource.TraceEvent(TraceEventType.Information, 0, $"CreateCluster: any{expectedServerKey}Server = {anyExpectedServer}.");
+                TraceSource.TraceEvent(TraceEventType.Information, 0, $"CreateCluster: new description: {e.NewClusterDescription.ToString()}.");
             }
             Volatile.Write(ref hasExpectedServer, anyExpectedServer);
         };
-        if (s_traceSource != null)
+        if (TraceSource != null)
         {
-            s_traceSource.TraceEvent(TraceEventType.Information, 0, "CreateCluster: initializing cluster.");
+            TraceSource.TraceEvent(TraceEventType.Information, 0, "CreateCluster: initializing cluster.");
         }
         cluster.Initialize();
 
@@ -247,9 +239,9 @@ public static class CoreTestConfiguration
             throw new Exception(message);
         }
 
-        if (s_traceSource != null)
+        if (TraceSource != null)
         {
-            s_traceSource.TraceEvent(TraceEventType.Information, 0, $"CreateCluster: {expectedServerKey.ToLower()} server found.");
+            TraceSource.TraceEvent(TraceEventType.Information, 0, $"CreateCluster: {expectedServerKey.ToLower()} server found.");
         }
 
         return cluster;
@@ -325,7 +317,7 @@ public static class CoreTestConfiguration
         using (var binding = CreateReadBinding())
         {
             var command = new BsonDocument("hello", 1);
-            var operation = new ReadCommandOperation<BsonDocument>(DatabaseNamespace.Admin, command, BsonDocumentSerializer.Instance, s_messageEncoderSettings);
+            var operation = new ReadCommandOperation<BsonDocument>(DatabaseNamespace.Admin, command, BsonDocumentSerializer.Instance, MessageEncoderSettings);
             var response = operation.Execute(operationContext, binding);
             return response["maxWireVersion"].AsInt32;
         }
@@ -338,7 +330,7 @@ public static class CoreTestConfiguration
         using (var binding = CreateReadBinding())
         {
             var command = new BsonDocument("buildinfo", 1);
-            var operation = new ReadCommandOperation<BsonDocument>(DatabaseNamespace.Admin, command, BsonDocumentSerializer.Instance, s_messageEncoderSettings);
+            var operation = new ReadCommandOperation<BsonDocument>(DatabaseNamespace.Admin, command, BsonDocumentSerializer.Instance, MessageEncoderSettings);
             var response = operation.Execute(operationContext, binding);
             return SemanticVersion.Parse(response["version"].AsString);
         }
@@ -351,7 +343,7 @@ public static class CoreTestConfiguration
         using (var binding = CreateReadBinding())
         {
             var command = new BsonDocument("getParameter", new BsonString("*"));
-            var operation = new ReadCommandOperation<BsonDocument>(DatabaseNamespace.Admin, command, BsonDocumentSerializer.Instance, s_messageEncoderSettings);
+            var operation = new ReadCommandOperation<BsonDocument>(DatabaseNamespace.Admin, command, BsonDocumentSerializer.Instance, MessageEncoderSettings);
             var serverParameters = operation.Execute(operationContext, binding);
 
             return serverParameters;
@@ -429,7 +421,7 @@ public static class CoreTestConfiguration
         using (var operationContext = new OperationContext(session))
         using (var binding = CreateReadBinding(cluster, ReadPreference.Primary))
         {
-            var operation = new FindOperation<BsonDocument>(collectionNamespace, BsonDocumentSerializer.Instance, s_messageEncoderSettings);
+            var operation = new FindOperation<BsonDocument>(collectionNamespace, BsonDocumentSerializer.Instance, MessageEncoderSettings);
 
             return operation.Execute(operationContext, binding).ToList();
         }
@@ -509,7 +501,7 @@ public static class CoreTestConfiguration
             using (var operationContext = new OperationContext(session))
             using (var binding = CreateReadBinding(cluster, ReadPreference.PrimaryPreferred))
             {
-                var operation = new ReadCommandOperation<BsonDocument>(DatabaseNamespace.Admin, command, BsonDocumentSerializer.Instance, s_messageEncoderSettings);
+                var operation = new ReadCommandOperation<BsonDocument>(DatabaseNamespace.Admin, command, BsonDocumentSerializer.Instance, MessageEncoderSettings);
 
                 var response = operation.Execute(operationContext, binding);
                 if (response.TryGetValue("storageEngine", out var storageEngine) && storageEngine.AsBsonDocument.TryGetValue("name", out var name))

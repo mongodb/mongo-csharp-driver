@@ -24,8 +24,6 @@ namespace MongoDB.Bson.Serialization.Attributes;
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
 public class BsonDictionaryOptionsAttribute : BsonSerializationOptionsAttribute
 {
-    private DictionaryRepresentation _representation = DictionaryRepresentation.Document;
-
     /// <summary>
     /// Initializes a new instance of the BsonDictionaryOptionsAttribute class.
     /// </summary>
@@ -39,17 +37,13 @@ public class BsonDictionaryOptionsAttribute : BsonSerializationOptionsAttribute
     /// <param name="representation">The representation to use for the Dictionary.</param>
     public BsonDictionaryOptionsAttribute(DictionaryRepresentation representation)
     {
-        _representation = representation;
+        Representation = representation;
     }
 
     /// <summary>
     /// Gets or sets the external representation.
     /// </summary>
-    public DictionaryRepresentation Representation
-    {
-        get { return _representation; }
-        set { _representation = value; }
-    }
+    public DictionaryRepresentation Representation { get; set; } = DictionaryRepresentation.Document;
 
     /// <summary>
     /// Reconfigures the specified serializer by applying this attribute to it.
@@ -61,7 +55,7 @@ public class BsonDictionaryOptionsAttribute : BsonSerializationOptionsAttribute
         var dictionaryRepresentationConfigurable = serializer as IDictionaryRepresentationConfigurable;
         if (dictionaryRepresentationConfigurable != null)
         {
-            return dictionaryRepresentationConfigurable.WithDictionaryRepresentation(_representation);
+            return dictionaryRepresentationConfigurable.WithDictionaryRepresentation(Representation);
         }
 
         return base.Apply(serializer);

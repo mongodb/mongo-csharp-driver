@@ -25,8 +25,6 @@ namespace MongoDB.Bson.IO;
 public sealed class BsonChunkPool : IBsonChunkSource
 {
     #region static
-    private static BsonChunkPool s_default = new BsonChunkPool(8192, 64 * 1024); // 512MiB of 64KiB chunks
-
     /// <summary>
     /// Gets or sets the default chunk pool.
     /// </summary>
@@ -35,23 +33,21 @@ public sealed class BsonChunkPool : IBsonChunkSource
     /// </value>
     public static BsonChunkPool Default
     {
-        get { return s_default; }
+        get;
         set
         {
             if (value == null)
             {
                 throw new ArgumentNullException("value");
             }
-            s_default = value;
+            field = value;
         }
-    }
+    } = new BsonChunkPool(8192, 64 * 1024); // 512MiB of 64KiB chunks
     #endregion
 
     private Stack<ReferenceCountedChunk> _chunks = new Stack<ReferenceCountedChunk>();
-    private readonly int _chunkSize;
     private bool _disposed;
     private readonly object _lock = new object();
-    private readonly int _maxChunkCount;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="BsonChunkPool"/> class.
@@ -69,8 +65,8 @@ public sealed class BsonChunkPool : IBsonChunkSource
             throw new ArgumentOutOfRangeException("chunkSize");
         }
 
-        _maxChunkCount = maxChunkCount;
-        _chunkSize = chunkSize;
+        MaxChunkCount = maxChunkCount;
+        ChunkSize = chunkSize;
     }
 
     /// <summary>
@@ -79,10 +75,7 @@ public sealed class BsonChunkPool : IBsonChunkSource
     /// <value>
     /// The chunk size.
     /// </value>
-    public int ChunkSize
-    {
-        get { return _chunkSize; }
-    }
+    public int ChunkSize { get; }
 
     /// <summary>
     /// Gets the maximum size of the pool.
@@ -90,10 +83,7 @@ public sealed class BsonChunkPool : IBsonChunkSource
     /// <value>
     /// The maximum size of the pool.
     /// </value>
-    public int MaxChunkCount
-    {
-        get { return _maxChunkCount; }
-    }
+    public int MaxChunkCount { get; }
 
     /// <summary>
     /// Gets the size of the pool.
@@ -138,7 +128,7 @@ public sealed class BsonChunkPool : IBsonChunkSource
 
         if (referenceCountedChunk == null)
         {
-            var chunk = new byte[_chunkSize];
+            var chunk = new byte[ChunkSize];
             referenceCountedChunk = new ReferenceCountedChunk(chunk, this);
         }
 
@@ -151,7 +141,7 @@ public sealed class BsonChunkPool : IBsonChunkSource
         {
             lock (_lock)
             {
-                if (_chunks.Count < _maxChunkCount)
+                if (_chunks.Count < MaxChunkCount)
                 {
                     _chunks.Push(chunk);
                 }
@@ -214,20 +204,16 @@ public sealed class BsonChunkPool : IBsonChunkSource
 
     private sealed class ReferenceCountedChunk
     {
-        private readonly byte[] _chunk;
         private readonly BsonChunkPool _pool;
         private int _referenceCount;
 
         public ReferenceCountedChunk(byte[] chunk, BsonChunkPool pool)
         {
-            _chunk = chunk;
+            Chunk = chunk;
             _pool = pool;
         }
 
-        public byte[] Chunk
-        {
-            get { return _chunk; }
-        }
+        public byte[] Chunk { get; }
 
         public void DecrementReferenceCount()
         {

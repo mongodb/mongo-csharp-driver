@@ -24,31 +24,26 @@ namespace MongoDB.Bson.Serialization.Attributes;
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
 public class BsonGuidRepresentationAttribute : BsonSerializationOptionsAttribute
 {
-    private readonly GuidRepresentation _guidRepresentation;
-
     /// <summary>
     /// Initializes a new instance of the BsonGuidRepresentationAttribute class.
     /// </summary>
     /// <param name="guidRepresentation">The Guid representation.</param>
     public BsonGuidRepresentationAttribute(GuidRepresentation guidRepresentation)
     {
-        _guidRepresentation = guidRepresentation;
+        GuidRepresentation = guidRepresentation;
     }
 
     /// <summary>
     /// Gets the Guid representation.
     /// </summary>
-    public GuidRepresentation GuidRepresentation
-    {
-        get { return _guidRepresentation; }
-    }
+    public GuidRepresentation GuidRepresentation { get; }
 
     /// <inheritdoc/>
     protected override IBsonSerializer Apply(IBsonSerializer serializer)
     {
         if (serializer is GuidSerializer guidSerializer)
         {
-            return guidSerializer.WithGuidRepresentation(_guidRepresentation);
+            return guidSerializer.WithGuidRepresentation(GuidRepresentation);
         }
 
         return base.Apply(serializer);

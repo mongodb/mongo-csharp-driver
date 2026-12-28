@@ -35,38 +35,34 @@ public class CreatorMapMatchingTests
 
     public class TBsonConstructor
     {
-        private readonly int _chosen;
-        private readonly int _x;
-        private readonly int _y;
-
         [BsonConstructor]
         public TBsonConstructor()
         {
-            _chosen = 0;
+            Chosen = 0;
         }
 
         [BsonConstructor] // let convention find the matching properties
         public TBsonConstructor(int x)
         {
-            _chosen = 1;
-            _x = x;
+            Chosen = 1;
+            X = x;
         }
 
         [BsonConstructor] // let convention find the matching properties
         public TBsonConstructor(int x, int y)
         {
-            _chosen = 2;
-            _x = x;
-            _y = y;
+            Chosen = 2;
+            X = x;
+            Y = y;
         }
 
         [BsonIgnore]
-        public int Chosen { get { return _chosen; } }
+        public int Chosen { get; }
         [BsonElement]
-        public int X { get { return _x; } }
+        public int X { get; }
         [BsonElement]
         [BsonDefaultValue(2)]
-        public int Y { get { return _y; } }
+        public int Y { get; }
     }
 
     [Fact]
@@ -157,35 +153,31 @@ public class CreatorMapMatchingTests
 
     public class TDelegate
     {
-        private readonly int _chosen;
-        private readonly int _x;
-        private readonly int _y;
-
         public TDelegate()
         {
-            _chosen = 0;
+            Chosen = 0;
         }
 
         public TDelegate(int x)
         {
-            _chosen = 1;
-            _x = x;
+            Chosen = 1;
+            X = x;
         }
 
         public TDelegate(int x, int y)
         {
-            _chosen = 2;
-            _x = x;
-            _y = y;
+            Chosen = 2;
+            X = x;
+            Y = y;
         }
 
         [BsonIgnore]
-        public int Chosen { get { return _chosen; } }
+        public int Chosen { get; }
         [BsonElement]
-        public int X { get { return _x; } }
+        public int X { get; }
         [BsonElement]
         [BsonDefaultValue(2)]
-        public int Y { get { return _y; } }
+        public int Y { get; }
 
         public static void RegisterClassMap()
         {
@@ -223,35 +215,31 @@ public class CreatorMapMatchingTests
 
     public class TExpressionCallingConstructor
     {
-        private readonly int _chosen;
-        private readonly int _x;
-        private readonly int _y;
-
         public TExpressionCallingConstructor()
         {
-            _chosen = 0;
+            Chosen = 0;
         }
 
         public TExpressionCallingConstructor(int x)
         {
-            _chosen = 1;
-            _x = x;
+            Chosen = 1;
+            X = x;
         }
 
         public TExpressionCallingConstructor(int x, int y)
         {
-            _chosen = 2;
-            _x = x;
-            _y = y;
+            Chosen = 2;
+            X = x;
+            Y = y;
         }
 
         [BsonIgnore]
-        public int Chosen { get { return _chosen; } }
+        public int Chosen { get; }
         [BsonElement]
-        public int X { get { return _x; } }
+        public int X { get; }
         [BsonElement]
         [BsonDefaultValue(2)]
-        public int Y { get { return _y; } }
+        public int Y { get; }
 
         public static void RegisterClassMap()
         {
@@ -450,7 +438,6 @@ public class CreatorMapMatchingTests
     public class TBaseClass
     {
         protected int _chosen;
-        private readonly int _x;
 
         [BsonConstructor]
         public TBaseClass()
@@ -462,20 +449,17 @@ public class CreatorMapMatchingTests
         public TBaseClass(int x)
         {
             _chosen = 1;
-            _x = x;
+            X = x;
         }
 
         [BsonIgnore]
         public int Chosen { get { return _chosen; } }
         [BsonElement]
-        public int X { get { return _x; } }
+        public int X { get; }
     }
 
     public class TDerivedClass : TBaseClass
     {
-        private readonly int _y;
-        private int _z;
-
         [BsonConstructor]
         public TDerivedClass() : base()
         {
@@ -490,14 +474,14 @@ public class CreatorMapMatchingTests
         public TDerivedClass(int x, int y) : base(x)
         {
             _chosen = 2;
-            _y = y;
+            Y = y;
         }
 
         [BsonElement]
         [BsonDefaultValue(2)]
-        public int Y { get { return _y; } }
+        public int Y { get; }
         [BsonDefaultValue(3)]
-        public int Z { get { return _z; } set { _z = value; } }
+        public int Z { get; set; }
     }
 
     [Fact]

@@ -35,7 +35,6 @@ public sealed class VersionSerializer : SealedClassSerializerBase<Version>, IRep
     }
 
     private readonly SerializerHelper _helper;
-    private readonly BsonType _representation;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="VersionSerializer"/> class.
@@ -62,7 +61,7 @@ public sealed class VersionSerializer : SealedClassSerializerBase<Version>, IRep
                 throw new ArgumentException(message);
         }
 
-        _representation = representation;
+        Representation = representation;
 
         _helper = new SerializerHelper
         (
@@ -79,10 +78,7 @@ public sealed class VersionSerializer : SealedClassSerializerBase<Version>, IRep
     /// <value>
     /// The representation.
     /// </value>
-    public BsonType Representation
-    {
-        get { return _representation; }
-    }
+    public BsonType Representation { get; }
 
     /// <inheritdoc/>
     public override bool Equals(object obj)
@@ -92,7 +88,7 @@ public sealed class VersionSerializer : SealedClassSerializerBase<Version>, IRep
         return
             base.Equals(obj) &&
             obj is VersionSerializer other &&
-            _representation.Equals(other._representation);
+            Representation.Equals(other.Representation);
     }
 
     /// <inheritdoc/>
@@ -149,7 +145,7 @@ public sealed class VersionSerializer : SealedClassSerializerBase<Version>, IRep
     {
         var bsonWriter = context.Writer;
 
-        switch (_representation)
+        switch (Representation)
         {
             case BsonType.Document:
                 bsonWriter.WriteStartDocument();
@@ -171,7 +167,7 @@ public sealed class VersionSerializer : SealedClassSerializerBase<Version>, IRep
                 break;
 
             default:
-                var message = string.Format("'{0}' is not a valid Version representation.", _representation);
+                var message = string.Format("'{0}' is not a valid Version representation.", Representation);
                 throw new BsonSerializationException(message);
         }
     }
@@ -183,7 +179,7 @@ public sealed class VersionSerializer : SealedClassSerializerBase<Version>, IRep
     /// <returns>The reconfigured serializer.</returns>
     public VersionSerializer WithRepresentation(BsonType representation)
     {
-        if (representation == _representation)
+        if (representation == Representation)
         {
             return this;
         }

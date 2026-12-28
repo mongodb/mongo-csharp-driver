@@ -22,14 +22,12 @@ namespace MongoDB.Bson.Serialization.Conventions;
 /// </summary>
 public abstract class ConventionBase : IConvention
 {
-    private readonly string _name;
-
     /// <summary>
     /// Initializes a new instance of the ConventionBase class.
     /// </summary>
     protected ConventionBase()
     {
-        _name = GetName(GetType());
+        Name = GetName(GetType());
     }
 
     /// <summary>
@@ -43,16 +41,13 @@ public abstract class ConventionBase : IConvention
             throw new ArgumentNullException("name");
         }
 
-        _name = name;
+        Name = name;
     }
 
     /// <summary>
     /// Gets the name of the convention.
     /// </summary>
-    public string Name
-    {
-        get { return _name; }
-    }
+    public string Name { get; }
 
     private static string GetName(Type type)
     {

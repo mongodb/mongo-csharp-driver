@@ -197,7 +197,6 @@ public class MemberInitExpressionToAggregationExpressionTranslatorTests : Linq3I
     {
         public readonly int Identifier;
         public DateTime SpawnDate;
-        private string _spawnText;
 
         public SpawnDataClass(int identifier, DateTime spawnDate)
         {
@@ -205,11 +204,7 @@ public class MemberInitExpressionToAggregationExpressionTranslatorTests : Linq3I
             SpawnDate = spawnDate;
         }
 
-        public string SpawnText
-        {
-            get => _spawnText;
-            set => _spawnText = value;
-        }
+        public string SpawnText { get; set; }
     }
 
     public class SpawnDataClassWithAdditionalParameter
@@ -231,14 +226,13 @@ public class MemberInitExpressionToAggregationExpressionTranslatorTests : Linq3I
         [BsonElement]
         public readonly int Identifier;
         public DateTime SpawnDate;
-        private string _spawnText;
 
         // this constructor is required for the test to compile
         public SpawnDataStruct(int identifier, DateTime spawnDate)
         {
             Identifier = identifier;
             SpawnDate = spawnDate;
-            _spawnText = default;
+            SpawnText = default;
         }
 
         // this constructor is required to be able to deserialize instances of this struct
@@ -247,14 +241,10 @@ public class MemberInitExpressionToAggregationExpressionTranslatorTests : Linq3I
         {
             Identifier = identifier;
             SpawnDate = spawnDate;
-            _spawnText = spawnText;
+            SpawnText = spawnText;
         }
 
-        public string SpawnText
-        {
-            get => _spawnText;
-            set => _spawnText = value;
-        }
+        public string SpawnText { get; set; }
     }
 
     public class InheritedSpawnData : SpawnDataClass

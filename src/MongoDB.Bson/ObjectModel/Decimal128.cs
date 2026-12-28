@@ -35,20 +35,16 @@ public struct Decimal128 : IConvertible, IComparable<Decimal128>, IEquatable<Dec
     private static readonly UInt128 s_maxSignificand = UInt128.Parse("9999999999999999999999999999999999"); // must be initialized before Decimal128.Parse is called
     private static readonly Decimal128 s_maxDecimalValue = Decimal128.Parse("79228162514264337593543950335");
     private static readonly Decimal128 s_minDecimalValue = Decimal128.Parse("-79228162514264337593543950335");
-    private static readonly Decimal128 s_maxValue = Decimal128.Parse("9999999999999999999999999999999999E+6111");
-    private static readonly Decimal128 s_minValue = Decimal128.Parse("-9999999999999999999999999999999999E+6111");
 
     /// <summary>
     /// Gets the maximum value.
     /// </summary>
-    public static Decimal128 MaxValue =>
-        s_maxValue;
+    public static Decimal128 MaxValue { get; } = Decimal128.Parse("9999999999999999999999999999999999E+6111");
 
     /// <summary>
     /// Gets the minimum value.
     /// </summary>
-    public static Decimal128 MinValue =>
-        s_minValue;
+    public static Decimal128 MinValue { get; } = Decimal128.Parse("-9999999999999999999999999999999999E+6111");
 
     /// <summary>
     /// Represents negative infinity.
@@ -1911,12 +1907,7 @@ public struct Decimal128 : IConvertible, IComparable<Decimal128>, IEquatable<Dec
     private class Decimal128Comparer : IComparer<Decimal128>
     {
         #region static
-        private static readonly Decimal128Comparer s_instance = new Decimal128Comparer();
-
-        public static Decimal128Comparer Instance
-        {
-            get { return s_instance; }
-        }
+        public static Decimal128Comparer Instance { get; } = new Decimal128Comparer();
         #endregion
 
         public int Compare(Decimal128 x, Decimal128 y)

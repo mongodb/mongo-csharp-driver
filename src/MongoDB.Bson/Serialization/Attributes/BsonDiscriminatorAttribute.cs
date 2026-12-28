@@ -23,10 +23,6 @@ namespace MongoDB.Bson.Serialization.Attributes;
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct)]
 public class BsonDiscriminatorAttribute : Attribute, IBsonClassMapAttribute
 {
-    private readonly string _discriminator;
-    private bool _required;
-    private bool _rootClass;
-
     /// <summary>
     /// Initializes a new instance of the BsonDiscriminatorAttribute class.
     /// </summary>
@@ -40,34 +36,23 @@ public class BsonDiscriminatorAttribute : Attribute, IBsonClassMapAttribute
     /// <param name="discriminator">The discriminator.</param>
     public BsonDiscriminatorAttribute(string discriminator)
     {
-        _discriminator = discriminator;
+        Discriminator = discriminator;
     }
 
     /// <summary>
     /// Gets the discriminator.
     /// </summary>
-    public string Discriminator
-    {
-        get { return _discriminator; }
-    }
+    public string Discriminator { get; }
 
     /// <summary>
     /// Gets or sets whether the discriminator is required.
     /// </summary>
-    public bool Required
-    {
-        get { return _required; }
-        set { _required = value; }
-    }
+    public bool Required { get; set; }
 
     /// <summary>
     /// Gets or sets whether this is a root class.
     /// </summary>
-    public bool RootClass
-    {
-        get { return _rootClass; }
-        set { _rootClass = value; }
-    }
+    public bool RootClass { get; set; }
 
     /// <summary>
     /// Applies a modification to the class map.
@@ -75,11 +60,11 @@ public class BsonDiscriminatorAttribute : Attribute, IBsonClassMapAttribute
     /// <param name="classMap">The class map.</param>
     public void Apply(BsonClassMap classMap)
     {
-        if (_discriminator != null)
+        if (Discriminator != null)
         {
-            classMap.SetDiscriminator(_discriminator);
+            classMap.SetDiscriminator(Discriminator);
         }
-        classMap.SetDiscriminatorIsRequired(_required);
-        classMap.SetIsRootClass(_rootClass);
+        classMap.SetDiscriminatorIsRequired(Required);
+        classMap.SetIsRootClass(RootClass);
     }
 }

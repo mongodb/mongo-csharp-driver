@@ -23,15 +23,13 @@ namespace MongoDB.Bson.Serialization.Attributes;
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct, AllowMultiple = true)]
 public class BsonKnownTypesAttribute : Attribute, IBsonClassMapAttribute
 {
-    private readonly Type[] _knownTypes;
-
     /// <summary>
     /// Initializes a new instance of the BsonKnownTypesAttribute class.
     /// </summary>
     /// <param name="knownTypes">One or more known types.</param>
     public BsonKnownTypesAttribute(params Type[] knownTypes)
     {
-        _knownTypes = knownTypes;
+        KnownTypes = knownTypes;
     }
 
     /// <summary>
@@ -40,16 +38,13 @@ public class BsonKnownTypesAttribute : Attribute, IBsonClassMapAttribute
     /// <param name="knownType">A known types.</param>
     public BsonKnownTypesAttribute(Type knownType)
     {
-        _knownTypes = new Type[] { knownType };
+        KnownTypes = new Type[] { knownType };
     }
 
     /// <summary>
     /// Gets a list of the known types.
     /// </summary>
-    public Type[] KnownTypes
-    {
-        get { return _knownTypes; }
-    }
+    public Type[] KnownTypes { get; }
 
     /// <summary>
     /// Applies a modification to the class map.
@@ -57,7 +52,7 @@ public class BsonKnownTypesAttribute : Attribute, IBsonClassMapAttribute
     /// <param name="classMap">The class map.</param>
     public void Apply(BsonClassMap classMap)
     {
-        foreach (var type in _knownTypes)
+        foreach (var type in KnownTypes)
         {
             classMap.AddKnownType(type);
         }

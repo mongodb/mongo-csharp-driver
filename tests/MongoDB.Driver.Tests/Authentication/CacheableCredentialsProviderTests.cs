@@ -87,13 +87,12 @@ public class CacheableCredentialsProviderTests
 public class DummyCredentials : IExternalCredentials
 {
     private readonly Func<DateTime?> _expirationDateFunc;
-    private readonly Guid _id;
     private readonly Func<bool> _isExpiredFunc;
 
     public DummyCredentials(Func<bool> isExpiredFunc, Func<DateTime?> expirationDateFunc)
     {
         _expirationDateFunc = expirationDateFunc; // can be null
-        _id = Guid.NewGuid();
+        Id = Guid.NewGuid();
         _isExpiredFunc = Ensure.IsNotNull(isExpiredFunc, nameof(isExpiredFunc));
     }
 
@@ -101,7 +100,7 @@ public class DummyCredentials : IExternalCredentials
 
     public bool ShouldBeRefreshed => _isExpiredFunc();
 
-    public Guid Id => _id;
+    public Guid Id { get; }
 
     public BsonDocument GetKmsCredentials() => new BsonDocument("dummy", 1);
 }

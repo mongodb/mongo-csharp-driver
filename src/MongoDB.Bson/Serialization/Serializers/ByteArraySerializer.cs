@@ -24,15 +24,11 @@ namespace MongoDB.Bson.Serialization.Serializers;
 public sealed class ByteArraySerializer : SealedClassSerializerBase<byte[]>, IRepresentationConfigurable<ByteArraySerializer>
 {
     #region static
-    private static readonly ByteArraySerializer s_instance = new ByteArraySerializer();
-
     /// <summary>
     /// Gets a cached instance of a ByteArraySerializer.
     /// </summary>
-    public static ByteArraySerializer Instance => s_instance;
+    public static ByteArraySerializer Instance { get; } = new ByteArraySerializer();
     #endregion
-
-    private readonly BsonType _representation;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ByteArraySerializer"/> class.
@@ -59,7 +55,7 @@ public sealed class ByteArraySerializer : SealedClassSerializerBase<byte[]>, IRe
                 throw new ArgumentException(message);
         }
 
-        _representation = representation;
+        Representation = representation;
     }
 
     /// <summary>
@@ -68,10 +64,7 @@ public sealed class ByteArraySerializer : SealedClassSerializerBase<byte[]>, IRe
     /// <value>
     /// The representation.
     /// </value>
-    public BsonType Representation
-    {
-        get { return _representation; }
-    }
+    public BsonType Representation { get; }
 
     /// <inheritdoc/>
     public override bool Equals(object obj)
@@ -81,7 +74,7 @@ public sealed class ByteArraySerializer : SealedClassSerializerBase<byte[]>, IRe
         return
             base.Equals(obj) &&
             obj is ByteArraySerializer other &&
-            _representation.Equals(other._representation);
+            Representation.Equals(other.Representation);
     }
 
     /// <inheritdoc/>
@@ -135,7 +128,7 @@ public sealed class ByteArraySerializer : SealedClassSerializerBase<byte[]>, IRe
     {
         var bsonWriter = context.Writer;
 
-        switch (_representation)
+        switch (Representation)
         {
             case BsonType.Binary:
                 bsonWriter.WriteBytes(value);
@@ -146,7 +139,7 @@ public sealed class ByteArraySerializer : SealedClassSerializerBase<byte[]>, IRe
                 break;
 
             default:
-                var message = string.Format("'{0}' is not a valid Byte[] representation.", _representation);
+                var message = string.Format("'{0}' is not a valid Byte[] representation.", Representation);
                 throw new BsonSerializationException(message);
         }
     }
@@ -158,7 +151,7 @@ public sealed class ByteArraySerializer : SealedClassSerializerBase<byte[]>, IRe
     /// <returns>The reconfigured serializer.</returns>
     public ByteArraySerializer WithRepresentation(BsonType representation)
     {
-        if (representation == _representation)
+        if (representation == Representation)
         {
             return this;
         }

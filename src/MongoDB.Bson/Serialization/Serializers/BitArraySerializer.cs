@@ -32,7 +32,6 @@ public sealed class BitArraySerializer : SealedClassSerializerBase<BitArray>, IR
     }
 
     private readonly SerializerHelper _helper;
-    private readonly BsonType _representation;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="BitArraySerializer"/> class.
@@ -59,7 +58,7 @@ public sealed class BitArraySerializer : SealedClassSerializerBase<BitArray>, IR
                 throw new ArgumentException(message);
         }
 
-        _representation = representation;
+        Representation = representation;
 
         _helper = new SerializerHelper
         (
@@ -74,10 +73,7 @@ public sealed class BitArraySerializer : SealedClassSerializerBase<BitArray>, IR
     /// <value>
     /// The representation.
     /// </value>
-    public BsonType Representation
-    {
-        get { return _representation; }
-    }
+    public BsonType Representation { get; }
 
     /// <inheritdoc/>
     public override bool Equals(object obj)
@@ -87,7 +83,7 @@ public sealed class BitArraySerializer : SealedClassSerializerBase<BitArray>, IR
         return
             base.Equals(obj) &&
             obj is BitArraySerializer other &&
-            _representation.Equals(other._representation);
+            Representation.Equals(other.Representation);
     }
 
     /// <inheritdoc/>
@@ -161,7 +157,7 @@ public sealed class BitArraySerializer : SealedClassSerializerBase<BitArray>, IR
     {
         var bsonWriter = context.Writer;
 
-        switch (_representation)
+        switch (Representation)
         {
             case BsonType.Binary:
                 if ((value.Length % 8) == 0)
@@ -187,7 +183,7 @@ public sealed class BitArraySerializer : SealedClassSerializerBase<BitArray>, IR
                 break;
 
             default:
-                var message = string.Format("'{0}' is not a valid BitArray representation.", _representation);
+                var message = string.Format("'{0}' is not a valid BitArray representation.", Representation);
                 throw new BsonSerializationException(message);
         }
     }
@@ -199,7 +195,7 @@ public sealed class BitArraySerializer : SealedClassSerializerBase<BitArray>, IR
     /// <returns>The reconfigured serializer.</returns>
     public BitArraySerializer WithRepresentation(BsonType representation)
     {
-        if (representation == _representation)
+        if (representation == Representation)
         {
             return this;
         }
