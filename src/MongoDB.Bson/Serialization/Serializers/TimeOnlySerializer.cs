@@ -25,12 +25,10 @@ namespace MongoDB.Bson.Serialization.Serializers;
 /// </summary>
 public sealed class TimeOnlySerializer: StructSerializerBase<TimeOnly>, IRepresentationConfigurable<TimeOnlySerializer>
 {
-    private static readonly TimeOnlySerializer s_instance = new ();
-
     /// <summary>
     /// Gets the default TimeOnlySerializer
     /// </summary>
-    public static TimeOnlySerializer Instance => s_instance;
+    public static TimeOnlySerializer Instance { get; } = new();
 
     private static class Flags
     {
@@ -44,8 +42,6 @@ public sealed class TimeOnlySerializer: StructSerializerBase<TimeOnly>, IReprese
     }
 
     private readonly SerializerHelper _helper;
-    private readonly BsonType _representation;
-    private readonly TimeOnlyUnits _units;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="TimeOnlySerializer"/> class.
@@ -84,8 +80,8 @@ public sealed class TimeOnlySerializer: StructSerializerBase<TimeOnly>, IReprese
                 throw new ArgumentException($"{representation} is not a valid representation for a TimeOnlySerializer.");
         }
 
-        _representation = representation;
-        _units = units;
+        Representation = representation;
+        Units = units;
 
         _helper = new SerializerHelper
         (
@@ -103,7 +99,7 @@ public sealed class TimeOnlySerializer: StructSerializerBase<TimeOnly>, IReprese
     }
 
     /// <inheritdoc />
-    public BsonType Representation => _representation;
+    public BsonType Representation { get; }
 
     /// <summary>
     /// Gets the units.
@@ -111,7 +107,7 @@ public sealed class TimeOnlySerializer: StructSerializerBase<TimeOnly>, IReprese
     /// <value>
     /// The units.
     /// </value>
-    public TimeOnlyUnits Units => _units;
+    public TimeOnlyUnits Units { get; }
 
     /// <inheritdoc/>
     public override TimeOnly Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
@@ -122,9 +118,9 @@ public sealed class TimeOnlySerializer: StructSerializerBase<TimeOnly>, IReprese
         return bsonType switch
         {
             BsonType.Document => FromDocument(context),
-            BsonType.Double =>  FromDouble(bsonReader.ReadDouble(), _units),
-            BsonType.Int32 =>  FromInt32(bsonReader.ReadInt32(), _units),
-            BsonType.Int64 =>  FromInt64(bsonReader.ReadInt64(), _units),
+            BsonType.Double =>  FromDouble(bsonReader.ReadDouble(), Units),
+            BsonType.Int32 =>  FromInt32(bsonReader.ReadInt32(), Units),
+            BsonType.Int64 =>  FromInt64(bsonReader.ReadInt64(), Units),
             BsonType.String => TimeOnly.ParseExact(bsonReader.ReadString(), "o"),
             _ => throw CreateCannotDeserializeFromBsonTypeException(bsonType)
         };
@@ -139,8 +135,8 @@ public sealed class TimeOnlySerializer: StructSerializerBase<TimeOnly>, IReprese
         return
             base.Equals(obj) &&
             obj is TimeOnlySerializer other &&
-            _representation.Equals(other._representation) &&
-            _units.Equals(other._units);
+            Representation.Equals(other.Representation) &&
+            Units.Equals(other.Units);
     }
 
     /// <inheritdoc/>
@@ -151,7 +147,7 @@ public sealed class TimeOnlySerializer: StructSerializerBase<TimeOnly>, IReprese
     {
         var bsonWriter = context.Writer;
 
-        switch (_representation)
+        switch (Representation)
         {
             case BsonType.Document:
                 bsonWriter.WriteStartDocument();
@@ -167,15 +163,15 @@ public sealed class TimeOnlySerializer: StructSerializerBase<TimeOnly>, IReprese
                 break;
 
             case BsonType.Double:
-                bsonWriter.WriteDouble(ToDouble(value, _units));
+                bsonWriter.WriteDouble(ToDouble(value, Units));
                 break;
 
             case BsonType.Int32:
-                bsonWriter.WriteInt32(ToInt32(value, _units));
+                bsonWriter.WriteInt32(ToInt32(value, Units));
                 break;
 
             case BsonType.Int64:
-                bsonWriter.WriteInt64(ToInt64(value, _units));
+                bsonWriter.WriteInt64(ToInt64(value, Units));
                 break;
 
             case BsonType.String:
@@ -183,14 +179,14 @@ public sealed class TimeOnlySerializer: StructSerializerBase<TimeOnly>, IReprese
                 break;
 
             default:
-                throw new BsonSerializationException($"'{_representation}' is not a valid TimeOnly representation.");
+                throw new BsonSerializationException($"'{Representation}' is not a valid TimeOnly representation.");
         }
     }
 
     /// <inheritdoc />
     public TimeOnlySerializer WithRepresentation(BsonType representation)
     {
-        return representation == _representation ? this : new TimeOnlySerializer(representation);
+        return representation == Representation ? this : new TimeOnlySerializer(representation);
     }
 
     /// <summary>
@@ -203,7 +199,7 @@ public sealed class TimeOnlySerializer: StructSerializerBase<TimeOnly>, IReprese
     /// </returns>
     public TimeOnlySerializer WithRepresentation(BsonType representation, TimeOnlyUnits units)
     {
-        if (representation == _representation && units == _units)
+        if (representation == Representation && units == Units)
         {
             return this;
         }

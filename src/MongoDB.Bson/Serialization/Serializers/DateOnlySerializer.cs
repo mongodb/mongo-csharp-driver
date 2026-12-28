@@ -25,12 +25,10 @@ namespace MongoDB.Bson.Serialization.Serializers;
 /// </summary>
 public sealed class DateOnlySerializer : StructSerializerBase<DateOnly>, IRepresentationConfigurable<DateOnlySerializer>
 {
-    private static readonly DateOnlySerializer s_instance = new();
-
     /// <summary>
     /// Gets the default DateOnlySerializer.
     /// </summary>
-    public static DateOnlySerializer Instance => s_instance;
+    public static DateOnlySerializer Instance { get; } = new();
 
     private static class Flags
     {
@@ -46,8 +44,6 @@ public sealed class DateOnlySerializer : StructSerializerBase<DateOnly>, IRepres
 
     private readonly RepresentationConverter _converter;
     private readonly SerializerHelper _helper;
-    private readonly BsonType _representation;
-    private readonly DateOnlyDocumentFormat _documentFormat;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DateOnlySerializer"/> class.
@@ -85,8 +81,8 @@ public sealed class DateOnlySerializer : StructSerializerBase<DateOnly>, IRepres
                 throw new ArgumentException($"{representation} is not a valid representation for a DateOnlySerializer.");
         }
 
-        _representation = representation;
-        _documentFormat = documentFormat;
+        Representation = representation;
+        DocumentFormat = documentFormat;
         _converter = new RepresentationConverter(false, false);
         _helper = new SerializerHelper
         (
@@ -99,12 +95,12 @@ public sealed class DateOnlySerializer : StructSerializerBase<DateOnly>, IRepres
     }
 
     /// <inheritdoc />
-    public BsonType Representation => _representation;
+    public BsonType Representation { get; }
 
     /// <summary>
     /// The format to use for the BsonType.Document representation. It will be ignored if the representation is different.
     /// </summary>
-    public DateOnlyDocumentFormat DocumentFormat => _documentFormat;
+    public DateOnlyDocumentFormat DocumentFormat { get; }
 
     /// <inheritdoc />
     public override DateOnly Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
@@ -182,8 +178,8 @@ public sealed class DateOnlySerializer : StructSerializerBase<DateOnly>, IRepres
         return
             base.Equals(obj) &&
             obj is DateOnlySerializer other &&
-            _representation.Equals(other._representation) &&
-            _documentFormat.Equals(other._documentFormat);
+            Representation.Equals(other.Representation) &&
+            DocumentFormat.Equals(other.DocumentFormat);
     }
 
     /// <inheritdoc/>
@@ -197,7 +193,7 @@ public sealed class DateOnlySerializer : StructSerializerBase<DateOnly>, IRepres
         var utcDateTime = value.ToDateTime(new TimeOnly(0), DateTimeKind.Utc);
         var millisecondsSinceEpoch = BsonUtils.ToMillisecondsSinceEpoch(utcDateTime);
 
-        switch (_representation)
+        switch (Representation)
         {
             case BsonType.DateTime:
                 bsonWriter.WriteDateTime(millisecondsSinceEpoch);
@@ -205,7 +201,7 @@ public sealed class DateOnlySerializer : StructSerializerBase<DateOnly>, IRepres
 
             case BsonType.Document:
                 bsonWriter.WriteStartDocument();
-                if (_documentFormat is DateOnlyDocumentFormat.DateTimeTicks)
+                if (DocumentFormat is DateOnlyDocumentFormat.DateTimeTicks)
                 {
                     bsonWriter.WriteDateTime("DateTime", millisecondsSinceEpoch);
                     bsonWriter.WriteInt64("Ticks", utcDateTime.Ticks);
@@ -228,7 +224,7 @@ public sealed class DateOnlySerializer : StructSerializerBase<DateOnly>, IRepres
                 break;
 
             default:
-                throw new BsonSerializationException($"'{_representation}' is not a valid DateOnly representation.");
+                throw new BsonSerializationException($"'{Representation}' is not a valid DateOnly representation.");
         }
     }
 
@@ -242,7 +238,7 @@ public sealed class DateOnlySerializer : StructSerializerBase<DateOnly>, IRepres
     /// </returns>
     public DateOnlySerializer WithRepresentation(BsonType representation, DateOnlyDocumentFormat documentFormat)
     {
-        if (representation == _representation && documentFormat == _documentFormat)
+        if (representation == Representation && documentFormat == DocumentFormat)
         {
             return this;
         }
@@ -253,7 +249,7 @@ public sealed class DateOnlySerializer : StructSerializerBase<DateOnly>, IRepres
     /// <inheritdoc />
     public DateOnlySerializer WithRepresentation(BsonType representation)
     {
-        return representation == _representation ? this : new DateOnlySerializer(representation, _documentFormat);
+        return representation == Representation ? this : new DateOnlySerializer(representation, DocumentFormat);
     }
 
     IBsonSerializer IRepresentationConfigurable.WithRepresentation(BsonType representation)

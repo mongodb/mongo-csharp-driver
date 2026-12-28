@@ -25,7 +25,6 @@ internal sealed class SkippableTestMessageBus : IMessageBus
     private static readonly string s_skippableExceptionName = typeof(SkipException).FullName;
 
     private readonly IMessageBus _messageBus;
-    private int _skippedCount;
 
     public SkippableTestMessageBus(IMessageBus messageBus)
     {
@@ -37,7 +36,7 @@ internal sealed class SkippableTestMessageBus : IMessageBus
         _messageBus = messageBus;
     }
 
-    public int SkippedCount => _skippedCount;
+    public int SkippedCount { get; private set; }
 
     public void Dispose()
     {
@@ -51,7 +50,7 @@ internal sealed class SkippableTestMessageBus : IMessageBus
         if (message is TestFailed testFailed &&
             testFailed.ExceptionTypes.FirstOrDefault() == s_skippableExceptionName)
         {
-            _skippedCount++;
+            SkippedCount++;
             return _messageBus.QueueMessage(new TestSkipped(failed.Test, failed.Messages[0]));
         }
 

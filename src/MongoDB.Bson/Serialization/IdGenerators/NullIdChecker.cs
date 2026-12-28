@@ -22,8 +22,6 @@ namespace MongoDB.Bson.Serialization.IdGenerators;
 /// </summary>
 public class NullIdChecker : IIdGenerator
 {
-    private static readonly NullIdChecker s_instance = new NullIdChecker();
-
     /// <summary>
     /// Initializes a new instance of the NullIdChecker class.
     /// </summary>
@@ -34,10 +32,7 @@ public class NullIdChecker : IIdGenerator
     /// <summary>
     /// Gets an instance of NullIdChecker.
     /// </summary>
-    public static NullIdChecker Instance
-    {
-        get { return s_instance; }
-    }
+    public static NullIdChecker Instance { get; } = new NullIdChecker();
 
     /// <summary>
     /// Generates an Id for a document.

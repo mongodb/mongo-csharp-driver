@@ -23,12 +23,10 @@ namespace MongoDB.Bson.Serialization;
 /// </summary>
 public struct BsonDeserializationArgs
 {
-    private Type _nominalType;
-
     private BsonDeserializationArgs(
         Type nominalType)
     {
-        _nominalType = nominalType;
+        NominalType = nominalType;
     }
 
     /// <summary>
@@ -37,9 +35,5 @@ public struct BsonDeserializationArgs
     /// <value>
     /// The nominal type.
     /// </value>
-    public Type NominalType
-    {
-        get { return _nominalType; }
-        set { _nominalType = value; }
-    }
+    public Type NominalType { get; set; }
 }

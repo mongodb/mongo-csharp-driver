@@ -20,8 +20,6 @@ namespace MongoDB.Bson.Serialization.Serializers;
 /// </summary>
 public sealed class BsonMaxKeySerializer : BsonValueSerializerBase<BsonMaxKey>
 {
-    private static readonly BsonMaxKeySerializer s_instance = new BsonMaxKeySerializer();
-
     /// <summary>
     /// Initializes a new instance of the BsonMaxKeySerializer class.
     /// </summary>
@@ -33,10 +31,7 @@ public sealed class BsonMaxKeySerializer : BsonValueSerializerBase<BsonMaxKey>
     /// <summary>
     /// Gets an instance of the BsonMaxKeySerializer class.
     /// </summary>
-    public static BsonMaxKeySerializer Instance
-    {
-        get { return s_instance; }
-    }
+    public static BsonMaxKeySerializer Instance { get; } = new BsonMaxKeySerializer();
 
     /// <summary>
     /// Deserializes a value.

@@ -29,38 +29,25 @@ public class ExtraElementsWithPartiallyImmutableClassUsingBsonDocumentTests
 {
     private class C
     {
-        private readonly int _id;
-        private readonly int _a;
-        private int _b;
-        private BsonDocument _x;
-
         [BsonConstructor]
         public C(int id, int a)
         {
-            _id = id;
-            _a = a;
+            Id = id;
+            A = a;
         }
 
         [BsonId(Order = 1)]
-        public int Id => _id;
+        public int Id { get; }
 
         [BsonElement(Order = 2)]
-        public int A => _a;
+        public int A { get; }
 
         [BsonElement(Order = 3)]
-        public int B
-        {
-            get { return _b; }
-            set { _b = value; }
-        }
+        public int B { get; set; }
 
         [BsonElement(Order = 4)]
         [BsonExtraElements]
-        public BsonDocument X
-        {
-            get { return _x; }
-            set { _x = value; }
-        }
+        public BsonDocument X { get; set; }
     }
 
     [Fact]
@@ -116,38 +103,25 @@ public class ExtraElementsWithPartiallyImmutableClassUsingDictionaryTests
 {
     private class C
     {
-        private readonly int _id;
-        private readonly int _a;
-        private int _b;
-        private IDictionary<string, object> _x;
-
         [BsonConstructor]
         public C(int id, int a)
         {
-            _id = id;
-            _a = a;
+            Id = id;
+            A = a;
         }
 
         [BsonId(Order = 1)]
-        public int Id => _id;
+        public int Id { get; }
 
         [BsonElement(Order = 2)]
-        public int A => _a;
+        public int A { get; }
 
         [BsonElement(Order = 3)]
-        public int B
-        {
-            get { return _b; }
-            set { _b = value; }
-        }
+        public int B { get; set; }
 
         [BsonElement(Order = 4)]
         [BsonExtraElements]
-        public IDictionary<string, object> X
-        {
-            get { return _x; }
-            set { _x = value; }
-        }
+        public IDictionary<string, object> X { get; set; }
     }
 
     [Fact]

@@ -197,30 +197,21 @@ internal struct UInt128 : IComparable<UInt128>, IEquatable<UInt128>
     }
     #endregion
 
-    private readonly ulong _high;
-    private readonly ulong _low;
-
     public UInt128(ulong low)
     {
-        _high = 0;
-        _low = low;
+        High = 0;
+        Low = low;
     }
 
     public UInt128(ulong high, ulong low)
     {
-        _high = high;
-        _low = low;
+        High = high;
+        Low = low;
     }
 
-    public ulong High
-    {
-        get { return _high; }
-    }
+    public ulong High { get; }
 
-    public ulong Low
-    {
-        get { return _low; }
-    }
+    public ulong Low { get; }
 
     public int CompareTo(UInt128 other)
     {
@@ -238,12 +229,12 @@ internal struct UInt128 : IComparable<UInt128>, IEquatable<UInt128>
 
     public bool Equals(UInt128 other)
     {
-        return _high == other._high && _low == other._low;
+        return High == other.High && Low == other.Low;
     }
 
     public override int GetHashCode()
     {
-        return 37 * _high.GetHashCode() + _low.GetHashCode();
+        return 37 * High.GetHashCode() + Low.GetHashCode();
     }
 
     public override string ToString()

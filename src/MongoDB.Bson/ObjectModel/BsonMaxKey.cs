@@ -23,8 +23,6 @@ namespace MongoDB.Bson;
 /// </summary>
 public class BsonMaxKey : BsonValue, IComparable<BsonMaxKey>, IEquatable<BsonMaxKey>
 {
-    private static readonly BsonMaxKey s_value = new BsonMaxKey();
-
     // private so only the singleton instance can be created
     private BsonMaxKey()
     {
@@ -56,7 +54,7 @@ public class BsonMaxKey : BsonValue, IComparable<BsonMaxKey>, IEquatable<BsonMax
     /// <summary>
     /// Gets the singleton instance of BsonMaxKey.
     /// </summary>
-    public static BsonMaxKey Value { get { return s_value; } }
+    public static BsonMaxKey Value { get; } = new BsonMaxKey();
 
     /// <summary>
     /// Gets the BsonType of this BsonValue.

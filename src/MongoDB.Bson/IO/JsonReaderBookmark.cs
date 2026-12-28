@@ -21,10 +21,6 @@ namespace MongoDB.Bson.IO;
 public class JsonReaderBookmark : BsonReaderBookmark
 {
     private readonly JsonReaderContext _context;
-    private readonly JsonToken _currentToken;
-    private readonly BsonValue _currentValue;
-    private readonly JsonToken _pushedToken;
-    private readonly int _position;
 
     internal JsonReaderBookmark(
         BsonReaderState state,
@@ -38,31 +34,19 @@ public class JsonReaderBookmark : BsonReaderBookmark
         : base(state, currentBsonType, currentName)
     {
         _context = context.Clone();
-        _currentToken = currentToken;
-        _currentValue = currentValue;
-        _pushedToken = pushedToken;
-        _position = position;
+        CurrentToken = currentToken;
+        CurrentValue = currentValue;
+        PushedToken = pushedToken;
+        Position = position;
     }
 
-    internal JsonToken CurrentToken
-    {
-        get { return _currentToken; }
-    }
+    internal JsonToken CurrentToken { get; }
 
-    internal BsonValue CurrentValue
-    {
-        get { return _currentValue; }
-    }
+    internal BsonValue CurrentValue { get; }
 
-    internal int Position
-    {
-        get { return _position; }
-    }
+    internal int Position { get; }
 
-    internal JsonToken PushedToken
-    {
-        get { return _pushedToken; }
-    }
+    internal JsonToken PushedToken { get; }
 
     internal JsonReaderContext CloneContext()
     {

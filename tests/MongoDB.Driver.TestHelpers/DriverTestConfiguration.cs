@@ -37,19 +37,17 @@ public static class DriverTestConfiguration
 {
     private static readonly Lazy<IMongoClient> s_client;
     private static readonly Lazy<IMongoClient> s_clientWithMultipleShardRouters;
-    private static readonly CollectionNamespace s_collectionNamespace;
-    private static readonly DatabaseNamespace s_databaseNamespace;
     private static readonly Lazy<IReadOnlyList<IMongoClient>> s_directClientsToShardRouters;
 
     static DriverTestConfiguration()
     {
         s_client = new Lazy<IMongoClient>(() => CreateMongoClient(), isThreadSafe: true);
         s_clientWithMultipleShardRouters = new Lazy<IMongoClient>(() => CreateMongoClient(useMultipleShardRouters: true), true);
-        s_databaseNamespace = CoreTestConfiguration.DatabaseNamespace;
+        DatabaseNamespace = CoreTestConfiguration.DatabaseNamespace;
         s_directClientsToShardRouters = new Lazy<IReadOnlyList<IMongoClient>>(
             () => CreateDirectClientsToHostsInConnectionString(CoreTestConfiguration.ConnectionStringWithMultipleShardRouters).ToList().AsReadOnly(),
             isThreadSafe: true);
-        s_collectionNamespace = new CollectionNamespace(s_databaseNamespace, "testcollection");
+        CollectionNamespace = new CollectionNamespace(DatabaseNamespace, "testcollection");
 
         MongoClientSettings.Extensions.AddAWSAuthentication();
         MongoClientSettings.Extensions.AddAutoEncryption();
@@ -85,10 +83,7 @@ public static class DriverTestConfiguration
     /// <value>
     /// The collection namespace.
     /// </value>
-    public static CollectionNamespace CollectionNamespace
-    {
-        get { return s_collectionNamespace; }
-    }
+    public static CollectionNamespace CollectionNamespace { get; }
 
     /// <summary>
     /// Gets the database namespace.
@@ -96,10 +91,7 @@ public static class DriverTestConfiguration
     /// <value>
     /// The database namespace.
     /// </value>
-    public static DatabaseNamespace DatabaseNamespace
-    {
-        get { return s_databaseNamespace; }
-    }
+    public static DatabaseNamespace DatabaseNamespace { get; }
 
     public static IEnumerable<IMongoClient> CreateDirectClientsToServersInClientSettings(MongoClientSettings settings)
     {

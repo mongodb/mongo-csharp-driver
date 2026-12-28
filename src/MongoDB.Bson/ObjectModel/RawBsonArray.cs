@@ -32,7 +32,6 @@ namespace MongoDB.Bson;
 public class RawBsonArray : BsonArray, IDisposable
 {
     private bool _disposed;
-    private IByteBuffer _slice;
     private List<IDisposable> _disposableItems = new List<IDisposable>();
     private readonly BsonBinaryReaderSettings _readerSettings = BsonBinaryReaderSettings.Defaults;
 
@@ -49,7 +48,7 @@ public class RawBsonArray : BsonArray, IDisposable
             throw new ArgumentNullException("slice");
         }
 
-        _slice = slice;
+        Slice = slice;
     }
 
     /// <summary>
@@ -60,7 +59,7 @@ public class RawBsonArray : BsonArray, IDisposable
         get
         {
             ThrowIfDisposed();
-            return _slice.Capacity;
+            return Slice.Capacity;
         }
         set
         {
@@ -76,7 +75,7 @@ public class RawBsonArray : BsonArray, IDisposable
         get
         {
             ThrowIfDisposed();
-            using (var stream = new ByteBufferStream(_slice, ownsBuffer: false))
+            using (var stream = new ByteBufferStream(Slice, ownsBuffer: false))
             using (var bsonReader = new BsonBinaryReader(stream, _readerSettings))
             {
                 var count = 0;
@@ -109,10 +108,7 @@ public class RawBsonArray : BsonArray, IDisposable
     /// <value>
     /// The slice.
     /// </value>
-    public IByteBuffer Slice
-    {
-        get { return _slice; }
-    }
+    public IByteBuffer Slice { get; private set; }
 
     /// <summary>
     /// Gets the array elements.
@@ -122,7 +118,7 @@ public class RawBsonArray : BsonArray, IDisposable
         get
         {
             ThrowIfDisposed();
-            using (var stream = new ByteBufferStream(_slice, ownsBuffer: false))
+            using (var stream = new ByteBufferStream(Slice, ownsBuffer: false))
             using (var bsonReader = new BsonBinaryReader(stream, _readerSettings))
             {
                 var context = BsonDeserializationContext.CreateRoot(bsonReader);
@@ -153,7 +149,7 @@ public class RawBsonArray : BsonArray, IDisposable
             }
             ThrowIfDisposed();
 
-            using (var stream = new ByteBufferStream(_slice, ownsBuffer: false))
+            using (var stream = new ByteBufferStream(Slice, ownsBuffer: false))
             using (var bsonReader = new BsonBinaryReader(stream, _readerSettings))
             {
                 bsonReader.ReadStartDocument();
@@ -306,7 +302,7 @@ public class RawBsonArray : BsonArray, IDisposable
     public override bool Contains(BsonValue value)
     {
         ThrowIfDisposed();
-        using (var stream = new ByteBufferStream(_slice, ownsBuffer: false))
+        using (var stream = new ByteBufferStream(Slice, ownsBuffer: false))
         using (var bsonReader = new BsonBinaryReader(stream, _readerSettings))
         {
             var context = BsonDeserializationContext.CreateRoot(bsonReader);
@@ -334,7 +330,7 @@ public class RawBsonArray : BsonArray, IDisposable
     public override void CopyTo(BsonValue[] array, int arrayIndex)
     {
         ThrowIfDisposed();
-        using (var stream = new ByteBufferStream(_slice, ownsBuffer: false))
+        using (var stream = new ByteBufferStream(Slice, ownsBuffer: false))
         using (var bsonReader = new BsonBinaryReader(stream, _readerSettings))
         {
             var context = BsonDeserializationContext.CreateRoot(bsonReader);
@@ -375,7 +371,7 @@ public class RawBsonArray : BsonArray, IDisposable
     public override IEnumerator<BsonValue> GetEnumerator()
     {
         ThrowIfDisposed();
-        using (var stream = new ByteBufferStream(_slice, ownsBuffer: false))
+        using (var stream = new ByteBufferStream(Slice, ownsBuffer: false))
         using (var bsonReader = new BsonBinaryReader(stream, _readerSettings))
         {
             var context = BsonDeserializationContext.CreateRoot(bsonReader);
@@ -421,7 +417,7 @@ public class RawBsonArray : BsonArray, IDisposable
     public override int IndexOf(BsonValue value, int index, int count)
     {
         ThrowIfDisposed();
-        using (var stream = new ByteBufferStream(_slice, ownsBuffer: false))
+        using (var stream = new ByteBufferStream(Slice, ownsBuffer: false))
         using (var bsonReader = new BsonBinaryReader(stream, _readerSettings))
         {
             var context = BsonDeserializationContext.CreateRoot(bsonReader);
@@ -550,10 +546,10 @@ public class RawBsonArray : BsonArray, IDisposable
         {
             if (disposing)
             {
-                if (_slice != null)
+                if (Slice != null)
                 {
-                    _slice.Dispose();
-                    _slice = null;
+                    Slice.Dispose();
+                    Slice = null;
                 }
                 if (_disposableItems != null)
                 {
@@ -579,7 +575,7 @@ public class RawBsonArray : BsonArray, IDisposable
 
     private IByteBuffer CloneSlice()
     {
-        return _slice.GetSlice(0, _slice.Length);
+        return Slice.GetSlice(0, Slice.Length);
     }
 
     private RawBsonArray DeserializeRawBsonArray(IBsonReader bsonReader)

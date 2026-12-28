@@ -26,9 +26,6 @@ namespace MongoDB.Bson.Serialization.Attributes;
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
 public class BsonDateOnlyOptionsAttribute : BsonSerializationOptionsAttribute
 {
-    private readonly BsonType _representation;
-    private readonly DateOnlyDocumentFormat _documentFormat;
-
     /// <summary>
     /// Initializes a new instance of the BsonDateOnlyOptionsAttribute class.
     /// </summary>
@@ -36,19 +33,19 @@ public class BsonDateOnlyOptionsAttribute : BsonSerializationOptionsAttribute
     /// <param name="documentDocumentFormat">The format to use with document representation.</param>
     public BsonDateOnlyOptionsAttribute(BsonType representation, DateOnlyDocumentFormat documentDocumentFormat = DateOnlyDocumentFormat.DateTimeTicks)
     {
-        _representation = representation;
-        _documentFormat = documentDocumentFormat;
+        Representation = representation;
+        DocumentFormat = documentDocumentFormat;
     }
 
     /// <summary>
     /// Gets the external representation.
     /// </summary>
-    public BsonType Representation => _representation;
+    public BsonType Representation { get; }
 
     /// <summary>
     /// Gets the document format.
     /// </summary>
-    public DateOnlyDocumentFormat DocumentFormat => _documentFormat;
+    public DateOnlyDocumentFormat DocumentFormat { get; }
 
     /// <summary>
     /// Reconfigures the specified serializer by applying this attribute to it.
@@ -59,7 +56,7 @@ public class BsonDateOnlyOptionsAttribute : BsonSerializationOptionsAttribute
     {
         if (serializer is DateOnlySerializer dateOnlySerializer)
         {
-            return dateOnlySerializer.WithRepresentation(_representation, _documentFormat);
+            return dateOnlySerializer.WithRepresentation(Representation, DocumentFormat);
         }
 
         return base.Apply(serializer);

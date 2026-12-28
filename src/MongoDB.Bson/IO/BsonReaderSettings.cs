@@ -22,8 +22,6 @@ namespace MongoDB.Bson.IO;
 /// </summary>
 public abstract class BsonReaderSettings
 {
-    private bool _isFrozen;
-
     /// <summary>
     /// Initializes a new instance of the BsonReaderSettings class.
     /// </summary>
@@ -34,10 +32,7 @@ public abstract class BsonReaderSettings
     /// <summary>
     /// Gets whether the settings are frozen.
     /// </summary>
-    public bool IsFrozen
-    {
-        get { return _isFrozen; }
-    }
+    public bool IsFrozen { get; private set; }
 
     /// <summary>
     /// Creates a clone of the settings.
@@ -54,7 +49,7 @@ public abstract class BsonReaderSettings
     /// <returns>The frozen settings.</returns>
     public BsonReaderSettings Freeze()
     {
-        _isFrozen = true;
+        IsFrozen = true;
         return this;
     }
 
@@ -64,7 +59,7 @@ public abstract class BsonReaderSettings
     /// <returns>A frozen copy of the settings.</returns>
     public BsonReaderSettings FrozenCopy()
     {
-        if (_isFrozen)
+        if (IsFrozen)
         {
             return this;
         }

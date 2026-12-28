@@ -34,9 +34,6 @@ namespace MongoDB.Bson;
 /// </summary>
 public class BsonDocumentWrapper : MaterializedOnDemandBsonDocument
 {
-    private readonly object _wrapped;
-    private readonly IBsonSerializer _serializer;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="BsonDocumentWrapper"/> class.
     /// </summary>
@@ -58,8 +55,8 @@ public class BsonDocumentWrapper : MaterializedOnDemandBsonDocument
             throw new ArgumentNullException("serializer");
         }
 
-        _wrapped = value;
-        _serializer = serializer;
+        Wrapped = value;
+        Serializer = serializer;
     }
 
     /// <summary>
@@ -68,18 +65,12 @@ public class BsonDocumentWrapper : MaterializedOnDemandBsonDocument
     /// <value>
     /// The serializer.
     /// </value>
-    public IBsonSerializer Serializer
-    {
-        get { return _serializer; }
-    }
+    public IBsonSerializer Serializer { get; }
 
     /// <summary>
     /// Gets the wrapped value.
     /// </summary>
-    public object Wrapped
-    {
-        get { return _wrapped; }
-    }
+    public object Wrapped { get; }
 
     /// <summary>
     /// Creates a new instance of the BsonDocumentWrapper class.
@@ -176,8 +167,8 @@ public class BsonDocumentWrapper : MaterializedOnDemandBsonDocument
         else
         {
             return new BsonDocumentWrapper(
-                _wrapped,
-                _serializer);
+                Wrapped,
+                Serializer);
         }
     }
 
@@ -192,7 +183,7 @@ public class BsonDocumentWrapper : MaterializedOnDemandBsonDocument
         using (var bsonWriter = new BsonDocumentWriter(bsonDocument, writerSettings))
         {
             var context = BsonSerializationContext.CreateRoot(bsonWriter);
-            _serializer.Serialize(context, _wrapped);
+            Serializer.Serialize(context, Wrapped);
         }
 
         return bsonDocument.Elements;

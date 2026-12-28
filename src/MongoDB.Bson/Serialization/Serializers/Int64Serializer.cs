@@ -25,16 +25,11 @@ namespace MongoDB.Bson.Serialization.Serializers;
 public sealed class Int64Serializer : StructSerializerBase<long>, IRepresentationConfigurable<Int64Serializer>, IRepresentationConverterConfigurable<Int64Serializer>
 {
     #region static
-    private static readonly Int64Serializer s_instance = new Int64Serializer();
-
     /// <summary>
     /// Gets a cached instance of an Int64Serializer;
     /// </summary>
-    public static Int64Serializer Instance => s_instance;
+    public static Int64Serializer Instance { get; } = new Int64Serializer();
     #endregion
-
-    private readonly BsonType _representation;
-    private readonly RepresentationConverter _converter;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="Int64Serializer"/> class.
@@ -74,8 +69,8 @@ public sealed class Int64Serializer : StructSerializerBase<long>, IRepresentatio
                 throw new ArgumentException(message);
         }
 
-        _representation = representation;
-        _converter = converter;
+        Representation = representation;
+        Converter = converter;
     }
 
     /// <summary>
@@ -84,10 +79,7 @@ public sealed class Int64Serializer : StructSerializerBase<long>, IRepresentatio
     /// <value>
     /// The converter.
     /// </value>
-    public RepresentationConverter Converter
-    {
-        get { return _converter; }
-    }
+    public RepresentationConverter Converter { get; }
 
     /// <summary>
     /// Gets the representation.
@@ -95,10 +87,7 @@ public sealed class Int64Serializer : StructSerializerBase<long>, IRepresentatio
     /// <value>
     /// The representation.
     /// </value>
-    public BsonType Representation
-    {
-        get { return _representation; }
-    }
+    public BsonType Representation { get; }
 
     /// <summary>
     /// Deserializes a value.
@@ -114,13 +103,13 @@ public sealed class Int64Serializer : StructSerializerBase<long>, IRepresentatio
         switch (bsonType)
         {
             case BsonType.Decimal128:
-                return _converter.ToInt64(bsonReader.ReadDecimal128());
+                return Converter.ToInt64(bsonReader.ReadDecimal128());
 
             case BsonType.Double:
-                return _converter.ToInt64(bsonReader.ReadDouble());
+                return Converter.ToInt64(bsonReader.ReadDouble());
 
             case BsonType.Int32:
-                return _converter.ToInt64(bsonReader.ReadInt32());
+                return Converter.ToInt64(bsonReader.ReadInt32());
 
             case BsonType.Int64:
                 return bsonReader.ReadInt64();
@@ -141,8 +130,8 @@ public sealed class Int64Serializer : StructSerializerBase<long>, IRepresentatio
         return
             base.Equals(obj) &&
             obj is Int64Serializer other &&
-            object.Equals(_converter, other._converter) &&
-            _representation.Equals(other._representation);
+            object.Equals(Converter, other.Converter) &&
+            Representation.Equals(other.Representation);
     }
 
     /// <inheritdoc/>
@@ -158,18 +147,18 @@ public sealed class Int64Serializer : StructSerializerBase<long>, IRepresentatio
     {
         var bsonWriter = context.Writer;
 
-        switch (_representation)
+        switch (Representation)
         {
             case BsonType.Decimal128:
-                bsonWriter.WriteDecimal128(_converter.ToDecimal128(value));
+                bsonWriter.WriteDecimal128(Converter.ToDecimal128(value));
                 break;
 
             case BsonType.Double:
-                bsonWriter.WriteDouble(_converter.ToDouble(value));
+                bsonWriter.WriteDouble(Converter.ToDouble(value));
                 break;
 
             case BsonType.Int32:
-                bsonWriter.WriteInt32(_converter.ToInt32(value));
+                bsonWriter.WriteInt32(Converter.ToInt32(value));
                 break;
 
             case BsonType.Int64:
@@ -181,7 +170,7 @@ public sealed class Int64Serializer : StructSerializerBase<long>, IRepresentatio
                 break;
 
             default:
-                var message = string.Format("'{0}' is not a valid Int64 representation.", _representation);
+                var message = string.Format("'{0}' is not a valid Int64 representation.", Representation);
                 throw new BsonSerializationException(message);
         }
     }
@@ -193,13 +182,13 @@ public sealed class Int64Serializer : StructSerializerBase<long>, IRepresentatio
     /// <returns>The reconfigured serializer.</returns>
     public Int64Serializer WithConverter(RepresentationConverter converter)
     {
-        if (converter == _converter)
+        if (converter == Converter)
         {
             return this;
         }
         else
         {
-            return new Int64Serializer(_representation, converter);
+            return new Int64Serializer(Representation, converter);
         }
     }
 
@@ -210,13 +199,13 @@ public sealed class Int64Serializer : StructSerializerBase<long>, IRepresentatio
     /// <returns>The reconfigured serializer.</returns>
     public Int64Serializer WithRepresentation(BsonType representation)
     {
-        if (representation == _representation)
+        if (representation == Representation)
         {
             return this;
         }
         else
         {
-            return new Int64Serializer(representation, _converter);
+            return new Int64Serializer(representation, Converter);
         }
     }
 

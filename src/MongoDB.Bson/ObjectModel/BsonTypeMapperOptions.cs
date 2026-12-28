@@ -42,14 +42,6 @@ public enum DuplicateNameHandling
 /// </summary>
 public class BsonTypeMapperOptions
 {
-    private static BsonTypeMapperOptions s_defaults = new BsonTypeMapperOptions();
-
-    private bool _isFrozen;
-    private DuplicateNameHandling _duplicateNameHandling; // default value zero means Overwrite
-    private Type _mapBsonArrayTo = typeof(List<object>);
-    private Type _mapBsonDocumentTo = typeof(Dictionary<string, object>);
-    private bool _mapOldBinaryToByteArray;
-
     /// <summary>
     /// Initializes a new instance of the BsonTypeMapperOptions class.
     /// </summary>
@@ -62,77 +54,74 @@ public class BsonTypeMapperOptions
     /// </summary>
     public static BsonTypeMapperOptions Defaults
     {
-        get { return s_defaults; }
+        get;
         set
         {
             if (value.IsFrozen)
             {
-                s_defaults = value;
+                field = value;
             }
             else
             {
-                s_defaults = value.Clone().Freeze();
+                field = value.Clone().Freeze();
             }
         }
-    }
+    } = new BsonTypeMapperOptions();
 
     /// <summary>
     /// Gets or sets how duplicate names should be handled.
     /// </summary>
     public DuplicateNameHandling DuplicateNameHandling
     {
-        get { return _duplicateNameHandling; }
+        get;
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("BsonTypeMapperOptions is frozen."); }
-            _duplicateNameHandling = value;
+            if (IsFrozen) { throw new InvalidOperationException("BsonTypeMapperOptions is frozen."); }
+            field = value;
         }
-    }
+    } // default value zero means Overwrite
 
     /// <summary>
     /// Gets whether the BsonTypeMapperOptions is frozen.
     /// </summary>
-    public bool IsFrozen
-    {
-        get { return _isFrozen; }
-    }
+    public bool IsFrozen { get; private set; }
 
     /// <summary>
     /// Gets or sets the type that a BsonArray should be mapped to.
     /// </summary>
     public Type MapBsonArrayTo
     {
-        get { return _mapBsonArrayTo; }
+        get;
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("BsonTypeMapperOptions is frozen."); }
-            _mapBsonArrayTo = value;
+            if (IsFrozen) { throw new InvalidOperationException("BsonTypeMapperOptions is frozen."); }
+            field = value;
         }
-    }
+    } = typeof(List<object>);
 
     /// <summary>
     /// Gets or sets the type that a BsonDocument should be mapped to.
     /// </summary>
     public Type MapBsonDocumentTo
     {
-        get { return _mapBsonDocumentTo; }
+        get;
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("BsonTypeMapperOptions is frozen."); }
-            _mapBsonDocumentTo = value;
+            if (IsFrozen) { throw new InvalidOperationException("BsonTypeMapperOptions is frozen."); }
+            field = value;
         }
-    }
+    } = typeof(Dictionary<string, object>);
 
     /// <summary>
     /// Gets or sets whether binary sub type OldBinary should be mapped to byte[] the way sub type Binary is.
     /// </summary>
     public bool MapOldBinaryToByteArray
     {
-        get { return _mapOldBinaryToByteArray; }
+        get;
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("BsonTypeMapperOptions is frozen."); }
-            _mapOldBinaryToByteArray = value;
+            if (IsFrozen) { throw new InvalidOperationException("BsonTypeMapperOptions is frozen."); }
+            field = value;
         }
     }
 
@@ -144,10 +133,10 @@ public class BsonTypeMapperOptions
     {
         return new BsonTypeMapperOptions
         {
-            DuplicateNameHandling = _duplicateNameHandling,
-            MapBsonArrayTo = _mapBsonArrayTo,
-            MapBsonDocumentTo = _mapBsonDocumentTo,
-            MapOldBinaryToByteArray = _mapOldBinaryToByteArray
+            DuplicateNameHandling = DuplicateNameHandling,
+            MapBsonArrayTo = MapBsonArrayTo,
+            MapBsonDocumentTo = MapBsonDocumentTo,
+            MapOldBinaryToByteArray = MapOldBinaryToByteArray
         };
     }
 
@@ -157,9 +146,9 @@ public class BsonTypeMapperOptions
     /// <returns>The frozen BsonTypeMapperOptions.</returns>
     public BsonTypeMapperOptions Freeze()
     {
-        if (!_isFrozen)
+        if (!IsFrozen)
         {
-            _isFrozen = true;
+            IsFrozen = true;
         }
         return this;
     }
