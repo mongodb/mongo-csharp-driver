@@ -56,7 +56,7 @@ internal static class GroupJoinMethodToPipelineTranslator
             var wrappedOuterSerializer = WrappedValueSerializer.Create("_outer", outerSerializer);
 
             var innerExpression = arguments[1];
-            var (innerCollectionName, innerSerializer) = innerExpression.GetCollectionInfoFromQueryable(containerExpression: expression);
+            var (innerCollectionName, innerSerializer, innerFilterPipeline) = JoinInnerSequenceHelper.Translate(context, innerExpression, expression);
 
             var outerKeySelectorLambda = ExpressionHelper.UnquoteLambda(arguments[2]);
             var localField = outerKeySelectorLambda.TranslateToDottedFieldName(context, wrappedOuterSerializer);
@@ -64,11 +64,7 @@ internal static class GroupJoinMethodToPipelineTranslator
             var innerKeySelectorLambda = ExpressionHelper.UnquoteLambda(arguments[3]);
             var foreignField = innerKeySelectorLambda.TranslateToDottedFieldName(context, innerSerializer);
 
-            var lookupStage = AstStage.Lookup(
-                from: innerCollectionName,
-                localField,
-                foreignField,
-                @as: "_inner");
+            var lookupStage = JoinInnerSequenceHelper.CreateLookupStage(innerCollectionName, localField, foreignField, innerFilterPipeline, "_inner");
 
             var resultSelectorLambda = ExpressionHelper.UnquoteLambda(arguments[4]);
             var outerParameter = resultSelectorLambda.Parameters[0];

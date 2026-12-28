@@ -24,16 +24,14 @@ namespace MongoDB.Driver.Encryption;
 /// <seealso cref="System.IDisposable" />
 internal class Status : IDisposable
 {
-    private readonly StatusSafeHandle _handle;
-
     public Status()
     {
-        _handle = Library.mongocrypt_status_new();
+        Handle = Library.mongocrypt_status_new();
     }
 
     public Status(StatusSafeHandle handle)
     {
-        _handle = handle;
+        Handle = handle;
     }
 
     public void Check(IStatus status)
@@ -47,7 +45,7 @@ internal class Status : IDisposable
         var stringPointer = Marshal.StringToHGlobalAnsi(msg);
         try
         {
-            Library.mongocrypt_status_set(_handle, (int)Library.StatusType.MONGOCRYPT_STATUS_ERROR_CLIENT, code, stringPointer, -1);
+            Library.mongocrypt_status_set(Handle, (int)Library.StatusType.MONGOCRYPT_STATUS_ERROR_CLIENT, code, stringPointer, -1);
         }
         finally
         {
@@ -65,25 +63,25 @@ internal class Status : IDisposable
     protected virtual void Dispose(bool disposing)
     {
         // Adapted from: https://docs.microsoft.com/en-us/dotnet/api/system.runtime.interopservices.safehandle?view=netcore-3.0
-        if (_handle != null && !_handle.IsInvalid)
+        if (Handle != null && !Handle.IsInvalid)
         {
             // Free the handle
-            _handle.Dispose();
+            Handle.Dispose();
         }
     }
     #endregion
 
-    internal StatusSafeHandle Handle => _handle;
+    internal StatusSafeHandle Handle { get; }
 
     internal void ThrowExceptionIfNeeded()
     {
-        if (!Library.mongocrypt_status_ok(_handle))
+        if (!Library.mongocrypt_status_ok(Handle))
         {
-            var statusType = Library.mongocrypt_status_type(_handle);
-            var statusCode = Library.mongocrypt_status_code(_handle);
+            var statusType = Library.mongocrypt_status_type(Handle);
+            var statusCode = Library.mongocrypt_status_code(Handle);
 
             uint length;
-            IntPtr msgPtr = Library.mongocrypt_status_message(_handle, out length);
+            IntPtr msgPtr = Library.mongocrypt_status_message(Handle, out length);
             var message = Marshal.PtrToStringAnsi(msgPtr);
 
             throw new CryptException(statusType, statusCode, message);

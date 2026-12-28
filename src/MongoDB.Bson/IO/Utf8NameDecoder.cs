@@ -23,18 +23,13 @@ namespace MongoDB.Bson.IO;
 /// </summary>
 public class Utf8NameDecoder : INameDecoder
 {
-    private static readonly Utf8NameDecoder s_instance = new Utf8NameDecoder();
-
     /// <summary>
     /// Gets the instance.
     /// </summary>
     /// <value>
     /// The instance.
     /// </value>
-    public static Utf8NameDecoder Instance
-    {
-        get { return s_instance; }
-    }
+    public static Utf8NameDecoder Instance { get; } = new Utf8NameDecoder();
 
     /// <summary>
     /// Decodes the name.

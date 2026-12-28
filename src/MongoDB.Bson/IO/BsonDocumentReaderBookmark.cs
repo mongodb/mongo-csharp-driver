@@ -21,7 +21,6 @@ namespace MongoDB.Bson.IO;
 public class BsonDocumentReaderBookmark : BsonReaderBookmark
 {
     private readonly BsonDocumentReaderContext _context;
-    private readonly BsonValue _currentValue;
 
     internal BsonDocumentReaderBookmark(
         BsonReaderState state,
@@ -32,13 +31,10 @@ public class BsonDocumentReaderBookmark : BsonReaderBookmark
         : base(state, currentBsonType, currentName)
     {
         _context = context.Clone();
-        _currentValue = currentValue;
+        CurrentValue = currentValue;
     }
 
-    internal BsonValue CurrentValue
-    {
-        get { return _currentValue; }
-    }
+    internal BsonValue CurrentValue { get; }
 
     internal BsonDocumentReaderContext CloneContext()
     {

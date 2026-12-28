@@ -25,7 +25,6 @@ namespace MongoDB.Bson.Serialization.Serializers;
 /// <typeparam name="TEnum">The type of the enum.</typeparam>
 public sealed class EnumSerializer<TEnum> : StructSerializerBase<TEnum>, IRepresentationConfigurable<EnumSerializer<TEnum>> where TEnum : struct, Enum
 {
-    private readonly BsonType _representation;
     private readonly TypeCode _underlyingTypeCode;
 
     /// <summary>
@@ -68,7 +67,7 @@ public sealed class EnumSerializer<TEnum> : StructSerializerBase<TEnum>, IRepres
             representation = GetRepresentationForUnderlyingType();
         }
 
-        _representation = representation;
+        Representation = representation;
         _underlyingTypeCode = Type.GetTypeCode(Enum.GetUnderlyingType(typeof(TEnum)));
     }
 
@@ -78,8 +77,7 @@ public sealed class EnumSerializer<TEnum> : StructSerializerBase<TEnum>, IRepres
     /// <value>
     /// The representation.
     /// </value>
-    public BsonType Representation =>
-        _representation;
+    public BsonType Representation { get; }
 
     /// <summary>
     /// Deserializes a value.
@@ -111,7 +109,7 @@ public sealed class EnumSerializer<TEnum> : StructSerializerBase<TEnum>, IRepres
         return
             base.Equals(obj) &&
             obj is EnumSerializer<TEnum> other &&
-            _representation.Equals(other.Representation);
+            Representation.Equals(other.Representation);
     }
 
     /// <inheritdoc/>
@@ -127,7 +125,7 @@ public sealed class EnumSerializer<TEnum> : StructSerializerBase<TEnum>, IRepres
     {
         var bsonWriter = context.Writer;
 
-        switch (_representation)
+        switch (Representation)
         {
             case BsonType.Int32:
                 bsonWriter.WriteInt32(ConvertEnumToInt32(value));
@@ -158,7 +156,7 @@ public sealed class EnumSerializer<TEnum> : StructSerializerBase<TEnum>, IRepres
             representation = GetRepresentationForUnderlyingType();
         }
 
-        if (representation == _representation)
+        if (representation == Representation)
         {
             return this;
         }

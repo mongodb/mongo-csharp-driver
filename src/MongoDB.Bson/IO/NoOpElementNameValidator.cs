@@ -23,18 +23,13 @@ namespace MongoDB.Bson.IO;
 /// </summary>
 public class NoOpElementNameValidator : IElementNameValidator
 {
-    private static readonly NoOpElementNameValidator s_instance = new NoOpElementNameValidator();
-
     /// <summary>
     /// Gets the instance.
     /// </summary>
     /// <value>
     /// The instance.
     /// </value>
-    public static NoOpElementNameValidator Instance
-    {
-        get { return s_instance; }
-    }
+    public static NoOpElementNameValidator Instance { get; } = new NoOpElementNameValidator();
 
     /// <summary>
     /// Gets the validator to use for child content (a nested document or array).

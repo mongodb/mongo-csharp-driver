@@ -66,8 +66,6 @@ public abstract class MongoClientJsonDrivenTestRunnerBase : LoggableTestClass
     private string DatabaseName { get; set; }
     private string CollectionName { get; set; }
 
-    private IDictionary<string, object> _objectMap = null;
-
     private protected IServer _failPointServer = null;
 
     protected BsonDocument LastKnownClusterTime { get; set; }
@@ -101,7 +99,7 @@ public abstract class MongoClientJsonDrivenTestRunnerBase : LoggableTestClass
 
     protected virtual bool ShouldEventsBeChecked => _shouldEventsBeChecked;
 
-    protected IDictionary<string, object> ObjectMap => _objectMap;
+    protected IDictionary<string, object> ObjectMap { get; private set; } = null;
 
     protected virtual void AssertEvent(object actualEvent, BsonDocument expectedEvent)
     {
@@ -244,7 +242,7 @@ public abstract class MongoClientJsonDrivenTestRunnerBase : LoggableTestClass
 
     protected virtual void ExecuteOperations(IMongoClient client, Dictionary<string, object> objectMap, BsonDocument test, EventCapturer eventCapturer = null)
     {
-        _objectMap = objectMap;
+        ObjectMap = objectMap;
 
         var factory = CreateJsonDrivenTestFactory(client, DatabaseName, CollectionName, objectMap, eventCapturer);
 

@@ -25,10 +25,6 @@ namespace MongoDB.Bson.IO;
 /// </summary>
 public class BsonBinaryReader : BsonReader
 {
-#pragma warning disable CA2213 // Disposable never disposed
-    private readonly Stream _baseStream;
-#pragma warning restore CA2213 // Disposable never disposed
-    private readonly BsonStream _bsonStream;
     private BsonBinaryReaderContext _context;
     private readonly Stack<BsonBinaryReaderContext> _contextStack = new(4);
 
@@ -58,8 +54,8 @@ public class BsonBinaryReader : BsonReader
             throw new ArgumentException("The stream must be capable of seeking.", "stream");
         }
 
-        _baseStream = stream;
-        _bsonStream = (stream as BsonStream) ?? new BsonStreamAdapter(stream);
+        BaseStream = stream;
+        BsonStream = (stream as BsonStream) ?? new BsonStreamAdapter(stream);
 
         _context = new BsonBinaryReaderContext(ContextType.TopLevel, 0, 0);
     }
@@ -70,10 +66,7 @@ public class BsonBinaryReader : BsonReader
     /// <value>
     /// The base stream.
     /// </value>
-    public Stream BaseStream
-    {
-        get { return _baseStream; }
-    }
+    public Stream BaseStream { get; }
 
     /// <summary>
     /// Gets the BSON stream.
@@ -81,10 +74,7 @@ public class BsonBinaryReader : BsonReader
     /// <value>
     /// The BSON stream.
     /// </value>
-    public BsonStream BsonStream
-    {
-        get { return _bsonStream; }
-    }
+    public BsonStream BsonStream { get; }
 
     /// <summary>
     /// Gets the settings of the writer.
@@ -108,7 +98,7 @@ public class BsonBinaryReader : BsonReader
     /// </summary>
     /// <returns>A bookmark.</returns>
     public override BsonReaderBookmark GetBookmark() =>
-        new BsonBinaryReaderBookmark(State, CurrentBsonType, CurrentName, _context, _contextStack, _bsonStream.Position);
+        new BsonBinaryReaderBookmark(State, CurrentBsonType, CurrentName, _context, _contextStack, BsonStream.Position);
 
     /// <summary>
     /// Determines whether this reader is at end of file.
@@ -118,7 +108,7 @@ public class BsonBinaryReader : BsonReader
     /// </returns>
     public override bool IsAtEndOfFile()
     {
-        return _bsonStream.Position >= _bsonStream.Length;
+        return BsonStream.Position >= BsonStream.Length;
     }
 
     /// <summary>
@@ -133,7 +123,7 @@ public class BsonBinaryReader : BsonReader
 
         int size = ReadSize();
 
-        var subType = _bsonStream.ReadBinarySubType();
+        var subType = BsonStream.ReadBinarySubType();
         if (subType == BsonBinarySubType.OldBinary)
         {
             // sub type OldBinary has two sizes (for historical reasons)
@@ -150,7 +140,7 @@ public class BsonBinaryReader : BsonReader
             }
         }
 
-        var bytes = _bsonStream.ReadBytes(size);
+        var bytes = BsonStream.ReadBytes(size);
         if ((subType == BsonBinarySubType.UuidStandard || subType == BsonBinarySubType.UuidLegacy) &&
             bytes.Length != 16)
         {
@@ -173,7 +163,7 @@ public class BsonBinaryReader : BsonReader
         if (Disposed) { ThrowObjectDisposedException(); }
         VerifyBsonType("ReadBoolean", BsonType.Boolean);
         State = GetNextState();
-        return _bsonStream.ReadBoolean();
+        return BsonStream.ReadBoolean();
     }
 
     /// <summary>
@@ -202,7 +192,7 @@ public class BsonBinaryReader : BsonReader
 
         try
         {
-            CurrentBsonType = _bsonStream.ReadBsonType();
+            CurrentBsonType = BsonStream.ReadBsonType();
         }
         catch (FormatException ex)
         {
@@ -238,7 +228,7 @@ public class BsonBinaryReader : BsonReader
             switch (_context.ContextType)
             {
                 case ContextType.Array:
-                    _bsonStream.SkipCString(); // ignore array element names
+                    BsonStream.SkipCString(); // ignore array element names
                     State = BsonReaderState.Value;
                     break;
                 case ContextType.Document:
@@ -265,7 +255,7 @@ public class BsonBinaryReader : BsonReader
 
         int size = ReadSize();
 
-        var subType = _bsonStream.ReadBinarySubType();
+        var subType = BsonStream.ReadBinarySubType();
         if (subType != BsonBinarySubType.Binary && subType != BsonBinarySubType.OldBinary)
         {
             var message = string.Format("ReadBytes requires the binary sub type to be Binary, not {0}.", subType);
@@ -273,7 +263,7 @@ public class BsonBinaryReader : BsonReader
         }
 
         State = GetNextState();
-        return _bsonStream.ReadBytes(size);
+        return BsonStream.ReadBytes(size);
     }
 #pragma warning restore 618
 
@@ -286,7 +276,7 @@ public class BsonBinaryReader : BsonReader
         if (Disposed) { ThrowObjectDisposedException(); }
         VerifyBsonType("ReadDateTime", BsonType.DateTime);
         State = GetNextState();
-        var value = _bsonStream.ReadInt64();
+        var value = BsonStream.ReadInt64();
         if (value == BsonConstants.DateTimeMaxValueMillisecondsSinceEpoch + 1)
         {
             if (Settings.FixOldDateTimeMaxValueOnInput)
@@ -303,7 +293,7 @@ public class BsonBinaryReader : BsonReader
         if (Disposed) { ThrowObjectDisposedException(); }
         VerifyBsonType(nameof(ReadDecimal128), BsonType.Decimal128);
         State = GetNextState();
-        return _bsonStream.ReadDecimal128();
+        return BsonStream.ReadDecimal128();
     }
 
     /// <summary>
@@ -315,7 +305,7 @@ public class BsonBinaryReader : BsonReader
         if (Disposed) { ThrowObjectDisposedException(); }
         VerifyBsonType("ReadDouble", BsonType.Double);
         State = GetNextState();
-        return _bsonStream.ReadDouble();
+        return BsonStream.ReadDouble();
     }
 
     /// <summary>
@@ -390,7 +380,7 @@ public class BsonBinaryReader : BsonReader
         if (Disposed) { ThrowObjectDisposedException(); }
         VerifyBsonType("ReadInt32", BsonType.Int32);
         State = GetNextState();
-        return _bsonStream.ReadInt32();
+        return BsonStream.ReadInt32();
     }
 
     /// <summary>
@@ -402,7 +392,7 @@ public class BsonBinaryReader : BsonReader
         if (Disposed) { ThrowObjectDisposedException(); }
         VerifyBsonType("ReadInt64", BsonType.Int64);
         State = GetNextState();
-        return _bsonStream.ReadInt64();
+        return BsonStream.ReadInt64();
     }
 
     /// <summary>
@@ -414,7 +404,7 @@ public class BsonBinaryReader : BsonReader
         if (Disposed) { ThrowObjectDisposedException(); }
         VerifyBsonType("ReadJavaScript", BsonType.JavaScript);
         State = GetNextState();
-        return _bsonStream.ReadString(Settings.Encoding);
+        return BsonStream.ReadString(Settings.Encoding);
     }
 
     /// <summary>
@@ -426,12 +416,12 @@ public class BsonBinaryReader : BsonReader
         if (Disposed) { ThrowObjectDisposedException(); }
         VerifyBsonType("ReadJavaScriptWithScope", BsonType.JavaScriptWithScope);
 
-        var startPosition = _bsonStream.Position; // position of size field
+        var startPosition = BsonStream.Position; // position of size field
         var size = ReadSize();
 
         PushContext(new(ContextType.JavaScriptWithScope, startPosition, size));
 
-        var code = _bsonStream.ReadString(Settings.Encoding);
+        var code = BsonStream.ReadString(Settings.Encoding);
 
         State = BsonReaderState.ScopeDocument;
         return code;
@@ -479,7 +469,7 @@ public class BsonBinaryReader : BsonReader
             ThrowInvalidState("ReadName", BsonReaderState.Name);
         }
 
-        CurrentName = nameDecoder.Decode(_bsonStream, Settings.Encoding);
+        CurrentName = nameDecoder.Decode(BsonStream, Settings.Encoding);
         State = BsonReaderState.Value;
 
         if (_context.ContextType == ContextType.Document)
@@ -509,7 +499,7 @@ public class BsonBinaryReader : BsonReader
         if (Disposed) { ThrowObjectDisposedException(); }
         VerifyBsonType("ReadObjectId", BsonType.ObjectId);
         State = GetNextState();
-        return _bsonStream.ReadObjectId();
+        return BsonStream.ReadObjectId();
     }
 
     /// <summary>
@@ -523,7 +513,7 @@ public class BsonBinaryReader : BsonReader
         if (Disposed) { ThrowObjectDisposedException(); }
         VerifyBsonType("ReadRawBsonArray", BsonType.Array);
 
-        var slice = _bsonStream.ReadSlice();
+        var slice = BsonStream.ReadSlice();
 
         switch (_context.ContextType)
         {
@@ -547,7 +537,7 @@ public class BsonBinaryReader : BsonReader
         if (Disposed) { ThrowObjectDisposedException(); }
         VerifyBsonType("ReadRawBsonDocument", BsonType.Document);
 
-        var slice = _bsonStream.ReadSlice();
+        var slice = BsonStream.ReadSlice();
 
         if (_context.ContextType == ContextType.JavaScriptWithScope)
         {
@@ -573,8 +563,8 @@ public class BsonBinaryReader : BsonReader
         if (Disposed) { ThrowObjectDisposedException(); }
         VerifyBsonType("ReadRegularExpression", BsonType.RegularExpression);
         State = GetNextState();
-        var pattern = _bsonStream.ReadCString(Settings.Encoding);
-        var options = _bsonStream.ReadCString(Settings.Encoding);
+        var pattern = BsonStream.ReadCString(Settings.Encoding);
+        var options = BsonStream.ReadCString(Settings.Encoding);
         return new BsonRegularExpression(pattern, options);
     }
 
@@ -586,7 +576,7 @@ public class BsonBinaryReader : BsonReader
         if (Disposed) { ThrowObjectDisposedException(); }
         VerifyBsonType("ReadStartArray", BsonType.Array);
 
-        var startPosition = _bsonStream.Position; // position of size field
+        var startPosition = BsonStream.Position; // position of size field
         var size = ReadSize();
 
         PushContext(new(ContextType.Array, startPosition, size));
@@ -603,7 +593,7 @@ public class BsonBinaryReader : BsonReader
         VerifyBsonType("ReadStartDocument", BsonType.Document);
 
         var contextType = (State == BsonReaderState.ScopeDocument) ? ContextType.ScopeDocument : ContextType.Document;
-        var startPosition = _bsonStream.Position; // position of size field
+        var startPosition = BsonStream.Position; // position of size field
         var size = ReadSize();
 
         PushContext(new(contextType, startPosition, size));
@@ -620,7 +610,7 @@ public class BsonBinaryReader : BsonReader
         if (Disposed) { ThrowObjectDisposedException(); }
         VerifyBsonType("ReadString", BsonType.String);
         State = GetNextState();
-        return _bsonStream.ReadString(Settings.Encoding);
+        return BsonStream.ReadString(Settings.Encoding);
     }
 
     /// <summary>
@@ -632,7 +622,7 @@ public class BsonBinaryReader : BsonReader
         if (Disposed) { ThrowObjectDisposedException(); }
         VerifyBsonType("ReadSymbol", BsonType.Symbol);
         State = GetNextState();
-        return _bsonStream.ReadString(Settings.Encoding);
+        return BsonStream.ReadString(Settings.Encoding);
     }
 
     /// <summary>
@@ -644,7 +634,7 @@ public class BsonBinaryReader : BsonReader
         if (Disposed) { ThrowObjectDisposedException(); }
         VerifyBsonType("ReadTimestamp", BsonType.Timestamp);
         State = GetNextState();
-        return _bsonStream.ReadInt64();
+        return BsonStream.ReadInt64();
     }
 
     /// <summary>
@@ -669,7 +659,7 @@ public class BsonBinaryReader : BsonReader
         CurrentBsonType = binaryReaderBookmark.CurrentBsonType;
         CurrentName = binaryReaderBookmark.CurrentName;
         _context = binaryReaderBookmark.RestoreContext(_contextStack);
-        _bsonStream.Position = binaryReaderBookmark.Position;
+        BsonStream.Position = binaryReaderBookmark.Position;
     }
 
     /// <summary>
@@ -683,7 +673,7 @@ public class BsonBinaryReader : BsonReader
             ThrowInvalidState("SkipName", BsonReaderState.Name);
         }
 
-        _bsonStream.SkipCString();
+        BsonStream.SkipCString();
         CurrentName = null;
         State = BsonReaderState.Value;
 
@@ -722,14 +712,14 @@ public class BsonBinaryReader : BsonReader
             case BsonType.MinKey: skip = 0; break;
             case BsonType.Null: skip = 0; break;
             case BsonType.ObjectId: skip = 12; break;
-            case BsonType.RegularExpression: _bsonStream.SkipCString(); _bsonStream.SkipCString(); skip = 0; break;
+            case BsonType.RegularExpression: BsonStream.SkipCString(); BsonStream.SkipCString(); skip = 0; break;
             case BsonType.String: skip = ReadSize(); break;
             case BsonType.Symbol: skip = ReadSize(); break;
             case BsonType.Timestamp: skip = 8; break;
             case BsonType.Undefined: skip = 0; break;
             default: throw new BsonInternalException("Unexpected BsonType.");
         }
-        _bsonStream.Seek(skip, SeekOrigin.Current);
+        BsonStream.Seek(skip, SeekOrigin.Current);
 
         State = BsonReaderState.Type;
     }
@@ -759,7 +749,7 @@ public class BsonBinaryReader : BsonReader
         {
             try
             {
-                elementName = _bsonStream.ReadCString(Utf8Encodings.Lenient);
+                elementName = BsonStream.ReadCString(Utf8Encodings.Lenient);
             }
             catch
             {
@@ -822,7 +812,7 @@ public class BsonBinaryReader : BsonReader
 
     private void PopContext()
     {
-        var actualSize = _bsonStream.Position - _context.StartPosition;
+        var actualSize = BsonStream.Position - _context.StartPosition;
         if (actualSize != _context.Size)
         {
             throw new FormatException($"Expected size to be {_context.Size}, not {actualSize}.");
@@ -839,7 +829,7 @@ public class BsonBinaryReader : BsonReader
 
     private int ReadSize()
     {
-        int size = _bsonStream.ReadInt32();
+        int size = BsonStream.ReadInt32();
         if (size < 0)
         {
             var message = string.Format("Size {0} is not valid because it is negative.", size);

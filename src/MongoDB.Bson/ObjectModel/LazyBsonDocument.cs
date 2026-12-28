@@ -31,7 +31,6 @@ namespace MongoDB.Bson;
 [BsonSerializer(typeof(LazyBsonDocumentSerializer))]
 public class LazyBsonDocument : MaterializedOnDemandBsonDocument
 {
-    private IByteBuffer _slice;
     private List<IDisposable> _disposableItems = new List<IDisposable>();
     private readonly BsonBinaryReaderSettings _readerSettings = BsonBinaryReaderSettings.Defaults;
 
@@ -48,7 +47,7 @@ public class LazyBsonDocument : MaterializedOnDemandBsonDocument
             throw new ArgumentNullException("slice");
         }
 
-        _slice = slice;
+        Slice = slice;
     }
 
     /// <summary>
@@ -66,10 +65,7 @@ public class LazyBsonDocument : MaterializedOnDemandBsonDocument
     /// <value>
     /// The slice.
     /// </value>
-    public IByteBuffer Slice
-    {
-        get { return _slice; }
-    }
+    public IByteBuffer Slice { get; private set; }
 
     /// <summary>
     /// Creates a shallow clone of the document (see also DeepClone).
@@ -79,7 +75,7 @@ public class LazyBsonDocument : MaterializedOnDemandBsonDocument
     /// </returns>
     public override BsonValue Clone()
     {
-        if (_slice != null)
+        if (Slice != null)
         {
             return new LazyBsonDocument(CloneSlice());
         }
@@ -97,7 +93,7 @@ public class LazyBsonDocument : MaterializedOnDemandBsonDocument
     /// </returns>
     public override BsonValue DeepClone()
     {
-        if (_slice != null)
+        if (Slice != null)
         {
             return new LazyBsonDocument(CloneSlice());
         }
@@ -117,10 +113,10 @@ public class LazyBsonDocument : MaterializedOnDemandBsonDocument
         {
             if (disposing)
             {
-                if (_slice != null)
+                if (Slice != null)
                 {
-                    _slice.Dispose();
-                    _slice = null;
+                    Slice.Dispose();
+                    Slice = null;
                 }
                 if (_disposableItems != null)
                 {
@@ -146,14 +142,14 @@ public class LazyBsonDocument : MaterializedOnDemandBsonDocument
     /// </summary>
     protected override void MaterializeCompleted()
     {
-        var slice = _slice;
-        _slice = null;
+        var slice = Slice;
+        Slice = null;
         slice.Dispose();
     }
 
     private IByteBuffer CloneSlice()
     {
-        return _slice.GetSlice(0, _slice.Length);
+        return Slice.GetSlice(0, Slice.Length);
     }
 
     private LazyBsonArray DeserializeLazyBsonArray(BsonBinaryReader bsonReader)
@@ -176,7 +172,7 @@ public class LazyBsonDocument : MaterializedOnDemandBsonDocument
     {
         var elements = new List<BsonElement>();
 
-        using (var stream = new ByteBufferStream(_slice, ownsBuffer: false))
+        using (var stream = new ByteBufferStream(Slice, ownsBuffer: false))
         using (var bsonReader = new BsonBinaryReader(stream, _readerSettings))
         {
             var context = BsonDeserializationContext.CreateRoot(bsonReader);

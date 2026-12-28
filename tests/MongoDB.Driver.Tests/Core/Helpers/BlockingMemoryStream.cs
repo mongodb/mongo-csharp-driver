@@ -26,7 +26,6 @@ namespace MongoDB.Driver.Core.Helpers;
 
 public class BlockingMemoryStream : MemoryStream
 {
-    private readonly object _lock = new object();
     private readonly TimeSpan _spinWaitTimeout;
 
     public BlockingMemoryStream()
@@ -43,23 +42,20 @@ public class BlockingMemoryStream : MemoryStream
     {
         get
         {
-            lock (_lock)
+            lock (Lock)
             {
                 return base.Length;
             }
         }
     }
 
-    public object Lock
-    {
-        get { return _lock; }
-    }
+    public object Lock { get; } = new object();
 
     public override long Position
     {
         get
         {
-            lock (_lock)
+            lock (Lock)
             {
                 return base.Position;
             }
@@ -67,7 +63,7 @@ public class BlockingMemoryStream : MemoryStream
 
         set
         {
-            lock (_lock)
+            lock (Lock)
             {
                 base.Position = value;
             }
@@ -81,7 +77,7 @@ public class BlockingMemoryStream : MemoryStream
             throw new TimeoutException();
         }
 
-        lock (_lock)
+        lock (Lock)
         {
             return base.Read(buffer, offset, count);
         }
@@ -94,7 +90,7 @@ public class BlockingMemoryStream : MemoryStream
             throw new TimeoutException();
         }
 
-        lock (_lock)
+        lock (Lock)
         {
             return base.Read(buffer, offset, count); // Read, not ReadAsync
         }
@@ -107,7 +103,7 @@ public class BlockingMemoryStream : MemoryStream
 
     public override void Write(byte[] buffer, int offset, int count)
     {
-        lock (_lock)
+        lock (Lock)
         {
             base.Write(buffer, offset, count);
         }
@@ -115,7 +111,7 @@ public class BlockingMemoryStream : MemoryStream
 
     public override Task WriteAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
     {
-        lock (_lock)
+        lock (Lock)
         {
             base.Write(buffer, offset, count); // Write, not WriteAsync
         }
@@ -124,7 +120,7 @@ public class BlockingMemoryStream : MemoryStream
 
     public override void WriteByte(byte value)
     {
-        lock (_lock)
+        lock (Lock)
         {
             base.WriteByte(value);
         }

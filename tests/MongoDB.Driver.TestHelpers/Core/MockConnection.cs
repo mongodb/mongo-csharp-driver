@@ -31,8 +31,6 @@ namespace MongoDB.Driver.Core.TestHelpers;
 
 internal sealed class MockConnection : IConnectionHandle
 {
-    private readonly ConnectionId _connectionId;
-    private readonly ConnectionSettings _connectionSettings;
     private bool? _isExpired;
     private readonly TaskCompletionSource<bool> _isExpiredTaskCompletionSource;
     private DateTime _lastUsedAtUtc;
@@ -63,8 +61,8 @@ internal sealed class MockConnection : IConnectionHandle
     {
         _replyActions = new Queue<ActionQueueItem>();
         _sentMessages = new List<RequestCommandMessage>();
-        _connectionSettings = connectionSettings;
-        _connectionId = connectionId;
+        Settings = connectionSettings;
+        ConnectionId = connectionId;
         _isExpiredTaskCompletionSource = isExpiredTaskCompletionSource;
 
         if (eventSubscriber != null)
@@ -76,16 +74,13 @@ internal sealed class MockConnection : IConnectionHandle
         }
     }
 
-    public ConnectionId ConnectionId
-    {
-        get { return _connectionId; }
-    }
+    public ConnectionId ConnectionId { get; }
 
     public ConnectionDescription Description { get; set; }
 
     public EndPoint EndPoint
     {
-        get { return _connectionId.ServerId.EndPoint; }
+        get { return ConnectionId.ServerId.EndPoint; }
     }
 
     public int Generation
@@ -110,14 +105,14 @@ internal sealed class MockConnection : IConnectionHandle
                 var now = DateTime.UtcNow;
 
                 // connection has been alive for too long
-                if (_connectionSettings.MaxLifeTime.TotalMilliseconds > -1 && now > _openedAtUtc.Add(_connectionSettings.MaxLifeTime))
+                if (Settings.MaxLifeTime.TotalMilliseconds > -1 && now > _openedAtUtc.Add(Settings.MaxLifeTime))
                 {
                     _isExpired = true;
                     return true;
                 }
 
                 // connection has been idle for too long
-                if (_connectionSettings.MaxIdleTime.TotalMilliseconds > -1 && now > _lastUsedAtUtc.Add(_connectionSettings.MaxIdleTime))
+                if (Settings.MaxIdleTime.TotalMilliseconds > -1 && now > _lastUsedAtUtc.Add(Settings.MaxIdleTime))
                 {
                     _isExpired = true;
                     return true;
@@ -133,13 +128,13 @@ internal sealed class MockConnection : IConnectionHandle
         set => _isExpired = value;
     }
 
-    public ConnectionSettings Settings => _connectionSettings;
+    public ConnectionSettings Settings { get; }
 
     public void Dispose()
     {
-        _closingEventHandler?.Invoke(new ConnectionClosingEvent(_connectionId, EventContext.OperationId));
+        _closingEventHandler?.Invoke(new ConnectionClosingEvent(ConnectionId, EventContext.OperationId));
         IsExpired = true;
-        _closedEventHandler?.Invoke(new ConnectionClosedEvent(_connectionId, TimeSpan.FromTicks(1), EventContext.OperationId));
+        _closedEventHandler?.Invoke(new ConnectionClosedEvent(ConnectionId, TimeSpan.FromTicks(1), EventContext.OperationId));
     }
 
     public void EnqueueCommandResponseMessage(Exception exception)
@@ -169,26 +164,26 @@ internal sealed class MockConnection : IConnectionHandle
 
     public void Open(OperationContext operationContext)
     {
-        _openingEventHandler?.Invoke(new ConnectionOpeningEvent(_connectionId, _connectionSettings, null));
+        _openingEventHandler?.Invoke(new ConnectionOpeningEvent(ConnectionId, Settings, null));
 
         _openedAtUtc = DateTime.UtcNow;
         // _lastUsedAtUtc is set in the SendBuffer method in the BinaryConnection
         // which is one from methods called inside Open
         _lastUsedAtUtc = DateTime.UtcNow;
 
-        _openedEventHandler?.Invoke(new ConnectionOpenedEvent(_connectionId, _connectionSettings, TimeSpan.FromTicks(1), null));
+        _openedEventHandler?.Invoke(new ConnectionOpenedEvent(ConnectionId, Settings, TimeSpan.FromTicks(1), null));
     }
 
     public Task OpenAsync(OperationContext operationContext)
     {
-        _openingEventHandler?.Invoke(new ConnectionOpeningEvent(_connectionId, _connectionSettings, null));
+        _openingEventHandler?.Invoke(new ConnectionOpeningEvent(ConnectionId, Settings, null));
 
         _openedAtUtc = DateTime.UtcNow;
         // _lastUsedAtUtc is set in the SendBufferAsync method in the BinaryConnection
         // which is one from methods called inside OpenAsync
         _lastUsedAtUtc = DateTime.UtcNow;
 
-        _openedEventHandler?.Invoke(new ConnectionOpenedEvent(_connectionId, _connectionSettings, TimeSpan.FromTicks(1), null));
+        _openedEventHandler?.Invoke(new ConnectionOpenedEvent(ConnectionId, Settings, TimeSpan.FromTicks(1), null));
 
         return Task.CompletedTask;
     }

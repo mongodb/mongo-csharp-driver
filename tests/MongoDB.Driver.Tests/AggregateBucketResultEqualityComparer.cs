@@ -19,9 +19,7 @@ namespace MongoDB.Driver.Tests;
 
 public class AggregateBucketResultEqualityComparer<TValue> : IEqualityComparer<AggregateBucketResult<TValue>>
 {
-    private static readonly AggregateBucketResultEqualityComparer<TValue> s_instance = new AggregateBucketResultEqualityComparer<TValue>();
-
-    public static AggregateBucketResultEqualityComparer<TValue> Instance => s_instance;
+    public static AggregateBucketResultEqualityComparer<TValue> Instance { get; } = new AggregateBucketResultEqualityComparer<TValue>();
 
     public bool Equals(AggregateBucketResult<TValue> x, AggregateBucketResult<TValue> y)
     {

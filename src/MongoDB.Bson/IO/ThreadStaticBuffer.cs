@@ -30,12 +30,11 @@ internal static class ThreadStaticBuffer
     public readonly struct RentedBuffer : IDisposable
     {
         private readonly int _ownerThreadId;
-        private readonly byte[] _bytes;
 
         public RentedBuffer(int ownerThreadId, byte[] bytes)
         {
             _ownerThreadId = ownerThreadId;
-            _bytes = bytes;
+            Bytes = bytes;
         }
 
         public void Dispose()
@@ -53,7 +52,7 @@ internal static class ThreadStaticBuffer
             s_isBufferRented = false;
         }
 
-        public byte[] Bytes => _bytes;
+        public byte[] Bytes { get; }
     }
 
     private const int MinSize = 256;

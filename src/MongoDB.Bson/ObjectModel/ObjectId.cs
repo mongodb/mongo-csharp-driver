@@ -25,7 +25,6 @@ namespace MongoDB.Bson;
 /// </summary>
 public struct ObjectId : IComparable<ObjectId>, IEquatable<ObjectId>, IConvertible
 {
-    private static readonly ObjectId s_emptyInstance = default(ObjectId);
     private static readonly long s_random = CalculateRandomValue();
     private static int s_staticIncrement = (new Random()).Next();
 
@@ -99,10 +98,7 @@ public struct ObjectId : IComparable<ObjectId>, IEquatable<ObjectId>, IConvertib
     /// <summary>
     /// Gets an instance of ObjectId where the value is empty.
     /// </summary>
-    public static ObjectId Empty
-    {
-        get { return s_emptyInstance; }
-    }
+    public static ObjectId Empty { get; } = default(ObjectId);
 
     /// <summary>
     /// Gets the timestamp.

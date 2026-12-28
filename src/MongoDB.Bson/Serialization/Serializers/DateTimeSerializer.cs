@@ -25,12 +25,10 @@ namespace MongoDB.Bson.Serialization.Serializers;
 public sealed class DateTimeSerializer : StructSerializerBase<DateTime>, IRepresentationConfigurable<DateTimeSerializer>
 {
     #region static
-    private static readonly DateTimeSerializer s_instance = new DateTimeSerializer();
-
     /// <summary>
     /// Gets the default DateTimeSerializer.
     /// </summary>
-    public static DateTimeSerializer Instance => s_instance;
+    public static DateTimeSerializer Instance { get; } = new DateTimeSerializer();
     #endregion
 
     private static class Flags
@@ -39,14 +37,7 @@ public sealed class DateTimeSerializer : StructSerializerBase<DateTime>, IRepres
         public const long Ticks = 2;
     }
 
-    private static readonly DateTimeSerializer s_dateOnlyInstance = new DateTimeSerializer(true);
-    private static readonly DateTimeSerializer s_localInstance = new DateTimeSerializer(DateTimeKind.Local);
-    private static readonly DateTimeSerializer s_utcInstance = new DateTimeSerializer(DateTimeKind.Utc);
-
-    private readonly bool _dateOnly;
     private readonly SerializerHelper _helper;
-    private readonly DateTimeKind _kind;
-    private readonly BsonType _representation;
     private readonly RepresentationConverter _converter;
 
     /// <summary>
@@ -119,9 +110,9 @@ public sealed class DateTimeSerializer : StructSerializerBase<DateTime>, IRepres
                 throw new ArgumentException(message);
         }
 
-        _dateOnly = dateOnly;
-        _kind = kind;
-        _representation = representation;
+        DateOnly = dateOnly;
+        Kind = kind;
+        Representation = representation;
         _converter = new RepresentationConverter(false, false);
 
         _helper = new SerializerHelper
@@ -134,27 +125,27 @@ public sealed class DateTimeSerializer : StructSerializerBase<DateTime>, IRepres
     /// <summary>
     /// Gets an instance of DateTimeSerializer with DateOnly=true.
     /// </summary>
-    public static DateTimeSerializer DateOnlyInstance => s_dateOnlyInstance;
+    public static DateTimeSerializer DateOnlyInstance { get; } = new DateTimeSerializer(true);
 
     /// <summary>
     /// Gets an instance of DateTimeSerializer with Kind=Local.
     /// </summary>
-    public static DateTimeSerializer LocalInstance => s_localInstance;
+    public static DateTimeSerializer LocalInstance { get; } = new DateTimeSerializer(DateTimeKind.Local);
 
     /// <summary>
     /// Gets an instance of DateTimeSerializer with Kind=Utc.
     /// </summary>
-    public static DateTimeSerializer UtcInstance => s_utcInstance;
+    public static DateTimeSerializer UtcInstance { get; } = new DateTimeSerializer(DateTimeKind.Utc);
 
     /// <summary>
     /// Gets whether this DateTime consists of a Date only.
     /// </summary>
-    public bool DateOnly => _dateOnly;
+    public bool DateOnly { get; }
 
     /// <summary>
     /// Gets the DateTimeKind (Local, Unspecified or Utc).
     /// </summary>
-    public DateTimeKind Kind => _kind;
+    public DateTimeKind Kind { get; }
 
     /// <summary>
     /// Gets the external representation.
@@ -162,7 +153,7 @@ public sealed class DateTimeSerializer : StructSerializerBase<DateTime>, IRepres
     /// <value>
     /// The representation.
     /// </value>
-    public BsonType Representation => _representation;
+    public BsonType Representation { get; }
 
     /// <summary>
     /// Deserializes a value.
@@ -212,7 +203,7 @@ public sealed class DateTimeSerializer : StructSerializerBase<DateTime>, IRepres
                 break;
 
             case BsonType.String:
-                if (_dateOnly)
+                if (DateOnly)
                 {
                     value = DateTime.SpecifyKind(DateTime.ParseExact(bsonReader.ReadString(), "yyyy-MM-dd", null), DateTimeKind.Utc);
                 }
@@ -226,21 +217,21 @@ public sealed class DateTimeSerializer : StructSerializerBase<DateTime>, IRepres
                 throw CreateCannotDeserializeFromBsonTypeException(bsonType);
         }
 
-        if (_dateOnly)
+        if (DateOnly)
         {
             if (value.TimeOfDay != TimeSpan.Zero)
             {
                 throw new FormatException("TimeOfDay component for DateOnly DateTime value is not zero.");
             }
-            value = DateTime.SpecifyKind(value, _kind); // not ToLocalTime or ToUniversalTime!
+            value = DateTime.SpecifyKind(value, Kind); // not ToLocalTime or ToUniversalTime!
         }
         else
         {
-            switch (_kind)
+            switch (Kind)
             {
                 case DateTimeKind.Local:
                 case DateTimeKind.Unspecified:
-                    value = DateTime.SpecifyKind(BsonUtils.ToLocalTime(value), _kind);
+                    value = DateTime.SpecifyKind(BsonUtils.ToLocalTime(value), Kind);
                     break;
                 case DateTimeKind.Utc:
                     value = BsonUtils.ToUniversalTime(value);
@@ -259,9 +250,9 @@ public sealed class DateTimeSerializer : StructSerializerBase<DateTime>, IRepres
         return
             base.Equals(obj) &&
             obj is DateTimeSerializer other &&
-            _dateOnly.Equals(other._dateOnly) &&
-            _kind.Equals(other._kind) &&
-            _representation.Equals(other._representation);
+            DateOnly.Equals(other.DateOnly) &&
+            Kind.Equals(other.Kind) &&
+            Representation.Equals(other.Representation);
     }
 
     /// <inheritdoc/>
@@ -278,7 +269,7 @@ public sealed class DateTimeSerializer : StructSerializerBase<DateTime>, IRepres
         var bsonWriter = context.Writer;
 
         DateTime utcDateTime;
-        if (_dateOnly)
+        if (DateOnly)
         {
             if (value.TimeOfDay != TimeSpan.Zero)
             {
@@ -292,7 +283,7 @@ public sealed class DateTimeSerializer : StructSerializerBase<DateTime>, IRepres
         }
         var millisecondsSinceEpoch = BsonUtils.ToMillisecondsSinceEpoch(utcDateTime);
 
-        switch (_representation)
+        switch (Representation)
         {
             case BsonType.DateTime:
                 bsonWriter.WriteDateTime(millisecondsSinceEpoch);
@@ -310,7 +301,7 @@ public sealed class DateTimeSerializer : StructSerializerBase<DateTime>, IRepres
                 break;
 
             case BsonType.String:
-                if (_dateOnly)
+                if (DateOnly)
                 {
                     bsonWriter.WriteString(value.ToString("yyyy-MM-dd"));
                 }
@@ -331,7 +322,7 @@ public sealed class DateTimeSerializer : StructSerializerBase<DateTime>, IRepres
                 break;
 
             default:
-                var message = string.Format("'{0}' is not a valid DateTime representation.", _representation);
+                var message = string.Format("'{0}' is not a valid DateTime representation.", Representation);
                 throw new BsonSerializationException(message);
         }
     }
@@ -345,13 +336,13 @@ public sealed class DateTimeSerializer : StructSerializerBase<DateTime>, IRepres
     /// </returns>
     public DateTimeSerializer WithDateOnly(bool dateOnly)
     {
-        if (dateOnly == _dateOnly)
+        if (dateOnly == DateOnly)
         {
             return this;
         }
         else
         {
-            return new DateTimeSerializer(dateOnly, _representation);
+            return new DateTimeSerializer(dateOnly, Representation);
         }
     }
 
@@ -365,7 +356,7 @@ public sealed class DateTimeSerializer : StructSerializerBase<DateTime>, IRepres
     /// </returns>
     public DateTimeSerializer WithDateOnly(bool dateOnly, BsonType representation)
     {
-        if (dateOnly == _dateOnly && representation == _representation)
+        if (dateOnly == DateOnly && representation == Representation)
         {
             return this;
         }
@@ -384,13 +375,13 @@ public sealed class DateTimeSerializer : StructSerializerBase<DateTime>, IRepres
     /// </returns>
     public DateTimeSerializer WithKind(DateTimeKind kind)
     {
-        if (kind == _kind && _dateOnly == false)
+        if (kind == Kind && DateOnly == false)
         {
             return this;
         }
         else
         {
-            return new DateTimeSerializer(kind, _representation);
+            return new DateTimeSerializer(kind, Representation);
         }
     }
 
@@ -404,7 +395,7 @@ public sealed class DateTimeSerializer : StructSerializerBase<DateTime>, IRepres
     /// </returns>
     public DateTimeSerializer WithKind(DateTimeKind kind, BsonType representation)
     {
-        if (kind == _kind && representation == _representation && _dateOnly == false)
+        if (kind == Kind && representation == Representation && DateOnly == false)
         {
             return this;
         }
@@ -421,19 +412,19 @@ public sealed class DateTimeSerializer : StructSerializerBase<DateTime>, IRepres
     /// <returns>The reconfigured serializer.</returns>
     public DateTimeSerializer WithRepresentation(BsonType representation)
     {
-        if (representation == _representation)
+        if (representation == Representation)
         {
             return this;
         }
         else
         {
-            if (_dateOnly)
+            if (DateOnly)
             {
-                return new DateTimeSerializer(_dateOnly, representation);
+                return new DateTimeSerializer(DateOnly, representation);
             }
             else
             {
-                return new DateTimeSerializer(_kind, representation);
+                return new DateTimeSerializer(Kind, representation);
             }
         }
     }

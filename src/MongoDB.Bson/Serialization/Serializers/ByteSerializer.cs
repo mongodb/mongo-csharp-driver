@@ -24,15 +24,11 @@ namespace MongoDB.Bson.Serialization.Serializers;
 public sealed class ByteSerializer : StructSerializerBase<byte>, IRepresentationConfigurable<ByteSerializer>
 {
     #region static
-    private static readonly ByteSerializer s_instance = new();
-
     /// <summary>
     /// Gets a cached instance of a default ByteSerializer.
     /// </summary>
-    public static ByteSerializer Instance => s_instance;
+    public static ByteSerializer Instance { get; } = new();
     #endregion
-
-    private readonly BsonType _representation;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ByteSerializer"/> class.
@@ -61,7 +57,7 @@ public sealed class ByteSerializer : StructSerializerBase<byte>, IRepresentation
                 throw new ArgumentException(message);
         }
 
-        _representation = representation;
+        Representation = representation;
     }
 
     /// <summary>
@@ -70,10 +66,7 @@ public sealed class ByteSerializer : StructSerializerBase<byte>, IRepresentation
     /// <value>
     /// The representation.
     /// </value>
-    public BsonType Representation
-    {
-        get { return _representation; }
-    }
+    public BsonType Representation { get; }
 
     /// <summary>
     /// Deserializes a value.
@@ -141,7 +134,7 @@ public sealed class ByteSerializer : StructSerializerBase<byte>, IRepresentation
         return
             base.Equals(obj) &&
             obj is ByteSerializer other &&
-            _representation.Equals(other._representation);
+            Representation.Equals(other.Representation);
     }
 
     /// <inheritdoc/>
@@ -157,7 +150,7 @@ public sealed class ByteSerializer : StructSerializerBase<byte>, IRepresentation
     {
         var bsonWriter = context.Writer;
 
-        switch (_representation)
+        switch (Representation)
         {
             case BsonType.Binary:
                 bsonWriter.WriteBytes(new byte[] { value });
@@ -176,7 +169,7 @@ public sealed class ByteSerializer : StructSerializerBase<byte>, IRepresentation
                 break;
 
             default:
-                var message = string.Format("'{0}' is not a valid Byte representation.", _representation);
+                var message = string.Format("'{0}' is not a valid Byte representation.", Representation);
                 throw new BsonSerializationException(message);
         }
     }
@@ -188,7 +181,7 @@ public sealed class ByteSerializer : StructSerializerBase<byte>, IRepresentation
     /// <returns>The reconfigured serializer.</returns>
     public ByteSerializer WithRepresentation(BsonType representation)
     {
-        if (representation == _representation)
+        if (representation == Representation)
         {
             return this;
         }

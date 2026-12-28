@@ -31,7 +31,6 @@ namespace MongoDB.Bson.Serialization.IdGenerators;
 /// </summary>
 public class AscendingGuidGenerator : IIdGenerator
 {
-    private static readonly AscendingGuidGenerator s_instance = new AscendingGuidGenerator();
     private static readonly byte[] s_random;
     private static int s_increment;
 
@@ -47,10 +46,7 @@ public class AscendingGuidGenerator : IIdGenerator
     /// <summary>
     /// Gets an instance of AscendingGuidGenerator.
     /// </summary>
-    public static AscendingGuidGenerator Instance
-    {
-        get { return s_instance; }
-    }
+    public static AscendingGuidGenerator Instance { get; } = new AscendingGuidGenerator();
 
     /// <summary>
     /// Generates an ascending Guid for a document. Consecutive invocations

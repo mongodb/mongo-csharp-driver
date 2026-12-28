@@ -135,10 +135,6 @@ public class SerializerHelper
     {
         private static readonly long[] s_validFlags = Enumerable.Range(0, 64).Select(i => 1L << i).ToArray();
 
-        private readonly string _elementName;
-        private readonly long _flag;
-        private readonly bool _isOptional;
-
         // constuctors
         /// <summary>
         /// Initializes a new instance of the <see cref="Member" /> class.
@@ -160,9 +156,9 @@ public class SerializerHelper
                 throw new ArgumentException(string.Format("Invalid member flag: {0:x}.", flag));
             }
 
-            _elementName = elementName;
-            _flag = flag;
-            _isOptional = isOptional;
+            ElementName = elementName;
+            Flag = flag;
+            IsOptional = isOptional;
         }
 
         /// <summary>
@@ -171,10 +167,7 @@ public class SerializerHelper
         /// <value>
         /// The flag.
         /// </value>
-        public long Flag
-        {
-            get { return _flag; }
-        }
+        public long Flag { get; }
 
         /// <summary>
         /// Gets the name of the element.
@@ -182,18 +175,12 @@ public class SerializerHelper
         /// <value>
         /// The name of the element.
         /// </value>
-        public string ElementName
-        {
-            get { return _elementName; }
-        }
+        public string ElementName { get; }
 
         /// <summary>
         /// Gets a value indicating whether this member is optional.
         /// </summary>
         /// <value>Whether this member is optional.</value>
-        public bool IsOptional
-        {
-            get { return _isOptional; }
-        }
+        public bool IsOptional { get; }
     }
 }

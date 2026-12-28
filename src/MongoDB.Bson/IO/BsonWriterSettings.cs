@@ -23,9 +23,6 @@ namespace MongoDB.Bson.IO;
 /// </summary>
 public abstract class BsonWriterSettings
 {
-    private bool _isFrozen;
-    private int _maxSerializationDepth = BsonSerializationDomain.Default.BsonDefaults.MaxSerializationDepth;
-
     /// <summary>
     /// Initializes a new instance of the BsonWriterSettings class.
     /// </summary>
@@ -36,23 +33,19 @@ public abstract class BsonWriterSettings
     /// <summary>
     /// Gets whether the settings are frozen.
     /// </summary>
-    public bool IsFrozen
-    {
-        get { return _isFrozen; }
-    }
+    public bool IsFrozen { get; private set; }
 
     /// <summary>
     /// Gets or sets the max serialization depth allowed (used to detect circular references).
     /// </summary>
     public int MaxSerializationDepth
     {
-        get { return _maxSerializationDepth; }
-        set
+        get; set
         {
-            if (_isFrozen) { ThrowFrozenException(); }
-            _maxSerializationDepth = value;
+            if (IsFrozen) { ThrowFrozenException(); }
+            field = value;
         }
-    }
+    } = BsonSerializationDomain.Default.BsonDefaults.MaxSerializationDepth;
 
     /// <summary>
     /// Creates a clone of the settings.
@@ -69,7 +62,7 @@ public abstract class BsonWriterSettings
     /// <returns>The frozen settings.</returns>
     public BsonWriterSettings Freeze()
     {
-        _isFrozen = true;
+        IsFrozen = true;
         return this;
     }
 
@@ -79,7 +72,7 @@ public abstract class BsonWriterSettings
     /// <returns>A frozen copy of the settings.</returns>
     public BsonWriterSettings FrozenCopy()
     {
-        if (_isFrozen)
+        if (IsFrozen)
         {
             return this;
         }
