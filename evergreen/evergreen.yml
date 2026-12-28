@@ -415,10 +415,10 @@ functions:
         script: |
           ${PREPARE_SHELL}
           . ${DRIVERS_TOOLS}/.evergreen/ensure-uv.sh
-          ensure_uv || exit 0
+          ensure_uv || exit 1
           uv run --project "${DRIVERS_TOOLS}/.evergreen" python "${DRIVERS_TOOLS}/.evergreen/mongodl.py" \
             --component archive --version latest --only "**/bin/mongocryptd" --strip-path-components 1 \
-            --out "${DRIVERS_TOOLS}/mongodb" --empty-is-error || echo "Unable to download mongocryptd"
+            --out "${DRIVERS_TOOLS}/mongodb" --empty-is-error || { echo "Unable to download mongocryptd"; exit 1; }
           ls -l "${MONGODB_BINARIES}" || true
 
   print-dsc-server-version:
