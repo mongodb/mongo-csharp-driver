@@ -838,8 +838,9 @@ public static class MongoQueryable
     /// An <see cref="IQueryable{TResult}" /> that contains elements of type <typeparamref name="TResult" /> obtained by performing a left outer join on two sequences.
     /// </returns>
     /// <remarks>
-    /// <paramref name="inner" /> must be a bare collection. A non-collection inner sequence (one carrying
-    /// additional query operators such as Where, OrderBy, Skip, or Take) is not supported and throws
+    /// <paramref name="inner" /> must be a collection optionally followed by Where or OfType. When it is filtered it is translated
+    /// to a $lookup that combines localField/foreignField with a pipeline, which requires MongoDB 5.0 or later.
+    /// Other query operators (such as OrderBy, Skip, or Take) are not supported and throw
     /// <see cref="ExpressionNotSupportedException" /> during translation.
     /// </remarks>
     public static IQueryable<TResult> LeftJoin<TOuter, TInner, TKey, TResult>(this IQueryable<TOuter> outer, IQueryable<TInner> inner, Expression<Func<TOuter, TKey>> outerKeySelector, Expression<Func<TInner, TKey>> innerKeySelector, Expression<Func<TOuter, TInner, TResult>> resultSelector)
