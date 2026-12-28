@@ -93,13 +93,24 @@ internal class TranslationContext : IHasSerializationDomain
 
     internal static Expression GetUltimateSource(Expression expression)
     {
+        if (TryGetUltimateSource(expression, out var ultimateSource))
+        {
+            return ultimateSource;
+        }
+
+        throw new ArgumentException($"No ultimate source found: {expression}.");
+    }
+
+    internal static bool TryGetUltimateSource(Expression expression, out Expression ultimateSource)
+    {
         if (expression is ConstantExpression constantExpression &&
             constantExpression.Value is IQueryable queryable &&
             queryable.Provider is IMongoQueryProvider provider &&
             queryable.Expression is ConstantExpression queryableConstantExpression &&
             queryableConstantExpression.Value == constantExpression.Value)
         {
-            return expression;
+            ultimateSource = expression;
+            return true;
         }
 
         if (expression is MethodCallExpression methodCallExpression &&
@@ -119,11 +130,12 @@ internal class TranslationContext : IHasSerializationDomain
                 sourceParameterType == typeof(IOrderedQueryable) ||
                 sourceParameterType == typeof(IOrderedQueryable<>))
             {
-                return GetUltimateSource(methodCallExpression.Arguments[0]);
+                return TryGetUltimateSource(methodCallExpression.Arguments[0], out ultimateSource);
             }
         }
 
-        throw new ArgumentException($"No ultimate source found: {expression}.");
+        ultimateSource = null;
+        return false;
     }
     #endregion
 

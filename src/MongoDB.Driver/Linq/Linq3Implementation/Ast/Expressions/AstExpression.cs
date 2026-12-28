@@ -112,8 +112,8 @@ internal abstract class AstExpression : AstNode
     public static AstExpression And(params AstExpression[] args)
     {
         Ensure.IsNotNull(args, nameof(args));
-        Ensure.That(args.Length > 0, "args cannot be empty.", nameof(args));
-        Ensure.That(!args.Contains(null), "args cannot contain null.", nameof(args));
+        Ensure.That(args.Length > 0, $"{nameof(args)} cannot be empty.", nameof(args));
+        Ensure.That(!args.Contains(null), $"{nameof(args)} cannot contain null.", nameof(args));
 
         if (AllArgsAreConstantBools(args, out var values))
         {
@@ -148,8 +148,8 @@ internal abstract class AstExpression : AstNode
     public static AstExpression BitAnd(params AstExpression[] args)
     {
         Ensure.IsNotNull(args, nameof(args));
-        Ensure.That(args.Length > 0, "args cannot be empty.", nameof(args));
-        Ensure.That(!args.Contains(null), "args cannot contain null.", nameof(args));
+        Ensure.That(args.Length > 0, $"{nameof(args)} cannot be empty.", nameof(args));
+        Ensure.That(!args.Contains(null), $"{nameof(args)} cannot contain null.", nameof(args));
 
         var flattenedArgs = FlattenNaryArgs(args, AstNaryOperator.BitAnd);
         return new AstNaryExpression(AstNaryOperator.BitAnd, flattenedArgs);
@@ -164,8 +164,8 @@ internal abstract class AstExpression : AstNode
     public static AstExpression BitOr(params AstExpression[] args)
     {
         Ensure.IsNotNull(args, nameof(args));
-        Ensure.That(args.Length > 0, "args cannot be empty.", nameof(args));
-        Ensure.That(!args.Contains(null), "args cannot contain null.", nameof(args));
+        Ensure.That(args.Length > 0, $"{nameof(args)} cannot be empty.", nameof(args));
+        Ensure.That(!args.Contains(null), $"{nameof(args)} cannot contain null.", nameof(args));
 
         var flattenedArgs = FlattenNaryArgs(args, AstNaryOperator.BitOr);
         return new AstNaryExpression(AstNaryOperator.BitOr, flattenedArgs);
@@ -174,8 +174,8 @@ internal abstract class AstExpression : AstNode
     public static AstExpression BitXor(params AstExpression[] args)
     {
         Ensure.IsNotNull(args, nameof(args));
-        Ensure.That(args.Length > 0, "args cannot be empty.", nameof(args));
-        Ensure.That(!args.Contains(null), "args cannot contain null.", nameof(args));
+        Ensure.That(args.Length > 0, $"{nameof(args)} cannot be empty.", nameof(args));
+        Ensure.That(!args.Contains(null), $"{nameof(args)} cannot contain null.", nameof(args));
 
         var flattenedArgs = FlattenNaryArgs(args, AstNaryOperator.BitXor);
         return new AstNaryExpression(AstNaryOperator.BitXor, flattenedArgs);
@@ -690,8 +690,8 @@ internal abstract class AstExpression : AstNode
     public static AstExpression Or(params AstExpression[] args)
     {
         Ensure.IsNotNull(args, nameof(args));
-        Ensure.That(args.Length > 0, "args cannot be empty.", nameof(args));
-        Ensure.That(!args.Contains(null), "args cannot contain null.", nameof(args));
+        Ensure.That(args.Length > 0, $"{nameof(args)} cannot be empty.", nameof(args));
+        Ensure.That(!args.Contains(null), $"{nameof(args)} cannot contain null.", nameof(args));
 
         var flattenedArgs = FlattenNaryArgs(args, AstNaryOperator.Or);
         return new AstNaryExpression(AstNaryOperator.Or, flattenedArgs);

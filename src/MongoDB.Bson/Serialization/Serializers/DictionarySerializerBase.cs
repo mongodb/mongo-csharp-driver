@@ -37,10 +37,7 @@ public abstract class DictionarySerializerBase<TDictionary> :
         public const long Value = 2;
     }
 
-    private readonly DictionaryRepresentation _dictionaryRepresentation;
     private readonly SerializerHelper _helper;
-    private readonly IBsonSerializer _keySerializer;
-    private readonly IBsonSerializer _valueSerializer;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DictionarySerializerBase{TDictionary}"/> class.
@@ -72,9 +69,9 @@ public abstract class DictionarySerializerBase<TDictionary> :
     /// <param name="valueSerializer">The value serializer.</param>
     public DictionarySerializerBase(DictionaryRepresentation dictionaryRepresentation, IBsonSerializer keySerializer, IBsonSerializer valueSerializer)
     {
-        _dictionaryRepresentation = dictionaryRepresentation;
-        _keySerializer = keySerializer;
-        _valueSerializer = valueSerializer;
+        DictionaryRepresentation = dictionaryRepresentation;
+        KeySerializer = keySerializer;
+        ValueSerializer = valueSerializer;
 
         _helper = new SerializerHelper
         (
@@ -89,10 +86,7 @@ public abstract class DictionarySerializerBase<TDictionary> :
     /// <value>
     /// The dictionary representation.
     /// </value>
-    public DictionaryRepresentation DictionaryRepresentation
-    {
-        get { return _dictionaryRepresentation; }
-    }
+    public DictionaryRepresentation DictionaryRepresentation { get; }
 
     /// <summary>
     /// Gets the key serializer.
@@ -100,10 +94,7 @@ public abstract class DictionarySerializerBase<TDictionary> :
     /// <value>
     /// The key serializer.
     /// </value>
-    public IBsonSerializer KeySerializer
-    {
-        get { return _keySerializer; }
-    }
+    public IBsonSerializer KeySerializer { get; }
 
     /// <summary>
     /// Gets the value serializer.
@@ -111,10 +102,7 @@ public abstract class DictionarySerializerBase<TDictionary> :
     /// <value>
     /// The value serializer.
     /// </value>
-    public IBsonSerializer ValueSerializer
-    {
-        get { return _valueSerializer; }
-    }
+    public IBsonSerializer ValueSerializer { get; }
 
     /// <inheritdoc/>
     public override bool Equals(object obj)
@@ -124,9 +112,9 @@ public abstract class DictionarySerializerBase<TDictionary> :
         return
             base.Equals(obj) &&
             obj is DictionarySerializerBase<TDictionary> other &&
-            _dictionaryRepresentation.Equals(other._dictionaryRepresentation) &&
-            object.Equals(_keySerializer, other._keySerializer) &&
-            object.Equals(_valueSerializer, other._valueSerializer);
+            DictionaryRepresentation.Equals(other.DictionaryRepresentation) &&
+            object.Equals(KeySerializer, other.KeySerializer) &&
+            object.Equals(ValueSerializer, other.ValueSerializer);
     }
 
     /// <inheritdoc/>
@@ -135,7 +123,7 @@ public abstract class DictionarySerializerBase<TDictionary> :
     /// <inheritdoc/>
     public bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo)
     {
-        if (_dictionaryRepresentation != DictionaryRepresentation.Document)
+        if (DictionaryRepresentation != DictionaryRepresentation.Document)
         {
             serializationInfo = null;
             return false;
@@ -143,8 +131,8 @@ public abstract class DictionarySerializerBase<TDictionary> :
 
         serializationInfo = new BsonSerializationInfo(
             memberName,
-            _valueSerializer,
-            _valueSerializer.ValueType);
+            ValueSerializer,
+            ValueSerializer.ValueType);
         return true;
     }
 
@@ -179,7 +167,7 @@ public abstract class DictionarySerializerBase<TDictionary> :
     {
         var bsonWriter = context.Writer;
 
-        switch (_dictionaryRepresentation)
+        switch (DictionaryRepresentation)
         {
             case DictionaryRepresentation.Document:
                 SerializeDocumentRepresentation(context, value);
@@ -194,7 +182,7 @@ public abstract class DictionarySerializerBase<TDictionary> :
                 break;
 
             default:
-                var message = string.Format("'{0}' is not a valid IDictionary representation.", _dictionaryRepresentation);
+                var message = string.Format("'{0}' is not a valid IDictionary representation.", DictionaryRepresentation);
                 throw new BsonSerializationException(message);
         }
     }
@@ -221,8 +209,8 @@ public abstract class DictionarySerializerBase<TDictionary> :
             {
                 case BsonType.Array:
                     bsonReader.ReadStartArray();
-                    key = _keySerializer.Deserialize(context);
-                    value = _valueSerializer.Deserialize(context);
+                    key = KeySerializer.Deserialize(context);
+                    value = ValueSerializer.Deserialize(context);
                     bsonReader.ReadEndArray();
                     break;
 
@@ -233,8 +221,8 @@ public abstract class DictionarySerializerBase<TDictionary> :
                     {
                         switch (flag)
                         {
-                            case Flags.Key: key = _keySerializer.Deserialize(context); break;
-                            case Flags.Value: value = _valueSerializer.Deserialize(context); break;
+                            case Flags.Key: key = KeySerializer.Deserialize(context); break;
+                            case Flags.Value: value = ValueSerializer.Deserialize(context); break;
                         }
                     });
                     break;
@@ -258,7 +246,7 @@ public abstract class DictionarySerializerBase<TDictionary> :
         while (bsonReader.ReadBsonType() != BsonType.EndOfDocument)
         {
             var key = DeserializeKeyString(bsonReader.ReadName());
-            var value = _valueSerializer.Deserialize(context);
+            var value = ValueSerializer.Deserialize(context);
             dictionary.Add(key, value);
         }
         bsonReader.ReadEndDocument();
@@ -273,7 +261,7 @@ public abstract class DictionarySerializerBase<TDictionary> :
             var context = BsonDeserializationContext.CreateRoot(keyReader);
             keyReader.ReadStartDocument();
             keyReader.ReadName("k");
-            var key = _keySerializer.Deserialize(context);
+            var key = KeySerializer.Deserialize(context);
             keyReader.ReadEndDocument();
             return key;
         }
@@ -286,8 +274,8 @@ public abstract class DictionarySerializerBase<TDictionary> :
         foreach (DictionaryEntry dictionaryEntry in value)
         {
             bsonWriter.WriteStartArray();
-            _keySerializer.Serialize(context, dictionaryEntry.Key);
-            _valueSerializer.Serialize(context, dictionaryEntry.Value);
+            KeySerializer.Serialize(context, dictionaryEntry.Key);
+            ValueSerializer.Serialize(context, dictionaryEntry.Value);
             bsonWriter.WriteEndArray();
         }
         bsonWriter.WriteEndArray();
@@ -301,9 +289,9 @@ public abstract class DictionarySerializerBase<TDictionary> :
         {
             bsonWriter.WriteStartDocument();
             bsonWriter.WriteName("k");
-            _keySerializer.Serialize(context, dictionaryEntry.Key);
+            KeySerializer.Serialize(context, dictionaryEntry.Key);
             bsonWriter.WriteName("v");
-            _valueSerializer.Serialize(context, dictionaryEntry.Value);
+            ValueSerializer.Serialize(context, dictionaryEntry.Value);
             bsonWriter.WriteEndDocument();
         }
         bsonWriter.WriteEndArray();
@@ -316,7 +304,7 @@ public abstract class DictionarySerializerBase<TDictionary> :
         foreach (DictionaryEntry dictionaryEntry in value)
         {
             bsonWriter.WriteName(SerializeKeyString(dictionaryEntry.Key));
-            _valueSerializer.Serialize(context, dictionaryEntry.Value);
+            ValueSerializer.Serialize(context, dictionaryEntry.Value);
         }
         bsonWriter.WriteEndDocument();
     }
@@ -329,7 +317,7 @@ public abstract class DictionarySerializerBase<TDictionary> :
             var context = BsonSerializationContext.CreateRoot(keyWriter);
             keyWriter.WriteStartDocument();
             keyWriter.WriteName("k");
-            _keySerializer.Serialize(context, key);
+            KeySerializer.Serialize(context, key);
             keyWriter.WriteEndDocument();
         }
 
@@ -362,7 +350,6 @@ public abstract class DictionarySerializerBase<TDictionary, TKey, TValue> :
         public const long Value = 2;
     }
 
-    private readonly DictionaryRepresentation _dictionaryRepresentation;
     private readonly SerializerHelper _helper;
     private protected readonly Lazy<IBsonSerializer<TKey>> _lazyKeySerializer;
     private protected readonly Lazy<IBsonSerializer<TValue>> _lazyValueSerializer;
@@ -433,7 +420,7 @@ public abstract class DictionarySerializerBase<TDictionary, TKey, TValue> :
         Lazy<IBsonSerializer<TKey>> lazyKeySerializer,
         Lazy<IBsonSerializer<TValue>> lazyValueSerializer)
     {
-        _dictionaryRepresentation = dictionaryRepresentation;
+        DictionaryRepresentation = dictionaryRepresentation;
         _lazyKeySerializer = lazyKeySerializer;
         _lazyValueSerializer = lazyValueSerializer;
 
@@ -450,10 +437,7 @@ public abstract class DictionarySerializerBase<TDictionary, TKey, TValue> :
     /// <value>
     /// The dictionary representation.
     /// </value>
-    public DictionaryRepresentation DictionaryRepresentation
-    {
-        get { return _dictionaryRepresentation; }
-    }
+    public DictionaryRepresentation DictionaryRepresentation { get; }
 
     /// <summary>
     /// Gets the key serializer.
@@ -485,7 +469,7 @@ public abstract class DictionarySerializerBase<TDictionary, TKey, TValue> :
         return
             base.Equals(obj) &&
             obj is DictionarySerializerBase<TDictionary, TKey, TValue> other &&
-            _dictionaryRepresentation.Equals(other._dictionaryRepresentation) &&
+            DictionaryRepresentation.Equals(other.DictionaryRepresentation) &&
             object.Equals(_lazyKeySerializer.Value, other._lazyKeySerializer.Value) &&
             object.Equals(_lazyValueSerializer.Value, other._lazyValueSerializer.Value);
     }
@@ -496,13 +480,13 @@ public abstract class DictionarySerializerBase<TDictionary, TKey, TValue> :
     /// <inheritdoc/>
     public bool TryGetItemSerializationInfo(out BsonSerializationInfo serializationInfo)
     {
-        if (_dictionaryRepresentation == DictionaryRepresentation.Document && !IsNumericType(typeof(TKey)))
+        if (DictionaryRepresentation == DictionaryRepresentation.Document && !IsNumericType(typeof(TKey)))
         {
             serializationInfo = null;
             return false;
         }
 
-        var representation = _dictionaryRepresentation == DictionaryRepresentation.ArrayOfArrays
+        var representation = DictionaryRepresentation == DictionaryRepresentation.ArrayOfArrays
             ? BsonType.Array
             : BsonType.Document;
         var keySerializer = _lazyKeySerializer.Value;
@@ -524,7 +508,7 @@ public abstract class DictionarySerializerBase<TDictionary, TKey, TValue> :
     /// <inheritdoc/>
     public bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo)
     {
-        if (_dictionaryRepresentation != DictionaryRepresentation.Document)
+        if (DictionaryRepresentation != DictionaryRepresentation.Document)
         {
             serializationInfo = null;
             return false;
@@ -569,7 +553,7 @@ public abstract class DictionarySerializerBase<TDictionary, TKey, TValue> :
     {
         var bsonWriter = context.Writer;
 
-        switch (_dictionaryRepresentation)
+        switch (DictionaryRepresentation)
         {
             case DictionaryRepresentation.Document:
                 SerializeDocumentRepresentation(context, value);
@@ -585,7 +569,7 @@ public abstract class DictionarySerializerBase<TDictionary, TKey, TValue> :
 
             default:
                 var message = string.Format("'{0}' is not a valid IDictionary<{1}, {2}> representation.",
-                    _dictionaryRepresentation,
+                    DictionaryRepresentation,
                     BsonUtils.GetFriendlyTypeName(typeof(TKey)),
                     BsonUtils.GetFriendlyTypeName(typeof(TValue)));
                 throw new BsonSerializationException(message);

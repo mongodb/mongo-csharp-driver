@@ -29,8 +29,8 @@ internal sealed class AstAndFilter : AstFilter
     public AstAndFilter(IEnumerable<AstFilter> filters)
     {
         _filters = Ensure.IsNotNull(filters, nameof(filters)).AsReadOnlyList();
-        Ensure.That(_filters.Count > 0, "filters cannot be empty.", nameof(filters));
-        Ensure.That(!_filters.Contains(null), "filters cannot contain null.", nameof(filters));
+        Ensure.That(_filters.Count > 0, $"{nameof(filters)} cannot be empty.", nameof(filters));
+        Ensure.That(!_filters.Contains(null), $"{nameof(filters)} cannot contain null.", nameof(filters));
     }
 
     public IReadOnlyList<AstFilter> Filters => _filters;

@@ -27,7 +27,6 @@ namespace MongoDB.Driver.Tests;
 
 internal class MockOperationExecutor : IOperationExecutor
 {
-    private IMongoClient _client;
     private readonly Queue<object> _calls;
     private readonly Queue<object> _results;
 
@@ -37,11 +36,7 @@ internal class MockOperationExecutor : IOperationExecutor
         _results = new Queue<object>();
     }
 
-    public IMongoClient Client
-    {
-        get { return _client; }
-        set { _client = value; }
-    }
+    public IMongoClient Client { get; set; }
 
     public void Dispose()
     {
@@ -197,7 +192,7 @@ internal class MockOperationExecutor : IOperationExecutor
         var coreServerSession = new CoreServerSession();
         var coreSession = new CoreSession(cluster, coreServerSession, options.ToCore(isImplicit: true));
         var coreSessionHandle = new CoreSessionHandle(coreSession);
-        return new ClientSessionHandle(_client, options, coreSessionHandle);
+        return new ClientSessionHandle(Client, options, coreSessionHandle);
     }
 
     public class ReadCall<TResult>

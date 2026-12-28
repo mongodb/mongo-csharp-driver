@@ -30,7 +30,7 @@ internal sealed class AstNorFilter : AstFilter
     {
         _filters = Ensure.IsNotNull(filters, nameof(filters)).AsReadOnlyList();
         Ensure.That(_filters.Count > 0, "filter cannot be empty.", nameof(filters));
-        Ensure.That(!_filters.Contains(null), "filters cannot contain null.", nameof(filters));
+        Ensure.That(!_filters.Contains(null), $"{nameof(filters)} cannot contain null.", nameof(filters));
     }
 
     public IReadOnlyList<AstFilter> Filters => _filters;

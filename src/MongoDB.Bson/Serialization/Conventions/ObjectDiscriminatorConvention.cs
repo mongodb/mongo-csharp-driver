@@ -26,9 +26,6 @@ namespace MongoDB.Bson.Serialization.Conventions;
 /// </summary>
 public class ObjectDiscriminatorConvention : IDiscriminatorConvention, IHasSerializationDomain
 {
-    private static readonly ObjectDiscriminatorConvention s_instance = new ObjectDiscriminatorConvention("_t");
-
-    private readonly string _elementName;
     private readonly IBsonSerializationDomain _serializationDomain;
 
     /// <summary>
@@ -56,24 +53,18 @@ public class ObjectDiscriminatorConvention : IDiscriminatorConvention, IHasSeria
         }
 
         _serializationDomain = serializationDomain;
-        _elementName = elementName;
+        ElementName = elementName;
     }
 
     /// <summary>
     /// Gets an instance of the ObjectDiscriminatorConvention.
     /// </summary>
-    public static ObjectDiscriminatorConvention Instance
-    {
-        get { return s_instance; }
-    }
+    public static ObjectDiscriminatorConvention Instance { get; } = new ObjectDiscriminatorConvention("_t");
 
     /// <summary>
     /// Gets the discriminator element name.
     /// </summary>
-    public string ElementName
-    {
-        get { return _elementName; }
-    }
+    public string ElementName { get; }
 
     IBsonSerializationDomain IHasSerializationDomain.SerializationDomain => _serializationDomain;
 
@@ -85,7 +76,7 @@ public class ObjectDiscriminatorConvention : IDiscriminatorConvention, IHasSeria
         return
             GetType().Equals(obj.GetType()) &&
             obj is ObjectDiscriminatorConvention other &&
-            object.Equals(_elementName, other._elementName);
+            object.Equals(ElementName, other.ElementName);
     }
 
     /// <summary>
@@ -135,7 +126,7 @@ public class ObjectDiscriminatorConvention : IDiscriminatorConvention, IHasSeria
             var bookmark = bsonReader.GetBookmark();
             bsonReader.ReadStartDocument();
             var actualType = nominalType;
-            if (bsonReader.FindElement(_elementName))
+            if (bsonReader.FindElement(ElementName))
             {
                 var context = BsonDeserializationContext.CreateRoot(bsonReader);
                 var discriminator = BsonValueSerializer.Instance.Deserialize(context);

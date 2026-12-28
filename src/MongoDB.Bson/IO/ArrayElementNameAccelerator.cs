@@ -36,16 +36,10 @@ internal interface IArrayElementNameAccelerator
 internal class ArrayElementNameAccelerator : IArrayElementNameAccelerator
 {
     #region static
-    private static IArrayElementNameAccelerator s_default = new ArrayElementNameAccelerator(1000);
-
     /// <summary>
     /// Gets or sets the default array element name accelerator.
     /// </summary>
-    public static IArrayElementNameAccelerator Default
-    {
-        get { return s_default; }
-        set { s_default = value; }
-    }
+    public static IArrayElementNameAccelerator Default { get; set; } = new ArrayElementNameAccelerator(1000);
     #endregion
 
     private readonly byte[][] _cachedElementNames;
@@ -106,7 +100,7 @@ internal class ArrayElementNameAccelerator : IArrayElementNameAccelerator
     {
         if (index < 0)
         {
-            throw new ArgumentOutOfRangeException(nameof(index), "index is negative.");
+            throw new ArgumentOutOfRangeException(nameof(index), $"{nameof(index)} is negative.");
         }
 
         if (index < _cachedElementNames.Length)

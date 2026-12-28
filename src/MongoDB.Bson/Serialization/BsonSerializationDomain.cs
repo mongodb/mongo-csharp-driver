@@ -62,10 +62,6 @@ internal sealed class BsonSerializationDomain : IBsonSerializationDomain, IDispo
     }
     #endregion
 
-    private IBsonDefaults _bsonDefaults;
-    private readonly ReaderWriterLockSlim _configLock = new(LockRecursionPolicy.SupportsRecursion);
-    private IBsonClassMapRegistry _classMapRegistry;
-    private IConventionRegistry _conventionRegistry;
     private readonly Dictionary<Type, IIdGenerator> _idGenerators = new();
     private readonly Dictionary<Type, IDiscriminatorConvention> _discriminatorConventions = new();
     private readonly Dictionary<BsonValue, HashSet<Type>> _discriminators = new();
@@ -104,10 +100,7 @@ internal sealed class BsonSerializationDomain : IBsonSerializationDomain, IDispo
 
     public bool UseZeroIdCheckerEnabled => UseZeroIdChecker;
 
-    public ReaderWriterLockSlim ConfigLock
-    {
-        get { return _configLock; }
-    }
+    public ReaderWriterLockSlim ConfigLock { get; } = new(LockRecursionPolicy.SupportsRecursion);
 
     /// <summary>
     /// Deserializes an object from a BsonDocument.
@@ -308,7 +301,7 @@ internal sealed class BsonSerializationDomain : IBsonSerializationDomain, IDispo
 
         var discriminators = new List<BsonValue>();
 
-        _configLock.EnterReadLock();
+        ConfigLock.EnterReadLock();
         try
         {
             foreach (var entry in _discriminators)
@@ -325,7 +318,7 @@ internal sealed class BsonSerializationDomain : IBsonSerializationDomain, IDispo
         }
         finally
         {
-            _configLock.ExitReadLock();
+            ConfigLock.ExitReadLock();
         }
 
         return discriminators.OrderBy(x => x).ToArray();
@@ -334,7 +327,7 @@ internal sealed class BsonSerializationDomain : IBsonSerializationDomain, IDispo
     public IDiscriminatorConvention GetOrRegisterDiscriminatorConvention(Type type,
         IDiscriminatorConvention discriminatorConvention)
     {
-        _configLock.EnterReadLock();
+        ConfigLock.EnterReadLock();
         try
         {
             if (_discriminatorConventions.TryGetValue(type, out var registeredDiscriminatorConvention))
@@ -344,10 +337,10 @@ internal sealed class BsonSerializationDomain : IBsonSerializationDomain, IDispo
         }
         finally
         {
-            _configLock.ExitReadLock();
+            ConfigLock.ExitReadLock();
         }
 
-        _configLock.EnterWriteLock();
+        ConfigLock.EnterWriteLock();
         try
         {
             if (_discriminatorConventions.TryGetValue(type, out var registeredDiscrimantorConvention))
@@ -360,20 +353,20 @@ internal sealed class BsonSerializationDomain : IBsonSerializationDomain, IDispo
         }
         finally
         {
-            _configLock.ExitWriteLock();
+            ConfigLock.ExitWriteLock();
         }
     }
 
     public bool IsDiscriminatorConventionRegisteredAtThisLevel(Type type)
     {
-        _configLock.EnterReadLock();
+        ConfigLock.EnterReadLock();
         try
         {
             return _discriminatorConventions.ContainsKey(type);
         }
         finally
         {
-            _configLock.ExitReadLock();
+            ConfigLock.ExitReadLock();
         }
     }
 
@@ -404,7 +397,7 @@ internal sealed class BsonSerializationDomain : IBsonSerializationDomain, IDispo
         // note: EnsureKnownTypesAreRegistered handles its own locking so call from outside any lock
         EnsureKnownTypesAreRegistered(nominalType);
 
-        _configLock.EnterReadLock();
+        ConfigLock.EnterReadLock();
         try
         {
             Type actualType = null;
@@ -459,7 +452,7 @@ internal sealed class BsonSerializationDomain : IBsonSerializationDomain, IDispo
         }
         finally
         {
-            _configLock.ExitReadLock();
+            ConfigLock.ExitReadLock();
         }
     }
 
@@ -470,7 +463,7 @@ internal sealed class BsonSerializationDomain : IBsonSerializationDomain, IDispo
     /// <returns>A discriminator convention.</returns>
     public IDiscriminatorConvention LookupDiscriminatorConvention(Type type)
     {
-        _configLock.EnterReadLock();
+        ConfigLock.EnterReadLock();
         try
         {
             IDiscriminatorConvention convention;
@@ -481,10 +474,10 @@ internal sealed class BsonSerializationDomain : IBsonSerializationDomain, IDispo
         }
         finally
         {
-            _configLock.ExitReadLock();
+            ConfigLock.ExitReadLock();
         }
 
-        _configLock.EnterWriteLock();
+        ConfigLock.EnterWriteLock();
         try
         {
             IDiscriminatorConvention convention;
@@ -538,7 +531,7 @@ internal sealed class BsonSerializationDomain : IBsonSerializationDomain, IDispo
         }
         finally
         {
-            _configLock.ExitWriteLock();
+            ConfigLock.ExitWriteLock();
         }
     }
 
@@ -549,7 +542,7 @@ internal sealed class BsonSerializationDomain : IBsonSerializationDomain, IDispo
     /// <returns>An IdGenerator for the Id type.</returns>
     public IIdGenerator LookupIdGenerator(Type type)
     {
-        _configLock.EnterReadLock();
+        ConfigLock.EnterReadLock();
         try
         {
             IIdGenerator idGenerator;
@@ -560,10 +553,10 @@ internal sealed class BsonSerializationDomain : IBsonSerializationDomain, IDispo
         }
         finally
         {
-            _configLock.ExitReadLock();
+            ConfigLock.ExitReadLock();
         }
 
-        _configLock.EnterWriteLock();
+        ConfigLock.EnterWriteLock();
         try
         {
             IIdGenerator idGenerator;
@@ -597,7 +590,7 @@ internal sealed class BsonSerializationDomain : IBsonSerializationDomain, IDispo
         }
         finally
         {
-            _configLock.ExitWriteLock();
+            ConfigLock.ExitWriteLock();
         }
     }
 
@@ -636,7 +629,7 @@ internal sealed class BsonSerializationDomain : IBsonSerializationDomain, IDispo
             throw new BsonSerializationException(message);
         }
 
-        _configLock.EnterWriteLock();
+        ConfigLock.EnterWriteLock();
         try
         {
             HashSet<Type> hashSet;
@@ -659,7 +652,7 @@ internal sealed class BsonSerializationDomain : IBsonSerializationDomain, IDispo
         }
         finally
         {
-            _configLock.ExitWriteLock();
+            ConfigLock.ExitWriteLock();
         }
     }
 
@@ -670,7 +663,7 @@ internal sealed class BsonSerializationDomain : IBsonSerializationDomain, IDispo
     /// <param name="convention">The discriminator convention.</param>
     public void RegisterDiscriminatorConvention(Type type, IDiscriminatorConvention convention)
     {
-        _configLock.EnterWriteLock();
+        ConfigLock.EnterWriteLock();
         try
         {
             if (!_discriminatorConventions.ContainsKey(type))
@@ -691,7 +684,7 @@ internal sealed class BsonSerializationDomain : IBsonSerializationDomain, IDispo
         }
         finally
         {
-            _configLock.ExitWriteLock();
+            ConfigLock.ExitWriteLock();
         }
     }
 
@@ -719,14 +712,14 @@ internal sealed class BsonSerializationDomain : IBsonSerializationDomain, IDispo
             throw new ArgumentException($"Expected id generator to be for serialization domain {Name} but was for serialization domain {hasSerializationDomain.SerializationDomain.Name}.");
         }
 
-        _configLock.EnterWriteLock();
+        ConfigLock.EnterWriteLock();
         try
         {
             _idGenerators[type] = idGenerator;
         }
         finally
         {
-            _configLock.ExitWriteLock();
+            ConfigLock.ExitWriteLock();
         }
     }
 
@@ -805,10 +798,10 @@ internal sealed class BsonSerializationDomain : IBsonSerializationDomain, IDispo
         serializer.Serialize(context, args, value);
     }
 
-    public IBsonClassMapRegistry ClassMapRegistry => _classMapRegistry;
+    public IBsonClassMapRegistry ClassMapRegistry { get; private set; }
 
-    public IConventionRegistry ConventionRegistry => _conventionRegistry;
-    public IBsonDefaults BsonDefaults => _bsonDefaults;
+    public IConventionRegistry ConventionRegistry { get; private set; }
+    public IBsonDefaults BsonDefaults { get; private set; }
 
     /// <summary>
     /// Tries to register a serializer for a type.
@@ -839,7 +832,7 @@ internal sealed class BsonSerializationDomain : IBsonSerializationDomain, IDispo
             return;
         }
 
-        _configLock.EnterWriteLock();
+        ConfigLock.EnterWriteLock();
         try
         {
             if (!_typesWithRegisteredKnownTypes.ContainsKey(nominalType))
@@ -861,22 +854,22 @@ internal sealed class BsonSerializationDomain : IBsonSerializationDomain, IDispo
         }
         finally
         {
-            _configLock.ExitWriteLock();
+            ConfigLock.ExitWriteLock();
         }
     }
 
     public void Dispose()
     {
-        _configLock.Dispose();
+        ConfigLock.Dispose();
     }
 
     internal void Initialize()
     {
         _serializerRegistry = new BsonSerializerRegistry(this);
         _typeMappingSerializationProvider = new TypeMappingSerializationProvider();
-        _classMapRegistry = new BsonClassMapRegistry(this);
-        _conventionRegistry = new ConventionRegistryInstance(this);
-        _bsonDefaults = new BsonDefaultsRegistry(this);
+        ClassMapRegistry = new BsonClassMapRegistry(this);
+        ConventionRegistry = new ConventionRegistryInstance(this);
+        BsonDefaults = new BsonDefaultsRegistry(this);
     }
 
     internal void ConfigureDefaults()

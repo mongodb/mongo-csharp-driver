@@ -225,7 +225,7 @@ public abstract class BulkWriteResult<TDocument> : BulkWriteResult
             {
                 if (!_modifiedCount.HasValue)
                 {
-                    throw new NotSupportedException("ModifiedCount is not available.");
+                    throw new NotSupportedException($"{nameof(ModifiedCount)} is not available.");
                 }
                 return _modifiedCount.Value;
             }

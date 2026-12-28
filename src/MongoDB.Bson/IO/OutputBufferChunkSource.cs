@@ -28,9 +28,6 @@ public sealed class OutputBufferChunkSource : IBsonChunkSource
 
     private readonly IBsonChunkSource _baseSource;
     private bool _disposed;
-    private readonly int _initialUnpooledChunkSize;
-    private readonly int _maxChunkSize;
-    private readonly int _minChunkSize;
     private int _previousChunkSize;
 
     /// <summary>
@@ -64,21 +61,21 @@ public sealed class OutputBufferChunkSource : IBsonChunkSource
         }
         if (!PowerOf2.IsPowerOf2(minChunkSize))
         {
-            throw new ArgumentException("minChunkSize is not a power of 2.", nameof(minChunkSize));
+            throw new ArgumentException($"{nameof(minChunkSize)} is not a power of 2.", nameof(minChunkSize));
         }
         if (!PowerOf2.IsPowerOf2(maxChunkSize))
         {
-            throw new ArgumentException("maxChunkSize is not a power of 2.", nameof(maxChunkSize));
+            throw new ArgumentException($"{nameof(maxChunkSize)} is not a power of 2.", nameof(maxChunkSize));
         }
         if (maxChunkSize < minChunkSize)
         {
-            throw new ArgumentException("maxChunkSize is less than minChunkSize", nameof(maxChunkSize));
+            throw new ArgumentException($"{nameof(maxChunkSize)} is less than {nameof(minChunkSize)}", nameof(maxChunkSize));
         }
 
         _baseSource = baseSource;
-        _initialUnpooledChunkSize = initialUnpooledChunkSize;
-        _minChunkSize = minChunkSize;
-        _maxChunkSize = maxChunkSize;
+        InitialUnpooledChunkSize = initialUnpooledChunkSize;
+        MinChunkSize = minChunkSize;
+        MaxChunkSize = maxChunkSize;
     }
 
     /// <summary>
@@ -102,10 +99,7 @@ public sealed class OutputBufferChunkSource : IBsonChunkSource
     /// <value>
     /// The initial unpooled chunk size.
     /// </value>
-    public int InitialUnpooledChunkSize
-    {
-        get { return _initialUnpooledChunkSize; }
-    }
+    public int InitialUnpooledChunkSize { get; }
 
     /// <summary>
     /// Gets the maximum size of a chunk.
@@ -113,10 +107,7 @@ public sealed class OutputBufferChunkSource : IBsonChunkSource
     /// <value>
     /// The maximum size of a chunk.
     /// </value>
-    public int MaxChunkSize
-    {
-        get { return _maxChunkSize; }
-    }
+    public int MaxChunkSize { get; }
 
     /// <summary>
     /// Gets the minimum size of a chunk.
@@ -124,10 +115,7 @@ public sealed class OutputBufferChunkSource : IBsonChunkSource
     /// <value>
     /// The minimum size of a chunk.
     /// </value>
-    public int MinChunkSize
-    {
-        get { return _minChunkSize; }
-    }
+    public int MinChunkSize { get; }
 
     /// <inheritdoc/>
     public void Dispose()
@@ -145,14 +133,14 @@ public sealed class OutputBufferChunkSource : IBsonChunkSource
         ThrowIfDisposed();
 
         IBsonChunk chunk;
-        if (_previousChunkSize == 0 && _initialUnpooledChunkSize != 0)
+        if (_previousChunkSize == 0 && InitialUnpooledChunkSize != 0)
         {
-            chunk = new ByteArrayChunk(_initialUnpooledChunkSize);
+            chunk = new ByteArrayChunk(InitialUnpooledChunkSize);
         }
         else
         {
             var powerOf2Size = PowerOf2.RoundUpToPowerOf2(_previousChunkSize + 1);
-            var chunkSize = Math.Max(Math.Min(powerOf2Size, _maxChunkSize), _minChunkSize);
+            var chunkSize = Math.Max(Math.Min(powerOf2Size, MaxChunkSize), MinChunkSize);
             chunk = _baseSource.GetChunk(chunkSize);
         }
 

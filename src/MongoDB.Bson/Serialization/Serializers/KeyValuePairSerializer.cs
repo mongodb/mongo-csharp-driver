@@ -71,7 +71,6 @@ public sealed class KeyValuePairSerializer<TKey, TValue> :
 
     private readonly SerializerHelper _helper;
     private readonly Lazy<IBsonSerializer<TKey>> _lazyKeySerializer;
-    private readonly BsonType _representation;
     private readonly Lazy<IBsonSerializer<TValue>> _lazyValueSerializer;
 
     /// <summary>
@@ -148,7 +147,7 @@ public sealed class KeyValuePairSerializer<TKey, TValue> :
                 throw new ArgumentException(message);
         }
 
-        _representation = representation;
+        Representation = representation;
         _lazyKeySerializer = lazyKeySerializer;
         _lazyValueSerializer = lazyValueSerializer;
 
@@ -176,10 +175,7 @@ public sealed class KeyValuePairSerializer<TKey, TValue> :
     /// <value>
     /// The representation.
     /// </value>
-    public BsonType Representation
-    {
-        get { return _representation; }
-    }
+    public BsonType Representation { get; }
 
     /// <summary>
     /// Gets the value serializer.
@@ -223,7 +219,7 @@ public sealed class KeyValuePairSerializer<TKey, TValue> :
             obj is KeyValuePairSerializer<TKey, TValue> other &&
             object.Equals(_lazyKeySerializer.Value, other._lazyKeySerializer.Value) &&
             object.Equals(_lazyValueSerializer.Value, other._lazyValueSerializer.Value) &&
-            _representation.Equals(other._representation);
+            Representation.Equals(other.Representation);
     }
 
     /// <inheritdoc/>
@@ -237,7 +233,7 @@ public sealed class KeyValuePairSerializer<TKey, TValue> :
     /// <param name="value">The object.</param>
     public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, KeyValuePair<TKey, TValue> value)
     {
-        switch (_representation)
+        switch (Representation)
         {
             case BsonType.Array:
                 SerializeArrayRepresentation(context, value);
@@ -250,7 +246,7 @@ public sealed class KeyValuePairSerializer<TKey, TValue> :
             default:
                 var message = string.Format(
                     "'{0}' is not a valid {1} representation.",
-                    _representation,
+                    Representation,
                     BsonUtils.GetFriendlyTypeName(typeof(KeyValuePair<TKey, TValue>)));
                 throw new BsonSerializationException(message);
         }
@@ -259,7 +255,7 @@ public sealed class KeyValuePairSerializer<TKey, TValue> :
     /// <inheritdoc />
     public bool TryGetMemberSerializationInfo(string memberName, out BsonSerializationInfo serializationInfo)
     {
-        if (_representation != BsonType.Document)
+        if (Representation != BsonType.Document)
         {
             serializationInfo = null;
             return false;

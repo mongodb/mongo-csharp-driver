@@ -34,8 +34,8 @@ internal abstract class AstFilter : AstNode
     public static AstFilter And(params AstFilter[] filters)
     {
         Ensure.IsNotNull(filters, nameof(filters));
-        Ensure.That(filters.Length > 0, "filters cannot be empty.", nameof(filters));
-        Ensure.That(!filters.Contains(null), "filters cannot contain null.", nameof(filters));
+        Ensure.That(filters.Length > 0, $"{nameof(filters)} cannot be empty.", nameof(filters));
+        Ensure.That(!filters.Contains(null), $"{nameof(filters)} cannot contain null.", nameof(filters));
 
         if (filters.Any(f => f.NodeType == AstNodeType.AndFilter))
         {
@@ -203,8 +203,8 @@ internal abstract class AstFilter : AstNode
     public static AstFilter Or(params AstFilter[] filters)
     {
         Ensure.IsNotNull(filters, nameof(filters));
-        Ensure.That(filters.Length > 0, "filters cannot be empty.", nameof(filters));
-        Ensure.That(!filters.Contains(null), "filters cannot contain null.", nameof(filters));
+        Ensure.That(filters.Length > 0, $"{nameof(filters)} cannot be empty.", nameof(filters));
+        Ensure.That(!filters.Contains(null), $"{nameof(filters)} cannot contain null.", nameof(filters));
 
         if (filters.Any(f => f.NodeType == AstNodeType.OrFilter))
         {

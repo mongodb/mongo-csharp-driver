@@ -44,7 +44,7 @@ internal sealed class UnifiedTargetedFailPointOperation : IUnifiedSpecialTestOpe
         var pinnedServer = _session?.WrappedCoreSession?.CurrentTransaction?.PinnedServer.EndPoint;
         if (pinnedServer == null)
         {
-            throw new InvalidOperationException("UnifiedTargetedFailPointOperation requires a pinned server.");
+            throw new InvalidOperationException($"{nameof(UnifiedTargetedFailPointOperation)} requires a pinned server.");
         }
 
         var client = DriverTestConfiguration.CreateMongoClient(useMultipleShardRouters: true);

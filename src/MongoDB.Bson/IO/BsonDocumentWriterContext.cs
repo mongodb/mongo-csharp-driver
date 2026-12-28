@@ -17,21 +17,14 @@ namespace MongoDB.Bson.IO;
 
 internal class BsonDocumentWriterContext
 {
-    private readonly BsonDocumentWriterContext _parentContext;
-    private readonly ContextType _contextType;
-    private readonly BsonDocument _document;
-    private readonly BsonArray _array;
-    private readonly string _code;
-    private string _name;
-
     internal BsonDocumentWriterContext(
         BsonDocumentWriterContext parentContext,
         ContextType contextType,
         BsonDocument document)
     {
-        _parentContext = parentContext;
-        _contextType = contextType;
-        _document = document;
+        ParentContext = parentContext;
+        ContextType = contextType;
+        Document = document;
     }
 
     internal BsonDocumentWriterContext(
@@ -39,9 +32,9 @@ internal class BsonDocumentWriterContext
         ContextType contextType,
         BsonArray array)
     {
-        _parentContext = parentContext;
-        _contextType = contextType;
-        _array = array;
+        ParentContext = parentContext;
+        ContextType = contextType;
+        Array = array;
     }
 
     internal BsonDocumentWriterContext(
@@ -49,39 +42,20 @@ internal class BsonDocumentWriterContext
         ContextType contextType,
         string code)
     {
-        _parentContext = parentContext;
-        _contextType = contextType;
-        _code = code;
+        ParentContext = parentContext;
+        ContextType = contextType;
+        Code = code;
     }
 
-    internal BsonDocumentWriterContext ParentContext
-    {
-        get { return _parentContext; }
-    }
+    internal BsonDocumentWriterContext ParentContext { get; }
 
-    internal string Name
-    {
-        get { return _name; }
-        set { _name = value; }
-    }
+    internal string Name { get; set; }
 
-    internal ContextType ContextType
-    {
-        get { return _contextType; }
-    }
+    internal ContextType ContextType { get; }
 
-    internal BsonDocument Document
-    {
-        get { return _document; }
-    }
+    internal BsonDocument Document { get; }
 
-    internal BsonArray Array
-    {
-        get { return _array; }
-    }
+    internal BsonArray Array { get; }
 
-    internal string Code
-    {
-        get { return _code; }
-    }
+    internal string Code { get; }
 }

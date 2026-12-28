@@ -119,11 +119,10 @@ public abstract class MemorySerializerBase<TItem, TMemory> : StructSerializerBas
     private static readonly bool s_isByte = (typeof(TItem) == typeof(byte));
 
     private readonly Func<IBsonReader, TItem[]> _readItems;
-    private readonly BsonType _representation;
     private readonly Action<IBsonWriter, Memory<TItem>> _writeItems;
 
     /// <inheritdoc/>
-    public BsonType Representation => _representation;
+    public BsonType Representation { get; }
 
     /// <summary>
     /// Initializes a new instance of the <see cref="MemorySerializerBase{TItem, TMemory}" /> class.
@@ -137,7 +136,7 @@ public abstract class MemorySerializerBase<TItem, TMemory> : StructSerializerBas
         }
 
         (_readItems, _writeItems) = GetReaderAndWriter();
-        _representation = representation;
+        Representation = representation;
     }
 
     /// <summary>
@@ -180,7 +179,7 @@ public abstract class MemorySerializerBase<TItem, TMemory> : StructSerializerBas
         return
             base.Equals(obj) &&
             obj is MemorySerializerBase<TItem, TMemory> other &&
-            _representation.Equals(other._representation);
+            Representation.Equals(other.Representation);
     }
 
     /// <inheritdoc/>

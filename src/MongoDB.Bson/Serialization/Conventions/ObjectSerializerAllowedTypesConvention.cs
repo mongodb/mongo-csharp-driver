@@ -50,7 +50,6 @@ public sealed class ObjectSerializerAllowedTypesConvention : ConventionBase, IMe
 
     private readonly Func<Type, bool> _allowedDeserializationTypes;
     private readonly Func<Type, bool> _allowedSerializationTypes;
-    private readonly bool _allowDefaultFrameworkTypes = true;
     private readonly Lazy<Func<Type, bool>> _effectiveAllowedDeserializationTypes;
     private readonly Lazy<Func<Type, bool>> _effectiveAllowedSerializationTypes;
 
@@ -123,7 +122,7 @@ public sealed class ObjectSerializerAllowedTypesConvention : ConventionBase, IMe
 
         Func<Type, bool> CreateEffectiveAllowedTypes(Func<Type, bool> allowedTypes)
         {
-            return (allowedTypes, _allowDefaultFrameworkTypes) switch
+            return (allowedTypes, AllowDefaultFrameworkTypes) switch
             {
                 (null, false) => ObjectSerializer.NoAllowedTypes,
                 (null, true) => ObjectSerializer.DefaultAllowedTypes,
@@ -136,11 +135,7 @@ public sealed class ObjectSerializerAllowedTypesConvention : ConventionBase, IMe
     /// <summary>
     /// Indicates whether default framework types are included for serialization and deserialization. Defaults to true.
     /// </summary>
-    public bool AllowDefaultFrameworkTypes
-    {
-        get => _allowDefaultFrameworkTypes;
-        init => _allowDefaultFrameworkTypes = value;
-    }
+    public bool AllowDefaultFrameworkTypes { get; init; } = true;
 
     /// <summary>
     /// Applies a modification to the member map.

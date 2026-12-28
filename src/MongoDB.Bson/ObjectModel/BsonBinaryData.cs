@@ -24,9 +24,6 @@ namespace MongoDB.Bson;
 /// </summary>
 public class BsonBinaryData : BsonValue, IComparable<BsonBinaryData>, IEquatable<BsonBinaryData>
 {
-    private readonly byte[] _bytes;
-    private readonly BsonBinarySubType _subType;
-
     /// <summary>
     /// Initializes a new instance of the BsonBinaryData class.
     /// </summary>
@@ -59,8 +56,8 @@ public class BsonBinaryData : BsonValue, IComparable<BsonBinaryData>, IEquatable
             }
         }
 
-        _bytes = bytes;
-        _subType = subType;
+        Bytes = bytes;
+        SubType = subType;
     }
 
     /// <summary>
@@ -70,8 +67,8 @@ public class BsonBinaryData : BsonValue, IComparable<BsonBinaryData>, IEquatable
     /// <param name="guidRepresentation">The representation for Guids.</param>
     public BsonBinaryData(Guid guid, GuidRepresentation guidRepresentation)
     {
-        _bytes = GuidConverter.ToBytes(guid, guidRepresentation);
-        _subType = GuidConverter.GetSubType(guidRepresentation);
+        Bytes = GuidConverter.ToBytes(guid, guidRepresentation);
+        SubType = GuidConverter.GetSubType(guidRepresentation);
     }
 
     internal static bool IsValidSubType(long value)
@@ -98,18 +95,12 @@ public class BsonBinaryData : BsonValue, IComparable<BsonBinaryData>, IEquatable
     /// <summary>
     /// Gets the binary data.
     /// </summary>
-    public byte[] Bytes
-    {
-        get { return _bytes; }
-    }
+    public byte[] Bytes { get; }
 
     /// <summary>
     /// Gets the binary data subtype.
     /// </summary>
-    public BsonBinarySubType SubType
-    {
-        get { return _subType; }
-    }
+    public BsonBinarySubType SubType { get; }
 
     /// <summary>
     /// Converts a byte array to a BsonBinaryData.
@@ -167,14 +158,14 @@ public class BsonBinaryData : BsonValue, IComparable<BsonBinaryData>, IEquatable
     public int CompareTo(BsonBinaryData other)
     {
         if (other == null) { return 1; }
-        int r = _subType.CompareTo(other._subType);
+        int r = SubType.CompareTo(other.SubType);
         if (r != 0) { return r; }
-        for (int i = 0; i < _bytes.Length && i < other._bytes.Length; i++)
+        for (int i = 0; i < Bytes.Length && i < other.Bytes.Length; i++)
         {
-            r = _bytes[i].CompareTo(other._bytes[i]);
+            r = Bytes[i].CompareTo(other.Bytes[i]);
             if (r != 0) { return r; }
         }
-        return _bytes.Length.CompareTo(other._bytes.Length);
+        return Bytes.Length.CompareTo(other.Bytes.Length);
     }
 
     /// <summary>
@@ -201,7 +192,7 @@ public class BsonBinaryData : BsonValue, IComparable<BsonBinaryData>, IEquatable
     public bool Equals(BsonBinaryData rhs)
     {
         if (object.ReferenceEquals(rhs, null) || GetType() != rhs.GetType()) { return false; }
-        return object.ReferenceEquals(this, rhs) || _subType == rhs._subType && _bytes.SequenceEqual(rhs._bytes);
+        return object.ReferenceEquals(this, rhs) || SubType == rhs.SubType && Bytes.SequenceEqual(rhs.Bytes);
     }
 
     /// <summary>
@@ -223,11 +214,11 @@ public class BsonBinaryData : BsonValue, IComparable<BsonBinaryData>, IEquatable
         // see Effective Java by Joshua Bloch
         int hash = 17;
         hash = 37 * hash + Hasher.GetHashCode(BsonType);
-        foreach (byte b in _bytes)
+        foreach (byte b in Bytes)
         {
             hash = 37 * hash + b;
         }
-        hash = 37 * hash + Hasher.GetHashCode(_subType);
+        hash = 37 * hash + Hasher.GetHashCode(SubType);
         return hash;
     }
 
@@ -237,11 +228,11 @@ public class BsonBinaryData : BsonValue, IComparable<BsonBinaryData>, IEquatable
     /// <returns>A Guid.</returns>
     public Guid ToGuid()
     {
-        if (_subType != BsonBinarySubType.UuidStandard)
+        if (SubType != BsonBinarySubType.UuidStandard)
         {
             throw new InvalidOperationException("ToGuid without a Guid representation can only be called when sub type is UuidStandard.");
         }
-        return GuidConverter.FromBytes(_bytes, GuidRepresentation.Standard);
+        return GuidConverter.FromBytes(Bytes, GuidRepresentation.Standard);
     }
 
     /// <summary>
@@ -251,9 +242,9 @@ public class BsonBinaryData : BsonValue, IComparable<BsonBinaryData>, IEquatable
     /// <returns>A Guid.</returns>
     public Guid ToGuid(GuidRepresentation guidRepresentation)
     {
-        if (_subType != BsonBinarySubType.UuidStandard && _subType != BsonBinarySubType.UuidLegacy)
+        if (SubType != BsonBinarySubType.UuidStandard && SubType != BsonBinarySubType.UuidLegacy)
         {
-            var message = string.Format("SubType must be UuidStandard or UuidLegacy, not {0}.", _subType);
+            var message = string.Format("SubType must be UuidStandard or UuidLegacy, not {0}.", SubType);
             throw new InvalidOperationException(message);
         }
         if (guidRepresentation == GuidRepresentation.Unspecified)
@@ -262,12 +253,12 @@ public class BsonBinaryData : BsonValue, IComparable<BsonBinaryData>, IEquatable
         }
 
         var expectedSubType = GuidConverter.GetSubType(guidRepresentation);
-        if (_subType != expectedSubType)
+        if (SubType != expectedSubType)
         {
             throw new InvalidOperationException($"ToGuid with Guid representation {guidRepresentation} can only be called when sub type is {expectedSubType}.");
         }
 
-        return GuidConverter.FromBytes(_bytes, guidRepresentation);
+        return GuidConverter.FromBytes(Bytes, guidRepresentation);
     }
 
     /// <summary>
@@ -276,6 +267,6 @@ public class BsonBinaryData : BsonValue, IComparable<BsonBinaryData>, IEquatable
     /// <returns>A string representation of the binary data.</returns>
     public override string ToString()
     {
-        return string.Format("{0}:0x{1}", _subType, BsonUtils.ToHexString(_bytes));
+        return string.Format("{0}:0x{1}", SubType, BsonUtils.ToHexString(Bytes));
     }
 }

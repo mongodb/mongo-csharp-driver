@@ -24,15 +24,13 @@ namespace MongoDB.Bson;
 /// </summary>
 public class BsonDateTime : BsonValue, IComparable<BsonDateTime>, IEquatable<BsonDateTime>
 {
-    private readonly long _millisecondsSinceEpoch;
-
     /// <summary>
     /// Initializes a new instance of the BsonDateTime class.
     /// </summary>
     /// <param name="value">A DateTime.</param>
     public BsonDateTime(DateTime value)
     {
-        _millisecondsSinceEpoch = BsonUtils.ToMillisecondsSinceEpoch(value);
+        MillisecondsSinceEpoch = BsonUtils.ToMillisecondsSinceEpoch(value);
     }
 
     /// <summary>
@@ -41,7 +39,7 @@ public class BsonDateTime : BsonValue, IComparable<BsonDateTime>, IEquatable<Bso
     /// <param name="millisecondsSinceEpoch">Milliseconds since Unix Epoch.</param>
     public BsonDateTime(long millisecondsSinceEpoch)
     {
-        _millisecondsSinceEpoch = millisecondsSinceEpoch;
+        MillisecondsSinceEpoch = millisecondsSinceEpoch;
     }
 
     /// <summary>
@@ -60,18 +58,15 @@ public class BsonDateTime : BsonValue, IComparable<BsonDateTime>, IEquatable<Bso
         get
         {
             return
-                _millisecondsSinceEpoch >= BsonConstants.DateTimeMinValueMillisecondsSinceEpoch &&
-                _millisecondsSinceEpoch <= BsonConstants.DateTimeMaxValueMillisecondsSinceEpoch;
+                MillisecondsSinceEpoch >= BsonConstants.DateTimeMinValueMillisecondsSinceEpoch &&
+                MillisecondsSinceEpoch <= BsonConstants.DateTimeMaxValueMillisecondsSinceEpoch;
         }
     }
 
     /// <summary>
     /// Gets the number of milliseconds since the Unix Epoch.
     /// </summary>
-    public long MillisecondsSinceEpoch
-    {
-        get { return _millisecondsSinceEpoch; }
-    }
+    public long MillisecondsSinceEpoch { get; }
 
     /// <summary>
     /// Converts a DateTime to a BsonDateTime.
@@ -129,7 +124,7 @@ public class BsonDateTime : BsonValue, IComparable<BsonDateTime>, IEquatable<Bso
     public int CompareTo(BsonDateTime other)
     {
         if (other == null) { return 1; }
-        return _millisecondsSinceEpoch.CompareTo(other._millisecondsSinceEpoch);
+        return MillisecondsSinceEpoch.CompareTo(other.MillisecondsSinceEpoch);
     }
 
     /// <summary>
@@ -143,12 +138,12 @@ public class BsonDateTime : BsonValue, IComparable<BsonDateTime>, IEquatable<Bso
         var otherDateTime = other as BsonDateTime;
         if (otherDateTime != null)
         {
-            return _millisecondsSinceEpoch.CompareTo(otherDateTime._millisecondsSinceEpoch);
+            return MillisecondsSinceEpoch.CompareTo(otherDateTime.MillisecondsSinceEpoch);
         }
         var otherTimestamp = other as BsonTimestamp;
         if (otherTimestamp != null)
         {
-            return _millisecondsSinceEpoch.CompareTo(otherTimestamp.Timestamp * 1000L); // timestamp is in seconds
+            return MillisecondsSinceEpoch.CompareTo(otherTimestamp.Timestamp * 1000L); // timestamp is in seconds
         }
         return CompareTypeTo(other);
     }
@@ -161,7 +156,7 @@ public class BsonDateTime : BsonValue, IComparable<BsonDateTime>, IEquatable<Bso
     public bool Equals(BsonDateTime rhs)
     {
         if (object.ReferenceEquals(rhs, null) || GetType() != rhs.GetType()) { return false; }
-        return _millisecondsSinceEpoch == rhs._millisecondsSinceEpoch;
+        return MillisecondsSinceEpoch == rhs.MillisecondsSinceEpoch;
     }
 
     /// <summary>
@@ -183,7 +178,7 @@ public class BsonDateTime : BsonValue, IComparable<BsonDateTime>, IEquatable<Bso
         // see Effective Java by Joshua Bloch
         int hash = 17;
         hash = 37 * hash + Hasher.GetHashCode(BsonType);
-        hash = 37 * hash + _millisecondsSinceEpoch.GetHashCode();
+        hash = 37 * hash + MillisecondsSinceEpoch.GetHashCode();
         return hash;
     }
 
@@ -220,7 +215,7 @@ public class BsonDateTime : BsonValue, IComparable<BsonDateTime>, IEquatable<Bso
     /// <returns>A DateTime.</returns>
     public override DateTime ToUniversalTime()
     {
-        return BsonUtils.ToDateTimeFromMillisecondsSinceEpoch(_millisecondsSinceEpoch);
+        return BsonUtils.ToDateTimeFromMillisecondsSinceEpoch(MillisecondsSinceEpoch);
     }
 
     /// <summary>
@@ -231,11 +226,11 @@ public class BsonDateTime : BsonValue, IComparable<BsonDateTime>, IEquatable<Bso
     {
         if (IsValidDateTime)
         {
-            return BsonUtils.ToDateTimeFromMillisecondsSinceEpoch(_millisecondsSinceEpoch).ToString("yyyy-MM-ddTHH:mm:ss.FFFFFFFK");
+            return BsonUtils.ToDateTimeFromMillisecondsSinceEpoch(MillisecondsSinceEpoch).ToString("yyyy-MM-ddTHH:mm:ss.FFFFFFFK");
         }
         else
         {
-            return JsonConvert.ToString(_millisecondsSinceEpoch);
+            return JsonConvert.ToString(MillisecondsSinceEpoch);
         }
     }
 

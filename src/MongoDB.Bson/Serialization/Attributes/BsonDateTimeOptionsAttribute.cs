@@ -24,10 +24,6 @@ namespace MongoDB.Bson.Serialization.Attributes;
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
 public class BsonDateTimeOptionsAttribute : BsonSerializationOptionsAttribute
 {
-    private bool _dateOnly = false;
-    private DateTimeKind _kind = DateTimeKind.Utc;
-    private BsonType _representation = BsonType.DateTime;
-
     /// <summary>
     /// Initializes a new instance of the BsonDateTimeOptionsAttribute class.
     /// </summary>
@@ -38,29 +34,17 @@ public class BsonDateTimeOptionsAttribute : BsonSerializationOptionsAttribute
     /// <summary>
     /// Gets or sets whether the DateTime consists of a Date only.
     /// </summary>
-    public bool DateOnly
-    {
-        get { return _dateOnly; }
-        set { _dateOnly = value; }
-    }
+    public bool DateOnly { get; set; } = false;
 
     /// <summary>
     /// Gets or sets the DateTimeKind (Local, Unspecified or Utc).
     /// </summary>
-    public DateTimeKind Kind
-    {
-        get { return _kind; }
-        set { _kind = value; }
-    }
+    public DateTimeKind Kind { get; set; } = DateTimeKind.Utc;
 
     /// <summary>
     /// Gets or sets the external representation.
     /// </summary>
-    public BsonType Representation
-    {
-        get { return _representation; }
-        set { _representation = value; }
-    }
+    public BsonType Representation { get; set; } = BsonType.DateTime;
 
     /// <summary>
     /// Reconfigures the specified serializer by applying this attribute to it.
@@ -72,13 +56,13 @@ public class BsonDateTimeOptionsAttribute : BsonSerializationOptionsAttribute
         var dateTimeSerializer = serializer as DateTimeSerializer;
         if (dateTimeSerializer != null)
         {
-            if (_dateOnly)
+            if (DateOnly)
             {
-                return dateTimeSerializer.WithDateOnly(_dateOnly, _representation);
+                return dateTimeSerializer.WithDateOnly(DateOnly, Representation);
             }
             else
             {
-                return dateTimeSerializer.WithKind(_kind, _representation);
+                return dateTimeSerializer.WithKind(Kind, Representation);
             }
         }
 

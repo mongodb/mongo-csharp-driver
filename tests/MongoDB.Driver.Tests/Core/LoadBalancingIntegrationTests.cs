@@ -759,22 +759,19 @@ public class LoadBalancingIntegrationTests : OperationTestBase
 
     private class DisposableBindingBundle<TBinding, TRetryableContext> : IDisposable where TBinding : IDisposable where TRetryableContext : IDisposable
     {
-        private readonly TBinding _bindingHandle;
-        private readonly TRetryableContext _retryableContext;
-
         public DisposableBindingBundle(TBinding bindingHandle, TRetryableContext retryableContext)
         {
-            _bindingHandle = bindingHandle;
-            _retryableContext = retryableContext;
+            BindingHandle = bindingHandle;
+            RetryableContext = retryableContext;
         }
 
-        public TBinding BindingHandle => _bindingHandle;
-        public TRetryableContext RetryableContext => _retryableContext;
+        public TBinding BindingHandle { get; }
+        public TRetryableContext RetryableContext { get; }
 
         public void Dispose()
         {
-            _retryableContext.Dispose();
-            _bindingHandle.Dispose();
+            RetryableContext.Dispose();
+            BindingHandle.Dispose();
         }
     }
 }

@@ -101,9 +101,6 @@ public enum JsonTokenType
 /// </summary>
 public class JsonToken
 {
-    private readonly JsonTokenType _type;
-    private readonly string _lexeme;
-
     /// <summary>
     /// Initializes a new instance of the JsonToken class.
     /// </summary>
@@ -111,25 +108,19 @@ public class JsonToken
     /// <param name="lexeme">The lexeme.</param>
     public JsonToken(JsonTokenType type, string lexeme)
     {
-        _type = type;
-        _lexeme = lexeme;
+        Type = type;
+        Lexeme = lexeme;
     }
 
     /// <summary>
     /// Gets the token type.
     /// </summary>
-    public JsonTokenType Type
-    {
-        get { return _type; }
-    }
+    public JsonTokenType Type { get; }
 
     /// <summary>
     /// Gets the lexeme.
     /// </summary>
-    public string Lexeme
-    {
-        get { return _lexeme; }
-    }
+    public string Lexeme { get; }
 
     /// <summary>
     /// Gets the value of a DateTime token.

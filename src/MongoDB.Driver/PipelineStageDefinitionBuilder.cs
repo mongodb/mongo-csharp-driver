@@ -712,8 +712,8 @@ public static class PipelineStageDefinitionBuilder
         Ensure.IsNotNull(connectToField, nameof(connectToField));
         Ensure.IsNotNull(startWith, nameof(startWith));
         Ensure.IsNotNull(@as, nameof(@as));
-        Ensure.That(AreGraphLookupFromAndToTypesCompatible<TConnectFrom, TConnectTo>(), "TConnectFrom and TConnectTo are not compatible", nameof(TConnectFrom));
-        Ensure.That(AreGraphLookupFromAndToTypesCompatible<TStartWith, TConnectTo>(), "TStartWith and TConnectTo are not compatible", nameof(TStartWith));
+        Ensure.That(AreGraphLookupFromAndToTypesCompatible<TConnectFrom, TConnectTo>(), $"{nameof(TConnectFrom)} and {nameof(TConnectTo)} are not compatible", nameof(TConnectFrom));
+        Ensure.That(AreGraphLookupFromAndToTypesCompatible<TStartWith, TConnectTo>(), $"{nameof(TStartWith)} and {nameof(TConnectTo)} are not compatible", nameof(TStartWith));
 
         const string operatorName = "$graphLookup";
         var stage = new DelegatedPipelineStageDefinition<TInput, TOutput>(
