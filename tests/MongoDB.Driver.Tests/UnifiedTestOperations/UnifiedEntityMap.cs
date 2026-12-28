@@ -145,6 +145,7 @@ public sealed class UnifiedEntityMap : IDisposable
             return field;
         }
     } = new();
+
     public Dictionary<string, IMongoDatabase> Databases
     {
         get
@@ -162,6 +163,7 @@ public sealed class UnifiedEntityMap : IDisposable
             return field;
         }
     } = new();
+
     public Dictionary<string, EventCapturer> EventCapturers
     {
         get
