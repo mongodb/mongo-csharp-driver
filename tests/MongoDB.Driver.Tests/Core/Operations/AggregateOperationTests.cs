@@ -788,7 +788,7 @@ public class AggregateOperationTests : OperationTestBase
         [Values(false, true)]
         bool async)
     {
-        RequireServer.Check().ClusterTypes(ClusterType.Standalone, ClusterType.ReplicaSet);
+        RequireServer.Check().ClusterTypes(ClusterType.Standalone, ClusterType.ReplicaSet).DisaggregatedStorage(false);
         EnsureTestData();
 
         var subject = new AggregateOperation<BsonDocument>(_collectionNamespace, s_pipeline, s_resultSerializer, _messageEncoderSettings)
