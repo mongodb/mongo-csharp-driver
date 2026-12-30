@@ -85,7 +85,7 @@ public sealed class BinaryVectorPackedBit : BinaryVector<byte>
     {
         if (padding > 7)
         {
-            throw new ArgumentOutOfRangeException(nameof(padding), padding, "Padding is expected to be in the range of [0..7].");
+            throw new ArgumentOutOfRangeException(nameof(padding), padding, $"{nameof(Padding)} is expected to be in the range of [0..7].");
         }
 
         if (padding > 0 && data.Length == 0)

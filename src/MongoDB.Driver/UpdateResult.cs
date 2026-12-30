@@ -125,7 +125,7 @@ public abstract class UpdateResult
             {
                 if (!_modifiedCount.HasValue)
                 {
-                    throw new NotSupportedException("ModifiedCount is not available.");
+                    throw new NotSupportedException($"{nameof(ModifiedCount)} is not available.");
                 }
                 return _modifiedCount.Value;
             }
@@ -172,19 +172,19 @@ public abstract class UpdateResult
         /// <inheritdoc/>
         public override long MatchedCount
         {
-            get { throw new NotSupportedException("Only acknowledged writes support the MatchedCount property."); }
+            get { throw new NotSupportedException($"Only acknowledged writes support the {nameof(MatchedCount)} property."); }
         }
 
         /// <inheritdoc/>
         public override long ModifiedCount
         {
-            get { throw new NotSupportedException("Only acknowledged writes support the ModifiedCount property."); }
+            get { throw new NotSupportedException($"Only acknowledged writes support the {nameof(ModifiedCount)} property."); }
         }
 
         /// <inheritdoc/>
         public override BsonValue UpsertedId
         {
-            get { throw new NotSupportedException("Only acknowledged writes support the UpsertedId property."); }
+            get { throw new NotSupportedException($"Only acknowledged writes support the {nameof(UpsertedId)} property."); }
         }
     }
 }

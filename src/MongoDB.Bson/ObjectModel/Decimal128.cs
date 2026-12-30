@@ -545,7 +545,7 @@ public struct Decimal128 : IConvertible, IComparable<Decimal128>, IEquatable<Dec
         }
         else
         {
-            throw new InvalidOperationException("GetExponent cannot be called for Infinity or NaN.");
+            throw new InvalidOperationException($"{nameof(GetExponent)} cannot be called for Infinity or NaN.");
         }
     }
 
@@ -567,7 +567,7 @@ public struct Decimal128 : IConvertible, IComparable<Decimal128>, IEquatable<Dec
         }
         else
         {
-            throw new InvalidOperationException("GetSignificandHighBits cannot be called for Infinity or NaN.");
+            throw new InvalidOperationException($"{nameof(GetSignificandHighBits)} cannot be called for Infinity or NaN.");
         }
     }
 
@@ -589,7 +589,7 @@ public struct Decimal128 : IConvertible, IComparable<Decimal128>, IEquatable<Dec
         }
         else
         {
-            throw new InvalidOperationException("GetSignificandLowBits cannot be called for Infinity or NaN.");
+            throw new InvalidOperationException($"{nameof(GetSignificandLowBits)} cannot be called for Infinity or NaN.");
         }
     }
 
@@ -688,7 +688,7 @@ public struct Decimal128 : IConvertible, IComparable<Decimal128>, IEquatable<Dec
         Decimal128 value;
         if (!TryParse(s, out value))
         {
-            throw new FormatException($"{s} is not a valid Decimal128.");
+            throw new FormatException($"{s} is not a valid {nameof(Decimal128)}.");
         }
 
         return value;

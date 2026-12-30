@@ -34,7 +34,7 @@ public class ConventionRunner
     {
         if (conventions == null)
         {
-            throw new ArgumentNullException("conventions");
+            throw new ArgumentNullException(nameof(conventions));
         }
 
         _conventions = conventions.Conventions.ToList();

@@ -100,7 +100,7 @@ internal class ArrayElementNameAccelerator : IArrayElementNameAccelerator
     {
         if (index < 0)
         {
-            throw new ArgumentOutOfRangeException("index", "index is negative.");
+            throw new ArgumentOutOfRangeException(nameof(index), $"{nameof(index)} is negative.");
         }
 
         if (index < _cachedElementNames.Length)

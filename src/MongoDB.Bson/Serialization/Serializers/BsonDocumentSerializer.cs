@@ -167,11 +167,11 @@ public sealed class BsonDocumentSerializer : BsonValueSerializerBase<BsonDocumen
     {
         if (document == null)
         {
-            throw new ArgumentNullException("document");
+            throw new ArgumentNullException(nameof(document));
         }
         if (id == null)
         {
-            throw new ArgumentNullException("id");
+            throw new ArgumentNullException(nameof(id));
         }
 
         var bsonDocument = (BsonDocument)document;

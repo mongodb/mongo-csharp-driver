@@ -125,7 +125,7 @@ internal sealed class UnitOnlyDayTimeUnit : DateTimeUnit
         _unit = Ensure.IsNotNullOrEmpty(unit, nameof(unit));
     }
 
-    public override string StartOfWeek => throw new InvalidOperationException($"StartOfWeek is not valid for {nameof(UnitOnlyDayTimeUnit)}.");
+    public override string StartOfWeek => throw new InvalidOperationException($"{nameof(StartOfWeek)} is not valid for {nameof(UnitOnlyDayTimeUnit)}.");
 
     public override string Unit => _unit;
 

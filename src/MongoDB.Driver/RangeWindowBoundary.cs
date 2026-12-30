@@ -96,7 +96,7 @@ public sealed class ValueRangeWindowBoundary<TValue> : ValueRangeWindowBoundary
     {
         if (valueSerializer == null)
         {
-            throw new ArgumentNullException("A value serializer is required to serialize range values.", nameof(valueSerializer));
+            throw new ArgumentNullException(nameof(valueSerializer), "A value serializer is required to serialize range values.");
         }
         return SerializationHelper.SerializeValue(valueSerializer, _value);
     }

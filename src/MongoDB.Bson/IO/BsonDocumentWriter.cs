@@ -43,7 +43,7 @@ public class BsonDocumentWriter : BsonWriter
     {
         if (document == null)
         {
-            throw new ArgumentNullException("document");
+            throw new ArgumentNullException(nameof(document));
         }
 
         Document = document;
@@ -74,7 +74,7 @@ public class BsonDocumentWriter : BsonWriter
     /// </summary>
     public override void Flush()
     {
-        if (Disposed) { throw new ObjectDisposedException("BsonDocumentWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(BsonDocumentWriter)); }
     }
 
     /// <summary>
@@ -83,7 +83,7 @@ public class BsonDocumentWriter : BsonWriter
     /// <param name="binaryData">The binary data.</param>
     public override void WriteBinaryData(BsonBinaryData binaryData)
     {
-        if (Disposed) { throw new ObjectDisposedException("BsonDocumentWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(BsonDocumentWriter)); }
         if (State != BsonWriterState.Value)
         {
             ThrowInvalidState("WriteBinaryData", BsonWriterState.Value);
@@ -99,7 +99,7 @@ public class BsonDocumentWriter : BsonWriter
     /// <param name="value">The Boolean value.</param>
     public override void WriteBoolean(bool value)
     {
-        if (Disposed) { throw new ObjectDisposedException("BsonDocumentWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(BsonDocumentWriter)); }
         if (State != BsonWriterState.Value)
         {
             ThrowInvalidState("WriteBoolean", BsonWriterState.Value);
@@ -115,7 +115,7 @@ public class BsonDocumentWriter : BsonWriter
     /// <param name="bytes">The bytes.</param>
     public override void WriteBytes(byte[] bytes)
     {
-        if (Disposed) { throw new ObjectDisposedException("BsonDocumentWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(BsonDocumentWriter)); }
         if (State != BsonWriterState.Value)
         {
             ThrowInvalidState("WriteBytes", BsonWriterState.Value);
@@ -131,7 +131,7 @@ public class BsonDocumentWriter : BsonWriter
     /// <param name="value">The number of milliseconds since the Unix epoch.</param>
     public override void WriteDateTime(long value)
     {
-        if (Disposed) { throw new ObjectDisposedException("BsonDocumentWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(BsonDocumentWriter)); }
         if (State != BsonWriterState.Value)
         {
             ThrowInvalidState("WriteDateTime", BsonWriterState.Value);
@@ -144,7 +144,7 @@ public class BsonDocumentWriter : BsonWriter
     /// <inheritdoc />
     public override void WriteDecimal128(Decimal128 value)
     {
-        if (Disposed) { throw new ObjectDisposedException("BsonDocumentWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(BsonDocumentWriter)); }
         if (State != BsonWriterState.Value)
         {
             ThrowInvalidState(nameof(WriteDecimal128), BsonWriterState.Value);
@@ -160,7 +160,7 @@ public class BsonDocumentWriter : BsonWriter
     /// <param name="value">The Double value.</param>
     public override void WriteDouble(double value)
     {
-        if (Disposed) { throw new ObjectDisposedException("BsonDocumentWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(BsonDocumentWriter)); }
         if (State != BsonWriterState.Value)
         {
             ThrowInvalidState("WriteDouble", BsonWriterState.Value);
@@ -175,7 +175,7 @@ public class BsonDocumentWriter : BsonWriter
     /// </summary>
     public override void WriteEndArray()
     {
-        if (Disposed) { throw new ObjectDisposedException("BsonDocumentWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(BsonDocumentWriter)); }
         if (State != BsonWriterState.Value)
         {
             ThrowInvalidState("WriteEndArray", BsonWriterState.Value);
@@ -197,7 +197,7 @@ public class BsonDocumentWriter : BsonWriter
     /// </summary>
     public override void WriteEndDocument()
     {
-        if (Disposed) { throw new ObjectDisposedException("BsonDocumentWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(BsonDocumentWriter)); }
         if (State != BsonWriterState.Name)
         {
             ThrowInvalidState("WriteEndDocument", BsonWriterState.Name);
@@ -242,7 +242,7 @@ public class BsonDocumentWriter : BsonWriter
     /// <param name="value">The Int32 value.</param>
     public override void WriteInt32(int value)
     {
-        if (Disposed) { throw new ObjectDisposedException("BsonDocumentWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(BsonDocumentWriter)); }
         if (State != BsonWriterState.Value)
         {
             ThrowInvalidState("WriteInt32", BsonWriterState.Value);
@@ -258,7 +258,7 @@ public class BsonDocumentWriter : BsonWriter
     /// <param name="value">The Int64 value.</param>
     public override void WriteInt64(long value)
     {
-        if (Disposed) { throw new ObjectDisposedException("BsonDocumentWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(BsonDocumentWriter)); }
         if (State != BsonWriterState.Value)
         {
             ThrowInvalidState("WriteInt64", BsonWriterState.Value);
@@ -274,7 +274,7 @@ public class BsonDocumentWriter : BsonWriter
     /// <param name="code">The JavaScript code.</param>
     public override void WriteJavaScript(string code)
     {
-        if (Disposed) { throw new ObjectDisposedException("BsonDocumentWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(BsonDocumentWriter)); }
         if (State != BsonWriterState.Value)
         {
             ThrowInvalidState("WriteJavaScript", BsonWriterState.Value);
@@ -290,7 +290,7 @@ public class BsonDocumentWriter : BsonWriter
     /// <param name="code">The JavaScript code.</param>
     public override void WriteJavaScriptWithScope(string code)
     {
-        if (Disposed) { throw new ObjectDisposedException("BsonDocumentWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(BsonDocumentWriter)); }
         if (State != BsonWriterState.Value)
         {
             ThrowInvalidState("WriteJavaScriptWithScope", BsonWriterState.Value);
@@ -305,7 +305,7 @@ public class BsonDocumentWriter : BsonWriter
     /// </summary>
     public override void WriteMaxKey()
     {
-        if (Disposed) { throw new ObjectDisposedException("BsonDocumentWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(BsonDocumentWriter)); }
         if (State != BsonWriterState.Value)
         {
             ThrowInvalidState("WriteMaxKey", BsonWriterState.Value);
@@ -320,7 +320,7 @@ public class BsonDocumentWriter : BsonWriter
     /// </summary>
     public override void WriteMinKey()
     {
-        if (Disposed) { throw new ObjectDisposedException("BsonDocumentWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(BsonDocumentWriter)); }
         if (State != BsonWriterState.Value)
         {
             ThrowInvalidState("WriteMinKey", BsonWriterState.Value);
@@ -345,7 +345,7 @@ public class BsonDocumentWriter : BsonWriter
     /// </summary>
     public override void WriteNull()
     {
-        if (Disposed) { throw new ObjectDisposedException("BsonDocumentWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(BsonDocumentWriter)); }
         if (State != BsonWriterState.Value)
         {
             ThrowInvalidState("WriteNull", BsonWriterState.Value);
@@ -361,7 +361,7 @@ public class BsonDocumentWriter : BsonWriter
     /// <param name="objectId">The ObjectId.</param>
     public override void WriteObjectId(ObjectId objectId)
     {
-        if (Disposed) { throw new ObjectDisposedException("BsonDocumentWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(BsonDocumentWriter)); }
         if (State != BsonWriterState.Value)
         {
             ThrowInvalidState("WriteObjectId", BsonWriterState.Value);
@@ -377,7 +377,7 @@ public class BsonDocumentWriter : BsonWriter
     /// <param name="regex">A BsonRegularExpression.</param>
     public override void WriteRegularExpression(BsonRegularExpression regex)
     {
-        if (Disposed) { throw new ObjectDisposedException("BsonDocumentWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(BsonDocumentWriter)); }
         if (State != BsonWriterState.Value)
         {
             ThrowInvalidState("WriteRegularExpression", BsonWriterState.Value);
@@ -392,7 +392,7 @@ public class BsonDocumentWriter : BsonWriter
     /// </summary>
     public override void WriteStartArray()
     {
-        if (Disposed) { throw new ObjectDisposedException("BsonDocumentWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(BsonDocumentWriter)); }
         if (State != BsonWriterState.Value)
         {
             ThrowInvalidState("WriteStartArray", BsonWriterState.Value);
@@ -408,7 +408,7 @@ public class BsonDocumentWriter : BsonWriter
     /// </summary>
     public override void WriteStartDocument()
     {
-        if (Disposed) { throw new ObjectDisposedException("BsonDocumentWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(BsonDocumentWriter)); }
         if (State != BsonWriterState.Initial && State != BsonWriterState.Value && State != BsonWriterState.ScopeDocument && State != BsonWriterState.Done)
         {
             ThrowInvalidState("WriteStartDocument", BsonWriterState.Initial, BsonWriterState.Value, BsonWriterState.ScopeDocument, BsonWriterState.Done);
@@ -440,7 +440,7 @@ public class BsonDocumentWriter : BsonWriter
     /// <param name="value">The String value.</param>
     public override void WriteString(string value)
     {
-        if (Disposed) { throw new ObjectDisposedException("BsonDocumentWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(BsonDocumentWriter)); }
         if (State != BsonWriterState.Value)
         {
             ThrowInvalidState("WriteString", BsonWriterState.Value);
@@ -456,7 +456,7 @@ public class BsonDocumentWriter : BsonWriter
     /// <param name="value">The symbol.</param>
     public override void WriteSymbol(string value)
     {
-        if (Disposed) { throw new ObjectDisposedException("BsonDocumentWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(BsonDocumentWriter)); }
         if (State != BsonWriterState.Value)
         {
             ThrowInvalidState("WriteSymbol", BsonWriterState.Value);
@@ -472,7 +472,7 @@ public class BsonDocumentWriter : BsonWriter
     /// <param name="value">The combined timestamp/increment value.</param>
     public override void WriteTimestamp(long value)
     {
-        if (Disposed) { throw new ObjectDisposedException("BsonDocumentWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(BsonDocumentWriter)); }
         if (State != BsonWriterState.Value)
         {
             ThrowInvalidState("WriteTimestamp", BsonWriterState.Value);
@@ -487,7 +487,7 @@ public class BsonDocumentWriter : BsonWriter
     /// </summary>
     public override void WriteUndefined()
     {
-        if (Disposed) { throw new ObjectDisposedException("BsonDocumentWriter"); }
+        if (Disposed) { throw new ObjectDisposedException(nameof(BsonDocumentWriter)); }
         if (State != BsonWriterState.Value)
         {
             ThrowInvalidState("WriteUndefined", BsonWriterState.Value);

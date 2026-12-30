@@ -38,11 +38,11 @@ public class GeoJsonBoundingBox<TCoordinates> where TCoordinates : GeoJsonCoordi
     {
         if (min == null)
         {
-            throw new ArgumentNullException("min");
+            throw new ArgumentNullException(nameof(min));
         }
         if (max == null)
         {
-            throw new ArgumentNullException("max");
+            throw new ArgumentNullException(nameof(max));
         }
 
         _min = min;

@@ -36,7 +36,7 @@ internal class GssOutputBuffer : IDisposable
     {
         if (_length > int.MaxValue)
         {
-            throw new InvalidOperationException("GssOutputBuffer too large to read into a managed array.");
+            throw new InvalidOperationException($"{nameof(GssOutputBuffer)} too large to read into a managed array.");
         }
 
         var result = new byte[_length];

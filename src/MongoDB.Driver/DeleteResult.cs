@@ -103,7 +103,7 @@ public abstract class DeleteResult
         /// <inheritdoc/>
         public override long DeletedCount
         {
-            get { throw new NotSupportedException("Only acknowledged writes support the DeletedCount property."); }
+            get { throw new NotSupportedException($"Only acknowledged writes support the {nameof(DeletedCount)} property."); }
         }
 
         /// <inheritdoc/>

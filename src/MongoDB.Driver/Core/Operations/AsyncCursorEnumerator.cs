@@ -44,7 +44,7 @@ internal sealed class AsyncCursorEnumerator<TDocument> : IEnumerator<TDocument>,
             ThrowIfDisposed();
             if (!_started)
             {
-                throw new InvalidOperationException("Enumeration has not started. Call MoveNext.");
+                throw new InvalidOperationException($"Enumeration has not started. Call {nameof(MoveNext)}.");
             }
             if (_finished)
             {

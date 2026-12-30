@@ -55,7 +55,7 @@ internal struct SecurityBufferDescriptor
     {
         if (buffers == null || buffers.Length == 0)
         {
-            throw new ArgumentException("cannot be null or 0 length", "buffers");
+            throw new ArgumentException("cannot be null or 0 length", nameof(buffers));
         }
 
         BufferType = SecurityBufferType.Version;

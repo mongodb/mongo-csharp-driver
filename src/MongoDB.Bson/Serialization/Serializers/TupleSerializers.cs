@@ -227,7 +227,7 @@ public sealed class TupleSerializer<T1, T2> : SealedClassSerializerBase<Tuple<T1
     /// <param name="serializerRegistry">The serializer registry.</param>
     public TupleSerializer(IBsonSerializerRegistry serializerRegistry)
     {
-        if (serializerRegistry == null) { throw new ArgumentNullException("serializerRegistry"); }
+        if (serializerRegistry == null) { throw new ArgumentNullException(nameof(serializerRegistry)); }
 
         _lazyItem1Serializer = new Lazy<IBsonSerializer<T1>>(() => serializerRegistry.GetSerializer<T1>());
         _lazyItem2Serializer = new Lazy<IBsonSerializer<T2>>(() => serializerRegistry.GetSerializer<T2>());
@@ -759,7 +759,7 @@ public sealed class TupleSerializer<T1, T2, T3, T4, T5, T6> : SealedClassSeriali
     /// <param name="serializerRegistry">The serializer registry.</param>
     public TupleSerializer(IBsonSerializerRegistry serializerRegistry)
     {
-        if (serializerRegistry == null) { throw new ArgumentNullException("serializerRegistry"); }
+        if (serializerRegistry == null) { throw new ArgumentNullException(nameof(serializerRegistry)); }
 
         _lazyItem1Serializer = new Lazy<IBsonSerializer<T1>>(() => serializerRegistry.GetSerializer<T1>());
         _lazyItem2Serializer = new Lazy<IBsonSerializer<T2>>(() => serializerRegistry.GetSerializer<T2>());

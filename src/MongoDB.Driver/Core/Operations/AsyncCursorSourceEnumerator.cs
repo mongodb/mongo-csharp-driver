@@ -40,7 +40,7 @@ internal sealed class AsyncCursorSourceEnumerator<TDocument> : IAsyncEnumerator<
         {
             if (_cursorEnumerator == null)
             {
-                throw new InvalidOperationException("Enumeration has not started. Call MoveNextAsync.");
+                throw new InvalidOperationException($"Enumeration has not started. Call {nameof(MoveNextAsync)}.");
             }
             return _cursorEnumerator.Current;
         }

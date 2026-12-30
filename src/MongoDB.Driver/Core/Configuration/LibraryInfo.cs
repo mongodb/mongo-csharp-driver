@@ -124,7 +124,7 @@ public sealed class LibraryInfo : IEquatable<LibraryInfo>
     {
         if (value != null && value.Contains("|"))
         {
-            throw new ArgumentException("LibraryInfo values must not contain the '|' character.", paramName);
+            throw new ArgumentException($"{nameof(LibraryInfo)} values must not contain the '|' character.", paramName);
         }
 
         return value;

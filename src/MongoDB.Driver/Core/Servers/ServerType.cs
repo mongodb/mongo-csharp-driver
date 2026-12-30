@@ -135,7 +135,7 @@ public static class ServerTypeExtensions
                 return ClusterType.LoadBalanced;
             default:
                 var message = string.Format("Invalid server type: {0}.", serverType);
-                throw new ArgumentException(message, "serverType");
+                throw new ArgumentException(message, nameof(serverType));
         }
     }
 }

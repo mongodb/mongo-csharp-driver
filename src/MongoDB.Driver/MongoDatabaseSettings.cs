@@ -63,7 +63,7 @@ public class MongoDatabaseSettings
         get { return _readConcern.Value; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoDatabaseSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoDatabaseSettings)} is frozen."); }
             _readConcern.Value = Ensure.IsNotNull(value, nameof(value));
         }
     }
@@ -76,7 +76,7 @@ public class MongoDatabaseSettings
         get { return _readEncoding.Value; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoDatabaseSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoDatabaseSettings)} is frozen."); }
             _readEncoding.Value = value;
         }
     }
@@ -89,10 +89,10 @@ public class MongoDatabaseSettings
         get { return _readPreference.Value; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoDatabaseSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoDatabaseSettings)} is frozen."); }
             if (value == null)
             {
-                throw new ArgumentNullException("value");
+                throw new ArgumentNullException(nameof(value));
             }
             _readPreference.Value = value;
         }
@@ -111,10 +111,10 @@ public class MongoDatabaseSettings
         get => _serializationDomain.Value ?? BsonSerializer.DefaultSerializationDomain;
         private set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoDatabaseSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoDatabaseSettings)} is frozen."); }
             if (value == null)
             {
-                throw new ArgumentNullException("value");
+                throw new ArgumentNullException(nameof(value));
             }
             _serializationDomain.Value = value;
         }
@@ -129,7 +129,7 @@ public class MongoDatabaseSettings
         get { return _timeout; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoCollectionSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoDatabaseSettings)} is frozen."); }
             _timeout = Ensure.IsNullOrValidTimeout(value, nameof(Timeout));
         }
     }
@@ -142,10 +142,10 @@ public class MongoDatabaseSettings
         get { return _writeConcern.Value; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoDatabaseSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoDatabaseSettings)} is frozen."); }
             if (value == null)
             {
-                throw new ArgumentNullException("value");
+                throw new ArgumentNullException(nameof(value));
             }
             _writeConcern.Value = value;
         }
@@ -159,7 +159,7 @@ public class MongoDatabaseSettings
         get { return _writeEncoding.Value; }
         set
         {
-            if (_isFrozen) { throw new InvalidOperationException("MongoDatabaseSettings is frozen."); }
+            if (_isFrozen) { throw new InvalidOperationException($"{nameof(MongoDatabaseSettings)} is frozen."); }
             _writeEncoding.Value = value;
         }
     }

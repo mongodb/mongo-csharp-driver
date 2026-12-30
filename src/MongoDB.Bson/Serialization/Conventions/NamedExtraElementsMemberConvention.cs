@@ -74,7 +74,7 @@ public class NamedExtraElementsMemberConvention : ConventionBase, IClassMapConve
     {
         if (names == null)
         {
-            throw new ArgumentNullException("names");
+            throw new ArgumentNullException(nameof(names));
         }
 
         _names = names;

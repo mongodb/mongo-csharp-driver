@@ -52,7 +52,7 @@ public class BsonDocumentWrapper : MaterializedOnDemandBsonDocument
     {
         if (serializer == null)
         {
-            throw new ArgumentNullException("serializer");
+            throw new ArgumentNullException(nameof(serializer));
         }
 
         Wrapped = value;
@@ -115,11 +115,11 @@ public class BsonDocumentWrapper : MaterializedOnDemandBsonDocument
     {
         if (serializationDomain == null)
         {
-            throw new ArgumentNullException("serializationDomain");
+            throw new ArgumentNullException(nameof(serializationDomain));
         }
         if (values == null)
         {
-            throw new ArgumentNullException("values");
+            throw new ArgumentNullException(nameof(values));
         }
 
         var serializer = serializationDomain.LookupSerializer(typeof(TNominalType));
@@ -141,11 +141,11 @@ public class BsonDocumentWrapper : MaterializedOnDemandBsonDocument
     {
         if (nominalType == null)
         {
-            throw new ArgumentNullException("nominalType");
+            throw new ArgumentNullException(nameof(nominalType));
         }
         if (values == null)
         {
-            throw new ArgumentNullException("values");
+            throw new ArgumentNullException(nameof(values));
         }
 
         var serializer = serializationDomain.LookupSerializer(nominalType);

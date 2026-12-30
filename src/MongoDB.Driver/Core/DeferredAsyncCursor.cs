@@ -57,7 +57,7 @@ public sealed class DeferredAsyncCursor<TDocument> : IAsyncCursor<TDocument>
             ThrowIfDisposed();
             if (_cursor == null)
             {
-                throw new InvalidOperationException("Enumeration has not started. Call MoveNextAsync.");
+                throw new InvalidOperationException($"Enumeration has not started. Call {nameof(MoveNextAsync)}.");
             }
 
             return _cursor.Current;

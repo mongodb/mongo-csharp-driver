@@ -57,9 +57,9 @@ public class BsonBinaryReaderSettings : BsonReaderSettings
         {
             if (value == null)
             {
-                throw new ArgumentNullException("value");
+                throw new ArgumentNullException(nameof(value));
             }
-            if (IsFrozen) { throw new InvalidOperationException("BsonBinaryReaderSettings is frozen."); }
+            if (IsFrozen) { throw new InvalidOperationException($"{nameof(BsonBinaryReaderSettings)} is frozen."); }
             field = value;
         }
     } = Utf8Encodings.Strict;
@@ -72,7 +72,7 @@ public class BsonBinaryReaderSettings : BsonReaderSettings
         get;
         set
         {
-            if (IsFrozen) { throw new InvalidOperationException("BsonBinaryReaderSettings is frozen."); }
+            if (IsFrozen) { throw new InvalidOperationException($"{nameof(BsonBinaryReaderSettings)} is frozen."); }
             field = value;
         }
     } = true;
@@ -85,7 +85,7 @@ public class BsonBinaryReaderSettings : BsonReaderSettings
         get;
         set
         {
-            if (IsFrozen) { throw new InvalidOperationException("BsonBinaryReaderSettings is frozen."); }
+            if (IsFrozen) { throw new InvalidOperationException($"{nameof(BsonBinaryReaderSettings)} is frozen."); }
             field = value;
         }
     } = true;
@@ -98,7 +98,7 @@ public class BsonBinaryReaderSettings : BsonReaderSettings
         get;
         set
         {
-            if (IsFrozen) { throw new InvalidOperationException("BsonBinaryReaderSettings is frozen."); }
+            if (IsFrozen) { throw new InvalidOperationException($"{nameof(BsonBinaryReaderSettings)} is frozen."); }
             field = value;
         }
     } = BsonSerializationDomain.Default.BsonDefaults.MaxDocumentSize;

@@ -57,9 +57,9 @@ public class BsonBinaryWriterSettings : BsonWriterSettings
         {
             if (value == null)
             {
-                throw new ArgumentNullException("value");
+                throw new ArgumentNullException(nameof(value));
             }
-            if (IsFrozen) { throw new InvalidOperationException("BsonBinaryWriterSettings is frozen."); }
+            if (IsFrozen) { throw new InvalidOperationException($"{nameof(BsonBinaryWriterSettings)} is frozen."); }
             field = value;
         }
     } = Utf8Encodings.Strict;
@@ -72,7 +72,7 @@ public class BsonBinaryWriterSettings : BsonWriterSettings
         get;
         set
         {
-            if (IsFrozen) { throw new InvalidOperationException("BsonBinaryWriterSettings is frozen."); }
+            if (IsFrozen) { throw new InvalidOperationException($"{nameof(BsonBinaryWriterSettings)} is frozen."); }
             field = value;
         }
     } = true;
@@ -85,7 +85,7 @@ public class BsonBinaryWriterSettings : BsonWriterSettings
         get;
         set
         {
-            if (IsFrozen) { throw new InvalidOperationException("BsonBinaryWriterSettings is frozen."); }
+            if (IsFrozen) { throw new InvalidOperationException($"{nameof(BsonBinaryWriterSettings)} is frozen."); }
             field = value;
         }
     } = BsonSerializationDomain.Default.BsonDefaults.MaxDocumentSize;

@@ -130,7 +130,7 @@ public sealed class NullableSerializer<T> :
     {
         if (serializer == null)
         {
-            throw new ArgumentNullException("serializer");
+            throw new ArgumentNullException(nameof(serializer));
         }
 
         _lazySerializer = new Lazy<IBsonSerializer<T>>(() => serializer);
@@ -144,7 +144,7 @@ public sealed class NullableSerializer<T> :
     {
         if (serializerRegistry == null)
         {
-            throw new ArgumentNullException("serializerRegistry");
+            throw new ArgumentNullException(nameof(serializerRegistry));
         }
 
         _lazySerializer = new Lazy<IBsonSerializer<T>>(() => serializerRegistry.GetSerializer<T>());

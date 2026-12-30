@@ -76,7 +76,7 @@ public class BsonTypeMapperOptions
         get;
         set
         {
-            if (IsFrozen) { throw new InvalidOperationException("BsonTypeMapperOptions is frozen."); }
+            if (IsFrozen) { throw new InvalidOperationException($"{nameof(BsonTypeMapperOptions)} is frozen."); }
             field = value;
         }
     } // default value zero means Overwrite
@@ -94,7 +94,7 @@ public class BsonTypeMapperOptions
         get;
         set
         {
-            if (IsFrozen) { throw new InvalidOperationException("BsonTypeMapperOptions is frozen."); }
+            if (IsFrozen) { throw new InvalidOperationException($"{nameof(BsonTypeMapperOptions)} is frozen."); }
             field = value;
         }
     } = typeof(List<object>);
@@ -107,7 +107,7 @@ public class BsonTypeMapperOptions
         get;
         set
         {
-            if (IsFrozen) { throw new InvalidOperationException("BsonTypeMapperOptions is frozen."); }
+            if (IsFrozen) { throw new InvalidOperationException($"{nameof(BsonTypeMapperOptions)} is frozen."); }
             field = value;
         }
     } = typeof(Dictionary<string, object>);
@@ -120,7 +120,7 @@ public class BsonTypeMapperOptions
         get;
         set
         {
-            if (IsFrozen) { throw new InvalidOperationException("BsonTypeMapperOptions is frozen."); }
+            if (IsFrozen) { throw new InvalidOperationException($"{nameof(BsonTypeMapperOptions)} is frozen."); }
             field = value;
         }
     }

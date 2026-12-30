@@ -39,7 +39,7 @@ public abstract class BsonWriter : IBsonWriter
     {
         if (settings == null)
         {
-            throw new ArgumentNullException("settings");
+            throw new ArgumentNullException(nameof(settings));
         }
 
         Settings = settings.FrozenCopy();
@@ -120,7 +120,7 @@ public abstract class BsonWriter : IBsonWriter
     {
         if (validator == null)
         {
-            throw new ArgumentNullException("validator");
+            throw new ArgumentNullException(nameof(validator));
         }
 
         _elementNameValidatorStack.Push(_elementNameValidator);
@@ -237,7 +237,7 @@ public abstract class BsonWriter : IBsonWriter
     {
         if (name == null)
         {
-            throw new ArgumentNullException("name");
+            throw new ArgumentNullException(nameof(name));
         }
         if (name.IndexOf('\0') != -1)
         {

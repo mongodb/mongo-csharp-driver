@@ -98,7 +98,7 @@ public class MongoConnectionException : MongoException
         {
             if (_generation != null)
             {
-                throw new InvalidOperationException("Generation is already set.");
+                throw new InvalidOperationException($"{nameof(Generation)} is already set.");
             }
 
             _generation = value;

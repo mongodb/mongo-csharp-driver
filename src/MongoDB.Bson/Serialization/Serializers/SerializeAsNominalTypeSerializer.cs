@@ -42,7 +42,7 @@ public sealed class SerializeAsNominalTypeSerializer<TActualType, TNominalType> 
     {
         if (nominalTypeSerializer == null)
         {
-            throw new ArgumentNullException("nominalTypeSerializer");
+            throw new ArgumentNullException(nameof(nominalTypeSerializer));
         }
 
         _lazyNominalTypeSerializer = new Lazy<IBsonSerializer<TNominalType>>(() => nominalTypeSerializer);
@@ -56,7 +56,7 @@ public sealed class SerializeAsNominalTypeSerializer<TActualType, TNominalType> 
     {
         if (serializerRegistry == null)
         {
-            throw new ArgumentNullException("serializerRegistry");
+            throw new ArgumentNullException(nameof(serializerRegistry));
         }
 
         _lazyNominalTypeSerializer = new Lazy<IBsonSerializer<TNominalType>>(() => serializerRegistry.GetSerializer<TNominalType>());

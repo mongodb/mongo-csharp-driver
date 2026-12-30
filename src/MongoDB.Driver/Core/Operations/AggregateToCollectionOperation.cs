@@ -270,7 +270,7 @@ internal sealed class AggregateToCollectionOperation : IWriteOperation<BsonDocum
         var lastStageName = lastStage?.GetElement(0).Name;
         if (lastStage == null || (lastStageName != "$out" && lastStageName != "$merge"))
         {
-            throw new ArgumentException("The last stage of the pipeline for an AggregateToCollectionOperation must have a $out or $merge operator.", "pipeline");
+            throw new ArgumentException($"The last stage of the pipeline for an {nameof(AggregateToCollectionOperation)} must have a $out or $merge operator.", "pipeline");
         }
     }
 

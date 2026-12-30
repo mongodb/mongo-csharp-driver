@@ -50,13 +50,13 @@ public class GeoJsonGeometryCollection<TCoordinates> : GeoJsonGeometry<TCoordina
     {
         if (geometries == null)
         {
-            throw new ArgumentNullException("geometries");
+            throw new ArgumentNullException(nameof(geometries));
         }
 
         var geometriesArray = geometries.ToArray();
         if (geometriesArray.Contains(null))
         {
-            throw new ArgumentException("One of the geometries is null.", "geometries");
+            throw new ArgumentException("One of the geometries is null.", nameof(geometries));
         }
 
         _geometries = new ReadOnlyCollection<GeoJsonGeometry<TCoordinates>>(geometriesArray);

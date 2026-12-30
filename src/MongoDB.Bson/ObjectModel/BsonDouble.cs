@@ -109,7 +109,7 @@ public class BsonDouble : BsonValue, IComparable<BsonDouble>, IEquatable<BsonDou
     {
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
 
         return (BsonDouble)BsonTypeMapper.MapToBsonValue(value, BsonType.Double);

@@ -102,7 +102,7 @@ internal abstract class BulkWriteOperationResult
             {
                 if (!_modifiedCount.HasValue)
                 {
-                    throw new NotSupportedException("ModifiedCount is not available.");
+                    throw new NotSupportedException($"{nameof(ModifiedCount)} is not available.");
                 }
                 return _modifiedCount.Value;
             }
@@ -131,27 +131,27 @@ internal abstract class BulkWriteOperationResult
 
         public override long DeletedCount
         {
-            get { throw new NotSupportedException("Only acknowledged writes support the DeletedCount property."); }
+            get { throw new NotSupportedException($"Only acknowledged writes support the {nameof(DeletedCount)} property."); }
         }
 
         public override long InsertedCount
         {
-            get { throw new NotSupportedException("Only acknowledged writes support the InsertedCount property."); }
+            get { throw new NotSupportedException($"Only acknowledged writes support the {nameof(InsertedCount)} property."); }
         }
 
         public override bool IsModifiedCountAvailable
         {
-            get { throw new NotSupportedException("Only acknowledged writes support the IsModifiedCountAvailable property."); }
+            get { throw new NotSupportedException($"Only acknowledged writes support the {nameof(IsModifiedCountAvailable)} property."); }
         }
 
         public override long MatchedCount
         {
-            get { throw new NotSupportedException("Only acknowledged writes support the MatchedCount property."); }
+            get { throw new NotSupportedException($"Only acknowledged writes support the {nameof(MatchedCount)} property."); }
         }
 
         public override long ModifiedCount
         {
-            get { throw new NotSupportedException("Only acknowledged writes support the ModifiedCount property."); }
+            get { throw new NotSupportedException($"Only acknowledged writes support the {nameof(ModifiedCount)} property."); }
         }
 
         public override bool IsAcknowledged
@@ -161,7 +161,7 @@ internal abstract class BulkWriteOperationResult
 
         public override IReadOnlyList<BulkWriteOperationUpsert> Upserts
         {
-            get { throw new NotSupportedException("Only acknowledged writes support the Upserts property."); }
+            get { throw new NotSupportedException($"Only acknowledged writes support the {nameof(Upserts)} property."); }
         }
     }
 }

@@ -122,7 +122,7 @@ public class NullBsonStream : BsonStream
             case SeekOrigin.Begin: Position = offset; break;
             case SeekOrigin.Current: Position = _position + offset; break;
             case SeekOrigin.End: Position = _length + offset; break;
-            default: throw new ArgumentException("Invalid origin.", "origin");
+            default: throw new ArgumentException("Invalid origin.", nameof(origin));
         }
         return _position;
     }

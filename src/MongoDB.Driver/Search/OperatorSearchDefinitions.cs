@@ -155,7 +155,7 @@ internal sealed class EqualsSearchDefinition<TDocument, TField> : OperatorSearch
         : base(OperatorType.Equals, path, options.Score)
     {
         _value = value;
-        _doesNotAffect = options.DoesNotAffect?.Select(f => Ensure.IsNotNullOrEmpty(f, "DoesNotAffect")).ToArray();
+        _doesNotAffect = options.DoesNotAffect?.Select(f => Ensure.IsNotNullOrEmpty(f, nameof(options.DoesNotAffect))).ToArray();
     }
 
     private protected override BsonDocument RenderArguments(
@@ -341,7 +341,7 @@ internal sealed class InSearchDefinition<TDocument, TField> : OperatorSearchDefi
     {
         Ensure.IsNotNullOrEmpty(values, nameof(values));
         _values = values.ToArray();
-        _doesNotAffect = options.DoesNotAffect?.Select(f => Ensure.IsNotNullOrEmpty(f, "DoesNotAffect")).ToArray();
+        _doesNotAffect = options.DoesNotAffect?.Select(f => Ensure.IsNotNullOrEmpty(f, nameof(options.DoesNotAffect))).ToArray();
     }
 
     private protected override BsonDocument RenderArguments(
@@ -501,7 +501,7 @@ internal sealed class RangeSearchDefinition<TDocument, TField> : OperatorSearchD
             : base(OperatorType.Range, path, options.Score)
     {
         _range = range;
-        _doesNotAffect = options.DoesNotAffect?.Select(f => Ensure.IsNotNullOrEmpty(f, "DoesNotAffect")).ToArray();
+        _doesNotAffect = options.DoesNotAffect?.Select(f => Ensure.IsNotNullOrEmpty(f, nameof(options.DoesNotAffect))).ToArray();
     }
 
     private protected override BsonDocument RenderArguments(

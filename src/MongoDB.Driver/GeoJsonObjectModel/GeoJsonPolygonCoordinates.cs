@@ -50,17 +50,17 @@ public class GeoJsonPolygonCoordinates<TCoordinates> where TCoordinates : GeoJso
     {
         if (exterior == null)
         {
-            throw new ArgumentNullException("exterior");
+            throw new ArgumentNullException(nameof(exterior));
         }
         if (holes == null)
         {
-            throw new ArgumentNullException("holes");
+            throw new ArgumentNullException(nameof(holes));
         }
 
         var holesArray = holes.ToArray();
         if (holesArray.Contains(null))
         {
-            throw new ArgumentException("One of the holes is null.", "holes");
+            throw new ArgumentException("One of the holes is null.", nameof(holes));
         }
 
         _exterior = exterior;

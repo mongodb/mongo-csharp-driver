@@ -374,7 +374,7 @@ public class BsonMemberMap : IHasSerializationDomain
     {
         if (defaultValueCreator == null)
         {
-            throw new ArgumentNullException("defaultValueCreator");
+            throw new ArgumentNullException(nameof(defaultValueCreator));
         }
         if (_frozen) { ThrowFrozenException(); }
         _defaultValue = defaultValueCreator(); // need an instance to compare against
@@ -406,11 +406,11 @@ public class BsonMemberMap : IHasSerializationDomain
     {
         if (elementName == null)
         {
-            throw new ArgumentNullException("elementName");
+            throw new ArgumentNullException(nameof(elementName));
         }
         if (elementName.IndexOf('\0') != -1)
         {
-            throw new ArgumentException("Element names cannot contain nulls.", "elementName");
+            throw new ArgumentException("Element names cannot contain nulls.", nameof(elementName));
         }
         if (_frozen) { ThrowFrozenException(); }
 
@@ -440,7 +440,7 @@ public class BsonMemberMap : IHasSerializationDomain
         if (_frozen) { ThrowFrozenException(); }
         if (ignoreIfDefault && _ignoreIfNull)
         {
-            throw new InvalidOperationException("IgnoreIfDefault and IgnoreIfNull are mutually exclusive. Choose one or the other.");
+            throw new InvalidOperationException($"{nameof(IgnoreIfDefault)} and {nameof(IgnoreIfNull)} are mutually exclusive. Choose one or the other.");
         }
 
         _ignoreIfDefault = ignoreIfDefault;
@@ -458,7 +458,7 @@ public class BsonMemberMap : IHasSerializationDomain
 
         if (ignoreIfNull && _ignoreIfDefault)
         {
-            throw new InvalidOperationException("IgnoreIfDefault and IgnoreIfNull are mutually exclusive. Choose one or the other.");
+            throw new InvalidOperationException($"{nameof(IgnoreIfDefault)} and {nameof(IgnoreIfNull)} are mutually exclusive. Choose one or the other.");
         }
         _ignoreIfNull = ignoreIfNull;
         return this;
@@ -501,12 +501,12 @@ public class BsonMemberMap : IHasSerializationDomain
     {
         if (serializer == null)
         {
-            throw new ArgumentNullException("serializer");
+            throw new ArgumentNullException(nameof(serializer));
         }
         if (serializer.ValueType != _memberType)
         {
             var message = string.Format("Value type of serializer is {0} and does not match member type {1}.", serializer.ValueType.FullName, _memberType.FullName);
-            throw new ArgumentException(message, "serializer");
+            throw new ArgumentException(message, nameof(serializer));
         }
 
         if (_frozen) { ThrowFrozenException(); }

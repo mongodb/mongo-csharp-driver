@@ -45,7 +45,7 @@ public class RawBsonArray : BsonArray, IDisposable
     {
         if (slice == null)
         {
-            throw new ArgumentNullException("slice");
+            throw new ArgumentNullException(nameof(slice));
         }
 
         Slice = slice;
@@ -63,7 +63,7 @@ public class RawBsonArray : BsonArray, IDisposable
         }
         set
         {
-            throw new NotSupportedException("RawBsonArray instances are immutable.");
+            throw new NotSupportedException($"{nameof(RawBsonArray)} instances are immutable.");
         }
     }
 
@@ -145,7 +145,7 @@ public class RawBsonArray : BsonArray, IDisposable
         {
             if (index < 0)
             {
-                throw new ArgumentOutOfRangeException("index");
+                throw new ArgumentOutOfRangeException(nameof(index));
             }
             ThrowIfDisposed();
 
@@ -168,12 +168,12 @@ public class RawBsonArray : BsonArray, IDisposable
                 }
                 bsonReader.ReadEndDocument();
 
-                throw new ArgumentOutOfRangeException("index");
+                throw new ArgumentOutOfRangeException(nameof(index));
             }
         }
         set
         {
-            throw new NotSupportedException("RawBsonArray instances are immutable.");
+            throw new NotSupportedException($"{nameof(RawBsonArray)} instances are immutable.");
         }
     }
 
@@ -184,7 +184,7 @@ public class RawBsonArray : BsonArray, IDisposable
     /// <returns>The array (so method calls can be chained).</returns>
     public override BsonArray Add(BsonValue value)
     {
-        throw new NotSupportedException("RawBsonArray instances are immutable.");
+        throw new NotSupportedException($"{nameof(RawBsonArray)} instances are immutable.");
     }
 
     /// <summary>
@@ -194,7 +194,7 @@ public class RawBsonArray : BsonArray, IDisposable
     /// <returns>The array (so method calls can be chained).</returns>
     public override BsonArray AddRange(IEnumerable<bool> values)
     {
-        throw new NotSupportedException("RawBsonArray instances are immutable.");
+        throw new NotSupportedException($"{nameof(RawBsonArray)} instances are immutable.");
     }
 
     /// <summary>
@@ -204,7 +204,7 @@ public class RawBsonArray : BsonArray, IDisposable
     /// <returns>The array (so method calls can be chained).</returns>
     public override BsonArray AddRange(IEnumerable<BsonValue> values)
     {
-        throw new NotSupportedException("RawBsonArray instances are immutable.");
+        throw new NotSupportedException($"{nameof(RawBsonArray)} instances are immutable.");
     }
 
     /// <summary>
@@ -214,7 +214,7 @@ public class RawBsonArray : BsonArray, IDisposable
     /// <returns>The array (so method calls can be chained).</returns>
     public override BsonArray AddRange(IEnumerable<DateTime> values)
     {
-        throw new NotSupportedException("RawBsonArray instances are immutable.");
+        throw new NotSupportedException($"{nameof(RawBsonArray)} instances are immutable.");
     }
 
     /// <summary>
@@ -224,7 +224,7 @@ public class RawBsonArray : BsonArray, IDisposable
     /// <returns>The array (so method calls can be chained).</returns>
     public override BsonArray AddRange(IEnumerable<double> values)
     {
-        throw new NotSupportedException("RawBsonArray instances are immutable.");
+        throw new NotSupportedException($"{nameof(RawBsonArray)} instances are immutable.");
     }
 
     /// <summary>
@@ -234,7 +234,7 @@ public class RawBsonArray : BsonArray, IDisposable
     /// <returns>The array (so method calls can be chained).</returns>
     public override BsonArray AddRange(IEnumerable<int> values)
     {
-        throw new NotSupportedException("RawBsonArray instances are immutable.");
+        throw new NotSupportedException($"{nameof(RawBsonArray)} instances are immutable.");
     }
 
     /// <summary>
@@ -244,7 +244,7 @@ public class RawBsonArray : BsonArray, IDisposable
     /// <returns>The array (so method calls can be chained).</returns>
     public override BsonArray AddRange(IEnumerable<long> values)
     {
-        throw new NotSupportedException("RawBsonArray instances are immutable.");
+        throw new NotSupportedException($"{nameof(RawBsonArray)} instances are immutable.");
     }
 
     /// <summary>
@@ -254,7 +254,7 @@ public class RawBsonArray : BsonArray, IDisposable
     /// <returns>The array (so method calls can be chained).</returns>
     public override BsonArray AddRange(IEnumerable<ObjectId> values)
     {
-        throw new NotSupportedException("RawBsonArray instances are immutable.");
+        throw new NotSupportedException($"{nameof(RawBsonArray)} instances are immutable.");
     }
 
     /// <summary>
@@ -264,7 +264,7 @@ public class RawBsonArray : BsonArray, IDisposable
     /// <returns>The array (so method calls can be chained).</returns>
     public override BsonArray AddRange(IEnumerable<string> values)
     {
-        throw new NotSupportedException("RawBsonArray instances are immutable.");
+        throw new NotSupportedException($"{nameof(RawBsonArray)} instances are immutable.");
     }
 
     /// <summary>
@@ -274,7 +274,7 @@ public class RawBsonArray : BsonArray, IDisposable
     /// <returns>The array (so method calls can be chained).</returns>
     public override BsonArray AddRange(IEnumerable values)
     {
-        throw new NotSupportedException("RawBsonArray instances are immutable.");
+        throw new NotSupportedException($"{nameof(RawBsonArray)} instances are immutable.");
     }
 
     /// <summary>
@@ -291,7 +291,7 @@ public class RawBsonArray : BsonArray, IDisposable
     /// </summary>
     public override void Clear()
     {
-        throw new NotSupportedException("RawBsonArray instances are immutable.");
+        throw new NotSupportedException($"{nameof(RawBsonArray)} instances are immutable.");
     }
 
     /// <summary>
@@ -461,7 +461,7 @@ public class RawBsonArray : BsonArray, IDisposable
     /// <param name="value">The new value.</param>
     public override void Insert(int index, BsonValue value)
     {
-        throw new NotSupportedException("RawBsonArray instances are immutable.");
+        throw new NotSupportedException($"{nameof(RawBsonArray)} instances are immutable.");
     }
 
     /// <summary>
@@ -493,7 +493,7 @@ public class RawBsonArray : BsonArray, IDisposable
     /// <returns>True if the value was removed.</returns>
     public override bool Remove(BsonValue value)
     {
-        throw new NotSupportedException("RawBsonArray instances are immutable.");
+        throw new NotSupportedException($"{nameof(RawBsonArray)} instances are immutable.");
     }
 
     /// <summary>
@@ -502,7 +502,7 @@ public class RawBsonArray : BsonArray, IDisposable
     /// <param name="index">The zero based index of the element to remove.</param>
     public override void RemoveAt(int index)
     {
-        throw new NotSupportedException("RawBsonArray instances are immutable.");
+        throw new NotSupportedException($"{nameof(RawBsonArray)} instances are immutable.");
     }
 
     /// <summary>

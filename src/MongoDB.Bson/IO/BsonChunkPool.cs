@@ -38,7 +38,7 @@ public sealed class BsonChunkPool : IBsonChunkSource
         {
             if (value == null)
             {
-                throw new ArgumentNullException("value");
+                throw new ArgumentNullException(nameof(value));
             }
             field = value;
         }
@@ -58,11 +58,11 @@ public sealed class BsonChunkPool : IBsonChunkSource
     {
         if (maxChunkCount < 0)
         {
-            throw new ArgumentOutOfRangeException("maxChunkCount");
+            throw new ArgumentOutOfRangeException(nameof(maxChunkCount));
         }
         if (chunkSize <= 0)
         {
-            throw new ArgumentOutOfRangeException("chunkSize");
+            throw new ArgumentOutOfRangeException(nameof(chunkSize));
         }
 
         MaxChunkCount = maxChunkCount;

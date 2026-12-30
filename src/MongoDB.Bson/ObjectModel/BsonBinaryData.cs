@@ -80,7 +80,7 @@ public class BsonBinaryData : BsonValue, IComparable<BsonBinaryData>, IEquatable
     {
         if (!IsValidSubType((int)subType))
         {
-            throw new ArgumentException($"SubType {(int)subType} is not a valid binary subtype. Valid values range from 0 to 255.", paramName);
+            throw new ArgumentException($"{nameof(SubType)} {(int)subType} is not a valid binary subtype. Valid values range from 0 to 255.", paramName);
         }
     }
 
@@ -144,7 +144,7 @@ public class BsonBinaryData : BsonValue, IComparable<BsonBinaryData>, IEquatable
     {
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
 
         return (BsonBinaryData)BsonTypeMapper.MapToBsonValue(value, BsonType.Binary);
@@ -230,7 +230,7 @@ public class BsonBinaryData : BsonValue, IComparable<BsonBinaryData>, IEquatable
     {
         if (SubType != BsonBinarySubType.UuidStandard)
         {
-            throw new InvalidOperationException("ToGuid without a Guid representation can only be called when sub type is UuidStandard.");
+            throw new InvalidOperationException($"{nameof(ToGuid)} without a Guid representation can only be called when sub type is UuidStandard.");
         }
         return GuidConverter.FromBytes(Bytes, GuidRepresentation.Standard);
     }
@@ -255,7 +255,7 @@ public class BsonBinaryData : BsonValue, IComparable<BsonBinaryData>, IEquatable
         var expectedSubType = GuidConverter.GetSubType(guidRepresentation);
         if (SubType != expectedSubType)
         {
-            throw new InvalidOperationException($"ToGuid with Guid representation {guidRepresentation} can only be called when sub type is {expectedSubType}.");
+            throw new InvalidOperationException($"{nameof(ToGuid)} with Guid representation {guidRepresentation} can only be called when sub type is {expectedSubType}.");
         }
 
         return GuidConverter.FromBytes(Bytes, guidRepresentation);

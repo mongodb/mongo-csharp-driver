@@ -461,7 +461,7 @@ public static class Ensure
     {
         if (value < TimeSpan.Zero && value != Timeout.InfiniteTimeSpan)
         {
-            throw new ArgumentOutOfRangeException($"Invalid timeout: {value}.", paramName);
+            throw new ArgumentOutOfRangeException(paramName, $"Invalid timeout: {value}.");
         }
         return value;
     }

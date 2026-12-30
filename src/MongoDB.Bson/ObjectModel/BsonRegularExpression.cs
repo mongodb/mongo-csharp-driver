@@ -52,7 +52,7 @@ public class BsonRegularExpression : BsonValue, IComparable<BsonRegularExpressio
     {
         if (pattern == null)
         {
-            throw new ArgumentNullException("pattern");
+            throw new ArgumentNullException(nameof(pattern));
         }
         if (pattern.Length > 0 && pattern[0] == '/')
         {
@@ -78,7 +78,7 @@ public class BsonRegularExpression : BsonValue, IComparable<BsonRegularExpressio
     {
         if (pattern == null)
         {
-            throw new ArgumentNullException("pattern");
+            throw new ArgumentNullException(nameof(pattern));
         }
         Pattern = pattern;
         Options = SortOptionsIfNecessary(options ?? "");
@@ -92,7 +92,7 @@ public class BsonRegularExpression : BsonValue, IComparable<BsonRegularExpressio
     {
         if (regex == null)
         {
-            throw new ArgumentNullException("regex");
+            throw new ArgumentNullException(nameof(regex));
         }
         Pattern = regex.ToString();
         Options = ConvertToBsonRegularExpressionOptions(regex);
@@ -180,7 +180,7 @@ public class BsonRegularExpression : BsonValue, IComparable<BsonRegularExpressio
     {
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
 
         return (BsonRegularExpression)BsonTypeMapper.MapToBsonValue(value, BsonType.RegularExpression);

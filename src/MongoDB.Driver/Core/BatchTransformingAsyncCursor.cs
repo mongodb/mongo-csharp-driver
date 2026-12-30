@@ -54,7 +54,7 @@ public sealed class BatchTransformingAsyncCursor<TFromDocument, TToDocument> : I
             ThrowIfDisposed();
             if (_current == null)
             {
-                throw new InvalidOperationException("Must call MoveNextAsync first.");
+                throw new InvalidOperationException($"Must call {nameof(MoveNextAsync)} first.");
             }
 
             return _current;

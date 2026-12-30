@@ -34,7 +34,7 @@ public class DelegateClassMapConvention : ConventionBase, IClassMapConvention
     {
         if (action == null)
         {
-            throw new ArgumentNullException("action");
+            throw new ArgumentNullException(nameof(action));
         }
         _action = action;
     }

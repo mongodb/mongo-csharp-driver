@@ -205,12 +205,12 @@ internal abstract class FilteredMongoCollectionBase<TDocument> : MongoCollection
 
     public override long EstimatedDocumentCount(EstimatedDocumentCountOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
     {
-        throw new NotSupportedException("EstimatedDocumentCount is not supported for filtered collections.");
+        throw new NotSupportedException($"{nameof(EstimatedDocumentCount)} is not supported for filtered collections.");
     }
 
     public override Task<long> EstimatedDocumentCountAsync(EstimatedDocumentCountOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
     {
-        throw new NotSupportedException("EstimatedDocumentCountAsync is not supported for filtered collections.");
+        throw new NotSupportedException($"{nameof(EstimatedDocumentCountAsync)} is not supported for filtered collections.");
     }
 
     public override IAsyncCursor<TProjection> FindSync<TProjection>(FilterDefinition<TDocument> filter, FindOptions<TDocument, TProjection> options = null, CancellationToken cancellationToken = default(CancellationToken))

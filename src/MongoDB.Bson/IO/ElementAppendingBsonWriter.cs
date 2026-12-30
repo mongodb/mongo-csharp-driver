@@ -84,7 +84,7 @@ internal sealed class ElementAppendingBsonWriter : WrappingBsonWriter
         }
         else
         {
-            throw new NotSupportedException("WriteRawBsonDocument supports only BsonBinaryWriter.");
+            throw new NotSupportedException($"{nameof(WriteRawBsonDocument)} supports only BsonBinaryWriter.");
         }
 
         WriteEndDocument();

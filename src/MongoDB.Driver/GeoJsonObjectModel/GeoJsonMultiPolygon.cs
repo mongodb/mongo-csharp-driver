@@ -47,7 +47,7 @@ public class GeoJsonMultiPolygon<TCoordinates> : GeoJsonGeometry<TCoordinates> w
     {
         if (coordinates == null)
         {
-            throw new ArgumentNullException("coordinates");
+            throw new ArgumentNullException(nameof(coordinates));
         }
 
         _coordinates = coordinates;

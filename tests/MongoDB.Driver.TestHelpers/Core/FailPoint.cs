@@ -154,7 +154,7 @@ internal sealed class FailPoint : IDisposable
             // server can transition to unknown state during the test, wait until server is connected
             if (!SpinWait.SpinUntil(() => Server.Description.State == ServerState.Connected, 5000))
             {
-                throw new InvalidOperationException("Server is not connected.");
+                throw new InvalidOperationException($"{nameof(Server)} is not connected.");
             }
         }
 

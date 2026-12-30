@@ -58,8 +58,8 @@ public class ServerSettings
         Optional<TimeSpan> heartbeatTimeout = default(Optional<TimeSpan>),
         Optional<ServerMonitoringMode> serverMonitoringMode = default)
     {
-        _heartbeatInterval = Ensure.IsInfiniteOrGreaterThanOrEqualToZero(heartbeatInterval.WithDefault(DefaultHeartbeatInterval), "heartbeatInterval");
-        _heartbeatTimeout = Ensure.IsInfiniteOrGreaterThanOrEqualToZero(heartbeatTimeout.WithDefault(DefaultHeartbeatTimeout), "heartbeatTimeout");
+        _heartbeatInterval = Ensure.IsInfiniteOrGreaterThanOrEqualToZero(heartbeatInterval.WithDefault(DefaultHeartbeatInterval), nameof(heartbeatInterval));
+        _heartbeatTimeout = Ensure.IsInfiniteOrGreaterThanOrEqualToZero(heartbeatTimeout.WithDefault(DefaultHeartbeatTimeout), nameof(heartbeatTimeout));
         _serverMonitoringMode = serverMonitoringMode.WithDefault(DefaultServerMonitoringMode);
     }
 

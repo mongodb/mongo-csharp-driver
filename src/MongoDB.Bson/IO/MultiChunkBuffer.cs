@@ -42,7 +42,7 @@ public sealed class MultiChunkBuffer : IByteBuffer
     {
         if (chunkSource == null)
         {
-            throw new ArgumentNullException("chunkSource");
+            throw new ArgumentNullException(nameof(chunkSource));
         }
 
         _chunks = new List<IBsonChunk>();
@@ -62,7 +62,7 @@ public sealed class MultiChunkBuffer : IByteBuffer
     {
         if (chunks == null)
         {
-            throw new ArgumentNullException("chunks");
+            throw new ArgumentNullException(nameof(chunks));
         }
         var materializedList = new List<IBsonChunk>(chunks);
 
@@ -76,7 +76,7 @@ public sealed class MultiChunkBuffer : IByteBuffer
 
         if (length.HasValue && (length.Value < 0 || length.Value > capacity))
         {
-            throw new ArgumentOutOfRangeException("length");
+            throw new ArgumentOutOfRangeException(nameof(length));
         }
 
         _capacity = capacity;
@@ -127,7 +127,7 @@ public sealed class MultiChunkBuffer : IByteBuffer
             ThrowIfDisposed();
             if (value < 0 || value > _capacity)
             {
-                throw new ArgumentOutOfRangeException("value");
+                throw new ArgumentOutOfRangeException(nameof(value));
             }
             EnsureIsWritable();
 
@@ -141,7 +141,7 @@ public sealed class MultiChunkBuffer : IByteBuffer
         ThrowIfDisposed();
         if (position < 0 || position > _length)
         {
-            throw new ArgumentOutOfRangeException("position");
+            throw new ArgumentOutOfRangeException(nameof(position));
         }
 
         var chunkIndex = GetChunkIndex(position);
@@ -172,11 +172,11 @@ public sealed class MultiChunkBuffer : IByteBuffer
         ThrowIfDisposed();
         if (position < 0 || position > _length)
         {
-            throw new ArgumentOutOfRangeException("position");
+            throw new ArgumentOutOfRangeException(nameof(position));
         }
         if (count < 0 || position + count > _length)
         {
-            throw new ArgumentOutOfRangeException("count");
+            throw new ArgumentOutOfRangeException(nameof(count));
         }
         EnsureIsWritable();
 
@@ -214,7 +214,7 @@ public sealed class MultiChunkBuffer : IByteBuffer
     {
         if (minimumCapacity < 0)
         {
-            throw new ArgumentOutOfRangeException("minimumCapacity");
+            throw new ArgumentOutOfRangeException(nameof(minimumCapacity));
         }
         ThrowIfDisposed();
         EnsureIsWritable();
@@ -231,7 +231,7 @@ public sealed class MultiChunkBuffer : IByteBuffer
         ThrowIfDisposed();
         if (position < 0 || position >= _length)
         {
-            throw new ArgumentOutOfRangeException("position");
+            throw new ArgumentOutOfRangeException(nameof(position));
         }
 
         var chunkIndex = GetChunkIndex(position);
@@ -246,19 +246,19 @@ public sealed class MultiChunkBuffer : IByteBuffer
         ThrowIfDisposed();
         if (position < 0 || position > _length)
         {
-            throw new ArgumentOutOfRangeException("position");
+            throw new ArgumentOutOfRangeException(nameof(position));
         }
         if (destination == null)
         {
-            throw new ArgumentNullException("destination");
+            throw new ArgumentNullException(nameof(destination));
         }
         if (offset < 0 || offset > destination.Length)
         {
-            throw new ArgumentOutOfRangeException("offset");
+            throw new ArgumentOutOfRangeException(nameof(offset));
         }
         if (count < 0 || position + count > _length || offset + count > destination.Length)
         {
-            throw new ArgumentOutOfRangeException("count");
+            throw new ArgumentOutOfRangeException(nameof(count));
         }
 
         var chunkIndex = GetChunkIndex(position);
@@ -282,11 +282,11 @@ public sealed class MultiChunkBuffer : IByteBuffer
         ThrowIfDisposed();
         if (position < 0 || position > _length)
         {
-            throw new ArgumentOutOfRangeException("position");
+            throw new ArgumentOutOfRangeException(nameof(position));
         }
         if (length < 0 || position + length > _length)
         {
-            throw new ArgumentOutOfRangeException("length");
+            throw new ArgumentOutOfRangeException(nameof(length));
         }
         EnsureIsReadOnly();
 
@@ -328,7 +328,7 @@ public sealed class MultiChunkBuffer : IByteBuffer
         ThrowIfDisposed();
         if (position < 0 || position >= _length)
         {
-            throw new ArgumentOutOfRangeException("position");
+            throw new ArgumentOutOfRangeException(nameof(position));
         }
         EnsureIsWritable();
 
@@ -344,19 +344,19 @@ public sealed class MultiChunkBuffer : IByteBuffer
         ThrowIfDisposed();
         if (position < 0 || position > _length)
         {
-            throw new ArgumentOutOfRangeException("position");
+            throw new ArgumentOutOfRangeException(nameof(position));
         }
         if (source == null)
         {
-            throw new ArgumentNullException("source");
+            throw new ArgumentNullException(nameof(source));
         }
         if (offset < 0 || offset > source.Length)
         {
-            throw new ArgumentOutOfRangeException("offset");
+            throw new ArgumentOutOfRangeException(nameof(offset));
         }
         if (count < 0 || position + count > _length || offset + count > source.Length)
         {
-            throw new ArgumentOutOfRangeException("count");
+            throw new ArgumentOutOfRangeException(nameof(count));
         }
         EnsureIsWritable();
 
@@ -379,7 +379,7 @@ public sealed class MultiChunkBuffer : IByteBuffer
     {
         if (!_isReadOnly)
         {
-            throw new InvalidOperationException("MultiChunkBuffer is not read only.");
+            throw new InvalidOperationException($"{nameof(MultiChunkBuffer)} is not read only.");
         }
     }
 
@@ -387,7 +387,7 @@ public sealed class MultiChunkBuffer : IByteBuffer
     {
         if (_isReadOnly)
         {
-            throw new InvalidOperationException("MultiChunkBuffer is not writable.");
+            throw new InvalidOperationException($"{nameof(MultiChunkBuffer)} is not writable.");
         }
     }
 
@@ -395,7 +395,7 @@ public sealed class MultiChunkBuffer : IByteBuffer
     {
         if (ChunkSource == null)
         {
-            throw new InvalidOperationException("Capacity cannot be expanded because this buffer was created without specifying a chunk source.");
+            throw new InvalidOperationException($"{nameof(Capacity)} cannot be expanded because this buffer was created without specifying a chunk source.");
         }
 
         while (_capacity < minimumCapacity)
@@ -405,7 +405,7 @@ public sealed class MultiChunkBuffer : IByteBuffer
             var newCapacity = (long)_capacity + (long)chunk.Bytes.Count;
             if (newCapacity > int.MaxValue)
             {
-                throw new InvalidOperationException("Capacity is limited to 2GB.");
+                throw new InvalidOperationException($"{nameof(Capacity)} is limited to 2GB.");
             }
             _capacity = (int)newCapacity;
             _positions.Add(_capacity);

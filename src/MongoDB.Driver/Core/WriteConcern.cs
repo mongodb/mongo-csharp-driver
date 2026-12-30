@@ -188,7 +188,7 @@ public sealed class WriteConcern : IEquatable<WriteConcern>, IConvertibleToBsonD
         Optional<bool?> journal = default(Optional<bool?>))
     {
         _w = w.WithDefault(null);
-        _wTimeout = Ensure.IsNullOrGreaterThanZero(wTimeout.WithDefault(null), "wTimeout");
+        _wTimeout = Ensure.IsNullOrGreaterThanZero(wTimeout.WithDefault(null), nameof(wTimeout));
         _fsync = fsync.WithDefault(null);
         _journal = journal.WithDefault(null);
 

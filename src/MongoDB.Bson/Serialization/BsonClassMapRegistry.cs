@@ -58,7 +58,7 @@ internal class BsonClassMapRegistry : IBsonClassMapRegistry, IHasSerializationDo
     {
         if (type == null)
         {
-            throw new ArgumentNullException("type");
+            throw new ArgumentNullException(nameof(type));
         }
 
         _serializationDomain.ConfigLock.EnterReadLock();
@@ -81,7 +81,7 @@ internal class BsonClassMapRegistry : IBsonClassMapRegistry, IHasSerializationDo
     {
         if (classType == null)
         {
-            throw new ArgumentNullException("classType");
+            throw new ArgumentNullException(nameof(classType));
         }
 
         _serializationDomain.ConfigLock.EnterReadLock();
@@ -156,7 +156,7 @@ internal class BsonClassMapRegistry : IBsonClassMapRegistry, IHasSerializationDo
     {
         if (classMap == null)
         {
-            throw new ArgumentNullException("classMap");
+            throw new ArgumentNullException(nameof(classMap));
         }
 
         if (classMap.SerializationDomain != _serializationDomain)

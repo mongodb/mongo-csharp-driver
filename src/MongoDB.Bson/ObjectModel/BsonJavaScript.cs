@@ -31,7 +31,7 @@ public class BsonJavaScript : BsonValue, IComparable<BsonJavaScript>, IEquatable
     {
         if (code == null)
         {
-            throw new ArgumentNullException("code");
+            throw new ArgumentNullException(nameof(code));
         }
         Code = code;
     }
@@ -91,7 +91,7 @@ public class BsonJavaScript : BsonValue, IComparable<BsonJavaScript>, IEquatable
     {
         if (value == null)
         {
-            throw new ArgumentNullException("value");
+            throw new ArgumentNullException(nameof(value));
         }
 
         return (BsonJavaScript)BsonTypeMapper.MapToBsonValue(value, BsonType.JavaScript);

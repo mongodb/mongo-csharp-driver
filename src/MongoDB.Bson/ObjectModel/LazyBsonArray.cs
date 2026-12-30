@@ -43,7 +43,7 @@ public class LazyBsonArray : MaterializedOnDemandBsonArray
     {
         if (slice == null)
         {
-            throw new ArgumentNullException("slice");
+            throw new ArgumentNullException(nameof(slice));
         }
 
         Slice = slice;

@@ -78,7 +78,7 @@ public sealed class DateOnlySerializer : StructSerializerBase<DateOnly>, IRepres
                 break;
 
             default:
-                throw new ArgumentException($"{representation} is not a valid representation for a DateOnlySerializer.");
+                throw new ArgumentException($"{representation} is not a valid representation for a {nameof(DateOnlySerializer)}.");
         }
 
         Representation = representation;

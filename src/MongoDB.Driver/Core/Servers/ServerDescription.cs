@@ -395,7 +395,7 @@ public sealed class ServerDescription : IEquatable<ServerDescription>
         {
             if (_wireVersionRange == null)
             {
-                throw new InvalidOperationException("MaxWireVersion is not known.");
+                throw new InvalidOperationException($"{nameof(MaxWireVersion)} is not known.");
             }
             return _wireVersionRange.Max;
         }

@@ -25,7 +25,7 @@ internal class ExponentiallyWeightedMovingAverage
 
     public ExponentiallyWeightedMovingAverage(double alpha)
     {
-        _alpha = Ensure.IsBetween(alpha, 0.0, 1.0, "alpha");
+        _alpha = Ensure.IsBetween(alpha, 0.0, 1.0, nameof(alpha));
     }
 
     public TimeSpan Average

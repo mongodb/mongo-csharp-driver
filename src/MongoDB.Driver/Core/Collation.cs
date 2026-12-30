@@ -150,7 +150,7 @@ public sealed class Collation : IEquatable<Collation>, IConvertibleToBsonDocumen
 
         if (locale == null)
         {
-            throw new ArgumentException($"Element 'locale' missing when constructing a Collation object from a BsonDocument.");
+            throw new ArgumentException($"Element 'locale' missing when constructing a {nameof(Collation)} object from a BsonDocument.");
         }
 
         return new Collation(
@@ -171,7 +171,7 @@ public sealed class Collation : IEquatable<Collation>, IConvertibleToBsonDocumen
         {
             case "non-ignorable": return CollationAlternate.NonIgnorable;
             case "shifted": return CollationAlternate.Shifted;
-            default: throw new ArgumentException($"Invalid CollationAlternate value: {value}.");
+            default: throw new ArgumentException($"Invalid {nameof(CollationAlternate)} value: {value}.");
         }
     }
 
@@ -182,7 +182,7 @@ public sealed class Collation : IEquatable<Collation>, IConvertibleToBsonDocumen
             case "lower": return CollationCaseFirst.Lower;
             case "off": return CollationCaseFirst.Off;
             case "upper": return CollationCaseFirst.Upper;
-            default: throw new ArgumentException($"Invalid CollationCaseFirst value: {value}.");
+            default: throw new ArgumentException($"Invalid {nameof(CollationCaseFirst)} value: {value}.");
         }
     }
 
@@ -192,7 +192,7 @@ public sealed class Collation : IEquatable<Collation>, IConvertibleToBsonDocumen
         {
             case "punct": return CollationMaxVariable.Punctuation;
             case "space": return CollationMaxVariable.Space;
-            default: throw new ArgumentException($"Invalid CollationMaxVariable value: {value}.");
+            default: throw new ArgumentException($"Invalid {nameof(CollationMaxVariable)} value: {value}.");
         }
     }
 
@@ -205,7 +205,7 @@ public sealed class Collation : IEquatable<Collation>, IConvertibleToBsonDocumen
             case 3: return CollationStrength.Tertiary;
             case 4: return CollationStrength.Quaternary;
             case 5: return CollationStrength.Identical;
-            default: throw new ArgumentOutOfRangeException($"Invalid CollationStrength value: {value}.");
+            default: throw new ArgumentOutOfRangeException($"Invalid {nameof(CollationStrength)} value: {value}.");
         }
     }
 

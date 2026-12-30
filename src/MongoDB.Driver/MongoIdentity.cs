@@ -35,11 +35,11 @@ public abstract class MongoIdentity : IEquatable<MongoIdentity>
     {
         if (source == null)
         {
-            throw new ArgumentNullException("source");
+            throw new ArgumentNullException(nameof(source));
         }
         if (username == null && !allowNullUsername)
         {
-            throw new ArgumentNullException("username");
+            throw new ArgumentNullException(nameof(username));
         }
 
         _source = source;

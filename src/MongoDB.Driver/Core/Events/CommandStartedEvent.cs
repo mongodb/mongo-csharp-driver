@@ -60,10 +60,10 @@ public struct CommandStartedEvent : IEvent
     /// <param name="serviceId">The service identifier.</param>
     public CommandStartedEvent(string commandName, BsonDocument command, DatabaseNamespace databaseNamespace, long? operationId, int requestId, ConnectionId connectionId, ObjectId? serviceId)
     {
-        _commandName = Ensure.IsNotNullOrEmpty(commandName, "commandName");
-        _command = Ensure.IsNotNull(command, "command");
-        _databaseNamespace = Ensure.IsNotNull(databaseNamespace, "databaseNamespace");
-        _connectionId = Ensure.IsNotNull(connectionId, "connectionId");
+        _commandName = Ensure.IsNotNullOrEmpty(commandName, nameof(commandName));
+        _command = Ensure.IsNotNull(command, nameof(command));
+        _databaseNamespace = Ensure.IsNotNull(databaseNamespace, nameof(databaseNamespace));
+        _connectionId = Ensure.IsNotNull(connectionId, nameof(connectionId));
         _operationId = operationId;
         _requestId = requestId;
         _serviceId = serviceId; // can be null

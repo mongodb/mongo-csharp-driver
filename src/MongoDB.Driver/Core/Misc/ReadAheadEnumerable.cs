@@ -61,7 +61,7 @@ internal class ReadAheadEnumerable<T> : IEnumerable<T>
             {
                 if (!_hasStarted)
                 {
-                    throw new InvalidOperationException("Enumeration has not started. Call MoveNext.");
+                    throw new InvalidOperationException($"Enumeration has not started. Call {nameof(MoveNext)}.");
                 }
                 if (_hasCompleted)
                 {

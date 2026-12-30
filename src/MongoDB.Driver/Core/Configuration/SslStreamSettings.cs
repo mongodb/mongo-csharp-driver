@@ -52,7 +52,7 @@ public class SslStreamSettings
         Optional<RemoteCertificateValidationCallback> serverCertificateValidationCallback = default(Optional<RemoteCertificateValidationCallback>))
     {
         _checkCertificateRevocation = checkCertificateRevocation.WithDefault(false);
-        _clientCertificates = Ensure.IsNotNull(clientCertificates.WithDefault(Enumerable.Empty<X509Certificate>()), "clientCertificates").ToList();
+        _clientCertificates = Ensure.IsNotNull(clientCertificates.WithDefault(Enumerable.Empty<X509Certificate>()), nameof(clientCertificates)).ToList();
         _clientCertificateSelectionCallback = clientCertificateSelectionCallback.WithDefault(null);
         _enabledSslProtocols = enabledProtocols.WithDefault(SslProtocolsTls13 | SslProtocols.Tls12);
         _serverCertificateValidationCallback = serverCertificateValidationCallback.WithDefault(null);

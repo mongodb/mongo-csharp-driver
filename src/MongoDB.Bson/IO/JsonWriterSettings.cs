@@ -54,7 +54,7 @@ public class JsonWriterSettings : BsonWriterSettings
         get;
         set
         {
-            if (IsFrozen) { throw new InvalidOperationException("JsonWriterSettings is frozen."); }
+            if (IsFrozen) { throw new InvalidOperationException($"{nameof(JsonWriterSettings)} is frozen."); }
             field = value;
         }
     } = false;
@@ -67,7 +67,7 @@ public class JsonWriterSettings : BsonWriterSettings
         get;
         set
         {
-            if (IsFrozen) { throw new InvalidOperationException("JsonWriterSettings is frozen."); }
+            if (IsFrozen) { throw new InvalidOperationException($"{nameof(JsonWriterSettings)} is frozen."); }
             field = value;
         }
     } = "  ";
@@ -80,7 +80,7 @@ public class JsonWriterSettings : BsonWriterSettings
         get;
         set
         {
-            if (IsFrozen) { throw new InvalidOperationException("JsonWriterSettings is frozen."); }
+            if (IsFrozen) { throw new InvalidOperationException($"{nameof(JsonWriterSettings)} is frozen."); }
             field = value;
         }
     } = "\r\n";
@@ -93,7 +93,7 @@ public class JsonWriterSettings : BsonWriterSettings
         get;
         set
         {
-            if (IsFrozen) { throw new InvalidOperationException("JsonWriterSettings is frozen."); }
+            if (IsFrozen) { throw new InvalidOperationException($"{nameof(JsonWriterSettings)} is frozen."); }
             field = value;
         }
     } = JsonOutputMode.RelaxedExtendedJson;
@@ -106,7 +106,7 @@ public class JsonWriterSettings : BsonWriterSettings
         get;
         set
         {
-            if (IsFrozen) { throw new InvalidOperationException("JsonWriterSettings is frozen."); }
+            if (IsFrozen) { throw new InvalidOperationException($"{nameof(JsonWriterSettings)} is frozen."); }
             field = value;
         }
     }

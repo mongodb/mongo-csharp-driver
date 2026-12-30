@@ -190,7 +190,7 @@ public class MongoUrlBuilder
         {
             if (value == null)
             {
-                throw new ArgumentNullException("value");
+                throw new ArgumentNullException(nameof(value));
             }
 
             _authenticationMechanismProperties = value.ToDictionary(x => x.Key, x => x.Value, StringComparer.OrdinalIgnoreCase);
@@ -225,7 +225,7 @@ public class MongoUrlBuilder
         {
             if (value < TimeSpan.Zero)
             {
-                throw new ArgumentOutOfRangeException("value", "ConnectTimeout must be greater than or equal to zero.");
+                throw new ArgumentOutOfRangeException(nameof(value), $"{nameof(ConnectTimeout)} must be greater than or equal to zero.");
             }
             _connectTimeout = value;
         }
@@ -281,7 +281,7 @@ public class MongoUrlBuilder
         {
             if (value < TimeSpan.Zero)
             {
-                throw new ArgumentOutOfRangeException("value", "HeartbeatInterval must be greater than or equal to zero.");
+                throw new ArgumentOutOfRangeException(nameof(value), $"{nameof(HeartbeatInterval)} must be greater than or equal to zero.");
             }
             _heartbeatInterval = value;
         }
@@ -297,7 +297,7 @@ public class MongoUrlBuilder
         {
             if (value < TimeSpan.Zero && value != System.Threading.Timeout.InfiniteTimeSpan)
             {
-                throw new ArgumentOutOfRangeException("value", "HeartbeatTimeout must be greater than or equal to zero.");
+                throw new ArgumentOutOfRangeException(nameof(value), $"{nameof(HeartbeatTimeout)} must be greater than or equal to zero.");
             }
             _heartbeatTimeout = value;
         }
@@ -346,7 +346,7 @@ public class MongoUrlBuilder
         {
             if (value < TimeSpan.Zero)
             {
-                throw new ArgumentOutOfRangeException("value", "LocalThreshold must be greater than or equal to zero.");
+                throw new ArgumentOutOfRangeException(nameof(value), $"{nameof(LocalThreshold)} must be greater than or equal to zero.");
             }
             _localThreshold = value;
         }
@@ -384,7 +384,7 @@ public class MongoUrlBuilder
         {
             if (value < TimeSpan.Zero)
             {
-                throw new ArgumentOutOfRangeException("value", "MaxConnectionIdleTime must be greater than or equal to zero.");
+                throw new ArgumentOutOfRangeException(nameof(value), $"{nameof(MaxConnectionIdleTime)} must be greater than or equal to zero.");
             }
             _maxConnectionIdleTime = value;
         }
@@ -400,7 +400,7 @@ public class MongoUrlBuilder
         {
             if (value < TimeSpan.Zero)
             {
-                throw new ArgumentOutOfRangeException("value", "MaxConnectionLifeTime must be greater than or equal to zero.");
+                throw new ArgumentOutOfRangeException(nameof(value), $"{nameof(MaxConnectionLifeTime)} must be greater than or equal to zero.");
             }
             _maxConnectionLifeTime = value;
         }
@@ -416,7 +416,7 @@ public class MongoUrlBuilder
         {
             if (value < 0)
             {
-                throw new ArgumentOutOfRangeException("value", "MaxConnectionPoolSize must be greater than or equal to zero.");
+                throw new ArgumentOutOfRangeException(nameof(value), $"{nameof(MaxConnectionPoolSize)} must be greater than or equal to zero.");
             }
             _maxConnectionPoolSize = value;
         }
@@ -432,7 +432,7 @@ public class MongoUrlBuilder
         {
             if (value < 0)
             {
-                throw new ArgumentOutOfRangeException("value", "MinConnectionPoolSize must be greater than or equal to zero.");
+                throw new ArgumentOutOfRangeException(nameof(value), $"{nameof(MinConnectionPoolSize)} must be greater than or equal to zero.");
             }
             _minConnectionPoolSize = value;
         }
@@ -597,7 +597,7 @@ public class MongoUrlBuilder
         {
             if (value < TimeSpan.Zero)
             {
-                throw new ArgumentOutOfRangeException("value", "ServerSelectionTimeout must be greater than or equal to zero.");
+                throw new ArgumentOutOfRangeException(nameof(value), $"{nameof(ServerSelectionTimeout)} must be greater than or equal to zero.");
             }
             _serverSelectionTimeout = value;
         }
@@ -613,7 +613,7 @@ public class MongoUrlBuilder
         {
             if (value < TimeSpan.Zero)
             {
-                throw new ArgumentOutOfRangeException("value", "SocketTimeout must be greater than or equal to zero.");
+                throw new ArgumentOutOfRangeException(nameof(value), $"{nameof(SocketTimeout)} must be greater than or equal to zero.");
             }
             _socketTimeout = value;
         }
@@ -654,7 +654,7 @@ public class MongoUrlBuilder
         {
             if (value < 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(value), "SrvMaxHosts must be greater than or equal to zero.");
+                throw new ArgumentOutOfRangeException(nameof(value), $"{nameof(SrvMaxHosts)} must be greater than or equal to zero.");
             }
             _srvMaxHosts = value;
         }
@@ -735,7 +735,7 @@ public class MongoUrlBuilder
         {
             if (value < TimeSpan.Zero)
             {
-                throw new ArgumentOutOfRangeException("value", "WaitQueueTimeout must be greater than or equal to zero.");
+                throw new ArgumentOutOfRangeException(nameof(value), $"{nameof(WaitQueueTimeout)} must be greater than or equal to zero.");
             }
             _waitQueueTimeout = value;
         }
@@ -751,7 +751,7 @@ public class MongoUrlBuilder
         {
             if (value != null && value.Value < TimeSpan.Zero)
             {
-                throw new ArgumentOutOfRangeException("value", "WTimeout must be greater than or equal to zero.");
+                throw new ArgumentOutOfRangeException(nameof(value), $"{nameof(WTimeout)} must be greater than or equal to zero.");
             }
             _wTimeout = value;
         }

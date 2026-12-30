@@ -143,7 +143,7 @@ internal sealed class BinaryConnection : IConnection
             var currentState = _state.Value;
             if (currentState != State.Failed && currentState != State.Disposed)
             {
-                throw new InvalidOperationException($"Invalid BinaryConnection state transition from {currentState} to Failed.");
+                throw new InvalidOperationException($"Invalid {nameof(BinaryConnection)} state transition from {currentState} to Failed.");
             }
         }
 
@@ -786,7 +786,7 @@ internal sealed class BinaryConnection : IConnection
                 var currentState = _connection._state.Value;
                 if (currentState != State.Failed && currentState != State.Disposed)
                 {
-                    throw new InvalidOperationException($"Invalid BinaryConnection state transition from {currentState} to Failed.");
+                    throw new InvalidOperationException($"Invalid {nameof(BinaryConnection)} state transition from {currentState} to Failed.");
                 }
             }
 
@@ -804,7 +804,7 @@ internal sealed class BinaryConnection : IConnection
                 }
                 else
                 {
-                    throw new InvalidOperationException($"Invalid BinaryConnection state transition from {currentState} to Initializing.");
+                    throw new InvalidOperationException($"Invalid {nameof(BinaryConnection)} state transition from {currentState} to Initializing.");
                 }
             }
         }
@@ -823,7 +823,7 @@ internal sealed class BinaryConnection : IConnection
                 }
                 else
                 {
-                    throw new InvalidOperationException($"Invalid BinaryConnection state transition from {currentState} to Open.");
+                    throw new InvalidOperationException($"Invalid {nameof(BinaryConnection)} state transition from {currentState} to Open.");
                 }
             }
 

@@ -50,13 +50,13 @@ public class GeoJsonFeatureCollection<TCoordinates> : GeoJsonObject<TCoordinates
     {
         if (features == null)
         {
-            throw new ArgumentNullException("features");
+            throw new ArgumentNullException(nameof(features));
         }
 
         var featuresArray = features.ToArray();
         if (featuresArray.Contains(null))
         {
-            throw new ArgumentException("One of the features is null.", "features");
+            throw new ArgumentException("One of the features is null.", nameof(features));
         }
 
         _features = new ReadOnlyCollection<GeoJsonFeature<TCoordinates>>(featuresArray);

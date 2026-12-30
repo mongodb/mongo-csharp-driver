@@ -465,7 +465,7 @@ public sealed class CoreSession : ICoreSession, ICoreSessionInternal
                 throw new InvalidOperationException($"Cannot call {methodName} twice.");
 
             case CoreTransactionState.Committed:
-                throw new InvalidOperationException($"Cannot call {methodName} after calling CommitTransaction.");
+                throw new InvalidOperationException($"Cannot call {methodName} after calling {nameof(CommitTransaction)}.");
 
             default:
                 throw new Exception($"{methodName} called in unexpected transaction state: {_currentTransaction.State}.");
@@ -487,7 +487,7 @@ public sealed class CoreSession : ICoreSession, ICoreSessionInternal
                 return;
 
             case CoreTransactionState.Aborted:
-                throw new InvalidOperationException($"Cannot call {methodName} after calling AbortTransaction.");
+                throw new InvalidOperationException($"Cannot call {methodName} after calling {nameof(AbortTransaction)}.");
 
             default:
                 throw new Exception($"{methodName} called in unexpected transaction state: {_currentTransaction.State}.");

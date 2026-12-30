@@ -34,7 +34,7 @@ public class DelegatePostProcessingConvention : ConventionBase, IPostProcessingC
     {
         if (action == null)
         {
-            throw new ArgumentNullException("action");
+            throw new ArgumentNullException(nameof(action));
         }
         _action = action;
     }

@@ -86,25 +86,25 @@ public sealed class NoCoreSession : ICoreSession, ICoreSessionInternal
     /// <inheritdoc />
     public void AbortTransaction(CancellationToken cancellationToken = default)
     {
-        throw new NotSupportedException("NoCoreSession does not support AbortTransaction.");
+        throw new NotSupportedException($"{nameof(NoCoreSession)} does not support {nameof(AbortTransaction)}.");
     }
 
     // TODO: CSOT: Make it public when CSOT will be ready for GA and add default value to cancellationToken parameter.
     void ICoreSessionInternal.AbortTransaction(AbortTransactionOptions options, CancellationToken cancellationToken)
     {
-        throw new NotSupportedException("NoCoreSession does not support AbortTransaction.");
+        throw new NotSupportedException($"{nameof(NoCoreSession)} does not support {nameof(AbortTransaction)}.");
     }
 
     /// <inheritdoc />
     public Task AbortTransactionAsync(CancellationToken cancellationToken = default)
     {
-        throw new NotSupportedException("NoCoreSession does not support AbortTransactionAsync.");
+        throw new NotSupportedException($"{nameof(NoCoreSession)} does not support {nameof(AbortTransactionAsync)}.");
     }
 
     // TODO: CSOT: Make it public when CSOT will be ready for GA and add default value to cancellationToken parameter.
     Task ICoreSessionInternal.AbortTransactionAsync(AbortTransactionOptions options, CancellationToken cancellationToken)
     {
-        throw new NotSupportedException("NoCoreSession does not support AbortTransactionAsync.");
+        throw new NotSupportedException($"{nameof(NoCoreSession)} does not support {nameof(AbortTransactionAsync)}.");
     }
 
     /// <inheritdoc />
@@ -131,25 +131,25 @@ public sealed class NoCoreSession : ICoreSession, ICoreSessionInternal
     /// <inheritdoc />
     public void CommitTransaction(CancellationToken cancellationToken = default)
     {
-        throw new NotSupportedException("NoCoreSession does not support CommitTransaction.");
+        throw new NotSupportedException($"{nameof(NoCoreSession)} does not support {nameof(CommitTransaction)}.");
     }
 
     // TODO: CSOT: Make it public when CSOT will be ready for GA and add default value to cancellationToken parameter.
     void ICoreSessionInternal.CommitTransaction(CommitTransactionOptions options, CancellationToken cancellationToken)
     {
-        throw new NotSupportedException("NoCoreSession does not support CommitTransaction.");
+        throw new NotSupportedException($"{nameof(NoCoreSession)} does not support {nameof(CommitTransaction)}.");
     }
 
     /// <inheritdoc />
     public Task CommitTransactionAsync(CancellationToken cancellationToken = default)
     {
-        throw new NotSupportedException("NoCoreSession does not support CommitTransactionAsync.");
+        throw new NotSupportedException($"{nameof(NoCoreSession)} does not support {nameof(CommitTransactionAsync)}.");
     }
 
     // TODO: CSOT: Make it public when CSOT will be ready for GA and add default value to cancellationToken parameter.
     Task ICoreSessionInternal.CommitTransactionAsync(CommitTransactionOptions options, CancellationToken cancellationToken)
     {
-        throw new NotSupportedException("NoCoreSession does not support CommitTransactionAsync.");
+        throw new NotSupportedException($"{nameof(NoCoreSession)} does not support {nameof(CommitTransactionAsync)}.");
     }
 
     /// <inheritdoc />
@@ -165,12 +165,12 @@ public sealed class NoCoreSession : ICoreSession, ICoreSessionInternal
     /// <inheritdoc />
     public void StartTransaction(TransactionOptions transactionOptions = null)
     {
-        throw new NotSupportedException("NoCoreSession does not support StartTransaction.");
+        throw new NotSupportedException($"{nameof(NoCoreSession)} does not support {nameof(StartTransaction)}.");
     }
 
     void ICoreSessionInternal.StartTransaction(TransactionOptions transactionOptions, bool isTracingEnabled)
     {
-        throw new NotSupportedException("NoCoreSession does not support StartTransaction.");
+        throw new NotSupportedException($"{nameof(NoCoreSession)} does not support {nameof(StartTransaction)}.");
     }
 
     /// <inheritdoc />

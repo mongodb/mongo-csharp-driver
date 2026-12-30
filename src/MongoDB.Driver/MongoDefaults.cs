@@ -163,7 +163,7 @@ public static class MongoDefaults
         {
             if (value == null)
             {
-                throw new ArgumentNullException("value");
+                throw new ArgumentNullException(nameof(value));
             }
             s_readEncoding = value;
         }
@@ -224,7 +224,7 @@ public static class MongoDefaults
         {
             if (value == null)
             {
-                throw new ArgumentNullException("value");
+                throw new ArgumentNullException(nameof(value));
             }
             s_writeEncoding = value;
         }

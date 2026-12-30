@@ -319,7 +319,7 @@ public class SemanticVersion : IEquatable<SemanticVersion>, IComparable<Semantic
             return result;
         }
 
-        throw new FormatException($"Invalid SemanticVersion string: '{value}'.");
+        throw new FormatException($"Invalid {nameof(SemanticVersion)} string: '{value}'.");
     }
 
     /// <summary>

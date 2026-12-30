@@ -45,31 +45,31 @@ public sealed class OutputBufferChunkSource : IBsonChunkSource
     {
         if (baseSource == null)
         {
-            throw new ArgumentNullException("baseSource");
+            throw new ArgumentNullException(nameof(baseSource));
         }
         if (initialUnpooledChunkSize < 0)
         {
-            throw new ArgumentOutOfRangeException("initialUnpooledChunkSize");
+            throw new ArgumentOutOfRangeException(nameof(initialUnpooledChunkSize));
         }
         if (minChunkSize <= 0)
         {
-            throw new ArgumentOutOfRangeException("minChunkSize");
+            throw new ArgumentOutOfRangeException(nameof(minChunkSize));
         }
         if (maxChunkSize <= 0)
         {
-            throw new ArgumentOutOfRangeException("maxChunkSize");
+            throw new ArgumentOutOfRangeException(nameof(maxChunkSize));
         }
         if (!PowerOf2.IsPowerOf2(minChunkSize))
         {
-            throw new ArgumentException("minChunkSize is not a power of 2.", "minChunkSize");
+            throw new ArgumentException($"{nameof(minChunkSize)} is not a power of 2.", nameof(minChunkSize));
         }
         if (!PowerOf2.IsPowerOf2(maxChunkSize))
         {
-            throw new ArgumentException("maxChunkSize is not a power of 2.", "maxChunkSize");
+            throw new ArgumentException($"{nameof(maxChunkSize)} is not a power of 2.", nameof(maxChunkSize));
         }
         if (maxChunkSize < minChunkSize)
         {
-            throw new ArgumentException("maxChunkSize is less than minChunkSize", "maxChunkSize");
+            throw new ArgumentException($"{nameof(maxChunkSize)} is less than {nameof(minChunkSize)}", nameof(maxChunkSize));
         }
 
         _baseSource = baseSource;
@@ -128,7 +128,7 @@ public sealed class OutputBufferChunkSource : IBsonChunkSource
     {
         if (requestedSize <= 0)
         {
-            throw new ArgumentOutOfRangeException("requestedSize");
+            throw new ArgumentOutOfRangeException(nameof(requestedSize));
         }
         ThrowIfDisposed();
 

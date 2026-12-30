@@ -46,11 +46,11 @@ public class MongoCredential : IEquatable<MongoCredential>
     {
         if (identity == null)
         {
-            throw new ArgumentNullException("identity");
+            throw new ArgumentNullException(nameof(identity));
         }
         if (evidence == null)
         {
-            throw new ArgumentNullException("evidence");
+            throw new ArgumentNullException(nameof(evidence));
         }
 
         _mechanism = mechanism;

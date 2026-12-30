@@ -42,7 +42,7 @@ public sealed class CollectionNamespace : IEquatable<CollectionNamespace>
         }
         else
         {
-            throw new ArgumentException("Must contain a '.' separating the database name from the collection name.", "fullName");
+            throw new ArgumentException("Must contain a '.' separating the database name from the collection name.", nameof(fullName));
         }
     }
 
