@@ -55,7 +55,7 @@ public class NamedParameterCreatorMapConvention : ConventionBase, ICreatorMapCon
         }
     }
 
-    private MemberInfo FindMatchingArgument(Type classType, ParameterInfo parameter)
+    internal static MemberInfo FindMatchingArgument(Type classType, ParameterInfo parameter)
     {
         MemberInfo argument;
         if ((argument = Match(classType, MemberTypes.Property, BindingFlags.Public, parameter)) != null)
@@ -77,7 +77,7 @@ public class NamedParameterCreatorMapConvention : ConventionBase, ICreatorMapCon
         return null;
     }
 
-    private Type GetMemberType(MemberInfo memberInfo)
+    private static Type GetMemberType(MemberInfo memberInfo)
     {
         var fieldInfo = memberInfo as FieldInfo;
         if (fieldInfo != null)
@@ -112,7 +112,7 @@ public class NamedParameterCreatorMapConvention : ConventionBase, ICreatorMapCon
         return null;
     }
 
-    private MemberInfo Match(Type classType, MemberTypes memberType, BindingFlags visibility, ParameterInfo parameter)
+    private static MemberInfo Match(Type classType, MemberTypes memberType, BindingFlags visibility, ParameterInfo parameter)
     {
         var classTypeInfo = classType.GetTypeInfo();
         var bindingAttr = BindingFlags.IgnoreCase | BindingFlags.Instance;
