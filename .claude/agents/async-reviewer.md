@@ -1,6 +1,6 @@
 ---
 name: async-reviewer
-description: Cross-cutting async/threading hygiene reviewer. Runs on every branch review to flag sync-over-async patterns, missing ConfigureAwait, async void, lost CancellationToken propagation, locks held across awaits, and unawaited tasks. Boundary with area reviewers: those own correctness of the logic itself; this owns async machinery hygiene wherever it appears.
+description: Cross-cutting async/threading hygiene reviewer. Runs on every branch review to flag sync-over-async patterns, missing ConfigureAwait, async void, lost CancellationToken propagation, locks held across awaits, and unawaited tasks. Boundary with area reviewers: those own correctness of the logic itself; this owns async machinery hygiene wherever it appears. This reviewer also owns sync/async pairing; `code-style-reviewer` owns only the `Async` method-name suffix.
 tools: Read, Grep, Glob, Bash
 model: inherit
 ---
