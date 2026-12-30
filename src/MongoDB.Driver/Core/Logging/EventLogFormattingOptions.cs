@@ -23,6 +23,6 @@ internal sealed class EventLogFormattingOptions
 
     public EventLogFormattingOptions(int maxCommandDocumentSize)
     {
-        MaxDocumentSize = Ensure.IsGreaterThanOrEqualToZero(maxCommandDocumentSize, nameof(maxCommandDocumentSize));
+        MaxDocumentSize = Ensure.IsGreaterThanOrEqualToZero(maxCommandDocumentSize);
     }
 }

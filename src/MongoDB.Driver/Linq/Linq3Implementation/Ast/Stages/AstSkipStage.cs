@@ -25,7 +25,7 @@ internal sealed class AstSkipStage : AstStage
 
     public AstSkipStage(long skip)
     {
-        _skip = Ensure.IsGreaterThanOrEqualToZero(skip, nameof(skip));
+        _skip = Ensure.IsGreaterThanOrEqualToZero(skip);
     }
 
     public override AstNodeType NodeType => AstNodeType.SkipStage;

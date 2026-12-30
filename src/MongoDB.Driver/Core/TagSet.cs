@@ -42,7 +42,7 @@ public sealed class TagSet : IEquatable<TagSet>
     /// <param name="tags">The tags.</param>
     public TagSet(IEnumerable<Tag> tags)
     {
-        _tags = Ensure.IsNotNull(tags, nameof(tags)).OrderBy(t => t.Name).ThenBy(t => t.Value).ToArray();
+        _tags = Ensure.IsNotNull(tags).OrderBy(t => t.Name).ThenBy(t => t.Value).ToArray();
     }
 
     /// <summary>

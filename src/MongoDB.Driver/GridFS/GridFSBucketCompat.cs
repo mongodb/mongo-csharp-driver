@@ -115,7 +115,7 @@ public class GridFSBucket : GridFSBucket<ObjectId>, IGridFSBucket
     /// <inheritdoc />
     public IAsyncCursor<GridFSFileInfo> Find(FilterDefinition<GridFSFileInfo> filter, GridFSFindOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(filter, nameof(filter));
+        Ensure.IsNotNull(filter);
         var translationOptions = Database.Client.Settings.TranslationOptions;
         var wrappedFilter = WrapFilter(filter, translationOptions);
         var wrappedOptions = WrapFindOptions(options, translationOptions);
@@ -126,7 +126,7 @@ public class GridFSBucket : GridFSBucket<ObjectId>, IGridFSBucket
     /// <inheritdoc />
     public async Task<IAsyncCursor<GridFSFileInfo>> FindAsync(FilterDefinition<GridFSFileInfo> filter, GridFSFindOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(filter, nameof(filter));
+        Ensure.IsNotNull(filter);
         var translationOptions = Database.Client.Settings.TranslationOptions;
         var wrappedFilter = WrapFilter(filter, translationOptions);
         var wrappedOptions = WrapFindOptions(options, translationOptions);

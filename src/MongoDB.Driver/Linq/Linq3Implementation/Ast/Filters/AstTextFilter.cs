@@ -32,7 +32,7 @@ internal sealed class AstTextFilter : AstFilter
         bool? caseSensitive = default,
         bool? diacriticSensitive = default)
     {
-        _search = Ensure.IsNotNull(search, nameof(search));
+        _search = Ensure.IsNotNull(search);
         _language = language; // optional
         _caseSensitive = caseSensitive; // optional
         _diacriticSensitive = diacriticSensitive; // optional

@@ -34,7 +34,7 @@ internal sealed class EndTransactionReadWriteBinding : IReadWriteBinding
 
     public EndTransactionReadWriteBinding(IClusterInternal cluster)
     {
-        _cluster = Ensure.IsNotNull(cluster, nameof(cluster));
+        _cluster = Ensure.IsNotNull(cluster);
     }
 
     public ReadPreference ReadPreference => ReadPreference.Primary;

@@ -45,9 +45,9 @@ internal sealed class CreateIndexesOperation : IWriteOperation<BsonDocument>, IR
         IEnumerable<CreateIndexRequest> requests,
         MessageEncoderSettings messageEncoderSettings)
     {
-        _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
-        _requests = Ensure.IsNotNull(requests, nameof(requests)).ToList();
-        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings, nameof(messageEncoderSettings));
+        _collectionNamespace = Ensure.IsNotNull(collectionNamespace);
+        _requests = Ensure.IsNotNull(requests).ToList();
+        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings);
     }
 
     public CollectionNamespace CollectionNamespace
@@ -82,7 +82,7 @@ internal sealed class CreateIndexesOperation : IWriteOperation<BsonDocument>, IR
     public WriteConcern WriteConcern
     {
         get { return _writeConcern; }
-        set { _writeConcern = Ensure.IsNotNull(value, nameof(value)); }
+        set { _writeConcern = Ensure.IsNotNull(value); }
     }
 
     public bool EnableOverloadRetargeting
@@ -108,7 +108,7 @@ internal sealed class CreateIndexesOperation : IWriteOperation<BsonDocument>, IR
     public TimeSpan? MaxTime
     {
         get { return _maxTime; }
-        set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value, nameof(value)); }
+        set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value); }
     }
 
     public BsonDocument Execute(OperationContext operationContext, IWriteBinding binding)

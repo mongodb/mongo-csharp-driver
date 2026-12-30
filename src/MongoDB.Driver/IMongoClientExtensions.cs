@@ -36,8 +36,8 @@ public static class IMongoClientExtensions
     /// <param name="libraryInfo">The library information to append.</param>
     public static void AppendMetadata(this IMongoClient client, LibraryInfo libraryInfo)
     {
-        Ensure.IsNotNull(client, nameof(client));
-        Ensure.IsNotNull(libraryInfo, nameof(libraryInfo));
+        Ensure.IsNotNull(client);
+        Ensure.IsNotNull(libraryInfo);
         ((IClusterInternal)client.Cluster).AppendClientMetadata(libraryInfo);
     }
 
@@ -55,7 +55,7 @@ public static class IMongoClientExtensions
         ChangeStreamOptions options = null,
         CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(client, nameof(client));
+        Ensure.IsNotNull(client);
         var emptyPipeline = new EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>();
         return client.Watch(emptyPipeline, options, cancellationToken);
     }
@@ -76,8 +76,8 @@ public static class IMongoClientExtensions
         ChangeStreamOptions options = null,
         CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(client, nameof(client));
-        Ensure.IsNotNull(session, nameof(session));
+        Ensure.IsNotNull(client);
+        Ensure.IsNotNull(session);
         var emptyPipeline = new EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>();
         return client.Watch(session, emptyPipeline, options, cancellationToken);
     }
@@ -96,7 +96,7 @@ public static class IMongoClientExtensions
         ChangeStreamOptions options = null,
         CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(client, nameof(client));
+        Ensure.IsNotNull(client);
         var emptyPipeline = new EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>();
         return client.WatchAsync(emptyPipeline, options, cancellationToken);
     }
@@ -117,8 +117,8 @@ public static class IMongoClientExtensions
         ChangeStreamOptions options = null,
         CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(client, nameof(client));
-        Ensure.IsNotNull(session, nameof(session));
+        Ensure.IsNotNull(client);
+        Ensure.IsNotNull(session);
         var emptyPipeline = new EmptyPipelineDefinition<ChangeStreamDocument<BsonDocument>>();
         return client.WatchAsync(session, emptyPipeline, options, cancellationToken);
     }

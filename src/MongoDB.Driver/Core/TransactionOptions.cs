@@ -61,7 +61,7 @@ public class TransactionOptions
         Optional<WriteConcern> writeConcern = default(Optional<WriteConcern>),
         Optional<TimeSpan?> maxCommitTime = default(Optional<TimeSpan?>))
     {
-        _timeout = Ensure.IsNullOrValidTimeout(timeout, nameof(timeout));
+        _timeout = Ensure.IsNullOrValidTimeout(timeout);
         _readConcern = readConcern.WithDefault(null);
         _readPreference = readPreference.WithDefault(null);
         _writeConcern = writeConcern.WithDefault(null);

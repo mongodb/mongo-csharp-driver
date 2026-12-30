@@ -33,7 +33,7 @@ public static class IQueryableExtensions
     /// <returns>The client.</returns>
     public static IMongoClient GetClient(this IQueryable source)
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
         var provider = source.Provider as IMongoQueryProviderInternal;
         if (provider == null)
         {
@@ -51,7 +51,7 @@ public static class IQueryableExtensions
     /// <returns>The logged stages.</returns>
     public static BsonDocument[] GetLoggedStages<TSource>(this IQueryable<TSource> source)
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
         return source.GetMongoQueryProvider().LoggedStages;
     }
 
@@ -62,7 +62,7 @@ public static class IQueryableExtensions
     /// <returns>The MongoDB query provider.</returns>
     public static IMongoQueryProvider GetMongoQueryProvider(this IQueryable source)
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
         var provider = source.Provider as IMongoQueryProvider;
         if (provider == null)
         {

@@ -26,7 +26,7 @@ internal sealed class AstUnionWithStage : AstStage
 
     public AstUnionWithStage(string collection, AstPipeline pipeline)
     {
-        _collection = Ensure.IsNotNull(collection, nameof(collection));
+        _collection = Ensure.IsNotNull(collection);
         _pipeline = pipeline;
     }
 

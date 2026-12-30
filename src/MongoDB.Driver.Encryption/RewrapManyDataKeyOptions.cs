@@ -32,7 +32,7 @@ public sealed class RewrapManyDataKeyOptions
         string provider,
         Optional<BsonDocument> masterKey = default)
     {
-        Provider = Ensure.IsNotNullOrEmpty(provider, nameof(provider));
+        Provider = Ensure.IsNotNullOrEmpty(provider);
         MasterKey = masterKey.WithDefault(null);
     }
 

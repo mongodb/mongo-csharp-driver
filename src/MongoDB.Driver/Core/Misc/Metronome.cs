@@ -31,8 +31,8 @@ internal sealed class Metronome
 
     internal Metronome(TimeSpan period, IClock clock)
     {
-        _period = Ensure.IsInfiniteOrGreaterThanOrEqualToZero(period, nameof(period));
-        _clock = Ensure.IsNotNull(clock, nameof(clock));
+        _period = Ensure.IsInfiniteOrGreaterThanOrEqualToZero(period);
+        _clock = Ensure.IsNotNull(clock);
         _nextTick = clock.UtcNow;
     }
 

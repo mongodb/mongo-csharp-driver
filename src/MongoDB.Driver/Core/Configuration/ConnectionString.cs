@@ -144,14 +144,14 @@ public sealed class ConnectionString
 
     internal ConnectionString(string connectionString, bool isInternalRepresentation, IDnsResolver dnsResolver)
     {
-        _originalConnectionString = Ensure.IsNotNull(connectionString, nameof(connectionString));
+        _originalConnectionString = Ensure.IsNotNull(connectionString);
         _isInternalRepresentation = isInternalRepresentation;
 
         _allOptions = new NameValueCollection(StringComparer.OrdinalIgnoreCase);
         _unknownOptions = new NameValueCollection(StringComparer.OrdinalIgnoreCase);
         _authMechanismProperties = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         _compressorsOptions = new CompressorsOptions(_unknownOptions);
-        _dnsResolver = Ensure.IsNotNull(dnsResolver, nameof(dnsResolver));
+        _dnsResolver = Ensure.IsNotNull(dnsResolver);
         Parse();
 
         _srvPrefix = $"_{_srvServiceName ?? MongoInternalDefaults.MongoClientSettings.SrvServiceName}._tcp.";

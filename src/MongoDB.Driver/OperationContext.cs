@@ -38,10 +38,10 @@ internal sealed class OperationContext : IDisposable
 
     internal OperationContext(ICoreSessionHandle session, IClock clock, long initialTimestamp, TimeSpan? timeout, CancellationToken cancellationToken)
     {
-        Session = Ensure.IsNotNull(session, nameof(session));
-        Clock = Ensure.IsNotNull(clock, nameof(clock));
+        Session = Ensure.IsNotNull(session);
+        Clock = Ensure.IsNotNull(clock);
         InitialTimestamp = initialTimestamp;
-        Timeout = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(timeout, nameof(timeout));
+        Timeout = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(timeout);
         CancellationToken = cancellationToken;
         RootContext = this;
     }
@@ -185,7 +185,7 @@ internal sealed class OperationContext : IDisposable
 
     public OperationContext WithTimeout(TimeSpan timeout)
     {
-        Ensure.IsInfiniteOrGreaterThanOrEqualToZero(timeout, nameof(timeout));
+        Ensure.IsInfiniteOrGreaterThanOrEqualToZero(timeout);
 
         var remainingTimeout = RemainingTimeout;
         if (timeout == System.Threading.Timeout.InfiniteTimeSpan)

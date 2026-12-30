@@ -42,8 +42,8 @@ public sealed class BatchTransformingAsyncCursor<TFromDocument, TToDocument> : I
     /// <param name="transformer">The transformer.</param>
     public BatchTransformingAsyncCursor(IAsyncCursor<TFromDocument> wrapped, Func<IEnumerable<TFromDocument>, IEnumerable<TToDocument>> transformer)
     {
-        _wrapped = Ensure.IsNotNull(wrapped, nameof(wrapped));
-        _transformer = Ensure.IsNotNull(transformer, nameof(transformer));
+        _wrapped = Ensure.IsNotNull(wrapped);
+        _transformer = Ensure.IsNotNull(transformer);
     }
 
     /// <inheritdoc/>

@@ -30,7 +30,7 @@ public sealed class KmsConnectionContext
     /// <param name="port">The KMS port.</param>
     public KmsConnectionContext(string host, int port)
     {
-        Host = Ensure.IsNotNullOrEmpty(host, nameof(host));
+        Host = Ensure.IsNotNullOrEmpty(host);
         Port = port;
     }
 

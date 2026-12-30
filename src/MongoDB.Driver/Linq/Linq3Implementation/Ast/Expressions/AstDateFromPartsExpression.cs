@@ -41,7 +41,7 @@ internal sealed class AstDateFromPartsExpression : AstExpression
         AstExpression millisecond = null,
         AstExpression timezone = null)
     {
-        _year = Ensure.IsNotNull(year, nameof(year));
+        _year = Ensure.IsNotNull(year);
         _month = month;
         _day = day;
         _hour = hour;

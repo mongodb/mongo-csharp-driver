@@ -38,9 +38,9 @@ internal abstract class FindAndModifyOperationBase<TResult> : IWriteOperation<TR
 
     public FindAndModifyOperationBase(CollectionNamespace collectionNamespace, IBsonSerializer<TResult> resultSerializer, MessageEncoderSettings messageEncoderSettings)
     {
-        _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
-        _resultSerializer = Ensure.IsNotNull(resultSerializer, nameof(resultSerializer));
-        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings, nameof(messageEncoderSettings));
+        _collectionNamespace = Ensure.IsNotNull(collectionNamespace);
+        _resultSerializer = Ensure.IsNotNull(resultSerializer);
+        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings);
     }
 
     public Collation Collation

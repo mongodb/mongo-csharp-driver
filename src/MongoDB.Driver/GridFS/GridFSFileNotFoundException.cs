@@ -26,13 +26,13 @@ public class GridFSFileNotFoundException : GridFSException
     #region static
     private static string FormatMessage(BsonValue id)
     {
-        Ensure.IsNotNull(id, nameof(id));
+        Ensure.IsNotNull(id);
         return string.Format("GridFS file not found: file id {0}.", id);
     }
 
     private static string FormatMessage(string filename, int revision)
     {
-        Ensure.IsNotNull(filename, nameof(filename));
+        Ensure.IsNotNull(filename);
         return string.Format("GridFS file not found: revision {0} of filename \"{1}\".", revision, filename);
     }
     #endregion

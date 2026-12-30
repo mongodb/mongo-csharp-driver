@@ -50,9 +50,9 @@ internal sealed class DropIndexOperation : IWriteOperation<BsonDocument>, IRetry
         string indexName,
         MessageEncoderSettings messageEncoderSettings)
     {
-        _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
-        _indexName = Ensure.IsNotNullOrEmpty(indexName, nameof(indexName));
-        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings, nameof(messageEncoderSettings));
+        _collectionNamespace = Ensure.IsNotNull(collectionNamespace);
+        _indexName = Ensure.IsNotNullOrEmpty(indexName);
+        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings);
     }
 
     public CollectionNamespace CollectionNamespace
@@ -107,7 +107,7 @@ internal sealed class DropIndexOperation : IWriteOperation<BsonDocument>, IRetry
     public TimeSpan? MaxTime
     {
         get { return _maxTime; }
-        set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value, nameof(value)); }
+        set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value); }
     }
 
     public BsonDocument CreateCommand(OperationContext operationContext, ConnectionDescription connectionDescription, long? transactionNumber)

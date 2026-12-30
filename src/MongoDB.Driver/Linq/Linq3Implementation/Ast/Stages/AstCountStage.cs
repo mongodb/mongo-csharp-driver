@@ -25,7 +25,7 @@ internal sealed class AstCountStage : AstStage
 
     public AstCountStage(string outputField)
     {
-        _outputField = Ensure.IsNotNull(outputField, nameof(outputField));
+        _outputField = Ensure.IsNotNull(outputField);
     }
 
     public override AstNodeType NodeType => AstNodeType.CountStage;

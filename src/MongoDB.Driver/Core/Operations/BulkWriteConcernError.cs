@@ -44,7 +44,7 @@ internal sealed class BulkWriteConcernError
         _codeName = codeName;
         _details = details;
         _message = message;
-        _errorLabels = Ensure.IsNotNull(errorLabels, nameof(errorLabels));
+        _errorLabels = Ensure.IsNotNull(errorLabels);
     }
 
     public int Code

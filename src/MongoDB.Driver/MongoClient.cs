@@ -84,8 +84,8 @@ public sealed class MongoClient : IMongoClient
 
     internal MongoClient(MongoClientSettings settings, Func<IMongoClient, IOperationExecutor> operationExecutorFactory)
     {
-        _settings = Ensure.IsNotNull(settings, nameof(settings)).FrozenCopy();
-        _operationExecutorFactory = Ensure.IsNotNull(operationExecutorFactory, nameof(operationExecutorFactory));
+        _settings = Ensure.IsNotNull(settings).FrozenCopy();
+        _operationExecutorFactory = Ensure.IsNotNull(operationExecutorFactory);
         _logger = _settings.LoggingSettings?.CreateLogger<LogCategories.Client>();
         _cluster = _settings.ClusterSource.Get(_settings.ToClusterKey());
         _operationExecutor = _operationExecutorFactory(this);
@@ -133,7 +133,7 @@ public sealed class MongoClient : IMongoClient
     public void AppendMetadata(LibraryInfo libraryInfo)
     {
         ThrowIfDisposed();
-        Ensure.IsNotNull(libraryInfo, nameof(libraryInfo));
+        Ensure.IsNotNull(libraryInfo);
         _cluster.AppendClientMetadata(libraryInfo);
     }
 
@@ -148,7 +148,7 @@ public sealed class MongoClient : IMongoClient
     /// <inheritdoc/>
     public ClientBulkWriteResult BulkWrite(IClientSessionHandle session, IReadOnlyList<BulkWriteModel> models, ClientBulkWriteOptions options = null, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
+        Ensure.IsNotNull(session);
         ThrowIfDisposed();
         var operation = CreateClientBulkWriteOperation(models, options);
         return ExecuteWriteOperation<ClientBulkWriteResult>(session, operation, options?.Timeout, cancellationToken);
@@ -165,7 +165,7 @@ public sealed class MongoClient : IMongoClient
     /// <inheritdoc/>
     public Task<ClientBulkWriteResult> BulkWriteAsync(IClientSessionHandle session, IReadOnlyList<BulkWriteModel> models, ClientBulkWriteOptions options = null, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
+        Ensure.IsNotNull(session);
         ThrowIfDisposed();
         var operation = CreateClientBulkWriteOperation(models, options);
         return ExecuteWriteOperationAsync<ClientBulkWriteResult>(session, operation, options?.Timeout, cancellationToken);
@@ -212,7 +212,7 @@ public sealed class MongoClient : IMongoClient
     /// <inheritdoc/>
     public void DropDatabase(IClientSessionHandle session, string name, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
+        Ensure.IsNotNull(session);
         ThrowIfDisposed();
         var operation = CreateDropDatabaseOperation(name);
         // TODO: CSOT: find a way to add timeout parameter to the interface method
@@ -230,7 +230,7 @@ public sealed class MongoClient : IMongoClient
     /// <inheritdoc/>
     public Task DropDatabaseAsync(IClientSessionHandle session, string name, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
+        Ensure.IsNotNull(session);
         ThrowIfDisposed();
         var opertion = CreateDropDatabaseOperation(name);
         // TODO: CSOT: find a way to add timeout parameter to the interface method
@@ -346,7 +346,7 @@ public sealed class MongoClient : IMongoClient
         CancellationToken cancellationToken = default)
     {
         ThrowIfDisposed();
-        Ensure.IsNotNull(session, nameof(session));
+        Ensure.IsNotNull(session);
         var operation = CreateListDatabasesOperation(options);
         return ExecuteReadOperation(session, operation, options?.Timeout, cancellationToken);
     }
@@ -381,7 +381,7 @@ public sealed class MongoClient : IMongoClient
         ListDatabasesOptions options,
         CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
+        Ensure.IsNotNull(session);
         ThrowIfDisposed();
         var operation = CreateListDatabasesOperation(options);
         return ExecuteReadOperationAsync(session, operation, options?.Timeout, cancellationToken);
@@ -421,8 +421,8 @@ public sealed class MongoClient : IMongoClient
         ChangeStreamOptions options = null,
         CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNull(pipeline);
         ThrowIfDisposed();
         var operation = CreateChangeStreamOperation(pipeline, options);
         return ExecuteReadOperation(session, operation, options?.Timeout, cancellationToken);
@@ -446,8 +446,8 @@ public sealed class MongoClient : IMongoClient
         ChangeStreamOptions options = null,
         CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNull(pipeline);
         ThrowIfDisposed();
         var operation = CreateChangeStreamOperation(pipeline, options);
         return ExecuteReadOperationAsync(session, operation, options?.Timeout, cancellationToken);
@@ -456,7 +456,7 @@ public sealed class MongoClient : IMongoClient
     /// <inheritdoc/>
     public IMongoClient WithReadConcern(ReadConcern readConcern)
     {
-        Ensure.IsNotNull(readConcern, nameof(readConcern));
+        Ensure.IsNotNull(readConcern);
         ThrowIfDisposed();
 
         var newSettings = Settings.Clone();
@@ -467,7 +467,7 @@ public sealed class MongoClient : IMongoClient
     /// <inheritdoc/>
     public IMongoClient WithReadPreference(ReadPreference readPreference)
     {
-        Ensure.IsNotNull(readPreference, nameof(readPreference));
+        Ensure.IsNotNull(readPreference);
         ThrowIfDisposed();
 
         var newSettings = Settings.Clone();
@@ -478,7 +478,7 @@ public sealed class MongoClient : IMongoClient
     /// <inheritdoc/>
     public IMongoClient WithWriteConcern(WriteConcern writeConcern)
     {
-        Ensure.IsNotNull(writeConcern, nameof(writeConcern));
+        Ensure.IsNotNull(writeConcern);
         ThrowIfDisposed();
 
         var newSettings = Settings.Clone();

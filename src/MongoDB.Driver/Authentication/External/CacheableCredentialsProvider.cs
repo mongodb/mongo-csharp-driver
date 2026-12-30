@@ -32,7 +32,7 @@ internal sealed class CacheableCredentialsProvider<TCredentials> : IExternalAuth
 
     public CacheableCredentialsProvider(IExternalAuthenticationCredentialsProvider<TCredentials> provider)
     {
-        _provider = Ensure.IsNotNull(provider, nameof(provider));
+        _provider = Ensure.IsNotNull(provider);
     }
 
     public TCredentials Credentials => _cachedCredentials;

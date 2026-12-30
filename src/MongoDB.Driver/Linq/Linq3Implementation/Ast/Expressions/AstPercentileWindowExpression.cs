@@ -27,8 +27,8 @@ internal sealed class AstPercentileWindowExpression : AstWindowExpression
 
     public AstPercentileWindowExpression(AstExpression input, AstExpression percentiles, AstWindow window)
     {
-        _input = Ensure.IsNotNull(input, nameof(input));
-        _percentiles = Ensure.IsNotNull(percentiles, nameof(percentiles));
+        _input = Ensure.IsNotNull(input);
+        _percentiles = Ensure.IsNotNull(percentiles);
         _window = window;
     }
 

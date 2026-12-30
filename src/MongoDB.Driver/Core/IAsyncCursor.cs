@@ -101,7 +101,7 @@ public static class IAsyncCursorExtensions
     /// <returns>True if the cursor contains any documents.</returns>
     public static bool Any<TDocument>(this IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(cursor, nameof(cursor));
+        Ensure.IsNotNull(cursor);
 
         using (cursor)
         {
@@ -119,7 +119,7 @@ public static class IAsyncCursorExtensions
     /// <returns>A Task whose result is true if the cursor contains any documents.</returns>
     public static async Task<bool> AnyAsync<TDocument>(this IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(cursor, nameof(cursor));
+        Ensure.IsNotNull(cursor);
 
         await using (cursor.ConfigureAwait(false))
         {
@@ -137,7 +137,7 @@ public static class IAsyncCursorExtensions
     /// <returns>The first document.</returns>
     public static TDocument First<TDocument>(this IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(cursor, nameof(cursor));
+        Ensure.IsNotNull(cursor);
 
         using (cursor)
         {
@@ -155,7 +155,7 @@ public static class IAsyncCursorExtensions
     /// <returns>A Task whose result is the first document.</returns>
     public static async Task<TDocument> FirstAsync<TDocument>(this IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(cursor, nameof(cursor));
+        Ensure.IsNotNull(cursor);
 
         await using (cursor.ConfigureAwait(false))
         {
@@ -173,7 +173,7 @@ public static class IAsyncCursorExtensions
     /// <returns>The first document of the cursor, or a default value if the cursor contains no documents.</returns>
     public static TDocument FirstOrDefault<TDocument>(this IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(cursor, nameof(cursor));
+        Ensure.IsNotNull(cursor);
 
         using (cursor)
         {
@@ -191,7 +191,7 @@ public static class IAsyncCursorExtensions
     /// <returns>A task whose result is the first document of the cursor, or a default value if the cursor contains no documents.</returns>
     public static async Task<TDocument> FirstOrDefaultAsync<TDocument>(this IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(cursor, nameof(cursor));
+        Ensure.IsNotNull(cursor);
 
         await using (cursor.ConfigureAwait(false))
         {
@@ -223,14 +223,14 @@ public static class IAsyncCursorExtensions
     /// <returns>A Task that completes when all the documents have been processed.</returns>
     public static async Task ForEachAsync<TDocument>(this IAsyncCursor<TDocument> source, Func<TDocument, int, Task> processor, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         // yes, we are taking ownership... assumption being that they've
         // exhausted the thing and don't need it anymore.
         await using (source.ConfigureAwait(false))
         {
             // validated inside the await using so that the cursor we took ownership of is disposed even for an invalid processor
-            Ensure.IsNotNull(processor, nameof(processor));
+            Ensure.IsNotNull(processor);
 
             var index = 0;
             while (await source.MoveNextAsync(cancellationToken).ConfigureAwait(false))
@@ -277,13 +277,13 @@ public static class IAsyncCursorExtensions
     /// <returns>A Task that completes when all the documents have been processed.</returns>
     public static async Task ForEachAsync<TDocument>(this IAsyncCursor<TDocument> source, Action<TDocument, int> processor, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         // yes, we are taking ownership... assumption being that they've
         // exhausted the thing and don't need it anymore.
         await using (source.ConfigureAwait(false))
         {
-            Ensure.IsNotNull(processor, nameof(processor));
+            Ensure.IsNotNull(processor);
 
             var index = 0;
             while (await source.MoveNextAsync(cancellationToken).ConfigureAwait(false))
@@ -306,7 +306,7 @@ public static class IAsyncCursorExtensions
     /// <returns>The only document of a cursor.</returns>
     public static TDocument Single<TDocument>(this IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(cursor, nameof(cursor));
+        Ensure.IsNotNull(cursor);
 
         using (cursor)
         {
@@ -324,7 +324,7 @@ public static class IAsyncCursorExtensions
     /// <returns>A Task whose result is the only document of a cursor.</returns>
     public static async Task<TDocument> SingleAsync<TDocument>(this IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(cursor, nameof(cursor));
+        Ensure.IsNotNull(cursor);
 
         await using (cursor.ConfigureAwait(false))
         {
@@ -343,7 +343,7 @@ public static class IAsyncCursorExtensions
     /// <returns>The only document of a cursor, or a default value if the cursor contains no documents.</returns>
     public static TDocument SingleOrDefault<TDocument>(this IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(cursor, nameof(cursor));
+        Ensure.IsNotNull(cursor);
 
         using (cursor)
         {
@@ -362,7 +362,7 @@ public static class IAsyncCursorExtensions
     /// <returns>A Task whose result is the only document of a cursor, or a default value if the cursor contains no documents.</returns>
     public static async Task<TDocument> SingleOrDefaultAsync<TDocument>(this IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(cursor, nameof(cursor));
+        Ensure.IsNotNull(cursor);
 
         await using (cursor.ConfigureAwait(false))
         {
@@ -403,7 +403,7 @@ public static class IAsyncCursorExtensions
     /// <returns>The list of documents.</returns>
     public static List<TDocument> ToList<TDocument>(this IAsyncCursor<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         var list = new List<TDocument>();
 
@@ -429,7 +429,7 @@ public static class IAsyncCursorExtensions
     /// <returns>A Task whose value is the list of documents.</returns>
     public static async Task<List<TDocument>> ToListAsync<TDocument>(this IAsyncCursor<TDocument> source, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         var list = new List<TDocument>();
 

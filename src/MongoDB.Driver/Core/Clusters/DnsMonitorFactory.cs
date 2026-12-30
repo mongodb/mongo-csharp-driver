@@ -28,7 +28,7 @@ internal class DnsMonitorFactory : IDnsMonitorFactory
 
     public DnsMonitorFactory(IEventSubscriber eventSubscriber, ILoggerFactory loggerFactory)
     {
-        _eventSubscriber = Ensure.IsNotNull(eventSubscriber, nameof(eventSubscriber));
+        _eventSubscriber = Ensure.IsNotNull(eventSubscriber);
         _loggerFactory = loggerFactory;
     }
 

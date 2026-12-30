@@ -1391,7 +1391,7 @@ public sealed class FilterDefinitionBuilder<TDocument>
     /// <returns>An OfType filter.</returns>
     public FilterDefinition<TDocument> OfType<TDerived>(FilterDefinition<TDerived> derivedDocumentFilter) where TDerived : TDocument
     {
-        Ensure.IsNotNull(derivedDocumentFilter, nameof(derivedDocumentFilter));
+        Ensure.IsNotNull(derivedDocumentFilter);
         return new DocumentOfTypeFilterDefinition<TDocument, TDerived>(derivedDocumentFilter);
     }
 
@@ -1403,7 +1403,7 @@ public sealed class FilterDefinitionBuilder<TDocument>
     /// <returns>An OfType filter.</returns>
     public FilterDefinition<TDocument> OfType<TDerived>(Expression<Func<TDerived, bool>> derivedDocumentFilter) where TDerived : TDocument
     {
-        Ensure.IsNotNull(derivedDocumentFilter, nameof(derivedDocumentFilter));
+        Ensure.IsNotNull(derivedDocumentFilter);
         return OfType<TDerived>(new ExpressionFilterDefinition<TDerived>(derivedDocumentFilter));
     }
 
@@ -1416,7 +1416,7 @@ public sealed class FilterDefinitionBuilder<TDocument>
     /// <returns>An OfType filter.</returns>
     public FilterDefinition<TDocument> OfType<TField, TDerived>(FieldDefinition<TDocument, TField> field) where TDerived : TField
     {
-        Ensure.IsNotNull(field, nameof(field));
+        Ensure.IsNotNull(field);
         return new FieldOfTypeFilterDefinition<TDocument, TField, TDerived>(field);
     }
 
@@ -1430,8 +1430,8 @@ public sealed class FilterDefinitionBuilder<TDocument>
     /// <returns>An OfType filter.</returns>
     public FilterDefinition<TDocument> OfType<TField, TDerived>(FieldDefinition<TDocument, TField> field, FilterDefinition<TDerived> derivedFieldFilter) where TDerived : TField
     {
-        Ensure.IsNotNull(field, nameof(field));
-        Ensure.IsNotNull(derivedFieldFilter, nameof(derivedFieldFilter));
+        Ensure.IsNotNull(field);
+        Ensure.IsNotNull(derivedFieldFilter);
         return new FieldOfTypeFilterDefinition<TDocument, TField, TDerived>(field, derivedFieldFilter);
     }
 
@@ -1444,7 +1444,7 @@ public sealed class FilterDefinitionBuilder<TDocument>
     /// <returns>An OfType filter.</returns>
     public FilterDefinition<TDocument> OfType<TField, TDerived>(Expression<Func<TDocument, TField>> field) where TDerived : TField
     {
-        Ensure.IsNotNull(field, nameof(field));
+        Ensure.IsNotNull(field);
         return OfType<TField, TDerived>(new ExpressionFieldDefinition<TDocument, TField>(field));
     }
 
@@ -1458,8 +1458,8 @@ public sealed class FilterDefinitionBuilder<TDocument>
     /// <returns>An OfType filter.</returns>
     public FilterDefinition<TDocument> OfType<TField, TDerived>(Expression<Func<TDocument, TField>> field, Expression<Func<TDerived, bool>> derivedFieldFilter) where TDerived : TField
     {
-        Ensure.IsNotNull(field, nameof(field));
-        Ensure.IsNotNull(derivedFieldFilter, nameof(derivedFieldFilter));
+        Ensure.IsNotNull(field);
+        Ensure.IsNotNull(derivedFieldFilter);
         return OfType<TField, TDerived>(new ExpressionFieldDefinition<TDocument, TField>(field), new ExpressionFilterDefinition<TDerived>(derivedFieldFilter));
     }
 
@@ -1803,7 +1803,7 @@ internal sealed class AndFilterDefinition<TDocument> : FilterDefinition<TDocumen
 
     public AndFilterDefinition(IEnumerable<FilterDefinition<TDocument>> filters)
     {
-        _filters = Ensure.IsNotNull(filters, nameof(filters)).ToList();
+        _filters = Ensure.IsNotNull(filters).ToList();
     }
 
     public override BsonDocument Render(RenderArgs<TDocument> args)
@@ -1915,8 +1915,8 @@ internal sealed class ArrayOperatorFilterDefinition<TDocument, TItem> : FilterDe
 
     public ArrayOperatorFilterDefinition(string operatorName, FieldDefinition<TDocument> field, IEnumerable<TItem> values)
     {
-        _operatorName = Ensure.IsNotNull(operatorName, nameof(operatorName));
-        _field = Ensure.IsNotNull(field, nameof(field));
+        _operatorName = Ensure.IsNotNull(operatorName);
+        _field = Ensure.IsNotNull(field);
         _values = values;
     }
 
@@ -1979,7 +1979,7 @@ internal sealed class ElementMatchFilterDefinition<TDocument, TItem> : FilterDef
     public ElementMatchFilterDefinition(FieldDefinition<TDocument> field, FilterDefinition<TItem> filter)
     // where TField : IEnumerable<TItem> (checked in Render)
     {
-        _field = Ensure.IsNotNull(field, nameof(field));
+        _field = Ensure.IsNotNull(field);
         _filter = filter;
 
         // TODO: CSHARP-5517 validate type constraint
@@ -2038,9 +2038,9 @@ internal sealed class GeometryOperatorFilterDefinition<TDocument, TCoordinates> 
 
     public GeometryOperatorFilterDefinition(string operatorName, FieldDefinition<TDocument> field, GeoJsonGeometry<TCoordinates> geometry)
     {
-        _operatorName = Ensure.IsNotNull(operatorName, nameof(operatorName));
-        _field = Ensure.IsNotNull(field, nameof(field));
-        _geometry = Ensure.IsNotNull(geometry, nameof(geometry));
+        _operatorName = Ensure.IsNotNull(operatorName);
+        _field = Ensure.IsNotNull(field);
+        _geometry = Ensure.IsNotNull(geometry);
     }
 
     public override BsonDocument Render(RenderArgs<TDocument> args)
@@ -2078,8 +2078,8 @@ internal sealed class NearFilterDefinition<TDocument, TCoordinates> : FilterDefi
 
     public NearFilterDefinition(FieldDefinition<TDocument> field, GeoJsonPoint<TCoordinates> point, bool spherical, double? maxDistance = null, double? minDistance = null)
     {
-        _field = Ensure.IsNotNull(field, nameof(field));
-        _point = Ensure.IsNotNull(point, nameof(point));
+        _field = Ensure.IsNotNull(field);
+        _point = Ensure.IsNotNull(point);
         _spherical = spherical;
         _maxDistance = maxDistance;
         _minDistance = minDistance;
@@ -2125,7 +2125,7 @@ internal sealed class NotFilterDefinition<TDocument> : FilterDefinition<TDocumen
 
     public NotFilterDefinition(FilterDefinition<TDocument> filter)
     {
-        _filter = Ensure.IsNotNull(filter, nameof(filter));
+        _filter = Ensure.IsNotNull(filter);
     }
 
     public override BsonDocument Render(RenderArgs<TDocument> args)
@@ -2282,7 +2282,7 @@ internal sealed class FieldOfTypeFilterDefinition<TDocument, TField, TDerived> :
 
     public FieldOfTypeFilterDefinition(FieldDefinition<TDocument, TField> field, FilterDefinition<TDerived> derivedFieldFilter = null)
     {
-        _field = Ensure.IsNotNull(field, nameof(field));
+        _field = Ensure.IsNotNull(field);
         _derivedFieldFilter = derivedFieldFilter; // can be null
     }
 
@@ -2343,8 +2343,8 @@ internal sealed class OperatorFilterDefinition<TDocument> : FilterDefinition<TDo
 
     public OperatorFilterDefinition(string operatorName, FieldDefinition<TDocument> field, BsonValue value)
     {
-        _operatorName = Ensure.IsNotNull(operatorName, nameof(operatorName));
-        _field = Ensure.IsNotNull(field, nameof(field));
+        _operatorName = Ensure.IsNotNull(operatorName);
+        _field = Ensure.IsNotNull(field);
         _value = value;
     }
 
@@ -2368,8 +2368,8 @@ internal sealed class OperatorFilterDefinition<TDocument, TField> : FilterDefini
         TField value,
         bool allowScalarValueForArrayField = false)
     {
-        _operatorName = Ensure.IsNotNull(operatorName, nameof(operatorName));
-        _field = Ensure.IsNotNull(field, nameof(field));
+        _operatorName = Ensure.IsNotNull(operatorName);
+        _field = Ensure.IsNotNull(field);
         _value = value;
         _allowScalarValueForArrayField = allowScalarValueForArrayField;
     }
@@ -2402,7 +2402,7 @@ internal sealed class OrFilterDefinition<TDocument> : FilterDefinition<TDocument
 
     public OrFilterDefinition(IEnumerable<FilterDefinition<TDocument>> filters)
     {
-        _filters = Ensure.IsNotNull(filters, nameof(filters)).ToList();
+        _filters = Ensure.IsNotNull(filters).ToList();
     }
 
     public override BsonDocument Render(RenderArgs<TDocument> args)
@@ -2441,7 +2441,7 @@ internal sealed class SimpleFilterDefinition<TDocument> : FilterDefinition<TDocu
 
     public SimpleFilterDefinition(FieldDefinition<TDocument> field, BsonValue value)
     {
-        _field = Ensure.IsNotNull(field, nameof(field));
+        _field = Ensure.IsNotNull(field);
         _value = value;
     }
 
@@ -2463,7 +2463,7 @@ internal sealed class SimpleFilterDefinition<TDocument, TField> : FilterDefiniti
         TField value,
         bool allowScalarValueForArrayField = false)
     {
-        _field = Ensure.IsNotNull(field, nameof(field));
+        _field = Ensure.IsNotNull(field);
         _value = value;
         _allowScalarValueForArrayField = allowScalarValueForArrayField;
     }
@@ -2512,9 +2512,9 @@ internal sealed class SingleItemAsArrayOperatorFilterDefinition<TDocument, TFiel
         IEnumerable<TField> values,
         bool allowScalarValueForArrayField = false)
     {
-        _operatorName = Ensure.IsNotNull(operatorName, nameof(operatorName));
-        _field = Ensure.IsNotNull(field, nameof(field));
-        _values = Ensure.IsNotNull(values, nameof(values));
+        _operatorName = Ensure.IsNotNull(operatorName);
+        _field = Ensure.IsNotNull(field);
+        _values = Ensure.IsNotNull(values);
         _allowScalarValueForArrayField = allowScalarValueForArrayField;
     }
 
@@ -2553,8 +2553,8 @@ internal sealed class ArrayAsSingleItemOperatorFilterDefinition<TDocument, TItem
 
     public ArrayAsSingleItemOperatorFilterDefinition(string operatorName, FieldDefinition<TDocument> field, TItem value)
     {
-        _operatorName = Ensure.IsNotNull(operatorName, nameof(operatorName));
-        _field = Ensure.IsNotNull(field, nameof(field));
+        _operatorName = Ensure.IsNotNull(operatorName);
+        _field = Ensure.IsNotNull(field);
         _value = value;
     }
 
@@ -2603,7 +2603,7 @@ internal sealed class ArrayAsSingleItemSimpleFilterDefinition<TDocument, TItem> 
 
     public ArrayAsSingleItemSimpleFilterDefinition(FieldDefinition<TDocument> field, TItem value)
     {
-        _field = Ensure.IsNotNull(field, nameof(field));
+        _field = Ensure.IsNotNull(field);
         _value = value;
     }
 
@@ -2650,7 +2650,7 @@ internal sealed class ArrayIndexExistsFilterDefinition<TDocument> : FilterDefini
 
     public ArrayIndexExistsFilterDefinition(FieldDefinition<TDocument> field, int index, bool exists)
     {
-        _field = Ensure.IsNotNull(field, nameof(field));
+        _field = Ensure.IsNotNull(field);
         _index = index;
         _exists = exists;
     }
@@ -2674,9 +2674,9 @@ internal abstract class StringInOrNinFilterDefinition<TDocument, TField> : Filte
         string @operator,
         IEnumerable<StringOrRegularExpression> values)
     {
-        _field = Ensure.IsNotNull(field, nameof(field));
+        _field = Ensure.IsNotNull(field);
         _operator = Ensure.IsNotNull(@operator, nameof(@operator));
-        _values = Ensure.IsNotNull(values, nameof(values));
+        _values = Ensure.IsNotNull(values);
 
         if (@operator != "$in" && @operator != "$nin")
         {
@@ -2750,8 +2750,8 @@ internal sealed class UInt32GreaterThanFilterDefinition<TDocument> : FilterDefin
 
     public UInt32GreaterThanFilterDefinition(string operatorName, FieldDefinition<TDocument, uint> field, uint value)
     {
-        _operatorName = Ensure.IsNotNull(operatorName, nameof(operatorName));
-        _field = Ensure.IsNotNull(field, nameof(field));
+        _operatorName = Ensure.IsNotNull(operatorName);
+        _field = Ensure.IsNotNull(field);
         _value = value;
     }
 
@@ -2802,8 +2802,8 @@ internal sealed class UInt32LessThanFilterDefinition<TDocument> : FilterDefiniti
 
     public UInt32LessThanFilterDefinition(string operatorName, FieldDefinition<TDocument, uint> field, uint value)
     {
-        _operatorName = Ensure.IsNotNull(operatorName, nameof(operatorName));
-        _field = Ensure.IsNotNull(field, nameof(field));
+        _operatorName = Ensure.IsNotNull(operatorName);
+        _field = Ensure.IsNotNull(field);
         _value = value;
     }
 
@@ -2854,8 +2854,8 @@ internal sealed class UInt64GreaterThanFilterDefinition<TDocument> : FilterDefin
 
     public UInt64GreaterThanFilterDefinition(string operatorName, FieldDefinition<TDocument, ulong> field, ulong value)
     {
-        _operatorName = Ensure.IsNotNull(operatorName, nameof(operatorName));
-        _field = Ensure.IsNotNull(field, nameof(field));
+        _operatorName = Ensure.IsNotNull(operatorName);
+        _field = Ensure.IsNotNull(field);
         _value = value;
     }
 
@@ -2906,8 +2906,8 @@ internal sealed class UInt64LessThanFilterDefinition<TDocument> : FilterDefiniti
 
     public UInt64LessThanFilterDefinition(string operatorName, FieldDefinition<TDocument, ulong> field, ulong value)
     {
-        _operatorName = Ensure.IsNotNull(operatorName, nameof(operatorName));
-        _field = Ensure.IsNotNull(field, nameof(field));
+        _operatorName = Ensure.IsNotNull(operatorName);
+        _field = Ensure.IsNotNull(field);
         _value = value;
     }
 
@@ -2959,8 +2959,8 @@ internal sealed class EncStrFilterDefinition<TDocument> : FilterDefinition<TDocu
     public EncStrFilterDefinition(AstEncStrOperator @operator, FieldDefinition<TDocument> field, string value)
     {
         _operator = @operator;
-        _field = Ensure.IsNotNull(field, nameof(field));
-        _value = Ensure.IsNotNull(value, nameof(value));
+        _field = Ensure.IsNotNull(field);
+        _value = Ensure.IsNotNull(value);
     }
 
     public override BsonDocument Render(RenderArgs<TDocument> args)

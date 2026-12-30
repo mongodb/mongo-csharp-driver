@@ -95,7 +95,7 @@ public abstract class CreateVectorSearchIndexModelBase<TDocument> : CreateSearch
         params FieldDefinition<TDocument>[] filterFields)
         : base(name, SearchIndexType.VectorSearch)
     {
-        Ensure.IsNotNull(field, nameof(field));
+        Ensure.IsNotNull(field);
 
         Field = field;
         FilterFields = filterFields?.ToList() ?? [];

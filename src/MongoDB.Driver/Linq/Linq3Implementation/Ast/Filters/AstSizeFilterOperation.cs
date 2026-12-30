@@ -25,7 +25,7 @@ internal sealed class AstSizeFilterOperation : AstFilterOperation
 
     public AstSizeFilterOperation(BsonValue size)
     {
-        _size = Ensure.IsNotNull(size, nameof(size));
+        _size = Ensure.IsNotNull(size);
     }
 
     public override AstNodeType NodeType => AstNodeType.SizeFilterOperation;

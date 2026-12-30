@@ -40,7 +40,7 @@ public class TimeSeriesOptions
     /// <param name="bucketRoundingSeconds">The interval used to round down the first timestamp when opening a new bucket.</param>
     public TimeSeriesOptions(string timeField, Optional<string> metaField = default, Optional<TimeSeriesGranularity?> granularity = default, Optional<int?> bucketMaxSpanSeconds = default, Optional<int?> bucketRoundingSeconds = default)
     {
-        _timeField = Ensure.IsNotNullOrEmpty(timeField, nameof(timeField));
+        _timeField = Ensure.IsNotNullOrEmpty(timeField);
         _metaField = metaField.WithDefault(null);
         _granularity = granularity.WithDefault(null);
         _bucketMaxSpanSeconds = bucketMaxSpanSeconds.WithDefault(null);

@@ -28,7 +28,7 @@ internal sealed class CreateSearchIndexRequest
     {
         Name = name;
         Type = type;
-        Definition = Ensure.IsNotNull(definition, nameof(definition));
+        Definition = Ensure.IsNotNull(definition);
     }
 
     internal BsonDocument CreateIndexDocument() =>

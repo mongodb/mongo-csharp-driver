@@ -37,10 +37,10 @@ internal static class StreamExtensionMethods
 
     public static void ReadBytes(this Stream stream, byte[] buffer, int offset, int count, int timeoutMs = Timeout.Infinite, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(stream, nameof(stream));
-        Ensure.IsNotNull(buffer, nameof(buffer));
-        Ensure.IsBetween(offset, 0, buffer.Length, nameof(offset));
-        Ensure.IsBetween(count, 0, buffer.Length - offset, nameof(count));
+        Ensure.IsNotNull(stream);
+        Ensure.IsNotNull(buffer);
+        Ensure.IsBetween(offset, 0, buffer.Length);
+        Ensure.IsBetween(count, 0, buffer.Length - offset);
 
         ExecuteOperationWithTimeout(
             stream,
@@ -67,10 +67,10 @@ internal static class StreamExtensionMethods
 
     public static void ReadBytes(this Stream stream, IByteBuffer buffer, int offset, int count, int timeoutMs = Timeout.Infinite, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(stream, nameof(stream));
-        Ensure.IsNotNull(buffer, nameof(buffer));
-        Ensure.IsBetween(offset, 0, buffer.Length, nameof(offset));
-        Ensure.IsBetween(count, 0, buffer.Length - offset, nameof(count));
+        Ensure.IsNotNull(stream);
+        Ensure.IsNotNull(buffer);
+        Ensure.IsBetween(offset, 0, buffer.Length);
+        Ensure.IsBetween(count, 0, buffer.Length - offset);
 
         ExecuteOperationWithTimeout(
             stream,
@@ -99,10 +99,10 @@ internal static class StreamExtensionMethods
 
     public static Task ReadBytesAsync(this Stream stream, byte[] buffer, int offset, int count, int timeoutMs = Timeout.Infinite, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(stream, nameof(stream));
-        Ensure.IsNotNull(buffer, nameof(buffer));
-        Ensure.IsBetween(offset, 0, buffer.Length, nameof(offset));
-        Ensure.IsBetween(count, 0, buffer.Length - offset, nameof(count));
+        Ensure.IsNotNull(stream);
+        Ensure.IsNotNull(buffer);
+        Ensure.IsBetween(offset, 0, buffer.Length);
+        Ensure.IsBetween(count, 0, buffer.Length - offset);
 
         return ExecuteOperationWithTimeoutAsync(
             stream,
@@ -130,10 +130,10 @@ internal static class StreamExtensionMethods
 
     public static Task ReadBytesAsync(this Stream stream, IByteBuffer buffer, int offset, int count, int timeoutMs = Timeout.Infinite, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(stream, nameof(stream));
-        Ensure.IsNotNull(buffer, nameof(buffer));
-        Ensure.IsBetween(offset, 0, buffer.Length, nameof(offset));
-        Ensure.IsBetween(count, 0, buffer.Length - offset, nameof(count));
+        Ensure.IsNotNull(stream);
+        Ensure.IsNotNull(buffer);
+        Ensure.IsBetween(offset, 0, buffer.Length);
+        Ensure.IsBetween(count, 0, buffer.Length - offset);
 
         return ExecuteOperationWithTimeoutAsync(
             stream,
@@ -162,10 +162,10 @@ internal static class StreamExtensionMethods
 
     public static void WriteBytes(this Stream stream, byte[] buffer, int offset, int count, int timeoutMs = Timeout.Infinite, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(stream, nameof(stream));
-        Ensure.IsNotNull(buffer, nameof(buffer));
-        Ensure.IsBetween(offset, 0, buffer.Length, nameof(offset));
-        Ensure.IsBetween(count, 0, buffer.Length - offset, nameof(count));
+        Ensure.IsNotNull(stream);
+        Ensure.IsNotNull(buffer);
+        Ensure.IsBetween(offset, 0, buffer.Length);
+        Ensure.IsBetween(count, 0, buffer.Length - offset);
 
         ExecuteOperationWithTimeout(
             stream,
@@ -177,10 +177,10 @@ internal static class StreamExtensionMethods
 
     public static void WriteBytes(this Stream stream, IByteBuffer buffer, int offset, int count, int timeoutMs = Timeout.Infinite, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(stream, nameof(stream));
-        Ensure.IsNotNull(buffer, nameof(buffer));
-        Ensure.IsBetween(offset, 0, buffer.Length, nameof(offset));
-        Ensure.IsBetween(count, 0, buffer.Length - offset, nameof(count));
+        Ensure.IsNotNull(stream);
+        Ensure.IsNotNull(buffer);
+        Ensure.IsBetween(offset, 0, buffer.Length);
+        Ensure.IsBetween(count, 0, buffer.Length - offset);
 
         ExecuteOperationWithTimeout(
             stream,
@@ -204,10 +204,10 @@ internal static class StreamExtensionMethods
 
     public static Task WriteBytesAsync(this Stream stream, byte[] buffer, int offset, int count, int timeoutMs = Timeout.Infinite, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(stream, nameof(stream));
-        Ensure.IsNotNull(buffer, nameof(buffer));
-        Ensure.IsBetween(offset, 0, buffer.Length, nameof(offset));
-        Ensure.IsBetween(count, 0, buffer.Length - offset, nameof(count));
+        Ensure.IsNotNull(stream);
+        Ensure.IsNotNull(buffer);
+        Ensure.IsBetween(offset, 0, buffer.Length);
+        Ensure.IsBetween(count, 0, buffer.Length - offset);
 
         return ExecuteOperationWithTimeoutAsync(
             stream,
@@ -219,10 +219,10 @@ internal static class StreamExtensionMethods
 
     public static Task WriteBytesAsync(this Stream stream, IByteBuffer buffer, int offset, int count, int timeoutMs = Timeout.Infinite, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(stream, nameof(stream));
-        Ensure.IsNotNull(buffer, nameof(buffer));
-        Ensure.IsBetween(offset, 0, buffer.Length, nameof(offset));
-        Ensure.IsBetween(count, 0, buffer.Length - offset, nameof(count));
+        Ensure.IsNotNull(stream);
+        Ensure.IsNotNull(buffer);
+        Ensure.IsBetween(offset, 0, buffer.Length);
+        Ensure.IsBetween(count, 0, buffer.Length - offset);
 
         return ExecuteOperationWithTimeoutAsync(
             stream,

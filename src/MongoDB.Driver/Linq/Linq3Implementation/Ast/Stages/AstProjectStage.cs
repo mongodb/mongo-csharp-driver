@@ -62,7 +62,7 @@ internal sealed class AstProjectStageExcludeFieldSpecification : AstProjectStage
 
     public AstProjectStageExcludeFieldSpecification(string path)
     {
-        _path = Ensure.IsNotNullOrEmpty(path, nameof(path));
+        _path = Ensure.IsNotNullOrEmpty(path);
     }
 
     public override AstNodeType NodeType => AstNodeType.ProjectStageExcludeFieldSpecification;
@@ -85,7 +85,7 @@ internal sealed class AstProjectStageIncludeFieldSpecification : AstProjectStage
 
     public AstProjectStageIncludeFieldSpecification(string path)
     {
-        _path = Ensure.IsNotNullOrEmpty(path, nameof(path));
+        _path = Ensure.IsNotNullOrEmpty(path);
     }
 
     public override AstNodeType NodeType => AstNodeType.ProjectStageIncludeFieldSpecification;
@@ -109,8 +109,8 @@ internal sealed class AstProjectStageSetFieldSpecification : AstProjectStageSpec
 
     public AstProjectStageSetFieldSpecification(string path, AstExpression value)
     {
-        _path = Ensure.IsNotNull(path, nameof(path));
-        _value = Ensure.IsNotNull(value, nameof(value));
+        _path = Ensure.IsNotNull(path);
+        _value = Ensure.IsNotNull(value);
     }
 
     public override AstNodeType NodeType => AstNodeType.ProjectStageSetFieldSpecification;
@@ -144,7 +144,7 @@ internal sealed class AstProjectStage : AstStage
 
     public AstProjectStage(IEnumerable<AstProjectStageSpecification> specifications)
     {
-        _specifications = Ensure.IsNotNull(specifications, nameof(specifications)).AsReadOnlyList();
+        _specifications = Ensure.IsNotNull(specifications).AsReadOnlyList();
     }
 
     public override AstNodeType NodeType => AstNodeType.ProjectStage;

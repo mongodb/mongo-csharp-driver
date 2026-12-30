@@ -91,10 +91,10 @@ public sealed class ClientEncryption : IDisposable
     /// </remarks>
     public CreateEncryptedCollectionResult CreateEncryptedCollection(IMongoDatabase database, string collectionName, CreateCollectionOptions createCollectionOptions, string kmsProvider, BsonDocument masterKey, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(database, nameof(database));
-        Ensure.IsNotNull(collectionName, nameof(collectionName));
-        Ensure.IsNotNull(createCollectionOptions, nameof(createCollectionOptions));
-        Ensure.IsNotNull(kmsProvider, nameof(kmsProvider));
+        Ensure.IsNotNull(database);
+        Ensure.IsNotNull(collectionName);
+        Ensure.IsNotNull(createCollectionOptions);
+        Ensure.IsNotNull(kmsProvider);
         Feature.Csfle2QEv2.ThrowIfNotSupported(database.Client, cancellationToken);
 
         var encryptedFields = createCollectionOptions.EncryptedFields?.DeepClone()?.AsBsonDocument;
@@ -133,10 +133,10 @@ public sealed class ClientEncryption : IDisposable
     /// </remarks>
     public async Task<CreateEncryptedCollectionResult> CreateEncryptedCollectionAsync(IMongoDatabase database, string collectionName, CreateCollectionOptions createCollectionOptions, string kmsProvider, BsonDocument masterKey, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(database, nameof(database));
-        Ensure.IsNotNull(collectionName, nameof(collectionName));
-        Ensure.IsNotNull(createCollectionOptions, nameof(createCollectionOptions));
-        Ensure.IsNotNull(kmsProvider, nameof(kmsProvider));
+        Ensure.IsNotNull(database);
+        Ensure.IsNotNull(collectionName);
+        Ensure.IsNotNull(createCollectionOptions);
+        Ensure.IsNotNull(kmsProvider);
         await Feature.Csfle2QEv2.ThrowIfNotSupportedAsync(database.Client, cancellationToken).ConfigureAwait(false);
 
         var encryptedFields = createCollectionOptions.EncryptedFields?.DeepClone()?.AsBsonDocument;

@@ -93,7 +93,7 @@ public sealed class ClusterDescription : IEquatable<ClusterDescription>
         ClusterType type,
         IEnumerable<ServerDescription> servers)
     {
-        _clusterId = Ensure.IsNotNull(clusterId, nameof(clusterId));
+        _clusterId = Ensure.IsNotNull(clusterId);
         _directConnection = directConnection;
         _dnsMonitorException = dnsMonitorException; // can be null
         _type = type;
@@ -269,7 +269,7 @@ public sealed class ClusterDescription : IEquatable<ClusterDescription>
     /// <returns>A ClusterDescription.</returns>
     public ClusterDescription WithServerDescription(ServerDescription value)
     {
-        Ensure.IsNotNull(value, nameof(value));
+        Ensure.IsNotNull(value);
 
         IEnumerable<ServerDescription> replacementServers;
 

@@ -129,8 +129,8 @@ public sealed class BulkWriteUpdateOneModel<TDocument> : BulkWriteModel
         SortDefinition<TDocument> sort = null)
         : base(collectionNamespace)
     {
-        Filter = Ensure.IsNotNull(filter, nameof(filter));
-        Update = Ensure.IsNotNull(update, nameof(update));
+        Filter = Ensure.IsNotNull(filter);
+        Update = Ensure.IsNotNull(update);
         Collation = collation;
         Hint = hint;
         IsUpsert = isUpsert;

@@ -33,8 +33,8 @@ internal sealed class KmsProviderRegistry : IKmsProviderRegistry
 
     public void Register(string kmsProviderName, Func<IKmsProvider> factory)
     {
-        Ensure.IsNotNullOrEmpty(kmsProviderName, nameof(kmsProviderName));
-        Ensure.IsNotNull(factory, nameof(factory));
+        Ensure.IsNotNullOrEmpty(kmsProviderName);
+        Ensure.IsNotNull(factory);
 
         if (!_registry.TryAdd(kmsProviderName, factory))
         {
@@ -44,7 +44,7 @@ internal sealed class KmsProviderRegistry : IKmsProviderRegistry
 
     public bool TryCreate(string providerName, out IKmsProvider provider)
     {
-        Ensure.IsNotNullOrEmpty(providerName, nameof(providerName));
+        Ensure.IsNotNullOrEmpty(providerName);
 
         if (_registry.TryGetValue(providerName, out var factory))
         {

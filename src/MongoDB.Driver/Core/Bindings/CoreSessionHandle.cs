@@ -30,7 +30,7 @@ public sealed class CoreSessionHandle : WrappingCoreSession, ICoreSessionHandle
     /// </summary>
     /// <param name="session">The session.</param>
     public CoreSessionHandle(ICoreSession session)
-        : this(new ReferenceCountedCoreSession(Ensure.IsNotNull(session, nameof(session))))
+        : this(new ReferenceCountedCoreSession(Ensure.IsNotNull(session)))
     {
     }
 
@@ -39,7 +39,7 @@ public sealed class CoreSessionHandle : WrappingCoreSession, ICoreSessionHandle
     /// </summary>
     /// <param name="wrapped">The wrapped.</param>
     internal CoreSessionHandle(ReferenceCountedCoreSession wrapped)
-        : base(Ensure.IsNotNull(wrapped, nameof(wrapped)), ownsWrapped: false)
+        : base(Ensure.IsNotNull(wrapped), ownsWrapped: false)
     {
         _wrapped = wrapped;
     }

@@ -39,16 +39,16 @@ internal class ConnectionInitializer : IConnectionInitializer
         IReadOnlyList<CompressorConfiguration> compressors,
         ServerApi serverApi)
     {
-        _clientMetadata = Ensure.IsNotNull(clientMetadata, nameof(clientMetadata));
-        _compressors = Ensure.IsNotNull(compressors, nameof(compressors));
+        _clientMetadata = Ensure.IsNotNull(clientMetadata);
+        _compressors = Ensure.IsNotNull(compressors);
         _serverApi = serverApi;
     }
 
     public ConnectionInitializerContext Authenticate(OperationContext operationContext, IConnection connection, ConnectionInitializerContext connectionInitializerContext)
     {
-        Ensure.IsNotNull(operationContext, nameof(operationContext));
-        Ensure.IsNotNull(connection, nameof(connection));
-        Ensure.IsNotNull(connectionInitializerContext, nameof(connectionInitializerContext));
+        Ensure.IsNotNull(operationContext);
+        Ensure.IsNotNull(connection);
+        Ensure.IsNotNull(connectionInitializerContext);
         var description = Ensure.IsNotNull(connectionInitializerContext.Description, nameof(connectionInitializerContext.Description));
 
         AuthenticationHelper.Authenticate(operationContext, connection, description, connectionInitializerContext.Authenticator);
@@ -82,9 +82,9 @@ internal class ConnectionInitializer : IConnectionInitializer
 
     public async Task<ConnectionInitializerContext> AuthenticateAsync(OperationContext operationContext, IConnection connection, ConnectionInitializerContext connectionInitializerContext)
     {
-        Ensure.IsNotNull(operationContext, nameof(operationContext));
-        Ensure.IsNotNull(connection, nameof(connection));
-        Ensure.IsNotNull(connectionInitializerContext, nameof(connectionInitializerContext));
+        Ensure.IsNotNull(operationContext);
+        Ensure.IsNotNull(connection);
+        Ensure.IsNotNull(connectionInitializerContext);
         var description = Ensure.IsNotNull(connectionInitializerContext.Description, nameof(connectionInitializerContext.Description));
 
         await AuthenticationHelper.AuthenticateAsync(operationContext, connection, description, connectionInitializerContext.Authenticator).ConfigureAwait(false);
@@ -120,8 +120,8 @@ internal class ConnectionInitializer : IConnectionInitializer
 
     public ConnectionInitializerContext SendHello(OperationContext operationContext, IConnection connection)
     {
-        Ensure.IsNotNull(operationContext, nameof(operationContext));
-        Ensure.IsNotNull(connection, nameof(connection));
+        Ensure.IsNotNull(operationContext);
+        Ensure.IsNotNull(connection);
         var authenticator = CreateAuthenticator(connection);
         var helloCommand = CreateInitialHelloCommand(operationContext, authenticator, connection.Settings.LoadBalanced);
         var helloProtocol = HelloHelper.CreateProtocol(helloCommand, _serverApi);
@@ -136,8 +136,8 @@ internal class ConnectionInitializer : IConnectionInitializer
 
     public async Task<ConnectionInitializerContext> SendHelloAsync(OperationContext operationContext, IConnection connection)
     {
-        Ensure.IsNotNull(operationContext, nameof(operationContext));
-        Ensure.IsNotNull(connection, nameof(connection));
+        Ensure.IsNotNull(operationContext);
+        Ensure.IsNotNull(connection);
         var authenticator = CreateAuthenticator(connection);
         var helloCommand = CreateInitialHelloCommand(operationContext, authenticator, connection.Settings.LoadBalanced);
         var helloProtocol = HelloHelper.CreateProtocol(helloCommand, _serverApi);

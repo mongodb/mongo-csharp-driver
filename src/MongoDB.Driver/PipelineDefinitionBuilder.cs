@@ -45,8 +45,8 @@ public static class PipelineDefinitionBuilder
         PipelineStageDefinition<TIntermediate, TOutput> stage,
         IBsonSerializer<TOutput> outputSerializer = null)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
-        Ensure.IsNotNull(stage, nameof(stage));
+        Ensure.IsNotNull(pipeline);
+        Ensure.IsNotNull(stage);
         return new AppendedStagePipelineDefinition<TInput, TIntermediate, TOutput>(pipeline, stage, outputSerializer);
     }
 
@@ -63,7 +63,7 @@ public static class PipelineDefinitionBuilder
         this PipelineDefinition<TInput, TIntermediate> pipeline,
         IBsonSerializer<TOutput> outputSerializer = null)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return new ReplaceOutputSerializerPipelineDefinition<TInput, TIntermediate, TOutput>(pipeline, outputSerializer);
     }
 
@@ -84,7 +84,7 @@ public static class PipelineDefinitionBuilder
         IEnumerable<TValue> boundaries,
         AggregateBucketOptions<TValue> options = null)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Bucket(groupBy, boundaries, options));
     }
 
@@ -108,7 +108,7 @@ public static class PipelineDefinitionBuilder
         ProjectionDefinition<TIntermediate, TOutput> output,
         AggregateBucketOptions<TValue> options = null)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Bucket(groupBy, boundaries, output, options));
     }
 
@@ -129,7 +129,7 @@ public static class PipelineDefinitionBuilder
         IEnumerable<TValue> boundaries,
         AggregateBucketOptions<TValue> options = null)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Bucket(groupBy, boundaries, options));
     }
 
@@ -153,7 +153,7 @@ public static class PipelineDefinitionBuilder
         Expression<Func<IGrouping<TValue, TIntermediate>, TOutput>> output,
         AggregateBucketOptions<TValue> options = null)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Bucket(groupBy, boundaries, output, options));
     }
 
@@ -174,7 +174,7 @@ public static class PipelineDefinitionBuilder
         int buckets,
         AggregateBucketAutoOptions options = null)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.BucketAuto(groupBy, buckets, options));
     }
 
@@ -198,7 +198,7 @@ public static class PipelineDefinitionBuilder
         ProjectionDefinition<TIntermediate, TOutput> output,
         AggregateBucketAutoOptions options = null)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.BucketAuto(groupBy, buckets, output, options));
     }
 
@@ -219,7 +219,7 @@ public static class PipelineDefinitionBuilder
         int buckets,
         AggregateBucketAutoOptions options = null)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.BucketAuto(groupBy, buckets, options));
     }
 
@@ -243,7 +243,7 @@ public static class PipelineDefinitionBuilder
         Expression<Func<IGrouping<AggregateBucketAutoResultId<TValue>, TIntermediate>, TOutput>> output,
         AggregateBucketAutoOptions options = null)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.BucketAuto(groupBy, buckets, output, options));
     }
 
@@ -262,7 +262,7 @@ public static class PipelineDefinitionBuilder
         this PipelineDefinition<TInput, TIntermediate> pipeline,
         ChangeStreamStageOptions options = null)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.ChangeStream<TIntermediate>(options));
     }
 
@@ -288,7 +288,7 @@ public static class PipelineDefinitionBuilder
     public static PipelineDefinition<TInput, AggregateCountResult> Count<TInput, TIntermediate>(
         this PipelineDefinition<TInput, TIntermediate> pipeline)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Count<TIntermediate>());
     }
 
@@ -308,7 +308,7 @@ public static class PipelineDefinitionBuilder
         DensifyRange range,
         IEnumerable<FieldDefinition<TOutput>> partitionByFields = null)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Densify(field, range, partitionByFields));
     }
 
@@ -328,7 +328,7 @@ public static class PipelineDefinitionBuilder
         DensifyRange range,
         params FieldDefinition<TOutput>[] partitionByFields)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Densify(field, range, partitionByFields));
     }
 
@@ -348,7 +348,7 @@ public static class PipelineDefinitionBuilder
         DensifyRange range,
         IEnumerable<Expression<Func<TOutput, object>>> partitionByFields = null)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Densify(field, range, partitionByFields));
     }
 
@@ -368,7 +368,7 @@ public static class PipelineDefinitionBuilder
         DensifyRange range,
         params Expression<Func<TOutput, object>>[] partitionByFields)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Densify(field, range, partitionByFields));
     }
 
@@ -385,7 +385,7 @@ public static class PipelineDefinitionBuilder
         AggregateExpressionDefinition<NoPipelineInput, IEnumerable<TDocument>> documents,
         IBsonSerializer<TDocument> documentSerializer = null)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Documents(documents, documentSerializer));
     }
 
@@ -402,7 +402,7 @@ public static class PipelineDefinitionBuilder
         IEnumerable<TDocument> documents,
         IBsonSerializer<TDocument> documentSerializer = null)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Documents(documents, documentSerializer));
     }
 
@@ -421,7 +421,7 @@ public static class PipelineDefinitionBuilder
         IEnumerable<AggregateFacet<TIntermediate>> facets,
         AggregateFacetOptions<TOutput> options = null)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Facet(facets, options));
     }
 
@@ -437,7 +437,7 @@ public static class PipelineDefinitionBuilder
         this PipelineDefinition<TInput, TIntermediate> pipeline,
         IEnumerable<AggregateFacet<TIntermediate>> facets)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Facet(facets));
     }
 
@@ -453,7 +453,7 @@ public static class PipelineDefinitionBuilder
         this PipelineDefinition<TInput, TIntermediate> pipeline,
         params AggregateFacet<TIntermediate>[] facets)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Facet(facets));
     }
 
@@ -470,7 +470,7 @@ public static class PipelineDefinitionBuilder
         this PipelineDefinition<TInput, TIntermediate> pipeline,
         params AggregateFacet<TIntermediate>[] facets)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Facet<TIntermediate, TOutput>(facets));
     }
 
@@ -502,7 +502,7 @@ public static class PipelineDefinitionBuilder
         GeoNearOptions<TIntermediate, TOutput> options = null)
         where TCoordinates : GeoJsonCoordinates
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.GeoNear(near, options));
     }
 
@@ -521,7 +521,7 @@ public static class PipelineDefinitionBuilder
         double[] near,
         GeoNearOptions<TIntermediate, TOutput> options = null)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.GeoNear(near, options));
     }
 
@@ -557,7 +557,7 @@ public static class PipelineDefinitionBuilder
         AggregateGraphLookupOptions<TFrom, TAsElement, TOutput> options = null)
             where TAs : IEnumerable<TAsElement>
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.GraphLookup(from, connectFromField, connectToField, startWith, @as, depthField, options));
     }
 
@@ -590,7 +590,7 @@ public static class PipelineDefinitionBuilder
         AggregateGraphLookupOptions<TFrom, TFrom, TOutput> options = null)
             where TAs : IEnumerable<TFrom>
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.GraphLookup(from, connectFromField, connectToField, startWith, @as, options));
     }
 
@@ -617,7 +617,7 @@ public static class PipelineDefinitionBuilder
         FieldDefinition<BsonDocument, IEnumerable<BsonDocument>> @as,
         FieldDefinition<BsonDocument, int> depthField = null)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.GraphLookup(from, connectFromField, connectToField, startWith, @as, depthField));
     }
 
@@ -650,7 +650,7 @@ public static class PipelineDefinitionBuilder
         AggregateGraphLookupOptions<TFrom, TFrom, TOutput> options = null)
             where TAs : IEnumerable<TFrom>
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.GraphLookup(from, connectFromField, connectToField, startWith, @as, options));
     }
 
@@ -686,7 +686,7 @@ public static class PipelineDefinitionBuilder
         AggregateGraphLookupOptions<TFrom, TAsElement, TOutput> options = null)
             where TAs : IEnumerable<TAsElement>
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.GraphLookup(from, connectFromField, connectToField, startWith, @as, depthField, options));
     }
 
@@ -703,7 +703,7 @@ public static class PipelineDefinitionBuilder
         this PipelineDefinition<TInput, TIntermediate> pipeline,
         ProjectionDefinition<TIntermediate, TOutput> group)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Group(group));
     }
 
@@ -719,7 +719,7 @@ public static class PipelineDefinitionBuilder
         this PipelineDefinition<TInput, TIntermediate> pipeline,
         ProjectionDefinition<TIntermediate, BsonDocument> group)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Group(group));
     }
 
@@ -739,7 +739,7 @@ public static class PipelineDefinitionBuilder
         Expression<Func<TIntermediate, TKey>> id,
         Expression<Func<IGrouping<TKey, TIntermediate>, TOutput>> group)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Group(id, group));
     }
 
@@ -755,7 +755,7 @@ public static class PipelineDefinitionBuilder
         this PipelineDefinition<TInput, TOutput> pipeline,
         long limit)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Limit<TOutput>(limit));
     }
 
@@ -781,7 +781,7 @@ public static class PipelineDefinitionBuilder
         FieldDefinition<TOutput> @as,
         AggregateLookupOptions<TForeignDocument, TOutput> options = null)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Lookup(foreignCollection, localField, foreignField, @as, options));
     }
 
@@ -807,7 +807,7 @@ public static class PipelineDefinitionBuilder
         Expression<Func<TOutput, object>> @as,
         AggregateLookupOptions<TForeignDocument, TOutput> options = null)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Lookup(foreignCollection, localField, foreignField, @as, options));
     }
 
@@ -836,7 +836,7 @@ public static class PipelineDefinitionBuilder
         AggregateLookupOptions<TForeignDocument, TOutput> options = null)
         where TAs : IEnumerable<TAsElement>
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Lookup<TIntermediate, TForeignDocument, TAsElement, TAs, TOutput>(
             foreignCollection,
             let,
@@ -871,7 +871,7 @@ public static class PipelineDefinitionBuilder
         AggregateLookupOptions<TForeignDocument, TOutput> options = null)
         where TAs : IEnumerable<TAsElement>
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Lookup<TIntermediate, TForeignDocument, TAsElement, TAs, TOutput>(
             foreignCollection,
             let,
@@ -893,7 +893,7 @@ public static class PipelineDefinitionBuilder
         this PipelineDefinition<TInput, TOutput> pipeline,
         FilterDefinition<TOutput> filter)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Match(filter));
     }
 
@@ -909,7 +909,7 @@ public static class PipelineDefinitionBuilder
         this PipelineDefinition<TInput, TOutput> pipeline,
         Expression<Func<TOutput, bool>> filter)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Match(filter));
     }
 
@@ -928,7 +928,7 @@ public static class PipelineDefinitionBuilder
         IBsonSerializer<TOutput> outputSerializer = null)
             where TOutput : TIntermediate
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.OfType<TIntermediate, TOutput>(outputSerializer));
     }
 
@@ -948,7 +948,7 @@ public static class PipelineDefinitionBuilder
         IMongoCollection<TOutput> outputCollection,
         MergeStageOptions<TOutput> mergeOptions)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Merge<TIntermediate, TOutput>(outputCollection, mergeOptions));
     }
 
@@ -967,7 +967,7 @@ public static class PipelineDefinitionBuilder
         IMongoCollection<TOutput> outputCollection,
         TimeSeriesOptions timeSeriesOptions = null)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Out<TOutput>(outputCollection, timeSeriesOptions));
     }
 
@@ -985,7 +985,7 @@ public static class PipelineDefinitionBuilder
         this PipelineDefinition<TInput, TIntermediate> pipeline,
         ProjectionDefinition<TIntermediate, TOutput> projection)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Project(projection));
     }
 
@@ -1001,7 +1001,7 @@ public static class PipelineDefinitionBuilder
         this PipelineDefinition<TInput, TIntermediate> pipeline,
         ProjectionDefinition<TIntermediate, BsonDocument> projection)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Project(projection));
     }
 
@@ -1018,7 +1018,7 @@ public static class PipelineDefinitionBuilder
         this PipelineDefinition<TInput, TIntermediate> pipeline,
         Expression<Func<TIntermediate, TOutput>> projection)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Project(projection));
     }
 
@@ -1039,7 +1039,7 @@ public static class PipelineDefinitionBuilder
         Dictionary<string, double> weights = null,
         RankFusionOptions<TOutput> options = null)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.RankFusion(pipelines, weights, options));
     }
 
@@ -1058,7 +1058,7 @@ public static class PipelineDefinitionBuilder
         PipelineDefinition<TIntermediate, TOutput>[] pipelines,
         RankFusionOptions<TOutput> options = null)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.RankFusion(pipelines, options));
     }
 
@@ -1077,7 +1077,7 @@ public static class PipelineDefinitionBuilder
         (PipelineDefinition<TIntermediate, TOutput>, double?)[] pipelinesWithWeights,
         RankFusionOptions<TOutput> options = null)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.RankFusion(pipelinesWithWeights, options));
     }
 
@@ -1100,7 +1100,7 @@ public static class PipelineDefinitionBuilder
         int numDocsToRerank,
         string model)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(
             PipelineStageDefinitionBuilder.Rerank(query, path, numDocsToRerank, model),
             pipeline.OutputSerializer);
@@ -1124,7 +1124,7 @@ public static class PipelineDefinitionBuilder
         int numDocsToRerank,
         string model)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(
             PipelineStageDefinitionBuilder.Rerank(query, path, numDocsToRerank, model),
             pipeline.OutputSerializer);
@@ -1148,7 +1148,7 @@ public static class PipelineDefinitionBuilder
         int numDocsToRerank,
         string model)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(
             PipelineStageDefinitionBuilder.Rerank(query, paths, numDocsToRerank, model),
             pipeline.OutputSerializer);
@@ -1167,7 +1167,7 @@ public static class PipelineDefinitionBuilder
         this PipelineDefinition<TInput, TIntermediate> pipeline,
         AggregateExpressionDefinition<TIntermediate, TOutput> newRoot)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.ReplaceRoot(newRoot));
     }
 
@@ -1184,7 +1184,7 @@ public static class PipelineDefinitionBuilder
         this PipelineDefinition<TInput, TIntermediate> pipeline,
         Expression<Func<TIntermediate, TOutput>> newRoot)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.ReplaceRoot(newRoot));
     }
 
@@ -1201,7 +1201,7 @@ public static class PipelineDefinitionBuilder
         this PipelineDefinition<TInput, TIntermediate> pipeline,
         AggregateExpressionDefinition<TIntermediate, TOutput> newRoot)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.ReplaceWith(newRoot));
     }
 
@@ -1218,7 +1218,7 @@ public static class PipelineDefinitionBuilder
         this PipelineDefinition<TInput, TIntermediate> pipeline,
         Expression<Func<TIntermediate, TOutput>> newRoot)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.ReplaceWith(newRoot));
     }
 
@@ -1236,7 +1236,7 @@ public static class PipelineDefinitionBuilder
         this PipelineDefinition<TInput, TOutput> pipeline,
         long size)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Sample<TOutput>(size));
     }
 
@@ -1259,7 +1259,7 @@ public static class PipelineDefinitionBuilder
         Dictionary<string, double> weights = null,
         ScoreFusionOptions<TOutput> options = null)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.ScoreFusion(pipelines, normalization, weights, options));
     }
 
@@ -1280,7 +1280,7 @@ public static class PipelineDefinitionBuilder
         ScoreFusionNormalization normalization,
         ScoreFusionOptions<TOutput> options = null)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.ScoreFusion(pipelines, normalization, options));
     }
 
@@ -1301,7 +1301,7 @@ public static class PipelineDefinitionBuilder
         ScoreFusionNormalization normalization,
         ScoreFusionOptions<TOutput> options = null)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.ScoreFusion(pipelinesWithWeights, normalization, options));
     }
 
@@ -1333,7 +1333,7 @@ public static class PipelineDefinitionBuilder
         bool returnStoredSource = false,
         bool scoreDetails = false)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Search(searchDefinition, highlight, indexName, count, returnStoredSource, scoreDetails));
     }
 
@@ -1351,7 +1351,7 @@ public static class PipelineDefinitionBuilder
         SearchDefinition<TOutput> searchDefinition,
         SearchOptions<TOutput> searchOptions)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Search(searchDefinition, searchOptions));
     }
 
@@ -1372,7 +1372,7 @@ public static class PipelineDefinitionBuilder
         FieldDefinition<TIntermediate, IEnumerable<TOutput>> returnScope,
         SearchOptions<TIntermediate> searchOptions)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Search(searchDefinition, returnScope, searchOptions));
     }
 
@@ -1392,7 +1392,7 @@ public static class PipelineDefinitionBuilder
         string indexName = null,
         SearchCountOptions count = null)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.SearchMeta(query, indexName, count));
     }
 
@@ -1414,7 +1414,7 @@ public static class PipelineDefinitionBuilder
         string indexName = null,
         SearchCountOptions count = null)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.SearchMeta(query, returnScope, indexName, count));
     }
 
@@ -1430,7 +1430,7 @@ public static class PipelineDefinitionBuilder
        this PipelineDefinition<TInput, TOutput> pipeline,
        SetFieldDefinitions<TOutput> fields)
     {
-        Ensure.IsNotNull(fields, nameof(fields));
+        Ensure.IsNotNull(fields);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Set(fields));
     }
 
@@ -1447,7 +1447,7 @@ public static class PipelineDefinitionBuilder
        this PipelineDefinition<TInput, TOutput> pipeline,
        Expression<Func<TOutput, TFields>> fields)
     {
-        Ensure.IsNotNull(fields, nameof(fields));
+        Ensure.IsNotNull(fields);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Set(fields));
     }
 
@@ -1464,7 +1464,7 @@ public static class PipelineDefinitionBuilder
         this PipelineDefinition<TInput, TIntermediate> pipeline,
         AggregateExpressionDefinition<ISetWindowFieldsPartition<TIntermediate>, TWindowFields> output)
     {
-        Ensure.IsNotNull(output, nameof(output));
+        Ensure.IsNotNull(output);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.SetWindowFields(output));
     }
 
@@ -1484,8 +1484,8 @@ public static class PipelineDefinitionBuilder
         AggregateExpressionDefinition<TIntermediate, TPartitionBy> partitionBy,
         AggregateExpressionDefinition<ISetWindowFieldsPartition<TIntermediate>, TWindowFields> output)
     {
-        Ensure.IsNotNull(partitionBy, nameof(partitionBy));
-        Ensure.IsNotNull(output, nameof(output));
+        Ensure.IsNotNull(partitionBy);
+        Ensure.IsNotNull(output);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.SetWindowFields(partitionBy, output));
     }
 
@@ -1507,9 +1507,9 @@ public static class PipelineDefinitionBuilder
         SortDefinition<TIntermediate> sortBy,
         AggregateExpressionDefinition<ISetWindowFieldsPartition<TIntermediate>, TWindowFields> output)
     {
-        Ensure.IsNotNull(partitionBy, nameof(partitionBy));
-        Ensure.IsNotNull(sortBy, nameof(sortBy));
-        Ensure.IsNotNull(output, nameof(output));
+        Ensure.IsNotNull(partitionBy);
+        Ensure.IsNotNull(sortBy);
+        Ensure.IsNotNull(output);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.SetWindowFields(partitionBy, sortBy, output));
     }
 
@@ -1527,7 +1527,7 @@ public static class PipelineDefinitionBuilder
         this PipelineDefinition<TInput, TIntermediate> pipeline,
         Expression<Func<ISetWindowFieldsPartition<TIntermediate>, TWindowFields>> output)
     {
-        Ensure.IsNotNull(output, nameof(output));
+        Ensure.IsNotNull(output);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.SetWindowFields(output));
     }
 
@@ -1547,8 +1547,8 @@ public static class PipelineDefinitionBuilder
         Expression<Func<TIntermediate, TPartitionBy>> partitionBy,
         Expression<Func<ISetWindowFieldsPartition<TIntermediate>, TWindowFields>> output)
     {
-        Ensure.IsNotNull(partitionBy, nameof(partitionBy));
-        Ensure.IsNotNull(output, nameof(output));
+        Ensure.IsNotNull(partitionBy);
+        Ensure.IsNotNull(output);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.SetWindowFields(partitionBy, output));
     }
 
@@ -1570,9 +1570,9 @@ public static class PipelineDefinitionBuilder
         SortDefinition<TIntermediate> sortBy,
         Expression<Func<ISetWindowFieldsPartition<TIntermediate>, TWindowFields>> output)
     {
-        Ensure.IsNotNull(partitionBy, nameof(partitionBy));
-        Ensure.IsNotNull(sortBy, nameof(sortBy));
-        Ensure.IsNotNull(output, nameof(output));
+        Ensure.IsNotNull(partitionBy);
+        Ensure.IsNotNull(sortBy);
+        Ensure.IsNotNull(output);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.SetWindowFields(partitionBy, sortBy, output));
     }
 
@@ -1588,7 +1588,7 @@ public static class PipelineDefinitionBuilder
         this PipelineDefinition<TInput, TOutput> pipeline,
         long skip)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Skip<TOutput>(skip));
     }
 
@@ -1604,7 +1604,7 @@ public static class PipelineDefinitionBuilder
         this PipelineDefinition<TInput, TOutput> pipeline,
         SortDefinition<TOutput> sort)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Sort(sort));
     }
 
@@ -1621,7 +1621,7 @@ public static class PipelineDefinitionBuilder
         this PipelineDefinition<TInput, TIntermediate> pipeline,
         AggregateExpressionDefinition<TIntermediate, TValue> value)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.SortByCount(value));
     }
 
@@ -1638,7 +1638,7 @@ public static class PipelineDefinitionBuilder
         this PipelineDefinition<TInput, TIntermediate> pipeline,
         Expression<Func<TIntermediate, TValue>> value)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.SortByCount(value));
     }
 
@@ -1657,7 +1657,7 @@ public static class PipelineDefinitionBuilder
         IMongoCollection<TWith> withCollection,
         PipelineDefinition<TWith, TOutput> withPipeline = null)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage<TInput, TOutput, TOutput>(
             PipelineStageDefinitionBuilder.UnionWith<TOutput, TWith>(withCollection, withPipeline),
             pipeline.OutputSerializer);
@@ -1678,7 +1678,7 @@ public static class PipelineDefinitionBuilder
         FieldDefinition<TIntermediate> field,
         AggregateUnwindOptions<TOutput> options = null)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Unwind(field, options));
     }
 
@@ -1696,7 +1696,7 @@ public static class PipelineDefinitionBuilder
         FieldDefinition<TIntermediate> field,
         AggregateUnwindOptions<BsonDocument> options = null)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Unwind(field, options));
     }
 
@@ -1714,7 +1714,7 @@ public static class PipelineDefinitionBuilder
         Expression<Func<TIntermediate, object>> field,
         AggregateUnwindOptions<BsonDocument> options = null)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Unwind(field, options));
     }
 
@@ -1733,7 +1733,7 @@ public static class PipelineDefinitionBuilder
         Expression<Func<TIntermediate, object>> field,
         AggregateUnwindOptions<TOutput> options = null)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(PipelineStageDefinitionBuilder.Unwind(field, options));
     }
 
@@ -1756,7 +1756,7 @@ public static class PipelineDefinitionBuilder
         int limit,
         VectorSearchOptions<TOutput> options = null)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(
             PipelineStageDefinitionBuilder.VectorSearch(field, queryVector, limit, options),
             pipeline.OutputSerializer);
@@ -1780,7 +1780,7 @@ public static class PipelineDefinitionBuilder
         int limit,
         VectorSearchOptions<TOutput> options = null)
     {
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(pipeline);
         return pipeline.AppendStage(
             PipelineStageDefinitionBuilder.VectorSearch(field, queryVector, limit, options),
             pipeline.OutputSerializer);
@@ -1810,8 +1810,8 @@ public sealed class AppendedStagePipelineDefinition<TInput, TIntermediate, TOutp
         PipelineStageDefinition<TIntermediate, TOutput> stage,
         IBsonSerializer<TOutput> outputSerializer = null)
     {
-        _pipeline = Ensure.IsNotNull(pipeline, nameof(pipeline));
-        _stage = Ensure.IsNotNull(stage, nameof(stage));
+        _pipeline = Ensure.IsNotNull(pipeline);
+        _stage = Ensure.IsNotNull(stage);
         _outputSerializer = outputSerializer; // can be null
     }
 
@@ -1886,8 +1886,8 @@ public sealed class PrependedStagePipelineDefinition<TInput, TIntermediate, TOut
         PipelineDefinition<TIntermediate, TOutput> pipeline,
         IBsonSerializer<TOutput> outputSerializer = null)
     {
-        _stage = Ensure.IsNotNull(stage, nameof(stage));
-        _pipeline = Ensure.IsNotNull(pipeline, nameof(pipeline));
+        _stage = Ensure.IsNotNull(stage);
+        _pipeline = Ensure.IsNotNull(pipeline);
         _outputSerializer = outputSerializer; // can be null
     }
 
@@ -1929,7 +1929,7 @@ public sealed class ReplaceOutputSerializerPipelineDefinition<TInput, TIntermedi
         PipelineDefinition<TInput, TIntermediate> pipeline,
         IBsonSerializer<TOutput> outputSerializer = null)
     {
-        _pipeline = Ensure.IsNotNull(pipeline, nameof(pipeline));
+        _pipeline = Ensure.IsNotNull(pipeline);
         _outputSerializer = outputSerializer; // can be null
     }
 

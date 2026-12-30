@@ -33,8 +33,8 @@ internal abstract class AggregateFluent<TInput, TResult> : AggregateFluentBase<T
     protected AggregateFluent(IClientSessionHandle session, PipelineDefinition<TInput, TResult> pipeline, AggregateOptions options)
     {
         _session = session; // can be null
-        _pipeline = Ensure.IsNotNull(pipeline, nameof(pipeline));
-        _options = Ensure.IsNotNull(options, nameof(options));
+        _pipeline = Ensure.IsNotNull(pipeline);
+        _options = Ensure.IsNotNull(options);
     }
 
     public override AggregateOptions Options
@@ -150,7 +150,7 @@ internal abstract class AggregateFluent<TInput, TResult> : AggregateFluentBase<T
 
     public override IAggregateFluent<TNewResult> Lookup<TForeignDocument, TNewResult>(string foreignCollectionName, FieldDefinition<TResult> localField, FieldDefinition<TForeignDocument> foreignField, FieldDefinition<TNewResult> @as, AggregateLookupOptions<TForeignDocument, TNewResult> options)
     {
-        Ensure.IsNotNull(foreignCollectionName, nameof(foreignCollectionName));
+        Ensure.IsNotNull(foreignCollectionName);
         var foreignCollection = Database.GetCollection<TForeignDocument>(foreignCollectionName);
         return WithPipeline(_pipeline.Lookup(foreignCollection, localField, foreignField, @as, options));
     }
@@ -162,7 +162,7 @@ internal abstract class AggregateFluent<TInput, TResult> : AggregateFluentBase<T
         FieldDefinition<TNewResult, TAs> @as,
         AggregateLookupOptions<TForeignDocument, TNewResult> options = null)
     {
-        Ensure.IsNotNull(foreignCollection, nameof(foreignCollection));
+        Ensure.IsNotNull(foreignCollection);
         return WithPipeline(_pipeline.Lookup(foreignCollection, let, lookupPipeline, @as));
     }
 
@@ -173,7 +173,7 @@ internal abstract class AggregateFluent<TInput, TResult> : AggregateFluentBase<T
 
     public override IAsyncCursor<TOutput> Merge<TOutput>(IMongoCollection<TOutput> outputCollection, MergeStageOptions<TOutput> mergeOptions = null, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(outputCollection, nameof(outputCollection));
+        Ensure.IsNotNull(outputCollection);
         mergeOptions = mergeOptions ?? new MergeStageOptions<TOutput>();
         var aggregate = WithPipeline(_pipeline.Merge<TInput, TResult, TOutput>(outputCollection, mergeOptions));
         return aggregate.ToCursor(cancellationToken);
@@ -181,7 +181,7 @@ internal abstract class AggregateFluent<TInput, TResult> : AggregateFluentBase<T
 
     public override async Task<IAsyncCursor<TOutput>> MergeAsync<TOutput>(IMongoCollection<TOutput> outputCollection, MergeStageOptions<TOutput> mergeOptions = null, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(outputCollection, nameof(outputCollection));
+        Ensure.IsNotNull(outputCollection);
         mergeOptions = mergeOptions ?? new MergeStageOptions<TOutput>();
         var aggregate = WithPipeline(_pipeline.Merge<TInput, TResult, TOutput>(outputCollection, mergeOptions));
         return await aggregate.ToCursorAsync(cancellationToken).ConfigureAwait(false);
@@ -194,56 +194,56 @@ internal abstract class AggregateFluent<TInput, TResult> : AggregateFluentBase<T
 
     public override IAsyncCursor<TResult> Out(IMongoCollection<TResult> outputCollection, CancellationToken cancellationToken)
     {
-        Ensure.IsNotNull(outputCollection, nameof(outputCollection));
+        Ensure.IsNotNull(outputCollection);
         var aggregate = WithPipeline(_pipeline.Out(outputCollection));
         return aggregate.ToCursor(cancellationToken);
     }
 
     public override IAsyncCursor<TResult> Out(string collectionName, CancellationToken cancellationToken)
     {
-        Ensure.IsNotNull(collectionName, nameof(collectionName));
+        Ensure.IsNotNull(collectionName);
         var outputCollection = Database.GetCollection<TResult>(collectionName);
         return Out(outputCollection, cancellationToken);
     }
 
     public override IAsyncCursor<TResult> Out(IMongoCollection<TResult> outputCollection, TimeSeriesOptions timeSeriesOptions, CancellationToken cancellationToken)
     {
-        Ensure.IsNotNull(outputCollection, nameof(outputCollection));
+        Ensure.IsNotNull(outputCollection);
         var aggregate = WithPipeline(_pipeline.Out(outputCollection, timeSeriesOptions));
         return aggregate.ToCursor(cancellationToken);
     }
 
     public override IAsyncCursor<TResult> Out(string collectionName, TimeSeriesOptions timeSeriesOptions, CancellationToken cancellationToken)
     {
-        Ensure.IsNotNull(collectionName, nameof(collectionName));
+        Ensure.IsNotNull(collectionName);
         var outputCollection = Database.GetCollection<TResult>(collectionName);
         return Out(outputCollection, timeSeriesOptions, cancellationToken);
     }
 
     public override Task<IAsyncCursor<TResult>> OutAsync(IMongoCollection<TResult> outputCollection, CancellationToken cancellationToken)
     {
-        Ensure.IsNotNull(outputCollection, nameof(outputCollection));
+        Ensure.IsNotNull(outputCollection);
         var aggregate = WithPipeline(_pipeline.Out(outputCollection));
         return aggregate.ToCursorAsync(cancellationToken);
     }
 
     public override Task<IAsyncCursor<TResult>> OutAsync(string collectionName, CancellationToken cancellationToken)
     {
-        Ensure.IsNotNull(collectionName, nameof(collectionName));
+        Ensure.IsNotNull(collectionName);
         var outputCollection = Database.GetCollection<TResult>(collectionName);
         return OutAsync(outputCollection, cancellationToken);
     }
 
     public override Task<IAsyncCursor<TResult>> OutAsync(IMongoCollection<TResult> outputCollection, TimeSeriesOptions timeSeriesOptions, CancellationToken cancellationToken)
     {
-        Ensure.IsNotNull(outputCollection, nameof(outputCollection));
+        Ensure.IsNotNull(outputCollection);
         var aggregate = WithPipeline(_pipeline.Out(outputCollection, timeSeriesOptions));
         return aggregate.ToCursorAsync(cancellationToken);
     }
 
     public override Task<IAsyncCursor<TResult>> OutAsync(string collectionName, TimeSeriesOptions timeSeriesOptions, CancellationToken cancellationToken)
     {
-        Ensure.IsNotNull(collectionName, nameof(collectionName));
+        Ensure.IsNotNull(collectionName);
         var outputCollection = Database.GetCollection<TResult>(collectionName);
         return OutAsync(outputCollection, timeSeriesOptions, cancellationToken);
     }
@@ -346,7 +346,7 @@ internal abstract class AggregateFluent<TInput, TResult> : AggregateFluentBase<T
 
     public override IOrderedAggregateFluent<TResult> ThenBy(SortDefinition<TResult> newSort)
     {
-        Ensure.IsNotNull(newSort, nameof(newSort));
+        Ensure.IsNotNull(newSort);
         var stages = _pipeline.Stages.ToList();
         var oldSortStage = (SortPipelineStageDefinition<TResult>)stages[stages.Count - 1];
         var oldSort = oldSortStage.Sort;
@@ -361,7 +361,7 @@ internal abstract class AggregateFluent<TInput, TResult> : AggregateFluentBase<T
         IMongoCollection<TWith> withCollection,
         PipelineDefinition<TWith, TResult> withPipeline = null)
     {
-        Ensure.IsNotNull(withCollection, nameof(withCollection));
+        Ensure.IsNotNull(withCollection);
         return WithPipeline(_pipeline.UnionWith(withCollection, withPipeline));
     }
 
@@ -398,7 +398,7 @@ internal class CollectionAggregateFluent<TDocument, TResult> : AggregateFluent<T
         AggregateOptions options)
         : base(session, pipeline, options)
     {
-        _collection = Ensure.IsNotNull(collection, nameof(collection));
+        _collection = Ensure.IsNotNull(collection);
     }
 
     public override IMongoDatabase Database => _collection.Database;
@@ -468,7 +468,7 @@ internal class DatabaseAggregateFluent<TResult> : AggregateFluent<NoPipelineInpu
         AggregateOptions options)
         : base(session, pipeline, options)
     {
-        _database = Ensure.IsNotNull(database, nameof(database));
+        _database = Ensure.IsNotNull(database);
     }
 
     public override IMongoDatabase Database => _database;

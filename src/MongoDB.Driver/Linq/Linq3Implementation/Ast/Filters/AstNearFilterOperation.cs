@@ -30,7 +30,7 @@ internal sealed class AstNearFilterOperation : AstFilterOperation
         BsonValue maxDistance = default,
         BsonValue minDistance = default)
     {
-        _geometry = Ensure.IsNotNull(geometry, nameof(geometry));
+        _geometry = Ensure.IsNotNull(geometry);
         _maxDistance = maxDistance; // optional
         _minDistance = minDistance; // optional
     }

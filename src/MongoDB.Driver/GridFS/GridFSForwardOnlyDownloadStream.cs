@@ -99,9 +99,9 @@ internal class GridFSForwardOnlyDownloadStream<TFileId> : GridFSDownloadStreamBa
 
     public override int Read(byte[] buffer, int offset, int count)
     {
-        Ensure.IsNotNull(buffer, nameof(buffer));
-        Ensure.IsBetween(offset, 0, buffer.Length, nameof(offset));
-        Ensure.IsBetween(count, 0, buffer.Length - offset, nameof(count));
+        Ensure.IsNotNull(buffer);
+        Ensure.IsBetween(offset, 0, buffer.Length);
+        Ensure.IsBetween(count, 0, buffer.Length - offset);
         ThrowIfDisposed();
 
         var bytesRead = 0;
@@ -123,9 +123,9 @@ internal class GridFSForwardOnlyDownloadStream<TFileId> : GridFSDownloadStreamBa
 
     public override async Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
     {
-        Ensure.IsNotNull(buffer, nameof(buffer));
-        Ensure.IsBetween(offset, 0, buffer.Length, nameof(offset));
-        Ensure.IsBetween(count, 0, buffer.Length - offset, nameof(count));
+        Ensure.IsNotNull(buffer);
+        Ensure.IsBetween(offset, 0, buffer.Length);
+        Ensure.IsBetween(count, 0, buffer.Length - offset);
         ThrowIfDisposed();
 
         var bytesRead = 0;

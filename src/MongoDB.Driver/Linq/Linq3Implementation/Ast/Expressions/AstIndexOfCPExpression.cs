@@ -33,7 +33,7 @@ internal sealed class AstIndexOfCPExpression : AstExpression
         AstExpression end = null)
     {
         _string = Ensure.IsNotNull(@string, nameof(@string));
-        _value = Ensure.IsNotNull(value, nameof(value));
+        _value = Ensure.IsNotNull(value);
         _start = start;
         _end = Ensure.That(end, _ => end == null || start != null, nameof(end), "If end is specified then start must be specified also.");
     }

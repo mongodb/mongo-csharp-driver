@@ -50,7 +50,7 @@ public class GridFSFindOptions<TFileId>
     public int? BatchSize
     {
         get { return _batchSize; }
-        set { _batchSize = Ensure.IsNullOrGreaterThanZero(value, nameof(value)); }
+        set { _batchSize = Ensure.IsNullOrGreaterThanZero(value); }
     }
 
     /// <summary>
@@ -74,7 +74,7 @@ public class GridFSFindOptions<TFileId>
     public TimeSpan? MaxTime
     {
         get { return _maxTime; }
-        set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value, nameof(value)); }
+        set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value); }
     }
 
     /// <summary>
@@ -98,7 +98,7 @@ public class GridFSFindOptions<TFileId>
     public int? Skip
     {
         get { return _skip; }
-        set { _skip = Ensure.IsNullOrGreaterThanOrEqualToZero(value, nameof(value)); }
+        set { _skip = Ensure.IsNullOrGreaterThanOrEqualToZero(value); }
     }
 
     /// <summary>

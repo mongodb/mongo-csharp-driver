@@ -31,10 +31,10 @@ internal class Symbol
 
     public Symbol(ParameterExpression parameter, string name, AstExpression ast, IBsonSerializer serializer, bool isCurrent)
     {
-        _parameter = Ensure.IsNotNull(parameter, nameof(parameter));
-        _name = Ensure.IsNotNullOrEmpty(name, nameof(name));
-        _ast = Ensure.IsNotNull(ast, nameof(ast));
-        _serializer = Ensure.IsNotNull(serializer, nameof(serializer));
+        _parameter = Ensure.IsNotNull(parameter);
+        _name = Ensure.IsNotNullOrEmpty(name);
+        _ast = Ensure.IsNotNull(ast);
+        _serializer = Ensure.IsNotNull(serializer);
         _isCurrent = isCurrent;
 
         if (_serializer.ValueType != _parameter.Type)

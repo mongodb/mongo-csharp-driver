@@ -23,7 +23,7 @@ internal sealed class CommitTransactionOptions
 {
     public CommitTransactionOptions(TimeSpan? timeout)
     {
-        Timeout = Ensure.IsNullOrValidTimeout(timeout, nameof(timeout));
+        Timeout = Ensure.IsNullOrValidTimeout(timeout);
     }
 
     public TimeSpan? Timeout { get; }

@@ -39,7 +39,7 @@ internal class DnsClientWrapper : IDnsResolver
 
     public List<SrvRecord> ResolveSrvRecords(string service, CancellationToken cancellationToken)
     {
-        Ensure.IsNotNull(service, nameof(service));
+        Ensure.IsNotNull(service);
         cancellationToken.ThrowIfCancellationRequested();
         var response = _lookupClient.Value.Query(service, QueryType.SRV, QueryClass.IN);
         return GetSrvRecords(response);
@@ -47,14 +47,14 @@ internal class DnsClientWrapper : IDnsResolver
 
     public async Task<List<SrvRecord>> ResolveSrvRecordsAsync(string service, CancellationToken cancellationToken)
     {
-        Ensure.IsNotNull(service, nameof(service));
+        Ensure.IsNotNull(service);
         var response = await _lookupClient.Value.QueryAsync(service, QueryType.SRV, QueryClass.IN, cancellationToken).ConfigureAwait(false);
         return GetSrvRecords(response);
     }
 
     public List<TxtRecord> ResolveTxtRecords(string domainName, CancellationToken cancellationToken)
     {
-        Ensure.IsNotNull(domainName, nameof(domainName));
+        Ensure.IsNotNull(domainName);
         cancellationToken.ThrowIfCancellationRequested();
         var response = _lookupClient.Value.Query(domainName, QueryType.TXT, QueryClass.IN);
         return GetTxtRecords(response);
@@ -62,7 +62,7 @@ internal class DnsClientWrapper : IDnsResolver
 
     public async Task<List<TxtRecord>> ResolveTxtRecordsAsync(string domainName, CancellationToken cancellationToken)
     {
-        Ensure.IsNotNull(domainName, nameof(domainName));
+        Ensure.IsNotNull(domainName);
         var response = await _lookupClient.Value.QueryAsync(domainName, QueryType.TXT, QueryClass.IN, cancellationToken).ConfigureAwait(false);
         return GetTxtRecords(response);
     }

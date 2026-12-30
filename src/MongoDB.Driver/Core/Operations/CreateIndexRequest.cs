@@ -23,7 +23,7 @@ internal sealed class CreateIndexRequest
 {
     public CreateIndexRequest(BsonDocument keys)
     {
-        Keys = Ensure.IsNotNull(keys, nameof(keys));
+        Keys = Ensure.IsNotNull(keys);
     }
 
     public BsonDocument AdditionalOptions { get; set; }

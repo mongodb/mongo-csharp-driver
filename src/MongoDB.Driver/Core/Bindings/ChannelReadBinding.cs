@@ -30,9 +30,9 @@ internal sealed class ChannelReadBinding : IReadBinding
 
     public ChannelReadBinding(IServer server, IChannelHandle channel, ReadPreference readPreference)
     {
-        _server = Ensure.IsNotNull(server, nameof(server));
-        _channel = Ensure.IsNotNull(channel, nameof(channel));
-        _readPreference = Ensure.IsNotNull(readPreference, nameof(readPreference));
+        _server = Ensure.IsNotNull(server);
+        _channel = Ensure.IsNotNull(channel);
+        _readPreference = Ensure.IsNotNull(readPreference);
     }
 
     public ReadPreference ReadPreference

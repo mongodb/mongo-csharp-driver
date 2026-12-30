@@ -27,7 +27,7 @@ internal abstract class WrappingCoreServerSession : ICoreServerSession
 
     public WrappingCoreServerSession(ICoreServerSession wrapped, bool ownsWrapped)
     {
-        _wrapped = Ensure.IsNotNull(wrapped, nameof(wrapped));
+        _wrapped = Ensure.IsNotNull(wrapped);
         _ownsWrapped = ownsWrapped;
     }
 

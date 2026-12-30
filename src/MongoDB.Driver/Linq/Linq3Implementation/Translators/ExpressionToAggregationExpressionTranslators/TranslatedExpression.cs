@@ -29,8 +29,8 @@ internal class TranslatedExpression
 
     public TranslatedExpression(Expression expression, AstExpression ast, IBsonSerializer serializer)
     {
-        _expression = Ensure.IsNotNull(expression, nameof(expression));
-        _ast = Ensure.IsNotNull(ast, nameof(ast));
+        _expression = Ensure.IsNotNull(expression);
+        _ast = Ensure.IsNotNull(ast);
         _serializer = serializer; // can be null
     }
 

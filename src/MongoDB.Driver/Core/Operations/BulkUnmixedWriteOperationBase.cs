@@ -46,7 +46,7 @@ internal abstract class BulkUnmixedWriteOperationBase<TWriteRequest> : IWriteOpe
         CollectionNamespace collectionNamespace,
         IEnumerable<TWriteRequest> requests,
         MessageEncoderSettings messageEncoderSettings)
-        : this(collectionNamespace, Ensure.IsNotNull(requests, nameof(requests)).ToList(), messageEncoderSettings)
+        : this(collectionNamespace, Ensure.IsNotNull(requests).ToList(), messageEncoderSettings)
     {
     }
 
@@ -55,8 +55,8 @@ internal abstract class BulkUnmixedWriteOperationBase<TWriteRequest> : IWriteOpe
         List<TWriteRequest> requests,
         MessageEncoderSettings messageEncoderSettings)
     {
-        _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
-        _requests = Ensure.IsNotNull(requests, nameof(requests));
+        _collectionNamespace = Ensure.IsNotNull(collectionNamespace);
+        _requests = Ensure.IsNotNull(requests);
         _isOperationRetryable = _requests.All(r => r.IsRetryable());
         _messageEncoderSettings = messageEncoderSettings;
     }
@@ -99,13 +99,13 @@ internal abstract class BulkUnmixedWriteOperationBase<TWriteRequest> : IWriteOpe
     public int? MaxBatchCount
     {
         get { return _maxBatchCount; }
-        set { _maxBatchCount = Ensure.IsNullOrGreaterThanZero(value, nameof(value)); }
+        set { _maxBatchCount = Ensure.IsNullOrGreaterThanZero(value); }
     }
 
     public int? MaxBatchLength
     {
         get { return _maxBatchLength; }
-        set { _maxBatchLength = Ensure.IsNullOrGreaterThanZero(value, nameof(value)); }
+        set { _maxBatchLength = Ensure.IsNullOrGreaterThanZero(value); }
     }
 
     public MessageEncoderSettings MessageEncoderSettings
@@ -132,7 +132,7 @@ internal abstract class BulkUnmixedWriteOperationBase<TWriteRequest> : IWriteOpe
     public WriteConcern WriteConcern
     {
         get { return _writeConcern; }
-        set { _writeConcern = Ensure.IsNotNull(value, nameof(value)); }
+        set { _writeConcern = Ensure.IsNotNull(value); }
     }
 
     public BulkWriteOperationResult Execute(OperationContext operationContext, RetryableWriteContext context) =>

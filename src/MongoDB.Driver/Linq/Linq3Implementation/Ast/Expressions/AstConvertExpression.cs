@@ -40,8 +40,8 @@ internal sealed class AstConvertExpression : AstExpression
         AstExpression onError = null,
         AstExpression onNull = null)
     {
-        _input = Ensure.IsNotNull(input, nameof(input));
-        _to = Ensure.IsNotNull(to, nameof(to));
+        _input = Ensure.IsNotNull(input);
+        _to = Ensure.IsNotNull(to);
         _base = @base;
         _subType = subType;
         _byteOrder = byteOrder;

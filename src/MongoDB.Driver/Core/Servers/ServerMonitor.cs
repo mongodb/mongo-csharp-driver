@@ -75,8 +75,8 @@ internal sealed class ServerMonitor : IServerMonitor
                 connectionFactory,
                 serverId,
                 endPoint,
-                Ensure.IsNotNull(serverMonitorSettings, nameof(serverMonitorSettings)).HeartbeatInterval,
-                Ensure.IsNotNull(serverMonitorSettings, nameof(serverMonitorSettings)).ConnectTimeout,
+                Ensure.IsNotNull(serverMonitorSettings).HeartbeatInterval,
+                Ensure.IsNotNull(serverMonitorSettings).ConnectTimeout,
                 serverApi,
                 loggerFactory?.CreateLogger<RoundTripTimeMonitor>()),
             serverApi,
@@ -97,14 +97,14 @@ internal sealed class ServerMonitor : IServerMonitor
         IEnvironmentVariableProvider environmentVariableProvider = null)
     {
         _monitorCancellationTokenSource = new CancellationTokenSource();
-        _serverId = Ensure.IsNotNull(serverId, nameof(serverId));
-        _endPoint = Ensure.IsNotNull(endPoint, nameof(endPoint));
-        _connectionFactory = Ensure.IsNotNull(connectionFactory, nameof(connectionFactory));
-        Ensure.IsNotNull(eventSubscriber, nameof(eventSubscriber));
-        _serverMonitorSettings = Ensure.IsNotNull(serverMonitorSettings, nameof(serverMonitorSettings));
+        _serverId = Ensure.IsNotNull(serverId);
+        _endPoint = Ensure.IsNotNull(endPoint);
+        _connectionFactory = Ensure.IsNotNull(connectionFactory);
+        Ensure.IsNotNull(eventSubscriber);
+        _serverMonitorSettings = Ensure.IsNotNull(serverMonitorSettings);
 
         _baseDescription = _currentDescription = new ServerDescription(_serverId, endPoint, reasonChanged: "InitialDescription", heartbeatInterval: serverMonitorSettings.HeartbeatInterval);
-        _roundTripTimeMonitor = Ensure.IsNotNull(roundTripTimeMonitor, nameof(roundTripTimeMonitor));
+        _roundTripTimeMonitor = Ensure.IsNotNull(roundTripTimeMonitor);
 
         _state = new InterlockedInt32(State.Initial);
         _serverApi = serverApi;

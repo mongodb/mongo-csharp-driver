@@ -27,8 +27,8 @@ internal sealed class AstAccumulatorField : AstNode
 
     public AstAccumulatorField(string path, AstAccumulatorExpression value)
     {
-        _path = Ensure.IsNotNull(path, nameof(path));
-        _value = Ensure.IsNotNull(value, nameof(value));
+        _path = Ensure.IsNotNull(path);
+        _value = Ensure.IsNotNull(value);
     }
 
     public override AstNodeType NodeType => AstNodeType.AccumulatorField;

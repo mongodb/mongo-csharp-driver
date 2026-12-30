@@ -43,7 +43,7 @@ public class LatencyLimitingServerSelector : IServerSelector
     /// <param name="allowedLatencyRange">The allowed latency range.</param>
     public LatencyLimitingServerSelector(TimeSpan allowedLatencyRange)
     {
-        _allowedLatencyRange = Ensure.IsInfiniteOrGreaterThanOrEqualToZero(allowedLatencyRange, nameof(allowedLatencyRange));
+        _allowedLatencyRange = Ensure.IsInfiniteOrGreaterThanOrEqualToZero(allowedLatencyRange);
     }
 
     /// <inheritdoc/>

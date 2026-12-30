@@ -44,7 +44,7 @@ internal sealed class ClientBulkWriteOperation : RetryableWriteCommandOperationB
         RenderArgs<BsonDocument> renderArgs)
         : base(DatabaseNamespace.Admin, messageEncoderSettings)
     {
-        Ensure.IsNotNullOrEmpty(writeModels, nameof(writeModels));
+        Ensure.IsNotNullOrEmpty(writeModels);
         _writeModels = new BatchableSource<BulkWriteModel>(writeModels, true);
         _bypassDocumentValidation = options?.BypassDocumentValidation;
         _errorsOnly = !(options?.VerboseResult).GetValueOrDefault(false);

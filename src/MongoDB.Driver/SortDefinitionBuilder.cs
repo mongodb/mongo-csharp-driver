@@ -255,7 +255,7 @@ internal sealed class CombinedSortDefinition<TDocument> : SortDefinition<TDocume
 
     public CombinedSortDefinition(IEnumerable<SortDefinition<TDocument>> sorts)
     {
-        _sorts = Ensure.IsNotNull(sorts, nameof(sorts)).ToList();
+        _sorts = Ensure.IsNotNull(sorts).ToList();
 
         if (_sorts.Any(sort => sort is ValueDirectionalSortDefinition<TDocument>))
         {
@@ -290,7 +290,7 @@ internal sealed class DirectionalSortDefinition<TDocument> : SortDefinition<TDoc
 
     public DirectionalSortDefinition(FieldDefinition<TDocument> field, SortDirection direction)
     {
-        _field = Ensure.IsNotNull(field, nameof(field));
+        _field = Ensure.IsNotNull(field);
         _direction = direction;
     }
 

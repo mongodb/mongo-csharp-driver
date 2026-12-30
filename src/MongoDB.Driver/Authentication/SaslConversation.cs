@@ -57,7 +57,7 @@ public sealed class SaslConversation : IDisposable
     /// <param name="item">The disposable item.</param>
     public void RegisterItemForDisposal(IDisposable item)
     {
-        Ensure.IsNotNull(item, nameof(item));
+        Ensure.IsNotNull(item);
         _itemsNeedingDisposal.Add(item);
     }
 

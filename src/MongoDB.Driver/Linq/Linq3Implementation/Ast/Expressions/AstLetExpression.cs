@@ -31,7 +31,7 @@ internal sealed class AstLetExpression : AstExpression
         IEnumerable<AstVarBinding> vars,
         AstExpression @in)
     {
-        _vars = Ensure.IsNotNullAndDoesNotContainAnyNulls(vars, nameof(vars)).AsReadOnlyList();
+        _vars = Ensure.IsNotNullAndDoesNotContainAnyNulls(vars).AsReadOnlyList();
         _in = Ensure.IsNotNull(@in, nameof(@in));
     }
 

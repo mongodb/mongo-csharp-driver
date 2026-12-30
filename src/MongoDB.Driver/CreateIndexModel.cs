@@ -33,7 +33,7 @@ public sealed class CreateIndexModel<TDocument>
     /// <param name="options">The options.</param>
     public CreateIndexModel(IndexKeysDefinition<TDocument> keys, CreateIndexOptions options = null)
     {
-        _keys = Ensure.IsNotNull(keys, nameof(keys));
+        _keys = Ensure.IsNotNull(keys);
         _options = CreateIndexOptions<TDocument>.CoercedFrom(options);
     }
 

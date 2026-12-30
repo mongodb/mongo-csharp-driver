@@ -26,7 +26,7 @@ internal sealed class AstElemMatchFilterOperation : AstFilterOperation
 
     public AstElemMatchFilterOperation(AstFilter filter)
     {
-        Ensure.IsNotNull(filter, nameof(filter));
+        Ensure.IsNotNull(filter);
         Ensure.That(!filter.UsesExpr, "$elemMatch does not support $expr filters.", nameof(filter));
         _filter = filter;
     }

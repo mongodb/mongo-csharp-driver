@@ -28,9 +28,9 @@ internal sealed class AstMinMaxScalerWindowExpression : AstWindowExpression
 
     public AstMinMaxScalerWindowExpression(AstExpression input, AstExpression min, AstExpression max, AstWindow window)
     {
-        _input = Ensure.IsNotNull(input, nameof(input));
-        _min = Ensure.IsNotNull(min, nameof(min));
-        _max = Ensure.IsNotNull(max, nameof(max));
+        _input = Ensure.IsNotNull(input);
+        _min = Ensure.IsNotNull(min);
+        _max = Ensure.IsNotNull(max);
         _window = window;
     }
 

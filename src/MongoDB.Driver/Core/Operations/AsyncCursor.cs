@@ -218,15 +218,15 @@ internal class AsyncCursor<TDocument> : IAsyncCursor<TDocument>, ICursorBatchInf
     {
         _operationId = EventContext.OperationId;
         _channelSource = channelSource;
-        _session = Ensure.IsNotNull(session, nameof(session));
+        _session = Ensure.IsNotNull(session);
         _comment = comment;
-        _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
-        Ensure.IsNotNull(firstBatch, nameof(firstBatch));
+        _collectionNamespace = Ensure.IsNotNull(collectionNamespace);
+        Ensure.IsNotNull(firstBatch);
         _cursorId = cursorId;
         _postBatchResumeToken = postBatchResumeToken;
-        _batchSize = Ensure.IsNullOrGreaterThanOrEqualToZero(batchSize, nameof(batchSize));
-        _limit = Ensure.IsNullOrGreaterThanOrEqualToZero(limit, nameof(limit));
-        _serializer = Ensure.IsNotNull(serializer, nameof(serializer));
+        _batchSize = Ensure.IsNullOrGreaterThanOrEqualToZero(batchSize);
+        _limit = Ensure.IsNullOrGreaterThanOrEqualToZero(limit);
+        _serializer = Ensure.IsNotNull(serializer);
         _messageEncoderSettings = messageEncoderSettings;
         _maxTime = maxTime;
         _retryRequested = retryRequested;

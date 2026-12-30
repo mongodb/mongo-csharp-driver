@@ -47,7 +47,7 @@ internal abstract class CommandMessage : MongoDBMessage
         bool moreToCome)
     {
         _requestId = requestId;
-        _sections = Ensure.IsNotNull(sections, nameof(sections)).ToList();
+        _sections = Ensure.IsNotNull(sections).ToList();
         _moreToCome = moreToCome;
 
         if (_sections.Count(s => s.PayloadType == PayloadType.Type0) != 1)

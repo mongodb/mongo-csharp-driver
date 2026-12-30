@@ -27,8 +27,8 @@ internal sealed class AstVarBinding : AstNode
 
     public AstVarBinding(AstVarExpression var, AstExpression value)
     {
-        _var = Ensure.IsNotNull(var, nameof(var));
-        _value = Ensure.IsNotNull(value, nameof(value));
+        _var = Ensure.IsNotNull(var);
+        _value = Ensure.IsNotNull(value);
     }
 
     public override AstNodeType NodeType => AstNodeType.VarBinding;

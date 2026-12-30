@@ -70,8 +70,8 @@ public sealed class ChangeStreamUpdateDescription
         BsonArray truncatedArrays,
         BsonDocument disambiguatedPaths)
     {
-        _updatedFields = Ensure.IsNotNull(updatedFields, nameof(updatedFields));
-        _removedFields = Ensure.IsNotNull(removedFields, nameof(removedFields));
+        _updatedFields = Ensure.IsNotNull(updatedFields);
+        _removedFields = Ensure.IsNotNull(removedFields);
         _truncatedArrays = truncatedArrays; // can be null
         _disambiguatedPaths = disambiguatedPaths;
     }

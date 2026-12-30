@@ -42,7 +42,7 @@ public sealed class KeywordRangeWindowBoundary : RangeWindowBoundary
 
     internal KeywordRangeWindowBoundary(string keyword)
     {
-        _keyword = Ensure.IsNotNullOrEmpty(keyword, nameof(keyword));
+        _keyword = Ensure.IsNotNullOrEmpty(keyword);
     }
 
     /// <summary>
@@ -113,7 +113,7 @@ public sealed class TimeRangeWindowBoundary : RangeWindowBoundary
     internal TimeRangeWindowBoundary(int value, string unit)
     {
         _value = value;
-        _unit = Ensure.IsNotNullOrEmpty(unit, nameof(unit));
+        _unit = Ensure.IsNotNullOrEmpty(unit);
     }
 
     /// <summary>

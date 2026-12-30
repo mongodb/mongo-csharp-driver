@@ -40,7 +40,7 @@ public class GridFSUploadOptions
         get { return _batchSize; }
         set
         {
-            _batchSize = Ensure.IsNullOrGreaterThanZero(value, nameof(value));
+            _batchSize = Ensure.IsNullOrGreaterThanZero(value);
         }
     }
 
@@ -53,7 +53,7 @@ public class GridFSUploadOptions
     public int? ChunkSizeBytes
     {
         get { return _chunkSizeBytes; }
-        set { _chunkSizeBytes = Ensure.IsNullOrGreaterThanZero(value, nameof(value)); }
+        set { _chunkSizeBytes = Ensure.IsNullOrGreaterThanZero(value); }
     }
 
     /// <summary>

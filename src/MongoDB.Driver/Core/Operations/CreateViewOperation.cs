@@ -47,11 +47,11 @@ internal sealed class CreateViewOperation : IWriteOperation<BsonDocument>, IRetr
         IEnumerable<BsonDocument> pipeline,
         MessageEncoderSettings messageEncoderSettings)
     {
-        _databaseNamespace = Ensure.IsNotNull(databaseNamespace, nameof(databaseNamespace));
-        _viewName = Ensure.IsNotNull(viewName, nameof(viewName));
-        _viewOn = Ensure.IsNotNull(viewOn, nameof(viewOn));
-        _pipeline = Ensure.IsNotNull(pipeline, nameof(pipeline)).ToList();
-        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings, nameof(messageEncoderSettings));
+        _databaseNamespace = Ensure.IsNotNull(databaseNamespace);
+        _viewName = Ensure.IsNotNull(viewName);
+        _viewOn = Ensure.IsNotNull(viewOn);
+        _pipeline = Ensure.IsNotNull(pipeline).ToList();
+        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings);
     }
 
     public Collation Collation

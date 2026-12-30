@@ -28,7 +28,7 @@ internal sealed class AstSortFields : IEnumerable<AstSortField>
 
     public AstSortFields(IEnumerable<AstSortField> fields)
     {
-        _fields = Ensure.IsNotNull(fields, nameof(fields)).AsReadOnlyList();
+        _fields = Ensure.IsNotNull(fields).AsReadOnlyList();
     }
 
     public IReadOnlyList<AstSortField> Fields => _fields;
@@ -38,7 +38,7 @@ internal sealed class AstSortFields : IEnumerable<AstSortField>
 
     public AstSortFields AddSortField(AstSortField field)
     {
-        Ensure.IsNotNull(field, nameof(field));
+        Ensure.IsNotNull(field);
         return new AstSortFields(_fields.Concat(new[] { field }));
     }
 

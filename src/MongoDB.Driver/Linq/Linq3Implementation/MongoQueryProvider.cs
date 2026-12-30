@@ -69,7 +69,7 @@ internal sealed class MongoQueryProvider<TDocument> : MongoQueryProvider, IHasSe
         AggregateOptions options)
         : base(session, options)
     {
-        _collection = Ensure.IsNotNull(collection, nameof(collection));
+        _collection = Ensure.IsNotNull(collection);
         _pipelineInputSerializer = collection.DocumentSerializer;
         _serializationDomain = collection.Settings.SerializationDomain;
     }
@@ -80,7 +80,7 @@ internal sealed class MongoQueryProvider<TDocument> : MongoQueryProvider, IHasSe
         AggregateOptions options)
         : base(session, options)
     {
-        _database = Ensure.IsNotNull(database, nameof(database));
+        _database = Ensure.IsNotNull(database);
         _pipelineInputSerializer = NoPipelineInputSerializer.Instance;
         _serializationDomain = _database.Settings.SerializationDomain;
     }
@@ -92,8 +92,8 @@ internal sealed class MongoQueryProvider<TDocument> : MongoQueryProvider, IHasSe
         AggregateOptions options)
         : base(session, options)
     {
-        _serializationDomain = Ensure.IsNotNull(serializationDomain, nameof(serializationDomain));
-        _pipelineInputSerializer = Ensure.IsNotNull(pipelineInputSerializer, nameof(pipelineInputSerializer));
+        _serializationDomain = Ensure.IsNotNull(serializationDomain);
+        _pipelineInputSerializer = Ensure.IsNotNull(pipelineInputSerializer);
     }
 
     public override IMongoClient Client => (_database ?? _collection?.Database)?.Client;

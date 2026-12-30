@@ -35,7 +35,7 @@ internal class EventAggregator : IEventSubscriber
 
     public void Subscribe(IEventSubscriber subscriber)
     {
-        Ensure.IsNotNull(subscriber, nameof(subscriber));
+        Ensure.IsNotNull(subscriber);
 
         _subscribers.Add(subscriber);
     }

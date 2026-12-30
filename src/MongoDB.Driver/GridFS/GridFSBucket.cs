@@ -53,7 +53,7 @@ public class GridFSBucket<TFileId> : IGridFSBucket<TFileId>
     /// <param name="options">The options.</param>
     public GridFSBucket(IMongoDatabase database, GridFSBucketOptions options = null)
     {
-        _database = Ensure.IsNotNull(database, nameof(database));
+        _database = Ensure.IsNotNull(database);
         _options = options == null ? ImmutableGridFSBucketOptions.Defaults : new ImmutableGridFSBucketOptions(options);
 
         _cluster = database.Client.GetClusterInternal();
@@ -152,7 +152,7 @@ public class GridFSBucket<TFileId> : IGridFSBucket<TFileId>
     /// <inheritdoc />
     public byte[] DownloadAsBytesByName(string filename, GridFSDownloadByNameOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(filename, nameof(filename));
+        Ensure.IsNotNull(filename);
         // TODO: CSOT implement proper way to obtain the operationContext
         using var session = NoCoreSession.NewHandle();
         using var operationContext = new OperationContext(session, null, cancellationToken);
@@ -168,7 +168,7 @@ public class GridFSBucket<TFileId> : IGridFSBucket<TFileId>
     /// <inheritdoc />
     public async Task<byte[]> DownloadAsBytesByNameAsync(string filename, GridFSDownloadByNameOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(filename, nameof(filename));
+        Ensure.IsNotNull(filename);
         // TODO: CSOT implement proper way to obtain the operationContext
         using var session = NoCoreSession.NewHandle();
         using var operationContext = new OperationContext(session, null, cancellationToken);
@@ -185,7 +185,7 @@ public class GridFSBucket<TFileId> : IGridFSBucket<TFileId>
     public void DownloadToStream(TFileId id, Stream destination, GridFSDownloadOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
     {
         Ensure.IsNotNull((object)id, nameof(id));
-        Ensure.IsNotNull(destination, nameof(destination));
+        Ensure.IsNotNull(destination);
         // TODO: CSOT implement proper way to obtain the operationContext
         using var session = NoCoreSession.NewHandle();
         using var operationContext = new OperationContext(session, null, cancellationToken);
@@ -201,7 +201,7 @@ public class GridFSBucket<TFileId> : IGridFSBucket<TFileId>
     public async Task DownloadToStreamAsync(TFileId id, Stream destination, GridFSDownloadOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
     {
         Ensure.IsNotNull((object)id, nameof(id));
-        Ensure.IsNotNull(destination, nameof(destination));
+        Ensure.IsNotNull(destination);
         // TODO: CSOT implement proper way to obtain the operationContext
         using var session = NoCoreSession.NewHandle();
         using var operationContext = new OperationContext(session, null, cancellationToken);
@@ -216,8 +216,8 @@ public class GridFSBucket<TFileId> : IGridFSBucket<TFileId>
     /// <inheritdoc />
     public void DownloadToStreamByName(string filename, Stream destination, GridFSDownloadByNameOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(filename, nameof(filename));
-        Ensure.IsNotNull(destination, nameof(destination));
+        Ensure.IsNotNull(filename);
+        Ensure.IsNotNull(destination);
         // TODO: CSOT implement proper way to obtain the operationContext
         using var session = NoCoreSession.NewHandle();
         using var operationContext = new OperationContext(session, null, cancellationToken);
@@ -233,8 +233,8 @@ public class GridFSBucket<TFileId> : IGridFSBucket<TFileId>
     /// <inheritdoc />
     public async Task DownloadToStreamByNameAsync(string filename, Stream destination, GridFSDownloadByNameOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(filename, nameof(filename));
-        Ensure.IsNotNull(destination, nameof(destination));
+        Ensure.IsNotNull(filename);
+        Ensure.IsNotNull(destination);
         // TODO: CSOT implement proper way to obtain the operationContext
         using var session = NoCoreSession.NewHandle();
         using var operationContext = new OperationContext(session, null, cancellationToken);
@@ -290,7 +290,7 @@ public class GridFSBucket<TFileId> : IGridFSBucket<TFileId>
     /// <inheritdoc />
     public IAsyncCursor<GridFSFileInfo<TFileId>> Find(FilterDefinition<GridFSFileInfo<TFileId>> filter, GridFSFindOptions<TFileId> options = null, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(filter, nameof(filter));
+        Ensure.IsNotNull(filter);
         // TODO: CSOT implement proper way to obtain the operationContext
         using var session = NoCoreSession.NewHandle();
         using var operationContext = new OperationContext(session, null, cancellationToken);
@@ -307,7 +307,7 @@ public class GridFSBucket<TFileId> : IGridFSBucket<TFileId>
     /// <inheritdoc />
     public async Task<IAsyncCursor<GridFSFileInfo<TFileId>>> FindAsync(FilterDefinition<GridFSFileInfo<TFileId>> filter, GridFSFindOptions<TFileId> options = null, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(filter, nameof(filter));
+        Ensure.IsNotNull(filter);
         // TODO: CSOT implement proper way to obtain the operationContext
         using var session = NoCoreSession.NewHandle();
         using var operationContext = new OperationContext(session, null, cancellationToken);
@@ -354,7 +354,7 @@ public class GridFSBucket<TFileId> : IGridFSBucket<TFileId>
     /// <inheritdoc />
     public GridFSDownloadStream<TFileId> OpenDownloadStreamByName(string filename, GridFSDownloadByNameOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(filename, nameof(filename));
+        Ensure.IsNotNull(filename);
         // TODO: CSOT implement proper way to obtain the operationContext
         using var session = NoCoreSession.NewHandle();
         using var operationContext = new OperationContext(session, null, cancellationToken);
@@ -370,7 +370,7 @@ public class GridFSBucket<TFileId> : IGridFSBucket<TFileId>
     /// <inheritdoc />
     public async Task<GridFSDownloadStream<TFileId>> OpenDownloadStreamByNameAsync(string filename, GridFSDownloadByNameOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(filename, nameof(filename));
+        Ensure.IsNotNull(filename);
         // TODO: CSOT implement proper way to obtain the operationContext
         using var session = NoCoreSession.NewHandle();
         using var operationContext = new OperationContext(session, null, cancellationToken);
@@ -387,7 +387,7 @@ public class GridFSBucket<TFileId> : IGridFSBucket<TFileId>
     public GridFSUploadStream<TFileId> OpenUploadStream(TFileId id, string filename, GridFSUploadOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
     {
         Ensure.IsNotNull((object)id, nameof(id));
-        Ensure.IsNotNull(filename, nameof(filename));
+        Ensure.IsNotNull(filename);
         // TODO: CSOT implement proper way to obtain the operationContext
         using var session = NoCoreSession.NewHandle();
         using var operationContext = new OperationContext(session, null, cancellationToken);
@@ -404,7 +404,7 @@ public class GridFSBucket<TFileId> : IGridFSBucket<TFileId>
     public async Task<GridFSUploadStream<TFileId>> OpenUploadStreamAsync(TFileId id, string filename, GridFSUploadOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
     {
         Ensure.IsNotNull((object)id, nameof(id));
-        Ensure.IsNotNull(filename, nameof(filename));
+        Ensure.IsNotNull(filename);
         // TODO: CSOT implement proper way to obtain the operationContext
         using var session = NoCoreSession.NewHandle();
         using var operationContext = new OperationContext(session, null, cancellationToken);
@@ -421,7 +421,7 @@ public class GridFSBucket<TFileId> : IGridFSBucket<TFileId>
     public void Rename(TFileId id, string newFilename, CancellationToken cancellationToken = default(CancellationToken))
     {
         Ensure.IsNotNull((object)id, nameof(id));
-        Ensure.IsNotNull(newFilename, nameof(newFilename));
+        Ensure.IsNotNull(newFilename);
         // TODO: CSOT implement proper way to obtain the operationContext
         using var session = NoCoreSession.NewHandle();
         using var operationContext = new OperationContext(session, null, cancellationToken);
@@ -441,7 +441,7 @@ public class GridFSBucket<TFileId> : IGridFSBucket<TFileId>
     public async Task RenameAsync(TFileId id, string newFilename, CancellationToken cancellationToken = default(CancellationToken))
     {
         Ensure.IsNotNull((object)id, nameof(id));
-        Ensure.IsNotNull(newFilename, nameof(newFilename));
+        Ensure.IsNotNull(newFilename);
         // TODO: CSOT implement proper way to obtain the operationContext
         using var session = NoCoreSession.NewHandle();
         using var operationContext = new OperationContext(session, null, cancellationToken);
@@ -461,8 +461,8 @@ public class GridFSBucket<TFileId> : IGridFSBucket<TFileId>
     public void UploadFromBytes(TFileId id, string filename, byte[] source, GridFSUploadOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
     {
         Ensure.IsNotNull((object)id, nameof(id));
-        Ensure.IsNotNull(filename, nameof(filename));
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(filename);
+        Ensure.IsNotNull(source);
         // TODO: CSOT implement proper way to obtain the operationContext
         using var session = NoCoreSession.NewHandle();
         using var operationContext = new OperationContext(session, null, cancellationToken);
@@ -478,8 +478,8 @@ public class GridFSBucket<TFileId> : IGridFSBucket<TFileId>
     public async Task UploadFromBytesAsync(TFileId id, string filename, byte[] source, GridFSUploadOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
     {
         Ensure.IsNotNull((object)id, nameof(id));
-        Ensure.IsNotNull(filename, nameof(filename));
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(filename);
+        Ensure.IsNotNull(source);
         // TODO: CSOT implement proper way to obtain the operationContext
         using var session = NoCoreSession.NewHandle();
         using var operationContext = new OperationContext(session, null, cancellationToken);
@@ -495,8 +495,8 @@ public class GridFSBucket<TFileId> : IGridFSBucket<TFileId>
     public void UploadFromStream(TFileId id, string filename, Stream source, GridFSUploadOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
     {
         Ensure.IsNotNull((object)id, nameof(id));
-        Ensure.IsNotNull(filename, nameof(filename));
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(filename);
+        Ensure.IsNotNull(source);
         options = options ?? new GridFSUploadOptions();
 
         using (var destination = OpenUploadStream(id, filename, options, cancellationToken))
@@ -538,8 +538,8 @@ public class GridFSBucket<TFileId> : IGridFSBucket<TFileId>
     public async Task UploadFromStreamAsync(TFileId id, string filename, Stream source, GridFSUploadOptions options = null, CancellationToken cancellationToken = default(CancellationToken))
     {
         Ensure.IsNotNull((object)id, nameof(id));
-        Ensure.IsNotNull(filename, nameof(filename));
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(filename);
+        Ensure.IsNotNull(source);
         options = options ?? new GridFSUploadOptions();
 
         using (var destination = await OpenUploadStreamAsync(id, filename, options, cancellationToken).ConfigureAwait(false))

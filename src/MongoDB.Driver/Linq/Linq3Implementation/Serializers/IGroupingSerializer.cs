@@ -31,8 +31,8 @@ internal class IGroupingSerializer<TKey, TElement> : SerializerBase<IGrouping<TK
 
     public IGroupingSerializer(IBsonSerializer<TKey> keySerializer, IBsonSerializer<TElement> elementSerializer)
     {
-        _keySerializer = Ensure.IsNotNull(keySerializer, nameof(keySerializer));
-        _elementSerializer = Ensure.IsNotNull(elementSerializer, nameof(elementSerializer));
+        _keySerializer = Ensure.IsNotNull(keySerializer);
+        _elementSerializer = Ensure.IsNotNull(elementSerializer);
     }
 
     public string EnumerableFieldName => "_elements";

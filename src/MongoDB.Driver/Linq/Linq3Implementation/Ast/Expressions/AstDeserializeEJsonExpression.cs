@@ -28,7 +28,7 @@ internal sealed class AstDeserializeEJsonExpression : AstExpression
         AstExpression input,
         AstExpression onError = null)
     {
-        _input = Ensure.IsNotNull(input, nameof(input));
+        _input = Ensure.IsNotNull(input);
         _onError = onError;
     }
 

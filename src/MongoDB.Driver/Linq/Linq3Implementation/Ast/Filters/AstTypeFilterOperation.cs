@@ -35,7 +35,7 @@ internal sealed class AstTypeFilterOperation : AstFilterOperation
 
     public AstTypeFilterOperation(IEnumerable<BsonType> types)
     {
-        _types = Ensure.IsNotNull(types, nameof(types)).AsReadOnlyList();
+        _types = Ensure.IsNotNull(types).AsReadOnlyList();
     }
 
     public override AstNodeType NodeType => AstNodeType.TypeFilterOperation;

@@ -40,7 +40,7 @@ internal sealed class ReadCommandOperation<TCommandResult> : CommandOperationBas
         string operationName = null)
         : base(databaseNamespace, resultSerializer, messageEncoderSettings)
     {
-        _command = Ensure.IsNotNull(command, nameof(command));
+        _command = Ensure.IsNotNull(command);
         _operationName = operationName;
     }
 
@@ -56,7 +56,7 @@ internal sealed class ReadCommandOperation<TCommandResult> : CommandOperationBas
         string operationName = null)
         : base(databaseNamespace, resultSerializer, messageEncoderSettings)
     {
-        _commandCreator = Ensure.IsNotNull(commandCreator, nameof(commandCreator));
+        _commandCreator = Ensure.IsNotNull(commandCreator);
         _operationName = operationName;
     }
 
@@ -82,7 +82,7 @@ internal sealed class ReadCommandOperation<TCommandResult> : CommandOperationBas
 
     public TCommandResult Execute(OperationContext operationContext, IReadBinding binding)
     {
-        Ensure.IsNotNull(binding, nameof(binding));
+        Ensure.IsNotNull(binding);
 
         using (var context = new RetryableReadContext(binding, _retryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting))
         {
@@ -92,7 +92,7 @@ internal sealed class ReadCommandOperation<TCommandResult> : CommandOperationBas
 
     public TCommandResult Execute(OperationContext operationContext, RetryableReadContext context)
     {
-        Ensure.IsNotNull(context, nameof(context));
+        Ensure.IsNotNull(context);
 
         using (EventContext.BeginOperation())
         {
@@ -102,7 +102,7 @@ internal sealed class ReadCommandOperation<TCommandResult> : CommandOperationBas
 
     public async Task<TCommandResult> ExecuteAsync(OperationContext operationContext, IReadBinding binding)
     {
-        Ensure.IsNotNull(binding, nameof(binding));
+        Ensure.IsNotNull(binding);
 
         using (var context = new RetryableReadContext(binding, _retryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting))
         {
@@ -112,7 +112,7 @@ internal sealed class ReadCommandOperation<TCommandResult> : CommandOperationBas
 
     public async Task<TCommandResult> ExecuteAsync(OperationContext operationContext, RetryableReadContext context)
     {
-        Ensure.IsNotNull(context, nameof(context));
+        Ensure.IsNotNull(context);
 
         using (EventContext.BeginOperation())
         {

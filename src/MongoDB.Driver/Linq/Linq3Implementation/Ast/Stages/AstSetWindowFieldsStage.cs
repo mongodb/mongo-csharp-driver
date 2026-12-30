@@ -34,9 +34,9 @@ internal sealed class AstSetWindowFieldsStage : AstStage
         AstSortFields sortBy,
         IEnumerable<AstWindowField> output)
     {
-        _partitionBy = Ensure.IsNotNull(partitionBy, nameof(partitionBy));
+        _partitionBy = Ensure.IsNotNull(partitionBy);
         _sortBy = sortBy;
-        _output = Ensure.IsNotNull(output, nameof(output)).AsReadOnlyList();
+        _output = Ensure.IsNotNull(output).AsReadOnlyList();
     }
 
     public override AstNodeType NodeType => AstNodeType.SetWindowFieldsStage;

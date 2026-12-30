@@ -111,7 +111,7 @@ public sealed class DensifyBounds
 
     private DensifyBounds(string keyword)
     {
-        _keyword = Ensure.IsNotNull(keyword, nameof(keyword));
+        _keyword = Ensure.IsNotNull(keyword);
     }
 
     /// <summary>
@@ -190,7 +190,7 @@ public sealed class DensifyNumericRange<TNumber> : DensifyRange
     public DensifyNumericRange(DensifyNumericBounds<TNumber> bounds, TNumber step)
     {
         EnsureIsValidNumericType();
-        _bounds = Ensure.IsNotNull(bounds, nameof(bounds));
+        _bounds = Ensure.IsNotNull(bounds);
         _step = step;
     }
 
@@ -246,7 +246,7 @@ public sealed class DensifyKeywordNumericBounds<TNumber> : DensifyNumericBounds<
 
     internal DensifyKeywordNumericBounds(string keyword)
     {
-        _keyword = Ensure.IsNotNullOrEmpty(keyword, nameof(keyword));
+        _keyword = Ensure.IsNotNullOrEmpty(keyword);
     }
 
     /// <summary>
@@ -311,8 +311,8 @@ public sealed class DensifyDateTimeRange : DensifyRange
     /// <param name="unit">The unit.</param>
     public DensifyDateTimeRange(DensifyDateTimeBounds bounds, int step, DensifyDateTimeUnit unit)
     {
-        _bounds = Ensure.IsNotNull(bounds, nameof(bounds));
-        _step = Ensure.IsGreaterThanZero(step, nameof(step));
+        _bounds = Ensure.IsNotNull(bounds);
+        _step = Ensure.IsGreaterThanZero(step);
         _unit = unit;
     }
 
@@ -393,7 +393,7 @@ public sealed class DensifyKeywordDateTimeBounds : DensifyDateTimeBounds
     /// <param name="keyword">The keyword.</param>
     internal DensifyKeywordDateTimeBounds(string keyword)
     {
-        _keyword = Ensure.IsNotNullOrEmpty(keyword, nameof(keyword));
+        _keyword = Ensure.IsNotNullOrEmpty(keyword);
     }
 
     /// <summary>

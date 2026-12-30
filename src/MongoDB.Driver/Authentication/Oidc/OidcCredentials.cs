@@ -24,7 +24,7 @@ internal sealed class OidcCredentials
 
     public OidcCredentials(string accessToken, TimeSpan? expiration, IClock clock)
     {
-        AccessToken = Ensure.IsNotNullOrEmpty(accessToken, nameof(accessToken));
+        AccessToken = Ensure.IsNotNullOrEmpty(accessToken);
         Expiration = expiration.HasValue ? clock.UtcNow.Add(expiration.Value) : DateTime.MaxValue;
         _clock = clock;
     }

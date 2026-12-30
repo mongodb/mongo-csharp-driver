@@ -42,8 +42,8 @@ public sealed class UpdateOneModel<TDocument> : WriteModel<TDocument>
     /// <param name="update">The update.</param>
     public UpdateOneModel(FilterDefinition<TDocument> filter, UpdateDefinition<TDocument> update)
     {
-        _filter = Ensure.IsNotNull(filter, nameof(filter));
-        _update = Ensure.IsNotNull(update, nameof(update));
+        _filter = Ensure.IsNotNull(filter);
+        _update = Ensure.IsNotNull(update);
     }
 
     /// <summary>

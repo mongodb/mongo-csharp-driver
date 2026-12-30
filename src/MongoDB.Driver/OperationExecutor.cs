@@ -44,9 +44,9 @@ internal sealed class OperationExecutor : IOperationExecutor
         ReadPreference readPreference,
         bool allowChannelPinning)
     {
-        Ensure.IsNotNull(operationContext, nameof(operationContext));
-        Ensure.IsNotNull(operation, nameof(operation));
-        Ensure.IsNotNull(readPreference, nameof(readPreference));
+        Ensure.IsNotNull(operationContext);
+        Ensure.IsNotNull(operation);
+        Ensure.IsNotNull(readPreference);
         ThrowIfDisposed();
 
         using var transactionActivityScope = TransactionActivityScope.CreateIfNeeded(operationContext.Session.CurrentTransaction);
@@ -72,9 +72,9 @@ internal sealed class OperationExecutor : IOperationExecutor
         ReadPreference readPreference,
         bool allowChannelPinning)
     {
-        Ensure.IsNotNull(operationContext, nameof(operationContext));
-        Ensure.IsNotNull(operation, nameof(operation));
-        Ensure.IsNotNull(readPreference, nameof(readPreference));
+        Ensure.IsNotNull(operationContext);
+        Ensure.IsNotNull(operation);
+        Ensure.IsNotNull(readPreference);
         ThrowIfDisposed();
 
         using var transactionActivityScope = TransactionActivityScope.CreateIfNeeded(operationContext.Session.CurrentTransaction);
@@ -99,8 +99,8 @@ internal sealed class OperationExecutor : IOperationExecutor
         IWriteOperation<TResult> operation,
         bool allowChannelPinning)
     {
-        Ensure.IsNotNull(operationContext, nameof(operationContext));
-        Ensure.IsNotNull(operation, nameof(operation));
+        Ensure.IsNotNull(operationContext);
+        Ensure.IsNotNull(operation);
         ThrowIfDisposed();
 
         using var transactionActivityScope = TransactionActivityScope.CreateIfNeeded(operationContext.Session.CurrentTransaction);
@@ -125,8 +125,8 @@ internal sealed class OperationExecutor : IOperationExecutor
         IWriteOperation<TResult> operation,
         bool allowChannelPinning)
     {
-        Ensure.IsNotNull(operationContext, nameof(operationContext));
-        Ensure.IsNotNull(operation, nameof(operation));
+        Ensure.IsNotNull(operationContext);
+        Ensure.IsNotNull(operation);
         ThrowIfDisposed();
 
         using var transactionActivityScope = TransactionActivityScope.CreateIfNeeded(operationContext.Session.CurrentTransaction);

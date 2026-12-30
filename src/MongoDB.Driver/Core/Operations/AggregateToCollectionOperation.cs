@@ -50,16 +50,16 @@ internal sealed class AggregateToCollectionOperation : IWriteOperation<BsonDocum
 
     public AggregateToCollectionOperation(DatabaseNamespace databaseNamespace, IEnumerable<BsonDocument> pipeline, MessageEncoderSettings messageEncoderSettings)
     {
-        _databaseNamespace = Ensure.IsNotNull(databaseNamespace, nameof(databaseNamespace));
-        _pipeline = Ensure.IsNotNull(pipeline, nameof(pipeline)).ToList();
-        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings, nameof(messageEncoderSettings));
+        _databaseNamespace = Ensure.IsNotNull(databaseNamespace);
+        _pipeline = Ensure.IsNotNull(pipeline).ToList();
+        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings);
 
         EnsureIsOutputToCollectionPipeline();
         _pipeline = SimplifyOutStageIfOutputDatabaseIsSameAsInputDatabase(_pipeline);
     }
 
     public AggregateToCollectionOperation(CollectionNamespace collectionNamespace, IEnumerable<BsonDocument> pipeline, MessageEncoderSettings messageEncoderSettings)
-        : this(Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace)).DatabaseNamespace, pipeline, messageEncoderSettings)
+        : this(Ensure.IsNotNull(collectionNamespace).DatabaseNamespace, pipeline, messageEncoderSettings)
     {
         _collectionNamespace = collectionNamespace;
     }
@@ -133,7 +133,7 @@ internal sealed class AggregateToCollectionOperation : IWriteOperation<BsonDocum
     public TimeSpan? MaxTime
     {
         get { return _maxTime; }
-        set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value, nameof(value)); }
+        set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value); }
     }
 
     public MessageEncoderSettings MessageEncoderSettings

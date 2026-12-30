@@ -107,7 +107,7 @@ public record struct RenderArgs<TDocument> : IHasSerializationDomain
     public readonly IBsonSerializer<TDocument> DocumentSerializer
     {
         get => _documentSerializer;
-        init => _documentSerializer = Ensure.IsNotNull(value, nameof(value));
+        init => _documentSerializer = Ensure.IsNotNull(value);
     }
 
     /// <summary>
@@ -142,13 +142,13 @@ public record struct RenderArgs<TDocument> : IHasSerializationDomain
     public readonly IBsonSerializerRegistry SerializerRegistry
     {
         get => _serializerRegistry;
-        init => _serializerRegistry = Ensure.IsNotNull(value, nameof(value));
+        init => _serializerRegistry = Ensure.IsNotNull(value);
     }
 
     internal readonly IBsonSerializationDomain SerializationDomain
     {
         get => _serializationDomain;
-        init => _serializationDomain = Ensure.IsNotNull(value, nameof(value));
+        init => _serializationDomain = Ensure.IsNotNull(value);
     }
 
     IBsonSerializationDomain IHasSerializationDomain.SerializationDomain => _serializationDomain;

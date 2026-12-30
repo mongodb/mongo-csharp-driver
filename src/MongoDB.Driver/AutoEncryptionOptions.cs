@@ -85,8 +85,8 @@ public sealed class AutoEncryptionOptions
         Optional<IKmsConnector> kmsConnector,
         Optional<TimeSpan?> keyExpiration)
     {
-        _keyVaultNamespace = Ensure.IsNotNull(keyVaultNamespace, nameof(keyVaultNamespace));
-        _kmsProviders = Ensure.IsNotNull(kmsProviders, nameof(kmsProviders));
+        _keyVaultNamespace = Ensure.IsNotNull(keyVaultNamespace);
+        _kmsProviders = Ensure.IsNotNull(kmsProviders);
         _bypassAutoEncryption = bypassAutoEncryption.WithDefault(false);
         _bypassQueryAnalysis = bypassQueryAnalysis.WithDefault(null);
         _keyExpiration = keyExpiration.WithDefault(null);

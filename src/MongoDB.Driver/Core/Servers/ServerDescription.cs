@@ -153,8 +153,8 @@ public sealed class ServerDescription : IEquatable<ServerDescription>
         Optional<ServerType> type = default(Optional<ServerType>),
         Optional<Range<int>> wireVersionRange = default(Optional<Range<int>>))
     {
-        Ensure.IsNotNull(endPoint, nameof(endPoint));
-        Ensure.IsNotNull(serverId, nameof(serverId));
+        Ensure.IsNotNull(endPoint);
+        Ensure.IsNotNull(serverId);
         if (!EndPointHelper.Equals(endPoint, serverId.EndPoint))
         {
             throw new ArgumentException("EndPoint and ServerId.EndPoint must match.");

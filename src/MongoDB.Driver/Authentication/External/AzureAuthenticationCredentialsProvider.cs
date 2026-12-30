@@ -32,7 +32,7 @@ internal sealed class AzureCredentials : IExternalCredentials
 
     public AzureCredentials(string accessToken, DateTime? expiration)
     {
-        _accessToken = Ensure.IsNotNull(accessToken, nameof(accessToken));
+        _accessToken = Ensure.IsNotNull(accessToken);
         _expiration = expiration; // can be null
     }
 
@@ -89,7 +89,7 @@ internal sealed class AzureAuthenticationCredentialsProvider : IExternalAuthenti
 
         private readonly IHttpClientWrapper _httpClientWrapper;
 
-        public AzureHttpClientHelper(IHttpClientWrapper httpClientWrapper) => _httpClientWrapper = Ensure.IsNotNull(httpClientWrapper, nameof(httpClientWrapper));
+        public AzureHttpClientHelper(IHttpClientWrapper httpClientWrapper) => _httpClientWrapper = Ensure.IsNotNull(httpClientWrapper);
 
         public async Task<string> GetIMDSesponseAsync(CancellationToken cancellationToken)
         {

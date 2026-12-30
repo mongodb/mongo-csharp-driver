@@ -23,7 +23,7 @@ internal sealed class AbortTransactionOptions
 {
     public AbortTransactionOptions(TimeSpan? timeout)
     {
-        Timeout = Ensure.IsNullOrValidTimeout(timeout, nameof(timeout));
+        Timeout = Ensure.IsNullOrValidTimeout(timeout);
     }
 
     public TimeSpan? Timeout { get; }

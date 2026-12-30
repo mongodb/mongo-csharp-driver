@@ -32,7 +32,7 @@ internal sealed class WritableServerBinding : IReadWriteBinding
 
     public WritableServerBinding(IClusterInternal cluster)
     {
-        _cluster = Ensure.IsNotNull(cluster, nameof(cluster));
+        _cluster = Ensure.IsNotNull(cluster);
     }
 
     public ReadPreference ReadPreference

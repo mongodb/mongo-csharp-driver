@@ -54,7 +54,7 @@ public abstract class AggregateFacet<TInput>
     /// <param name="name">The facet name.</param>
     protected AggregateFacet(string name)
     {
-        Name = Ensure.IsNotNull(name, nameof(name));
+        Name = Ensure.IsNotNull(name);
     }
 
     /// <summary>
@@ -95,7 +95,7 @@ public class AggregateFacet<TInput, TOutput> : AggregateFacet<TInput>
     public AggregateFacet(string name, PipelineDefinition<TInput, TOutput> pipeline)
         : base(name)
     {
-        Pipeline = Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Pipeline = Ensure.IsNotNull(pipeline);
     }
 
     /// <inheritdoc/>

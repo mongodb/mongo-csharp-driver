@@ -30,7 +30,7 @@ internal sealed class AstSerializeEJsonExpression : AstExpression
         AstExpression relaxed = null,
         AstExpression onError = null)
     {
-        _input = Ensure.IsNotNull(input, nameof(input));
+        _input = Ensure.IsNotNull(input);
         _relaxed = relaxed;
         _onError = onError;
     }

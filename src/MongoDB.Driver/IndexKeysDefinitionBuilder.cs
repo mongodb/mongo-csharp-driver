@@ -381,7 +381,7 @@ internal sealed class CombinedIndexKeysDefinition<TDocument> : IndexKeysDefiniti
 
     public CombinedIndexKeysDefinition(IEnumerable<IndexKeysDefinition<TDocument>> keys)
     {
-        _keys = Ensure.IsNotNull(keys, nameof(keys)).ToList();
+        _keys = Ensure.IsNotNull(keys).ToList();
     }
 
     public override BsonDocument Render(RenderArgs<TDocument> args)
@@ -416,7 +416,7 @@ internal sealed class DirectionalIndexKeyDefinition<TDocument> : IndexKeysDefini
 
     public DirectionalIndexKeyDefinition(FieldDefinition<TDocument> field, SortDirection direction)
     {
-        _field = Ensure.IsNotNull(field, nameof(field));
+        _field = Ensure.IsNotNull(field);
         _direction = direction;
     }
 
@@ -435,7 +435,7 @@ internal sealed class SimpleIndexKeyDefinition<TDocument> : IndexKeysDefinition<
 
     public SimpleIndexKeyDefinition(FieldDefinition<TDocument> field, string type)
     {
-        _field = Ensure.IsNotNull(field, nameof(field));
+        _field = Ensure.IsNotNull(field);
         _type = type;
     }
 

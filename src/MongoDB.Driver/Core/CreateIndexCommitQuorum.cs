@@ -72,7 +72,7 @@ public sealed class CreateIndexCommitQuorumWithMode : CreateIndexCommitQuorum
     /// <param name="mode">The mode value.</param>
     public CreateIndexCommitQuorumWithMode(string mode)
     {
-        _mode = Ensure.IsNotNullOrEmpty(mode, nameof(mode));
+        _mode = Ensure.IsNotNullOrEmpty(mode);
     }
 
     /// <summary>
@@ -100,7 +100,7 @@ public sealed class CreateIndexCommitQuorumWithW : CreateIndexCommitQuorum
     /// <param name="w">The w value.</param>
     public CreateIndexCommitQuorumWithW(int w)
     {
-        _w = Ensure.IsGreaterThanOrEqualToZero(w, nameof(w));
+        _w = Ensure.IsGreaterThanOrEqualToZero(w);
     }
 
     /// <summary>

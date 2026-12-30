@@ -91,7 +91,7 @@ public sealed class MapReduceOptions<TDocument, TResult>
     public TimeSpan? MaxTime
     {
         get { return _maxTime; }
-        set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value, nameof(value)); }
+        set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value); }
     }
 
     /// <summary>
@@ -168,7 +168,7 @@ public abstract class MapReduceOutputOptions
     /// <returns>A merge map-reduce output options.</returns>
     public static MapReduceOutputOptions Merge(string collectionName, string databaseName = null)
     {
-        Ensure.IsNotNull(collectionName, nameof(collectionName));
+        Ensure.IsNotNull(collectionName);
         return new CollectionOutput(collectionName, Core.Operations.MapReduceOutputMode.Merge, databaseName);
     }
 
@@ -180,7 +180,7 @@ public abstract class MapReduceOutputOptions
     /// <returns>A reduce map-reduce output options.</returns>
     public static MapReduceOutputOptions Reduce(string collectionName, string databaseName = null)
     {
-        Ensure.IsNotNull(collectionName, nameof(collectionName));
+        Ensure.IsNotNull(collectionName);
         return new CollectionOutput(collectionName, Core.Operations.MapReduceOutputMode.Reduce, databaseName);
     }
 
@@ -192,7 +192,7 @@ public abstract class MapReduceOutputOptions
     /// <returns>A replace map-reduce output options.</returns>
     public static MapReduceOutputOptions Replace(string collectionName, string databaseName = null)
     {
-        Ensure.IsNotNull(collectionName, nameof(collectionName));
+        Ensure.IsNotNull(collectionName);
         return new CollectionOutput(collectionName, Core.Operations.MapReduceOutputMode.Replace, databaseName);
     }
 

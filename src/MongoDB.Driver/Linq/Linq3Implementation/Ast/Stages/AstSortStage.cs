@@ -25,7 +25,7 @@ internal sealed class AstSortStage : AstStage
 
     public AstSortStage(AstSortFields fields)
     {
-        _fields = Ensure.IsNotNull(fields, nameof(fields));
+        _fields = Ensure.IsNotNull(fields);
     }
 
     public AstSortFields Fields => _fields;
@@ -38,7 +38,7 @@ internal sealed class AstSortStage : AstStage
 
     public AstSortStage AddSortField(AstSortField field)
     {
-        Ensure.IsNotNull(field, nameof(field));
+        Ensure.IsNotNull(field);
         return new AstSortStage(_fields.AddSortField(field));
     }
 

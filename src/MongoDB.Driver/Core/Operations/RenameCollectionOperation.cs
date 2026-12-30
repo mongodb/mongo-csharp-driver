@@ -40,8 +40,8 @@ internal sealed class RenameCollectionOperation : IWriteOperation<BsonDocument>,
         CollectionNamespace newCollectionNamespace,
         MessageEncoderSettings messageEncoderSettings)
     {
-        _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
-        _newCollectionNamespace = Ensure.IsNotNull(newCollectionNamespace, nameof(newCollectionNamespace));
+        _collectionNamespace = Ensure.IsNotNull(collectionNamespace);
+        _newCollectionNamespace = Ensure.IsNotNull(newCollectionNamespace);
         _messageEncoderSettings = messageEncoderSettings;
     }
 

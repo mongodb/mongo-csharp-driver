@@ -27,7 +27,7 @@ internal sealed class AstUnaryAccumulatorExpression : AstAccumulatorExpression
     public AstUnaryAccumulatorExpression(AstUnaryAccumulatorOperator @operator, AstExpression arg)
     {
         _operator = @operator;
-        _arg = Ensure.IsNotNull(arg, nameof(arg));
+        _arg = Ensure.IsNotNull(arg);
     }
 
     public AstExpression Arg => _arg;

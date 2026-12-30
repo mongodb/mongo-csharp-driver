@@ -30,7 +30,7 @@ internal sealed class AstDateToPartsExpression : AstExpression
         AstExpression timezone = null,
         AstExpression iso8601 = null)
     {
-        _expression = Ensure.IsNotNull(expression, nameof(expression));
+        _expression = Ensure.IsNotNull(expression);
         _timezone = timezone;
         _iso8601 = iso8601;
     }

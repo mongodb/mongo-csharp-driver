@@ -34,7 +34,7 @@ internal sealed class AstDateFromStringExpression : AstExpression
         AstExpression onError = null,
         AstExpression onNull = null)
     {
-        _dateString = Ensure.IsNotNull(dateString, nameof(dateString));
+        _dateString = Ensure.IsNotNull(dateString);
         _format = format;
         _timezone = timezone;
         _onError = onError;

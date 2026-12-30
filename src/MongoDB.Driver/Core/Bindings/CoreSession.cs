@@ -50,7 +50,7 @@ public sealed class CoreSession : ICoreSession, ICoreSessionInternal
         CoreSessionOptions options)
     : this(cluster, options: options)
     {
-        Ensure.IsNotNull(serverSession, nameof(serverSession));
+        Ensure.IsNotNull(serverSession);
         _serverSession = new Lazy<ICoreServerSession>(() => serverSession);
     }
 
@@ -60,7 +60,7 @@ public sealed class CoreSession : ICoreSession, ICoreSessionInternal
         CoreSessionOptions options)
          : this(cluster, options)
     {
-        Ensure.IsNotNull(serverSessionPool, nameof(serverSessionPool));
+        Ensure.IsNotNull(serverSessionPool);
         _serverSession = new Lazy<ICoreServerSession>(() => serverSessionPool.AcquireSession());
     }
 
@@ -68,8 +68,8 @@ public sealed class CoreSession : ICoreSession, ICoreSessionInternal
        IClusterInternal cluster,
        CoreSessionOptions options)
     {
-        _cluster = Ensure.IsNotNull(cluster, nameof(cluster));
-        _options = Ensure.IsNotNull(options, nameof(options));
+        _cluster = Ensure.IsNotNull(cluster);
+        _options = Ensure.IsNotNull(options);
         _snapshotTime = options.SnapshotTime;
     }
 

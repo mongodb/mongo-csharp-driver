@@ -45,7 +45,7 @@ public class ChangeStreamOptions
     public int? BatchSize
     {
         get { return _batchSize; }
-        set { _batchSize = Ensure.IsNullOrGreaterThanZero(value, nameof(value)); }
+        set { _batchSize = Ensure.IsNullOrGreaterThanZero(value); }
     }
 
     /// <summary>
@@ -105,7 +105,7 @@ public class ChangeStreamOptions
     public TimeSpan? MaxAwaitTime
     {
         get { return _maxAwaitTime; }
-        set { _maxAwaitTime = Ensure.IsNullOrGreaterThanZero(value, nameof(value)); }
+        set { _maxAwaitTime = Ensure.IsNullOrGreaterThanZero(value); }
     }
 
     /// <summary>

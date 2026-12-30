@@ -29,9 +29,9 @@ internal sealed class AstSimilarityFunctionExpression : AstExpression
     public AstSimilarityFunctionExpression(
         string @operator, AstExpression vectors1, AstExpression vectors2, AstExpression normalize)
     {
-        _vectors1 = Ensure.IsNotNull(vectors1, nameof(vectors1));
-        _vectors2 = Ensure.IsNotNull(vectors2, nameof(vectors2));
-        _normalize = Ensure.IsNotNull(normalize, nameof(normalize));
+        _vectors1 = Ensure.IsNotNull(vectors1);
+        _vectors2 = Ensure.IsNotNull(vectors2);
+        _normalize = Ensure.IsNotNull(normalize);
         _operator = @operator;
     }
 

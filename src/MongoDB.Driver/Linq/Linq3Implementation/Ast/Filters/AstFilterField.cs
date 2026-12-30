@@ -25,7 +25,7 @@ internal sealed class AstFilterField : AstNode
 
     public AstFilterField(string path)
     {
-        _path = Ensure.IsNotNull(path, nameof(path));
+        _path = Ensure.IsNotNull(path);
     }
 
     public string Path => _path;
@@ -38,7 +38,7 @@ internal sealed class AstFilterField : AstNode
 
     public AstFilterField SubField(string subFieldName)
     {
-        Ensure.IsNotNull(subFieldName, nameof(subFieldName));
+        Ensure.IsNotNull(subFieldName);
 
         if (_path == "@<current>")
         {

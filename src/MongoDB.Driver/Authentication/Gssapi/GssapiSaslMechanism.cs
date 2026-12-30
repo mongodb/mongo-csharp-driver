@@ -34,7 +34,7 @@ internal sealed class GssapiSaslMechanism : ISaslMechanism
 
     public static GssapiSaslMechanism Create(SaslContext context)
     {
-        Ensure.IsNotNull(context, nameof(context));
+        Ensure.IsNotNull(context);
         if (context.Mechanism != MechanismName)
         {
             throw new InvalidOperationException($"Unexpected authentication mechanism: {context.Mechanism}");

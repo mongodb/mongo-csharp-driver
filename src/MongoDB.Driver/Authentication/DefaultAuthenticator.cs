@@ -46,7 +46,7 @@ internal sealed class DefaultAuthenticator : IAuthenticator
         ServerApi serverApi)
     {
         _endPoints = endPoints;
-        _identity = Ensure.IsNotNull(identity, nameof(identity));
+        _identity = Ensure.IsNotNull(identity);
         _identityEvidence = identityEvidence;
         _serverApi = serverApi;
     }
@@ -55,8 +55,8 @@ internal sealed class DefaultAuthenticator : IAuthenticator
 
     public void Authenticate(OperationContext operationContext, IConnection connection, ConnectionDescription description)
     {
-        Ensure.IsNotNull(connection, nameof(connection));
-        Ensure.IsNotNull(description, nameof(description));
+        Ensure.IsNotNull(connection);
+        Ensure.IsNotNull(description);
 
         // If we don't have SaslSupportedMechs as part of the response, that means we didn't piggyback the initial
         // hello or legacy hello request and should query the server, merging results into a new ConnectionDescription
@@ -77,8 +77,8 @@ internal sealed class DefaultAuthenticator : IAuthenticator
 
     public async Task AuthenticateAsync(OperationContext operationContext, IConnection connection, ConnectionDescription description)
     {
-        Ensure.IsNotNull(connection, nameof(connection));
-        Ensure.IsNotNull(description, nameof(description));
+        Ensure.IsNotNull(connection);
+        Ensure.IsNotNull(description);
 
         // If we don't have SaslSupportedMechs as part of the response, that means we didn't piggyback the initial
         // hello or legacy hello request and should query the server, merging results into a new ConnectionDescription

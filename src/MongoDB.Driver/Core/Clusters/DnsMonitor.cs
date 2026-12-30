@@ -49,9 +49,9 @@ internal class DnsMonitor : IDnsMonitor
         ILogger<LogCategories.SDAM> logger,
         CancellationToken cancellationToken)
     {
-        _cluster = Ensure.IsNotNull(cluster, nameof(cluster));
-        _dnsResolver = Ensure.IsNotNull(dnsResolver, nameof(dnsResolver));
-        Ensure.IsNotNullOrEmpty(lookupDomainName, nameof(lookupDomainName));
+        _cluster = Ensure.IsNotNull(cluster);
+        _dnsResolver = Ensure.IsNotNull(dnsResolver);
+        Ensure.IsNotNullOrEmpty(lookupDomainName);
 
         // the domain that resolved hosts are validated against carries the same normalization
         // the hosts themselves do. The query name is built from the normalized form as well,

@@ -42,8 +42,8 @@ public sealed class GeoWithinBox<TCoordinates> : GeoWithinArea<TCoordinates> whe
     /// <param name="topRight">The top right GeoJSON point.</param>
     public GeoWithinBox(GeoJsonPoint<TCoordinates> bottomLeft, GeoJsonPoint<TCoordinates> topRight)
     {
-        BottomLeft = Ensure.IsNotNull(bottomLeft, nameof(bottomLeft));
-        TopRight = Ensure.IsNotNull(topRight, nameof(topRight));
+        BottomLeft = Ensure.IsNotNull(bottomLeft);
+        TopRight = Ensure.IsNotNull(topRight);
     }
 
     /// <summary> Gets the bottom left GeoJSON point.</summary>
@@ -73,8 +73,8 @@ public sealed class GeoWithinCircle<TCoordinates> : GeoWithinArea<TCoordinates> 
     /// <param name="radius">Radius specified in meters.</param>
     public GeoWithinCircle(GeoJsonPoint<TCoordinates> center, double radius)
     {
-        Center = Ensure.IsNotNull(center, nameof(center));
-        Radius = Ensure.IsGreaterThanZero(radius, nameof(radius));
+        Center = Ensure.IsNotNull(center);
+        Radius = Ensure.IsGreaterThanZero(radius);
     }
 
     /// <summary>Gets the center of the circle specified as a GeoJSON point.</summary>
@@ -103,7 +103,7 @@ public sealed class GeoWithinGeometry<TCoordinates> : GeoWithinArea<TCoordinates
     /// <param name="geometry">GeoJSON object specifying the MultiPolygon or Polygon.</param>
     public GeoWithinGeometry(GeoJsonGeometry<TCoordinates> geometry)
     {
-        Geometry = Ensure.IsNotNull(geometry, nameof(geometry));
+        Geometry = Ensure.IsNotNull(geometry);
     }
 
     /// <summary>Gets the GeoJson geometry.</summary>

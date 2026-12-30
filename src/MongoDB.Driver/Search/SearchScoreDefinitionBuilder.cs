@@ -96,7 +96,7 @@ internal sealed class BoostPathSearchScoreDefinition<TDocument> : SearchScoreDef
 
     public BoostPathSearchScoreDefinition(SearchPathDefinition<TDocument> path, double undefined)
     {
-        _path = Ensure.IsNotNull(path, nameof(path));
+        _path = Ensure.IsNotNull(path);
         _undefined = undefined;
     }
 
@@ -114,7 +114,7 @@ internal sealed class BoostValueSearchScoreDefinition<TDocument> : SearchScoreDe
 
     public BoostValueSearchScoreDefinition(double value)
     {
-        _value = Ensure.IsGreaterThanZero(value, nameof(value));
+        _value = Ensure.IsGreaterThanZero(value);
     }
 
     public override BsonDocument Render(RenderArgs<TDocument> args) =>
@@ -127,7 +127,7 @@ internal sealed class ConstantSearchScoreDefinition<TDocument> : SearchScoreDefi
 
     public ConstantSearchScoreDefinition(double value)
     {
-        _value = Ensure.IsGreaterThanZero(value, nameof(value));
+        _value = Ensure.IsGreaterThanZero(value);
     }
 
     public override BsonDocument Render(RenderArgs<TDocument> args) =>
@@ -140,7 +140,7 @@ internal sealed class FunctionSearchScoreDefinition<TDocument> : SearchScoreDefi
 
     public FunctionSearchScoreDefinition(SearchScoreFunction<TDocument> function)
     {
-        _function = Ensure.IsNotNull(function, nameof(function));
+        _function = Ensure.IsNotNull(function);
     }
 
     public override BsonDocument Render(RenderArgs<TDocument> args) =>

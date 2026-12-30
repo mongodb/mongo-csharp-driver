@@ -49,7 +49,7 @@ internal sealed class ClientMetadata
 
     public void Append(LibraryInfo libraryInfo)
     {
-        Ensure.IsNotNull(libraryInfo, nameof(libraryInfo));
+        Ensure.IsNotNull(libraryInfo);
 
         if (Array.IndexOf(_libraryInfos, libraryInfo) >= 0)
         {

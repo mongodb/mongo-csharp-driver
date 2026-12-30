@@ -35,7 +35,7 @@ internal sealed class AstPipeline : AstNode
 
     public AstPipeline(IEnumerable<AstStage> stages)
     {
-        _stages = Ensure.IsNotNull(stages, nameof(stages)).AsReadOnlyList();
+        _stages = Ensure.IsNotNull(stages).AsReadOnlyList();
     }
 
     public override AstNodeType NodeType => AstNodeType.Pipeline;

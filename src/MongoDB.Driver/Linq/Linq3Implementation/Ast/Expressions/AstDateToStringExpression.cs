@@ -32,7 +32,7 @@ internal sealed class AstDateToStringExpression : AstExpression
         AstExpression timezone = null,
         AstExpression onNull = null)
     {
-        _date = Ensure.IsNotNull(date, nameof(date));
+        _date = Ensure.IsNotNull(date);
         _format = format;
         _timezone = timezone;
         _onNull = onNull;

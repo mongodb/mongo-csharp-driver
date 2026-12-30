@@ -105,7 +105,7 @@ internal sealed class CreateCollectionOperation : IWriteOperation<BsonDocument>,
         MessageEncoderSettings messageEncoderSettings,
         Feature supportedFeature)
     {
-        _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
+        _collectionNamespace = Ensure.IsNotNull(collectionNamespace);
         _messageEncoderSettings = messageEncoderSettings;
         _supportedFeature = supportedFeature;
     }
@@ -160,13 +160,13 @@ internal sealed class CreateCollectionOperation : IWriteOperation<BsonDocument>,
     public long? MaxDocuments
     {
         get { return _maxDocuments; }
-        set { _maxDocuments = Ensure.IsNullOrGreaterThanZero(value, nameof(value)); }
+        set { _maxDocuments = Ensure.IsNullOrGreaterThanZero(value); }
     }
 
     public long? MaxSize
     {
         get { return _maxSize; }
-        set { _maxSize = Ensure.IsNullOrGreaterThanZero(value, nameof(value)); }
+        set { _maxSize = Ensure.IsNullOrGreaterThanZero(value); }
     }
 
     public MessageEncoderSettings MessageEncoderSettings

@@ -25,7 +25,7 @@ internal sealed class AstJsonSchemaFilter : AstFilter
 
     public AstJsonSchemaFilter(BsonDocument schema)
     {
-        _schema = Ensure.IsNotNull(schema, nameof(schema));
+        _schema = Ensure.IsNotNull(schema);
     }
 
     public override AstNodeType NodeType => AstNodeType.JsonSchemaFilter;

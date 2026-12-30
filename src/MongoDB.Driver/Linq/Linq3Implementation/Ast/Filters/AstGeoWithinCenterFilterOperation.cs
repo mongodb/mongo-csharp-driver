@@ -27,9 +27,9 @@ internal sealed class AstGeoWithinCenterFilterOperation : AstFilterOperation
 
     public AstGeoWithinCenterFilterOperation(BsonValue x, BsonValue y, BsonValue radius)
     {
-        _x = Ensure.IsNotNull(x, nameof(x));
-        _y = Ensure.IsNotNull(y, nameof(y));
-        _radius = Ensure.IsNotNull(radius, nameof(radius));
+        _x = Ensure.IsNotNull(x);
+        _y = Ensure.IsNotNull(y);
+        _radius = Ensure.IsNotNull(radius);
     }
 
     public override AstNodeType NodeType => AstNodeType.GeoWithinCenterFilterOperation;

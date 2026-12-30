@@ -30,7 +30,7 @@ internal sealed class AstNaryExpression : AstExpression
     public AstNaryExpression(AstNaryOperator @operator, IEnumerable<AstExpression> args)
     {
         _operator = @operator;
-        _args = Ensure.IsNotNull(args, nameof(args)).AsReadOnlyList();
+        _args = Ensure.IsNotNull(args).AsReadOnlyList();
         Ensure.That(!args.Contains(null), "args cannot contain null.", nameof(args));
     }
 

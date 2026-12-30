@@ -25,7 +25,7 @@ internal sealed class OidcCachedCredentialsSaslStep : OidcSaslStep, ISaslStep
 
     public OidcCachedCredentialsSaslStep(OidcCredentials credentials)
     {
-        _credentials = Ensure.IsNotNull(credentials, nameof(credentials));
+        _credentials = Ensure.IsNotNull(credentials);
     }
 
     public (byte[] BytesToSendToServer, ISaslStep NextStep) Execute(

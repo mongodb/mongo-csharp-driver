@@ -31,9 +31,9 @@ internal sealed class AstSliceExpression : AstExpression
         AstExpression position,
         AstExpression n)
     {
-        _array = Ensure.IsNotNull(array, nameof(array));
+        _array = Ensure.IsNotNull(array);
         _position = position; // can be null
-        _n = Ensure.IsNotNull(n, nameof(n));
+        _n = Ensure.IsNotNull(n);
     }
 
     public AstExpression Array => _array;

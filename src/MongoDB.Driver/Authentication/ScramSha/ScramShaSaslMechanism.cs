@@ -43,8 +43,8 @@ internal sealed class ScramShaSaslMechanism : ISaslMechanism
         IScramShaAlgorithm algorithm,
         IRandom random)
     {
-        Ensure.IsNotNull(context, nameof(context));
-        Ensure.IsNotNull(random, nameof(random));
+        Ensure.IsNotNull(context);
+        Ensure.IsNotNull(random);
         if (context.Mechanism != mechanismName)
         {
             throw new InvalidOperationException($"Unexpected authentication mechanism: {context.Mechanism}");

@@ -48,7 +48,7 @@ public static class IAggregateFluentExtensions
         IEnumerable<TValue> boundaries,
         AggregateBucketOptions<TValue> options = null)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.Bucket(groupBy, boundaries, options));
     }
 
@@ -71,7 +71,7 @@ public static class IAggregateFluentExtensions
         Expression<Func<IGrouping<TValue, TResult>, TNewResult>> output,
         AggregateBucketOptions<TValue> options = null)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.Bucket(groupBy, boundaries, output, options));
     }
 
@@ -91,7 +91,7 @@ public static class IAggregateFluentExtensions
         int buckets,
         AggregateBucketAutoOptions options = null)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.BucketAuto(groupBy, buckets, options));
     }
 
@@ -114,7 +114,7 @@ public static class IAggregateFluentExtensions
         Expression<Func<IGrouping<AggregateBucketAutoResultId<TValue>, TResult>, TNewResult>> output,
         AggregateBucketAutoOptions options = null)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.BucketAuto(groupBy, buckets, output, options));
     }
 
@@ -126,7 +126,7 @@ public static class IAggregateFluentExtensions
     /// <returns>The fluent aggregate interface.</returns>
     public static IAggregateFluent<ChangeStreamDocument<TResult>> ChangeStreamSplitLargeEvent<TResult>(this IAggregateFluent<ChangeStreamDocument<TResult>> aggregate)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.ChangeStreamSplitLargeEvent<TResult>());
     }
 
@@ -147,7 +147,7 @@ public static class IAggregateFluentExtensions
         DensifyRange range,
         IEnumerable<Expression<Func<TResult, object>>> partitionByFields = null)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.Densify(field, range, partitionByFields));
     }
 
@@ -168,7 +168,7 @@ public static class IAggregateFluentExtensions
         DensifyRange range,
         params Expression<Func<TResult, object>>[] partitionByFields)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.Densify(field, range, partitionByFields));
     }
 
@@ -185,7 +185,7 @@ public static class IAggregateFluentExtensions
         AggregateExpressionDefinition<NoPipelineInput, IEnumerable<TResult>> documents,
         IBsonSerializer<TResult> documentSerializer = null)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.Documents(documents, documentSerializer));
     }
 
@@ -202,7 +202,7 @@ public static class IAggregateFluentExtensions
         IEnumerable<TResult> documents,
         IBsonSerializer<TResult> documentSerializer = null)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.Documents(documents, documentSerializer));
     }
 
@@ -217,7 +217,7 @@ public static class IAggregateFluentExtensions
         this IAggregateFluent<TResult> aggregate,
         IEnumerable<AggregateFacet<TResult>> facets)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.Facet(facets));
     }
 
@@ -232,7 +232,7 @@ public static class IAggregateFluentExtensions
         this IAggregateFluent<TResult> aggregate,
         params AggregateFacet<TResult>[] facets)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.Facet(facets));
     }
 
@@ -250,7 +250,7 @@ public static class IAggregateFluentExtensions
         this IAggregateFluent<TResult> aggregate,
         params AggregateFacet<TResult>[] facets)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.Facet<TResult, TNewResult>(facets));
     }
 
@@ -270,7 +270,7 @@ public static class IAggregateFluentExtensions
         GeoNearOptions<TResult, TNewResult> options = null)
         where TCoordinates : GeoJsonCoordinates
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.GeoNear<TResult, GeoJsonPoint<TCoordinates>, TNewResult>(near, options));
     }
 
@@ -288,7 +288,7 @@ public static class IAggregateFluentExtensions
         double[] near,
         GeoNearOptions<TResult, TNewResult> options = null)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.GeoNear<TResult, TNewResult>(near, options));
     }
 
@@ -320,7 +320,7 @@ public static class IAggregateFluentExtensions
         AggregateGraphLookupOptions<TFrom, TFrom, TNewResult> options = null)
             where TAs : IEnumerable<TFrom>
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.GraphLookup(from, connectFromField, connectToField, startWith, @as, options));
     }
 
@@ -346,7 +346,7 @@ public static class IAggregateFluentExtensions
         FieldDefinition<BsonDocument, IEnumerable<BsonDocument>> @as,
         FieldDefinition<BsonDocument, int> depthField = null)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.GraphLookup(from, connectFromField, connectToField, startWith, @as, depthField));
     }
 
@@ -378,7 +378,7 @@ public static class IAggregateFluentExtensions
         AggregateGraphLookupOptions<TFrom, TFrom, TNewResult> options = null)
             where TAs : IEnumerable<TFrom>
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.GraphLookup(from, connectFromField, connectToField, startWith, @as, options));
     }
 
@@ -413,7 +413,7 @@ public static class IAggregateFluentExtensions
         AggregateGraphLookupOptions<TFrom, TAsElement, TNewResult> options = null)
             where TAs : IEnumerable<TAsElement>
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.GraphLookup(from, connectFromField, connectToField, startWith, @as, depthField, options));
     }
 
@@ -428,7 +428,7 @@ public static class IAggregateFluentExtensions
     /// </returns>
     public static IAggregateFluent<BsonDocument> Group<TResult>(this IAggregateFluent<TResult> aggregate, ProjectionDefinition<TResult, BsonDocument> group)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.Group(group));
     }
 
@@ -446,7 +446,7 @@ public static class IAggregateFluentExtensions
     /// </returns>
     public static IAggregateFluent<TNewResult> Group<TResult, TKey, TNewResult>(this IAggregateFluent<TResult> aggregate, Expression<Func<TResult, TKey>> id, Expression<Func<IGrouping<TKey, TResult>, TNewResult>> group)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.Group(id, group));
     }
 
@@ -467,8 +467,8 @@ public static class IAggregateFluentExtensions
         FieldDefinition<BsonDocument> foreignField,
         FieldDefinition<BsonDocument> @as)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
-        Ensure.IsNotNull(foreignCollectionName, nameof(foreignCollectionName));
+        Ensure.IsNotNull(aggregate);
+        Ensure.IsNotNull(foreignCollectionName);
         var foreignCollection = aggregate.Database.GetCollection<BsonDocument>(foreignCollectionName);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.Lookup(foreignCollection, localField, foreignField, @as));
     }
@@ -494,7 +494,7 @@ public static class IAggregateFluentExtensions
         Expression<Func<TNewResult, object>> @as,
         AggregateLookupOptions<TForeignDocument, TNewResult> options = null)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.Lookup(foreignCollection, localField, foreignField, @as, options));
     }
 
@@ -515,8 +515,8 @@ public static class IAggregateFluentExtensions
         PipelineDefinition<BsonDocument, BsonDocument> lookupPipeline,
         FieldDefinition<BsonDocument, IEnumerable<BsonDocument>> @as)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
-        Ensure.IsNotNull(foreignCollection, nameof(foreignCollection));
+        Ensure.IsNotNull(aggregate);
+        Ensure.IsNotNull(foreignCollection);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.Lookup<TResult, BsonDocument, BsonDocument, IEnumerable<BsonDocument>, BsonDocument>(
             foreignCollection,
             let,
@@ -548,7 +548,7 @@ public static class IAggregateFluentExtensions
         AggregateLookupOptions<TForeignDocument, TNewResult> options = null)
         where TAs : IEnumerable<TAsElement>
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.Lookup<TResult, TForeignDocument, TAsElement, TAs, TNewResult>(
             foreignCollection,
             let,
@@ -568,7 +568,7 @@ public static class IAggregateFluentExtensions
     /// </returns>
     public static IAggregateFluent<TResult> Match<TResult>(this IAggregateFluent<TResult> aggregate, Expression<Func<TResult, bool>> filter)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.Match(filter));
     }
 
@@ -583,7 +583,7 @@ public static class IAggregateFluentExtensions
     /// </returns>
     public static IAggregateFluent<BsonDocument> Project<TResult>(this IAggregateFluent<TResult> aggregate, ProjectionDefinition<TResult, BsonDocument> projection)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.Project(projection));
     }
 
@@ -599,7 +599,7 @@ public static class IAggregateFluentExtensions
     /// </returns>
     public static IAggregateFluent<TNewResult> Project<TResult, TNewResult>(this IAggregateFluent<TResult> aggregate, Expression<Func<TResult, TNewResult>> projection)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.Project(projection));
     }
 
@@ -619,7 +619,7 @@ public static class IAggregateFluentExtensions
         Dictionary<string, double> weights = null,
         RankFusionOptions<TNewResult> options = null)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.RankFusion(pipelines, weights, options));
     }
 
@@ -637,7 +637,7 @@ public static class IAggregateFluentExtensions
         PipelineDefinition<TResult, TNewResult>[] pipelines,
         RankFusionOptions<TNewResult> options = null)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.RankFusion(pipelines, options));
     }
 
@@ -655,7 +655,7 @@ public static class IAggregateFluentExtensions
         (PipelineDefinition<TResult, TNewResult>, double?)[] pipelinesWithWeights,
         RankFusionOptions<TNewResult> options = null)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.RankFusion(pipelinesWithWeights, options));
     }
 
@@ -673,7 +673,7 @@ public static class IAggregateFluentExtensions
         this IAggregateFluent<TResult> aggregate,
         Expression<Func<TResult, TNewResult>> newRoot)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.ReplaceRoot(newRoot));
     }
 
@@ -691,7 +691,7 @@ public static class IAggregateFluentExtensions
         this IAggregateFluent<TResult> aggregate,
         Expression<Func<TResult, TNewResult>> newRoot)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.ReplaceWith(newRoot));
     }
 
@@ -713,7 +713,7 @@ public static class IAggregateFluentExtensions
         Dictionary<string, double> weights = null,
         ScoreFusionOptions<TNewResult> options = null)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.ScoreFusion(pipelines, normalization, weights, options));
     }
 
@@ -733,7 +733,7 @@ public static class IAggregateFluentExtensions
         ScoreFusionNormalization normalization,
         ScoreFusionOptions<TNewResult> options = null)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.ScoreFusion(pipelines, normalization, options));
     }
 
@@ -753,7 +753,7 @@ public static class IAggregateFluentExtensions
         ScoreFusionNormalization normalization,
         ScoreFusionOptions<TNewResult> options = null)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.ScoreFusion(pipelinesWithWeights, normalization, options));
     }
 
@@ -773,9 +773,9 @@ public static class IAggregateFluentExtensions
         FieldDefinition<TResult, IEnumerable<TNewResult>> returnScope,
         SearchOptions<TResult> searchOptions = null)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
-        Ensure.IsNotNull(searchDefinition, nameof(searchDefinition));
-        Ensure.IsNotNull(returnScope, nameof(returnScope));
+        Ensure.IsNotNull(aggregate);
+        Ensure.IsNotNull(searchDefinition);
+        Ensure.IsNotNull(returnScope);
 
         return aggregate.AppendStage(
             PipelineStageDefinitionBuilder.Search(searchDefinition, returnScope, searchOptions));
@@ -819,9 +819,9 @@ public static class IAggregateFluentExtensions
         string indexName = null,
         SearchCountOptions count = null)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
-        Ensure.IsNotNull(searchDefinition, nameof(searchDefinition));
-        Ensure.IsNotNull(returnScope, nameof(returnScope));
+        Ensure.IsNotNull(aggregate);
+        Ensure.IsNotNull(searchDefinition);
+        Ensure.IsNotNull(returnScope);
 
         return aggregate.AppendStage(
             PipelineStageDefinitionBuilder.SearchMeta(searchDefinition, returnScope, indexName, count));
@@ -862,7 +862,7 @@ public static class IAggregateFluentExtensions
         this IAggregateFluent<TResult> aggregate,
         Expression<Func<TResult, TFields>> fields)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.Set(fields));
     }
 
@@ -878,7 +878,7 @@ public static class IAggregateFluentExtensions
         this IAggregateFluent<TResult> aggregate,
         Expression<Func<ISetWindowFieldsPartition<TResult>, TWindowFields>> output)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.SetWindowFields(output));
     }
 
@@ -897,7 +897,7 @@ public static class IAggregateFluentExtensions
         Expression<Func<TResult, TPartitionBy>> partitionBy,
         Expression<Func<ISetWindowFieldsPartition<TResult>, TWindowFields>> output)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.SetWindowFields(partitionBy, output));
     }
 
@@ -918,7 +918,7 @@ public static class IAggregateFluentExtensions
         SortDefinition<TResult> sortBy,
         Expression<Func<ISetWindowFieldsPartition<TResult>, TWindowFields>> output)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.SetWindowFields(partitionBy, sortBy, output));
     }
 
@@ -933,8 +933,8 @@ public static class IAggregateFluentExtensions
     /// </returns>
     public static IOrderedAggregateFluent<TResult> SortBy<TResult>(this IAggregateFluent<TResult> aggregate, Expression<Func<TResult, object>> field)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
-        Ensure.IsNotNull(field, nameof(field));
+        Ensure.IsNotNull(aggregate);
+        Ensure.IsNotNull(field);
         var sort = Builders<TResult>.Sort.Ascending(field);
         return (IOrderedAggregateFluent<TResult>)aggregate.AppendStage(PipelineStageDefinitionBuilder.Sort(sort));
     }
@@ -953,7 +953,7 @@ public static class IAggregateFluentExtensions
         this IAggregateFluent<TResult> aggregate,
         Expression<Func<TResult, TKey>> id)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.SortByCount(id));
     }
 
@@ -968,8 +968,8 @@ public static class IAggregateFluentExtensions
     /// </returns>
     public static IOrderedAggregateFluent<TResult> SortByDescending<TResult>(this IAggregateFluent<TResult> aggregate, Expression<Func<TResult, object>> field)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
-        Ensure.IsNotNull(field, nameof(field));
+        Ensure.IsNotNull(aggregate);
+        Ensure.IsNotNull(field);
         var sort = Builders<TResult>.Sort.Descending(field);
         return (IOrderedAggregateFluent<TResult>)aggregate.AppendStage(PipelineStageDefinitionBuilder.Sort(sort));
     }
@@ -985,7 +985,7 @@ public static class IAggregateFluentExtensions
     /// </returns>
     public static IOrderedAggregateFluent<TResult> ThenBy<TResult>(this IOrderedAggregateFluent<TResult> aggregate, Expression<Func<TResult, object>> field)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.ThenBy(Builders<TResult>.Sort.Ascending(field));
     }
 
@@ -1000,7 +1000,7 @@ public static class IAggregateFluentExtensions
     /// </returns>
     public static IOrderedAggregateFluent<TResult> ThenByDescending<TResult>(this IOrderedAggregateFluent<TResult> aggregate, Expression<Func<TResult, object>> field)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.ThenBy(Builders<TResult>.Sort.Descending(field));
     }
 
@@ -1015,7 +1015,7 @@ public static class IAggregateFluentExtensions
     /// </returns>
     public static IAggregateFluent<BsonDocument> Unwind<TResult>(this IAggregateFluent<TResult> aggregate, FieldDefinition<TResult> field)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.Unwind(field));
     }
 
@@ -1030,7 +1030,7 @@ public static class IAggregateFluentExtensions
     /// </returns>
     public static IAggregateFluent<BsonDocument> Unwind<TResult>(this IAggregateFluent<TResult> aggregate, Expression<Func<TResult, object>> field)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.Unwind(field));
     }
 
@@ -1047,7 +1047,7 @@ public static class IAggregateFluentExtensions
     /// </returns>
     public static IAggregateFluent<TNewResult> Unwind<TResult, TNewResult>(this IAggregateFluent<TResult> aggregate, Expression<Func<TResult, object>> field, AggregateUnwindOptions<TNewResult> options = null)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.Unwind(field, options));
     }
 
@@ -1062,7 +1062,7 @@ public static class IAggregateFluentExtensions
     /// </returns>
     public static TResult First<TResult>(this IAggregateFluent<TResult> aggregate, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
 
         return IAsyncCursorSourceExtensions.First(aggregate.Limit(1), cancellationToken);
     }
@@ -1078,7 +1078,7 @@ public static class IAggregateFluentExtensions
     /// </returns>
     public static Task<TResult> FirstAsync<TResult>(this IAggregateFluent<TResult> aggregate, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
 
         return IAsyncCursorSourceExtensions.FirstAsync(aggregate.Limit(1), cancellationToken);
     }
@@ -1094,7 +1094,7 @@ public static class IAggregateFluentExtensions
     /// </returns>
     public static TResult FirstOrDefault<TResult>(this IAggregateFluent<TResult> aggregate, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
 
         return IAsyncCursorSourceExtensions.FirstOrDefault(aggregate.Limit(1), cancellationToken);
     }
@@ -1110,7 +1110,7 @@ public static class IAggregateFluentExtensions
     /// </returns>
     public static Task<TResult> FirstOrDefaultAsync<TResult>(this IAggregateFluent<TResult> aggregate, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
 
         return IAsyncCursorSourceExtensions.FirstOrDefaultAsync(aggregate.Limit(1), cancellationToken);
     }
@@ -1126,7 +1126,7 @@ public static class IAggregateFluentExtensions
     /// </returns>
     public static TResult Single<TResult>(this IAggregateFluent<TResult> aggregate, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
 
         return IAsyncCursorSourceExtensions.Single(aggregate.Limit(2), cancellationToken);
     }
@@ -1142,7 +1142,7 @@ public static class IAggregateFluentExtensions
     /// </returns>
     public static Task<TResult> SingleAsync<TResult>(this IAggregateFluent<TResult> aggregate, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
 
         return IAsyncCursorSourceExtensions.SingleAsync(aggregate.Limit(2), cancellationToken);
     }
@@ -1158,7 +1158,7 @@ public static class IAggregateFluentExtensions
     /// </returns>
     public static TResult SingleOrDefault<TResult>(this IAggregateFluent<TResult> aggregate, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
 
         return IAsyncCursorSourceExtensions.SingleOrDefault(aggregate.Limit(2), cancellationToken);
     }
@@ -1174,7 +1174,7 @@ public static class IAggregateFluentExtensions
     /// </returns>
     public static Task<TResult> SingleOrDefaultAsync<TResult>(this IAggregateFluent<TResult> aggregate, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
 
         return IAsyncCursorSourceExtensions.SingleOrDefaultAsync(aggregate.Limit(2), cancellationToken);
     }
@@ -1196,7 +1196,7 @@ public static class IAggregateFluentExtensions
         int numDocsToRerank,
         string model)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.Rerank(query, path, numDocsToRerank, model));
     }
 
@@ -1218,7 +1218,7 @@ public static class IAggregateFluentExtensions
         int numDocsToRerank,
         string model)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.Rerank(query, path, numDocsToRerank, model));
     }
 
@@ -1239,7 +1239,7 @@ public static class IAggregateFluentExtensions
         int numDocsToRerank,
         string model)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
         return aggregate.AppendStage(PipelineStageDefinitionBuilder.Rerank(query, paths, numDocsToRerank, model));
     }
 
@@ -1260,7 +1260,7 @@ public static class IAggregateFluentExtensions
         int limit,
         VectorSearchOptions<TResult> options = null)
     {
-        Ensure.IsNotNull(aggregate, nameof(aggregate));
+        Ensure.IsNotNull(aggregate);
 
         return aggregate.VectorSearch(new ExpressionFieldDefinition<TResult>(field), queryVector, limit, options);
     }

@@ -85,7 +85,7 @@ internal sealed class SemaphoreSlimSignalable : IDisposable
 
     public SemaphoreSlimSignalable(int initialCount)
     {
-        Ensure.IsGreaterThanOrEqualToZero(initialCount, nameof(initialCount));
+        Ensure.IsGreaterThanOrEqualToZero(initialCount);
 
         _semaphore = new SemaphoreSlim(initialCount);
         _syncRoot = new object();

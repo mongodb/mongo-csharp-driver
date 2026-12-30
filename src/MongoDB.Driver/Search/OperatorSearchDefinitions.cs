@@ -39,7 +39,7 @@ internal sealed class AutocompleteSearchDefinition<TDocument> : OperatorSearchDe
         SearchScoreDefinition<TDocument> score)
             : base(OperatorType.Autocomplete, path, score)
     {
-        _query = Ensure.IsNotNull(query, nameof(query));
+        _query = Ensure.IsNotNull(query);
         _tokenOrder = tokenOrder;
         _fuzzy = fuzzy;
     }
@@ -204,7 +204,7 @@ internal sealed class FacetSearchDefinition<TDocument> : OperatorSearchDefinitio
         : base(OperatorType.Facet)
     {
         _operator = @operator;
-        _facets = Ensure.IsNotNullOrEmpty(facets, nameof(facets)).ToArray();
+        _facets = Ensure.IsNotNullOrEmpty(facets).ToArray();
     }
 
     private protected override BsonDocument RenderArguments(
@@ -230,7 +230,7 @@ internal sealed class GeoShapeSearchDefinition<TDocument, TCoordinates> : Operat
         SearchScoreDefinition<TDocument> score)
             : base(OperatorType.GeoShape, path, score)
     {
-        _geometry = Ensure.IsNotNull(geometry, nameof(geometry));
+        _geometry = Ensure.IsNotNull(geometry);
         _relation = relation;
     }
 
@@ -255,7 +255,7 @@ internal sealed class GeoWithinSearchDefinition<TDocument, TCoordinates> : Opera
         SearchScoreDefinition<TDocument> score)
             : base(OperatorType.GeoWithin, path, score)
     {
-        _area = Ensure.IsNotNull(area, nameof(area));
+        _area = Ensure.IsNotNull(area);
     }
 
     private protected override BsonDocument RenderArguments(
@@ -275,7 +275,7 @@ internal sealed class HasAncestorSearchDefinition<TDocument> : OperatorSearchDef
         SearchScoreDefinition<TDocument> score)
         : base(OperatorType.HasAncestor, score)
     {
-        _ancestorPath = Ensure.IsNotNull(ancestorPath, nameof(ancestorPath));
+        _ancestorPath = Ensure.IsNotNull(ancestorPath);
         _operator = Ensure.IsNotNull(@operator, nameof(@operator));
     }
 
@@ -339,7 +339,7 @@ internal sealed class InSearchDefinition<TDocument, TField> : OperatorSearchDefi
        InSearchOperatorOptions<TDocument> options)
             : base(OperatorType.In, path, options.Score)
     {
-        Ensure.IsNotNullOrEmpty(values, nameof(values));
+        Ensure.IsNotNullOrEmpty(values);
         _values = values.ToArray();
         _doesNotAffect = options.DoesNotAffect?.Select(f => Ensure.IsNotNullOrEmpty(f, "DoesNotAffect")).ToArray();
     }
@@ -380,7 +380,7 @@ internal sealed class MoreLikeThisSearchDefinition<TDocument, TLike> : OperatorS
     public MoreLikeThisSearchDefinition(IEnumerable<TLike> like)
         : base(OperatorType.MoreLikeThis)
     {
-        _like = Ensure.IsNotNull(like, nameof(like)).ToArray();
+        _like = Ensure.IsNotNull(like).ToArray();
     }
 
     private protected override BsonDocument RenderArguments(
@@ -435,7 +435,7 @@ internal sealed class PhraseSearchDefinition<TDocument> : OperatorSearchDefiniti
         SearchPhraseOptions<TDocument> options)
             : base(OperatorType.Phrase, path, options?.Score)
     {
-        _query = Ensure.IsNotNull(query, nameof(query));
+        _query = Ensure.IsNotNull(query);
         _slop = options?.Slop;
         _synonyms = options?.Synonyms;
     }
@@ -459,7 +459,7 @@ internal sealed class QueryStringSearchDefinition<TDocument> : OperatorSearchDef
         : base(OperatorType.QueryString, score)
     {
         _defaultPath = new SingleSearchPathDefinition<TDocument>(defaultPath);
-        _query = Ensure.IsNotNull(query, nameof(query));
+        _query = Ensure.IsNotNull(query);
     }
 
     private protected override BsonDocument RenderArguments(
@@ -552,7 +552,7 @@ internal sealed class RegexSearchDefinition<TDocument> : OperatorSearchDefinitio
         SearchScoreDefinition<TDocument> score)
             : base(OperatorType.Regex, path, score)
     {
-        _query = Ensure.IsNotNull(query, nameof(query));
+        _query = Ensure.IsNotNull(query);
         _allowAnalyzedField = allowAnalyzedField;
     }
 
@@ -572,7 +572,7 @@ internal sealed class SpanSearchDefinition<TDocument> : OperatorSearchDefinition
     public SpanSearchDefinition(SearchSpanDefinition<TDocument> clause)
         : base(OperatorType.Span)
     {
-        _clause = Ensure.IsNotNull(clause, nameof(clause));
+        _clause = Ensure.IsNotNull(clause);
     }
 
     private protected override BsonDocument RenderArguments(
@@ -593,7 +593,7 @@ internal sealed class TextSearchDefinition<TDocument> : OperatorSearchDefinition
         SearchTextOptions<TDocument> options)
             : base(OperatorType.Text, path, options?.Score)
     {
-        _query = Ensure.IsNotNull(query, nameof(query));
+        _query = Ensure.IsNotNull(query);
         _fuzzy = options?.Fuzzy;
         _synonyms = options?.Synonyms;
         _matchCriteria = options?.MatchCriteria switch
@@ -633,9 +633,9 @@ internal sealed class VectorSearchDefinition<TDocument> : OperatorSearchDefiniti
         SearchScoreDefinition<TDocument> score)
         : base(OperatorType.VectorSearch, path, score)
     {
-        Ensure.IsNotNull(path, nameof(path));
-        Ensure.IsNotNull(queryVector, nameof(queryVector));
-        Ensure.IsGreaterThanZero(limit, nameof(limit));
+        Ensure.IsNotNull(path);
+        Ensure.IsNotNull(queryVector);
+        Ensure.IsGreaterThanZero(limit);
         Ensure.That(options?.NumberOfCandidates is null || !options.Exact, "Number of candidates must be omitted for exact nearest neighbor search (ENN).");
 
         _queryVector = queryVector;
@@ -668,7 +668,7 @@ internal sealed class WildcardSearchDefinition<TDocument> : OperatorSearchDefini
         SearchScoreDefinition<TDocument> score)
             : base(OperatorType.Wildcard, path, score)
     {
-        _query = Ensure.IsNotNull(query, nameof(query));
+        _query = Ensure.IsNotNull(query);
         _allowAnalyzedField = allowAnalyzedField;
     }
 

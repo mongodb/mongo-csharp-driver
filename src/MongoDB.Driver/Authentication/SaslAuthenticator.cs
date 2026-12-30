@@ -63,7 +63,7 @@ internal sealed class SaslAuthenticator : IAuthenticator
 
     internal SaslAuthenticator(ISaslMechanism mechanism, ServerApi serverApi)
     {
-        Mechanism = Ensure.IsNotNull(mechanism, nameof(mechanism));
+        Mechanism = Ensure.IsNotNull(mechanism);
         _serverApi = serverApi; // can be null
     }
 
@@ -73,8 +73,8 @@ internal sealed class SaslAuthenticator : IAuthenticator
 
     public void Authenticate(OperationContext operationContext, IConnection connection, ConnectionDescription description)
     {
-        Ensure.IsNotNull(connection, nameof(connection));
-        Ensure.IsNotNull(description, nameof(description));
+        Ensure.IsNotNull(connection);
+        Ensure.IsNotNull(description);
 
         using (var conversation = new SaslConversation(description.ConnectionId, connection.EndPoint))
         {
@@ -139,8 +139,8 @@ internal sealed class SaslAuthenticator : IAuthenticator
 
     public async Task AuthenticateAsync(OperationContext operationContext, IConnection connection, ConnectionDescription description)
     {
-        Ensure.IsNotNull(connection, nameof(connection));
-        Ensure.IsNotNull(description, nameof(description));
+        Ensure.IsNotNull(connection);
+        Ensure.IsNotNull(description);
 
         using (var conversation = new SaslConversation(description.ConnectionId, connection.EndPoint))
         {

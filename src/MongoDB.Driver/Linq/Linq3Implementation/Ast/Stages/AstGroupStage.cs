@@ -32,8 +32,8 @@ internal sealed class AstGroupStage : AstStage
         AstExpression id,
         IEnumerable<AstAccumulatorField> fields)
     {
-        _id = Ensure.IsNotNull(id, nameof(id));
-        _fields = Ensure.IsNotNull(fields, nameof(fields)).AsReadOnlyList();
+        _id = Ensure.IsNotNull(id);
+        _fields = Ensure.IsNotNull(fields).AsReadOnlyList();
         Ensure.That(!_fields.Any(f => f.Path == "_id"), "An accumulator field of a $group stage cannot be named \"_id\".", nameof(fields));
     }
 

@@ -26,8 +26,8 @@ internal sealed class AstModFilterOperation : AstFilterOperation
 
     public AstModFilterOperation(BsonValue divisor, BsonValue remainder)
     {
-        _divisor = Ensure.IsNotNull(divisor, nameof(divisor));
-        _remainder = Ensure.IsNotNull(remainder, nameof(remainder));
+        _divisor = Ensure.IsNotNull(divisor);
+        _remainder = Ensure.IsNotNull(remainder);
     }
 
     public BsonValue Divisor => _divisor;

@@ -28,7 +28,7 @@ internal abstract class IEnumerableSerializerBase<TEnumerable, TItem> : Serializ
 
     public IEnumerableSerializerBase(IBsonSerializer<TItem> itemSerializer)
     {
-        _itemSerializer = Ensure.IsNotNull(itemSerializer, nameof(itemSerializer));
+        _itemSerializer = Ensure.IsNotNull(itemSerializer);
     }
 
     public override TEnumerable Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)

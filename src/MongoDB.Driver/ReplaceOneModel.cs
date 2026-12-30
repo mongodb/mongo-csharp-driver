@@ -39,7 +39,7 @@ public sealed class ReplaceOneModel<TDocument> : WriteModel<TDocument>
     /// <param name="replacement">The replacement.</param>
     public ReplaceOneModel(FilterDefinition<TDocument> filter, TDocument replacement)
     {
-        _filter = Ensure.IsNotNull(filter, nameof(filter));
+        _filter = Ensure.IsNotNull(filter);
         ReplacementValidator.EnsureIsValidReplacement(replacement, nameof(replacement));
         _replacement = replacement;
     }

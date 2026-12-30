@@ -58,7 +58,7 @@ internal class CompressorSource : ICompressorSource
 
     public CompressorSource(IReadOnlyList<CompressorConfiguration> allowedCompressors)
     {
-        _allowedCompressors = Ensure.IsNotNull(allowedCompressors, nameof(allowedCompressors));
+        _allowedCompressors = Ensure.IsNotNull(allowedCompressors);
         _cache = new ConcurrentDictionary<CompressorType, ICompressor>();
     }
 

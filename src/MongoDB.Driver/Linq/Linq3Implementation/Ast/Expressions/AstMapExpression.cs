@@ -32,7 +32,7 @@ internal sealed class AstMapExpression : AstExpression
         AstExpression @in,
         AstVarExpression arrayIndexAs = null)
     {
-        _input = Ensure.IsNotNull(input, nameof(input));
+        _input = Ensure.IsNotNull(input);
         _as = @as;
         _in = Ensure.IsNotNull(@in, nameof(@in));
         _arrayIndexAs = arrayIndexAs;

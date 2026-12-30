@@ -81,7 +81,7 @@ public sealed class BsonDocumentIndexKeysDefinition<TDocument> : IndexKeysDefini
     /// <param name="document">The document.</param>
     public BsonDocumentIndexKeysDefinition(BsonDocument document)
     {
-        _document = Ensure.IsNotNull(document, nameof(document));
+        _document = Ensure.IsNotNull(document);
     }
 
     /// <summary>
@@ -113,7 +113,7 @@ public sealed class JsonIndexKeysDefinition<TDocument> : IndexKeysDefinition<TDo
     /// <param name="json">The json.</param>
     public JsonIndexKeysDefinition(string json)
     {
-        _json = Ensure.IsNotNull(json, nameof(json));
+        _json = Ensure.IsNotNull(json);
     }
 
     /// <summary>

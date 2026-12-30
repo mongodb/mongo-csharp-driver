@@ -28,14 +28,14 @@ internal class MemberSerializationInfo
 
     public MemberSerializationInfo(string elementName, IBsonSerializer serializer)
     {
-        _elementName = Ensure.IsNotNullOrEmpty(elementName, nameof(elementName));
-        _serializer = Ensure.IsNotNull(serializer, nameof(serializer));
+        _elementName = Ensure.IsNotNullOrEmpty(elementName);
+        _serializer = Ensure.IsNotNull(serializer);
     }
 
     public MemberSerializationInfo(IReadOnlyList<string> elementPath, IBsonSerializer serializer)
     {
-        _elementPath = Ensure.IsNotNull(elementPath, nameof(elementPath));
-        _serializer = Ensure.IsNotNull(serializer, nameof(serializer));
+        _elementPath = Ensure.IsNotNull(elementPath);
+        _serializer = Ensure.IsNotNull(serializer);
     }
 
     public string ElementName

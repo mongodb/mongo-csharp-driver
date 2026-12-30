@@ -40,8 +40,8 @@ public class RenderedPipelineDefinition<TOutput>
     /// <param name="outputSerializer">The output serializer.</param>
     public RenderedPipelineDefinition(IEnumerable<BsonDocument> documents, IBsonSerializer<TOutput> outputSerializer)
     {
-        _documents = Ensure.IsNotNull(documents, nameof(documents)).ToList();
-        _outputSerializer = Ensure.IsNotNull(outputSerializer, nameof(outputSerializer));
+        _documents = Ensure.IsNotNull(documents).ToList();
+        _outputSerializer = Ensure.IsNotNull(outputSerializer);
     }
 
     /// <summary>
@@ -256,7 +256,7 @@ public sealed class BsonDocumentStagePipelineDefinition<TInput, TOutput> : Pipel
     /// <param name="outputSerializer">The output serializer.</param>
     public BsonDocumentStagePipelineDefinition(IEnumerable<BsonDocument> stages, IBsonSerializer<TOutput> outputSerializer = null)
     {
-        _stages = Ensure.IsNotNull(stages, nameof(stages)).ToList();
+        _stages = Ensure.IsNotNull(stages).ToList();
         _outputSerializer = outputSerializer;
     }
 
@@ -300,7 +300,7 @@ public sealed class PipelineStagePipelineDefinition<TInput, TOutput> : PipelineD
     /// <param name="outputSerializer">The output serializer.</param>
     public PipelineStagePipelineDefinition(IEnumerable<IPipelineStageDefinition> stages, IBsonSerializer<TOutput> outputSerializer = null)
     {
-        _stages = VerifyStages(Ensure.IsNotNull(stages, nameof(stages)).ToList());
+        _stages = VerifyStages(Ensure.IsNotNull(stages).ToList());
         _outputSerializer = outputSerializer;
     }
 

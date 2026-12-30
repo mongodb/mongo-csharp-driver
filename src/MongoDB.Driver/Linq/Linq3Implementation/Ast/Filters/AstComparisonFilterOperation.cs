@@ -27,7 +27,7 @@ internal sealed class AstComparisonFilterOperation : AstFilterOperation
     public AstComparisonFilterOperation(AstComparisonFilterOperator @operator, BsonValue value)
     {
         _operator = @operator;
-        _value = Ensure.IsNotNull(value, nameof(value));
+        _value = Ensure.IsNotNull(value);
     }
 
     public override AstNodeType NodeType => AstNodeType.ComparisonFilterOperation;

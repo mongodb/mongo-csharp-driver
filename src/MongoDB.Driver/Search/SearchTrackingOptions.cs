@@ -31,7 +31,7 @@ public sealed class SearchTrackingOptions
     public string SearchTerms
     {
         get => _searchTerms;
-        set => _searchTerms = Ensure.IsNotNullOrEmpty(value, nameof(value));
+        set => _searchTerms = Ensure.IsNotNullOrEmpty(value);
     }
 
     internal BsonDocument Render() =>

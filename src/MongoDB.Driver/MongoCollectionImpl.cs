@@ -46,12 +46,12 @@ internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocu
 
     private MongoCollectionImpl(IMongoDatabase database, CollectionNamespace collectionNamespace, MongoCollectionSettings settings, IClusterInternal cluster, IOperationExecutor operationExecutor, IBsonSerializer<TDocument> documentSerializer)
     {
-        _database = Ensure.IsNotNull(database, nameof(database));
-        _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
-        _settings = Ensure.IsNotNull(settings, nameof(settings)).Freeze();
-        _cluster = Ensure.IsNotNull(cluster, nameof(cluster));
-        _operationExecutor = Ensure.IsNotNull(operationExecutor, nameof(operationExecutor));
-        _documentSerializer = Ensure.IsNotNull(documentSerializer, nameof(documentSerializer));
+        _database = Ensure.IsNotNull(database);
+        _collectionNamespace = Ensure.IsNotNull(collectionNamespace);
+        _settings = Ensure.IsNotNull(settings).Freeze();
+        _cluster = Ensure.IsNotNull(cluster);
+        _operationExecutor = Ensure.IsNotNull(operationExecutor);
+        _documentSerializer = Ensure.IsNotNull(documentSerializer);
 
         _messageEncoderSettings = GetMessageEncoderSettings();
     }
@@ -96,8 +96,8 @@ internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocu
 
     public override IAsyncCursor<TResult> Aggregate<TResult>(IClientSessionHandle session, PipelineDefinition<TDocument, TResult> pipeline, AggregateOptions options, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNull(pipeline);
         options ??= new AggregateOptions();
 
         var renderArgs = GetRenderArgs(options.TranslationOptions);
@@ -123,8 +123,8 @@ internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocu
 
     public override async Task<IAsyncCursor<TResult>> AggregateAsync<TResult>(IClientSessionHandle session, PipelineDefinition<TDocument, TResult> pipeline, AggregateOptions options, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNull(pipeline);
         options ??= new AggregateOptions();
 
         var renderArgs = GetRenderArgs(options.TranslationOptions);
@@ -150,8 +150,8 @@ internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocu
 
     public override void AggregateToCollection<TResult>(IClientSessionHandle session, PipelineDefinition<TDocument, TResult> pipeline, AggregateOptions options, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNull(pipeline);
         options ??= new AggregateOptions();
 
         var renderArgs = GetRenderArgs(options.TranslationOptions);
@@ -173,8 +173,8 @@ internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocu
 
     public override Task AggregateToCollectionAsync<TResult>(IClientSessionHandle session, PipelineDefinition<TDocument, TResult> pipeline, AggregateOptions options, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNull(pipeline);
         options ??= new AggregateOptions();
 
         var renderArgs = GetRenderArgs(options.TranslationOptions);
@@ -196,8 +196,8 @@ internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocu
 
     public override BulkWriteResult<TDocument> BulkWrite(IClientSessionHandle session, IEnumerable<WriteModel<TDocument>> requests, BulkWriteOptions options, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNull(requests, nameof(requests));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNull(requests);
         var requestsArray = requests.ToArray();
         if (requestsArray.Length == 0)
         {
@@ -224,8 +224,8 @@ internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocu
 
     public override async Task<BulkWriteResult<TDocument>> BulkWriteAsync(IClientSessionHandle session, IEnumerable<WriteModel<TDocument>> requests, BulkWriteOptions options, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNull(requests, nameof(requests));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNull(requests);
         var requestsArray = requests.ToArray();
         if (requestsArray.Length == 0)
         {
@@ -252,8 +252,8 @@ internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocu
 
     public override long CountDocuments(IClientSessionHandle session, FilterDefinition<TDocument> filter, CountOptions options, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNull(filter, nameof(filter));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNull(filter);
 
         var operation = CreateCountDocumentsOperation(filter, options);
         return ExecuteReadOperation(session, operation, options?.Timeout, cancellationToken);
@@ -267,8 +267,8 @@ internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocu
 
     public override Task<long> CountDocumentsAsync(IClientSessionHandle session, FilterDefinition<TDocument> filter, CountOptions options, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNull(filter, nameof(filter));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNull(filter);
 
         var operation = CreateCountDocumentsOperation(filter, options);
         return ExecuteReadOperationAsync(session, operation, options?.Timeout, cancellationToken);
@@ -282,9 +282,9 @@ internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocu
 
     public override IAsyncCursor<TField> Distinct<TField>(IClientSessionHandle session, FieldDefinition<TDocument, TField> field, FilterDefinition<TDocument> filter, DistinctOptions options, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNull(field, nameof(field));
-        Ensure.IsNotNull(filter, nameof(filter));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNull(field);
+        Ensure.IsNotNull(filter);
 
         var operation = CreateDistinctOperation(field, filter, options);
         return ExecuteReadOperation(session, operation, options?.Timeout, cancellationToken);
@@ -298,9 +298,9 @@ internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocu
 
     public override Task<IAsyncCursor<TField>> DistinctAsync<TField>(IClientSessionHandle session, FieldDefinition<TDocument, TField> field, FilterDefinition<TDocument> filter, DistinctOptions options, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNull(field, nameof(field));
-        Ensure.IsNotNull(filter, nameof(filter));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNull(field);
+        Ensure.IsNotNull(filter);
 
         var operation = CreateDistinctOperation(field, filter, options);
         return ExecuteReadOperationAsync(session, operation, options?.Timeout, cancellationToken);
@@ -314,9 +314,9 @@ internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocu
 
     public override IAsyncCursor<TItem> DistinctMany<TItem>(IClientSessionHandle session, FieldDefinition<TDocument, IEnumerable<TItem>> field, FilterDefinition<TDocument> filter, DistinctOptions options, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNull(field, nameof(field));
-        Ensure.IsNotNull(filter, nameof(filter));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNull(field);
+        Ensure.IsNotNull(filter);
 
         var operation = CreateDistinctManyOperation(field, filter, options);
         return ExecuteReadOperation(session, operation, options?.Timeout, cancellationToken);
@@ -330,9 +330,9 @@ internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocu
 
     public override Task<IAsyncCursor<TItem>> DistinctManyAsync<TItem>(IClientSessionHandle session, FieldDefinition<TDocument, IEnumerable<TItem>> field, FilterDefinition<TDocument> filter, DistinctOptions options, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNull(field, nameof(field));
-        Ensure.IsNotNull(filter, nameof(filter));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNull(field);
+        Ensure.IsNotNull(filter);
 
         var operation = CreateDistinctManyOperation(field, filter, options);
         return ExecuteReadOperationAsync(session, operation, options?.Timeout, cancellationToken);
@@ -360,8 +360,8 @@ internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocu
 
     public override IAsyncCursor<TProjection> FindSync<TProjection>(IClientSessionHandle session, FilterDefinition<TDocument> filter, FindOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNull(filter, nameof(filter));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNull(filter);
 
         var operation = CreateFindOperation(filter, options);
         return ExecuteReadOperation(session, operation, options?.Timeout, cancellationToken);
@@ -375,8 +375,8 @@ internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocu
 
     public override Task<IAsyncCursor<TProjection>> FindAsync<TProjection>(IClientSessionHandle session, FilterDefinition<TDocument> filter, FindOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNull(filter, nameof(filter));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNull(filter);
 
         var operation = CreateFindOperation(filter, options);
         return ExecuteReadOperationAsync(session, operation, options?.Timeout, cancellationToken);
@@ -390,8 +390,8 @@ internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocu
 
     public override TProjection FindOneAndDelete<TProjection>(IClientSessionHandle session, FilterDefinition<TDocument> filter, FindOneAndDeleteOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNull(filter, nameof(filter));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNull(filter);
 
         var operation = CreateFindOneAndDeleteOperation(filter, options);
         return ExecuteWriteOperation(session, operation, options?.Timeout, cancellationToken);
@@ -405,8 +405,8 @@ internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocu
 
     public override Task<TProjection> FindOneAndDeleteAsync<TProjection>(IClientSessionHandle session, FilterDefinition<TDocument> filter, FindOneAndDeleteOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNull(filter, nameof(filter));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNull(filter);
 
         var operation = CreateFindOneAndDeleteOperation(filter, options);
         return ExecuteWriteOperationAsync(session, operation, options?.Timeout, cancellationToken);
@@ -420,8 +420,8 @@ internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocu
 
     public override TProjection FindOneAndReplace<TProjection>(IClientSessionHandle session, FilterDefinition<TDocument> filter, TDocument replacement, FindOneAndReplaceOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNull(filter, nameof(filter));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNull(filter);
         var replacementObject = Ensure.IsNotNull((object)replacement, nameof(replacement)); // only box once if it's a struct
 
         var operation = CreateFindOneAndReplaceOperation(filter, replacementObject, options);
@@ -436,8 +436,8 @@ internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocu
 
     public override Task<TProjection> FindOneAndReplaceAsync<TProjection>(IClientSessionHandle session, FilterDefinition<TDocument> filter, TDocument replacement, FindOneAndReplaceOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNull(filter, nameof(filter));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNull(filter);
         var replacementObject = Ensure.IsNotNull((object)replacement, nameof(replacement)); // only box once if it's a struct
 
         var operation = CreateFindOneAndReplaceOperation(filter, replacementObject, options);
@@ -452,9 +452,9 @@ internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocu
 
     public override TProjection FindOneAndUpdate<TProjection>(IClientSessionHandle session, FilterDefinition<TDocument> filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNull(filter, nameof(filter));
-        Ensure.IsNotNull(update, nameof(update));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNull(filter);
+        Ensure.IsNotNull(update);
 
         options ??= new FindOneAndUpdateOptions<TDocument, TProjection>();
         if (update is PipelineUpdateDefinition<TDocument> && (options.ArrayFilters != null && options.ArrayFilters.Any()))
@@ -474,9 +474,9 @@ internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocu
 
     public override Task<TProjection> FindOneAndUpdateAsync<TProjection>(IClientSessionHandle session, FilterDefinition<TDocument> filter, UpdateDefinition<TDocument> update, FindOneAndUpdateOptions<TDocument, TProjection> options, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNull(filter, nameof(filter));
-        Ensure.IsNotNull(update, nameof(update));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNull(filter);
+        Ensure.IsNotNull(update);
         options ??= new FindOneAndUpdateOptions<TDocument, TProjection>();
         if (update is PipelineUpdateDefinition<TDocument> && (options.ArrayFilters != null && options.ArrayFilters.Any()))
         {
@@ -497,9 +497,9 @@ internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocu
     [Obsolete("Use Aggregation pipeline instead.")]
     public override IAsyncCursor<TResult> MapReduce<TResult>(IClientSessionHandle session, BsonJavaScript map, BsonJavaScript reduce, MapReduceOptions<TDocument, TResult> options = null, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNull(map, nameof(map));
-        Ensure.IsNotNull(reduce, nameof(reduce));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNull(map);
+        Ensure.IsNotNull(reduce);
         options ??= new MapReduceOptions<TDocument, TResult>();
 
         var outputOptions = options.OutputOptions ?? MapReduceOutputOptions.Inline;
@@ -529,9 +529,9 @@ internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocu
     [Obsolete("Use Aggregation pipeline instead.")]
     public override async Task<IAsyncCursor<TResult>> MapReduceAsync<TResult>(IClientSessionHandle session, BsonJavaScript map, BsonJavaScript reduce, MapReduceOptions<TDocument, TResult> options = null, CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNull(map, nameof(map));
-        Ensure.IsNotNull(reduce, nameof(reduce));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNull(map);
+        Ensure.IsNotNull(reduce);
         options ??= new MapReduceOptions<TDocument, TResult>();
 
         var outputOptions = options.OutputOptions ?? MapReduceOutputOptions.Inline;
@@ -580,8 +580,8 @@ internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocu
         ChangeStreamOptions options = null,
         CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNull(pipeline);
 
         var operation = CreateChangeStreamOperation(pipeline, options);
         return ExecuteReadOperation(session, operation, options?.Timeout, cancellationToken);
@@ -602,8 +602,8 @@ internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocu
         ChangeStreamOptions options = null,
         CancellationToken cancellationToken = default)
     {
-        Ensure.IsNotNull(session, nameof(session));
-        Ensure.IsNotNull(pipeline, nameof(pipeline));
+        Ensure.IsNotNull(session);
+        Ensure.IsNotNull(pipeline);
 
         var operation = CreateChangeStreamOperation(pipeline, options);
         return ExecuteReadOperationAsync(session, operation, options?.Timeout, cancellationToken);
@@ -1394,8 +1394,8 @@ internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocu
             CreateManyIndexesOptions options,
             CancellationToken cancellationToken = default)
         {
-            Ensure.IsNotNull(session, nameof(session));
-            Ensure.IsNotNull(models, nameof(models));
+            Ensure.IsNotNull(session);
+            Ensure.IsNotNull(models);
 
             var operation = CreateCreateIndexesOperation(models, options);
             _collection.ExecuteWriteOperation(session, operation, options?.Timeout, cancellationToken);
@@ -1423,8 +1423,8 @@ internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocu
             CreateManyIndexesOptions options,
             CancellationToken cancellationToken = default)
         {
-            Ensure.IsNotNull(session, nameof(session));
-            Ensure.IsNotNull(models, nameof(models));
+            Ensure.IsNotNull(session);
+            Ensure.IsNotNull(models);
 
             var operation = CreateCreateIndexesOperation(models, options);
             await _collection.ExecuteWriteOperationAsync(session, operation, options?.Timeout, cancellationToken).ConfigureAwait(false);
@@ -1445,7 +1445,7 @@ internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocu
 
         public override void DropAll(IClientSessionHandle session, DropIndexOptions options, CancellationToken cancellationToken = default)
         {
-            Ensure.IsNotNull(session, nameof(session));
+            Ensure.IsNotNull(session);
             var operation = CreateDropAllOperation(options);
             _collection.ExecuteWriteOperation(session, operation, options?.Timeout, cancellationToken);
         }
@@ -1464,7 +1464,7 @@ internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocu
 
         public override Task DropAllAsync(IClientSessionHandle session, DropIndexOptions options, CancellationToken cancellationToken = default)
         {
-            Ensure.IsNotNull(session, nameof(session));
+            Ensure.IsNotNull(session);
             var operation = CreateDropAllOperation(options);
             return _collection.ExecuteWriteOperationAsync(session, operation, options?.Timeout, cancellationToken);
         }
@@ -1483,8 +1483,8 @@ internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocu
 
         public override void DropOne(IClientSessionHandle session, string name, DropIndexOptions options, CancellationToken cancellationToken)
         {
-            Ensure.IsNotNull(session, nameof(session));
-            Ensure.IsNotNullOrEmpty(name, nameof(name));
+            Ensure.IsNotNull(session);
+            Ensure.IsNotNullOrEmpty(name);
             if (name == "*")
             {
                 throw new ArgumentException($"Cannot specify '*' for the index name. Use {nameof(DropAll)} to drop all indexes.", nameof(name));
@@ -1508,8 +1508,8 @@ internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocu
 
         public override Task DropOneAsync(IClientSessionHandle session, string name, DropIndexOptions options, CancellationToken cancellationToken)
         {
-            Ensure.IsNotNull(session, nameof(session));
-            Ensure.IsNotNullOrEmpty(name, nameof(name));
+            Ensure.IsNotNull(session);
+            Ensure.IsNotNullOrEmpty(name);
             if (name == "*")
             {
                 throw new ArgumentException($"Cannot specify '*' for the index name. Use {nameof(DropAllAsync)} to drop all indexes.", nameof(name));
@@ -1533,7 +1533,7 @@ internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocu
 
         public override IAsyncCursor<BsonDocument> List(IClientSessionHandle session, ListIndexesOptions options, CancellationToken cancellationToken = default)
         {
-            Ensure.IsNotNull(session, nameof(session));
+            Ensure.IsNotNull(session);
             var operation = CreateListIndexesOperation(options);
             return _collection.ExecuteReadOperation(session, operation, options?.Timeout, cancellationToken);
         }
@@ -1552,7 +1552,7 @@ internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocu
 
         public override Task<IAsyncCursor<BsonDocument>> ListAsync(IClientSessionHandle session, ListIndexesOptions options, CancellationToken cancellationToken = default)
         {
-            Ensure.IsNotNull(session, nameof(session));
+            Ensure.IsNotNull(session);
             var operation = CreateListIndexesOperation(options);
             return _collection.ExecuteReadOperationAsync(session, operation, options?.Timeout, cancellationToken);
         }
@@ -1653,7 +1653,7 @@ internal sealed class MongoCollectionImpl<TDocument> : MongoCollectionBase<TDocu
 
         public MongoSearchIndexManager(MongoCollectionImpl<TDocument> collection)
         {
-            _collection = Ensure.IsNotNull(collection, nameof(collection));
+            _collection = Ensure.IsNotNull(collection);
         }
 
         public IEnumerable<string> CreateMany(IEnumerable<CreateSearchIndexModel> models, CancellationToken cancellationToken = default)

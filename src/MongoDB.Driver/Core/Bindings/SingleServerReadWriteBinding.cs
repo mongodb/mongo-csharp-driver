@@ -28,7 +28,7 @@ internal sealed class SingleServerReadWriteBinding : IReadWriteBinding
 
     public SingleServerReadWriteBinding(IServer server)
     {
-        _server = Ensure.IsNotNull(server, nameof(server));
+        _server = Ensure.IsNotNull(server);
     }
 
     public ReadPreference ReadPreference

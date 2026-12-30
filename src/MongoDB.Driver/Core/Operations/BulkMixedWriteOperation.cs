@@ -51,7 +51,7 @@ internal sealed class BulkMixedWriteOperation : IWriteOperation<BulkWriteOperati
         IEnumerable<WriteRequest> requests,
         MessageEncoderSettings messageEncoderSettings,
         string operationName = null)
-        : this(collectionNamespace, Ensure.IsNotNull(requests, nameof(requests)).ToList(), messageEncoderSettings, operationName)
+        : this(collectionNamespace, Ensure.IsNotNull(requests).ToList(), messageEncoderSettings, operationName)
     {
     }
 
@@ -61,10 +61,10 @@ internal sealed class BulkMixedWriteOperation : IWriteOperation<BulkWriteOperati
         MessageEncoderSettings messageEncoderSettings,
         string operationName = null)
     {
-        _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
-        _requests = Ensure.IsNotNull(requests, nameof(requests));
+        _collectionNamespace = Ensure.IsNotNull(collectionNamespace);
+        _requests = Ensure.IsNotNull(requests);
         _isOperationRetryable = _requests.All(r => r.IsRetryable());
-        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings, nameof(messageEncoderSettings));
+        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings);
         _operationName = operationName;
         _writeConcern = WriteConcern.Acknowledged;
     }
@@ -113,25 +113,25 @@ internal sealed class BulkMixedWriteOperation : IWriteOperation<BulkWriteOperati
     public int? MaxBatchCount
     {
         get { return _maxBatchCount; }
-        set { _maxBatchCount = Ensure.IsNullOrGreaterThanZero(value, nameof(value)); }
+        set { _maxBatchCount = Ensure.IsNullOrGreaterThanZero(value); }
     }
 
     public int? MaxBatchLength
     {
         get { return _maxBatchLength; }
-        set { _maxBatchLength = Ensure.IsNullOrGreaterThanZero(value, nameof(value)); }
+        set { _maxBatchLength = Ensure.IsNullOrGreaterThanZero(value); }
     }
 
     public int? MaxDocumentSize
     {
         get { return _maxDocumentSize; }
-        set { _maxDocumentSize = Ensure.IsNullOrGreaterThanZero(value, nameof(value)); }
+        set { _maxDocumentSize = Ensure.IsNullOrGreaterThanZero(value); }
     }
 
     public int? MaxWireDocumentSize
     {
         get { return _maxWireDocumentSize; }
-        set { _maxWireDocumentSize = Ensure.IsNullOrGreaterThanZero(value, nameof(value)); }
+        set { _maxWireDocumentSize = Ensure.IsNullOrGreaterThanZero(value); }
     }
 
     public MessageEncoderSettings MessageEncoderSettings
@@ -157,7 +157,7 @@ internal sealed class BulkMixedWriteOperation : IWriteOperation<BulkWriteOperati
     public WriteConcern WriteConcern
     {
         get { return _writeConcern; }
-        set { _writeConcern = Ensure.IsNotNull(value, nameof(value)); }
+        set { _writeConcern = Ensure.IsNotNull(value); }
     }
 
     public BulkWriteOperationResult Execute(OperationContext operationContext, IWriteBinding binding)
@@ -320,7 +320,7 @@ internal sealed class BulkMixedWriteOperation : IWriteOperation<BulkWriteOperati
 
         public BatchHelper(IEnumerable<WriteRequest> requests, bool ordered, WriteConcern writeConcern)
         {
-            Ensure.IsNotNull(requests, nameof(requests));
+            Ensure.IsNotNull(requests);
             _isOrdered = ordered;
             _writeConcern = writeConcern;
 

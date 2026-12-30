@@ -37,8 +37,8 @@ public static class IFindFluentExtensions
     /// <returns>The fluent find interface.</returns>
     public static IFindFluent<TDocument, BsonDocument> Project<TDocument, TProjection>(this IFindFluent<TDocument, TProjection> find, ProjectionDefinition<TDocument, BsonDocument> projection)
     {
-        Ensure.IsNotNull(find, nameof(find));
-        Ensure.IsNotNull(projection, nameof(projection));
+        Ensure.IsNotNull(find);
+        Ensure.IsNotNull(projection);
 
         return find.Project<BsonDocument>(projection);
     }
@@ -54,8 +54,8 @@ public static class IFindFluentExtensions
     /// <returns>The fluent find interface.</returns>
     public static IFindFluent<TDocument, TNewProjection> Project<TDocument, TProjection, TNewProjection>(this IFindFluent<TDocument, TProjection> find, Expression<Func<TDocument, TNewProjection>> projection)
     {
-        Ensure.IsNotNull(find, nameof(find));
-        Ensure.IsNotNull(projection, nameof(projection));
+        Ensure.IsNotNull(find);
+        Ensure.IsNotNull(projection);
 
         return find.Project<TNewProjection>(new FindExpressionProjectionDefinition<TDocument, TNewProjection>(projection));
     }
@@ -70,8 +70,8 @@ public static class IFindFluentExtensions
     /// <returns>The fluent find interface.</returns>
     public static IOrderedFindFluent<TDocument, TProjection> SortBy<TDocument, TProjection>(this IFindFluent<TDocument, TProjection> find, Expression<Func<TDocument, object>> field)
     {
-        Ensure.IsNotNull(find, nameof(find));
-        Ensure.IsNotNull(field, nameof(field));
+        Ensure.IsNotNull(find);
+        Ensure.IsNotNull(field);
 
         // We require an implementation of IFindFluent<TDocument, TProjection>
         // to also implement IOrderedFindFluent<TDocument, TProjection>
@@ -89,8 +89,8 @@ public static class IFindFluentExtensions
     /// <returns>The fluent find interface.</returns>
     public static IOrderedFindFluent<TDocument, TProjection> SortByDescending<TDocument, TProjection>(this IFindFluent<TDocument, TProjection> find, Expression<Func<TDocument, object>> field)
     {
-        Ensure.IsNotNull(find, nameof(find));
-        Ensure.IsNotNull(field, nameof(field));
+        Ensure.IsNotNull(find);
+        Ensure.IsNotNull(field);
 
         // We require an implementation of IFindFluent<TDocument, TProjection>
         // to also implement IOrderedFindFluent<TDocument, TProjection>
@@ -108,8 +108,8 @@ public static class IFindFluentExtensions
     /// <returns>The fluent find interface.</returns>
     public static IOrderedFindFluent<TDocument, TProjection> ThenBy<TDocument, TProjection>(this IOrderedFindFluent<TDocument, TProjection> find, Expression<Func<TDocument, object>> field)
     {
-        Ensure.IsNotNull(find, nameof(find));
-        Ensure.IsNotNull(field, nameof(field));
+        Ensure.IsNotNull(find);
+        Ensure.IsNotNull(field);
 
         find.Options.Sort = new SortDefinitionBuilder<TDocument>().Combine(
             find.Options.Sort,
@@ -128,8 +128,8 @@ public static class IFindFluentExtensions
     /// <returns>The fluent find interface.</returns>
     public static IOrderedFindFluent<TDocument, TProjection> ThenByDescending<TDocument, TProjection>(this IOrderedFindFluent<TDocument, TProjection> find, Expression<Func<TDocument, object>> field)
     {
-        Ensure.IsNotNull(find, nameof(find));
-        Ensure.IsNotNull(field, nameof(field));
+        Ensure.IsNotNull(find);
+        Ensure.IsNotNull(field);
 
         find.Options.Sort = new SortDefinitionBuilder<TDocument>().Combine(
             find.Options.Sort,
@@ -148,7 +148,7 @@ public static class IFindFluentExtensions
     /// <returns>True if there is at least one document.</returns>
     public static bool Any<TDocument, TProjection>(this IFindFluent<TDocument, TProjection> find, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(find, nameof(find));
+        Ensure.IsNotNull(find);
 
         var projection = new BsonDocumentProjectionDefinition<TDocument, BsonDocument>(new BsonDocument("_id", 1));
         return IAsyncCursorSourceExtensions.Any(find.Project(projection).Limit(1), cancellationToken);
@@ -164,7 +164,7 @@ public static class IFindFluentExtensions
     /// <returns>A Task whose result is true if there is at least one document.</returns>
     public static Task<bool> AnyAsync<TDocument, TProjection>(this IFindFluent<TDocument, TProjection> find, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(find, nameof(find));
+        Ensure.IsNotNull(find);
 
         var projection = new BsonDocumentProjectionDefinition<TDocument, BsonDocument>(new BsonDocument("_id", 1));
         return IAsyncCursorSourceExtensions.AnyAsync(find.Project(projection).Limit(1), cancellationToken);
@@ -180,7 +180,7 @@ public static class IFindFluentExtensions
     /// <returns>A Task whose result is the first result.</returns>
     public static TProjection First<TDocument, TProjection>(this IFindFluent<TDocument, TProjection> find, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(find, nameof(find));
+        Ensure.IsNotNull(find);
 
         return IAsyncCursorSourceExtensions.First(find.Limit(1), cancellationToken);
     }
@@ -195,7 +195,7 @@ public static class IFindFluentExtensions
     /// <returns>A Task whose result is the first result.</returns>
     public static Task<TProjection> FirstAsync<TDocument, TProjection>(this IFindFluent<TDocument, TProjection> find, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(find, nameof(find));
+        Ensure.IsNotNull(find);
 
         return IAsyncCursorSourceExtensions.FirstAsync(find.Limit(1), cancellationToken);
     }
@@ -210,7 +210,7 @@ public static class IFindFluentExtensions
     /// <returns>A Task whose result is the first result or null.</returns>
     public static TProjection FirstOrDefault<TDocument, TProjection>(this IFindFluent<TDocument, TProjection> find, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(find, nameof(find));
+        Ensure.IsNotNull(find);
 
         return IAsyncCursorSourceExtensions.FirstOrDefault(find.Limit(1), cancellationToken);
     }
@@ -225,7 +225,7 @@ public static class IFindFluentExtensions
     /// <returns>A Task whose result is the first result or null.</returns>
     public static Task<TProjection> FirstOrDefaultAsync<TDocument, TProjection>(this IFindFluent<TDocument, TProjection> find, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(find, nameof(find));
+        Ensure.IsNotNull(find);
 
         return IAsyncCursorSourceExtensions.FirstOrDefaultAsync(find.Limit(1), cancellationToken);
     }
@@ -240,7 +240,7 @@ public static class IFindFluentExtensions
     /// <returns>A Task whose result is the single result.</returns>
     public static TProjection Single<TDocument, TProjection>(this IFindFluent<TDocument, TProjection> find, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(find, nameof(find));
+        Ensure.IsNotNull(find);
 
         if (!find.Options.Limit.HasValue || find.Options.Limit.Value > 2)
         {
@@ -259,7 +259,7 @@ public static class IFindFluentExtensions
     /// <returns>A Task whose result is the single result.</returns>
     public static Task<TProjection> SingleAsync<TDocument, TProjection>(this IFindFluent<TDocument, TProjection> find, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(find, nameof(find));
+        Ensure.IsNotNull(find);
 
         if (!find.Options.Limit.HasValue || find.Options.Limit.Value > 2)
         {
@@ -278,7 +278,7 @@ public static class IFindFluentExtensions
     /// <returns>A Task whose result is the single result or null.</returns>
     public static TProjection SingleOrDefault<TDocument, TProjection>(this IFindFluent<TDocument, TProjection> find, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(find, nameof(find));
+        Ensure.IsNotNull(find);
 
         if (!find.Options.Limit.HasValue || find.Options.Limit.Value > 2)
         {
@@ -297,7 +297,7 @@ public static class IFindFluentExtensions
     /// <returns>A Task whose result is the single result or null.</returns>
     public static Task<TProjection> SingleOrDefaultAsync<TDocument, TProjection>(this IFindFluent<TDocument, TProjection> find, CancellationToken cancellationToken = default(CancellationToken))
     {
-        Ensure.IsNotNull(find, nameof(find));
+        Ensure.IsNotNull(find);
 
         if (!find.Options.Limit.HasValue || find.Options.Limit.Value > 2)
         {

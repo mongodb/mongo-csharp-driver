@@ -35,8 +35,8 @@ internal sealed class OidcConfiguration
         string principalName,
         IEnumerable<KeyValuePair<string, object>> authMechanismProperties)
     {
-        EndPoints = Ensure.IsNotNullOrEmpty(endPoints, nameof(endPoints));
-        Ensure.IsNotNull(authMechanismProperties, nameof(authMechanismProperties));
+        EndPoints = Ensure.IsNotNullOrEmpty(endPoints);
+        Ensure.IsNotNull(authMechanismProperties);
         PrincipalName = principalName;
 
         foreach (var authorizationProperty in authMechanismProperties)

@@ -32,7 +32,7 @@ public sealed class SingleEventSubscriber<TSingleEvent> : IEventSubscriber
     /// <param name="handler">The handler.</param>
     public SingleEventSubscriber(Action<TSingleEvent> handler)
     {
-        _handler = Ensure.IsNotNull(handler, nameof(handler));
+        _handler = Ensure.IsNotNull(handler);
     }
 
     /// <inheritdoc />

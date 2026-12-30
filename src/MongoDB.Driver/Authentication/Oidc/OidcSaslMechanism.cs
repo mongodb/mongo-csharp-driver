@@ -31,8 +31,8 @@ internal sealed class OidcSaslMechanism : ISaslMechanism
         SaslContext context,
         IOidcCallbackAdapterFactory callbackAdapterFactory)
     {
-        Ensure.IsNotNull(context, nameof(context));
-        Ensure.IsNotNull(callbackAdapterFactory, nameof(callbackAdapterFactory));
+        Ensure.IsNotNull(context);
+        Ensure.IsNotNull(callbackAdapterFactory);
         if (context.Mechanism != MechanismName)
         {
             throw new InvalidOperationException($"Unexpected authentication mechanism: {context.Mechanism}");

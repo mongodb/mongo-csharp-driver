@@ -130,7 +130,7 @@ internal abstract class MongoCollectionBase<TDocument> : IMongoCollection<TDocum
 
     private DeleteResult DeleteMany(FilterDefinition<TDocument> filter, DeleteOptions options, Func<IEnumerable<WriteModel<TDocument>>, BulkWriteOptions, BulkWriteResult> bulkWriteFunc)
     {
-        Ensure.IsNotNull(filter, nameof(filter));
+        Ensure.IsNotNull(filter);
         options = options ?? new DeleteOptions();
 
         var model = new DeleteManyModel<TDocument>(filter)
@@ -172,7 +172,7 @@ internal abstract class MongoCollectionBase<TDocument> : IMongoCollection<TDocum
 
     private async Task<DeleteResult> DeleteManyAsync(FilterDefinition<TDocument> filter, DeleteOptions options, Func<IEnumerable<WriteModel<TDocument>>, BulkWriteOptions, Task<BulkWriteResult<TDocument>>> bulkWriteFuncAsync)
     {
-        Ensure.IsNotNull(filter, nameof(filter));
+        Ensure.IsNotNull(filter);
         options = options ?? new DeleteOptions();
 
         var model = new DeleteManyModel<TDocument>(filter)
@@ -214,7 +214,7 @@ internal abstract class MongoCollectionBase<TDocument> : IMongoCollection<TDocum
 
     private DeleteResult DeleteOne(FilterDefinition<TDocument> filter, DeleteOptions options, Func<IEnumerable<WriteModel<TDocument>>, BulkWriteOptions, BulkWriteResult> bulkWrite)
     {
-        Ensure.IsNotNull(filter, nameof(filter));
+        Ensure.IsNotNull(filter);
         options = options ?? new DeleteOptions();
 
         var model = new DeleteOneModel<TDocument>(filter)
@@ -256,7 +256,7 @@ internal abstract class MongoCollectionBase<TDocument> : IMongoCollection<TDocum
 
     private async Task<DeleteResult> DeleteOneAsync(FilterDefinition<TDocument> filter, DeleteOptions options, Func<IEnumerable<WriteModel<TDocument>>, BulkWriteOptions, Task<BulkWriteResult<TDocument>>> bulkWriteAsync)
     {
-        Ensure.IsNotNull(filter, nameof(filter));
+        Ensure.IsNotNull(filter);
         options = options ?? new DeleteOptions();
 
         var model = new DeleteOneModel<TDocument>(filter)
@@ -474,7 +474,7 @@ internal abstract class MongoCollectionBase<TDocument> : IMongoCollection<TDocum
 
     private InsertManyResult InsertMany(IEnumerable<TDocument> documents, InsertManyOptions options, Func<IEnumerable<WriteModel<TDocument>>, BulkWriteOptions, BulkWriteResult<TDocument>> bulkWrite)
     {
-        Ensure.IsNotNull(documents, nameof(documents));
+        Ensure.IsNotNull(documents);
 
         var models = documents.Select(x => new InsertOneModel<TDocument>(x));
         BulkWriteOptions bulkWriteOptions = options == null ? null : new BulkWriteOptions
@@ -500,7 +500,7 @@ internal abstract class MongoCollectionBase<TDocument> : IMongoCollection<TDocum
 
     private async Task<InsertManyResult> InsertManyAsync(IEnumerable<TDocument> documents, InsertManyOptions options, Func<IEnumerable<WriteModel<TDocument>>, BulkWriteOptions, Task<BulkWriteResult<TDocument>>> bulkWriteAsync)
     {
-        Ensure.IsNotNull(documents, nameof(documents));
+        Ensure.IsNotNull(documents);
 
         var models = documents.Select(x => new InsertOneModel<TDocument>(x));
         var bulkWriteOptions = options == null ? null : new BulkWriteOptions
@@ -549,7 +549,7 @@ internal abstract class MongoCollectionBase<TDocument> : IMongoCollection<TDocum
 
     private ReplaceOneResult ReplaceOne(FilterDefinition<TDocument> filter, TDocument replacement, ReplaceOptions<TDocument> options, Func<IEnumerable<WriteModel<TDocument>>, BulkWriteOptions, BulkWriteResult<TDocument>> bulkWrite)
     {
-        Ensure.IsNotNull(filter, nameof(filter));
+        Ensure.IsNotNull(filter);
         Ensure.IsNotNull((object)replacement, "replacement");
 
         options ??= new ReplaceOptions<TDocument>();
@@ -592,7 +592,7 @@ internal abstract class MongoCollectionBase<TDocument> : IMongoCollection<TDocum
     private async Task<ReplaceOneResult> ReplaceOneAsync(FilterDefinition<TDocument> filter, TDocument replacement, ReplaceOptions<TDocument> options,
         Func<IEnumerable<WriteModel<TDocument>>, BulkWriteOptions, Task<BulkWriteResult<TDocument>>> bulkWriteAsync)
     {
-        Ensure.IsNotNull(filter, nameof(filter));
+        Ensure.IsNotNull(filter);
         Ensure.IsNotNull((object)replacement, "replacement");
 
         options ??= new ReplaceOptions<TDocument>();
@@ -634,8 +634,8 @@ internal abstract class MongoCollectionBase<TDocument> : IMongoCollection<TDocum
 
     private UpdateResult UpdateMany(FilterDefinition<TDocument> filter, UpdateDefinition<TDocument> update, UpdateOptions<TDocument> options, Func<IEnumerable<WriteModel<TDocument>>, BulkWriteOptions, BulkWriteResult<TDocument>> bulkWrite)
     {
-        Ensure.IsNotNull(filter, nameof(filter));
-        Ensure.IsNotNull(update, nameof(update));
+        Ensure.IsNotNull(filter);
+        Ensure.IsNotNull(update);
         if (options?.Sort != null)
         {
             throw new ArgumentException("UpdateMany does not support Sort option", nameof(options));
@@ -680,8 +680,8 @@ internal abstract class MongoCollectionBase<TDocument> : IMongoCollection<TDocum
 
     private async Task<UpdateResult> UpdateManyAsync(FilterDefinition<TDocument> filter, UpdateDefinition<TDocument> update, UpdateOptions<TDocument> options, Func<IEnumerable<WriteModel<TDocument>>, BulkWriteOptions, Task<BulkWriteResult<TDocument>>> bulkWriteAsync)
     {
-        Ensure.IsNotNull(filter, nameof(filter));
-        Ensure.IsNotNull(update, nameof(update));
+        Ensure.IsNotNull(filter);
+        Ensure.IsNotNull(update);
         if (options?.Sort != null)
         {
             throw new ArgumentException("UpdateMany does not support Sort option", nameof(options));
@@ -726,8 +726,8 @@ internal abstract class MongoCollectionBase<TDocument> : IMongoCollection<TDocum
 
     private UpdateResult UpdateOne(FilterDefinition<TDocument> filter, UpdateDefinition<TDocument> update, UpdateOptions<TDocument> options, Func<IEnumerable<WriteModel<TDocument>>, BulkWriteOptions, BulkWriteResult<TDocument>> bulkWrite)
     {
-        Ensure.IsNotNull(filter, nameof(filter));
-        Ensure.IsNotNull(update, nameof(update));
+        Ensure.IsNotNull(filter);
+        Ensure.IsNotNull(update);
 
         options ??= new UpdateOptions<TDocument>();
         var model = new UpdateOneModel<TDocument>(filter, update)
@@ -769,8 +769,8 @@ internal abstract class MongoCollectionBase<TDocument> : IMongoCollection<TDocum
 
     private async Task<UpdateResult> UpdateOneAsync(FilterDefinition<TDocument> filter, UpdateDefinition<TDocument> update, UpdateOptions<TDocument> options, Func<IEnumerable<WriteModel<TDocument>>, BulkWriteOptions, Task<BulkWriteResult<TDocument>>> bulkWriteAsync)
     {
-        Ensure.IsNotNull(filter, nameof(filter));
-        Ensure.IsNotNull(update, nameof(update));
+        Ensure.IsNotNull(filter);
+        Ensure.IsNotNull(update);
 
         options ??= new UpdateOptions<TDocument>();
         var model = new UpdateOneModel<TDocument>(filter, update)

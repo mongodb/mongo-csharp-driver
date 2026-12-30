@@ -105,7 +105,7 @@ internal sealed class ListDatabasesOperation : IReadOperation<IAsyncCursor<BsonD
 
     public IAsyncCursor<BsonDocument> Execute(OperationContext operationContext, IReadBinding binding)
     {
-        Ensure.IsNotNull(binding, nameof(binding));
+        Ensure.IsNotNull(binding);
 
         using (BeginOperation())
         {
@@ -117,7 +117,7 @@ internal sealed class ListDatabasesOperation : IReadOperation<IAsyncCursor<BsonD
 
     public async Task<IAsyncCursor<BsonDocument>> ExecuteAsync(OperationContext operationContext, IReadBinding binding)
     {
-        Ensure.IsNotNull(binding, nameof(binding));
+        Ensure.IsNotNull(binding);
 
         using (BeginOperation())
         {

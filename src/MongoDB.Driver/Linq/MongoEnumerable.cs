@@ -27,7 +27,7 @@ public static class MongoEnumerable
 {
     internal static HashSet<T> ToHashSet<T>(this IEnumerable<T> source)
     {
-        Ensure.IsNotNull(source, nameof(source));
+        Ensure.IsNotNull(source);
 
         return new HashSet<T>(source);
     }

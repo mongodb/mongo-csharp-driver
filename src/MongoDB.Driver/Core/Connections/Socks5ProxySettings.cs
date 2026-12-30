@@ -79,10 +79,10 @@ public sealed class Socks5ProxySettings
     /// <param name="authentication">The proxy authentication settings.</param>
     public Socks5ProxySettings(string host, int port, Socks5AuthenticationSettings authentication)
     {
-        Host = Ensure.IsNotNullOrEmpty(host, nameof(host));
+        Host = Ensure.IsNotNullOrEmpty(host);
         Ensure.That(Encoding.UTF8.GetByteCount(host) <= byte.MaxValue, $"{nameof(host)} must be at most 255 bytes long when encoded as UTF-8");
-        Port = Ensure.IsBetween(port, 1, 65535, nameof(port));
-        Authentication = Ensure.IsNotNull(authentication, nameof(authentication));
+        Port = Ensure.IsBetween(port, 1, 65535);
+        Authentication = Ensure.IsNotNull(authentication);
     }
 
     // This is a convenience method to create Socks5ProxySettings from the connection string parameters.

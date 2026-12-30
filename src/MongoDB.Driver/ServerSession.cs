@@ -31,7 +31,7 @@ internal sealed class ServerSession : IServerSession
 
     public ServerSession(ICoreServerSession coreServerSession)
     {
-        _coreServerSession = Ensure.IsNotNull(coreServerSession, nameof(coreServerSession));
+        _coreServerSession = Ensure.IsNotNull(coreServerSession);
     }
 
     /// <inheritdoc />

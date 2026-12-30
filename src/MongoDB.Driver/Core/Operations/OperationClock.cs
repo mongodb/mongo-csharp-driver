@@ -46,7 +46,7 @@ internal sealed class OperationClock : IOperationClock
 
     public void AdvanceOperationTime(BsonTimestamp newOperationTime)
     {
-        Ensure.IsNotNull(newOperationTime, nameof(newOperationTime));
+        Ensure.IsNotNull(newOperationTime);
         _operationTime = GreaterOperationTime(_operationTime, newOperationTime);
     }
 }

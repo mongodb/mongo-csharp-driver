@@ -34,7 +34,7 @@ internal sealed class FindOneAndDeleteOperation<TResult> : FindAndModifyOperatio
     public FindOneAndDeleteOperation(CollectionNamespace collectionNamespace, BsonDocument filter, IBsonSerializer<TResult> resultSerializer, MessageEncoderSettings messageEncoderSettings)
         : base(collectionNamespace, resultSerializer, messageEncoderSettings)
     {
-        _filter = Ensure.IsNotNull(filter, nameof(filter));
+        _filter = Ensure.IsNotNull(filter);
     }
 
     public BsonDocument Filter
@@ -57,7 +57,7 @@ internal sealed class FindOneAndDeleteOperation<TResult> : FindAndModifyOperatio
     public TimeSpan? MaxTime
     {
         get { return _maxTime; }
-        set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value, nameof(value)); }
+        set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value); }
     }
 
     public BsonDocument Projection

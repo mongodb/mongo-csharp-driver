@@ -33,7 +33,7 @@ internal sealed class AsyncCursorEnumerator<TDocument> : IEnumerator<TDocument>,
 
     public AsyncCursorEnumerator(IAsyncCursor<TDocument> cursor, CancellationToken cancellationToken)
     {
-        _cursor = Ensure.IsNotNull(cursor, nameof(cursor));
+        _cursor = Ensure.IsNotNull(cursor);
         _cancellationToken = cancellationToken;
     }
 

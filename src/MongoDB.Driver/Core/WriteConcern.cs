@@ -154,7 +154,7 @@ public sealed class WriteConcern : IEquatable<WriteConcern>, IConvertibleToBsonD
         Optional<TimeSpan?> wTimeout = default(Optional<TimeSpan?>),
         Optional<bool?> fsync = default(Optional<bool?>),
         Optional<bool?> journal = default(Optional<bool?>))
-        : this(new WCount(Ensure.IsGreaterThanOrEqualToZero(w, nameof(w))), wTimeout, fsync, journal)
+        : this(new WCount(Ensure.IsGreaterThanOrEqualToZero(w)), wTimeout, fsync, journal)
     {
     }
 
@@ -170,7 +170,7 @@ public sealed class WriteConcern : IEquatable<WriteConcern>, IConvertibleToBsonD
         Optional<TimeSpan?> wTimeout = default(Optional<TimeSpan?>),
         Optional<bool?> fsync = default(Optional<bool?>),
         Optional<bool?> journal = default(Optional<bool?>))
-        : this(new WMode(Ensure.IsNotNullOrEmpty(mode, nameof(mode))), wTimeout, fsync, journal)
+        : this(new WMode(Ensure.IsNotNullOrEmpty(mode)), wTimeout, fsync, journal)
     {
     }
 
@@ -520,7 +520,7 @@ public sealed class WriteConcern : IEquatable<WriteConcern>, IConvertibleToBsonD
         /// <param name="w">The w value.</param>
         public WCount(int w)
         {
-            _value = Ensure.IsGreaterThanOrEqualToZero(w, nameof(w));
+            _value = Ensure.IsGreaterThanOrEqualToZero(w);
         }
 
         /// <summary>
@@ -597,7 +597,7 @@ public sealed class WriteConcern : IEquatable<WriteConcern>, IConvertibleToBsonD
         /// <param name="mode">The mode.</param>
         public WMode(string mode)
         {
-            _value = Ensure.IsNotNullOrEmpty(mode, nameof(mode));
+            _value = Ensure.IsNotNullOrEmpty(mode);
         }
 
         /// <summary>

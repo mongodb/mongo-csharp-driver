@@ -28,7 +28,7 @@ internal sealed class AstUnaryWindowExpression : AstWindowExpression
     public AstUnaryWindowExpression(AstUnaryWindowOperator @operator, AstExpression arg, AstWindow window)
     {
         _operator = @operator;
-        _arg = Ensure.IsNotNull(arg, nameof(arg));
+        _arg = Ensure.IsNotNull(arg);
         _window = window;
     }
 

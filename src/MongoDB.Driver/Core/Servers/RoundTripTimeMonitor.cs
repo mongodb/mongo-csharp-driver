@@ -60,9 +60,9 @@ internal sealed class RoundTripTimeMonitor : IRoundTripTimeMonitor
         ServerApi serverApi,
         ILogger<RoundTripTimeMonitor> logger)
     {
-        _connectionFactory = Ensure.IsNotNull(connectionFactory, nameof(connectionFactory));
-        _serverId = Ensure.IsNotNull(serverId, nameof(serverId));
-        _endPoint = Ensure.IsNotNull(endpoint, nameof(endpoint));
+        _connectionFactory = Ensure.IsNotNull(connectionFactory);
+        _serverId = Ensure.IsNotNull(serverId);
+        _endPoint = Ensure.IsNotNull(endpoint);
         _heartbeatInterval = heartbeatInterval;
         _connectTimeout = connectTimeout;
         _serverApi = serverApi;

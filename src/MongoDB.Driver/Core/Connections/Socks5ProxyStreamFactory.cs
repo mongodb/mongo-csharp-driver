@@ -30,8 +30,8 @@ internal sealed class Socks5ProxyStreamFactory : IStreamFactory
 
     public Socks5ProxyStreamFactory(Socks5ProxyStreamSettings settings, IStreamFactory wrapped)
     {
-        _settings = Ensure.IsNotNull(settings, nameof(settings));
-        _wrapped = Ensure.IsNotNull(wrapped, nameof(wrapped));
+        _settings = Ensure.IsNotNull(settings);
+        _wrapped = Ensure.IsNotNull(wrapped);
     }
 
     public Stream CreateStream(EndPoint endPoint, CancellationToken cancellationToken)

@@ -35,8 +35,8 @@ internal class WrappedValueSerializer<TValue> : SerializerBase<TValue>, IWrapped
 
     public WrappedValueSerializer(string fieldName, IBsonSerializer<TValue> valueSerializer)
     {
-        _fieldName = Ensure.IsNotNull(fieldName, nameof(fieldName));
-        _valueSerializer = Ensure.IsNotNull(valueSerializer, nameof(valueSerializer));
+        _fieldName = Ensure.IsNotNull(fieldName);
+        _valueSerializer = Ensure.IsNotNull(valueSerializer);
     }
 
     public string FieldName => _fieldName;

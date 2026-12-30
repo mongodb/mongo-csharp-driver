@@ -49,7 +49,7 @@ public class MongoConnectionException : MongoException
     public MongoConnectionException(ConnectionId connectionId, string message, Exception innerException)
         : base(message, innerException)
     {
-        _connectionId = Ensure.IsNotNull(connectionId, nameof(connectionId));
+        _connectionId = Ensure.IsNotNull(connectionId);
     }
 
     /// <summary>

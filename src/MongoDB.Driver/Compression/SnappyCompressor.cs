@@ -31,8 +31,8 @@ internal class SnappyCompressor : ICompressor
     /// <param name="output">The output stream.</param>
     public void Compress(Stream input, Stream output)
     {
-        Ensure.IsNotNull(input, nameof(input));
-        Ensure.IsNotNull(output, nameof(output));
+        Ensure.IsNotNull(input);
+        Ensure.IsNotNull(output);
 
         var uncompressedSize = (int)(input.Length - input.Position);
         var uncompressedBytes = new byte[uncompressedSize]; // does not include uncompressed message headers
@@ -50,8 +50,8 @@ internal class SnappyCompressor : ICompressor
     /// <param name="output">The output stream.</param>
     public void Decompress(Stream input, Stream output)
     {
-        Ensure.IsNotNull(input, nameof(input));
-        Ensure.IsNotNull(output, nameof(output));
+        Ensure.IsNotNull(input);
+        Ensure.IsNotNull(output);
 
         var compressedSize = (int)(input.Length - input.Position);
         var compressedBytes = new byte[compressedSize];

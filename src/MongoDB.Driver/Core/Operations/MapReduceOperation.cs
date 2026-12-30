@@ -50,7 +50,7 @@ internal sealed class MapReduceOperation<TResult> : MapReduceOperationBase, IRea
             reduceFunction,
             messageEncoderSettings)
     {
-        _resultSerializer = Ensure.IsNotNull(resultSerializer, nameof(resultSerializer));
+        _resultSerializer = Ensure.IsNotNull(resultSerializer);
     }
 
     /// <summary>
@@ -62,7 +62,7 @@ internal sealed class MapReduceOperation<TResult> : MapReduceOperationBase, IRea
     public ReadConcern ReadConcern
     {
         get { return _readConcern; }
-        set { _readConcern = Ensure.IsNotNull(value, nameof(value)); }
+        set { _readConcern = Ensure.IsNotNull(value); }
     }
 
     /// <summary>
@@ -90,7 +90,7 @@ internal sealed class MapReduceOperation<TResult> : MapReduceOperationBase, IRea
     /// <inheritdoc/>
     public IAsyncCursor<TResult> Execute(OperationContext operationContext, IReadBinding binding)
     {
-        Ensure.IsNotNull(binding, nameof(binding));
+        Ensure.IsNotNull(binding);
 
         using (var channelSource = binding.GetReadChannelSource(operationContext))
         using (var channel = channelSource.GetChannel(operationContext))
@@ -105,7 +105,7 @@ internal sealed class MapReduceOperation<TResult> : MapReduceOperationBase, IRea
     /// <inheritdoc/>
     public async Task<IAsyncCursor<TResult>> ExecuteAsync(OperationContext operationContext, IReadBinding binding)
     {
-        Ensure.IsNotNull(binding, nameof(binding));
+        Ensure.IsNotNull(binding);
 
         using (var channelSource = await binding.GetReadChannelSourceAsync(operationContext).ConfigureAwait(false))
         using (var channel = await channelSource.GetChannelAsync(operationContext).ConfigureAwait(false))

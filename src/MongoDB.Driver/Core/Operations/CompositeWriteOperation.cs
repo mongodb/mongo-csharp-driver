@@ -32,7 +32,7 @@ internal sealed class CompositeWriteOperation<TResult> : IWriteOperation<TResult
     public CompositeWriteOperation(string operationName, params (IWriteOperation<TResult>, bool IsMainOperation)[] operations)
     {
         OperationName = operationName;
-        _operations = Ensure.IsNotNull(operations, nameof(operations));
+        _operations = Ensure.IsNotNull(operations);
         Ensure.IsGreaterThanZero(operations.Length, nameof(operations.Length));
         Ensure.That(operations.Count(o => o.IsMainOperation) == 1, message: $"{nameof(CompositeWriteOperation<TResult>)} must have a single main operation.");
     }

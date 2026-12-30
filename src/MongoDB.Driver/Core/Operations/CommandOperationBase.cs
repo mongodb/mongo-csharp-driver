@@ -33,8 +33,8 @@ internal abstract class CommandOperationBase<TCommandResult>
         IBsonSerializer<TCommandResult> resultSerializer,
         MessageEncoderSettings messageEncoderSettings)
     {
-        _databaseNamespace = Ensure.IsNotNull(databaseNamespace, nameof(databaseNamespace));
-        _resultSerializer = Ensure.IsNotNull(resultSerializer, nameof(resultSerializer));
+        _databaseNamespace = Ensure.IsNotNull(databaseNamespace);
+        _resultSerializer = Ensure.IsNotNull(resultSerializer);
         _messageEncoderSettings = messageEncoderSettings;
     }
 

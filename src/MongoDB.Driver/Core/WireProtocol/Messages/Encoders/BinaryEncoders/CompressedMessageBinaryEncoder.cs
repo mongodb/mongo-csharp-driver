@@ -33,7 +33,7 @@ internal sealed class CompressedMessageBinaryEncoder : MessageBinaryEncoderBase,
         MessageEncoderSettings encoderSettings)
         : base(stream, encoderSettings)
     {
-        _compressorSource = Ensure.IsNotNull(compressorSource, nameof(compressorSource));
+        _compressorSource = Ensure.IsNotNull(compressorSource);
         _encoderSettings = encoderSettings; // can be null
     }
 
@@ -75,7 +75,7 @@ internal sealed class CompressedMessageBinaryEncoder : MessageBinaryEncoderBase,
 
     public void WriteMessage(CompressedMessage message)
     {
-        Ensure.IsNotNull(message, nameof(message));
+        Ensure.IsNotNull(message);
 
         var writer = CreateBinaryWriter();
         var stream = writer.BsonStream;

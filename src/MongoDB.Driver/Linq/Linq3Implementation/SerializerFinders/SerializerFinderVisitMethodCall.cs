@@ -275,7 +275,7 @@ internal partial class SerializerFinderVisitor
 
             void RegisterSerializerDeducer(MethodInfo method, Action<SerializerFinderVisitor, MethodCallExpression> deducer)
             {
-                Ensure.IsNotNull(deducer, nameof(deducer));
+                Ensure.IsNotNull(deducer);
 
                 if (method == null)
                 {

@@ -26,7 +26,7 @@ internal sealed class AstVarExpression : AstExpression
 
     public AstVarExpression(string name, bool isCurrent = false)
     {
-        _name = Ensure.IsNotNullOrEmpty(name, nameof(name));
+        _name = Ensure.IsNotNullOrEmpty(name);
         _isCurrent = isCurrent;
     }
 

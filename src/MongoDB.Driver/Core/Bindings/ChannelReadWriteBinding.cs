@@ -29,8 +29,8 @@ internal sealed class ChannelReadWriteBinding : IReadWriteBinding
 
     public ChannelReadWriteBinding(IServer server, IChannelHandle channel)
     {
-        _server = Ensure.IsNotNull(server, nameof(server));
-        _channel = Ensure.IsNotNull(channel, nameof(channel));
+        _server = Ensure.IsNotNull(server);
+        _channel = Ensure.IsNotNull(channel);
     }
 
     public ReadPreference ReadPreference

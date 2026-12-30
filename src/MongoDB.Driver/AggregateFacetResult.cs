@@ -30,7 +30,7 @@ public abstract class AggregateFacetResult
     /// <param name="name">The name of the facet.</param>
     internal AggregateFacetResult(string name)
     {
-        Name = Ensure.IsNotNull(name, nameof(name));
+        Name = Ensure.IsNotNull(name);
     }
 
     /// <summary>
@@ -63,7 +63,7 @@ public sealed class AggregateFacetResult<TOutput> : AggregateFacetResult
     public AggregateFacetResult(string name, IEnumerable<TOutput> output)
         : base(name)
     {
-        Ensure.IsNotNull(output, nameof(output));
+        Ensure.IsNotNull(output);
 
         var readOnlyList = output as IReadOnlyList<TOutput>;
         if (readOnlyList != null)

@@ -32,15 +32,15 @@ internal class FindFluent<TDocument, TProjection> : FindFluentBase<TDocument, TP
     public FindFluent(IClientSessionHandle session, IMongoCollection<TDocument> collection, FilterDefinition<TDocument> filter, FindOptions<TDocument, TProjection> options)
     {
         _session = session; // can be null
-        _collection = Ensure.IsNotNull(collection, nameof(collection));
-        _filter = Ensure.IsNotNull(filter, nameof(filter));
-        _options = Ensure.IsNotNull(options, nameof(options));
+        _collection = Ensure.IsNotNull(collection);
+        _filter = Ensure.IsNotNull(filter);
+        _options = Ensure.IsNotNull(options);
     }
 
     public override FilterDefinition<TDocument> Filter
     {
         get { return _filter; }
-        set { _filter = Ensure.IsNotNull(value, nameof(value)); }
+        set { _filter = Ensure.IsNotNull(value); }
     }
 
     public override FindOptions<TDocument, TProjection> Options

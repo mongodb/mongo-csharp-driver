@@ -38,9 +38,9 @@ internal class OidcCallbackAdapterCachingFactory : IOidcCallbackAdapterFactory
         IEnvironmentVariableProvider environmentVariableProvider,
         IFileSystemProvider fileSystemProvider)
     {
-        _clock = Ensure.IsNotNull(clock, nameof(clock));
-        _environmentVariableProvider = Ensure.IsNotNull(environmentVariableProvider, nameof(environmentVariableProvider));
-        _fileSystemProvider = Ensure.IsNotNull(fileSystemProvider, nameof(fileSystemProvider));
+        _clock = Ensure.IsNotNull(clock);
+        _environmentVariableProvider = Ensure.IsNotNull(environmentVariableProvider);
+        _fileSystemProvider = Ensure.IsNotNull(fileSystemProvider);
     }
 
     public IOidcCallbackAdapter Get(OidcConfiguration configuration)

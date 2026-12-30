@@ -37,7 +37,7 @@ internal sealed class AstLookupWithPipelineStage : AstStage
     {
         _from = from; // null when using $documents in the pipeline
         _let = let?.AsReadOnlyList(); // can be null for an uncorrelated subquery
-        _pipeline = Ensure.IsNotNull(pipeline, nameof(pipeline));
+        _pipeline = Ensure.IsNotNull(pipeline);
         _as = Ensure.IsNotNull(@as, nameof(@as));
     }
 

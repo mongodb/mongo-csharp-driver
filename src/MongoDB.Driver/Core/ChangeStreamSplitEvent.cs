@@ -29,8 +29,8 @@ public sealed class ChangeStreamSplitEvent
     /// <param name="of">Total number of fragments.</param>
     public ChangeStreamSplitEvent(int fragment, int of)
     {
-        Fragment = Ensure.IsGreaterThanZero(fragment, nameof(of));
-        Of = Ensure.IsGreaterThanZero(of, nameof(of));
+        Fragment = Ensure.IsGreaterThanZero(fragment);
+        Of = Ensure.IsGreaterThanZero(of);
     }
 
     /// <summary>

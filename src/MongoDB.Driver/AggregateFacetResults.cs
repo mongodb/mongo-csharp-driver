@@ -37,7 +37,7 @@ public class AggregateFacetResults
     /// <param name="facets">The facets.</param>
     public AggregateFacetResults(AggregateFacetResult[] facets)
     {
-        Facets = Ensure.IsNotNull(facets, nameof(facets));
+        Facets = Ensure.IsNotNull(facets);
     }
 
     /// <summary>

@@ -66,7 +66,7 @@ internal sealed class DefaultServer : Server
               serverApi,
               eventLogger)
     {
-        _monitor = Ensure.IsNotNull(monitorFactory, nameof(monitorFactory)).Create(ServerId, endPoint);
+        _monitor = Ensure.IsNotNull(monitorFactory).Create(ServerId, endPoint);
         _baseDescription = _currentDescription = new ServerDescription(ServerId, endPoint, reasonChanged: "ServerInitialDescription", heartbeatInterval: settings.HeartbeatInterval);
     }
 

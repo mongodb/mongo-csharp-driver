@@ -31,8 +31,8 @@ internal sealed class ExpressionReplacer : ExpressionVisitor
 
     private ExpressionReplacer(Expression original, Expression replacement)
     {
-        _original = Ensure.IsNotNull(original, nameof(original));
-        _replacement = Ensure.IsNotNull(replacement, nameof(replacement));
+        _original = Ensure.IsNotNull(original);
+        _replacement = Ensure.IsNotNull(replacement);
     }
 
     public override Expression Visit(Expression node)

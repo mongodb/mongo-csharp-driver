@@ -395,8 +395,8 @@ public class Feature
         string notSupportedMessage = null)
     {
         Name = name;
-        FirstSupportedWireVersion = Ensure.IsGreaterThanOrEqualToZero(firstSupportedWireVersion, nameof(firstSupportedWireVersion));
-        _supportRemovedWireVersion = Ensure.IsNullOrGreaterThanOrEqualToZero(supportRemovedWireVersion, nameof(supportRemovedWireVersion));
+        FirstSupportedWireVersion = Ensure.IsGreaterThanOrEqualToZero(firstSupportedWireVersion);
+        _supportRemovedWireVersion = Ensure.IsNullOrGreaterThanOrEqualToZero(supportRemovedWireVersion);
         NotSupportedMessage = notSupportedMessage;
     }
 

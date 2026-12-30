@@ -213,8 +213,8 @@ internal sealed class DateSearchFacet<TDocument> : SearchFacet<TDocument>
     public DateSearchFacet(string name, SearchPathDefinition<TDocument> path, IEnumerable<DateTime> boundaries, string @default)
         : base(name)
     {
-        _path = Ensure.IsNotNull(path, nameof(path));
-        _boundaries = Ensure.IsNotNull(boundaries, nameof(boundaries)).ToArray();
+        _path = Ensure.IsNotNull(path);
+        _boundaries = Ensure.IsNotNull(boundaries).ToArray();
         _default = @default;
     }
 
@@ -237,8 +237,8 @@ internal sealed class NumberSearchFacet<TDocument> : SearchFacet<TDocument>
     public NumberSearchFacet(string name, SearchPathDefinition<TDocument> path, IEnumerable<BsonValue> boundaries, string @default)
         : base(name)
     {
-        _path = Ensure.IsNotNull(path, nameof(path));
-        _boundaries = Ensure.IsNotNull(boundaries, nameof(boundaries)).ToArray();
+        _path = Ensure.IsNotNull(path);
+        _boundaries = Ensure.IsNotNull(boundaries).ToArray();
         _default = @default;
     }
 
@@ -260,8 +260,8 @@ internal sealed class StringSearchFacet<TDocument> : SearchFacet<TDocument>
     public StringSearchFacet(string name, SearchPathDefinition<TDocument> path, int? numBuckets = null)
         : base(name)
     {
-        _path = Ensure.IsNotNull(path, nameof(path));
-        _numBuckets = Ensure.IsNullOrBetween(numBuckets, 1, 1000, nameof(numBuckets));
+        _path = Ensure.IsNotNull(path);
+        _numBuckets = Ensure.IsNullOrBetween(numBuckets, 1, 1000);
     }
 
     public override BsonDocument Render(RenderArgs<TDocument> args) =>

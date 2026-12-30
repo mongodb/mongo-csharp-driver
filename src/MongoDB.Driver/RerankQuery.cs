@@ -37,7 +37,7 @@ public sealed class RerankQuery
     /// <param name="text">The text to rerank against.</param>
     /// <returns>A text rerank query.</returns>
     public static RerankQuery Text(string text) =>
-        new RerankQuery(Ensure.IsNotNullOrEmpty(text, nameof(text)));
+        new RerankQuery(Ensure.IsNotNullOrEmpty(text));
 
     internal BsonDocument Render() => new BsonDocument("text", _text);
 }

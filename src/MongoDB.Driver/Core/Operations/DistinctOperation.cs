@@ -44,10 +44,10 @@ internal sealed class DistinctOperation<TValue> : IReadOperation<IAsyncCursor<TV
 
     public DistinctOperation(CollectionNamespace collectionNamespace, IBsonSerializer<TValue> valueSerializer, string fieldName, MessageEncoderSettings messageEncoderSettings)
     {
-        _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
-        _valueSerializer = Ensure.IsNotNull(valueSerializer, nameof(valueSerializer));
-        _fieldName = Ensure.IsNotNullOrEmpty(fieldName, nameof(fieldName));
-        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings, nameof(messageEncoderSettings));
+        _collectionNamespace = Ensure.IsNotNull(collectionNamespace);
+        _valueSerializer = Ensure.IsNotNull(valueSerializer);
+        _fieldName = Ensure.IsNotNullOrEmpty(fieldName);
+        _messageEncoderSettings = Ensure.IsNotNull(messageEncoderSettings);
     }
 
     public Collation Collation
@@ -81,7 +81,7 @@ internal sealed class DistinctOperation<TValue> : IReadOperation<IAsyncCursor<TV
     public TimeSpan? MaxTime
     {
         get { return _maxTime; }
-        set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value, nameof(value)); }
+        set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value); }
     }
 
     public MessageEncoderSettings MessageEncoderSettings
@@ -94,7 +94,7 @@ internal sealed class DistinctOperation<TValue> : IReadOperation<IAsyncCursor<TV
     public ReadConcern ReadConcern
     {
         get { return _readConcern; }
-        set { _readConcern = Ensure.IsNotNull(value, nameof(value)); }
+        set { _readConcern = Ensure.IsNotNull(value); }
     }
 
     public bool EnableOverloadRetargeting
@@ -124,7 +124,7 @@ internal sealed class DistinctOperation<TValue> : IReadOperation<IAsyncCursor<TV
 
     public IAsyncCursor<TValue> Execute(OperationContext operationContext, IReadBinding binding)
     {
-        Ensure.IsNotNull(binding, nameof(binding));
+        Ensure.IsNotNull(binding);
 
         using (BeginOperation())
         using (var context = new RetryableReadContext(binding, _retryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting))
@@ -140,7 +140,7 @@ internal sealed class DistinctOperation<TValue> : IReadOperation<IAsyncCursor<TV
 
     public async Task<IAsyncCursor<TValue>> ExecuteAsync(OperationContext operationContext, IReadBinding binding)
     {
-        Ensure.IsNotNull(binding, nameof(binding));
+        Ensure.IsNotNull(binding);
 
         using (BeginOperation())
         using (var context = new RetryableReadContext(binding, _retryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting))

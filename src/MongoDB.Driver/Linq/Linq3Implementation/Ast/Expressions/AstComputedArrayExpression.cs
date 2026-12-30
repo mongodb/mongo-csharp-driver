@@ -28,7 +28,7 @@ internal sealed class AstComputedArrayExpression : AstExpression
 
     public AstComputedArrayExpression(IEnumerable<AstExpression> items)
     {
-        _items = Ensure.IsNotNull(items, nameof(items)).AsReadOnlyList();
+        _items = Ensure.IsNotNull(items).AsReadOnlyList();
     }
 
     public IReadOnlyList<AstExpression> Items => _items;

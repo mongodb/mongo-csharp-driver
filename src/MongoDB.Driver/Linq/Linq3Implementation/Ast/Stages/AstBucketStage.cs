@@ -36,8 +36,8 @@ internal sealed class AstBucketStage : AstStage
         BsonValue @default = null,
         IEnumerable<AstAccumulatorField> output = null)
     {
-        _groupBy = Ensure.IsNotNull(groupBy, nameof(groupBy));
-        _boundaries = Ensure.IsNotNull(boundaries, nameof(boundaries)).AsReadOnlyList();
+        _groupBy = Ensure.IsNotNull(groupBy);
+        _boundaries = Ensure.IsNotNull(boundaries).AsReadOnlyList();
         _default = @default; // can be null
         _output = output?.AsReadOnlyList(); // can be null
     }

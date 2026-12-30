@@ -31,13 +31,13 @@ internal class SymbolTable
 
     public SymbolTable(Symbol symbol)
     {
-        Ensure.IsNotNull(symbol, nameof(symbol));
+        Ensure.IsNotNull(symbol);
         _symbols = new[] { symbol }.AsReadOnlyList();
     }
 
     public SymbolTable(IEnumerable<Symbol> symbols)
     {
-        Ensure.IsNotNullAndDoesNotContainAnyNulls(symbols, nameof(symbols));
+        Ensure.IsNotNullAndDoesNotContainAnyNulls(symbols);
         Ensure.That(symbols.Where(s => s.IsCurrent).Count() <= 1, "Only one symbol can be the current symbol.", nameof(symbols));
         _symbols = symbols.AsReadOnlyList();
     }
@@ -66,7 +66,7 @@ internal class SymbolTable
 
     public SymbolTable WithSymbol(Symbol newSymbol)
     {
-        Ensure.IsNotNull(newSymbol, nameof(newSymbol));
+        Ensure.IsNotNull(newSymbol);
 
         var symbols = new List<Symbol>(capacity: _symbols.Count + 1);
         if (newSymbol.IsCurrent)
@@ -84,7 +84,7 @@ internal class SymbolTable
 
     public SymbolTable WithSymbols(params Symbol[] newSymbols)
     {
-        Ensure.IsNotNullAndDoesNotContainAnyNulls(newSymbols, nameof(newSymbols));
+        Ensure.IsNotNullAndDoesNotContainAnyNulls(newSymbols);
         Ensure.That(newSymbols.Where(s => s.IsCurrent).Count() <= 1, "Only one symbol can be the current symbol.", nameof(newSymbols));
 
         var symbols = new List<Symbol>(capacity: _symbols.Count + newSymbols.Length);

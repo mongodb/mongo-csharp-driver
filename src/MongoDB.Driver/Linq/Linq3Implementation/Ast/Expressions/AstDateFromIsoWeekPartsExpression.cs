@@ -40,7 +40,7 @@ internal sealed class AstDateFromIsoWeekPartsExpression : AstExpression
         AstExpression millisecond = null,
         AstExpression timezone = null)
     {
-        _isoWeekYear = Ensure.IsNotNull(isoWeekYear, nameof(isoWeekYear));
+        _isoWeekYear = Ensure.IsNotNull(isoWeekYear);
         _isoWeek = isoWeek;
         _isoDayOfWeek = isoDayOfWeek;
         _hour = hour;

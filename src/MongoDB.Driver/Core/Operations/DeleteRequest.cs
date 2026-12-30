@@ -23,7 +23,7 @@ internal sealed class DeleteRequest : WriteRequest
     public DeleteRequest(BsonDocument filter)
         : base(WriteRequestType.Delete)
     {
-        Filter = Ensure.IsNotNull(filter, nameof(filter));
+        Filter = Ensure.IsNotNull(filter);
         Limit = 1;
     }
 

@@ -29,7 +29,7 @@ internal sealed class KmsConnectorStreamFactory : IStreamFactory
 
     public KmsConnectorStreamFactory(IKmsConnector kmsConnector)
     {
-        _kmsConnector = Ensure.IsNotNull(kmsConnector, nameof(kmsConnector));
+        _kmsConnector = Ensure.IsNotNull(kmsConnector);
     }
 
     public Stream CreateStream(EndPoint endPoint, CancellationToken cancellationToken)

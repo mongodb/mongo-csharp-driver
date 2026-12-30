@@ -29,7 +29,7 @@ internal sealed class TranslationContextData
 
     private TranslationContextData(Dictionary<string, object> data)
     {
-        _data = Ensure.IsNotNull(data, nameof(data));
+        _data = Ensure.IsNotNull(data);
     }
 
     public TValue GetValue<TValue>(string key)

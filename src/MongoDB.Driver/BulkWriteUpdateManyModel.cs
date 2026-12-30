@@ -68,8 +68,8 @@ public sealed class BulkWriteUpdateManyModel<TDocument> : BulkWriteModel
         IEnumerable<ArrayFilterDefinition> arrayFilters = null)
         : base(collectionNamespace)
     {
-        Filter = Ensure.IsNotNull(filter, nameof(filter));
-        Update = Ensure.IsNotNull(update, nameof(update));
+        Filter = Ensure.IsNotNull(filter);
+        Update = Ensure.IsNotNull(update);
         Collation = collation;
         Hint = hint;
         IsUpsert = isUpsert;

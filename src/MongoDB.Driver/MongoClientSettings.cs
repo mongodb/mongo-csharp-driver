@@ -149,7 +149,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         set
         {
             if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
-            _clusterSource = Ensure.IsNotNull(value, nameof(value));
+            _clusterSource = Ensure.IsNotNull(value);
         }
     }
 
@@ -301,7 +301,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         set
         {
             if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
-            _heartbeatInterval = Ensure.IsGreaterThanZero(value, nameof(value));
+            _heartbeatInterval = Ensure.IsGreaterThanZero(value);
         }
     }
 
@@ -314,7 +314,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         set
         {
             if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
-            _heartbeatTimeout = Ensure.IsInfiniteOrGreaterThanZero(value, nameof(value));
+            _heartbeatTimeout = Ensure.IsInfiniteOrGreaterThanZero(value);
         }
     }
 
@@ -393,7 +393,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         set
         {
             if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
-            _maxAdaptiveRetries = Ensure.IsGreaterThanOrEqualToZero(value, nameof(value));
+            _maxAdaptiveRetries = Ensure.IsGreaterThanOrEqualToZero(value);
         }
     }
 
@@ -497,7 +497,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         set
         {
             if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
-            _readConcern = Ensure.IsNotNull(value, nameof(value));
+            _readConcern = Ensure.IsNotNull(value);
         }
     }
 
@@ -730,7 +730,7 @@ public class MongoClientSettings : IEquatable<MongoClientSettings>, IInheritable
         set
         {
             if (_isFrozen) { throw new InvalidOperationException("MongoClientSettings is frozen."); }
-            _srvMaxHosts = Ensure.IsGreaterThanOrEqualToZero(value, nameof(value));
+            _srvMaxHosts = Ensure.IsGreaterThanOrEqualToZero(value);
         }
     }
 

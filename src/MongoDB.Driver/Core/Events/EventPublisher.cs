@@ -28,7 +28,7 @@ internal sealed class EventPublisher
 
     public EventPublisher(IEventSubscriber eventSubscriber)
     {
-        _eventSubscriber = Ensure.IsNotNull(eventSubscriber, nameof(eventSubscriber));
+        _eventSubscriber = Ensure.IsNotNull(eventSubscriber);
         _eventHandlers = new Delegate[s_eventTypesCount];
     }
 

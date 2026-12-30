@@ -129,7 +129,7 @@ internal sealed class NearSearchSpanDefinition<TDocument> : SearchSpanDefinition
     public NearSearchSpanDefinition(IEnumerable<SearchSpanDefinition<TDocument>> clauses, int slop, bool inOrder)
         : base(ClauseType.Near)
     {
-        _clauses = Ensure.IsNotNull(clauses, nameof(clauses)).ToList();
+        _clauses = Ensure.IsNotNull(clauses).ToList();
         _slop = slop;
         _inOrder = inOrder;
     }
@@ -150,7 +150,7 @@ internal sealed class OrSearchSpanDefinition<TDocument> : SearchSpanDefinition<T
     public OrSearchSpanDefinition(IEnumerable<SearchSpanDefinition<TDocument>> clauses)
         : base(ClauseType.Or)
     {
-        _clauses = Ensure.IsNotNull(clauses, nameof(clauses)).ToList();
+        _clauses = Ensure.IsNotNull(clauses).ToList();
     }
 
     private protected override BsonDocument RenderClause(RenderArgs<TDocument> args) =>
@@ -165,8 +165,8 @@ internal sealed class SubtractSearchSpanDefinition<TDocument> : SearchSpanDefini
     public SubtractSearchSpanDefinition(SearchSpanDefinition<TDocument> include, SearchSpanDefinition<TDocument> exclude)
         : base(ClauseType.Subtract)
     {
-        _include = Ensure.IsNotNull(include, nameof(include));
-        _exclude = Ensure.IsNotNull(exclude, nameof(exclude));
+        _include = Ensure.IsNotNull(include);
+        _exclude = Ensure.IsNotNull(exclude);
     }
 
     private protected override BsonDocument RenderClause(RenderArgs<TDocument> args) =>
@@ -185,8 +185,8 @@ internal sealed class TermSearchSpanDefinition<TDocument> : SearchSpanDefinition
     public TermSearchSpanDefinition(SearchPathDefinition<TDocument> path, SearchQueryDefinition query)
         : base(ClauseType.Term)
     {
-        _query = Ensure.IsNotNull(query, nameof(query));
-        _path = Ensure.IsNotNull(path, nameof(path));
+        _query = Ensure.IsNotNull(query);
+        _path = Ensure.IsNotNull(path);
     }
 
     private protected override BsonDocument RenderClause(RenderArgs<TDocument> args) =>

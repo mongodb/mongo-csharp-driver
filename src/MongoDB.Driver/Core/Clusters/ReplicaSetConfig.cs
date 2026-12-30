@@ -58,7 +58,7 @@ public sealed class ReplicaSetConfig : IEquatable<ReplicaSetConfig>
         EndPoint primary,
         int? version)
     {
-        _members = Ensure.IsNotNull(members, nameof(members)).ToList();
+        _members = Ensure.IsNotNull(members).ToList();
         _name = name; // can be null
         _primary = primary; // can be null
         _version = version;

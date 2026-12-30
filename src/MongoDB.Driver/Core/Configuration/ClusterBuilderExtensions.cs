@@ -42,8 +42,8 @@ public static class ClusterBuilderExtensions
     /// <returns>A reconfigured cluster builder.</returns>
     public static ClusterBuilder ConfigureWithConnectionString(this ClusterBuilder builder, string connectionString)
     {
-        Ensure.IsNotNull(builder, nameof(builder));
-        Ensure.IsNotNullOrEmpty(connectionString, nameof(connectionString));
+        Ensure.IsNotNull(builder);
+        Ensure.IsNotNullOrEmpty(connectionString);
 
         var parsedConnectionString = new ConnectionString(connectionString);
 
@@ -62,8 +62,8 @@ public static class ClusterBuilderExtensions
         string connectionString,
         ServerApi serverApi)
     {
-        Ensure.IsNotNull(builder, nameof(builder));
-        Ensure.IsNotNullOrEmpty(connectionString, nameof(connectionString));
+        Ensure.IsNotNull(builder);
+        Ensure.IsNotNullOrEmpty(connectionString);
 
         var parsedConnectionString = new ConnectionString(connectionString);
 
@@ -93,8 +93,8 @@ public static class ClusterBuilderExtensions
         ConnectionString connectionString,
         ServerApi serverApi)
     {
-        Ensure.IsNotNull(builder, nameof(builder));
-        Ensure.IsNotNull(connectionString, nameof(connectionString));
+        Ensure.IsNotNull(builder);
+        Ensure.IsNotNull(connectionString);
 
         if (!connectionString.IsResolved)
         {
@@ -313,7 +313,7 @@ public static class ClusterBuilderExtensions
     /// <returns>A reconfigured cluster builder.</returns>
     public static ClusterBuilder UsePerformanceCounters(this ClusterBuilder builder, string applicationName, bool install = false)
     {
-        Ensure.IsNotNull(builder, nameof(builder));
+        Ensure.IsNotNull(builder);
 
         if (install)
         {
@@ -333,8 +333,8 @@ public static class ClusterBuilderExtensions
     /// <returns>A reconfigured cluster builder.</returns>
     public static ClusterBuilder TraceWith(this ClusterBuilder builder, TraceSource traceSource)
     {
-        Ensure.IsNotNull(builder, nameof(builder));
-        Ensure.IsNotNull(traceSource, nameof(traceSource));
+        Ensure.IsNotNull(builder);
+        Ensure.IsNotNull(traceSource);
 
         return builder.Subscribe(new TraceSourceEventSubscriber(traceSource));
     }
@@ -347,8 +347,8 @@ public static class ClusterBuilderExtensions
     /// <returns>A reconfigured cluster builder.</returns>
     public static ClusterBuilder TraceCommandsWith(this ClusterBuilder builder, TraceSource traceSource)
     {
-        Ensure.IsNotNull(builder, nameof(builder));
-        Ensure.IsNotNull(traceSource, nameof(traceSource));
+        Ensure.IsNotNull(builder);
+        Ensure.IsNotNull(traceSource);
 
         return builder.Subscribe(new TraceSourceCommandEventSubscriber(traceSource));
     }

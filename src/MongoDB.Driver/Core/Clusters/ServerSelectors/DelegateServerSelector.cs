@@ -33,7 +33,7 @@ public class DelegateServerSelector : IServerSelector
     /// <param name="selector">The selector.</param>
     public DelegateServerSelector(Func<ClusterDescription, IEnumerable<ServerDescription>, IEnumerable<ServerDescription>> selector)
     {
-        _selector = Ensure.IsNotNull(selector, nameof(selector));
+        _selector = Ensure.IsNotNull(selector);
     }
 
     /// <inheritdoc/>

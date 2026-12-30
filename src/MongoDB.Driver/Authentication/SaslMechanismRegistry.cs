@@ -41,8 +41,8 @@ internal sealed class SaslMechanismRegistry : ISaslMechanismRegistry
 
     public void Register(string mechanismName, Func<SaslContext, ISaslMechanism> factory)
     {
-        Ensure.IsNotNullOrEmpty(mechanismName, nameof(mechanismName));
-        Ensure.IsNotNull(factory, nameof(factory));
+        Ensure.IsNotNullOrEmpty(mechanismName);
+        Ensure.IsNotNull(factory);
 
         if (!_registry.TryAdd(mechanismName, factory))
         {
@@ -52,7 +52,7 @@ internal sealed class SaslMechanismRegistry : ISaslMechanismRegistry
 
     public bool TryCreate(SaslContext context, out ISaslMechanism mechanism)
     {
-        Ensure.IsNotNull(context, nameof(context));
+        Ensure.IsNotNull(context);
 
         if (_registry.TryGetValue(context.Mechanism, out var factory))
         {

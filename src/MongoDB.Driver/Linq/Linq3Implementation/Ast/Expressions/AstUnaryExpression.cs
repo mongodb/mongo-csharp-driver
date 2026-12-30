@@ -27,7 +27,7 @@ internal sealed class AstUnaryExpression : AstExpression
     public AstUnaryExpression(AstUnaryOperator @operator, AstExpression arg)
     {
         _operator = @operator;
-        _arg = Ensure.IsNotNull(arg, nameof(arg));
+        _arg = Ensure.IsNotNull(arg);
     }
 
     public AstExpression Arg => _arg;

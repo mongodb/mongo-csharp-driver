@@ -40,7 +40,7 @@ internal sealed class FindOneAndUpdateOperation<TResult> : FindAndModifyOperatio
     public FindOneAndUpdateOperation(CollectionNamespace collectionNamespace, BsonDocument filter, BsonValue update, IBsonSerializer<TResult> resultSerializer, MessageEncoderSettings messageEncoderSettings)
         : base(collectionNamespace, resultSerializer, messageEncoderSettings)
     {
-        _filter = Ensure.IsNotNull(filter, nameof(filter));
+        _filter = Ensure.IsNotNull(filter);
         _update = EnsureUpdateIsValid(update);
         _returnDocument = ReturnDocument.Before;
     }
@@ -83,7 +83,7 @@ internal sealed class FindOneAndUpdateOperation<TResult> : FindAndModifyOperatio
     public TimeSpan? MaxTime
     {
         get { return _maxTime; }
-        set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value, nameof(value)); }
+        set { _maxTime = Ensure.IsNullOrInfiniteOrGreaterThanOrEqualToZero(value); }
     }
 
     public BsonDocument Projection
@@ -137,7 +137,7 @@ internal sealed class FindOneAndUpdateOperation<TResult> : FindAndModifyOperatio
 
     private BsonValue EnsureUpdateIsValid(BsonValue update)
     {
-        Ensure.IsNotNull(update, nameof(update));
+        Ensure.IsNotNull(update);
 
         switch (update)
         {

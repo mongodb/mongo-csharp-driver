@@ -17,6 +17,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Threading;
 
 namespace MongoDB.Driver.Core.Misc;
@@ -34,7 +35,7 @@ public static class Ensure
     /// <param name="value">The value of the parameter.</param>
     /// <param name="paramName">The name of the parameter.</param>
     /// <returns>The value of the parameter.</returns>
-    public static Nullable<T> HasValue<T>(Nullable<T> value, string paramName) where T : struct
+    public static Nullable<T> HasValue<T>(Nullable<T> value, [CallerArgumentExpression(nameof(value))] string paramName = null) where T : struct
     {
         if (!value.HasValue)
         {
@@ -52,7 +53,7 @@ public static class Ensure
     /// <param name="max">The maximum value.</param>
     /// <param name="paramName">The name of the parameter.</param>
     /// <returns>The value of the parameter.</returns>
-    public static T IsBetween<T>(T value, T min, T max, string paramName) where T : IComparable<T>
+    public static T IsBetween<T>(T value, T min, T max, [CallerArgumentExpression(nameof(value))] string paramName = null) where T : IComparable<T>
     {
         if (value.CompareTo(min) < 0 || value.CompareTo(max) > 0)
         {
@@ -70,7 +71,7 @@ public static class Ensure
     /// <param name="comparand">The comparand.</param>
     /// <param name="paramName">The name of the parameter.</param>
     /// <returns>The value of the parameter.</returns>
-    public static T IsEqualTo<T>(T value, T comparand, string paramName)
+    public static T IsEqualTo<T>(T value, T comparand, [CallerArgumentExpression(nameof(value))] string paramName = null)
     {
         if (!value.Equals(comparand))
         {
@@ -88,7 +89,7 @@ public static class Ensure
     /// <param name="comparand">The comparand.</param>
     /// <param name="paramName">The name of the parameter.</param>
     /// <returns>The value of the parameter.</returns>
-    public static T IsGreaterThan<T>(T value, T comparand, string paramName) where T : IComparable<T>
+    public static T IsGreaterThan<T>(T value, T comparand, [CallerArgumentExpression(nameof(value))] string paramName = null) where T : IComparable<T>
     {
         if (value.CompareTo(comparand) <= 0)
         {
@@ -106,7 +107,7 @@ public static class Ensure
     /// <param name="comparand">The comparand.</param>
     /// <param name="paramName">The name of the parameter.</param>
     /// <returns>The value of the parameter.</returns>
-    public static T IsGreaterThanOrEqualTo<T>(T value, T comparand, string paramName) where T : IComparable<T>
+    public static T IsGreaterThanOrEqualTo<T>(T value, T comparand, [CallerArgumentExpression(nameof(value))] string paramName = null) where T : IComparable<T>
     {
         if (value.CompareTo(comparand) < 0)
         {
@@ -122,7 +123,7 @@ public static class Ensure
     /// <param name="value">The value of the parameter.</param>
     /// <param name="paramName">The name of the parameter.</param>
     /// <returns>The value of the parameter.</returns>
-    public static int IsGreaterThanOrEqualToZero(int value, string paramName) =>
+    public static int IsGreaterThanOrEqualToZero(int value, [CallerArgumentExpression(nameof(value))] string paramName = null) =>
         IsGreaterThanOrEqualTo(value, 0, paramName);
 
     /// <summary>
@@ -131,7 +132,7 @@ public static class Ensure
     /// <param name="value">The value of the parameter.</param>
     /// <param name="paramName">The name of the parameter.</param>
     /// <returns>The value of the parameter.</returns>
-    public static long IsGreaterThanOrEqualToZero(long value, string paramName) =>
+    public static long IsGreaterThanOrEqualToZero(long value, [CallerArgumentExpression(nameof(value))] string paramName = null) =>
         IsGreaterThanOrEqualTo(value, 0, paramName);
 
     /// <summary>
@@ -140,7 +141,7 @@ public static class Ensure
     /// <param name="value">The value of the parameter.</param>
     /// <param name="paramName">The name of the parameter.</param>
     /// <returns>The value of the parameter.</returns>
-    public static TimeSpan IsGreaterThanOrEqualToZero(TimeSpan value, string paramName) =>
+    public static TimeSpan IsGreaterThanOrEqualToZero(TimeSpan value, [CallerArgumentExpression(nameof(value))] string paramName = null) =>
         IsGreaterThanOrEqualTo(value, TimeSpan.Zero, paramName);
 
     /// <summary>
@@ -149,7 +150,7 @@ public static class Ensure
     /// <param name="value">The value of the parameter.</param>
     /// <param name="paramName">The name of the parameter.</param>
     /// <returns>The value of the parameter.</returns>
-    public static int IsGreaterThanZero(int value, string paramName) =>
+    public static int IsGreaterThanZero(int value, [CallerArgumentExpression(nameof(value))] string paramName = null) =>
         IsGreaterThan(value, 0, paramName);
 
     /// <summary>
@@ -158,7 +159,7 @@ public static class Ensure
     /// <param name="value">The value of the parameter.</param>
     /// <param name="paramName">The name of the parameter.</param>
     /// <returns>The value of the parameter.</returns>
-    public static long IsGreaterThanZero(long value, string paramName) =>
+    public static long IsGreaterThanZero(long value, [CallerArgumentExpression(nameof(value))] string paramName = null) =>
         IsGreaterThan(value, 0, paramName);
 
     /// <summary>
@@ -167,7 +168,7 @@ public static class Ensure
     /// <param name="value">The value of the parameter.</param>
     /// <param name="paramName">The name of the parameter.</param>
     /// <returns>The value of the parameter.</returns>
-    public static double IsGreaterThanZero(double value, string paramName) =>
+    public static double IsGreaterThanZero(double value, [CallerArgumentExpression(nameof(value))] string paramName = null) =>
         IsGreaterThan(value, 0, paramName);
 
     /// <summary>
@@ -176,7 +177,7 @@ public static class Ensure
     /// <param name="value">The value of the parameter.</param>
     /// <param name="paramName">The name of the parameter.</param>
     /// <returns>The value of the parameter.</returns>
-    public static TimeSpan IsGreaterThanZero(TimeSpan value, string paramName) =>
+    public static TimeSpan IsGreaterThanZero(TimeSpan value, [CallerArgumentExpression(nameof(value))] string paramName = null) =>
         IsGreaterThan(value, TimeSpan.Zero, paramName);
 
     /// <summary>
@@ -185,7 +186,7 @@ public static class Ensure
     /// <param name="value">The value of the parameter.</param>
     /// <param name="paramName">The name of the parameter.</param>
     /// <returns>The value of the parameter.</returns>
-    public static TimeSpan IsInfiniteOrGreaterThanOrEqualToZero(TimeSpan value, string paramName)
+    public static TimeSpan IsInfiniteOrGreaterThanOrEqualToZero(TimeSpan value, [CallerArgumentExpression(nameof(value))] string paramName = null)
     {
         if (value < TimeSpan.Zero && value != Timeout.InfiniteTimeSpan)
         {
@@ -201,7 +202,7 @@ public static class Ensure
     /// <param name="value">The value of the parameter.</param>
     /// <param name="paramName">The name of the parameter.</param>
     /// <returns>The value of the parameter.</returns>
-    public static TimeSpan IsInfiniteOrGreaterThanZero(TimeSpan value, string paramName)
+    public static TimeSpan IsInfiniteOrGreaterThanZero(TimeSpan value, [CallerArgumentExpression(nameof(value))] string paramName = null)
     {
         if (value == Timeout.InfiniteTimeSpan || value > TimeSpan.Zero)
         {
@@ -218,7 +219,7 @@ public static class Ensure
     /// <param name="value">The value of the parameter.</param>
     /// <param name="paramName">The name of the parameter.</param>
     /// <returns>The value of the parameter.</returns>
-    public static T IsNotNull<T>(T value, string paramName) where T : class
+    public static T IsNotNull<T>(T value, [CallerArgumentExpression(nameof(value))] string paramName = null) where T : class
     {
         if (value == null)
         {
@@ -234,7 +235,7 @@ public static class Ensure
     /// <param name="values">The value of the parameter.</param>
     /// <param name="paramName">The name of the parameter.</param>
     /// <returns>The value of the parameter.</returns>
-    public static IEnumerable<T> IsNotNullAndDoesNotContainAnyNulls<T>(IEnumerable<T> values, string paramName)
+    public static IEnumerable<T> IsNotNullAndDoesNotContainAnyNulls<T>(IEnumerable<T> values, [CallerArgumentExpression(nameof(values))] string paramName = null)
         where T : class
     {
         if (values == null)
@@ -254,7 +255,7 @@ public static class Ensure
     /// <param name="value">The value of the parameter.</param>
     /// <param name="paramName">The name of the parameter.</param>
     /// <returns>The value of the parameter.</returns>
-    public static string IsNotNullOrEmpty(string value, string paramName)
+    public static string IsNotNullOrEmpty(string value, [CallerArgumentExpression(nameof(value))] string paramName = null)
     {
         if (value == null)
         {
@@ -274,7 +275,7 @@ public static class Ensure
     /// <param name="value">The value of the parameter.</param>
     /// <param name="paramName">The name of the parameter.</param>
     /// <returns>The value of the parameter.</returns>
-    public static IEnumerable<T> IsNotNullOrEmpty<T>(IEnumerable<T> value, string paramName)
+    public static IEnumerable<T> IsNotNullOrEmpty<T>(IEnumerable<T> value, [CallerArgumentExpression(nameof(value))] string paramName = null)
     {
         if (value == null)
         {
@@ -303,7 +304,7 @@ public static class Ensure
     /// <param name="value">The value of the parameter.</param>
     /// <param name="paramName">The name of the parameter.</param>
     /// <returns>The value of the parameter.</returns>
-    public static T IsNull<T>(T value, string paramName) where T : class
+    public static T IsNull<T>(T value, [CallerArgumentExpression(nameof(value))] string paramName = null) where T : class
     {
         if (value != null)
         {
@@ -321,7 +322,7 @@ public static class Ensure
     /// <param name="max">The maximum value.</param>
     /// <param name="paramName">The name of the parameter.</param>
     /// <returns>The value of the parameter.</returns>
-    public static T? IsNullOrBetween<T>(T? value, T min, T max, string paramName) where T : struct, IComparable<T>
+    public static T? IsNullOrBetween<T>(T? value, T min, T max, [CallerArgumentExpression(nameof(value))] string paramName = null) where T : struct, IComparable<T>
     {
         if (value != null)
         {
@@ -336,7 +337,7 @@ public static class Ensure
     /// <param name="value">The value of the parameter.</param>
     /// <param name="paramName">The name of the parameter.</param>
     /// <returns>The value of the parameter.</returns>
-    public static int? IsNullOrGreaterThanOrEqualToZero(int? value, string paramName)
+    public static int? IsNullOrGreaterThanOrEqualToZero(int? value, [CallerArgumentExpression(nameof(value))] string paramName = null)
     {
         if (value != null)
         {
@@ -351,7 +352,7 @@ public static class Ensure
     /// <param name="value">The value of the parameter.</param>
     /// <param name="paramName">The name of the parameter.</param>
     /// <returns>The value of the parameter.</returns>
-    public static long? IsNullOrGreaterThanOrEqualToZero(long? value, string paramName)
+    public static long? IsNullOrGreaterThanOrEqualToZero(long? value, [CallerArgumentExpression(nameof(value))] string paramName = null)
     {
         if (value != null)
         {
@@ -366,7 +367,7 @@ public static class Ensure
     /// <param name="value">The value of the parameter.</param>
     /// <param name="paramName">The name of the parameter.</param>
     /// <returns>The value of the parameter.</returns>
-    public static int? IsNullOrGreaterThanZero(int? value, string paramName)
+    public static int? IsNullOrGreaterThanZero(int? value, [CallerArgumentExpression(nameof(value))] string paramName = null)
     {
         if (value != null)
         {
@@ -381,7 +382,7 @@ public static class Ensure
     /// <param name="value">The value of the parameter.</param>
     /// <param name="paramName">The name of the parameter.</param>
     /// <returns>The value of the parameter.</returns>
-    public static long? IsNullOrGreaterThanZero(long? value, string paramName)
+    public static long? IsNullOrGreaterThanZero(long? value, [CallerArgumentExpression(nameof(value))] string paramName = null)
     {
         if (value != null)
         {
@@ -396,7 +397,7 @@ public static class Ensure
     /// <param name="value">The value of the parameter.</param>
     /// <param name="paramName">The name of the parameter.</param>
     /// <returns>The value of the parameter.</returns>
-    public static TimeSpan? IsNullOrGreaterThanZero(TimeSpan? value, string paramName)
+    public static TimeSpan? IsNullOrGreaterThanZero(TimeSpan? value, [CallerArgumentExpression(nameof(value))] string paramName = null)
     {
         if (value != null)
         {
@@ -411,7 +412,7 @@ public static class Ensure
     /// <param name="value">The value of the parameter.</param>
     /// <param name="paramName">The name of the parameter.</param>
     /// <returns>The value of the parameter.</returns>
-    public static TimeSpan? IsNullOrInfiniteOrGreaterThanOrEqualToZero(TimeSpan? value, string paramName)
+    public static TimeSpan? IsNullOrInfiniteOrGreaterThanOrEqualToZero(TimeSpan? value, [CallerArgumentExpression(nameof(value))] string paramName = null)
     {
         if (value.HasValue && value.Value < TimeSpan.Zero && value.Value != Timeout.InfiniteTimeSpan)
         {
@@ -427,7 +428,7 @@ public static class Ensure
     /// <param name="value">The value of the parameter.</param>
     /// <param name="paramName">The name of the parameter.</param>
     /// <returns>The value of the parameter.</returns>
-    public static string IsNullOrNotEmpty(string value, string paramName)
+    public static string IsNullOrNotEmpty(string value, [CallerArgumentExpression(nameof(value))] string paramName = null)
     {
         if (value != null && value == "")
         {
@@ -442,7 +443,7 @@ public static class Ensure
     /// <param name="value">The value of the parameter.</param>
     /// <param name="paramName">The name of the parameter.</param>
     /// <returns>The value of the parameter.</returns>
-    public static TimeSpan? IsNullOrValidTimeout(TimeSpan? value, string paramName)
+    public static TimeSpan? IsNullOrValidTimeout(TimeSpan? value, [CallerArgumentExpression(nameof(value))] string paramName = null)
     {
         if (value != null)
         {
@@ -457,7 +458,7 @@ public static class Ensure
     /// <param name="value">The value of the parameter.</param>
     /// <param name="paramName">The name of the parameter.</param>
     /// <returns>The value of the parameter.</returns>
-    public static TimeSpan IsValidTimeout(TimeSpan value, string paramName)
+    public static TimeSpan IsValidTimeout(TimeSpan value, [CallerArgumentExpression(nameof(value))] string paramName = null)
     {
         if (value < TimeSpan.Zero && value != Timeout.InfiniteTimeSpan)
         {

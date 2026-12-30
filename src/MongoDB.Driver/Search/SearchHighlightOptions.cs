@@ -38,7 +38,7 @@ public sealed class SearchHighlightOptions<TDocument>
     /// <param name="maxNumPassages">The number of high-scoring passages.</param>
     public SearchHighlightOptions(SearchPathDefinition<TDocument> path, int? maxCharsToExamine = null, int? maxNumPassages = null)
     {
-        _path = Ensure.IsNotNull(path, nameof(path));
+        _path = Ensure.IsNotNull(path);
         _maxCharsToExamine = maxCharsToExamine;
         _maxNumPassages = maxNumPassages;
     }
@@ -71,7 +71,7 @@ public sealed class SearchHighlightOptions<TDocument>
     public int? MaxCharsToExamine
     {
         get => _maxCharsToExamine;
-        set => _maxCharsToExamine = Ensure.IsNullOrGreaterThanZero(value, nameof(value));
+        set => _maxCharsToExamine = Ensure.IsNullOrGreaterThanZero(value);
     }
 
     /// <summary>
@@ -81,7 +81,7 @@ public sealed class SearchHighlightOptions<TDocument>
     public int? MaxNumPassages
     {
         get => _maxNumPassages;
-        set => _maxNumPassages = Ensure.IsNullOrGreaterThanZero(value, nameof(value));
+        set => _maxNumPassages = Ensure.IsNullOrGreaterThanZero(value);
     }
 
     /// <summary>
@@ -90,7 +90,7 @@ public sealed class SearchHighlightOptions<TDocument>
     public SearchPathDefinition<TDocument> Path
     {
         get => _path;
-        set => _path = Ensure.IsNotNull(value, nameof(value));
+        set => _path = Ensure.IsNotNull(value);
     }
 
     /// <summary>

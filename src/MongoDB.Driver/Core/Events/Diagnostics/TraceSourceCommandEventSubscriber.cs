@@ -34,7 +34,7 @@ public sealed class TraceSourceCommandEventSubscriber : IEventSubscriber
     /// <param name="traceSource">The trace source.</param>
     public TraceSourceCommandEventSubscriber(TraceSource traceSource)
     {
-        _traceSource = Ensure.IsNotNull(traceSource, nameof(traceSource));
+        _traceSource = Ensure.IsNotNull(traceSource);
         _subscriber = new ReflectionEventSubscriber(this, bindingFlags: BindingFlags.Instance | BindingFlags.NonPublic);
     }
 

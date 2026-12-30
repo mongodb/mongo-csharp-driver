@@ -78,7 +78,7 @@ public class MongoCollectionSettings
         set
         {
             if (_isFrozen) { throw new InvalidOperationException("MongoCollectionSettings is frozen."); }
-            _readConcern.Value = Ensure.IsNotNull(value, nameof(value));
+            _readConcern.Value = Ensure.IsNotNull(value);
         }
     }
 

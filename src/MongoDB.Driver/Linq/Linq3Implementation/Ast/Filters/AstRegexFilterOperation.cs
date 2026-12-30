@@ -26,7 +26,7 @@ internal sealed class AstRegexFilterOperation : AstFilterOperation
 
     public AstRegexFilterOperation(string pattern, string options)
     {
-        _pattern = Ensure.IsNotNull(pattern, nameof(pattern));
+        _pattern = Ensure.IsNotNull(pattern);
         _options = options;
     }
 

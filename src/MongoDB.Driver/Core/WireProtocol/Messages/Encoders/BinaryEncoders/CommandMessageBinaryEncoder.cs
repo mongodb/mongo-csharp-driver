@@ -61,7 +61,7 @@ internal sealed class CommandMessageBinaryEncoder : MessageBinaryEncoderBase, IM
 
     public void WriteMessage(CommandMessage message)
     {
-        Ensure.IsNotNull(message, nameof(message));
+        Ensure.IsNotNull(message);
 
         var writer = CreateBinaryWriter();
         var stream = writer.BsonStream;

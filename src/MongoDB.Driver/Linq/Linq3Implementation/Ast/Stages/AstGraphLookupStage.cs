@@ -42,10 +42,10 @@ internal sealed class AstGraphLookupStage : AstStage
         string depthField = default,
         AstFilter restrictSearchWithMatch = default)
     {
-        _from = Ensure.IsNotNull(from, nameof(from));
-        _startWith = Ensure.IsNotNull(startWith, nameof(startWith));
-        _connectFromField = Ensure.IsNotNull(connectFromField, nameof(connectFromField));
-        _connectToField = Ensure.IsNotNull(connectToField, nameof(connectToField));
+        _from = Ensure.IsNotNull(from);
+        _startWith = Ensure.IsNotNull(startWith);
+        _connectFromField = Ensure.IsNotNull(connectFromField);
+        _connectToField = Ensure.IsNotNull(connectToField);
         _as = Ensure.IsNotNull(@as, nameof(@as));
         _maxDepth = maxDepth;
         _depthField = depthField;

@@ -27,7 +27,7 @@ internal sealed class AstOutStage : AstStage
     public AstOutStage(string outputDatabase, string outputCollection)
     {
         _outputDatabase = outputDatabase;
-        _outputCollection = Ensure.IsNotNull(outputCollection, nameof(outputCollection));
+        _outputCollection = Ensure.IsNotNull(outputCollection);
     }
 
     public override AstNodeType NodeType => AstNodeType.OutStage;

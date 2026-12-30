@@ -30,9 +30,9 @@ internal sealed class AstReplaceAllExpression : AstExpression
         AstExpression find,
         AstExpression replacement)
     {
-        _input = Ensure.IsNotNull(input, nameof(input));
-        _find = Ensure.IsNotNull(find, nameof(find));
-        _replacement = Ensure.IsNotNull(replacement, nameof(replacement));
+        _input = Ensure.IsNotNull(input);
+        _find = Ensure.IsNotNull(find);
+        _replacement = Ensure.IsNotNull(replacement);
     }
 
     public AstExpression Find => _find;

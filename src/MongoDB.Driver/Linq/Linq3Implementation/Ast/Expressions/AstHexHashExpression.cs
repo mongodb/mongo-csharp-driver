@@ -23,7 +23,7 @@ internal class AstHexHashExpression : AstExpression
 {
     public AstHexHashExpression(AstExpression value, MqlHashAlgorithm algorithm)
     {
-        Value = Ensure.IsNotNull(value, nameof(value));
+        Value = Ensure.IsNotNull(value);
         Algorithm = algorithm;
     }
 

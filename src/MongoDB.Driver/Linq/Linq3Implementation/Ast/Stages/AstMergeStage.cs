@@ -57,7 +57,7 @@ internal sealed class AstMergeStage : AstStage
         AstMergeStageWhenNotMatched? whenNotMatched = null)
     {
         _intoDatabase = intoDatabase;
-        _intoCollection = Ensure.IsNotNull(intoCollection, nameof(intoCollection));
+        _intoCollection = Ensure.IsNotNull(intoCollection);
         _on = on?.AsReadOnlyList();
         _let = let?.AsReadOnlyList();
         _whenMatched = whenMatched;

@@ -38,7 +38,7 @@ public sealed class RenderedFieldDefinition
     /// <param name="fieldSerializer">The field serializer.</param>
     public RenderedFieldDefinition(string fieldName, IBsonSerializer fieldSerializer = null)
     {
-        _fieldName = Ensure.IsNotNull(fieldName, nameof(fieldName));
+        _fieldName = Ensure.IsNotNull(fieldName);
         _fieldSerializer = fieldSerializer;
     }
 
@@ -95,9 +95,9 @@ public sealed class RenderedFieldDefinition<TField>
     /// <param name="underlyingSerializer">The underlying serializer.</param>
     public RenderedFieldDefinition(string fieldName, IBsonSerializer<TField> fieldSerializer, IBsonSerializer<TField> valueSerializer, IBsonSerializer underlyingSerializer)
     {
-        _fieldName = Ensure.IsNotNull(fieldName, nameof(fieldName));
+        _fieldName = Ensure.IsNotNull(fieldName);
         _fieldSerializer = fieldSerializer;
-        _valueSerializer = Ensure.IsNotNull(valueSerializer, nameof(valueSerializer));
+        _valueSerializer = Ensure.IsNotNull(valueSerializer);
         _underlyingSerializer = underlyingSerializer;
     }
 
@@ -223,7 +223,7 @@ public sealed class ExpressionFieldDefinition<TDocument> : FieldDefinition<TDocu
     /// <param name="expression">The expression.</param>
     public ExpressionFieldDefinition(LambdaExpression expression)
     {
-        _expression = Ensure.IsNotNull(expression, nameof(expression));
+        _expression = Ensure.IsNotNull(expression);
 
         if (expression.Parameters.Count != 1)
         {
@@ -267,7 +267,7 @@ public sealed class ExpressionFieldDefinition<TDocument, TField> : FieldDefiniti
     /// <param name="expression">The expression.</param>
     public ExpressionFieldDefinition(Expression<Func<TDocument, TField>> expression)
     {
-        _expression = Ensure.IsNotNull(expression, nameof(expression));
+        _expression = Ensure.IsNotNull(expression);
     }
 
     /// <summary>
@@ -301,7 +301,7 @@ public sealed class StringFieldDefinition<TDocument> : FieldDefinition<TDocument
     /// <param name="fieldName">Name of the field.</param>
     public StringFieldDefinition(string fieldName)
     {
-        _fieldName = Ensure.IsNotNull(fieldName, nameof(fieldName));
+        _fieldName = Ensure.IsNotNull(fieldName);
     }
 
     /// <inheritdoc />
@@ -334,7 +334,7 @@ public sealed class StringFieldDefinition<TDocument, TField> : FieldDefinition<T
     /// <param name="fieldSerializer">The field serializer.</param>
     public StringFieldDefinition(string fieldName, IBsonSerializer<TField> fieldSerializer = null)
     {
-        _fieldName = Ensure.IsNotNull(fieldName, nameof(fieldName));
+        _fieldName = Ensure.IsNotNull(fieldName);
         _fieldSerializer = fieldSerializer;
     }
 
@@ -457,7 +457,7 @@ internal sealed class UntypedFieldDefinitionAdapter<TDocument, TField> : FieldDe
 
     public UntypedFieldDefinitionAdapter(FieldDefinition<TDocument, TField> adaptee)
     {
-        _adaptee = Ensure.IsNotNull(adaptee, nameof(adaptee));
+        _adaptee = Ensure.IsNotNull(adaptee);
     }
 
     public override RenderedFieldDefinition Render(RenderArgs<TDocument> args)

@@ -59,7 +59,7 @@ public sealed class LibraryInfo : IEquatable<LibraryInfo>
     /// <param name="platform">The library platform.</param>
     public LibraryInfo(string name, string version, string platform)
     {
-        Name = EnsureNoSeparator(Ensure.IsNotNullOrEmpty(name, nameof(name)), nameof(name));
+        Name = EnsureNoSeparator(Ensure.IsNotNullOrEmpty(name), nameof(name));
         Version = NormalizeOptionalValue(version, nameof(version));
         Platform = NormalizeOptionalValue(platform, nameof(platform));
     }

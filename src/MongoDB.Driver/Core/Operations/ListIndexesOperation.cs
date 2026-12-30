@@ -36,7 +36,7 @@ internal sealed class ListIndexesOperation : IReadOperation<IAsyncCursor<BsonDoc
         CollectionNamespace collectionNamespace,
         MessageEncoderSettings messageEncoderSettings)
     {
-        _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
+        _collectionNamespace = Ensure.IsNotNull(collectionNamespace);
         _messageEncoderSettings = messageEncoderSettings;
     }
 
@@ -86,7 +86,7 @@ internal sealed class ListIndexesOperation : IReadOperation<IAsyncCursor<BsonDoc
 
     public IAsyncCursor<BsonDocument> Execute(OperationContext operationContext, IReadBinding binding)
     {
-        Ensure.IsNotNull(binding, nameof(binding));
+        Ensure.IsNotNull(binding);
 
         using (BeginOperation())
         using (var context = new RetryableReadContext(binding, _retryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting))
@@ -98,7 +98,7 @@ internal sealed class ListIndexesOperation : IReadOperation<IAsyncCursor<BsonDoc
 
     public async Task<IAsyncCursor<BsonDocument>> ExecuteAsync(OperationContext operationContext, IReadBinding binding)
     {
-        Ensure.IsNotNull(binding, nameof(binding));
+        Ensure.IsNotNull(binding);
 
         using (BeginOperation())
         using (var context = new RetryableReadContext(binding, _retryRequested, _maxAdaptiveRetries, _enableOverloadRetargeting))

@@ -27,8 +27,8 @@ internal sealed class AstGetFieldExpression : AstExpression
 
     public AstGetFieldExpression(AstExpression input, AstExpression fieldName)
     {
-        _input = Ensure.IsNotNull(input, nameof(input));
-        _fieldName = Ensure.IsNotNull(fieldName, nameof(fieldName));
+        _input = Ensure.IsNotNull(input);
+        _fieldName = Ensure.IsNotNull(fieldName);
     }
 
     public AstExpression FieldName => _fieldName;

@@ -30,8 +30,8 @@ internal sealed class AstRangeExpression : AstExpression
         AstExpression end,
         AstExpression step = null)
     {
-        _start = Ensure.IsNotNull(start, nameof(start));
-        _end = Ensure.IsNotNull(end, nameof(end));
+        _start = Ensure.IsNotNull(start);
+        _end = Ensure.IsNotNull(end);
         _step = step;
     }
 

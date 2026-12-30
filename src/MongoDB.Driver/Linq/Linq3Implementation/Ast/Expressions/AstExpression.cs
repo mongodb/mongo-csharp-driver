@@ -111,7 +111,7 @@ internal abstract class AstExpression : AstNode
 
     public static AstExpression And(params AstExpression[] args)
     {
-        Ensure.IsNotNull(args, nameof(args));
+        Ensure.IsNotNull(args);
         Ensure.That(args.Length > 0, "args cannot be empty.", nameof(args));
         Ensure.That(!args.Contains(null), "args cannot contain null.", nameof(args));
 
@@ -147,7 +147,7 @@ internal abstract class AstExpression : AstNode
 
     public static AstExpression BitAnd(params AstExpression[] args)
     {
-        Ensure.IsNotNull(args, nameof(args));
+        Ensure.IsNotNull(args);
         Ensure.That(args.Length > 0, "args cannot be empty.", nameof(args));
         Ensure.That(!args.Contains(null), "args cannot contain null.", nameof(args));
 
@@ -157,13 +157,13 @@ internal abstract class AstExpression : AstNode
 
     public static AstExpression BitNot(AstExpression arg)
     {
-        Ensure.IsNotNull(arg, nameof(arg));
+        Ensure.IsNotNull(arg);
         return new AstUnaryExpression(AstUnaryOperator.BitNot, arg);
     }
 
     public static AstExpression BitOr(params AstExpression[] args)
     {
-        Ensure.IsNotNull(args, nameof(args));
+        Ensure.IsNotNull(args);
         Ensure.That(args.Length > 0, "args cannot be empty.", nameof(args));
         Ensure.That(!args.Contains(null), "args cannot contain null.", nameof(args));
 
@@ -173,7 +173,7 @@ internal abstract class AstExpression : AstNode
 
     public static AstExpression BitXor(params AstExpression[] args)
     {
-        Ensure.IsNotNull(args, nameof(args));
+        Ensure.IsNotNull(args);
         Ensure.That(args.Length > 0, "args cannot be empty.", nameof(args));
         Ensure.That(!args.Contains(null), "args cannot contain null.", nameof(args));
 
@@ -266,8 +266,8 @@ internal abstract class AstExpression : AstNode
         AstExpression onError = null,
         AstExpression onNull = null)
     {
-        Ensure.IsNotNull(input, nameof(input));
-        Ensure.IsNotNull(to, nameof(to));
+        Ensure.IsNotNull(input);
+        Ensure.IsNotNull(to);
 
         if (to.IsStringConstant(out var toValue) &&
             @base == null &&
@@ -689,7 +689,7 @@ internal abstract class AstExpression : AstNode
 
     public static AstExpression Or(params AstExpression[] args)
     {
-        Ensure.IsNotNull(args, nameof(args));
+        Ensure.IsNotNull(args);
         Ensure.That(args.Length > 0, "args cannot be empty.", nameof(args));
         Ensure.That(!args.Contains(null), "args cannot contain null.", nameof(args));
 

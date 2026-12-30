@@ -37,7 +37,7 @@ public sealed class PasswordEvidence : MongoIdentityEvidence
     /// <param name="password">The password.</param>
     public PasswordEvidence(SecureString password)
     {
-        Ensure.IsNotNull(password, nameof(password));
+        Ensure.IsNotNull(password);
         _securePassword = password.Copy();
         _securePassword.MakeReadOnly();
     }
@@ -48,7 +48,7 @@ public sealed class PasswordEvidence : MongoIdentityEvidence
     /// <param name="password">The password.</param>
     public PasswordEvidence(string password)
     {
-        Ensure.IsNotNull(password, nameof(password));
+        Ensure.IsNotNull(password);
         _securePassword = CreateSecureString(password);
     }
 

@@ -39,10 +39,10 @@ internal sealed class RetryableUpdateCommandOperation : RetryableWriteCommandOpe
         CollectionNamespace collectionNamespace,
         BatchableSource<UpdateRequest> updates,
         MessageEncoderSettings messageEncoderSettings)
-        : base(Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace)).DatabaseNamespace, messageEncoderSettings)
+        : base(Ensure.IsNotNull(collectionNamespace).DatabaseNamespace, messageEncoderSettings)
     {
-        _collectionNamespace = Ensure.IsNotNull(collectionNamespace, nameof(collectionNamespace));
-        _updates = Ensure.IsNotNull(updates, nameof(updates));
+        _collectionNamespace = Ensure.IsNotNull(collectionNamespace);
+        _updates = Ensure.IsNotNull(updates);
     }
 
     public bool? BypassDocumentValidation

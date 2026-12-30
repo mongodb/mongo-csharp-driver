@@ -38,7 +38,7 @@ public class HelloResult : IEquatable<HelloResult>
     /// <param name="wrapped">The wrapped result document.</param>
     public HelloResult(BsonDocument wrapped)
     {
-        _wrapped = Ensure.IsNotNull(wrapped, nameof(wrapped));
+        _wrapped = Ensure.IsNotNull(wrapped);
     }
 
     /// <summary>

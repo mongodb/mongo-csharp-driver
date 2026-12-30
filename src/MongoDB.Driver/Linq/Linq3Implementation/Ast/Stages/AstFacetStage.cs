@@ -30,8 +30,8 @@ internal sealed class AstFacetStageFacet : AstNode
 
     public AstFacetStageFacet(string outputField, AstPipeline pipeline)
     {
-        _outputField = Ensure.IsNotNull(outputField, nameof(outputField));
-        _pipeline = Ensure.IsNotNull(pipeline, nameof(pipeline));
+        _outputField = Ensure.IsNotNull(outputField);
+        _pipeline = Ensure.IsNotNull(pipeline);
     }
 
     public override AstNodeType NodeType => AstNodeType.FacetStageFacet;
@@ -70,7 +70,7 @@ internal sealed class AstFacetStage : AstStage
 
     public AstFacetStage(IEnumerable<AstFacetStageFacet> facets)
     {
-        _facets = Ensure.IsNotNull(facets, nameof(facets)).AsReadOnlyList();
+        _facets = Ensure.IsNotNull(facets).AsReadOnlyList();
     }
 
     public IReadOnlyList<AstFacetStageFacet> Facets => _facets;

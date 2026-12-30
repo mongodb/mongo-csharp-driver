@@ -50,7 +50,7 @@ internal static class LogCategoryHelper
 
     public static string DecorateCategoryName(string categoryName)
     {
-        Ensure.IsNotNullOrEmpty(categoryName, nameof(categoryName));
+        Ensure.IsNotNullOrEmpty(categoryName);
 
         var prefixOverride = categoryName switch
         {

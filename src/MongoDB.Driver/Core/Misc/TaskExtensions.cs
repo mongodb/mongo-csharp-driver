@@ -24,7 +24,7 @@ internal static class TaskExtensions
 {
     public static void WaitTask(this Task task, TimeSpan timeout, CancellationToken cancellationToken)
     {
-        Ensure.IsInfiniteOrGreaterThanOrEqualToZero(timeout, nameof(timeout));
+        Ensure.IsInfiniteOrGreaterThanOrEqualToZero(timeout);
         cancellationToken.ThrowIfCancellationRequested();
 
         try

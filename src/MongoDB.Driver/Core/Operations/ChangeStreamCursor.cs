@@ -77,18 +77,18 @@ internal sealed class ChangeStreamCursor<TDocument> : IChangeStreamCursor<TDocum
         BsonTimestamp initialStartAtOperationTime,
         int maxWireVersion)
     {
-        _cursor = Ensure.IsNotNull(cursor, nameof(cursor));
-        _documentSerializer = Ensure.IsNotNull(documentSerializer, nameof(documentSerializer));
-        _binding = Ensure.IsNotNull(binding, nameof(binding));
-        _changeStreamOperation = Ensure.IsNotNull(changeStreamOperation, nameof(changeStreamOperation));
-        _session = Ensure.IsNotNull(session, nameof(session));
+        _cursor = Ensure.IsNotNull(cursor);
+        _documentSerializer = Ensure.IsNotNull(documentSerializer);
+        _binding = Ensure.IsNotNull(binding);
+        _changeStreamOperation = Ensure.IsNotNull(changeStreamOperation);
+        _session = Ensure.IsNotNull(session);
         _postBatchResumeToken = aggregatePostBatchResumeToken;
         _initialOperationTime = initialOperationTime;
 
         _initialStartAfter = initialStartAfter;
         _initialResumeAfter = initialResumeAfter;
         _initialStartAtOperationTime = initialStartAtOperationTime;
-        _maxWireVersion = Ensure.IsGreaterThanOrEqualToZero(maxWireVersion, nameof(maxWireVersion));
+        _maxWireVersion = Ensure.IsGreaterThanOrEqualToZero(maxWireVersion);
     }
 
     /// <inheritdoc />

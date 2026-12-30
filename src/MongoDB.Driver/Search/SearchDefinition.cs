@@ -94,7 +94,7 @@ public sealed class BsonDocumentSearchDefinition<TDocument> : SearchDefinition<T
     /// <param name="document">The BSON document specifying the search definition.</param>
     public BsonDocumentSearchDefinition(BsonDocument document)
     {
-        Document = Ensure.IsNotNull(document, nameof(document));
+        Document = Ensure.IsNotNull(document);
     }
 
     /// <summary>
@@ -119,7 +119,7 @@ public sealed class JsonSearchDefinition<TDocument> : SearchDefinition<TDocument
     /// <param name="json">The JSON string specifying the search definition.</param>
     public JsonSearchDefinition(string json)
     {
-        Json = Ensure.IsNotNullOrEmpty(json, nameof(json));
+        Json = Ensure.IsNotNullOrEmpty(json);
     }
 
     /// <summary>
@@ -180,7 +180,7 @@ internal abstract class OperatorSearchDefinition<TDocument> : SearchDefinition<T
     private protected OperatorSearchDefinition(OperatorType operatorType, SearchPathDefinition<TDocument> path, SearchScoreDefinition<TDocument> score)
     {
         _operatorType = operatorType;
-        _path = Ensure.IsNotNull(path, nameof(path));
+        _path = Ensure.IsNotNull(path);
         _score = score;
     }
 

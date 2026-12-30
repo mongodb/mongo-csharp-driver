@@ -57,11 +57,11 @@ internal abstract class Cluster : IClusterInternal
 
     protected Cluster(ClusterSettings settings, IClusterableServerFactory serverFactory, IEventSubscriber eventSubscriber, ILoggerFactory loggerFactory, ClientMetadata clientMetadata)
     {
-        _settings = Ensure.IsNotNull(settings, nameof(settings));
+        _settings = Ensure.IsNotNull(settings);
         Ensure.That(!_settings.LoadBalanced, "LoadBalanced mode is not supported.");
-        _clientMetadata = Ensure.IsNotNull(clientMetadata, nameof(clientMetadata));
-        _serverFactory = Ensure.IsNotNull(serverFactory, nameof(serverFactory));
-        Ensure.IsNotNull(eventSubscriber, nameof(eventSubscriber));
+        _clientMetadata = Ensure.IsNotNull(clientMetadata);
+        _serverFactory = Ensure.IsNotNull(serverFactory);
+        Ensure.IsNotNull(eventSubscriber);
         _state = new InterlockedInt32(State.Initial);
         _clusterId = new ClusterId();
         _expirableClusterDescription = new(this, ClusterDescription.CreateInitial(_clusterId, _settings.DirectConnection));
@@ -162,8 +162,8 @@ internal abstract class Cluster : IClusterInternal
 
     public IServer SelectServer(OperationContext operationContext, IServerSelector selector)
     {
-        Ensure.IsNotNull(selector, nameof(selector));
-        Ensure.IsNotNull(operationContext, nameof(operationContext));
+        Ensure.IsNotNull(selector);
+        Ensure.IsNotNull(operationContext);
         ThrowIfDisposedOrNotOpen();
 
         using var serverSelectionOperationContext = operationContext.WithTimeout(Settings.ServerSelectionTimeout);
@@ -200,8 +200,8 @@ internal abstract class Cluster : IClusterInternal
 
     public async Task<IServer> SelectServerAsync(OperationContext operationContext, IServerSelector selector)
     {
-        Ensure.IsNotNull(selector, nameof(selector));
-        Ensure.IsNotNull(operationContext, nameof(operationContext));
+        Ensure.IsNotNull(selector);
+        Ensure.IsNotNull(operationContext);
         ThrowIfDisposedOrNotOpen();
 
         using var serverSelectionOperationContext = operationContext.WithTimeout(Settings.ServerSelectionTimeout);

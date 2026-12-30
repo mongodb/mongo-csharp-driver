@@ -28,8 +28,8 @@ internal sealed class AstBinaryExpression : AstExpression
     public AstBinaryExpression(AstBinaryOperator @operator, AstExpression arg1, AstExpression arg2)
     {
         _operator = @operator;
-        _arg1 = Ensure.IsNotNull(arg1, nameof(arg1));
-        _arg2 = Ensure.IsNotNull(arg2, nameof(arg2));
+        _arg1 = Ensure.IsNotNull(arg1);
+        _arg2 = Ensure.IsNotNull(arg2);
     }
 
     public AstExpression Arg1 => _arg1;

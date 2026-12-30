@@ -46,8 +46,8 @@ public sealed class ConnectionId : IEquatable<ConnectionId>
     /// <param name="localValue">The local value.</param>
     public ConnectionId(ServerId serverId, long localValue)
     {
-        _serverId = Ensure.IsNotNull(serverId, nameof(serverId));
-        _localValue = Ensure.IsGreaterThanOrEqualToZero(localValue, nameof(localValue));
+        _serverId = Ensure.IsNotNull(serverId);
+        _localValue = Ensure.IsGreaterThanOrEqualToZero(localValue);
         _hashCode = new Hasher()
             .Hash(_serverId)
             .Hash(_localValue)
@@ -57,7 +57,7 @@ public sealed class ConnectionId : IEquatable<ConnectionId>
     private ConnectionId(ServerId serverId, long localValue, long serverValue)
         : this(serverId, localValue)
     {
-        _serverValue = Ensure.IsGreaterThanOrEqualToZero(serverValue, nameof(serverValue));
+        _serverValue = Ensure.IsGreaterThanOrEqualToZero(serverValue);
     }
 
     /// <summary>
