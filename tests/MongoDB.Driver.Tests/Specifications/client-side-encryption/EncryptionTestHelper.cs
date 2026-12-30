@@ -214,8 +214,8 @@ public static class EncryptionTestHelper
         },
         "azure" or "azure:named1" => new BsonDocument
         {
-            { "keyName", "key-name-csfle" },
-            { "keyVaultEndpoint", "key-vault-csfle.vault.azure.net" }
+            { "keyName", "drivers-3392-keyname" },
+            { "keyVaultEndpoint", "drivers-3392-key-vault.vault.azure.net" }
         },
         "gcp" or "gcp:named1" => new BsonDocument
         {
